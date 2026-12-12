@@ -9,6 +9,11 @@ Mechatronics Studio is a CAD program for mechatronics, built from SolidCraft's s
   sensors, displays, drivers, power, steppers, servos, DC and BLDC motors, fans, bearings,
   standoffs, batteries, connectors, passives, IC packages, switches), plus every KiCad 3D model when
   KiCad is installed. Search, pick, and insert it into the assembly. The AI team uses the same library.
+- **Wiring**: a wire list with connectors (JST, Molex, Dupont, XT, screw terminals, Wago…), routing
+  in 3D (pick two connector faces: the wire is routed around the parts, or through the faces you
+  pick), routes laid as SolidCraft cable routes that follow the parts as they move, coloured 3D wires,
+  checks (ampacity with bundle derating, voltage drop, contact ratings and gauge fit, bend radius)
+  and the build documents: cut list, BOM, connection diagram.
 - **Project workspace**: requirements and traceability, design reviews (SRR/PDR/CDR/PRR),
   failure modes (FMEA), risks and decisions.
 - **AI engineering team** in the Assistant panel: a chief engineer, mechanical, electronics and

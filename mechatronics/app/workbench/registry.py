@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 from typing import Callable
 
-from . import calcs, parts, cfd, cost, fea, firmware, kicad, materials, quality, report, ros2, spice
+from . import calcs, harness, parts, cfd, cost, fea, firmware, kicad, materials, quality, report, ros2, spice
 from .common import ToolSpec, clip, obj, resolve_in
 
 HERE = Path(__file__).resolve().parent
@@ -114,6 +114,35 @@ def build_workbench_tools(project_root: Callable[[], Path]) -> list[ToolSpec]:
           "tool: call_command file.insert_step {path, name}, and place it with occurrence.move {occurrence, translate}. "
           "Convention: boards' lower-left corner at the origin, component side up; motors' mounting face at z = 0, shaft up +Z.",
           obj({"part_id": S}, ["part_id"]), lambda part_id: parts.step_for(part_id), "parts", kind="read"),
+        # ---- wiring harness ----
+        T("harness_add_wire", "Add a wire to the project's harness: from/to as connector:pin (J1:1), signal name, awg, colour "
+          f"({', '.join(harness.COLORS)}), current_a, voltage_v (circuit voltage, for the voltage-drop check).",
+          obj({"frm": S, "to": S, "signal": S, "awg": {"type": "integer"}, "color": S, "current_a": {"type": "number"}, "voltage_v": {"type": "number"}},
+              ["frm", "to"]),
+          lambda frm, to, signal="", awg=22, color="red", current_a=0.5, voltage_v=5.0: harness.add_wire(project_root(), frm, to, signal, awg, color, current_a, voltage_v),
+          "harness", kind="edit"),
+        T("harness_set_connector", f"Set a connector's series ({', '.join(harness.SERIES)}) and label.",
+          obj({"connector": S, "series": S, "label": S}, ["connector"]),
+          lambda connector, series=None, label=None: harness.set_connector(project_root(), connector, series, label), "harness", kind="edit"),
+        T("harness_list", "The harness: connectors, wires (with routed lengths) and routes.", obj({}),
+          lambda: harness.load(project_root()), "harness", kind="read"),
+        T("harness_check", "Check the harness: wire ampacity with bundle derating, voltage drop, contact current and gauge fit per "
+          "connector series, two wires on one contact, bend radius against insulation.", obj({}),
+          lambda: {"ok": True, "issues": harness.check(project_root())}, "harness", kind="read"),
+        T("harness_plan_route", "Plan a wire path from start to end around parts (along the axes, hugging surfaces, joining routes "
+          "already laid). obstacles: the `bodies` list from CAD inspect.measure. Returns corner points; lay them with CAD "
+          "route.create {anchors: [{occurrence, point, radius, round}], name, od} (start/end anchors on their parts' occurrence paths), "
+          "then call harness_record_route.",
+          obj({"start": {"type": "array"}, "end": {"type": "array"}, "obstacles": {"type": "array"}, "start_normal": {"type": "array"},
+               "end_normal": {"type": "array"}, "od_mm": {"type": "number"}}, ["start", "end", "obstacles"]),
+          lambda start, end, obstacles, start_normal=None, end_normal=None, od_mm=3.0: harness.plan_route(
+              start, end, obstacles, start_normal, end_normal, 4.0, 5.0, od_mm, min_radius=6 * od_mm), "harness", kind="read"),
+        T("harness_record_route", "Record a laid route's points and the wires in it (sets their lengths).",
+          obj({"name": S, "points": {"type": "array"}, "radius": {"type": "number"}, "wires": {"type": "array"}}, ["name", "points", "wires"]),
+          lambda name, points, wires, radius=0.0: harness.record_route(project_root(), name, points, radius, wires), "harness", kind="edit"),
+        T("harness_documents", "Write the harness documents: cut list (lengths with slack, terminals, strip lengths), BOM (wire per "
+          "gauge/colour, housings, contacts, sleeve, ties, heat shrink), connection diagram SVG and an HTML report with the checks.",
+          obj({}), lambda: harness.documents(project_root()), "harness", kind="edit"),
         # ---- systems engineering & quality ----
         T("req_add", "Add a requirement (gets an ID like MECH-003). category: system|mechanical|electrical|software|safety|"
           "manufacturing|interface|regulatory|performance|environment; verification: analysis|test|inspection|demonstration. "

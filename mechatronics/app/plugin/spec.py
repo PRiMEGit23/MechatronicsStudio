@@ -28,6 +28,10 @@ def empty(s): return ("empty_state", s)
 
 SIDES = ["x_min", "x_max", "y_min", "y_max", "z_min", "z_max"]
 PART_CATEGORIES = ['All', 'Controller boards', 'Single-board computers', 'Sensors', 'Motor drivers', 'Power and switching', 'Communication and I/O', 'Displays', 'Prototyping', 'Motors', 'Cooling', 'Bearings and mounting', 'Batteries', 'Connectors', 'Passives', 'Audio', 'LEDs', 'ICs and packages', 'Switches and controls', 'KiCad components']
+WIRE_AWG = ['30', '28', '26', '24', '22', '20', '18', '16', '14', '12', '10', '8']
+WIRE_COLORS = ['red', 'black', 'white', 'blue', 'green', 'yellow', 'orange', 'brown', 'violet', 'grey', 'pink', 'green-yellow']
+CONN_SERIES = ['JST XH', 'JST PH', 'JST SH', 'JST ZH', 'JST GH', 'JST VH', 'Molex KK 254', 'Molex Micro-Fit 3.0', 'Molex Mini-Fit Jr', 'Molex Pico-Blade', 'Dupont 2.54', 'XT30', 'XT60', 'XT90', 'Screw terminal 5.08', 'Screw terminal 3.5', 'Wago 221', 'Solder']
+INSULATIONS = ['PVC', 'Silicone', 'PTFE', 'XLPE']
 MATERIALS = ["petg", "pla", "asa", "pa12", "pa-cf", "petg-cf", "pc", "pom", "al6061-t6", "al7075-t6", "steel-1018", "ss304"]
 
 PANELS = [
@@ -95,6 +99,28 @@ PANELS = [
         form("/detail", field("name", "Part", "text"), field("size", "Size", "text"), field("mount", "Mounting", "text"),
              field("source", "Dimensions", "text"), field("desc", "About", "text"), field("family", "Family", "text")),
     )),
+    ("wiring", "Wiring", ["right", "left", "bottom"], group(
+        toolbar(("Route wire", "wire-route"), ("Show 3D wires", "wire-3d"), ("Harness documents", "wire-docs"),
+                ("Add wire", "wire-add"), ("Delete wire", "wire-del")),
+        form("/status", field("state", "Status", "text"), field("message", "Detail", "text")),
+        tabs(("Wires", group(
+                form("/new", field("from", "From (connector:pin)", "text", (), "set"), field("to", "To (connector:pin)", "text", (), "set"),
+                     field("signal", "Signal", "text", (), "set"), field("awg", "Gauge (AWG)", "choice", WIRE_AWG, "set"),
+                     field("color", "Colour", "choice", WIRE_COLORS, "set"), field("current", "Current (A)", "number", (), "set"),
+                     field("voltage", "Circuit voltage (V)", "number", (), "set")),
+                table("/wires", [("from", "From", None), ("to", "To", None), ("signal", "Signal", None), ("awg", "AWG", None),
+                                 ("color", "Colour", None), ("current", "Current", None), ("length", "Routed", None), ("cut", "Cut", None),
+                                 ("check", "Check", None)], "single", "pick"))),
+             ("Connectors", group(
+                form("/conn", field("id", "Connector", "text", (), "set"), field("series", "Series", "choice", CONN_SERIES, "set"),
+                     field("label", "Label", "text", (), "set")),
+                table("/connectors", [("id", "Connector", None), ("series", "Series", None), ("label", "Label", None), ("pins", "Pins", None)],
+                      "single", "pick"))),
+             ("Checks", table("/checks", [("severity", "Severity", None), ("wire", "Wire / route", None), ("message", "Finding", None)])),
+             ("Settings", form("/settings", field("slack_pct", "Slack %", "number", (), "set"), field("end_allow_mm", "Allowance per end", "length", (), "set"),
+                               field("insulation", "Insulation", "choice", INSULATIONS, "set"), field("clearance_mm", "Clearance to parts", "length", (), "set"),
+                               field("grid_mm", "Routing grid", "length", (), "set")))),
+    )),
     ("calculate", "Calculate", ["right", "left", "bottom"], group(
         toolbar(("Calculate", "calc-run"), ("Refresh", "sync")),
         table("/catalog", [("name", "Calculation", None), ("summary", "What it does", None)], "single", "pick"),
@@ -110,8 +136,9 @@ WORKSPACES = [
      "ribbon": [{"name": "Analyse", "groups": [{"name": "Simulation", "entries": ["sim-run", "sim-show", "sim-clear"]}]},
                 {"name": "Electronics", "groups": [{"name": "Board", "entries": ["elec-outline", "elec-open", "elec-drc", "elec-gerbers", "elec-fit"]}]},
                 {"name": "Firmware", "groups": [{"name": "Code", "entries": ["fw-build", "fw-test", "fw-upload", "fw-monitor", "fw-open"]}]},
+                {"name": "Wiring", "groups": [{"name": "Harness", "entries": ["wire-route", "wire-3d", "wire-docs", "wire-add", "wire-del"]}]},
                 {"name": "Parts", "groups": [{"name": "Library", "entries": ["parts-insert", "parts-kicad", "parts-folder"]}]}],
-     "panels": [["left", ["parts"]], ["right", ["simulate", "electronics", "firmware"]], ["bottom", ["calculate"]]],
+     "panels": [["left", ["parts"]], ["right", ["wiring", "simulate", "electronics", "firmware"]], ["bottom", ["calculate"]]],
      "builtin_panels": ["browser"], "on_enter": "view", "on_exit": None},
     {"id": "program", "name": "Project", "icon": "ws_design", "applies_to": ["part", "assembly"],
      "ribbon": [{"name": "Project", "groups": [{"name": "Records", "entries": ["proj-package", "proj-folder", "sync"]}]}],
@@ -123,8 +150,9 @@ LABELS = {"sync": "Refresh", "view": "Show latest", "sim-run": "Analyse", "sim-s
           "elec-outline": "New board", "elec-open": "Open in KiCad", "elec-drc": "Check rules", "elec-gerbers": "Fabrication files",
           "elec-fit": "Fit board in model", "fw-build": "Build", "fw-test": "Test", "fw-upload": "Upload", "fw-monitor": "Monitor",
           "fw-open": "Open code", "proj-package": "Design package", "proj-folder": "Open folder",
-          "parts-insert": "Insert part", "parts-kicad": "Find KiCad models", "parts-folder": "Library folder", "pick": "Select", "set": "Change"}
-COMMANDS = ["document.inspect", "file.export", "file.insert_mesh", "file.insert_step", "appearance.assign", "solid.remove", "component.delete", "doc.open"]
+          "parts-insert": "Insert part", "wire-route": "Route wire", "wire-3d": "Show 3D wires", "wire-docs": "Harness documents",
+          "wire-add": "Add wire", "wire-del": "Delete wire", "parts-kicad": "Find KiCad models", "parts-folder": "Library folder", "pick": "Select", "set": "Change"}
+COMMANDS = ["selection.get", "inspect.measure", "route.list", "document.inspect", "file.export", "file.insert_mesh", "file.insert_step", "appearance.assign", "solid.remove", "component.delete", "doc.open"]
 
 
 def all_entries():

@@ -34,7 +34,7 @@ time.sleep(1.5)
 (ws / "desk_arm" / ".team").mkdir(parents=True, exist_ok=True)
 
 sc = McpClient("sc", "solidcraft", ["mcp", "--headless", "--allow-path", str(bridge), "--allow-path", str(ZIP.parent),
-                                    "--allow-path", str(plugins), "--allow-path", str(ws)]).start()
+                                    "--allow-path", str(plugins), "--allow-path", str(ws), "--allow-path", str(tmp)]).start()
 
 
 def X(cmd, params):
@@ -111,6 +111,83 @@ try:
     after = json.loads(X("document.inspect", {})[1]).get("bodies", [])
     print(f"  bodies {before} -> {len(after)}; status:", panel("parts").get("/status/state"))
     ok &= good and len(after) > before and hits[0] == "NEMA 17 stepper 48 mm"
+    print("Wiring: wires, route around parts, 3D wires, documents")
+    import threading
+    ENGINE_COMMANDS = {"route.create", "route.edit", "route.delete", "route.list", "file.insert_mesh", "component.delete",
+                       "occurrence.move", "selection.get", "inspect.measure", "document.inspect", "appearance.assign"}
+    stop_link = threading.Event()
+
+    def app_link():   # what crates/ui-egui/src/mechatronics.rs does in Mechatronics Studio
+        req, rep = bridge / "app" / "requests", bridge / "app" / "replies"
+        while not stop_link.is_set():
+            for f in sorted(req.glob("*.json")) if req.exists() else []:
+                r = json.loads(f.read_text()); f.unlink()
+                out = []
+                for c in r["commands"]:
+                    if c["command"] not in ENGINE_COMMANDS:
+                        out.append({"ok": False, "error": "not allowed"}); break
+                    err, t = X(c["command"], c.get("params", {}))
+                    try:
+                        val = json.JSONDecoder().raw_decode(t.lstrip())[0]
+                    except Exception:
+                        val = t
+                    out.append({"ok": not err, "result": val} if not err else {"ok": False, "error": t})
+                    if err:
+                        break
+                rep.mkdir(parents=True, exist_ok=True)
+                (rep / f"{r['id']}.json").write_text(json.dumps({"id": r["id"], "results": out}))
+            time.sleep(0.2)
+    threading.Thread(target=app_link, daemon=True).start()
+    sys.path.insert(0, str(ROOT))
+    os.environ["SC_PARTS_DIR"] = str(tmp / "library")
+    from workbench import parts as PL
+    X("solid.box", {"length": 320, "width": 200, "height": 3, "corner": [280, -60, -3], "body_name": "Plate"})
+    X("solid.box", {"length": 10, "width": 160, "height": 60, "corner": [390, -60, 0], "body_name": "Wall"})
+    placed = {}
+    for pid, tr in (("arduino-uno-r3", [300, 0, 0]), ("nema-17-stepper-48-mm", [480, 50, 48])):
+        err, t = X("file.insert_step", {"path": PL.step_for(pid)["path"], "name": PL.part(pid).name})
+        o = json.loads(t)["occurrence"]
+        X("occurrence.move", {"occurrence": o, "translate": tr})
+        placed[pid] = o
+    for frm, to, sig, col in (("J1:1", "J2:1", "MOT_A+", "red"), ("J1:2", "J2:2", "MOT_A-", "black"), ("J1:3", "J2:3", "MOT_B+", "blue"),
+                              ("J1:4", "J2:4", "MOT_B-", "green")):
+        for k, v in (("from", frm), ("to", to), ("signal", sig), ("color", col)):
+            press("set", {"panel": "wiring", "event": "change", "path": f"/new/{k}", "value": {"text": v}}, wait=0.15)
+        press("set", {"panel": "wiring", "event": "change", "path": "/new/current", "value": {"number": 1.5}}, wait=0.15)
+        press("set", {"panel": "wiring", "event": "change", "path": "/new/voltage", "value": {"number": 24}}, wait=0.15)
+        press("wire-add", {"panel": "wiring", "event": "press", "path": "wire-add"}, wait=0.4)
+    press("pick", {"panel": "wiring", "event": "select", "path": "/wires", "row": "W1"}, wait=0.4)
+    meas = json.loads(X("inspect.measure", {})[1])["bodies"]
+
+    def body_at(p):
+        hits = [b for b in meas if all(b["bbox"]["min"][i] - 0.01 <= p[i] <= b["bbox"]["max"][i] + 0.01 for i in range(3))]
+        return min(hits, key=lambda b: b.get("volume_mm3") or 1e18)["name"]
+    a = [330.0, 51.3, 10.1]            # Uno top header, top face
+    b = [480 + 21.15 + 6.9, 50.0, 4.0]  # motor connector, outer face
+    err, t = X("select.set", {"items": [{"type": "face", "body": body_at(a), "point": a}, {"type": "face", "body": body_at(b), "point": b}]})
+    print("  select:", t[:60].replace("\n", " "))
+    press("wire-route", {"panel": "wiring", "event": "press", "path": "wire-route"}, wait=6.0)
+    wp = panel("wiring")
+    print("  route:", wp.get("/status/state"), "|", wp.get("/status/message"))
+    routes = json.JSONDecoder().raw_decode(X("route.list", {})[1])[0]["routes"]
+    print("  routes in model:", [(r["name"], len(r["anchors"])) for r in routes])
+    ok &= wp.get("/status/state") == "Routed" and any(r["name"] == "J1–J2" for r in routes)
+    press("wire-3d", {"panel": "wiring", "event": "press", "path": "wire-3d"}, wait=4.0)
+    print("  3D:", panel("wiring").get("/status/state"), "|", panel("wiring").get("/status/message"))
+    ok &= panel("wiring").get("/status/state") == "Wires shown"
+    press("wire-docs", {"panel": "wiring", "event": "press", "path": "wire-docs"}, wait=1.0)
+    print("  docs:", panel("wiring").get("/status/message"))
+    wl = panel("wiring")
+    print("  W1 routed/cut:", wl.get("/wires/0/length"), wl.get("/wires/0/cut"), "| checks:",
+          [v for k, v in wl.items() if k.startswith("/checks/") and k.endswith("/message")][:3])
+    import base64
+    X("select.set", {"items": [{"type": "body", "body": "Plate"}, {"type": "body", "body": "Wall"}]})
+    X("view.fit", {})
+    X("select.set", {"items": []})
+    t, e, imgs = sc.call_tool("screenshot", {"source": "model", "width": 1300, "height": 850})
+    if imgs:
+        (tmp / "wiring.png").write_bytes(base64.b64decode(imgs[0]["data"]))
+    stop_link.set()
     print("Electronics: new board")
     press("elec-outline", {"panel": "electronics", "event": "press", "path": "elec-outline"})
     el = panel("electronics")

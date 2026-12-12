@@ -16,6 +16,7 @@ asks the app to re-show the panels after a job finishes, so results appear witho
 from __future__ import annotations
 
 import json
+import math
 import os
 import platform
 import re
@@ -34,7 +35,7 @@ if str(ROOT) not in sys.path:
 
 from team_agent.blackboard import Blackboard  # noqa: E402
 from team_agent.config import load_config  # noqa: E402
-from workbench import calcs, fea, firmware, kicad, parts, quality, report  # noqa: E402
+from workbench import calcs, fea, firmware, harness, kicad, parts, quality, report  # noqa: E402
 from workbench.common import NO_WINDOW, find_program  # noqa: E402
 
 SIDES = ["x_min", "x_max", "y_min", "y_max", "z_min", "z_max"]
@@ -52,6 +53,16 @@ def log(*a):
         pass
     if sys.stderr:
         print(line, file=sys.stderr, flush=True)
+
+
+def as_json(x):
+    """A command result as JSON: already parsed, or text that starts with JSON (MCP replies add a summary)."""
+    if not isinstance(x, str):
+        return x
+    try:
+        return json.JSONDecoder().raw_decode(x.lstrip())[0]
+    except (json.JSONDecodeError, ValueError):
+        return None
 
 
 def esc(v) -> str:
@@ -187,9 +198,12 @@ class Engine:
         self.s.setdefault("runs", [])
         self.s.setdefault("log", [])
         self.s.setdefault("find", {"q": "", "category": "All"})
+        self.s.setdefault("wire_new", {"from": "J1:1", "to": "J2:1", "signal": "", "awg": "22", "color": "red", "current": 0.5, "voltage": 5.0})
+        self.s.setdefault("conn", {"id": "J1", "series": "JST XH", "label": ""})
         self.status = {"simulate": ("Ready", "Pick a part, set the loads, press Analyse."),
                        "electronics": ("Ready", ""), "firmware": ("Ready", ""),
-                       "parts": ("Ready", "Search, pick a part, then Insert into assembly.")}
+                       "parts": ("Ready", "Search, pick a part, then Insert into assembly."),
+                       "wiring": ("Ready", "Add wires, then select two connector faces in the model and press Route wire.")}
         self.app = AppLink() if app_refresh else None
         self.bodies: list[str] = []
         self.serial = None
@@ -248,6 +262,7 @@ class Engine:
             self.write_project()
             self.write_calculate()
             self.write_parts()
+            self.write_wiring()
 
     def write_simulate(self):
         st = self.status["simulate"]
@@ -261,7 +276,7 @@ class Engine:
         self.pre("sim-run", [("file.export", {"path": "grant:bridge/outbox/sim-run.step", "format": "step", "bodies": [body]})] if body else [])
         run = next((r for r in self.s["runs"] if r["job"] == self.s.get("run")), self.s["runs"][-1] if self.s["runs"] else None)
         self.pre("sim-show", [("file.insert_mesh", {"path": f"grant:bridge/results/{run['job']}.glb",
-                                                    "name": f"FEA {run['part']} {run['vm']} MPa"})] if run and run.get("glb") else [])
+                                                    "name": f"FEA {run['part']} {run['vm']} MPa", "up": "z"})] if run and run.get("glb") else [])
         shown = self.s.get("shown", [])
         self.pre("sim-clear", [("component.delete", {"component": c}) for c in shown])
 
@@ -389,6 +404,9 @@ class Engine:
             if panel == "calculate":
                 self.s["calc_inputs"] = value or ""
                 return
+            if panel == "wiring":
+                self.wiring_set(path, key, value)
+                return
             target = {"simulate": self.s["setup"], "electronics": self.s["board"], "firmware": self.s["fw"], "parts": self.s["find"]}.get(panel)
             if target is not None and key in target:
                 target[key] = value
@@ -396,7 +414,8 @@ class Engine:
         if e == "pick":
             route = {("simulate", "/bodies"): "sim-body", ("simulate", "/runs"): "sim-pick", ("electronics", "/boards"): "elec-pick",
                      ("electronics", "/docs"): "doc-open", ("firmware", "/ports"): "fw-port", ("project", "/projects"): "proj-pick",
-                     ("calculate", "/catalog"): "calc-pick", ("parts", "/results"): "parts-pick"}
+                     ("calculate", "/catalog"): "calc-pick", ("parts", "/results"): "parts-pick",
+                     ("wiring", "/wires"): "wire-pick", ("wiring", "/connectors"): "conn-pick"}
             e = route.get((panel, path.rstrip("/")), "")
             if not e:
                 log("pick from an unknown table", panel, path)
@@ -772,6 +791,211 @@ class Engine:
 
     def on_parts_folder(self, r, row, value):
         open_path(parts.library_dir())
+
+    # ------------------------------------------------------------------ wiring harness
+    def _hroot(self) -> Path:
+        return self.board.root if self.board.name else self.bridge / "scratch"
+
+    def app_run(self, commands: list[dict], timeout: float = 20.0):
+        """Ask the app to run commands on the open design (Mechatronics Studio runs an allowlist of
+        route and placement commands for the engine). None when no app answered."""
+        req = self.bridge / "app" / "requests"
+        rep = self.bridge / "app" / "replies"
+        req.mkdir(parents=True, exist_ok=True)
+        rep.mkdir(parents=True, exist_ok=True)
+        rid = f"r{int(time.time() * 1000)}"
+        tmp = req / f".{rid}.tmp"
+        tmp.write_text(json.dumps({"id": rid, "commands": commands}))
+        os.replace(tmp, req / f"{rid}.json")
+        end = time.time() + timeout
+        while time.time() < end:
+            f = rep / f"{rid}.json"
+            if f.exists():
+                try:
+                    data = json.loads(f.read_text())
+                except json.JSONDecodeError:
+                    time.sleep(0.05)
+                    continue
+                f.unlink(missing_ok=True)
+                return data.get("results", [])
+            time.sleep(0.1)
+        (req / f"{rid}.json").unlink(missing_ok=True)
+        return None
+
+    def wiring_set(self, path, key, value):
+        root = self._hroot()
+        if path.startswith("/new/"):
+            self.s["wire_new"][key] = value
+        elif path.startswith("/conn/"):
+            self.s["conn"][key] = value
+            if key in ("series", "label") and self.s["conn"].get("id"):
+                res = harness.set_connector(root, self.s["conn"]["id"], self.s["conn"]["series"] if key == "series" else None,
+                                            value if key == "label" else None)
+                if not res["ok"]:
+                    self.status["wiring"] = ("Connector not changed", res["error"])
+        elif path.startswith("/settings/"):
+            h = harness.load(root)
+            if key in h["settings"]:
+                h["settings"][key] = value if key == "insulation" else float(value or 0)
+                harness.save(root, h)
+
+    def write_wiring(self):
+        root = self._hroot()
+        h = harness.load(root)
+        st = self.status["wiring"]
+        nw, cn = self.s["wire_new"], self.s["conn"]
+        rows = [("/status/state", st[0]), ("/status/message", st[1])]
+        rows += [(f"/new/{k}", float(v) if k in ("current", "voltage") else str(v)) for k, v in nw.items()]
+        rows += [("/conn/id", cn["id"]), ("/conn/series", cn["series"]), ("/conn/label", cn.get("label", ""))]
+        rows += [(f"/settings/{k}", v if k == "insulation" else float(v)) for k, v in h["settings"].items()]
+        issues = harness.check(root)
+        worst = {}
+        for i in issues:
+            for wid in str(i["wire"]).split(", "):
+                worst.setdefault(wid, i["severity"])
+        s = h["settings"]
+        wl = []
+        for w in h["wires"]:
+            L = w.get("length_mm")
+            wl.append({"id": w["id"], "from": w["from"], "to": w["to"], "signal": w.get("signal", ""), "awg": str(w["awg"]), "color": w["color"],
+                       "current": f"{w.get('current_a', 0):g} A", "length": "" if L is None else f"{L:.0f} mm",
+                       "cut": "" if L is None else f"{L * (1 + s['slack_pct'] / 100) + 2 * s['end_allow_mm']:.0f} mm",
+                       "check": worst.get(w["id"], worst.get(w.get("route", ""), "ok"))})
+        rows += self.rows("/wires", wl, ["from", "to", "signal", "awg", "color", "current", "length", "cut", "check"], "id")
+        rows += self.rows("/connectors", [{"id": k, **v} for k, v in sorted(h["connectors"].items())], ["series", "label", "pins"], "id")
+        rows += self.rows("/checks", issues, ["severity", "wire", "message"])
+        self.panel("wiring", rows)
+        self.pre("wire-route", [("selection.get", {}), ("inspect.measure", {}), ("route.list", {})])
+        self.pre("wire-3d", [("route.list", {})])
+
+    def on_wire_pick(self, r, row, value):
+        self.s["wire"] = row
+
+    def on_conn_pick(self, r, row, value):
+        if row:
+            c = harness.load(self._hroot())["connectors"].get(row, {})
+            self.s["conn"] = {"id": row, "series": c.get("series", "JST XH"), "label": c.get("label", "")}
+
+    def on_wire_add(self, r, row, value):
+        n = self.s["wire_new"]
+        res = harness.add_wire(self._hroot(), n["from"], n["to"], n.get("signal", ""), int(float(n.get("awg") or 22)), n.get("color", "red"),
+                               float(n.get("current") or 0), float(n.get("voltage") or 0))
+        if res["ok"]:
+            w = res["wire"]
+            self.s["wire"] = w["id"]
+            self.status["wiring"] = ("Wire added", f"{w['id']} {w['from']} → {w['to']}. Select two faces in the model, then Route wire.")
+            for k in ("from", "to"):          # next pin
+                c, _, p = n[k].partition(":")
+                if p.isdigit():
+                    n[k] = f"{c}:{int(p) + 1}"
+        else:
+            self.status["wiring"] = ("Not added", res["error"])
+
+    def on_wire_del(self, r, row, value):
+        if self.s.get("wire") and harness.delete_wire(self._hroot(), self.s["wire"])["ok"]:
+            self.status["wiring"] = ("Deleted", f"{self.s['wire']} removed (its route stays in the model until you delete it).")
+            self.s["wire"] = None
+
+    @staticmethod
+    def _pre_result(r, command):
+        for x in r.get("pre") or []:
+            if x.get("command") == command and x.get("ok"):
+                return as_json(x.get("result"))
+        return None
+
+    def on_wire_route(self, r, row, value):
+        root = self._hroot()
+        h = harness.load(root)
+        wid = self.s.get("wire")
+        w = next((x for x in h["wires"] if x["id"] == wid), None)
+        if not w:
+            self.status["wiring"] = ("Pick a wire", "Select the wire to route in the Wires list (wires between the same two connectors route together).")
+            return
+        sel = self._pre_result(r, "selection.get") or {}
+        picks = [i for i in sel.get("items", []) if i.get("point") and i.get("occurrence_path") is not None]
+        if len(picks) < 2:
+            self.status["wiring"] = ("Select the ends", "Click the start face (a connector), Ctrl-click the end face, then Route wire. "
+                                                         "Select more faces in between to route through them.")
+            return
+        ca, cb = w["from"].split(":")[0], w["to"].split(":")[0]
+        group = [x["id"] for x in h["wires"] if {x["from"].split(":")[0], x["to"].split(":")[0]} == {ca, cb}]
+        ins = h["settings"]["insulation"]
+        od = harness.bundle_od([harness.wire_od(x["awg"], ins) for x in h["wires"] if x["id"] in group])
+        need = harness.MIN_BEND_X_OD.get(ins, 6) * od
+        first, last = picks[0], picks[-1]
+        normal = lambda it: (it.get("surface") or {}).get("normal") if (it.get("surface") or {}).get("type") == "plane" else None
+        if len(picks) == 2:
+            meas = self._pre_result(r, "inspect.measure") or {}
+            existing = [x.get("points", []) for n, x in h["routes"].items()]
+            plan = harness.plan_route(first["point"], last["point"], meas.get("bodies", []), normal(first), normal(last),
+                                      h["settings"]["clearance_mm"], h["settings"]["grid_mm"], od, existing, min_radius=need)
+            pts = plan["points"]
+            note = "" if plan["ok"] else plan.get("note", "")
+            pa, pb = first["occurrence_path"], last["occurrence_path"]
+            common = [a for a, b in zip(pa, pb) if a == b] or pa
+            occs = [pa] + [common] * (len(pts) - 2) + [pb]
+        else:
+            pts = [p["point"] for p in picks]
+            occs = [p["occurrence_path"] for p in picks]
+            note = ""
+        radii = harness.corner_radii(pts, need)
+        anchors = []
+        for k, (p, o) in enumerate(zip(pts, occs)):
+            a = {"occurrence": o, "point": [round(v, 4) for v in p]}
+            if 0 < k < len(pts) - 1:
+                a.update({"radius": round(radii[k - 1], 2), "round": True})
+            anchors.append(a)
+        radius_used = min(radii) if radii else 0.0
+        name = f"{ca}–{cb}"
+        res = self.app_run(([{"command": "route.delete", "params": {"route": name}}] if name in h["routes"] else [])
+                           + [{"command": "route.create", "params": {"anchors": anchors, "name": name, "od": round(od, 2)}},
+                              {"command": "route.list", "params": {}}])
+        harness.record_route(root, name, pts, radius_used if len(pts) > 2 else 0.0, group)
+        if res is None:
+            self.status["wiring"] = ("Planned", f"{name}: {harness.polyline_length(pts, radius_used):.0f} mm. Mechatronics Studio lays it "
+                                                "in the model; this SolidCraft has no engine link, so only the length is recorded.")
+            return
+        bad = [x for x in res if not x.get("ok")]
+        if bad and not (len(bad) == 1 and "route.delete" in json.dumps(res[:1])):
+            self.status["wiring"] = ("Route not laid", bad[-1].get("error", "")[-300:])
+            return
+        listed = as_json(res[-1].get("result")) if res and res[-1].get("ok") else None
+        if listed:
+            harness.update_from_route_list(root, listed)
+        L = next((x.get("length_mm") for x in harness.load(root)["wires"] if x["id"] == wid), None)
+        self.status["wiring"] = ("Routed", f"{name}: {len(group)} wire{'s' if len(group) > 1 else ''}, {L:.0f} mm, bundle Ø{od:.1f} mm, "
+                                           f"bend radius {radius_used:.1f} mm. {note}".strip())
+
+    def on_wire_3d(self, r, row, value):
+        root = self._hroot()
+        listed = self._pre_result(r, "route.list")
+        if listed:
+            harness.update_from_route_list(root, listed)
+        h = harness.load(root)
+        out = self.bridge / "results" / "harness.glb"
+        n = harness.tube_glb(h["routes"], h["wires"], out, h["settings"]["insulation"])
+        if not n:
+            self.status["wiring"] = ("Nothing to show", "Route some wires first.")
+            return
+        cmds = [{"command": "component.delete", "params": {"component": c}} for c in self.s.get("wire_meshes", [])]
+        cmds.append({"command": "file.insert_mesh", "params": {"path": str(out), "name": "Harness wires", "up": "z"}})
+        res = self.app_run(cmds)
+        if res is None:
+            self.status["wiring"] = ("Wires made", f"{out} (insert it with Insert › Mesh; this SolidCraft has no engine link).")
+            return
+        last = res[-1] if res else {}
+        if last.get("ok"):
+            got = as_json(last.get("result")) or {}
+            comp = got.get("component_name") if isinstance(got, dict) else None
+            self.s["wire_meshes"] = [comp] if comp else []
+            self.status["wiring"] = ("Wires shown", f"{n} wires/bundles drawn in their colours as component 'Harness wires'.")
+        else:
+            self.status["wiring"] = ("Wires not shown", last.get("error", "")[-300:])
+
+    def on_wire_docs(self, r, row, value):
+        res = harness.documents(self._hroot())
+        open_path(Path(res["folder"]) / "harness.html")
+        self.status["wiring"] = ("Documents written", f"Cut list, BOM, connection diagram and checks in {res['folder']} ({res['issues']} issues).")
 
     # ------------------------------------------------------------------ loop
     def serve(self, interval: float = 0.3):
