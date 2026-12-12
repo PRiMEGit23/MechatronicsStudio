@@ -177,6 +177,15 @@ fn add_agent(app: &mut SolveApp, bundle: &Path) {
     if prefs.agent_default.is_empty() {
         prefs.agent_default = AGENT_ID.into();
     }
+    // The team's projects, the parts library and the engine's folder: the agents may read and
+    // write there (exports, analysis, library parts to insert) without asking for each file.
+    if let Some(root) = home().map(|h| h.join("sc-eng-team")) {
+        let _ = std::fs::create_dir_all(&root);
+        let root = root.to_string_lossy().into_owned();
+        if !prefs.agent_allowed_paths.iter().any(|p| p == &root) {
+            prefs.agent_allowed_paths.push(root);
+        }
+    }
 }
 
 #[cfg(not(target_arch = "wasm32"))]

@@ -27,6 +27,7 @@ def progress(bind): return ("progress", bind)
 def empty(s): return ("empty_state", s)
 
 SIDES = ["x_min", "x_max", "y_min", "y_max", "z_min", "z_max"]
+PART_CATEGORIES = ['All', 'Controller boards', 'Single-board computers', 'Sensors', 'Motor drivers', 'Power and switching', 'Communication and I/O', 'Displays', 'Prototyping', 'Motors', 'Cooling', 'Bearings and mounting', 'Batteries', 'Connectors', 'Passives', 'Audio', 'LEDs', 'ICs and packages', 'Switches and controls', 'KiCad components']
 MATERIALS = ["petg", "pla", "asa", "pa12", "pa-cf", "petg-cf", "pc", "pom", "al6061-t6", "al7075-t6", "steel-1018", "ss304"]
 
 PANELS = [
@@ -34,39 +35,39 @@ PANELS = [
         toolbar(("Analyse", "sim-run"), ("Show stress in model", "sim-show"), ("Remove results", "sim-clear"), ("Refresh", "sync")),
         form("/status", field("state", "Status", "text"), field("message", "Detail", "text")),
         text("Part to analyse — pick one, then set loads and press Analyse."),
-        table("/bodies", [("name", "Body", None), ("volume", "Volume mm³", None)], "single", "sim-body"),
+        table("/bodies", [("name", "Body", None), ("volume", "Volume mm³", None)], "single", "pick"),
         form("/setup",
-             field("material", "Material", "choice", MATERIALS, "sim-set"),
-             field("fixed", "Fixed side", "choice", SIDES, "sim-set"),
-             field("load_side", "Loaded side", "choice", SIDES, "sim-set"),
-             field("fx", "Force X (N)", "number", (), "sim-set"),
-             field("fy", "Force Y (N)", "number", (), "sim-set"),
-             field("fz", "Force Z (N)", "number", (), "sim-set"),
-             field("mesh", "Mesh size", "length", (), "sim-set"),
-             field("sf", "Target safety factor", "number", (), "sim-set")),
+             field("material", "Material", "choice", MATERIALS, "set"),
+             field("fixed", "Fixed side", "choice", SIDES, "set"),
+             field("load_side", "Loaded side", "choice", SIDES, "set"),
+             field("fx", "Force X (N)", "number", (), "set"),
+             field("fy", "Force Y (N)", "number", (), "set"),
+             field("fz", "Force Z (N)", "number", (), "set"),
+             field("mesh", "Mesh size", "length", (), "set"),
+             field("sf", "Target safety factor", "number", (), "set")),
         table("/runs", [("part", "Part", None), ("verdict", "Verdict", None), ("vm", "Peak stress MPa", None),
                         ("sf", "Safety factor", None), ("u", "Max deflection", "length"), ("material", "Material", None)],
-              "single", "sim-pick"),
+              "single", "pick"),
     )),
     ("electronics", "Electronics", ["right", "left", "bottom"], group(
         toolbar(("New board", "elec-outline"), ("Open in KiCad", "elec-open"), ("Check rules", "elec-drc"),
                 ("Fabrication files", "elec-gerbers"), ("Fit board in model", "elec-fit"), ("Refresh", "sync")),
         form("/status", field("state", "Status", "text"), field("message", "Detail", "text")),
-        form("/board", field("file", "New board file", "text", (), "elec-set"), field("width", "Width", "length", (), "elec-set"),
-             field("height", "Height", "length", (), "elec-set"), field("corner", "Corner radius", "length", (), "elec-set")),
-        table("/boards", [("file", "Board", None), ("checked", "Rules check", None)], "single", "elec-pick"),
+        form("/board", field("file", "New board file", "text", (), "set"), field("width", "Width", "length", (), "set"),
+             field("height", "Height", "length", (), "set"), field("corner", "Corner radius", "length", (), "set")),
+        table("/boards", [("file", "Board", None), ("checked", "Rules check", None)], "single", "pick"),
         tabs(("Bill of materials", table("/bom", [("ref", "Ref", None), ("description", "Part", None), ("qty", "Qty", None),
                                                     ("unit_cost", "Unit cost", None), ("supplier", "Supplier", None)])),
-             ("Reports", table("/docs", [("file", "Document", None)], "single", "doc-open"))),
+             ("Reports", table("/docs", [("file", "Document", None)], "single", "pick"))),
     )),
     ("firmware", "Firmware", ["right", "left", "bottom"], group(
         toolbar(("Build", "fw-build"), ("Test", "fw-test"), ("Upload", "fw-upload"), ("Monitor", "fw-monitor"),
                 ("Open code", "fw-open"), ("New project", "fw-new"), ("Refresh", "sync")),
         form("/status", field("state", "Status", "text"), field("message", "Detail", "text")),
-        form("/fw", field("dir", "Project folder", "text", (), "fw-set"), field("env", "Environment", "text", (), "fw-set"),
-             field("port", "Port", "text", (), "fw-set"), field("baud", "Baud", "number", (), "fw-set"),
+        form("/fw", field("dir", "Project folder", "text", (), "set"), field("env", "Environment", "text", (), "set"),
+             field("port", "Port", "text", (), "set"), field("baud", "Baud", "number", (), "set"),
              field("send", "Send line", "text", (), "fw-send")),
-        table("/ports", [("device", "Port", None), ("description", "Device", None)], "single", "fw-port"),
+        table("/ports", [("device", "Port", None), ("description", "Device", None)], "single", "pick"),
         table("/log", [("line", "Output", None)]),
     )),
     ("project", "Project", ["right", "left", "bottom"], tabs(
@@ -75,7 +76,7 @@ PANELS = [
             form("/overview", field("project", "Project", "text"), field("stage", "Stage", "text"), field("spec", "Spec", "text"),
                  field("srr", "SRR", "text"), field("pdr", "PDR", "text"), field("cdr", "CDR", "text"), field("prr", "PRR", "text"),
                  field("coverage", "Designed against", "text"), field("verified", "Verified", "text")),
-            table("/projects", [("name", "Projects", None)], "single", "proj-pick"))),
+            table("/projects", [("name", "Projects", None)], "single", "pick"))),
         ("Requirements", table("/requirements", [("id", "ID", None), ("text", "Requirement", None), ("target", "Target", None),
                                                   ("verification", "Verified by", None), ("vv", "V&V", None)])),
         ("Reviews", table("/findings", [("gate", "Gate", None), ("severity", "Severity", None), ("finding", "Finding", None),
@@ -85,10 +86,19 @@ PANELS = [
         ("Risks", table("/risks", [("id", "ID", None), ("title", "Risk", None), ("level", "Level", None), ("mitigation", "Mitigation", None)])),
         ("Decisions", table("/decisions", [("t", "When", None), ("by", "By", None), ("decision", "Decision", None)])),
     )),
+    ("parts", "Parts library", ["left", "right", "bottom"], group(
+        toolbar(("Insert into assembly", "parts-insert"), ("Find KiCad models", "parts-kicad"), ("Library folder", "parts-folder")),
+        form("/find", field("q", "Search", "text", (), "set"),
+             field("category", "Category", "choice", PART_CATEGORIES, "set")),
+        form("/status", field("state", "Status", "text"), field("message", "Detail", "text")),
+        table("/results", [("name", "Part", None), ("category", "Category", None), ("size", "Size", None)], "single", "pick"),
+        form("/detail", field("name", "Part", "text"), field("size", "Size", "text"), field("mount", "Mounting", "text"),
+             field("source", "Dimensions", "text"), field("desc", "About", "text"), field("family", "Family", "text")),
+    )),
     ("calculate", "Calculate", ["right", "left", "bottom"], group(
         toolbar(("Calculate", "calc-run"), ("Refresh", "sync")),
-        table("/catalog", [("name", "Calculation", None), ("summary", "What it does", None)], "single", "calc-pick"),
-        form("/calc", field("inputs", "Inputs (name=value, …)", "text", (), "calc-set")),
+        table("/catalog", [("name", "Calculation", None), ("summary", "What it does", None)], "single", "pick"),
+        form("/calc", field("inputs", "Inputs (name=value, …)", "text", (), "set")),
         text("Inputs and units for the selected calculation:"),
         table("/inputs", [("name", "Input", None), ("about", "Meaning, unit and default", None)]),
         table("/result", [("name", "Result", None), ("value", "Value", None)]),
@@ -99,8 +109,9 @@ WORKSPACES = [
     {"id": "engineering", "name": "Engineering", "icon": "ws_design", "applies_to": ["part", "assembly"],
      "ribbon": [{"name": "Analyse", "groups": [{"name": "Simulation", "entries": ["sim-run", "sim-show", "sim-clear"]}]},
                 {"name": "Electronics", "groups": [{"name": "Board", "entries": ["elec-outline", "elec-open", "elec-drc", "elec-gerbers", "elec-fit"]}]},
-                {"name": "Firmware", "groups": [{"name": "Code", "entries": ["fw-build", "fw-test", "fw-upload", "fw-monitor", "fw-open"]}]}],
-     "panels": [["right", ["simulate", "electronics", "firmware"]], ["bottom", ["calculate"]]],
+                {"name": "Firmware", "groups": [{"name": "Code", "entries": ["fw-build", "fw-test", "fw-upload", "fw-monitor", "fw-open"]}]},
+                {"name": "Parts", "groups": [{"name": "Library", "entries": ["parts-insert", "parts-kicad", "parts-folder"]}]}],
+     "panels": [["left", ["parts"]], ["right", ["simulate", "electronics", "firmware"]], ["bottom", ["calculate"]]],
      "builtin_panels": ["browser"], "on_enter": "view", "on_exit": None},
     {"id": "program", "name": "Project", "icon": "ws_design", "applies_to": ["part", "assembly"],
      "ribbon": [{"name": "Project", "groups": [{"name": "Records", "entries": ["proj-package", "proj-folder", "sync"]}]}],
@@ -111,7 +122,8 @@ READ_ENTRIES = {"view"}
 LABELS = {"sync": "Refresh", "view": "Show latest", "sim-run": "Analyse", "sim-show": "Show stress in model", "sim-clear": "Remove results",
           "elec-outline": "New board", "elec-open": "Open in KiCad", "elec-drc": "Check rules", "elec-gerbers": "Fabrication files",
           "elec-fit": "Fit board in model", "fw-build": "Build", "fw-test": "Test", "fw-upload": "Upload", "fw-monitor": "Monitor",
-          "fw-open": "Open code", "proj-package": "Design package", "proj-folder": "Open folder"}
+          "fw-open": "Open code", "proj-package": "Design package", "proj-folder": "Open folder",
+          "parts-insert": "Insert part", "parts-kicad": "Find KiCad models", "parts-folder": "Library folder", "pick": "Select", "set": "Change"}
 COMMANDS = ["document.inspect", "file.export", "file.insert_mesh", "file.insert_step", "appearance.assign", "solid.remove", "component.delete", "doc.open"]
 
 

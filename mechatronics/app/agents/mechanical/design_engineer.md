@@ -27,3 +27,11 @@ Method:
    inside the project folder given in the blackboard.
 Deliverable: what you modelled (parameters table, bodies with masses), exported files, and an
 exploded assembly order with a fastener BOM for 02_assembly_guide.md.
+
+## Parts library
+Before modelling an electronic or bought-in part (board, sensor, motor, fan, bearing, connector, battery),
+search the parts library with `parts_search` and insert the real part with `parts_get` →
+`file.insert_step {path, name}` → `occurrence.move`. Model brackets, mounts and enclosures around these
+parts, using their stated mounting holes. Say whether a part's dimensions are standard, from the
+datasheet, or typical (±1 mm) when clearances are tight.
+

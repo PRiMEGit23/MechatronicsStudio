@@ -34,7 +34,7 @@ if str(ROOT) not in sys.path:
 
 from team_agent.blackboard import Blackboard  # noqa: E402
 from team_agent.config import load_config  # noqa: E402
-from workbench import calcs, fea, firmware, kicad, quality, report  # noqa: E402
+from workbench import calcs, fea, firmware, kicad, parts, quality, report  # noqa: E402
 from workbench.common import NO_WINDOW, find_program  # noqa: E402
 
 SIDES = ["x_min", "x_max", "y_min", "y_max", "z_min", "z_max"]
@@ -186,8 +186,10 @@ class Engine:
         self.s.setdefault("fw", {"dir": "firmware", "env": "", "port": "", "baud": 115200, "send": ""})
         self.s.setdefault("runs", [])
         self.s.setdefault("log", [])
+        self.s.setdefault("find", {"q": "", "category": "All"})
         self.status = {"simulate": ("Ready", "Pick a part, set the loads, press Analyse."),
-                       "electronics": ("Ready", ""), "firmware": ("Ready", "")}
+                       "electronics": ("Ready", ""), "firmware": ("Ready", ""),
+                       "parts": ("Ready", "Search, pick a part, then Insert into assembly.")}
         self.app = AppLink() if app_refresh else None
         self.bodies: list[str] = []
         self.serial = None
@@ -245,6 +247,7 @@ class Engine:
             self.write_firmware()
             self.write_project()
             self.write_calculate()
+            self.write_parts()
 
     def write_simulate(self):
         st = self.status["simulate"]
@@ -378,14 +381,26 @@ class Engine:
         if e == "sync":
             self.read_design()
             return
-        if e in ("sim-set", "elec-set", "fw-set", "calc-set"):
+        panel = ev.get("panel", "")
+        legacy_set = {"sim-set": "simulate", "elec-set": "electronics", "fw-set": "firmware", "calc-set": "calculate"}
+        if e == "set" or e in legacy_set:
+            panel = legacy_set.get(e, panel)
             key = path.rstrip("/").split("/")[-1]
-            target = {"sim-set": self.s["setup"], "elec-set": self.s["board"], "fw-set": self.s["fw"], "calc-set": None}[e]
-            if e == "calc-set":
+            if panel == "calculate":
                 self.s["calc_inputs"] = value or ""
-            elif key in target:
+                return
+            target = {"simulate": self.s["setup"], "electronics": self.s["board"], "firmware": self.s["fw"], "parts": self.s["find"]}.get(panel)
+            if target is not None and key in target:
                 target[key] = value
             return
+        if e == "pick":
+            route = {("simulate", "/bodies"): "sim-body", ("simulate", "/runs"): "sim-pick", ("electronics", "/boards"): "elec-pick",
+                     ("electronics", "/docs"): "doc-open", ("firmware", "/ports"): "fw-port", ("project", "/projects"): "proj-pick",
+                     ("calculate", "/catalog"): "calc-pick", ("parts", "/results"): "parts-pick"}
+            e = route.get((panel, path.rstrip("/")), "")
+            if not e:
+                log("pick from an unknown table", panel, path)
+                return
         getattr(self, "on_" + e.replace("-", "_"), lambda *_: log("no handler for", e))(r, row, value)
 
     def read_design(self):
@@ -688,6 +703,75 @@ class Engine:
                 except json.JSONDecodeError:
                     inputs[k.strip()] = v
         self.s["calc_result"] = calcs.run(name, inputs)
+
+    # ------------------------------------------------------------------ parts library
+    def write_parts(self):
+        st = self.status["parts"]
+        f = self.s["find"]
+        rows = [("/status/state", st[0]), ("/status/message", st[1]), ("/find/q", f.get("q") or ""), ("/find/category", f.get("category") or "All")]
+        try:
+            found = parts.search(f.get("q") or "", "" if (f.get("category") or "All") == "All" else f["category"], limit=150)
+        except Exception as ex:
+            found = []
+            rows[1] = ("/status/message", f"Library search failed: {ex}")
+        rows += self.rows("/results", found, ["name", "category", "size"], "id")
+        cur = next((r for r in found if r["id"] == self.s.get("part")), None) or self._part_record(self.s.get("part"))
+        if cur:
+            rows += [("/detail/name", cur["name"]), ("/detail/size", cur.get("size") or "see model"), ("/detail/mount", cur.get("mount") or ""),
+                     ("/detail/source", {"standard": "Set by its standard", "datasheet": "From the maker's drawing",
+                                         "typical": "Typical module size (±1 mm between makers)"}.get(cur.get("source"), cur.get("source", ""))),
+                     ("/detail/desc", cur.get("desc") or ""), ("/detail/family", cur.get("family") or "")]
+        self.panel("parts", rows)
+        ready = self.bridge / "outbox" / "part.step"
+        self.pre("parts-insert", [("file.insert_step", {"path": "grant:bridge/outbox/part.step", "name": cur["name"] if cur else "Part"})]
+                 if cur and ready.exists() else [])
+
+    @staticmethod
+    def _part_record(pid):
+        if not pid:
+            return None
+        if pid.startswith("kicad:"):
+            return next((r for r in parts.kicad_index() if r["id"] == pid), None)
+        p = parts.part(pid)
+        return p.record() if p else None
+
+    def on_parts_pick(self, r, row, value):
+        self.s["part"] = row
+        out = self.bridge / "outbox" / "part.step"
+        out.unlink(missing_ok=True)
+        res = parts.step_for(row) if row else {"ok": False, "error": "nothing selected"}
+        if res.get("ok"):
+            shutil.copyfile(res["path"], out)
+            rec = res.get("record") or {}
+            self.status["parts"] = ("Ready to insert", f"{rec.get('name', row)} — press Insert into assembly.")
+        else:
+            self.status["parts"] = ("Could not build part", res.get("error", "")[-300:])
+
+    def on_parts_insert(self, r, row, value):
+        if not (self.bridge / "outbox" / "part.step").exists():
+            self.status["parts"] = ("Pick a part", "Select a part in the list first.")
+            return
+        rec = self._part_record(self.s.get("part")) or {}
+        self.status["parts"] = ("Inserted", f"{rec.get('name', 'Part')} is in the design at the origin; move it into place.")
+        if self.board.name:   # keep a record of what went into the project
+            used = self.board.root / "docs" / "parts_used.csv"
+            used.parent.mkdir(parents=True, exist_ok=True)
+            new = not used.exists()
+            with used.open("a", encoding="utf-8") as fh:
+                if new:
+                    fh.write("time,part,category,id\n")
+                fh.write(f"{time.strftime('%Y-%m-%d %H:%M')},\"{rec.get('name', '')}\",{rec.get('category', '')},{rec.get('id', '')}\n")
+
+    def on_parts_kicad(self, r, row, value):
+        items = parts.kicad_index(refresh=True)
+        if items:
+            self.status["parts"] = ("KiCad models found", f"{len(items)} KiCad 3D models added to the search (category KiCad components).")
+        else:
+            self.status["parts"] = ("No KiCad models", "Install KiCad from kicad.org (its 3D models are found by themselves), "
+                                                       f"or copy a 3dmodels folder to {parts.library_dir() / 'kicad-3dmodels'}.")
+
+    def on_parts_folder(self, r, row, value):
+        open_path(parts.library_dir())
 
     # ------------------------------------------------------------------ loop
     def serve(self, interval: float = 0.3):

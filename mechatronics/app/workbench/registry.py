@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 from typing import Callable
 
-from . import calcs, cfd, cost, fea, firmware, kicad, materials, quality, report, ros2, spice
+from . import calcs, parts, cfd, cost, fea, firmware, kicad, materials, quality, report, ros2, spice
 from .common import ToolSpec, clip, obj, resolve_in
 
 HERE = Path(__file__).resolve().parent
@@ -101,6 +101,19 @@ def build_workbench_tools(project_root: Callable[[], Path]) -> list[ToolSpec]:
         T("eng_calc", "Run one calculation from eng_calc_catalog: name + inputs object (units are in the input names).",
           obj({"name": S, "inputs": {"type": "object"}}, ["name"]),
           lambda name, inputs=None: calcs.run(name, inputs or {}), "calc", kind="other"),
+        # ---- parts library ----
+        T("parts_search", "Search the electronics/mechatronics parts library (1200+ built-in parametric parts: Arduino, ESP32, "
+          "Raspberry Pi and Pico boards, sensors, displays, motor drivers, power modules, NEMA steppers, servos, DC/BLDC motors, "
+          "fans, bearings, standoffs, batteries, connectors, headers, passives, IC packages, switches; plus KiCad's 3D models "
+          "when KiCad is installed). Returns id, name, size, mounting, and whether dimensions are standard/datasheet/typical.",
+          obj({"query": S, "category": S, "limit": {"type": "integer"}}),
+          lambda query="", category="", limit=25: {"ok": True, "parts": [{k: r.get(k) for k in ("id", "name", "category", "size", "mount", "source", "desc")}
+                                                                       for r in parts.search(query, category, int(limit or 25))]},
+          "library", kind="read"),
+        T("parts_get", "Get a library part as a STEP file to insert into the design: returns its path. Then insert it with the CAD "
+          "tool: call_command file.insert_step {path, name}, and place it with occurrence.move {occurrence, translate}. "
+          "Convention: boards' lower-left corner at the origin, component side up; motors' mounting face at z = 0, shaft up +Z.",
+          obj({"part_id": S}, ["part_id"]), lambda part_id: parts.step_for(part_id), "parts", kind="read"),
         # ---- systems engineering & quality ----
         T("req_add", "Add a requirement (gets an ID like MECH-003). category: system|mechanical|electrical|software|safety|"
           "manufacturing|interface|regulatory|performance|environment; verification: analysis|test|inspection|demonstration. "

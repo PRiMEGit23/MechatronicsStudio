@@ -24,7 +24,7 @@ tmp = Path(tempfile.mkdtemp(prefix="plug_e2e_"))
 bridge, ws = tmp / "bridge", tmp / "projects"
 plugins = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share")) / "solidcraft" / "plugins"
 plugins.mkdir(parents=True, exist_ok=True)
-env = {**os.environ, "SC_TEAM_WORKSPACE": str(ws), "PYTHONPATH": str(ROOT), "HOME": os.environ.get("HOME", "")}
+env = {**os.environ, "SC_PARTS_DIR": str(tmp / "library"), "SC_TEAM_WORKSPACE": str(ws), "PYTHONPATH": str(ROOT), "HOME": os.environ.get("HOME", "")}
 cfgf = tmp / "cfg.json"
 cfgf.write_text(json.dumps({"bridge": str(bridge), "workspace": str(ws)}))
 env["SC_TEAM_CONFIG"] = str(cfgf)
@@ -68,11 +68,11 @@ try:
 
     print("Refresh + pick project")
     press("sync")
-    press("proj-pick", {"panel": "project", "event": "select", "path": "/projects", "row": "desk_arm"})
+    press("pick", {"panel": "project", "event": "select", "path": "/projects", "row": "desk_arm"})
     print("  bodies in panel:", [v for k, v in panel("simulate").items() if k.startswith("/bodies/") and k.endswith("/name")])
     print("Pick body, set load, analyse")
-    press("sim-body", {"panel": "simulate", "event": "select", "path": "/bodies", "row": "Link1"})
-    press("sim-set", {"panel": "simulate", "event": "change", "path": "/setup/fz", "value": {"number": -30}})
+    press("pick", {"panel": "simulate", "event": "select", "path": "/bodies", "row": "Link1"})
+    press("set", {"panel": "simulate", "event": "change", "path": "/setup/fz", "value": {"number": -30}})
     press("sim-run", {"panel": "simulate", "event": "press", "path": "sim-run"}, wait=0.5)
     for _ in range(240):
         st = panel("simulate").get("/status/state")
@@ -91,13 +91,26 @@ try:
     print(f"  design bodies: {len(names)} ({len(bands)} stress bands)")
     ok &= good and len(bands) >= 3
     print("Calculate")
-    press("calc-pick", {"panel": "calculate", "event": "select", "path": "/catalog", "row": "bolt_joint"})
-    press("calc-set", {"panel": "calculate", "event": "change", "path": "/calc/inputs", "value": {"text": "d_mm=8, property_class=8.8"}})
+    press("pick", {"panel": "calculate", "event": "select", "path": "/catalog", "row": "bolt_joint"})
+    press("set", {"panel": "calculate", "event": "change", "path": "/calc/inputs", "value": {"text": "d_mm=8, property_class=8.8"}})
     press("calc-run", {"panel": "calculate", "event": "press", "path": "calc-run"})
     calc = panel("calculate")
     torque = [v for k, v in calc.items() if k.startswith("/result/") and k.endswith("/value")]
     print("  result values:", torque[:6])
     ok &= any(v.startswith("26.") for v in torque)
+    print("Parts library: search, pick, insert")
+    press("set", {"panel": "parts", "event": "change", "path": "/find/q", "value": {"text": "nema 17 48"}})
+    pl = panel("parts")
+    hits = [v for k, v in pl.items() if k.startswith("/results/") and k.endswith("/name")]
+    print("  results:", hits[:3])
+    pid = [v for k, v in pl.items() if k.startswith("/results/") and k.endswith("/id")][0]
+    press("pick", {"panel": "parts", "event": "select", "path": "/results", "row": pid}, wait=2.0)
+    print("  status:", panel("parts").get("/status/state"), "|", panel("parts").get("/detail/size"))
+    before = len(json.loads(X("document.inspect", {})[1]).get("bodies", []))
+    good, t = press("parts-insert", {"panel": "parts", "event": "press", "path": "parts-insert"})
+    after = json.loads(X("document.inspect", {})[1]).get("bodies", [])
+    print(f"  bodies {before} -> {len(after)}; status:", panel("parts").get("/status/state"))
+    ok &= good and len(after) > before and hits[0] == "NEMA 17 stepper 48 mm"
     print("Electronics: new board")
     press("elec-outline", {"panel": "electronics", "event": "press", "path": "elec-outline"})
     el = panel("electronics")

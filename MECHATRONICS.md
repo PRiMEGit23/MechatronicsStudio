@@ -5,6 +5,10 @@ Mechatronics Studio is a CAD program for mechatronics, built from SolidCraft's s
 
 - **Engineering workspace**: panels for stress analysis (Gmsh + CalculiX, results drawn on the
   model), electronics and PCB (KiCad), firmware (PlatformIO) and engineering calculations.
+- **Parts library**: 1,200+ built-in parametric parts (controller boards, single-board computers,
+  sensors, displays, drivers, power, steppers, servos, DC and BLDC motors, fans, bearings,
+  standoffs, batteries, connectors, passives, IC packages, switches), plus every KiCad 3D model when
+  KiCad is installed. Search, pick, and insert it into the assembly. The AI team uses the same library.
 - **Project workspace**: requirements and traceability, design reviews (SRR/PDR/CDR/PRR),
   failure modes (FMEA), risks and decisions.
 - **AI engineering team** in the Assistant panel: a chief engineer, mechanical, electronics and
@@ -18,6 +22,7 @@ All of it ships with the app and is set up the first time it starts.
 | Part | Where | What it does |
 | --- | --- | --- |
 | Engineering and Project workspaces | `mechatronics/app/plugin` (WebAssembly, built by `build.sh`) | the panels and ribbons, sandboxed like any SolidCraft plugin |
+| Parts library | `mechatronics/app/workbench/parts` | part families; each part is built as STEP by solidcraft-cli the first time it is used, then kept in `%USERPROFILE%\sc-eng-team\library` |
 | Engine | `mechatronics/app/team_agent/bridge.py` | runs the analysis, KiCad and PlatformIO jobs and fills the panels |
 | Engineering team | `mechatronics/app/team_agent`, `agents/` | the Assistant's default agent (ACP) |
 | Built-in setup | `crates/ui-egui/src/mechatronics.rs` | installs the workspaces with their folder approved, adds the team, starts and stops the engine, refreshes the panels when a job ends |
