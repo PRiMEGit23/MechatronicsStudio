@@ -20,7 +20,7 @@ use crate::SolveApp;
 use std::collections::BTreeMap;
 
 /// The registry key of the mandatory values, under either hive.
-pub const KEY: &str = r"Software\Policies\SolidCraft";
+pub const KEY: &str = r"Software\Policies\Mechatronics Studio";
 
 /// The subkey of [`KEY`] with the recommended values.
 pub const RECOMMENDED: &str = "Recommended";

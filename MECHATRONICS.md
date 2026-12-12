@@ -41,6 +41,13 @@ Push to `main` or run **Actions → Mechatronics Studio (Windows) → Run workfl
 `Mechatronics-Studio-Setup-<version>.exe`, is attached to the run. A `v*` tag also publishes it as
 a release. SolidCraft's own workflows are kept, switched off, in `.github/workflows-upstream`.
 
+## Own name, own data, no calls home
+
+The app's name is Mechatronics Studio in every language and message. Settings and data live in
+`%LOCALAPPDATA%\MechatronicsStudio`. It sends no usage statistics and no problem reports, does not
+check for SolidCraft updates, and does not add itself to other AI apps unless the user turns that on.
+File-format markers (STEP exporter name, clipboard tags) stay as they are so files keep working.
+
 ## Name and icon
 
 The SolidCraft name, logo and app icon are covered by SolidCraft's brand licence

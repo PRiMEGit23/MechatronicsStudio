@@ -1334,7 +1334,7 @@ fn services(cc: &eframe::CreationContext<'_>, folder: &DialogFolder) -> Services
         agent_http: Some(std::sync::Arc::new(agent_http)),
         agent_http_stream: Some(std::sync::Arc::new(agent_http_stream)),
         secrets: Some(std::sync::Arc::new(Keychain("SolidCraft agent chat"))),
-        tickets_http: Some(std::sync::Arc::new(tickets_http)),
+        tickets_http: None, // Mechatronics Studio sends no problem reports to SolidCraft's ticket server
         #[cfg(feature = "usage-stats")]
         usage_http: Some(std::sync::Arc::new(usage_http)),
         ticket_secrets: Some(std::sync::Arc::new(Keychain("SolidCraft tickets"))),
@@ -1395,7 +1395,7 @@ fn workshop_get(url: &str) -> Result<solidcraft_ui_egui::workshop::Signed, Strin
         .http_status_as_error(false)
         .timeout_global(Some(Duration::from_secs(30)))
         .timeout_connect(Some(Duration::from_secs(10)))
-        .user_agent("SolidCraft")
+        .user_agent("MechatronicsStudio")
         .max_redirects(0)
         .build()
         .into();
@@ -1424,7 +1424,7 @@ fn agent_http_response(r: &solidcraft_ui_egui::agent_chat::backend::HttpRequest)
         .http_status_as_error(false)
         .timeout_global(Some(Duration::from_secs(r.timeout_s.clamp(1, 3600))))
         .timeout_connect(Some(Duration::from_secs(10)))
-        .user_agent("SolidCraft")
+        .user_agent("MechatronicsStudio")
         .max_redirects(0)
         .build()
         .into();
@@ -1566,6 +1566,7 @@ fn unavailable_linux_keyring_names_the_recovery_step() {
 /// HTTP to the ticket server for problem reports (docs/problem-reports.md): on a worker thread, HTTPS
 /// only (a local test server aside), no redirects (the token must not follow one), at most 16 MB
 /// back. The answer comes on `done`.
+#[allow(dead_code)] // kept for upstream merges; Mechatronics Studio sends no reports
 fn tickets_http(r: solidcraft_ui_egui::agent_chat::backend::HttpRequest, done: std::sync::mpsc::Sender<solidcraft_ui_egui::tickets::Reply>) {
     let spawned = std::thread::Builder::new().name("tickets-http".into()).spawn(move || {
         // HTTPS, or plain HTTP to this computer (a test server): the host compared exactly.
@@ -1654,7 +1655,7 @@ impl solidcraft_ui_egui::agent_chat::backend::Secrets for Keychain {
 /// The per-user settings folder: eframe's storage (`app.ron`) and the anti-aliasing preference.
 fn settings_dir() -> Result<Option<std::path::PathBuf>, String> {
     let selected = std::env::var_os("SOLIDCRAFT_SETTINGS_DIR");
-    startup::settings_directory(selected.as_deref(), eframe::storage_dir("SolidCraft"))
+    startup::settings_directory(selected.as_deref(), eframe::storage_dir("MechatronicsStudio"))
 }
 
 /// The anti-aliasing preference, kept next to eframe's storage (it is needed before the
@@ -2712,7 +2713,7 @@ fn main() -> eframe::Result {
     let result = if own_runner {
         own_runner::run(options, make, own_x11, &own_wake)
     } else {
-        eframe::run_native("SolidCraft", options, Box::new(move |cc| make(cc, None).map(|app| Box::new(app) as Box<dyn eframe::App>)))
+        eframe::run_native("Mechatronics Studio", options, Box::new(move |cc| make(cc, None).map(|app| Box::new(app) as Box<dyn eframe::App>)))
     };
     control_server::remove_token_file();
     single_instance::stop();

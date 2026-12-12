@@ -244,7 +244,8 @@ pub fn env_off(get: impl Fn(&str) -> Option<String>) -> bool {
 
 /// Why usage statistics are off, or None when they are on.
 pub fn off(app: &SolveApp) -> Option<Off> {
-    if !crate::policy::usage_statistics_allowed(app) {
+    // Mechatronics Studio collects no usage statistics.
+    if true || !crate::policy::usage_statistics_allowed(app) {
         Some(Off::Policy)
     } else if app.usage.env_off {
         Some(Off::Environment)

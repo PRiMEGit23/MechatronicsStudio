@@ -442,7 +442,9 @@ impl InstallKind {
     /// Release builds check; development builds, the browser app and the Flatpak (no network
     /// permission; Flatpak updates it) don't.
     pub fn checks(&self) -> bool {
-        !matches!(self, InstallKind::Dev | InstallKind::Web | InstallKind::Flatpak(_))
+        // Mechatronics Studio does not look for SolidCraft releases.
+        let _ = self;
+        false
     }
 
     /// The command that updates a package-managed installation, if there is one.
