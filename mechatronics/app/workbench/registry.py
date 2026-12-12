@@ -1,0 +1,203 @@
+"""Workbench tool registry: every engineering tool the team can call, grouped for per-agent access.
+
+Paths given by agents are relative to the active project folder (absolute paths must lie inside it).
+"""
+from __future__ import annotations
+
+import json
+import shlex
+import subprocess
+import sys
+from pathlib import Path
+from typing import Callable
+
+from . import calcs, cfd, cost, fea, firmware, kicad, materials, quality, report, ros2, spice
+from .common import ToolSpec, clip, obj, resolve_in
+
+HERE = Path(__file__).resolve().parent
+LIBRARY = HERE.parent / "hardware_library"
+
+S = {"type": "string"}
+N = {"type": "number"}
+B = {"type": "boolean"}
+I = {"type": "integer"}
+SEL = {"description": "'x_min'|'x_max'|'y_min'|'y_max'|'z_min'|'z_max' or [xmin,ymin,zmin,xmax,ymax,zmax] mm",
+       "anyOf": [{"type": "string"}, {"type": "array", "items": N, "minItems": 6, "maxItems": 6}]}
+VEC3 = {"type": "array", "items": N, "minItems": 3, "maxItems": 3}
+
+
+def build_workbench_tools(project_root: Callable[[], Path]) -> list[ToolSpec]:
+    def P(rel: str) -> str:
+        return str(resolve_in(project_root(), rel))
+
+    def systems_calc(args: str) -> dict:
+        import contextlib
+        import io as _io
+        from . import systems_calc as sc
+        argv = shlex.split(args)
+        if "--json" not in argv and "-h" not in argv and "--help" not in argv:
+            argv.append("--json")
+        buf = _io.StringIO()
+        try:
+            with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+                sc.main(argv)
+        except SystemExit:
+            pass
+        out = buf.getvalue().strip()
+        try:
+            return json.loads(out)
+        except json.JSONDecodeError:
+            return {"ok": False, "output": clip(out)}
+
+    def library_list() -> dict:
+        return {"sheets": sorted(f.name for f in LIBRARY.glob("*.md"))}
+
+    def library_read(name: str) -> dict:
+        f = LIBRARY / Path(name).name
+        return {"text": clip(f.read_text(encoding="utf-8"), 20000)} if f.exists() else \
+            {"ok": False, "error": f"no sheet '{name}'", **library_list()}
+
+    def run_python(code: str, timeout_s: int = 120) -> dict:
+        wd = project_root() / "analysis"
+        wd.mkdir(parents=True, exist_ok=True)
+        py = sys.executable if not getattr(sys, "frozen", False) else (
+            __import__("workbench.common", fromlist=["find_program"]).find_program("python", "py", env_var="SC_PYTHON"))
+        if not py:
+            return {"ok": False, "error": "No Python found for analysis scripts. Install Python 3 (python.org) or set SC_PYTHON."}
+        try:
+            from .common import NO_WINDOW
+            p = subprocess.run([py, "-c", code], cwd=wd, capture_output=True, text=True,
+                               timeout=max(1, min(timeout_s, 900)), **NO_WINDOW)
+        except subprocess.TimeoutExpired:
+            return {"ok": False, "error": f"timeout {timeout_s}s"}
+        return {"ok": p.returncode == 0, "stdout": clip(p.stdout), "stderr": clip(p.stderr, 4000), "cwd": str(wd)}
+
+    T = ToolSpec
+    return [
+        # ---- calculations / data ----
+        T("systems_calc", "Mechatronics calculator. args = CLI string, e.g. 'arm-torque --links 0.16,0.14 "
+          "--link-masses 0.18,0.14 --payload 0.3 --base-yaw'. Subcommands: arm-torque, gear, beam, power, "
+          "awg, trace, pcb-score. Pass 'gear --help' to see flags.", obj({"args": S}, ["args"]),
+          systems_calc, "calc", kind="other"),
+        T("material_get", "Full property card for one material (E, yield, density, service temp, notes).",
+          obj({"name": S}, ["name"]), materials.material_get, "materials", kind="read"),
+        T("material_list", "List materials; category: polymer-printed|polymer-machined|metal|composite|elastomer-printed.",
+          obj({"category": S, "printable_only": B}), materials.material_list, "materials", kind="read"),
+        T("material_compare", "Rank materials by criterion: specific_stiffness|specific_strength|E_MPa|yield_MPa|cost_rel.",
+          obj({"names": {"type": "array", "items": S}, "criterion": S}, ["names"]),
+          materials.material_compare, "materials", kind="read"),
+        T("library_list", "List hardware reference sheets (MCUs/SBCs, actuators, sensors/drivers/connectors, PCB DFM).",
+          obj({}), library_list, "library", kind="read"),
+        T("library_read", "Read one hardware reference sheet by file name.", obj({"name": S}, ["name"]),
+          library_read, "library", kind="read"),
+        T("run_python", "Run a Python snippet in <project>/analysis (numpy/scipy if installed). For FK/IK "
+          "verification, plots (save PNG), CSV generation. Print results.",
+          obj({"code": S, "timeout_s": I}, ["code"]), run_python, "python", needs_approval=True),
+        # ---- engineering calculation library ----
+        T("eng_calc_catalog", "List the engineering calculation library (bolts, bearings, shafts, gears, belts, springs, "
+          "fatigue, buckling, vibration, ISO 286 fits, ISO 2768, tolerance stack-up, inertia, divider, RC, buck, MOSFET, "
+          "I2C, CAN, NTC, battery, stepper speed, resolution, heatsink, enclosure, motor heating). domain: mech|fits|elec|thermal.",
+          obj({"domain": S}), lambda domain="": calcs.catalog(domain), "calc", kind="read"),
+        T("eng_calc", "Run one calculation from eng_calc_catalog: name + inputs object (units are in the input names).",
+          obj({"name": S, "inputs": {"type": "object"}}, ["name"]),
+          lambda name, inputs=None: calcs.run(name, inputs or {}), "calc", kind="other"),
+        # ---- systems engineering & quality ----
+        T("req_add", "Add a requirement (gets an ID like MECH-003). category: system|mechanical|electrical|software|safety|"
+          "manufacturing|interface|regulatory|performance|environment; verification: analysis|test|inspection|demonstration. "
+          "Make it measurable: put the number in target (e.g. '>= 0.3 kg at 370 mm').",
+          obj({"text": S, "category": S, "verification": S, "priority": S, "source": S, "rationale": S, "parent": S, "target": S},
+              ["text", "category", "verification"]),
+          lambda **k: quality.req_add(project_root(), **k), "quality", kind="edit"),
+        T("req_update", "Update a requirement's text/target/priority/status/verification.",
+          obj({"req_id": S, "text": S, "target": S, "priority": S, "status": S, "verification": S}, ["req_id"]),
+          lambda req_id, **k: quality.req_update(project_root(), req_id, **k), "quality", kind="edit"),
+        T("req_list", "List requirements (optionally one category).", obj({"category": S}),
+          lambda category="": quality.req_list(project_root(), category), "quality", kind="read"),
+        T("trace_link", "Link a requirement to where it is designed (kind=design, artifact e.g. 'CAD Link1', "
+          "'03_electronics_bom.md#PSU') or how it is verified (kind=verification, artifact e.g. 'fea_static Link1'), "
+          "status planned|pass|fail|waived, with evidence. Returns coverage.",
+          obj({"req_id": S, "artifact": S, "kind": S, "status": S, "evidence": S}, ["req_id", "artifact"]),
+          lambda req_id, artifact, **k: quality.trace_link(project_root(), req_id, artifact, **k), "quality", kind="edit"),
+        T("trace_matrix", "Rebuild TRACEABILITY.md and return design/verification coverage and gaps.", obj({}),
+          lambda: quality.trace_matrix(project_root()), "quality", kind="read"),
+        T("fmea_add", "Add a DFMEA line (S, O, D 1-10). Returns RPN and action priority ranking.",
+          obj({"item": S, "function": S, "failure_mode": S, "effect": S, "severity": I, "cause": S, "occurrence": I,
+               "controls": S, "detection": I, "action": S, "owner": S},
+              ["item", "failure_mode", "effect", "severity", "cause", "occurrence", "controls", "detection"]),
+          lambda **k: quality.fmea_add(project_root(), **k), "quality", kind="edit"),
+        T("fmea_report", "Rebuild FMEA.md; list high-priority items and those without actions.", obj({}),
+          lambda: quality.fmea_report(project_root()), "quality", kind="read"),
+        T("risk_add", "Add a project risk (likelihood, impact 1-5) with mitigation and trigger.",
+          obj({"title": S, "category": S, "likelihood": I, "impact": I, "mitigation": S, "owner": S, "trigger": S},
+              ["title", "category", "likelihood", "impact", "mitigation"]),
+          lambda **k: quality.risk_add(project_root(), **k), "quality", kind="edit"),
+        T("trade_study", "Weighted decision matrix with ±20 % weight sensitivity. criteria [{name, weight}], "
+          "scores {option: [1-10 per criterion]}. Writes trade_studies/<title>.md.",
+          obj({"title": S, "options": {"type": "array", "items": S}, "criteria": {"type": "array", "items": {"type": "object"}},
+               "scores": {"type": "object"}}, ["title", "options", "criteria", "scores"]),
+          lambda **k: quality.trade_study(project_root(), **k), "quality", kind="edit"),
+        T("bom_rollup", "Cost roll-up of a BOM CSV (ref,description,part_number,qty,unit_cost,currency,supplier,category). "
+          "Give csv text or a project path. Writes BOM_COST.md.",
+          obj({"bom_csv": S, "path": S, "build_qty": I, "usd_inr": N}),
+          lambda **k: cost.bom_rollup(project_root(), **k), "cost", kind="edit"),
+        T("design_package", "Compile spec, requirements, traceability, stage reports, reviews, FMEA, risks, BOM cost, "
+          "trade studies and decisions into docs/Design_Package.html.", obj({"title": S}),
+          lambda title="": report.design_package(project_root(), title), "docs", kind="edit"),
+        # ---- FEA / CFD ----
+        T("fea_static", "Linear static FEA (Gmsh C3D10 + CalculiX) of a STEP exported from SolidCraft. "
+          "fixed/load_region pick nodes by bounding-box side or box. force_n is the TOTAL force [Fx,Fy,Fz] N. "
+          "Returns max von Mises MPa, max displacement mm, safety factor vs yield.",
+          obj({"step_path": S, "material": S, "fixed": SEL, "load_region": SEL, "force_n": VEC3,
+               "gravity_g": VEC3, "mesh_size_mm": N, "max_deflection_mm": N, "safety_factor_target": N},
+              ["step_path", "material", "fixed"]),
+          lambda step_path, **k: fea.fea_static(P(step_path), **k), "fea", needs_approval=True),
+        T("fea_convergence", "Re-run fea_static at decreasing mesh sizes to confirm results converge.",
+          obj({"step_path": S, "material": S, "fixed": SEL, "load_region": SEL, "force_n": VEC3,
+               "sizes_mm": {"type": "array", "items": N}}, ["step_path", "material", "fixed", "load_region", "force_n"]),
+          lambda step_path, **k: fea.fea_convergence(P(step_path), **k), "fea", needs_approval=True),
+        T("cfd_case", "OpenFOAM simpleFoam case around an STL exported from SolidCraft (experimental). "
+          "bbox_mm from SolidCraft measure. Runs if OpenFOAM is installed, else writes the case.",
+          obj({"stl_path": S, "case_dir": S, "velocity_m_s": N, "bbox_mm": {"type": "array", "items": N},
+               "cell_size_mm": N, "refine_level": I, "iterations": I, "run_solver": B},
+              ["stl_path", "case_dir", "bbox_mm"]),
+          lambda stl_path, case_dir, **k: cfd.cfd_case(P(stl_path), P(case_dir), **k), "cfd", needs_approval=True),
+        # ---- electronics ----
+        T("spice_run", "Run a SPICE netlist in ngspice. Put results in .meas lines (parsed into measurements); "
+          ".meas works with .tran/.ac/.dc (for a DC operating point use a one-point .dc sweep).",
+          obj({"netlist": S, "name": S}, ["netlist"]),
+          lambda netlist, name="circuit": spice.spice_run(netlist, name, P("sim")), "spice", needs_approval=True),
+        T("kicad_board_outline", "Create a KiCad board (.kicad_pcb) with a rounded-rectangle outline and M3 "
+          "mounting holes, sized from the SolidCraft enclosure. holes [[x,y],...] mm from lower-left.",
+          obj({"path": S, "width_mm": N, "height_mm": N, "corner_radius_mm": N,
+               "holes": {"type": "array", "items": {"type": "array", "items": N}}, "thickness_mm": N, "title": S},
+              ["path", "width_mm", "height_mm"]),
+          lambda path, **k: kicad.kicad_board_outline(P(path), **k), "kicad", kind="edit"),
+        T("kicad_erc", "KiCad electrical rules check of a .kicad_sch.", obj({"schematic": S}, ["schematic"]),
+          lambda schematic: kicad.kicad_erc(P(schematic)), "kicad", needs_approval=True),
+        T("kicad_drc", "KiCad design rules check of a .kicad_pcb.", obj({"board": S}, ["board"]),
+          lambda board: kicad.kicad_drc(P(board)), "kicad", needs_approval=True),
+        T("kicad_export", "Export from KiCad: what = netlist|bom (schematic) or gerbers|drill|step|pos|svg (board).",
+          obj({"source": S, "what": S, "output": S}, ["source", "what"]),
+          lambda source, what, output="": kicad.kicad_export(P(source), what, P(output) if output else ""),
+          "kicad", needs_approval=True),
+        T("netlist_check", "Lint a netlist CSV (columns net,ref,pin,...) for single-pin nets and pin conflicts.",
+          obj({"csv_text": S}, ["csv_text"]), kicad.netlist_csv_check, "kicad", kind="read"),
+        # ---- firmware / ROS 2 ----
+        T("pio_new", "Create a PlatformIO firmware project. target: esp32-s3|esp32|rp2040|stm32g431|stm32f446|teensy41.",
+          obj({"project_dir": S, "target": S, "libs": {"type": "array", "items": S}}, ["project_dir"]),
+          lambda project_dir, **k: firmware.pio_new(P(project_dir), **k), "firmware", kind="edit"),
+        T("pio_build", "Compile a PlatformIO project (optionally one env).", obj({"project_dir": S, "env": S}, ["project_dir"]),
+          lambda project_dir, env="": firmware.pio_build(P(project_dir), env), "firmware", needs_approval=True),
+        T("pio_test", "Run PlatformIO unit tests (default env 'native' on the PC).", obj({"project_dir": S, "env": S}, ["project_dir"]),
+          lambda project_dir, env="native": firmware.pio_test(P(project_dir), env), "firmware", needs_approval=True),
+        T("pio_check", "Static analysis (cppcheck) of a PlatformIO project.", obj({"project_dir": S, "env": S}, ["project_dir"]),
+          lambda project_dir, env="": firmware.pio_check(P(project_dir), env), "firmware", needs_approval=True),
+        T("pio_upload", "Flash firmware to a connected board (hardware action).",
+          obj({"project_dir": S, "env": S, "port": S}, ["project_dir", "env"]),
+          lambda project_dir, env, port="": firmware.pio_upload(P(project_dir), env, port), "firmware",
+          needs_approval=True),
+        T("urdf_check", "Check a URDF exported from SolidCraft: tree, inertials, joint limits, mesh files.",
+          obj({"urdf_path": S}, ["urdf_path"]), lambda urdf_path: ros2.urdf_check(P(urdf_path)), "ros2", kind="read"),
+        T("colcon_build", "Build a ROS 2 workspace with colcon.", obj({"workspace": S, "packages": {"type": "array", "items": S}}, ["workspace"]),
+          lambda workspace, packages=None: ros2.colcon_build(P(workspace), packages), "ros2", needs_approval=True),
+    ]

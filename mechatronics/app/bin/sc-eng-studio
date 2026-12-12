@@ -1,0 +1,3 @@
+#!/usr/bin/env sh
+# One click: start the local model if needed, then open SolidCraft with the engineering team ready.
+exec "$(cd "$(dirname "$0")" && pwd)/sc-eng-team" studio "$@"

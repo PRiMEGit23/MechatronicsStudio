@@ -1,0 +1,172 @@
+"""Electrical / electronics calculations."""
+from __future__ import annotations
+
+import math
+
+from . import calc, r
+
+E24 = [1.0, 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 2.0, 2.2, 2.4, 2.7, 3.0, 3.3, 3.6, 3.9, 4.3, 4.7, 5.1, 5.6, 6.2, 6.8, 7.5, 8.2, 9.1]
+E96 = [round(10 ** (i / 96), 2) for i in range(96)]
+
+
+def _series(name):
+    base = E24 if name.upper() == "E24" else E96
+    return [b * 10 ** k for k in range(0, 7) for b in base]
+
+
+@calc("elec", "Voltage divider: output, current, and the best standard resistor pair for a target ratio.",
+      vin_V="input voltage", vout_target_V="desired output", r_total_kohm="approximate R1+R2 to aim for",
+      series="E24|E96", r1_ohm="top resistor (to analyse an existing divider)", r2_ohm="bottom resistor")
+def voltage_divider(vin_V: float, vout_target_V: float | None = None, r_total_kohm: float = 100.0, series: str = "E24",
+                    r1_ohm: float | None = None, r2_ohm: float | None = None):
+    if r1_ohm and r2_ohm:
+        vo = vin_V * r2_ohm / (r1_ohm + r2_ohm)
+        return {"vout_V": r(vo), "current_uA": r(vin_V / (r1_ohm + r2_ohm) * 1e6),
+                "thevenin_ohm": r(r1_ohm * r2_ohm / (r1_ohm + r2_ohm)), "formula": "Vo=Vin*R2/(R1+R2)"}
+    if vout_target_V is None:
+        raise ValueError("give vout_target_V or r1_ohm and r2_ohm")
+    best = None
+    vals = [v for v in _series(series) if 100 <= v <= 10e6]
+    target = r_total_kohm * 1000
+    for r2 in vals:
+        r1_ideal = r2 * (vin_V / vout_target_V - 1)
+        r1 = min(vals, key=lambda v: abs(v - r1_ideal))
+        vo = vin_V * r2 / (r1 + r2)
+        score = abs(vo - vout_target_V) / vout_target_V + 0.02 * abs(math.log((r1 + r2) / target))
+        if best is None or score < best[0]:
+            best = (score, r1, r2, vo)
+    _, r1, r2, vo = best
+    return {"r1_ohm": r1, "r2_ohm": r2, "vout_V": r(vo), "error_pct": r(100 * (vo - vout_target_V) / vout_target_V),
+            "current_uA": r(vin_V / (r1 + r2) * 1e6), "formula": "Vo=Vin*R2/(R1+R2)",
+            "assumptions": ["load impedance >> Thevenin resistance (add a buffer or a cap for ADCs)"]}
+
+
+@calc("elec", "First-order RC low-pass: cutoff, or the R for a target cutoff; time constant.",
+      r_ohm="resistance", c_uF="capacitance", fc_Hz="target cutoff (gives R when r_ohm omitted)")
+def rc_filter(c_uF: float, r_ohm: float | None = None, fc_Hz: float | None = None):
+    C = c_uF * 1e-6
+    if r_ohm is None:
+        if not fc_Hz:
+            raise ValueError("give r_ohm or fc_Hz")
+        r_ohm = 1 / (2 * math.pi * fc_Hz * C)
+    fc = 1 / (2 * math.pi * r_ohm * C)
+    return {"r_ohm": r(r_ohm), "fc_Hz": r(fc), "tau_ms": r(r_ohm * C * 1000), "settle_5tau_ms": r(5 * r_ohm * C * 1000),
+            "formula": "fc=1/(2 pi R C)"}
+
+
+@calc("elec", "Synchronous buck converter: duty, inductor, output capacitor, input ripple current.",
+      vin_max_V="max input", vin_min_V="min input", vout_V="output", iout_A="load current",
+      fsw_kHz="switching frequency", ripple_ratio="inductor ripple / Iout (0.2-0.4)", vripple_mV="allowed output ripple",
+      esr_mohm="output capacitor ESR")
+def buck_design(vin_max_V: float, vout_V: float, iout_A: float, fsw_kHz: float = 500, ripple_ratio: float = 0.3,
+                vripple_mV: float = 20, vin_min_V: float | None = None, esr_mohm: float = 10):
+    f = fsw_kHz * 1e3
+    D = vout_V / vin_max_V
+    dI = ripple_ratio * iout_A
+    L = (vin_max_V - vout_V) * D / (f * dI)
+    C = dI / (8 * f * (vripple_mV / 1000 - dI * esr_mohm / 1000)) if vripple_mV / 1000 > dI * esr_mohm / 1000 else float("inf")
+    Dmin = vout_V / (vin_min_V or vin_max_V)
+    return {"duty_at_vin_max": r(D), "duty_at_vin_min": r(Dmin), "inductor_uH": r(L * 1e6),
+            "inductor_peak_A": r(iout_A + dI / 2), "inductor_sat_min_A": r(1.3 * (iout_A + dI / 2)),
+            "cout_min_uF": r(C * 1e6) if C != float("inf") else "ESR too high for ripple target",
+            "cin_rms_A": r(iout_A * math.sqrt(Dmin * (1 - Dmin))),
+            "formula": "L=(Vin-Vo)D/(f dI); C=dI/(8 f (dV-dI*ESR)); Icin_rms=Io*sqrt(D(1-D))",
+            "assumptions": ["CCM; use the regulator datasheet's compensation and layout guidance"]}
+
+
+@calc("elec", "MOSFET losses and junction temperature (conduction + switching + gate drive).",
+      rds_on_mohm="Rds(on) at hot temperature", i_rms_A="RMS drain current", vds_V="switched voltage",
+      i_sw_A="current at switching", fsw_kHz="switching frequency (0 for static switch)",
+      t_rise_ns="rise time", t_fall_ns="fall time", qg_nC="total gate charge", vgs_V="gate drive voltage",
+      rth_ja_C_W="junction-ambient thermal resistance", ambient_C="ambient")
+def mosfet_loss(rds_on_mohm: float, i_rms_A: float, vds_V: float = 0.0, i_sw_A: float = 0.0, fsw_kHz: float = 0.0,
+                t_rise_ns: float = 20, t_fall_ns: float = 20, qg_nC: float = 20, vgs_V: float = 10,
+                rth_ja_C_W: float = 40, ambient_C: float = 35):
+    f = fsw_kHz * 1e3
+    Pc = i_rms_A ** 2 * rds_on_mohm / 1000
+    Ps = 0.5 * vds_V * i_sw_A * (t_rise_ns + t_fall_ns) * 1e-9 * f
+    Pg = qg_nC * 1e-9 * vgs_V * f
+    Tj = ambient_C + (Pc + Ps) * rth_ja_C_W
+    return {"conduction_W": r(Pc), "switching_W": r(Ps), "gate_drive_W": r(Pg), "total_W": r(Pc + Ps),
+            "Tj_C": r(Tj), "ok": Tj < 125, "formula": "Pc=I^2 Rds; Ps=0.5 V I (tr+tf) f; Tj=Ta+P*Rth"}
+
+
+@calc("elec", "I2C pull-up resistor range for bus capacitance and speed.",
+      vcc_V="bus voltage", bus_capacitance_pF="total bus capacitance", mode="standard|fast|fast-plus")
+def i2c_pullup(vcc_V: float = 3.3, bus_capacitance_pF: float = 100, mode: str = "fast"):
+    tr = {"standard": 1000e-9, "fast": 300e-9, "fast-plus": 120e-9}[mode]
+    iol = 0.020 if mode == "fast-plus" else 0.003
+    rmin = (vcc_V - 0.4) / iol
+    rmax = tr / (0.8473 * bus_capacitance_pF * 1e-12)
+    pick = min((v for v in _series("E24") if rmin <= v <= rmax), default=None, key=lambda v: abs(v - (rmin * rmax) ** 0.5))
+    return {"r_min_ohm": r(rmin), "r_max_ohm": r(rmax), "suggested_ohm": pick, "feasible": rmin <= rmax,
+            "formula": "Rmin=(Vcc-VOL)/IOL; Rmax=tr/(0.8473 Cb) (NXP UM10204)"}
+
+
+@calc("elec", "CAN bus: max length for bit rate, termination and stub guidance.",
+      bitrate_kbps="bit rate", length_m="planned trunk length")
+def can_bus(bitrate_kbps: float = 500, length_m: float | None = None):
+    table = [(1000, 40), (500, 100), (250, 250), (125, 500), (50, 1000)]
+    maxlen = next((l for br, l in table if bitrate_kbps >= br), 1000)
+    res = {"max_trunk_m_typical": maxlen, "termination": "120 ohm at both physical ends (60 ohm measured between H and L)",
+           "max_stub_m": 0.3 if bitrate_kbps >= 500 else 1.0,
+           "formula": "propagation-delay rule of thumb (~5 ns/m, sample point 75-87.5 %)"}
+    if length_m is not None:
+        res["ok"] = length_m <= maxlen
+    return res
+
+
+@calc("elec", "NTC thermistor temperature from resistance (Beta model) and divider ADC reading.",
+      r_ohm="measured resistance", r25_ohm="resistance at 25 C", beta="Beta (K)")
+def ntc_temperature(r_ohm: float, r25_ohm: float = 10000, beta: float = 3950):
+    T = 1 / (1 / 298.15 + math.log(r_ohm / r25_ohm) / beta) - 273.15
+    return {"temperature_C": r(T), "formula": "1/T=1/T25+ln(R/R25)/B"}
+
+
+@calc("elec", "Battery pack from cells: voltage, energy, current capability, runtime.",
+      cells_series="S", cells_parallel="P", cell_nominal_V="3.6-3.7 Li-ion, 3.2 LiFePO4",
+      cell_capacity_Ah="cell capacity", cell_max_A="continuous discharge per cell",
+      cell_ir_mohm="cell internal resistance", load_W="average load", load_peak_A="peak current",
+      dod="usable depth of discharge")
+def battery_pack(cells_series: int, cells_parallel: int, cell_capacity_Ah: float, cell_nominal_V: float = 3.6,
+                 cell_max_A: float = 10, cell_ir_mohm: float = 30, load_W: float = 0.0, load_peak_A: float = 0.0,
+                 dod: float = 0.8):
+    V = cells_series * cell_nominal_V
+    Ah = cells_parallel * cell_capacity_Ah
+    Wh = V * Ah
+    Rpack = cell_ir_mohm / 1000 * cells_series / cells_parallel
+    res = {"nominal_V": r(V), "full_V": r(cells_series * (4.2 if cell_nominal_V > 3.4 else 3.65)),
+           "empty_V": r(cells_series * (3.0 if cell_nominal_V > 3.4 else 2.5)), "capacity_Ah": r(Ah), "energy_Wh": r(Wh),
+           "max_continuous_A": r(cell_max_A * cells_parallel), "pack_resistance_mohm": r(Rpack * 1000),
+           "assumptions": ["use a BMS with cell balancing and over-current cut-off", "Wh > 100 has air-travel limits"]}
+    if load_W:
+        res["runtime_h"] = r(Wh * dod / load_W)
+    if load_peak_A:
+        res["sag_at_peak_V"] = r(load_peak_A * Rpack)
+        res["peak_ok"] = load_peak_A <= cell_max_A * cells_parallel
+    return res
+
+
+@calc("elec", "Stepper motor high-speed limit from supply voltage and winding inductance (rough).",
+      supply_V="driver supply", inductance_mH="phase inductance", current_A="phase current",
+      steps_per_rev="full steps per revolution")
+def stepper_speed_limit(supply_V: float, inductance_mH: float, current_A: float, steps_per_rev: int = 200):
+    t = inductance_mH * 1e-3 * current_A / supply_V
+    f = 1 / (2 * t)
+    return {"current_rise_time_ms": r(t * 1000), "max_full_steps_per_s": r(f), "approx_corner_rpm": r(f / steps_per_rev * 60),
+            "formula": "t=L I/V; f_max~1/(2t)",
+            "assumptions": ["first-order estimate ignoring back-EMF; torque falls quickly above this speed; "
+                            "rule of thumb supply <= 32*sqrt(L_mH) V"],
+            "max_recommended_supply_V": r(32 * math.sqrt(inductance_mH))}
+
+
+@calc("elec", "ADC / encoder resolution and the resulting positional resolution at a lever arm.",
+      bits="resolution bits", vref_V="ADC reference (for ADCs)", lever_mm="radius to convert angle to distance")
+def resolution(bits: int, vref_V: float = 0.0, lever_mm: float = 0.0):
+    counts = 2 ** bits
+    res = {"counts": counts, "angle_res_deg": r(360 / counts)}
+    if vref_V:
+        res["lsb_mV"] = r(vref_V / counts * 1000)
+    if lever_mm:
+        res["linear_res_mm"] = r(2 * math.pi * lever_mm / counts)
+    return res

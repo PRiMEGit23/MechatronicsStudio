@@ -24,6 +24,7 @@ pub mod agent_chat;
 pub mod agent_cursor;
 pub mod agent_label;
 pub mod ai_connect;
+pub mod mechatronics;
 pub use solidcraft_ui_kit::app_bar;
 pub(crate) mod assemble_snap;
 #[cfg(feature = "bench-support")]
@@ -1367,6 +1368,7 @@ pub struct SolveApp {
     pub agent_chat: agent_chat::AgentChat,
     /// Making SolidCraft available to the AI apps installed here ([`ai_connect`]).
     pub ai_connect: ai_connect::State,
+    pub mechatronics: mechatronics::State,
     /// The window's screenshots in flight: control requests' and the issue report's.
     shots: solidcraft_control_egui::screenshot::Shots,
     /// Per-token `(authorized_document_id, caller_scope)` for confined `ui.screenshot` requests so
@@ -1697,6 +1699,7 @@ impl SolveApp {
             control_switch: Default::default(),
             agent_chat: Default::default(),
             ai_connect: Default::default(),
+            mechatronics: Default::default(),
             control_held: Default::default(),
             control_checks_waiting: false,
             control_job: None,
@@ -6103,6 +6106,7 @@ impl SolveApp {
         let host = self.view_windows.current_window();
         let opening_host = self.view_windows.opening_host(Some(host));
         plugins::tick(self, ui.ctx(), false);
+        mechatronics::tick(self, ui.ctx());
         // The folders the user allowed linked files to be read from (Preferences, General): an importer
         // plugin's link outside its design's folder is read only from one of them. The user's own
         // setting, never the design's.

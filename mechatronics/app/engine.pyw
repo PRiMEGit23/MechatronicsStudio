@@ -1,0 +1,12 @@
+# The Mechatronics engine (behind the Engineering and Project workspaces), without a window.
+# Started by Mechatronics Studio; exits at once if an engine is already running.
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from team_agent.bridge import engine_running, main  # noqa: E402
+from team_agent.config import load_config  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+if not engine_running(Path(os.path.expanduser(load_config().get("bridge", "~/sc-eng-team/bridge")))):
+    main(sys.argv[1:])

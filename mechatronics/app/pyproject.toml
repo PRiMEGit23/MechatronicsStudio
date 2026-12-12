@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sc-eng-team"
+version = "0.1.0"
+description = "Hierarchical mechatronics engineering agent team for SolidCraft (ACP agent + engineering workbenches)"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+fea = ["gmsh"]
+firmware = ["platformio"]
+
+[project.scripts]
+sc-eng-team = "team_agent.acp_server:main"
+sc-eng-studio = "team_agent.cli:studio_entry"
+sc-eng-workbench-mcp = "workbench.mcp_server:main"
+
+[tool.setuptools]
+packages = ["team_agent", "workbench"]
+
+[tool.setuptools.package-data]
+workbench = ["data/*.json"]

@@ -1,0 +1,6 @@
+# Mechatronics Studio — Python dependencies (the engine itself needs only the standard library)
+pywebview>=5.0      # native app window (Edge WebView2 on Windows)
+pyserial>=3.5       # serial monitor
+# Optional, installed separately by the user (not bundled; see THIRD_PARTY_NOTICES.md):
+# platformio        # firmware builds        (pip install platformio)
+# gmsh              # developer fallback for meshing; the app prefers the gmsh program

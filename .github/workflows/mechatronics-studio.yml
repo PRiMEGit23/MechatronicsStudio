@@ -1,0 +1,87 @@
+# Builds the Mechatronics Studio installer for Windows (x64): the app and its CLI from this
+# repository, the bundled Python with the engine, the AI team and the Engineering workspaces.
+# The installer is attached to the run (Actions > this run > Artifacts) and, for a v* tag, to a
+# GitHub release.
+name: Mechatronics Studio (Windows)
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 240
+    env:
+      TARGET: x86_64-pc-windows-msvc
+      PY_URL: https://github.com/astral-sh/python-build-standalone/releases/download/20241206/cpython-3.12.8+20241206-x86_64-pc-windows-msvc-install_only.tar.gz
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.99.1
+        with:
+          targets: x86_64-pc-windows-msvc
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: mechatronics-windows-x64
+
+      - name: Build the app and CLI
+        shell: pwsh
+        run: |
+          $env:CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS = '-C target-feature=+crt-static'
+          cargo build --release --locked -p solidcraft -p solidcraft-cli --bins --target $env:TARGET
+          if ($LASTEXITCODE -ne 0) { throw "cargo build failed" }
+
+      - name: Stage
+        shell: pwsh
+        run: |
+          $bin = "target/$env:TARGET/release"
+          $stage = "target/mechatronics-stage"
+          New-Item -ItemType Directory -Force $stage | Out-Null
+          Copy-Item "$bin/solidcraft.exe" $stage
+          Copy-Item "$bin/solidcraft-cli-bundle.exe" "$stage/solidcraft-cli.exe"
+          Copy-Item "$bin/solidcraft-cli.exe" "$stage/solidcraft-cli-full.exe"
+          foreach ($f in 'LICENSE-MIT','LICENSE-APACHE','NOTICE','THIRD-PARTY-LICENSES.txt') { Copy-Item $f $stage }
+          Copy-Item mechatronics/studio.ico $stage
+          Copy-Item mechatronics/app/LICENSE "$stage/LICENSE.txt"
+          New-Item -ItemType Directory -Force "$stage/mechatronics" | Out-Null
+          Copy-Item -Recurse mechatronics/app "$stage/mechatronics/app"
+          Remove-Item -Recurse -Force "$stage/mechatronics/app/tests" -ErrorAction SilentlyContinue
+          # Python for the engine and the team (CPython, PSF licence)
+          Invoke-WebRequest $env:PY_URL -OutFile py.tar.gz
+          tar -xzf py.tar.gz -C "$stage/mechatronics"
+          & "$stage/mechatronics/python/python.exe" -m pip install --no-warn-script-location pyserial
+          if ($LASTEXITCODE -ne 0) { throw "pip failed" }
+          Remove-Item -Recurse -Force "$stage/mechatronics/python/Lib/test" -ErrorAction SilentlyContinue
+
+      - name: Check the engine and the team start
+        shell: pwsh
+        run: |
+          $py = "target/mechatronics-stage/mechatronics/python/python.exe"
+          & $py -c "import sys; sys.path.insert(0, 'target/mechatronics-stage/mechatronics/app'); import team_agent.bridge, team_agent.acp_server, workbench.calcs as c; print(c.run('bolt_joint', {'d_mm': 8, 'property_class': '8.8'})['tightening_torque_N_m'])"
+          if ($LASTEXITCODE -ne 0) { throw "engine import failed" }
+
+      - name: Installer
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"' | Select-Object -First 1).Matches[0].Groups[1].Value
+          $makensis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          if (-not (Test-Path $makensis)) { choco install nsis -y --no-progress; $makensis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe" }
+          & $makensis "/DVERSION=$version" packaging/mechatronics/installer.nsi
+          if ($LASTEXITCODE -ne 0) { throw "makensis failed" }
+          Get-ChildItem target/Mechatronics-Studio-Setup-*.exe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mechatronics-Studio-Setup
+          path: target/Mechatronics-Studio-Setup-*.exe
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: target/Mechatronics-Studio-Setup-*.exe

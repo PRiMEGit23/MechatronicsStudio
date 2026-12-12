@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+# Launcher for SolidCraft: Preferences → AI → Add agent… → Custom command → /full/path/to/bin/sc-eng-team
+HERE="$(cd "$(dirname "$0")/.." && pwd)"
+PY="${SC_TEAM_PYTHON:-python3}"
+PYTHONPATH="$HERE${PYTHONPATH:+:$PYTHONPATH}" exec "$PY" -m team_agent "$@"

@@ -53,6 +53,11 @@ pub fn rgba(size: usize) -> Result<Vec<u8>, String> {
     if !(1..=2048).contains(&size) {
         return Err("icon size must be 1..=2048".into());
     }
+    // Mechatronics Studio carries its own mark: SolidCraft's name, logo and app icon are not ours
+    // to ship (LICENSE-BRAND).
+    if let Some(mark) = studio_mark(size) {
+        return Ok(mark);
+    }
     // Coverage buffer at 4x4 samples per pixel (2x2 for big sizes), averaged down at the end.
     let ss = if size > 512 { 2 } else { 4 };
     let n = size * ss;
@@ -145,4 +150,40 @@ mod tests {
         assert!(px(gap_x - 8, row)[3] == 255 && px(gap_x + 8, row)[3] == 255, "faces on both sides of the gap");
         assert!(pixels.as_chunks::<4>().0.iter().all(|p| p[3] == 0 || p[0] < 200), "no white edges");
     }
+}
+
+/// Mechatronics Studio's mark at `size` pixels, box-filtered (or, above 256, repeated) from 256.
+fn studio_mark(size: usize) -> Option<Vec<u8>> {
+    const SRC: &[u8] = include_bytes!("studio_mark_256.rgba");
+    const N: usize = 256;
+    if SRC.len() != N * N * 4 {
+        return None;
+    }
+    let mut out = vec![0u8; size * size * 4];
+    for y in 0..size {
+        for x in 0..size {
+            let (x0, x1) = (x * N / size, ((x + 1) * N / size).max(x * N / size + 1));
+            let (y0, y1) = (y * N / size, ((y + 1) * N / size).max(y * N / size + 1));
+            let mut acc = [0u32; 4];
+            for sy in y0..y1 {
+                for sx in x0..x1 {
+                    let i = (sy * N + sx) * 4;
+                    let a = u32::from(SRC[i + 3]);
+                    for c in 0..3 {
+                        acc[c] += u32::from(SRC[i + c]) * a;
+                    }
+                    acc[3] += a;
+                }
+            }
+            let count = ((x1 - x0) * (y1 - y0)) as u32;
+            let o = (y * size + x) * 4;
+            if acc[3] > 0 {
+                for c in 0..3 {
+                    out[o + c] = (acc[c] / acc[3]) as u8;
+                }
+            }
+            out[o + 3] = (acc[3] / count) as u8;
+        }
+    }
+    Some(out)
 }

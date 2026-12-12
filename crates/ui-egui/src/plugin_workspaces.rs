@@ -278,6 +278,16 @@ fn app_error(key: &str) -> String {
     solidcraft_ui_text::tr_by_id(key).to_owned()
 }
 
+/// Show a plugin's panels again (its workspace's enter hook) when that workspace is open: an
+/// outside job the plugin waits on has finished. Nothing queues while one is already waiting.
+pub(crate) fn refresh_plugin(app: &mut SolveApp, plugin: &str) {
+    let Some(workspace) = app.plugin_workspaces.active.clone() else { return };
+    if workspace.plugin.id != plugin || app.plugin_workspaces.hooks.iter().any(|h| h.workspace.id == workspace.id && h.entering) {
+        return;
+    }
+    queue_hook(app, workspace, true);
+}
+
 fn queue_hook(app: &mut SolveApp, workspace: Workspace, entering: bool) {
     let hook = if entering { &workspace.spec.on_enter } else { &workspace.spec.on_exit };
     if hook.is_none() {
