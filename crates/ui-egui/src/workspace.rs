@@ -34,7 +34,7 @@ pub fn tab_name(tab: &str) -> String {
     solidcraft_ui_text::tr_label(&cased).to_string()
 }
 
-pub const TABS: &[&str] = &["MODEL", "SURFACE", "ASSEMBLE", "INSERT", "INSPECT", "ANNOTATE", "MANAGE", "VIEW"];
+pub const TABS: &[&str] = &["MODEL", "SURFACE", "ASSEMBLE", "ENGINEERING", "INSERT", "INSPECT", "ANNOTATE", "MANAGE", "VIEW"];
 
 pub const DRAWING_TABS: &[&str] = &["DRAWING LAYOUT", "DRAWING ANNOTATE", "DRAWING PARTS", "DRAWING REVIEW"];
 
@@ -379,6 +379,7 @@ pub const TAB_ACCENTS: TabTable = TabTable::new(&[
     tab_style("SHEET METAL", AccentRamp::Sheet, None),
     tab_style("WELDMENTS", AccentRamp::Main, None),
     tab_style("ASSEMBLE", AccentRamp::Main, None),
+    tab_style("ENGINEERING", AccentRamp::Main, None),
     tab_style("INSERT", AccentRamp::Main, None),
     tab_style("INSPECT", AccentRamp::Main, None),
     tab_style("ANNOTATE", AccentRamp::Main, None),
@@ -1077,6 +1078,13 @@ pub const SECTIONS: &[Section] = &[
     },
     Section { tab: "WELDMENTS", panel: "MODIFY", promoted: 1, ids: &["frame.rotate_member", "frame.trim"] },
     Section { tab: "WELDMENTS", panel: "CONFIGURE", promoted: 2, ids: CONFIGURE },
+    // Mechatronics Studio's ENGINEERING tab: the parts library, wiring, analysis, electronics,
+    // firmware, calculations and the project's records.
+    Section { tab: "ENGINEERING", panel: "PARTS", promoted: 1, ids: &["mech.parts"] },
+    Section { tab: "ENGINEERING", panel: "WIRING", promoted: 4, ids: &["mech.wiring", "mech.route_wire", "mech.wires_3d", "mech.harness_docs"] },
+    Section { tab: "ENGINEERING", panel: "SIMULATE", promoted: 3, ids: &["mech.simulate", "mech.analyse", "mech.show_stress"] },
+    Section { tab: "ENGINEERING", panel: "ELECTRONICS", promoted: 2, ids: &["mech.electronics", "mech.firmware"] },
+    Section { tab: "ENGINEERING", panel: "PROJECT", promoted: 2, ids: &["mech.calculate", "mech.project"] },
 ];
 
 const LEGACY_SURFACE_CREATE: Section =
@@ -1477,6 +1485,7 @@ pub fn tab_icon(tab: &str) -> &'static str {
         "MODEL" => "extrude",
         "SURFACE" => "surface_extrude",
         "ASSEMBLE" => "joint",
+        "ENGINEERING" => "path",
         "INSERT" => "import",
         "INSPECT" => "measure",
         "ANNOTATE" => "drawing_gdt",

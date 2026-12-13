@@ -319,6 +319,7 @@ pub(crate) use point_cloud::filters as point_cloud_filters;
 pub(crate) use script::step_params;
 mod package_flatten;
 mod panels;
+pub(crate) mod mech;
 mod parameter_sweep;
 mod parameters;
 mod plastic;
@@ -905,6 +906,7 @@ fn gather_command_specs() -> Vec<&'static CommandSpec> {
     v.extend(motion_simulate::COMMANDS.iter());
     v.extend(motion_simulate::load_case::COMMANDS.iter());
     v.extend(panels::COMMANDS.iter());
+    v.extend(mech::COMMANDS.iter());
     v.extend(config::COMMANDS.iter());
     v.extend(gears::COMMANDS.iter());
     v.extend(parts::COMMANDS.iter());

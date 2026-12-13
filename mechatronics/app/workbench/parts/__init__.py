@@ -120,6 +120,27 @@ def solidcraft_cli() -> str | None:
     return next((c for c in cands if c and Path(c).is_file()), None)
 
 
+def bundled_dir() -> Path | None:
+    """The STEP tree the installer ships (<install>/mechatronics/library)."""
+    d = Path(__file__).resolve().parents[3] / "library"
+    return d if (d / "index.json").is_file() else None
+
+
+@lru_cache(maxsize=1)
+def _bundled_index() -> dict:
+    d = bundled_dir()
+    try:
+        return json.loads((d / "index.json").read_text()) if d else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def bundled_step(pid: str) -> Path | None:
+    rel, d = _bundled_index().get(pid), bundled_dir()
+    f = d / rel if rel and d else None
+    return f if f and f.is_file() else None
+
+
 def step_for(pid: str, rebuild: bool = False) -> dict:
     """The part's STEP file: KiCad parts as they are, built-in parts built once and kept."""
     if pid.startswith("kicad:"):
@@ -130,6 +151,9 @@ def step_for(pid: str, rebuild: bool = False) -> dict:
     p = part(pid)
     if not p:
         return {"ok": False, "error": f"no part '{pid}' — search the library first"}
+    bundled = bundled_step(pid)
+    if bundled and not rebuild:
+        return {"ok": True, "path": str(bundled), "record": p.record(), "cached": True}
     out = library_dir() / "parts" / f"{pid}.step"
     meta = library_dir() / "parts" / f"{pid}.json"
     if out.exists() and not rebuild and meta.exists() and json.loads(meta.read_text()).get("v") == LIB_VERSION:

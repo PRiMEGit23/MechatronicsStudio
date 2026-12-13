@@ -43,6 +43,7 @@ Section "Install"
   RMDir /r "$INSTDIR\app"
   RMDir /r "$INSTDIR\python"
   RMDir /r "$INSTDIR\mechatronics\app"
+  RMDir /r "$INSTDIR\mechatronics\library"
   SetOutPath "$INSTDIR"
   File /r "${STAGE}\*.*"
   CreateShortCut "$SMPROGRAMS\${APPNAME}.lnk" "$INSTDIR\solidcraft.exe" "" "$INSTDIR\studio.ico" 0

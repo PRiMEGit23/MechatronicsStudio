@@ -10,10 +10,10 @@
 //! mechatronics/app/agent_main.py                the engineering team, an ACP agent
 //! ```
 //!
-//! At start-up, after the first frames: the workspaces are installed with their one folder (the
-//! engine's exchange folder) approved, again whenever the bundled package changes; the team is added
-//! to the Assistant's agents and made the default; and the engine is started, and stopped with the
-//! app. While the app runs, a finished engine job re-shows the workspace's panels by itself.
+//! At start-up, after the first frames: the team is added to the Assistant's agents and made the
+//! default; the parts library opens on the bundled parts; the engine is started, and stopped with
+//! the app. The engineering panels themselves are native (`mech_panels.rs`, opened from the
+//! ENGINEERING ribbon tab). Earlier versions installed them as a plugin; that is removed.
 //! Best effort, like `ai_connect`: nothing here can fail the launch; problems go to the status bar.
 
 use crate::SolveApp;
@@ -26,12 +26,13 @@ const AGENT_NAME: &str = "Mechatronics engineering team";
 #[derive(Default)]
 pub struct State {
     armed: bool,
+    /// The native engineering panels' state.
+    pub ui: crate::mech_panels::UiState,
     install_done: bool,
     agent_done: bool,
     #[cfg(not(target_arch = "wasm32"))]
     engine: Option<std::process::Child>,
     engine_tried: bool,
-    panels_seen: Option<std::time::SystemTime>,
     last_check: Option<web_time::Instant>,
 }
 
@@ -103,11 +104,11 @@ pub fn tick(app: &mut SolveApp, ctx: &egui::Context) {
         }
         if !app.mechatronics.install_done && !crate::plugins::busy(app) {
             app.mechatronics.install_done = true;
-            if let Err(e) = install_workspaces(app, &bundle) {
-                app.set_status(format!("Engineering workspaces could not be set up: {e}"), true);
-            }
+            prepare_bridge();
+            remove_old_plugin(app);
+            default_parts_library(app);
         }
-        watch_panels(app);
+        crate::mech_panels::tick(app);
         run_engine_commands(app);
         check_engine(app);
     }
@@ -161,47 +162,51 @@ fn run_engine_commands(app: &mut SolveApp) {
     }
 }
 
-/// The bundled package's identity (size and time), to install it again only when it changed.
+/// The engine's exchange folder and its subfolders.
 #[cfg(not(target_arch = "wasm32"))]
-fn stamp(zip: &Path) -> Option<String> {
-    let m = std::fs::metadata(zip).ok()?;
-    let t = m.modified().ok()?.duration_since(std::time::UNIX_EPOCH).ok()?.as_secs();
-    Some(format!("{}-{}", m.len(), t))
+fn prepare_bridge() {
+    if let Some(bridge) = bridge_dir() {
+        for sub in ["", "outbox", "results", "panels", "pre", "requests", "app/requests", "app/replies"] {
+            let _ = std::fs::create_dir_all(bridge.join(sub));
+        }
+    }
 }
 
+/// Earlier versions put the engineering panels in a plugin; the native panels replace it.
 #[cfg(not(target_arch = "wasm32"))]
-fn install_workspaces(app: &mut SolveApp, bundle: &Path) -> Result<(), String> {
-    let zip = bundle.join("app").join("plugin").join("mechatronics.zip");
-    if !zip.exists() {
-        return Err(format!("{} is missing", zip.display()));
+fn remove_old_plugin(app: &mut SolveApp) {
+    let installed = solidcraft_engine::recovery::data_dir().is_some_and(|d| d.join("plugins").join(PLUGIN_ID).is_dir());
+    if installed {
+        let _ = crate::plugins::start_package(app, "plugin.remove", serde_json::json!({"id": PLUGIN_ID}), crate::plugins::PackageAction::Remove);
     }
-    let bridge = bridge_dir().ok_or("no home folder")?;
-    for sub in ["", "outbox", "results", "panels", "pre", "requests", "app/requests", "app/replies"] {
-        std::fs::create_dir_all(bridge.join(sub)).map_err(|e| e.to_string())?;
+}
+
+/// The bundled parts (boards, modules, motors, connectors …) as a folder of STEP files.
+pub fn parts_folder() -> Option<PathBuf> {
+    let dir = bundle_dir()?.join("library");
+    dir.is_dir().then_some(dir)
+}
+
+/// The parts library shows the bundled parts until the person picks another folder.
+#[cfg(not(target_arch = "wasm32"))]
+fn default_parts_library(app: &mut SolveApp) {
+    let Some(dir) = parts_folder() else { return };
+    let current = app.preferences.library_folder.trim().to_owned();
+    if current.is_empty() || !Path::new(&current).is_dir() {
+        app.preferences.library_folder = dir.to_string_lossy().into_owned();
+        app.preferences.library_subfolder.clear();
     }
-    let data = solidcraft_engine::recovery::data_dir().ok_or("no data folder")?;
-    let marker = data.join("mechatronics-installed.txt");
-    let want = stamp(&zip).unwrap_or_default();
-    let have = std::fs::read_to_string(&marker).unwrap_or_default();
-    let installed = data.join("plugins").join(PLUGIN_ID).is_dir();
-    if installed && have.trim() == want && crate::plugins::enabled(app, PLUGIN_ID) {
-        return Ok(());
+}
+
+/// ENGINEERING › Parts Library: show the library on the bundled parts.
+pub fn open_parts_library(app: &mut SolveApp) {
+    if let Some(dir) = parts_folder()
+        && !Path::new(&app.preferences.library_folder).starts_with(&dir)
+    {
+        app.preferences.library_folder = dir.to_string_lossy().into_owned();
+        app.preferences.library_subfolder.clear();
     }
-    let params = serde_json::json!({
-        "path": zip.to_string_lossy(),
-        "replace": true,
-        "approve": {
-            "command_groups": ["file", "doc"],
-            "folders": [{"name": "bridge", "path": bridge.to_string_lossy(), "read": true, "write": true}],
-            "fuel": 2_000_000_000u64,
-            "memory_mib": 64
-        }
-    });
-    crate::plugins::start_package(app, "plugin.install", params, crate::plugins::PackageAction::Install)?;
-    let _ = std::fs::create_dir_all(&data);
-    let _ = std::fs::write(&marker, want);
-    app.set_status("Engineering and Project workspaces are ready.".to_owned(), false);
-    Ok(())
+    app.preferences.library_open = true;
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -287,22 +292,3 @@ pub fn shutdown(app: &mut SolveApp) {
     let _ = app;
 }
 
-/// The newest panel file the engine wrote; when it moves on, show the panels again.
-#[cfg(not(target_arch = "wasm32"))]
-fn watch_panels(app: &mut SolveApp) {
-    let Some(dir) = bridge_dir().map(|b| b.join("panels")) else { return };
-    let newest = std::fs::read_dir(&dir)
-        .ok()
-        .into_iter()
-        .flatten()
-        .filter_map(|e| e.ok())
-        .filter(|e| e.path().extension().is_some_and(|x| x == "tsv"))
-        .filter_map(|e| e.metadata().ok()?.modified().ok())
-        .max();
-    let Some(newest) = newest else { return };
-    // The first data the engine wrote, and every change after: show the panels again. Until the
-    // workspaces are registered (just after install) keep trying.
-    if app.mechatronics.panels_seen.is_none_or(|s| s < newest) && crate::plugin_workspaces::refresh_plugin(app, PLUGIN_ID) {
-        app.mechatronics.panels_seen = Some(newest);
-    }
-}

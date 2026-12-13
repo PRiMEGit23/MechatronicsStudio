@@ -280,6 +280,7 @@ fn app_error(key: &str) -> String {
 
 /// Show a plugin's panels again (its workspace's enter hook) when that workspace is open: an
 /// outside job the plugin waits on has finished. Nothing queues while one is already waiting.
+#[allow(dead_code)]
 pub(crate) fn refresh_plugin(app: &mut SolveApp, plugin: &str) -> bool {
     // The active workspace's own hook when it is this plugin's; otherwise its first workspace with
     // an enter hook: hooks only read, and their panel updates reach the panels wherever docked.

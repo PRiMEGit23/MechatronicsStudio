@@ -25,6 +25,7 @@ pub mod agent_cursor;
 pub mod agent_label;
 pub mod ai_connect;
 pub mod mechatronics;
+pub mod mech_panels;
 pub use solidcraft_ui_kit::app_bar;
 pub(crate) mod assemble_snap;
 #[cfg(feature = "bench-support")]
@@ -3344,6 +3345,10 @@ impl SolveApp {
             if let Err(why) = self.run(id, json!({})) {
                 self.set_status(why, true);
             }
+            return;
+        }
+        if id.starts_with("mech.") {
+            mech_panels::command(self, id);
             return;
         }
         if id == "ui.assistant" {
