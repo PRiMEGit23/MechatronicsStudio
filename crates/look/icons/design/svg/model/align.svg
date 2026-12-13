@@ -1,7 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Align</title>
-  <path d="M20.92 10L48.92 10A2 2 0 0 1 50.92 12L50.92 19A2 2 0 0 1 48.92 21L20.92 21A2 2 0 0 1 18.92 19L18.92 12A2 2 0 0 1 20.92 10Z" fill="#b8c3cf" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M20.92 26L38.92 26A2 2 0 0 1 40.92 28L40.92 35A2 2 0 0 1 38.92 37L20.92 37A2 2 0 0 1 18.92 35L18.92 28A2 2 0 0 1 20.92 26Z" fill="#328bd3" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M20.92 42L53.92 42A2 2 0 0 1 55.92 44L55.92 51A2 2 0 0 1 53.92 53L20.92 53A2 2 0 0 1 18.92 51L18.92 44A2 2 0 0 1 20.92 42Z" fill="#b8c3cf" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M8.92 8L8.92 56" fill="none" stroke="#236ead" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M8.6 6L8.6 58" fill="none" stroke="#236ead" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M52.8 13.8L53.47 13.89L54.1 14.15L54.64 14.56L55.05 15.1L55.31 15.73L55.4 16.4L55.4 24.2L55.31 24.87L55.05 25.5L54.64 26.04L54.1 26.45L53.47 26.71L52.8 26.8L16.4 26.8L15.73 26.71L15.1 26.45L14.56 26.04L14.15 25.5L13.89 24.87L13.8 24.2L13.8 16.4L13.89 15.73L14.15 15.1L14.56 14.56L15.1 14.15L15.73 13.89L16.4 13.8Z" fill="#b8c3cf" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M39.8 37.2L40.47 37.29L41.1 37.55L41.64 37.96L42.05 38.5L42.31 39.13L42.4 39.8L42.4 47.6L42.31 48.27L42.05 48.9L41.64 49.44L41.1 49.85L40.47 50.11L39.8 50.2L16.4 50.2L15.73 50.11L15.1 49.85L14.56 49.44L14.15 48.9L13.89 48.27L13.8 47.6L13.8 39.8L13.89 39.13L14.15 38.5L14.56 37.96L15.1 37.55L15.73 37.29L16.4 37.2Z" fill="#e2e8ef" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

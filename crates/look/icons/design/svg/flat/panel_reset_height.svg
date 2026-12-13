@@ -1,4 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Reset height</title>
-  <path d="M15 12L49 12M15 52L49 52M32 20L32 44M24 28L32 20L40 28M24 36L32 44L40 36" fill="none" stroke="currentColor" stroke-width="4.25" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M7 7L57 7L57 57L7 57Z" fill="none"/>
+  <path d="M49.71 14.29L50.52 14.4L51.27 14.71L51.92 15.21L52.41 15.85L52.73 16.61L52.83 17.42L52.83 46.58L52.73 47.39L52.41 48.15L51.92 48.79L51.27 49.29L50.52 49.6L49.71 49.71L14.29 49.71L13.48 49.6L12.73 49.29L12.08 48.79L11.59 48.15L11.27 47.39L11.17 46.58L11.17 17.42L11.27 16.61L11.59 15.85L12.08 15.21L12.73 14.71L13.48 14.4L14.29 14.29Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M32 26.58L32 39.5" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M28 37.19L32 44.5L36 37.19Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M36 28.9L32 21.58L28 28.9Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

@@ -1,5 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Hatch</title>
-  <path d="M11 16L53 16Q56 16 56 19L56 45Q56 48 53 48L11 48Q8 48 8 45L8 19Q8 16 11 16Z" fill="#e2e8ef" stroke="#34465b" stroke-width="2.55" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M11 38L31 18M18 47L47 18M34 47L54 27M49 47L54 42" fill="none" stroke="#236ead" stroke-width="2.55" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M56.38 12.5L56.8 12.56L57.19 12.72L57.52 12.98L57.78 13.31L57.94 13.7L58 14.12L58 49.88L57.94 50.3L57.78 50.69L57.52 51.02L57.19 51.28L56.8 51.44L56.38 51.5L7.62 51.5L7.2 51.44L6.81 51.28L6.48 51.02L6.22 50.69L6.06 50.3L6 49.88L6 14.12L6.06 13.7L6.22 13.31L6.48 12.98L6.81 12.72L7.2 12.56L7.62 12.5Z" fill="#e2e8ef" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M14.67 21.17L47.17 21.17L47.17 42.83L14.67 42.83Z" fill="#b9ddf8" stroke="#236ead" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M14.67 42.83L16.83 21.17" fill="none" stroke="#236ead" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M14.67 42.83L22.25 21.17" fill="none" stroke="#236ead" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M16.83 42.83L27.67 21.17" fill="none" stroke="#236ead" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M22.25 42.83L33.08 21.17" fill="none" stroke="#236ead" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M27.67 42.83L38.5 21.17" fill="none" stroke="#236ead" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M33.08 42.83L43.92 21.17" fill="none" stroke="#236ead" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

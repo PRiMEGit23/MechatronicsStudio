@@ -1,12 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Chain</title>
-  <path d="M12.34 23.66L23.34 34.66A8 8 0 0 0 34.66 23.34L23.66 12.34A8 8 0 0 0 12.34 23.66Z" fill="none" stroke="#34465b" stroke-width="9.6" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M12.34 23.66L23.34 34.66A8 8 0 0 0 34.66 23.34L23.66 12.34A8 8 0 0 0 12.34 23.66Z" fill="none" stroke="#b8c3cf" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M29.34 40.66L40.34 51.66A8 8 0 0 0 51.66 40.34L40.66 29.34A8 8 0 0 0 29.34 40.66Z" fill="none" stroke="#34465b" stroke-width="9.6" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M29.34 40.66L40.34 51.66A8 8 0 0 0 51.66 40.34L40.66 29.34A8 8 0 0 0 29.34 40.66Z" fill="none" stroke="#328bd3" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
-  <defs><clipPath id="chain-grey-overlap"><path d="M0 0L0 64L64 64Z" fill="none"/></clipPath></defs>
-  <g clip-path="url(#chain-grey-overlap)">
-  <path d="M12.34 23.66L23.34 34.66A8 8 0 0 0 34.66 23.34L23.66 12.34A8 8 0 0 0 12.34 23.66Z" fill="none" stroke="#34465b" stroke-width="9.6" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M12.34 23.66L23.34 34.66A8 8 0 0 0 34.66 23.34L23.66 12.34A8 8 0 0 0 12.34 23.66Z" fill="none" stroke="#b8c3cf" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
-  </g>
+  <path d="M17.82 24.91L19.65 25.15L21.36 25.86L22.83 26.99L23.96 28.45L24.67 30.16L24.91 32L24.91 32L24.67 33.84L23.96 35.55L22.83 37.01L21.36 38.14L19.65 38.85L17.82 39.09L13.09 39.09L11.26 38.85L9.55 38.14L8.08 37.01L6.95 35.55L6.24 33.84L6 32L6 32L6.24 30.16L6.95 28.45L8.08 26.99L9.55 25.86L11.26 25.15L13.09 24.91Z" fill="none" stroke="#34465b" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M34.36 24.91L36.2 25.15L37.91 25.86L39.38 26.99L40.5 28.45L41.21 30.16L41.45 32L41.45 32L41.21 33.84L40.5 35.55L39.38 37.01L37.91 38.14L36.2 38.85L34.36 39.09L29.64 39.09L27.8 38.85L26.09 38.14L24.62 37.01L23.5 35.55L22.79 33.84L22.55 32L22.55 32L22.79 30.16L23.5 28.45L24.62 26.99L26.09 25.86L27.8 25.15L29.64 24.91Z" fill="none" stroke="#236ead" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M50.91 24.91L52.74 25.15L54.45 25.86L55.92 26.99L57.05 28.45L57.76 30.16L58 32L58 32L57.76 33.84L57.05 35.55L55.92 37.01L54.45 38.14L52.74 38.85L50.91 39.09L46.18 39.09L44.35 38.85L42.64 38.14L41.17 37.01L40.04 35.55L39.33 33.84L39.09 32L39.09 32L39.33 30.16L40.04 28.45L41.17 26.99L42.64 25.86L44.35 25.15L46.18 24.91Z" fill="none" stroke="#34465b" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

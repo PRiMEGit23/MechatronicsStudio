@@ -1,4 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Plugins</title>
-  <path d="M24 8L24 21M40 8L40 21M16 21L48 21L48 29A16 16 0 0 1 16 29L16 21ZM32 45L32 56" fill="none" stroke="currentColor" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M7 7L57 7L57 57L7 57Z" fill="none"/>
+  <path d="M41.38 23.67L42.18 23.77L42.94 24.09L43.58 24.58L44.08 25.23L44.39 25.98L44.5 26.79L44.5 37.21L44.39 38.02L44.08 38.77L43.58 39.42L42.94 39.91L42.18 40.23L41.38 40.33L22.62 40.33L21.82 40.23L21.06 39.91L20.42 39.42L19.92 38.77L19.61 38.02L19.5 37.21L19.5 26.79L19.61 25.98L19.92 25.23L20.42 24.58L21.06 24.09L21.82 23.77L22.62 23.67Z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M26.79 23.67L26.79 13.25" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M37.21 23.67L37.21 13.25" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M32 40.33L32 52.83" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Axis through two planes</title>
-  <path d="M14.85 38.3L49.15 58.1L49.15 25.7L14.85 5.9Z" fill="#e2e8ef" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M49.15 38.3L14.85 58.1L14.85 25.7L49.15 5.9Z" fill="#b8c3cf" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M32 48.2L49.15 58.1L49.15 25.7L32 15.8Z" fill="#e2e8ef" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M32 5L32 59" fill="none" stroke="#ffffff" stroke-width="6.45" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M32 5L32 59" fill="none" stroke="#236ead" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M28.33 26.66L58 38.14L35.67 51.54L6 40.06Z" fill="#e2e8ef" stroke="#6f879c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+  <path d="M43.17 32.4L20.83 45.8L20.83 25.86L43.17 12.46Z" fill="#e2e8ef" stroke="#6f879c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+  <path d="M44.56 31.56L19.44 46.63" fill="none" stroke="#236ead" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="44.56" cy="31.56" r="2.39" fill="#236ead"/>
+  <circle cx="19.44" cy="46.63" r="2.39" fill="#236ead"/>
 </svg>

@@ -1,4 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Select</title>
-  <path d="M18 7L18 50L28.5 40.5L35.5 56L43 52.5L36 37.5L50 37.5Z" fill="currentColor" stroke="currentColor" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M16.4 6L16.4 50.2L26.8 39.8L34.6 58L42.4 54.1L34.6 37.2L47.6 37.2Z" fill="#ffffff" stroke="#34465b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

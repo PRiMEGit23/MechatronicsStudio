@@ -1,11 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Help</title>
-  <defs>
-    <mask id="help3-q" maskUnits="userSpaceOnUse" x="-32" y="-32" width="128" height="128">
-      <path d="M-32 -32L96 -32L96 96L-32 96Z" fill="white"/>
-      <path d="M25.5 26C25.5 17.5 39 17.5 39 26.5C39 31.5 32 32 32 38" fill="none" stroke="black" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
-      <circle cx="32" cy="46" r="3.2" fill="black"/>
-    </mask>
-  </defs>
-  <circle cx="32" cy="32" r="24" fill="currentColor" mask="url(#help3-q)"/>
+  <path d="M7 7L57 7L57 57L7 57Z" fill="none"/>
+  <path d="M51.79 32L51.62 34.58L51.12 37.12L50.29 39.57L49.14 41.9L47.7 44.05L45.99 45.99L44.05 47.7L41.9 49.14L39.57 50.29L37.12 51.12L34.58 51.62L32 51.79L29.42 51.62L26.88 51.12L24.43 50.29L22.1 49.14L19.95 47.7L18.01 45.99L16.3 44.05L14.86 41.9L13.71 39.57L12.88 37.12L12.38 34.58L12.21 32L12.38 29.42L12.88 26.88L13.71 24.43L14.86 22.1L16.3 19.95L18.01 18.01L19.95 16.3L22.1 14.86L24.43 13.71L26.88 12.88L29.42 12.38L32 12.21L34.58 12.38L37.12 12.88L39.57 13.71L41.9 14.86L44.05 16.3L45.99 18.01L47.7 19.95L49.14 22.1L50.29 24.43L51.12 26.88L51.62 29.42Z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M24.71 27.83L25.26 25.04L26.84 22.68L29.21 21.1L32 20.54L34.79 21.1L37.16 22.68L38.74 25.04L39.29 27.83L38.74 30.62L32 38.25" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="32" cy="44.5" r="3.12" fill="currentColor"/>
 </svg>

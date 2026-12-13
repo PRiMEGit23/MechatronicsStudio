@@ -1,9 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Reorder</title>
-  <path d="M30.36 9.86L53.36 9.86A2 2 0 0 1 55.36 11.86L55.36 16.86A2 2 0 0 1 53.36 18.86L30.36 18.86A2 2 0 0 1 28.36 16.86L28.36 11.86A2 2 0 0 1 30.36 9.86Z" fill="#b8c3cf" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M30.36 27.86L53.36 27.86A2 2 0 0 1 55.36 29.86L55.36 34.86A2 2 0 0 1 53.36 36.86L30.36 36.86A2 2 0 0 1 28.36 34.86L28.36 29.86A2 2 0 0 1 30.36 27.86Z" fill="#328bd3" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M30.36 45.86L53.36 45.86A2 2 0 0 1 55.36 47.86L55.36 52.86A2 2 0 0 1 53.36 54.86L30.36 54.86A2 2 0 0 1 28.36 52.86L28.36 47.86A2 2 0 0 1 30.36 45.86Z" fill="#b8c3cf" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M13.36 18.86L13.36 44.86" fill="none" stroke="#236ead" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M13.36 7.86L19.36 18.86L7.36 18.86Z" fill="#236ead"/>
-  <path d="M13.36 55.86L7.36 44.86L19.36 44.86Z" fill="#236ead"/>
+  <path d="M38.24 6L38.95 6.09L39.61 6.37L40.18 6.8L40.61 7.37L40.89 8.03L40.98 8.74L40.98 16.95L40.89 17.66L40.61 18.32L40.18 18.88L39.61 19.32L38.95 19.59L38.24 19.68L10.87 19.68L10.17 19.59L9.51 19.32L8.94 18.88L8.5 18.32L8.23 17.66L8.14 16.95L8.14 8.74L8.23 8.03L8.5 7.37L8.94 6.8L9.51 6.37L10.17 6.09L10.87 6Z" fill="#e2e8ef" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M38.24 25.16L38.95 25.25L39.61 25.52L40.18 25.96L40.61 26.53L40.89 27.19L40.98 27.89L40.98 36.11L40.89 36.81L40.61 37.47L40.18 38.04L39.61 38.48L38.95 38.75L38.24 38.84L10.87 38.84L10.17 38.75L9.51 38.48L8.94 38.04L8.5 37.47L8.23 36.81L8.14 36.11L8.14 27.89L8.23 27.19L8.5 26.53L8.94 25.96L9.51 25.52L10.17 25.25L10.87 25.16Z" fill="#328bd3" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M38.24 44.32L38.95 44.41L39.61 44.68L40.18 45.12L40.61 45.68L40.89 46.34L40.98 47.05L40.98 55.26L40.89 55.97L40.61 56.63L40.18 57.2L39.61 57.63L38.95 57.91L38.24 58L10.87 58L10.17 57.91L9.51 57.63L8.94 57.2L8.5 56.63L8.23 55.97L8.14 55.26L8.14 47.05L8.23 46.34L8.5 45.68L8.94 45.12L9.51 44.68L10.17 44.41L10.87 44.32Z" fill="#e2e8ef" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M51.93 45.68L51.93 20.51" fill="none" stroke="#236ead" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M55.86 22.78L51.93 15.58L47.99 22.78Z" fill="#236ead" stroke="#236ead" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

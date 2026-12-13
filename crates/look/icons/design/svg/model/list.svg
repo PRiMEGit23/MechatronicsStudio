@@ -1,9 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>List</title>
-  <circle cx="12" cy="16" r="4" fill="#236ead"/>
-  <path d="M23 16L54 16" fill="none" stroke="#8e9faf" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="12" cy="32" r="4" fill="#236ead"/>
-  <path d="M23 32L54 32" fill="none" stroke="#8e9faf" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="12" cy="48" r="4" fill="#236ead"/>
-  <path d="M23 48L54 48" fill="none" stroke="#8e9faf" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M13.09 6L41.45 6L50.91 15.45L50.91 58L13.09 58Z" fill="#e2e8ef" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M41.45 6L41.45 15.45L50.91 15.45Z" fill="#b8c3cf" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="21.36" cy="22.55" r="2.36" fill="#236ead"/>
+  <path d="M27.27 22.55L42.64 22.55" fill="none" stroke="#8e9faf" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="21.36" cy="32" r="2.36" fill="#236ead"/>
+  <path d="M27.27 32L42.64 32" fill="none" stroke="#8e9faf" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="21.36" cy="41.45" r="2.36" fill="#236ead"/>
+  <path d="M27.27 41.45L42.64 41.45" fill="none" stroke="#8e9faf" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

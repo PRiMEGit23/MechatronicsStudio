@@ -1,10 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Home</title>
-  <defs>
-    <mask id="home3-door" maskUnits="userSpaceOnUse" x="-32" y="-32" width="128" height="128">
-      <path d="M-32 -33.5L96 -33.5L96 94.5L-32 94.5Z" fill="white"/>
-      <path d="M30.5 35.5L33.5 35.5A4 4 0 0 1 37.5 39.5L37.5 53.5A4 4 0 0 1 33.5 57.5L30.5 57.5A4 4 0 0 1 26.5 53.5L26.5 39.5A4 4 0 0 1 30.5 35.5Z" fill="black"/>
-    </mask>
-  </defs>
-  <path d="M13 29.5L32 13.5L51 29.5L51 46Q51 50.5 46.5 50.5L17.5 50.5Q13 50.5 13 46Z" fill="currentColor" stroke="currentColor" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" mask="url(#home3-door)"/>
+  <path d="M7 7L57 7L57 57L7 57Z" fill="none"/>
+  <path d="M13.25 29.92L32 13.25L50.75 29.92L50.75 50.75L13.25 50.75Z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M35.65 38.25L36.05 38.3L36.43 38.46L36.75 38.71L37 39.03L37.16 39.41L37.21 39.81L37.21 49.19L37.16 49.59L37 49.97L36.75 50.29L36.43 50.54L36.05 50.7L35.65 50.75L28.35 50.75L27.95 50.7L27.57 50.54L27.25 50.29L27 49.97L26.84 49.59L26.79 49.19L26.79 39.81L26.84 39.41L27 39.03L27.25 38.71L27.57 38.46L27.95 38.3L28.35 38.25Z" fill="currentColor"/>
 </svg>

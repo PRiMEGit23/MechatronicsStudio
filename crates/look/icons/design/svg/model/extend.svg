@@ -1,7 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Extend</title>
-  <path d="M7.16 22.06L32.16 22.06" fill="none" stroke="#8e9faf" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M32.16 22.06L57.16 22.06" fill="none" stroke="#236ead" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="0.1 5.6"/>
-  <path d="M34.16 38.06L50.16 38.06" fill="none" stroke="#236ead" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M57.16 38.06L46.16 44.06L46.16 32.06Z" fill="#236ead"/>
+  <path d="M6 6L58 6L58 58L6 58Z" fill="none"/>
+  <path d="M32 8.17L32 55.83" fill="none" stroke="#6f879c" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M8.17 32L25.5 32" fill="none" stroke="#236ead" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M25.5 32L27.02 32" fill="none" stroke="#236ead" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M25.21 35.12L30.92 32L25.21 28.88Z" fill="#236ead" stroke="#236ead" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M25.5 32L32 32" fill="none" stroke="#236ead" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 2"/>
 </svg>

@@ -1,13 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Angle constraint</title>
-  <path d="M8.62 36.69L32 50.19L32 54.69L8.62 41.19Z" fill="#b8c3cf"/>
-  <path d="M55.38 36.69L32 50.19L32 54.69L55.38 41.19Z" fill="#8e9faf"/>
-  <path d="M32 23.19L55.38 36.69L32 50.19L8.62 36.69Z" fill="#e2e8ef"/>
-  <path d="M32 23.19L55.38 36.69L55.38 41.19L32 54.69L8.62 41.19L8.62 36.69Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M8.62 36.69L32 50.19L55.38 36.69" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M32 50.19L32 54.69" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M8.62 36.69L32 50.19L44.29 22.82L20.91 9.32Z" fill="#b8c3cf"/>
-  <path d="M8.62 36.69L32 50.19L44.29 22.82L20.91 9.32Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M41.53 44.69L40.92 43.75L40.22 42.88L39.43 42.08L38.57 41.37L37.64 40.73L36.65 40.22L35.61 39.8L34.54 39.48L33.44 39.28L32.32 39.19L31.2 39.22L30.09 39.36" fill="none" stroke="#ffffff" stroke-width="6.45" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M41.53 44.69L40.92 43.75L40.22 42.88L39.43 42.08L38.57 41.37L37.64 40.73L36.65 40.22L35.61 39.8L34.54 39.48L33.44 39.28L32.32 39.19L31.2 39.22L30.09 39.36" fill="none" stroke="#236ead" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M43.65 36.66L23.68 48.64L6 41.79L6 32.29L23.68 39.13L43.65 27.15Z" fill="#8e9faf"/>
+  <path d="M25.96 20.31L43.65 27.15L23.68 39.13L6 32.29Z" fill="#e2e8ef" fill-rule="evenodd"/>
+  <path d="M25.96 20.31L43.65 27.15L23.68 39.13L6 32.29L25.96 20.31" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M43.65 36.66L23.68 48.64" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M23.68 48.64L6 41.79" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M43.65 36.66L43.65 27.15" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M23.68 48.64L23.68 39.13" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M6 41.79L6 32.29" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M58 35.99L44.69 43.98L15.96 32.86L15.96 23.35L44.69 34.47L58 26.49Z" fill="#236ead"/>
+  <path d="M29.27 15.36L58 26.49L44.69 34.47L15.96 23.35Z" fill="#b9ddf8" fill-rule="evenodd"/>
+  <path d="M29.27 15.36L58 26.49L44.69 34.47L15.96 23.35L29.27 15.36" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M58 35.99L44.69 43.98" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44.69 43.98L15.96 32.86" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M58 35.99L58 26.49" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44.69 43.98L44.69 34.47" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M15.96 32.86L15.96 23.35" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="49.5" cy="49.5" r="13.7" fill="#ffffff"/>
+  <circle cx="49.5" cy="49.5" r="11.5" fill="#328bd3"/>
+  <circle cx="49.5" cy="49.5" r="3.45" fill="#ffffff"/>
 </svg>

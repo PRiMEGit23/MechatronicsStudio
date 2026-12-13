@@ -1,8 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>DXF</title>
-  <path d="M14 6L38 6L52 20L52 58L14 58Z" fill="#e2e8ef"/>
-  <path d="M14 6L38 6L52 20L52 58L14 58Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M38 6L38 20L52 20" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M21 43A8 8 0 1 0 37 43A8 8 0 1 0 21 43Z" fill="none" stroke="#236ead" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M21 29L43 29" fill="none" stroke="#236ead" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M6 6L58 6L58 58L6 58Z" fill="none"/>
+  <path d="M14.67 8.17L40.67 8.17L49.33 16.83L49.33 55.83L14.67 55.83Z" fill="#e2e8ef" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M40.67 8.17L40.67 16.83L49.33 16.83" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M21.17 45L27.67 29.83L36.33 40.67L42.83 23.33" fill="none" stroke="#236ead" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

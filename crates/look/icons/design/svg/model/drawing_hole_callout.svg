@@ -1,9 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Hole callout</title>
-  <circle cx="18" cy="43" r="13" fill="#e2e8ef" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="18" cy="43" r="6" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M27 35L39 22L57 22" fill="none" stroke="#236ead" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M23 40L27 28L34 35Z" fill="#236ead"/>
-  <circle cx="44" cy="10" r="4.5" fill="none" stroke="#236ead" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M39 16L49 4" fill="none" stroke="#236ead" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M56.38 12.5L56.8 12.56L57.19 12.72L57.52 12.98L57.78 13.31L57.94 13.7L58 14.12L58 49.88L57.94 50.3L57.78 50.69L57.52 51.02L57.19 51.28L56.8 51.44L56.38 51.5L7.62 51.5L7.2 51.44L6.81 51.28L6.48 51.02L6.22 50.69L6.06 50.3L6 49.88L6 14.12L6.06 13.7L6.22 13.31L6.48 12.98L6.81 12.72L7.2 12.56L7.62 12.5Z" fill="#e2e8ef" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="23.33" cy="36.33" r="6.5" fill="#b8c3cf" stroke="#34465b" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M27.67 32L38.5 21.17L53.67 21.17" fill="none" stroke="#236ead" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M40.67 17.92L51.5 17.92" fill="none" stroke="#236ead" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

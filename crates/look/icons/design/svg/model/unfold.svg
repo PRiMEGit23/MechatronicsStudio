@@ -1,11 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Unfold</title>
-  <path d="M29.11 42.09L43.11 18.09" fill="none" stroke="#8e9faf" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="0.1 5.2"/>
-  <path d="M7.11 42.09L29.11 42.09L56.89 42.09" fill="none" stroke="#34465b" stroke-width="11.4" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M7.11 42.09L29.11 42.09" fill="none" stroke="#b8c3cf" stroke-width="6.3" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M29.11 42.09L56.89 42.09" fill="none" stroke="#328bd3" stroke-width="6.3" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M45.57 19.44A28 28 0 0 1 53.83 28.94" fill="none" stroke="#ffffff" stroke-width="6.45" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M56.03 34.37L51.01 29.57L57.74 27.64Z" fill="#ffffff" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M45.57 19.44A28 28 0 0 1 53.83 28.94" fill="none" stroke="#236ead" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M56.03 34.37L51.01 29.57L57.74 27.64Z" fill="#236ead"/>
+  <path d="M41.38 27.49L22.62 38.75L6 32.31L6 30.08L22.62 36.51L41.38 25.25Z" fill="#8e9faf"/>
+  <path d="M24.76 18.82L41.38 25.25L22.62 36.51L6 30.08Z" fill="#e2e8ef" fill-rule="evenodd"/>
+  <path d="M24.76 18.82L41.38 25.25L22.62 36.51L6 30.08L24.76 18.82" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M41.38 27.49L22.62 38.75" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M22.62 38.75L6 32.31" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M41.38 27.49L41.38 25.25" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M22.62 38.75L22.62 36.51" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M6 32.31L6 30.08" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M58 33.92L39.24 45.18L22.62 38.75L22.62 36.51L39.24 42.95L58 31.69Z" fill="#236ead"/>
+  <path d="M41.38 25.25L58 31.69L39.24 42.95L22.62 36.51Z" fill="#b9ddf8" fill-rule="evenodd"/>
+  <path d="M41.38 25.25L58 31.69L39.24 42.95L22.62 36.51L41.38 25.25" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M58 33.92L39.24 45.18" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M39.24 45.18L22.62 38.75" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M58 33.92L58 31.69" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M39.24 45.18L39.24 42.95" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M22.62 38.75L22.62 36.51" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M41.38 25.14L22.62 36.4" fill="none" stroke="#236ead" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
 </svg>

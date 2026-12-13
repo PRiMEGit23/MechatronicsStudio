@@ -1,8 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Params</title>
-  <path d="M5.23 55.4C10.18 60.35 16.13 58.37 17.61 49.45L23.06 13.77C24.55 4.86 30.5 3.86 34.96 8.82" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M13.15 23.68L27.03 23.68" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M35.95 25.67C29.01 28.64 25.05 35.58 25.05 41.52C25.05 49.45 30 55.4 35.95 57.38" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M47.84 25.67C54.78 28.64 58.74 35.58 58.74 41.52C58.74 49.45 53.79 55.4 47.84 57.38" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M35.95 37.56L46.85 48.46M46.85 37.56L35.95 48.46" fill="none" stroke="#236ead" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M55.64 10.73L56.25 10.81L56.82 11.04L57.31 11.42L57.68 11.91L57.92 12.48L58 13.09L58 50.91L57.92 51.52L57.68 52.09L57.31 52.58L56.82 52.96L56.25 53.19L55.64 53.27L8.36 53.27L7.75 53.19L7.18 52.96L6.69 52.58L6.32 52.09L6.08 51.52L6 50.91L6 13.09L6.08 12.48L6.32 11.91L6.69 11.42L7.18 11.04L7.75 10.81L8.36 10.73Z" fill="#e2e8ef" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M6 22.55L58 22.55" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M24.91 10.73L24.91 53.27" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M24.91 22.55L58 22.55L58 34.36L24.91 34.36Z" fill="#b9ddf8"/>
+  <path d="M32 28.45L50.91 28.45" fill="none" stroke="#236ead" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M32 41.45L50.91 41.45" fill="none" stroke="#236ead" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M11.91 16.64L19 16.64" fill="none" stroke="#34465b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

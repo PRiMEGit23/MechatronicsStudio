@@ -1,8 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Motion trace</title>
-  <path d="M28.58 34.92C10.58 34.92 11.58 7.92 32.58 7.92C54.58 7.92 57.58 33.92 40.58 36.92" fill="none" stroke="#236ead" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M8.58 47.92L28.58 27.92Q31.58 24.92 34.58 27.92Q37.58 30.92 34.58 33.92L14.58 53.92Q11.58 56.92 8.58 53.92Q5.58 50.92 8.58 47.92Z" fill="#b8c3cf" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="11.58" cy="50.92" r="3.4" fill="#e2e8ef" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="31.58" cy="30.92" r="5.4" fill="#ffffff"/>
-  <circle cx="31.58" cy="30.92" r="3.4" fill="#236ead"/>
+  <path d="M6 6L58 6L58 58L6 58Z" fill="none"/>
+  <path d="M53.67 12.5L54.23 12.57L54.75 12.79L55.2 13.13L55.54 13.58L55.76 14.11L55.83 14.67L55.83 49.33L55.76 49.89L55.54 50.42L55.2 50.87L54.75 51.21L54.23 51.43L53.67 51.5L10.33 51.5L9.77 51.43L9.25 51.21L8.8 50.87L8.46 50.42L8.24 49.89L8.17 49.33L8.17 14.67L8.24 14.11L8.46 13.58L8.8 13.13L9.25 12.79L9.77 12.57L10.33 12.5Z" fill="#e2e8ef" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M8.17 51.5L25.5 34.17L38.5 45L45 38.5L55.83 47.17L55.83 51.5Z" fill="#b8c3cf"/>
+  <path d="M8.17 47.17L25.5 29.83L38.5 40.67L45 34.17L55.83 42.83" fill="none" stroke="#236ead" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

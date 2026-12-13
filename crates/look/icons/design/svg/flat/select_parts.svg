@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Parts</title>
-  <path d="M22.91 5.75 L41.09 16.25 L22.91 26.75 L4.72 16.25ZM4.72 16.25 L22.91 26.75 L22.91 47.75 L4.72 37.25Z" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M41.09 16.25 L59.28 26.75 L41.09 37.25 L22.91 26.75ZM22.91 26.75 L41.09 37.25 L41.09 58.25 L22.91 47.75ZM59.28 26.75 L41.09 37.25 L41.09 58.25 L59.28 47.75Z" fill="currentColor" stroke="currentColor" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M7 7L57 7L57 57L7 57Z" fill="none"/>
+  <path d="M23.67 11.17L23.67 44.5L30.96 37.21L36.17 49.71L41.38 47.62L36.17 35.12L45.54 35.12Z" fill="currentColor"/>
+  <path d="M52.83 11.17L53.37 11.24L53.88 11.45L54.31 11.78L54.64 12.21L54.85 12.71L54.92 13.25L54.92 23.67L54.85 24.21L54.64 24.71L54.31 25.14L53.88 25.47L53.37 25.68L52.83 25.75L42.42 25.75L41.88 25.68L41.38 25.47L40.94 25.14L40.61 24.71L40.4 24.21L40.33 23.67L40.33 13.25L40.4 12.71L40.61 12.21L40.94 11.78L41.38 11.45L41.88 11.24L42.42 11.17Z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

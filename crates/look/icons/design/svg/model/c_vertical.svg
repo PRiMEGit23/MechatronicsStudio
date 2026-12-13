@@ -1,4 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Vertical</title>
-  <path d="M32 12.8L32 51.2" fill="none" stroke="#236ead" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M6 6L58 6L58 58L6 58Z" fill="none"/>
+  <path d="M27.67 10.33L27.67 53.67" fill="none" stroke="#236ead" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M49.33 25.5L49.89 25.57L50.42 25.79L50.87 26.13L51.21 26.58L51.43 27.11L51.5 27.67L51.5 36.33L51.43 36.89L51.21 37.42L50.87 37.87L50.42 38.21L49.89 38.43L49.33 38.5L42.83 38.5L42.27 38.43L41.75 38.21L41.3 37.87L40.96 37.42L40.74 36.89L40.67 36.33L40.67 27.67L40.74 27.11L40.96 26.58L41.3 26.13L41.75 25.79L42.27 25.57L42.83 25.5Z" fill="#236ead"/>
+  <path d="M46.08 28.75L46.08 35.25" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

@@ -1,5 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Sheet Corner Overlap Flipped</title>
-  <path d="M10 10L32 10L32 22L10 22Z" fill="#328bd3" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M42 10L54 10L54 54L42 54Z" fill="#b8c3cf" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M58 33.89L35.67 47.29L6 35.81L6 33.53L35.67 45.01L58 31.61Z" fill="#8e9faf"/>
+  <path d="M28.33 20.13L58 31.61L35.67 45.01L6 33.53Z" fill="#e2e8ef" fill-rule="evenodd"/>
+  <path d="M28.33 20.13L58 31.61L35.67 45.01L6 33.53L28.33 20.13" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M58 33.89L35.67 47.29" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M35.67 47.29L6 35.81" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M58 33.89L58 31.61" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M35.67 47.29L35.67 45.01" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M6 35.81L6 33.53" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M58 31.61L35.67 45.01L32.49 43.78L32.49 30.11L35.67 31.34L58 17.94Z" fill="#236ead"/>
+  <path d="M54.82 16.71L58 17.94L35.67 31.34L32.49 30.11Z" fill="#b9ddf8" fill-rule="evenodd"/>
+  <path d="M54.82 16.71L58 17.94L35.67 31.34L32.49 30.11L54.82 16.71" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M58 31.61L35.67 45.01" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M35.67 45.01L32.49 43.78" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M58 31.61L58 17.94" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M35.67 45.01L35.67 31.34" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M32.49 43.78L32.49 30.11" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M38.06 43.58L35.67 45.01L6 33.53L6 19.85L35.67 31.34L38.06 29.9Z" fill="#236ead"/>
+  <path d="M8.39 18.42L38.06 29.9L35.67 31.34L6 19.85Z" fill="#b9ddf8" fill-rule="evenodd"/>
+  <path d="M8.39 18.42L38.06 29.9L35.67 31.34L6 19.85L8.39 18.42" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M38.06 43.58L35.67 45.01" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M35.67 45.01L6 33.53" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M38.06 43.58L38.06 29.9" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M35.67 45.01L35.67 31.34" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M6 33.53L6 19.85" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

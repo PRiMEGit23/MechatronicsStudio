@@ -1,4 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Pan</title>
-  <path d="M32 5L42 18L36 18L36 28L46 28L46 22L59 32L46 42L46 36L36 36L36 46L42 46L32 59L22 46L28 46L28 36L18 36L18 42L5 32L18 22L18 28L28 28L28 18L22 18Z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M7 7L57 7L57 57L7 57Z" fill="none"/>
+  <path d="M35.12 32L46.17 32" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M43.56 36.49L51.79 32L43.56 27.51Z" fill="currentColor" stroke="currentColor" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M32 35.12L32 46.17" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M27.51 43.56L32 51.79L36.49 43.56Z" fill="currentColor" stroke="currentColor" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M28.88 32L17.83 32" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M20.44 27.51L12.21 32L20.44 36.49Z" fill="currentColor" stroke="currentColor" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M32 28.88L32 17.83" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M36.49 20.44L32 12.21L27.51 20.44Z" fill="currentColor" stroke="currentColor" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

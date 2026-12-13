@@ -1,9 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Groove weld: U</title>
-  <path d="M6 14L20 14L20 30C20 38 24 42 30 44L30 50L6 50Z" fill="#b8c3cf"/>
-  <path d="M6 14L20 14L20 30C20 38 24 42 30 44L30 50L6 50Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M58 14L44 14L44 30C44 38 40 42 34 44L34 50L58 50Z" fill="#b8c3cf"/>
-  <path d="M58 14L44 14L44 30C44 38 40 42 34 44L34 50L58 50Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M20 14L44 14L44 30C44 38 40 42 34 44L34 50L30 50L30 44C24 42 20 38 20 30Z" fill="#328bd3"/>
-  <path d="M20 14L44 14L44 30C44 38 40 42 34 44L34 50L30 50L30 44C24 42 20 38 20 30Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M6 46.62L30.38 46.62L30.38 40.12L22.25 17.38L6 17.38Z" fill="#b8c3cf" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M33.62 46.62L58 46.62L58 17.38L41.75 17.38L33.62 40.12Z" fill="#b8c3cf" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M30.38 46.62L33.62 46.62L33.62 40.12L41.75 17.38L22.25 17.38L30.38 40.12Z" fill="#328bd3" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

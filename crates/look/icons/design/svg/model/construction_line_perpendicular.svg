@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Perpendicular construction line</title>
-  <path d="M8 44L56 44" fill="none" stroke="#6f879c" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M32 8L32 56" fill="none" stroke="#236ead" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M32 34L42 34L42 44" fill="none" stroke="#6f879c" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M6 6L58 6L58 58L6 58Z" fill="none"/>
+  <path d="M8.17 42.83L55.83 42.83" fill="none" stroke="#6f879c" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M32 42.83L32 8.17" fill="none" stroke="#236ead" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4"/>
+  <path d="M32 36.33L38.5 36.33L38.5 42.83" fill="none" stroke="#236ead" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Pinned result</title>
-  <path d="M32 57C25 48 14 35 14 24A18 18 0 0 1 50 24C50 35 39 48 32 57Z" fill="none" stroke="currentColor" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M25 24A7 7 0 1 0 39 24A7 7 0 1 0 25 24Z" fill="none" stroke="currentColor" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M7 7L57 7L57 57L7 57Z" fill="none"/>
+  <path d="M43.46 25.75L43.24 27.99L42.59 30.13L41.53 32.12L40.1 33.85L38.37 35.28L36.38 36.34L34.24 36.99L32 37.21L29.76 36.99L27.62 36.34L25.63 35.28L23.9 33.85L22.47 32.12L21.41 30.13L20.76 27.99L20.54 25.75L20.76 23.51L21.41 21.37L22.47 19.38L23.9 17.65L25.63 16.22L27.62 15.16L29.76 14.51L32 14.29L34.24 14.51L36.38 15.16L38.37 16.22L40.1 17.65L41.53 19.38L42.59 21.37L43.24 23.51Z" fill="currentColor"/>
+  <path d="M32 36.17L32 52.83" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

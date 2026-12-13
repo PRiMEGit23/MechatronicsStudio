@@ -1,4 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Horizontal</title>
-  <path d="M12.8 32L51.2 32" fill="none" stroke="#236ead" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M6 6L58 6L58 58L6 58Z" fill="none"/>
+  <path d="M10.33 36.33L53.67 36.33" fill="none" stroke="#236ead" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M36.33 12.5L36.89 12.57L37.42 12.79L37.87 13.13L38.21 13.58L38.43 14.11L38.5 14.67L38.5 21.17L38.43 21.73L38.21 22.25L37.87 22.7L37.42 23.04L36.89 23.26L36.33 23.33L27.67 23.33L27.11 23.26L26.58 23.04L26.13 22.7L25.79 22.25L25.57 21.73L25.5 21.17L25.5 14.67L25.57 14.11L25.79 13.58L26.13 13.13L26.58 12.79L27.11 12.57L27.67 12.5Z" fill="#236ead"/>
+  <path d="M28.75 17.92L35.25 17.92" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

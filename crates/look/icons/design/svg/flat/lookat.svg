@@ -1,13 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Lookat</title>
-  <defs>
-    <mask id="look-at-rear" maskUnits="userSpaceOnUse" x="-32" y="-32" width="128" height="128">
-      <path d="M-34 -32.5L94 -32.5L94 95.5L-34 95.5Z" fill="white"/>
-      <path d="M23 31.5L37 22.5L37 40.5Z" fill="black" stroke="black" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
-      <path d="M37 31.5L56 31.5" fill="none" stroke="black" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
-    </mask>
-  </defs>
-  <path d="M11 12.5L36 12.5A3 3 0 0 1 39 15.5L39 48.5A3 3 0 0 1 36 51.5L11 51.5A3 3 0 0 1 8 48.5L8 15.5A3 3 0 0 1 11 12.5Z" fill="none" stroke="currentColor" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" mask="url(#look-at-rear)"/>
-  <path d="M37 31.5L56 31.5" fill="none" stroke="currentColor" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M23 31.5L37 22.5L37 40.5Z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M7 7L57 7L57 57L7 57Z" fill="none"/>
+  <path d="M48.67 25.75L49.21 25.82L49.71 26.03L50.14 26.36L50.47 26.79L50.68 27.29L50.75 27.83L50.75 48.67L50.68 49.21L50.47 49.71L50.14 50.14L49.71 50.47L49.21 50.68L48.67 50.75L27.83 50.75L27.29 50.68L26.79 50.47L26.36 50.14L26.03 49.71L25.82 49.21L25.75 48.67L25.75 27.83L25.82 27.29L26.03 26.79L26.36 26.36L26.79 26.03L27.29 25.82L27.83 25.75Z" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M12.21 12.21L29.66 29.66" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M24.09 31.15L34.08 34.08L31.15 24.09Z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

@@ -1,6 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Renumber parts</title>
-  <path d="M12 10L39 10Q42 10 42 13L42 51Q42 54 39 54L12 54Q9 54 9 51L9 13Q9 10 12 10Z" fill="#e2e8ef" stroke="#34465b" stroke-width="2.55" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M17 22L34 22M17 32L34 32M17 42L34 42" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M50 17L50 47M44 41L50 47L56 41" fill="none" stroke="#236ead" stroke-width="4.25" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M56.38 12.5L56.8 12.56L57.19 12.72L57.52 12.98L57.78 13.31L57.94 13.7L58 14.12L58 49.88L57.94 50.3L57.78 50.69L57.52 51.02L57.19 51.28L56.8 51.44L56.38 51.5L7.62 51.5L7.2 51.44L6.81 51.28L6.48 51.02L6.22 50.69L6.06 50.3L6 49.88L6 14.12L6.06 13.7L6.22 13.31L6.48 12.98L6.81 12.72L7.2 12.56L7.62 12.5Z" fill="#e2e8ef" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M14.67 19L51.5 19L51.5 45L14.67 45Z" fill="#ffffff" stroke="#34465b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M14.67 27.67L51.5 27.67" fill="none" stroke="#34465b" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M14.67 36.33L51.5 36.33" fill="none" stroke="#34465b" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M23.33 19L23.33 45" fill="none" stroke="#34465b" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M14.67 19L51.5 19L51.5 27.67L14.67 27.67Z" fill="#328bd3"/>
+  <circle cx="49.5" cy="49.5" r="13.7" fill="#ffffff"/>
+  <circle cx="49.5" cy="49.5" r="11.5" fill="#328bd3"/>
+  <path d="M52.38 44.52L53.12 45.04L53.78 45.66L54.33 46.38L54.76 47.18L55.06 48.04L55.22 48.94L55.24 49.84L55.11 50.74L54.85 51.61L54.45 52.43L53.92 53.17L53.29 53.82L52.56 54.37L51.76 54.79L50.9 55.08L50 55.23L49.09 55.24L48.19 55.1L47.33 54.82L46.52 54.42L45.78 53.88L45.14 53.24L44.6 52.51L44.19 51.7L43.91 50.84L43.77 49.94L43.77 49.03L43.91 48.13L44.2 47.27L44.62 46.46" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44.62 46.46L44.03 47.13" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44.85 49.49L45.8 45.1L41.59 46.66Z" fill="#ffffff" stroke="#ffffff" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

@@ -1,6 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Regular polygon</title>
-  <path d="M52.4 32L42.2 49.67L21.8 49.67L11.6 32L21.8 14.33L42.2 14.33Z" fill="none" stroke="#236ead" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M32 32L52.4 32" fill="none" stroke="currentColor" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="32" cy="32" r="3.4" fill="currentColor"/>
+  <path d="M6 6L58 6L58 58L6 58Z" fill="none"/>
+  <path d="M52.58 32L42.29 49.83L21.71 49.83L11.42 32L21.71 14.17L42.29 14.17Z" fill="#b9ddf8" stroke="#236ead" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="49.5" cy="49.5" r="13.7" fill="#ffffff"/>
+  <circle cx="49.5" cy="49.5" r="11.5" fill="#328bd3"/>
+  <path d="M53.1 48.92L53.36 48.96L53.6 49.06L53.81 49.22L53.97 49.42L54.07 49.67L54.1 49.92L54.1 53.67L54.07 53.93L53.97 54.17L53.81 54.38L53.6 54.54L53.36 54.64L53.1 54.67L45.9 54.67L45.64 54.64L45.4 54.54L45.19 54.38L45.03 54.17L44.93 53.93L44.9 53.67L44.9 49.92L44.93 49.67L45.03 49.42L45.19 49.22L45.4 49.06L45.64 48.96L45.9 48.92Z" fill="#ffffff"/>
+  <path d="M46.62 48.92L46.77 48.04L47.17 47.24L47.81 46.6L48.61 46.19L49.5 46.05L50.39 46.19L51.19 46.6L51.83 47.24L52.23 48.04L52.38 48.92" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

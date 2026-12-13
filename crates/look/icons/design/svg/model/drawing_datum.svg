@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Drawing datum</title>
-  <path d="M6 53L58 53" fill="none" stroke="#6f879c" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M32 52L24 38L40 38Z" fill="#236ead"/>
-  <path d="M32 38L32 27" fill="none" stroke="#236ead" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M21.5 7L42.5 7A2.5 2.5 0 0 1 45 9.5L45 24.5A2.5 2.5 0 0 1 42.5 27L21.5 27A2.5 2.5 0 0 1 19 24.5L19 9.5A2.5 2.5 0 0 1 21.5 7Z" fill="#b9ddf8" stroke="#236ead" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M56.38 12.5L56.8 12.56L57.19 12.72L57.52 12.98L57.78 13.31L57.94 13.7L58 14.12L58 49.88L57.94 50.3L57.78 50.69L57.52 51.02L57.19 51.28L56.8 51.44L56.38 51.5L7.62 51.5L7.2 51.44L6.81 51.28L6.48 51.02L6.22 50.69L6.06 50.3L6 49.88L6 14.12L6.06 13.7L6.22 13.31L6.48 12.98L6.81 12.72L7.2 12.56L7.62 12.5Z" fill="#e2e8ef" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M39.58 14.67L39.86 14.7L40.12 14.81L40.35 14.98L40.52 15.21L40.63 15.47L40.67 15.75L40.67 26.58L40.63 26.86L40.52 27.12L40.35 27.35L40.12 27.52L39.86 27.63L39.58 27.67L26.58 27.67L26.3 27.63L26.04 27.52L25.82 27.35L25.65 27.12L25.54 26.86L25.5 26.58L25.5 15.75L25.54 15.47L25.65 15.21L25.82 14.98L26.04 14.81L26.3 14.7L26.58 14.67Z" fill="#ffffff" stroke="#236ead" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M33.08 27.67L33.08 38.5" fill="none" stroke="#236ead" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M26.58 45L39.58 45L33.08 38.5Z" fill="#236ead"/>
 </svg>

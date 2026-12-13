@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Insert drawing image</title>
-  <path d="M9.5 11L54.5 11A2.5 2.5 0 0 1 57 13.5L57 50.5A2.5 2.5 0 0 1 54.5 53L9.5 53A2.5 2.5 0 0 1 7 50.5L7 13.5A2.5 2.5 0 0 1 9.5 11Z" fill="#e2e8ef" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="43" cy="23" r="5" fill="#b9ddf8" stroke="#236ead" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M10 45L24 27L36 41L42 34L54 47Z" fill="#b9ddf8" stroke="#236ead" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M56.38 12.5L56.8 12.56L57.19 12.72L57.52 12.98L57.78 13.31L57.94 13.7L58 14.12L58 49.88L57.94 50.3L57.78 50.69L57.52 51.02L57.19 51.28L56.8 51.44L56.38 51.5L7.62 51.5L7.2 51.44L6.81 51.28L6.48 51.02L6.22 50.69L6.06 50.3L6 49.88L6 14.12L6.06 13.7L6.22 13.31L6.48 12.98L6.81 12.72L7.2 12.56L7.62 12.5Z" fill="#e2e8ef" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M40.67 42.83L58 42.83L58 51.5L40.67 51.5Z" fill="#b8c3cf" stroke="#34465b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M12.5 19L36.33 19L36.33 38.5L12.5 38.5Z" fill="#b9ddf8" stroke="#236ead" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M12.5 38.5L21.17 29.83L27.67 35.25L32 32L36.33 36.33L36.33 38.5Z" fill="#328bd3"/>
 </svg>

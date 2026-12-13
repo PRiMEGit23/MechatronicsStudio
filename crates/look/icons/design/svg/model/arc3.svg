@@ -1,10 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Three-point arc</title>
-  <path d="M8 46A24 24 0 0 1 56 46" fill="none" stroke="#236ead" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="8" cy="46" r="5.8" fill="#ffffff"/>
-  <circle cx="8" cy="46" r="3.4" fill="#236ead"/>
-  <circle cx="56" cy="46" r="5.8" fill="#ffffff"/>
-  <circle cx="56" cy="46" r="3.4" fill="#236ead"/>
-  <circle cx="32" cy="22" r="5.8" fill="#ffffff"/>
-  <circle cx="32" cy="22" r="3.4" fill="#236ead"/>
+  <path d="M6 6L58 6L58 58L6 58Z" fill="none"/>
+  <path d="M13.45 34.64L14.02 33.11L14.72 31.63L15.54 30.22L16.47 28.88L17.51 27.62L18.65 26.45L19.89 25.38L21.21 24.42L22.61 23.58L24.07 22.85L25.59 22.25L27.15 21.78L28.75 21.44L30.37 21.24L32 21.17L33.63 21.24L35.25 21.44L36.85 21.78L38.41 22.25L39.93 22.85L41.39 23.58L42.79 24.42L44.11 25.38L45.35 26.45L46.49 27.62L47.53 28.88L48.46 30.22L49.28 31.63L49.98 33.11L50.55 34.64" fill="none" stroke="#236ead" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="13.45" cy="34.64" r="5" fill="#ffffff"/>
+  <circle cx="13.45" cy="34.64" r="3" fill="#236ead"/>
+  <circle cx="32" cy="21.17" r="5" fill="#ffffff"/>
+  <circle cx="32" cy="21.17" r="3" fill="#236ead"/>
+  <circle cx="50.55" cy="34.64" r="5" fill="#ffffff"/>
+  <circle cx="50.55" cy="34.64" r="3" fill="#236ead"/>
 </svg>

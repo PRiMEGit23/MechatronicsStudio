@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Settings profile</title>
-  <circle cx="32" cy="19" r="8" fill="none" stroke="currentColor" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M12 53C12 44.7157 20.9543 38 32 38C43.0457 38 52 44.7157 52 53" fill="none" stroke="currentColor" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M7 7L57 7L57 57L7 57Z" fill="none"/>
+  <path d="M40.33 24.71L40.05 26.87L39.22 28.88L37.89 30.6L36.17 31.93L34.16 32.76L32 33.04L29.84 32.76L27.83 31.93L26.11 30.6L24.78 28.88L23.95 26.87L23.67 24.71L23.95 22.55L24.78 20.54L26.11 18.82L27.83 17.49L29.84 16.66L32 16.38L34.16 16.66L36.17 17.49L37.89 18.82L39.22 20.54L40.05 22.55Z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M16.15 47.68L16.92 45.74L17.93 43.9L19.16 42.21L20.59 40.68L22.2 39.35L23.97 38.23L25.86 37.34L27.86 36.69L29.91 36.3L32 36.17L34.09 36.3L36.14 36.69L38.14 37.34L40.03 38.23L41.8 39.35L43.41 40.68L44.84 42.21L46.07 43.9L47.08 45.74L47.85 47.68" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

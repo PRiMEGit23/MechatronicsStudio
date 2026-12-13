@@ -1,10 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Render scene</title>
-  <path d="M10.16 30.74L24.12 38.8L24.12 54.92L10.16 46.86Z" fill="#b8c3cf"/>
-  <path d="M38.08 30.74L24.12 38.8L24.12 54.92L38.08 46.86Z" fill="#8e9faf"/>
-  <path d="M24.12 22.68L38.08 30.74L24.12 38.8L10.16 30.74Z" fill="#e2e8ef"/>
-  <path d="M24.12 22.68L38.08 30.74L38.08 46.86L24.12 54.92L10.16 46.86L10.16 30.74Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M10.16 30.74L24.12 38.8L38.08 30.74" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M24.12 38.8L24.12 54.92" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M45.12 7.8Q46.32 16.6 55.12 17.8Q46.32 19 45.12 27.8Q43.92 19 35.12 17.8Q43.92 16.6 45.12 7.8Z" fill="#236ead"/>
+  <path d="M25.2 26.6L58 39.3L38.8 50.82L6 38.12Z" fill="#b8c3cf" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M38.86 31.85L38.8 32.75L38.62 33.63L38.34 34.48L37.94 35.28L37.44 36.03L36.85 36.7L36.17 37.29L35.43 37.79L34.62 38.19L33.77 38.48L32.9 38.65L32 38.71L31.1 38.65L30.23 38.48L29.38 38.19L28.57 37.79L27.83 37.29L27.15 36.7L26.56 36.03L26.06 35.28L25.66 34.48L25.38 33.63L25.2 32.75L25.14 31.85L25.2 30.96L25.38 30.08L25.66 29.23L26.06 28.43L26.56 27.68L27.15 27.01L27.83 26.41L28.57 25.92L29.38 25.52L30.23 25.23L31.1 25.06L32 25L32.9 25.06L33.77 25.23L34.62 25.52L35.43 25.92L36.17 26.41L36.85 27.01L37.44 27.68L37.94 28.43L38.34 29.23L38.62 30.08L38.8 30.96Z" fill="#328bd3"/>
+  <path d="M35.57 30.35L35.52 30.97L35.4 31.59L35.2 32.18L34.92 32.75L34.57 33.27L34.16 33.74L33.69 34.15L33.17 34.5L32.6 34.78L32.01 34.98L31.39 35.1L30.77 35.15L30.14 35.1L29.52 34.98L28.93 34.78L28.37 34.5L27.84 34.15L27.37 33.74L26.96 33.27L26.61 32.75L26.33 32.18L26.13 31.59L26.01 30.97L25.97 30.35L26.01 29.72L26.13 29.1L26.33 28.51L26.61 27.95L26.96 27.42L27.37 26.95L27.84 26.54L28.37 26.19L28.93 25.91L29.52 25.71L30.14 25.59L30.77 25.55L31.39 25.59L32.01 25.71L32.6 25.91L33.17 26.19L33.69 26.54L34.16 26.95L34.57 27.42L34.92 27.95L35.2 28.51L35.4 29.1L35.52 29.72Z" fill="#b9ddf8"/>
+  <circle cx="32" cy="31.85" r="6.86" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M21.22 19.12L25.14 19.12" fill="none" stroke="#826700" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M19.75 21.66L21.71 25.06" fill="none" stroke="#826700" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M16.82 21.66L14.86 25.06" fill="none" stroke="#826700" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M15.35 19.12L11.43 19.12" fill="none" stroke="#826700" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M16.82 16.57L14.86 13.18" fill="none" stroke="#826700" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M19.75 16.57L21.71 13.18" fill="none" stroke="#826700" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

@@ -1,5 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Turn around</title>
-  <path d="M17.3 48.5L17.3 26.2A14.7 14.7 0 0 1 46.7 26.2L46.7 38.5" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M35.7 38.5L46.7 50.9L57.7 38.5Z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M7 7L57 7L57 57L7 57Z" fill="none"/>
+  <path d="M47.66 37.7L46.48 40.25L44.88 42.57L42.92 44.59L40.65 46.25L38.13 47.5L35.43 48.31L32.64 48.65L29.82 48.52L27.08 47.92L24.47 46.87L22.07 45.39L19.96 43.53L18.19 41.33L16.82 38.88L15.88 36.23L15.4 33.45L15.39 30.64L15.86 27.86L16.78 25.2L18.14 22.74L19.9 20.54L22 18.67L24.38 17.17L26.99 16.1L29.73 15.49L32.55 15.34L35.34 15.67L38.04 16.47L40.57 17.7L42.85 19.35" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M42.85 19.35L42.44 18.86" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M36.75 19.82L46.43 23.67L44.44 13.44Z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Eye</title>
-  <path d="M6 32C16 18 48 18 58 32C48 46 16 46 6 32Z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M24 32A8 8 0 1 0 40 32A8 8 0 1 0 24 32Z" fill="currentColor"/>
+  <path d="M7 7L57 7L57 57L7 57Z" fill="none"/>
+  <path d="M52.83 32L52.58 33.79L51.81 35.54L50.56 37.2L48.85 38.74L46.73 40.1L44.25 41.27L41.46 42.21L38.44 42.9L35.26 43.32L32 43.46L28.74 43.32L25.56 42.9L22.54 42.21L19.75 41.27L17.27 40.1L15.15 38.74L13.44 37.2L12.19 35.54L11.42 33.79L11.17 32L11.42 30.21L12.19 28.46L13.44 26.8L15.15 25.26L17.27 23.9L19.75 22.73L22.54 21.79L25.56 21.1L28.74 20.68L32 20.54L35.26 20.68L38.44 21.1L41.46 21.79L44.25 22.73L46.73 23.9L48.85 25.26L50.56 26.8L51.81 28.46L52.58 30.21Z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="32" cy="32" r="6.25" fill="currentColor"/>
 </svg>

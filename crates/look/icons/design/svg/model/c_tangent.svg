@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Tangent</title>
-  <path d="M17.6 32A14.4 14.4 0 1 0 46.4 32A14.4 14.4 0 1 0 17.6 32Z" fill="none" stroke="currentColor" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M10.4 17.6L53.6 17.6" fill="none" stroke="#236ead" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M6 6L58 6L58 58L6 58Z" fill="none"/>
+  <path d="M41.75 38.5L41.54 40.95L40.9 43.32L39.86 45.54L38.46 47.55L36.72 49.29L34.71 50.7L32.48 51.73L30.11 52.37L27.67 52.58L25.22 52.37L22.85 51.73L20.63 50.7L18.61 49.29L16.88 47.55L15.47 45.54L14.43 43.32L13.8 40.95L13.58 38.5L13.8 36.05L14.43 33.68L15.47 31.46L16.88 29.45L18.61 27.71L20.62 26.3L22.85 25.27L25.22 24.63L27.67 24.42L30.11 24.63L32.48 25.27L34.71 26.3L36.72 27.71L38.46 29.45L39.86 31.46L40.9 33.68L41.54 36.05Z" fill="none" stroke="#236ead" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M8.17 24.42L55.83 24.42" fill="none" stroke="#236ead" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

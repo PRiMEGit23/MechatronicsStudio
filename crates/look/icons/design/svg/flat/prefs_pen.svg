@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Pen</title>
-  <path d="M8 56L23.56 50.34L49.72 24.18A7 7 0 0 0 39.82 14.28L13.66 40.44Z" fill="none" stroke="currentColor" stroke-width="6.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M8 56L15.42 53.3L10.7 48.58Z" fill="currentColor" stroke="currentColor" stroke-width="6.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M20.02 30.54L26.38 24.18" fill="none" stroke="currentColor" stroke-width="6.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M7 7L57 7L57 57L7 57Z" fill="none"/>
+  <path d="M15.33 48.67L44.5 19.5" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M12.21 51.79L14.29 43.46L20.54 49.71Z" fill="currentColor"/>
 </svg>

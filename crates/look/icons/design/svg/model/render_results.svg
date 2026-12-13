@@ -1,11 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Render results — open the finished renders</title>
-  <path d="M21 6L55 6A5 5 0 0 1 60 11L60 35A5 5 0 0 1 55 40L21 40A5 5 0 0 1 16 35L16 11A5 5 0 0 1 21 6Z" fill="#b8c3cf" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M9 17.5L43 17.5A7.5 7.5 0 0 1 50.5 25L50.5 51A7.5 7.5 0 0 1 43 58.5L9 58.5A7.5 7.5 0 0 1 1.5 51L1.5 25A7.5 7.5 0 0 1 9 17.5Z" fill="#ffffff"/>
-  <path d="M9 20L43 20A5 5 0 0 1 48 25L48 51A5 5 0 0 1 43 56L9 56A5 5 0 0 1 4 51L4 25A5 5 0 0 1 9 20Z" fill="#e2e8ef"/>
-  <defs><clipPath id="res"><path d="M9 20L43 20A5 5 0 0 1 48 25L48 51A5 5 0 0 1 43 56L9 56A5 5 0 0 1 4 51L4 25A5 5 0 0 1 9 20Z" fill="none"/></clipPath></defs>
-  <g clip-path="url(#res)">
-  <path d="M4 48.8L17.2 35.12L29.52 46.64L36.56 40.88L48 50.96L48 56L4 56Z" fill="#328bd3"/>
-  </g>
-  <path d="M9 20L43 20A5 5 0 0 1 48 25L48 51A5 5 0 0 1 43 56L9 56A5 5 0 0 1 4 51L4 25A5 5 0 0 1 9 20Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M55.29 13.58L55.99 13.68L56.65 13.95L57.21 14.38L57.64 14.94L57.91 15.59L58 16.29L58 47.71L57.91 48.41L57.64 49.06L57.21 49.62L56.65 50.05L55.99 50.32L55.29 50.42L8.71 50.42L8.01 50.32L7.35 50.05L6.79 49.62L6.36 49.06L6.09 48.41L6 47.71L6 16.29L6.09 15.59L6.36 14.94L6.79 14.38L7.35 13.95L8.01 13.68L8.71 13.58Z" fill="#b9ddf8" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M6 50.42L6 38.5L23.33 27.67L36.33 38.5L45 32L58 40.67L58 50.42Z" fill="#328bd3"/>
+  <circle cx="45" cy="23.33" r="3.79" fill="#236ead"/>
 </svg>

@@ -1,9 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Morph</title>
-  <path d="M32 27.25L54.52 40.25L32 53.25L9.48 40.25Z" fill="#e2e8ef"/>
-  <path d="M32 27.25L54.52 40.25L32 53.25L9.48 40.25Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M11.22 22.25Q22.47 14.75 33.73 35.25L33.73 41.25Q22.47 20.75 11.22 28.25Z" fill="#328bd3"/>
-  <path d="M33.73 35.25L52.78 24.25L52.78 30.25L33.73 41.25Z" fill="#236ead"/>
-  <path d="M30.27 11.25Q41.53 3.75 52.78 24.25L33.73 35.25Q22.47 14.75 11.22 22.25Z" fill="#b9ddf8"/>
-  <path d="M11.22 22.25Q22.47 14.75 33.73 35.25L33.73 41.25Q22.47 20.75 11.22 28.25ZM33.73 35.25L52.78 24.25L52.78 30.25L33.73 41.25ZM30.27 11.25Q41.53 3.75 52.78 24.25L33.73 35.25Q22.47 14.75 11.22 22.25Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M30.22 7.66L33.69 8.75L36.57 10.2L38.87 11.99L40.64 14.11L41.94 16.5L42.88 19.12L43.56 21.89L44.11 24.73L44.66 27.58L45.34 30.35L46.27 32.96L47.58 35.36L49.35 37.47L51.65 39.27L54.53 40.72L58 41.81L33.78 56.34L30.31 55.25L27.43 53.8L25.13 52.01L23.36 49.89L22.06 47.5L21.12 44.88L20.44 42.11L19.89 39.27L19.34 36.42L18.66 33.65L17.73 31.04L16.42 28.64L14.65 26.53L12.35 24.73L9.47 23.28L6 22.19Z" fill="#b9ddf8" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M30.22 7.66L6 22.19" fill="none" stroke="#236ead" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M40.64 14.11L16.42 28.64" fill="none" stroke="#236ead" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44.11 24.73L19.89 39.27" fill="none" stroke="#236ead" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M47.58 35.36L23.36 49.89" fill="none" stroke="#236ead" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M58 41.81L33.78 56.34" fill="none" stroke="#236ead" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="19.89" cy="39.27" r="5" fill="#ffffff"/>
+  <circle cx="19.89" cy="39.27" r="3" fill="#236ead"/>
 </svg>

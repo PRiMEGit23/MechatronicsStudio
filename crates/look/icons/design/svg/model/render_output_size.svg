@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Output size — the picture size in pixels</title>
-  <path d="M9 12L55 12A5 5 0 0 1 60 17L60 47A5 5 0 0 1 55 52L9 52A5 5 0 0 1 4 47L4 17A5 5 0 0 1 9 12Z" fill="#e2e8ef" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M22.08 38.79L41.92 25.21" fill="none" stroke="#236ead" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M51 19L45.33 31.97L36.86 19.59Z" fill="#236ead" stroke="#236ead" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M13 45L18.67 32.03L27.14 44.41Z" fill="#236ead" stroke="#236ead" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M55.29 13.58L55.99 13.68L56.65 13.95L57.21 14.38L57.64 14.94L57.91 15.59L58 16.29L58 47.71L57.91 48.41L57.64 49.06L57.21 49.62L56.65 50.05L55.99 50.32L55.29 50.42L8.71 50.42L8.01 50.32L7.35 50.05L6.79 49.62L6.36 49.06L6.09 48.41L6 47.71L6 16.29L6.09 15.59L6.36 14.94L6.79 14.38L7.35 13.95L8.01 13.68L8.71 13.58Z" fill="#e2e8ef" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M15.91 40.94L48.09 23.06" fill="none" stroke="#236ead" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M48.03 26.66L51.5 21.17L45 21.21Z" fill="#236ead" stroke="#236ead" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M15.97 37.34L12.5 42.83L19 42.79Z" fill="#236ead" stroke="#236ead" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

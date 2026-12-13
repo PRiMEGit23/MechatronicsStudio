@@ -1,7 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Isolate</title>
-  <circle cx="19" cy="19" r="8" fill="currentColor" stroke="currentColor" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="45" cy="19" r="8" fill="none" stroke="currentColor" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="19" cy="45" r="8" fill="none" stroke="currentColor" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="45" cy="45" r="8" fill="none" stroke="currentColor" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M7 7L57 7L57 57L7 57Z" fill="none"/>
+  <path d="M38.25 23.67L38.79 23.74L39.29 23.95L39.72 24.28L40.05 24.71L40.26 25.21L40.33 25.75L40.33 38.25L40.26 38.79L40.05 39.29L39.72 39.72L39.29 40.05L38.79 40.26L38.25 40.33L25.75 40.33L25.21 40.26L24.71 40.05L24.28 39.72L23.95 39.29L23.74 38.79L23.67 38.25L23.67 25.75L23.74 25.21L23.95 24.71L24.28 24.28L24.71 23.95L25.21 23.74L25.75 23.67Z" fill="currentColor"/>
+  <path d="M12.21 21.58L12.21 12.21L21.58 12.21" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M12.21 42.42L12.21 51.79L21.58 51.79" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M51.79 21.58L51.79 12.21L42.42 12.21" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M51.79 42.42L51.79 51.79L42.42 51.79" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

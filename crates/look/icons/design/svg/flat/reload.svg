@@ -1,5 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Reload</title>
-  <path d="M15.1 25.8A18 18 0 0 1 48.9 25.8M48.9 38.2A18 18 0 0 1 15.1 38.2" fill="none" stroke="currentColor" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M53.5 21.6L50.5 30.1L42.7 25.6M10.5 42.4L13.5 33.9L21.3 38.4" fill="none" stroke="currentColor" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M7 7L57 7L57 57L7 57Z" fill="none"/>
+  <path d="M42.71 19.23L44.65 21.15L46.25 23.35L47.47 25.79L48.27 28.39L48.64 31.09L48.57 33.81L48.05 36.49L47.11 39.04L45.76 41.41L44.04 43.53L42 45.33L39.7 46.78L37.18 47.84L34.54 48.47L31.82 48.67L29.11 48.41L26.47 47.72L23.98 46.61L21.71 45.11L19.71 43.26L18.04 41.11L16.74 38.71L15.86 36.14L15.4 33.45L15.38 30.73L15.81 28.04L16.67 25.45L17.94 23.05L19.59 20.87L21.57 19" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M21.57 19L20.85 19.4" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M20.78 25.17L26.3 16.34L15.88 16.47Z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

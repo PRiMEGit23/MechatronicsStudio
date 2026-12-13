@@ -1,8 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Point light — source disc and dotted direction stem</title>
-  <circle cx="32" cy="23" r="15" fill="#e2e8ef" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="32" cy="23" r="2.125" fill="#34465b"/>
-  <circle cx="32" cy="44" r="2.125" fill="#236ead"/>
-  <circle cx="32" cy="51" r="2.125" fill="#236ead"/>
-  <circle cx="32" cy="58" r="2.125" fill="#236ead"/>
+  <path d="M44.32 32L44.05 34.56L43.25 37.01L41.96 39.24L40.24 41.15L38.16 42.67L35.81 43.71L33.29 44.25L30.71 44.25L28.19 43.71L25.84 42.67L23.76 41.15L22.04 39.24L20.75 37.01L19.95 34.56L19.68 32L19.95 29.44L20.75 26.99L22.04 24.76L23.76 22.85L25.84 21.33L28.19 20.29L30.71 19.75L33.29 19.75L35.81 20.29L38.16 21.33L40.24 22.85L41.96 24.76L43.25 26.99L44.05 29.44Z" fill="#a28200" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M36.11 42.95L36.46 42.99L36.79 43.13L37.07 43.35L37.29 43.63L37.43 43.96L37.47 44.32L37.47 49.79L37.43 50.14L37.29 50.47L37.07 50.76L36.79 50.97L36.46 51.11L36.11 51.16L27.89 51.16L27.54 51.11L27.21 50.97L26.93 50.76L26.71 50.47L26.57 50.14L26.53 49.79L26.53 44.32L26.57 43.96L26.71 43.63L26.93 43.35L27.21 43.13L27.54 42.99L27.89 42.95Z" fill="#b8c3cf" stroke="#34465b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M49.79 32L58 32" fill="none" stroke="#826700" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44.58 44.58L50.38 50.38" fill="none" stroke="#826700" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M32 49.79L32 58" fill="none" stroke="#826700" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M19.42 44.58L13.62 50.38" fill="none" stroke="#826700" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M14.21 32L6 32" fill="none" stroke="#826700" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M19.42 19.42L13.62 13.62" fill="none" stroke="#826700" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M32 14.21L32 6" fill="none" stroke="#826700" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44.58 19.42L50.38 13.62" fill="none" stroke="#826700" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

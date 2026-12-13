@@ -1,9 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Tight spot</title>
-  <path d="M6 10L58 10L58 24L6 24Z" fill="#b8c3cf"/>
-  <path d="M6 10L58 10L58 24L6 24Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M6 40L58 40L58 54L6 54Z" fill="#b8c3cf"/>
-  <path d="M6 40L58 40L58 54L6 54Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M14 24L50 24L38 32L50 40L14 40L26 32Z" fill="#328bd3"/>
-  <path d="M14 24L50 24L38 32L50 40L14 40L26 32Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M58 41.1L42.67 50.3L6 36.11L6 32.82L42.67 47.02L58 37.82Z" fill="#8e9faf"/>
+  <path d="M21.33 23.62L58 37.82L42.67 47.02L6 32.82Z" fill="#e2e8ef" fill-rule="evenodd"/>
+  <path d="M21.33 23.62L58 37.82L42.67 47.02L6 32.82L21.33 23.62" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M58 41.1L42.67 50.3" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M42.67 50.3L6 36.11" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M58 41.1L58 37.82" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M42.67 50.3L42.67 47.02" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M6 36.11L6 32.82" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M41.19 31.31L25.86 40.51L22.81 39.33L22.81 22.9L25.86 24.08L41.19 14.88Z" fill="#8e9faf"/>
+  <path d="M38.14 13.7L41.19 14.88L25.86 24.08L22.81 22.9Z" fill="#e2e8ef" fill-rule="evenodd"/>
+  <path d="M38.14 13.7L41.19 14.88L25.86 24.08L22.81 22.9L38.14 13.7" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M41.19 31.31L25.86 40.51" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M25.86 40.51L22.81 39.33" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M41.19 31.31L41.19 14.88" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M25.86 40.51L25.86 24.08" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M22.81 39.33L22.81 22.9" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M38.14 29.58L22.81 38.78" fill="none" stroke="#236ead" stroke-width="8.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M38.14 29.58L22.81 38.78" fill="none" stroke="#328bd3" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="49.5" cy="49.5" r="13.7" fill="#ffffff"/>
+  <circle cx="49.5" cy="49.5" r="11.5" fill="#c06f00"/>
+  <path d="M49.5 43.75L49.5 50.65" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="49.5" cy="54.39" r="1.8" fill="#ffffff"/>
 </svg>

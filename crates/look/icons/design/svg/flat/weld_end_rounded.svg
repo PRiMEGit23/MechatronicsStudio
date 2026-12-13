@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Bead end: rounded</title>
-  <path d="M10 22L44 22A10 10 0 0 1 44 42L10 42Z" fill="currentColor" stroke="currentColor" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M7 7L57 7L57 57L7 57Z" fill="none"/>
+  <path d="M11.17 23.67L40.33 23.67L40.33 23.67L42.49 23.95L44.5 24.78L46.23 26.11L47.55 27.83L48.38 29.84L48.67 32L48.38 34.16L47.55 36.17L46.23 37.89L44.5 39.22L42.49 40.05L40.33 40.33L11.17 40.33Z" fill="currentColor"/>
 </svg>

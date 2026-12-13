@@ -1,5 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Components</title>
-  <path d="M22.91 5.75 L41.09 16.25 L22.91 26.75 L4.72 16.25ZM4.72 16.25 L22.91 26.75 L22.91 47.75 L4.72 37.25ZM41.09 16.25 L59.28 26.75 L41.09 37.25 L22.91 26.75ZM22.91 26.75 L41.09 37.25 L41.09 58.25 L22.91 47.75ZM59.28 26.75 L41.09 37.25 L41.09 58.25 L59.28 47.75Z" fill="currentColor" stroke="currentColor" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M37.46 18.35L22.91 26.75L22.91 43.55" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M7 7L57 7L57 57L7 57Z" fill="none"/>
+  <path d="M23.67 11.17L23.67 44.5L30.96 37.21L36.17 49.71L41.38 47.62L36.17 35.12L45.54 35.12Z" fill="currentColor"/>
+  <path d="M47.62 10.12L47.89 10.16L48.15 10.26L48.36 10.43L48.53 10.65L48.63 10.9L48.67 11.17L48.67 17.42L48.63 17.69L48.53 17.94L48.36 18.15L48.15 18.32L47.89 18.42L47.62 18.46L41.38 18.46L41.11 18.42L40.85 18.32L40.64 18.15L40.47 17.94L40.37 17.69L40.33 17.42L40.33 11.17L40.37 10.9L40.47 10.65L40.64 10.43L40.85 10.26L41.11 10.16L41.38 10.12Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M53.88 18.46L54.14 18.49L54.4 18.6L54.61 18.76L54.78 18.98L54.88 19.23L54.92 19.5L54.92 25.75L54.88 26.02L54.78 26.27L54.61 26.49L54.4 26.65L54.14 26.76L53.88 26.79L47.62 26.79L47.36 26.76L47.1 26.65L46.89 26.49L46.72 26.27L46.62 26.02L46.58 25.75L46.58 19.5L46.62 19.23L46.72 18.98L46.89 18.76L47.1 18.6L47.36 18.49L47.62 18.46Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

@@ -1,15 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Center pole</title>
-  <path d="M32.00 38.00L32.00 60.00" fill="none" stroke="#ffffff" stroke-width="6.45" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M32.00 38.00L32.00 60.00" fill="none" stroke="#236ead" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M12.95 18.00L38.93 33.00L38.93 49.00L12.95 34.00Z" fill="#b8c3cf"/>
-  <path d="M51.05 26.00L38.93 33.00L38.93 49.00L51.05 42.00Z" fill="#8e9faf"/>
-  <path d="M25.07 11.00L51.05 26.00L38.93 33.00L12.95 18.00Z" fill="#e2e8ef"/>
-  <path d="M25.07 11.00L51.05 26.00L51.05 42.00L38.93 49.00L12.95 34.00L12.95 18.00Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M12.95 18.00L38.93 33.00L51.05 26.00M38.93 33.00L38.93 49.00" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M32 22.00L32 38.00" fill="none" stroke="#236ead" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2.6 4"/>
-  <path d="M32.00 4.00L32.00 22.00" fill="none" stroke="#ffffff" stroke-width="6.45" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M32.00 4.00L32.00 22.00" fill="none" stroke="#236ead" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="32" cy="22.00" r="5.2" fill="#ffffff"/>
-  <circle cx="32" cy="22.00" r="3.6" fill="#236ead"/>
+  <path d="M50.74 54.14L48.31 55.37L45.47 56.4L42.3 57.19L38.87 57.73L35.28 58L31.6 58L27.94 57.72L24.37 57.18L21 56.38L17.89 55.35L15.13 54.11L12.79 52.69L10.92 51.13L9.57 49.47L8.77 47.74L8.54 45.99L8.89 44.26L9.81 42.6L11.28 41.04L13.26 39.63L15.69 38.39L18.53 37.37L21.7 36.58L25.13 36.04L28.72 35.77L32.4 35.77L36.06 36.05L39.63 36.59L43 37.39L46.11 38.42L48.87 39.66L51.21 41.08L53.08 42.64L54.43 44.3L55.23 46.03L55.46 47.78L55.11 49.51L54.19 51.17L52.72 52.73L50.74 54.14" fill="none" stroke="#6f879c" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+  <path d="M32 52.64L32 9.45" fill="none" stroke="#236ead" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="32" cy="52.64" r="3.45" fill="#236ead"/>
+  <circle cx="32" cy="9.45" r="3.45" fill="#236ead"/>
 </svg>

@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Link</title>
-  <path d="M 16.92 28.23 L 13.15 32 A 13.33 13.33 -45 0 0 32.01 50.86 L 35.78 47.09 M 28.23 16.92 L 32 13.15 A 13.33 13.33 -45 0 1 50.86 32.01 L 47.09 35.78 M 25.4 38.6 L 38.6 25.4" fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M7 7L57 7L57 57L7 57Z" fill="none"/>
+  <path d="M26.79 24.71L28.68 24.96L30.44 25.69L31.95 26.84L33.11 28.35L33.83 30.11L34.08 32L34.08 32L33.83 33.89L33.11 35.65L31.95 37.16L30.44 38.31L28.68 39.04L26.79 39.29L18.46 39.29L16.57 39.04L14.81 38.31L13.3 37.16L12.14 35.65L11.42 33.89L11.17 32L11.17 32L11.42 30.11L12.14 28.35L13.3 26.84L14.81 25.69L16.57 24.96L18.46 24.71Z" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M45.54 24.71L47.43 24.96L49.19 25.69L50.7 26.84L51.86 28.35L52.58 30.11L52.83 32L52.83 32L52.58 33.89L51.86 35.65L50.7 37.16L49.19 38.31L47.43 39.04L45.54 39.29L37.21 39.29L35.32 39.04L33.56 38.31L32.05 37.16L30.89 35.65L30.17 33.89L29.92 32L29.92 32L30.17 30.11L30.89 28.35L32.05 26.84L33.56 25.69L35.32 24.96L37.21 24.71Z" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

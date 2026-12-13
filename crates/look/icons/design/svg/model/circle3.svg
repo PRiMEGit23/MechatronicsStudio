@@ -1,10 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Three-point circle</title>
-  <path d="M10 32A22 22 0 1 0 54 32A22 22 0 1 0 10 32Z" fill="#b9ddf8" stroke="#236ead" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="32" cy="10" r="5.8" fill="#ffffff"/>
-  <circle cx="32" cy="10" r="3.4" fill="#236ead"/>
-  <circle cx="51.05" cy="43" r="5.8" fill="#ffffff"/>
-  <circle cx="51.05" cy="43" r="3.4" fill="#236ead"/>
-  <circle cx="12.95" cy="43" r="5.8" fill="#ffffff"/>
-  <circle cx="12.95" cy="43" r="3.4" fill="#236ead"/>
+  <path d="M6 6L58 6L58 58L6 58Z" fill="none"/>
+  <path d="M50.42 32L50.26 34.4L49.79 36.77L49.01 39.05L47.95 41.21L46.61 43.21L45.02 45.02L43.21 46.61L41.21 47.95L39.05 49.01L36.77 49.79L34.4 50.26L32 50.42L29.6 50.26L27.23 49.79L24.95 49.01L22.79 47.95L20.79 46.61L18.98 45.02L17.39 43.21L16.05 41.21L14.99 39.05L14.21 36.77L13.74 34.4L13.58 32L13.74 29.6L14.21 27.23L14.99 24.95L16.05 22.79L17.39 20.79L18.98 18.98L20.79 17.39L22.79 16.05L24.95 14.99L27.23 14.21L29.6 13.74L32 13.58L34.4 13.74L36.77 14.21L39.05 14.99L41.21 16.05L43.21 17.39L45.02 18.98L46.61 20.79L47.95 22.79L49.01 24.95L49.79 27.23L50.26 29.6Z" fill="#b9ddf8" stroke="#236ead" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="13.58" cy="32" r="5" fill="#ffffff"/>
+  <circle cx="13.58" cy="32" r="3" fill="#236ead"/>
+  <circle cx="41.21" cy="16.08" r="5" fill="#ffffff"/>
+  <circle cx="41.21" cy="16.08" r="3" fill="#236ead"/>
+  <circle cx="41.21" cy="47.92" r="5" fill="#ffffff"/>
+  <circle cx="41.21" cy="47.92" r="3" fill="#236ead"/>
 </svg>

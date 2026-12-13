@@ -1,7 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Ambient occlusion</title>
-  <g opacity="0.22"><path d="M13 51L51 51A38 38 0 0 0 13 13Z" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/></g>
-  <g opacity="0.38"><path d="M13 51L40 51A27 27 0 0 0 13 24Z" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/></g>
-  <g opacity="0.62"><path d="M13 51L29 51A16 16 0 0 0 13 35Z" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/></g>
-  <path d="M13 10L13 51L54 51" fill="none" stroke="currentColor" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M7 7L57 7L57 57L7 57Z" fill="none"/>
+  <path d="M48.67 13.25L49.21 13.32L49.71 13.53L50.14 13.86L50.47 14.29L50.68 14.79L50.75 15.33L50.75 48.67L50.68 49.21L50.47 49.71L50.14 50.14L49.71 50.47L49.21 50.68L48.67 50.75L15.33 50.75L14.79 50.68L14.29 50.47L13.86 50.14L13.53 49.71L13.32 49.21L13.25 48.67L13.25 15.33L13.32 14.79L13.53 14.29L13.86 13.86L14.29 13.53L14.79 13.32L15.33 13.25Z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M13.25 50.75L13.25 34.08L34.08 50.75Z" fill="currentColor"/>
 </svg>

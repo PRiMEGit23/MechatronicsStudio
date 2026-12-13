@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Redo</title>
-  <path d="M14 47.5C14 34.5 22 24.5 35 24.5L50 24.5M42 16.5L50 24.5L42 32.5" fill="none" stroke="currentColor" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M7 7L57 7L57 57L7 57Z" fill="none"/>
+  <path d="M36.17 48.67L27.83 48.67L27.83 48.67L25.05 48.35L22.41 47.43L20.04 45.94L18.06 43.96L16.57 41.59L15.65 38.95L15.33 36.17L15.65 33.39L16.57 30.74L18.06 28.37L20.04 26.39L22.41 24.9L25.05 23.98L27.83 23.67L48.67 23.67" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M41.38 16.38L48.67 23.67L41.38 30.96" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

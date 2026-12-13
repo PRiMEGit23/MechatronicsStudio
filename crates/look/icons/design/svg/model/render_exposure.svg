@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Exposure — brighten or darken the picture</title>
-  <circle cx="32" cy="32" r="25" fill="#e2e8ef"/>
-  <path d="M32 7A25 25 0 0 1 32 57Z" fill="#236ead"/>
-  <circle cx="32" cy="32" r="25" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M14 32L27 32M20.5 25.5L20.5 38.5" fill="none" stroke="#34465b" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M37 32L50 32" fill="none" stroke="#ffffff" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M54.1 6L55.11 6.13L56.05 6.52L56.86 7.14L57.48 7.95L57.87 8.89L58 9.9L58 54.1L57.87 55.11L57.48 56.05L56.86 56.86L56.05 57.48L55.11 57.87L54.1 58L9.9 58L8.89 57.87L7.95 57.48L7.14 56.86L6.52 56.05L6.13 55.11L6 54.1L6 9.9L6.13 8.89L6.52 7.95L7.14 7.14L7.95 6.52L8.89 6.13L9.9 6Z" fill="#e2e8ef" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M6 58L58 6L58 58Z" fill="#8e9faf"/>
+  <path d="M13.8 19L24.2 19" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M19 13.8L19 24.2" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M39.8 45L50.2 45" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

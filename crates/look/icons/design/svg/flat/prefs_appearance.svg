@@ -1,4 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Appearance</title>
-  <path d="M32 7.5C18 7.5 7.5 18.5 7.5 32C7.5 45.5 18.5 56.5 32 56.5C37.5 56.5 40 53 38 49C36 45 38.5 42 43 42L47.5 42C52.5 42 56.5 38 56.5 33C56.5 18.5 46 7.5 32 7.5Z" fill="none" stroke="currentColor" stroke-width="6.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="20" cy="33" r="4" fill="currentColor"/><circle cx="28" cy="20" r="4" fill="currentColor"/><circle cx="42" cy="22" r="4" fill="currentColor"/>
+  <path d="M7 7L57 7L57 57L7 57Z" fill="none"/>
+  <path d="M48.33 43.18L46.52 45.45L44.39 47.43L42 49.08L39.39 50.36L36.62 51.25L33.75 51.71L30.84 51.76L27.95 51.37L25.16 50.57L22.51 49.37L20.07 47.79L17.88 45.87L16 43.65L14.47 41.18L13.31 38.51L12.56 35.71L12.23 32.82L12.32 29.91L12.84 27.05L13.77 24.29L15.1 21.7L16.79 19.34L18.81 17.25L21.11 15.47L23.65 14.05L26.37 13.03L29.21 12.41L32.12 12.21L35.01 12.44L37.85 13.09L40.56 14.15L43.08 15.6L45.36 17.4L47.36 19.52L49.02 21.9L50.32 24.51L51.22 27.27L51.7 30.14L51.76 33.05L51.4 35.93L40.33 38.25Z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="21.23" cy="28.08" r="2.92" fill="currentColor"/>
+  <circle cx="28.08" cy="21.23" r="2.92" fill="currentColor"/>
+  <circle cx="37.73" cy="22.08" r="2.92" fill="currentColor"/>
+  <circle cx="43.28" cy="30.01" r="2.92" fill="currentColor"/>
 </svg>

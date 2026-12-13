@@ -11,7 +11,8 @@ LicenseRef-SolidCraft-Brand.
 
    a. The SolidCraft name, logo, app icon and brand kit (`assets/branding`, `assets/icons/app`).
    b. The interface icon artwork: the SVG icon masters in `crates/look/icons/design/svg` whose
-      row in ATTRIBUTION.md names this licence.
+      row in ATTRIBUTION.md names this licence. (In Mechatronics Studio none does: its icon
+      masters are original Workshop artwork under MIT OR Apache-2.0.)
 
    Everything else is not Brand Material: the code that draws, compiles and installs the icons,
    the code-drawn glyphs, the built-in themes, the UI kit and the theme's design tokens are under

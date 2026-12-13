@@ -1,15 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Origin</title>
-  <path d="M32 39L32 19" fill="none" stroke="#236ead" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M32 11L37 20L27 20Z" fill="#236ead"/>
-  <path d="M32 39L49.09 48.97" fill="none" stroke="currentColor" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M56 53L45.71 52.78L50.75 44.15Z" fill="currentColor"/>
-  <path d="M32 39L14.91 48.97" fill="none" stroke="currentColor" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M8 53L13.25 44.15L18.29 52.78Z" fill="currentColor"/>
-  <path d="M26.3 35.71L32 39L32 45.58L26.3 42.29Z" fill="#b8c3cf"/>
-  <path d="M37.7 35.71L32 39L32 45.58L37.7 42.29Z" fill="#8e9faf"/>
-  <path d="M32 32.42L37.7 35.71L32 39L26.3 35.71Z" fill="#e2e8ef"/>
-  <path d="M32 32.42L37.7 35.71L37.7 42.29L32 45.58L26.3 42.29L26.3 35.71Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M26.3 35.71L32 39L37.7 35.71" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M32 39L32 45.58" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M28.33 41.25L52.64 50.66" fill="none" stroke="#236ead" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M48.51 53.98L58 52.74L51.82 45.43Z" fill="#236ead" stroke="#236ead" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M28.33 41.25L10.92 51.7" fill="none" stroke="#328bd3" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M10.84 46.39L6 54.65L15.56 54.26Z" fill="#328bd3" stroke="#328bd3" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M28.33 41.25L28.33 15.09" fill="none" stroke="#34465b" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M32.92 17.75L28.33 9.35L23.74 17.75Z" fill="#34465b" stroke="#34465b" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="28.33" cy="41.25" r="6.7" fill="#34465b"/>
 </svg>

@@ -1,16 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Transparent background — render with an alpha background</title>
-  <path d="M11 6L53 6A5 5 0 0 1 58 11L58 53A5 5 0 0 1 53 58L11 58A5 5 0 0 1 6 53L6 11A5 5 0 0 1 11 6Z" fill="#e2e8ef"/>
-  <defs><clipPath id="chk"><path d="M11 6L53 6A5 5 0 0 1 58 11L58 53A5 5 0 0 1 53 58L11 58A5 5 0 0 1 6 53L6 11A5 5 0 0 1 11 6Z" fill="none"/></clipPath></defs>
-  <g clip-path="url(#chk)">
-  <path d="M6 19L19 19L19 32L6 32ZM6 45L19 45L19 58L6 58ZM19 6L32 6L32 19L19 19ZM19 32L32 32L32 45L19 45ZM32 19L45 19L45 32L32 32ZM32 45L45 45L45 58L32 58ZM45 6L58 6L58 19L45 19ZM45 32L58 32L58 45L45 45Z" fill="#b9ddf8"/>
-  </g>
-  <path d="M11 6L53 6A5 5 0 0 1 58 11L58 53A5 5 0 0 1 53 58L11 58A5 5 0 0 1 6 53L6 11A5 5 0 0 1 11 6Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M32 18L44.12 25L44.12 39L32 46L19.88 39L19.88 25Z" fill="#ffffff" stroke="#ffffff" stroke-width="7.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M19.88 25L32 32L32 46L19.88 39Z" fill="#b8c3cf"/>
-  <path d="M44.12 25L32 32L32 46L44.12 39Z" fill="#8e9faf"/>
-  <path d="M32 18L44.12 25L32 32L19.88 25Z" fill="#e2e8ef"/>
-  <path d="M32 18L44.12 25L44.12 39L32 46L19.88 39L19.88 25Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M19.88 25L32 32L44.12 25" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M32 32L32 46" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M6 13.48L19 13.48L19 25.82L6 25.82Z" fill="#b8c3cf"/>
+  <path d="M6 25.82L19 25.82L19 38.17L6 38.17Z" fill="#e2e8ef"/>
+  <path d="M6 38.17L19 38.17L19 50.52L6 50.52Z" fill="#b8c3cf"/>
+  <path d="M19 13.48L32 13.48L32 25.82L19 25.82Z" fill="#e2e8ef"/>
+  <path d="M19 25.82L32 25.82L32 38.17L19 38.17Z" fill="#b8c3cf"/>
+  <path d="M19 38.17L32 38.17L32 50.52L19 50.52Z" fill="#e2e8ef"/>
+  <path d="M32 13.48L45 13.48L45 25.82L32 25.82Z" fill="#b8c3cf"/>
+  <path d="M32 25.82L45 25.82L45 38.17L32 38.17Z" fill="#e2e8ef"/>
+  <path d="M32 38.17L45 38.17L45 50.52L32 50.52Z" fill="#b8c3cf"/>
+  <path d="M45 13.48L58 13.48L58 25.82L45 25.82Z" fill="#e2e8ef"/>
+  <path d="M45 25.82L58 25.82L58 38.17L45 38.17Z" fill="#b8c3cf"/>
+  <path d="M45 38.17L58 38.17L58 50.52L45 50.52Z" fill="#e2e8ef"/>
+  <path d="M55.83 13.48L56.39 13.55L56.92 13.77L57.37 14.11L57.71 14.56L57.93 15.08L58 15.64L58 48.14L57.93 48.7L57.71 49.22L57.37 49.67L56.92 50.02L56.39 50.23L55.83 50.31L8.17 50.31L7.61 50.23L7.08 50.02L6.63 49.67L6.29 49.22L6.07 48.7L6 48.14L6 15.64L6.07 15.08L6.29 14.56L6.63 14.11L7.08 13.77L7.61 13.55L8.17 13.48Z" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M40.67 31.89L40.59 33.02L40.37 34.13L40.01 35.21L39.51 36.22L38.88 37.17L38.13 38.02L37.28 38.77L36.33 39.4L35.32 39.9L34.24 40.26L33.13 40.48L32 40.56L30.87 40.48L29.76 40.26L28.68 39.9L27.67 39.4L26.72 38.77L25.87 38.02L25.12 37.17L24.49 36.22L23.99 35.21L23.63 34.13L23.41 33.02L23.33 31.89L23.41 30.76L23.63 29.65L23.99 28.58L24.49 27.56L25.12 26.62L25.87 25.76L26.72 25.02L27.67 24.39L28.68 23.88L29.76 23.52L30.87 23.3L32 23.23L33.13 23.3L34.24 23.52L35.32 23.88L36.33 24.39L37.28 25.02L38.13 25.76L38.88 26.62L39.51 27.56L40.01 28.58L40.37 29.65L40.59 30.76Z" fill="#328bd3"/>
+  <path d="M36.51 29.98L36.45 30.78L36.3 31.56L36.04 32.31L35.69 33.02L35.25 33.68L34.73 34.27L34.13 34.8L33.47 35.24L32.76 35.59L32.01 35.84L31.23 36L30.44 36.05L29.65 36L28.87 35.84L28.12 35.59L27.41 35.24L26.75 34.8L26.15 34.27L25.63 33.68L25.19 33.02L24.84 32.31L24.58 31.56L24.43 30.78L24.37 29.98L24.43 29.19L24.58 28.41L24.84 27.66L25.19 26.95L25.63 26.29L26.15 25.7L26.75 25.17L27.41 24.73L28.12 24.38L28.87 24.13L29.65 23.97L30.44 23.92L31.23 23.97L32.01 24.13L32.76 24.38L33.47 24.73L34.13 25.17L34.73 25.7L35.25 26.29L35.69 26.95L36.04 27.66L36.3 28.41L36.45 29.19Z" fill="#b9ddf8"/>
+  <circle cx="32" cy="31.89" r="8.67" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

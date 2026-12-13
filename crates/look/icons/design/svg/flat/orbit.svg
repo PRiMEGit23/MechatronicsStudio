@@ -1,6 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Orbit</title>
-  <path d="M49 18.37A22 22 0 1 0 50 45.37" fill="none" stroke="currentColor" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M54 7.37L56 25.37L39 20.37Z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="32" cy="32.37" r="4" fill="currentColor"/>
+  <path d="M7 7L57 7L57 57L7 57Z" fill="none"/>
+  <circle cx="32" cy="32" r="6.25" fill="currentColor"/>
+  <path d="M13.4 28.79L14.75 27.4L16.56 26.13L18.79 25.02L21.37 24.09L24.23 23.38L27.3 22.89L30.49 22.65L33.72 22.66L36.91 22.92L39.97 23.42L42.82 24.15L45.37 25.09L47.57 26.21L49.35 27.49L50.67 28.89L51.49 30.37L51.79 31.9L51.56 33.43L50.81 34.92L49.56 36.33L47.83 37.63L45.69 38.77L43.17 39.74L40.36 40.5L37.33 41.03L34.15 41.32L30.92 41.36L27.72 41.15L24.63 40.7L21.73 40.01" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M21.73 40.01L22.05 40.14" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M26.15 36.96L16.84 38.03L22.77 45.29Z" fill="currentColor" stroke="currentColor" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

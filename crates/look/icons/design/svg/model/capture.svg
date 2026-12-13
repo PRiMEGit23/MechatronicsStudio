@@ -1,13 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Capture position</title>
-  <path d="M20.74 25.5L32 32L32 45L20.74 38.5Z" fill="#b8c3cf"/>
-  <path d="M43.26 25.5L32 32L32 45L43.26 38.5Z" fill="#8e9faf"/>
-  <path d="M32 19L43.26 25.5L32 32L20.74 25.5Z" fill="#e2e8ef"/>
-  <path d="M32 19L43.26 25.5L43.26 38.5L32 45L20.74 38.5L20.74 25.5Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M20.74 25.5L32 32L43.26 25.5" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M32 32L32 45" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M44 56L56 56L56 44" fill="none" stroke="#236ead" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M20 56L8 56L8 44" fill="none" stroke="#236ead" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M44 8L56 8L56 20" fill="none" stroke="#236ead" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M20 8L8 8L8 20" fill="none" stroke="#236ead" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M53.27 19L54.5 19.16L55.64 19.63L56.62 20.38L57.37 21.36L57.84 22.5L58 23.73L58 47.36L57.84 48.59L57.37 49.73L56.62 50.71L55.64 51.46L54.5 51.93L53.27 52.09L10.73 52.09L9.5 51.93L8.36 51.46L7.38 50.71L6.63 49.73L6.16 48.59L6 47.36L6 23.73L6.16 22.5L6.63 21.36L7.38 20.38L8.36 19.63L9.5 19.16L10.73 19Z" fill="#b8c3cf" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M22.55 19L27.27 11.91L39.09 11.91L43.82 19Z" fill="#b8c3cf" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="32" cy="35.55" r="10.64" fill="#328bd3" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="32" cy="35.55" r="4.73" fill="#b9ddf8"/>
+  <circle cx="49.5" cy="49.5" r="13.7" fill="#ffffff"/>
+  <circle cx="49.5" cy="49.5" r="11.5" fill="#328bd3"/>
+  <circle cx="49.5" cy="49.5" r="3.45" fill="#ffffff"/>
 </svg>

@@ -1,12 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Fit-point spline</title>
-  <path d="M9 44C17 14 27 14 32 30C37 46 47 46 55 20" fill="none" stroke="#236ead" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="9" cy="44" r="5.8" fill="#ffffff"/>
-  <circle cx="9" cy="44" r="3.4" fill="#236ead"/>
-  <circle cx="21.6" cy="19.75" r="5.8" fill="#ffffff"/>
-  <circle cx="21.6" cy="19.75" r="3.4" fill="#236ead"/>
-  <circle cx="42.4" cy="40.75" r="5.8" fill="#ffffff"/>
-  <circle cx="42.4" cy="40.75" r="3.4" fill="#236ead"/>
-  <circle cx="55" cy="20" r="5.8" fill="#ffffff"/>
-  <circle cx="55" cy="20" r="3.4" fill="#236ead"/>
+  <path d="M6 6L58 6L58 58L6 58Z" fill="none"/>
+  <path d="M10.33 47.17L11.16 44.86L12.02 42.79L12.91 40.97L13.83 39.36L14.77 37.96L15.74 36.75L16.74 35.73L17.75 34.88L18.79 34.18L19.85 33.62L20.92 33.2L22.01 32.89L23.12 32.69L24.24 32.58L25.38 32.54L26.52 32.57L27.68 32.65L28.84 32.78L30.01 32.92L31.19 33.08L32.37 33.24L33.55 33.39L34.73 33.51L35.92 33.59L37.1 33.62L38.28 33.59L39.45 33.48L40.62 33.27L41.78 32.97L42.93 32.54L44.08 31.99L45.21 31.29L46.33 30.44L47.43 29.41L48.52 28.21L49.59 26.81L50.64 25.2L51.67 23.37L52.68 21.31L53.67 19" fill="none" stroke="#236ead" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="10.33" cy="47.17" r="5" fill="#ffffff"/>
+  <circle cx="10.33" cy="47.17" r="3" fill="#236ead"/>
+  <circle cx="23.12" cy="32.69" r="5" fill="#ffffff"/>
+  <circle cx="23.12" cy="32.69" r="3" fill="#236ead"/>
+  <circle cx="39.45" cy="33.48" r="5" fill="#ffffff"/>
+  <circle cx="39.45" cy="33.48" r="3" fill="#236ead"/>
+  <circle cx="53.67" cy="19" r="5" fill="#ffffff"/>
+  <circle cx="53.67" cy="19" r="3" fill="#236ead"/>
 </svg>

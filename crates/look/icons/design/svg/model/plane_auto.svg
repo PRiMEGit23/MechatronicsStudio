@@ -1,4 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Plane from picks</title>
-  <path d="M32 18L56 32L32 46L8 32Z" fill="#b9ddf8" stroke="#236ead" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="0.1 5"/>
+  <path d="M28.33 19.56L58 31.04L35.67 44.44L6 32.96Z" fill="#b9ddf8" stroke="#236ead" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="49.5" cy="49.5" r="13.7" fill="#ffffff"/>
+  <circle cx="49.5" cy="49.5" r="11.5" fill="#328bd3"/>
+  <path d="M49.5 43.17L51.02 47.41L55.52 47.55L51.96 50.3L53.22 54.62L49.5 52.09L45.78 54.62L47.04 50.3L43.48 47.55L47.98 47.41Z" fill="#ffffff"/>
 </svg>

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Paint — flat brush with look-coloured bristles</title>
-  <path d="M26.13 59.09L22.24 55.2L22.94 48.83L16.58 49.54L14.46 47.42L15.17 41.06L8.8 41.76L4.91 37.87L19.06 23.73L40.27 44.94Z" fill="#328bd3" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M22.24 20.55L28.25 14.54L37.09 16.31L46.28 7.11A7.5 7.5 0 0 1 56.89 17.72L47.69 26.91L49.46 35.75L43.45 41.76Z" fill="#e2e8ef" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M37.2 6L37.87 6.09L38.5 6.35L39.04 6.76L39.45 7.3L39.71 7.93L39.8 8.6L39.8 37.2L39.71 37.87L39.45 38.5L39.04 39.04L38.5 39.45L37.87 39.71L37.2 39.8L26.8 39.8L26.13 39.71L25.5 39.45L24.96 39.04L24.55 38.5L24.29 37.87L24.2 37.2L24.2 8.6L24.29 7.93L24.55 7.3L24.96 6.76L25.5 6.35L26.13 6.09L26.8 6Z" fill="#b8c3cf" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M21.6 39.8L42.4 39.8L45 58L19 58Z" fill="#328bd3" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

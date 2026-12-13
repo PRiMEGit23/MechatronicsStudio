@@ -1,5 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Timeline 1D</title>
-  <path d="M4 26.5L15 26.5L15 37.5L4 37.5ZM19 26.5L30 26.5L30 37.5L19 37.5ZM49 26.5L60 26.5L60 37.5L49 37.5Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M34 26.5L45 26.5L45 37.5L34 37.5Z" fill="#328bd3" stroke="#328bd3" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M6 43.82L58 43.82" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M8.36 43.82L8.36 48.55" fill="none" stroke="#34465b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M17.82 43.82L17.82 48.55" fill="none" stroke="#34465b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M27.27 43.82L27.27 48.55" fill="none" stroke="#34465b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M36.73 43.82L36.73 48.55" fill="none" stroke="#34465b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M46.18 43.82L46.18 48.55" fill="none" stroke="#34465b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M55.64 43.82L55.64 48.55" fill="none" stroke="#34465b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M32 27.27L32.61 27.35L33.18 27.59L33.67 27.97L34.05 28.45L34.28 29.02L34.36 29.64L34.36 33.18L34.28 33.79L34.05 34.36L33.67 34.85L33.18 35.23L32.61 35.46L32 35.55L15.45 35.55L14.84 35.46L14.27 35.23L13.78 34.85L13.41 34.36L13.17 33.79L13.09 33.18L13.09 29.64L13.17 29.02L13.41 28.45L13.78 27.97L14.27 27.59L14.84 27.35L15.45 27.27Z" fill="#328bd3" stroke="#34465b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M39.09 10.73L39.09 53.27" fill="none" stroke="#236ead" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

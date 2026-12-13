@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Show penetration</title>
-  <path d="M6 27.3L58 27.3" fill="none" stroke="currentColor" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M18 27.3Q32 9.3 46 27.3Z" fill="currentColor" stroke="currentColor" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M20 33.3L32 55.3L44 33.3Z" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="1 7"/>
+  <path d="M7 7L57 7L57 57L7 57Z" fill="none"/>
+  <path d="M11.17 44.5L29.92 44.5L29.92 25.75L11.17 25.75Z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M34.08 44.5L52.83 44.5L52.83 25.75L34.08 25.75Z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M25.75 25.75L38.25 25.75L32 46.58Z" fill="currentColor"/>
 </svg>

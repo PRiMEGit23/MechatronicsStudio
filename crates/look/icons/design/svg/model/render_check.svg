@@ -1,13 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Check render — verify the request is ready, without rendering</title>
-  <path d="M9 12L45 12A5 5 0 0 1 50 17L50 43A5 5 0 0 1 45 48L9 48A5 5 0 0 1 4 43L4 17A5 5 0 0 1 9 12Z" fill="#e2e8ef"/>
-  <defs><clipPath id="pic1"><path d="M9 12L45 12A5 5 0 0 1 50 17L50 43A5 5 0 0 1 45 48L9 48A5 5 0 0 1 4 43L4 17A5 5 0 0 1 9 12Z" fill="none"/></clipPath></defs>
-  <g clip-path="url(#pic1)">
-  <path d="M4 40.8L17.8 27.12L30.68 38.64L38.04 32.88L50 42.96L50 48L4 48Z" fill="#8e9faf"/>
-  </g>
-  <circle cx="36.2" cy="22.8" r="4.2" fill="#8e9faf"/>
-  <path d="M9 12L45 12A5 5 0 0 1 50 17L50 43A5 5 0 0 1 45 48L9 48A5 5 0 0 1 4 43L4 17A5 5 0 0 1 9 12Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="47.5" cy="47.5" r="14" fill="#ffffff"/>
-  <circle cx="47.5" cy="47.5" r="12" fill="#236ead"/>
-  <path d="M41.9 47.7L45.9 51.9L53.3 43.1" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M55.29 13.58L55.99 13.68L56.65 13.95L57.21 14.38L57.64 14.94L57.91 15.59L58 16.29L58 47.71L57.91 48.41L57.64 49.06L57.21 49.62L56.65 50.05L55.99 50.32L55.29 50.42L8.71 50.42L8.01 50.32L7.35 50.05L6.79 49.62L6.36 49.06L6.09 48.41L6 47.71L6 16.29L6.09 15.59L6.36 14.94L6.79 14.38L7.35 13.95L8.01 13.68L8.71 13.58Z" fill="#b9ddf8" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M6 50.42L6 38.5L23.33 27.67L36.33 38.5L45 32L58 40.67L58 50.42Z" fill="#328bd3"/>
+  <circle cx="45" cy="23.33" r="3.79" fill="#236ead"/>
+  <circle cx="49.5" cy="49.5" r="13.7" fill="#ffffff"/>
+  <circle cx="49.5" cy="49.5" r="11.5" fill="#328bd3"/>
+  <path d="M43.75 49.7L48.06 53.81L55.25 45.48" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

@@ -1,4 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Layout</title>
-  <path d="M14 10L50 10A6 6 0 0 1 56 16L56 48A6 6 0 0 1 50 54L14 54A6 6 0 0 1 8 48L8 16A6 6 0 0 1 14 10Z" fill="none" stroke="currentColor" stroke-width="6.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M24 10L24 54M24 39L56 39" fill="none" stroke="currentColor" stroke-width="6.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M7 7L57 7L57 57L7 57Z" fill="none"/>
+  <path d="M48.67 14.29L49.48 14.4L50.23 14.71L50.88 15.21L51.37 15.85L51.69 16.61L51.79 17.42L51.79 46.58L51.69 47.39L51.37 48.15L50.88 48.79L50.23 49.29L49.48 49.6L48.67 49.71L15.33 49.71L14.52 49.6L13.77 49.29L13.12 48.79L12.63 48.15L12.31 47.39L12.21 46.58L12.21 17.42L12.31 16.61L12.63 15.85L13.12 15.21L13.77 14.71L14.52 14.4L15.33 14.29Z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M25.75 14.29L25.75 49.71" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M25.75 36.17L51.79 36.17" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

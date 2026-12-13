@@ -1,4 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Graphics display</title>
-  <path d="M13 10L51 10A5 5 0 0 1 56 15L56 37A5 5 0 0 1 51 42L13 42A5 5 0 0 1 8 37L8 15A5 5 0 0 1 13 10ZM32 42L32 54M24 54L40 54" fill="none" stroke="currentColor" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M7 7L57 7L57 57L7 57Z" fill="none"/>
+  <path d="M49.71 15.33L50.52 15.44L51.27 15.75L51.92 16.25L52.41 16.9L52.73 17.65L52.83 18.46L52.83 39.29L52.73 40.1L52.41 40.85L51.92 41.5L51.27 42L50.52 42.31L49.71 42.42L14.29 42.42L13.48 42.31L12.73 42L12.08 41.5L11.59 40.85L11.27 40.1L11.17 39.29L11.17 18.46L11.27 17.65L11.59 16.9L12.08 16.25L12.73 15.75L13.48 15.44L14.29 15.33Z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M23.67 50.75L40.33 50.75" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M32 42.42L32 50.75" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

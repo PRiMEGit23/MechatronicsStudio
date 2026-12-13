@@ -1,6 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Show passes</title>
-  <path d="M10 46L54 46" fill="none" stroke="currentColor" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M19 32L45 32" fill="none" stroke="currentColor" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M27 18L37 18" fill="none" stroke="currentColor" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M7 7L57 7L57 57L7 57Z" fill="none"/>
+  <path d="M11.17 44.5L29.92 44.5L29.92 25.75L11.17 25.75Z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M34.08 44.5L52.83 44.5L52.83 25.75L34.08 25.75Z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="32" cy="40.33" r="3.12" fill="currentColor"/>
+  <circle cx="28.88" cy="34.08" r="3.12" fill="currentColor"/>
+  <circle cx="35.12" cy="34.08" r="3.12" fill="currentColor"/>
 </svg>

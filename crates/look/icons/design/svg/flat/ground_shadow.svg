@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Ground shadow</title>
-  <path d="M32 4.8 L48.1 13.9 L48.1 32.1 L32 41.2 L15.9 32.1 L15.9 13.9Z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M9.34 31.35A25 11 0 1 0 54.66 31.35" fill="none" stroke="currentColor" stroke-width="5.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M7 7L57 7L57 57L7 57Z" fill="none"/>
+  <path d="M50.75 46.58L50.39 47.6L49.32 48.58L47.59 49.48L45.26 50.27L42.42 50.91L39.18 51.4L35.66 51.69L32 51.79L28.34 51.69L24.82 51.4L21.58 50.91L18.74 50.27L16.41 49.48L14.68 48.58L13.61 47.6L13.25 46.58L13.61 45.57L14.68 44.59L16.41 43.69L18.74 42.9L21.58 42.25L24.82 41.77L28.34 41.48L32 41.38L35.66 41.48L39.18 41.77L42.42 42.25L45.26 42.9L47.59 43.69L49.32 44.59L50.39 45.57Z" fill="currentColor"/>
+  <path d="M40.33 13.25L40.87 13.32L41.38 13.53L41.81 13.86L42.14 14.29L42.35 14.79L42.42 15.33L42.42 36.17L42.35 36.71L42.14 37.21L41.81 37.64L41.38 37.97L40.87 38.18L40.33 38.25L23.67 38.25L23.13 38.18L22.62 37.97L22.19 37.64L21.86 37.21L21.65 36.71L21.58 36.17L21.58 15.33L21.65 14.79L21.86 14.29L22.19 13.86L22.62 13.53L23.13 13.32L23.67 13.25Z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

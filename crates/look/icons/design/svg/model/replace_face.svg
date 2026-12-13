@@ -1,7 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Replace face</title>
-  <path d="M9.43 18.55L31.08 31.05L31.08 56.05L9.43 43.55Z" fill="#b8c3cf" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M31.08 6.05L52.73 18.55Q34.69 20.63 31.08 31.05L9.43 18.55Z" fill="#e2e8ef" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M54.57 17.53Q33.93 19.36 30.76 31.28L30.76 57.95Q33.93 46.03 54.57 44.2Z" fill="#b9ddf8" stroke="#236ead" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M54.57 30.86Q33.93 32.7 30.76 44.61" fill="none" stroke="#236ead" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M54.04 44.02L37.05 54.21L9.96 43.73L9.96 29.16L37.05 39.65L54.04 29.45Z" fill="#8e9faf"/>
+  <path d="M26.95 18.96L54.04 29.45L37.05 39.65L9.96 29.16Z" fill="#e2e8ef" fill-rule="evenodd"/>
+  <path d="M26.95 18.96L54.04 29.45L37.05 39.65L9.96 29.16L26.95 18.96" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M54.04 44.02L37.05 54.21" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M37.05 54.21L9.96 43.73" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M54.04 44.02L54.04 29.45" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M37.05 54.21L37.05 39.65" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M9.96 43.73L9.96 29.16" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M26.39 9.79L58 22.02L37.61 39.11L6 26.88Z" fill="#b9ddf8" stroke="#236ead" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="49.5" cy="49.5" r="13.7" fill="#ffffff"/>
+  <circle cx="49.5" cy="49.5" r="11.5" fill="#328bd3"/>
+  <path d="M43.75 47.2L53.52 47.2" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M51.23 44.33L54.1 47.2L51.23 49.6" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M55.25 52.38L45.48 52.38" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

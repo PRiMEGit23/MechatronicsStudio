@@ -1,10 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Render all shots — every saved camera view at once</title>
-  <path d="M27.1 12L29.26 12L31.42 6.96Q31.85 5.52 33.22 5.52L36.82 5.52Q38.19 5.52 38.62 6.96L40.78 12L51.58 12Q55.18 12 55.18 15.6L55.18 31.44Q55.18 35.04 51.58 35.04L27.1 35.04Q23.5 35.04 23.5 31.44L23.5 15.6Q23.5 12 27.1 12Z" fill="#e2e8ef" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M16.6 21L18.76 21L20.92 15.96Q21.35 14.52 22.72 14.52L26.32 14.52Q27.69 14.52 28.12 15.96L30.28 21L41.08 21Q44.68 21 44.68 24.6L44.68 40.44Q44.68 44.04 41.08 44.04L16.6 44.04Q13 44.04 13 40.44L13 24.6Q13 21 16.6 21Z" fill="#b8c3cf" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M6.1 30L8.26 30L10.42 24.96Q10.85 23.52 12.22 23.52L15.82 23.52Q17.19 23.52 17.62 24.96L19.78 30L30.58 30Q34.18 30 34.18 33.6L34.18 49.44Q34.18 53.04 30.58 53.04L6.1 53.04Q2.5 53.04 2.5 49.44L2.5 33.6Q2.5 30 6.1 30Z" fill="#b8c3cf" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="18.34" cy="41.52" r="7.56" fill="#b9ddf8" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="47.5" cy="47.5" r="14" fill="#ffffff"/>
-  <circle cx="47.5" cy="47.5" r="12" fill="#236ead"/>
-  <path d="M43.9 41.7L53.3 47.5L43.9 53.3Z" fill="#ffffff" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M20.79 24.83L21.14 24.87L21.47 25.01L21.74 25.22L21.96 25.5L22.09 25.82L22.14 26.17L22.14 37.83L22.09 38.18L21.96 38.5L21.74 38.78L21.47 38.99L21.14 39.13L20.79 39.17L7.34 39.17L7 39.13L6.67 38.99L6.39 38.78L6.18 38.5L6.05 38.18L6 37.83L6 26.17L6.05 25.82L6.18 25.5L6.39 25.22L6.67 25.01L7 24.87L7.34 24.83Z" fill="#e2e8ef" stroke="#34465b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M38.72 24.83L39.07 24.87L39.4 25.01L39.68 25.22L39.89 25.5L40.02 25.82L40.07 26.17L40.07 37.83L40.02 38.18L39.89 38.5L39.68 38.78L39.4 38.99L39.07 39.13L38.72 39.17L25.28 39.17L24.93 39.13L24.6 38.99L24.32 38.78L24.11 38.5L23.98 38.18L23.93 37.83L23.93 26.17L23.98 25.82L24.11 25.5L24.32 25.22L24.6 25.01L24.93 24.87L25.28 24.83Z" fill="#b9ddf8" stroke="#34465b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M56.66 24.83L57 24.87L57.33 25.01L57.61 25.22L57.82 25.5L57.95 25.82L58 26.17L58 37.83L57.95 38.18L57.82 38.5L57.61 38.78L57.33 38.99L57 39.13L56.66 39.17L43.21 39.17L42.86 39.13L42.53 38.99L42.26 38.78L42.04 38.5L41.91 38.18L41.86 37.83L41.86 26.17L41.91 25.82L42.04 25.5L42.26 25.22L42.53 25.01L42.86 24.87L43.21 24.83Z" fill="#e2e8ef" stroke="#34465b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="49.5" cy="49.5" r="13.7" fill="#ffffff"/>
+  <circle cx="49.5" cy="49.5" r="11.5" fill="#328bd3"/>
+  <path d="M46.62 44.9L54.1 49.5L46.62 54.1Z" fill="#ffffff"/>
 </svg>

@@ -1,7 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Lighting presets — a stack of ready-made light set-ups</title>
-  <path d="M24 5L54 5A5 5 0 0 1 59 10L59 40A5 5 0 0 1 54 45L24 45A5 5 0 0 1 19 40L19 10A5 5 0 0 1 24 5Z" fill="#b8c3cf" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M10 17L42 17A5 5 0 0 1 47 22L47 54A5 5 0 0 1 42 59L10 59A5 5 0 0 1 5 54L5 22A5 5 0 0 1 10 17Z" fill="#e2e8ef" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M18.3 41.55A11.5 11.5 0 1 1 33.7 41.55L33.2 45.55L18.8 45.55Z" fill="#b9ddf8" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M21.3 45.55L30.7 45.55A2.5 2.5 0 0 1 33.2 48.05L33.2 50.05A2.5 2.5 0 0 1 30.7 52.55L21.3 52.55A2.5 2.5 0 0 1 18.8 50.05L18.8 48.05A2.5 2.5 0 0 1 21.3 45.55Z" fill="#8e9faf" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44.32 32L44.05 34.56L43.25 37.01L41.96 39.24L40.24 41.15L38.16 42.67L35.81 43.71L33.29 44.25L30.71 44.25L28.19 43.71L25.84 42.67L23.76 41.15L22.04 39.24L20.75 37.01L19.95 34.56L19.68 32L19.95 29.44L20.75 26.99L22.04 24.76L23.76 22.85L25.84 21.33L28.19 20.29L30.71 19.75L33.29 19.75L35.81 20.29L38.16 21.33L40.24 22.85L41.96 24.76L43.25 26.99L44.05 29.44Z" fill="#a28200" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M36.11 42.95L36.46 42.99L36.79 43.13L37.07 43.35L37.29 43.63L37.43 43.96L37.47 44.32L37.47 49.79L37.43 50.14L37.29 50.47L37.07 50.76L36.79 50.97L36.46 51.11L36.11 51.16L27.89 51.16L27.54 51.11L27.21 50.97L26.93 50.76L26.71 50.47L26.57 50.14L26.53 49.79L26.53 44.32L26.57 43.96L26.71 43.63L26.93 43.35L27.21 43.13L27.54 42.99L27.89 42.95Z" fill="#b8c3cf" stroke="#34465b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M49.79 32L58 32" fill="none" stroke="#826700" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44.58 44.58L50.38 50.38" fill="none" stroke="#826700" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M32 49.79L32 58" fill="none" stroke="#826700" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M19.42 44.58L13.62 50.38" fill="none" stroke="#826700" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M14.21 32L6 32" fill="none" stroke="#826700" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M19.42 19.42L13.62 13.62" fill="none" stroke="#826700" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M32 14.21L32 6" fill="none" stroke="#826700" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44.58 19.42L50.38 13.62" fill="none" stroke="#826700" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="49.5" cy="49.5" r="13.7" fill="#ffffff"/>
+  <circle cx="49.5" cy="49.5" r="11.5" fill="#328bd3"/>
+  <path d="M49.5 43.17L51.02 47.41L55.52 47.55L51.96 50.3L53.22 54.62L49.5 52.09L45.78 54.62L47.04 50.3L43.48 47.55L47.98 47.41Z" fill="#ffffff"/>
 </svg>

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Weld face: convex</title>
-  <path d="M6 56L58 56" fill="none" stroke="currentColor" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M18 56L18 36L40 56Z" fill="none" stroke="currentColor" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M12 26Q30 8 48 26" fill="none" stroke="currentColor" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M7 7L57 7L57 57L7 57Z" fill="none"/>
+  <path d="M11.17 44.5L52.83 44.5" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M15.33 44.5L15.33 44.5L15.65 41.65L16.6 38.92L18.14 36.4L20.21 34.19L22.74 32.37L25.62 31.03L28.75 30.2L32 29.92L35.25 30.2L38.38 31.03L41.26 32.37L43.79 34.19L45.86 36.4L47.4 38.92L48.35 41.65L48.67 44.5Z" fill="currentColor"/>
 </svg>

@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Bug report</title>
-  <defs>
-    <mask id="bug-v2-split" maskUnits="userSpaceOnUse" x="-32" y="-32" width="128" height="128">
-      <path d="M-32 -32L96 -32L96 96L-32 96Z" fill="white"/>
-      <path d="M32 26L32 53" stroke="black" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
-    </mask>
-  </defs>
-  <path d="M28.5 21L22 9.5M35.5 21L42 9.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M23.5 23A8.5 8 0 1 1 40.5 23A8.5 8 0 1 1 23.5 23Z" fill="currentColor"/>
-  <path d="M45.5 39A13.5 15 0 1 1 18.5 39A13.5 15 0 1 1 45.5 39Z" fill="currentColor" mask="url(#bug-v2-split)"/>
-  <path d="M23 30.5L10 25M22 39L9 39M23.5 47L11.5 53M41 30.5L54 25M42 39L55 39M40.5 47L52.5 53" fill="none" stroke="currentColor" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M7 7L57 7L57 57L7 57Z" fill="none"/>
+  <path d="M43.46 36.17L43.24 39.01L42.59 41.75L41.53 44.27L40.1 46.48L38.37 48.29L36.38 49.64L34.24 50.47L32 50.75L29.76 50.47L27.62 49.64L25.63 48.29L23.9 46.48L22.47 44.27L21.41 41.75L20.76 39.01L20.54 36.17L20.76 33.32L21.41 30.59L22.47 28.06L23.9 25.85L25.63 24.04L27.62 22.69L29.76 21.86L32 21.58L34.24 21.86L36.38 22.69L38.37 24.04L40.1 25.85L41.53 28.06L42.59 30.59L43.24 33.32Z" fill="currentColor"/>
+  <path d="M20.54 29.92L13.25 26.79" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M43.46 29.92L50.75 26.79" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M20.54 38.25L13.25 35.12" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M43.46 38.25L50.75 35.12" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M20.54 46.58L13.25 43.46" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M43.46 46.58L50.75 43.46" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M26.79 19.5L22.62 12.21" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M37.21 19.5L41.38 12.21" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

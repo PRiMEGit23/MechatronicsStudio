@@ -1,5 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Drawing note</title>
-  <path d="M13 10L51 10Q54 10 54 13L54 51Q54 54 51 54L13 54Q10 54 10 51L10 13Q10 10 13 10Z" fill="#e2e8ef" stroke="#34465b" stroke-width="2.55" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M19 22L45 22M19 32L45 32M19 42L36 42" fill="none" stroke="#236ead" stroke-width="4.25" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M56.38 12.5L56.8 12.56L57.19 12.72L57.52 12.98L57.78 13.31L57.94 13.7L58 14.12L58 49.88L57.94 50.3L57.78 50.69L57.52 51.02L57.19 51.28L56.8 51.44L56.38 51.5L7.62 51.5L7.2 51.44L6.81 51.28L6.48 51.02L6.22 50.69L6.06 50.3L6 49.88L6 14.12L6.06 13.7L6.22 13.31L6.48 12.98L6.81 12.72L7.2 12.56L7.62 12.5Z" fill="#e2e8ef" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M52.04 16.83L52.46 16.89L52.85 17.05L53.19 17.31L53.45 17.65L53.61 18.04L53.67 18.46L53.67 26.04L53.61 26.46L53.45 26.85L53.19 27.19L52.85 27.45L52.46 27.61L52.04 27.67L29.29 27.67L28.87 27.61L28.48 27.45L28.14 27.19L27.88 26.85L27.72 26.46L27.67 26.04L27.67 18.46L27.72 18.04L27.88 17.65L28.14 17.31L28.48 17.05L28.87 16.89L29.29 16.83Z" fill="#b9ddf8" stroke="#236ead" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M34.17 21.17L47.17 21.17" fill="none" stroke="#236ead" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M27.67 25.5L14.64 40.39" fill="none" stroke="#236ead" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M13.68 37.55L12.5 42.83L17.58 40.97Z" fill="#236ead" stroke="#236ead" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

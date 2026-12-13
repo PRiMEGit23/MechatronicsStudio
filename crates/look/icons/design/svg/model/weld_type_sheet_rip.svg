@@ -1,9 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Weld type: sheet-metal rip</title>
-  <path d="M6 40L40 40L40 50L6 50Z" fill="#b8c3cf"/>
-  <path d="M6 40L40 40L40 50L6 50Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M40 12L50 12L50 50L40 50Z" fill="#b8c3cf"/>
-  <path d="M40 12L50 12L50 50L40 50Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M40 40L40 26A14 14 0 0 1 26 40Z" fill="#328bd3"/>
-  <path d="M40 40L40 26A14 14 0 0 1 26 40Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M58 34.14L39.24 45.4L6 32.54L6 29.86L39.24 42.72L58 31.46Z" fill="#8e9faf"/>
+  <path d="M24.76 18.6L58 31.46L39.24 42.72L6 29.86Z" fill="#e2e8ef" fill-rule="evenodd"/>
+  <path d="M24.76 18.6L58 31.46L39.24 42.72L6 29.86L24.76 18.6" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M58 34.14L39.24 45.4" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M39.24 45.4L6 32.54" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M58 34.14L58 31.46" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M39.24 45.4L39.24 42.72" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M6 32.54L6 29.86" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M21.61 26.53L26.8 31.62L38.5 30.75L43.68 35.84" fill="none" stroke="#236ead" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

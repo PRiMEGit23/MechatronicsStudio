@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Conic</title>
-  <path d="M8.82 29.6A24 17 0 0 1 55.18 29.6" fill="none" stroke="#236ead" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="8.82" cy="29.6" r="5.8" fill="#ffffff"/>
-  <circle cx="8.82" cy="29.6" r="3.4" fill="#236ead"/>
-  <circle cx="32" cy="17" r="5.8" fill="#ffffff"/>
-  <circle cx="32" cy="17" r="3.4" fill="#236ead"/>
-  <circle cx="55.18" cy="29.6" r="5.8" fill="#ffffff"/>
-  <circle cx="55.18" cy="29.6" r="3.4" fill="#236ead"/>
+  <path d="M6 6L58 6L58 58L6 58Z" fill="none"/>
+  <path d="M10.33 49.33L32 6L53.67 49.33" fill="none" stroke="#6f879c" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+  <path d="M10.33 49.33L12.14 45.87L13.94 42.71L15.75 39.85L17.56 37.3L19.36 35.04L21.17 33.08L22.97 31.43L24.78 30.07L26.58 29.02L28.39 28.27L30.19 27.82L32 27.67L33.81 27.82L35.61 28.27L37.42 29.02L39.22 30.07L41.03 31.43L42.83 33.08L44.64 35.04L46.44 37.3L48.25 39.85L50.06 42.71L51.86 45.87L53.67 49.33" fill="none" stroke="#236ead" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="10.33" cy="49.33" r="5" fill="#ffffff"/>
+  <circle cx="10.33" cy="49.33" r="3" fill="#236ead"/>
+  <circle cx="53.67" cy="49.33" r="5" fill="#ffffff"/>
+  <circle cx="53.67" cy="49.33" r="3" fill="#236ead"/>
 </svg>

@@ -1,15 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Tangent constraint</title>
-  <path d="M14.35 11.82L41.62 27.57L41.62 56.82L14.35 41.07Z" fill="#b8c3cf"/>
-  <path d="M46.5 24.76L41.62 27.57L41.62 56.82L46.5 54Z" fill="#8e9faf"/>
-  <path d="M19.22 9L46.5 24.76L41.62 27.57L14.35 11.82Z" fill="#e2e8ef"/>
-  <path d="M19.22 9L46.5 24.76L46.5 54L41.62 56.82L14.35 41.07L14.35 11.82Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M14.35 11.82L41.62 27.57L46.5 24.76" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M41.62 27.57L41.62 56.82" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M31.66 12.38L31.66 41.63A9 5.2 0 0 0 49.66 41.63L49.66 12.38Z" fill="#b8c3cf"/>
-  <path d="M43.8 12.38L43.8 46.5A9 5.2 0 0 0 49.66 41.63L49.66 12.38Z" fill="#8e9faf"/>
-  <path d="M31.66 12.38L31.66 41.63A9 5.2 0 0 0 49.66 41.63L49.66 12.38Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M31.66 12.38A9 5.2 0 1 0 49.66 12.38A9 5.2 0 1 0 31.66 12.38Z" fill="#e2e8ef" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M31.66 12.38L31.66 41.63" fill="none" stroke="#ffffff" stroke-width="4.75" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M31.66 12.38L31.66 41.63" fill="none" stroke="#236ead" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M58 39.41L39.24 50.67L6 37.8L6 33.34L39.24 46.2L58 34.94Z" fill="#8e9faf"/>
+  <path d="M24.76 22.08L58 34.94L39.24 46.2L6 33.34Z" fill="#e2e8ef" fill-rule="evenodd"/>
+  <path d="M24.76 22.08L58 34.94L39.24 46.2L6 33.34L24.76 22.08" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M58 39.41L39.24 50.67" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M39.24 50.67L6 37.8" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M58 39.41L58 34.94" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M39.24 50.67L39.24 46.2" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M6 37.8L6 33.34" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M29.32 38.53L30.23 37.7L30.9 36.6L31.31 35.3L31.45 33.83L47.09 24.45L46.95 25.92L46.54 27.22L45.86 28.31L44.96 29.15Z" fill="#236ead"/>
+  <path d="M31.45 33.83L31.31 32.25L30.9 30.62L30.23 29.01L29.32 27.47L28.22 26.08L26.96 24.87L25.6 23.89L24.18 23.19L22.76 22.8L21.4 22.71L20.14 22.95L19.04 23.49L34.68 14.11L35.78 13.57L37.04 13.33L38.4 13.41L39.82 13.81L41.24 14.51L42.6 15.49L43.86 16.69L44.96 18.09L45.86 19.63L46.54 21.24L46.95 22.87L47.09 24.45Z" fill="#b9ddf8"/>
+  <path d="M31.45 33.83L31.31 32.25L30.9 30.62L30.23 29.01L29.32 27.47L28.22 26.08L26.96 24.87L25.6 23.89L24.18 23.19L22.76 22.8L21.4 22.71L20.14 22.95L19.04 23.49L18.14 24.33L17.46 25.42L17.05 26.73L16.91 28.2L17.05 29.78L17.46 31.4L18.14 33.02L19.04 34.55L20.14 35.95L21.4 37.16L22.76 38.13L24.18 38.83L25.6 39.23L26.96 39.31L28.22 39.08L29.32 38.53L30.23 37.7L30.9 36.6L31.31 35.3Z" fill="#328bd3" fill-rule="evenodd"/>
+  <path d="M31.45 33.83L31.31 32.25L30.9 30.62L30.23 29.01L29.32 27.47L28.22 26.08L26.96 24.87L25.6 23.89L24.18 23.19L22.76 22.8L21.4 22.71L20.14 22.95L19.04 23.49L18.14 24.33L17.46 25.42L17.05 26.73L16.91 28.2L17.05 29.78L17.46 31.4L18.14 33.02L19.04 34.55L20.14 35.95L21.4 37.16L22.76 38.13L24.18 38.83L25.6 39.23L26.96 39.31L28.22 39.08L29.32 38.53L30.23 37.7L30.9 36.6L31.31 35.3L31.45 33.83" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M47.09 24.45L46.95 22.87" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M46.95 22.87L46.54 21.24" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M46.54 21.24L45.86 19.63" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M45.86 19.63L44.96 18.09" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44.96 18.09L43.86 16.69" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M43.86 16.69L42.6 15.49" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M42.6 15.49L41.24 14.51" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M41.24 14.51L39.82 13.81" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M39.82 13.81L38.4 13.41" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M38.4 13.41L37.04 13.33" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M37.04 13.33L35.78 13.57" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M35.78 13.57L34.68 14.11" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44.96 29.15L45.86 28.31" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M45.86 28.31L46.54 27.22" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M46.54 27.22L46.95 25.92" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M46.95 25.92L47.09 24.45" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M19.04 23.49L34.68 14.11" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M29.32 38.53L44.96 29.15" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

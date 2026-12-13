@@ -1,9 +1,35 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Point at circle, sphere or torus centre</title>
-  <path d="M10 28.5L10 35.5A22 12.7 0 0 0 54 35.5L54 28.5Z" fill="#b8c3cf"/>
-  <path d="M39.7 28.5L39.7 47.4A22 12.7 0 0 0 54 35.5L54 28.5Z" fill="#8e9faf"/>
-  <path d="M10 28.5L10 35.5A22 12.7 0 0 0 54 35.5L54 28.5Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M10 28.5A22 12.7 0 1 0 54 28.5A22 12.7 0 1 0 10 28.5Z" fill="#e2e8ef" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="32" cy="28.5" r="6.2" fill="#ffffff"/>
-  <circle cx="32" cy="28.5" r="4.5" fill="#236ead"/>
+  <path d="M58 41.98L57.81 43.58L57.81 24.97L58 23.36Z" fill="#b8c3cf"/>
+  <path d="M57.81 43.58L57.18 45.15L56.11 46.65L54.64 48.06L52.77 49.35L50.56 50.5L48.02 51.5L45.21 52.33L42.17 52.96L38.96 53.4L35.63 53.63L32.24 53.65L28.85 53.45L25.5 53.05L22.27 52.45L19.21 51.66L16.36 50.69L13.79 49.56L11.52 48.29L9.6 46.9L8.07 45.41L6.95 43.86L6.25 42.26L6 40.64L6 22.02L6.25 23.64L6.95 25.24L8.07 26.8L9.6 28.28L11.52 29.67L13.79 30.94L16.36 32.07L19.21 33.04L22.27 33.84L25.5 34.44L28.85 34.84L32.24 35.03L35.63 35.01L38.96 34.78L42.17 34.35L45.21 33.71L48.02 32.89L50.56 31.89L52.77 30.73L54.64 29.44L56.11 28.03L57.18 26.53L57.81 24.97Z" fill="#8e9faf"/>
+  <path d="M52.77 30.73L50.56 31.89L48.02 32.89L45.21 33.71L42.17 34.35L38.96 34.78L35.63 35.01L32.24 35.03L28.85 34.84L25.5 34.44L22.27 33.84L19.21 33.04L16.36 32.07L13.79 30.94L11.52 29.67L9.6 28.28L8.07 26.8L6.95 25.24L6.25 23.64L6 22.02L6.19 20.42L6.82 18.85L7.89 17.35L9.36 15.94L11.23 14.65L13.44 13.5L15.98 12.5L18.79 11.67L21.83 11.04L25.04 10.6L28.37 10.37L31.76 10.35L35.15 10.55L38.5 10.95L41.73 11.55L44.79 12.34L47.64 13.31L50.21 14.44L52.48 15.71L54.4 17.1L55.93 18.59L57.05 20.14L57.75 21.74L58 23.36L57.81 24.97L57.18 26.53L56.11 28.03L54.64 29.44Z" fill="#e2e8ef" fill-rule="evenodd"/>
+  <path d="M52.77 30.73L50.56 31.89L48.02 32.89L45.21 33.71L42.17 34.35L38.96 34.78L35.63 35.01L32.24 35.03L28.85 34.84L25.5 34.44L22.27 33.84L19.21 33.04L16.36 32.07L13.79 30.94L11.52 29.67L9.6 28.28L8.07 26.8L6.95 25.24L6.25 23.64L6 22.02L6.19 20.42L6.82 18.85L7.89 17.35L9.36 15.94L11.23 14.65L13.44 13.5L15.98 12.5L18.79 11.67L21.83 11.04L25.04 10.6L28.37 10.37L31.76 10.35L35.15 10.55L38.5 10.95L41.73 11.55L44.79 12.34L47.64 13.31L50.21 14.44L52.48 15.71L54.4 17.1L55.93 18.59L57.05 20.14L57.75 21.74L58 23.36L57.81 24.97L57.18 26.53L56.11 28.03L54.64 29.44L52.77 30.73" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M52.77 49.35L50.56 50.5" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M50.56 50.5L48.02 51.5" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M48.02 51.5L45.21 52.33" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M45.21 52.33L42.17 52.96" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M42.17 52.96L38.96 53.4" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M38.96 53.4L35.63 53.63" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M35.63 53.63L32.24 53.65" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M32.24 53.65L28.85 53.45" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M28.85 53.45L25.5 53.05" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M25.5 53.05L22.27 52.45" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M22.27 52.45L19.21 51.66" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M19.21 51.66L16.36 50.69" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M16.36 50.69L13.79 49.56" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M13.79 49.56L11.52 48.29" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M11.52 48.29L9.6 46.9" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M9.6 46.9L8.07 45.41" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M8.07 45.41L6.95 43.86" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M6.95 43.86L6.25 42.26" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M6.25 42.26L6 40.64" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M58 41.98L57.81 43.58" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M57.81 43.58L57.18 45.15" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M57.18 45.15L56.11 46.65" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M56.11 46.65L54.64 48.06" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M54.64 48.06L52.77 49.35" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M6 40.64L6 22.02" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M58 41.98L58 23.36" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="32" cy="22.69" r="5" fill="#ffffff"/>
+  <circle cx="32" cy="22.69" r="3" fill="#236ead"/>
 </svg>

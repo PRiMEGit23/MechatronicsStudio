@@ -1,9 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Decal</title>
-  <path d="M30.74 15.26L61 32.73L33.26 48.74L3 31.27Z" fill="#e2e8ef"/>
-  <path d="M30.74 15.26L61 32.73L33.26 48.74L3 31.27Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M30.74 21.08L50.91 32.73L33.26 42.92L13.09 31.27Z" fill="#b9ddf8"/>
-  <path d="M30.74 21.08L50.91 32.73L33.26 42.92L13.09 31.27Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M13.09 31.27L28.22 29.09L27.59 35.28L33.26 35.64L33.26 42.92Z" fill="#328bd3"/>
-  <path d="M30.74 21.08L50.91 32.73L33.26 42.92L13.09 31.27Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M58 35.64L37.61 47.88L6 35.64L6 28.36L37.61 40.59L58 28.36Z" fill="#8e9faf"/>
+  <path d="M26.39 16.12L58 28.36L37.61 40.59L6 28.36Z" fill="#e2e8ef" fill-rule="evenodd"/>
+  <path d="M26.39 16.12L58 28.36L37.61 40.59L6 28.36L26.39 16.12" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M58 35.64L37.61 47.88" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M37.61 47.88L6 35.64" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M58 35.64L58 28.36" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M37.61 47.88L37.61 40.59" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M6 35.64L6 28.36" fill="none" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M45.85 27.85L46.11 27.98L46.3 28.14L46.4 28.31L46.4 28.48L46.31 28.65L46.13 28.8L35.93 34.91L35.67 35.03L35.36 35.11L35 35.15L34.63 35.14L34.28 35.08L33.95 34.99L18.15 28.87L17.89 28.74L17.7 28.58L17.6 28.41L17.6 28.24L17.69 28.07L17.87 27.92L28.07 21.8L28.33 21.69L28.64 21.61L29 21.57L29.37 21.58L29.72 21.64L30.05 21.73Z" fill="#328bd3" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M25.23 25.74L36.25 25.81L36.22 32.51" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

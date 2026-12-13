@@ -1,5 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Suggest dimensions</title>
-  <path d="M10 43L54 43M10 31L10 47M54 31L54 47" fill="none" stroke="currentColor" stroke-width="2.55" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M10 22L19 22M27 22L36 22M44 22L54 22M16 16L10 22L16 28M48 16L54 22L48 28" fill="none" stroke="#236ead" stroke-width="2.55" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M56.38 12.5L56.8 12.56L57.19 12.72L57.52 12.98L57.78 13.31L57.94 13.7L58 14.12L58 49.88L57.94 50.3L57.78 50.69L57.52 51.02L57.19 51.28L56.8 51.44L56.38 51.5L7.62 51.5L7.2 51.44L6.81 51.28L6.48 51.02L6.22 50.69L6.06 50.3L6 49.88L6 14.12L6.06 13.7L6.22 13.31L6.48 12.98L6.81 12.72L7.2 12.56L7.62 12.5Z" fill="#e2e8ef" stroke="#34465b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M14.67 34.17L47.17 34.17L47.17 45L14.67 45Z" fill="#b8c3cf" stroke="#34465b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M14.67 34.17L14.67 25.5" fill="none" stroke="#6f879c" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M47.17 34.17L47.17 25.5" fill="none" stroke="#6f879c" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M17.59 27.67L44.24 27.67" fill="none" stroke="#236ead" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M42.89 30L47.17 27.67L42.89 25.33Z" fill="#236ead" stroke="#236ead" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M18.94 25.33L14.67 27.67L18.94 30Z" fill="#236ead" stroke="#236ead" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="49.5" cy="49.5" r="13.7" fill="#ffffff"/>
+  <circle cx="49.5" cy="49.5" r="11.5" fill="#328bd3"/>
+  <path d="M49.5 43.17L51.02 47.41L55.52 47.55L51.96 50.3L53.22 54.62L49.5 52.09L45.78 54.62L47.04 50.3L43.48 47.55L47.98 47.41Z" fill="#ffffff"/>
 </svg>

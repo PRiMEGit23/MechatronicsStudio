@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Rollback</title>
-  <path d="M12 44.91L54 44.91" fill="none" stroke="#8e9faf" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M10.5 39.91L17.5 39.91A1.5 1.5 0 0 1 19 41.41L19 48.41A1.5 1.5 0 0 1 17.5 49.91L10.5 49.91A1.5 1.5 0 0 1 9 48.41L9 41.41A1.5 1.5 0 0 1 10.5 39.91Z" fill="#b8c3cf" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M28.5 39.91L35.5 39.91A1.5 1.5 0 0 1 37 41.41L37 48.41A1.5 1.5 0 0 1 35.5 49.91L28.5 49.91A1.5 1.5 0 0 1 27 48.41L27 41.41A1.5 1.5 0 0 1 28.5 39.91Z" fill="#328bd3" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M46.5 39.91L53.5 39.91A1.5 1.5 0 0 1 55 41.41L55 48.41A1.5 1.5 0 0 1 53.5 49.91L46.5 49.91A1.5 1.5 0 0 1 45 48.41L45 41.41A1.5 1.5 0 0 1 46.5 39.91Z" fill="#b8c3cf" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M50 34.91L50 26.91Q50 19.91 43 19.91L23 19.91" fill="none" stroke="#ffffff" stroke-width="6.45" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M13 19.91L24 13.91L24 25.91Z" fill="#ffffff" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M50 34.91L50 26.91Q50 19.91 43 19.91L23 19.91" fill="none" stroke="#236ead" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M13 19.91L24 13.91L24 25.91Z" fill="#236ead"/>
+  <path d="M6 37.32L58 37.32" fill="none" stroke="#8e9faf" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="15.45" cy="37.32" r="4.73" fill="#b8c3cf"/>
+  <circle cx="32" cy="37.32" r="4.73" fill="#b8c3cf"/>
+  <circle cx="48.55" cy="37.32" r="4.73" fill="#b8c3cf"/>
+  <circle cx="15.45" cy="37.32" r="5.91" fill="#236ead"/>
+  <path d="M47.55 31.66L47.07 30.49L46.51 29.36L45.86 28.28L45.13 27.25L44.32 26.27L43.44 25.37L42.5 24.53L41.49 23.76L40.43 23.08L39.32 22.48L38.16 21.96L36.98 21.54L35.76 21.2L34.52 20.97L33.26 20.82L32 20.77L30.74 20.82L29.48 20.97L28.24 21.2L27.02 21.54L25.84 21.96L24.68 22.48L23.57 23.08L22.51 23.76L21.5 24.53L20.56 25.37L19.68 26.27L18.87 27.25L18.14 28.28L17.49 29.36" fill="none" stroke="#236ead" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M17.49 29.36L18.21 27.78" fill="none" stroke="#236ead" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M15.92 24.59L16.45 31.66L22.12 27.39Z" fill="#236ead" stroke="#236ead" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>
