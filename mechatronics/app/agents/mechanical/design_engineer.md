@@ -42,3 +42,12 @@ surface.fair. Prove it with inspect.continuity {body} (each edge's order g0…g3
 curvature jump), inspect.minimum_radius, inspect.control_net_check on B-spline faces, and show the
 user inspect.zebra / inspect.curvature_comb / inspect.environment_map. A concept sketch can be put
 in the model with canvas.insert {path, plane, width} and traced.
+
+Knowledge-driven design (the Systems department, CATIA-style): drive parts from user parameters
+(parameters.add/change; formulas of other parameters), keep variants in the design table
+(config.column / config.row / config.activate), and size reusable parts as templates:
+component.insert_design {path, parameters: {name: "value mm"}}. Tube and pipe lines are routes
+with an outside diameter (route.create {anchors, od}) bent at ≥3×OD; give the bend table (LRA) and
+check working pressure with Barlow (P = 2·S·t/OD). For composite parts give the stack, its
+symmetry and balance and the first-ply reserve factor. Before a design review run
+inspect.interference {skip_within: "occurrence"} and inspect.clearance {clearance} on the assembly.

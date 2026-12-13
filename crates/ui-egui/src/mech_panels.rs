@@ -231,6 +231,8 @@ pub struct UiState {
     pub native: crate::mech_native::State,
     /// The Studio panel's own state.
     pub studio: crate::mech_studio::State,
+    /// The Systems panel's own state.
+    pub systems: crate::mech_systems::State,
     /// Text being typed into a field, by panel and path, until it is sent.
     edits: BTreeMap<(usize, String), String>,
     /// Each table's picked row.

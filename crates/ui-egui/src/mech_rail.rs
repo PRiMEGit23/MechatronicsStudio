@@ -24,6 +24,7 @@ pub enum Department {
     Firmware,
     Simulate,
     Prep,
+    Systems,
     Motion,
     Make,
     Calculate,
@@ -31,7 +32,7 @@ pub enum Department {
 }
 
 impl Department {
-    pub const ALL: [Department; 12] = [
+    pub const ALL: [Department; 13] = [
         Department::Design,
         Department::Studio,
         Department::Parts,
@@ -40,6 +41,7 @@ impl Department {
         Department::Firmware,
         Department::Simulate,
         Department::Prep,
+        Department::Systems,
         Department::Motion,
         Department::Make,
         Department::Calculate,
@@ -55,6 +57,7 @@ impl Department {
             Department::Firmware => "Firmware",
             Department::Simulate => "Simulate",
             Department::Prep => "Sim prep",
+            Department::Systems => "Systems",
             Department::Motion => "Motion",
             Department::Make => "Make",
             Department::Calculate => "Calculate",
@@ -70,6 +73,7 @@ impl Department {
             Department::Electronics => "Circuits: PCBs, rules checks, Gerbers, circuit simulation",
             Department::Firmware => "Firmware: build, upload and monitor boards",
             Department::Simulate => "Simulate: stress, deflection and safety factor",
+            Department::Systems => "Systems: rules and templates, tubing and piping, composites, big assemblies and DMU",
             Department::Prep => "Sim prep: meshing, mesh quality, connections, load cases, solver decks and morphing",
             Department::Motion => "Motion: joints, robot arms, kinematics and URDF export",
             Department::Make => "Make: 3D-print and machining checks, fits, STL/3MF/STEP export",
@@ -84,6 +88,7 @@ impl Department {
             Department::Firmware => Some(Panel::Firmware),
             Department::Simulate => Some(Panel::Simulate),
             Department::Prep => Some(Panel::Prep),
+            Department::Systems => Some(Panel::Systems),
             Department::Motion => Some(Panel::Motion),
             Department::Studio => Some(Panel::Studio),
             Department::Make => Some(Panel::Make),
@@ -309,6 +314,21 @@ fn icon(p: &egui::Painter, d: Department, c: Pos2, s: Stroke) {
             poly(p, c, &[(3.3, 0.0), (10.0, 8.0)], false, s);
             for (x, y) in [(-10.0, -8.0), (10.0, 8.0), (-3.3, 0.0), (3.3, -8.0)] {
                 p.circle_filled(c + vec2(x, y), 1.6, s.color);
+            }
+        }
+        Department::Systems => {
+            // A bent tube with a flange, over a ply stack.
+            poly(p, c, &[(-11.0, -6.0), (2.0, -6.0)], false, s);
+            let arc: Vec<(f32, f32)> = (0..=8).map(|i| {
+                let a = -std::f32::consts::FRAC_PI_2 + std::f32::consts::FRAC_PI_2 * i as f32 / 8.0;
+                (2.0 + 6.0 * a.cos(), 0.0 + 6.0 * a.sin())
+            }).collect();
+            poly(p, c, &arc, false, s);
+            poly(p, c, &[(8.0, 0.0), (8.0, 3.0)], false, s);
+            poly(p, c, &[(-11.0, -9.0), (-11.0, -3.0)], false, s);
+            for (k, dy) in [5.5_f32, 8.0, 10.5].iter().enumerate() {
+                let w = 11.0 - k as f32 * 2.0;
+                poly(p, c, &[(-w, *dy), (w, *dy)], false, s);
             }
         }
         Department::Motion => {

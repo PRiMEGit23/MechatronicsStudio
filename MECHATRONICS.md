@@ -27,6 +27,14 @@ Settings. Besides SolidCraft's part, assembly and drawing modelling, it has:
   (pencil, marker, line, ellipse, mirror, perspective guides, the model as an underlay) placed in
   the model as a canvas; design reviews with shots, review pins, turntable, A/B comparison and a
   review sheet.
+- **Systems**: the CATIA side. Knowledge: parameters and formulas, checks that must hold (over
+  parameters, mass and size) with a pass/fail report, reactions (if a condition holds, set a
+  parameter), the design table, and templates published with their parameters and inserted sized.
+  Tubing: tube and pipe lines through picked points at the spec's bend radius, with the LRA bend
+  table, developed length, mass, fluid volume, working pressure and pressure drop. Composites: ply
+  stacks with classical laminate theory (stiffness, symmetry, balance, Tsai–Wu first-ply failure),
+  applied to a surface as a laminate body, and a ply book. DMU: assembly overview, clash and
+  clearance checks, sections, clashes through motion studies, isolate, where-used.
 - **Sim prep**: pre-processing in the manner of ANSA. Solid tet, hex-dominant and shell quad
   meshing (Gmsh); quality checks (aspect, angles, skew, warp, Jacobian, tet gamma) with the worst
   elements listed and failed ones shown red in the model; repair by remeshing; bolts (rigid spiders
