@@ -8,6 +8,8 @@ use crate::ui_kit;
 use crate::ui_kit::BackingTooltipExt as _;
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+/// Mechatronics Studio's own version (`mechatronics/VERSION`); [`VERSION`] is the SolidCraft it is built on.
+pub const STUDIO_VERSION: &str = include_str!("../../../mechatronics/VERSION");
 static BUILD: std::sync::OnceLock<(&'static str, &'static str)> = std::sync::OnceLock::new();
 
 /// Records the running program's commit (short, with `+` when its tree had changes) and its UTC
@@ -338,7 +340,7 @@ fn about(app: &mut SolveApp, ctx: &egui::Context) {
         .cards(2.0)
         .actions("", "ui.close", None)
         .show(ctx, true, |ui| {
-            ui_kit::text(ui, &tr!("help.build", version = VERSION, commit = commit(), date = build_date()), ui_kit::Text::Report("version", false));
+            ui_kit::text(ui, &tr!("help.build", version = &format!("{} (SolidCraft {VERSION})", STUDIO_VERSION.trim()), commit = commit(), date = build_date()), ui_kit::Text::Report("version", false));
             ui_kit::text(
                 ui,
                 "Mechatronics Studio: CAD for mechatronics, with its engineering departments built in. Built on SolidCraft, open-source parametric 3D CAD in Rust. Licensed MIT OR Apache-2.0.",
