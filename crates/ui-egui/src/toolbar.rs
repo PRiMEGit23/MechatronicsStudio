@@ -264,7 +264,11 @@ const APP_BAR_HANDLES: app_bar::Handles<'static> = app_bar::Handles {
 };
 
 pub fn app_bar(app: &mut SolveApp, ui: &mut egui::Ui) {
-    let preview_layout = crate::app_bar_custom::preview(app, ui.ctx());
+    let mut preview_layout = crate::app_bar_custom::preview(app, ui.ctx());
+    // Mechatronics Studio: no SolidCraft community pills or bug reporter, even in saved layouts.
+    for item in preview_layout.items.iter_mut().filter(|i| matches!(i.id.as_str(), "report" | "donate" | "discord")) {
+        item.shown = false;
+    }
     let customizing = app.toolbar_custom.app_bar_customizing;
     let bar_height = crate::app_bar::height(customizing);
     crate::plugin_slots::set_context(app, ui.ctx());
