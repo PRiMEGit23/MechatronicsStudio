@@ -109,6 +109,7 @@ pub fn tick(app: &mut SolveApp, ctx: &egui::Context) {
         }
         watch_panels(app);
         run_engine_commands(app);
+        check_engine(app);
     }
 }
 
@@ -265,6 +266,20 @@ fn stop_engine(state: &mut State) {
     }
 }
 
+/// The engine stopped on its own (a Python error, a missing file): say so once, with its log.
+#[cfg(not(target_arch = "wasm32"))]
+fn check_engine(app: &mut SolveApp) {
+    let Some(child) = app.mechatronics.engine.as_mut() else { return };
+    if let Ok(Some(status)) = child.try_wait() {
+        app.mechatronics.engine = None;
+        if status.success() {
+            return; // another engine was already running and serves the panels
+        }
+        let log = home().map(|h| h.join(".sc-eng-team").join("engine.log")).map(|p| p.display().to_string()).unwrap_or_default();
+        app.set_status(format!("The engineering engine stopped ({status}); the Engineering panels stay empty. Its log: {log}"), true);
+    }
+}
+
 /// The app is quitting.
 pub fn shutdown(app: &mut SolveApp) {
     #[cfg(not(target_arch = "wasm32"))]
@@ -285,8 +300,9 @@ fn watch_panels(app: &mut SolveApp) {
         .filter_map(|e| e.metadata().ok()?.modified().ok())
         .max();
     let Some(newest) = newest else { return };
-    let seen = app.mechatronics.panels_seen.replace(newest);
-    if seen.is_some_and(|s| s < newest) {
-        crate::plugin_workspaces::refresh_plugin(app, PLUGIN_ID);
+    // The first data the engine wrote, and every change after: show the panels again. Until the
+    // workspaces are registered (just after install) keep trying.
+    if app.mechatronics.panels_seen.is_none_or(|s| s < newest) && crate::plugin_workspaces::refresh_plugin(app, PLUGIN_ID) {
+        app.mechatronics.panels_seen = Some(newest);
     }
 }

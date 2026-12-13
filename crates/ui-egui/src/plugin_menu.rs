@@ -1041,7 +1041,7 @@ pub(crate) fn ribbon_buttons(app: &SolveApp) -> Vec<RibbonButton> {
         return Vec::new();
     }
     let mut buttons = Vec::new();
-    for plugin in app.plugin_menu.listed.iter().filter(|p| shown(app, p)) {
+    for plugin in app.plugin_menu.listed.iter().filter(|p| shown(app, p) && p.id != crate::mechatronics::PLUGIN_ID) {
         // A live-screen plugin's button opens its screen's menu (on Face, Stop).
         if let Some(spec) = &plugin.screen {
             buttons.push(RibbonButton {

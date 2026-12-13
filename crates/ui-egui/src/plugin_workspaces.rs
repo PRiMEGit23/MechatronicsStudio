@@ -280,12 +280,17 @@ fn app_error(key: &str) -> String {
 
 /// Show a plugin's panels again (its workspace's enter hook) when that workspace is open: an
 /// outside job the plugin waits on has finished. Nothing queues while one is already waiting.
-pub(crate) fn refresh_plugin(app: &mut SolveApp, plugin: &str) {
-    let Some(workspace) = app.plugin_workspaces.active.clone() else { return };
-    if workspace.plugin.id != plugin || app.plugin_workspaces.hooks.iter().any(|h| h.workspace.id == workspace.id && h.entering) {
-        return;
+pub(crate) fn refresh_plugin(app: &mut SolveApp, plugin: &str) -> bool {
+    // The active workspace's own hook when it is this plugin's; otherwise its first workspace with
+    // an enter hook: hooks only read, and their panel updates reach the panels wherever docked.
+    let workspace = app.plugin_workspaces.active.clone().filter(|w| w.plugin.id == plugin && w.spec.on_enter.is_some()).or_else(|| {
+        app.plugin_workspaces.items.iter().find(|w| w.plugin.id == plugin && w.spec.on_enter.is_some()).cloned()
+    });
+    let Some(workspace) = workspace else { return false };
+    if !app.plugin_workspaces.hooks.iter().any(|h| h.workspace.id == workspace.id && h.entering) {
+        queue_hook(app, workspace, true);
     }
-    queue_hook(app, workspace, true);
+    true
 }
 
 fn queue_hook(app: &mut SolveApp, workspace: Workspace, entering: bool) {

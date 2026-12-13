@@ -945,7 +945,9 @@ pub(crate) fn page_in_dir(app: &mut SolveApp, ui: &mut egui::Ui, dir: Option<&Pa
             ui.label(tr!("ui.plugins_desktop"));
             return;
         };
-        let plugins = crate::plugin_slots::preferences_inventory(app, dir);
+        // Mechatronics Studio's own workspaces are part of the app, not a plugin to manage here.
+        let plugins: Vec<_> =
+            crate::plugin_slots::preferences_inventory(app, dir).into_iter().filter(|p| p.id != crate::mechatronics::PLUGIN_ID).collect();
         if plugins.is_empty() {
             // First-time users need the package format and a way to find the guide before
             // global host resource limits, which are rarely useful without a plugin (#18764).

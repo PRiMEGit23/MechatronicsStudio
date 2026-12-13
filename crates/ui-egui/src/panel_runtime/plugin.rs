@@ -359,7 +359,11 @@ impl PanelController for PluginController {
             title: panel
                 .as_ref()
                 .map(|panel| {
-                    let title = format!("{} · {} · {}", tr!("ui.plugin_panel_badge"), panel.plugin_name, panel.panel.title);
+                    let title = if panel.plugin == crate::mechatronics::PLUGIN_ID {
+                        panel.panel.title.clone() // built into Mechatronics Studio: no plugin badge
+                    } else {
+                        format!("{} · {} · {}", tr!("ui.plugin_panel_badge"), panel.plugin_name, panel.panel.title)
+                    };
                     if title.len() <= 256 {
                         title
                     } else {
@@ -376,7 +380,7 @@ impl PanelController for PluginController {
                 })
                 .unwrap_or_else(|| tr!("ui.plugin_panel_badge").into()),
             icon: crate::plugin_images::GENERIC.into(),
-            status: Some(tr!("ui.plugin_panel_badge").into()),
+            status: panel.as_ref().is_none_or(|p| p.plugin != crate::mechatronics::PLUGIN_ID).then(|| tr!("ui.plugin_panel_badge").into()),
             attention: false,
             actions: Vec::new(),
             menu_heading: None,

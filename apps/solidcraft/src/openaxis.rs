@@ -337,7 +337,7 @@ fn hello(pid: Option<&str>) -> Vec<u8> {
     let mut entries = vec![
         ("type", Pack::str("hello")),
         ("proto", Pack::str(PROTO)),
-        ("client_name", Pack::str("SolidCraft")),
+        ("client_name", Pack::str("Mechatronics Studio")),
         ("client_version", Pack::str(env!("CARGO_PKG_VERSION"))),
     ];
     if let Some(pid) = pid {

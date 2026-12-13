@@ -40,42 +40,8 @@ pub struct Link {
     pub pref: &'static str,
 }
 
-pub const LINKS: &[Link] = &[
-    Link {
-        id: "kofi",
-        url: KOFI_URL,
-        icon: "kofi",
-        menu: "links.kofi_menu",
-        button: "links.kofi_button",
-        label: "links.kofi_label",
-        tip: "links.kofi_tip",
-        hide_tip: "links.kofi_hide",
-        name: "links.kofi_name",
-        hide_name: "links.kofi_hide_name",
-        named: true,
-        fill: solidcraft_ui_kit::app_bar::brand::KOFI,
-        shown: |p| p.show_donate_button,
-        hide: |p| p.show_donate_button = false,
-        pref: "show_donate_button",
-    },
-    Link {
-        id: "discord",
-        url: DISCORD_URL,
-        icon: "discord",
-        menu: "links.discord_menu",
-        button: "links.discord_button",
-        label: "links.discord_label",
-        tip: "links.discord_tip",
-        hide_tip: "links.discord_hide",
-        name: "links.discord_name",
-        hide_name: "links.discord_hide_name",
-        named: false,
-        fill: solidcraft_ui_kit::app_bar::brand::DISCORD,
-        shown: |p| p.show_discord_button,
-        hide: |p| p.show_discord_button = false,
-        pref: "show_discord_button",
-    },
-];
+/// Mechatronics Studio carries none of SolidCraft's donation or community links.
+pub const LINKS: &[Link] = &[];
 
 pub fn by_id(id: &str) -> Option<&'static Link> {
     LINKS.iter().find(|l| l.id == id)
