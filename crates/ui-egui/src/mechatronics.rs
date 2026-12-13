@@ -73,6 +73,7 @@ fn python(bundle: &Path, windowless: bool) -> PathBuf {
 
 /// Start everything for this run (the desktop app's normal launch only).
 pub fn begin(app: &mut SolveApp) {
+    crate::mech_icons::install();
     app.mechatronics.armed = !cfg!(target_arch = "wasm32") && bundle_dir().is_some();
 }
 
@@ -119,8 +120,15 @@ pub fn tick(app: &mut SolveApp, ctx: &egui::Context) {
 /// Nothing that writes files, runs programs or changes settings.
 const ENGINE_COMMANDS: &[&str] = &[
     "route.create", "route.edit", "route.delete", "route.list", "file.insert_mesh", "component.delete", "occurrence.move",
-    "selection.get", "inspect.measure", "document.inspect", "appearance.assign",
+    "selection.get", "inspect.measure", "document.inspect", "appearance.assign", "file.insert_step",
 ];
+
+/// A file the engine asks the app to read must be one it wrote in its exchange folder.
+fn inside_bridge(params: &serde_json::Value) -> bool {
+    let (Some(path), Some(bridge)) = (params.get("path").and_then(|v| v.as_str()), bridge_dir()) else { return true };
+    let canon = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+    canon(Path::new(path)).starts_with(canon(&bridge))
+}
 
 /// Requests the engine left in `<bridge>/app/requests` (`{"id", "commands": [{"command", "params"}]}`),
 /// run in order on the open design; the replies go to `<bridge>/app/replies/<id>.json`.
@@ -140,7 +148,7 @@ fn run_engine_commands(app: &mut SolveApp) {
         for step in req.get("commands").and_then(|v| v.as_array()).into_iter().flatten() {
             let command = step.get("command").and_then(|v| v.as_str()).unwrap_or_default();
             let params = step.get("params").cloned().unwrap_or_else(|| serde_json::json!({}));
-            let result = if ENGINE_COMMANDS.iter().any(|c| c.eq_ignore_ascii_case(command)) {
+            let result = if ENGINE_COMMANDS.iter().any(|c| c.eq_ignore_ascii_case(command)) && inside_bridge(&params) {
                 crate::control::execute(app, command, params)
             } else {
                 Err(format!("{command} is not one the engine may run"))

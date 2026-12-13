@@ -59,6 +59,8 @@ impl Product {
         Self::Mech(crate::mech_panels::Panel::Firmware),
         Self::Mech(crate::mech_panels::Panel::Calculate),
         Self::Mech(crate::mech_panels::Panel::Project),
+        Self::Mech(crate::mech_panels::Panel::Motion),
+        Self::Mech(crate::mech_panels::Panel::Make),
     ];
     const NEW_RENDER: [Self; 3] = [Self::RenderLibrary, Self::RenderInspector, Self::RenderShots];
 

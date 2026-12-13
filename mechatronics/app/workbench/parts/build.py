@@ -129,6 +129,125 @@ class Part:
         ext = [abs(d1[i]) * sp1 * (n1 - 1) + abs(d2[i]) * sp2 * (n2 - 1) for i in range(3)]
         self.hi = [h + e for h, e in zip(self.hi, ext)]
 
+    # ---------------------------------------------------------------- shapes from sketches and revolutions
+    def _sketch(self, plane="XY", offset=0.0):
+        self.n += 1
+        name = f"S{self.n}"
+        p = {"plane": plane, "name": name}
+        if offset:
+            p["offset"] = self._r(offset)
+        self.cmds.append({"command": "sketch.create", "params": p})
+        return name
+
+    def _loop(self, pts):
+        pts = [[self._r(x), self._r(y)] for x, y in pts]
+        self.cmds.append({"command": "sketch.line", "params": {"points": pts, "closed": True}})
+
+    def prism(self, outline, h, z=0.0, color="black", name=None, holes=(), op="new"):
+        """A closed outline [(x, y), ...] on the XY plane at height z, extruded up by h; `holes` are
+        (x, y, d) circles left open, and `outline` may also be a list of outlines (the inner ones holes)."""
+        sk = self._sketch("XY", z)
+        loops = outline if outline and isinstance(outline[0][0], (list, tuple)) else [outline]
+        for lp in loops:
+            self._loop(lp)
+        for x, y, d in holes:
+            self.cmds.append({"command": "sketch.circle.center", "params": {"center": [self._r(x), self._r(y)], "diameter": self._r(d)}})
+        self.cmds.append({"command": "sketch.finish", "params": {}})
+        prm = {"sketch": sk, "distance": self._r(h), "operation": op}
+        if op == "new":
+            name = self._name(name)
+            prm["body_name"] = name
+        self.cmds.append({"command": "solid.extrude", "params": prm})
+        if op == "new":
+            xs = [x for lp in loops for x, _ in lp]
+            ys = [y for lp in loops for _, y in lp]
+            self._grow((min(xs), min(ys), z), (max(xs), max(ys), z + h))
+            self._color(name, color)
+        return name
+
+    def hexagon(self, af, h, at=(0, 0, 0), color="steel", name=None, hole=0.0):
+        """A hexagonal prism `af` across flats, flats facing ±Y, centred at (x, y), from z up by h."""
+        import math
+        x, y, z = at
+        r = af / math.sqrt(3)
+        pts = [(x + r * math.cos(math.radians(a)), y + r * math.sin(math.radians(a))) for a in range(0, 360, 60)]
+        return self.prism(pts, h, z, color, name, holes=[(x, y, hole)] if hole else ())
+
+    def hex_socket(self, af, depth, at_top):
+        """Cut a hex socket of `af` across flats `depth` deep down from (x, y, z_top)."""
+        import math
+        x, y, z = at_top
+        r = af / math.sqrt(3)
+        pts = [(x + r * math.cos(math.radians(a + 30)), y + r * math.sin(math.radians(a + 30))) for a in range(0, 360, 60)]
+        sk = self._sketch("XY", z - depth)
+        self._loop(pts)
+        self.cmds.append({"command": "sketch.finish", "params": {}})
+        self.cmds.append({"command": "solid.extrude", "params": {"sketch": sk, "distance": self._r(depth + 0.05), "operation": "cut"}})
+
+    def revolve(self, profile, at=(0, 0, 0), color="steel", name=None):
+        """Revolve a closed profile [(r, z), ...] (r >= 0) about the Z axis, then place it at `at`."""
+        sk = self._sketch("XZ")
+        self._loop([(r, -z) for r, z in profile])       # the XZ sketch's y runs along -Z
+        self.cmds.append({"command": "sketch.finish", "params": {}})
+        name = self._name(name)
+        self.cmds.append({"command": "solid.revolve", "params": {"sketch": sk, "axis": {"type": "world", "axis": "Z"},
+                                                                 "operation": "new", "body_name": name}})
+        x, y, z = at
+        if any(at):
+            self.cmds.append({"command": "solid.move", "params": {"bodies": [name], "translate": [self._r(x), self._r(y), self._r(z)]}})
+        R = max(r for r, _ in profile)
+        self._grow((x - R, y - R, z + min(q for _, q in profile)), (x + R, y + R, z + max(q for _, q in profile)))
+        self._color(name, color)
+        return name
+
+    def cone(self, d1, d2, h, at=(0, 0, 0), color="steel", name=None):
+        name = self._name(name)
+        x, y, z = at
+        self.cmds.append({"command": "solid.cone", "params": {"diameter": self._r(d1), "top_diameter": self._r(d2), "height": self._r(h),
+                                                              "base": [self._r(x), self._r(y), self._r(z)], "operation": "new", "body_name": name}})
+        r = max(d1, d2) / 2
+        self._grow((x - r, y - r, z), (x + r, y + r, z + h))
+        self._color(name, color)
+        return name
+
+    def sphere(self, d, at=(0, 0, 0), color="steel", name=None):
+        name = self._name(name)
+        x, y, z = at
+        self.cmds.append({"command": "solid.sphere", "params": {"diameter": self._r(d), "center": [self._r(x), self._r(y), self._r(z)],
+                                                                "operation": "new", "body_name": name}})
+        r = d / 2
+        self._grow((x - r, y - r, z - r), (x + r, y + r, z + r))
+        self._color(name, color)
+        return name
+
+    def torus(self, D, d, at=(0, 0, 0), color="black", name=None):
+        """A ring of mean diameter D and section d, in the XY plane, centred at `at`."""
+        name = self._name(name)
+        x, y, z = at
+        self.cmds.append({"command": "solid.torus", "params": {"major": self._r(D / 2), "minor": self._r(d / 2),
+                                                               "center": [self._r(x), self._r(y), self._r(z)], "operation": "new", "body_name": name}})
+        r = (D + d) / 2
+        self._grow((x - r, y - r, z - d / 2), (x + r, y + r, z + d / 2))
+        self._color(name, color)
+        return name
+
+    def coil(self, D, wire, pitch, turns, at=(0, 0, 0), color="steel", name=None):
+        name = self._name(name)
+        x, y, z = at
+        self.cmds.append({"command": "solid.coil", "params": {"diameter": self._r(D), "pitch": self._r(pitch), "turns": turns, "section": "circular",
+                                                              "section_size": self._r(wire), "base": [self._r(x), self._r(y), self._r(z)],
+                                                              "operation": "new", "body_name": name}})
+        r = (D + wire) / 2
+        self._grow((x - r, y - r, z - wire / 2), (x + r, y + r, z + pitch * turns + wire / 2))
+        self._color(name, color)
+        return name
+
+    def ring(self, D, d, h, at=(0, 0, 0), color="steel", name=None):
+        """A tube or washer: outer D, bore d, height h, centred on (x, y), from z up."""
+        x, y, z = at
+        return self.revolve([(d / 2, 0), (D / 2, 0), (D / 2, h), (d / 2, h)], (x, y, z), color, name) if d > 0 else \
+            self.cyl(D, h, (x, y, z), "Z", color, name)
+
     # ---------------------------------------------------------------- helpers used by many families
     def pins(self, n1, pitch, at, n2=1, length=11.5, side=0.64, color="gold", below=3.0, pitch2=None):
         """Square pins on a grid from the first pin's centre `at` (x, y, z of the body's underside)."""

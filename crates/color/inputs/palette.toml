@@ -9,44 +9,44 @@
 
 [roles.ink]        # outlines and details drawn over a face
 source = "#34465b"
-light = "#34465b"
-dark  = "#1f2021"
+light = "#3a3733"
+dark  = "#1d1c1b"
 [roles.line]       # line art that sits directly on the UI background (SVG: currentColor)
 source = "#34465b"
-light = "#34465b"
-dark  = "#dbe4ee"
+light = "#3a3733"
+dark  = "#e6e1d8"
 [roles.passive-1]  # passive geometry, lightest face
 source = "#e2e8ef"
-light = "#e2e8ef"
-dark  = "#8da3c3"
+light = "#ebe7e1"
+dark  = "#b8b2a9"
 [roles.passive-2]
 source = "#b8c3cf"
-light = "#b8c3cf"
-dark  = "#6d81a2"
+light = "#c9c3ba"
+dark  = "#918b83"
 [roles.passive-3]  # darkest passive face
 source = "#8e9faf"
-light = "#8e9faf"
-dark  = "#546782"
+light = "#a19a90"
+dark  = "#6c6761"
 [roles.gap]        # erases earlier artwork to transparency; light/dark retained for legacy schema only
 source = "#ffffff"
 light = "#ffffff"
-dark  = "#1e2530"
+dark  = "#232325"
 [roles.guide]      # construction and guide dots
 source = "#6f879c"
-light = "#6f879c"
-dark  = "#8093a4"
+light = "#857d72"
+dark  = "#9c958b"
 [roles.active-1]   # changed or result geometry, palest face
 source = "#b9ddf8"
-light = "#b9ddf8"
-dark  = "#4ea1dc"
+light = "#f8dc96"
+dark  = "#f5c75e"
 [roles.active-2]
 source = "#328bd3"
-light = "#328bd3"
-dark  = "#3287d1"
+light = "#df9f14"
+dark  = "#eaa921"
 [roles.active-3]   # strongest blue: strokes and accents
 source = "#236ead"
-light = "#236ead"
-dark  = "#2976b8"
+light = "#b37a00"
+dark  = "#c88a0c"
 
 # Simultaneous component colours for inspection icons; existing workspace ramps stay unchanged.
 
@@ -97,14 +97,14 @@ parameters = 4.2
 # above are stable role identifiers: change these accent ramps, not accepted artwork.
 
 [accents.surface.active-1]
-light = "#f1d2af"
-dark  = "#cc9362"
+light = "#b9ddf8"
+dark  = "#4ea1dc"
 [accents.surface.active-2]
-light = "#c06f00"
-dark  = "#bd750d"
+light = "#328bd3"
+dark  = "#3287d1"
 [accents.surface.active-3]
-light = "#a45000"
-dark  = "#955a0e"
+light = "#236ead"
+dark  = "#2976b8"
 
 [accents.form.active-1]
 light = "#decff8"

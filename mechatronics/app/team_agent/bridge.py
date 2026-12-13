@@ -34,6 +34,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from team_agent.blackboard import Blackboard  # noqa: E402
+from team_agent.bridge_ext import EngineExt  # noqa: E402
 from team_agent.config import load_config  # noqa: E402
 from workbench import calcs, fea, firmware, harness, kicad, parts, quality, report  # noqa: E402
 from workbench.common import NO_WINDOW, find_program  # noqa: E402
@@ -182,7 +183,7 @@ class AppLink:
 
 
 # ======================================================================================= engine
-class Engine:
+class Engine(EngineExt):
     def __init__(self, bridge: Path | None = None, app_refresh: bool = True):
         self.cfg = load_config()
         self.bridge = Path(os.path.expanduser(bridge or self.cfg.get("bridge", "~/sc-eng-team/bridge")))
@@ -208,6 +209,7 @@ class Engine:
         self.bodies: list[str] = []
         self.serial = None
         self.lock = threading.RLock()
+        self.ext_init()
         if self.s.get("project"):
             try:
                 self.board.open(self.s["project"])
@@ -301,6 +303,7 @@ class Engine:
         rows += self.rows("/boards", boards, ["file", "checked"], "file")
         rows += self.rows("/docs", docs, ["file"], "file")
         rows += self.rows("/bom", bom, ["ref", "description", "qty", "unit_cost", "supplier"])
+        rows += self.csim_rows()
         self.panel("electronics", rows)
         sel = self.s.get("board_pick")
         step = self.bridge / "outbox" / "board.step"
@@ -365,6 +368,7 @@ class Engine:
         res = self.s.get("calc_result") or {}
         rows += self.rows("/result", [{"name": k.replace("_", " "), "value": v if isinstance(v, (int, float)) else json.dumps(v) if not isinstance(v, str) else v}
                                       for k, v in res.items() if k not in ("ok", "calculation")], ["name", "value"])
+        rows += self.gen_rows()
         self.panel("calculate", rows)
 
     # ------------------------------------------------------------------ requests
@@ -401,6 +405,12 @@ class Engine:
         if e == "set" or e in legacy_set:
             panel = legacy_set.get(e, panel)
             key = path.rstrip("/").split("/")[-1]
+            if panel == "calculate" and path.startswith("/gen/"):
+                self.s["gen"][key] = value or ""
+                return
+            if panel == "electronics" and path.startswith("/csim/"):
+                self.s["csim"][key] = value or ""
+                return
             if panel == "calculate":
                 self.s["calc_inputs"] = value or ""
                 return
@@ -415,7 +425,8 @@ class Engine:
             route = {("simulate", "/bodies"): "sim-body", ("simulate", "/runs"): "sim-pick", ("electronics", "/boards"): "elec-pick",
                      ("electronics", "/docs"): "doc-open", ("firmware", "/ports"): "fw-port", ("project", "/projects"): "proj-pick",
                      ("calculate", "/catalog"): "calc-pick", ("parts", "/results"): "parts-pick",
-                     ("wiring", "/wires"): "wire-pick", ("wiring", "/connectors"): "conn-pick"}
+                     ("wiring", "/wires"): "wire-pick", ("wiring", "/connectors"): "conn-pick",
+                     ("calculate", "/generators"): "gen-pick", ("electronics", "/circuits"): "csim-pick"}
             e = route.get((panel, path.rstrip("/")), "")
             if not e:
                 log("pick from an unknown table", panel, path)

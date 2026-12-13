@@ -21,7 +21,8 @@ import tempfile
 from functools import lru_cache
 from pathlib import Path
 
-from . import families_boards, families_components, families_motion
+from . import (families_boards, families_components, families_electronics, families_hardware, families_motion, families_robotics,
+               families_transmission)
 
 LIB_VERSION = 1
 
@@ -37,7 +38,16 @@ def _parts():
     builders = [families_boards.boards, families_boards.modules, families_motion.steppers, families_motion.servos,
                 families_motion.dc_motors, families_motion.fans, families_motion.bearings, families_motion.batteries,
                 families_components.headers, families_components.passives, families_components.leds,
-                families_components.packages, families_components.switches]
+                families_components.packages, families_components.switches,
+                families_hardware.socket_head, families_hardware.button_and_csk, families_hardware.hex_bolts_and_set,
+                families_hardware.nuts_and_washers, families_hardware.inserts_pins_springs, families_hardware.magnets,
+                families_hardware.extrusion, families_hardware.misc_hardware,
+                families_transmission.gears, families_transmission.pulleys_belts, families_transmission.couplings_collars,
+                families_transmission.screws_rails, families_transmission.bearings_more,
+                families_robotics.wheels, families_robotics.servo_hardware, families_robotics.grippers_pneumatics,
+                families_robotics.actuators_motors,
+                families_electronics.sensors, families_electronics.connectors, families_electronics.switches,
+                families_electronics.boards_more]
     parts = {}
     for b in builders:
         for p in b():

@@ -34,7 +34,7 @@ pub fn tab_name(tab: &str) -> String {
     solidcraft_ui_text::tr_label(&cased).to_string()
 }
 
-pub const TABS: &[&str] = &["MODEL", "SURFACE", "ASSEMBLE", "ENGINEERING", "INSERT", "INSPECT", "ANNOTATE", "MANAGE", "VIEW"];
+pub const TABS: &[&str] = &["MODEL", "ENGINEERING", "SURFACE", "ASSEMBLE", "INSERT", "INSPECT", "ANNOTATE", "MANAGE", "VIEW"];
 
 pub const DRAWING_TABS: &[&str] = &["DRAWING LAYOUT", "DRAWING ANNOTATE", "DRAWING PARTS", "DRAWING REVIEW"];
 
@@ -1083,7 +1083,9 @@ pub const SECTIONS: &[Section] = &[
     Section { tab: "ENGINEERING", panel: "PARTS", promoted: 1, ids: &["mech.parts"] },
     Section { tab: "ENGINEERING", panel: "WIRING", promoted: 4, ids: &["mech.wiring", "mech.route_wire", "mech.wires_3d", "mech.harness_docs"] },
     Section { tab: "ENGINEERING", panel: "SIMULATE", promoted: 3, ids: &["mech.simulate", "mech.analyse", "mech.show_stress"] },
+    Section { tab: "ENGINEERING", panel: "MOTION", promoted: 3, ids: &["mech.motion", "mech.torque", "mech.export_urdf"] },
     Section { tab: "ENGINEERING", panel: "ELECTRONICS", promoted: 2, ids: &["mech.electronics", "mech.firmware"] },
+    Section { tab: "ENGINEERING", panel: "MAKE", promoted: 3, ids: &["mech.make", "mech.print_check", "mech.export_stl"] },
     Section { tab: "ENGINEERING", panel: "PROJECT", promoted: 2, ids: &["mech.calculate", "mech.project"] },
 ];
 

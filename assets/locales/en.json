@@ -4115,6 +4115,8 @@
   "mech.panel.electronics": "Electronics",
   "mech.panel.firmware": "Firmware",
   "mech.panel.project": "Project",
+  "mech.panel.motion": "Motion",
+  "mech.panel.make": "Make",
   "mech.panel.simulate": "Simulate",
   "mech.panel.wiring": "Wiring",
   "parts_library.title": "Parts library",

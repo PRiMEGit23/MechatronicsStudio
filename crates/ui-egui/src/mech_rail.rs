@@ -1,0 +1,335 @@
+//! Mechatronics Studio's department rail: a strip down the window's left edge, below the app bar,
+//! with one button per department of the work (Design, Parts, Wiring, Circuits, Firmware,
+//! Simulate, Motion, Make, Calculate, Project) and, at its foot, the AI team and Settings.
+//!
+//! A department brings its tools forward: Design shows the Model ribbon tab and puts the
+//! engineering panels away; the others show the ENGINEERING tab and open their panel (one at a
+//! time, so the view keeps its room). The icons are drawn here as line art in the workshop
+//! palette, not taken from the shared icon set.
+use egui::{Pos2, Rect, Stroke, pos2, vec2};
+
+use crate::SolveApp;
+use crate::mech_panels::Panel;
+
+/// The rail's width.
+pub const WIDTH: f32 = 64.0;
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Department {
+    Design,
+    Parts,
+    Wiring,
+    Electronics,
+    Firmware,
+    Simulate,
+    Motion,
+    Make,
+    Calculate,
+    Project,
+}
+
+impl Department {
+    pub const ALL: [Department; 10] = [
+        Department::Design,
+        Department::Parts,
+        Department::Wiring,
+        Department::Electronics,
+        Department::Firmware,
+        Department::Simulate,
+        Department::Motion,
+        Department::Make,
+        Department::Calculate,
+        Department::Project,
+    ];
+    fn label(self) -> &'static str {
+        match self {
+            Department::Design => "Design",
+            Department::Parts => "Parts",
+            Department::Wiring => "Wiring",
+            Department::Electronics => "Circuits",
+            Department::Firmware => "Firmware",
+            Department::Simulate => "Simulate",
+            Department::Motion => "Motion",
+            Department::Make => "Make",
+            Department::Calculate => "Calculate",
+            Department::Project => "Project",
+        }
+    }
+    fn tip(self) -> &'static str {
+        match self {
+            Department::Design => "Design: model parts and assemblies",
+            Department::Parts => "Parts library: boards, motors, fasteners, gears, rails …",
+            Department::Wiring => "Wiring: wires, connectors and routed harnesses",
+            Department::Electronics => "Circuits: PCBs, rules checks, Gerbers, circuit simulation",
+            Department::Firmware => "Firmware: build, upload and monitor boards",
+            Department::Simulate => "Simulate: stress, deflection and safety factor",
+            Department::Motion => "Motion: joints, robot arms, kinematics and URDF export",
+            Department::Make => "Make: 3D-print and machining checks, fits, STL/3MF/STEP export",
+            Department::Calculate => "Calculate: engineering calculations and mechanism generators",
+            Department::Project => "Project: requirements, reviews, risks and the design package",
+        }
+    }
+    pub fn panel(self) -> Option<Panel> {
+        match self {
+            Department::Wiring => Some(Panel::Wiring),
+            Department::Electronics => Some(Panel::Electronics),
+            Department::Firmware => Some(Panel::Firmware),
+            Department::Simulate => Some(Panel::Simulate),
+            Department::Motion => Some(Panel::Motion),
+            Department::Make => Some(Panel::Make),
+            Department::Calculate => Some(Panel::Calculate),
+            Department::Project => Some(Panel::Project),
+            Department::Design | Department::Parts => None,
+        }
+    }
+}
+
+/// The department shown: the one whose panel is open, else Parts while the library is open, else
+/// Design.
+pub fn current(app: &SolveApp) -> Department {
+    if let Some(d) = app.mechatronics.ui.department
+        && d.panel().is_none_or(|p| crate::mech_panels::open(app, p))
+    {
+        return d;
+    }
+    for d in Department::ALL {
+        if d.panel().is_some_and(|p| crate::mech_panels::open(app, p)) {
+            return d;
+        }
+    }
+    if app.preferences.library_open { Department::Parts } else { Department::Design }
+}
+
+pub fn select(app: &mut SolveApp, d: Department) {
+    for p in Panel::ALL {
+        if Some(p) != d.panel() && crate::mech_panels::open(app, p) && !p.left() {
+            crate::mech_panels::set_open(app, p, false);
+        }
+    }
+    match d {
+        Department::Design => {
+            app.ui.tab = "MODEL".into();
+            app.preferences.library_open = false;
+        }
+        Department::Parts => {
+            app.ui.tab = "INSERT".into();
+            crate::mechatronics::open_parts_library(app);
+        }
+        _ => {
+            app.ui.tab = "ENGINEERING".into();
+            if let Some(p) = d.panel()
+                && !crate::mech_panels::open(app, p)
+            {
+                crate::mech_panels::command(app, p.command());
+            }
+        }
+    }
+    app.mechatronics.ui.department = Some(d);
+}
+
+/// Draw the rail in `rect` (the window's left strip below the app bar).
+pub fn show(app: &mut SolveApp, ui: &mut egui::Ui, rect: Rect) {
+    crate::mech_icons::install();
+    if let Some(d) = app.mechatronics.ui.pending_department.take() {
+        select(app, d);
+        if d == Department::Project && !crate::agent_chat::shown(app) {
+            app.start("ui.assistant");
+        }
+    }
+    let t = solidcraft_theme::Tokens::get();
+    let painter = ui.painter_at(rect);
+    painter.rect_filled(rect, 0.0, t.app_bar);
+    painter.line_segment([rect.right_top(), rect.right_bottom()], Stroke::new(1.0, t.border.gamma_multiply(0.6)));
+    let active = current(app);
+    let cell = ((rect.height() - 40.0) / 12.6).clamp(44.0, 56.0);
+    let mut y = rect.top() + 8.0;
+    let mut picked = None;
+    for d in Department::ALL {
+        let r = Rect::from_min_size(pos2(rect.left(), y), vec2(rect.width() - 1.0, cell));
+        if button(ui, &painter, r, d.label(), d.tip(), active == d, |p, c, s| icon(p, d, c, s)) {
+            picked = Some(d);
+        }
+        y += cell;
+        if d == Department::Parts || d == Department::Firmware || d == Department::Make {
+            painter.line_segment([pos2(r.left() + 16.0, y + 3.0), pos2(r.right() - 16.0, y + 3.0)], Stroke::new(1.0, t.border.gamma_multiply(0.7)));
+            y += 7.0;
+        }
+    }
+    // The foot: the AI team and Settings.
+    let team_open = crate::agent_chat::shown(app);
+    let foot = rect.bottom() - 2.0 * cell - 8.0;
+    if foot > y {
+        let r = Rect::from_min_size(pos2(rect.left(), foot), vec2(rect.width() - 1.0, cell));
+        if button(ui, &painter, r, "AI team", "The engineering team: ask the Chief Engineer", team_open, team_icon) {
+            app.start("ui.assistant");
+        }
+        let r = Rect::from_min_size(pos2(rect.left(), foot + cell), vec2(rect.width() - 1.0, cell));
+        if button(ui, &painter, r, "Settings", "Settings", false, gear_icon) {
+            app.start("ui.prefs");
+        }
+    }
+    if let Some(d) = picked {
+        select(app, d);
+        ui.ctx().request_repaint();
+    }
+}
+
+fn button(
+    ui: &mut egui::Ui,
+    painter: &egui::Painter,
+    r: Rect,
+    label: &str,
+    tip: &str,
+    on: bool,
+    draw: impl Fn(&egui::Painter, Pos2, Stroke),
+) -> bool {
+    let t = solidcraft_theme::Tokens::get();
+    let response = ui.interact(r, ui.scope_id().with(("mech_rail", label)), egui::Sense::click()).on_hover_text(tip);
+    let hovered = response.hovered();
+    let inner = r.shrink2(vec2(6.0, 3.0));
+    if on {
+        painter.rect_filled(inner, 6.0, t.accent.gamma_multiply(0.13));
+        painter.rect_filled(Rect::from_min_size(pos2(r.left(), inner.top() + 8.0), vec2(3.0, inner.height() - 16.0)), 1.5, t.accent);
+    } else if hovered {
+        painter.rect_filled(inner, 6.0, t.hover);
+    }
+    let ink = if on {
+        t.accent
+    } else if hovered {
+        t.text
+    } else {
+        t.text_dim
+    };
+    draw(painter, pos2(r.center().x, r.top() + r.height() * 0.4), Stroke::new(1.6, ink));
+    painter.text(
+        pos2(r.center().x, r.bottom() - r.height() * 0.2),
+        egui::Align2::CENTER_CENTER,
+        label,
+        if on { solidcraft_ui_kit::type_face::semibold(t.font_small) } else { egui::FontId::proportional(t.font_small) },
+        if on { t.text } else { t.text_dim },
+    );
+    response.clicked()
+}
+
+fn poly(p: &egui::Painter, c: Pos2, pts: &[(f32, f32)], closed: bool, s: Stroke) {
+    let v: Vec<Pos2> = pts.iter().map(|(x, y)| c + vec2(*x, *y)).collect();
+    if closed {
+        p.add(egui::Shape::closed_line(v, s));
+    } else {
+        p.add(egui::Shape::line(v, s));
+    }
+}
+
+fn icon(p: &egui::Painter, d: Department, c: Pos2, s: Stroke) {
+    match d {
+        Department::Design => {
+            // An isometric block.
+            poly(p, c, &[(0.0, -10.0), (9.0, -5.0), (9.0, 5.0), (0.0, 10.0), (-9.0, 5.0), (-9.0, -5.0)], true, s);
+            poly(p, c, &[(-9.0, -5.0), (0.0, 0.0), (9.0, -5.0)], false, s);
+            poly(p, c, &[(0.0, 0.0), (0.0, 10.0)], false, s);
+        }
+        Department::Parts => {
+            // A hex nut over a bolt shank.
+            let hex: Vec<(f32, f32)> = (0..6)
+                .map(|k| {
+                    let a = std::f32::consts::PI / 3.0 * k as f32;
+                    (9.0 * a.cos(), -3.0 + 9.0 * a.sin() * 0.62)
+                })
+                .collect();
+            poly(p, c, &hex, true, s);
+            p.circle_stroke(c + vec2(0.0, -3.0), 3.0, s);
+            poly(p, c, &[(-3.0, 3.0), (-3.0, 11.0)], false, s);
+            poly(p, c, &[(3.0, 3.0), (3.0, 11.0)], false, s);
+        }
+        Department::Wiring => {
+            // A cable between two plugs.
+            p.rect_stroke(Rect::from_center_size(c + vec2(-8.0, -6.0), vec2(6.0, 7.0)), 1.0, s, egui::StrokeKind::Middle);
+            p.rect_stroke(Rect::from_center_size(c + vec2(8.0, 6.0), vec2(6.0, 7.0)), 1.0, s, egui::StrokeKind::Middle);
+            let curve: Vec<(f32, f32)> = (0..=12)
+                .map(|i| {
+                    let u = i as f32 / 12.0;
+                    (-8.0 + 16.0 * u, -2.5 + 5.0 * u + 5.0 * (u * std::f32::consts::TAU).sin())
+                })
+                .collect();
+            poly(p, c, &curve, false, s);
+        }
+        Department::Electronics => {
+            // A chip with pins.
+            p.rect_stroke(Rect::from_center_size(c, vec2(13.0, 13.0)), 2.0, s, egui::StrokeKind::Middle);
+            for k in [-3.5_f32, 0.0, 3.5] {
+                poly(p, c, &[(k, -6.5), (k, -10.0)], false, s);
+                poly(p, c, &[(k, 6.5), (k, 10.0)], false, s);
+                poly(p, c, &[(-6.5, k), (-10.0, k)], false, s);
+                poly(p, c, &[(6.5, k), (10.0, k)], false, s);
+            }
+            p.circle_filled(c + vec2(-2.5, -2.5), 1.3, s.color);
+        }
+        Department::Firmware => {
+            poly(p, c, &[(-4.0, -7.0), (-10.0, 0.0), (-4.0, 7.0)], false, s);
+            poly(p, c, &[(4.0, -7.0), (10.0, 0.0), (4.0, 7.0)], false, s);
+            poly(p, c, &[(2.0, -9.0), (-2.0, 9.0)], false, s);
+        }
+        Department::Simulate => {
+            // A loaded cantilever and its stress curve.
+            poly(p, c, &[(-10.0, -8.0), (-10.0, 8.0)], false, s);
+            poly(p, c, &[(-10.0, -2.0), (10.0, -2.0), (10.0, 2.0), (-10.0, 2.0)], false, s);
+            poly(p, c, &[(8.0, -10.0), (8.0, -4.5)], false, s);
+            poly(p, c, &[(5.5, -7.0), (8.0, -4.5), (10.5, -7.0)], false, s);
+            poly(p, c, &[(-10.0, 9.0), (-3.0, 7.5), (4.0, 6.0), (10.0, 5.5)], false, s);
+        }
+        Department::Motion => {
+            // A two-link arm.
+            p.circle_stroke(c + vec2(-8.0, 8.0), 2.5, s);
+            p.circle_stroke(c + vec2(-2.0, -4.0), 2.5, s);
+            poly(p, c, &[(-7.0, 5.8), (-3.0, -1.8)], false, s);
+            poly(p, c, &[(0.4, -3.4), (9.0, 1.0)], false, s);
+            poly(p, c, &[(9.0, 1.0), (11.0, -2.0)], false, s);
+            poly(p, c, &[(9.0, 1.0), (11.0, 4.0)], false, s);
+            poly(p, c, &[(-12.0, 11.0), (-4.0, 11.0)], false, s);
+        }
+        Department::Make => {
+            // A printer nozzle over a part.
+            p.rect_stroke(Rect::from_center_size(c + vec2(0.0, -8.0), vec2(16.0, 5.0)), 1.0, s, egui::StrokeKind::Middle);
+            poly(p, c, &[(-4.0, -5.5), (4.0, -5.5), (1.5, 1.0), (-1.5, 1.0)], true, s);
+            poly(p, c, &[(-11.0, 10.0), (11.0, 10.0)], false, s);
+            poly(p, c, &[(-8.0, 6.0), (8.0, 6.0)], false, s);
+        }
+        Department::Calculate => {
+            p.rect_stroke(Rect::from_center_size(c, vec2(16.0, 20.0)), 2.5, s, egui::StrokeKind::Middle);
+            p.rect_stroke(Rect::from_center_size(c + vec2(0.0, -5.0), vec2(10.0, 5.0)), 1.0, s, egui::StrokeKind::Middle);
+            for (x, y) in [(-3.5, 2.0), (0.0, 2.0), (3.5, 2.0), (-3.5, 6.0), (0.0, 6.0), (3.5, 6.0)] {
+                p.circle_filled(c + vec2(x, y), 1.1, s.color);
+            }
+        }
+        Department::Project => {
+            // A clipboard with ticks.
+            p.rect_stroke(Rect::from_center_size(c + vec2(0.0, 1.0), vec2(16.0, 19.0)), 2.0, s, egui::StrokeKind::Middle);
+            p.rect_stroke(Rect::from_center_size(c + vec2(0.0, -8.5), vec2(7.0, 3.0)), 1.0, s, egui::StrokeKind::Middle);
+            poly(p, c, &[(-5.0, -2.0), (-3.5, -0.5), (-1.0, -3.5)], false, s);
+            poly(p, c, &[(1.5, -2.0), (5.0, -2.0)], false, s);
+            poly(p, c, &[(-5.0, 4.5), (-3.5, 6.0), (-1.0, 3.0)], false, s);
+            poly(p, c, &[(1.5, 4.5), (5.0, 4.5)], false, s);
+        }
+    }
+}
+
+fn team_icon(p: &egui::Painter, c: Pos2, s: Stroke) {
+    // A speech bubble with three dots.
+    p.rect_stroke(Rect::from_center_size(c + vec2(0.0, -2.0), vec2(20.0, 14.0)), 4.0, s, egui::StrokeKind::Middle);
+    poly(p, c, &[(-4.0, 5.0), (-7.0, 10.0), (0.0, 5.0)], false, s);
+    for x in [-5.0_f32, 0.0, 5.0] {
+        p.circle_filled(c + vec2(x, -2.0), 1.4, s.color);
+    }
+}
+
+fn gear_icon(p: &egui::Painter, c: Pos2, s: Stroke) {
+    let teeth = 8;
+    let mut pts = Vec::new();
+    for k in 0..teeth * 4 {
+        let a = std::f32::consts::TAU * k as f32 / (teeth * 4) as f32;
+        let r = if (k / 2) % 2 == 0 { 9.5 } else { 7.0 };
+        pts.push((r * a.cos(), r * a.sin()));
+    }
+    poly(p, c, &pts, true, s);
+    p.circle_stroke(c, 3.0, s);
+}

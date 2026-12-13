@@ -12,6 +12,9 @@ use solidcraft_ui_kit::type_face::{BOLD_FAMILY, MEDIUM_FAMILY, SEMIBOLD_FAMILY, 
 
 /// IBM Plex Sans, variable in width and weight (SIL OFL 1.1, `fonts/ibm-plex-sans/OFL.txt`).
 pub const PLEX_SANS: &[u8] = include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/fonts/ibm-plex-sans/IBMPlexSans-Variable.ttf"));
+/// Archivo, variable in weight and width (SIL OFL 1.1, `fonts/archivo/OFL.txt`): Mechatronics
+/// Studio's interface face. Plex Sans stays behind it for the scripts Archivo lacks.
+pub const ARCHIVO: &[u8] = include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/fonts/archivo/Archivo-Variable.ttf"));
 /// IBM Plex Mono Regular (SIL OFL 1.1, `fonts/ibm-plex-mono/OFL.txt`).
 pub const PLEX_MONO: &[u8] = include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/fonts/ibm-plex-mono/IBMPlexMono-Regular.ttf"));
 /// The Plex Sans instances: the font name each is installed under and its weight, in the order of
@@ -27,7 +30,11 @@ pub fn definitions() -> FontDefinitions {
         let mut data = egui::FontData::from_static(PLEX_SANS);
         data.tweak.coords = egui::epaint::text::VariationCoords::new([(b"wght", weight)]);
         fonts.font_data.insert(name.to_owned(), Arc::new(data));
-        fonts.families.insert(family, std::iter::once(name.to_owned()).chain(fallbacks.iter().cloned()).collect());
+        let own = format!("archivo-{weight}");
+        let mut archivo = egui::FontData::from_static(ARCHIVO);
+        archivo.tweak.coords = egui::epaint::text::VariationCoords::new([(b"wght", weight), (b"wdth", 94.0)]);
+        fonts.font_data.insert(own.clone(), Arc::new(archivo));
+        fonts.families.insert(family, [own, name.to_owned()].into_iter().chain(fallbacks.iter().cloned()).collect());
     }
     fonts.font_data.insert("plex-mono".to_owned(), Arc::new(egui::FontData::from_static(PLEX_MONO)));
     fonts.families.entry(FontFamily::Monospace).or_default().insert(0, "plex-mono".to_owned());

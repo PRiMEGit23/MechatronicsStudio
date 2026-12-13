@@ -27,10 +27,13 @@ pub enum Panel {
     Firmware,
     Calculate,
     Project,
+    Motion,
+    Make,
 }
 
 impl Panel {
-    pub const ALL: [Panel; 6] = [Panel::Wiring, Panel::Simulate, Panel::Electronics, Panel::Firmware, Panel::Calculate, Panel::Project];
+    pub const ALL: [Panel; 8] =
+        [Panel::Wiring, Panel::Simulate, Panel::Electronics, Panel::Firmware, Panel::Calculate, Panel::Project, Panel::Motion, Panel::Make];
     pub fn index(self) -> usize {
         self as usize
     }
@@ -43,6 +46,8 @@ impl Panel {
             Panel::Firmware => "mech-firmware",
             Panel::Calculate => "mech-calculate",
             Panel::Project => "mech-project",
+            Panel::Motion => "mech-motion",
+            Panel::Make => "mech-make",
         }
     }
     pub fn kind(self) -> &'static str {
@@ -53,6 +58,8 @@ impl Panel {
             Panel::Firmware => "mechatronics.firmware",
             Panel::Calculate => "mechatronics.calculate",
             Panel::Project => "mechatronics.project",
+            Panel::Motion => "mechatronics.motion",
+            Panel::Make => "mechatronics.make",
         }
     }
     /// The engine's name for the panel (its `panels/<name>.tsv` and its events' `panel`).
@@ -64,6 +71,8 @@ impl Panel {
             Panel::Firmware => "firmware",
             Panel::Calculate => "calculate",
             Panel::Project => "project",
+            Panel::Motion => "motion",
+            Panel::Make => "make",
         }
     }
     pub fn title_key(self) -> &'static str {
@@ -74,6 +83,8 @@ impl Panel {
             Panel::Firmware => "mech.panel.firmware",
             Panel::Calculate => "mech.panel.calculate",
             Panel::Project => "mech.panel.project",
+            Panel::Motion => "mech.panel.motion",
+            Panel::Make => "mech.panel.make",
         }
     }
     pub fn icon(self) -> &'static str {
@@ -84,6 +95,8 @@ impl Panel {
             Panel::Firmware => "text",
             Panel::Calculate => "params",
             Panel::Project => "checkpoint",
+            Panel::Motion => "joint",
+            Panel::Make => "print_face",
         }
     }
     /// Project keeps to the left with the Browser; the working panels open on the right.
@@ -98,8 +111,23 @@ impl Panel {
             "mech.firmware" => Panel::Firmware,
             "mech.calculate" => Panel::Calculate,
             "mech.project" => Panel::Project,
+            "mech.motion" => Panel::Motion,
+            "mech.make" => Panel::Make,
             _ => return None,
         })
+    }
+    /// The ribbon command that opens it.
+    pub fn command(self) -> &'static str {
+        match self {
+            Panel::Wiring => "mech.wiring",
+            Panel::Simulate => "mech.simulate",
+            Panel::Electronics => "mech.electronics",
+            Panel::Firmware => "mech.firmware",
+            Panel::Calculate => "mech.calculate",
+            Panel::Project => "mech.project",
+            Panel::Motion => "mech.motion",
+            Panel::Make => "mech.make",
+        }
     }
 }
 
@@ -113,6 +141,18 @@ struct Data {
 impl Data {
     fn get(&self, path: &str) -> &str {
         self.values.get(path).map_or("", String::as_str)
+    }
+    /// The numbers at `prefix/0`, `prefix/1`, … in order.
+    fn series(&self, prefix: &str) -> Vec<f64> {
+        let start = format!("{prefix}/");
+        let mut v: Vec<(usize, f64)> = self
+            .values
+            .range(start.clone()..)
+            .take_while(|(k, _)| k.starts_with(&start))
+            .filter_map(|(k, x)| Some((k[start.len()..].parse::<usize>().ok()?, x.parse::<f64>().ok()?)))
+            .collect();
+        v.sort_by_key(|p| p.0);
+        v.into_iter().map(|p| p.1).collect()
     }
     /// The rows of the table at `table` (`/wires`): each row's id and its values by column.
     fn rows(&self, table: &str) -> Vec<(String, BTreeMap<String, String>)> {
@@ -135,14 +175,20 @@ impl Data {
 /// What the panels keep between frames.
 #[derive(Default)]
 pub struct UiState {
-    open: [bool; 6],
-    data: [Data; 6],
+    open: [bool; 8],
+    data: [Data; 8],
+    /// The department the rail shows as current.
+    pub department: Option<crate::mech_rail::Department>,
+    /// A project start on the start page asked for this department once the design is up.
+    pub pending_department: Option<crate::mech_rail::Department>,
+    /// The Motion and Make panels' own state (they run the app's commands directly).
+    pub native: crate::mech_native::State,
     /// Text being typed into a field, by panel and path, until it is sent.
     edits: BTreeMap<(usize, String), String>,
     /// Each table's picked row.
     picked: BTreeMap<(usize, String), String>,
     /// The tab shown in panels that have tabs.
-    tabs: [usize; 6],
+    tabs: [usize; 8],
     counter: u64,
     checked: Option<web_time::Instant>,
 }
@@ -296,6 +342,26 @@ pub fn command(app: &mut SolveApp, id: &str) {
             crate::mechatronics::open_parts_library(app);
             return;
         }
+        "mech.export_urdf" => {
+            set_open(app, Panel::Motion, true);
+            crate::mech_native::export_robot(app, "urdf");
+            return;
+        }
+        "mech.torque" => {
+            set_open(app, Panel::Motion, true);
+            crate::mech_native::torque_check(app);
+            return;
+        }
+        "mech.print_check" => {
+            set_open(app, Panel::Make, true);
+            crate::mech_native::print_check(app);
+            return;
+        }
+        "mech.export_stl" => {
+            set_open(app, Panel::Make, true);
+            crate::mech_native::export_body(app, "stl");
+            return;
+        }
         _ => return,
     };
     set_open(app, panel, true);
@@ -318,7 +384,7 @@ fn status(ui: &mut egui::Ui, d: &Data) {
 }
 
 /// A row of buttons; returns the entry of the one pressed.
-fn buttons(ui: &mut egui::Ui, list: &[(&str, &'static str)], primary: Option<&str>) -> Option<&'static str> {
+pub(crate) fn buttons(ui: &mut egui::Ui, list: &[(&str, &'static str)], primary: Option<&str>) -> Option<&'static str> {
     let mut hit = None;
     ui.horizontal_wrapped(|ui| {
         for (label, entry) in list {
@@ -331,14 +397,14 @@ fn buttons(ui: &mut egui::Ui, list: &[(&str, &'static str)], primary: Option<&st
     hit
 }
 
-fn heading(ui: &mut egui::Ui, text: &str) {
+pub(crate) fn heading(ui: &mut egui::Ui, text: &str) {
     ui.add_space(6.0);
     ui_kit::text(ui, text, ui_kit::Text::Heading(text));
 }
 
 /// A text or number field bound to the engine value at `path`; sent when Enter is pressed or the
 /// field loses focus.
-fn field(app: &mut SolveApp, ui: &mut egui::Ui, panel: Panel, label: &str, path: &str, number: bool) {
+pub(crate) fn field(app: &mut SolveApp, ui: &mut egui::Ui, panel: Panel, label: &str, path: &str, number: bool) {
     let key = (panel.index(), path.to_owned());
     let current = app.mechatronics.ui.data[panel.index()].get(path).to_owned();
     ui.horizontal(|ui| {
@@ -351,7 +417,8 @@ fn field(app: &mut SolveApp, ui: &mut egui::Ui, panel: Panel, label: &str, path:
         let commit = response.lost_focus() && *buffer != current;
         if commit {
             let text = buffer.trim().to_owned();
-            let value = if number { text.parse::<f64>().map(|n| json!({"number": n})).unwrap_or(json!({"text": text})) } else { json!({"text": text}) };
+            let value =
+                if number { text.parse::<f64>().map(|n| json!({"number": n})).unwrap_or(json!({"text": text})) } else { json!({"text": text}) };
             app.mechatronics.ui.edits.remove(&key);
             set(app, panel, path, value);
         }
@@ -359,7 +426,7 @@ fn field(app: &mut SolveApp, ui: &mut egui::Ui, panel: Panel, label: &str, path:
 }
 
 /// A choice from `options` bound to the engine value at `path`.
-fn choice(app: &mut SolveApp, ui: &mut egui::Ui, panel: Panel, label: &str, path: &str, options: &[&str]) {
+pub(crate) fn choice(app: &mut SolveApp, ui: &mut egui::Ui, panel: Panel, label: &str, path: &str, options: &[&str]) {
     let current = app.mechatronics.ui.data[panel.index()].get(path).to_owned();
     let mut index = options.iter().position(|o| *o == current).unwrap_or(0);
     let before = index;
@@ -375,7 +442,7 @@ fn choice(app: &mut SolveApp, ui: &mut egui::Ui, panel: Panel, label: &str, path
 }
 
 /// A table of the engine's rows at `table`; a click picks a row (sent to the engine when `pickable`).
-fn table(app: &mut SolveApp, ui: &mut egui::Ui, panel: Panel, table: &str, columns: &[(&str, &str)], empty: &str, pickable: bool) {
+pub(crate) fn table(app: &mut SolveApp, ui: &mut egui::Ui, panel: Panel, table: &str, columns: &[(&str, &str)], empty: &str, pickable: bool) {
     let rows = app.mechatronics.ui.data[panel.index()].rows(table);
     let picked = app.mechatronics.ui.picked.get(&(panel.index(), table.to_owned())).cloned();
     let cols: Vec<ui_kit::Column> = columns
@@ -406,7 +473,7 @@ fn table(app: &mut SolveApp, ui: &mut egui::Ui, panel: Panel, table: &str, colum
     }
 }
 
-fn tabs(app: &mut SolveApp, ui: &mut egui::Ui, panel: Panel, names: &[&str]) -> usize {
+pub(crate) fn tabs(app: &mut SolveApp, ui: &mut egui::Ui, panel: Panel, names: &[&str]) -> usize {
     let mut selected = app.mechatronics.ui.tabs[panel.index()].min(names.len().saturating_sub(1));
     ui.push_id("mech-tabs", |ui| ui_kit::segmented(ui, &mut selected, names, Default::default()));
     app.mechatronics.ui.tabs[panel.index()] = selected;
@@ -415,7 +482,7 @@ fn tabs(app: &mut SolveApp, ui: &mut egui::Ui, panel: Panel, names: &[&str]) -> 
 
 /// Draw one panel's contents (the shared panel host owns its title and frame).
 pub fn draw(app: &mut SolveApp, ui: &mut egui::Ui, panel: Panel) {
-    if crate::mechatronics::bundle_dir().is_none() {
+    if !matches!(panel, Panel::Motion | Panel::Make) && crate::mechatronics::bundle_dir().is_none() {
         ui_kit::text(ui, "The engineering engine is not installed with this build.", ui_kit::Text::Report("mech-missing", true));
         return;
     }
@@ -428,19 +495,51 @@ pub fn draw(app: &mut SolveApp, ui: &mut egui::Ui, panel: Panel) {
         Panel::Firmware => firmware(app, ui),
         Panel::Calculate => calculate(app, ui),
         Panel::Project => project(app, ui),
+        Panel::Motion => crate::mech_native::motion(app, ui),
+        Panel::Make => crate::mech_native::make(app, ui),
     }
 }
 
 const SIDES: &[&str] = &["x_min", "x_max", "y_min", "y_max", "z_min", "z_max"];
 const MATERIALS: &[&str] = &[
-    "pla", "petg", "abs", "asa", "nylon_pa12", "tpu_95a", "pc", "cf_nylon", "al6061_t6", "al7075_t6", "steel_s235", "steel_1045", "stainless_304", "brass_c360",
-    "acetal_pom", "fr4",
+    "pla",
+    "petg",
+    "abs",
+    "asa",
+    "nylon_pa12",
+    "tpu_95a",
+    "pc",
+    "cf_nylon",
+    "al6061_t6",
+    "al7075_t6",
+    "steel_s235",
+    "steel_1045",
+    "stainless_304",
+    "brass_c360",
+    "acetal_pom",
+    "fr4",
 ];
 const AWG: &[&str] = &["8", "10", "12", "14", "16", "18", "20", "22", "24", "26", "28", "30"];
 const COLOURS: &[&str] = &["red", "black", "white", "blue", "green", "yellow", "orange", "brown", "violet", "grey", "pink", "green-yellow"];
 const SERIES: &[&str] = &[
-    "JST XH", "JST PH", "JST SH", "JST ZH", "JST GH", "JST VH", "Molex KK 254", "Molex Micro-Fit 3.0", "Molex Mini-Fit Jr", "Molex Pico-Blade", "Dupont 2.54", "XT30",
-    "XT60", "XT90", "Screw terminal 5.08", "Screw terminal 3.5", "Wago 221", "Solder",
+    "JST XH",
+    "JST PH",
+    "JST SH",
+    "JST ZH",
+    "JST GH",
+    "JST VH",
+    "Molex KK 254",
+    "Molex Micro-Fit 3.0",
+    "Molex Mini-Fit Jr",
+    "Molex Pico-Blade",
+    "Dupont 2.54",
+    "XT30",
+    "XT60",
+    "XT90",
+    "Screw terminal 5.08",
+    "Screw terminal 3.5",
+    "Wago 221",
+    "Solder",
 ];
 const INSULATION: &[&str] = &["PVC", "Silicone", "PTFE", "XLPE"];
 
@@ -448,7 +547,13 @@ fn wiring(app: &mut SolveApp, ui: &mut egui::Ui) {
     let p = Panel::Wiring;
     if let Some(entry) = buttons(
         ui,
-        &[("Route wire", "wire-route"), ("Show 3D wires", "wire-3d"), ("Harness documents", "wire-docs"), ("Add wire", "wire-add"), ("Delete wire", "wire-del")],
+        &[
+            ("Route wire", "wire-route"),
+            ("Show 3D wires", "wire-3d"),
+            ("Harness documents", "wire-docs"),
+            ("Add wire", "wire-add"),
+            ("Delete wire", "wire-del"),
+        ],
         Some("wire-route"),
     ) {
         press(app, p, entry);
@@ -475,7 +580,17 @@ fn wiring(app: &mut SolveApp, ui: &mut egui::Ui) {
                 ui,
                 p,
                 "/wires",
-                &[("from", "From"), ("to", "To"), ("signal", "Signal"), ("awg", "AWG"), ("color", "Colour"), ("current", "Current"), ("length", "Routed"), ("cut", "Cut"), ("check", "Check")],
+                &[
+                    ("from", "From"),
+                    ("to", "To"),
+                    ("signal", "Signal"),
+                    ("awg", "AWG"),
+                    ("color", "Colour"),
+                    ("current", "Current"),
+                    ("length", "Routed"),
+                    ("cut", "Cut"),
+                    ("check", "Check"),
+                ],
                 "No wires yet: fill in New wire and press Add wire.",
                 true,
             );
@@ -484,9 +599,19 @@ fn wiring(app: &mut SolveApp, ui: &mut egui::Ui) {
             field(app, ui, p, "Connector", "/conn/id", false);
             choice(app, ui, p, "Series", "/conn/series", SERIES);
             field(app, ui, p, "Label", "/conn/label", false);
-            table(app, ui, p, "/connectors", &[("id", "Connector"), ("series", "Series"), ("label", "Label"), ("pins", "Pins")], "No connectors yet.", true);
+            table(
+                app,
+                ui,
+                p,
+                "/connectors",
+                &[("id", "Connector"), ("series", "Series"), ("label", "Label"), ("pins", "Pins")],
+                "No connectors yet.",
+                true,
+            );
         }
-        2 => table(app, ui, p, "/checks", &[("severity", "Severity"), ("wire", "Wire or route"), ("message", "Finding")], "No problems found.", false),
+        2 => {
+            table(app, ui, p, "/checks", &[("severity", "Severity"), ("wire", "Wire or route"), ("message", "Finding")], "No problems found.", false)
+        }
         _ => {
             field(app, ui, p, "Slack (%)", "/settings/slack_pct", true);
             field(app, ui, p, "Allowance per end (mm)", "/settings/end_allow_mm", true);
@@ -499,9 +624,11 @@ fn wiring(app: &mut SolveApp, ui: &mut egui::Ui) {
 
 fn simulate(app: &mut SolveApp, ui: &mut egui::Ui) {
     let p = Panel::Simulate;
-    if let Some(entry) =
-        buttons(ui, &[("Analyse", "sim-run"), ("Show stress in model", "sim-show"), ("Remove results", "sim-clear"), ("Refresh parts", "sync")], Some("sim-run"))
-    {
+    if let Some(entry) = buttons(
+        ui,
+        &[("Analyse", "sim-run"), ("Show stress in model", "sim-show"), ("Remove results", "sim-clear"), ("Refresh parts", "sync")],
+        Some("sim-run"),
+    ) {
         press(app, p, entry);
     }
     status(ui, &app.mechatronics.ui.data[p.index()].clone());
@@ -532,7 +659,13 @@ fn electronics(app: &mut SolveApp, ui: &mut egui::Ui) {
     let p = Panel::Electronics;
     if let Some(entry) = buttons(
         ui,
-        &[("New board", "elec-outline"), ("Open in KiCad", "elec-open"), ("Check rules", "elec-drc"), ("Make Gerbers", "elec-gerbers"), ("Fit board in model", "elec-fit")],
+        &[
+            ("New board", "elec-outline"),
+            ("Open in KiCad", "elec-open"),
+            ("Check rules", "elec-drc"),
+            ("Make Gerbers", "elec-gerbers"),
+            ("Fit board in model", "elec-fit"),
+        ],
         None,
     ) {
         press(app, p, entry);
@@ -545,8 +678,9 @@ fn electronics(app: &mut SolveApp, ui: &mut egui::Ui) {
     field(app, ui, p, "Corner radius (mm)", "/board/corner", true);
     heading(ui, "Boards");
     table(app, ui, p, "/boards", &[("file", "Board"), ("checked", "Rules check")], "No boards in this project yet.", true);
-    match tabs(app, ui, p, &["Bill of materials", "Documents"]) {
-        0 => table(
+    match tabs(app, ui, p, &["Circuit sim", "Bill of materials", "Documents"]) {
+        0 => circuit_sim(app, ui),
+        1 => table(
             app,
             ui,
             p,
@@ -563,7 +697,14 @@ fn firmware(app: &mut SolveApp, ui: &mut egui::Ui) {
     let p = Panel::Firmware;
     if let Some(entry) = buttons(
         ui,
-        &[("Build", "fw-build"), ("Test", "fw-test"), ("Upload", "fw-upload"), ("Monitor", "fw-monitor"), ("Open code", "fw-open"), ("New project", "fw-new")],
+        &[
+            ("Build", "fw-build"),
+            ("Test", "fw-test"),
+            ("Upload", "fw-upload"),
+            ("Monitor", "fw-monitor"),
+            ("Open code", "fw-open"),
+            ("New project", "fw-new"),
+        ],
         Some("fw-build"),
     ) {
         press(app, p, entry);
@@ -580,7 +721,8 @@ fn firmware(app: &mut SolveApp, ui: &mut egui::Ui) {
     ui.horizontal(|ui| {
         let buffer = app.mechatronics.ui.edits.entry(key.clone()).or_default();
         let response = ui.add(egui::TextEdit::singleline(buffer).desired_width(ui.available_width() - 70.0));
-        let go = ui_kit::button(ui, "Send", ui_kit::Button::Normal).clicked() || (response.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)));
+        let go =
+            ui_kit::button(ui, "Send", ui_kit::Button::Normal).clicked() || (response.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)));
         if go && !buffer.is_empty() {
             sent = Some(std::mem::take(buffer));
         }
@@ -599,16 +741,119 @@ fn firmware(app: &mut SolveApp, ui: &mut egui::Ui) {
 
 fn calculate(app: &mut SolveApp, ui: &mut egui::Ui) {
     let p = Panel::Calculate;
-    if let Some(entry) = buttons(ui, &[("Calculate", "calc-run")], Some("calc-run")) {
+    match tabs(app, ui, p, &["Generate", "Calculations"]) {
+        0 => {
+            if let Some(entry) = buttons(ui, &[("Generate into design", "gen-run"), ("Work out only", "gen-preview")], Some("gen-run")) {
+                press(app, p, entry);
+            }
+            let d = app.mechatronics.ui.data[p.index()].clone();
+            let (state, msg) = (d.get("/gen/state").to_owned(), d.get("/gen/message").to_owned());
+            if !state.is_empty() {
+                let bad = matches!(state.as_str(), "Failed" | "Not possible" | "Not inserted");
+                ui_kit::text(ui, &format!("{state}. {msg}"), ui_kit::Text::Report("mech-gen-status", bad));
+            }
+            heading(ui, "Mechanism");
+            table(app, ui, p, "/generators", &[("label", "Mechanism"), ("inputs", "Values")], "Waiting for the engine…", true);
+            heading(ui, "Values");
+            field(app, ui, p, "name=value, …", "/gen/values", false);
+            heading(ui, "Result");
+            table(app, ui, p, "/genres", &[("name", "Quantity"), ("value", "Value")], "Press Work out only or Generate.", false);
+            table(app, ui, p, "/genwarn", &[("message", "Check")], "No warnings.", false);
+        }
+        _ => {
+            if let Some(entry) = buttons(ui, &[("Calculate", "calc-run")], Some("calc-run")) {
+                press(app, p, entry);
+            }
+            heading(ui, "Calculation");
+            table(app, ui, p, "/catalog", &[("name", "Name"), ("summary", "What it works out")], "Waiting for the engine…", true);
+            heading(ui, "Inputs");
+            table(app, ui, p, "/inputs", &[("name", "Input"), ("about", "Meaning")], "Pick a calculation.", false);
+            field(app, ui, p, "Values (name=value, …)", "/calc/inputs", false);
+            heading(ui, "Result");
+            table(app, ui, p, "/result", &[("name", "Result"), ("value", "Value")], "Press Calculate.", false);
+        }
+    }
+}
+
+fn circuit_sim(app: &mut SolveApp, ui: &mut egui::Ui) {
+    let p = Panel::Electronics;
+    if let Some(entry) = buttons(ui, &[("Run", "csim-run"), ("Run SPICE netlist (ngspice)", "csim-spice")], Some("csim-run")) {
         press(app, p, entry);
     }
-    heading(ui, "Calculation");
-    table(app, ui, p, "/catalog", &[("name", "Name"), ("summary", "What it works out")], "Waiting for the engine…", true);
-    heading(ui, "Inputs");
-    table(app, ui, p, "/inputs", &[("name", "Input"), ("about", "Meaning")], "Pick a calculation.", false);
-    field(app, ui, p, "Values (name=value, …)", "/calc/inputs", false);
-    heading(ui, "Result");
-    table(app, ui, p, "/result", &[("name", "Result"), ("value", "Value")], "Press Calculate.", false);
+    let d = app.mechatronics.ui.data[p.index()].clone();
+    let (state, msg) = (d.get("/csim/state").to_owned(), d.get("/csim/message").to_owned());
+    if !state.is_empty() {
+        ui_kit::text(ui, &format!("{state}. {msg}"), ui_kit::Text::Report("mech-csim-status", state.starts_with("No") || state.contains("failed")));
+    }
+    table(app, ui, p, "/circuits", &[("label", "Circuit")], "Waiting for the engine…", true);
+    field(app, ui, p, "Values", "/csim/values", false);
+    field(app, ui, p, "Netlist file (.cir)", "/csim/netlist", false);
+    chart(ui, &d);
+    table(app, ui, p, "/csimres", &[("name", "Quantity"), ("value", "Value")], "", false);
+}
+
+/// A line chart of the engine's `/plot` series, in the workshop palette.
+fn chart(ui: &mut egui::Ui, d: &Data) {
+    let xs = d.series("/plot/x");
+    if xs.len() < 2 {
+        return;
+    }
+    let t = solidcraft_theme::Tokens::get();
+    let names: Vec<String> = d.get("/plot/names").split('\t').map(str::to_owned).collect();
+    let logx = d.get("/plot/logx") == "1";
+    let ys: Vec<Vec<f64>> = (0..names.len()).map(|j| d.series(&format!("/plot/y{j}"))).collect();
+    let (w, h) = (ui.available_width().max(200.0), 190.0);
+    let (rect, _) = ui.allocate_exact_size(egui::vec2(w, h), egui::Sense::hover());
+    let painter = ui.painter_at(rect);
+    painter.rect_filled(rect, 4.0, t.field);
+    let plot = egui::Rect::from_min_max(rect.min + egui::vec2(44.0, 10.0), rect.max - egui::vec2(10.0, 26.0));
+    let fx = |x: f64| if logx { x.max(1e-30).log10() } else { x };
+    let (x0, x1) = (fx(xs[0]), fx(*xs.last().unwrap_or(&1.0)));
+    let all: Vec<f64> = ys.iter().flatten().copied().filter(|v| v.is_finite()).collect();
+    let (mut y0, mut y1) = all.iter().fold((f64::MAX, f64::MIN), |(a, b), v| (a.min(*v), b.max(*v)));
+    if !(y0.is_finite() && y1.is_finite()) {
+        return;
+    }
+    if (y1 - y0).abs() < 1e-12 {
+        y0 -= 1.0;
+        y1 += 1.0;
+    }
+    let pad = (y1 - y0) * 0.06;
+    let (y0, y1) = (y0 - pad, y1 + pad);
+    let map = |x: f64, y: f64| {
+        egui::pos2(
+            plot.left() + ((fx(x) - x0) / (x1 - x0).max(1e-30)) as f32 * plot.width(),
+            plot.bottom() - ((y - y0) / (y1 - y0)) as f32 * plot.height(),
+        )
+    };
+    let grid = egui::Stroke::new(1.0, t.border.gamma_multiply(0.5));
+    let font = egui::FontId::proportional(t.font_small);
+    for k in 0..=4 {
+        let fy = y0 + (y1 - y0) * k as f64 / 4.0;
+        let py = plot.bottom() - plot.height() * k as f32 / 4.0;
+        painter.line_segment([egui::pos2(plot.left(), py), egui::pos2(plot.right(), py)], grid);
+        painter.text(egui::pos2(plot.left() - 4.0, py), egui::Align2::RIGHT_CENTER, format!("{fy:.3}"), font.clone(), t.text_dim);
+    }
+    for k in 0..=4 {
+        let px = plot.left() + plot.width() * k as f32 / 4.0;
+        let xv = x0 + (x1 - x0) * k as f64 / 4.0;
+        let label = if logx { format!("{:.3}", 10f64.powf(xv)) } else { format!("{xv:.3}") };
+        painter.line_segment([egui::pos2(px, plot.top()), egui::pos2(px, plot.bottom())], grid);
+        painter.text(egui::pos2(px, plot.bottom() + 4.0), egui::Align2::CENTER_TOP, label, font.clone(), t.text_dim);
+    }
+    let colours = [t.accent, egui::Color32::from_rgb(110, 190, 240), egui::Color32::from_rgb(130, 210, 150), egui::Color32::from_rgb(230, 120, 120)];
+    for (j, y) in ys.iter().enumerate() {
+        let pts: Vec<egui::Pos2> = xs.iter().zip(y).filter(|(_, v)| v.is_finite()).map(|(x, v)| map(*x, *v)).collect();
+        painter.add(egui::Shape::line(pts, egui::Stroke::new(1.8, colours[j % colours.len()])));
+        painter.text(
+            egui::pos2(plot.right() - 4.0, plot.top() + 4.0 + 14.0 * j as f32),
+            egui::Align2::RIGHT_TOP,
+            names.get(j).cloned().unwrap_or_default(),
+            font.clone(),
+            colours[j % colours.len()],
+        );
+    }
+    painter.text(egui::pos2(plot.center().x, rect.bottom() - 4.0), egui::Align2::CENTER_BOTTOM, d.get("/plot/xlabel"), font, t.text_dim);
 }
 
 fn project(app: &mut SolveApp, ui: &mut egui::Ui) {
@@ -667,7 +912,15 @@ fn project(app: &mut SolveApp, ui: &mut egui::Ui) {
             "No failure modes recorded.",
             false,
         ),
-        3 => table(app, ui, p, "/risks", &[("id", "Id"), ("title", "Risk"), ("level", "Level"), ("mitigation", "Mitigation")], "No risks recorded.", false),
+        3 => table(
+            app,
+            ui,
+            p,
+            "/risks",
+            &[("id", "Id"), ("title", "Risk"), ("level", "Level"), ("mitigation", "Mitigation")],
+            "No risks recorded.",
+            false,
+        ),
         _ => table(app, ui, p, "/decisions", &[("t", "When"), ("by", "By"), ("decision", "Decision")], "No decisions yet.", false),
     }
 }

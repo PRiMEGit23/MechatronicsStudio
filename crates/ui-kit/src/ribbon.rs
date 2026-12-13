@@ -1214,8 +1214,22 @@ pub fn tabs(ui: &mut egui::Ui, row_data: &Tabs, row: Rect) -> TabsOut {
                     let response = ui.interact(tr, ui.scope_id().with(("tab", tab.id)), Sense::click());
                     response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tab.label));
                     let style = tab_style(&t, tab.accent, tab.contextual, active, response.hovered());
-                    ui.painter().rect(tr, corner, style.fill, Stroke::new(1.0, style.outline), egui::StrokeKind::Inside);
-                    text(ui, tr.center(), tab.label, t.font_button, style.ink, active || tab.contextual);
+                    if tab.contextual {
+                        ui.painter().rect(tr, corner, style.fill, Stroke::new(1.0, style.outline), egui::StrokeKind::Inside);
+                        text(ui, tr.center(), tab.label, t.font_button, style.ink, true);
+                    } else {
+                        // Mechatronics Studio's tabs: plain labels, the open one lit in its accent
+                        // with a bar along the row's foot (no filled pill).
+                        if response.hovered() && !active {
+                            ui.painter().rect_filled(tr.shrink2(vec2(2.0, 2.0)), corner, t.hover);
+                        }
+                        let ink = if active { t.text } else { t.text_dim };
+                        text(ui, tr.center() - vec2(0.0, 1.0), tab.label, t.font_button, ink, active);
+                        if active {
+                            let bar = Rect::from_min_max(pos2(tr.left() + 8.0, row.bottom() - 3.0), pos2(tr.right() - 8.0, row.bottom() - 0.5));
+                            ui.painter().rect_filled(bar, 1.0, tab.accent.color);
+                        }
+                    }
                     if ui.clip_rect().contains(tr.center()) {
                         // The rectangle published for picking is the strip the clip actually shows:
                         // the last partial tab stops at the clip's edge rather than reaching under

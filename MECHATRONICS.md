@@ -1,24 +1,34 @@
 # Mechatronics Studio
 
 Mechatronics Studio is a CAD program for mechatronics, built from SolidCraft's source code
-(MIT OR Apache-2.0). Besides SolidCraft's part, assembly and drawing modelling, it has:
+(MIT OR Apache-2.0). It has its own look (the Graphite workshop theme: charcoal and amber, the
+Archivo typeface, recoloured icons) and a department rail down the left edge: Design, Parts,
+Wiring, Circuits, Firmware, Simulate, Motion, Make, Calculate and Project, then the AI team and
+Settings. Besides SolidCraft's part, assembly and drawing modelling, it has:
 
-- **Engineering workspace**: panels for stress analysis (Gmsh + CalculiX, results drawn on the
-  model), electronics and PCB (KiCad), firmware (PlatformIO) and engineering calculations.
-- **Parts library**: 1,200+ built-in parametric parts (controller boards, single-board computers,
-  sensors, displays, drivers, power, steppers, servos, DC and BLDC motors, fans, bearings,
-  standoffs, batteries, connectors, passives, IC packages, switches), plus every KiCad 3D model when
-  KiCad is installed. Search, pick, and insert it into the assembly. The AI team uses the same library.
-- **Wiring**: a wire list with connectors (JST, Molex, Dupont, XT, screw terminals, Wago…), routing
-  in 3D (pick two connector faces: the wire is routed around the parts, or through the faces you
-  pick), routes laid as SolidCraft cable routes that follow the parts as they move, coloured 3D wires,
-  checks (ampacity with bundle derating, voltage drop, contact ratings and gauge fit, bend radius)
-  and the build documents: cut list, BOM, connection diagram.
-- **Project workspace**: requirements and traceability, design reviews (SRR/PDR/CDR/PRR),
-  failure modes (FMEA), risks and decisions.
-- **AI engineering team** in the Assistant panel: a chief engineer, mechanical, electronics and
-  communication leads and their engineers, and a design review board, running on your own
-  model server.
+- **Parts library**: about 2,470 parametric parts, shipped as STEP files with pictures in the
+  Parts Library: controller boards, single-board computers, sensors, cameras, LiDARs, displays,
+  drivers, power, connectors, switches, relays; fasteners (ISO screws, bolts, nuts, washers,
+  inserts, pins, springs, magnets), aluminium extrusion and its brackets; gears, racks, GT2 and HTD
+  pulleys and belts, couplings, collars, lead and ball screws, linear rails and carriages, shaft
+  supports, pillow blocks, bearings, sprockets; wheels (omni, mecanum), casters, servo hardware,
+  grippers, pneumatic cylinders, valves and fittings, linear actuators, solenoids, brushless
+  motors, planetary gearboxes, encoders, slip rings. KiCad 3D models are added when KiCad is installed.
+- **Wiring**: wire list, connectors, routing in 3D, coloured wires, electrical checks, cut list,
+  BOM and connection diagram.
+- **Circuits**: KiCad boards (outline, rules check, Gerbers, fit in the model) and a circuit
+  simulator view (RC, RL, RLC, buck converter, 555, divider, LED, PWM on a winding; any SPICE
+  netlist through ngspice), plotted in the panel.
+- **Simulate**: stress analysis (Gmsh + CalculiX) drawn on the model.
+- **Motion**: drive the assembly's joints from sliders, a torque check that sweeps every joint under
+  gravity and names a motor, and URDF (as a ROS 2 description package), MJCF and SDF export.
+- **Make**: printability (bed fit, filament, time, thin walls, overhangs), machining check, fit
+  clearances for printed holes, STL/3MF/STEP export.
+- **Calculate**: engineering calculations, and mechanism generators that put the part in the
+  design: spur gear pairs, GT2 belt drives (with the stock belt length), springs, cams, four-bar
+  linkages, rack and pinion.
+- **Project**: requirements and traceability, reviews (SRR/PDR/CDR/PRR), FMEA, risks, decisions.
+- **AI engineering team** in the Assistant panel, running on your own model server.
 
 All of it ships with the app and is set up the first time it starts.
 

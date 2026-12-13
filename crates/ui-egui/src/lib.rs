@@ -26,6 +26,9 @@ pub mod agent_label;
 pub mod ai_connect;
 pub mod mechatronics;
 pub mod mech_panels;
+pub mod mech_rail;
+pub mod mech_native;
+pub mod mech_icons;
 pub use solidcraft_ui_kit::app_bar;
 pub(crate) mod assemble_snap;
 #[cfg(feature = "bench-support")]
@@ -6284,7 +6287,17 @@ impl SolveApp {
         // Populate expression completions before dialogs/editors draw only when a focused box is
         // actively receiving identifier-editing input (#24011).
         params_dialog::publish_if_typing(self, ui.ctx());
-        self.universal_workspace_ui(ui);
+        // Mechatronics Studio's department rail runs down the left edge; the workspace takes the rest.
+        if !self.embedded && !self.embed_editor && !self.view_windows.is_child() {
+            let all = ui.available_rect_before_wrap();
+            let rail = egui::Rect::from_min_max(all.min, egui::pos2(all.left() + mech_rail::WIDTH, all.bottom()));
+            mech_rail::show(self, ui, rail);
+            let rest = egui::Rect::from_min_max(egui::pos2(rail.right(), all.top()), all.max);
+            let mut child = ui.new_child(egui::UiBuilder::new().id_salt("mech_workspace").max_rect(rest));
+            self.universal_workspace_ui(&mut child);
+        } else {
+            self.universal_workspace_ui(ui);
+        }
         semantic_content::finalize(self, ui.ctx());
         browser::editors(self, ui);
         if render_workspace::active(self) {

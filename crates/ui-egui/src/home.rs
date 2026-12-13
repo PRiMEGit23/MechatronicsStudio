@@ -796,10 +796,13 @@ enum FileAction {
     ForgetRecent(usize),
     ShowInFolder(usize),
     Sample(usize),
+    /// A Mechatronics Studio project start: a new design that opens on a department.
+    Template(crate::mech_rail::Department),
 }
 
 /// File view replaces the workspace while keeping the open design and its history intact.
 pub fn show(app: &mut SolveApp, ui: &mut egui::Ui) {
+    crate::mech_icons::install();
     poll(app, ui.ctx());
     let file_menu_open = ui.ctx().data(|data| data.get_temp::<bool>(egui::Id::unique("sc_file_menu"))).unwrap_or(false);
     let interactive = !app.file_picker_busy() && !app.file_load_holds() && !file_menu_open;
@@ -940,7 +943,7 @@ fn rail(app: &SolveApp) -> Vec<start_page::RailItem<'_, FileAction>> {
         ("home:settings", tr!(app, "home.settings").into(), format!("{primary},"), None, true, FileAction::Settings),
         ("home:shortcuts", tr!(app, "home.shortcuts").into(), String::new(), None, true, FileAction::Shortcuts),
         ("home:crashes", tr!(app, "home.crashes").into(), String::new(), None, true, FileAction::Crashes),
-        ("home:about", app.tr_label("About SolidCraft").into(), String::new(), None, true, FileAction::About),
+        ("home:about", "About Mechatronics Studio".into(), String::new(), None, true, FileAction::About),
     ];
     let mut rail = Vec::with_capacity(nav.len() + 2 + crate::links::LINKS.len() + 1);
     for (index, (id, label, shortcut, section, enabled, chosen)) in nav.into_iter().enumerate() {
@@ -997,34 +1000,97 @@ fn start_body(app: &SolveApp) -> start_page::Start<'_, FileAction> {
     });
     let shortcut = if cfg!(target_os = "macos") { "⌘O" } else { "Ctrl+O" };
     let open_hint = tr!("home.open_hint", shortcut = shortcut);
-    let tiles = [
-        // A Unified design: everything in one .sc, as ever, first.
-        ("home:new_mm", "new", tr!(app, "home.new_mm"), start_page::Label::from(tr!(app, "home.new_unified_hint")), true, FileAction::New("mm")),
-        ("home:new_inches", "new", tr!(app, "home.new_inches"), tr!(app, "home.new_unified_inches_hint").into(), false, FileAction::New("in")),
-        // A Linked design: parts, assemblies and drawings in files of their own that link.
-        ("home:new_part", "box", tr!(app, "home.new_part"), tr!(app, "home.new_part_hint").into(), false, FileAction::NewPart),
-        ("home:new_assembly", "component", tr!(app, "home.new_assembly"), tr!(app, "home.new_assembly_hint").into(), false, FileAction::NewAssembly),
+    use crate::mech_rail::Department as D;
+    let starts: [(&str, &str, String, start_page::Label<'_>, bool, FileAction); 6] = [
         (
-            "home:new_drawing_file",
-            "drawing_base_view",
-            tr!(app, "home.new_drawing_file"),
-            tr!(app, "home.new_drawing_file_hint").into(),
-            false,
-            FileAction::NewDrawingFile,
+            "home:ms_robot",
+            "ms_motion",
+            "Robot or mechanism".into(),
+            "Parts, joints, motor torque, URDF for ROS 2".into(),
+            true,
+            FileAction::Template(D::Motion),
         ),
-        ("home:open_tile", "open", tr!(app, "home.open"), open_hint.into(), false, FileAction::Open),
-        ("home:import", "import", tr!(app, "home.import"), tr!(app, "home.import_hint").into(), false, FileAction::Import),
-    ]
-    .into_iter()
-    .map(|(id, icon, title, hint, primary, chosen)| start_page::Tile {
-        id: id.into(),
-        icon: start_page::Icon::Kit(icon),
-        title: title.into(),
-        hint,
-        primary,
-        chosen,
-    })
-    .collect();
+        (
+            "home:ms_enclosure",
+            "ms_parts",
+            "Electronics enclosure".into(),
+            "Start from the board in the parts library".into(),
+            false,
+            FileAction::Template(D::Parts),
+        ),
+        (
+            "home:ms_pcb",
+            "ms_electronics",
+            "Circuit and PCB".into(),
+            "KiCad board, rules check, circuit simulation".into(),
+            false,
+            FileAction::Template(D::Electronics),
+        ),
+        (
+            "home:ms_harness",
+            "ms_wiring",
+            "Wiring harness".into(),
+            "Wires, connectors, routed cables, cut list".into(),
+            false,
+            FileAction::Template(D::Wiring),
+        ),
+        ("home:ms_print", "ms_make", "Part to 3D print".into(), "Model, check printability, export 3MF".into(), false, FileAction::Template(D::Make)),
+        (
+            "home:ms_team",
+            "ms_project",
+            "Ask the AI team".into(),
+            "Describe the product; the Chief Engineer plans it".into(),
+            false,
+            FileAction::Template(D::Project),
+        ),
+    ];
+    let mut tiles: Vec<_> = starts
+        .into_iter()
+        .map(|(id, icon, title, hint, primary, chosen)| start_page::Tile {
+            id: id.into(),
+            icon: start_page::Icon::Kit(icon),
+            title: title.into(),
+            hint,
+            primary,
+            chosen,
+        })
+        .collect();
+    tiles.extend(
+        [
+            // A Unified design: everything in one .sc, as ever, first.
+            ("home:new_mm", "new", tr!(app, "home.new_mm"), start_page::Label::from(tr!(app, "home.new_unified_hint")), false, FileAction::New("mm")),
+            ("home:new_inches", "new", tr!(app, "home.new_inches"), tr!(app, "home.new_unified_inches_hint").into(), false, FileAction::New("in")),
+            // A Linked design: parts, assemblies and drawings in files of their own that link.
+            ("home:new_part", "box", tr!(app, "home.new_part"), tr!(app, "home.new_part_hint").into(), false, FileAction::NewPart),
+            (
+                "home:new_assembly",
+                "component",
+                tr!(app, "home.new_assembly"),
+                tr!(app, "home.new_assembly_hint").into(),
+                false,
+                FileAction::NewAssembly,
+            ),
+            (
+                "home:new_drawing_file",
+                "drawing_base_view",
+                tr!(app, "home.new_drawing_file"),
+                tr!(app, "home.new_drawing_file_hint").into(),
+                false,
+                FileAction::NewDrawingFile,
+            ),
+            ("home:open_tile", "open", tr!(app, "home.open"), open_hint.into(), false, FileAction::Open),
+            ("home:import", "import", tr!(app, "home.import"), tr!(app, "home.import_hint").into(), false, FileAction::Import),
+        ]
+        .into_iter()
+        .map(|(id, icon, title, hint, primary, chosen)| start_page::Tile {
+            id: id.into(),
+            icon: start_page::Icon::Kit(icon),
+            title: title.into(),
+            hint,
+            primary,
+            chosen,
+        }),
+    );
     let recent = app.home.recent.iter().enumerate().map(|(index, path)| recent_entry(app, index, path)).collect();
     let samples = solidcraft_engine::sample::samples()
         .iter()
@@ -1255,6 +1321,13 @@ fn dispatch(app: &mut SolveApp, ctx: &egui::Context, action: FileAction) {
                     app.recoverable = solidcraft_engine::recovery::orphans(&dir);
                 }
             }
+        }
+        FileAction::Template(department) => {
+            crate::documents::new_design(app);
+            if !crate::documents::active_is_blank(app) || !app.home.open {
+                app.home.open = false;
+            }
+            app.mechatronics.ui.pending_department = Some(department);
         }
         FileAction::New(units) => {
             crate::documents::new_design(app);

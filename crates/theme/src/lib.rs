@@ -1742,17 +1742,30 @@ impl Tokens {
     /// the built-in Dark view. `None`: the view is drawn with the window's own tokens.
     pub fn viewport_own(mode: ColorVision) -> Option<Tokens> {
         VIEWPORT_DARK.get().map(|dark| {
-            let t = if dark { Tokens::dark() } else { Tokens::light() };
+            let t = Tokens::workshop(dark);
             let t = if LOGO_ACCENT.get() { t.with_accent_logo() } else { t };
             t.with_vision(dark, mode)
         })
+    }
+
+    /// Mechatronics Studio's built-in look, "Graphite workshop": the base palette with the amber
+    /// of the M mark as the accent (deepened on the light theme so it reads on white).
+    pub fn workshop(dark: bool) -> Tokens {
+        let (t, amber) = if dark {
+            (Tokens::dark(), Color32::from_rgb(242, 178, 41))
+        } else {
+            (Tokens::light(), Color32::from_rgb(196, 128, 0))
+        };
+        let mut t = t.with_accent(amber, dark);
+        t.logo = [amber.lerp_to_gamma(Color32::WHITE, 0.2), amber, amber.lerp_to_gamma(Color32::BLACK, 0.25)];
+        t
     }
 
     /// The tokens of a theme and colour vision mode: a theme file's palette when one is on for
     /// that base ([`set_custom`]), else the built-in one; the colour vision mode on top.
     pub fn themed(dark: bool, mode: ColorVision) -> Tokens {
         let custom = CUSTOM.get().filter(|c| c.dark == dark).map(|c| c.tokens);
-        let t = custom.unwrap_or(if dark { Tokens::dark() } else { Tokens::light() });
+        let t = custom.unwrap_or_else(|| Tokens::workshop(dark));
         let t = if LOGO_ACCENT.get() { t.with_accent_logo() } else { t };
         t.with_vision(dark, mode)
     }
