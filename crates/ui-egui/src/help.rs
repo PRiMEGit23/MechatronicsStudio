@@ -341,7 +341,7 @@ fn about(app: &mut SolveApp, ctx: &egui::Context) {
             ui_kit::text(ui, &tr!("help.build", version = VERSION, commit = commit(), date = build_date()), ui_kit::Text::Report("version", false));
             ui_kit::text(
                 ui,
-                solidcraft_ui_text::tr_label("Open-source parametric 3D CAD in Rust. Licensed MIT OR Apache-2.0."),
+                "Mechatronics Studio: CAD for mechatronics, with its engineering departments built in. Built on SolidCraft, open-source parametric 3D CAD in Rust. Licensed MIT OR Apache-2.0.",
                 ui_kit::Text::Note("description"),
             );
             crate::policy::note(app, ui, "about:managed");

@@ -73,7 +73,7 @@
   "prefs.graphics_card": "Графичка картица",
   "prefs.graphics_card_auto": "Аутоматски",
   "prefs.graphics_card_missing": "Сачувана графичка картица није доступна; користи се Аутоматски.",
-  "prefs.graphics_card_restart": "Ступа на снагу након поновног покретања SolidCraft-а. WGPU_ADAPTER_NAME има предност над овим избором.",
+  "prefs.graphics_card_restart": "Ступа на снагу након поновног покретања Mechatronics Studio-а. WGPU_ADAPTER_NAME има предност над овим избором.",
   "prefs.graphics_card_unused": "Сачувана графичка картица није коришћена за овај прозор; картица која се користи приказана је у Помоћ › О програму и у статусној траци. Покушајте са опцијом Аутоматски или поставите WGPU_ADAPTER_NAME на јединствени део назива картице.",
   "prefs.graphics_page.current_view": "Тренутни приказ",
   "prefs.graphics_page.escape_closes": "Esc затвара анализе",

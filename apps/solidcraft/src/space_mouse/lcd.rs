@@ -12,8 +12,8 @@ use std::collections::BTreeMap;
 /// The one environment's id. Its name is the Buttons section's, translated.
 const ENVIRONMENT: &str = "buttons";
 /// SolidCraft's icon in the display's header, by the id it is sent under.
-const APP_ICON: &str = "solidcraft";
-const APP_SVG: &str = include_str!("../../../../assets/branding/logo/solidcraft-mark.svg");
+const APP_ICON: &str = "mechatronics-studio";
+const APP_SVG: &str = include_str!("../../../../mechatronics/studio-mark.svg");
 
 /// What the display shows: plain data, compared every frame, with icons by name only (their SVG is
 /// looked up when the page is sent).
