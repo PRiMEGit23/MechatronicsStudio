@@ -20,6 +20,12 @@ Settings. Besides SolidCraft's part, assembly and drawing modelling, it has:
   simulator view (RC, RL, RLC, buck converter, 555, divider, LED, PWM on a winding; any SPICE
   netlist through ngspice), plotted in the panel.
 - **Simulate**: stress analysis (Gmsh + CalculiX) drawn on the model.
+- **Sim prep**: pre-processing in the manner of ANSA. Solid tet, hex-dominant and shell quad
+  meshing (Gmsh); quality checks (aspect, angles, skew, warp, Jacobian, tet gamma) with the worst
+  elements listed and failed ones shown red in the model; repair by remeshing; bolts (rigid spiders
+  and a beam), spot welds and contacts; constraints and load cases on sides, boxes or picked faces;
+  CalculiX/Abaqus .inp, Nastran .bdf and LS-DYNA .k decks; solving with CalculiX; morphing the mesh
+  with radial basis functions.
 - **Motion**: drive the assembly's joints from sliders, a torque check that sweeps every joint under
   gravity and names a motor, and URDF (as a ROS 2 description package), MJCF and SDF export.
 - **Make**: printability (bed fit, filament, time, thin walls, overhangs), machining check, fit

@@ -29,11 +29,27 @@ pub enum Panel {
     Project,
     Motion,
     Make,
+    Prep,
+    Studio,
+    Systems,
+    Ecad,
 }
 
 impl Panel {
-    pub const ALL: [Panel; 8] =
-        [Panel::Wiring, Panel::Simulate, Panel::Electronics, Panel::Firmware, Panel::Calculate, Panel::Project, Panel::Motion, Panel::Make];
+    pub const ALL: [Panel; 12] = [
+        Panel::Wiring,
+        Panel::Simulate,
+        Panel::Electronics,
+        Panel::Firmware,
+        Panel::Calculate,
+        Panel::Project,
+        Panel::Motion,
+        Panel::Make,
+        Panel::Prep,
+        Panel::Studio,
+        Panel::Systems,
+        Panel::Ecad,
+    ];
     pub fn index(self) -> usize {
         self as usize
     }
@@ -48,6 +64,10 @@ impl Panel {
             Panel::Project => "mech-project",
             Panel::Motion => "mech-motion",
             Panel::Make => "mech-make",
+            Panel::Prep => "mech-prep",
+            Panel::Studio => "mech-studio",
+            Panel::Systems => "mech-systems",
+            Panel::Ecad => "mech-ecad",
         }
     }
     pub fn kind(self) -> &'static str {
@@ -60,6 +80,10 @@ impl Panel {
             Panel::Project => "mechatronics.project",
             Panel::Motion => "mechatronics.motion",
             Panel::Make => "mechatronics.make",
+            Panel::Prep => "mechatronics.prep",
+            Panel::Studio => "mechatronics.studio",
+            Panel::Systems => "mechatronics.systems",
+            Panel::Ecad => "mechatronics.ecad",
         }
     }
     /// The engine's name for the panel (its `panels/<name>.tsv` and its events' `panel`).
@@ -73,6 +97,10 @@ impl Panel {
             Panel::Project => "project",
             Panel::Motion => "motion",
             Panel::Make => "make",
+            Panel::Prep => "prep",
+            Panel::Studio => "studio",
+            Panel::Systems => "systems",
+            Panel::Ecad => "ecad",
         }
     }
     pub fn title_key(self) -> &'static str {
@@ -85,6 +113,10 @@ impl Panel {
             Panel::Project => "mech.panel.project",
             Panel::Motion => "mech.panel.motion",
             Panel::Make => "mech.panel.make",
+            Panel::Prep => "mech.panel.prep",
+            Panel::Studio => "mech.panel.studio",
+            Panel::Systems => "mech.panel.systems",
+            Panel::Ecad => "mech.panel.ecad",
         }
     }
     pub fn icon(self) -> &'static str {
@@ -97,6 +129,10 @@ impl Panel {
             Panel::Project => "checkpoint",
             Panel::Motion => "joint",
             Panel::Make => "print_face",
+            Panel::Prep => "iso_analysis",
+            Panel::Studio => "iso_analysis",
+            Panel::Systems => "iso_analysis",
+            Panel::Ecad => "dots",
         }
     }
     /// Project keeps to the left with the Browser; the working panels open on the right.
@@ -113,6 +149,10 @@ impl Panel {
             "mech.project" => Panel::Project,
             "mech.motion" => Panel::Motion,
             "mech.make" => Panel::Make,
+            "mech.prep" => Panel::Prep,
+            "mech.studio" => Panel::Studio,
+            "mech.systems" => Panel::Systems,
+            "mech.ecad" => Panel::Ecad,
             _ => return None,
         })
     }
@@ -127,23 +167,27 @@ impl Panel {
             Panel::Project => "mech.project",
             Panel::Motion => "mech.motion",
             Panel::Make => "mech.make",
+            Panel::Prep => "mech.prep",
+            Panel::Studio => "mech.studio",
+            Panel::Systems => "mech.systems",
+            Panel::Ecad => "mech.ecad",
         }
     }
 }
 
 /// One panel's values as the engine wrote them.
 #[derive(Default, Clone)]
-struct Data {
+pub(crate) struct Data {
     values: BTreeMap<String, String>,
     stamp: Option<SystemTime>,
 }
 
 impl Data {
-    fn get(&self, path: &str) -> &str {
+    pub(crate) fn get(&self, path: &str) -> &str {
         self.values.get(path).map_or("", String::as_str)
     }
     /// The numbers at `prefix/0`, `prefix/1`, … in order.
-    fn series(&self, prefix: &str) -> Vec<f64> {
+    pub(crate) fn series(&self, prefix: &str) -> Vec<f64> {
         let start = format!("{prefix}/");
         let mut v: Vec<(usize, f64)> = self
             .values
@@ -155,7 +199,7 @@ impl Data {
         v.into_iter().map(|p| p.1).collect()
     }
     /// The rows of the table at `table` (`/wires`): each row's id and its values by column.
-    fn rows(&self, table: &str) -> Vec<(String, BTreeMap<String, String>)> {
+    pub(crate) fn rows(&self, table: &str) -> Vec<(String, BTreeMap<String, String>)> {
         let prefix = format!("{table}/");
         let mut rows: BTreeMap<usize, (String, BTreeMap<String, String>)> = BTreeMap::new();
         for (path, value) in self.values.range(prefix.clone()..) {
@@ -175,8 +219,8 @@ impl Data {
 /// What the panels keep between frames.
 #[derive(Default)]
 pub struct UiState {
-    open: [bool; 8],
-    data: [Data; 8],
+    open: [bool; 12],
+    data: [Data; 12],
     /// The department the rail shows as current.
     pub department: Option<crate::mech_rail::Department>,
     /// A project start on the start page asked for this department once the design is up.
@@ -190,7 +234,7 @@ pub struct UiState {
     /// Each table's picked row.
     picked: BTreeMap<(usize, String), String>,
     /// The tab shown in panels that have tabs.
-    tabs: [usize; 8],
+    tabs: [usize; 12],
     counter: u64,
     checked: Option<web_time::Instant>,
 }
@@ -302,16 +346,21 @@ pub fn send(app: &mut SolveApp, entry: &str, event: Value) {
     }
 }
 
-fn press(app: &mut SolveApp, panel: Panel, entry: &str) {
+/// A copy of a panel's values as the engine last wrote them.
+pub(crate) fn data(app: &SolveApp, panel: Panel) -> Data {
+    app.mechatronics.ui.data[panel.index()].clone()
+}
+
+pub(crate) fn press(app: &mut SolveApp, panel: Panel, entry: &str) {
     send(app, entry, json!({"panel": panel.engine(), "event": "press", "path": entry}));
 }
 
-fn set(app: &mut SolveApp, panel: Panel, path: &str, value: Value) {
+pub(crate) fn set(app: &mut SolveApp, panel: Panel, path: &str, value: Value) {
     app.mechatronics.ui.data[panel.index()].values.insert(path.to_owned(), plain(&value));
     send(app, "set", json!({"panel": panel.engine(), "event": "change", "path": path, "value": value}));
 }
 
-fn pick(app: &mut SolveApp, panel: Panel, table: &str, row: &str) {
+pub(crate) fn pick(app: &mut SolveApp, panel: Panel, table: &str, row: &str) {
     app.mechatronics.ui.picked.insert((panel.index(), table.to_owned()), row.to_owned());
     send(app, "pick", json!({"panel": panel.engine(), "event": "select", "path": table, "row": row}));
 }
@@ -372,7 +421,7 @@ pub fn command(app: &mut SolveApp, id: &str) {
 
 // ------------------------------------------------------------------------------------------ drawing
 
-fn status(ui: &mut egui::Ui, d: &Data) {
+pub(crate) fn status(ui: &mut egui::Ui, d: &Data) {
     let state = d.get("/status/state");
     let message = d.get("/status/message");
     if state.is_empty() && message.is_empty() {
@@ -484,7 +533,7 @@ pub(crate) fn tabs(app: &mut SolveApp, ui: &mut egui::Ui, panel: Panel, names: &
 
 /// Draw one panel's contents (the shared panel host owns its title and frame).
 pub fn draw(app: &mut SolveApp, ui: &mut egui::Ui, panel: Panel) {
-    if !matches!(panel, Panel::Motion | Panel::Make) && crate::mechatronics::bundle_dir().is_none() {
+    if !matches!(panel, Panel::Motion | Panel::Make | Panel::Studio | Panel::Systems | Panel::Ecad) && crate::mechatronics::bundle_dir().is_none() {
         ui_kit::text(ui, "The engineering engine is not installed with this build.", ui_kit::Text::Report("mech-missing", true));
         return;
     }
@@ -499,6 +548,10 @@ pub fn draw(app: &mut SolveApp, ui: &mut egui::Ui, panel: Panel) {
         Panel::Project => project(app, ui),
         Panel::Motion => crate::mech_native::motion(app, ui),
         Panel::Make => crate::mech_native::make(app, ui),
+        Panel::Prep => crate::mech_prep::draw(app, ui),
+        Panel::Studio => crate::mech_studio::draw(app, ui),
+        Panel::Systems => crate::mech_systems::draw(app, ui),
+        Panel::Ecad => crate::mech_ecad::draw(app, ui),
     }
 }
 

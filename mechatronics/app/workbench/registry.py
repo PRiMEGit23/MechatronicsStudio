@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 from typing import Callable
 
-from . import calcs, circuits, generators, harness, parts, cfd, cost, fea, firmware, kicad, materials, quality, report, ros2, spice
+from . import calcs, circuits, generators, harness, parts, preproc, cfd, cost, fea, firmware, kicad, materials, quality, report, ros2, spice
 from .common import ToolSpec, clip, obj, resolve_in
 
 HERE = Path(__file__).resolve().parent
@@ -245,6 +245,24 @@ def build_workbench_tools(project_root: Callable[[], Path]) -> list[ToolSpec]:
           obj({"step_path": S, "material": S, "fixed": SEL, "load_region": SEL, "force_n": VEC3,
                "sizes_mm": {"type": "array", "items": N}}, ["step_path", "material", "fixed", "load_region", "force_n"]),
           lambda step_path, **k: fea.fea_convergence(P(step_path), **k), "fea", needs_approval=True),
+        # ---- simulation prep (ANSA-style) ----
+        T("prep_mesh", "Mesh a STEP with Gmsh. kind: solid_tet10 (default), solid_tet4, solid_hex (hex-dominant), shell_quad, shell_tri. "
+          "size_mm 0 = part size / 20. Saves the mesh as JSON next to the STEP (mesh_json) and returns counts and a quality report "
+          "(aspect, angles, skew, warp, Jacobian, tet gamma; failures and the worst elements with their positions).",
+          obj({"step_path": S, "kind": S, "size_mm": N, "min_size_mm": N, "limits": {"type": "object"}}, ["step_path"]),
+          lambda step_path, **k: _prep_mesh(P(step_path), **k), "fea", kind="other"),
+        T("prep_deck", "Write a solver deck from a prep_mesh mesh: format inp (CalculiX/Abaqus), bdf (Nastran SOL 101) or k (LS-DYNA). "
+          "bcs [{on, fix}] and loads [{on, type force|pressure|gravity, value, case}] where on is a side (x_min..z_max), a box "
+          "[x0,y0,z0,x1,y1,z1], {point:[x,y,z], radius} or {plane:[x,y,z], normal:[nx,ny,nz]}. connections: {type bolt, head, nut, "
+          "diameter} | {type spot, points:[[x,y,z]..], diameter} | {type contact, master, slave, friction}. solve=true runs CalculiX "
+          "and returns per-case peak displacement, von Mises and safety factor.",
+          obj({"mesh_json": S, "format": S, "material": S, "thickness_mm": N, "bcs": {"type": "array"}, "loads": {"type": "array"},
+               "connections": {"type": "array"}, "out": S, "solve": {"type": "boolean"}}, ["mesh_json", "bcs", "loads"]),
+          lambda mesh_json, **k: _prep_deck(P(mesh_json), **k), "fea", needs_approval=True),
+        T("prep_morph", "Morph a prep_mesh mesh with radial basis functions: handles [{on: selector, move: [dx,dy,dz]}], fixed [selectors], "
+          "radius_mm (reach). Writes a new mesh JSON and re-checks quality.",
+          obj({"mesh_json": S, "handles": {"type": "array"}, "fixed": {"type": "array"}, "radius_mm": N}, ["mesh_json", "handles"]),
+          lambda mesh_json, **k: _prep_morph(P(mesh_json), **k), "fea", kind="other"),
         T("cfd_case", "OpenFOAM simpleFoam case around an STL exported from SolidCraft (experimental). "
           "bbox_mm from SolidCraft measure. Runs if OpenFOAM is installed, else writes the case.",
           obj({"stl_path": S, "case_dir": S, "velocity_m_s": N, "bbox_mm": {"type": "array", "items": N},
@@ -291,3 +309,34 @@ def build_workbench_tools(project_root: Callable[[], Path]) -> list[ToolSpec]:
         T("colcon_build", "Build a ROS 2 workspace with colcon.", obj({"workspace": S, "packages": {"type": "array", "items": S}}, ["workspace"]),
           lambda workspace, packages=None: ros2.colcon_build(P(workspace), packages), "ros2", needs_approval=True),
     ]
+
+
+def _prep_report(m, q):
+    return {"nodes": len(m.nodes), "elements": m.counts(), "size_mm": m.size, "note": m.note,
+            "quality": {k: v for k, v in q.items() if k not in ("failed_ids",)}}
+
+
+def _prep_mesh(step, kind="solid_tet10", size_mm=0, min_size_mm=0, limits=None):
+    m = preproc.mesh(step, kind, size_mm or None, min_size_mm or None)
+    out = Path(step).with_suffix(".mesh.json")
+    out.write_text(json.dumps(m.to_json()))
+    return {"ok": True, "mesh_json": str(out), **_prep_report(m, preproc.quality(m, limits))}
+
+
+def _prep_deck(mesh_json, format="inp", material="steel", thickness_mm=2.0, bcs=(), loads=(), connections=(), out="", solve=False):
+    m = preproc.Mesh.from_json(json.loads(Path(mesh_json).read_text()))
+    model = preproc.Model(material, thickness_mm, list(bcs), list(loads), list(connections))
+    if solve:
+        return {"ok": True, **preproc.solve(m, model, Path(out) if out else Path(mesh_json).parent / "solve")}
+    ext = {"inp": "inp", "bdf": "bdf", "k": "k"}[format]
+    path = Path(out) if out else Path(mesh_json).with_suffix("." + ext)
+    w = {"inp": preproc.write_inp, "bdf": preproc.write_bdf, "k": preproc.write_k}[format]
+    return {"ok": True, **w(m, model, path)}
+
+
+def _prep_morph(mesh_json, handles, fixed=(), radius_mm=0):
+    m = preproc.Mesh.from_json(json.loads(Path(mesh_json).read_text()))
+    m2 = preproc.morph(m, list(handles), list(fixed), radius_mm or None)
+    out = Path(mesh_json).with_name(Path(mesh_json).stem.replace(".mesh", "") + ".morphed.mesh.json")
+    out.write_text(json.dumps(m2.to_json()))
+    return {"ok": True, "mesh_json": str(out), **_prep_report(m2, preproc.quality(m2))}

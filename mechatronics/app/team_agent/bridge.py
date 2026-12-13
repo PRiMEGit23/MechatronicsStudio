@@ -35,6 +35,7 @@ if str(ROOT) not in sys.path:
 
 from team_agent.blackboard import Blackboard  # noqa: E402
 from team_agent.bridge_ext import EngineExt  # noqa: E402
+from team_agent.bridge_prep import PrepExt  # noqa: E402
 from team_agent.config import load_config  # noqa: E402
 from workbench import calcs, fea, firmware, harness, kicad, parts, quality, report  # noqa: E402
 from workbench.common import NO_WINDOW, find_program  # noqa: E402
@@ -183,7 +184,7 @@ class AppLink:
 
 
 # ======================================================================================= engine
-class Engine(EngineExt):
+class Engine(EngineExt, PrepExt):
     def __init__(self, bridge: Path | None = None, app_refresh: bool = True):
         self.cfg = load_config()
         self.bridge = Path(os.path.expanduser(bridge or self.cfg.get("bridge", "~/sc-eng-team/bridge")))
@@ -210,6 +211,7 @@ class Engine(EngineExt):
         self.serial = None
         self.lock = threading.RLock()
         self.ext_init()
+        self.prep_init()
         if self.s.get("project"):
             try:
                 self.board.open(self.s["project"])
@@ -265,6 +267,7 @@ class Engine(EngineExt):
             self.write_calculate()
             self.write_parts()
             self.write_wiring()
+            self.write_prep()
 
     def write_simulate(self):
         st = self.status["simulate"]
@@ -417,6 +420,9 @@ class Engine(EngineExt):
             if panel == "wiring":
                 self.wiring_set(path, key, value)
                 return
+            if hasattr(self, f"{panel}_set"):
+                getattr(self, f"{panel}_set")(path, key, value)
+                return
             target = {"simulate": self.s["setup"], "electronics": self.s["board"], "firmware": self.s["fw"], "parts": self.s["find"]}.get(panel)
             if target is not None and key in target:
                 target[key] = value
@@ -428,6 +434,9 @@ class Engine(EngineExt):
                      ("wiring", "/wires"): "wire-pick", ("wiring", "/connectors"): "conn-pick",
                      ("calculate", "/generators"): "gen-pick", ("electronics", "/circuits"): "csim-pick"}
             e = route.get((panel, path.rstrip("/")), "")
+            if not e and hasattr(self, f"on_{panel}_pick"):
+                r["_table"] = path.rstrip("/")
+                e = f"{panel}-pick"
             if not e:
                 log("pick from an unknown table", panel, path)
                 return

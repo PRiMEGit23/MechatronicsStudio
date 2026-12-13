@@ -22,6 +22,7 @@ pub enum Department {
     Electronics,
     Firmware,
     Simulate,
+    Prep,
     Motion,
     Make,
     Calculate,
@@ -29,13 +30,14 @@ pub enum Department {
 }
 
 impl Department {
-    pub const ALL: [Department; 10] = [
+    pub const ALL: [Department; 11] = [
         Department::Design,
         Department::Parts,
         Department::Wiring,
         Department::Electronics,
         Department::Firmware,
         Department::Simulate,
+        Department::Prep,
         Department::Motion,
         Department::Make,
         Department::Calculate,
@@ -49,6 +51,7 @@ impl Department {
             Department::Electronics => "Circuits",
             Department::Firmware => "Firmware",
             Department::Simulate => "Simulate",
+            Department::Prep => "Sim prep",
             Department::Motion => "Motion",
             Department::Make => "Make",
             Department::Calculate => "Calculate",
@@ -63,6 +66,7 @@ impl Department {
             Department::Electronics => "Circuits: PCBs, rules checks, Gerbers, circuit simulation",
             Department::Firmware => "Firmware: build, upload and monitor boards",
             Department::Simulate => "Simulate: stress, deflection and safety factor",
+            Department::Prep => "Sim prep: meshing, mesh quality, connections, load cases, solver decks and morphing",
             Department::Motion => "Motion: joints, robot arms, kinematics and URDF export",
             Department::Make => "Make: 3D-print and machining checks, fits, STL/3MF/STEP export",
             Department::Calculate => "Calculate: engineering calculations and mechanism generators",
@@ -75,6 +79,7 @@ impl Department {
             Department::Electronics => Some(Panel::Electronics),
             Department::Firmware => Some(Panel::Firmware),
             Department::Simulate => Some(Panel::Simulate),
+            Department::Prep => Some(Panel::Prep),
             Department::Motion => Some(Panel::Motion),
             Department::Make => Some(Panel::Make),
             Department::Calculate => Some(Panel::Calculate),
@@ -141,7 +146,7 @@ pub fn show(app: &mut SolveApp, ui: &mut egui::Ui, rect: Rect) {
     painter.rect_filled(rect, 0.0, t.app_bar);
     painter.line_segment([rect.right_top(), rect.right_bottom()], Stroke::new(1.0, t.border.gamma_multiply(0.6)));
     let active = current(app);
-    let cell = ((rect.height() - 40.0) / 12.6).clamp(44.0, 56.0);
+    let cell = ((rect.height() - 40.0) / (Department::ALL.len() as f32 + 2.6)).clamp(40.0, 56.0);
     let mut y = rect.top() + 8.0;
     let mut picked = None;
     for d in Department::ALL {
@@ -276,6 +281,18 @@ fn icon(p: &egui::Painter, d: Department, c: Pos2, s: Stroke) {
             poly(p, c, &[(8.0, -10.0), (8.0, -4.5)], false, s);
             poly(p, c, &[(5.5, -7.0), (8.0, -4.5), (10.5, -7.0)], false, s);
             poly(p, c, &[(-10.0, 9.0), (-3.0, 7.5), (4.0, 6.0), (10.0, 5.5)], false, s);
+        }
+        Department::Prep => {
+            // A meshed plate: a quad grid with one triangle split.
+            p.rect_stroke(Rect::from_center_size(c, vec2(20.0, 16.0)), 1.0, s, egui::StrokeKind::Middle);
+            for x in [-3.3_f32, 3.3] {
+                poly(p, c, &[(x, -8.0), (x, 8.0)], false, s);
+            }
+            poly(p, c, &[(-10.0, 0.0), (10.0, 0.0)], false, s);
+            poly(p, c, &[(3.3, 0.0), (10.0, 8.0)], false, s);
+            for (x, y) in [(-10.0, -8.0), (10.0, 8.0), (-3.3, 0.0), (3.3, -8.0)] {
+                p.circle_filled(c + vec2(x, y), 1.6, s.color);
+            }
         }
         Department::Motion => {
             // A two-link arm.
