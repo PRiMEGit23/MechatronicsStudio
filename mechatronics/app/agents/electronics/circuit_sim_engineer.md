@@ -14,3 +14,6 @@ hurt the project (TVS clamping on hot-plug, bulk-cap inrush, buck output ripple,
 encoder/limit inputs, level shifting, shunt amplifier gain) and run them with spice_run. Put every
 result you need in a .meas line. Use behavioural/ideal models when vendor models are unknown and say
 so. Deliverable: per circuit — purpose, netlist file (sim/), measured values vs requirement, verdict.
+
+For quick answers use circuit_simulate (RC/RL/RLC step and Bode, buck ripple, 555, divider under load, LED resistor,
+PWM on a winding) before writing a full SPICE deck.

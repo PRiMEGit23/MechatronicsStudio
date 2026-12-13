@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 from typing import Callable
 
-from . import calcs, harness, parts, cfd, cost, fea, firmware, kicad, materials, quality, report, ros2, spice
+from . import calcs, circuits, generators, harness, parts, cfd, cost, fea, firmware, kicad, materials, quality, report, ros2, spice
 from .common import ToolSpec, clip, obj, resolve_in
 
 HERE = Path(__file__).resolve().parent
@@ -72,6 +72,32 @@ def build_workbench_tools(project_root: Callable[[], Path]) -> list[ToolSpec]:
             return {"ok": False, "error": f"timeout {timeout_s}s"}
         return {"ok": p.returncode == 0, "stdout": clip(p.stdout), "stderr": clip(p.stderr, 4000), "cwd": str(wd)}
 
+    def _generate(kind: str, inputs: dict) -> dict:
+        res = generators.generate(kind, {k: float(v) for k, v in inputs.items()})
+        cli = parts.solidcraft_cli()
+        out = resolve_in(project_root(), f"mechanisms/{kind}.step")
+        out.parent.mkdir(parents=True, exist_ok=True)
+        built = None
+        if cli:
+            import tempfile
+            from .common import NO_WINDOW
+            with tempfile.TemporaryDirectory() as td:
+                script = Path(td) / "gen.json"
+                script.write_text(json.dumps(res["part"].script()))
+                p = subprocess.run([cli, "run", str(script), "--out", str(out), "--quiet"], capture_output=True, text=True,
+                                   encoding="utf-8", errors="replace", timeout=240, **NO_WINDOW)
+                built = out.exists() and p.returncode == 0
+        return {"ok": True, "summary": dict(res["summary"]), "warnings": res["warnings"],
+                "step": str(out) if built else None, "name": res["part"].name,
+                "note": None if built else "solidcraft-cli not found: numbers only"}
+
+    def _csim(template: str, values: str) -> dict:
+        r = circuits.simulate(template, values)
+        n = len(r["x"])
+        idx = [round(i * (n - 1) / 39) for i in range(40)]
+        return {"ok": True, "summary": dict(r["summary"]), "x_label": r["xlabel"], "y_label": r["ylabel"],
+                "x": [round(r["x"][i], 6) for i in idx], "series": {k: [round(v[i], 6) for i in idx] for k, v in r["series"].items()}}
+
     T = ToolSpec
     return [
         # ---- calculations / data ----
@@ -102,9 +128,13 @@ def build_workbench_tools(project_root: Callable[[], Path]) -> list[ToolSpec]:
           obj({"name": S, "inputs": {"type": "object"}}, ["name"]),
           lambda name, inputs=None: calcs.run(name, inputs or {}), "calc", kind="other"),
         # ---- parts library ----
-        T("parts_search", "Search the electronics/mechatronics parts library (1200+ built-in parametric parts: Arduino, ESP32, "
-          "Raspberry Pi and Pico boards, sensors, displays, motor drivers, power modules, NEMA steppers, servos, DC/BLDC motors, "
-          "fans, bearings, standoffs, batteries, connectors, headers, passives, IC packages, switches; plus KiCad's 3D models "
+        T("parts_search", "Search the parts library (2,400+ built-in parametric parts: Arduino, ESP32, "
+          "Raspberry Pi and Pico boards, sensors, cameras, LiDARs, displays, motor drivers, power modules, NEMA steppers, servos, "
+          "DC/BLDC motors, planetary gearboxes, encoders, fans, bearings, standoffs, batteries, connectors, switches, relays; ISO "
+          "screws, nuts, washers, inserts, pins, springs, magnets, aluminium extrusion and brackets; gears, racks, GT2/HTD pulleys and "
+          "belts, couplings, lead and ball screws, linear rails and carriages, shaft supports, pillow blocks; wheels (omni, mecanum), "
+          "casters, servo horns and brackets, grippers, pneumatic cylinders, valves and fittings, linear actuators, solenoids; plus "
+          "KiCad's 3D models "
           "when KiCad is installed). Returns id, name, size, mounting, and whether dimensions are standard/datasheet/typical.",
           obj({"query": S, "category": S, "limit": {"type": "integer"}}),
           lambda query="", category="", limit=25: {"ok": True, "parts": [{k: r.get(k) for k in ("id", "name", "category", "size", "mount", "source", "desc")}
@@ -114,6 +144,24 @@ def build_workbench_tools(project_root: Callable[[], Path]) -> list[ToolSpec]:
           "tool: call_command file.insert_step {path, name}, and place it with occurrence.move {occurrence, translate}. "
           "Convention: boards' lower-left corner at the origin, component side up; motors' mounting face at z = 0, shaft up +Z.",
           obj({"part_id": S}, ["part_id"]), lambda part_id: parts.step_for(part_id), "parts", kind="read"),
+        # ---- mechanism generators ----
+        T("mechanism_list", "List the mechanism generators (gear_pair, belt_drive, spring, cam, four_bar, rack_pinion) and their "
+          "inputs with defaults (mm, N, degrees).", obj({}),
+          lambda: {"ok": True, "generators": {k: v for k, v in generators.GENERATORS.items()}}, "mechanisms", kind="read"),
+        T("mechanism_generate", "Size and build a mechanism: kind + inputs (see mechanism_list). Returns the numbers (ratio, centre "
+          "distance, stock belt and the centre for it, spring rate and stress, cam pressure angle, Grashof type, transmission "
+          "angle…), warnings, and a STEP file in the project's mechanisms/ folder. Insert it with the CAD tool: call_command "
+          "file.insert_step {path, name}. Lies on the XY plane, shafts along Z, the first gear/pulley at the origin.",
+          obj({"kind": S, "inputs": {"type": "object"}}, ["kind"]),
+          lambda kind, inputs=None: _generate(kind, inputs or {}), "mechanisms", kind="edit"),
+        # ---- circuit simulator ----
+        T("circuit_templates", "List the built-in circuit simulations (RC/RL/RLC step, RC Bode, buck ripple, 555, divider under "
+          "load, LED resistor, PWM on a winding) with default values.", obj({}),
+          lambda: {"ok": True, "circuits": circuits.TEMPLATES}, "spice", kind="read"),
+        T("circuit_simulate", "Simulate a built-in circuit: template + values string ('R=4k7, C=10u, Vin=5'; suffixes p n u m k M). "
+          "Returns the key numbers and the response sampled at 40 points.",
+          obj({"template": S, "values": S}, ["template"]),
+          lambda template, values="": _csim(template, values), "spice", kind="other"),
         # ---- wiring harness ----
         T("harness_add_wire", "Add a wire to the project's harness: from/to as connector:pin (J1:1), signal name, awg, colour "
           f"({', '.join(harness.COLORS)}), current_a, voltage_v (circuit voltage, for the voltage-drop check).",
