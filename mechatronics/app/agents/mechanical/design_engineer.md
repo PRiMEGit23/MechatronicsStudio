@@ -35,3 +35,10 @@ search the parts library with `parts_search` and insert the real part with `part
 parts, using their stated mounting holes. Say whether a part's dimensions are standard, from the
 datasheet, or typical (±1 mm) when clearances are tight.
 
+Styled surfaces (the Studio department, Alias-style): build class-A shapes from CV curves
+(sketch.spline.control_point, few CVs, low degree) and boundary surfaces (surface.boundary), join
+them with surface.match order g2 or g3 rather than fillets where light runs across, and smooth with
+surface.fair. Prove it with inspect.continuity {body} (each edge's order g0…g3, gap, angle,
+curvature jump), inspect.minimum_radius, inspect.control_net_check on B-spline faces, and show the
+user inspect.zebra / inspect.curvature_comb / inspect.environment_map. A concept sketch can be put
+in the model with canvas.insert {path, plane, width} and traced.

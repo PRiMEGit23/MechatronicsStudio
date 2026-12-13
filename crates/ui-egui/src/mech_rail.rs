@@ -17,6 +17,7 @@ pub const WIDTH: f32 = 64.0;
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Department {
     Design,
+    Studio,
     Parts,
     Wiring,
     Electronics,
@@ -30,8 +31,9 @@ pub enum Department {
 }
 
 impl Department {
-    pub const ALL: [Department; 11] = [
+    pub const ALL: [Department; 12] = [
         Department::Design,
+        Department::Studio,
         Department::Parts,
         Department::Wiring,
         Department::Electronics,
@@ -46,6 +48,7 @@ impl Department {
     fn label(self) -> &'static str {
         match self {
             Department::Design => "Design",
+            Department::Studio => "Studio",
             Department::Parts => "Parts",
             Department::Wiring => "Wiring",
             Department::Electronics => "Circuits",
@@ -61,6 +64,7 @@ impl Department {
     fn tip(self) -> &'static str {
         match self {
             Department::Design => "Design: model parts and assemblies",
+            Department::Studio => "Studio: class-A curves and surfaces, surface checks, concept sketching, design reviews",
             Department::Parts => "Parts library: boards, motors, fasteners, gears, rails …",
             Department::Wiring => "Wiring: wires, connectors and routed harnesses",
             Department::Electronics => "Circuits: PCBs, rules checks, Gerbers, circuit simulation",
@@ -81,6 +85,7 @@ impl Department {
             Department::Simulate => Some(Panel::Simulate),
             Department::Prep => Some(Panel::Prep),
             Department::Motion => Some(Panel::Motion),
+            Department::Studio => Some(Panel::Studio),
             Department::Make => Some(Panel::Make),
             Department::Calculate => Some(Panel::Calculate),
             Department::Project => Some(Panel::Project),
@@ -232,6 +237,18 @@ fn icon(p: &egui::Painter, d: Department, c: Pos2, s: Stroke) {
             poly(p, c, &[(0.0, -10.0), (9.0, -5.0), (9.0, 5.0), (0.0, 10.0), (-9.0, 5.0), (-9.0, -5.0)], true, s);
             poly(p, c, &[(-9.0, -5.0), (0.0, 0.0), (9.0, -5.0)], false, s);
             poly(p, c, &[(0.0, 0.0), (0.0, 10.0)], false, s);
+        }
+        Department::Studio => {
+            // A swoosh of a class-A surface with its highlight line.
+            let top: Vec<(f32, f32)> = (0..=16).map(|i| {
+                let u = i as f32 / 16.0;
+                (-11.0 + 22.0 * u, 6.0 - 12.0 * u * u * (3.0 - 2.0 * u) + 2.0 * (u * std::f32::consts::PI).sin())
+            }).collect();
+            poly(p, c, &top, false, s);
+            let low: Vec<(f32, f32)> = top.iter().map(|(x, y)| (*x, *y + 5.0)).collect();
+            poly(p, c, &low, false, Stroke::new(s.width, s.color.gamma_multiply(0.55)));
+            p.circle_filled(c + vec2(-11.0, 6.0), 1.8, s.color);
+            p.circle_filled(c + vec2(11.0, -6.0), 1.8, s.color);
         }
         Department::Parts => {
             // A hex nut over a bolt shank.

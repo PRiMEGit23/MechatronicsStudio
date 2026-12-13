@@ -229,6 +229,8 @@ pub struct UiState {
     pub prompt: crate::mech_prompt::Bar,
     /// The Motion and Make panels' own state (they run the app's commands directly).
     pub native: crate::mech_native::State,
+    /// The Studio panel's own state.
+    pub studio: crate::mech_studio::State,
     /// Text being typed into a field, by panel and path, until it is sent.
     edits: BTreeMap<(usize, String), String>,
     /// Each table's picked row.

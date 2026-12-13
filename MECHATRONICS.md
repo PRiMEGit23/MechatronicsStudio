@@ -20,6 +20,13 @@ Settings. Besides SolidCraft's part, assembly and drawing modelling, it has:
   simulator view (RC, RL, RLC, buck converter, 555, divider, LED, PWM on a winding; any SPICE
   netlist through ngspice), plotted in the panel.
 - **Simulate**: stress analysis (Gmsh + CalculiX) drawn on the model.
+- **Studio**: styling and surfacing in the manner of Alias. Class-A curve and surface tools in one
+  place (CV, blend and 3D curves, conics; boundary, loft, sweep, patch, blend, extend, match to
+  G1/G2/G3, fair, trim, stitch, SubD forms); surface checks (zebra, highlight reflection, curvature
+  map, combs, isoparms, draft, seam continuity) and a class-A report of a body; a concept sketch pad
+  (pencil, marker, line, ellipse, mirror, perspective guides, the model as an underlay) placed in
+  the model as a canvas; design reviews with shots, review pins, turntable, A/B comparison and a
+  review sheet.
 - **Sim prep**: pre-processing in the manner of ANSA. Solid tet, hex-dominant and shell quad
   meshing (Gmsh); quality checks (aspect, angles, skew, warp, Jacobian, tet gamma) with the worst
   elements listed and failed ones shown red in the model; repair by remeshing; bolts (rigid spiders
