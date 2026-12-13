@@ -233,6 +233,8 @@ pub struct UiState {
     pub studio: crate::mech_studio::State,
     /// The Systems panel's own state.
     pub systems: crate::mech_systems::State,
+    /// The PCB design panel's own state (its schematic and board).
+    pub ecad: crate::mech_ecad::State,
     /// Text being typed into a field, by panel and path, until it is sent.
     edits: BTreeMap<(usize, String), String>,
     /// Each table's picked row.

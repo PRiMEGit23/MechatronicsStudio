@@ -21,6 +21,7 @@ pub enum Department {
     Parts,
     Wiring,
     Electronics,
+    Pcb,
     Firmware,
     Simulate,
     Prep,
@@ -32,12 +33,13 @@ pub enum Department {
 }
 
 impl Department {
-    pub const ALL: [Department; 13] = [
+    pub const ALL: [Department; 14] = [
         Department::Design,
         Department::Studio,
         Department::Parts,
         Department::Wiring,
         Department::Electronics,
+        Department::Pcb,
         Department::Firmware,
         Department::Simulate,
         Department::Prep,
@@ -54,6 +56,7 @@ impl Department {
             Department::Parts => "Parts",
             Department::Wiring => "Wiring",
             Department::Electronics => "Circuits",
+            Department::Pcb => "PCB",
             Department::Firmware => "Firmware",
             Department::Simulate => "Simulate",
             Department::Prep => "Sim prep",
@@ -71,6 +74,7 @@ impl Department {
             Department::Parts => "Parts library: boards, motors, fasteners, gears, rails …",
             Department::Wiring => "Wiring: wires, connectors and routed harnesses",
             Department::Electronics => "Circuits: PCBs, rules checks, Gerbers, circuit simulation",
+            Department::Pcb => "PCB design: schematic, board layout, 3D co-design, parts and BOM",
             Department::Firmware => "Firmware: build, upload and monitor boards",
             Department::Simulate => "Simulate: stress, deflection and safety factor",
             Department::Systems => "Systems: rules and templates, tubing and piping, composites, big assemblies and DMU",
@@ -86,6 +90,7 @@ impl Department {
             Department::Wiring => Some(Panel::Wiring),
             Department::Electronics => Some(Panel::Electronics),
             Department::Firmware => Some(Panel::Firmware),
+            Department::Pcb => Some(Panel::Ecad),
             Department::Simulate => Some(Panel::Simulate),
             Department::Prep => Some(Panel::Prep),
             Department::Systems => Some(Panel::Systems),
@@ -290,6 +295,14 @@ fn icon(p: &egui::Painter, d: Department, c: Pos2, s: Stroke) {
                 poly(p, c, &[(6.5, k), (10.0, k)], false, s);
             }
             p.circle_filled(c + vec2(-2.5, -2.5), 1.3, s.color);
+        }
+        Department::Pcb => {
+            // A board edge with a routed track between two pads and a via.
+            p.rect_stroke(Rect::from_center_size(c, vec2(22.0, 18.0)), 2.5, s, egui::StrokeKind::Middle);
+            p.circle_stroke(c + vec2(-6.5, 4.5), 2.2, s);
+            p.circle_stroke(c + vec2(6.5, -4.5), 2.2, s);
+            poly(p, c, &[(-4.3, 4.5), (0.0, 4.5), (4.3, 0.2), (4.3, -2.3)], false, s);
+            p.circle_filled(c + vec2(-5.0, -4.0), 1.3, s.color);
         }
         Department::Firmware => {
             poly(p, c, &[(-4.0, -7.0), (-10.0, 0.0), (-4.0, 7.0)], false, s);

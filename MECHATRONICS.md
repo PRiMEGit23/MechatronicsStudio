@@ -20,6 +20,13 @@ Settings. Besides SolidCraft's part, assembly and drawing modelling, it has:
   simulator view (RC, RL, RLC, buck converter, 555, divider, LED, PWM on a winding; any SPICE
   netlist through ngspice), plotted in the panel.
 - **Simulate**: stress analysis (Gmsh + CalculiX) drawn on the model.
+- **PCB design**: a native schematic editor and PCB layout, in the manner of Altium. Parts from a
+  library (passives, diodes, transistors, regulators, op-amps, MCUs, connectors) or any KiCad
+  footprint; wires with junctions, net labels and power ports, annotate and electrical rule check;
+  board outline, placement on both sides, 45° routing with vias, copper pours, ratsnest, design rule
+  check; Gerber, drill and pick-and-place outputs. The board goes into the 3D model with its parts,
+  takes its size from an enclosure body and is checked for fit. Parts and BOM manager with part
+  numbers, supplier codes and prices, costed per batch, with JLCPCB exports and AI sourcing.
 - **Studio**: styling and surfacing in the manner of Alias. Class-A curve and surface tools in one
   place (CV, blend and 3D curves, conics; boundary, loft, sweep, patch, blend, extend, match to
   G1/G2/G3, fair, trim, stitch, SubD forms); surface checks (zebra, highlight reflection, curvature
