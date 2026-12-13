@@ -73,6 +73,19 @@ class Session:
     def _update(self, u: dict):
         send({"jsonrpc": "2.0", "method": "session/update", "params": {"sessionId": self.id, "update": u}})
 
+    def usage(self, u: dict):
+        """The chief's last request size, for the context meter under the prompt box."""
+        prompt = u.get("prompt_tokens") or u.get("input_tokens")
+        if prompt is None:
+            return
+        upd = {"sessionUpdate": "usage_update", "used": int(prompt)}
+        if u.get("completion_tokens") is not None:
+            upd["outputTokens"] = int(u["completion_tokens"])
+        window = self.cfg["llm"].get("context_window")
+        if window:
+            upd["size"] = int(window)
+        self._update(upd)
+
     def message(self, text: str):
         self._update({"sessionUpdate": "agent_message_chunk", "content": {"type": "text", "text": text}})
 
@@ -147,6 +160,40 @@ class Session:
             c.close()
 
 
+def list_models(cfg: dict) -> list[dict]:
+    """The models the model server offers (OpenAI-style GET /models: LM Studio, llama-server, Ollama…)."""
+    import urllib.request
+    base = cfg["llm"]["base_url"].rstrip("/")
+    req = urllib.request.Request(base + "/models")
+    if cfg["llm"].get("api_key"):
+        req.add_header("Authorization", "Bearer " + cfg["llm"]["api_key"])
+    try:
+        with urllib.request.urlopen(req, timeout=3) as r:
+            data = json.loads(r.read().decode("utf-8", "replace"))
+    except Exception as e:
+        log("model list:", e)
+        return []
+    out = []
+    for m in data.get("data", []) or data.get("models", []):
+        mid = m.get("id") or m.get("name") or m.get("model")
+        if mid and "embed" not in mid.lower():
+            out.append({"modelId": mid, "name": mid, "description": m.get("owned_by", "")})
+    return out[:60]
+
+
+def save_model(model: str) -> None:
+    """Keep the chosen model for next time (~/.sc-eng-team/config.json)."""
+    from pathlib import Path
+    f = Path.home() / ".sc-eng-team" / "config.json"
+    try:
+        data = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+        data.setdefault("llm", {})["model"] = model
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    except Exception as e:
+        log("could not save the model choice:", e)
+
+
 class AcpServer:
     def __init__(self):
         self.cfg = load_config()
@@ -202,9 +249,26 @@ class AcpServer:
                     log("engine start skipped:", e)
                 sid = f"team-{uuid.uuid4().hex[:10]}"
                 self.sessions[sid] = Session(self, sid, self.cfg, p.get("mcpServers", []), p.get("cwd", ""))
-                self.reply(rid, {"sessionId": sid, "modes": {"currentModeId": "auto", "availableModes": [
+                models = list_models(self.cfg)
+                if models and self.cfg["llm"]["model"] not in [m["modelId"] for m in models]:
+                    models.insert(0, {"modelId": self.cfg["llm"]["model"], "name": self.cfg["llm"]["model"]})
+                self.reply(rid, {"sessionId": sid,
+                                 "models": {"currentModelId": self.cfg["llm"]["model"], "availableModels": models
+                                            or [{"modelId": self.cfg["llm"]["model"], "name": self.cfg["llm"]["model"]}]},
+                                 "modes": {"currentModeId": "auto", "availableModes": [
                     {"id": "auto", "name": "Team: run all stages", "description": "After the spec is locked, run stages 1-7"},
                     {"id": "step", "name": "Team: pause each stage", "description": "Stop for review after every stage"}]}})
+            elif method == "session/set_model":
+                model = str(p.get("modelId") or "").strip()
+                if not model:
+                    self.reply(rid, error={"code": -32602, "message": "no modelId"})
+                    return
+                self.cfg["llm"]["model"] = model          # every session shares this config
+                save_model(model)
+                self.reply(rid, {})
+                s = self.sessions.get(p.get("sessionId"))
+                if s:
+                    s._update({"sessionUpdate": "current_model_update", "currentModelId": model})
             elif method == "session/set_mode":
                 s = self.sessions.get(p.get("sessionId"))
                 if s:

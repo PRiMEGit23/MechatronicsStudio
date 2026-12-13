@@ -3459,6 +3459,23 @@ pub fn attach_path(app: &mut SolveApp, path: &str) -> std::result::Result<String
 
 /// The conversation's agent reads files with tools of its own (a coding agent), so files and
 /// folders go to it by their path. An endpoint has only SolidCraft's tools: it gets their contents.
+/// Choose files to send with the next message (the design view's prompt bar uses this too).
+pub(crate) fn choose_attachment(app: &mut SolveApp) {
+    let exts = if takes_paths(app) { Vec::new() } else { attach::extensions() };
+    app.pick_files(tr!("ui.agent_chat_attachable"), &exts, |app, paths| attach_dropped(app, paths.into_iter().map(std::path::PathBuf::from)))
+}
+
+impl AgentChat {
+    /// The agent's modes (id, name) and the current one, for pickers outside the panel.
+    pub(crate) fn mode_choices(&self) -> (&[(String, String)], &str) {
+        (&self.modes, &self.mode)
+    }
+    /// How many files wait to go with the next message.
+    pub(crate) fn attachment_count(&self) -> usize {
+        self.attachments.len()
+    }
+}
+
 fn takes_paths(app: &SolveApp) -> bool {
     agents::current(app).is_some_and(|e| !e.kind.is_api())
 }

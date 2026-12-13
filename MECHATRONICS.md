@@ -28,7 +28,9 @@ Settings. Besides SolidCraft's part, assembly and drawing modelling, it has:
   design: spur gear pairs, GT2 belt drives (with the stock belt length), springs, cams, four-bar
   linkages, rack and pinion.
 - **Project**: requirements and traceability, reviews (SRR/PDR/CDR/PRR), FMEA, risks, decisions.
-- **AI engineering team** in the Assistant panel, running on your own model server.
+- **AI engineering team** in the Assistant panel and in the prompt bar at the bottom of the design view
+  (model picker listing what your model server has loaded, attachments, working mode, voice input on
+  Windows, context meter), running on your own model server.
 
 All of it ships with the app and is set up the first time it starts.
 

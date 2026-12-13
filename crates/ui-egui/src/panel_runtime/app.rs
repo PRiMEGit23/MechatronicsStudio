@@ -1914,6 +1914,7 @@ impl crate::SolveApp {
             crate::drawing_workspace::panel(self, &mut legacy);
             crate::drawing_workspace::chrome(self, ui, render_domain);
         }
+        crate::mech_prompt::show(self, ui.ctx(), ui.max_rect());
         crate::drawing_workspace::show_add_sheet(self, ui.ctx());
         crate::drawing_workspace::detail_card(self, ui.ctx());
         if self.panel_runtime.as_ref().is_some_and(|integration| integration.production.is_some()) && !self.preferences.agent_chat_popped {

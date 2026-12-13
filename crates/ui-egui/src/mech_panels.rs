@@ -181,6 +181,8 @@ pub struct UiState {
     pub department: Option<crate::mech_rail::Department>,
     /// A project start on the start page asked for this department once the design is up.
     pub pending_department: Option<crate::mech_rail::Department>,
+    /// The prompt bar in the design view.
+    pub prompt: crate::mech_prompt::Bar,
     /// The Motion and Make panels' own state (they run the app's commands directly).
     pub native: crate::mech_native::State,
     /// Text being typed into a field, by panel and path, until it is sent.

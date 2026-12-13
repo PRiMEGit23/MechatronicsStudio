@@ -29,6 +29,7 @@ pub mod mech_panels;
 pub mod mech_rail;
 pub mod mech_native;
 pub mod mech_icons;
+pub mod mech_prompt;
 pub use solidcraft_ui_kit::app_bar;
 pub(crate) mod assemble_snap;
 #[cfg(feature = "bench-support")]

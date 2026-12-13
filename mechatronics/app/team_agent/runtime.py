@@ -178,6 +178,8 @@ class TeamRuntime:
             if self.ev.cancelled():
                 raise Cancelled()
             resp = llm.chat([system, *messages], schemas or None)
+            if a.role == "chief" and hasattr(self.ev, "usage"):
+                self.ev.usage(resp.get("usage") or {})
             if resp["reasoning"] and self.cfg.get("show_thoughts", True):
                 self.ev.thought(f"[{label}] {clip(resp['reasoning'], 1200)}\n")
             messages.append(assistant_message(resp))
