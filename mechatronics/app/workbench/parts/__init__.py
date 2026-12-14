@@ -24,7 +24,7 @@ from pathlib import Path
 from . import (families_boards, families_components, families_electronics, families_hardware, families_motion, families_robotics,
                families_transmission)
 
-LIB_VERSION = 1
+LIB_VERSION = 2
 
 
 def library_dir() -> Path:
@@ -56,6 +56,9 @@ def _parts():
                 pid, k = f"{p.id}-{k}", k + 1
             p.id = pid
             parts[pid] = p
+    from .pinouts import apply
+    for p in parts.values():
+        apply(p)
     return parts
 
 
@@ -149,6 +152,16 @@ def bundled_step(pid: str) -> Path | None:
     rel, d = _bundled_index().get(pid), bundled_dir()
     f = d / rel if rel and d else None
     return f if f and f.is_file() else None
+
+
+def pinout(pid: str) -> dict:
+    """A part's named connections (see pinouts.py)."""
+    p = part(pid)
+    if not p:
+        return {"ok": False, "error": f"no part '{pid}': search the library first"}
+    if not p.pinout:
+        return {"ok": True, "name": p.name, "pins": [], "note": "this part has no electrical connections in the library"}
+    return {"ok": True, "name": p.name, "source": p.pin_source, "pins": p.pinout, "table": p.pinout_text()}
 
 
 def step_for(pid: str, rebuild: bool = False) -> dict:

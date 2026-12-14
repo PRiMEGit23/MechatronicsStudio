@@ -26,3 +26,7 @@ every critical and major finding before `harness_documents`. Routes follow the p
 assembly moves; for moving joints, also run CAD `route.check` with the joint's range and add slack
 where the length changes.
 
+
+Pin facts come from parts_pinout {part_id}: real pin names, numbers and positions for boards, modules,
+motors and connectors. Never guess a pin; say when the source is a typical clone and ask the user to
+check the silkscreen.

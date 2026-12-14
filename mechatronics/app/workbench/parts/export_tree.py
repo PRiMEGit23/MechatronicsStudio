@@ -27,8 +27,14 @@ def clean(s: str) -> str:
     return s[:80] or "part"
 
 
-def build_one(cli: str, p, out: Path) -> str | None:
-    if out.exists() and out.stat().st_size > 0:
+def script_hash(p) -> str:
+    import hashlib
+    return hashlib.sha1(json.dumps(p.script(), sort_keys=True).encode()).hexdigest()[:16]
+
+
+def build_one(cli: str, p, out: Path, old_hash: str | None = None) -> str | None:
+    # a part already built is kept unless its model changed since (a new pinout, a corrected size)
+    if out.exists() and out.stat().st_size > 0 and (old_hash is None or old_hash == script_hash(p)):
         return None
     out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as td:
@@ -44,6 +50,19 @@ def build_one(cli: str, p, out: Path) -> str | None:
     return None
 
 
+def write_pinouts(dest: Path, index: dict, jobs) -> int:
+    """Each part with named connections gets "<part>.pinout.txt" beside its STEP (the Parts panel shows
+    it), and pinouts.json at the top holds them all for the AI team and the editors."""
+    table = {}
+    for p, out, _ in jobs:
+        if p.id not in index or not p.pinout:
+            continue
+        out.with_suffix(".pinout.txt").write_text(p.pinout_text() + "\n", encoding="utf-8")
+        table[p.id] = {"name": p.name, "source": p.pin_source, "pins": p.pinout}
+    (dest / "pinouts.json").write_text(json.dumps(table), encoding="utf-8")
+    return len(table)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("dest")
@@ -55,6 +74,10 @@ def main() -> int:
         print("solidcraft-cli not found", file=sys.stderr)
         return 2
     dest = Path(a.dest)
+    try:
+        old_hashes = json.loads((dest / "hashes.json").read_text())
+    except (OSError, ValueError):
+        old_hashes = {}
     index, jobs, used = {}, [], set()
     for pid, p in _parts().items():
         name = clean(p.name)
@@ -66,10 +89,10 @@ def main() -> int:
             k += 1
         used.add(str(rel).lower())
         index[pid] = rel.as_posix()
-        jobs.append((p, dest / rel))
+        jobs.append((p, dest / rel, old_hashes.get(pid, "") if (dest / rel).exists() else None))
     failed = []
     with ThreadPoolExecutor(a.jobs) as pool:
-        for i, err in enumerate(pool.map(lambda j: build_one(cli, *j), jobs), 1):
+        for i, err in enumerate(pool.map(lambda j: build_one(cli, j[0], j[1], j[2] if j[2] != "" else "unknown"), jobs), 1):
             if err:
                 failed.append(err)
             if i % 100 == 0 or i == len(jobs):
@@ -79,6 +102,8 @@ def main() -> int:
     for pid in [pid for pid, rel in index.items() if not (dest / rel).exists()]:
         index.pop(pid)
     (dest / "index.json").write_text(json.dumps(index, indent=0))
+    write_pinouts(dest, index, jobs)
+    (dest / "hashes.json").write_text(json.dumps({p.id: script_hash(p) for p, _, _ in jobs if p.id in index}, indent=0))
     print(f"  {len(index)} parts in {dest} ({len(failed)} failed)")
     return 0 if len(failed) <= len(jobs) // 50 else 1
 

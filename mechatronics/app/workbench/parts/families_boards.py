@@ -9,6 +9,7 @@ from .build import Part
 
 def _board(name, cat, L, W, color="pcb", t=1.6, holes=(), hole_d=3.2, source="typical", desc="", mount="", tags=""):
     p = Part(name, cat, "boards", desc, source, mount or (f"{len(holes)} × Ø{hole_d} mm holes" if holes else "no holes"), tags)
+    p.board = (L, W, t)
     p.box(L, W, t, (0, 0, 0), color, "PCB")
     for x, y in holes:
         p.hole(hole_d, t + 0.2, (x, y, -0.1))
@@ -43,7 +44,9 @@ def boards():
         p.header_female(8, (26.42, 0.76, 1.6))
         p.header_female(8, (49.28, 0.76, 1.6))
         p.header_female(8, (69.6, 0.76, 1.6))
+        k = len(p.cmds)
         p.box(5.08, 45.72, 8.5, (93.98, 3.81, 1.6), "black")              # 2 × 18 header
+        p.mark_placeholder(k)
         p.box(14, 14, 1.4, (55, 22, 1.6), "black")
         out.append(p)
     for name, L, W in (("Arduino Nano", 43.18, 17.78), ("Arduino Nano Every", 45.0, 18.0), ("Arduino Nano ESP32", 45.0, 18.0),
@@ -51,9 +54,11 @@ def boards():
         p = _board(name, "Controller boards", L, W, "pcb_teal", holes=[(1.27, 1.27), (L - 1.27, 1.27), (1.27, W - 1.27), (L - 1.27, W - 1.27)],
                    hole_d=1.7, desc="Nano-format board, 0.6 in (15.24 mm) between pin rows.", tags="arduino nano")
         p.box(7.5, 5.0, 2.6, (-1.3, W / 2 - 2.5, 1.6), "metal")
+        k = len(p.cmds)
         p.box(L - 6, 2.54, 2.5, (3.8, 0.0, -2.5), "black")
         p.box(L - 6, 2.54, 2.5, (3.8, W - 2.54, -2.5), "black")
         p.pins(15, 2.54, (3.8 + 1.27, 1.27, -2.5), 2, length=9, below=6.0, pitch2=15.24)
+        p.mark_placeholder(k)
         p.box(7, 7, 1.0, (L / 2 - 3.5, W / 2 - 3.5, 1.6), "black")
         out.append(p)
     p = _board("Arduino Pro Mini", "Controller boards", 33.0, 18.0, "pcb_blue", desc="Pro Mini 5 V/3.3 V clone.", tags="arduino pro mini")
@@ -76,8 +81,10 @@ def boards():
         p.box(18.0, 25.5, 3.1, (L - 18.0 - 0.5, W / 2 - 12.75, 1.6), "metal", "Module")
         p.box(7.5, 9.0, 3.2, (-1.0, W / 2 - 4.5, 1.6), "metal")
         n = int((L - 6) // 2.54)
+        k = len(p.cmds)
         p.box(n * 2.54, 2.54, 2.5, (3.0, 0.3, -2.5), "black")
         p.box(n * 2.54, 2.54, 2.5, (3.0, W - 2.84, -2.5), "black")
+        p.mark_placeholder(k)
         out.append(p)
     for name, L, W, color in (("Wemos D1 mini", 34.2, 25.6, "pcb_blue"), ("Wemos D1 mini ESP32", 39.0, 31.4, "pcb_black"),
                               ("ESP32-C3 SuperMini", 22.5, 18.0, "pcb_blue"), ("Seeed XIAO ESP32-C3", 21.0, 17.5, "pcb_blue"),
@@ -111,7 +118,9 @@ def boards():
         p = _board(name, "Single-board computers", 85.0, 56.0, "pcb", t=1.4, holes=pi_holes, hole_d=2.75, source="datasheet",
                    desc="Raspberry Pi B-format; outline and M2.5 holes from the mechanical drawing.", mount="4 × M2.5, 58 × 49 mm",
                    tags="raspberry pi sbc linux")
+        k = len(p.cmds)
         p.box(50.8, 5.08, 8.5, (7.1, 50.0, 1.4), "black")                 # 40-pin header
+        p.mark_placeholder(k)
         p.box(17.5, 13.3, 15.6, (69.5, 2.0, 1.4), "metal")                # USB pair
         p.box(17.5, 13.3, 15.6, (69.5, 20.0, 1.4), "metal")
         p.box(21.0, 16.0, 13.5, (66.0, 38.0, 1.4), "metal")               # Ethernet
@@ -179,7 +188,9 @@ def modules():
     p = mod("HC-SR04 ultrasonic sensor", "Sensors", 45.0, 20.0, "pcb_blue", corners(45, 20, 1.5), 1.8, "Ultrasonic distance 2–400 cm.", "ultrasonic distance sonar")
     for x in (9.0, 36.0):
         p.cyl(16.0, 12.0, (x, 10.0, 1.6), "Z", "metal")
+    k = len(p.cmds)
     p.box(4 * 2.54, 2.54, 2.5, (17.4, 0.5, -2.5), "black")
+    p.mark_placeholder(k)
     p.box(3.2, 3.2, 1.0, (21, 14, 1.6), "metal")
     out.append(p)
     p = mod("HC-SR501 PIR motion sensor", "Sensors", 32.3, 24.3, "pcb", [(1.6, 12.15), (30.7, 12.15)], 2.0, "PIR with Fresnel dome.", "pir motion")

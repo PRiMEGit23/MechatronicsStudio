@@ -20,6 +20,12 @@ Settings. Besides SolidCraft's part, assembly and drawing modelling, it has:
   simulator view (RC, RL, RLC, buck converter, 555, divider, LED, PWM on a winding; any SPICE
   netlist through ngspice), plotted in the panel.
 - **Simulate**: stress analysis (Gmsh + CalculiX) drawn on the model.
+- **Real pinouts in the parts library**: every board and module (232) has its connectors modelled
+  where they are, one body per pin named like "J8-3 GPIO2 SDA" (hover a pin in the model to see it),
+  and a pin table shown under the Parts panel when the part is picked. Motors, servos, connectors,
+  switches, LEDs, ICs and batteries have their leads and wires named (1,219 parts in all). Each
+  table says how sure it is: the maker's pinout, or a typical clone whose silkscreen to check. The
+  AI team reads them with parts_pinout.
 - **PCB design**: a native schematic editor and PCB layout, in the manner of Altium. Parts from a
   library (passives, diodes, transistors, regulators, op-amps, MCUs, connectors) or any KiCad
   footprint; wires with junctions, net labels and power ports, annotate and electrical rule check;

@@ -15,3 +15,7 @@ drivers (driver current and voltage ≥ motor needs, microstepping/UART features
 sensing, and any IMU/ToF/camera the spec needs. Use library_read for part data; quote part number,
 key spec, qty, approximate INR/USD price (VERIFY). Note each part's interface (STEP/DIR, UART addr,
 SPI CS, I²C address conflicts → mux) for the harness and firmware teams, and log_decision.
+
+Pin facts come from parts_pinout {part_id}: real pin names, numbers and positions for boards, modules,
+motors and connectors. Never guess a pin; say when the source is a typical clone and ask the user to
+check the silkscreen.

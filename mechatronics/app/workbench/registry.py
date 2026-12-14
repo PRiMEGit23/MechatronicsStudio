@@ -137,13 +137,19 @@ def build_workbench_tools(project_root: Callable[[], Path]) -> list[ToolSpec]:
           "KiCad's 3D models "
           "when KiCad is installed). Returns id, name, size, mounting, and whether dimensions are standard/datasheet/typical.",
           obj({"query": S, "category": S, "limit": {"type": "integer"}}),
-          lambda query="", category="", limit=25: {"ok": True, "parts": [{k: r.get(k) for k in ("id", "name", "category", "size", "mount", "source", "desc")}
+          lambda query="", category="", limit=25: {"ok": True, "parts": [{k: r.get(k) for k in ("id", "name", "category", "size", "mount", "source", "desc", "pins")}
                                                                        for r in parts.search(query, category, int(limit or 25))]},
           "library", kind="read"),
         T("parts_get", "Get a library part as a STEP file to insert into the design: returns its path. Then insert it with the CAD "
           "tool: call_command file.insert_step {path, name}, and place it with occurrence.move {occurrence, translate}. "
           "Convention: boards' lower-left corner at the origin, component side up; motors' mounting face at z = 0, shaft up +Z.",
           obj({"part_id": S}, ["part_id"]), lambda part_id: parts.step_for(part_id), "parts", kind="read"),
+        T("parts_pinout", "The named connections of a library part: every pin's connector, number, name (GPIO2 SDA, VMOT, A+ black …), "
+          "kind (male_down, castellated, screw, jst_xh, lead …) and position in the part's own coordinates (mm, board lower-left corner "
+          "at the origin), plus how sure the data is (maker pinout / typical clone). Use it to wire boards together, route harness "
+          "wires to the right pin (add the part's placement to the position) and write firmware pin maps.",
+          obj({"part_id": S}, ["part_id"]),
+          lambda part_id: parts.pinout(part_id), "library", kind="read"),
         # ---- mechanism generators ----
         T("mechanism_list", "List the mechanism generators (gear_pair, belt_drive, spring, cam, four_bar, rack_pinion) and their "
           "inputs with defaults (mm, N, degrees).", obj({}),

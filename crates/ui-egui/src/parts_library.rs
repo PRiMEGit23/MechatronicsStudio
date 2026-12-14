@@ -144,6 +144,8 @@ pub struct LibraryState {
     /// Where the panel's body was painted this frame (cleared each tick): a part let go over it is
     /// not dropped in the view it lies over, and Ctrl+F or `/` over it focuses the search.
     pub(crate) shown: Option<egui::Rect>,
+    /// The picked part's pin table ("<part>.pinout.txt" beside its STEP), read once per pick.
+    pinout: Option<(PathBuf, Option<String>)>,
     listed: Option<(PathBuf, f64)>,
     #[cfg(not(target_arch = "wasm32"))]
     listing: Option<std::sync::mpsc::Receiver<Listing>>,
@@ -732,7 +734,9 @@ fn contents(app: &mut SolveApp, ui: &mut egui::Ui, acts: &mut Acts) -> f32 {
     ) {
         app.preferences.library_size = LibrarySize::ALL[size];
     }
-    let room = ui.available_height() - crate::ui_kit::catalog_footer_height(ui) - t.space_8;
+    let pinout = selected_pinout(app);
+    let pin_room = if pinout.is_some() { (ui.available_height() * 0.38).clamp(140.0, 320.0) } else { 0.0 };
+    let room = ui.available_height() - crate::ui_kit::catalog_footer_height(ui) - t.space_8 - pin_room;
     let list = egui::ScrollArea::vertical().id_salt("library_list").max_height(room.max(0.0)).auto_shrink([false, true]);
     // How much taller the whole list is than the part of it that shows.
     let mut hidden = 0.0;
@@ -778,8 +782,30 @@ fn contents(app: &mut SolveApp, ui: &mut egui::Ui, acts: &mut Acts) -> f32 {
             }
         }
     }
+    if let Some(text) = pinout {
+        ui.separator();
+        ui.horizontal(|ui| {
+            ui.strong("Pinout");
+            if ui.small_button("Copy").on_hover_text("Copy the pin table").clicked() {
+                ui.ctx().copy_text(text.clone());
+            }
+        });
+        egui::ScrollArea::vertical().id_salt("library_pinout").max_height(pin_room - 36.0).auto_shrink([false, true]).show(ui, |ui| {
+            ui.add(egui::Label::new(egui::RichText::new(text).monospace().size(11.0)).wrap_mode(egui::TextWrapMode::Extend));
+        });
+    }
     footer(ui);
     ui.cursor().top() - top + hidden
+}
+
+/// The pin table of the picked part, when the library has one for it.
+fn selected_pinout(app: &mut SolveApp) -> Option<String> {
+    let sel = app.parts_library.selected.clone()?;
+    if app.parts_library.pinout.as_ref().map(|(p, _)| p) != Some(&sel) {
+        let text = std::fs::read_to_string(sel.with_extension("pinout.txt")).ok();
+        app.parts_library.pinout = Some((sel, text));
+    }
+    app.parts_library.pinout.as_ref().and_then(|(_, t)| t.clone())
 }
 
 /// The cards fade out at the list's foot while more of them lie below.

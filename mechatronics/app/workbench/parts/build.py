@@ -49,6 +49,9 @@ class Part:
         self.lo = [0.0, 0.0, 0.0]
         self.hi = [0.0, 0.0, 0.0]
         self.first = True
+        # The part's electrical connections: [{"group", "num", "name", "at": [x, y, z], "kind"}].
+        self.pinout: list[dict] = []
+        self.pin_source = ""
 
     # ---------------------------------------------------------------- bookkeeping
     def _name(self, name):
@@ -251,6 +254,11 @@ class Part:
     # ---------------------------------------------------------------- helpers used by many families
     def pins(self, n1, pitch, at, n2=1, length=11.5, side=0.64, color="gold", below=3.0, pitch2=None):
         """Square pins on a grid from the first pin's centre `at` (x, y, z of the body's underside)."""
+        k = len(self.cmds)
+        self._pins(n1, pitch, at, n2, length, side, color, below, pitch2)
+        self.mark_placeholder(k)
+
+    def _pins(self, n1, pitch, at, n2=1, length=11.5, side=0.64, color="gold", below=3.0, pitch2=None):
         x, y, z = at
         p = self.box(side, side, length, (x - side / 2, y - side / 2, z - below), color, name=self._name("Pin"))
         self.pattern(p, n1, (1, 0, 0), pitch, n2, (0, 1, 0), pitch2 or pitch)
@@ -261,22 +269,157 @@ class Part:
         self.pattern(p, n, axis_dir, pitch, n2, (0, 1, 0), pitch2 or pitch)
 
     def header_female(self, n, at, rows=1, h=8.5, pitch=2.54):
+        k = len(self.cmds)
         x, y, z = at
         self.box(n * pitch, rows * pitch, h, (x, y, z), "black")
+        self.mark_placeholder(k)
 
     def header_male(self, n, at, rows=1, pitch=2.54):
+        k = len(self.cmds)
         x, y, z = at
         self.box(n * pitch, rows * pitch, 2.5, (x, y, z), "black")
         self.pins(n, pitch, (x + pitch / 2, y + pitch / 2, z), rows, length=11.5, below=3.0)
+        self.mark_placeholder(k)
+
+    def mark_placeholder(self, since: int):
+        """The commands from `since` on are an unnamed stand-in for a connector: a named pinout
+        (header()) replaces them."""
+        for c in self.cmds[since:]:
+            c["_placeholder"] = True
+
+    def drop_placeholders(self):
+        self.cmds = [c for c in self.cmds if not c.get("_placeholder")]
+
+    # ---------------------------------------------------------------- named connections
+    HEADER_KINDS = ("male_down", "male_up", "female_up", "female_down", "pad", "castellated", "screw", "jst_xh", "jst_ph", "jst_sh", "smd_pad")
+
+    def header(self, group, names, at, step=(2.54, 0.0), kind="male_down", t=1.6, row2=None, numbers=None):
+        """A row of named connections. `names` in pin order from `at` (the first pin's centre, x, y)
+        along `step` (dx, dy per pin); a name None leaves a gap. `row2` = (names, (x, y)) adds a second
+        row of the same group (numbered on after the first; a "zigzag" list numbers 1, 3, 5… on the first
+        row and 2, 4, 6… on the second, as on IDC and Raspberry Pi headers). Each pin is a body named
+        "<group>-<num> <name>", so hovering it in the model names it.
+        Kinds: male_down (pins under the board, housing under it), male_up, female_up (socket on top),
+        female_down, pad / castellated / smd_pad (no pin, a gold pad), screw (5.08 mm terminal block),
+        jst_xh / jst_ph / jst_sh (shrouded connectors)."""
+        rows = [(list(names), at)]
+        zig = False
+        if row2:
+            if row2[0] == "zigzag":
+                zig = True
+                rows.append((None, row2[1]))
+            else:
+                rows.append((list(row2[0]), row2[1]))
+        if zig:
+            both = list(names)
+            rows = [(both[0::2], at), (both[1::2], row2[1])]
+        pitch = (step[0] ** 2 + step[1] ** 2) ** 0.5 or 2.54
+        num = 0
+        for r, (row, (x0, y0)) in enumerate(rows):
+            n = len(row)
+            # housing along the row
+            xs = [x0 + i * step[0] for i in range(n)]
+            ys = [y0 + i * step[1] for i in range(n)]
+            lo_x, hi_x = min(xs) - pitch / 2, max(xs) + pitch / 2
+            lo_y, hi_y = min(ys) - pitch / 2, max(ys) + pitch / 2
+            if not zig or r == 0:
+                if zig:
+                    xs2 = [rows[1][1][0] + i * step[0] for i in range(len(rows[1][0]))]
+                    ys2 = [rows[1][1][1] + i * step[1] for i in range(len(rows[1][0]))]
+                    lo_x, hi_x = min(lo_x, min(xs2) - pitch / 2), max(hi_x, max(xs2) + pitch / 2)
+                    lo_y, hi_y = min(lo_y, min(ys2) - pitch / 2), max(hi_y, max(ys2) + pitch / 2)
+                self._housing(kind, lo_x, lo_y, hi_x - lo_x, hi_y - lo_y, t, pitch)
+            for i, name in enumerate(row):
+                if zig:
+                    num = 2 * i + 1 + r
+                else:
+                    num += 1
+                if numbers is not None:
+                    num = numbers[i]
+                if name is None:
+                    continue
+                x, y = x0 + i * step[0], y0 + i * step[1]
+                body = f"{group}-{num} {name}"
+                z = self._pin(kind, x, y, t, body, first=(num == 1), pitch=pitch)
+                self.pinout.append({"group": group, "num": num, "name": str(name), "at": [round(x, 3), round(y, 3), round(z, 3)], "kind": kind})
+
+    def _housing(self, kind, x, y, L, W, t, pitch):
+        if kind == "male_down":
+            self.box(L, W, 2.5, (x, y, -2.5), "black", self._name("Header"))
+        elif kind == "male_up":
+            self.box(L, W, 2.5, (x, y, t), "black", self._name("Header"))
+        elif kind == "female_up":
+            self.box(L, W, 8.5, (x, y, t), "black", self._name("Socket"))
+        elif kind == "female_down":
+            self.box(L, W, 8.5, (x, y, -8.5), "black", self._name("Socket"))
+        elif kind == "screw":
+            self.box(L, max(W, 7.6), 10.0, (x, y + W / 2 - max(W, 7.6) / 2, t), "green", self._name("Terminal"))
+        elif kind in ("jst_xh", "jst_ph", "jst_sh"):
+            depth, h = {"jst_xh": (5.75, 7.0), "jst_ph": (4.5, 6.0), "jst_sh": (4.25, 2.9)}[kind]
+            ext = 2.45 if kind == "jst_xh" else 1.95 if kind == "jst_ph" else 1.5
+            if L >= W:
+                self.box(L + ext * 2 - pitch, depth, h, (x - ext + pitch / 2, y + W / 2 - depth / 2, t), "white", self._name("Housing"))
+            else:
+                self.box(depth, W + ext * 2 - pitch, h, (x + L / 2 - depth / 2, y - ext + pitch / 2, t), "white", self._name("Housing"))
+
+    def _pin(self, kind, x, y, t, body, first, pitch):
+        """One named connection; returns the z of its contact point."""
+        if kind in ("male_down", "male_up", "female_up", "female_down"):
+            side = 0.64 if pitch > 2.2 else 0.5
+            if kind == "male_down":
+                lo, hi, cz = -8.5, t + 1.2, -8.5
+            elif kind == "male_up":
+                lo, hi, cz = -1.2, t + 8.5, t + 8.5
+            elif kind == "female_up":
+                lo, hi, cz = -3.0, t + 8.5, t + 8.5
+                # the socket's opening
+                self.box(1.0, 1.0, 0.2, (x - 0.5, y - 0.5, t + 8.35), "dark", self._name("Opening"))
+            else:
+                lo, hi, cz = -8.5, t + 1.2, -8.5
+            self.box(side, side, hi - lo, (x - side / 2, y - side / 2, lo), "gold", body)
+            if first:
+                # pin 1: a square copper pad under the solder joint
+                self.box(1.7, 1.7, 0.05, (x - 0.85, y - 0.85, t), "copper", self._name("Pin1"))
+            return cz
+        if kind == "screw":
+            self.cyl(3.0, 0.6, (x, y, t + 10.0), "Z", "steel", body)
+            return t + 10.0
+        if kind in ("jst_xh", "jst_ph", "jst_sh"):
+            side = 0.64 if kind == "jst_xh" else 0.5 if kind == "jst_ph" else 0.3
+            h = {"jst_xh": 7.0, "jst_ph": 6.0, "jst_sh": 2.9}[kind]
+            self.box(side, side, h + t + 2.0 - 0.5, (x - side / 2, y - side / 2, -2.0), "tin", body)
+            return t + h - 0.5
+        # pads
+        w = min(pitch * 0.6, 1.6)
+        self.box(w, w * 1.3, 0.05, (x - w / 2, y - w * 0.65, t), "gold", body)
+        return t + 0.05
 
     def size(self):
         return [round(h - l, 2) for l, h in zip(self.lo, self.hi)]
 
+    def pinout_text(self) -> str:
+        """The pin table as plain text, grouped by connector."""
+        if not self.pinout:
+            return ""
+        out = [f"{self.name}: pinout", ""]
+        groups: dict[str, list] = {}
+        for p in self.pinout:
+            groups.setdefault(p["group"], []).append(p)
+        for g, pins in groups.items():
+            out.append(f"{g} ({pins[0]['kind'].replace('_', ' ')}, {len(pins)} pins)")
+            for p in sorted(pins, key=lambda q: q["num"]):
+                where = f"at x {p['at'][0]:.2f}, y {p['at'][1]:.2f} mm" if p.get("at") else ""
+                out.append(f"  {p['num']:>3}  {p['name']:<16} {where}".rstrip())
+            out.append("")
+        if self.pin_source:
+            out.append(f"Source: {self.pin_source}")
+        return "\n".join(out)
+
     def script(self):
-        return {"commands": self.cmds}
+        return {"commands": [{k: v for k, v in c.items() if not k.startswith("_")} for c in self.cmds]}
 
     def record(self):
         L, W, H = self.size()
         return {"id": self.id, "name": self.name, "category": self.category, "family": self.family, "desc": self.desc,
                 "source": self.source, "mount": self.mount, "tags": self.tags, "size": f"{L:g} × {W:g} × {H:g} mm",
-                "bbox": [self.lo, self.hi]}
+                "bbox": [self.lo, self.hi], "pins": len(self.pinout), "pin_source": self.pin_source}
