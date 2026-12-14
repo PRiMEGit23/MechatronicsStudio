@@ -60,6 +60,23 @@ def write_pinouts(dest: Path, index: dict, jobs) -> int:
         out.with_suffix(".pinout.txt").write_text(p.pinout_text() + "\n", encoding="utf-8")
         table[p.id] = {"name": p.name, "source": p.pin_source, "pins": p.pinout}
     (dest / "pinouts.json").write_text(json.dumps(table), encoding="utf-8")
+    write_indicators(dest, index, jobs)
+    return len(table)
+
+
+def write_indicators(dest: Path, index: dict, jobs) -> int:
+    """indicators.json: for every board, its LEDs and what drives them, its pin keys and built-in
+    LED, keyed by the names a placed board's component can have (the part's name and its file's
+    name), for the Live simulation."""
+    from .indicators import runtime_info
+    table = {}
+    for p, out, _ in jobs:
+        if p.id not in index or p.family != "boards":
+            continue
+        info = runtime_info(p)
+        table[p.name] = info
+        table.setdefault(out.stem, info)
+    (dest / "indicators.json").write_text(json.dumps(table), encoding="utf-8")
     return len(table)
 
 

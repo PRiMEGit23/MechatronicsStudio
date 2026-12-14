@@ -1350,6 +1350,8 @@ fn scene_key_for(app: &SolveApp, doc: usize, world: usize, view: u64) -> u64 {
     let mut h = std::collections::hash_map::DefaultHasher::new();
     doc.hash(&mut h);
     app.session.colored_components.hash(&mut h);
+    // The Live simulation's lit LEDs (transient body colours, not appearances).
+    app.mechatronics.ui.live.look_generation().hash(&mut h);
     world.hash(&mut h);
     view.hash(&mut h);
     h.finish()
@@ -2552,6 +2554,17 @@ pub(crate) fn body_face_rgba(app: &SolveApp, b: &solidcraft_engine::doc::ModelBo
 
 fn resolve_appearance(app: &SolveApp, doc: &solidcraft_engine::doc::Document, b: &solidcraft_engine::doc::ModelBody) -> ResolvedAppearance {
     let s = &app.session;
+    // A lit LED in the Live simulation: its colour for now, flat (no finish, no face looks).
+    if let Some([r, g, bl]) = app.mechatronics.ui.live.colour(&b.name) {
+        return ResolvedAppearance {
+            component: Some(Color32::from_rgb(r, g, bl)),
+            body: None,
+            opacity: doc.model_body_opacity(b),
+            display: app.display_opacity(&b.name),
+            face_looks: Default::default(),
+            pbr: None,
+        };
+    }
     ResolvedAppearance {
         component: solidcraft_engine::view::component_color(s, b.component).map(|[r, g, b]| Color32::from_rgb(r, g, b)),
         body: body_color(doc, b),
@@ -4168,12 +4181,13 @@ fn body_scene(
                     key
                 }
             };
-            let identity = at_display_key(identity, display);
+            let identity = crate::mech_live::mix_key(app, &b.name, at_display_key(identity, display));
+            let live_lit = app.mechatronics.ui.live.colour(&b.name).is_some();
             let copy = b
                 .placed_definition()
                 // A copy drawn finer than the others (zoomed in on) is drawn from its own plan, in
                 // its face slots: shared, they would name no motion, and a joint drag would leave it.
-                .filter(|_| repeated_copy(app, b) && refined(app, b).is_none())
+                .filter(|_| repeated_copy(app, b) && refined(app, b).is_none() && !live_lit)
                 .map(|definition| (definition, at_display_key(look_key(scene_doc, b, &appearance.faces, colored), display)));
             let slots = match copy {
                 Some((definition, look)) => {

@@ -9922,5 +9922,6 @@
   "mech.panel.studio": "Studio",
   "mech.panel.systems": "Systems",
   "mech.panel.ecad": "PCB design",
-  "mech.panel.fasteners": "Fasteners"
+  "mech.panel.fasteners": "Fasteners",
+  "mech.panel.live": "Live"
 }

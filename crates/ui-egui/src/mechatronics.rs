@@ -63,7 +63,7 @@ pub fn bridge_dir() -> Option<PathBuf> {
     Some(home()?.join("sc-eng-team").join("bridge"))
 }
 
-fn python(bundle: &Path, windowless: bool) -> PathBuf {
+pub(crate) fn python(bundle: &Path, windowless: bool) -> PathBuf {
     let own = bundle.join("python").join(if windowless { "pythonw.exe" } else { "python.exe" });
     if own.exists() {
         return own;

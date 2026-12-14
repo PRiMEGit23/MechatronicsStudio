@@ -157,6 +157,12 @@ def build_workbench_tools(project_root: Callable[[], Path]) -> list[ToolSpec]:
           "wires to the right pin (add the part's placement to the position) and write firmware pin maps.",
           obj({"part_id": S}, ["part_id"]),
           lambda part_id: parts.pinout(part_id), "library", kind="read"),
+        # ---- live simulation ----
+        T("live_check_program", "Check that a program will run in the Live simulation (the panel that powers the design's boards, "
+          "runs their firmware at real speed and lights their LEDs): an Arduino sketch (.ino/.cpp) is translated and every "
+          "construct the simulator cannot run is reported with its line; a .py file is checked for Python syntax. Returns ok, "
+          "or the line and the reason.",
+          obj({"path": S}, ["path"]), _live_check, "firmware", kind="read"),
         # ---- fasteners ----
         T("fasteners_search", "Search the Fasteners section (kept apart from the parts library): screws and bolts (ISO 4762, "
           "7380, 10642, 4017, pan/Torx ISO 7045/14583, self-tapping DIN 7981, screws for plastics, thumb screws, eye bolts, "
@@ -340,6 +346,28 @@ def build_workbench_tools(project_root: Callable[[], Path]) -> list[ToolSpec]:
         T("colcon_build", "Build a ROS 2 workspace with colcon.", obj({"workspace": S, "packages": {"type": "array", "items": S}}, ["workspace"]),
           lambda workspace, packages=None: ros2.colcon_build(P(workspace), packages), "ros2", needs_approval=True),
     ]
+
+
+def _live_check(path):
+    from .live.arduino import SketchError, transpile
+    f = Path(path).expanduser()
+    if not f.is_file():
+        return {"ok": False, "error": f"{f} is not a file"}
+    src = f.read_text(encoding="utf-8", errors="replace")
+    if f.suffix.lower() == ".py":
+        try:
+            compile(src, str(f), "exec")
+        except SyntaxError as e:
+            return {"ok": False, "line": e.lineno, "error": e.msg}
+        return {"ok": True, "runtime": "MicroPython / CircuitPython on a microcontroller, RPi.GPIO / gpiozero on an SBC"}
+    try:
+        py, _ = transpile(src)
+        compile(py, str(f), "exec")
+    except SketchError as e:
+        return {"ok": False, "line": e.line, "error": e.text}
+    except SyntaxError as e:
+        return {"ok": False, "error": f"a line the simulator does not understand: {e.msg}"}
+    return {"ok": True, "runtime": "arduino"}
 
 
 def _prep_report(m, q):

@@ -34,10 +34,11 @@ pub enum Panel {
     Systems,
     Ecad,
     Fasteners,
+    Live,
 }
 
 impl Panel {
-    pub const ALL: [Panel; 13] = [
+    pub const ALL: [Panel; 14] = [
         Panel::Wiring,
         Panel::Simulate,
         Panel::Electronics,
@@ -51,6 +52,7 @@ impl Panel {
         Panel::Systems,
         Panel::Ecad,
         Panel::Fasteners,
+        Panel::Live,
     ];
     pub fn index(self) -> usize {
         self as usize
@@ -71,6 +73,7 @@ impl Panel {
             Panel::Systems => "mech-systems",
             Panel::Ecad => "mech-ecad",
             Panel::Fasteners => "mech-fasteners",
+            Panel::Live => "mech-live",
         }
     }
     pub fn kind(self) -> &'static str {
@@ -88,6 +91,7 @@ impl Panel {
             Panel::Systems => "mechatronics.systems",
             Panel::Ecad => "mechatronics.ecad",
             Panel::Fasteners => "mechatronics.fasteners",
+            Panel::Live => "mechatronics.live",
         }
     }
     /// The engine's name for the panel (its `panels/<name>.tsv` and its events' `panel`).
@@ -106,6 +110,7 @@ impl Panel {
             Panel::Systems => "systems",
             Panel::Ecad => "ecad",
             Panel::Fasteners => "fasteners",
+            Panel::Live => "live",
         }
     }
     pub fn title_key(self) -> &'static str {
@@ -123,6 +128,7 @@ impl Panel {
             Panel::Systems => "mech.panel.systems",
             Panel::Ecad => "mech.panel.ecad",
             Panel::Fasteners => "mech.panel.fasteners",
+            Panel::Live => "mech.panel.live",
         }
     }
     pub fn icon(self) -> &'static str {
@@ -140,6 +146,7 @@ impl Panel {
             Panel::Systems => "iso_analysis",
             Panel::Ecad => "dots",
             Panel::Fasteners => "params",
+            Panel::Live => "iso_analysis",
         }
     }
     /// Project keeps to the left with the Browser; the working panels open on the right.
@@ -161,6 +168,7 @@ impl Panel {
             "mech.systems" => Panel::Systems,
             "mech.ecad" => Panel::Ecad,
             "mech.fasteners" => Panel::Fasteners,
+            "mech.live" => Panel::Live,
             _ => return None,
         })
     }
@@ -180,6 +188,7 @@ impl Panel {
             Panel::Systems => "mech.systems",
             Panel::Ecad => "mech.ecad",
             Panel::Fasteners => "mech.fasteners",
+            Panel::Live => "mech.live",
         }
     }
 }
@@ -228,8 +237,8 @@ impl Data {
 /// What the panels keep between frames.
 #[derive(Default)]
 pub struct UiState {
-    open: [bool; 13],
-    data: [Data; 13],
+    open: [bool; 14],
+    data: [Data; 14],
     /// The department the rail shows as current.
     pub department: Option<crate::mech_rail::Department>,
     /// A project start on the start page asked for this department once the design is up.
@@ -246,12 +255,14 @@ pub struct UiState {
     pub ecad: crate::mech_ecad::State,
     /// The Fasteners panel's own state.
     pub fasteners: crate::mech_fasteners::State,
+    /// The Live simulation: powered boards, running programs, lit LEDs.
+    pub live: crate::mech_live::State,
     /// Text being typed into a field, by panel and path, until it is sent.
     edits: BTreeMap<(usize, String), String>,
     /// Each table's picked row.
     picked: BTreeMap<(usize, String), String>,
     /// The tab shown in panels that have tabs.
-    tabs: [usize; 13],
+    tabs: [usize; 14],
     counter: u64,
     checked: Option<web_time::Instant>,
 }
@@ -550,7 +561,7 @@ pub(crate) fn tabs(app: &mut SolveApp, ui: &mut egui::Ui, panel: Panel, names: &
 
 /// Draw one panel's contents (the shared panel host owns its title and frame).
 pub fn draw(app: &mut SolveApp, ui: &mut egui::Ui, panel: Panel) {
-    if !matches!(panel, Panel::Motion | Panel::Make | Panel::Studio | Panel::Systems | Panel::Ecad | Panel::Fasteners) && crate::mechatronics::bundle_dir().is_none() {
+    if !matches!(panel, Panel::Motion | Panel::Make | Panel::Studio | Panel::Systems | Panel::Ecad | Panel::Fasteners | Panel::Live) && crate::mechatronics::bundle_dir().is_none() {
         ui_kit::text(ui, "The engineering engine is not installed with this build.", ui_kit::Text::Report("mech-missing", true));
         return;
     }
@@ -570,6 +581,7 @@ pub fn draw(app: &mut SolveApp, ui: &mut egui::Ui, panel: Panel) {
         Panel::Systems => crate::mech_systems::draw(app, ui),
         Panel::Ecad => crate::mech_ecad::draw(app, ui),
             Panel::Fasteners => crate::mech_fasteners::draw(app, ui),
+            Panel::Live => crate::mech_live::draw(app, ui),
     }
 }
 

@@ -29,6 +29,9 @@ COLORS = {
     "led_white": ("#f4f7ff", None), "led_orange": ("#ff8a1f", None), "led_clear": ("#dfe8ee", None),
     "cap_blue": ("#1f3f8f", None), "cap_black": ("#1a1a1a", None), "cap_orange": ("#d9822b", None),
     "res": ("#d2b48c", None), "res_blue": ("#5b8bd1", None), "ceramic": ("#c9a16e", None), "lipo": ("#3c4a5a", None),
+    "led_off_red": ("#e8cdc8", None), "led_off_green": ("#d3e6d0", None), "led_off_blue": ("#ccd6ee", None),
+    "led_off_yellow": ("#ece4c2", None), "led_off_white": ("#ebebe6", None), "led_off_orange": ("#efd8c4", None),
+    "led_off_amber": ("#eedcbf", None), "led_off_rgb": ("#e4e4e0", None),
     "cell_blue": ("#2b5fb8", None), "cell_green": ("#3d8a3d", None), "cell_red": ("#b02a2a", None),
 }
 
@@ -465,4 +468,5 @@ class Part:
         L, W, H = self.size()
         return {"id": self.id, "name": self.name, "category": self.category, "family": self.family, "desc": self.desc,
                 "source": self.source, "mount": self.mount, "tags": self.tags, "size": f"{L:g} × {W:g} × {H:g} mm",
-                "bbox": [self.lo, self.hi], "pins": len(self.pinout), "pin_source": self.pin_source}
+                "bbox": [self.lo, self.hi], "pins": len(self.pinout), "pin_source": self.pin_source,
+                "leds": len(getattr(self, "leds", []))}

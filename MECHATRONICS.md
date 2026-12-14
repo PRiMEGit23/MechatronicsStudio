@@ -3,11 +3,16 @@
 Mechatronics Studio is a CAD program for mechatronics, built from SolidCraft's source code
 (MIT OR Apache-2.0). It has its own look (the Graphite workshop theme: charcoal and amber, the
 Archivo typeface, recoloured icons) and a department rail down the left edge: Design, Parts,
-Fasteners, Wiring, Circuits, Firmware, Simulate, Motion, Make, Calculate and Project, then the AI team and
+Fasteners, Wiring, Circuits, Firmware, Simulate, Live, Motion, Make, Calculate and Project, then the AI team and
 Settings. Besides SolidCraft's part, assembly and drawing modelling, it has:
 
-- **Parts library**: about 2,800 parametric parts, shipped as STEP files with pictures in the
-  Parts Library: controller boards, single-board computers, sensors, cameras, LiDARs, displays,
+- **Parts library**: about 2,900 parametric parts, shipped as STEP files with pictures in the
+  Parts Library: controller boards, about 100 single-board computers (Raspberry Pi 2 to 5, Zero and
+  Compute Modules with their IO boards; Orange Pi 3B to 6 Plus, Zero 3, Zero 2W, RV2; Radxa ROCK 3C to
+  5T, ZERO 3W/3E, X4, Dragon Q6A; Banana Pi; Libre Computer; ODROID N2+, C4, M1S, M2, H4, XU4; Khadas;
+  ASUS Tinker; BeagleBone, BeaglePlay, BeagleY-AI, BeagleV; Jetson Nano, Xavier NX, Orin Nano, AGX
+  Orin; Pine64; StarFive, Milk-V, Sipeed, Luckfox; LattePanda, UP; Arduino UNO Q; Particle Tachyon;
+  Coral; NanoPi …), sensors, cameras, LiDARs, displays,
   drivers, power, connectors, switches, relays; springs, magnets, aluminium extrusion and its brackets;
   machine elements (about 800): bevel, worm and internal gears, V-belt and round-belt pulleys, DIN 6885
   keys, D-shafts, cam followers, grooved bearings and V-slot wheels, drawer slides; needle, one-way,
@@ -38,6 +43,17 @@ Settings. Besides SolidCraft's part, assembly and drawing modelling, it has:
   threaded rod. Each size shows its holes (ISO 273 clearance, tap drill, insert hole and depth,
   rivet-nut hole, circlip groove, pin fits, 8.8 torque), cuts them, and counts the design's
   fasteners. The AI team uses fasteners_search, fasteners_info and fasteners_get.
+- **Live**: power the design and watch its boards work. Every library board carries its indicator
+  LEDs as named bodies (869 LEDs on 209 boards) and what lights each one: power LEDs light with power;
+  the built-in LED follows its pin; TX/RX flicker with serial traffic; an SBC's activity LED flickers
+  as it boots and runs and its heartbeat LED beats; Ethernet jack LEDs show link and traffic; a
+  charger's LEDs show charging and full; a GPS module's LED blinks once a second with a fix; a modem's
+  network LED blinks; LED matrices (micro:bit, UNO Q, MAX7219) animate. Controllers and SBCs run their
+  program at real speed (an Arduino sketch translated to Python; MicroPython, CircuitPython; RPi.GPIO
+  and gpiozero on SBCs; a blink demo when none is set), with a serial monitor, inputs set by hand,
+  servos' angles, and connections between boards' pins, so a relay's IN LED follows the Arduino pin
+  wired to it and a sensor module's output reaches the controller's input. LEDs are lit by a
+  transient colour; the design is never changed.
 - **Wiring**: wire list, connectors, routing in 3D, coloured wires, electrical checks, cut list,
   BOM and connection diagram.
 - **Circuits**: KiCad boards (outline, rules check, Gerbers, fit in the model) and a circuit

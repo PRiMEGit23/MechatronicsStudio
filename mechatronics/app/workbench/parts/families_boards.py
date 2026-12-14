@@ -16,6 +16,14 @@ def _board(name, cat, L, W, color="pcb", t=1.6, holes=(), hole_d=3.2, source="ty
     return p
 
 
+def relay_slot(ch, L, W, i):
+    """Where relay i of a ch-channel module sits (its lower-left corner): under its screw terminal."""
+    per_row = ch if ch <= 8 else 8
+    x = 6.0 + (i % per_row) * (L - 12) / max(per_row, 1)
+    y_top = (W - 4.0 if i < 8 else W - 34.0) - 4.0
+    return x - 1.0, max(2.0, y_top - 19.0)
+
+
 def boards():
     out = []
     # ---------------------------------------------------------------------------------- Arduino
@@ -128,6 +136,7 @@ def boards():
         p.box(6.5, 7.5, 3.0, (22.0, -1.0, 1.4), "metal")                  # micro HDMI
         p.box(6.5, 7.5, 3.0, (35.5, -1.0, 1.4), "metal")
         p.box(14, 14, 1.2, (25, 25, 1.4), "metal")                        # SoC
+        p._jacks = [("rj45", "R", 38.0, 1.4 + 13.5)]
         out.append(p)
     for name in ("Raspberry Pi Zero 2 W", "Raspberry Pi Zero W"):
         p = _board(name, "Single-board computers", 65.0, 30.0, "pcb", t=1.4, holes=[(3.5, 3.5), (61.5, 3.5), (3.5, 26.5), (61.5, 26.5)],
@@ -292,11 +301,9 @@ def modules():
         out.append(p)
     for ch, L, W in ((1, 50.0, 26.0), (2, 50.0, 38.0), (4, 75.0, 55.0), (8, 138.0, 56.0), (16, 180.0, 85.0)):
         p = mod(f"Relay module {ch} channel", "Power and switching", L, W, "pcb_blue", corners(L, W, 3), 3.0, "5 V relay board.", "relay")
-        per_row = ch if ch <= 8 else 8
-        rows = 1 if ch <= 8 else 2
-        p.box(19.0, 15.5, 15.3, (L / 2 - 9.5 if ch == 1 else 5, 6, 1.6), "blue", "Relay")
-        if ch > 1:
-            p.pattern("Relay", per_row, (1, 0, 0), (L - 24) / max(per_row - 1, 1), rows, (0, 1, 0), 30)
+        for i in range(ch):
+            x0, y0 = relay_slot(ch, L, W, i)
+            p.box(15.5, 19.0, 15.3, (x0, y0, 1.6), "blue", f"Relay K{i + 1}")
         out.append(p)
     p = Part("Relay SRD-05VDC-SL-C", "Power and switching", "relays", "Sugar-cube relay, 5 pins.", "datasheet", "PCB", "relay songle")
     p.box(19.0, 15.5, 15.3, (-9.5, -7.75, 0), "blue")

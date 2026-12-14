@@ -1127,3 +1127,84 @@ def apply(p) -> bool:
     fn(p)
     p.pin_source = source
     return True
+
+
+# the Arduino UNO Q keeps the UNO R3 shield headers
+SPECS["Arduino UNO Q"] = (SPECS["Arduino Uno R3"][0], "maker pinout (UNO shield headers)")
+
+
+# ---------------------------------------------------------------------------------------- more SBCs' headers
+def _gen(n, power=None, prefix="GPIO (pin"):
+    """n pin names: the power/ground pins given by number, the rest "GPIO (pin k)"."""
+    power = power or {}
+    return [power.get(i, f"{prefix} {i})") for i in range(1, n + 1)]
+
+
+for _n in ("BeagleV-Fire", "BeagleV-Ahead", "BeagleBone Green Gateway", "BeagleBone AI-64"):
+    SPECS[_n] = (SPECS["BeagleBone Black"][0], "BeagleBone cape headers P8/P9 (names from the BeagleBone Black; check the board's table)")
+
+
+@spec("Raspberry Pi Compute Module 5", "Raspberry Pi Compute Module 4", source="maker drawing: two 100-pin Hirose DF40 connectors underneath")
+def _cm(p):
+    # the board-to-board connectors on the underside, 0.4 mm pitch, two rows of 50 each
+    for g, y in (("J1", 6.0), ("J2", 34.0)):
+        names = [("GND" if i % 10 in (0, 9) else f"{g}-{i}") for i in range(1, 101)]
+        p.header(g, names, (17.0, y - 0.6), (0.4, 0.0), "smd_pad", 0.0, row2=("zigzag", (17.0, y + 0.6)))
+
+
+@spec("Radxa ROCK Pi S", source="typical (two 26-pin headers)")
+def _rockpis(p):
+    pi_header(p, 3.0, 35.0 - P, 35.0, names=_gen(26, {1: "3V3", 2: "5V", 4: "5V", 6: "GND", 9: "GND", 14: "GND", 17: "3V3", 20: "GND", 25: "GND"}), g="H1")
+
+
+@spec("ODROID-H4", "ASUS Tinker Board 3N", "Khadas Edge2", "LattePanda Sigma", source="typical (expansion header; check the maker's table)")
+def _exp24(p):
+    L, W = _wh(p)
+    pi_header(p, 8.0, W - 4.0 - P, W - 4.0, names=_gen(24, {1: "5V", 2: "GND", 23: "3V3", 24: "GND"}), g="EXP")
+
+
+@spec("BeaglePlay", source="maker pinout (mikroBUS)")
+def _beagleplay(p):
+    row(p, "MB-L", ["AN", "RST", "CS", "SCK", "MISO", "MOSI", "3V3", "GND"], 20.0, 70.0, P, 0.0, "female_up")
+    row(p, "MB-R", ["PWM", "INT", "RX", "TX", "SCL", "SDA", "5V", "GND"], 20.0, 70.0 - 22.86, P, 0.0, "female_up")
+
+
+@spec("PocketBeagle 2", source="maker pinout layout (P1/P2 2 × 18); names by number")
+def _pocket(p):
+    pi_header(p, 6.0, 2.0, 2.0 + P, names=_gen(36, {1: "VIN", 2: "GND", 14: "3V3", 15: "GND", 22: "GND", 24: "VOUT"}, "P1 (pin"), g="P1")
+    pi_header(p, 6.0, 33.0 - P, 33.0, names=_gen(36, {15: "GND", 21: "GND", 23: "3V3"}, "P2 (pin"), g="P2")
+
+
+@spec("NVIDIA Jetson AGX Orin Developer Kit", source="maker pinout, header position from the enclosure")
+def _agx(p):
+    pi_header(p, 30.0, 110.0 - 6.0 - P, 110.0 - 6.0, names=JETSON40)
+
+
+@spec("Milk-V Duo", "Luckfox Pico Max", source="Pico-footprint pinout; names by number, check the maker's table")
+def _picolike(p):
+    a = _gen(20, {3: "GND", 8: "GND", 13: "GND", 18: "GND"}, "GP (pin")
+    b = _gen(20, {3: "GND", 8: "GND", 13: "GND", 18: "GND", 16: "3V3_OUT", 19: "VSYS", 20: "VBUS"}, "GP (pin")
+    x0 = (51.0 - 19 * P) / 2
+    row(p, "J1", a, x0, 1.61, P, 0.0, "castellated")
+    p.header("J2", b, (x0 + 19 * P, 19.39), (-P, 0.0), "castellated", _t(p), numbers=list(range(21, 41)))
+
+
+@spec("Milk-V Duo S", "FriendlyElec NanoPi NEO3", source="typical (26-pin header; check the maker's table)")
+def _h26(p):
+    L, W = _wh(p)
+    pi_header(p, 4.0, W - 3.5 - P, W - 3.5, names=_gen(26, {1: "3V3", 2: "5V", 4: "5V", 6: "GND", 9: "GND", 14: "GND", 17: "3V3", 20: "GND", 25: "GND"}))
+
+
+@spec("LattePanda 3 Delta", source="typical (Arduino Leonardo co-processor header, 2 × 25)")
+def _lpdelta(p):
+    pi_header(p, 12.0, 78.0 - 4.0 - P, 78.0 - 4.0, names=[("GND" if i in (1, 2, 49, 50) else f"D{i - 3}" if i < 30 else f"A{i - 30}" if i < 42 else f"GPIO (pin {i})") for i in range(1, 51)])
+
+
+@spec("LattePanda IOTA", source="typical (RP2040 GPIO header)")
+def _lpiota(p):
+    pi_header(p, 10.0, 70.0 - 4.0 - P, 70.0 - 4.0, names=[{1: "3V3", 2: "5V", 3: "GND", 4: "GND"}.get(i, f"GP{i - 5}") for i in range(1, 31)])
+
+
+@spec("FriendlyElec NanoPi R6S", source="maker pinout (debug UART)")
+def _r6s(p):
+    row(p, "DBG", ["GND", "TX", "RX"], 70.0, 4.0, P, 0.0, "male_up")

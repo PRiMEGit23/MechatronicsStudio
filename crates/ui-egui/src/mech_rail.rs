@@ -25,6 +25,7 @@ pub enum Department {
     Pcb,
     Firmware,
     Simulate,
+    Live,
     Prep,
     Systems,
     Motion,
@@ -34,7 +35,7 @@ pub enum Department {
 }
 
 impl Department {
-    pub const ALL: [Department; 15] = [
+    pub const ALL: [Department; 16] = [
         Department::Design,
         Department::Studio,
         Department::Parts,
@@ -44,6 +45,7 @@ impl Department {
         Department::Pcb,
         Department::Firmware,
         Department::Simulate,
+        Department::Live,
         Department::Prep,
         Department::Systems,
         Department::Motion,
@@ -62,6 +64,7 @@ impl Department {
             Department::Pcb => "PCB",
             Department::Firmware => "Firmware",
             Department::Simulate => "Simulate",
+            Department::Live => "Live",
             Department::Prep => "Sim prep",
             Department::Systems => "Systems",
             Department::Motion => "Motion",
@@ -81,6 +84,7 @@ impl Department {
             Department::Pcb => "PCB design: schematic, board layout, 3D co-design, parts and BOM",
             Department::Firmware => "Firmware: build, upload and monitor boards",
             Department::Simulate => "Simulate: stress, deflection and safety factor",
+            Department::Live => "Live: power the boards, run their firmware, see their LEDs work",
             Department::Systems => "Systems: rules and templates, tubing and piping, composites, big assemblies and DMU",
             Department::Prep => "Sim prep: meshing, mesh quality, connections, load cases, solver decks and morphing",
             Department::Motion => "Motion: joints, robot arms, kinematics and URDF export",
@@ -97,6 +101,7 @@ impl Department {
             Department::Pcb => Some(Panel::Ecad),
             Department::Fasteners => Some(Panel::Fasteners),
             Department::Simulate => Some(Panel::Simulate),
+            Department::Live => Some(Panel::Live),
             Department::Prep => Some(Panel::Prep),
             Department::Systems => Some(Panel::Systems),
             Department::Motion => Some(Panel::Motion),
@@ -323,6 +328,16 @@ fn icon(p: &egui::Painter, d: Department, c: Pos2, s: Stroke) {
             poly(p, c, &[(-4.0, -7.0), (-10.0, 0.0), (-4.0, 7.0)], false, s);
             poly(p, c, &[(4.0, -7.0), (10.0, 0.0), (4.0, 7.0)], false, s);
             poly(p, c, &[(2.0, -9.0), (-2.0, 9.0)], false, s);
+        }
+        Department::Live => {
+            // A lit LED: dome, legs and rays.
+            p.circle_stroke(c + vec2(0.0, -2.0), 5.0, s);
+            poly(p, c, &[(-5.0, -2.0), (-5.0, 4.0), (5.0, 4.0), (5.0, -2.0)], false, s);
+            poly(p, c, &[(-2.5, 4.0), (-2.5, 10.0)], false, s);
+            poly(p, c, &[(2.5, 4.0), (2.5, 8.0)], false, s);
+            poly(p, c, &[(-9.5, -8.0), (-7.0, -6.0)], false, s);
+            poly(p, c, &[(9.5, -8.0), (7.0, -6.0)], false, s);
+            poly(p, c, &[(0.0, -11.5), (0.0, -9.0)], false, s);
         }
         Department::Simulate => {
             // A loaded cantilever and its stress curve.

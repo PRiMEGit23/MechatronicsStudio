@@ -21,10 +21,10 @@ import tempfile
 from functools import lru_cache
 from pathlib import Path
 
-from . import (families_boards, families_components, families_electronics, families_hardware, families_mechanical, families_motion, families_robotics,
+from . import (families_boards, families_components, families_electronics, families_hardware, families_mechanical, families_motion, families_robotics, families_sbc,
                families_transmission)
 
-LIB_VERSION = 3
+LIB_VERSION = 4
 
 
 def library_dir() -> Path:
@@ -35,7 +35,7 @@ def library_dir() -> Path:
 
 @lru_cache(maxsize=1)
 def _parts():
-    builders = [families_boards.boards, families_boards.modules, families_motion.steppers, families_motion.servos,
+    builders = [families_boards.boards, families_boards.modules, families_sbc.sbcs, families_motion.steppers, families_motion.servos,
                 families_motion.dc_motors, families_motion.fans, families_motion.bearings, families_motion.batteries,
                 families_components.headers, families_components.passives, families_components.leds,
                 families_components.packages, families_components.switches,
@@ -60,8 +60,10 @@ def _parts():
             p.id = pid
             parts[pid] = p
     from .pinouts import apply
+    from . import indicators
     for p in parts.values():
         apply(p)
+        indicators.apply(p)
     return parts
 
 

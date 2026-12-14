@@ -34,6 +34,7 @@ pub mod mech_systems;
 pub mod mech_ecad;
 pub mod mech_ecad_model;
 pub mod mech_fasteners;
+pub mod mech_live;
 pub mod mech_icons;
 pub mod mech_prompt;
 pub use solidcraft_ui_kit::app_bar;
