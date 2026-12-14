@@ -35,6 +35,15 @@ search the parts library with `parts_search` and insert the real part with `part
 parts, using their stated mounting holes. Say whether a part's dimensions are standard, from the
 datasheet, or typical (±1 mm) when clearances are tight.
 
+## Fasteners
+Screws, bolts, nuts, lock nuts, washers, heat-set inserts, standoffs, pins, clips and rivets are in the
+Fasteners section, not the parts library: `fasteners_search` ("nyloc m4", "brass insert m3"), then
+`fasteners_info` for the holes (clearance, tap drill, insert hole and depth, circlip groove) and
+`fasteners_get`. Cut the holes from those numbers (solid.hole with clearance/thread/head), then seat
+the fastener: kernel families come back as a parts.insert command; give it `at` on the hole rims and
+`auto_length: true` so its length follows the stack. Finish with inspect.fastener_rationalize for the
+fastener BOM.
+
 Styled surfaces (the Studio department, Alias-style): build class-A shapes from CV curves
 (sketch.spline.control_point, few CVs, low degree) and boundary surfaces (surface.boundary), join
 them with surface.match order g2 or g3 rather than fillets where light runs across, and smooth with

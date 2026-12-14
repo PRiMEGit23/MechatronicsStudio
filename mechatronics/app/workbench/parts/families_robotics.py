@@ -37,12 +37,13 @@ def wheels():
             p = Part(f"Mecanum wheel Ø{d} ({hand})", CAT, "Wheels", f"Mecanum wheel Ø{d} mm, {hand}-hand rollers at 45°.", "typical", "hub bore 6 mm",
                      "wheel mecanum omnidirectional holonomic", pid=f"mecanum-{d}-{hand}")
             w = d * 0.42
-            p.ring(d * 0.72, 6, w, (0, 0, 0), "grey", "Hub")
-            ln, sgn = w * 1.25, 1 if hand == "left" else -1
+            p.ring(d * 0.56, 6, w, (0, 0, 0), "grey", "Hub")
+            # rollers at 45°, sized so they stay inside the wheel's Ø d and width w (real rollers are barrels)
+            ln, sgn = w * 1.0, 1 if hand == "left" else -1
             ax = (0.7071 * sgn, 0.0, 0.7071)
-            cx, cy, cz = 0.0, d * 0.41, w / 2
+            cx, cy, cz = 0.0, d * 0.36, w / 2
             r = p._name("Roller")
-            p.cmds.append({"command": "solid.cylinder", "params": {"diameter": round(d * 0.17, 3), "height": round(ln, 3),
+            p.cmds.append({"command": "solid.cylinder", "params": {"diameter": round(d * 0.18, 3), "height": round(ln, 3),
                                                                    "base": [round(cx - ax[0] * ln / 2, 3), cy, round(cz - ax[2] * ln / 2, 3)],
                                                                    "axis": [ax[0], ax[1], ax[2]], "body_name": r, "operation": "new"}})
             p._grow((-d / 2, -d / 2, 0), (d / 2, d / 2, w))

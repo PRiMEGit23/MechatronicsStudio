@@ -9921,5 +9921,6 @@
   "mech.panel.prep": "Sim prep",
   "mech.panel.studio": "Studio",
   "mech.panel.systems": "Systems",
-  "mech.panel.ecad": "PCB design"
+  "mech.panel.ecad": "PCB design",
+  "mech.panel.fasteners": "Fasteners"
 }

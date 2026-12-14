@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 from typing import Callable
 
-from . import calcs, circuits, generators, harness, parts, preproc, cfd, cost, fea, firmware, kicad, materials, quality, report, ros2, spice
+from . import calcs, circuits, fasteners, generators, harness, parts, preproc, cfd, cost, fea, firmware, kicad, materials, quality, report, ros2, spice
 from .common import ToolSpec, clip, obj, resolve_in
 
 HERE = Path(__file__).resolve().parent
@@ -128,10 +128,10 @@ def build_workbench_tools(project_root: Callable[[], Path]) -> list[ToolSpec]:
           obj({"name": S, "inputs": {"type": "object"}}, ["name"]),
           lambda name, inputs=None: calcs.run(name, inputs or {}), "calc", kind="other"),
         # ---- parts library ----
-        T("parts_search", "Search the parts library (2,400+ built-in parametric parts: Arduino, ESP32, "
+        T("parts_search", "Search the parts library (2,000+ built-in parametric parts: Arduino, ESP32, "
           "Raspberry Pi and Pico boards, sensors, cameras, LiDARs, displays, motor drivers, power modules, NEMA steppers, servos, "
-          "DC/BLDC motors, planetary gearboxes, encoders, fans, bearings, standoffs, batteries, connectors, switches, relays; ISO "
-          "screws, nuts, washers, inserts, pins, springs, magnets, aluminium extrusion and brackets; gears, racks, GT2/HTD pulleys and "
+          "DC/BLDC motors, planetary gearboxes, encoders, fans, bearings, batteries, connectors, switches, relays; springs, "
+          "magnets, aluminium extrusion and brackets; gears, racks, GT2/HTD pulleys and "
           "belts, couplings, lead and ball screws, linear rails and carriages, shaft supports, pillow blocks; wheels (omni, mecanum), "
           "casters, servo horns and brackets, grippers, pneumatic cylinders, valves and fittings, linear actuators, solenoids; plus "
           "KiCad's 3D models "
@@ -150,6 +150,24 @@ def build_workbench_tools(project_root: Callable[[], Path]) -> list[ToolSpec]:
           "wires to the right pin (add the part's placement to the position) and write firmware pin maps.",
           obj({"part_id": S}, ["part_id"]),
           lambda part_id: parts.pinout(part_id), "library", kind="read"),
+        # ---- fasteners ----
+        T("fasteners_search", "Search the Fasteners section (kept apart from the parts library): screws and bolts (ISO 4762, "
+          "7380, 10642, 4017, pan/Torx ISO 7045/14583, self-tapping DIN 7981, screws for plastics, thumb screws, eye bolts, "
+          "set and shoulder screws, inch), nuts (ISO 4032, nyloc DIN 985/ISO 7040, flange DIN 6923, thin, wing, square, "
+          "acorn, coupling, thumb, T-nuts for 2020/3030/4040 extrusion), washers (plain, large, spring, serrated, "
+          "wedge-lock, nylon), inserts (heat-set brass, rivet nuts, wire thread inserts), standoffs (brass, nylon), pins and "
+          "clips (dowel, spring pin, circlips DIN 471/472, E-clips, cotter pins), blind rivets, threaded rod. Words can "
+          "include a size (\"nyloc m4\", \"brass insert m3\"). Returns family keys, sizes and lengths.",
+          obj({"query": S, "category": S}), lambda query="", category="": fasteners.search(query, category), "library", kind="read"),
+        T("fasteners_info", "A fastener's dimensions and the holes for it: clearance (ISO 273 fine/medium/coarse), tap drill, "
+          "heat-set insert hole and depth, rivet-nut sheet hole, circlip groove, pin fits, tightening torque for 8.8.",
+          obj({"family": S, "size": S}, ["family", "size"]), lambda family, size: fasteners.info(family, size), "library", kind="read"),
+        T("fasteners_get", "How to put a fastener in the design. Kernel families (cap/button/countersunk screws, hex bolts and "
+          "nuts, washers, set and shoulder screws, dowels) return a parts.insert command: add `at` (points on hole rims) and it "
+          "seats itself with a joint and picks its length from the hole stack. Other families return a STEP path for "
+          "file.insert_step (seating plane z = 0, +Z toward the head).",
+          obj({"family": S, "size": S, "length": {"type": "number"}}, ["family", "size"]),
+          lambda family, size, length=None: fasteners.get(family, size, length), "parts", kind="read"),
         # ---- mechanism generators ----
         T("mechanism_list", "List the mechanism generators (gear_pair, belt_drive, spring, cam, four_bar, rack_pinion) and their "
           "inputs with defaults (mm, N, degrees).", obj({}),

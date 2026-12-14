@@ -63,6 +63,24 @@ def write_pinouts(dest: Path, index: dict, jobs) -> int:
     return len(table)
 
 
+def prune(dest: Path, keep: set, suffixes: tuple) -> int:
+    """Delete files a previous build left that the library no longer has (a part moved to the
+    Fasteners section, renamed or dropped), and the folders that leaves empty."""
+    gone = 0
+    for f in dest.rglob("*"):
+        if f.is_file() and f.name.endswith(suffixes):
+            stem = f.with_name(f.name[: -len(".pinout.txt")] + ".step") if f.name.endswith(".pinout.txt") else f
+            if stem.resolve() not in keep:
+                f.unlink()
+                gone += 1
+    for d in sorted((d for d in dest.rglob("*") if d.is_dir()), key=lambda d: len(d.parts), reverse=True):
+        if not any(d.iterdir()):
+            d.rmdir()
+    if gone:
+        print(f"  removed {gone} files of parts no longer in the library")
+    return gone
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("dest")
@@ -102,6 +120,7 @@ def main() -> int:
     for pid in [pid for pid, rel in index.items() if not (dest / rel).exists()]:
         index.pop(pid)
     (dest / "index.json").write_text(json.dumps(index, indent=0))
+    prune(dest, {(dest / rel).resolve() for rel in index.values()}, (".step", ".pinout.txt"))
     write_pinouts(dest, index, jobs)
     (dest / "hashes.json").write_text(json.dumps({p.id: script_hash(p) for p, _, _ in jobs if p.id in index}, indent=0))
     print(f"  {len(index)} parts in {dest} ({len(failed)} failed)")

@@ -30,7 +30,7 @@ BrandingText "${APPNAME} ${VERSION}"
 !define MUI_UNICON "${STAGE}\studio.ico"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\solidcraft.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "Start ${APPNAME}"
-!define MUI_WELCOMEPAGE_TEXT "This installs ${APPNAME} ${VERSION} for your Windows account: CAD for mechatronics with its departments built in: design, a 2,400-part library, wiring harnesses, circuits and PCBs, firmware, stress analysis, motion and URDF export, 3D printing and machining checks, mechanism generators, and an AI engineering team.$\r$\n$\r$\nCalculiX, Gmsh, KiCad, PlatformIO, ngspice and your local model server are separate free programs; each department says when one it needs is missing."
+!define MUI_WELCOMEPAGE_TEXT "This installs ${APPNAME} ${VERSION} for your Windows account: CAD for mechatronics with its departments built in: design, a 2,000-part library and a fasteners catalogue (screws, lock nuts, brass inserts, standoffs, clips, rivets), wiring harnesses, circuits and PCBs, firmware, stress analysis, motion and URDF export, 3D printing and machining checks, mechanism generators, and an AI engineering team.$\r$\n$\r$\nCalculiX, Gmsh, KiCad, PlatformIO, ngspice and your local model server are separate free programs; each department says when one it needs is missing."
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_LICENSE "${STAGE}\LICENSE.txt"
 !insertmacro MUI_PAGE_COMPONENTS
@@ -52,6 +52,7 @@ Section "${APPNAME}" SecMain
   RMDir /r "$INSTDIR\python"
   RMDir /r "$INSTDIR\mechatronics\app"
   RMDir /r "$INSTDIR\mechatronics\library"
+  RMDir /r "$INSTDIR\mechatronics\fasteners"
   SetOutPath "$INSTDIR"
   File /r "${STAGE}\*.*"
   CreateShortCut "$SMPROGRAMS\${APPNAME}.lnk" "$INSTDIR\solidcraft.exe" "" "$INSTDIR\studio.ico" 0
@@ -81,7 +82,7 @@ Section /o "Open .solidcraft designs with ${APPNAME}" SecAssoc
 SectionEnd
 
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
-  !insertmacro MUI_DESCRIPTION_TEXT ${SecMain} "The program, its engineering engine and the parts library."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecMain} "The program, its engineering engine, the parts library and the fasteners."
   !insertmacro MUI_DESCRIPTION_TEXT ${SecDesktop} "A shortcut on the desktop."
   !insertmacro MUI_DESCRIPTION_TEXT ${SecAssoc} "Double-clicking a .solidcraft design opens it here (leave off if SolidCraft itself should open them)."
 !insertmacro MUI_FUNCTION_DESCRIPTION_END

@@ -19,6 +19,7 @@ pub enum Department {
     Design,
     Studio,
     Parts,
+    Fasteners,
     Wiring,
     Electronics,
     Pcb,
@@ -33,10 +34,11 @@ pub enum Department {
 }
 
 impl Department {
-    pub const ALL: [Department; 14] = [
+    pub const ALL: [Department; 15] = [
         Department::Design,
         Department::Studio,
         Department::Parts,
+        Department::Fasteners,
         Department::Wiring,
         Department::Electronics,
         Department::Pcb,
@@ -54,6 +56,7 @@ impl Department {
             Department::Design => "Design",
             Department::Studio => "Studio",
             Department::Parts => "Parts",
+            Department::Fasteners => "Fasteners",
             Department::Wiring => "Wiring",
             Department::Electronics => "Circuits",
             Department::Pcb => "PCB",
@@ -71,7 +74,8 @@ impl Department {
         match self {
             Department::Design => "Design: model parts and assemblies",
             Department::Studio => "Studio: class-A curves and surfaces, surface checks, concept sketching, design reviews",
-            Department::Parts => "Parts library: boards, motors, fasteners, gears, rails …",
+            Department::Parts => "Parts library: boards, sensors, motors, bearings, gears, rails …",
+            Department::Fasteners => "Fasteners: screws, bolts, nuts and lock nuts, washers, brass inserts, standoffs, pins, clips, rivets",
             Department::Wiring => "Wiring: wires, connectors and routed harnesses",
             Department::Electronics => "Circuits: PCBs, rules checks, Gerbers, circuit simulation",
             Department::Pcb => "PCB design: schematic, board layout, 3D co-design, parts and BOM",
@@ -91,6 +95,7 @@ impl Department {
             Department::Electronics => Some(Panel::Electronics),
             Department::Firmware => Some(Panel::Firmware),
             Department::Pcb => Some(Panel::Ecad),
+            Department::Fasteners => Some(Panel::Fasteners),
             Department::Simulate => Some(Panel::Simulate),
             Department::Prep => Some(Panel::Prep),
             Department::Systems => Some(Panel::Systems),
@@ -295,6 +300,16 @@ fn icon(p: &egui::Painter, d: Department, c: Pos2, s: Stroke) {
                 poly(p, c, &[(6.5, k), (10.0, k)], false, s);
             }
             p.circle_filled(c + vec2(-2.5, -2.5), 1.3, s.color);
+        }
+        Department::Fasteners => {
+            // A hex-head bolt seen from the side, its thread as slanted lines.
+            poly(p, c, &[(-6.5, -10.0), (6.5, -10.0), (6.5, -5.5), (-6.5, -5.5)], true, s);
+            poly(p, c, &[(-2.2, -10.0), (-2.2, -5.5)], false, s);
+            poly(p, c, &[(2.2, -10.0), (2.2, -5.5)], false, s);
+            poly(p, c, &[(-3.5, -5.5), (-3.5, 8.5), (0.0, 10.5), (3.5, 8.5), (3.5, -5.5)], false, s);
+            for k in [-2.0_f32, 1.5, 5.0] {
+                poly(p, c, &[(-3.5, k + 1.2), (3.5, k - 1.2)], false, s);
+            }
         }
         Department::Pcb => {
             // A board edge with a routed track between two pads and a via.

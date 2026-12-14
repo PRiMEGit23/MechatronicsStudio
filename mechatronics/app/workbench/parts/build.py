@@ -59,6 +59,11 @@ class Part:
         return name or f"B{self.n}"
 
     def _grow(self, lo, hi):
+        # remember the box on the command that made it, so dropping commands (placeholders) can
+        # recompute the part's box, and a pattern can repeat its seed's box rather than the part's
+        self._last = (list(lo), list(hi))
+        if self.cmds:
+            self.cmds[-1]["_bb"] = self._last
         if self.first:
             self.lo, self.hi, self.first = list(lo), list(hi), False
         else:
@@ -129,8 +134,10 @@ class Part:
         if n2 > 1:
             p.update({"dir2": list(d2), "count2": int(n2), "spacing2": self._r(sp2)})
         self.cmds.append({"command": "solid.pattern.rectangular", "params": p})
-        ext = [abs(d1[i]) * sp1 * (n1 - 1) + abs(d2[i]) * sp2 * (n2 - 1) for i in range(3)]
-        self.hi = [h + e for h, e in zip(self.hi, ext)]
+        seed = getattr(self, "_last", None) or (self.lo, self.hi)
+        lo = [seed[0][i] + min(0.0, d1[i] * sp1 * (n1 - 1)) + min(0.0, d2[i] * sp2 * (n2 - 1)) for i in range(3)]
+        hi = [seed[1][i] + max(0.0, d1[i] * sp1 * (n1 - 1)) + max(0.0, d2[i] * sp2 * (n2 - 1)) for i in range(3)]
+        self._grow(lo, hi)
 
     # ---------------------------------------------------------------- shapes from sketches and revolutions
     def _sketch(self, plane="XY", offset=0.0):
@@ -144,6 +151,14 @@ class Part:
 
     def _loop(self, pts):
         pts = [[self._r(x), self._r(y)] for x, y in pts]
+        # drop repeated points (an arc ending where the next segment starts, a closing point)
+        clean = []
+        for q in pts:
+            if not clean or abs(q[0] - clean[-1][0]) > 1e-4 or abs(q[1] - clean[-1][1]) > 1e-4:
+                clean.append(q)
+        while len(clean) > 2 and abs(clean[0][0] - clean[-1][0]) <= 1e-4 and abs(clean[0][1] - clean[-1][1]) <= 1e-4:
+            clean.pop()
+        pts = clean
         self.cmds.append({"command": "sketch.line", "params": {"points": pts, "closed": True}})
 
     def prism(self, outline, h, z=0.0, color="black", name=None, holes=(), op="new"):
@@ -168,6 +183,20 @@ class Part:
             self._color(name, color)
         return name
 
+    def side_prism(self, outline, thickness, color="steel", name=None, y=0.0):
+        """A closed outline [(x, z), ...] drawn in the XZ plane, extruded `thickness` symmetric about y."""
+        sk = self._sketch("XZ", -y) if y else self._sketch("XZ")
+        self._loop([(x, -z) for x, z in outline])
+        self.cmds.append({"command": "sketch.finish", "params": {}})
+        name = self._name(name)
+        self.cmds.append({"command": "solid.extrude", "params": {"sketch": sk, "distance": self._r(thickness), "direction": "symmetric",
+                                                                 "operation": "new", "body_name": name}})
+        xs = [x for x, _ in outline]
+        zs = [z for _, z in outline]
+        self._grow((min(xs), y - thickness / 2, min(zs)), (max(xs), y + thickness / 2, max(zs)))
+        self._color(name, color)
+        return name
+
     def hexagon(self, af, h, at=(0, 0, 0), color="steel", name=None, hole=0.0):
         """A hexagonal prism `af` across flats, flats facing ±Y, centred at (x, y), from z up by h."""
         import math
@@ -187,8 +216,18 @@ class Part:
         self.cmds.append({"command": "sketch.finish", "params": {}})
         self.cmds.append({"command": "solid.extrude", "params": {"sketch": sk, "distance": self._r(depth + 0.05), "operation": "cut"}})
 
-    def revolve(self, profile, at=(0, 0, 0), color="steel", name=None):
-        """Revolve a closed profile [(r, z), ...] (r >= 0) about the Z axis, then place it at `at`."""
+    def revolve(self, profile, at=(0, 0, 0), color="steel", name=None, op="new"):
+        """Revolve a closed profile [(r, z), ...] (r >= 0) about the Z axis, then place it at `at`.
+        op="cut" takes the revolved shape away instead (chamfers, grooves), about the world Z axis
+        through `at`."""
+        x0, y0, z0 = at
+        if op == "cut":
+            sk = self._sketch("XZ", -y0) if y0 else self._sketch("XZ")
+            self._loop([(x0 + r, -(z0 + z)) for r, z in profile])
+            self.cmds.append({"command": "sketch.finish", "params": {}})
+            self.cmds.append({"command": "solid.revolve", "params": {"sketch": sk, "axis": {"origin": [self._r(x0), self._r(y0), 0], "dir": [0, 0, 1]},
+                                                                     "operation": "cut"}})
+            return None
         sk = self._sketch("XZ")
         self._loop([(r, -z) for r, z in profile])       # the XZ sketch's y runs along -Z
         self.cmds.append({"command": "sketch.finish", "params": {}})
@@ -289,6 +328,10 @@ class Part:
 
     def drop_placeholders(self):
         self.cmds = [c for c in self.cmds if not c.get("_placeholder")]
+        boxes = [c["_bb"] for c in self.cmds if "_bb" in c]
+        if boxes:
+            self.lo = [min(b[0][i] for b in boxes) for i in range(3)]
+            self.hi = [max(b[1][i] for b in boxes) for i in range(3)]
 
     # ---------------------------------------------------------------- named connections
     HEADER_KINDS = ("male_down", "male_up", "female_up", "female_down", "pad", "castellated", "screw", "jst_xh", "jst_ph", "jst_sh", "smd_pad")

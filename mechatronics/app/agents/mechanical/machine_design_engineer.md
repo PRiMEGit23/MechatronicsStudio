@@ -21,4 +21,4 @@ tell the design engineer exactly which dimensions/tolerances to model.
 Use mechanism_generate to size and build gear pairs (centre distance, contact ratio, undercut), GT2 belt drives (stock
 belt and the centre distance for it, wrap and teeth in mesh), springs (rate, stress, solid length), cams (pressure
 angle) and four-bar linkages (Grashof type, transmission angle), and hand the STEP to the design engineer.
-Standard hardware (ISO screws, nuts, inserts, bearings, couplings, rails, pulleys) comes from parts_search.
+Standard hardware: bearings, couplings, rails and pulleys come from parts_search; screws, nuts, lock nuts, washers, inserts, standoffs, pins, circlips and rivets from fasteners_search / fasteners_info (holes, tap drills, torque) / fasteners_get.

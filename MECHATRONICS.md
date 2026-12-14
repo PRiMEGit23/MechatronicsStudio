@@ -3,17 +3,29 @@
 Mechatronics Studio is a CAD program for mechatronics, built from SolidCraft's source code
 (MIT OR Apache-2.0). It has its own look (the Graphite workshop theme: charcoal and amber, the
 Archivo typeface, recoloured icons) and a department rail down the left edge: Design, Parts,
-Wiring, Circuits, Firmware, Simulate, Motion, Make, Calculate and Project, then the AI team and
+Fasteners, Wiring, Circuits, Firmware, Simulate, Motion, Make, Calculate and Project, then the AI team and
 Settings. Besides SolidCraft's part, assembly and drawing modelling, it has:
 
-- **Parts library**: about 2,470 parametric parts, shipped as STEP files with pictures in the
+- **Parts library**: about 2,000 parametric parts, shipped as STEP files with pictures in the
   Parts Library: controller boards, single-board computers, sensors, cameras, LiDARs, displays,
-  drivers, power, connectors, switches, relays; fasteners (ISO screws, bolts, nuts, washers,
-  inserts, pins, springs, magnets), aluminium extrusion and its brackets; gears, racks, GT2 and HTD
+  drivers, power, connectors, switches, relays; springs, magnets, aluminium extrusion and its brackets; gears, racks, GT2 and HTD
   pulleys and belts, couplings, collars, lead and ball screws, linear rails and carriages, shaft
   supports, pillow blocks, bearings, sprockets; wheels (omni, mecanum), casters, servo hardware,
   grippers, pneumatic cylinders, valves and fittings, linear actuators, solenoids, brushless
   motors, planetary gearboxes, encoders, slip rings. KiCad 3D models are added when KiCad is installed.
+- **Fasteners**: a section of its own, apart from the parts library, 64 families from their
+  ISO/DIN tables. The kernel's standard parts (ISO 4762, 7380, 10642, 4014/4017 screws and bolts,
+  ISO 4032 nuts, ISO 7089/7092 and DIN 127 washers, ISO 4026/4027/4028 set screws, ISO 7379
+  shoulder screws, ISO 8734 dowels, inch and GOST series) go in seated in the picked holes with a
+  joint, their length from the hole stack, threads cosmetic or modelled, with a property class.
+  About 890 more are modelled and shipped as STEP: lock nuts (nyloc DIN 985 / ISO 7040), flange,
+  thin, wing, square, acorn, coupling and thumb nuts, T-nuts for 2020/3030/4040 extrusion, large,
+  serrated, wedge-lock and nylon washers, heat-set brass inserts, rivet nuts, wire thread inserts,
+  brass and nylon standoffs, spring and cotter pins, circlips (DIN 471/472), E-clips, blind
+  rivets, pan and Torx screws, self-tapping and plastics screws, thumb screws, eye bolts and
+  threaded rod. Each size shows its holes (ISO 273 clearance, tap drill, insert hole and depth,
+  rivet-nut hole, circlip groove, pin fits, 8.8 torque), cuts them, and counts the design's
+  fasteners. The AI team uses fasteners_search, fasteners_info and fasteners_get.
 - **Wiring**: wire list, connectors, routing in 3D, coloured wires, electrical checks, cut list,
   BOM and connection diagram.
 - **Circuits**: KiCad boards (outline, rules check, Gerbers, fit in the model) and a circuit

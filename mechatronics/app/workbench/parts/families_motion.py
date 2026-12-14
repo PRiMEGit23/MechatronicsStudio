@@ -1,4 +1,4 @@
-"""Motors, servos, fans, bearings, standoffs and batteries.
+"""Motors, servos, fans, bearings and batteries.
 
 NEMA stepper frames follow NEMA ICS 16 (frame, bolt circle, pilot, shaft); body lengths are the
 common catalogue lengths. Bearings follow ISO 15 boundary dimensions. Fans follow the usual frame
@@ -204,14 +204,7 @@ def bearings():
             p = Part(f"Linear rod Ø{d} × {L} mm", "Bearings and mounting", "rods", "Hardened chrome rod (h6).", "standard", "rod clamps", "linear rod shaft smooth")
             p.cyl(d, L, (0, 0, 0), "X", "metal")
             out.append(p)
-    # brass hex standoffs (drawn round, across-flats Ø)
-    for m, af in ((2, 3.5), (2.5, 4.5), (3, 5.0)):
-        for L in (3, 4, 5, 6, 8, 10, 12, 15, 16, 20, 25, 30, 35, 40):
-            p = Part(f"Standoff M{m:g} × {L} mm (female-female)", "Bearings and mounting", "standoffs",
-                     f"Brass hex standoff, {af} mm across flats.", "standard", f"M{m:g} screws both ends", "standoff spacer pcb")
-            p.cyl(af * 1.1, L, (0, 0, 0), "Z", "brass")
-            p.hole(m * 0.85, L + 0.2, (0, 0, -0.1))
-            out.append(p)
+    # PCB standoffs are in the Fasteners section (workbench.fasteners)
     return out
 
 
@@ -237,17 +230,21 @@ def batteries():
     p.cyl(6, 2.5, (-6.35, 0, 46.5), "Z", "metal")
     p.cyl(8, 2.5, (6.35, 0, 46.5), "Z", "metal")
     out.append(p)
-    # LiPo pouch cells named TTWWLL (thickness 0.1 mm × 10, width mm, length mm)
+    # LiPo pouch cells named TTWWLL: thickness in tenths of a mm (40 = 4.0 mm; a code of 7 digits or starting
+    # "10" has a whole-mm thickness: 103450 = 10 × 34 × 50), width and length in mm. The length includes the
+    # protection board at the tab end, as on the makers' drawings.
     for code in ("401030", "402030", "502030", "502535", "503035", "503450", "603040", "603450", "604050", "605060",
                  "702535", "703048", "803040", "803450", "804050", "902030", "903052", "103450", "104050", "105080", "906090", "1260100"):
-        t = int(code[:-4]) / 10.0
-        w, L = int(code[-4:-2]), int(code[-2:])
         if code == "1260100":
             t, w, L = 12.0, 60, 100
+        else:
+            t = 10.0 if code.startswith("10") else int(code[:-4]) / 10.0
+            w, L = int(code[-4:-2]), int(code[-2:])
+        pcm = 4.0 if L < 40 else 5.0
         p = Part(f"LiPo pouch cell {code} ({t:g} × {w} × {L} mm)", "Batteries", "lipo pouch", "1S LiPo pouch; size from its type code.",
                  "standard", "adhesive pad", "lipo pouch battery 1s")
-        p.box(L, w, t, (0, 0, 0), "lipo", "Cell")
-        p.box(6, w * 0.8, t * 0.5, (L, w * 0.1, t * 0.25), "white", "PCM")
+        p.box(L - pcm, w, t, (0, 0, 0), "lipo", "Cell")
+        p.box(pcm, w * 0.8, t * 0.5, (L - pcm, w * 0.1, t * 0.25), "white", "PCM")
         out.append(p)
     for cells, cap, L, W, H in ((2, 1000, 70, 35, 15), (2, 2200, 105, 34, 18), (3, 1300, 72, 35, 26), (3, 2200, 105, 34, 26),
                                 (3, 5000, 138, 46, 26), (4, 1500, 74, 37, 34), (4, 5000, 140, 47, 33), (6, 5000, 152, 49, 48)):

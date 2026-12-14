@@ -1,0 +1,2989 @@
+{
+"socket_head_cap_screw": {
+"name": "Socket head cap screw",
+"lengths": [
+3.0,
+4.0,
+5.0,
+6.0,
+8.0,
+10.0,
+12.0,
+16.0,
+20.0,
+25.0,
+30.0,
+35.0,
+40.0,
+45.0,
+50.0,
+55.0,
+60.0,
+65.0,
+70.0,
+80.0,
+90.0,
+100.0,
+120.0
+],
+"sizes": {
+"M2": {
+"d": 2.0,
+"default_length": 5.0,
+"head_diameter": 3.8,
+"head_height": 2.0,
+"pitch": 0.4,
+"socket": 1.5,
+"socket_depth": 1.0
+},
+"M2.5": {
+"d": 2.5,
+"default_length": 8.0,
+"head_diameter": 4.5,
+"head_height": 2.5,
+"pitch": 0.45,
+"socket": 2.0,
+"socket_depth": 1.1
+},
+"M3": {
+"d": 3.0,
+"default_length": 8.0,
+"head_diameter": 5.5,
+"head_height": 3.0,
+"pitch": 0.5,
+"socket": 2.5,
+"socket_depth": 1.3
+},
+"M4": {
+"d": 4.0,
+"default_length": 10.0,
+"head_diameter": 7.0,
+"head_height": 4.0,
+"pitch": 0.7,
+"socket": 3.0,
+"socket_depth": 2.0
+},
+"M5": {
+"d": 5.0,
+"default_length": 16.0,
+"head_diameter": 8.5,
+"head_height": 5.0,
+"pitch": 0.8,
+"socket": 4.0,
+"socket_depth": 2.5
+},
+"M6": {
+"d": 6.0,
+"default_length": 16.0,
+"head_diameter": 10.0,
+"head_height": 6.0,
+"pitch": 1.0,
+"socket": 5.0,
+"socket_depth": 3.0
+},
+"M8": {
+"d": 8.0,
+"default_length": 20.0,
+"head_diameter": 13.0,
+"head_height": 8.0,
+"pitch": 1.25,
+"socket": 6.0,
+"socket_depth": 4.0
+},
+"M10": {
+"d": 10.0,
+"default_length": 25.0,
+"head_diameter": 16.0,
+"head_height": 10.0,
+"pitch": 1.5,
+"socket": 8.0,
+"socket_depth": 5.0
+},
+"M12": {
+"d": 12.0,
+"default_length": 30.0,
+"head_diameter": 18.0,
+"head_height": 12.0,
+"pitch": 1.75,
+"socket": 10.0,
+"socket_depth": 6.0
+},
+"M14": {
+"d": 14.0,
+"default_length": 35.0,
+"head_diameter": 21.0,
+"head_height": 14.0,
+"pitch": 2.0,
+"socket": 12.0,
+"socket_depth": 7.0
+},
+"M16": {
+"d": 16.0,
+"default_length": 40.0,
+"head_diameter": 24.0,
+"head_height": 16.0,
+"pitch": 2.0,
+"socket": 14.0,
+"socket_depth": 8.0
+},
+"M20": {
+"d": 20.0,
+"default_length": 50.0,
+"head_diameter": 30.0,
+"head_height": 20.0,
+"pitch": 2.5,
+"socket": 17.0,
+"socket_depth": 10.0
+},
+"M24": {
+"d": 24.0,
+"default_length": 60.0,
+"head_diameter": 36.0,
+"head_height": 24.0,
+"pitch": 3.0,
+"socket": 19.0,
+"socket_depth": 12.0
+},
+"M30": {
+"d": 30.0,
+"default_length": 80.0,
+"head_diameter": 45.0,
+"head_height": 30.0,
+"pitch": 3.5,
+"socket": 22.0,
+"socket_depth": 15.5
+}
+}
+},
+"button_head_cap_screw": {
+"name": "Button head cap screw",
+"lengths": [
+3.0,
+4.0,
+5.0,
+6.0,
+8.0,
+10.0,
+12.0,
+16.0,
+20.0,
+25.0,
+30.0,
+35.0,
+40.0,
+45.0,
+50.0,
+55.0,
+60.0,
+65.0,
+70.0,
+80.0,
+90.0,
+100.0,
+120.0
+],
+"sizes": {
+"M2": {
+"d": 2.0,
+"default_length": 5.0,
+"head_diameter": 3.5,
+"head_height": 1.3,
+"in_standard": false,
+"pitch": 0.4,
+"socket": 1.3,
+"socket_depth": 0.8
+},
+"M2.5": {
+"d": 2.5,
+"default_length": 8.0,
+"head_diameter": 4.5,
+"head_height": 1.5,
+"in_standard": false,
+"pitch": 0.45,
+"socket": 1.5,
+"socket_depth": 1.0
+},
+"M3": {
+"d": 3.0,
+"default_length": 8.0,
+"default_size": true,
+"head_diameter": 5.7,
+"head_height": 1.65,
+"pitch": 0.5,
+"socket": 2.0,
+"socket_depth": 1.04
+},
+"M4": {
+"d": 4.0,
+"default_length": 10.0,
+"head_diameter": 7.6,
+"head_height": 2.2,
+"pitch": 0.7,
+"socket": 2.5,
+"socket_depth": 1.3
+},
+"M5": {
+"d": 5.0,
+"default_length": 16.0,
+"head_diameter": 9.5,
+"head_height": 2.75,
+"pitch": 0.8,
+"socket": 3.0,
+"socket_depth": 1.56
+},
+"M6": {
+"d": 6.0,
+"default_length": 16.0,
+"head_diameter": 10.5,
+"head_height": 3.3,
+"pitch": 1.0,
+"socket": 4.0,
+"socket_depth": 2.08
+},
+"M8": {
+"d": 8.0,
+"default_length": 20.0,
+"head_diameter": 14.0,
+"head_height": 4.4,
+"pitch": 1.25,
+"socket": 5.0,
+"socket_depth": 2.6
+},
+"M10": {
+"d": 10.0,
+"default_length": 25.0,
+"head_diameter": 17.5,
+"head_height": 5.5,
+"pitch": 1.5,
+"socket": 6.0,
+"socket_depth": 3.12
+},
+"M12": {
+"d": 12.0,
+"default_length": 30.0,
+"head_diameter": 21.0,
+"head_height": 6.6,
+"pitch": 1.75,
+"socket": 8.0,
+"socket_depth": 4.16
+},
+"M16": {
+"d": 16.0,
+"default_length": 40.0,
+"head_diameter": 28.0,
+"head_height": 8.8,
+"pitch": 2.0,
+"socket": 10.0,
+"socket_depth": 5.2
+}
+}
+},
+"countersunk_socket_screw": {
+"name": "Countersunk socket screw",
+"lengths": [
+3.0,
+4.0,
+5.0,
+6.0,
+8.0,
+10.0,
+12.0,
+16.0,
+20.0,
+25.0,
+30.0,
+35.0,
+40.0,
+45.0,
+50.0,
+55.0,
+60.0,
+65.0,
+70.0,
+80.0,
+90.0,
+100.0,
+120.0
+],
+"sizes": {
+"M2": {
+"d": 2.0,
+"default_length": 5.0,
+"head_diameter": 4.7,
+"head_height": 1.35,
+"pitch": 0.4,
+"socket": 1.3,
+"socket_depth": 0.75
+},
+"M2.5": {
+"d": 2.5,
+"default_length": 8.0,
+"head_diameter": 5.88,
+"head_height": 1.69,
+"pitch": 0.45,
+"socket": 1.5,
+"socket_depth": 1.0
+},
+"M3": {
+"d": 3.0,
+"default_length": 8.0,
+"default_size": true,
+"head_diameter": 6.72,
+"head_height": 1.86,
+"pitch": 0.5,
+"socket": 2.0,
+"socket_depth": 1.1
+},
+"M4": {
+"d": 4.0,
+"default_length": 10.0,
+"head_diameter": 8.96,
+"head_height": 2.48,
+"pitch": 0.7,
+"socket": 2.5,
+"socket_depth": 1.4
+},
+"M5": {
+"d": 5.0,
+"default_length": 16.0,
+"head_diameter": 11.2,
+"head_height": 3.1,
+"pitch": 0.8,
+"socket": 3.0,
+"socket_depth": 1.75
+},
+"M6": {
+"d": 6.0,
+"default_length": 16.0,
+"head_diameter": 13.44,
+"head_height": 3.72,
+"pitch": 1.0,
+"socket": 4.0,
+"socket_depth": 2.2
+},
+"M8": {
+"d": 8.0,
+"default_length": 20.0,
+"head_diameter": 17.92,
+"head_height": 4.96,
+"pitch": 1.25,
+"socket": 5.0,
+"socket_depth": 2.9
+},
+"M10": {
+"d": 10.0,
+"default_length": 25.0,
+"head_diameter": 22.4,
+"head_height": 6.2,
+"pitch": 1.5,
+"socket": 6.0,
+"socket_depth": 3.5
+},
+"M12": {
+"d": 12.0,
+"default_length": 30.0,
+"head_diameter": 26.88,
+"head_height": 7.44,
+"pitch": 1.75,
+"socket": 8.0,
+"socket_depth": 4.3
+},
+"M14": {
+"d": 14.0,
+"default_length": 35.0,
+"head_diameter": 30.8,
+"head_height": 8.4,
+"pitch": 2.0,
+"socket": 10.0,
+"socket_depth": 4.5
+},
+"M16": {
+"d": 16.0,
+"default_length": 40.0,
+"head_diameter": 33.6,
+"head_height": 8.8,
+"pitch": 2.0,
+"socket": 10.0,
+"socket_depth": 4.8
+},
+"M20": {
+"d": 20.0,
+"default_length": 50.0,
+"head_diameter": 40.32,
+"head_height": 10.16,
+"pitch": 2.5,
+"socket": 12.0,
+"socket_depth": 5.6
+}
+}
+},
+"hex_bolt": {
+"name": "Hex head bolt / screw",
+"lengths": [
+3.0,
+4.0,
+5.0,
+6.0,
+8.0,
+10.0,
+12.0,
+16.0,
+20.0,
+25.0,
+30.0,
+35.0,
+40.0,
+45.0,
+50.0,
+55.0,
+60.0,
+65.0,
+70.0,
+80.0,
+90.0,
+100.0,
+120.0
+],
+"sizes": {
+"M2": {
+"across_flats": 4.0,
+"d": 2.0,
+"default_length": 5.0,
+"head_height": 1.4,
+"pitch": 0.4
+},
+"M2.5": {
+"across_flats": 5.0,
+"d": 2.5,
+"default_length": 8.0,
+"head_height": 1.7,
+"pitch": 0.45
+},
+"M3": {
+"across_flats": 5.5,
+"d": 3.0,
+"default_length": 8.0,
+"head_height": 2.0,
+"pitch": 0.5
+},
+"M4": {
+"across_flats": 7.0,
+"d": 4.0,
+"default_length": 10.0,
+"head_height": 2.8,
+"pitch": 0.7
+},
+"M5": {
+"across_flats": 8.0,
+"d": 5.0,
+"default_length": 16.0,
+"head_height": 3.5,
+"pitch": 0.8
+},
+"M6": {
+"across_flats": 10.0,
+"d": 6.0,
+"default_length": 16.0,
+"head_height": 4.0,
+"pitch": 1.0
+},
+"M8": {
+"across_flats": 13.0,
+"d": 8.0,
+"default_length": 20.0,
+"head_height": 5.3,
+"pitch": 1.25
+},
+"M10": {
+"across_flats": 16.0,
+"d": 10.0,
+"default_length": 25.0,
+"head_height": 6.4,
+"pitch": 1.5
+},
+"M12": {
+"across_flats": 18.0,
+"d": 12.0,
+"default_length": 30.0,
+"head_height": 7.5,
+"pitch": 1.75
+},
+"M14": {
+"across_flats": 21.0,
+"d": 14.0,
+"default_length": 35.0,
+"head_height": 8.8,
+"pitch": 2.0
+},
+"M16": {
+"across_flats": 24.0,
+"d": 16.0,
+"default_length": 40.0,
+"head_height": 10.0,
+"pitch": 2.0
+},
+"M20": {
+"across_flats": 30.0,
+"d": 20.0,
+"default_length": 50.0,
+"head_height": 12.5,
+"pitch": 2.5
+},
+"M24": {
+"across_flats": 36.0,
+"d": 24.0,
+"default_length": 60.0,
+"head_height": 15.0,
+"pitch": 3.0
+},
+"M30": {
+"across_flats": 46.0,
+"d": 30.0,
+"default_length": 80.0,
+"head_height": 18.7,
+"pitch": 3.5
+}
+}
+},
+"hex_nut": {
+"name": "Hex nut",
+"lengths": null,
+"sizes": {
+"M2": {
+"across_flats": 4.0,
+"d": 2.0,
+"height": 1.6,
+"pitch": 0.4
+},
+"M2.5": {
+"across_flats": 5.0,
+"d": 2.5,
+"height": 2.0,
+"pitch": 0.45
+},
+"M3": {
+"across_flats": 5.5,
+"d": 3.0,
+"height": 2.4,
+"pitch": 0.5
+},
+"M4": {
+"across_flats": 7.0,
+"d": 4.0,
+"height": 3.2,
+"pitch": 0.7
+},
+"M5": {
+"across_flats": 8.0,
+"d": 5.0,
+"height": 4.7,
+"pitch": 0.8
+},
+"M6": {
+"across_flats": 10.0,
+"d": 6.0,
+"height": 5.2,
+"pitch": 1.0
+},
+"M8": {
+"across_flats": 13.0,
+"d": 8.0,
+"height": 6.8,
+"pitch": 1.25
+},
+"M10": {
+"across_flats": 16.0,
+"d": 10.0,
+"height": 8.4,
+"pitch": 1.5
+},
+"M12": {
+"across_flats": 18.0,
+"d": 12.0,
+"height": 10.8,
+"pitch": 1.75
+},
+"M14": {
+"across_flats": 21.0,
+"d": 14.0,
+"height": 12.8,
+"pitch": 2.0
+},
+"M16": {
+"across_flats": 24.0,
+"d": 16.0,
+"height": 14.8,
+"pitch": 2.0
+},
+"M20": {
+"across_flats": 30.0,
+"d": 20.0,
+"height": 18.0,
+"pitch": 2.5
+},
+"M24": {
+"across_flats": 36.0,
+"d": 24.0,
+"height": 21.5,
+"pitch": 3.0
+},
+"M30": {
+"across_flats": 46.0,
+"d": 30.0,
+"height": 25.6,
+"pitch": 3.5
+}
+}
+},
+"washer": {
+"name": "Plain washer",
+"lengths": null,
+"sizes": {
+"M2": {
+"inner": 2.2,
+"outer": 5.0,
+"thickness": 0.3
+},
+"M2.5": {
+"inner": 2.7,
+"outer": 6.0,
+"thickness": 0.5
+},
+"M3": {
+"inner": 3.2,
+"outer": 7.0,
+"thickness": 0.5
+},
+"M4": {
+"inner": 4.3,
+"outer": 9.0,
+"thickness": 0.8
+},
+"M5": {
+"inner": 5.3,
+"outer": 10.0,
+"thickness": 1.0
+},
+"M6": {
+"inner": 6.4,
+"outer": 12.0,
+"thickness": 1.6
+},
+"M8": {
+"inner": 8.4,
+"outer": 16.0,
+"thickness": 1.6
+},
+"M10": {
+"inner": 10.5,
+"outer": 20.0,
+"thickness": 2.0
+},
+"M12": {
+"inner": 13.0,
+"outer": 24.0,
+"thickness": 2.5
+},
+"M14": {
+"inner": 15.0,
+"outer": 28.0,
+"thickness": 2.5
+},
+"M16": {
+"inner": 17.0,
+"outer": 30.0,
+"thickness": 3.0
+},
+"M20": {
+"inner": 21.0,
+"outer": 37.0,
+"thickness": 3.0
+},
+"M24": {
+"inner": 25.0,
+"outer": 44.0,
+"thickness": 4.0
+},
+"M30": {
+"inner": 31.0,
+"outer": 56.0,
+"thickness": 4.0
+}
+}
+},
+"washer_narrow": {
+"name": "Plain washer, narrow series",
+"lengths": null,
+"sizes": {
+"M1.6": {
+"inner": 1.7,
+"outer": 3.5,
+"thickness": 0.3
+},
+"M2": {
+"inner": 2.2,
+"outer": 4.5,
+"thickness": 0.3
+},
+"M2.5": {
+"inner": 2.7,
+"outer": 5.0,
+"thickness": 0.5
+},
+"M3": {
+"inner": 3.2,
+"outer": 6.0,
+"thickness": 0.5
+},
+"M4": {
+"inner": 4.3,
+"outer": 8.0,
+"thickness": 0.5
+},
+"M5": {
+"inner": 5.3,
+"outer": 9.0,
+"thickness": 1.0
+},
+"M6": {
+"inner": 6.4,
+"outer": 11.0,
+"thickness": 1.6
+},
+"M8": {
+"inner": 8.4,
+"outer": 15.0,
+"thickness": 1.6
+},
+"M10": {
+"inner": 10.5,
+"outer": 18.0,
+"thickness": 1.6
+},
+"M12": {
+"inner": 13.0,
+"outer": 20.0,
+"thickness": 2.0
+},
+"M14": {
+"inner": 15.0,
+"outer": 24.0,
+"thickness": 2.5
+},
+"M16": {
+"inner": 17.0,
+"outer": 28.0,
+"thickness": 2.5
+},
+"M20": {
+"inner": 21.0,
+"outer": 34.0,
+"thickness": 3.0
+},
+"M24": {
+"inner": 25.0,
+"outer": 39.0,
+"thickness": 4.0
+},
+"M30": {
+"inner": 31.0,
+"outer": 50.0,
+"thickness": 4.0
+},
+"M36": {
+"inner": 37.0,
+"outer": 60.0,
+"thickness": 5.0
+}
+}
+},
+"spring_washer": {
+"name": "Spring washer",
+"lengths": null,
+"sizes": {
+"M3": {
+"free_height": 1.6,
+"inner": 3.1,
+"outer": 6.2,
+"thickness": 0.8,
+"width": 1.3
+},
+"M4": {
+"free_height": 1.8,
+"inner": 4.1,
+"outer": 7.6,
+"thickness": 0.9,
+"width": 1.5
+},
+"M5": {
+"free_height": 2.4,
+"inner": 5.1,
+"outer": 9.2,
+"thickness": 1.2,
+"width": 1.8
+},
+"M6": {
+"free_height": 3.2,
+"inner": 6.1,
+"outer": 11.8,
+"thickness": 1.6,
+"width": 2.5
+},
+"M8": {
+"free_height": 4.0,
+"inner": 8.1,
+"outer": 14.8,
+"thickness": 2.0,
+"width": 3.0
+},
+"M10": {
+"free_height": 4.4,
+"inner": 10.2,
+"outer": 18.1,
+"thickness": 2.2,
+"width": 3.5
+},
+"M12": {
+"free_height": 5.0,
+"inner": 12.2,
+"outer": 21.1,
+"thickness": 2.5,
+"width": 4.0
+},
+"M14": {
+"free_height": 6.0,
+"inner": 14.2,
+"outer": 24.1,
+"thickness": 3.0,
+"width": 4.5
+},
+"M16": {
+"free_height": 7.0,
+"inner": 16.2,
+"outer": 27.4,
+"thickness": 3.5,
+"width": 5.0
+},
+"M18": {
+"free_height": 7.0,
+"inner": 18.2,
+"outer": 29.4,
+"thickness": 3.5,
+"width": 5.0
+},
+"M20": {
+"free_height": 8.0,
+"inner": 20.2,
+"outer": 33.6,
+"thickness": 4.0,
+"width": 6.0
+},
+"M22": {
+"free_height": 8.0,
+"inner": 22.5,
+"outer": 35.9,
+"thickness": 4.0,
+"width": 6.0
+},
+"M24": {
+"free_height": 10.0,
+"inner": 24.5,
+"outer": 40.0,
+"thickness": 5.0,
+"width": 7.0
+}
+}
+},
+"set_screw": {
+"name": "Hex socket set screw, flat point",
+"lengths": [
+3.0,
+4.0,
+5.0,
+6.0,
+8.0,
+10.0,
+12.0,
+16.0,
+20.0,
+25.0,
+30.0,
+35.0,
+40.0,
+45.0,
+50.0,
+55.0,
+60.0,
+65.0,
+70.0,
+80.0,
+90.0,
+100.0,
+120.0
+],
+"sizes": {
+"M2": {
+"d": 2.0,
+"default_length": 4.0,
+"pitch": 0.4,
+"socket": 0.9,
+"socket_depth": 0.8
+},
+"M2.5": {
+"d": 2.5,
+"default_length": 4.0,
+"pitch": 0.45,
+"socket": 1.3,
+"socket_depth": 1.2
+},
+"M3": {
+"d": 3.0,
+"default_length": 4.0,
+"default_size": true,
+"pitch": 0.5,
+"socket": 1.5,
+"socket_depth": 1.2
+},
+"M4": {
+"d": 4.0,
+"default_length": 4.0,
+"pitch": 0.7,
+"socket": 2.0,
+"socket_depth": 1.5
+},
+"M5": {
+"d": 5.0,
+"default_length": 5.0,
+"pitch": 0.8,
+"socket": 2.5,
+"socket_depth": 2.0
+},
+"M6": {
+"d": 6.0,
+"default_length": 6.0,
+"pitch": 1.0,
+"socket": 3.0,
+"socket_depth": 2.0
+},
+"M8": {
+"d": 8.0,
+"default_length": 8.0,
+"pitch": 1.25,
+"socket": 4.0,
+"socket_depth": 3.0
+},
+"M10": {
+"d": 10.0,
+"default_length": 10.0,
+"pitch": 1.5,
+"socket": 5.0,
+"socket_depth": 4.0
+},
+"M12": {
+"d": 12.0,
+"default_length": 12.0,
+"pitch": 1.75,
+"socket": 6.0,
+"socket_depth": 4.8
+}
+}
+},
+"set_screw_cone": {
+"name": "Hex socket set screw, cone point",
+"lengths": [
+3.0,
+4.0,
+5.0,
+6.0,
+8.0,
+10.0,
+12.0,
+16.0,
+20.0,
+25.0,
+30.0,
+35.0,
+40.0,
+45.0,
+50.0,
+55.0,
+60.0,
+65.0,
+70.0,
+80.0,
+90.0,
+100.0,
+120.0
+],
+"sizes": {
+"M1.6": {
+"d": 1.6,
+"default_length": 4.0,
+"pitch": 0.35,
+"point_flat_diameter": 0.4,
+"socket": 0.7,
+"socket_depth": 0.7
+},
+"M2": {
+"d": 2.0,
+"default_length": 4.0,
+"pitch": 0.4,
+"point_flat_diameter": 0.5,
+"socket": 0.9,
+"socket_depth": 0.8
+},
+"M2.5": {
+"d": 2.5,
+"default_length": 4.0,
+"pitch": 0.45,
+"point_flat_diameter": 0.65,
+"socket": 1.3,
+"socket_depth": 1.2
+},
+"M3": {
+"d": 3.0,
+"default_length": 4.0,
+"pitch": 0.5,
+"point_flat_diameter": 0.75,
+"socket": 1.5,
+"socket_depth": 1.2
+},
+"M4": {
+"d": 4.0,
+"default_length": 4.0,
+"pitch": 0.7,
+"point_flat_diameter": 1.0,
+"socket": 2.0,
+"socket_depth": 1.5
+},
+"M5": {
+"d": 5.0,
+"default_length": 5.0,
+"pitch": 0.8,
+"point_flat_diameter": 1.25,
+"socket": 2.5,
+"socket_depth": 2.0
+},
+"M6": {
+"d": 6.0,
+"default_length": 6.0,
+"pitch": 1.0,
+"point_flat_diameter": 1.5,
+"socket": 3.0,
+"socket_depth": 2.0
+},
+"M8": {
+"d": 8.0,
+"default_length": 8.0,
+"pitch": 1.25,
+"point_flat_diameter": 2.0,
+"socket": 4.0,
+"socket_depth": 3.0
+},
+"M10": {
+"d": 10.0,
+"default_length": 10.0,
+"pitch": 1.5,
+"point_flat_diameter": 2.5,
+"socket": 5.0,
+"socket_depth": 4.0
+},
+"M12": {
+"d": 12.0,
+"default_length": 12.0,
+"pitch": 1.75,
+"point_flat_diameter": 3.0,
+"socket": 6.0,
+"socket_depth": 4.8
+},
+"M16": {
+"d": 16.0,
+"default_length": 16.0,
+"pitch": 2.0,
+"point_flat_diameter": 4.0,
+"socket": 8.0,
+"socket_depth": 6.4
+},
+"M20": {
+"d": 20.0,
+"default_length": 20.0,
+"pitch": 2.5,
+"point_flat_diameter": 5.0,
+"socket": 10.0,
+"socket_depth": 8.0
+},
+"M24": {
+"d": 24.0,
+"default_length": 25.0,
+"pitch": 3.0,
+"point_flat_diameter": 6.0,
+"socket": 12.0,
+"socket_depth": 10.0
+}
+}
+},
+"set_screw_dog": {
+"name": "Hex socket set screw, dog point",
+"lengths": [
+3.0,
+4.0,
+5.0,
+6.0,
+8.0,
+10.0,
+12.0,
+16.0,
+20.0,
+25.0,
+30.0,
+35.0,
+40.0,
+45.0,
+50.0,
+55.0,
+60.0,
+65.0,
+70.0,
+80.0,
+90.0,
+100.0,
+120.0
+],
+"sizes": {
+"M1.6": {
+"d": 1.6,
+"default_length": 4.0,
+"dog_diameter": 0.8,
+"dog_length": 0.5,
+"pitch": 0.35,
+"socket": 0.7,
+"socket_depth": 0.7
+},
+"M2": {
+"d": 2.0,
+"default_length": 4.0,
+"dog_diameter": 1.0,
+"dog_length": 0.6,
+"pitch": 0.4,
+"socket": 0.9,
+"socket_depth": 0.8
+},
+"M2.5": {
+"d": 2.5,
+"default_length": 4.0,
+"dog_diameter": 1.5,
+"dog_length": 0.8,
+"pitch": 0.45,
+"socket": 1.3,
+"socket_depth": 1.2
+},
+"M3": {
+"d": 3.0,
+"default_length": 4.0,
+"dog_diameter": 2.0,
+"dog_length": 0.9,
+"pitch": 0.5,
+"socket": 1.5,
+"socket_depth": 1.2
+},
+"M4": {
+"d": 4.0,
+"default_length": 4.0,
+"dog_diameter": 2.5,
+"dog_length": 1.1,
+"pitch": 0.7,
+"socket": 2.0,
+"socket_depth": 1.5
+},
+"M5": {
+"d": 5.0,
+"default_length": 5.0,
+"dog_diameter": 3.5,
+"dog_length": 1.4,
+"pitch": 0.8,
+"socket": 2.5,
+"socket_depth": 2.0
+},
+"M6": {
+"d": 6.0,
+"default_length": 6.0,
+"dog_diameter": 4.0,
+"dog_length": 1.6,
+"pitch": 1.0,
+"socket": 3.0,
+"socket_depth": 2.0
+},
+"M8": {
+"d": 8.0,
+"default_length": 8.0,
+"dog_diameter": 5.5,
+"dog_length": 2.1,
+"pitch": 1.25,
+"socket": 4.0,
+"socket_depth": 3.0
+},
+"M10": {
+"d": 10.0,
+"default_length": 10.0,
+"dog_diameter": 7.0,
+"dog_length": 2.6,
+"pitch": 1.5,
+"socket": 5.0,
+"socket_depth": 4.0
+},
+"M12": {
+"d": 12.0,
+"default_length": 12.0,
+"dog_diameter": 8.5,
+"dog_length": 3.1,
+"pitch": 1.75,
+"socket": 6.0,
+"socket_depth": 4.8
+},
+"M16": {
+"d": 16.0,
+"default_length": 16.0,
+"dog_diameter": 12.0,
+"dog_length": 4.2,
+"pitch": 2.0,
+"socket": 8.0,
+"socket_depth": 6.4
+},
+"M20": {
+"d": 20.0,
+"default_length": 20.0,
+"dog_diameter": 15.0,
+"dog_length": 5.2,
+"pitch": 2.5,
+"socket": 10.0,
+"socket_depth": 8.0
+},
+"M24": {
+"d": 24.0,
+"default_length": 25.0,
+"dog_diameter": 18.0,
+"dog_length": 6.2,
+"pitch": 3.0,
+"socket": 12.0,
+"socket_depth": 10.0
+}
+}
+},
+"shoulder_screw": {
+"name": "Shoulder screw",
+"lengths": [
+4.0,
+5.0,
+6.0,
+8.0,
+10.0,
+12.0,
+16.0,
+20.0,
+25.0,
+30.0,
+35.0,
+40.0,
+45.0,
+50.0,
+55.0,
+60.0,
+65.0,
+70.0,
+80.0,
+90.0,
+100.0,
+120.0
+],
+"sizes": {
+"4": {
+"default_length": 10.0,
+"head_diameter": 7.0,
+"head_height": 3.0,
+"shoulder": 4.0,
+"socket": 2.0,
+"socket_depth": 1.6,
+"thread": 3.0,
+"thread_length": 7.0
+},
+"5": {
+"default_length": 16.0,
+"head_diameter": 9.0,
+"head_height": 4.0,
+"shoulder": 5.0,
+"socket": 2.5,
+"socket_depth": 2.0,
+"thread": 4.0,
+"thread_length": 8.0
+},
+"6": {
+"default_length": 16.0,
+"head_diameter": 10.0,
+"head_height": 4.5,
+"shoulder": 6.0,
+"socket": 3.0,
+"socket_depth": 2.4,
+"thread": 5.0,
+"thread_length": 9.5
+},
+"8": {
+"default_length": 20.0,
+"head_diameter": 13.0,
+"head_height": 5.5,
+"shoulder": 8.0,
+"socket": 4.0,
+"socket_depth": 3.3,
+"thread": 6.0,
+"thread_length": 11.0
+},
+"10": {
+"default_length": 25.0,
+"head_diameter": 16.0,
+"head_height": 7.0,
+"shoulder": 10.0,
+"socket": 5.0,
+"socket_depth": 4.2,
+"thread": 8.0,
+"thread_length": 13.0
+},
+"12": {
+"default_length": 30.0,
+"head_diameter": 18.0,
+"head_height": 9.0,
+"shoulder": 12.0,
+"socket": 6.0,
+"socket_depth": 4.9,
+"thread": 10.0,
+"thread_length": 16.0
+},
+"16": {
+"default_length": 40.0,
+"head_diameter": 24.0,
+"head_height": 11.0,
+"shoulder": 16.0,
+"socket": 8.0,
+"socket_depth": 6.6,
+"thread": 12.0,
+"thread_length": 18.0
+},
+"20": {
+"default_length": 50.0,
+"head_diameter": 30.0,
+"head_height": 14.0,
+"shoulder": 20.0,
+"socket": 10.0,
+"socket_depth": 8.8,
+"thread": 16.0,
+"thread_length": 22.0
+},
+"24": {
+"default_length": 60.0,
+"head_diameter": 36.0,
+"head_height": 16.0,
+"shoulder": 24.0,
+"socket": 12.0,
+"socket_depth": 10.0,
+"thread": 20.0,
+"thread_length": 27.0
+}
+}
+},
+"dowel_pin": {
+"name": "Parallel pin (dowel)",
+"lengths": [
+3.0,
+4.0,
+5.0,
+6.0,
+8.0,
+10.0,
+12.0,
+16.0,
+20.0,
+25.0,
+30.0,
+35.0,
+40.0,
+45.0,
+50.0,
+55.0,
+60.0,
+65.0,
+70.0,
+80.0,
+90.0,
+100.0,
+120.0
+],
+"sizes": {
+"2": {
+"d": 2.0,
+"default_length": 8.0,
+"max_round_length": 0.27
+},
+"3": {
+"d": 3.0,
+"default_length": 16.0,
+"max_round_length": 0.4
+},
+"4": {
+"d": 4.0,
+"default_length": 16.0,
+"max_round_length": 0.54
+},
+"5": {
+"d": 5.0,
+"default_length": 20.0,
+"max_round_length": 0.67
+},
+"6": {
+"d": 6.0,
+"default_length": 25.0,
+"max_round_length": 0.8
+},
+"8": {
+"d": 8.0,
+"default_length": 35.0,
+"max_round_length": 1.07
+},
+"10": {
+"d": 10.0,
+"default_length": 40.0,
+"max_round_length": 1.34
+},
+"12": {
+"d": 12.0,
+"default_length": 50.0,
+"max_round_length": 1.61
+},
+"16": {
+"d": 16.0,
+"default_length": 65.0,
+"max_round_length": 2.14
+}
+}
+},
+"hex_bolt_gost": {
+"name": "Hex head bolt",
+"lengths": [
+8.0,
+10.0,
+12.0,
+14.0,
+16.0,
+20.0,
+25.0,
+30.0,
+35.0,
+40.0,
+45.0,
+50.0,
+55.0,
+60.0,
+65.0,
+70.0,
+75.0,
+80.0,
+90.0,
+100.0,
+110.0,
+120.0,
+130.0,
+140.0,
+150.0,
+160.0,
+170.0,
+180.0,
+190.0,
+200.0,
+220.0,
+240.0,
+260.0,
+280.0,
+300.0
+],
+"sizes": {
+"M6": {
+"across_flats": 10.0,
+"d": 6.0,
+"default_length": 16.0,
+"head_height": 4.0,
+"pitch": 1.0
+},
+"M8": {
+"across_flats": 13.0,
+"d": 8.0,
+"default_length": 20.0,
+"head_height": 5.3,
+"pitch": 1.25
+},
+"M10": {
+"across_flats": 16.0,
+"d": 10.0,
+"default_length": 25.0,
+"head_height": 6.4,
+"pitch": 1.5
+},
+"M12": {
+"across_flats": 18.0,
+"d": 12.0,
+"default_length": 30.0,
+"head_height": 7.5,
+"pitch": 1.75
+},
+"M14": {
+"across_flats": 21.0,
+"d": 14.0,
+"default_length": 35.0,
+"head_height": 8.8,
+"pitch": 2.0
+},
+"M16": {
+"across_flats": 24.0,
+"d": 16.0,
+"default_length": 40.0,
+"head_height": 10.0,
+"pitch": 2.0
+},
+"M18": {
+"across_flats": 27.0,
+"d": 18.0,
+"default_length": 45.0,
+"head_height": 12.0,
+"pitch": 2.5
+},
+"M20": {
+"across_flats": 30.0,
+"d": 20.0,
+"default_length": 50.0,
+"head_height": 12.5,
+"pitch": 2.5
+},
+"M22": {
+"across_flats": 34.0,
+"d": 22.0,
+"default_length": 55.0,
+"head_height": 14.0,
+"pitch": 2.5
+},
+"M24": {
+"across_flats": 36.0,
+"d": 24.0,
+"default_length": 60.0,
+"head_height": 15.0,
+"pitch": 3.0
+},
+"M27": {
+"across_flats": 41.0,
+"d": 27.0,
+"default_length": 70.0,
+"head_height": 17.0,
+"pitch": 3.0
+},
+"M30": {
+"across_flats": 46.0,
+"d": 30.0,
+"default_length": 75.0,
+"head_height": 18.7,
+"pitch": 3.5
+},
+"M36": {
+"across_flats": 55.0,
+"d": 36.0,
+"default_length": 90.0,
+"head_height": 22.5,
+"pitch": 4.0
+},
+"M42": {
+"across_flats": 65.0,
+"d": 42.0,
+"default_length": 110.0,
+"head_height": 26.0,
+"pitch": 4.5
+},
+"M48": {
+"across_flats": 75.0,
+"d": 48.0,
+"default_length": 120.0,
+"head_height": 30.0,
+"pitch": 5.0
+}
+}
+},
+"socket_head_cap_screw_gost": {
+"name": "Socket head cap screw",
+"lengths": [
+5.0,
+6.0,
+8.0,
+10.0,
+12.0,
+14.0,
+16.0,
+20.0,
+25.0,
+30.0,
+35.0,
+40.0,
+45.0,
+50.0,
+55.0,
+60.0,
+65.0,
+70.0,
+75.0,
+80.0,
+90.0,
+100.0,
+110.0,
+120.0,
+130.0,
+140.0,
+150.0,
+160.0,
+170.0,
+180.0,
+190.0,
+200.0
+],
+"sizes": {
+"M3": {
+"d": 3.0,
+"default_length": 8.0,
+"head_diameter": 5.5,
+"head_height": 3.0,
+"pitch": 0.5,
+"socket": 2.5,
+"socket_depth": 1.3
+},
+"M4": {
+"d": 4.0,
+"default_length": 10.0,
+"head_diameter": 7.0,
+"head_height": 4.0,
+"pitch": 0.7,
+"socket": 3.0,
+"socket_depth": 2.0
+},
+"M5": {
+"d": 5.0,
+"default_length": 14.0,
+"head_diameter": 8.5,
+"head_height": 5.0,
+"pitch": 0.8,
+"socket": 4.0,
+"socket_depth": 2.5
+},
+"M6": {
+"d": 6.0,
+"default_length": 16.0,
+"head_diameter": 10.0,
+"head_height": 6.0,
+"pitch": 1.0,
+"socket": 5.0,
+"socket_depth": 3.0
+},
+"M8": {
+"d": 8.0,
+"default_length": 20.0,
+"head_diameter": 13.0,
+"head_height": 8.0,
+"pitch": 1.25,
+"socket": 6.0,
+"socket_depth": 4.0
+},
+"M10": {
+"d": 10.0,
+"default_length": 25.0,
+"head_diameter": 16.0,
+"head_height": 10.0,
+"pitch": 1.5,
+"socket": 8.0,
+"socket_depth": 5.0
+},
+"M12": {
+"d": 12.0,
+"default_length": 30.0,
+"head_diameter": 18.0,
+"head_height": 12.0,
+"pitch": 1.75,
+"socket": 10.0,
+"socket_depth": 6.0
+},
+"M14": {
+"d": 14.0,
+"default_length": 35.0,
+"head_diameter": 21.0,
+"head_height": 14.0,
+"pitch": 2.0,
+"socket": 12.0,
+"socket_depth": 7.0
+},
+"M16": {
+"d": 16.0,
+"default_length": 40.0,
+"head_diameter": 24.0,
+"head_height": 16.0,
+"pitch": 2.0,
+"socket": 14.0,
+"socket_depth": 8.0
+},
+"M18": {
+"d": 18.0,
+"default_length": 45.0,
+"head_diameter": 27.0,
+"head_height": 18.0,
+"pitch": 2.5,
+"socket": 14.0,
+"socket_depth": 9.0
+},
+"M20": {
+"d": 20.0,
+"default_length": 50.0,
+"head_diameter": 30.0,
+"head_height": 20.0,
+"pitch": 2.5,
+"socket": 17.0,
+"socket_depth": 10.0
+},
+"M22": {
+"d": 22.0,
+"default_length": 55.0,
+"head_diameter": 33.0,
+"head_height": 22.0,
+"pitch": 2.5,
+"socket": 17.0,
+"socket_depth": 11.0
+},
+"M24": {
+"d": 24.0,
+"default_length": 60.0,
+"head_diameter": 36.0,
+"head_height": 24.0,
+"pitch": 3.0,
+"socket": 19.0,
+"socket_depth": 12.0
+},
+"M27": {
+"d": 27.0,
+"default_length": 70.0,
+"head_diameter": 40.0,
+"head_height": 27.0,
+"pitch": 3.0,
+"socket": 19.0,
+"socket_depth": 13.5
+},
+"M30": {
+"d": 30.0,
+"default_length": 75.0,
+"head_diameter": 45.0,
+"head_height": 30.0,
+"pitch": 3.5,
+"socket": 22.0,
+"socket_depth": 15.5
+},
+"M33": {
+"d": 33.0,
+"default_length": 90.0,
+"head_diameter": 50.0,
+"head_height": 33.0,
+"pitch": 3.5,
+"socket": 24.0,
+"socket_depth": 17.5
+},
+"M36": {
+"d": 36.0,
+"default_length": 90.0,
+"head_diameter": 54.0,
+"head_height": 36.0,
+"pitch": 4.0,
+"socket": 27.0,
+"socket_depth": 19.0
+}
+}
+},
+"set_screw_gost": {
+"name": "Hex socket set screw, flat point",
+"lengths": [
+2.0,
+2.5,
+3.0,
+4.0,
+5.0,
+6.0,
+8.0,
+10.0,
+12.0,
+16.0,
+20.0,
+25.0,
+30.0,
+35.0,
+40.0,
+45.0,
+50.0,
+55.0,
+60.0,
+70.0,
+80.0,
+90.0,
+100.0
+],
+"sizes": {
+"M1.6": {
+"d": 1.6,
+"default_length": 2.0,
+"pitch": 0.35,
+"socket": 0.7,
+"socket_depth": 0.7
+},
+"M2": {
+"d": 2.0,
+"default_length": 2.0,
+"pitch": 0.4,
+"socket": 0.9,
+"socket_depth": 0.8
+},
+"M2.5": {
+"d": 2.5,
+"default_length": 2.5,
+"pitch": 0.45,
+"socket": 1.3,
+"socket_depth": 1.2
+},
+"M3": {
+"d": 3.0,
+"default_length": 3.0,
+"pitch": 0.5,
+"socket": 1.5,
+"socket_depth": 1.2
+},
+"M4": {
+"d": 4.0,
+"default_length": 4.0,
+"pitch": 0.7,
+"socket": 2.0,
+"socket_depth": 1.5
+},
+"M5": {
+"d": 5.0,
+"default_length": 5.0,
+"pitch": 0.8,
+"socket": 2.5,
+"socket_depth": 2.0
+},
+"M6": {
+"d": 6.0,
+"default_length": 6.0,
+"pitch": 1.0,
+"socket": 3.0,
+"socket_depth": 2.0
+},
+"M8": {
+"d": 8.0,
+"default_length": 8.0,
+"pitch": 1.25,
+"socket": 4.0,
+"socket_depth": 3.0
+},
+"M10": {
+"d": 10.0,
+"default_length": 10.0,
+"pitch": 1.5,
+"socket": 5.0,
+"socket_depth": 4.0
+},
+"M12": {
+"d": 12.0,
+"default_length": 12.0,
+"pitch": 1.75,
+"socket": 6.0,
+"socket_depth": 4.8
+},
+"M16": {
+"d": 16.0,
+"default_length": 16.0,
+"pitch": 2.0,
+"socket": 8.0,
+"socket_depth": 6.4
+},
+"M20": {
+"d": 20.0,
+"default_length": 20.0,
+"pitch": 2.5,
+"socket": 10.0,
+"socket_depth": 8.0
+},
+"M24": {
+"d": 24.0,
+"default_length": 25.0,
+"pitch": 3.0,
+"socket": 12.0,
+"socket_depth": 10.0
+}
+}
+},
+"hex_nut_gost": {
+"name": "Hex nut",
+"lengths": null,
+"sizes": {
+"M1.6": {
+"across_flats": 3.2,
+"d": 1.6,
+"height": 1.3,
+"pitch": 0.35
+},
+"M2": {
+"across_flats": 4.0,
+"d": 2.0,
+"height": 1.6,
+"pitch": 0.4
+},
+"M2.5": {
+"across_flats": 5.0,
+"d": 2.5,
+"height": 2.0,
+"pitch": 0.45
+},
+"M3": {
+"across_flats": 5.5,
+"d": 3.0,
+"height": 2.4,
+"pitch": 0.5
+},
+"M3.5": {
+"across_flats": 6.0,
+"d": 3.5,
+"height": 2.8,
+"pitch": 0.6
+},
+"M4": {
+"across_flats": 7.0,
+"d": 4.0,
+"height": 3.2,
+"pitch": 0.7
+},
+"M5": {
+"across_flats": 8.0,
+"d": 5.0,
+"height": 4.7,
+"pitch": 0.8
+},
+"M6": {
+"across_flats": 10.0,
+"d": 6.0,
+"height": 5.2,
+"pitch": 1.0
+},
+"M8": {
+"across_flats": 13.0,
+"d": 8.0,
+"height": 6.8,
+"pitch": 1.25
+},
+"M10": {
+"across_flats": 16.0,
+"d": 10.0,
+"height": 8.4,
+"pitch": 1.5
+},
+"M12": {
+"across_flats": 18.0,
+"d": 12.0,
+"height": 10.8,
+"pitch": 1.75
+},
+"M14": {
+"across_flats": 21.0,
+"d": 14.0,
+"height": 12.8,
+"pitch": 2.0
+},
+"M16": {
+"across_flats": 24.0,
+"d": 16.0,
+"height": 14.8,
+"pitch": 2.0
+},
+"M18": {
+"across_flats": 27.0,
+"d": 18.0,
+"height": 16.4,
+"pitch": 2.5
+},
+"M20": {
+"across_flats": 30.0,
+"d": 20.0,
+"height": 18.0,
+"pitch": 2.5
+},
+"M22": {
+"across_flats": 34.0,
+"d": 22.0,
+"height": 19.8,
+"pitch": 2.5
+},
+"M24": {
+"across_flats": 36.0,
+"d": 24.0,
+"height": 21.5,
+"pitch": 3.0
+},
+"M27": {
+"across_flats": 41.0,
+"d": 27.0,
+"height": 23.6,
+"pitch": 3.0
+},
+"M30": {
+"across_flats": 46.0,
+"d": 30.0,
+"height": 25.6,
+"pitch": 3.5
+},
+"M36": {
+"across_flats": 55.0,
+"d": 36.0,
+"height": 31.0,
+"pitch": 4.0
+},
+"M42": {
+"across_flats": 65.0,
+"d": 42.0,
+"height": 34.0,
+"pitch": 4.5
+},
+"M48": {
+"across_flats": 75.0,
+"d": 48.0,
+"height": 38.0,
+"pitch": 5.0
+}
+}
+},
+"hex_nut_thin_gost": {
+"name": "Thin hex nut",
+"lengths": null,
+"sizes": {
+"M1": {
+"across_flats": 3.2,
+"d": 1.0,
+"height": 0.8,
+"pitch": 0.25
+},
+"M1.4": {
+"across_flats": 3.2,
+"d": 1.4,
+"height": 0.8,
+"pitch": 0.3
+},
+"M1.6": {
+"across_flats": 3.2,
+"d": 1.6,
+"height": 1.0,
+"pitch": 0.35
+},
+"M2": {
+"across_flats": 4.0,
+"d": 2.0,
+"height": 1.2,
+"pitch": 0.4
+},
+"M2.5": {
+"across_flats": 5.0,
+"d": 2.5,
+"height": 1.6,
+"pitch": 0.45
+},
+"M3": {
+"across_flats": 5.5,
+"d": 3.0,
+"height": 1.8,
+"pitch": 0.5
+},
+"M3.5": {
+"across_flats": 6.0,
+"d": 3.5,
+"height": 2.0,
+"pitch": 0.6
+},
+"M4": {
+"across_flats": 7.0,
+"d": 4.0,
+"height": 2.2,
+"pitch": 0.7
+},
+"M5": {
+"across_flats": 8.0,
+"d": 5.0,
+"height": 2.7,
+"pitch": 0.8
+},
+"M6": {
+"across_flats": 10.0,
+"d": 6.0,
+"height": 3.2,
+"pitch": 1.0
+},
+"M8": {
+"across_flats": 13.0,
+"d": 8.0,
+"height": 4.0,
+"pitch": 1.25
+},
+"M10": {
+"across_flats": 16.0,
+"d": 10.0,
+"height": 5.0,
+"pitch": 1.5
+},
+"M12": {
+"across_flats": 18.0,
+"d": 12.0,
+"height": 6.0,
+"pitch": 1.75
+},
+"M14": {
+"across_flats": 21.0,
+"d": 14.0,
+"height": 7.0,
+"pitch": 2.0
+},
+"M16": {
+"across_flats": 24.0,
+"d": 16.0,
+"height": 8.0,
+"pitch": 2.0
+},
+"M18": {
+"across_flats": 27.0,
+"d": 18.0,
+"height": 9.0,
+"pitch": 2.5
+},
+"M20": {
+"across_flats": 30.0,
+"d": 20.0,
+"height": 10.0,
+"pitch": 2.5
+},
+"M22": {
+"across_flats": 34.0,
+"d": 22.0,
+"height": 11.0,
+"pitch": 2.5
+},
+"M24": {
+"across_flats": 36.0,
+"d": 24.0,
+"height": 12.0,
+"pitch": 3.0
+},
+"M27": {
+"across_flats": 41.0,
+"d": 27.0,
+"height": 13.5,
+"pitch": 3.0
+},
+"M30": {
+"across_flats": 46.0,
+"d": 30.0,
+"height": 15.0,
+"pitch": 3.5
+},
+"M36": {
+"across_flats": 55.0,
+"d": 36.0,
+"height": 18.0,
+"pitch": 4.0
+},
+"M42": {
+"across_flats": 65.0,
+"d": 42.0,
+"height": 21.0,
+"pitch": 4.5
+},
+"M48": {
+"across_flats": 75.0,
+"d": 48.0,
+"height": 24.0,
+"pitch": 5.0
+}
+}
+},
+"washer_gost": {
+"name": "Plain washer, product grade A",
+"lengths": null,
+"sizes": {
+"M1": {
+"inner": 1.1,
+"outer": 3.5,
+"thickness": 0.3
+},
+"M1.2": {
+"inner": 1.3,
+"outer": 4.0,
+"thickness": 0.3
+},
+"M1.4": {
+"inner": 1.5,
+"outer": 4.0,
+"thickness": 0.3
+},
+"M1.6": {
+"inner": 1.7,
+"outer": 4.0,
+"thickness": 0.3
+},
+"M2": {
+"inner": 2.2,
+"outer": 5.0,
+"thickness": 0.3
+},
+"M2.5": {
+"inner": 2.7,
+"outer": 6.0,
+"thickness": 0.5
+},
+"M3": {
+"inner": 3.2,
+"outer": 7.0,
+"thickness": 0.5
+},
+"M3.5": {
+"inner": 3.7,
+"outer": 8.0,
+"thickness": 0.5
+},
+"M4": {
+"inner": 4.3,
+"outer": 9.0,
+"thickness": 0.8
+},
+"M5": {
+"inner": 5.3,
+"outer": 10.0,
+"thickness": 1.0
+},
+"M6": {
+"inner": 6.4,
+"outer": 12.0,
+"thickness": 1.6
+},
+"M8": {
+"inner": 8.4,
+"outer": 16.0,
+"thickness": 1.6
+},
+"M10": {
+"inner": 10.5,
+"outer": 20.0,
+"thickness": 2.0
+},
+"M12": {
+"inner": 13.0,
+"outer": 24.0,
+"thickness": 2.5
+},
+"M14": {
+"inner": 15.0,
+"outer": 28.0,
+"thickness": 2.5
+},
+"M16": {
+"inner": 17.0,
+"outer": 30.0,
+"thickness": 3.0
+},
+"M18": {
+"inner": 19.0,
+"outer": 34.0,
+"thickness": 3.0
+},
+"M20": {
+"inner": 21.0,
+"outer": 37.0,
+"thickness": 3.0
+},
+"M22": {
+"inner": 23.0,
+"outer": 39.0,
+"thickness": 3.0
+},
+"M24": {
+"inner": 25.0,
+"outer": 44.0,
+"thickness": 4.0
+},
+"M27": {
+"inner": 28.0,
+"outer": 50.0,
+"thickness": 4.0
+},
+"M30": {
+"inner": 31.0,
+"outer": 56.0,
+"thickness": 4.0
+},
+"M33": {
+"inner": 34.0,
+"outer": 60.0,
+"thickness": 5.0
+},
+"M36": {
+"inner": 37.0,
+"outer": 66.0,
+"thickness": 5.0
+},
+"M39": {
+"inner": 40.0,
+"outer": 72.0,
+"thickness": 6.0
+},
+"M42": {
+"inner": 43.0,
+"outer": 78.0,
+"thickness": 7.0
+},
+"M48": {
+"inner": 50.0,
+"outer": 92.0,
+"thickness": 8.0
+}
+}
+},
+"washer_large_gost": {
+"name": "Large plain washer, product grade A",
+"lengths": null,
+"sizes": {
+"M1": {
+"inner": 1.1,
+"outer": 4.0,
+"thickness": 0.3
+},
+"M1.2": {
+"inner": 1.3,
+"outer": 4.0,
+"thickness": 0.3
+},
+"M1.6": {
+"inner": 1.7,
+"outer": 5.0,
+"thickness": 0.3
+},
+"M2": {
+"inner": 2.2,
+"outer": 6.0,
+"thickness": 0.5
+},
+"M2.5": {
+"inner": 2.7,
+"outer": 8.0,
+"thickness": 0.5
+},
+"M3": {
+"inner": 3.2,
+"outer": 9.0,
+"thickness": 0.8
+},
+"M3.5": {
+"inner": 3.7,
+"outer": 11.0,
+"thickness": 0.8
+},
+"M4": {
+"inner": 4.3,
+"outer": 12.0,
+"thickness": 1.0
+},
+"M5": {
+"inner": 5.3,
+"outer": 15.0,
+"thickness": 1.2
+},
+"M6": {
+"inner": 6.4,
+"outer": 18.0,
+"thickness": 1.6
+},
+"M8": {
+"inner": 8.4,
+"outer": 24.0,
+"thickness": 2.0
+},
+"M10": {
+"inner": 10.5,
+"outer": 30.0,
+"thickness": 2.5
+},
+"M12": {
+"inner": 13.0,
+"outer": 37.0,
+"thickness": 3.0
+},
+"M14": {
+"inner": 15.0,
+"outer": 44.0,
+"thickness": 3.0
+},
+"M16": {
+"inner": 17.0,
+"outer": 50.0,
+"thickness": 3.0
+},
+"M18": {
+"inner": 19.0,
+"outer": 56.0,
+"thickness": 4.0
+},
+"M20": {
+"inner": 21.0,
+"outer": 60.0,
+"thickness": 4.0
+},
+"M22": {
+"inner": 23.0,
+"outer": 66.0,
+"thickness": 5.0
+},
+"M24": {
+"inner": 25.0,
+"outer": 72.0,
+"thickness": 5.0
+},
+"M27": {
+"inner": 28.0,
+"outer": 85.0,
+"thickness": 6.0
+},
+"M30": {
+"inner": 31.0,
+"outer": 92.0,
+"thickness": 6.0
+},
+"M36": {
+"inner": 37.0,
+"outer": 110.0,
+"thickness": 8.0
+}
+}
+},
+"dowel_pin_gost": {
+"name": "Parallel pin, unhardened",
+"lengths": [
+2.0,
+2.5,
+3.0,
+4.0,
+5.0,
+6.0,
+8.0,
+10.0,
+12.0,
+14.0,
+16.0,
+18.0,
+20.0,
+22.0,
+24.0,
+25.0,
+26.0,
+28.0,
+30.0,
+32.0,
+35.0,
+40.0,
+45.0,
+50.0,
+55.0,
+60.0,
+65.0,
+70.0,
+75.0,
+80.0,
+85.0,
+90.0,
+95.0,
+100.0,
+110.0,
+120.0,
+140.0,
+160.0,
+180.0,
+200.0,
+220.0,
+250.0,
+280.0
+],
+"sizes": {
+"0.6": {
+"d": 0.6,
+"default_length": 2.5,
+"max_round_length": 0.08
+},
+"0.8": {
+"d": 0.8,
+"default_length": 4.0,
+"max_round_length": 0.1
+},
+"1": {
+"d": 1.0,
+"default_length": 4.0,
+"max_round_length": 0.12
+},
+"1.2": {
+"d": 1.2,
+"default_length": 5.0,
+"max_round_length": 0.16
+},
+"1.5": {
+"d": 1.5,
+"default_length": 6.0,
+"max_round_length": 0.2
+},
+"2": {
+"d": 2.0,
+"default_length": 8.0,
+"max_round_length": 0.25
+},
+"2.5": {
+"d": 2.5,
+"default_length": 10.0,
+"max_round_length": 0.3
+},
+"3": {
+"d": 3.0,
+"default_length": 12.0,
+"max_round_length": 0.4
+},
+"4": {
+"d": 4.0,
+"default_length": 16.0,
+"max_round_length": 0.5
+},
+"5": {
+"d": 5.0,
+"default_length": 20.0,
+"max_round_length": 0.63
+},
+"6": {
+"d": 6.0,
+"default_length": 24.0,
+"max_round_length": 0.8
+},
+"8": {
+"d": 8.0,
+"default_length": 32.0,
+"max_round_length": 1.0
+},
+"10": {
+"d": 10.0,
+"default_length": 40.0,
+"max_round_length": 1.2
+},
+"12": {
+"d": 12.0,
+"default_length": 50.0,
+"max_round_length": 1.6
+},
+"16": {
+"d": 16.0,
+"default_length": 65.0,
+"max_round_length": 2.0
+},
+"20": {
+"d": 20.0,
+"default_length": 80.0,
+"max_round_length": 2.5
+},
+"25": {
+"d": 25.0,
+"default_length": 100.0,
+"max_round_length": 3.0
+},
+"30": {
+"d": 30.0,
+"default_length": 120.0,
+"max_round_length": 4.0
+},
+"40": {
+"d": 40.0,
+"default_length": 160.0,
+"max_round_length": 5.0
+},
+"50": {
+"d": 50.0,
+"default_length": 200.0,
+"max_round_length": 6.3
+}
+}
+},
+"hex_cap_screw_inch": {
+"name": "Hex cap screw (inch)",
+"lengths": [
+12.7,
+19.049999999999997,
+25.4,
+31.75,
+38.099999999999994,
+44.449999999999996,
+50.8,
+57.15,
+63.5,
+69.85,
+76.19999999999999,
+88.89999999999999,
+101.6,
+114.3,
+127.0,
+139.7,
+152.39999999999998,
+177.79999999999998,
+203.2
+],
+"sizes": {
+"1/4-20 UNC": {
+"across_flats": 11.112499999999999,
+"d": 6.35,
+"default_length": 19.049999999999997,
+"head_height": 3.9623999999999997,
+"pitch": 1.27
+},
+"1/4-28 UNF": {
+"across_flats": 11.112499999999999,
+"d": 6.35,
+"default_length": 19.049999999999997,
+"head_height": 3.9623999999999997,
+"pitch": 0.907142857142857
+},
+"5/16-18 UNC": {
+"across_flats": 12.7,
+"d": 7.9375,
+"default_length": 25.4,
+"head_height": 5.1562,
+"pitch": 1.411111111111111
+},
+"5/16-24 UNF": {
+"across_flats": 12.7,
+"d": 7.9375,
+"default_length": 25.4,
+"head_height": 5.1562,
+"pitch": 1.0583333333333331
+},
+"3/8-16 UNC": {
+"across_flats": 14.2875,
+"d": 9.524999999999999,
+"default_length": 25.4,
+"head_height": 5.9436,
+"pitch": 1.5875
+},
+"3/8-24 UNF": {
+"across_flats": 14.2875,
+"d": 9.524999999999999,
+"default_length": 25.4,
+"head_height": 5.9436,
+"pitch": 1.0583333333333331
+},
+"7/16-14 UNC": {
+"across_flats": 15.875,
+"d": 11.112499999999999,
+"default_length": 31.75,
+"head_height": 7.1374,
+"pitch": 1.814285714285714
+},
+"7/16-20 UNF": {
+"across_flats": 15.875,
+"d": 11.112499999999999,
+"default_length": 31.75,
+"head_height": 7.1374,
+"pitch": 1.27
+},
+"1/2-13 UNC": {
+"across_flats": 19.049999999999997,
+"d": 12.7,
+"default_length": 31.75,
+"head_height": 7.924799999999999,
+"pitch": 1.9538461538461538
+},
+"1/2-20 UNF": {
+"across_flats": 19.049999999999997,
+"d": 12.7,
+"default_length": 31.75,
+"head_height": 7.924799999999999,
+"pitch": 1.27
+},
+"5/8-11 UNC": {
+"across_flats": 23.8125,
+"d": 15.875,
+"default_length": 44.449999999999996,
+"head_height": 9.9314,
+"pitch": 2.309090909090909
+},
+"5/8-18 UNF": {
+"across_flats": 23.8125,
+"d": 15.875,
+"default_length": 44.449999999999996,
+"head_height": 9.9314,
+"pitch": 1.411111111111111
+},
+"3/4-10 UNC": {
+"across_flats": 28.575,
+"d": 19.049999999999997,
+"default_length": 50.8,
+"head_height": 11.9126,
+"pitch": 2.54
+},
+"3/4-16 UNF": {
+"across_flats": 28.575,
+"d": 19.049999999999997,
+"default_length": 50.8,
+"head_height": 11.9126,
+"pitch": 1.5875
+},
+"7/8-9 UNC": {
+"across_flats": 33.3375,
+"d": 22.224999999999998,
+"default_length": 57.15,
+"head_height": 13.8938,
+"pitch": 2.822222222222222
+},
+"7/8-14 UNF": {
+"across_flats": 33.3375,
+"d": 22.224999999999998,
+"default_length": 57.15,
+"head_height": 13.8938,
+"pitch": 1.814285714285714
+},
+"1-8 UNC": {
+"across_flats": 38.099999999999994,
+"d": 25.4,
+"default_length": 63.5,
+"head_height": 15.468599999999999,
+"pitch": 3.175
+},
+"1-12 UNF": {
+"across_flats": 38.099999999999994,
+"d": 25.4,
+"default_length": 63.5,
+"head_height": 15.468599999999999,
+"pitch": 2.1166666666666663
+}
+}
+},
+"hex_nut_inch": {
+"name": "Hex nut (inch)",
+"lengths": null,
+"sizes": {
+"1/4-20 UNC": {
+"across_flats": 11.112499999999999,
+"d": 6.35,
+"height": 5.5626,
+"pitch": 1.27
+},
+"1/4-28 UNF": {
+"across_flats": 11.112499999999999,
+"d": 6.35,
+"height": 5.5626,
+"pitch": 0.907142857142857
+},
+"5/16-18 UNC": {
+"across_flats": 12.7,
+"d": 7.9375,
+"height": 6.7564,
+"pitch": 1.411111111111111
+},
+"5/16-24 UNF": {
+"across_flats": 12.7,
+"d": 7.9375,
+"height": 6.7564,
+"pitch": 1.0583333333333331
+},
+"3/8-16 UNC": {
+"across_flats": 14.2875,
+"d": 9.524999999999999,
+"height": 8.331199999999999,
+"pitch": 1.5875
+},
+"3/8-24 UNF": {
+"across_flats": 14.2875,
+"d": 9.524999999999999,
+"height": 8.331199999999999,
+"pitch": 1.0583333333333331
+},
+"7/16-14 UNC": {
+"across_flats": 17.4625,
+"d": 11.112499999999999,
+"height": 9.524999999999999,
+"pitch": 1.814285714285714
+},
+"7/16-20 UNF": {
+"across_flats": 17.4625,
+"d": 11.112499999999999,
+"height": 9.524999999999999,
+"pitch": 1.27
+},
+"1/2-13 UNC": {
+"across_flats": 19.049999999999997,
+"d": 12.7,
+"height": 11.1252,
+"pitch": 1.9538461538461538
+},
+"1/2-20 UNF": {
+"across_flats": 19.049999999999997,
+"d": 12.7,
+"height": 11.1252,
+"pitch": 1.27
+},
+"5/8-11 UNC": {
+"across_flats": 23.8125,
+"d": 15.875,
+"height": 13.8938,
+"pitch": 2.309090909090909
+},
+"5/8-18 UNF": {
+"across_flats": 23.8125,
+"d": 15.875,
+"height": 13.8938,
+"pitch": 1.411111111111111
+},
+"3/4-10 UNC": {
+"across_flats": 28.575,
+"d": 19.049999999999997,
+"height": 16.281399999999998,
+"pitch": 2.54
+},
+"3/4-16 UNF": {
+"across_flats": 28.575,
+"d": 19.049999999999997,
+"height": 16.281399999999998,
+"pitch": 1.5875
+},
+"7/8-9 UNC": {
+"across_flats": 33.3375,
+"d": 22.224999999999998,
+"height": 19.049999999999997,
+"pitch": 2.822222222222222
+},
+"7/8-14 UNF": {
+"across_flats": 33.3375,
+"d": 22.224999999999998,
+"height": 19.049999999999997,
+"pitch": 1.814285714285714
+},
+"1-8 UNC": {
+"across_flats": 38.099999999999994,
+"d": 25.4,
+"height": 21.8186,
+"pitch": 3.175
+},
+"1-12 UNF": {
+"across_flats": 38.099999999999994,
+"d": 25.4,
+"height": 21.8186,
+"pitch": 2.1166666666666663
+}
+}
+},
+"washer_sae": {
+"name": "Plain washer, SAE (narrow)",
+"lengths": null,
+"sizes": {
+"1/4": {
+"inner": 7.1374,
+"outer": 15.875,
+"thickness": 1.651
+},
+"5/16": {
+"inner": 8.737599999999999,
+"outer": 17.475199999999997,
+"thickness": 1.651
+},
+"3/8": {
+"inner": 10.3124,
+"outer": 20.6248,
+"thickness": 1.651
+},
+"7/16": {
+"inner": 11.9126,
+"outer": 23.4188,
+"thickness": 1.651
+},
+"1/2": {
+"inner": 13.4874,
+"outer": 26.9748,
+"thickness": 2.413
+},
+"5/8": {
+"inner": 16.662399999999998,
+"outer": 33.324799999999996,
+"thickness": 2.413
+},
+"3/4": {
+"inner": 20.6248,
+"outer": 37.3126,
+"thickness": 3.4036
+},
+"7/8": {
+"inner": 23.8252,
+"outer": 44.449999999999996,
+"thickness": 3.4036
+},
+"1": {
+"inner": 26.9748,
+"outer": 50.8,
+"thickness": 3.4036
+}
+}
+},
+"washer_uss": {
+"name": "Plain washer, USS (wide)",
+"lengths": null,
+"sizes": {
+"1/4": {
+"inner": 7.924799999999999,
+"outer": 18.6436,
+"thickness": 1.651
+},
+"5/16": {
+"inner": 9.524999999999999,
+"outer": 22.224999999999998,
+"thickness": 2.1082
+},
+"3/8": {
+"inner": 11.1252,
+"outer": 25.4,
+"thickness": 2.1082
+},
+"7/16": {
+"inner": 12.7,
+"outer": 31.75,
+"thickness": 2.1082
+},
+"1/2": {
+"inner": 14.2748,
+"outer": 34.925,
+"thickness": 2.7685999999999997
+},
+"5/8": {
+"inner": 17.475199999999997,
+"outer": 44.449999999999996,
+"thickness": 3.4036
+},
+"3/4": {
+"inner": 20.6248,
+"outer": 50.8,
+"thickness": 3.7591999999999994
+},
+"7/8": {
+"inner": 23.8252,
+"outer": 57.15,
+"thickness": 4.191
+},
+"1": {
+"inner": 26.9748,
+"outer": 63.5,
+"thickness": 4.191
+}
+}
+}
+}

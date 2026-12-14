@@ -65,6 +65,7 @@ impl Product {
         Self::Mech(crate::mech_panels::Panel::Studio),
         Self::Mech(crate::mech_panels::Panel::Systems),
         Self::Mech(crate::mech_panels::Panel::Ecad),
+        Self::Mech(crate::mech_panels::Panel::Fasteners),
     ];
     const NEW_RENDER: [Self; 3] = [Self::RenderLibrary, Self::RenderInspector, Self::RenderShots];
 

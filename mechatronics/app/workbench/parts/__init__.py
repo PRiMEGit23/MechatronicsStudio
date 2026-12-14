@@ -24,7 +24,7 @@ from pathlib import Path
 from . import (families_boards, families_components, families_electronics, families_hardware, families_motion, families_robotics,
                families_transmission)
 
-LIB_VERSION = 2
+LIB_VERSION = 3
 
 
 def library_dir() -> Path:
@@ -39,8 +39,7 @@ def _parts():
                 families_motion.dc_motors, families_motion.fans, families_motion.bearings, families_motion.batteries,
                 families_components.headers, families_components.passives, families_components.leds,
                 families_components.packages, families_components.switches,
-                families_hardware.socket_head, families_hardware.button_and_csk, families_hardware.hex_bolts_and_set,
-                families_hardware.nuts_and_washers, families_hardware.inserts_pins_springs, families_hardware.magnets,
+                families_hardware.springs, families_hardware.magnets,
                 families_hardware.extrusion, families_hardware.misc_hardware,
                 families_transmission.gears, families_transmission.pulleys_belts, families_transmission.couplings_collars,
                 families_transmission.screws_rails, families_transmission.bearings_more,
