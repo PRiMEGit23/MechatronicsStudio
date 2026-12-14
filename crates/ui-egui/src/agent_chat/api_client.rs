@@ -975,6 +975,7 @@ impl ApiBackend {
         let wake: Arc<dyn Fn() + Send + Sync> = Arc::from(ctx.wake);
         let conversation = crate::worker::spawn("agent conversation", move || {
             let mut w = Worker {
+                text_only: false,
                 cfg,
                 mcp,
                 next: 0,
@@ -1073,6 +1074,9 @@ impl Drop for ApiBackend {
 }
 
 struct Worker {
+    /// Set once the endpoint refused pictures (a text-only model, like gpt-oss): every picture is
+    /// sent as a short note from then on.
+    text_only: bool,
     cfg: ApiConfig,
     mcp: Option<AgentProcess>,
     next: u64,
@@ -1244,6 +1248,9 @@ impl Worker {
         let _ = self.refresh_tools();
         self.history.push(user_message(self.cfg.protocol, &parts));
         let mut dropped = drop_old_views(&mut self.history, MAX_HISTORY_IMAGES);
+        if self.text_only {
+            dropped |= drop_every_view(&mut self.history);
+        }
         // The whole request has to fit: older pictures and PDFs go first, one kind-pair at a time.
         let mut keep = MAX_HISTORY_IMAGES;
         while keep > 0 && media_bytes(&self.history) > MAX_REQUEST_MEDIA {
@@ -1301,6 +1308,17 @@ impl Worker {
                         drop_finished_thinking(&mut self.history);
                     }
                     self.emit(Event::Text { thought: true, text: tr!("ui.agent_chat_context_trimmed").to_owned() });
+                    continue;
+                }
+                // A text-only model refused the pictures (the view the tools return, or one the
+                // user attached): from now on they go as notes, and the request is asked again.
+                Err(e) if !self.text_only && images_refused(&e) => {
+                    self.text_only = true;
+                    drop_every_view(&mut self.history);
+                    if self.cfg.protocol == Protocol::Anthropic {
+                        drop_finished_thinking(&mut self.history);
+                    }
+                    self.emit(Event::Text { thought: true, text: TEXT_ONLY_NOTICE.to_owned() });
                     continue;
                 }
                 // Refused before any reply: a message with pictures or PDFs is taken back out, so
@@ -1379,7 +1397,11 @@ impl Worker {
             if self.cfg.protocol == Protocol::Anthropic && !results.is_empty() {
                 self.history.push(json!({"role": "user", "content": results}));
             }
-            if drop_old_views(&mut self.history, MAX_HISTORY_IMAGES) && self.cfg.protocol == Protocol::Anthropic {
+            let mut dropped = drop_old_views(&mut self.history, MAX_HISTORY_IMAGES);
+            if self.text_only {
+                dropped |= drop_every_view(&mut self.history);
+            }
+            if dropped && self.cfg.protocol == Protocol::Anthropic {
                 drop_finished_thinking(&mut self.history);
             }
         }
@@ -2809,6 +2831,52 @@ fn drop_old_views(history: &mut [Value], keep: usize) -> bool {
                 }
             } else {
                 visit(part);
+            }
+        }
+    }
+    dropped
+}
+
+/// What the chat shows when a text-only model refused a picture.
+const TEXT_ONLY_NOTICE: &str = "This model reads text only: views of the model are left out of the conversation from now on.";
+const TEXT_ONLY_VIEW_NOTE: &str = "[a picture of the view was here; this model takes text only, so ask the tools for numbers instead]";
+
+/// Whether an endpoint's error says the model takes no pictures (LM Studio, llama.cpp, vLLM,
+/// Ollama and the hosted APIs word it differently).
+fn images_refused(error: &str) -> bool {
+    let e = error.to_lowercase();
+    (e.starts_with("http 400") || e.starts_with("http 422") || e.starts_with("http 415") || e.starts_with("http 500"))
+        && (e.contains("image") || e.contains("vision") || e.contains("multimodal") || e.contains("mmproj"))
+        && ["not support", "does not support", "doesn't support", "unsupported", "not supported", "no vision", "cannot process",
+            "can't process", "not multimodal", "text-only", "text only", "image input", "image_url"]
+            .iter()
+            .any(|k| e.contains(k))
+}
+
+/// Swaps every picture in the history (the newest message's too) for a note. True when one was.
+fn drop_every_view(history: &mut [Value]) -> bool {
+    let mut dropped = false;
+    let note = json!({"type": "text", "text": TEXT_ONLY_VIEW_NOTE});
+    let is_pic = |p: &Value| matches!(p.get("type").and_then(Value::as_str), Some("image_url" | "image" | "input_image"));
+    for msg in history.iter_mut() {
+        if let Some(ti) = msg.get_mut("tool_images").and_then(Value::as_array_mut) {
+            for part in ti.iter_mut().filter(|p| is_pic(p)) {
+                *part = note.clone();
+                dropped = true;
+            }
+        }
+        let Some(content) = msg.get_mut("content").and_then(Value::as_array_mut) else { continue };
+        for part in content.iter_mut() {
+            if part.get("type").and_then(Value::as_str) == Some("tool_result") {
+                if let Some(nested) = part.get_mut("content").and_then(Value::as_array_mut) {
+                    for sub in nested.iter_mut().filter(|s| is_pic(s)) {
+                        *sub = note.clone();
+                        dropped = true;
+                    }
+                }
+            } else if is_pic(part) {
+                *part = note.clone();
+                dropped = true;
             }
         }
     }

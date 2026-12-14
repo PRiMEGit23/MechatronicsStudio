@@ -1177,6 +1177,11 @@ impl AgentChat {
     }
     /// Keep one notice per refusal in a turn, even with other calls between repeats.
     fn gate_refused(&mut self, reason: &str) {
+        // The agent's tool server asks to be told of design changes and, refused, polls instead:
+        // nothing the agent tried and nothing for the user to do, so it is not shown.
+        if reason.starts_with("`control.subscribe`") {
+            return;
+        }
         let text = tr!("ui.agent_chat_refused", reason = reason).to_string();
         let Some(turn) = self.turn.as_mut() else {
             self.notice(text, false);

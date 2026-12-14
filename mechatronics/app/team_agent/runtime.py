@@ -177,7 +177,16 @@ class TeamRuntime:
         for step in range(max_steps):
             if self.ev.cancelled():
                 raise Cancelled()
-            resp = llm.chat([system, *messages], schemas or None)
+            try:
+                resp = llm.chat([system, *messages], schemas or None)
+            except LLMError as e:
+                if not _images_refused(str(e)):
+                    raise
+                # a text-only model (gpt-oss, most small local models): pictures go as notes from now on
+                self.cfg["vision"] = False
+                for ms in (messages, self.history):
+                    _strip_images(ms)
+                resp = llm.chat([system, *messages], schemas or None)
             if a.role == "chief" and hasattr(self.ev, "usage"):
                 self.ev.usage(resp.get("usage") or {})
             if resp["reasoning"] and self.cfg.get("show_thoughts", True):
@@ -415,3 +424,16 @@ class TeamRuntime:
             while cut < len(self.history) and self.history[cut].get("role") != "user":
                 cut += 1
             self.history[:] = self.history[cut:]
+
+
+def _images_refused(err: str) -> bool:
+    e = err.lower()
+    return ("image" in e or "vision" in e) and any(k in e for k in ("not support", "unsupported", "text-only", "text only", "image input"))
+
+
+def _strip_images(messages: list) -> None:
+    for m in messages:
+        c = m.get("content")
+        if isinstance(c, list):
+            m["content"] = [p if p.get("type") != "image_url" else
+                            {"type": "text", "text": "[a picture of the view; this model takes text only]"} for p in c]
