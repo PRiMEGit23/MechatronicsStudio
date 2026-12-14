@@ -74,7 +74,7 @@ impl Department {
         match self {
             Department::Design => "Design: model parts and assemblies",
             Department::Studio => "Studio: class-A curves and surfaces, surface checks, concept sketching, design reviews",
-            Department::Parts => "Parts library: boards, sensors, motors, bearings, gears, rails …",
+            Department::Parts => "Parts library: boards, sensors, motors, bearings, gears, rails, joints, clamps, seals, stock …",
             Department::Fasteners => "Fasteners: screws, bolts, nuts and lock nuts, washers, brass inserts, standoffs, pins, clips, rivets",
             Department::Wiring => "Wiring: wires, connectors and routed harnesses",
             Department::Electronics => "Circuits: PCBs, rules checks, Gerbers, circuit simulation",

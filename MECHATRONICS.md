@@ -6,9 +6,21 @@ Archivo typeface, recoloured icons) and a department rail down the left edge: De
 Fasteners, Wiring, Circuits, Firmware, Simulate, Motion, Make, Calculate and Project, then the AI team and
 Settings. Besides SolidCraft's part, assembly and drawing modelling, it has:
 
-- **Parts library**: about 2,000 parametric parts, shipped as STEP files with pictures in the
+- **Parts library**: about 2,800 parametric parts, shipped as STEP files with pictures in the
   Parts Library: controller boards, single-board computers, sensors, cameras, LiDARs, displays,
-  drivers, power, connectors, switches, relays; springs, magnets, aluminium extrusion and its brackets; gears, racks, GT2 and HTD
+  drivers, power, connectors, switches, relays; springs, magnets, aluminium extrusion and its brackets;
+  machine elements (about 800): bevel, worm and internal gears, V-belt and round-belt pulleys, DIN 6885
+  keys, D-shafts, cam followers, grooved bearings and V-slot wheels, drawer slides; needle, one-way,
+  tapered, angular contact and spherical plain bearings, bronze and polymer bushings, turntables, ball
+  transfer units; rod ends, DIN 71802 angle joints, DIN 71752 clevises, DIN 808 universal joints, gas
+  springs, shock absorbers, rotary dampers; DIN 6336 star knobs, ball knobs, clamping levers, pull
+  handles, DIN 950 handwheels, toggle clamps, draw latches, magnetic catches, cam locks, piano,
+  friction and lift-off hinges; ball spring plungers, indexing plungers, ball lock pins, locating pins;
+  extension, torsion, DIN 2093 disc, wave and constant-force springs; ISO 3601 and AS568 O-rings
+  (with groove sizes), DIN 3760 shaft seals, grommets, anti-vibration mounts, levelling feet; cable
+  chains, tie mounts, P-clips; aluminium, steel and carbon fibre tube, rod, angle and flat stock; hose
+  barbs and clamps, pumps, solenoid and check valves, pneumatic silencers and flow controls;
+  turnbuckles, rope clips and sheaves; gears, racks, GT2 and HTD
   pulleys and belts, couplings, collars, lead and ball screws, linear rails and carriages, shaft
   supports, pillow blocks, bearings, sprockets; wheels (omni, mecanum), casters, servo hardware,
   grippers, pneumatic cylinders, valves and fittings, linear actuators, solenoids, brushless

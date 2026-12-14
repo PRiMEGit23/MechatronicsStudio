@@ -128,10 +128,17 @@ def build_workbench_tools(project_root: Callable[[], Path]) -> list[ToolSpec]:
           obj({"name": S, "inputs": {"type": "object"}}, ["name"]),
           lambda name, inputs=None: calcs.run(name, inputs or {}), "calc", kind="other"),
         # ---- parts library ----
-        T("parts_search", "Search the parts library (2,000+ built-in parametric parts: Arduino, ESP32, "
+        T("parts_search", "Search the parts library (2,700+ built-in parametric parts: Arduino, ESP32, "
           "Raspberry Pi and Pico boards, sensors, cameras, LiDARs, displays, motor drivers, power modules, NEMA steppers, servos, "
           "DC/BLDC motors, planetary gearboxes, encoders, fans, bearings, batteries, connectors, switches, relays; springs, "
-          "magnets, aluminium extrusion and brackets; gears, racks, GT2/HTD pulleys and "
+          "magnets, aluminium extrusion and brackets; machine elements: bevel, worm and ring gears, V-belt and round-belt pulleys, "
+          "DIN 6885 keys, D-shafts, cam followers, V-wheels, drawer slides; needle, one-way, tapered, angular contact and "
+          "spherical plain bearings, bronze and polymer bushings, turntables, ball transfer units; rod ends, angle joints, "
+          "clevises, universal joints, gas springs, shock absorbers, rotary dampers; knobs, clamping levers, pull handles, "
+          "handwheels, toggle clamps, latches, cam locks, hinges; spring and indexing plungers, ball lock pins, locating pins; "
+          "extension, torsion, disc, wave and constant-force springs; O-rings, shaft seals, grommets, anti-vibration mounts, "
+          "levelling feet; cable chains and clips; aluminium, steel and carbon tube, angle and flat stock; hose barbs, clamps, "
+          "pumps, valves, pneumatic silencers and flow controls; turnbuckles and sheaves; gears, racks, GT2/HTD pulleys and "
           "belts, couplings, lead and ball screws, linear rails and carriages, shaft supports, pillow blocks; wheels (omni, mecanum), "
           "casters, servo horns and brackets, grippers, pneumatic cylinders, valves and fittings, linear actuators, solenoids; plus "
           "KiCad's 3D models "

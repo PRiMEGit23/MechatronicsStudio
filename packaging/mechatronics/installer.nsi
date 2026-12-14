@@ -30,7 +30,7 @@ BrandingText "${APPNAME} ${VERSION}"
 !define MUI_UNICON "${STAGE}\studio.ico"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\solidcraft.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "Start ${APPNAME}"
-!define MUI_WELCOMEPAGE_TEXT "This installs ${APPNAME} ${VERSION} for your Windows account: CAD for mechatronics with its departments built in: design, a 2,000-part library and a fasteners catalogue (screws, lock nuts, brass inserts, standoffs, clips, rivets), wiring harnesses, circuits and PCBs, firmware, stress analysis, motion and URDF export, 3D printing and machining checks, mechanism generators, and an AI engineering team.$\r$\n$\r$\nCalculiX, Gmsh, KiCad, PlatformIO, ngspice and your local model server are separate free programs; each department says when one it needs is missing."
+!define MUI_WELCOMEPAGE_TEXT "This installs ${APPNAME} ${VERSION} for your Windows account: CAD for mechatronics with its departments built in: design, a 2,800-part library (boards to machine elements) and a fasteners catalogue (screws, lock nuts, brass inserts, standoffs, clips, rivets), wiring harnesses, circuits and PCBs, firmware, stress analysis, motion and URDF export, 3D printing and machining checks, mechanism generators, and an AI engineering team.$\r$\n$\r$\nCalculiX, Gmsh, KiCad, PlatformIO, ngspice and your local model server are separate free programs; each department says when one it needs is missing."
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_LICENSE "${STAGE}\LICENSE.txt"
 !insertmacro MUI_PAGE_COMPONENTS
