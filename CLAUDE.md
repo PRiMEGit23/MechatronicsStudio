@@ -1,3 +1,4 @@
+@MECHATRONICS-DEV.md
 @AGENTS.md
 
-The agent instructions for this repo live in AGENTS.md; edit that file only.
+MECHATRONICS-DEV.md (this fork, read first) overrides AGENTS.md where they differ: no PRs, no GitHub, local commits only.
