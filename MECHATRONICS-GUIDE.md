@@ -1,0 +1,132 @@
+# Mechatronics Studio — project guide and roadmap (for Claude Code)
+
+Read with MECHATRONICS-DEV.md (layout, commands, conventions). This file says **what the product is,
+how its parts fit together, what state each part is in, and what to work on next**, in order.
+
+---
+
+## 1. What this is
+
+A desktop CAD + engineering workspace for a mechatronics design engineer, built on SolidCraft
+(clean-room Rust parametric CAD). One app covers the work of several tools:
+
+| Area | Inspired by | Where |
+|---|---|---|
+| Part/assembly CAD | SolidCraft itself | upstream crates |
+| Class-A surfacing, surface checks, concept sketching, design reviews | Autodesk Alias | `mech_studio.rs` |
+| Knowledge rules, design tables, templates, tubing, composites, DMU | CATIA | `mech_systems.rs` |
+| Meshing, mesh quality, connections, load cases, solver decks, morphing | ANSA | `mech_prep.rs`, `workbench/preproc.py`, `team_agent/bridge_prep.py` |
+| Schematic, PCB, ERC/DRC, Gerbers, BOM, ECAD–MCAD | Altium / KiCad | `mech_ecad.rs`, `mech_ecad_model.rs` |
+| Wiring harness | — | Wiring panel, `workbench/harness.py` |
+| Parts library (~2,900 parts, real pinouts, board LEDs) | McMaster/Misumi/KiCad libs | `workbench/parts/`, `parts_library.rs` |
+| Fasteners (64 families, holes, torque, BOM) | Fusion/SolidWorks Toolbox | `workbench/fasteners/`, `mech_fasteners.rs` |
+| Live simulation: powered boards, running firmware, working LEDs | Wokwi / Tinkercad Circuits | `mech_live.rs`, `workbench/live/` |
+| AI engineering team (mechanical, electronics, communication, systems, review) | — | `mechatronics/app/team_agent/`, `agents/` |
+
+Owner: a mechatronics design engineer (Arduino, ESP32, Pico, 3D printing, CAD) working alone or with
+2–3 people. Runs on Windows 11, AMD RX 9070 XT (16 GB), local LLMs through LM Studio (Qwen3.6
+35B-A3B with expert weights on the CPU, or gpt-oss-20b), OpenRouter possible. **Git remote: private `github.com/PRiMEGit23/MechatronicsStudio` (branch
+`mechatronics-studio`); push after commits, no PRs or CI.**
+
+## 2. How the pieces talk
+
+```
+egui app (Rust)                                Python engine (bundled CPython 3.12)
+ ├─ department rail (mech_rail.rs)              mechatronics/app/
+ ├─ native panels (mech_*.rs) ──control::execute──▶ CAD commands (same as CLI / MCP)
+ ├─ engine panels (TSV/JSON) ◀──bridge.py────────── team_agent/bridge*.py  on_<entry>() handlers
+ ├─ prompt bar (mech_prompt.rs) ──ACP────────────▶ team_agent/acp_server.py → runtime.py → llm.py
+ ├─ agent chat (agent_chat/) ──MCP (gate.rs)──────▶ solidcraft MCP server (tool calls into the app)
+ └─ Live panel ──spawns──▶ python -m workbench.live <program> --board <json>  (JSON lines in/out)
+solidcraft-cli.exe: headless kernel; builds every library part from a JSON command script.
+```
+
+Key facts:
+- **Everything that changes the model is a command** (`solidcraft-cli commands` lists them all).
+  Native panels call `crate::control::execute(app, cmd, params)`; agents call the same commands.
+- **Parts are code**: each part is a `Part` command script (`workbench/parts/build.py`) built to STEP
+  at install time by `export_tree.py`. Bodies are named (pins `J2-1 D7`, LEDs `LED PWR`), so the
+  app can find pins and LEDs in a placed board by name.
+- **Live LEDs never touch the document**: `mech_live::State::colour(body)` is read in
+  `viewport.rs::resolve_appearance`, and its generation is hashed into `scene_key_for`.
+- User data lives in `~/sc-eng-team/` (ecad, systems, studio, live, library caches) and
+  `~/.sc-eng-team/config.json` (LLM settings).
+- Install layout: `<install>/mechatronics/{app, python, library, fasteners}`;
+  `mechatronics.rs::bundle_dir()` finds it, `python()` launches the bundled interpreter.
+
+## 3. State of each area (honest)
+
+Legend: ✅ works and tested · 🟡 works, known gaps · 🔴 written, never run on Windows · ⏳ not started
+
+| Area | State | Known gaps |
+|---|---|---|
+| Build kit / installer | 🟡 | Built on Windows before Sim prep; every later feature only `cargo check`ed in a Linux cloud box (full builds ran out of memory there). **First full Windows build of this tree is unverified.** |
+| Parts library | ✅ geometry builds (CLI), 🟡 realism | Positions of LEDs/headers on less common boards are "typical"; relay bodies overlap terminals slightly; ring gear teeth ±0.25 m; worm wheel throat is a chamfer; toggle clamps/latches/pumps are blocky envelopes. |
+| Pinouts | ✅ 1,219 parts, tests pass | Generic GPIO names on boards without a maker table (marked typical). |
+| Fasteners | 🟡 | Kernel `material` names unverified (Steel / Stainless Steel / Brass / Aluminum / Titanium); fastener BOM counts kernel parts only (STEP-placed fasteners missing); built parts are several bodies, not one solid. |
+| Live simulation | 🔴 panel, ✅ runtime | Never clicked in the GUI. Power not traced through wiring (all boards powered); library NeoPixel rings/strips not lit; no analog slider; servo angles not driving joints; links are panel-only (not the Wiring harness); Arduino subset (no structs/classes, pointers, `++` in expressions, function macros). |
+| PCB / ECAD | 🔴 GUI | Model tested standalone (5 tests, Gerbers parse). ECAD↔MCAD is push/pull, not live. |
+| Studio (Alias) | 🔴 GUI | G2 checks use kernel `inspect.continuity`; G3 never benchmarked. |
+| Systems (CATIA) | 🔴 GUI | Laminate/tube maths tested standalone. |
+| Sim prep (ANSA) | ✅ engine tests, 🔴 GUI | Needs Gmsh + CalculiX installed (listed in README). |
+| AI team / prompt bar | 🟡 | Local models lose track on long tool chains; text-only models get views as notes (fallback added). |
+| Agent chat | ✅ fixes in | `control.subscribe` refusal hidden; image refusal → text-only. |
+
+## 4. What to work on next (in order)
+
+Do one item per session. Each has a "done when".
+
+### P0 — Make the current tree real on Windows
+1. **Full build + smoke test.** `cargo build --release --locked -p solidcraft -p solidcraft-cli --bins`.
+   Fix every compile error/warning (`cargo clippy -p solidcraft -- -D warnings` too).
+   Then open each department in the rail once: Parts, Fasteners, Wiring, Circuits, Firmware,
+   Simulate, Live, Prep, Studio, Systems, PCB, Motion, Make. Fix any panic/blank panel.
+   *Done when:* installer builds via `Build from source folder.cmd`, every panel opens without error.
+2. **Live end-to-end.** Insert Arduino Uno + Relay module 4 channel + Raspberry Pi 4 from Parts,
+   open Live, Power on. Check: ON/PWR lit, L blinks (demo), TX flickers, Pi ACT flickers then
+   heartbeat-free, Ethernet LEDs with "Network connected". Connect Uno `D7` → relay `IN1`, run a
+   sketch toggling D7 → IN1 LED follows. Fix whatever doesn't (likely: body-name matching for
+   inserted components, `component.list` fields, viewport refresh).
+   *Done when:* that scenario works and is written up as a manual test in `docs/mechatronics/`.
+3. **Fasteners material names.** Query the kernel's accepted material names (`parts.insert` errors
+   or a materials command) and fix `MATERIALS` in `mech_fasteners.rs`. Count STEP-placed fasteners
+   in the BOM (component names from `catalog.json`).
+
+### P1 — The three engineering hurdles (agreed order)
+4. **Semantic selectors (topological naming).** Probe showed persistent naming survives parameter
+   changes, but features anchored by absolute coordinates don't follow design intent. Add selectors
+   like "hole on the top face 10 mm from the left edge", "face normal +Z farthest" resolved at
+   rebuild time, used by agents and the fastener/hole tools. *Done when:* doubling a box length keeps
+   a hole at its relative position and its fillet/fastener attached.
+5. **Live ECAD–MCAD sync.** One project tree: moving a mounting hole or connector cutout in the
+   enclosure updates the PCB outline/holes (and back) without manual export/import. Start with
+   board outline + mounting holes + connector positions between `mech_ecad` and the 3D board body.
+   *Done when:* moving an enclosure hole moves the PCB hole within one second, and DRC re-runs.
+6. **Class-A benchmark.** Build a test surface set; measure G2/G3 deviation with the kernel checks
+   in Studio. Only if G3 fails meaningfully, plan a NURBS layer. *Done when:* a report with numbers.
+
+### P2 — Make Live a real "working model on the shelf"
+7. Power through wiring: a board is powered only if its VCC/GND reach a supply (USB, battery,
+   bench supply part). Brown-out if the supply's current is exceeded.
+8. NeoPixel rings/strips from the library light from `strip` events; MAX7219 driven by `LedControl`.
+9. Servos/steppers drive motion joints (servo angle → joint rotation; stepper steps → joint).
+10. Analog inputs: per-pin slider; sensor modules with values (pot, LDR, HC-SR04 distance from the
+    model's geometry raycast, DHT temperature).
+11. Links from the Wiring harness (use its wire list instead of the panel's own list).
+12. Wider Arduino subset: structs, simple classes, `++` in expressions, function-like macros;
+    common libraries (LiquidCrystal_I2C text on the LCD body, Adafruit_SSD1306 drawing on the OLED body).
+
+### P3 — Library and UX polish
+13. OpenRouter/API keys in a settings page (provider, key, model list), not just config.json.
+14. Exact LED/header positions for the 30 most-used boards from maker drawings (mark "datasheet").
+15. Fasteners as single solids; relay/terminal overlap; better ring-gear profile; worm-wheel throat.
+16. `tests/test_calcs.py` as a real unittest so `unittest discover` passes.
+17. Orange Pi 6 and any 2026 boards missing (check maker pages for exact sizes first).
+
+## 5. How to work here (token-light)
+- Before editing, read only the files the task names; use `rg` to find symbols.
+- After a Rust change: `cargo check --locked -p solidcraft`. After Python: the five test files.
+- For a part change, build that one part with the CLI and look at it before committing.
+- Commit per finished item: `git commit -m "<area>: <what changed>"`. Update section 3 of this file
+  when an area's state changes, and tick the item in section 4.
+- Ask the owner before: changing default UX, deleting parts, or anything touching the installer layout.
