@@ -98,7 +98,7 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context, fallback: Rect) {
         return;
     }
     let width = (free.width() - 48.0).clamp(MIN_W, MAX_W);
-    let lines = bar(app).text.lines().count().max(1).min(6) as f32 + if bar(app).text.ends_with('\n') { 1.0 } else { 0.0 };
+    let lines = bar(app).text.lines().count().clamp(1, 6) as f32 + if bar(app).text.ends_with('\n') { 1.0 } else { 0.0 };
     let line_h = t.font_body * 1.45;
     let height = 58.0 + (lines.min(6.0) - 1.0) * line_h + 22.0;
     let left = (free.center().x - width / 2.0).max(free.left() + 8.0);
@@ -519,10 +519,8 @@ fn card(app: &mut SolveApp, ctx: &egui::Context, bar_rect: Rect) {
     if close {
         bar(app).card_closed = true;
     }
-    if open_chat || (waiting && !crate::agent_chat::shown(app) && false) {
-        if !crate::agent_chat::shown(app) {
-            app.start("ui.assistant");
-        }
+    if open_chat && !crate::agent_chat::shown(app) {
+        app.start("ui.assistant");
     }
 }
 

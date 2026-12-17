@@ -210,7 +210,7 @@ fn saved_boards() -> Vec<PathBuf> {
             }
         }
     }
-    v.sort_by(|a, b| b.0.cmp(&a.0));
+    v.sort_by_key(|x| std::cmp::Reverse(x.0));
     v.into_iter().map(|x| x.1).collect()
 }
 
@@ -1076,7 +1076,7 @@ fn draw_symbol(painter: &egui::Painter, s: &State, rect: Rect, part: &Part, stro
             }
         }
         Kind::Switch => {
-            line([-2.0 * g, 0.0], [-1.0 * g, 0.0]);
+            line([-2.0 * g, 0.0], [-g, 0.0]);
             line([g, 0.0], [2.0 * g, 0.0]);
             painter.circle_stroke(tr([-g, 0.0]), 2.0, stroke);
             painter.circle_stroke(tr([g, 0.0]), 2.0, stroke);
@@ -1201,9 +1201,8 @@ fn properties(s: &mut State, ui: &mut egui::Ui) {
                 if matches!(p.kind, Kind::Ic | Kind::Connector) && p.pins.len() < pads.len() {
                     let mut nums: Vec<String> = pads.into_iter().collect();
                     nums.sort_by_key(|x| x.parse::<usize>().unwrap_or(usize::MAX));
-                    for k in p.pins.len()..nums.len() {
-                        p.pins.push(nums[k].clone());
-                    }
+                    let have = p.pins.len();
+                    p.pins.extend(nums.into_iter().skip(have));
                 }
                 changed = true;
                 say(s, format!("{name} read from KiCad and given to {}.", s.d.parts[i].refdes), false);
@@ -1430,8 +1429,7 @@ fn pcb_canvas(s: &mut State, ui: &mut egui::Ui, size: Vec2) {
                     } else {
                         say(s, "Start a route on a pad (or a track end).", true);
                     }
-                } else {
-                    let last = *s.route.last().unwrap();
+                } else if let Some(&last) = s.route.last() {
                     let target = pad_at(raw).filter(|p| p.net == s.route_net || s.route_net.is_empty());
                     let end = match target {
                         Some(p) => p.at,
@@ -1465,9 +1463,8 @@ fn pcb_canvas(s: &mut State, ui: &mut egui::Ui, size: Vec2) {
             PTool::Select => s.sel = pcb_hit_part(&s.d, raw),
         }
     }
-    if !typing && key_v && s.ptool == PTool::Route && !s.route.is_empty() {
+    if let (false, true, PTool::Route, Some(&at)) = (typing, key_v, &s.ptool, s.route.last()) {
         // Change layer: a via where the route stands.
-        let at = *s.route.last().unwrap();
         let r = s.d.rules.clone();
         if !s.d.vias.iter().any(|v| m::dist(v.at, at) < 0.01) && !pads.iter().any(|p| p.drill > 0.0 && m::inside_pad(p, at)) {
             s.d.vias.push(Via { at, size: r.via, drill: r.via_drill, net: s.route_net.clone() });

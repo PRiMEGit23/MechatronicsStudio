@@ -316,7 +316,7 @@ fn scan(app: &mut SolveApp) {
     };
     let saved = load_saved(app);
     let s = st(app);
-    let cat = s.catalog.as_ref().expect("catalog");
+    let Some(cat) = s.catalog.as_ref() else { return };
     let mut boards = Vec::new();
     for c in list["components"].as_array().into_iter().flatten() {
         let name = c["name"].as_str().unwrap_or("");
@@ -659,7 +659,7 @@ fn heart(r: usize, c: usize, rows: usize, cols: usize, t: f32) -> bool {
         return false;
     }
     let on = H[r - r0].as_bytes()[c - c0] == b'1';
-    on && (beat || H[r - r0] != "11111" || (c - c0) % 4 != 0)
+    on && (beat || H[r - r0] != "11111" || !(c - c0).is_multiple_of(4))
 }
 
 fn update_looks(app: &mut SolveApp) {
@@ -697,20 +697,21 @@ fn update_looks(app: &mut SolveApp) {
                         // busy while booting, then the odd flicker (more while a program runs)
                         let slot = ms / 60 + bi as u64 * 7 + li as u64;
                         let busy = if t < 6.0 { 2 } else if b.running { 5 } else { 9 };
-                        (pseudo(slot) % busy == 0).then_some(l.lit)
+                        pseudo(slot).is_multiple_of(busy).then_some(l.lit)
                     }
                     Drive::Heartbeat => {
                         let p = (ms + bi as u64 * 137) % 1000;
                         (booted && (p < 70 || (240..310).contains(&p))).then_some(l.lit)
                     }
                     Drive::EthLink => (s.network && booted).then_some(l.lit),
-                    Drive::EthAct => (s.network && booted && pseudo(ms / 50 + bi as u64) % 4 == 0).then_some(l.lit),
+                    Drive::EthAct => (s.network && booted && pseudo(ms / 50 + bi as u64).is_multiple_of(4)).then_some(l.lit),
                     Drive::Charge => (s.charger && s.battery < 100.0).then_some(l.lit),
                     Drive::Full => (s.charger && s.battery >= 100.0).then_some(l.lit),
                     Drive::Level(k) => {
                         let need = *k as f32 * 25.0 - 24.0;
-                        let blink = s.charger && s.battery < need + 25.0 && s.battery >= need - 1.0 && (ms / 500) % 2 == 0;
-                        (s.battery >= need && !blink || (s.charger && s.battery >= need - 25.0 && s.battery < need && (ms / 500) % 2 == 0)).then_some(l.lit)
+                        let half = (ms / 500).is_multiple_of(2);
+                        let blink = s.charger && s.battery < need + 25.0 && s.battery >= need - 1.0 && half;
+                        (s.battery >= need && !blink || (s.charger && s.battery >= need - 25.0 && s.battery < need && half)).then_some(l.lit)
                     }
                     Drive::Pps => (s.gps_fix && ms % 1000 < 100).then_some(l.lit),
                     Drive::Netlight => {
@@ -804,7 +805,7 @@ fn pin_labels(b: &Board) -> Vec<String> {
             }
         }
     }
-    v.sort_by(|a, b| natural(a).cmp(&natural(b)));
+    v.sort_by_key(|a| natural(a));
     v
 }
 

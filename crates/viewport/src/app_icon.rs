@@ -49,9 +49,9 @@ fn studio_mark(size: usize) -> Option<Vec<u8>> {
             }
             let count = ((x1 - x0) * (y1 - y0)) as u32;
             let o = (y * size + x) * 4;
-            if acc[3] > 0 {
-                for c in 0..3 {
-                    out[o + c] = (acc[c] / acc[3]) as u8;
+            for c in 0..3 {
+                if let Some(v) = acc[c].checked_div(acc[3]) {
+                    out[o + c] = v as u8;
                 }
             }
             out[o + 3] = (acc[3] / count) as u8;

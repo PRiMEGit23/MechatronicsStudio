@@ -60,7 +60,7 @@ Legend: ✅ works and tested · 🟡 works, known gaps · 🔴 written, never ru
 
 | Area | State | Known gaps |
 |---|---|---|
-| Build kit / installer | 🟡 | Built on Windows before Sim prep; every later feature only `cargo check`ed in a Linux cloud box (full builds ran out of memory there). **First full Windows build of this tree is unverified.** |
+| Build kit / installer | 🟡 | 2026-12-17: full Windows release build of this tree passes (22 min cold) and `cargo clippy -p solidcraft -- -D warnings` is clean. Not yet done: installer via `Build from source folder.cmd`, opening every panel in the GUI. `cargo test -p solidcraft-ui-egui --lib`: 29 failures in the first 45% (rebrand, i18n catalogs missing mech strings, colour/font tokens, window title) then a stack-buffer-overrun abort. |
 | Parts library | ✅ geometry builds (CLI), 🟡 realism | Positions of LEDs/headers on less common boards are "typical"; relay bodies overlap terminals slightly; ring gear teeth ±0.25 m; worm wheel throat is a chamfer; toggle clamps/latches/pumps are blocky envelopes. |
 | Pinouts | ✅ 1,219 parts, tests pass | Generic GPIO names on boards without a maker table (marked typical). |
 | Fasteners | 🟡 | Kernel `material` names unverified (Steel / Stainless Steel / Brass / Aluminum / Titanium); fastener BOM counts kernel parts only (STEP-placed fasteners missing); built parts are several bodies, not one solid. |

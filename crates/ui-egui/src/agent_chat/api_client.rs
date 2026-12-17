@@ -4700,6 +4700,7 @@ mod tests {
         };
         let (events, _rx) = channel();
         let w = Worker {
+            text_only: false,
             cfg,
             mcp: None,
             next: 0,
@@ -4787,7 +4788,7 @@ mod tests {
         assert_eq!(bodies[1]["input"][3], call);
         assert_eq!(
             bodies[1]["input"][4],
-            json!({"type": "function_call_output", "call_id": "call_1", "output": "no SolidCraft tools in this session"})
+            json!({"type": "function_call_output", "call_id": "call_1", "output": "no Mechatronics Studio tools in this session"})
         );
         let events: Vec<_> = rx.try_iter().collect();
         assert!(events.iter().any(|event| matches!(event, Event::Text { text, .. } if text == "Done")));

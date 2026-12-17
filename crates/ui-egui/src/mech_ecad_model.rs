@@ -610,8 +610,8 @@ impl Design {
         }
         // One name, one net.
         let mut by_name: HashMap<String, usize> = HashMap::new();
-        for i in 0..n {
-            if let Some(nm) = &names[i] {
+        for (i, name) in names.iter().enumerate().take(n) {
+            if let Some(nm) = name {
                 if let Some(&j) = by_name.get(nm) {
                     d.union(i, j);
                 } else {
@@ -727,7 +727,7 @@ impl Design {
         let mut x = 0.0;
         for i in self.board_parts() {
             if self.parts[i].pcb.is_none() {
-                let f = self.fp(&self.parts[i].footprint).expect("board part");
+                let Some(f) = self.fp(&self.parts[i].footprint) else { continue };
                 x += f.half[0] + 1.0;
                 self.parts[i].pcb = Some(([x, -f.half[1] - 4.0], 0.0, true));
                 x += f.half[0] + 1.0;
@@ -743,7 +743,7 @@ impl Design {
         for i in self.board_parts() {
             let part = &self.parts[i];
             let Some((at, angle, top)) = part.pcb else { continue };
-            let f = self.fp(&part.footprint).expect("board part");
+            let Some(f) = self.fp(&part.footprint) else { continue };
             for pad in &f.pads {
                 let mut off = pad.at;
                 if !top {
@@ -921,8 +921,9 @@ impl Design {
                 if ta != tb {
                     continue;
                 }
-                let ha = rot_half(self.fp(&self.parts[i].footprint).unwrap().half, aa);
-                let hb = rot_half(self.fp(&self.parts[j].footprint).unwrap().half, ab);
+                let (Some(fa), Some(fb)) = (self.fp(&self.parts[i].footprint), self.fp(&self.parts[j].footprint)) else { continue };
+                let ha = rot_half(fa.half, aa);
+                let hb = rot_half(fb.half, ab);
                 if (pa[0] - pb[0]).abs() < ha[0] + hb[0] && (pa[1] - pb[1]).abs() < ha[1] + hb[1] {
                     out.push((format!("{} and {} overlap", self.parts[i].refdes, self.parts[j].refdes), pa));
                 }
@@ -1022,7 +1023,7 @@ impl Design {
         }
         let mut v: Vec<BomLine> = map.into_values().collect();
         for l in &mut v {
-            l.refs.sort_by(|a, b| natural(a).cmp(&natural(b)));
+            l.refs.sort_by_key(|a| natural(a));
         }
         v.sort_by(|a, b| natural(&a.refs[0]).cmp(&natural(&b.refs[0])));
         v
@@ -1239,7 +1240,8 @@ impl Design {
                 if top != side {
                     continue;
                 }
-                let half = rot_half(self.fp(&p.footprint).unwrap().half, rot);
+                let Some(f) = self.fp(&p.footprint) else { continue };
+                let half = rot_half(f.half, rot);
                 let c = [[at[0] - half[0], at[1] - half[1]], [at[0] + half[0], at[1] - half[1]], [at[0] + half[0], at[1] + half[1]], [at[0] - half[0], at[1] + half[1]]];
                 for k in 0..4 {
                     s.draw(c[k], c[(k + 1) % 4], 0.15);
