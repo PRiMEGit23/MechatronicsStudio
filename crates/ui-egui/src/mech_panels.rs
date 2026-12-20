@@ -567,7 +567,8 @@ pub fn draw(app: &mut SolveApp, ui: &mut egui::Ui, panel: Panel) {
     }
     reload(app, panel, false);
     ui.spacing_mut().item_spacing.y = 4.0;
-    match panel {
+    // The panel host clips; a panel taller than its slot scrolls instead of losing its last rows.
+    egui::ScrollArea::vertical().id_salt(("mech-panel-body", panel)).show(ui, |ui| match panel {
         Panel::Wiring => wiring(app, ui),
         Panel::Simulate => simulate(app, ui),
         Panel::Electronics => electronics(app, ui),
@@ -580,9 +581,9 @@ pub fn draw(app: &mut SolveApp, ui: &mut egui::Ui, panel: Panel) {
         Panel::Studio => crate::mech_studio::draw(app, ui),
         Panel::Systems => crate::mech_systems::draw(app, ui),
         Panel::Ecad => crate::mech_ecad::draw(app, ui),
-            Panel::Fasteners => crate::mech_fasteners::draw(app, ui),
-            Panel::Live => crate::mech_live::draw(app, ui),
-    }
+        Panel::Fasteners => crate::mech_fasteners::draw(app, ui),
+        Panel::Live => crate::mech_live::draw(app, ui),
+    });
 }
 
 const SIDES: &[&str] = &["x_min", "x_max", "y_min", "y_max", "z_min", "z_max"];
