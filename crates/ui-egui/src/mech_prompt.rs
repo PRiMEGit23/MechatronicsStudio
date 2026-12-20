@@ -94,6 +94,12 @@ pub(crate) fn overlays(app: &SolveApp) -> Vec<Rect> {
     if wanted(app) { app.shell.prompt_overlays.into_iter().flatten().collect() } else { Vec::new() }
 }
 
+/// The top of the view's navigation bar while it sits on the bottom edge.
+fn nav_top(app: &SolveApp) -> Option<f32> {
+    let bottom = app.preferences.navigation_bar.edge == crate::ui_kit::NavigationEdge::Bottom;
+    app.viewport.layout.as_ref().map(|l| l.navigation).filter(|n| bottom && n.is_positive() && n.is_finite()).map(|n| n.top())
+}
+
 /// At the start of each frame: a bar the last frame did not handle (another workspace's path)
 /// leaves no shield behind where it was.
 pub fn frame_start(app: &mut SolveApp) {
@@ -114,9 +120,12 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context, fallback: Rect) {
     poll_speech(app, ctx);
     let t = solidcraft_theme::Tokens::get();
     let free = free_rect(app, fallback);
+    // The lowest the bar may reach: above the view's navigation bar while that sits on the bottom
+    // edge (the bar takes no space, so the navigation bar does not move up for it).
+    let floor = nav_top(app).map_or(free.bottom(), |top| free.bottom().min(top - 8.0));
     if bar(app).collapsed {
         let size = vec2(150.0, 34.0);
-        let rect = Rect::from_min_size(pos2(free.center().x - size.x / 2.0, free.bottom() - size.y - 14.0), size);
+        let rect = Rect::from_min_size(pos2(free.center().x - size.x / 2.0, floor.min(free.bottom() - 14.0) - size.y), size);
         shield(app, 0, Some(rect));
         shield(app, 1, None);
         egui::Area::new(Id::unique("mech_prompt_pill")).order(egui::Order::Middle).interactable(!passing_drag(app, ctx)).fixed_pos(rect.min).show(ctx, |ui| {
@@ -136,7 +145,7 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context, fallback: Rect) {
     let line_h = t.font_body * 1.45;
     let height = 58.0 + (lines.min(6.0) - 1.0) * line_h + 22.0;
     let left = (free.center().x - width / 2.0).max(free.left() + 8.0);
-    let rect = Rect::from_min_size(pos2(left, free.bottom() - height - 26.0), vec2(width, height));
+    let rect = Rect::from_min_size(pos2(left, floor.min(free.bottom() - 26.0) - height), vec2(width, height));
     shield(app, 0, Some(rect));
 
     // The answer card above the bar.
@@ -631,6 +640,8 @@ mod tests {
         let bar = h.app.shell.prompt_overlays[0].expect("the bar is drawn");
         let view = h.app.viewport.rect.expect("the view is laid out");
         assert!(crate::shell::covered(&h.app, bar.center()), "the bar takes clicks on itself");
+        let nav = h.app.viewport.layout.as_ref().map(|l| l.navigation).expect("the navigation bar is laid out");
+        assert!(!bar.intersects(nav), "the bar {bar:?} stays clear of the navigation bar {nav:?}");
         let beside = [bar.left_center() - egui::vec2(4.0, 0.0), bar.right_center() + egui::vec2(4.0, 0.0), bar.center_top() - egui::vec2(0.0, 4.0)];
         for p in beside {
             assert!(view.contains(p), "{p:?} is in the view {view:?}");
