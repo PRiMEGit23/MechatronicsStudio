@@ -754,13 +754,22 @@ fn pairs(t: &Tokens) -> Vec<(String, Rgb8, Rgb8)> {
 /// dash patterns.
 fn left_as_they_are(mode: ColorVision, dark: bool) -> BTreeSet<String> {
     let mut v = vec!["sketch lines: sketch_construction vs sketch_centerline"];
+    // Mechatronics Studio known gaps (MECHATRONICS-GUIDE.md section 3), dark Graphite theme: for
+    // protan the conflict colour sits near the warm grey of a sketch's top face; for deutan the
+    // new-body preview sits near the amber selection and add preview.
+    if dark && mode == ColorVision::Protan {
+        v.push("Preferences sketch states: figure_conflict vs figure_face_top");
+    }
+    if dark && mode == ColorVision::Deutan {
+        v.push("selection: preview_add vs preview_new");
+        v.push("selection: sel_face vs preview_new");
+    }
     if mode == ColorVision::Tritan {
         v.push("sketch lines: sketch_lost vs sketch_centerline");
-        v.push(if dark { "timeline: hover vs accent_soft" } else { "timeline: timeline_item vs accent_soft" });
-        // Mechatronics Studio: the amber selection (Graphite workshop) stands apart from the blue
-        // add preview, so upstream's close pair for its blue selection no longer occurs.
-        if dark {
-            v.push("selection: sel_face vs preview_add");
+        // Mechatronics Studio: with the amber Graphite accent, upstream's dark pairs (hover vs the
+        // soft accent, the blue selection vs the add preview) no longer come close.
+        if !dark {
+            v.push("timeline: timeline_item vs accent_soft");
         }
     }
     v.into_iter().map(String::from).collect()
@@ -912,11 +921,14 @@ fn each_mode_changes_only_its_table() {
     let mut red_green_light =
         red_green_both.into_iter().filter(|name| !["surface_accent", "mesh_accent", "form_accent"].contains(name)).collect::<Vec<_>>();
     red_green_light.extend(["sketch_projected", "sketch_locked", "timeline_item_error", "construction_geom", "glyph_text", "form_success"]);
+    // Mechatronics Studio (`Tokens::workshop_vision`): the dark red-green error fill and box crossing.
+    let mut red_green_dark = red_green_both.to_vec();
+    red_green_dark.extend(["timeline_item_error", "box_crossing"]);
     for (dark, mode, want) in [
         (false, ColorVision::Protan, set(&red_green_light)),
-        (true, ColorVision::Protan, set(&red_green_both)),
+        (true, ColorVision::Protan, set(&red_green_dark)),
         (false, ColorVision::Deutan, set(&red_green_light)),
-        (true, ColorVision::Deutan, set(&red_green_both)),
+        (true, ColorVision::Deutan, set(&red_green_dark)),
         (
             false,
             ColorVision::Tritan,

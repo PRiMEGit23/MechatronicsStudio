@@ -1800,6 +1800,12 @@ impl Tokens {
         if !dark && mode == ColorVision::Tritan {
             t.preview_cut = Color32::from_rgba_unmultiplied(165, 20, 25, 170);
         }
+        // Dark, red-green loss: the Graphite greys left the dark red error fill and the box-crossing
+        // green too close to their neighbours; a lighter red, and a blue away from the amber.
+        if dark && matches!(mode, ColorVision::Protan | ColorVision::Deutan) {
+            t.timeline_item_error = Color32::from_rgb(172, 70, 76);
+            t.box_crossing = Color32::from_rgb(110, 190, 255);
+        }
         t
     }
 
