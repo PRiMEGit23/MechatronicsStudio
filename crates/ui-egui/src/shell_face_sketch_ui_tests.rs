@@ -44,7 +44,7 @@ fn selected_wall(h: &Harness) -> usize {
 fn assert_one_physical_wall(h: &mut Harness) -> usize {
     h.step(&json!({"click":{"world":[20,0,1]}})).unwrap();
     let lower = selected_wall(h);
-    h.call("ui.click", json!({"x":300,"y":200}));
+    h.call("ui.click", json!({"x":300.0 + crate::mech_rail::WIDTH,"y":200}));
     assert!(h.app.session.selection.is_empty());
     h.step(&json!({"click":{"world":[20,0,10]}})).unwrap();
     assert_eq!(selected_wall(h), lower, "below and above the floor height must hit the same BRep face index");
@@ -66,7 +66,7 @@ fn selected_shell_wall_patch_still_creates_a_certified_sketch() {
 fn pending_create_sketch_accepts_an_actual_shell_wall_patch_click() {
     let mut h = shell();
     assert_one_physical_wall(&mut h);
-    h.call("ui.click", json!({"x":300,"y":200}));
+    h.call("ui.click", json!({"x":300.0 + crate::mech_rail::WIDTH,"y":200}));
     assert!(h.app.session.selection.is_empty());
     let undo = h.app.session.undo.len();
     h.step(&json!({"start":"sketch.create"})).unwrap();
@@ -80,6 +80,8 @@ fn pending_create_sketch_accepts_an_actual_shell_wall_patch_click() {
 #[test]
 fn rounded_shell_corner_is_one_physical_face_above_and_below_the_floor() {
     let mut h = Harness::new();
+    // The fork's prompt bar sits where this test clicks in the view.
+    h.app.mechatronics.ui.prompt.off = true;
     h.app.set_origin_shown(false);
     h.app.run("solid.box", json!({"length":80,"width":60,"height":30,"corner":[-40,-30,0],"body_name":"Case"})).unwrap();
     h.app.run("solid.fillet", json!({"edges":[[40,30,15],[-40,30,15],[-40,-30,15],[40,-30,15]],"radius":6})).unwrap();
@@ -94,7 +96,7 @@ fn rounded_shell_corner_is_one_physical_face_above_and_below_the_floor() {
     let redo = h.app.session.redo.len();
     h.step(&json!({"click":{"world":[38.242640687,-28.242640687,1]}})).unwrap();
     let lower = selected_wall(&h);
-    h.call("ui.click", json!({"x":300,"y":200}));
+    h.call("ui.click", json!({"x":300.0 + crate::mech_rail::WIDTH,"y":200}));
     assert!(h.app.session.selection.is_empty());
     h.step(&json!({"click":{"world":[38.242640687,-28.242640687,15]}})).unwrap();
     assert_eq!(selected_wall(&h), lower, "lower and upper corner clicks hit the same actual face, not two grouped pieces");

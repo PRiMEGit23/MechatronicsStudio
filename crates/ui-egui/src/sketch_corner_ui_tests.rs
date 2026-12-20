@@ -633,6 +633,8 @@ fn a_fillet_rounds_every_picked_corner_to_one_radius() {
 #[test]
 fn fully_constrained_center_rectangle_corners_can_be_picked_and_filleted() {
     let mut h = crate::scenario::Harness::new();
+    // The fork's prompt bar sits where this test clicks in the view.
+    h.app.mechatronics.ui.prompt.off = true;
     h.app.run("sketch.create", json!({"plane":"XY"})).unwrap();
     h.app.run("sketch.rectangle.center", json!({"center":[0,0],"corner":[20,15]})).unwrap();
     h.app.run("sketch.constraint.coincident", json!({"a":"p5","b":"origin"})).unwrap();
@@ -1096,6 +1098,8 @@ fn two_tangent_circle_takes_its_default_or_a_typed_radius_and_moves_nothing() {
 #[test]
 fn centre_circle_clicked_through_a_line_end_stays_on_it() {
     let mut h = crate::scenario::Harness::new();
+    // The fork's prompt bar sits where this test clicks in the view.
+    h.app.mechatronics.ui.prompt.off = true;
     h.app.run("sketch.create", json!({"plane":"XY"})).unwrap();
     h.app.run("sketch.line", json!({"points":[[0,30],[40,30]]})).unwrap();
     h.step(&json!({"call":"ui.view","params":{"view":"fit"}})).unwrap();
@@ -1601,6 +1605,8 @@ fn coincident_takes_a_point_of_another_sketch() {
 #[test]
 fn coincident_takes_a_point_of_another_sketch_lying_on_an_axis() {
     let mut h = crate::scenario::Harness::new();
+    // The fork's prompt bar sits where this test clicks in the view.
+    h.app.mechatronics.ui.prompt.off = true;
     h.app.run("sketch.create", json!({"plane":"XY"})).unwrap();
     h.app.run("sketch.line", json!({"points":[[10,10],[30,0]]})).unwrap();
     h.app.run("sketch.finish", json!({})).unwrap();

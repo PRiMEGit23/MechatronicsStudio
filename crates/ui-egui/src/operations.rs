@@ -1207,6 +1207,8 @@ mod tests {
     #[test]
     fn the_panel_sits_in_the_corner_above_the_frame_rate_and_the_preference_turns_it_off() {
         let mut h = crate::scenario::Harness::new();
+        // The fork's prompt bar covers the view's lower middle; the panel steps aside from it.
+        h.app.mechatronics.ui.prompt.off = true;
         h.app.preferences.show_frame_rate = true;
         h.app.run("solid.box", json!({"length": 10, "width": 10, "height": 10})).unwrap();
         h.frames(3);

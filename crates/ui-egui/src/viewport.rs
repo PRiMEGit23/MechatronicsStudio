@@ -18583,7 +18583,9 @@ mod tests {
     fn pictures_are_drawn_in_the_windows_theme() {
         use solidcraft_engine::view::Palette;
         use solidcraft_theme::ColorVision;
-        assert_eq!(scene_palette(false, ColorVision::Off), Palette::DEFAULT, "the light theme is the engine's colours");
+        // Isocurves follow the accent, which is the fork's amber in its light theme too.
+        let light = scene_palette(false, ColorVision::Off);
+        assert_eq!(Palette { isocurve: Palette::DEFAULT.isocurve, ..light }, Palette::DEFAULT, "the light theme is the engine's colours");
         let rgb = |c: Color32| Rgb(c.r(), c.g(), c.b());
         let (p, t) = (scene_palette(true, ColorVision::Off), Tokens::dark());
         assert_eq!(p.background, (rgb(t.viewport_top), rgb(t.viewport_bottom)));
@@ -26234,6 +26236,8 @@ mod tests {
     #[test]
     fn a_marquee_over_an_imported_svg_sketch_selects_its_regions() {
         let mut h = crate::scenario::Harness::new();
+        // The fork's prompt bar sits where this test clicks in the view.
+        h.app.mechatronics.ui.prompt.off = true;
         let svg = r#"<svg width="40mm" height="40mm" viewBox="0 0 40 40"><path d="M0 0 H40 V40 H0 Z"/></svg>"#;
         let imported = h.app.run("sketch.insert_svg", json!({"text": svg})).unwrap();
         let sketch = imported["sketch"].as_u64().unwrap();

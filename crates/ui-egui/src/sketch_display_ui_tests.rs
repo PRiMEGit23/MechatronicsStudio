@@ -49,6 +49,8 @@ fn dense_circle_error(path: &SampledPath, plane: &Plane, proj: &Proj, radius: f6
 #[test]
 fn pixel_circle_fit_exact_half_chord_hover_click_and_model_invariance() {
     let mut h = Harness::new();
+    // The fork's prompt bar sits where this test clicks in the view.
+    h.app.mechatronics.ui.prompt.off = true;
     let sid = circle(&mut h);
     let baseline = h.app.session.doc.to_json();
     let history = (h.app.session.undo.len(), h.app.session.redo.len());

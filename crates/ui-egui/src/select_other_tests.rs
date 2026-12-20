@@ -1379,6 +1379,8 @@ fn save_hidden_edge_evidence(h: &Harness, name: &str) {
 fn category_filter_chips_narrow_rows_without_closing_and_hide_for_single_category() {
     // Single category (two coincident sketch lines): no filter bar is shown.
     let (mut h, at) = two_lines();
+    // The fork's prompt bar sits where this test clicks in the view.
+    h.app.mechatronics.ui.prompt.off = true;
     h.step(&json!({"hold": at})).unwrap();
     h.frames(2);
     let desc = super::describe(&h.app);
@@ -1387,6 +1389,8 @@ fn category_filter_chips_narrow_rows_without_closing_and_hide_for_single_categor
 
     // Multiple categories (faces, edges, bodies over a stacked pair of boxes): filter bar appears.
     let mut h = Harness::new();
+    // The fork's prompt bar sits where this test clicks in the view.
+    h.app.mechatronics.ui.prompt.off = true;
     h.app.set_origin_shown(false);
     h.app.run("solid.box", json!({"length":20,"width":20,"height":10,"corner":[0,0,0],"body_name":"Lower"})).unwrap();
     h.app.run("solid.box", json!({"length":20,"width":20,"height":10,"corner":[0,0,15],"body_name":"Upper"})).unwrap();
@@ -1430,6 +1434,8 @@ fn category_filter_chips_narrow_rows_without_closing_and_hide_for_single_categor
 #[test]
 fn multi_body_tree_nests_bodies_front_to_back_and_toggles_collapse() {
     let mut h = Harness::new();
+    // The fork's prompt bar sits where this test clicks in the view.
+    h.app.mechatronics.ui.prompt.off = true;
     h.app.set_origin_shown(false);
     h.app.run("solid.box", json!({"length":20,"width":20,"height":10,"corner":[0,0,0],"body_name":"Far"})).unwrap();
     h.app.run("solid.box", json!({"length":20,"width":20,"height":10,"corner":[0,0,15],"body_name":"Near"})).unwrap();
@@ -1473,6 +1479,8 @@ fn multi_body_tree_nests_bodies_front_to_back_and_toggles_collapse() {
 #[test]
 fn multi_component_assembly_nests_by_occurrence_tree_and_filters_cleanly() {
     let mut h = Harness::new();
+    // The fork's prompt bar sits where this test clicks in the view.
+    h.app.mechatronics.ui.prompt.off = true;
     h.app.set_origin_shown(false);
     // Outer assembly component with a nested child component, plus a sibling component.
     let housing = h.app.run("component.create", json!({"name":"Housing"})).unwrap()["occurrence"].as_u64().unwrap();

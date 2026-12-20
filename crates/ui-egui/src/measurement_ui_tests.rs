@@ -473,6 +473,8 @@ fn hovering_an_offset_row_draws_only_that_offset() {
 #[test]
 fn measure_imported_stl_edges_and_vertices_from_viewport_clicks() {
     let mut h = Harness::new();
+    // The fork's prompt bar sits where this test clicks in the view.
+    h.app.mechatronics.ui.prompt.off = true;
     h.app.home.open = false;
     h.app.set_origin_shown(false);
     h.app.ui.show_browser = false;

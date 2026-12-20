@@ -1654,6 +1654,8 @@ mod tests {
     #[test]
     fn blend_curve_draws_at_the_continuity_in_feature_options() {
         let mut h = crate::scenario::Harness::new();
+        // The fork's prompt bar sits where this test clicks in the view.
+        h.app.mechatronics.ui.prompt.off = true;
         h.app.preferences.language = "en".into();
         h.app.run("sketch.create", json!({"plane":"XY"})).unwrap();
         h.app.run("sketch.line", json!({"points":[[0,0],[60,0]],"ids":["base"]})).unwrap();

@@ -129,6 +129,8 @@ fn bridge_snap_still_sees_other_sketch_points() {
 #[test]
 fn second_occurrence_drawn_wire_fit_picks_and_world_drag_stay_aligned() {
     let mut h = crate::scenario::Harness::new();
+    // The fork's prompt bar sits where this test clicks in the view.
+    h.app.mechatronics.ui.prompt.off = true;
     let component = h.app.run("component.create", json!({"name":"Part"})).unwrap()["component"].as_u64().unwrap();
     let first = h.app.session.doc.occurrence_of(component).unwrap().id;
     let second = h.app.run("occurrence.copy", json!({"component":component})).unwrap()["occurrence"].as_u64().unwrap();
