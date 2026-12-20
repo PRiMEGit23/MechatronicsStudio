@@ -80,6 +80,7 @@ pub fn begin(app: &mut SolveApp) {
 /// Every frame: finish setting up, then watch for the engine's results.
 pub fn tick(app: &mut SolveApp, ctx: &egui::Context) {
     let _ = ctx;
+    crate::mech_prompt::frame_start(app);
     if !app.mechatronics.armed {
         return;
     }

@@ -1598,6 +1598,8 @@ mod tests {
         use serde_json::json;
         crate::dim_view::cancel();
         let mut h = Harness::new();
+        // The fixed point below (900, 900) lies on Mechatronics Studio's prompt bar in this window.
+        crate::mech_prompt::turn_off(&mut h.app);
         drawing_with_a_view(&mut h).unwrap();
         h.app.run("drawing.note.add", json!({"anchor":{"sheet":"Sheet 1"},"at":[10,10],"content":"Protected"})).unwrap();
         let object = h.app.session.drawing("test").unwrap().notes[0].id;
@@ -1619,7 +1621,7 @@ mod tests {
         })));
         h.app.viewport.rect = Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1000.0, 1000.0)));
         let at = egui::pos2(900.0, 900.0);
-        assert!(!crate::shell::covered(&h.app, at), "the public path attempts the inline editor first");
+        assert!(!crate::shell::covered(&h.app, at), "the public path attempts the inline editor first: {:?}", crate::shell::covered_rects(&h.app));
         let before = (h.app.session.doc.to_json(), h.app.session.undo.len(), h.app.session.redo.len());
         edit(&mut h.app, object, at);
         let calls = seen.lock().unwrap();

@@ -15,6 +15,9 @@ pub(crate) struct State {
     pub ribbon_overlay: Option<Rect>,
     /// The pop-out bar, grip and caption controls also shield input independently of layout.
     pub top_bar_overlays: [Option<Rect>; 3],
+    /// Mechatronics Studio's floating prompt bar and its answer card: like the pop-out ribbon,
+    /// they shield input over their own pixels but never take space from the views or controls.
+    pub prompt_overlays: [Option<Rect>; 2],
     /// Actual workspace overlays above the panel host.
     pub workspace_panels: std::collections::BTreeMap<&'static str, Rect>,
     pub browser: Option<Rect>,
@@ -120,6 +123,7 @@ fn occluding_rects(app: &SolveApp, fitting: bool, input: bool, include_confirm: 
     if !fitting {
         rects.extend(app.shell.ribbon_overlay);
         rects.extend(app.shell.top_bar_overlays.into_iter().flatten());
+        rects.extend(app.shell.prompt_overlays.into_iter().flatten());
     }
     rects.extend(app.viewport.palette_rect);
     // Persistent feature windows come from the host's window ledger. This cache also
@@ -144,7 +148,13 @@ pub(crate) fn covered(app: &SolveApp, p: egui::Pos2) -> bool {
 /// card, ribbon, top bar overlay, dialog, floating window or status bar in front of it there.
 pub(crate) fn over_panel(app: &SolveApp, p: egui::Pos2) -> bool {
     let regions = app.universal_panel_frame().map(|f| f.layout.input.iter().copied().map(crate::panel_runtime::egui_rect).collect::<Vec<_>>());
-    let panel = regions.unwrap_or_default().iter().chain(app.shell.workspace_panels.values()).any(|r| r.contains(p));
+    // The prompt bar floats over the view like a panel: a canvas drag keeps following over it.
+    let panel = regions
+        .unwrap_or_default()
+        .iter()
+        .chain(app.shell.workspace_panels.values())
+        .chain(app.shell.prompt_overlays.iter().flatten())
+        .any(|r| r.contains(p));
     let fronts = [app.shell.ribbon_overlay, app.viewport.dialog_rect, app.shell.status_bar.filter(|_| crate::status_bar::shown(app))];
     let windows = app.viewport.host_windows.iter().flatten();
     let in_front = app.shell.cards.iter().chain(fronts.iter().flatten()).chain(app.shell.top_bar_overlays.iter().flatten()).chain(windows);

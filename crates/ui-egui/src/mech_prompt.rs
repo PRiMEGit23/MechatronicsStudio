@@ -20,6 +20,10 @@ pub struct Bar {
     pub text: String,
     /// Collapsed to a small "Ask the team" pill.
     pub collapsed: bool,
+    /// Not drawn at all (a test whose fixed points lie where the bar would be).
+    pub off: bool,
+    /// [`show`] ran since the last frame started: its shields are current.
+    handled: bool,
     /// The answer card was closed for this turn.
     card_closed: bool,
     /// Items in the conversation when the last message was sent from the bar (the card shows
@@ -46,7 +50,8 @@ fn bar(app: &mut SolveApp) -> &mut Bar {
 
 /// Whether the bar belongs on screen: the Design workspace (not drawing, render or home).
 fn wanted(app: &SolveApp) -> bool {
-    !app.home.open
+    !app.mechatronics.ui.prompt.off
+        && !app.home.open
         && !crate::drawing_workspace::active(app)
         && !crate::render_workspace::active(app)
         && !crate::render_ui::focused(app)
@@ -63,29 +68,59 @@ fn free_rect(app: &SolveApp, fallback: Rect) -> Rect {
         .unwrap_or(fallback)
 }
 
+/// The bar (`slot` 0) and its answer card (1) shield input over their own pixels only: they
+/// float over the view and take no space from it, so dialogs, the navigation bar and the view's
+/// controls keep their places and clicks beside the bar reach the view.
+fn shield(app: &mut SolveApp, slot: usize, rect: Option<Rect>) {
+    if let Some(s) = app.shell.prompt_overlays.get_mut(slot) {
+        *s = rect.filter(|r| r.is_finite() && r.is_positive());
+    }
+}
+
+/// A press that began outside the bar is still held (an orbit, a drag, a selection box): the
+/// bar's areas then let the pointer through, so the view keeps following it across the bar.
+fn passing_drag(app: &SolveApp, ctx: &egui::Context) -> bool {
+    let own = app.shell.prompt_overlays;
+    ctx.input(|i| i.pointer.any_down() && i.pointer.press_origin().is_some_and(|p| !own.iter().flatten().any(|r| r.contains(p))))
+}
+
 fn short_tokens(n: u64) -> String {
     if n >= 1000 { format!("{:.0}K", n as f64 / 1000.0) } else { n.to_string() }
 }
 
+/// Take the bar off the screen at once, its shields with it (until `off` is cleared).
+pub(crate) fn turn_off(app: &mut SolveApp) {
+    bar(app).off = true;
+    shield(app, 0, None);
+    shield(app, 1, None);
+}
+
+/// At the start of each frame: a bar the last frame did not handle (another workspace's path)
+/// leaves no shield behind where it was.
+pub fn frame_start(app: &mut SolveApp) {
+    if !std::mem::take(&mut bar(app).handled) {
+        shield(app, 0, None);
+        shield(app, 1, None);
+    }
+}
+
 /// Draw the bar (after the panels, so it floats over the view).
 pub fn show(app: &mut SolveApp, ctx: &egui::Context, fallback: Rect) {
+    bar(app).handled = true;
     if !wanted(app) {
-        crate::shell::register_panel(app, "mech:prompt", None);
-        crate::shell::register_panel(app, "mech:prompt_card", None);
+        shield(app, 0, None);
+        shield(app, 1, None);
         return;
     }
     poll_speech(app, ctx);
     let t = solidcraft_theme::Tokens::get();
-    // Our own rectangles are left out while finding the free view (else the bar would push itself up).
-    crate::shell::register_panel(app, "mech:prompt", None);
-    crate::shell::register_panel(app, "mech:prompt_card", None);
     let free = free_rect(app, fallback);
     if bar(app).collapsed {
         let size = vec2(150.0, 34.0);
         let rect = Rect::from_min_size(pos2(free.center().x - size.x / 2.0, free.bottom() - size.y - 14.0), size);
-        crate::shell::register_panel(app, "mech:prompt", Some(rect));
-        crate::shell::register_panel(app, "mech:prompt_card", None);
-        egui::Area::new(Id::unique("mech_prompt_pill")).order(egui::Order::Middle).fixed_pos(rect.min).show(ctx, |ui| {
+        shield(app, 0, Some(rect));
+        shield(app, 1, None);
+        egui::Area::new(Id::unique("mech_prompt_pill")).order(egui::Order::Middle).interactable(!passing_drag(app, ctx)).fixed_pos(rect.min).show(ctx, |ui| {
             let (r, resp) = ui.allocate_exact_size(size, Sense::click());
             let fill = if resp.hovered() { t.hover } else { t.toolbar };
             ui.painter().rect(r, CornerRadius::same(17), fill, Stroke::new(1.0, t.border), StrokeKind::Inside);
@@ -103,12 +138,12 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context, fallback: Rect) {
     let height = 58.0 + (lines.min(6.0) - 1.0) * line_h + 22.0;
     let left = (free.center().x - width / 2.0).max(free.left() + 8.0);
     let rect = Rect::from_min_size(pos2(left, free.bottom() - height - 26.0), vec2(width, height));
-    crate::shell::register_panel(app, "mech:prompt", Some(rect.expand2(vec2(0.0, 22.0))));
+    shield(app, 0, Some(rect));
 
     // The answer card above the bar.
     card(app, ctx, rect);
 
-    egui::Area::new(Id::unique("mech_prompt_bar")).order(egui::Order::Middle).fixed_pos(rect.min).show(ctx, |ui| {
+    egui::Area::new(Id::unique("mech_prompt_bar")).order(egui::Order::Middle).interactable(!passing_drag(app, ctx)).fixed_pos(rect.min).show(ctx, |ui| {
         ui.set_width(width);
         let painter = ui.painter().clone();
         painter.rect(rect, CornerRadius::same(16), t.toolbar, Stroke::new(1.0, t.border), StrokeKind::Inside);
@@ -443,11 +478,11 @@ fn close_on_click_outside(app: &mut SolveApp, ctx: &egui::Context, menu: Rect, a
 /// and when it waits for an answer.
 fn card(app: &mut SolveApp, ctx: &egui::Context, bar_rect: Rect) {
     let Some(since) = bar(app).since else {
-        crate::shell::register_panel(app, "mech:prompt_card", None);
+        shield(app, 1, None);
         return;
     };
     if bar(app).card_closed {
-        crate::shell::register_panel(app, "mech:prompt_card", None);
+        shield(app, 1, None);
         return;
     }
     let t = solidcraft_theme::Tokens::get();
@@ -467,7 +502,7 @@ fn card(app: &mut SolveApp, ctx: &egui::Context, bar_rect: Rect) {
     }
     let busy = app.agent_chat.state() == State::Busy;
     if answer.is_empty() && !busy && !waiting {
-        crate::shell::register_panel(app, "mech:prompt_card", None);
+        shield(app, 1, None);
         return;
     }
     let mut shown: String = answer.trim().to_owned();
@@ -477,7 +512,9 @@ fn card(app: &mut SolveApp, ctx: &egui::Context, bar_rect: Rect) {
     let width = bar_rect.width();
     let mut open_chat = false;
     let mut close = false;
+    let interactable = !passing_drag(app, ctx);
     let resp = egui::Area::new(Id::unique("mech_prompt_card"))
+        .interactable(interactable)
         .order(egui::Order::Middle)
         .pivot(Align2::LEFT_BOTTOM)
         .fixed_pos(pos2(bar_rect.left(), bar_rect.top() - 10.0))
@@ -515,7 +552,7 @@ fn card(app: &mut SolveApp, ctx: &egui::Context, bar_rect: Rect) {
                 });
         })
         .response;
-    crate::shell::register_panel(app, "mech:prompt_card", Some(resp.rect));
+    shield(app, 1, Some(resp.rect));
     if close {
         bar(app).card_closed = true;
     }
@@ -582,3 +619,23 @@ fn poll_speech(app: &mut SolveApp, ctx: &egui::Context) {
 
 #[cfg(not(windows))]
 fn poll_speech(_: &mut SolveApp, _: &egui::Context) {}
+
+#[cfg(test)]
+mod tests {
+    /// The bar shields only its own pixels: on it the view takes no click, just beside it the
+    /// view does (it floats over the view and takes no space from it).
+    #[test]
+    fn a_click_just_outside_the_bar_reaches_the_view() {
+        let mut h = crate::scenario::Harness::new();
+        h.app.home.open = false;
+        h.frames(4);
+        let bar = h.app.shell.prompt_overlays[0].expect("the bar is drawn");
+        let view = h.app.viewport.rect.expect("the view is laid out");
+        assert!(crate::shell::covered(&h.app, bar.center()), "the bar takes clicks on itself");
+        let beside = [bar.left_center() - egui::vec2(4.0, 0.0), bar.right_center() + egui::vec2(4.0, 0.0), bar.center_top() - egui::vec2(0.0, 4.0)];
+        for p in beside {
+            assert!(view.contains(p), "{p:?} is in the view {view:?}");
+            assert!(!crate::shell::covered(&h.app, p), "{p:?} beside the bar {bar:?} reaches the view");
+        }
+    }
+}
