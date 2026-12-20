@@ -109,7 +109,8 @@ impl Tokens {
             form_error_fill: Color32::from_rgb(252, 239, 237),
             form_success: Color32::from_rgb(39, 107, 44),
             form_success_fill: Color32::from_rgb(229, 242, 230),
-            control_radius: 6,
+            // Graphite's square-ish controls, as on the dark theme.
+            control_radius: 3,
             form_label_width: 70.0,
             form_gap_y: 5.0,
             form_footer_height: 48.0,
@@ -124,7 +125,7 @@ impl Tokens {
             form_button_height: 28.0,
             sketch_palette_width: 232.0,
             sketch_mode_size: 36.0,
-            sketch_mode_radius: 7,
+            sketch_mode_radius: 4,
             sketch_mode_border: 1.5,
             sketch_palette_alpha: 0.96,
             sketch_mode_tint: 0.12,
