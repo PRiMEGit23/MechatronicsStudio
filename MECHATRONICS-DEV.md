@@ -4,9 +4,10 @@ This folder is **Mechatronics Studio**, a private fork of SolidCraft 0.59.0 (bas
 `ba908dc3313d842d5fd2e65413b3d0110fb4f10b`, branch `mechatronics-studio`). It is built and used on
 this Windows PC only. AGENTS.md below is upstream's guide: follow its engineering rules (no
 panics/unwrap in app code, commands for everything, theme colours, no GPL code), but **ignore its
-PR, claim, CI-push and GitHub workflow**. The only remote is the owner's private repo
-`origin` = `https://PRiMEGit23@github.com/PRiMEGit23/MechatronicsStudio.git` (no PRs, no CI).
-Commit with plain messages, then `git push`. Git Credential Manager must sign in as PRiMEGit23
+PR, claim, CI-push and GitHub workflow**. No pull requests or upstream workflow; private remote
+'origin' for backup only; push after each finished item. `origin` =
+`https://PRiMEGit23@github.com/PRiMEGit23/MechatronicsStudio.git` (keep it private).
+One commit per fix, plain messages "<area>: <what>". Git Credential Manager must sign in as PRiMEGit23
 (another account, maadeshkumar-prem, is also saved on this PC and gets "Repository not found").
 
 ## Layout (what the fork added)
