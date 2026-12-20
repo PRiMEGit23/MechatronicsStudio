@@ -786,7 +786,7 @@ fn contents(app: &mut SolveApp, ui: &mut egui::Ui, acts: &mut Acts) -> f32 {
         ui.separator();
         ui.horizontal(|ui| {
             ui.strong("Pinout");
-            if ui.small_button("Copy").on_hover_text("Copy the pin table").clicked() {
+            if crate::ui_kit::button(ui, "Copy", crate::ui_kit::Button::Small).on_hover_text("Copy the pin table").clicked() {
                 ui.ctx().copy_text(text.clone());
             }
         });

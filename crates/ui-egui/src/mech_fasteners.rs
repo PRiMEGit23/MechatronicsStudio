@@ -245,7 +245,7 @@ pub fn draw(app: &mut SolveApp, ui: &mut egui::Ui) {
     {
         let s = st(app);
         row(ui, "Find", |ui| {
-            ui.add(egui::TextEdit::singleline(&mut s.query).hint_text("nyloc m4, brass insert m3, circlip 8 …").desired_width(f32::INFINITY));
+            ui_kit::text_field(ui, &mut s.query, "nyloc m4, brass insert m3, circlip 8 …");
         });
         row(ui, "Category", |ui| {
             ui_kit::dropdown(ui, "mech-fast-cat", &mut s.category, &cat_refs);
@@ -297,7 +297,7 @@ pub fn draw(app: &mut SolveApp, ui: &mut egui::Ui) {
         row(ui, "Length", |ui| {
             ui_kit::dropdown(ui, "mech-fast-len", &mut st_.length, &refs);
             if kernel.is_some() {
-                ui.checkbox(&mut st_.auto_length, "From the hole").on_hover_text("Seated in a hole, take the shortest standard length that engages the thread 1.5 d.");
+                ui_kit::checkbox(ui, "From the hole", &mut st_.auto_length).on_hover_text("Seated in a hole, take the shortest standard length that engages the thread 1.5 d.");
             }
         });
     }
@@ -313,13 +313,13 @@ pub fn draw(app: &mut SolveApp, ui: &mut egui::Ui) {
             });
         }
         row(ui, "Thread", |ui| {
-            ui.checkbox(&mut st_.modeled, "Modelled (slower)").on_hover_text("Off: a cosmetic thread on the face; on: cut into the body.");
+            ui_kit::checkbox(ui, "Modelled (slower)", &mut st_.modeled).on_hover_text("Off: a cosmetic thread on the face; on: cut into the body.");
         });
     }
     {
         let st_ = st(app);
         row(ui, "", |ui| {
-            ui.checkbox(&mut st_.flip, "Turn over").on_hover_text("Seat it the other way round in the hole.");
+            ui_kit::checkbox(ui, "Turn over", &mut st_.flip).on_hover_text("Seat it the other way round in the hole.");
         });
     }
 

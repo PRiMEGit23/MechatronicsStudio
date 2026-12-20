@@ -297,7 +297,7 @@ pub fn draw(app: &mut SolveApp, ui: &mut egui::Ui) {
         let s = st(app);
         ui.horizontal(|ui| {
             ui.add_sized([130.0, 20.0], egui::Label::new("New board name").truncate());
-            ui.add(egui::TextEdit::singleline(&mut s.name_edit).hint_text("motor_driver").desired_width(f32::INFINITY));
+            ui_kit::text_field(ui, &mut s.name_edit, "motor_driver");
         });
     }
     ui.add_space(6.0);
@@ -308,7 +308,7 @@ pub fn draw(app: &mut SolveApp, ui: &mut egui::Ui) {
     for b in boards.iter().take(12) {
         let name = b.file_name().and_then(|x| x.to_str()).unwrap_or("").trim_end_matches(".ecad.json").to_owned();
         let on = current.as_ref() == Some(b);
-        if ui.selectable_label(on, name).clicked() {
+        if ui_kit::button(ui, name, if on { ui_kit::Button::SmallSelected } else { ui_kit::Button::Small }).clicked() {
             pick = Some(b.clone());
         }
     }
@@ -321,7 +321,7 @@ pub fn draw(app: &mut SolveApp, ui: &mut egui::Ui) {
         let s = st(app);
         ui.horizontal(|ui| {
             ui.add_sized([130.0, 20.0], egui::Label::new("Board origin (mm)").truncate());
-            ui.add(egui::TextEdit::singleline(&mut s.origin).hint_text("x y z").desired_width(f32::INFINITY));
+            ui_kit::text_field(ui, &mut s.origin, "x y z");
         });
     }
     let mut act = None;
@@ -603,7 +603,7 @@ fn editor(app: &mut SolveApp, ctx: &egui::Context) {
         .default_size([1180.0, 760.0])
         .min_size([720.0, 420.0])
         .resizable(true)
-        .collapsible(true)
+        .collapsible(false)
         .show(ctx, |ui| {
             let s = st(app);
             ui.horizontal(|ui| {
@@ -705,7 +705,7 @@ fn schematic(s: &mut State, ui: &mut egui::Ui) {
             ui.vertical(|ui| {
                 ui.horizontal_wrapped(|ui| {
                     for (t, label) in [(Tool::Select, "Select"), (Tool::Wire, "Wire"), (Tool::Label, "Label"), (Tool::Delete, "Delete")] {
-                        if ui.selectable_label(s.tool == t, label).clicked() {
+                        if ui_kit::button(ui, label, if s.tool == t { ui_kit::Button::SmallSelected } else { ui_kit::Button::Small }).clicked() {
                             s.tool = t;
                             s.wire_from = None;
                         }
@@ -713,32 +713,35 @@ fn schematic(s: &mut State, ui: &mut egui::Ui) {
                 });
                 ui.horizontal(|ui| {
                     ui.label("Label");
-                    ui.add(egui::TextEdit::singleline(&mut s.label_name).desired_width(120.0));
+                    ui.scope(|ui| {
+                        ui.set_max_width(120.0);
+                        ui_kit::text_field(ui, &mut s.label_name, "");
+                    });
                 });
                 ui.horizontal_wrapped(|ui| {
-                    if ui.button("Annotate").clicked() {
+                    if ui_kit::button(ui, "Annotate", ui_kit::Button::Normal).clicked() {
                         s.d.annotate();
                         s.dirty = true;
                     }
-                    if ui.button("Check (ERC)").clicked() {
+                    if ui_kit::button(ui, "Check (ERC)", ui_kit::Button::Normal).clicked() {
                         s.erc = s.d.erc();
                         let n = s.erc.len();
                         say(s, if n == 0 { "Electrical rules: clean.".to_string() } else { format!("Electrical rules: {n} findings.") }, n > 0);
                     }
-                    if ui.button("Fit").clicked() {
+                    if ui_kit::button(ui, "Fit", ui_kit::Button::Normal).clicked() {
                         s.sch_off = vec2(120.0, 80.0);
                         s.sch_zoom = 6.0;
                     }
                 });
                 ui.separator();
-                ui.add(egui::TextEdit::singleline(&mut s.lib_filter).hint_text("Search parts").desired_width(200.0));
+                ui_kit::text_field(ui, &mut s.lib_filter, "Search parts");
                 egui::ScrollArea::vertical().id_salt("mech-ecad-lib").max_height(avail.y * 0.55).show(ui, |ui| {
                     let f = s.lib_filter.to_lowercase();
                     for (i, l) in LIBRARY.iter().enumerate() {
                         if !f.is_empty() && !l.name.to_lowercase().contains(&f) && !l.value.to_lowercase().contains(&f) {
                             continue;
                         }
-                        if ui.selectable_label(s.tool == Tool::Place && s.lib == i, l.name).clicked() {
+                        if ui_kit::button(ui, l.name, if s.tool == Tool::Place && s.lib == i { ui_kit::Button::SmallSelected } else { ui_kit::Button::Small }).clicked() {
                             s.tool = Tool::Place;
                             s.lib = i;
                         }
@@ -778,10 +781,11 @@ fn sch_canvas(s: &mut State, ui: &mut egui::Ui, size: Vec2) {
         s.sch_off += resp.drag_delta();
     }
     if let Some(hp) = resp.hover_pos() {
-        let scroll = ui.input(|i| i.smooth_scroll_delta.y);
-        if scroll != 0.0 {
+        // The wheel and pinch through navigation (claimed, so nothing under the canvas moves too).
+        let (scroll, _, pinch) = crate::navigation::axis_wheel(ui.ctx(), rect.height());
+        if scroll != 0.0 || pinch != 1.0 {
             let before = sch_world(s, rect, hp);
-            s.sch_zoom = (s.sch_zoom * (1.0 + scroll * 0.0015)).clamp(1.5, 40.0);
+            s.sch_zoom = (s.sch_zoom * (1.0 + scroll * 0.0015) * pinch).clamp(1.5, 40.0);
             let after = sch_screen(s, rect, before);
             s.sch_off += hp - after;
         }
@@ -1115,7 +1119,7 @@ fn field(ui: &mut egui::Ui, label: &str, value: &mut String) -> bool {
     let mut changed = false;
     ui.horizontal(|ui| {
         ui.add_sized([86.0, 18.0], egui::Label::new(label).truncate());
-        changed = ui.add(egui::TextEdit::singleline(value).desired_width(f32::INFINITY)).changed();
+        changed = ui_kit::text_field(ui, value, "").1;
     });
     changed
 }
@@ -1139,14 +1143,14 @@ fn properties(s: &mut State, ui: &mut egui::Ui) {
         if !p.is_power() {
             ui.horizontal(|ui| {
                 ui.add_sized([86.0, 18.0], egui::Label::new("Footprint"));
-                egui::ComboBox::from_id_salt("mech-ecad-fp").selected_text(p.footprint.clone()).width(150.0).show_ui(ui, |ui| {
-                    for n in &names {
-                        if ui.selectable_label(p.footprint == *n, n).clicked() {
-                            p.footprint = n.clone();
-                            changed = true;
-                        }
-                    }
-                });
+                let options: Vec<&str> = names.iter().map(String::as_str).collect();
+                let mut k = names.iter().position(|n| *n == p.footprint).unwrap_or(usize::MAX);
+                if ui_kit::dropdown_picked(ui, "mech-ecad-fp", &mut k, &options)
+                    && let Some(n) = names.get(k)
+                {
+                    p.footprint = n.clone();
+                    changed = true;
+                }
             });
             changed |= field(ui, "Part number", &mut p.mpn);
             changed |= field(ui, "Maker", &mut p.manufacturer);
@@ -1158,15 +1162,14 @@ fn properties(s: &mut State, ui: &mut egui::Ui) {
             }
             if matches!(p.kind, Kind::Ic | Kind::Connector) {
                 let mut pins = p.pins.join(", ");
-                ui.label("Pin names (pin 1 first)");
-                if ui.add(egui::TextEdit::multiline(&mut pins).desired_rows(3).desired_width(f32::INFINITY)).changed() {
+                if ui_kit::multiline_text_field(ui, "Pin names (pin 1 first)", egui::Id::unique("mech-ecad-pins"), &mut pins).changed() {
                     p.pins = pins.split(',').map(|x| x.trim().to_owned()).filter(|x| !x.is_empty()).collect();
                     changed = true;
                 }
             }
         }
         ui.horizontal(|ui| {
-            if ui.button("Rotate").clicked() {
+            if ui_kit::button(ui, "Rotate", ui_kit::Button::Normal).clicked() {
                 p.rot = (p.rot + 1) % 4;
                 changed = true;
             }
@@ -1185,7 +1188,7 @@ fn properties(s: &mut State, ui: &mut egui::Ui) {
     egui::ScrollArea::vertical().id_salt("mech-ecad-fp-hits").max_height(140.0).show(ui, |ui| {
         for h in &s.fp_hits {
             let n = h.file_stem().and_then(|x| x.to_str()).unwrap_or("");
-            if ui.selectable_label(false, egui::RichText::new(n).small()).clicked() {
+            if ui_kit::button(ui, n, ui_kit::Button::Small).clicked() {
                 take = Some(h.clone());
             }
         }
@@ -1292,7 +1295,7 @@ fn pcb(s: &mut State, ui: &mut egui::Ui) {
             ui.vertical(|ui| {
                 ui.horizontal_wrapped(|ui| {
                     for (t, label) in [(PTool::Select, "Select"), (PTool::Route, "Route"), (PTool::Via, "Via"), (PTool::Delete, "Delete")] {
-                        if ui.selectable_label(s.ptool == t, label).clicked() {
+                        if ui_kit::button(ui, label, if s.ptool == t { ui_kit::Button::SmallSelected } else { ui_kit::Button::Small }).clicked() {
                             s.ptool = t;
                             s.route.clear();
                         }
@@ -1300,27 +1303,27 @@ fn pcb(s: &mut State, ui: &mut egui::Ui) {
                 });
                 ui.horizontal(|ui| {
                     ui.label("Layer");
-                    if ui.selectable_label(s.layer == 0, "Top").clicked() {
+                    if ui_kit::button(ui, "Top", if s.layer == 0 { ui_kit::Button::SmallSelected } else { ui_kit::Button::Small }).clicked() {
                         s.layer = 0;
                     }
-                    if ui.selectable_label(s.layer == 1, "Bottom").clicked() {
+                    if ui_kit::button(ui, "Bottom", if s.layer == 1 { ui_kit::Button::SmallSelected } else { ui_kit::Button::Small }).clicked() {
                         s.layer = 1;
                     }
                 });
                 field(ui, "Track (mm)", &mut s.width);
                 ui.horizontal_wrapped(|ui| {
-                    if ui.button("Update from schematic").clicked() {
+                    if ui_kit::button(ui, "Update from schematic", ui_kit::Button::Normal).clicked() {
                         let n = s.d.update_board();
                         s.dirty = true;
                         say(s, format!("{n} new parts set out below the board: drag them into place."), false);
                     }
-                    if ui.button("Check (DRC)").clicked() {
+                    if ui_kit::button(ui, "Check (DRC)", ui_kit::Button::Normal).clicked() {
                         s.drc = s.d.drc();
                         let n = s.drc.len();
                         say(s, if n == 0 { "Design rules: clean.".to_string() } else { format!("Design rules: {n} findings (red rings).") }, n > 0);
                     }
-                    ui.checkbox(&mut s.rats, "Ratsnest");
-                    if ui.button("Fit").clicked() {
+                    ui_kit::checkbox(ui, "Ratsnest", &mut s.rats);
+                    if ui_kit::button(ui, "Fit", ui_kit::Button::Normal).clicked() {
                         s.pcb_zoom = 8.0;
                         s.pcb_off = vec2(60.0, 60.0 + s.d.board.height as f32 * 8.0);
                     }
@@ -1349,15 +1352,12 @@ fn pcb(s: &mut State, ui: &mut egui::Ui) {
                 let nets: Vec<String> = s.d.netlist().nets.keys().cloned().collect();
                 if !nets.is_empty() {
                     s.pour_net = s.pour_net.min(nets.len() - 1);
-                    egui::ComboBox::from_id_salt("mech-ecad-pour").selected_text(nets[s.pour_net].clone()).show_ui(ui, |ui| {
-                        for (k, n) in nets.iter().enumerate() {
-                            ui.selectable_value(&mut s.pour_net, k, n);
-                        }
-                    });
+                    let options: Vec<&str> = nets.iter().map(String::as_str).collect();
+                    ui_kit::dropdown(ui, "mech-ecad-pour", &mut s.pour_net, &options);
                     ui.horizontal(|ui| {
                         for (l, label) in [(0u8, "Pour top"), (1u8, "Pour bottom")] {
                             let has = s.d.board.pours.iter().any(|(n, pl)| *n == nets[s.pour_net] && *pl == l);
-                            if ui.selectable_label(has, label).clicked() {
+                            if ui_kit::button(ui, label, if has { ui_kit::Button::SmallSelected } else { ui_kit::Button::Small }).clicked() {
                                 if has {
                                     s.d.board.pours.retain(|(n, pl)| !(*n == nets[s.pour_net] && *pl == l));
                                 } else {
@@ -1394,10 +1394,11 @@ fn pcb_canvas(s: &mut State, ui: &mut egui::Ui, size: Vec2) {
         s.pcb_off += resp.drag_delta();
     }
     if let Some(hp) = resp.hover_pos() {
-        let scroll = ui.input(|i| i.smooth_scroll_delta.y);
-        if scroll != 0.0 {
+        // The wheel and pinch through navigation (claimed, so nothing under the canvas moves too).
+        let (scroll, _, pinch) = crate::navigation::axis_wheel(ui.ctx(), rect.height());
+        if scroll != 0.0 || pinch != 1.0 {
             let before = pcb_world(s, rect, hp);
-            s.pcb_zoom = (s.pcb_zoom * (1.0 + scroll * 0.0015)).clamp(1.0, 120.0);
+            s.pcb_zoom = (s.pcb_zoom * (1.0 + scroll * 0.0015) * pinch).clamp(1.0, 120.0);
             let after = pcb_screen(s, rect, before);
             s.pcb_off += hp - after;
         }
@@ -1595,7 +1596,10 @@ fn bom(s: &mut State, ui: &mut egui::Ui) {
     let boards = num(&s.boards, 1.0).max(1.0) as usize;
     ui.horizontal(|ui| {
         ui.label("Boards to build");
-        ui.add(egui::TextEdit::singleline(&mut s.boards).desired_width(60.0));
+        ui.scope(|ui| {
+            ui.set_max_width(60.0);
+            ui_kit::text_field(ui, &mut s.boards, "");
+        });
         let total: f64 = lines.iter().map(|l| l.price * (l.refs.len() * boards) as f64).sum();
         let missing = lines.iter().filter(|l| l.mpn.is_empty() && l.supplier_pn.is_empty()).count();
         ui.label(format!(
@@ -1606,7 +1610,7 @@ fn bom(s: &mut State, ui: &mut egui::Ui) {
             total / boards as f64,
             if missing > 0 { format!(" {missing} lines have no part number yet.") } else { String::new() }
         ));
-        if ui.button("Export").clicked() {
+        if ui_kit::button(ui, "Export", ui_kit::Button::Normal).clicked() {
             write_bom(s);
         }
     });
@@ -1657,7 +1661,7 @@ fn bom(s: &mut State, ui: &mut egui::Ui) {
         field(ui, "Maker", b);
         field(ui, "Supplier code", c);
         field(ui, "Unit price", d);
-        if ui.button("Apply to the line").clicked() {
+        if ui_kit::button(ui, "Apply to the line", ui_kit::Button::Normal).clicked() {
             let refs = lines[i].refs.clone();
             let e = s.bom_edit.clone();
             for p in s.d.parts.iter_mut().filter(|p| refs.contains(&p.refdes)) {

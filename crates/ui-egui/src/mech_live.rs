@@ -855,12 +855,12 @@ pub fn draw(app: &mut SolveApp, ui: &mut egui::Ui) {
     {
         let s = st(app);
         ui.horizontal_wrapped(|ui| {
-            ui.checkbox(&mut s.network, "Network connected").on_hover_text("Ethernet link and activity LEDs, a modem's network LED.");
-            ui.checkbox(&mut s.gps_fix, "GPS fix").on_hover_text("A GPS module's PPS LED blinks once a second with a fix.");
-            ui.checkbox(&mut s.charger, "Charger plugged in");
+            ui_kit::checkbox(ui, "Network connected", &mut s.network).on_hover_text("Ethernet link and activity LEDs, a modem's network LED.");
+            ui_kit::checkbox(ui, "GPS fix", &mut s.gps_fix).on_hover_text("A GPS module's PPS LED blinks once a second with a fix.");
+            ui_kit::checkbox(ui, "Charger plugged in", &mut s.charger);
         });
         row(ui, "Battery", |ui| {
-            ui.add(egui::Slider::new(&mut s.battery, 0.0..=100.0).suffix(" %"));
+            ui_kit::slider(ui, &mut s.battery, 0.0..=100.0, ui_kit::Slider { format: |v| format!("{v:.0} %"), ..Default::default() });
         });
     }
 
@@ -911,9 +911,8 @@ fn board_section(app: &mut SolveApp, ui: &mut egui::Ui, i: usize) {
         {
             let b = &mut st(app).boards[i];
             row(ui, "Program", |ui| {
-                changed = ui
-                    .add(egui::TextEdit::singleline(&mut b.program).hint_text("empty: the blink demo").desired_width(f32::INFINITY))
-                    .lost_focus();
+                let (_, response) = ui_kit::text_field_reserving(ui, &mut b.program, "empty: the blink demo", 0.0);
+                changed = response.lost_focus();
             });
         }
         if changed {
@@ -958,13 +957,13 @@ fn board_section(app: &mut SolveApp, ui: &mut egui::Ui, i: usize) {
             row(ui, "Set an input", |ui| {
                 ui_kit::dropdown(ui, "mech-live-inpin", &mut s.input_pin, &refs);
                 let key = s.boards[i].info["pins"][refs[s.input_pin]].as_str().unwrap_or(refs[s.input_pin]).to_owned();
-                if ui.small_button("Low").clicked() {
+                if ui_kit::button(ui, "Low", ui_kit::Button::Small).clicked() {
                     send = Some(json!({"pin": key, "v": 0}));
                 }
-                if ui.small_button("High").clicked() {
+                if ui_kit::button(ui, "High", ui_kit::Button::Small).clicked() {
                     send = Some(json!({"pin": key, "v": 1}));
                 }
-                if ui.small_button("Analog ½").clicked() {
+                if ui_kit::button(ui, "Analog ½", ui_kit::Button::Small).clicked() {
                     send = Some(json!({"analog": key, "v": 512}));
                 }
             });
@@ -996,8 +995,7 @@ fn board_section(app: &mut SolveApp, ui: &mut egui::Ui, i: usize) {
         let s = st(app);
         let mut go = false;
         row(ui, "Send", |ui| {
-            let r = ui.add(egui::TextEdit::singleline(&mut s.send_text).desired_width(f32::INFINITY));
-            go = r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+            go = ui_kit::text_field(ui, &mut s.send_text, "").0;
         });
         if go && !s.send_text.is_empty() {
             let text = std::mem::take(&mut s.send_text) + "\n";
@@ -1009,7 +1007,7 @@ fn board_section(app: &mut SolveApp, ui: &mut egui::Ui, i: usize) {
         }
     } else if has_sensor {
         let b = &mut st(app).boards[i];
-        ui.checkbox(&mut b.sensor, "Triggered (the sensor sees something)");
+        ui_kit::checkbox(ui, "Triggered (the sensor sees something)", &mut b.sensor);
     }
     let led_names: Vec<String> = st(app).boards[i]
         .leds

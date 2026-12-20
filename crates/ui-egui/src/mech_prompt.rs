@@ -14,6 +14,7 @@ use egui::{Align2, Color32, CornerRadius, FontId, Id, Pos2, Rect, Sense, Stroke,
 
 use crate::SolveApp;
 use crate::agent_chat::{Item, State};
+use crate::ui_kit;
 
 #[derive(Default)]
 pub struct Bar {
@@ -166,16 +167,8 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context, fallback: Rect) {
         let mut child = ui.new_child(egui::UiBuilder::new().max_rect(text_rect).id_salt("mech_prompt_text_ui"));
         let hint = if busy { "The team is working. Type to queue the next message…" } else { "Ask the engineering team to do something" };
         let mut text = std::mem::take(&mut bar(app).text);
-        let edit = egui::TextEdit::multiline(&mut text)
-            .id(id)
-            .hint_text(egui::RichText::new(hint).color(t.text_dim))
-            .frame(egui::Frame::NONE)
-            .desired_width(text_rect.width())
-            .desired_rows(1)
-            .font(FontId::proportional(t.font_body))
-            .text_color(t.text)
-            .lock_focus(true);
-        let response = child.add_sized(text_rect.size(), edit);
+        // The kit's composer editor: unframed, growing, its hint on one row.
+        let response = ui_kit::assistant_input(&mut child, id, &mut text, hint);
         bar(app).text = text;
         if ui.input(|i| i.key_pressed(egui::Key::Escape)) && response.has_focus() {
             response.surrender_focus();
@@ -403,7 +396,7 @@ fn model_menu(app: &mut SolveApp, ctx: &egui::Context, anchor: Rect) {
         egui::ScrollArea::vertical().max_height(300.0).show(ui, |ui| {
             for (id, name, desc) in &models {
                 let label = if name.is_empty() { id.clone() } else { name.clone() };
-                let resp = ui.selectable_label(*id == current, label);
+                let resp = ui_kit::button(ui, label, if *id == current { ui_kit::Button::SmallSelected } else { ui_kit::Button::Small });
                 let resp = if desc.is_empty() { resp } else { resp.on_hover_text(desc) };
                 if resp.clicked() {
                     picked = Some(id.clone());
@@ -411,7 +404,7 @@ fn model_menu(app: &mut SolveApp, ctx: &egui::Context, anchor: Rect) {
             }
         });
         ui.separator();
-        if ui.button("Assistant settings…").clicked() {
+        if ui_kit::button(ui, "Assistant settings…", ui_kit::Button::Normal).clicked() {
             open_settings = true;
         }
     });
@@ -440,17 +433,17 @@ fn shield_menu(app: &mut SolveApp, ctx: &egui::Context, anchor: Rect) {
         if !modes.is_empty() {
             ui.label(egui::RichText::new("How the team works").strong());
             for (id, name) in &modes {
-                if ui.selectable_label(*id == mode, name).clicked() {
+                if ui_kit::button(ui, name, if *id == mode { ui_kit::Button::SmallSelected } else { ui_kit::Button::Small }).clicked() {
                     picked = Some(id.clone());
                 }
             }
             ui.separator();
         }
         ui.label(egui::RichText::new("With each message").strong());
-        ui.checkbox(&mut sel, "What is selected in the model");
-        ui.checkbox(&mut view, "A picture of the view");
+        ui_kit::checkbox(ui, "What is selected in the model", &mut sel);
+        ui_kit::checkbox(ui, "A picture of the view", &mut view);
         ui.separator();
-        if ui.button("Open the whole conversation").clicked() {
+        if ui_kit::button(ui, "Open the whole conversation", ui_kit::Button::Normal).clicked() {
             open_chat = true;
         }
     });
@@ -544,10 +537,10 @@ fn card(app: &mut SolveApp, ctx: &egui::Context, bar_rect: Rect) {
                         };
                         ui.label(egui::RichText::new(status).color(if waiting { t.accent } else { t.text_dim }).size(t.font_small));
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            if ui.small_button("✕").on_hover_text("Close").clicked() {
+                            if ui_kit::button(ui, "✕", ui_kit::Button::Small).on_hover_text("Close").clicked() {
                                 close = true;
                             }
-                            if ui.small_button("Open conversation").clicked() {
+                            if ui_kit::button(ui, "Open conversation", ui_kit::Button::Small).clicked() {
                                 open_chat = true;
                             }
                         });

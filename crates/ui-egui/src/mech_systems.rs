@@ -188,7 +188,7 @@ fn row(ui: &mut egui::Ui, label: &str, add: impl FnOnce(&mut egui::Ui)) {
 
 fn text_field(ui: &mut egui::Ui, label: &str, value: &mut String, hint: &str) {
     row(ui, label, |ui| {
-        ui.add(egui::TextEdit::singleline(value).hint_text(hint).desired_width(f32::INFINITY));
+        ui_kit::text_field(ui, value, hint);
     });
 }
 

@@ -172,7 +172,7 @@ fn row(ui: &mut egui::Ui, label: &str, add: impl FnOnce(&mut egui::Ui)) {
 
 fn text_field(ui: &mut egui::Ui, label: &str, value: &mut String, hint: &str) {
     row(ui, label, |ui| {
-        ui.add(egui::TextEdit::singleline(value).hint_text(hint).desired_width(f32::INFINITY));
+        ui_kit::text_field(ui, value, hint);
     });
 }
 
@@ -537,15 +537,15 @@ fn sketch_tools(app: &mut SolveApp, ui: &mut egui::Ui) {
         ui.horizontal_wrapped(|ui| {
             let names: Vec<&str> = COLOURS.iter().map(|c| c.0).collect();
             ui_kit::dropdown(ui, "mech-studio-colour", &mut s.color, &names);
-            ui.add(egui::Slider::new(&mut s.size, 0.5..=40.0).text("size"));
+            ui_kit::slider(ui, &mut s.size, 0.5..=40.0, ui_kit::Slider { format: |v| format!("size {v:.1}"), ..Default::default() });
         });
         ui.horizontal_wrapped(|ui| {
-            ui.checkbox(&mut s.mirror, "Mirror");
-            ui.checkbox(&mut s.perspective, "Perspective");
+            ui_kit::checkbox(ui, "Mirror", &mut s.mirror);
+            ui_kit::checkbox(ui, "Perspective", &mut s.perspective);
             if s.perspective {
-                ui.add(egui::Slider::new(&mut s.horizon, 0.1..=0.9).text("horizon").show_value(false));
+                ui_kit::slider(ui, &mut s.horizon, 0.1..=0.9, ui_kit::Slider { show_value: false, ..Default::default() });
             }
-            ui.checkbox(&mut s.underlay_on, "Model underlay");
+            ui_kit::checkbox(ui, "Model underlay", &mut s.underlay_on);
             for (label, id) in [("Undo", "undo"), ("Redo", "redo"), ("Clear", "clear"), ("Grab view", "grab"), ("Big canvas", "big")] {
                 if ui_kit::button(ui, label, ui_kit::Button::Normal).clicked() {
                     action = Some(id);

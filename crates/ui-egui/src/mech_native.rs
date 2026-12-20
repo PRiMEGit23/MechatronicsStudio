@@ -379,7 +379,8 @@ pub fn motion(app: &mut SolveApp, ui: &mut egui::Ui) {
                 let mut v = j.value;
                 ui.add_space(6.0);
                 ui_kit::text(ui, &format!("Drive {name}"), ui_kit::Text::Heading("mech-drive"));
-                let changed = ui.add(egui::Slider::new(&mut v, lo..=hi).suffix(format!(" {}", j.unit))).changed();
+                let format: fn(f64) -> String = if angular { |v| format!("{v:.1} deg") } else { |v| format!("{v:.2} mm") };
+                let changed = ui_kit::slider(ui, &mut v, lo..=hi, ui_kit::Slider { format, ..Default::default() }).changed();
                 if changed {
                     st(app).joints[index].value = v;
                     drive(app, &name, v);
@@ -431,7 +432,7 @@ fn kv(app: &mut SolveApp, ui: &mut egui::Ui, label: &str, field: impl Fn(&mut St
     ui.horizontal(|ui| {
         ui.add_sized([130.0, 20.0], egui::Label::new(label).truncate());
         let value = field(st(app));
-        ui.add(egui::TextEdit::singleline(value).hint_text(hint).desired_width(f32::INFINITY));
+        ui_kit::text_field(ui, value, hint);
     });
 }
 
