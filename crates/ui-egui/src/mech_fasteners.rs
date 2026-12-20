@@ -619,7 +619,8 @@ fn bom(app: &mut SolveApp) {
             for c in r["consolidation_candidates"].as_array().into_iter().flatten().filter(|c| c["safe_verified"].as_bool() == Some(true)) {
                 rows.push(vec![String::new(), format!("Could use {}", s(&c["to_sku"])), String::new(), String::new(), format!("instead of {}", s(&c["from_sku"]))]);
             }
-            parts.push(format!("{} kernel fasteners, {} different", s(&r["total_fasteners"]), s(&r["unique_skus"])));
+            let total = r["total_fasteners"].as_u64().unwrap_or(0);
+            parts.push(format!("{total} kernel fastener{}, {} different", if total == 1 { "" } else { "s" }, s(&r["unique_skus"])));
         }
         Err(e) => {
             bad = true;
@@ -630,7 +631,7 @@ fn bom(app: &mut SolveApp) {
         Ok(list) => {
             let step = step_rows(&st(app).families, &list);
             let n: usize = step.iter().filter_map(|r| r.first().and_then(|q| q.parse::<usize>().ok())).sum();
-            parts.push(format!("{n} placed from STEP files"));
+            parts.push(if n == 1 { "1 placed from a STEP file".to_owned() } else { format!("{n} placed from STEP files") });
             rows.extend(step);
         }
         Err(e) => {
