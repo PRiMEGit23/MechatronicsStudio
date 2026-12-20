@@ -363,11 +363,15 @@ fn confirm_radial_and_history_rows_keep_multitone_artwork() {
                 .values()
                 .flatten()
                 .find_map(|delta| match &delta.image {
-                    egui::ImageData::Color(image) if image.size == [side, side] => Some(image),
+                    egui::ImageData::Color(image) if image.size == [side, side] => Some(image.clone()),
                     _ => None,
                 })
                 .expect("the surface must upload its icon texture");
-            let colours: std::collections::HashSet<_> = image.pixels.iter().filter(|pixel| pixel.a() == 255).copied().collect();
+            // Handled before the checks: a failing check must not also drop unapplied deltas.
+            output.textures_delta.clear();
+            // Near-opaque, not only fully opaque: Mechatronics Studio's redrawn edge-continuity art
+            // has thin strokes, so at chip size few of its pixels reach full alpha.
+            let colours: std::collections::HashSet<_> = image.pixels.iter().filter(|pixel| pixel.a() >= 200).copied().collect();
             assert!(colours.len() >= 2, "{surface}/{icon}/{kind}/{tab}, dark={dark}: opaque artwork is a silhouette");
             let resolved = crate::icon_svg::resolve(icon);
             assert!(!resolved.placeholder, "{icon} needs a master");
