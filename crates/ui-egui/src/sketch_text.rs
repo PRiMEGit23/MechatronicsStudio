@@ -1665,6 +1665,8 @@ mod tests {
     #[test]
     fn the_path_chip_takes_the_next_curve_clicked_and_the_text_follows_it() {
         let (mut h, link, curve) = setup();
+        // The fork's prompt bar sits where this test clicks in the view.
+        h.app.mechatronics.ui.prompt.off = true;
         let line = h.app.run("sketch.line", json!({"points":[[-20,-30],[40,-30]]})).unwrap()["curves"][0].as_str().unwrap().to_string();
         h.call("ui.view", json!({"view":"top"}));
         h.app.cam.distance = 120.0;

@@ -1,5 +1,5 @@
-# cargo test -p solidcraft-ui-egui --lib on Windows, 2026-12-21 at 3baf305a: 10286 passed, 122 failed, 46 ignored.
-# Each line: upstream (also fails on the plain SolidCraft base on Windows) or fork, then the test. All 102 fork ones also fail alone (--test-threads=1).
+# cargo test -p solidcraft-ui-egui --lib on Windows, 2026-12-21: 10293 passed, 115 failed, 46 ignored (122 at 3baf305a, less 7 fixed by turning the prompt bar off in tests that click under it).
+# Each line: upstream (also fails on the plain SolidCraft base on Windows) or fork, then the test. All 95 fork ones also fail alone (--test-threads=1).
 upstream browser::card_tests::browser_card_shrinks_and_scrolls_without_covering_history
 upstream dialogs_move::tests::a_moved_bodys_woken_points_show_where_it_is_drawn
 upstream i18n_painted_tests::no_english_is_painted_where_the_language_has_a_translation
@@ -20,7 +20,6 @@ upstream viewport::overlays_tests::analysis_status_escape_owner_survives_egui_la
 upstream viewport::overlays_tests::frame_rate_readout_stays_beside_a_right_pane
 upstream viewport::overlays_tests::section_only_status_modal_owners_take_first_escape_across_real_layout_repasses
 upstream viewport::tests::a_move_that_arrives_with_the_release_still_moves_the_box
-fork keymap::sketch_shortcut_tests::a_line_starts_on_the_projected_edges_of_a_picked_extruded_face
 fork kit_host_tests::navigation::active_navigation_slots_stay_readable_in_every_built_in_theme
 fork links::tests::both_buttons_are_on_by_default_and_the_switches_hide_only_their_own
 fork links::tests::each_link_opens_its_own_page_and_only_that
@@ -46,15 +45,10 @@ fork shell::tests::title_bar_pills_open_their_pages_and_the_x_turns_off_only_tha
 fork shell_face_sketch_ui_tests::pending_create_sketch_accepts_an_actual_shell_wall_patch_click
 fork shell_face_sketch_ui_tests::rounded_shell_corner_is_one_physical_face_above_and_below_the_floor
 fork sketch3d_frame_ui_tests::second_occurrence_drawn_wire_fit_picks_and_world_drag_stay_aligned
-fork sketch_attachment_ui_tests::redefine_panel_takes_a_plane_or_face_picked_in_the_view
 fork sketch_display_ui_tests::pixel_circle_fit_exact_half_chord_hover_click_and_model_invariance
 fork sketch_palette::tests::blend_curve_draws_at_the_continuity_in_feature_options
-fork sketch_text::tests::the_path_chip_takes_the_next_curve_clicked_and_the_text_follows_it
 fork sketch_tools::corner_ui_tests::centre_circle_clicked_through_a_line_end_stays_on_it
-fork sketch_tools::corner_ui_tests::chamfer_window_cuts_every_corner_between_picked_lines
-fork sketch_tools::corner_ui_tests::coincident_takes_a_point_of_another_sketch
 fork sketch_tools::corner_ui_tests::coincident_takes_a_point_of_another_sketch_lying_on_an_axis
-fork sketch_tools::corner_ui_tests::fillet_window_rounds_every_corner_between_picked_lines
 fork sketch_tools::corner_ui_tests::fully_constrained_center_rectangle_corners_can_be_picked_and_filleted
 fork starting::tests::the_first_frame_shows_the_page_before_any_step_runs
 fork theme_files_tests::built_in_shapes_match_their_character_and_light_dark_families_agree
@@ -116,7 +110,6 @@ fork usage_stats::tests::the_x_hides_the_notice_until_the_next_start_and_counts_
 fork viewport::overlays_tests::the_status_toast_closes_with_its_x_and_shows_its_time_left
 fork viewport::tests::a_marquee_over_an_imported_svg_sketch_selects_its_regions
 fork viewport::tests::pictures_are_drawn_in_the_windows_theme
-fork viewport_layout::tests::measured_navigator_targets_home_and_drag_work_beside_the_palette_at_hidpi
 fork weld_panel::tests::weld_panel_type_labels_have_their_own_two_line_slot_in_both_themes
 fork workspace::tests::every_tab_keeps_its_accent_ramp_and_icon_accent_and_unknown_tabs_take_model
 fork workspace::tests::promoted_long_labels_have_compact_ribbon_names

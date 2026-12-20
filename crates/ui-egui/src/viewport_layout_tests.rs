@@ -812,6 +812,8 @@ fn measured_navigator_targets_home_and_drag_work_beside_the_palette_at_hidpi() {
         for style in [crate::prefs::NavigatorStyle::Axes] {
             for (scale, width, height) in [(1.0, 900.0, 720.0), (2.0, 700.0, 475.0), (2.0, 700.0, 385.0)] {
                 let mut h = Harness::new();
+                // The fork's prompt bar sits where this test clicks in the view.
+                h.app.mechatronics.ui.prompt.off = true;
                 h.call("ui.set", json!({"layout":mode}));
                 h.call("ui.prefs", json!({"navigator_style":style}));
                 h.app.preferences.look_at_anim = false;

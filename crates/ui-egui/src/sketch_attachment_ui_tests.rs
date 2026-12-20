@@ -677,6 +677,8 @@ fn face_pick_makes_its_part_active_only_with_the_preference() {
 #[test]
 fn redefine_panel_takes_a_plane_or_face_picked_in_the_view() {
     let mut h = Harness::new();
+    // The fork's prompt bar sits where this test clicks in the view.
+    h.app.mechatronics.ui.prompt.off = true;
     h.app.set_origin_shown(false);
     h.app.session.auto_project = false;
     h.app.preferences.origin_plane_names = crate::prefs::OriginPlaneNames::TopFrontRight;

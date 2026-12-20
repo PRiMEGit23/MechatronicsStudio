@@ -770,6 +770,8 @@ fn curve_sel(id: &str) -> solidcraft_engine::Sel {
 #[test]
 fn fillet_window_rounds_every_corner_between_picked_lines() {
     let mut h = crate::scenario::Harness::new();
+    // The fork's prompt bar sits where this test clicks in the view.
+    h.app.mechatronics.ui.prompt.off = true;
     h.app.run("sketch.create", json!({"plane":"XY"})).unwrap();
     h.app.run("sketch.rectangle.center", json!({"center":[0,0],"corner":[20,15]})).unwrap();
     h.frames(2);
@@ -796,6 +798,8 @@ fn fillet_window_rounds_every_corner_between_picked_lines() {
 #[test]
 fn chamfer_window_cuts_every_corner_between_picked_lines() {
     let mut h = crate::scenario::Harness::new();
+    // The fork's prompt bar sits where this test clicks in the view.
+    h.app.mechatronics.ui.prompt.off = true;
     h.app.run("sketch.create", json!({"plane":"XY"})).unwrap();
     h.app.run("sketch.rectangle.center", json!({"center":[0,0],"corner":[20,15]})).unwrap();
     h.frames(2);
@@ -1573,6 +1577,8 @@ fn a_two_point_rectangle_corner_clicked_on_a_body_vertex_is_joined_to_it() {
 #[test]
 fn coincident_takes_a_point_of_another_sketch() {
     let mut h = crate::scenario::Harness::new();
+    // The fork's prompt bar sits where this test clicks in the view.
+    h.app.mechatronics.ui.prompt.off = true;
     h.app.run("sketch.create", json!({"plane":"XY"})).unwrap();
     h.app.run("sketch.line", json!({"points":[[10,10],[30,20]]})).unwrap();
     h.app.run("sketch.finish", json!({})).unwrap();

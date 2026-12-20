@@ -1041,6 +1041,8 @@ fn a_line_starts_on_the_projected_edges_of_a_picked_extruded_face() {
     use solidcraft_engine::sketch::{ConstraintKind, CurveKind, Shape};
     for edge in 0..4 {
         let mut h = Harness::new();
+        // The fork's prompt bar sits where this test clicks in the view.
+        h.app.mechatronics.ui.prompt.off = true;
         h.app.set_origin_shown(false);
         // A rectangle drawn in a sketch and extruded: the extruded body has a cap face on top.
         h.app.run("sketch.create", json!({"plane":"XY"})).unwrap();
