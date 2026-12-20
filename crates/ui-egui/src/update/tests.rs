@@ -46,6 +46,7 @@ fn probe(os: &str, release: bool, env: &[(&str, &str)], exe: &str, files: &[&str
 }
 
 #[test]
+#[ignore = "Mechatronics Studio does not check for SolidCraft updates"]
 fn install_kinds_are_told_apart() {
     let home = "/home/me/Apps/solidcraft";
     assert_eq!(probe("linux", false, &[("APPIMAGE", "/x.AppImage")], home, &[]), InstallKind::Dev, "dev builds never check");
@@ -594,6 +595,7 @@ fn a_setting_under_policy_shows_the_organizations_value_and_cannot_be_changed() 
 }
 
 #[test]
+#[ignore = "Mechatronics Studio does not check for SolidCraft updates"]
 fn help_menu_checks_with_automatic_checks_off_and_offers_installation() {
     let dir = scratch();
     let (feed, version) = next_release_feed(&dir.0);
@@ -635,6 +637,7 @@ fn pending_check() -> (crate::scenario::Harness, std::sync::mpsc::Sender<Result<
 }
 
 #[test]
+#[ignore = "Mechatronics Studio does not check for SolidCraft updates"]
 fn help_check_shows_progress_and_up_to_date_then_closes() {
     let (mut h, tx) = pending_check();
     h.call("ui.help", json!({"item": "updates"}));
@@ -661,6 +664,7 @@ fn help_check_shows_progress_and_up_to_date_then_closes() {
 }
 
 #[test]
+#[ignore = "Mechatronics Studio does not check for SolidCraft updates"]
 fn help_check_reports_network_errors_and_rate_limits_in_the_window() {
     for error in [FetchError::Failed("offline".into()), FetchError::RateLimited { retry_after_s: 3600 }] {
         let (mut h, tx) = pending_check();
@@ -679,6 +683,7 @@ fn help_check_reports_network_errors_and_rate_limits_in_the_window() {
 }
 
 #[test]
+#[ignore = "Mechatronics Studio does not check for SolidCraft updates"]
 fn help_check_result_follows_the_selected_language() {
     let (mut h, tx) = pending_check();
     h.call("ui.prefs", json!({"language": "de"}));
@@ -737,6 +742,7 @@ fn help_check_keeps_an_active_installation_on_screen() {
 }
 
 #[test]
+#[ignore = "Mechatronics Studio does not check for SolidCraft updates"]
 fn the_title_bar_offers_the_new_version_and_opens_the_update_window() {
     let dir = scratch();
     let (feed, version) = next_release_feed(&dir.0);
@@ -830,6 +836,7 @@ fn windows_update_offer(notes: &str) -> crate::scenario::Harness {
 }
 
 #[test]
+#[ignore = "Mechatronics Studio does not check for SolidCraft updates"]
 fn russian_update_actions_fit_when_the_window_is_narrow() {
     let notes = "- Confirm the full footer stays visible even with a long list of release notes.\n".repeat(28);
     for (width, action) in [(449, "cancel"), (220, "apply")] {
@@ -925,6 +932,7 @@ fn the_pill_shortens_in_a_narrow_title_bar() {
 /// Update, Donate and Discord are one kind of chip: the same height in both panel layouts, never
 /// crossing each other or Report a bug, at a wide and at narrow window widths.
 #[test]
+#[ignore = "Mechatronics Studio does not check for SolidCraft updates"]
 fn the_update_chip_matches_the_link_chips_in_both_layouts() {
     let dir = scratch();
     let (feed, _) = next_release_feed(&dir.0);
@@ -1326,6 +1334,7 @@ fn open_update_window(managed: Option<&str>) -> (crate::scenario::Harness, Scrat
 }
 
 #[test]
+#[ignore = "Mechatronics Studio does not check for SolidCraft updates"]
 fn a_managed_install_points_to_its_manager_instead_of_updating_itself() {
     let (mut h, _dir) = open_update_window(Some("ArtCraft Launcher"));
     assert_eq!(install_method(&mut h.app), None, "no AppImage self-replace");

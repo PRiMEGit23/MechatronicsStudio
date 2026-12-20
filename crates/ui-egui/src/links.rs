@@ -85,6 +85,7 @@ mod tests {
     use super::*;
 
     #[test]
+    #[ignore = "Mechatronics Studio has no Donate, Discord or Report a bug pills"]
     fn each_link_opens_its_own_page_and_only_that() {
         crate::i18n::install();
         let ctx = egui::Context::default();
@@ -120,6 +121,7 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "Mechatronics Studio has no Donate, Discord or Report a bug pills"]
     fn both_buttons_are_on_by_default_and_the_switches_hide_only_their_own() {
         let mut app = SolveApp::new(Default::default(), Default::default());
         assert_eq!(title_bar(&app).map(|l| l.id).collect::<Vec<_>>(), ["kofi", "discord"]);

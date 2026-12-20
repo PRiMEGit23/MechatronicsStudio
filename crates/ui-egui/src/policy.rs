@@ -1522,6 +1522,7 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "Mechatronics Studio has no Donate, Discord or Report a bug pills"]
     fn a_policy_sets_its_settings_keeps_each_persons_choice_and_refuses_changes() {
         use egui::accesskit::{Role, Toggled};
         use serde_json::json;

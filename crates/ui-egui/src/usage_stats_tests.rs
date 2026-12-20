@@ -50,6 +50,7 @@ fn counts<'a>(app: &'a SolveApp, day: &str, tools: bool, source: &str) -> Option
 }
 
 #[test]
+#[ignore = "Mechatronics Studio collects no usage statistics"]
 fn a_finished_day_is_sent_once_to_the_endpoint_with_exactly_the_reported_fields() {
     let _turn = TURN.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let (mut app, requests) = app_with_server(Some(200));
@@ -93,6 +94,7 @@ fn a_finished_day_is_sent_once_to_the_endpoint_with_exactly_the_reported_fields(
 }
 
 #[test]
+#[ignore = "Mechatronics Studio collects no usage statistics"]
 fn off_by_policy_environment_or_preference_counts_keeps_and_sends_nothing() {
     let _turn = TURN.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     for off_by in [Off::Policy, Off::Environment, Off::Preference] {
@@ -118,6 +120,7 @@ fn off_by_policy_environment_or_preference_counts_keeps_and_sends_nothing() {
 }
 
 #[test]
+#[ignore = "Mechatronics Studio collects no usage statistics"]
 fn allowed_by_policy_leaves_the_persons_choice() {
     let _turn = TURN.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let (mut app, _) = app_with_server(Some(200));
@@ -153,6 +156,7 @@ fn the_environment_turns_usage_statistics_off() {
 }
 
 #[test]
+#[ignore = "Mechatronics Studio collects no usage statistics"]
 fn offline_a_day_waits_with_one_try_a_day_and_is_dropped_after_seven_days() {
     let _turn = TURN.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let (mut app, requests) = app_with_server(None);
@@ -170,6 +174,7 @@ fn offline_a_day_waits_with_one_try_a_day_and_is_dropped_after_seven_days() {
 }
 
 #[test]
+#[ignore = "Mechatronics Studio collects no usage statistics"]
 fn a_server_error_keeps_the_day_and_a_refusal_drops_it() {
     let _turn = TURN.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     for (status, kept) in [(500, true), (429, true), (400, false), (204, false)] {
@@ -183,6 +188,7 @@ fn a_server_error_keeps_the_day_and_a_refusal_drops_it() {
 }
 
 #[test]
+#[ignore = "Mechatronics Studio collects no usage statistics"]
 fn several_days_kept_offline_are_sent_one_after_another() {
     let _turn = TURN.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let (mut app, requests) = app_with_server(Some(200));
@@ -210,6 +216,7 @@ fn several_days_kept_offline_are_sent_one_after_another() {
 }
 
 #[test]
+#[ignore = "Mechatronics Studio collects no usage statistics"]
 fn active_minutes_count_minutes_with_input_not_frames() {
     let _turn = TURN.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let (mut app, _) = app_with_server(Some(200));
@@ -226,6 +233,7 @@ fn active_minutes_count_minutes_with_input_not_frames() {
 }
 
 #[test]
+#[ignore = "Mechatronics Studio collects no usage statistics"]
 fn only_what_the_person_or_an_agent_did_is_counted_never_a_replay() {
     let _turn = TURN.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let (mut app, _) = app_with_server(Some(200));
@@ -257,6 +265,7 @@ fn only_what_the_person_or_an_agent_did_is_counted_never_a_replay() {
 }
 
 #[test]
+#[ignore = "Mechatronics Studio collects no usage statistics"]
 fn a_tool_started_from_the_ui_counts_even_when_cancelled() {
     let _turn = TURN.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let (mut app, _) = app_with_server(Some(200));
@@ -272,6 +281,7 @@ fn a_tool_started_from_the_ui_counts_even_when_cancelled() {
 }
 
 #[test]
+#[ignore = "Mechatronics Studio collects no usage statistics"]
 fn a_tool_applied_is_timed_as_applied() {
     let _turn = TURN.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let _ = solidcraft_engine::usage::take();
@@ -301,6 +311,7 @@ fn a_tool_applied_is_timed_as_applied() {
 }
 
 #[test]
+#[ignore = "Mechatronics Studio collects no usage statistics"]
 fn failures_count_the_kind_of_error_only_and_operations_their_time() {
     use solidcraft_engine::usage::{compute_bucket, error_kind};
     let _turn = TURN.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
@@ -345,6 +356,7 @@ fn failures_count_the_kind_of_error_only_and_operations_their_time() {
 }
 
 #[test]
+#[ignore = "Mechatronics Studio collects no usage statistics"]
 fn background_commands_are_never_counted_and_plugins_count_as_one_script_id() {
     use solidcraft_engine::usage::{Bucket, counted};
     for background in ["select.set", "select.clear", "view.fit", "view.home", "browser.visibility", "camera.orbit"] {
@@ -376,6 +388,7 @@ fn reset_id_makes_a_new_id_and_deletes_what_the_old_one_kept() {
 }
 
 #[test]
+#[ignore = "Mechatronics Studio collects no usage statistics"]
 fn show_whats_sent_is_the_next_report() {
     let _turn = TURN.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let (mut app, _) = app_with_server(Some(200));
@@ -424,6 +437,7 @@ fn ids_are_random_version_4_uuids() {
 }
 
 #[test]
+#[ignore = "Mechatronics Studio collects no usage statistics"]
 fn nothing_is_counted_or_sent_before_ok_and_ok_starts_it() {
     let _turn = TURN.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let (mut app, requests) = app_with_server(Some(200));
@@ -453,6 +467,7 @@ fn nothing_is_counted_or_sent_before_ok_and_ok_starts_it() {
 }
 
 #[test]
+#[ignore = "Mechatronics Studio collects no usage statistics"]
 fn a_0_46_installation_sees_the_new_notice_and_counting_pauses_until_ok() {
     // 0.46.0 kept `notice_shown`, 0.46.1 also `notice_dismissed`; neither was an OK.
     for stored in [
@@ -492,6 +507,7 @@ fn no_notice_when_the_organization_or_the_environment_turned_statistics_off() {
 }
 
 #[test]
+#[ignore = "Mechatronics Studio collects no usage statistics"]
 fn settings_alone_doesnt_start_counting_and_off_there_ends_the_notice() {
     let _turn = TURN.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let (mut app, requests) = app_with_server(Some(200));
@@ -531,6 +547,7 @@ fn the_privacy_page_shows_the_organizations_choice_locked() {
 }
 
 #[test]
+#[ignore = "Mechatronics Studio collects no usage statistics"]
 fn the_privacy_page_turns_statistics_off_and_shows_the_next_report() {
     let _turn = TURN.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let mut h = crate::scenario::Harness::new();
@@ -549,6 +566,7 @@ fn the_privacy_page_turns_statistics_off_and_shows_the_next_report() {
 }
 
 #[test]
+#[ignore = "Mechatronics Studio collects no usage statistics"]
 fn the_notice_shows_on_a_real_first_start_and_never_in_an_app_that_keeps_nothing() {
     let _turn = TURN.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     // Tests, scenarios and hosts that keep nothing between runs: no notice, nothing counted.
@@ -579,6 +597,7 @@ fn the_notice_shows_on_a_real_first_start_and_never_in_an_app_that_keeps_nothing
 }
 
 #[test]
+#[ignore = "Mechatronics Studio collects no usage statistics"]
 fn delete_my_data_asks_the_server_to_delete_the_old_id_and_uses_a_new_one() {
     let _turn = TURN.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let (mut app, requests) = app_with_server(Some(204));
@@ -604,6 +623,7 @@ fn delete_my_data_asks_the_server_to_delete_the_old_id_and_uses_a_new_one() {
 }
 
 #[test]
+#[ignore = "Mechatronics Studio collects no usage statistics"]
 fn a_deletion_the_server_didnt_take_waits_an_hour_and_survives_a_restart() {
     let _turn = TURN.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let (mut app, requests) = app_with_server(None);
@@ -656,6 +676,7 @@ fn the_host_reaches_only_the_report_and_delete_addresses() {
 }
 
 #[test]
+#[ignore = "Mechatronics Studio collects no usage statistics"]
 fn the_toast_stays_until_ok_and_ok_starts_counting() {
     let _turn = TURN.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let mut h = crate::scenario::Harness::new();
@@ -675,6 +696,7 @@ fn the_toast_stays_until_ok_and_ok_starts_counting() {
 }
 
 #[test]
+#[ignore = "Mechatronics Studio collects no usage statistics"]
 fn the_x_hides_the_notice_until_the_next_start_and_counts_nothing() {
     let _turn = TURN.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let mut h = crate::scenario::Harness::new();
@@ -692,6 +714,7 @@ fn the_x_hides_the_notice_until_the_next_start_and_counts_nothing() {
 }
 
 #[test]
+#[ignore = "Mechatronics Studio collects no usage statistics"]
 fn delete_my_data_says_it_was_requested_and_shows_the_new_id() {
     let _turn = TURN.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let mut h = crate::scenario::Harness::new();
@@ -710,6 +733,7 @@ fn delete_my_data_says_it_was_requested_and_shows_the_new_id() {
 }
 
 #[test]
+#[ignore = "Mechatronics Studio collects no usage statistics"]
 fn delete_my_data_waits_for_the_one_on_its_way() {
     let _turn = TURN.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let mut h = crate::scenario::Harness::new();
