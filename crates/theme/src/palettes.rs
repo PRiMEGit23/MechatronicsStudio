@@ -457,7 +457,10 @@ impl Tokens {
         t.pref_note = Color32::from_rgb(240, 162, 122);
         t.pref_note_fill = Color32::from_rgb(74, 51, 38);
         t.pref_on_accent = Color32::from_rgb(26, 20, 8);
-        t.pref_ok = Color32::from_rgb(127, 209, 174);
+        // Ink on the amber accent (a strong navigation slot, filled buttons): dark, as on the
+        // preferences, not the light palette's white (1.9:1 on amber).
+        t.on_accent = t.pref_on_accent;
+        t.pref_ok =Color32::from_rgb(127, 209, 174);
         t.pref_ok_fill = Color32::from_rgb(31, 58, 49);
         t.pref_disabled = Color32::from_rgb(138, 148, 163);
         t.construction_geom = icon_primary(strokes::CONSTRUCTION_PRIMARY[1]);
