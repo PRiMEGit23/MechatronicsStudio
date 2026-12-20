@@ -791,7 +791,7 @@ fn contents(app: &mut SolveApp, ui: &mut egui::Ui, acts: &mut Acts) -> f32 {
             }
         });
         egui::ScrollArea::vertical().id_salt("library_pinout").max_height(pin_room - 36.0).auto_shrink([false, true]).show(ui, |ui| {
-            ui.add(egui::Label::new(egui::RichText::new(text).monospace().size(11.0)).wrap_mode(egui::TextWrapMode::Extend));
+            ui.add(egui::Label::new(egui::RichText::new(text).monospace().size(t.font_small)).wrap_mode(egui::TextWrapMode::Extend));
         });
     }
     footer(ui);

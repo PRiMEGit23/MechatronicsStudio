@@ -129,7 +129,7 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context, fallback: Rect) {
             .frame(egui::Frame::NONE)
             .desired_width(text_rect.width())
             .desired_rows(1)
-            .font(FontId::proportional(t.font_body + 1.0))
+            .font(FontId::proportional(t.font_body))
             .text_color(t.text)
             .lock_focus(true);
         let response = child.add_sized(text_rect.size(), edit);
@@ -156,7 +156,7 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context, fallback: Rect) {
         painter.line_segment([c - vec2(0.0, 6.0), c + vec2(0.0, 6.0)], Stroke::new(1.8, t.text));
         if files > 0 {
             painter.circle_filled(c + vec2(11.0, -11.0), 7.0, t.accent);
-            painter.text(c + vec2(11.0, -11.0), Align2::CENTER_CENTER, files.to_string(), FontId::proportional(10.0), Color32::BLACK);
+            painter.text(c + vec2(11.0, -11.0), Align2::CENTER_CENTER, files.to_string(), FontId::proportional(t.font_badge), t.on_accent);
         }
         if plus.clicked() {
             crate::agent_chat::choose_attachment(app);
@@ -194,7 +194,7 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context, fallback: Rect) {
         if busy && empty {
             painter.rect_filled(Rect::from_center_size(c, vec2(10.0, 10.0)), 2.0, t.text);
         } else {
-            let ink = if empty { t.text_dim } else { Color32::from_rgb(30, 26, 18) };
+            let ink = if empty { t.text_dim } else { t.on_accent };
             painter.line_segment([c + vec2(0.0, 7.0), c + vec2(0.0, -7.0)], Stroke::new(2.2, ink));
             painter.add(egui::Shape::line(vec![c + vec2(-6.0, -1.0), c + vec2(0.0, -7.0), c + vec2(6.0, -1.0)], Stroke::new(2.2, ink)));
         }

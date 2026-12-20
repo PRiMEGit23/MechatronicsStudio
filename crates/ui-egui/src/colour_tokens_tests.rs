@@ -191,14 +191,25 @@ const ALLOWED_LITERALS: &[(&str, usize, &str)] = &[
     ("blur_native.rs", 1, "a panel fill given the platform blur's alpha: the fill is the theme's"),
     ("file_load.rs", 1, "the black dimming behind the file-loading card"),
     ("issue_report.rs", 1, "a shrunk screenshot's averaged pixels: image data"),
+    // Mechatronics Studio (fork) files.
+    (
+        "mech_ecad.rs",
+        29,
+        "the PCB editor's board and schematic media: copper layer, mask, silk, drill and via colours and the schematic \
+         paper and ink are fixed board-drawing conventions, the same in every theme; its error red and selection amber \
+         should become tokens",
+    ),
+    ("mech_studio.rs", 14, "concept sketching's paper, pens and guides: the drawing's own media colours, authored data"),
+    ("look/glyphs.rs", 2, "a department icon's fixed edge ink and amber dot, drawn the same in every theme"),
     (
         "viewport.rs",
-        15,
+        16,
         "colours from data (a component's, a face's or a body's appearance, the analysis legend), tokens given an alpha or \
          blended (the selected origin plane, the section rim, the faded edges of what Isolate shows as wireframe, a finished \
          sketch's standalone points faded with its curves outside what you work in), the grey ring of the origin point and of a component's origin, the white \
          outline of the orbit mark, and the yellow of a sketch path's first point, which should become a token; the guard now also counts \
-         the literals below viewport.rs's mid-file test items (#13497), and the black used to shade the ink highlight token",
+         the literals below viewport.rs's mid-file test items (#13497), and the black used to shade the ink highlight token; \
+         and (fork) a lit board LED's colour from the Live simulation, which is data",
     ),
 ];
 

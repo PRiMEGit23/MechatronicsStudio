@@ -926,7 +926,7 @@ fn chart(ui: &mut egui::Ui, d: &Data) {
         painter.line_segment([egui::pos2(px, plot.top()), egui::pos2(px, plot.bottom())], grid);
         painter.text(egui::pos2(px, plot.bottom() + 4.0), egui::Align2::CENTER_TOP, label, font.clone(), t.text_dim);
     }
-    let colours = [t.accent, egui::Color32::from_rgb(110, 190, 240), egui::Color32::from_rgb(130, 210, 150), egui::Color32::from_rgb(230, 120, 120)];
+    let colours = [t.accent, t.library_highlights[3], t.library_highlights[2], t.library_highlights[0]];
     for (j, y) in ys.iter().enumerate() {
         let pts: Vec<egui::Pos2> = xs.iter().zip(y).filter(|(_, v)| v.is_finite()).map(|(x, v)| map(*x, *v)).collect();
         painter.add(egui::Shape::line(pts, egui::Stroke::new(1.8, colours[j % colours.len()])));
