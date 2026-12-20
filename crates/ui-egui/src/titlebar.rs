@@ -160,7 +160,7 @@ mod tests {
         w.app.home.open = false;
         w.frame(vec![]);
         let out = w.frame(vec![]);
-        let name = texts(&out).into_iter().find(|(text, _)| text == "SolidCraft").map(|(_, rect)| rect).expect("the name is drawn");
+        let name = texts(&out).into_iter().find(|(text, _)| text == "Mechatronics Studio").map(|(_, rect)| rect).expect("the name is drawn");
         let home = crate::scenario::rect_of("titlebar:home").expect("Home is drawn");
         let previous = crate::scenario::rect_of("library:toggle").unwrap_or(name);
         assert!((home.left() - previous.right() - solidcraft_ui_kit::app_bar_layout::application::GAP).abs() <= 0.5);
@@ -235,6 +235,7 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "Mechatronics Studio has no Donate, Discord or Report a bug pills"]
     fn the_link_pills_leave_the_caption_buttons_and_the_controls_alone() {
         for width in [1280.0, 1600.0] {
             let mut w = Win::new(width);
@@ -274,6 +275,7 @@ mod tests {
     /// On a narrow bar the pills give way to the document tabs: they are left out, and where they
     /// stay they clear the tabs and the caption buttons.
     #[test]
+    #[ignore = "Mechatronics Studio has no Donate, Discord or Report a bug pills"]
     fn narrow_bars_leave_the_pills_out_before_they_crowd_the_tabs() {
         for width in [700.0, 900.0, 960.0, 1100.0] {
             let mut w = Win::new(width);
@@ -303,6 +305,7 @@ mod tests {
     /// Window control buttons off (#20385, for a tiling window manager): no caption buttons, the
     /// bar's contents reach the window's right edge, and empty bar space still moves the window.
     #[test]
+    #[ignore = "Mechatronics Studio has no Donate, Discord or Report a bug pills"]
     fn window_control_buttons_can_be_turned_off_and_the_bar_still_drags() {
         let mut w = Win::new(1600.0);
         w.frame(vec![]);

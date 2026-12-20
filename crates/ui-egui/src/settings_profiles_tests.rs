@@ -1175,7 +1175,10 @@ fn a_profile_carries_the_view_navigators_body_and_one_without_leaves_it_alone() 
     run(&mut h, "settings.profile.save", json!({"name": "Gizmo"}));
     let exported = capture(&h.app, "Gizmo");
     assert!(exported["view_gizmo"]["v"].is_array(), "the body is carried in the profile as plain numbers: {}", exported["view_gizmo"]);
-    assert!(exported.to_string().len() < 64 * 1024, "a box costs little");
+    // Without the panel layout, which the fork's fifteen engineering panels make large by themselves.
+    let sizes: Vec<(String, usize)> = exported.as_object().into_iter().flatten().map(|(k, v)| (k.clone(), v.to_string().len())).collect();
+    let without_layout: usize = sizes.iter().filter(|(k, _)| k != "panel_layout").map(|(_, n)| n).sum();
+    assert!(without_layout < 64 * 1024, "a box costs little: {sizes:?}");
 
     // Elsewhere: a design without that body, the signed axes, and no custom body yet.
     let mut other = Harness::new();

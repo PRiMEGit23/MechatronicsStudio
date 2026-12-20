@@ -202,7 +202,8 @@ fn a_sketchs_icon_takes_its_states_colour_in_both_histories_and_the_browser() {
         assert_eq!(icon_colours(&shapes, &textures, row, 15.5..=16.5), vec![colour.to_array()], "{name}: browser");
     }
     let extrude_free = icon_colours(&shapes, &textures, crate::scenario::handle_at("row:Origin").unwrap(), 15.5..=16.5);
-    assert!(extrude_free.len() > 1, "other rows keep their artwork");
+    // The fork's recoloured Origin icon is one colour: check it is its own, not a sketch state's.
+    assert!(!extrude_free.is_empty() && extrude_free.iter().all(|c| want.iter().all(|(_, w)| w.to_array() != *c)), "other rows keep their artwork");
     // The left History, in either width.
     h.app.preferences.timeline_left = true;
     for names in [false, true] {

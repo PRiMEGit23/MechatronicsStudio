@@ -10589,7 +10589,8 @@ mod tests {
         assert_eq!(Tokens::get().viewport_top, egui::Color32::from_rgb(0x1a, 0x42, 0x32));
         control(&mut h.app, &json!({"theme_follow":""})).unwrap();
         h.frames(2);
-        assert_eq!(Tokens::get(), Tokens::dark());
+        // Back to the built-in dark look: the fork's Graphite workshop (the base with its amber accent).
+        assert_eq!(Tokens::get(), Tokens::themed(true, solidcraft_theme::ColorVision::Off));
     }
 
     #[test]
@@ -10986,7 +10987,8 @@ mod tests {
         assert!(h.app.preferences.custom_themes.is_empty(), "Cancel takes the import back");
         h.frames(2);
         assert_eq!(Tokens::get().panel, Tokens::dark().panel);
-        assert_eq!((Tokens::get().control_radius, Tokens::get().radius_xl), (6, 10));
+        // The fork's Graphite dark theme has 3-point control corners.
+        assert_eq!((Tokens::get().control_radius, Tokens::get().radius_xl), (3, 10));
 
         // Built-in names follow the UI language; an imported name stays as authored even when
         // it matches a translated label. The theme file itself keeps its original name too.

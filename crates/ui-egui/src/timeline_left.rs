@@ -2255,9 +2255,11 @@ mod tests {
         harness.app.run("timeline.group", json!({"name": "Folder2", "features": ["Shell"], "groups": [inner]})).unwrap();
         harness.frames(4);
         let row = handle_at("timeline:Boss2").unwrap();
-        let start = pos2(20.0, row.y);
+        // The history starts right of the fork's department rail.
+        let x0 = crate::mech_rail::WIDTH;
+        let start = pos2(x0 + 20.0, row.y);
 
-        harness.step(&json!({"drag": [[start.x, start.y], [6.0, start.y]]})).unwrap();
+        harness.step(&json!({"drag": [[start.x, start.y], [x0 + 6.0, start.y]]})).unwrap();
 
         let feature = harness.app.session.doc.find_feature("Boss2").unwrap().id;
         assert!(

@@ -2678,7 +2678,8 @@ fn the_status_toast_closes_with_its_x_and_shows_its_time_left() {
             _ => None,
         }
     }
-    let arc = h.shapes.iter().find_map(|s| ring(&s.shape, t.text_dim)).expect("the ring is drawn");
+    // Only the toast's own ring: the fork draws other open paths in the same ink.
+    let arc = h.shapes.iter().filter_map(|s| ring(&s.shape, t.text_dim)).find(|p| p.iter().all(|q| toast.expand(1.0).contains(*q))).expect("the ring is drawn");
     assert!((swept(&arc, close) - 0.5).abs() < 0.05, "about half a turn left: {}", swept(&arc, close));
     assert!(h.widget("Close").is_some(), "the × has an accessible name");
     // Behind an issue report it does nothing.

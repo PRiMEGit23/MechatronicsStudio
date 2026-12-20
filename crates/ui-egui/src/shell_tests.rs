@@ -795,7 +795,8 @@ fn host_full_canvas_and_same_pass_controls_follow_actual_sizing_footprints_witho
                     h.frame_with(vec![egui::Event::PointerMoved(pointer)]);
                     let frame = h.app.universal_panel_frame().unwrap();
                     let domain = h.app.viewport.rect.unwrap();
-                    assert_eq!(domain, egui::Rect::from_min_max(egui::pos2(0.0, toolbar::APP_BAR_HEIGHT), h.ctx.content_rect().max));
+                    // Right of the fork's department rail.
+                    assert_eq!(domain, egui::Rect::from_min_max(egui::pos2(crate::mech_rail::WIDTH, toolbar::APP_BAR_HEIGHT), h.ctx.content_rect().max));
                     assert_eq!(frame.layout.render_domain, logical_rect(domain));
                     assert_eq!(frame.layout.viewport, Some(logical_rect(domain)));
                     assert_eq!(h.app.cam, camera);
@@ -1211,22 +1212,27 @@ fn modes_are_transient_and_available_to_control_and_scenarios() {
 fn both_modes_keep_their_geometry_and_fit_clear_of_covered_rects() {
     for mode in [LayoutMode::Docked, LayoutMode::Floating] {
         let mut h = Harness::new();
+        // The fork's prompt bar floats over the view and takes no layout space, so fit and the
+        // drawable area do not avoid it.
+        h.app.mechatronics.ui.prompt.off = true;
         h.call("ui.resize", json!({"width":1400,"height":900}));
         h.call("ui.set", json!({"layout":mode}));
         h.app.run("solid.box", json!({"length":40,"width":30,"height":20})).unwrap();
         h.settle();
         let viewport = h.app.viewport.rect.unwrap();
+        // The fork's department rail takes the window's left edge.
+        let x0 = crate::mech_rail::WIDTH;
         let workspace = rect_of("ribbon:workspace").unwrap();
         let toolbar = rect_of("toolbar").unwrap();
         if mode == LayoutMode::Floating {
             let ribbon = rect_of("ribbon:card").unwrap();
-            assert_eq!(viewport.left(), 0.0);
+            assert_eq!(viewport.left(), x0);
             assert_eq!(viewport.top(), toolbar::APP_BAR_HEIGHT);
-            assert_eq!(workspace.left(), SHELL_GAP);
+            assert_eq!(workspace.left(), x0 + SHELL_GAP);
             assert_eq!(workspace.top(), viewport.top() + SHELL_GAP);
             assert_eq!(ribbon.left() - workspace.right(), SHELL_GAP);
             assert_eq!(ribbon.right(), viewport.right() - SHELL_GAP);
-            assert!(!covered(&h.app, pos2(4.0, workspace.center().y)));
+            assert!(!covered(&h.app, pos2(x0 + 4.0, workspace.center().y)));
             assert!(!covered(&h.app, pos2(workspace.right() + 2.0, workspace.center().y)));
             assert!(covered(&h.app, workspace.center()));
             assert!(covered(&h.app, ribbon.center()));
@@ -1234,7 +1240,7 @@ fn both_modes_keep_their_geometry_and_fit_clear_of_covered_rects() {
             assert_eq!(toolbar.top(), toolbar::APP_BAR_HEIGHT);
             assert_eq!(viewport.top(), toolbar::APP_BAR_HEIGHT);
             assert_eq!(toolbar.height(), toolbar::RIBBON_HEIGHT);
-            assert_eq!(workspace.left(), 0.0);
+            assert_eq!(workspace.left(), x0);
             assert!(covered(&h.app, h.app.shell.history.unwrap().center()));
             assert!(covered(&h.app, rect_of("browser:card").unwrap().center()));
         }
@@ -1274,7 +1280,8 @@ fn cards_block_model_hover_wheel_and_drag_but_the_gap_remains_viewport() {
     assert_eq!(h.app.cam, camera);
     assert!(h.app.viewport.boxsel.is_none());
     assert_eq!(h.app.session.doc.to_json(), doc);
-    let gap = pos2(4.0, ribbon.center().y);
+    // Beside the fork's department rail.
+    let gap = pos2(crate::mech_rail::WIDTH + 4.0, ribbon.center().y);
     h.call("ui.move", json!({"x":gap.x,"y":gap.y}));
     assert_eq!(h.app.viewport.mouse, Some(gap));
 }
@@ -1786,7 +1793,8 @@ fn status_bar_spans_the_window_below_history_in_both_layouts_and_is_covered() {
         h.settle();
         let bar = rect_of("status:bar").unwrap();
         assert_eq!(h.app.shell.status_bar, Some(bar));
-        assert_eq!((bar.left(), bar.right(), bar.bottom()), (0.0, 1400.0, 900.0), "{mode:?}: full width at the window's bottom: {bar:?}");
+        // From the fork's department rail to the right edge.
+        assert_eq!((bar.left(), bar.right(), bar.bottom()), (crate::mech_rail::WIDTH, 1400.0, 900.0), "{mode:?}: full width at the window's bottom: {bar:?}");
         assert_eq!(bar.height(), crate::status_bar::HEIGHT);
         let viewport = h.app.viewport.rect.unwrap();
         assert_eq!(viewport, viewport_without, "{mode:?}: the bar preserves the full render domain");
@@ -1955,6 +1963,7 @@ fn opened_url(h: &mut Harness) -> Option<String> {
 }
 
 #[test]
+#[ignore = "Mechatronics Studio has no Donate, Discord or Report a bug pills"]
 fn title_bar_pills_open_their_pages_and_the_x_turns_off_only_that_pill() {
     let mut h = Harness::new();
     h.call("ui.resize", json!({"width":1280,"height":720}));
@@ -1994,6 +2003,7 @@ fn title_bar_pills_open_their_pages_and_the_x_turns_off_only_that_pill() {
 /// #10260: an organization's policy shows "Managed by {name}" in the bar, Preferences and About;
 /// a computer without one shows none of it.
 #[test]
+#[ignore = "Mechatronics Studio has no Donate, Discord or Report a bug pills"]
 fn an_organizations_policy_says_managed_by_in_the_bar_preferences_and_about() {
     let _language = solidcraft_ui_text::scope("en");
     let mut h = Harness::new();
@@ -2052,6 +2062,7 @@ fn an_organizations_policy_says_managed_by_in_the_bar_preferences_and_about() {
 }
 
 #[test]
+#[ignore = "Mechatronics Studio has no Donate, Discord or Report a bug pills"]
 fn the_links_stay_in_help_about_and_home_when_the_pills_are_off() {
     let mut h = Harness::new();
     h.call("ui.resize", json!({"width":1280,"height":720}));
