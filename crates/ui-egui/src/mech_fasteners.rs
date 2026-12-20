@@ -604,22 +604,122 @@ fn cut_hole(app: &mut SolveApp, mut params: Value) {
 }
 
 fn bom(app: &mut SolveApp) {
+    let mut rows: Vec<Vec<String>> = Vec::new();
+    let mut parts: Vec<String> = Vec::new();
+    let mut bad = false;
     match run(app, "inspect.fastener_rationalize", json!({})) {
         Ok(r) => {
-            let mut rows: Vec<Vec<String>> = r["skus"]
-                .as_array()
-                .into_iter()
-                .flatten()
-                .map(|k| vec![s(&k["count"]), s(&k["family"]).replace('_', " "), s(&k["size"]), s(&k["length"]), s(&k["thread"])])
-                .collect();
+            rows.extend(
+                r["skus"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .map(|k| vec![s(&k["count"]), s(&k["family"]).replace('_', " "), s(&k["size"]), s(&k["length"]), s(&k["thread"])]),
+            );
             for c in r["consolidation_candidates"].as_array().into_iter().flatten().filter(|c| c["safe_verified"].as_bool() == Some(true)) {
                 rows.push(vec![String::new(), format!("Could use {}", s(&c["to_sku"])), String::new(), String::new(), format!("instead of {}", s(&c["from_sku"]))]);
             }
-            let total = s(&r["total_fasteners"]);
-            let skus = s(&r["unique_skus"]);
-            st(app).bom = rows;
-            say(app, format!("{total} kernel fasteners, {skus} different. Fasteners placed from STEP files are counted in the parts BOM."), false);
+            parts.push(format!("{} kernel fasteners, {} different", s(&r["total_fasteners"]), s(&r["unique_skus"])));
         }
-        Err(e) => say(app, format!("Could not count the fasteners: {e}"), true),
+        Err(e) => {
+            bad = true;
+            parts.push(format!("Could not count the kernel fasteners: {e}"));
+        }
+    }
+    match run(app, "component.list", json!({})) {
+        Ok(list) => {
+            let step = step_rows(&st(app).families, &list);
+            let n: usize = step.iter().filter_map(|r| r.first().and_then(|q| q.parse::<usize>().ok())).sum();
+            parts.push(format!("{n} placed from STEP files"));
+            rows.extend(step);
+        }
+        Err(e) => {
+            bad = true;
+            parts.push(format!("could not list the components: {e}"));
+        }
+    }
+    st(app).bom = rows;
+    say(app, format!("{}.", parts.join("; ")), bad);
+}
+
+/// BOM rows (qty, fastener, size, length, "STEP file") for fasteners placed from the catalogue's STEP
+/// files. Those go in as components named "<family name> <size> × <length>" (see `insert`), so a
+/// component counts when its name starts with a built family's name followed by one of its sizes.
+/// Kernel families are left out: `inspect.fastener_rationalize` counts them.
+fn step_rows(families: &[Value], list: &Value) -> Vec<Vec<String>> {
+    let mut counts: Vec<((String, String, String), usize)> = Vec::new();
+    for c in list["components"].as_array().into_iter().flatten() {
+        let n = c["occurrences"].as_array().map_or(0, Vec::len);
+        let Some(name) = c["name"].as_str().filter(|_| n > 0) else { continue };
+        let Some(key) = match_step_fastener(families, name) else { continue };
+        match counts.iter_mut().find(|(k, _)| *k == key) {
+            Some((_, q)) => *q += n,
+            None => counts.push((key, n)),
+        }
+    }
+    counts.into_iter().map(|((f, z, l), q)| vec![q.to_string(), f, z, l, "STEP file".to_owned()]).collect()
+}
+
+/// (family name, size, length) when `name` is a built fastener's component name.
+fn match_step_fastener(families: &[Value], name: &str) -> Option<(String, String, String)> {
+    let name = name.trim();
+    // a repeated name may get " (2)" added
+    let name = match name.rsplit_once(" (") {
+        Some((head, tail)) if tail.strip_suffix(')').is_some_and(|d| !d.is_empty() && d.bytes().all(|b| b.is_ascii_digit())) => head,
+        _ => name,
+    };
+    let mut best: Option<(String, String, String)> = None;
+    for f in families.iter().filter(|f| f["kernel"].as_str().is_none_or(str::is_empty)) {
+        let Some(fam) = f["name"].as_str().filter(|n| !n.is_empty()) else { continue };
+        let Some(rest) = name.strip_prefix(fam).and_then(|r| r.strip_prefix(' ')) else { continue };
+        let (size, tail) = rest.split_once(' ').unwrap_or((rest, ""));
+        if !f["sizes"].as_array().into_iter().flatten().any(|z| s(&z["size"]) == size) {
+            continue;
+        }
+        if best.as_ref().is_some_and(|(b, _, _)| b.len() >= fam.len()) {
+            continue;
+        }
+        // the length is what follows the "×", whatever the separator came through as
+        let length = tail.trim_start_matches(|ch: char| !ch.is_ascii_digit()).trim().to_owned();
+        best = Some((fam.to_owned(), size.to_owned(), length));
+    }
+    best
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn fams() -> Vec<Value> {
+        vec![
+            json!({"name": "Hex nut", "kernel": "hex_nut", "sizes": [{"size": "M4"}]}),
+            json!({"name": "Pan head screw", "kernel": null, "sizes": [{"size": "M2"}, {"size": "M3"}]}),
+            json!({"name": "Pan head screw, cross recess", "kernel": "", "sizes": [{"size": "M2"}]}),
+            json!({"name": "Heat-set brass insert", "sizes": [{"size": "M3"}]}),
+        ]
+    }
+
+    #[test]
+    fn step_fasteners_are_counted_by_their_component_names() {
+        let list = json!({"components": [
+            {"name": "Untitled", "occurrences": []},
+            {"name": "Pan head screw, cross recess M2 × 6", "occurrences": [{"id": 2}]},
+            {"name": "Pan head screw, cross recess M2 × 6", "occurrences": [{"id": 5}, {"id": 6}]},
+            {"name": "Pan head screw M3 × 10 (2)", "occurrences": [{"id": 9}]},
+            {"name": "Heat-set brass insert M3", "occurrences": [{"id": 11}]},
+            {"name": "Hex nut M4", "occurrences": [{"id": 12}]},
+            {"name": "Pan head screw M5 × 10", "occurrences": [{"id": 13}]},
+            {"name": "Bracket", "occurrences": [{"id": 14}]},
+        ]});
+        let rows = step_rows(&fams(), &list);
+        let want = |q: &str, f: &str, z: &str, l: &str| vec![q.to_owned(), f.to_owned(), z.to_owned(), l.to_owned(), "STEP file".to_owned()];
+        assert_eq!(
+            rows,
+            vec![
+                want("3", "Pan head screw, cross recess", "M2", "6"),
+                want("1", "Pan head screw", "M3", "10"),
+                want("1", "Heat-set brass insert", "M3", ""),
+            ]
+        );
     }
 }
