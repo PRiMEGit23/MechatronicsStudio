@@ -774,12 +774,16 @@ fn table(ui: &mut egui::Ui, id: &str, headers: &[&str], rows: &[Vec<String>], pi
         ui_kit::table_custom(ui, id, &cols, empty, |ui, t| {
             t.headers(ui, |_, _| false);
             for (i, r) in rows.iter().enumerate() {
+                let mut cell_clicked = false;
                 let response = t.row(ui, &i.to_string(), picked == Some(i), |cells| {
                     for c in r {
-                        cells.cell(|ui| ui_kit::text(ui, c, ui_kit::Text::Cell));
+                        cells.cell(|ui| cell_clicked |= ui_kit::text(ui, c, ui_kit::Text::Cell).clicked());
                     }
                 });
-                if response.clicked() {
+                // The cells' text takes the pointer (its tooltip), so a click on the text picks the row too.
+                let on_row = ui.input(|input| input.pointer.primary_clicked() && input.pointer.interact_pos().is_some_and(|p| response.rect.contains(p)))
+                    && ui.ctx().layer_id_at(ui.input(|input| input.pointer.interact_pos()).unwrap_or_default()) == Some(ui.layer_id());
+                if response.clicked() || cell_clicked || on_row {
                     clicked = Some(i);
                 }
             }
