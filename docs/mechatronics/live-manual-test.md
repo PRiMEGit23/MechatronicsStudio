@@ -39,6 +39,7 @@ through a connection. Run with `run-dev.cmd` (release build + staged bundle). Ab
 - Boards dropped into the view all land at the origin, overlapping (drop point ignored).
 - Live does not see newly inserted boards until **Rescan design**.
 - Parts search only filters the open folder, not its subfolders.
-- Clicking a row in "Boards in the design" did not pick it (fixed in the next build: the cell text
-  took the click). Workaround on older builds: the first board in the design is picked.
+- Clicking a row in "Boards in the design" did not pick it (the cell text took the click); fixed
+  and checked in the app the same day.
+- Links and programs are remembered per design, so an Untitled design keeps them across restarts.
 - Power on also ticked "Charger plugged in" once; not yet explained.
