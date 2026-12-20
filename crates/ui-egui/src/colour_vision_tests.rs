@@ -840,8 +840,9 @@ fn the_simulations_keep_white_and_brettels_anchors() {
 
 #[test]
 fn off_gives_the_theme_unchanged() {
-    assert_eq!(Tokens::themed(false, ColorVision::Off), Tokens::light());
-    assert_eq!(Tokens::themed(true, ColorVision::Off), Tokens::dark());
+    // Mechatronics Studio's built-in theme is the Graphite workshop look (upstream: light()/dark()).
+    assert_eq!(Tokens::themed(false, ColorVision::Off), Tokens::workshop(false));
+    assert_eq!(Tokens::themed(true, ColorVision::Off), Tokens::workshop(true));
     for dark in [false, true] {
         assert!(!Tokens::themed(dark, ColorVision::Off).analysis.hatch);
         // Protan and Deutan share the red-green table.

@@ -1046,8 +1046,10 @@ mod tests {
             assert_eq!(installed.families[&family].get(1).map(String::as_str), Some(CJK_FALLBACK));
         }
         let reset = web_font_definitions("", Some(installed));
-        for ((name, _), family) in look::WEIGHTS.into_iter().zip(sans_families()) {
-            assert_eq!(reset.families[&family][0], name);
+        for ((name, weight), family) in look::WEIGHTS.into_iter().zip(sans_families()) {
+            // Archivo leads (the fork's interface face); Plex Sans stays behind it.
+            assert_eq!(reset.families[&family][0], format!("archivo-{weight}"));
+            assert_eq!(reset.families[&family][1], name);
             let list = &reset.families[&family];
             assert_eq!(list.get(list.len() - 2).map(String::as_str), Some(CJK_FALLBACK));
             assert_eq!(list.last().map(String::as_str), Some(SYMBOL_FALLBACK));

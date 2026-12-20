@@ -244,7 +244,8 @@ mod tests {
         assert!(!on(&h.app), "the second turns it off");
     }
 
-    /// Wide or narrow, the switch keeps a gap before the Donate pill rather than touching it.
+    /// Wide or narrow, the switch shows inside the window. Mechatronics Studio has no Donate
+    /// pill (upstream checked the gap before it).
     #[test]
     fn the_bar_switch_keeps_clear_of_the_link_pills() {
         for (width, height) in [(1280, 720), (900, 600)] {
@@ -253,8 +254,8 @@ mod tests {
             h.app.home.open = false;
             h.settle();
             let switch = crate::scenario::rect_of("titlebar:creative").expect("the switch shows");
-            let donate = crate::scenario::rect_of("titlebar:kofi").expect("the Donate pill shows");
-            assert!(switch.right() + 4.0 <= donate.left(), "{width}x{height}: {switch:?} {donate:?}");
+            assert!(crate::scenario::rect_of("titlebar:kofi").is_none(), "no Donate pill");
+            assert!(switch.right() <= width as f32, "{width}x{height}: {switch:?}");
         }
     }
 
