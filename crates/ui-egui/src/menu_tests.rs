@@ -2721,7 +2721,7 @@ fn every_context_target_has_identified_icon_rows_including_submenus() {
             let planned = row.id == "ui.workspace" && row.shortcut == "coming later";
             assert!(structural || planned || !row.icon.is_empty(), "missing menu icon: {row:?}");
             if !row.icon.is_empty() {
-                assert!(!crate::icon_svg::resolve(&row.icon).placeholder, "placeholder: {}", row.icon);
+                assert!(!crate::icon_svg::resolve(&row.icon).placeholder, "placeholder: {} on {} ({})", row.icon, row.id, row.label);
             }
             check(&row.children);
         }

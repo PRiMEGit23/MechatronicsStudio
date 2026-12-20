@@ -133,7 +133,7 @@ impl Panel {
     }
     pub fn icon(self) -> &'static str {
         match self {
-            Panel::Wiring => "path",
+            Panel::Wiring => "spline",
             Panel::Simulate => "iso_analysis",
             Panel::Electronics => "dots",
             Panel::Firmware => "text",
@@ -489,7 +489,7 @@ pub(crate) fn field(app: &mut SolveApp, ui: &mut egui::Ui, panel: Panel, label: 
     ui.horizontal(|ui| {
         ui.add_sized([130.0, 20.0], egui::Label::new(label).truncate());
         let buffer = app.mechatronics.ui.edits.entry(key.clone()).or_insert_with(|| current.clone());
-        let response = ui.add(egui::TextEdit::singleline(buffer).desired_width(f32::INFINITY));
+        let (_, response) = ui_kit::text_field_reserving(ui, buffer, "", 0.0);
         if !response.has_focus() && !response.lost_focus() && *buffer != current {
             *buffer = current.clone();
         }
@@ -806,9 +806,12 @@ fn firmware(app: &mut SolveApp, ui: &mut egui::Ui) {
     let mut sent = None;
     ui.horizontal(|ui| {
         let buffer = app.mechatronics.ui.edits.entry(key.clone()).or_default();
-        let response = ui.add(egui::TextEdit::singleline(buffer).desired_width(ui.available_width() - 70.0));
-        let go =
-            ui_kit::button(ui, "Send", ui_kit::Button::Normal).clicked() || (response.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)));
+        let width = ui.available_width() - 70.0;
+        let enter = ui.scope(|ui| {
+            ui.set_max_width(width);
+            ui_kit::text_field(ui, buffer, "").0
+        });
+        let go = ui_kit::button(ui, "Send", ui_kit::Button::Normal).clicked() || enter.inner;
         if go && !buffer.is_empty() {
             sent = Some(std::mem::take(buffer));
         }

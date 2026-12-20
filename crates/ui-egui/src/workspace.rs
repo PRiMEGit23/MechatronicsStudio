@@ -1151,6 +1151,10 @@ const LEGACY_RENDER_SECTIONS: &[Section] = &[
 /// Compact source labels for painted big buttons only. Menus, search and tooltips
 /// retain the engine label. Route these through `tr_label`, like other UI labels.
 pub const RIBBON_LABELS: &[(&str, &str)] = &[
+    ("mech.electronics", "Circuits"),
+    ("mech.harness_docs", "Harness Docs"),
+    ("mech.parts", "Parts"),
+    ("mech.wires_3d", "3D Wires"),
     ("render.batch", "All Shots"),
     ("render.cancel", "Cancel"),
     ("render.export", "Export Image"),
@@ -1487,7 +1491,7 @@ pub fn tab_icon(tab: &str) -> &'static str {
         "MODEL" => "extrude",
         "SURFACE" => "surface_extrude",
         "ASSEMBLE" => "joint",
-        "ENGINEERING" => "path",
+        "ENGINEERING" => "folder",
         "INSERT" => "import",
         "INSPECT" => "measure",
         "ANNOTATE" => "drawing_gdt",
@@ -2255,7 +2259,7 @@ mod tests {
         type Slots = fn(&Tokens) -> [egui::Color32; 3];
         let main: Slots = |t| [t.accent, t.selected_ink, t.accent_soft];
         let render: Slots = |t| [t.render_fill, t.render_ink, t.render_soft];
-        let tabs: [(&str, Slots, Option<&str>); 17] = [
+        let tabs: [(&str, Slots, Option<&str>); 18] = [
             ("MODEL", main, None),
             ("SKETCH", |t| [t.sketch_accent, t.sketch_ink, t.sketch_soft], Some("sketch")),
             ("SURFACE", |t| [t.surface_fill, t.surface_ink, t.surface_soft], Some("surface")),
@@ -2264,6 +2268,7 @@ mod tests {
             ("SHEET METAL", |t| [t.sheet_fill, t.sheet_ink, t.sheet_soft], None),
             ("WELDMENTS", main, None),
             ("ASSEMBLE", main, None),
+            ("ENGINEERING", main, None),
             ("INSERT", main, None),
             ("INSPECT", main, None),
             ("ANNOTATE", main, None),
@@ -2785,7 +2790,8 @@ mod tests {
         h.frames(2);
         assert_eq!(h.app.preferences.hidden_toolbar_tabs, ["MODEL"]);
         assert!(crate::scenario::handle_at("tab:MODEL").is_none());
-        assert_eq!(h.app.ui.tab, "SURFACE", "the first tab still shown is selected");
+        // The fork's ENGINEERING tab follows MODEL.
+        assert_eq!(h.app.ui.tab, "ENGINEERING", "the first tab still shown is selected");
 
         // Settings › Layout lists the standard tabs too.
         h.call("ui.prefs", json!({"open":"Layout"}));
@@ -2865,7 +2871,7 @@ mod tests {
         let rows: Vec<_> = crate::toolbar_custom::toolbar_items(&h.app).into_iter().filter(|i| i.id == "ui.toolbarTab").collect();
         assert_eq!(
             rows.iter().map(|i| i.label.as_str()).collect::<Vec<_>>(),
-            ["Model", "Surface", "Assemble", "Insert", "Inspect", "Annotate", "Manage", "View", "Sheet Metal", "Weldments"]
+            ["Model", "Engineering", "Surface", "Assemble", "Insert", "Inspect", "Annotate", "Manage", "View", "Sheet Metal", "Weldments"]
         );
         assert!(rows.iter().all(|i| i.shortcut == "current"), "all existing tabs stay on by default");
         h.step(&json!({"click":{"handle":"ribbon:add_tab"}})).unwrap();
