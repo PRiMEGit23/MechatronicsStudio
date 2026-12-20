@@ -65,7 +65,7 @@ Legend: ✅ works and tested · 🟡 works, known gaps · 🔴 written, never ru
 | Parts library | ✅ geometry builds (CLI), 🟡 realism | Positions of LEDs/headers on less common boards are "typical"; relay bodies overlap terminals slightly; ring gear teeth ±0.25 m; worm wheel throat is a chamfer; toggle clamps/latches/pumps are blocky envelopes. |
 | Pinouts | ✅ 1,219 parts, tests pass | Generic GPIO names on boards without a maker table (marked typical). |
 | Fasteners | 🟡 | Kernel `material` names unverified (Steel / Stainless Steel / Brass / Aluminum / Titanium); fastener BOM counts kernel parts only (STEP-placed fasteners missing); built parts are several bodies, not one solid. |
-| Live simulation | 🔴 panel, ✅ runtime | Never clicked in the GUI. Power not traced through wiring (all boards powered); library NeoPixel rings/strips not lit; no analog slider; servo angles not driving joints; links are panel-only (not the Wiring harness); Arduino subset (no structs/classes, pointers, `++` in expressions, function macros). |
+| Live simulation | 🟡 panel, ✅ runtime | 2026-12-20 end-to-end passes in the GUI (`docs/mechatronics/live-manual-test.md`): Uno/Pi LEDs, D7→relay IN1. Drops land at the origin; new boards need Rescan; parts search not recursive. Power not traced through wiring (all boards powered); library NeoPixel rings/strips not lit; no analog slider; servo angles not driving joints; links are panel-only (not the Wiring harness); Arduino subset (no structs/classes, pointers, `++` in expressions, function macros). |
 | PCB / ECAD | 🔴 GUI | Model tested standalone (5 tests, Gerbers parse). ECAD↔MCAD is push/pull, not live. |
 | Studio (Alias) | 🔴 GUI | G2 checks use kernel `inspect.continuity`; G3 never benchmarked. |
 | Systems (CATIA) | 🔴 GUI | Laminate/tube maths tested standalone. |
@@ -83,7 +83,7 @@ Do one item per session. Each has a "done when".
    Then open each department in the rail once: Parts, Fasteners, Wiring, Circuits, Firmware,
    Simulate, Live, Prep, Studio, Systems, PCB, Motion, Make. Fix any panic/blank panel.
    *Done when:* installer builds via `Build from source folder.cmd`, every panel opens without error.
-2. **Live end-to-end.** Insert Arduino Uno + Relay module 4 channel + Raspberry Pi 4 from Parts,
+2. ✅ **Live end-to-end.** Insert Arduino Uno + Relay module 4 channel + Raspberry Pi 4 from Parts,
    open Live, Power on. Check: ON/PWR lit, L blinks (demo), TX flickers, Pi ACT flickers then
    heartbeat-free, Ethernet LEDs with "Network connected". Connect Uno `D7` → relay `IN1`, run a
    sketch toggling D7 → IN1 LED follows. Fix whatever doesn't (likely: body-name matching for
