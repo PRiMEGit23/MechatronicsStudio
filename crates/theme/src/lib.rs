@@ -1744,7 +1744,7 @@ impl Tokens {
         VIEWPORT_DARK.get().map(|dark| {
             let t = Tokens::workshop(dark);
             let t = if LOGO_ACCENT.get() { t.with_accent_logo() } else { t };
-            t.with_vision(dark, mode)
+            t.with_vision(dark, mode).workshop_vision(dark, mode)
         })
     }
 
@@ -1757,7 +1757,22 @@ impl Tokens {
             (Tokens::light(), Color32::from_rgb(196, 128, 0))
         };
         let mut t = t.with_accent(amber, dark);
-        t.logo = [amber.lerp_to_gamma(Color32::WHITE, 0.2), amber, amber.lerp_to_gamma(Color32::BLACK, 0.25)];
+        // Small text keeps 4.5:1 on the amber tints: the figure accent deepens (light) and the file
+        // view's dim text lifts (dark) just as far as it needs to.
+        let base = t.figure_accent;
+        let mut k = 0.0;
+        while !dark && (contrast_ratio(t.figure_accent, t.selected_bg) < 4.5 || contrast_ratio(t.figure_accent, t.figure_card) < 4.5) && k < 1.0 {
+            k += 0.05;
+            t.figure_accent = base.lerp_to_gamma(Color32::BLACK, k);
+        }
+        let base = t.file_dim;
+        let mut k = 0.0;
+        let dim_ok = |t: &Tokens| [t.file_surface, t.file_background, t.file_primary].iter().all(|s| contrast_ratio(t.file_dim, *s) >= 4.5);
+        while dark && !dim_ok(&t) && k < 1.0 {
+            k += 0.05;
+            t.file_dim = base.lerp_to_gamma(Color32::WHITE, k);
+        }
+        t.logo =[amber.lerp_to_gamma(Color32::WHITE, 0.2), amber, amber.lerp_to_gamma(Color32::BLACK, 0.25)];
         t
     }
 
@@ -1765,9 +1780,27 @@ impl Tokens {
     /// that base ([`set_custom`]), else the built-in one; the colour vision mode on top.
     pub fn themed(dark: bool, mode: ColorVision) -> Tokens {
         let custom = CUSTOM.get().filter(|c| c.dark == dark).map(|c| c.tokens);
+        let built_in = custom.is_none();
         let t = custom.unwrap_or_else(|| Tokens::workshop(dark));
         let t = if LOGO_ACCENT.get() { t.with_accent_logo() } else { t };
-        t.with_vision(dark, mode)
+        let t = t.with_vision(dark, mode);
+        if built_in { t.workshop_vision(dark, mode) } else { t }
+    }
+
+    /// Mechatronics Studio's corrections on top of a colour vision table for the built-in
+    /// Graphite workshop theme, where the accent is amber, not blue. On the light theme the error
+    /// fill (a pale pink or peach) read as the amber's soft tint for every colour vision loss; a
+    /// deeper rose stays red to everyone and stands apart in lightness. For a blue-yellow loss
+    /// the orange cut preview also met the amber selection; a dark red keeps it apart in lightness.
+    pub fn workshop_vision(self, dark: bool, mode: ColorVision) -> Tokens {
+        let mut t = self;
+        if !dark && mode != ColorVision::Off {
+            t.timeline_item_error = Color32::from_rgb(214, 140, 140);
+        }
+        if !dark && mode == ColorVision::Tritan {
+            t.preview_cut = Color32::from_rgba_unmultiplied(165, 20, 25, 170);
+        }
+        t
     }
 
     /// These tokens with `accent` in place of the theme's; the tabs' own accents (Sketch, Surface, …) stay the theme's.
@@ -2246,7 +2279,8 @@ mod tests {
         use super::AccentRamp::{Form, Mesh, Render, Sheet, Sketch, Surface};
         for (ramp, light, dark) in [
             (Sketch, [0x057f45, 0x057f45, 0xedf7f1], [0x128d45, 0x46be78, 0x1f3b2b]),
-            (Surface, [0xa45000, 0xa45000, 0xfbebd8], [0xb26a14, 0xe0914a, 0x45331e]),
+            // Mechatronics Studio: Surface is blue (the amber went to the app accent).
+            (Surface, [0xa45000, 0xa45000, 0xfbebd8], [0x3287d1, 0x78b4f0, 0x1e344e]),
             (Mesh, [0xe0b200, 0x8a6d00, 0xfff8dc], [0xc6a800, 0xd4b726, 0x41391a]),
             (Form, [0x7349cd, 0x7349cd, 0xeee8fa], [0x8a6fcc, 0xb39bee, 0x372f4f]),
             (Sheet, [0x1e6f96, 0x1e6f96, 0xe1f0f7], [0x2a7fa8, 0x4fb3d9, 0x1f3a47]),
@@ -2260,7 +2294,8 @@ mod tests {
             assert_eq!(accent.ink != accent.color, ramp == Mesh, "only light Mesh separates ink from fill");
         }
         // These existing Model values intentionally take precedence over the board's proposal.
-        for (t, values) in [(super::Tokens::light(), [0x2678da, 0x1a507f, 0xd6e6fa]), (super::Tokens::dark(), [0x3a88ee, 0x9cc7f5, 0x2a466e])] {
+        // Mechatronics Studio: the dark palette's Model accent is the amber of the M mark.
+        for (t, values) in [(super::Tokens::light(), [0x2678da, 0x1a507f, 0xd6e6fa]), (super::Tokens::dark(), [0xf2b229, 0xf8ce78, 0x544018])] {
             let [color, ink, soft] = values.map(rgb);
             assert_eq!(super::TabAccent::for_ramp(&t, super::AccentRamp::Main), super::TabAccent { color, ink, soft });
         }
@@ -2385,11 +2420,12 @@ mod tests {
     #[test]
     fn a_host_sets_and_reads_tokens_without_an_app() {
         assert_eq!((is_dark(), vision(), custom()), (true, ColorVision::Off, None), "a new thread starts dark, Off, built in");
-        assert_eq!(Tokens::get(), Tokens::dark());
+        // Mechatronics Studio's built-in look is the Graphite workshop theme (upstream: dark()/light()).
+        assert_eq!(Tokens::get(), Tokens::workshop(true));
         set_dark(false);
-        assert_eq!(Tokens::get(), Tokens::light());
+        assert_eq!(Tokens::get(), Tokens::workshop(false));
         set_dark(true);
-        let host = Tokens { accent: Color32::from_rgb(1, 2, 3), panel: Color32::from_rgb(4, 5, 6), ..Tokens::dark() };
+        let host =Tokens { accent: Color32::from_rgb(1, 2, 3), panel: Color32::from_rgb(4, 5, 6), ..Tokens::dark() };
         assert!(set_custom(Some(Custom { dark: true, tokens: host })));
         assert!(!set_custom(Some(Custom { dark: true, tokens: host })), "setting the same palette changes nothing");
         assert_eq!(Tokens::get(), host);
@@ -2403,8 +2439,8 @@ mod tests {
             let _scoped = scoped_tokens(host);
             assert_eq!(Tokens::get(), host);
         }
-        assert_eq!(Tokens::get(), Tokens::dark());
-        assert_eq!(TabAccent::current(&egui::Context::default()), TabAccent::for_ramp(&Tokens::dark(), super::AccentRamp::Main));
+        assert_eq!(Tokens::get(), Tokens::workshop(true));
+        assert_eq!(TabAccent::current(&egui::Context::default()), TabAccent::for_ramp(&Tokens::workshop(true), super::AccentRamp::Main));
     }
 
     /// Tooltips show while the pointer is still moving and after a short wait (#7679): the egui

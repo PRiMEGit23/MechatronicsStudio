@@ -757,7 +757,11 @@ fn left_as_they_are(mode: ColorVision, dark: bool) -> BTreeSet<String> {
     if mode == ColorVision::Tritan {
         v.push("sketch lines: sketch_lost vs sketch_centerline");
         v.push(if dark { "timeline: hover vs accent_soft" } else { "timeline: timeline_item vs accent_soft" });
-        v.push("selection: sel_face vs preview_add");
+        // Mechatronics Studio: the amber selection (Graphite workshop) stands apart from the blue
+        // add preview, so upstream's close pair for its blue selection no longer occurs.
+        if dark {
+            v.push("selection: sel_face vs preview_add");
+        }
     }
     v.into_iter().map(String::from).collect()
 }
@@ -934,6 +938,10 @@ fn each_mode_changes_only_its_table() {
                 "preview_sketch",
                 "sketch_conflict",
                 "analysis.hatch",
+                // Mechatronics Studio (`Tokens::workshop_vision`): the amber theme's light error
+                // fill and cut preview.
+                "timeline_item_error",
+                "preview_cut",
             ]),
         ),
         (
