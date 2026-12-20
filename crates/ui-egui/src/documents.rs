@@ -5573,36 +5573,36 @@ mod tests {
         let mut a = app();
         a.home.open = false;
         let initial = a.session.doc.name.clone();
-        assert_eq!(title_commands(&mut a), [format!("{initial} — SolidCraft")]);
+        assert_eq!(title_commands(&mut a), [format!("{initial} — Mechatronics Studio")]);
         assert!(title_commands(&mut a).is_empty(), "unchanged frames send no command");
         a.session.execute("component.rename", &json!({"component": 0, "name": "Bracket"})).unwrap();
-        assert_eq!(title_commands(&mut a), ["Bracket * — SolidCraft"]);
+        assert_eq!(title_commands(&mut a), ["Bracket * — Mechatronics Studio"]);
         let path = std::env::temp_dir().join(format!("solidcraft-window-title-{}.solidcraft", std::process::id()));
         let path = path.to_string_lossy().into_owned();
         a.session.execute("file.save", &json!({"path": path})).unwrap();
         let saved = a.session.doc.name.clone();
-        assert_eq!(title_commands(&mut a), [format!("{saved} — SolidCraft")]);
+        assert_eq!(title_commands(&mut a), [format!("{saved} — Mechatronics Studio")]);
         a.session.execute("component.rename", &json!({"component": 0, "name": "Housing"})).unwrap();
-        assert_eq!(title_commands(&mut a), ["Housing * — SolidCraft"]);
+        assert_eq!(title_commands(&mut a), ["Housing * — Mechatronics Studio"]);
         a.session.execute("edit.undo", &json!({})).unwrap();
-        assert_eq!(title_commands(&mut a), [format!("{saved} — SolidCraft")]);
+        assert_eq!(title_commands(&mut a), [format!("{saved} — Mechatronics Studio")]);
         new_tab(&mut a);
         let blank = a.session.doc.name.clone();
-        assert_eq!(title_commands(&mut a), [format!("{blank} — SolidCraft")]);
+        assert_eq!(title_commands(&mut a), [format!("{blank} — Mechatronics Studio")]);
         switch(&mut a, 0);
-        assert_eq!(title_commands(&mut a), [format!("{saved} — SolidCraft")]);
+        assert_eq!(title_commands(&mut a), [format!("{saved} — Mechatronics Studio")]);
         switch(&mut a, 1);
         title_commands(&mut a);
         a.open_path(&path);
-        assert_eq!(title_commands(&mut a), [format!("{saved} — SolidCraft")]);
+        assert_eq!(title_commands(&mut a), [format!("{saved} — Mechatronics Studio")]);
         a.session.execute("component.rename", &json!({"component": 0, "name": "Saved copy"})).unwrap();
-        assert_eq!(title_commands(&mut a), ["Saved copy * — SolidCraft"]);
+        assert_eq!(title_commands(&mut a), ["Saved copy * — Mechatronics Studio"]);
         let copy = format!("{path}.copy.solidcraft");
         a.session.execute("file.save_as", &json!({"path": copy})).unwrap();
         let copy_name = std::path::Path::new(&copy).file_stem().unwrap().to_str().unwrap();
-        assert_eq!(title_commands(&mut a), [format!("{copy_name} — SolidCraft")]);
+        assert_eq!(title_commands(&mut a), [format!("{copy_name} — Mechatronics Studio")]);
         a.open_path(&path);
-        assert_eq!(title_commands(&mut a), [format!("{saved} — SolidCraft")]);
+        assert_eq!(title_commands(&mut a), [format!("{saved} — Mechatronics Studio")]);
         std::fs::remove_file(copy).unwrap();
         std::fs::remove_file(path).unwrap();
     }
@@ -5611,11 +5611,11 @@ mod tests {
     fn window_title_respects_home_and_embedded_hosts() {
         let mut a = app();
         a.home.open = true;
-        assert_eq!(title_commands(&mut a), ["SolidCraft"]);
+        assert_eq!(title_commands(&mut a), ["Mechatronics Studio"]);
         assert!(title_commands(&mut a).is_empty());
         a.home.open = false;
         let name = a.session.doc.name.clone();
-        assert_eq!(title_commands(&mut a), [format!("{name} — SolidCraft")]);
+        assert_eq!(title_commands(&mut a), [format!("{name} — Mechatronics Studio")]);
         for editor in [false, true] {
             let mut embedded = app();
             embedded.home.open = false;
@@ -5630,20 +5630,20 @@ mod tests {
         let mut a = app();
         a.home.open = false;
         a.session.execute("component.rename", &json!({"component": 0, "name": "Bracket"})).unwrap();
-        assert_eq!(title_commands(&mut a), ["Bracket * — SolidCraft"]);
+        assert_eq!(title_commands(&mut a), ["Bracket * — Mechatronics Studio"]);
         a.home.open = true;
         assert!(title_commands(&mut a).is_empty(), "opening the start page does not close the design");
         close(&mut a, 0, true);
-        assert_eq!(title_commands(&mut a), ["SolidCraft"], "closing the last design leaves only the blank placeholder");
+        assert_eq!(title_commands(&mut a), ["Mechatronics Studio"], "closing the last design leaves only the blank placeholder");
     }
 
     #[test]
     fn window_title_formats_dirty_state_and_suppresses_unchanged_titles() {
         let mut title = WindowTitle::default();
-        assert_eq!(title.update(Some("Plate"), false, "en").as_deref(), Some("Plate — SolidCraft"));
+        assert_eq!(title.update(Some("Plate"), false, "en").as_deref(), Some("Plate — Mechatronics Studio"));
         assert!(title.update(Some("Plate"), false, "en").is_none());
-        assert_eq!(title.update(Some("Plate"), true, "en").as_deref(), Some("Plate * — SolidCraft"));
-        assert_eq!(title.update(None, true, "en").as_deref(), Some("SolidCraft"));
+        assert_eq!(title.update(Some("Plate"), true, "en").as_deref(), Some("Plate * — Mechatronics Studio"));
+        assert_eq!(title.update(None, true, "en").as_deref(), Some("Mechatronics Studio"));
         assert!(title.update(None, false, "fr").is_none());
     }
 
