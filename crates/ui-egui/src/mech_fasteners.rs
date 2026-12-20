@@ -18,6 +18,8 @@ use serde_json::{Value, json};
 use crate::SolveApp;
 use crate::ui_kit;
 
+/// Names exactly as the kernel's `material.list` gives them; `parts.insert` refuses any other name
+/// (checked 2026-12-20, each one inserts an M4 cap screw).
 const MATERIALS: &[&str] = &["Steel", "Stainless Steel", "Brass", "Aluminum", "Titanium"];
 const CLASSES: &[&str] = &["(none)", "4.6", "5.6", "8.8", "10.9", "12.9"];
 const FITS: &[&str] = &["close", "normal", "loose"];
