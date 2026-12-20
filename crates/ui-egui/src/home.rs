@@ -2345,7 +2345,9 @@ mod tests {
             h.frames(4);
             let page = crate::scenario::rect_of("home:page").unwrap();
             let tile = crate::scenario::rect_of("home:new_mm").unwrap();
-            assert!(page.contains_rect(tile), "{dark}: the new tile escapes the narrow page");
+            // Mechatronics Studio lists its project starts first, so New may sit below the fold;
+            // what must hold is that it fits the narrow page's width.
+            assert!(page.x_range().contains(tile.left()) && page.x_range().contains(tile.right()), "{dark}: the new tile escapes the narrow page");
             // The movable Home button shares this label; use the File page's own navigation.
             let navigation = h
                 .widgets("Start page")

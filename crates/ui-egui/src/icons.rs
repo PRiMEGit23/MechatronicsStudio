@@ -153,6 +153,7 @@ mod tests {
                 let mut textures = HashMap::new();
                 let mut ids = HashMap::new();
                 let mut silhouette = None;
+                let mut roles: Option<Vec<&str>> = None;
                 for accent in [
                     Some("construction"),
                     Some("constraint"),
@@ -196,10 +197,20 @@ mod tests {
                         assert_eq!(texture, previous_id, "repeat and unknown-name fallback reuse the same accent texture");
                         assert!(!output.textures_delta.set.contains_key(&texture));
                     }
+                    // Handled here, before the checks: a failing check must not also drop unapplied deltas.
+                    output.textures_delta.clear();
                     let image = textures.get(&texture).unwrap();
                     let look = Look::themed(dark, expected_accent, vision);
-                    for role in ["ink", "passive-2", "passive-3", "active-1", "active-2", "active-3"] {
-                        assert!(image.pixels.contains(&icon_svg::role_colour(role, look)), "{accent:?}/{role}, {dark}/{vision:?}");
+                    // Mechatronics Studio redrew the extrude art: not every role keeps a pixel of its
+                    // exact colour at 64 px. Every accent must keep the roles the first one shows.
+                    let shown: Vec<&str> = ["ink", "passive-1", "passive-2", "passive-3", "active-1", "active-2", "active-3"]
+                        .into_iter()
+                        .filter(|role| image.pixels.contains(&icon_svg::role_colour(role, look)))
+                        .collect();
+                    assert!(shown.contains(&"ink") && shown.contains(&"active-3"), "{accent:?}: {shown:?}, {dark}/{vision:?}");
+                    match &roles {
+                        Some(first) => assert_eq!(&shown, first, "{accent:?}, {dark}/{vision:?}"),
+                        None => roles = Some(shown),
                     }
                     let alpha: Vec<_> = image.pixels.iter().map(|pixel| pixel.a()).collect();
                     if let Some(previous) = &silhouette {
