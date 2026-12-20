@@ -278,7 +278,9 @@ pub fn label_width(painter: &egui::Painter, text: &str) -> f32 {
 pub fn button_width(painter: &egui::Painter, label: &str) -> f32 {
     let widest =
         label_lines(painter, label, BUTTON_MAX_WIDTH - BUTTON_LABEL_PADDING).iter().map(|line| label_width(painter, line)).fold(0.0_f32, f32::max);
-    (widest + BUTTON_LABEL_PADDING).clamp(BUTTON_MIN_WIDTH, BUTTON_MAX_WIDTH)
+    // Whole pixels up: a laid-out label can be a fraction wider than its measured width (Archivo,
+    // Italian "Aggiungi revisione" by 0.4), and a word must not overflow its slot.
+    (widest + BUTTON_LABEL_PADDING).ceil().clamp(BUTTON_MIN_WIDTH, BUTTON_MAX_WIDTH)
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
