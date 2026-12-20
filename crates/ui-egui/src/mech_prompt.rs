@@ -630,6 +630,29 @@ fn poll_speech(_: &mut SolveApp, _: &egui::Context) {}
 
 #[cfg(test)]
 mod tests {
+    /// At common laptop and desktop window sizes the bar and its card overlap none of the view's
+    /// controls: the navigation bar, the view cube, the corner OK/Cancel and the status bar.
+    #[test]
+    fn the_bar_clears_the_views_controls_at_common_window_sizes() {
+        for (width, height) in [(1366.0, 768.0), (1920.0, 1080.0)] {
+            let mut h = crate::scenario::Harness::new();
+            h.call("ui.resize", serde_json::json!({"width": width, "height": height}));
+            h.app.home.open = false;
+            h.frames(4);
+            let layout = h.app.viewport.layout.clone().expect("the view is laid out");
+            let view = h.app.viewport.rect.expect("the view is laid out");
+            let mut controls = vec![("navigation bar", layout.navigation), ("view cube", layout.axis_view), ("OK/Cancel", layout.confirm)];
+            controls.extend(h.app.shell.status_bar.map(|r| ("status bar", r)));
+            for own in h.app.shell.prompt_overlays.into_iter().flatten() {
+                assert!(view.contains_rect(own), "{width}x{height}: {own:?} inside the view {view:?}");
+                for (name, r) in controls.iter().filter(|(_, r)| r.is_positive()) {
+                    assert!(!own.intersects(*r), "{width}x{height}: the bar {own:?} over the {name} {r:?}");
+                }
+            }
+            assert!(h.app.shell.prompt_overlays[0].is_some(), "{width}x{height}: the bar is drawn");
+        }
+    }
+
     /// The bar shields only its own pixels: on it the view takes no click, just beside it the
     /// view does (it floats over the view and takes no space from it).
     #[test]
