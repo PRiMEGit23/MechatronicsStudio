@@ -88,11 +88,10 @@ fn short_tokens(n: u64) -> String {
     if n >= 1000 { format!("{:.0}K", n as f64 / 1000.0) } else { n.to_string() }
 }
 
-/// Take the bar off the screen at once, its shields with it (until `off` is cleared).
-pub(crate) fn turn_off(app: &mut SolveApp) {
-    bar(app).off = true;
-    shield(app, 0, None);
-    shield(app, 1, None);
+/// The bar's and card's shields, while the bar belongs on screen (none in the drawing, render
+/// and home pages, even before the next frame draws them away).
+pub(crate) fn overlays(app: &SolveApp) -> Vec<Rect> {
+    if wanted(app) { app.shell.prompt_overlays.into_iter().flatten().collect() } else { Vec::new() }
 }
 
 /// At the start of each frame: a bar the last frame did not handle (another workspace's path)

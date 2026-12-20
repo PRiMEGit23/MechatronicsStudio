@@ -123,7 +123,7 @@ fn occluding_rects(app: &SolveApp, fitting: bool, input: bool, include_confirm: 
     if !fitting {
         rects.extend(app.shell.ribbon_overlay);
         rects.extend(app.shell.top_bar_overlays.into_iter().flatten());
-        rects.extend(app.shell.prompt_overlays.into_iter().flatten());
+        rects.extend(crate::mech_prompt::overlays(app));
     }
     rects.extend(app.viewport.palette_rect);
     // Persistent feature windows come from the host's window ledger. This cache also
@@ -153,7 +153,7 @@ pub(crate) fn over_panel(app: &SolveApp, p: egui::Pos2) -> bool {
         .unwrap_or_default()
         .iter()
         .chain(app.shell.workspace_panels.values())
-        .chain(app.shell.prompt_overlays.iter().flatten())
+        .chain(crate::mech_prompt::overlays(app).iter())
         .any(|r| r.contains(p));
     let fronts = [app.shell.ribbon_overlay, app.viewport.dialog_rect, app.shell.status_bar.filter(|_| crate::status_bar::shown(app))];
     let windows = app.viewport.host_windows.iter().flatten();

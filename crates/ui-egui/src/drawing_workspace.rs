@@ -1598,8 +1598,6 @@ mod tests {
         use serde_json::json;
         crate::dim_view::cancel();
         let mut h = Harness::new();
-        // The fixed point below (900, 900) lies on Mechatronics Studio's prompt bar in this window.
-        crate::mech_prompt::turn_off(&mut h.app);
         drawing_with_a_view(&mut h).unwrap();
         h.app.run("drawing.note.add", json!({"anchor":{"sheet":"Sheet 1"},"at":[10,10],"content":"Protected"})).unwrap();
         let object = h.app.session.drawing("test").unwrap().notes[0].id;
