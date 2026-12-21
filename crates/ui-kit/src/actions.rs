@@ -87,8 +87,9 @@ fn button_appearance(ui: &Ui, response: Option<&Response>, tone: ButtonTone) -> 
             ink = if pressed { t.form_primary.lerp_to_gamma(t.form_ink, 0.24) } else { t.form_primary };
         } else if solidcraft_theme::contrast_ratio(ink, fill) < 4.5 {
             // Custom themes can use a light accent with light on-accent text. Select a readable
-            // foreground from that same theme for each interaction shade.
-            ink = [t.form_ink, t.on_accent, t.tab_on_fill_dark].into_iter().fold(ink, |best, candidate| {
+            // foreground from that same theme for each interaction shade. The panel colour is the
+            // light choice where the accent's ink is dark (the fork's amber) and the fill is not.
+            ink = [t.form_ink, t.on_accent, t.tab_on_fill_dark, t.panel].into_iter().fold(ink, |best, candidate| {
                 if solidcraft_theme::contrast_ratio(candidate, fill) > solidcraft_theme::contrast_ratio(best, fill) { candidate } else { best }
             });
         }

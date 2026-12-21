@@ -1623,7 +1623,14 @@ fn destructive_confirm_paints_error_primary_with_readable_on_colour_in_both_them
             });
         }
         assert!(painted_fill, "{dark}: primary must use form_error");
-        let ink = if solidcraft_theme::contrast_ratio(t.on_accent, t.form_error) >= 4.5 { t.on_accent } else { t.tab_on_fill_dark };
+        // As the button picks it: the accent's ink, else the most readable of the theme's inks.
+        let ink = if solidcraft_theme::contrast_ratio(t.on_accent, t.form_error) >= 4.5 {
+            t.on_accent
+        } else {
+            [t.form_ink, t.on_accent, t.tab_on_fill_dark, t.panel].into_iter().fold(t.on_accent, |best, c| {
+                if solidcraft_theme::contrast_ratio(c, t.form_error) > solidcraft_theme::contrast_ratio(best, t.form_error) { c } else { best }
+            })
+        };
         assert!(solidcraft_theme::contrast_ratio(ink, t.form_error) >= 4.5);
         let mut painted_ink = false;
         for shape in &shapes {
