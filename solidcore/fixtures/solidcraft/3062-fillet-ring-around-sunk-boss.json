@@ -1,6 +1,6 @@
 {
- "issue": "https://github.com/tangency-labs/solidcraft/issues/3062",
- "pr": "https://github.com/tangency-labs/solidcraft/pull/3485 (fix by another contributor, open; our PR #3297 was closed, cause analysis only)",
+ "issue": "upstream #3062",
+ "pr": "upstream PR #3485 (fix by another contributor, open; our PR #3297 was closed, cause analysis only)",
  "test": "none upstream yet; analytic case derived from the issue (synthetic kernel repro, not the reporter's file)",
  "summary": "A 14 mm cylinder, 48.2 high, with a 5.4 mm boss joined on top and sunk 0.5 mm into it; an r 0.8 fillet on the outer top edge was refused ('the blend is taller than the walls') because the union split the cylinder wall at the boss foot. Expected: the round of the outer edge, volume by Pappus. Control: boss flush with the top.",
  "cases": [

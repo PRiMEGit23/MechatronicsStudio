@@ -169,7 +169,7 @@ test('app reports without images are asked for a screenshot once, including work
     '![Screenshot][image]\n[image]: https://example.org/image.png',
     '<img src="https://example.org/image.png">',
     'https://github.com/user-attachments/assets/1234',
-    'https://github.com/tangency-labs/solidcraft/assets/1234/5678',
+    'upstream',
     'https://user-images.githubusercontent.com/1234/image.png',
   ]) {
     const attached = fake();

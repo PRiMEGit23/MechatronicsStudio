@@ -22,7 +22,7 @@ In `$SKILL/scripts/`:
 
 ## Checks in Python
 
-When you can run Python, a check that walks values or compares many numbers is shorter as a script with the `solidcraft` package from PyPI (`pip install solidcraft`) than as MCP tool calls, and its asserts can go straight into a test. Use the MCP tools directly without Python or for a single look. It runs an installed SolidCraft app (`SolidCraft --cli`) or `solidcraft-cli` on `PATH`, the same minor version or newer, and downloads its own version's CLI once without one ([docs/python-api.md](https://github.com/tangency-labs/solidcraft/blob/main/docs/python-api.md)):
+When you can run Python, a check that walks values or compares many numbers is shorter as a script with the `solidcraft` package from PyPI (`pip install solidcraft`) than as MCP tool calls, and its asserts can go straight into a test. Use the MCP tools directly without Python or for a single look. It runs an installed SolidCraft app (`SolidCraft --cli`) or `solidcraft-cli` on `PATH`, the same minor version or newer, and downloads its own version's CLI once without one (docs/python-api.md):
 
 ```python
 import solidcraft as sc
@@ -59,4 +59,4 @@ with sc.headless("bracket.sc") as d:
 - `sketch.polygon.circumscribed` with 6 sides and `angle: 0` puts vertices up and down and flat sides facing ±x.
 - A pattern of a join or cut feature repeats that join or cut. Put every join before the cuts that must stay open: a later join fills them.
 - When a timeline feature fails, `solidcraft-cli run` writes nothing and the error names the feature. `run --in` and `snapshot` also accept a command script in place of a design.
-- To build in the user's open app, see the bridged mode in [docs/mcp.md](https://github.com/bherbruck/solidcraft/blob/main/docs/mcp.md): the app and the server both start with extra flags, so ask the user.
+- To build in the user's open app, see the bridged mode in docs/mcp.md: the app and the server both start with extra flags, so ask the user.

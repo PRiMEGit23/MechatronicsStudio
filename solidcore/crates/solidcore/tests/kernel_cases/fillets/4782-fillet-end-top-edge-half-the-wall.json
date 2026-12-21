@@ -93,7 +93,7 @@
     "method": "removed (1-pi/4) r^2 W",
     "source": "analytic",
     "sources": [
-      "tangency-labs/solidcraft#4782"
+      "upstream #4782"
     ],
     "volume_mm3": 7946.349540849362,
     "what": "the top edge of a 10x10 box end rounded r5, half the wall"
@@ -130,7 +130,7 @@
     "status": "pass"
   },
   "sources": [
-    "tangency-labs/solidcraft#4782"
+    "upstream #4782"
   ],
   "traced_ops": [
     "extrude",

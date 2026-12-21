@@ -1376,7 +1376,7 @@ fn http_download(url: &str, to: &std::path::Path, progress: &dyn Fn(u64, Option<
     solidcraft_engine::plugin::github_http::download(url, to, progress)
 }
 
-/// HTTPS GET for Workshop links (docs/workshop-links.md): workshop.solidcraft.io only, no
+/// HTTPS GET for Workshop links (docs/workshop-links.md): workshop.mechstudio.invalid only, no
 /// redirects, certificates from the operating system, a 30 s limit, at most 32 MB, and the
 /// response's signature headers, which the index is checked against.
 fn workshop_get(url: &str) -> Result<solidcraft_ui_egui::workshop::Signed, String> {

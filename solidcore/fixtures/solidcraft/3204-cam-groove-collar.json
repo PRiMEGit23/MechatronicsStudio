@@ -1,6 +1,6 @@
 {
-  "issue": "https://github.com/tangency-labs/solidcraft/issues/3204",
-  "pr": "https://github.com/tangency-labs/solidcraft/pull/3594",
+  "issue": "upstream #3204",
+  "pr": "upstream PR #3594",
   "test": "crates/engine/src/cmd/features_more_tests.rs: a_cam_groove_is_cut_on_a_wall_a_collar_interrupts",
   "summary": "SolidCraft #3594 (fixing #3204) wraps a 2D sketch onto a cylinder wall and cuts a cam groove along it. Its kernel test a_cam_groove_is_cut_on_a_wall_a_collar_interrupts cuts a depth 1, width 4 groove on the wall of a stepped shaft - a wall cylinder (r 10, z 0..18) with a smaller coaxial collar (r 8, z 18..20) joined on top - and checks the groove stays in its own span and the collar stays intact. SM_API has neither the wrap nor the cam groove, so the case carries the same bodies through union/difference: a full-turn annular band for the wrapped groove (depth 1, width 4, whose volume is the same Pappus law the SolidCraft test binds, 2*pi*R*width*depth*(1-1/(2R))), a band whose planes cross the shoulder, and one drawn on the collar span as a control. Volumes are closed form; the wrapped helix and the point-on-wall face selection are SolidCraft operations above the kernel.",
   "cases": [

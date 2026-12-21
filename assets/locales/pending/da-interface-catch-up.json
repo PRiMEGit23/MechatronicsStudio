@@ -2571,7 +2571,7 @@
     "prefs.render_legacy_memory_admission_help": "Tillad lokal rendering inden for de faste budgetter for delt hukommelse og værtshukommelse, selv når det anslåede forbrug overstiger den tilgængelige RAM. Enhedsgrænser og kontrol af hukommelsestildeling gælder stadig.",
     "prefs.reports": "Problemrapporter",
     "prefs.reports.github": "Rapportér en fejl åbner i stedet en offentlig GitHub-kladde",
-    "prefs.reports.github_help": "Slået fra: Rapportér en fejl opretter en sag på tickets.solidcraft.io. Slået til: åbner en offentlig GitHub-sagskladde som før.",
+    "prefs.reports.github_help": "Slået fra: Rapportér en fejl opretter en sag på tickets.mechstudio.invalid. Slået til: åbner en offentlig GitHub-sagskladde som før.",
     "prefs.restore_page_defaults": "Gendan sidens standardindstillinger",
     "prefs.reuse_imports": "Genbrug tidligere åbnede importer",
     "prefs.reuse_imports_note": "Genåbn uændrede STEP- og IGES-filer fra en lokal modelcache. Slå fra for at importere hver gang. Ryd fjerner cachelagrede importer, men beholder gemte svar om opretning.",

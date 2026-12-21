@@ -1,6 +1,6 @@
 {
- "issue": "https://github.com/tangency-labs/solidcraft/issues/2844",
- "pr": "https://github.com/tangency-labs/solidcraft/pull/3887",
+ "issue": "upstream #2844",
+ "pr": "upstream PR #3887",
  "test": "crates/kernel/src/prism_fast_path_tests.rs: a_ring_on_a_perforated_plate_keeps_whole_walls",
  "summary": "A ring joined onto an 80 x 80 x 1.2 plate with a 9 x 9 grid of 6.4 mm square holes came out with its walls split into full-height strips, one seam wherever its foot crossed a hole edge. Each wall should be one cylinder (at most two half-turn faces). Geometry and the three variants are the PR test's; the ring is built as a cylinder minus a longer cylinder instead of an extruded annulus. Volume tolerance: the test's 1e-4 relative.",
  "cases": [

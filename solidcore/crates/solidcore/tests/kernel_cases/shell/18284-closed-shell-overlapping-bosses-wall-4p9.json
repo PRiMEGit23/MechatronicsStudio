@@ -255,7 +255,7 @@
     "shells": 2,
     "source": "analytic",
     "sources": [
-      "tangency-labs/solidcraft#18284"
+      "upstream #18284"
     ],
     "volume_mm3": 179777.680752778,
     "what": "a closed shell (no face removed, 4.9 mm wall) of a 100x100x50 block with two r 10 h 20 bosses on top whose centres stand 10 mm apart, so their insets r 5.1 still overlap: the inset arc's end crosses the cylinders' seam (SolidCraft's 35.13 deg), where the shell once refused it (LoopGapUncertified)"
@@ -292,7 +292,7 @@
     "status": "pass"
   },
   "sources": [
-    "tangency-labs/solidcraft#18284"
+    "upstream #18284"
   ],
   "traced_ops": [
     "extrude",

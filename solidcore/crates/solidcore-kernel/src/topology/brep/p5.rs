@@ -2759,7 +2759,7 @@ pub fn remove_splits_of_one_sweep(
     r
 }
 
-/// Not upstream (tangency-labs/solidcraft#23831): [`remove_splits_of_one_sweep`] where also a
+/// Not upstream (upstream #23831): [`remove_splits_of_one_sweep`] where also a
 /// face whose surface is not analytic (a piece of a cove a blend refitted as a B-spline) comes
 /// out into an analytic face it lies on, the analytic surface covering it
 /// (`Caches::cover_spline_by_analytic`). For a caller that knows the edges it lets go are

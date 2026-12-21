@@ -9,7 +9,7 @@
     "refusal": "the setback must be more than the radius (2 mm)",
     "source": "invariants",
     "sources": [
-      "tangency-labs/solidcraft#9"
+      "upstream #9"
     ],
     "what": "three r2 rounds at a box corner, curvature (g2) corner, set back 1.5: not past where the rounds meet (r): refused"
   },
@@ -28,7 +28,7 @@
     "status": "pass"
   },
   "sources": [
-    "tangency-labs/solidcraft#9"
+    "upstream #9"
   ],
   "traced_ops": [
     "extrude"

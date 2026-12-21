@@ -4639,7 +4639,7 @@
   "prefs.render_previous_geometry_budget": "Bisheriges Geometriebudget für die Render-Vorschau verwenden",
   "prefs.reports": "Problemberichte",
   "prefs.reports.github": "„Fehler melden“ öffnet stattdessen einen öffentlichen GitHub-Entwurf",
-  "prefs.reports.github_help": "Aus: „Fehler melden“ erstellt ein Ticket auf tickets.solidcraft.io. Ein: Es öffnet wie bisher einen öffentlichen GitHub-Issue-Entwurf.",
+  "prefs.reports.github_help": "Aus: „Fehler melden“ erstellt ein Ticket auf tickets.mechstudio.invalid. Ein: Es öffnet wie bisher einen öffentlichen GitHub-Issue-Entwurf.",
   "prefs.reports_saved": "{n} gespeichert",
   "prefs.reuse_imports": "Importe zuvor geöffneter Dateien wiederverwenden",
   "prefs.reuse_imports_note": "Unveränderte STEP- und IGES-Dateien aus einem lokalen Modellcache öffnen. Ausschalten, um jedes Mal zu importieren. Leeren behält gespeicherte Antworten zum Aufrichten bei.",

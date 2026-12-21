@@ -2951,7 +2951,7 @@ fn calc_end_cap_edges(
         let surface = crate::topology::face::p2::surface(target, face)?
             .ok_or_else(|| face_without_surface(OP, face))?
             .clone_for_evaluation()?;
-        // Not the fork's (tangency-labs/solidcraft#21941): the cap's edge is the curve that
+        // Not the fork's (upstream #21941): the cap's edge is the curve that
         // leaves the vertex into the side face ([`cap_edge_heading`]), not the chord's span,
         // which on a closed curve runs the long way round from a vertex at its closure.
         let vertex_at_start = rail_end == end;
@@ -3010,7 +3010,7 @@ fn calc_end_cap_edges(
     Ok(None)
 }
 
-/// Not the fork's (tangency-labs/solidcraft#21941): the direction an End's cap edge on the side
+/// Not the fork's (upstream #21941): the direction an End's cap edge on the side
 /// face `face` (F) leaves the corner's vertex, where F meets the cap's plane: square to F's
 /// normal and to the plane's there, turned into F (along the blended edge use's binormal on
 /// F, which points into the face). The cap's edge on F is the curve from the vertex to the

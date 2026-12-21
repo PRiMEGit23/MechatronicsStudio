@@ -23,7 +23,7 @@
 //! within 0.1 of the capi's point (10, -5, 10), and the round is [`fillet_edges`] (the
 //! circular section, then `StitchAndOrient`).
 //!
-//! **tangency-labs/solidcraft#21178.** A curvature (G2, order-2 section) round of a notch's inside
+//! **upstream #21178.** A curvature (G2, order-2 section) round of a notch's inside
 //! edge in a cylinder, which ends on the cylinder. Its end rib leaves the face's boundary at
 //! each rail along it to a high order and is good only to its own tolerance, so the sector
 //! classifier's loop-containment retry (`query::face::p3::sector_classify_curve_on`) read a

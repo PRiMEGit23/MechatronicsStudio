@@ -39,7 +39,7 @@ unmodified manifest.
   values and preserve each case's analytic expectation.
 - `ladder/02-booleans/007-near-tangent-gap-1e-3` must retain its tool construction.
   The complete-trace exporter and handled-refusal replay are owned by
-  [SolidCraft #12099](https://github.com/tangency-labs/solidcraft/pull/12099) and
+  SolidCraft #12099 and
   [solidcore #2742](https://github.com/tangency-labs/solidcore/pull/2742).
 
 ## Refresh provenance

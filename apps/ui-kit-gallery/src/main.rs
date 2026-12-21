@@ -1,5 +1,5 @@
 //! The UI kit's component gallery as a window (`cargo run -p ui-kit-gallery`) or in the browser
-//! (`trunk build --release` here; the docs site serves it at docs.solidcraft.io/kit/).
+//! (`trunk build --release` here; the docs site serves it at docs.mechstudio.invalid/kit/).
 
 /// The gallery as an eframe app: the whole window is the gallery's own layout.
 struct App(ui_kit_gallery::Gallery);

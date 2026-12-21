@@ -1065,7 +1065,7 @@ pub enum Reason {
     /// A screw thread, its size, class or tap drill refused (`crate::threads`).
     Threads(threads::ThreadFailure),
     /// A blend certificate's feet box runs past a support's net in a direction the
-    /// support's kind does not continue (not upstream, tangency-labs/solidcraft#14284):
+    /// support's kind does not continue (not upstream, upstream #14284):
     /// support `support` (0 or 1) over the leader's piece `s`, the box `uv` against the net's
     /// `domain` (each `[[u_lo, u_hi], [v_lo, v_hi]]`). Nothing past the net is the face
     /// there, so the piece is refused, never assumed.

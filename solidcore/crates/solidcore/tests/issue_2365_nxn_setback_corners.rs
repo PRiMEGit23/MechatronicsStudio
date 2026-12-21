@@ -283,10 +283,10 @@ fn ladder_015_and_9_g2_corner_patch_is_marked() {
 /// 10 faces, 24 edges, SolidCraft's G2 patch). The Setback's G1 fill stays convex only from
 /// a setback of 3.5595: 3.5 is refused (`NoRoom`), naming it, where the N x N corner built
 /// a patch (V 23826.811198). The refusal carries it as data
-/// (`SetbackTooShort { why: ConvexFill }`, tangency-labs/solidcraft#13913), and a setback of
+/// (`SetbackTooShort { why: ConvexFill }`, upstream #13913), and a setback of
 /// it builds.
 ///
-/// Windows (tangency-labs/solidcraft#14813) names 3.563, the next grid step (1.018): the
+/// Windows (upstream #14813) names 3.563, the next grid step (1.018): the
 /// platform's `hypot`, `cos` and `sin` round the fill's convexity programme differently in its
 /// last bits. Other targets keep the 3.5595 pin. Windows checks that the named setback is on
 /// the search's grid and that a setback of it builds a valid body, as SolidCraft's app tests
@@ -350,7 +350,7 @@ fn every_box_corner_r3_setback_3_5_is_refused_naming_the_setback_that_builds() {
 }
 
 /// The setback that `comment` names as the one that builds, checked on the certified scale
-/// search's grid (tangency-labs/solidcraft#14813). `certified_scale` tries scales k / 1000 for
+/// search's grid (upstream #14813). `certified_scale` tries scales k / 1000 for
 /// integer k in 1000..=2000. It refused the 3.5 asked, so k is in 1001..=2000, and the setback
 /// is 3.5 k / 1000 = 35 k / 10000. Each grid value has at most four decimals, and the scale's
 /// division and the product round it by under 1e-15, far below half a unit of the message's

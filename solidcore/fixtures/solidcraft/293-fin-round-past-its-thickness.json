@@ -1,6 +1,6 @@
 {
- "issue": "https://github.com/tangency-labs/solidcraft/issues/293",
- "pr": "https://github.com/tangency-labs/solidcraft/pull/496",
+ "issue": "upstream #293",
+ "pr": "upstream PR #496",
  "test": "crates/kernel/src/tests.rs: fillet_max_each_reduces_only_where_the_radius_does_not_fit (SolidCraft refuses the fin's round of 4 and its fit reduces it; refs #293)",
  "summary": "SolidCraft refuses a round of 4 on the top edge of a 2 mm fin standing on a block (larger than the fin's thickness) and reduces it to the largest that fits. With the cliff overflow (tangency-labs/solidcore#960) solidcore builds it as if the fin's far face were not there and removes only what lies in the fin: the round's corner between x = 19 and 21, along the fin's 30 mm. The pinned SMLib refuses it.",
  "cases": [

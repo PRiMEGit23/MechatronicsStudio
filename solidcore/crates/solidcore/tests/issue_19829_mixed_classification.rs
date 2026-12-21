@@ -1,4 +1,4 @@
-//! tangency-labs/solidcraft#19829 (TE-B-F3): the Mixed corner's classification
+//! upstream #19829 (TE-B-F3): the Mixed corner's classification
 //! (`classify_mixed`) says "not mixed" as a value, `Ok(false)`, and a failure as an error
 //! with a named cause; its caller, `FilletCorner::create`, passes the error on instead of
 //! taking it for "no corner", and keeps every corner it chose before.

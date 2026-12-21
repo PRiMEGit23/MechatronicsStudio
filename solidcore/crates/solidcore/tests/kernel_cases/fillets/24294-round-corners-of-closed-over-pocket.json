@@ -335,7 +335,7 @@
   "shells": 2,
   "source": "analytic",
   "sources": [
-   "tangency-labs/solidcraft#24294"
+   "upstream #24294"
   ],
   "vertices": 24,
   "volume_mm3": 31714.3363,
@@ -373,7 +373,7 @@
   "status": "pass"
  },
  "sources": [
-  "tangency-labs/solidcraft#24294"
+  "upstream #24294"
  ],
  "traced_ops": [
   "extrude",

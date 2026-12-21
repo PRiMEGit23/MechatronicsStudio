@@ -1,6 +1,6 @@
 {
  "sources": [
-  "tangency-labs/solidcraft#5146"
+  "upstream #5146"
  ],
  "what": "a O23 shaft with a modelled M23x1 thread joined onto the O26 cylinder it stands on: SolidCraft ended without a clean exit during the combine",
  "source": "analytic",

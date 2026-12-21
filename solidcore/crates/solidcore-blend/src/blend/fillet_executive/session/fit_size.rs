@@ -1849,7 +1849,7 @@ pub fn corner_takes_per_radius(
     Ok(smos_max(0.0, u.dot(along)))
 }
 
-/// Not the fork's (tangency-labs/solidcraft#3462): the size past which `corner`, an End on its
+/// Not the fork's (upstream #3462): the size past which `corner`, an End on its
 /// end face G that the global merge was left to cut (its end rib deleted, no edges left), ends
 /// a rail short of its face. G runs on smoothly past its side edge's far end P into a face H
 /// that also bounds the rail's face F

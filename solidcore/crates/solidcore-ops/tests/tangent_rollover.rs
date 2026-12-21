@@ -893,16 +893,16 @@ fn a_rim_round_partly_on_the_top_rolls_onto_the_foot_round_partway() {
 /// section the contact lies off the top and the foot round carries the ball, and the rail is
 /// rolled onto the foot round; in the slot the foot round is cut away, and the rail rolled onto
 /// it crosses the slot's edges. The rail on the top crosses the slot's rims, cliffs: the cliff
-/// overflow (the only path since tangency-labs/solidcraft#13841, as it was with the corpus's
+/// overflow (the only path since upstream #13841, as it was with the corpus's
 /// fixes) takes it before the trim. The overflowing rim edge beside the slot, from (-36, -74)
 /// to (-36, w), goes first with its neighbour toward the boss; its end at w is an End there,
 /// and the trace past it runs on to where the rails meet at (-36, -90, 10). Its rail on the
 /// foot round leaves the face at the slot, between the edge's ends: the blend is refused as
 /// its rail leaving its face ([`RoomReason::RailLeavesFace`]), found for that edge (`at` is
-/// the edge's middle). Before tangency-labs/solidcraft#16686 the trace's last section
+/// the edge's middle). Before upstream #16686 the trace's last section
 /// there, 1.66e-5 wide, did not skin (the rails' ends were not made to meet), and the pass
 /// failed internally with status 1001. The fit size is not pinned: it is named above the
-/// size asked (3.25 for 2), tangency-labs/solidcraft#16782.
+/// size asked (3.25 for 2), upstream #16782.
 ///
 /// With the offset's extension the default, the round on x = -36 and the foot round is
 /// refused before that judgement: the foot round is tangent to the plane x = -36 at
@@ -913,7 +913,7 @@ fn a_rim_round_partly_on_the_top_rolls_onto_the_foot_round_partway() {
 /// same on main with every fix on). The part is still refused. The trace should end where
 /// the rails meet, and the refusal is then the rail leaving its face again.
 ///
-/// That was so until tangency-labs/solidcraft#22796. Now only the rim edge beside the slot
+/// That was so until upstream #22796. Now only the rim edge beside the slot
 /// goes first: the corner's round edge overflows alone (running on past its ends), not with
 /// the other rim edges, which it runs on into, so it stays with them. Their pass is refused
 /// as too large, naming a radius below the one asked, and that radius builds a valid body.

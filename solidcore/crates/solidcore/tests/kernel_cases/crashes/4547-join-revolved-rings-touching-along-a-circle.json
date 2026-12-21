@@ -25,8 +25,8 @@
     "outcome": "solid_or_refused",
     "source": "analytic",
     "sources": [
-      "tangency-labs/solidcraft#4547",
-      "tangency-labs/solidcraft#4542"
+      "upstream #4547",
+      "upstream #4542"
     ],
     "volume_mm3": 16253.0296,
     "what": "a join of two revolved rings that touch only along a circle (r 20.5 at z 4: the corner of one ring on the corner of the other): the app hung in the boolean"
@@ -63,8 +63,8 @@
     "status": "pass"
   },
   "sources": [
-    "tangency-labs/solidcraft#4547",
-    "tangency-labs/solidcraft#4542"
+    "upstream #4547",
+    "upstream #4542"
   ],
   "traced_ops": [
     "revolve",

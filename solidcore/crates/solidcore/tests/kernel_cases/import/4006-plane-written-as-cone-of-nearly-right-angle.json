@@ -11,7 +11,7 @@
     "method": "V = pi (10^2 - 4^2) 3 = 252 pi = 791.6813; A = 2 pi (100 - 16) + 2 pi 10*3 + 2 pi 4*3 = 791.6813; 4 faces, 6 edges, 4 vertices",
     "source": "analytic",
     "sources": [
-      "tangency-labs/solidcraft#4006"
+      "upstream #4006"
     ],
     "vertices": 4,
     "volume_mm3": 791.6813,
@@ -43,7 +43,7 @@
     "status": "pass"
   },
   "sources": [
-    "tangency-labs/solidcraft#4006"
+    "upstream #4006"
   ],
   "traced_ops": [],
   "ungraded": [],

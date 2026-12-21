@@ -3,7 +3,7 @@
 ## What is signed
 
 SolidCraft is built from the public source in
-[tangency-labs/solidcraft](https://github.com/tangency-labs/solidcraft) by the release workflow,
+tangency-labs/solidcraft (upstream) by the release workflow,
 and published by Tangency Labs.
 
 - **macOS:** the app is signed with Tangency Labs' Apple Developer ID and notarized by Apple.
@@ -36,7 +36,7 @@ of which you can turn off:
   **Preferences › Privacy**, with `DO_NOT_TRACK=1` or `SOLIDCRAFT_NO_TELEMETRY=1`, or by your
   organization's policy `UsageStatistics`
   ([Managing SolidCraft in an organization](guide/managed-deployment.md)). The full list of what
-  is sent is in [Privacy](https://github.com/tangency-labs/solidcraft/blob/main/docs/privacy.md).
+  is sent is in Privacy (upstream docs/privacy.md).
 
 Features that reach the network otherwise, such as sending a problem report or the Assistant
 with an online model, do so only when you set them up and use them.

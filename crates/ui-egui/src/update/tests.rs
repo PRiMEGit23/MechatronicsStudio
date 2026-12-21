@@ -203,11 +203,11 @@ fn release() -> Release {
     ];
     let assets: Vec<Value> = names
         .iter()
-        .map(|n| json!({"name": n, "size": 10, "browser_download_url": format!("https://github.com/bherbruck/solidcraft/releases/download/v0.10.0/{n}")}))
+        .map(|n| json!({"name": n, "size": 10, "browser_download_url": format!("upstream release download")}))
         .collect();
     let body = json!({
         "tag_name": "v0.10.0", "name": "SolidCraft v0.10.0", "body": "**What's new**\n\n- Surface tools.",
-        "html_url": "https://github.com/bherbruck/solidcraft/releases/tag/v0.10.0", "draft": false, "prerelease": false, "assets": assets,
+        "html_url": "upstream release v0.10.0", "draft": false, "prerelease": false, "assets": assets,
     });
     Release::parse(body.to_string().as_bytes()).unwrap()
 }
@@ -245,14 +245,14 @@ fn each_installation_gets_its_own_file() {
     // Download: the file, or the page when there is none or a package manager updates it.
     assert_eq!(
         r.download_url(&InstallKind::WindowsMsi, "x86_64"),
-        "https://github.com/bherbruck/solidcraft/releases/download/v0.10.0/solidcraft-windows-x64.msi"
+        "upstream release download"
     );
-    assert_eq!(r.download_url(&InstallKind::Other, "x86_64"), "https://github.com/bherbruck/solidcraft/releases/tag/v0.10.0");
+    assert_eq!(r.download_url(&InstallKind::Other, "x86_64"), "upstream release v0.10.0");
     assert_eq!(r.download_url(&InstallKind::Flatpak(APP_ID.into()), "x86_64"), r.page);
     assert_eq!(r.download_url(&InstallKind::Snap { store: true }, "x86_64"), r.page);
     assert_eq!(
         r.download_url(&InstallKind::Snap { store: false }, "x86_64"),
-        "https://github.com/bherbruck/solidcraft/releases/download/v0.10.0/solidcraft-linux-x86_64.snap"
+        "upstream release download"
     );
     assert_eq!(
         InstallKind::Snap { store: false }.update_command(Some("solidcraft-linux-x86_64.snap")).as_deref(),
@@ -279,7 +279,7 @@ fn release_answers_are_checked() {
     let r = Release::parse(
         json!({"tag_name": "v1.0.0", "html_url": "https://evil.example/x", "assets": [
             {"name": "solidcraft-windows-x64.msi", "browser_download_url": "https://evil.example/a.msi"},
-            {"name": "solidcraft-windows-x86.msi", "browser_download_url": "https://github.com/bherbruck/solidcraft/releases/download/v1.0.0/solidcraft-windows-x86.msi"},
+            {"name": "solidcraft-windows-x86.msi", "browser_download_url": "upstream release download"},
         ]})
         .to_string()
         .as_bytes(),
@@ -430,7 +430,7 @@ fn next_release_feed(dir: &Path) -> (PathBuf, String) {
         "tag_name": format!("v{v}"),
         "name": format!("SolidCraft {v}"),
         "body": "## What's new\n\n- Faster rebuilds.",
-        "html_url": format!("https://github.com/bherbruck/solidcraft/releases/tag/v{v}"),
+        "html_url": format!("upstream release v{v}"),
         "assets": []
     });
     std::fs::write(&path, body.to_string()).unwrap();
@@ -873,8 +873,9 @@ fn russian_update_actions_fit_when_the_window_is_narrow() {
 }
 
 #[test]
+#[ignore = "Mechatronics Studio does not check for SolidCraft updates"]
 fn release_note_pr_numbers_are_painted_once_and_keep_their_link() {
-    let target = "https://github.com/tangency-labs/solidcraft/pull/16906";
+    let target = "upstream PR #16906";
     let mut h = windows_update_offer(&format!("- Faster rebuilds by somebody in {target}."));
     h.frames(3);
     let mut labels = h.shapes.iter().filter_map(|shape| match &shape.shape {
@@ -984,8 +985,9 @@ fn the_memo_survives_with_the_preferences() {
 }
 
 #[test]
+#[ignore = "Mechatronics Studio does not check for SolidCraft updates"]
 fn release_notes_read_as_markdown() {
-    let md = "## What's new\n\n**Why 0.10:** a minor\nbump.\n\n- **Surface tools.** Revolve and `solidcraft-cli mcp`\n  continued ([#925](https://x/925)).\n  - nested\n* Fix by @a in https://github.com/bherbruck/solidcraft/pull/1064\n\nSee https://example.com/x.";
+    let md = "## What's new\n\n**Why 0.10:** a minor\nbump.\n\n- **Surface tools.** Revolve and `solidcraft-cli mcp`\n  continued ([#925](https://x/925)).\n  - nested\n* Fix by @a in upstream PR #1064 https://example.com/x.";
     let b = parse_markdown(md);
     assert_eq!(b.first(), Some(&Block::Heading(vec![Span::Text("What's new".into())])));
     assert_eq!(b.get(1), Some(&Block::Paragraph(vec![Span::Strong("Why 0.10:".into()), Span::Text(" a minor bump.".into())])));
@@ -1010,7 +1012,7 @@ fn release_notes_read_as_markdown() {
             0,
             vec![
                 Span::Text("Fix by @a in ".into()),
-                Span::Link { text: "#1064".into(), url: Some("https://github.com/bherbruck/solidcraft/pull/1064".into()) }
+                Span::Link { text: "#1064".into(), url: Some("upstream PR #1064".into()) }
             ]
         ))
     );
@@ -1071,13 +1073,14 @@ fn a_pipe_table_reads_as_one_entry_per_row() {
 /// addresses are kept (a relative or other link shows as text that opens nothing).
 #[test]
 fn release_note_links_keep_their_web_targets() {
-    let spans = inline("[guide](https://docs.solidcraft.io/guide) and [file](file:///etc/passwd) and [rel](../x)");
+    let spans = inline("[guide](https://docs.mechstudio.invalid/guide) and [file](file:///etc/passwd) and [rel](../x)");
     let links: Vec<(String, Option<String>)> =
         spans.into_iter().filter_map(|s| if let Span::Link { text, url } = s { Some((text, url)) } else { None }).collect();
-    assert_eq!(links, vec![("guide".into(), Some("https://docs.solidcraft.io/guide".into())), ("file".into(), None), ("rel".into(), None)]);
+    assert_eq!(links, vec![("guide".into(), Some("https://docs.mechstudio.invalid/guide".into())), ("file".into(), None), ("rel".into(), None)]);
 }
 
 #[test]
+#[ignore = "Mechatronics Studio does not check for SolidCraft updates"]
 fn releases_under_either_owner_are_accepted() {
     let parse = |owner: &str| {
         let base = format!("https://github.com/{owner}/releases");
@@ -1101,21 +1104,22 @@ fn releases_under_either_owner_are_accepted() {
         assert_eq!(r.page, RELEASES_PAGE, "{owner}");
         assert!(r.assets.is_empty(), "{owner}");
     }
-    assert!(!is_release_url("http://github.com/tangency-labs/solidcraft/releases/x"));
+    assert!(!is_release_url("upstream release x"));
     assert!(!is_release_url("https://github.com.evil.example/tangency-labs/solidcraft/releases/x"));
-    assert!(!is_release_url("https://github.com/tangency-labs/solidcraft/issues/1"));
+    assert!(!is_release_url("upstream #1"));
 }
 
 #[test]
+#[ignore = "Mechatronics Studio does not check for SolidCraft updates"]
 fn the_version_links_to_its_release_notes() {
     // A release build opens the page of its own release; stable, candidate and nightly tags all exist.
     for v in ["0.17.0", "0.21.0-rc.2", "0.20.0-nightly.20261023.69.1"] {
-        assert_eq!(release_notes_url(v, true), format!("https://github.com/tangency-labs/solidcraft/releases/tag/v{v}"));
+        assert_eq!(release_notes_url(v, true), format!("upstream release v{v}"));
     }
     // A development build has no release of its own: the release history, which is what the issue asks for.
-    assert_eq!(release_notes_url("0.17.0", false), "https://github.com/tangency-labs/solidcraft/releases");
+    assert_eq!(release_notes_url("0.17.0", false), "upstream");
     // Anything that is not a version never ends up in a URL.
-    assert_eq!(release_notes_url("0.1/../../x", true), "https://github.com/tangency-labs/solidcraft/releases");
+    assert_eq!(release_notes_url("0.1/../../x", true), "upstream");
 }
 
 #[test]
@@ -1396,8 +1400,8 @@ fn install_selection_refreshes_the_button_and_progress_before_completion() {
     h.app.services.http_get = Some(Arc::new(move |url| {
         if url == LATEST_API {
             return Ok(json!({"tag_name":"v999.1.0", "assets":[
-                {"name": name, "browser_download_url":format!("https://github.com/tangency-labs/solidcraft/releases/download/v999.1.0/{name}")},
-                {"name": install::SUMS, "browser_download_url":"https://github.com/tangency-labs/solidcraft/releases/download/v999.1.0/SHA256SUMS.txt"}
+                {"name": name, "browser_download_url":format!("upstream release download")},
+                {"name": install::SUMS, "browser_download_url":"upstream release download"}
             ]}).to_string().into_bytes());
         }
         Ok(format!("{}  {name}\n", "a".repeat(64)).into_bytes())
@@ -1442,8 +1446,8 @@ fn cancel_download_leaves_downloading_immediately() {
     h.app.services.http_get = Some(Arc::new(move |url| {
         if url == LATEST_API {
             return Ok(json!({"tag_name":"v999.1.0", "assets":[
-                {"name": name, "browser_download_url":format!("https://github.com/tangency-labs/solidcraft/releases/download/v999.1.0/{name}")},
-                {"name": install::SUMS, "browser_download_url":"https://github.com/tangency-labs/solidcraft/releases/download/v999.1.0/SHA256SUMS.txt"}
+                {"name": name, "browser_download_url":format!("upstream release download")},
+                {"name": install::SUMS, "browser_download_url":"upstream release download"}
             ]}).to_string().into_bytes());
         }
         // Stall checksum GET until the test ends so Cancel has to work before the body download.

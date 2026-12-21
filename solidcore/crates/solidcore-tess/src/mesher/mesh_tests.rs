@@ -23,7 +23,7 @@ fn record(body: &solidcore_ops::Body) -> brep::Brep {
     body.to_record().expect("the body's record").0
 }
 
-/// tangency-labs/solidcraft#14915: a plate 60 x 60 x 10 with a ball of radius 20 sunk 0.1 mm into
+/// upstream #14915: a plate 60 x 60 x 10 with a ball of radius 20 sunk 0.1 mm into
 /// its top (centre at z = 19.9), joined: the two meet at under 6 degrees round a circle of radius
 /// 1.9975 on the plate's top face. Its box diagonal: 98.44.
 fn sunk_ball() -> (brep::Brep, f64) {
@@ -820,7 +820,7 @@ fn an_all_pole_loop_is_refused_when_one_point_and_left_to_its_nodes_when_spread(
     assert!(caps.is_empty());
 }
 
-/// tangency-labs/solidcraft#19628: a three-sided corner patch as another CAD system writes one, a
+/// upstream #19628: a three-sided corner patch as another CAD system writes one, a
 /// rational degree 2 x 2 spline, u from 0 to pi/2 and v from 0 to 100 degrees, whose side u = 0
 /// is the one point (5, 0, 0): a pole, collapsed along v. Its sides v = 0 and v = `CUSP_V` are
 /// circles of radius 5 that touch at the pole, so the face is a cusp there: at u = 0.0245,
@@ -896,7 +896,7 @@ fn area_and_crossing(uv: &[[f64; 2]]) -> (f64, bool) {
     (area, crossing)
 }
 
-/// tangency-labs/solidcraft#19628: a node of [`cusp_loop`] next to the pole and within the reach
+/// upstream #19628: a node of [`cusp_loop`] next to the pole and within the reach
 /// of it keeps its own v. It took the pole's free v instead, whatever that was (0 in the
 /// report), as its second copy, across the face: with the pole's two copies the polygon ran
 /// (0.0245, V), (0.0245, 0), (0, V), (0, 0) and crossed itself. Whatever the pole's free v, and
@@ -936,7 +936,7 @@ fn a_node_within_reach_beside_a_pole_keeps_its_own_parameter() {
     }
 }
 
-/// tangency-labs/solidcraft#19628: the face of [`cusp_loop`] is planned on the mesh path, the
+/// upstream #19628: the face of [`cusp_loop`] is planned on the mesh path, the
 /// run of the node beside the pole and the pole's copies fanned as one cap. It was refused
 /// with "a pole's cap cannot be fanned in (u, v)". Its triangles all turn one way in (u, v) and
 /// cover the polygon once, but for the fan's one triangle with the pole's two copies as corners,

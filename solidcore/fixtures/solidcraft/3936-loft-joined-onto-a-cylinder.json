@@ -1,7 +1,7 @@
 {
- "issue": "https://github.com/tangency-labs/solidcraft/issues/3936",
- "pr": "https://github.com/tangency-labs/solidcraft/pull/4012",
- "test": "none: open on SolidCraft's truck kernel (kernel work paused under tangency-labs/solidcraft#3992); geometry is the issue's",
+ "issue": "upstream #3936",
+ "pr": "upstream PR #4012",
+ "test": "none: open on SolidCraft's truck kernel (kernel work paused under upstream #3992); geometry is the issue's",
  "summary": "A loft from a circle to a rectangle joined onto the cylinder it stands on hung on SolidCraft's truck kernel (#3936). An r 10 cylinder 15 tall; a ruled loft from its top circle (z = 15) to a 40 x 30 rectangle at z = 45, joined to it. The loft's volume has no closed form here, but the join's does: the loft's bottom disc is the cylinder's top, so the union adds exactly the cylinder. Checked as the volume removed from the loft, -pi*10^2*15, and one solid.",
  "cases": [
   {

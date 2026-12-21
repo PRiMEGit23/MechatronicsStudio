@@ -88,7 +88,7 @@
     "shells": 2,
     "source": "analytic",
     "sources": [
-      "tangency-labs/solidcraft#545"
+      "upstream #545"
     ],
     "tolerance": {
       "rel": 1e-6
@@ -128,7 +128,7 @@
     "status": "pass"
   },
   "sources": [
-    "tangency-labs/solidcraft#545"
+    "upstream #545"
   ],
   "traced_ops": [
     "extrude",

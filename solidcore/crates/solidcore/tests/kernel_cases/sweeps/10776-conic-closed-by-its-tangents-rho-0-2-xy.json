@@ -90,7 +90,7 @@
     "method": "Rational quadratic Bezier with control triangle T = 10*10/2 = 50 mm^2 and weight w = rho/(1-rho) = 0.25, rho being the conic's shoulder parameter (SolidCraft's sketch.conic). The area between the conic and the corner is A = T*(1 - g(w)) with g(w) = w/(1-w^2)*(acos(w)/sqrt(1-w^2) - w). V = 5*A = 175.9103716643608 mm^3. One body.",
     "source": "analytic",
     "sources": [
-      "tangency-labs/solidcraft#10776"
+      "upstream #10776"
     ],
     "tolerance": {
       "rel": 1e-6
@@ -129,7 +129,7 @@
     "status": "pass"
   },
   "sources": [
-    "tangency-labs/solidcraft#10776"
+    "upstream #10776"
   ],
   "traced_ops": [
     "extrude"

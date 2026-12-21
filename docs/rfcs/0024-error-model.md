@@ -5,7 +5,7 @@
 | Status | Draft, adopted in principle (§14) |
 | Started | 2026-11-26 |
 | Apps | solidcore (kernel, ops, goldens), SolidCraft (`kernel-api`, `crates/kernel`, `crates/doc`, `crates/smlib`), and any kernel that tracks solidcore |
-| Discussion | [#22563](https://github.com/tangency-labs/solidcraft/issues/22563), where this was first written |
+| Discussion | #22563, where this was first written |
 | Related | #13790 (descriptive errors), #21871 and #21890 (typed-error follow-ups), #21883, #21874 and #21566 (open, the kernel and goldens steps), #21825 (merged) |
 
 Read against `tangency-labs/solidcraft` `origin/main` at `6f9ac7444f` (2026-11-26), the gist

@@ -12,8 +12,8 @@
     "shells": 2,
     "source": "analytic",
     "sources": [
-      "tangency-labs/solidcraft#3730",
-      "tangency-labs/solidcraft#3872"
+      "upstream #3730",
+      "upstream #3872"
     ],
     "vertices": 16,
     "volume_mm3": 14400.0,
@@ -45,8 +45,8 @@
     "status": "pass"
   },
   "sources": [
-    "tangency-labs/solidcraft#3730",
-    "tangency-labs/solidcraft#3872"
+    "upstream #3730",
+    "upstream #3872"
   ],
   "traced_ops": [],
   "ungraded": [],

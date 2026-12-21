@@ -360,7 +360,7 @@ fn a_cube_is_two_regions_six_faces_twelve_edges_eight_vertices() {
     }
 }
 
-/// A cube whose first edge starts at a second vertex at its corner's point (tangency-labs/solidcraft#17141):
+/// A cube whose first edge starts at a second vertex at its corner's point (upstream #17141):
 /// the faces meeting there close by position, and the corner is one vertex.
 #[test]
 fn a_corner_written_as_two_vertices_at_one_point_is_one_vertex() {
@@ -3031,7 +3031,7 @@ fn plate_with_a_hole_touching_an_edge() -> p21::Exchange {
     w.file(&[solid])
 }
 
-/// A hole whose rim touches its face's outer edge at one vertex (tangency-labs/solidcraft#19165:
+/// A hole whose rim touches its face's outer edge at one vertex (upstream #19165:
 /// a part from OpenCascade's booleans) is no bound of its own: the kernel takes no face whose
 /// loops share a vertex (its face tests 32, 38 and 39 refused the body, and every feature on it
 /// after). The face's one loop runs along the outer edge to the vertex, round the rim and on
@@ -3126,7 +3126,7 @@ fn a_hole_that_touches_its_faces_outer_loop_at_two_vertices_is_left_and_named() 
 }
 
 /// [`cylinder`] with each rim circle from its vertex to a second VERTEX_POINT at the same point,
-/// as OpenCascade's booleans can write a hole's rim (tangency-labs/solidcraft#18784).
+/// as OpenCascade's booleans can write a hole's rim (upstream #18784).
 fn cylinder_with_twin_rim_ends(w: &mut W, c: [f64; 2], r: f64, z: [f64; 2]) -> Cyl {
     let p = |h: f64| [c[0] + r, c[1], h];
     let (v0, v1) = (w.vertex(p(z[0])), w.vertex(p(z[1])));
@@ -3165,7 +3165,7 @@ fn closed_cylinder(twin_rim_ends: bool) -> p21::Exchange {
 }
 
 /// A cylinder whose rims are full circles each from one VERTEX_POINT to a second one at the same
-/// point (tangency-labs/solidcraft#18784): each rim is a full turn whose two ends are one vertex,
+/// point (upstream #18784): each rim is a full turn whose two ends are one vertex,
 /// so its caps' one-edge loops and its side's loop close, and it reads as the same closed solid
 /// as the cylinder whose rims have one vertex each.
 #[test]
@@ -7574,7 +7574,7 @@ fn hair_step(step: f64, gap: f64, lift: f64, uncertainty: f64) -> p21::Exchange 
     w.file_with_uncertainty(&[solid], uncertainty)
 }
 
-/// tangency-labs/solidcraft#22579: a solid with an edge shorter than the tolerance its file
+/// upstream #22579: a solid with an edge shorter than the tolerance its file
 /// states is read again at a quarter of that edge, and a vertex off its edges' curves takes a
 /// tolerance from its gap. 1.5 times the gap was less than the kernel's check asks (it holds a
 /// vertex's gap to half its zone, and its zone is half the record's tolerance), so a gap the
@@ -7667,7 +7667,7 @@ fn cylinders_offset_by_a_strip(r: f64, r2: f64, h: f64, d: f64, flip: bool, unce
     w.file_with_uncertainty(&[solid], uncertainty)
 }
 
-/// tangency-labs/solidcraft#25974: a Fusion part with a plane face between two coplanar circles
+/// upstream #25974: a Fusion part with a plane face between two coplanar circles
 /// of radius 17.65 mm whose centres lie 1.07 um apart, in a file stating 0.01 mm. Its shortest
 /// edge is 0.38 mm, so the solid was read as stated, the strip's two side arcs lay within that
 /// tolerance of each other from end to end, and SMLib's check failed the face (SmFace test 34,

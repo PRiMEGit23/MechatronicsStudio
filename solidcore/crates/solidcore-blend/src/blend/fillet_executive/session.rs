@@ -12429,7 +12429,7 @@ mod attribute_seed_tests {
 
 #[cfg(test)]
 mod rails_fit_seam_tests {
-    //! tangency-labs/solidcraft#17646: the rails check on the #2175 chamfer, through the
+    //! upstream #17646: the rails check on the #2175 chamfer, through the
     //! session's own steps.
     use super::*;
     use crate::blend::fillet_solver::p1::FilletSurfaceGeneratorType;
@@ -12667,7 +12667,7 @@ mod rails_fit_seam_tests {
         }
     }
 
-    /// tangency-labs/solidcraft#17646: the #2175 chamfer's back-face rail started inside its
+    /// upstream #17646: the #2175 chamfer's back-face rail started inside its
     /// run off the face round the far side (where it starts on SolidCraft's kernel) and on
     /// the face: the rails check finds the same of the rails either way. Before, that run
     /// was two pieces at the first start, each passed over as past an end, and one run at
@@ -12681,7 +12681,7 @@ mod rails_fit_seam_tests {
         assert_eq!(inside_run, on_face);
     }
 
-    /// tangency-labs/solidcraft#17646: the one crossing the #2175 chamfer's rails check
+    /// upstream #17646: the one crossing the #2175 chamfer's rails check
     /// passes is the back-face rail's crossing of the bottom face's edge, at
     /// (4.736, 22.5, 0), passed to the bottom end of the rim, (2.5, 22.5, 0). The End there
     /// is at a smooth vertex: it judges the rail on to its end on the cap plane, and refuses
@@ -12766,7 +12766,7 @@ mod rails_fit_seam_tests {
         k
     }
 
-    /// tangency-labs/solidcraft#17646: the peg's front round (2) ends at a tangent end
+    /// upstream #17646: the peg's front round (2) ends at a tangent end
     /// (`generic-blend.md` §3.1): the front face runs tangent into the end cylinder across the
     /// seam T at x = 40. The rails check passes the front-face rail's crossing of T at
     /// (40, 0, 8), in span, heading out past the edge's end (40, 0, 10). The End builds its

@@ -5,11 +5,11 @@
 | Status | Draft, open for comment |
 | Started | 2026-11-25 |
 | Apps | SolidCraft (the index and the shared client crate are app-agnostic, so other Craft apps can use them) |
-| Discussion | [#22331](https://github.com/tangency-labs/solidcraft/issues/22331) |
+| Discussion | #22331 |
 | Extends | [RFC 0002](0002-plugins.md) (plugins; this RFC is its phase 6, "curated, signed index") |
-| Related | [RFC 0015](0015-plugin-ui-workspaces.md) (plugin UI), [#20425](https://github.com/tangency-labs/solidcraft/pull/20425) (`min_host_version` and `optional_capabilities`), [#5586](https://github.com/tangency-labs/solidcraft/pull/5586) (install from a GitHub link), [#7558](https://github.com/tangency-labs/solidcraft/issues/7558) (extras and accessory packs: what users want), [RFC 0018 / #22338](https://github.com/tangency-labs/solidcraft/pull/22338) (Send to App; the same `solidcraft://` link handler) |
+| Related | [RFC 0015](0015-plugin-ui-workspaces.md) (plugin UI), #20425 (`min_host_version` and `optional_capabilities`), #5586 (install from a GitHub link), #7558 (extras and accessory packs: what users want), RFC 0018 / #22338 (Send to App; the same `solidcraft://` link handler) |
 
-The **Workshop** is a community site for sharing SolidCraft models and plugins at <https://workshop.solidcraft.io>: an image grid with 3D previews. People publish there. The site is the index the app reads, and the review and the trust tiers live there. The index and its signing are ours (`tangency-labs`). The app's Workshop browser is a client of the site, and so is the "Open in SolidCraft" button on every model and plugin page. Custom is the "not in the Workshop" banner for a repository the user adds by hand in the app.
+The **Workshop** is a community site for sharing SolidCraft models and plugins at <https://workshop.mechstudio.invalid>: an image grid with 3D previews. People publish there. The site is the index the app reads, and the review and the trust tiers live there. The index and its signing are ours (`tangency-labs`). The app's Workshop browser is a client of the site, and so is the "Open in SolidCraft" button on every model and plugin page. Custom is the "not in the Workshop" banner for a repository the user adds by hand in the app.
 
 People should be able to find a plugin, a part generator, a theme or a model on the Workshop, read who made it and what it may do, and open it in SolidCraft in a few clicks, without us shipping every one of them and without us pretending to have vetted code we have not. This RFC says how, with three trust badges (Official, Community and Unverified) and a Custom banner for user-added repositories, on top of the sandbox, permissions and approval screen RFC 0002 already built. The site comes first. The in-app side has no rush until the site exists, and the phases say so (section 14).
 
@@ -169,7 +169,7 @@ The repository behind the site (`tangency-labs/solidcraft-index`, name to confir
 - `developers.json`: trusted developers.
 - `delisted.json`: items hidden from browse and updates (section 9.1). Records are kept, never dropped, so a delisted item does not fall back to the per-repository update check.
 - `revoked.json`: revocations (section 9.1).
-- A build workflow that validates every file, fetches each item's releases, checks them (section 4.3), and writes one `index.json` plus a detached signature `index.json.sig`, published as a release asset and at `https://workshop.solidcraft.io/index.json` and `index.json.sig`.
+- A build workflow that validates every file, fetches each item's releases, checks them (section 4.3), and writes one `index.json` plus a detached signature `index.json.sig`, published as a release asset and at `https://workshop.mechstudio.invalid/index.json` and `index.json.sig`.
 
 SolidCraft downloads `index.json` and `index.json.sig`, verifies the signature with public keys built into the app (section 7), and reads the verified snapshot. A snapshot has an issue time, a sequence number that only increases, and an expiry. The app refuses an older sequence than it has already seen, so an old snapshot cannot be replayed to hide a revocation.
 
@@ -325,7 +325,7 @@ We remove content that breaks the site rules and restrict accounts that repeated
 
 The browser has no plugins folder, and RFC 0002 leaves plugin hosting in the web build to its phase 5. The Workshop follows it, in three steps:
 
-1. **Browse only.** The snapshot is a static file; the index build publishes it with permissive CORS headers at `workshop.solidcraft.io`, so the web build can read it, verify the signature (the verifier is plain Rust and builds for wasm) and show items. Install is replaced by "Open in the desktop app" and by a link to the item's repository.
+1. **Browse only.** The snapshot is a static file; the index build publishes it with permissive CORS headers at `workshop.mechstudio.invalid`, so the web build can read it, verify the signature (the verifier is plain Rust and builds for wasm) and show items. Install is replaced by "Open in the desktop app" and by a link to the item's repository.
 2. **Themes.** A theme is data, as later kinds will be. It can be stored in the browser's own storage and used. GitHub's release downloads do not allow cross-origin reads from a page, so themes for the web are mirrored by the index build onto the Workshop site, with their hashes in the signed snapshot. This is redistribution, which is why Community and Unverified themes must carry an open licence that allows it (section 12). Custom items cannot be installed on the web.
 3. **Plugins and generators** wait for the web plugin host (RFC 0002 phase 5) and use the same mirror and the same approvals.
 
@@ -385,12 +385,12 @@ Every model and plugin page on the Workshop has an **Open in SolidCraft** button
 **The badge.** The project hosts one badge image, original artwork with a row in ATTRIBUTION.md, as a static file. The author copies one line of Markdown into their README:
 
 ```markdown
-[![Open in SolidCraft](https://workshop.solidcraft.io/badge/install.svg)](https://workshop.solidcraft.io/install?repo=owner/repo&kind=plugin)
+[![Open in SolidCraft](https://workshop.mechstudio.invalid/badge/install.svg)](https://workshop.mechstudio.invalid/install?repo=owner/repo&kind=plugin)
 ```
 
-The proposed home is `https://workshop.solidcraft.io`, which also hosts the browsable listing and the signed index snapshot. Who owns and runs it is a maintainer question (section 15). An item may use `id=` in place of `repo=`. An author who prefers the other wording may use the alt text "Open in SolidCraft Workshop".
+The proposed home is `https://workshop.mechstudio.invalid`, which also hosts the browsable listing and the signed index snapshot. Who owns and runs it is a maintainer question (section 15). An item may use `id=` in place of `repo=`. An author who prefers the other wording may use the alt text "Open in SolidCraft Workshop".
 
-**The redirect page.** `https://workshop.solidcraft.io/install` is one static page.
+**The redirect page.** `https://workshop.mechstudio.invalid/install` is one static page.
 - It has no tracking, no login, no cookies, no storage, no third-party script, font or image, and no server code: the parameters are read in the visitor's browser and never sent anywhere. It is served with `Referrer-Policy: no-referrer` and a content security policy that allows only itself. The badge image is fetched from the same host, and we do not count its requests.
 - It validates the parameters with the grammar below. An invalid link shows a plain message naming the problem and does nothing else.
 - For a valid link it shows what will be opened (the repository or id, the kind, the version if given) and three things: **Open in SolidCraft** (a button, never an automatic redirect, that opens the `solidcraft://` link below), **Open in the web app** (section 11: today only themes can be installed there; for a plugin or generator the web app shows the item's details and says it needs the desktop app), and **Get SolidCraft** (the download page). If SolidCraft is not installed the page offers the web app or the download, as in the next point.
@@ -446,7 +446,7 @@ The site comes first. The in-app Workshop is a client of it, and there is no rus
 | Phase | Delivers |
 |---|---|
 | 0 | The shared crate `craft-workshop`: index and listing types and schema, signature verification, snapshot rules (sequence, expiry), the compatibility chooser, tests with fixed snapshots, and `solidcraft-cli workshop check <dir>` for authors. The index repository, empty. |
-| 1 | **The site, `workshop.solidcraft.io`:** browsable pages for plugins, generators, themes and models, author profiles, likes, comments and makes on model and plugin pages, featured, trending and new lists, categories, moderation (section 9.2), GitHub sign-in for publishing and community actions, the publish flow and its automated checks (section 4.3), the signed index and its signing process (key held offline), the review queue and the tiers, reports, delisting and revocation, and the badge and install pages (section 13.1). Browsing needs no account or cookies and has no tracking. |
+| 1 | **The site, `workshop.mechstudio.invalid`:** browsable pages for plugins, generators, themes and models, author profiles, likes, comments and makes on model and plugin pages, featured, trending and new lists, categories, moderation (section 9.2), GitHub sign-in for publishing and community actions, the publish flow and its automated checks (section 4.3), the signed index and its signing process (key held offline), the review queue and the tiers, reports, delisting and revocation, and the badge and install pages (section 13.1). Browsing needs no account or cookies and has no tracking. |
 | 2 | **The handler and the in-app Workshop on desktop:** the shared `solidcraft://` handler with RFC 0018, the "Open in SolidCraft" flow, the Workshop rail entry and browse, item and installed pages, install with tier headers and the second step for high-risk grants, index-based update checks, revocation applied at start and daily, `workshop.*` commands. Themes first, then plugins. |
 | 3 | Models in the app: open a model from the site, "Get more in the Workshop" under Samples. |
 | 4 | Part generators: the `generators` declaration, `generator.find`, the insert-by-code form, design records and fallbacks. Index checks for `sources`. |
@@ -460,7 +460,7 @@ Each phase is one topic and one PR or one group of PRs, per the project's rules.
 Two questions are for the maintainers:
 
 1. **Who reviews Community items, and who holds the offline signing key?** Community needs a named, small review team, a written checklist and a key policy.
-2. **What is the index repository called, and where does the site's code live?** The site is `https://workshop.solidcraft.io` and the index and its signing are owned by `tangency-labs`; `tangency-labs/solidcraft-index` is a placeholder name.
+2. **What is the index repository called, and where does the site's code live?** The site is `https://workshop.mechstudio.invalid` and the index and its signing are owned by `tangency-labs`; `tangency-labs/solidcraft-index` is a placeholder name.
 
 **Defaults this RFC takes.** The maintainers can override any of these in the pull request.
 

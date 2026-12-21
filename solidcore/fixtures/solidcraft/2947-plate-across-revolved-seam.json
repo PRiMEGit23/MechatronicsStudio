@@ -1,7 +1,7 @@
 {
- "issue": "https://github.com/tangency-labs/solidcraft/issues/2947",
- "pr": "https://github.com/tangency-labs/solidcraft/pull/2948",
- "test": "crates/kernel/src/intersection_curve_tests.rs: a_plate_across_revolved_faces_holding_their_surfaces_seam_divides_them (draft PR, kernel-paused under tangency-labs/solidcraft#3992)",
+ "issue": "upstream #2947",
+ "pr": "upstream PR #2948",
+ "test": "crates/kernel/src/intersection_curve_tests.rs: a_plate_across_revolved_faces_holding_their_surfaces_seam_divides_them (draft PR, kernel-paused under upstream #3992)",
  "summary": "A plate cut across a small imported part gave up with 'loop not inside any face piece'. The part had a revolved face spanning most of a turn whose surface's seam (where its angle wraps from 2 pi to 0) lay inside the face. SolidCraft's earlier kernel followed each loop's boundary point by point in the surface's parameters and gave each angle within [0, 2 pi), so where a boundary crossed the seam its parameter polygon jumped by a period: the pieces' loops came out with the wrong area and sign, and the boolean refused. Geometry is the PR test's: a ring of rectangular section, radii 5 and 6 mm and 4 mm high, revolved 300 degrees about Z, intersected with the plate x, y -10..10, z 1..2. The PR's test re-parameterised each revolved surface so that its seam fell inside the face; SM_API builds the revolve's own surfaces, so here the ring is turned -50 degrees about Z, which puts angle 0 inside each revolved face, and a full turn is added, whose faces hold their seam by construction. Volumes are closed forms (a sector of an annulus times its height); only lumps and volume are expected. The tolerance is 0.01 mm^3, as in the other boolean cases.",
  "cases": [
   {

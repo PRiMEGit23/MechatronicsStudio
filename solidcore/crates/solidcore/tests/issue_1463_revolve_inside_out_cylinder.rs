@@ -7,7 +7,7 @@
 //!   reversed and its STEP evaluation is mirrored in height. `Cone::is_nurb_surface_cylinder`
 //!   builds the frame as `is_nurb_surface_cone` does.
 //! - With the analytic profile faces (WR-448, the only path since
-//!   tangency-labs/solidcraft#14425), the revolve made an inside-out cylinder (or cone)
+//!   upstream #14425), the revolve made an inside-out cylinder (or cone)
 //!   for a profile line running against the axis. Fork commit tangency-labs/smlib
 //!   9853e54, which the analytic path ports, builds them from the low end
 //!   upwards, never inside out.

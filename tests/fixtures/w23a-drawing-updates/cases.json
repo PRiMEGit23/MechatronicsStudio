@@ -14,7 +14,7 @@
         "verify_views_dimensions_references_and_positions"
       ],
     "runtime_status": "NOT_RUN",
-    "source": "https://github.com/tangency-labs/solidcraft/pull/8288#issuecomment-6599897742",
+    "source": "upstream PR #8288",
     "live_coediting": "future_only_not_current_acceptance"
   },
   "source_of_truth": "tests/oracle/W23a-workshop-acceptance.md",

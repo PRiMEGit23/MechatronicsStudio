@@ -5,9 +5,9 @@
 | Status | Draft, open for comment |
 | Started | 2026-11-25 |
 | Apps | SolidCraft (the search registry and the declaration matcher are app-agnostic, so other Craft apps can use them) |
-| Discussion | [#22427](https://github.com/tangency-labs/solidcraft/issues/22427) |
-| Extends | [RFC 0017](0017-workshop.md) (the Workshop: phase 3 of this RFC reads its index), proposed in [#22332](https://github.com/tangency-labs/solidcraft/pull/22332) and not yet on main, so its file is linked here until that PR merges |
-| Related | [#19042](https://github.com/tangency-labs/solidcraft/issues/19042) and [#19043](https://github.com/tangency-labs/solidcraft/issues/19043) (one search control for panels), [#9080](https://github.com/tangency-labs/solidcraft/issues/9080) (the "Search commands" box shows unrelated results) and [#7054](https://github.com/tangency-labs/solidcraft/issues/7054) (command palette), [#18041](https://github.com/tangency-labs/solidcraft/issues/18041) and [#18609](https://github.com/tangency-labs/solidcraft/issues/18609) (pin plugin commands), [#20425](https://github.com/tangency-labs/solidcraft/pull/20425) (importer manifest fields), [#22207](https://github.com/tangency-labs/solidcraft/issues/22207) (preferences search) |
+| Discussion | #22427 |
+| Extends | [RFC 0017](0017-workshop.md) (the Workshop: phase 3 of this RFC reads its index), proposed in #22332 and not yet on main, so its file is linked here until that PR merges |
+| Related | #19042 and #19043 (one search control for panels), #9080 (the "Search commands" box shows unrelated results) and #7054 (command palette), #18041 and #18609 (pin plugin commands), #20425 (importer manifest fields), #22207 (preferences search) |
 
 ## 1. Summary
 
@@ -51,7 +51,7 @@ struct SearchSource {
 ```
 
 - The host asks only the sources that serve the asking surface. The existing panel searches
-  ([#19043](https://github.com/tangency-labs/solidcraft/issues/19043)'s shared control) become surfaces of the same registry, so they all match the same way.
+  (#19043's shared control) become surfaces of the same registry, so they all match the same way.
 - **Built-in sources (phase 1):** commands; settings (a settings registry has to be BUILT first: today a
   setting is only found by being drawn, `settings_search.rs`; phase 1 builds the registry so a new setting
   is findable the moment it exists, with a lint that keeps any hand-written list and the registry in step); help and docs titles; samples; the open design (features, bodies,
@@ -105,7 +105,7 @@ Rules (enforced by the manifest validator at publish and at load):
 - Every positive example's captured values must pass the generator's own parameter validator at publish
   (sizes, ranges, choices), so a pattern can't claim a code its generator would refuse.
 - Keywords that merely repeat a generator's own parameter choices are rejected (the host derives those).
-- These fields go in the manifest under the new `extensions`/declared-fields mechanism from [#20425](https://github.com/tangency-labs/solidcraft/pull/20425), so
+- These fields go in the manifest under the new `extensions`/declared-fields mechanism from #20425, so
   older hosts ignore them instead of refusing the plugin.
 
 ### 3.3 Ranking
@@ -180,7 +180,7 @@ Rows for generators and Workshop items show the item's provenance badge: **Check
    runner; installed generators answer codes in the parts browser and global search.
 3. **Workshop items**: the signed match-table snapshot, Install-to-use rows, conflict checks at index build.
 
-Phase 1 replaces the five matchers (it covers what [#9080](https://github.com/tangency-labs/solidcraft/issues/9080) and [#22207](https://github.com/tangency-labs/solidcraft/issues/22207) ask; #22207 is claimed by its contributor, whose work comes first and which this RFC would build on); the old ones are removed, not kept alongside.
+Phase 1 replaces the five matchers (it covers what #9080 and #22207 ask; #22207 is claimed by its contributor, whose work comes first and which this RFC would build on); the old ones are removed, not kept alongside.
 Phase 2 dogfoods the format on SolidCraft's own Standard parts before any third party uses it.
 
 Consequence tests written into the work (each proven red first):

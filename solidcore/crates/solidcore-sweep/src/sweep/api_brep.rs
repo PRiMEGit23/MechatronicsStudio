@@ -78,11 +78,11 @@
 //!   signature and does no extra work; the fork's `bProfileAtPathStart` is
 //!   [`SweepOptions::profile_at_path_start`] (WR-522), off by default.
 //! - Cancellation: a sweep under a fired cancel token (#2136, #2372) returns `Cancelled`, not `Ok`.
-//! - **A pipe past a bend's centre (WR-774, tangency-labs/solidcraft#13766).**
+//! - **A pipe past a bend's centre (WR-774, upstream #13766).**
 //!   [`create_pipe_sweep`] refuses, as `InvalidInput`, a radius that reaches the centre of a
 //!   bend in its path. Upstream checks only that the radius is above zero, and builds that
 //!   pipe with its wall folded through itself.
-//! - **A face swept into its own body (tangency-labs/solidcraft#21673).**
+//! - **A face swept into its own body (upstream #21673).**
 //!   [`non_manifold_sweep`] sweeps into the B-rep's infinite region, so it refuses, as
 //!   [`SweepFailure::FaceSweptIntoBody`] (`brep` unchanged), a selected planar face of a
 //!   solid that the translation carries against its outward normal, into the body.

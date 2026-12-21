@@ -1102,7 +1102,7 @@ fn merge_boolean_with_driver(
     method: MergeMethod,
     driver: crate::boolean::merge::p3::DependencyMerge,
 ) -> Result<(BooleanOutcome, Vec<EdgeId>)> {
-    // (not upstream, tangency-labs/solidcraft#26422) the trims the boolean rebuilds on loose
+    // (not upstream, upstream #26422) the trims the boolean rebuilds on loose
     // edges are fitted tightly where a loose fit would raise the edge again
     // (`Caches::refit_loose_trims`)
     k.with_loose_trim_refit(|k| {

@@ -23,7 +23,7 @@ with sc.session() as d:
     print(d.changes())  # + Plate: vol 18596.8142  bbox [0, 0, 0]..[60, 40, 8]  faces 12
 ```
 
-It runs SolidCraft's CLI: an installed SolidCraft app (`SolidCraft --cli`) or `solidcraft-cli` on `PATH`, the same minor version or newer; without one it downloads its own version's CLI once. `sc.find("fillet")` lists command ids with their parameters. More: [docs/python-api.md](https://github.com/tangency-labs/solidcraft/blob/main/docs/python-api.md).
+It runs SolidCraft's CLI: an installed SolidCraft app (`SolidCraft --cli`) or `solidcraft-cli` on `PATH`, the same minor version or newer; without one it downloads its own version's CLI once. `sc.find("fillet")` lists command ids with their parameters. More: docs/python-api.md.
 
 ## Before the first call
 1. In SolidCraft's own chat or any MCP client, call `skill_reference {"skill":"solidcraft-modeling"}`. From a shell with no MCP session, run `solidcraft-cli skill solidcraft-modeling reference.md` and read its "Command scripts" section. Elsewhere, read `reference.md`.

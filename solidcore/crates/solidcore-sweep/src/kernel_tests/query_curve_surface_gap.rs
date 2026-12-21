@@ -12,7 +12,7 @@ use crate::query::curve_surface_gap::structured_trim_image_gap_bound;
 use crate::query::curve_surface_gap::trim_image_gap_bound_within;
 use crate::surface::surface::Surface;
 
-/// tangency-labs/solidcraft#23213: the walls of a capped extrusion of a 6 x 4 section whose
+/// upstream #23213: the walls of a capped extrusion of a 6 x 4 section whose
 /// two short sides are arcs (planes and partial cylinders, as SolidCraft runs it with every
 /// fix on). Every edge of every wall and cap is bounded against each of its faces without
 /// the bisection: an arc or a ruling on a cylinder in closed form

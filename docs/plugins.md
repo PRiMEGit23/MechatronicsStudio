@@ -1109,8 +1109,8 @@ a typed `exhausted` error, and the entry does not run. Programmatic calls never 
 A field can take geometry picked in the viewport, with the same pick control as Extrude's
 Profiles and Chamfer's Edges. Mark an array property with `x-solidcraft-selection`; the property's
 key is the argument the plugin receives. The design follows the
-[native selection proposal](https://github.com/tangency-labs/solidcraft/pull/16281)
-([#16274](https://github.com/tangency-labs/solidcraft/issues/16274)).
+native selection proposal (upstream PR #16281)
+(#16274).
 
 ```json
 "edges": {"type": "array", "title": "Edges", "description": "The rims to seat", "minItems": 1,

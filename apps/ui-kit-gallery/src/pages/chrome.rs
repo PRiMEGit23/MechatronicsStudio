@@ -56,7 +56,7 @@ for action in out.actions { /* BarAction::Home, File { rect }, Button { id }, â€
             search: false,
             search_shortcut: None,
             assistant: false,
-            version: Some(app_bar::Version { text: "v0.40", url: "https://docs.solidcraft.io/" }),
+            version: Some(app_bar::Version { text: "v0.40", url: "https://docs.mechstudio.invalid/" }),
             handles: app_bar::Handles {
                 home: &["gallery:bar:home"],
                 home_rect: &["gallery:bar:home"],

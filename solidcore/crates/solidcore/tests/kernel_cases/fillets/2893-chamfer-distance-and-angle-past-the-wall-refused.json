@@ -93,7 +93,7 @@
     "refusal": "angle",
     "source": "analytic",
     "sources": [
-      "tangency-labs/solidcraft#2893"
+      "upstream #2893"
     ],
     "what": "the top rim of a cylinder r10 x 20 chamfered 2 across the top at 90.573 deg from it: refused"
   },
@@ -114,7 +114,7 @@
     "status": "fail"
   },
   "sources": [
-    "tangency-labs/solidcraft#2893"
+    "upstream #2893"
   ],
   "traced_ops": [
     "extrude",

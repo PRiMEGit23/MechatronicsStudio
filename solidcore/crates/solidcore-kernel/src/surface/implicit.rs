@@ -488,7 +488,7 @@ pub fn distance_bound(form: &BSplineSurface, a: &Implicit, delta: [f64; 2]) -> R
     Ok(bound.is_finite().then_some(bound))
 }
 
-/// Not upstream (tangency-labs/solidcraft#18166): a certified bound on how far every point
+/// Not upstream (upstream #18166): a certified bound on how far every point
 /// of the surface `form` lies from the plane or cone (a cylinder included) `a`, whether or
 /// not it lies on it; `None` for a sphere or torus, a weight that is not positive, a cone
 /// patch reaching the band about the apex where the bound does not hold, or a bound that is

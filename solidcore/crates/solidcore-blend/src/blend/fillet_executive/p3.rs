@@ -2187,7 +2187,7 @@ pub trait BrepCreationAccess<O: ClassObject + SolutionObject + Ord>:
         Ok(None)
     }
 
-    /// Not the fork's (tangency-labs/solidcraft#3462):
+    /// Not the fork's (upstream #3462):
     /// `session::fit_size::end_short_of_its_face` on `corner` (`executive`'s): at an End left
     /// to the global merge, the size past which its rail stops short of its face, where the end
     /// face runs on smoothly into a face rising over the rail's line; with the blended edge.
@@ -3936,7 +3936,7 @@ impl<O: ClassObject + SolutionObject + Ord> FilletExecutive<O> {
         Ok(None)
     }
 
-    /// Not the fork's (tangency-labs/solidcraft#3462): with the global merge to cut an End,
+    /// Not the fork's (upstream #3462): with the global merge to cut an End,
     /// an End whose rail stops short of its face
     /// ([`BrepCreationAccess::creation_end_short_of_its_face`]) leaves that face uncut, and the
     /// merge's trim leaks. An end across the end face and the face it runs on into is not built

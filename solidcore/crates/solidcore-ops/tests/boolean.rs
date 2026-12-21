@@ -267,7 +267,7 @@ fn wedges_of_a_grooved_ring_unite_and_wedges_apart_pair_no_faces() {
 }
 
 /// A plate 42 x 42 x 5 at `x0` along x with a pocket 2 deep cut into its top: a 41 x 41 square
-/// with corners rounded to 4, 0.5 in from each side (tangency-labs/solidcraft#22034). Its
+/// with corners rounded to 4, 0.5 in from each side (upstream #22034). Its
 /// volume is 42² · 5 − 2 (41² − (4 − π) 4²) = 5586 − 32π.
 fn pocketed_plate(x0: f64) -> Body {
     let v = |x: f64, y: f64| Vec2::new(x0 + x, y);
@@ -300,7 +300,7 @@ fn pocketed_plate(x0: f64) -> Body {
     boolean(plate, tool, BooleanOp::Subtract).unwrap().unwrap()
 }
 
-/// tangency-labs/solidcraft#22034: a join of copies of a pocketed plate side by side. Each union
+/// upstream #22034: a join of copies of a pocketed plate side by side. Each union
 /// carries the trims of the faces it copies from the other operand, and proves each carried
 /// trim within its edge's tolerance at equal parameters first (`copy_uv_trim_curves_of_other_face`).
 /// Every such trim is an exact copy with its edge's own structure: an arc of the pocket's
@@ -472,7 +472,7 @@ fn a_join_of_pocketed_plates_proves_its_carried_trims_without_bisecting_them() {
     assert!(near(volume(&u), 4.0 * one), "{}", volume(&u));
 }
 
-/// tangency-labs/solidcraft#22273: a slat, a box 9 x 200 x 3 joined with a cylinder of radius 2
+/// upstream #22273: a slat, a box 9 x 200 x 3 joined with a cylinder of radius 2
 /// and length 200 lying along the middle of its top face, its axis in that face, as the issue's
 /// `slat.json` makes it (the cylinder an extruded circle whose seam is 0.6131 rad round from
 /// `-x`, above the top). The union carries the cylinder's trims of its end circles, which it
@@ -984,7 +984,7 @@ fn two_large_cylinders_touching_along_a_line_union() {
     }
 }
 
-/// tangency-labs/solidcraft#27195: two cylinders of radius 5 and length 20, 7 apart, the second
+/// upstream #27195: two cylinders of radius 5 and length 20, 7 apart, the second
 /// turned by `t` about its base's y line, far from the origin and at it. At (1e5, 0, 0) with
 /// t = 1e-10 and at (3e4, 0, 3e4) with t = 1.5e-12 the walls' two crossing lines were dropped:
 /// the parallel-wall branch checked each line's point, turned onto the other cylinder's
@@ -1030,7 +1030,7 @@ fn two_far_nearly_parallel_cylinders_cut_each_other() {
     }
 }
 
-/// tangency-labs/solidcraft#27201: two cylinders of radius 0.05 and about 0.05, 0.3 long,
+/// upstream #27201: two cylinders of radius 0.05 and about 0.05, 0.3 long,
 /// crossing at right angles through the origin, built as SolidCraft builds a cylinder (an
 /// extruded circle with its seam at 0.6131 rad, `rod`). With radii that close, the curve where
 /// the walls meet crosses the first cylinder's seam and the second's 8.1e-6 apart. A part this
@@ -1094,7 +1094,7 @@ fn two_small_crossing_cylinders_with_close_seams_close_their_loop() {
     }
 }
 
-/// tangency-labs/solidcraft#18235: two equal cylinders of radius 5 along z from −30 to 30, at
+/// upstream #18235: two equal cylinders of radius 5 along z from −30 to 30, at
 /// x = 26 and x = 36 − ε, so that they overlap by ε, united, with the seam where solidcore puts
 /// a cylinder's (on the touching line) and where SolidCraft does (`rod`). Up to the contact
 /// tolerance (1e-5), at it too, the walls touch along one line and the coplanar caps' rims at
@@ -1140,7 +1140,7 @@ fn two_cylinders_overlapping_by_up_to_the_tolerance_unite_as_touching() {
 
 /// Two equal holes of radius 0.9 crossing at right angles in a 25 x 20.9 x 4.5 block, one
 /// along z, the other along y with its axis `d` off the first's along x
-/// (tangency-labs/solidcraft#18475). At d = 0 the walls cross in two ellipses; for nonzero d
+/// (upstream #18475). At d = 0 the walls cross in two ellipses; for nonzero d
 /// they cross in one loop. For negative `d`, its crossings of the y cylinder's +x seam are
 /// 2√(2 · 0.9 |d| − d²) apart, and the seam cuts the loop into two arcs with the same two
 /// ends whose midpoints are 2√(2 · 0.9 |d| − d²) apart on the first hole's far side. The second
@@ -1226,7 +1226,7 @@ fn drill(x: f64, z: f64, depth: f64) -> Body {
 /// Two parallel holes of radius 2.5 whose axes are 5 − ε apart, a hair less than tangent: their
 /// walls cross in two lines 2√(2.5 ε) apart and lie within ε of each other between them, and
 /// so do their rims on a face square to the axes. The sketch solver of
-/// tangency-labs/solidcraft#15429 left two drill centres 2.3e-9 closer than their diameter, the
+/// upstream #15429 left two drill centres 2.3e-9 closer than their diameter, the
 /// upper one with its wall on the plate's top face, and the second cut failed in the merge;
 /// through holes, and the two cylinders' union, failed as not a solid from ε = 1e-9. The walls
 /// and the rims touch within the contact tolerance, as for holes a hair apart (ε = −1e-9):
@@ -1931,7 +1931,7 @@ fn a_dome_1e_8_off_its_circle_joins_to_its_mirror() {
 }
 
 /// Cancel stops the full check of a long coil cut (solidcore#3247): a 20-turn square coil cut
-/// from a cylinder, the case of tangency-labs/solidcraft#3962, whose check takes seconds (most
+/// from a cylinder, the case of upstream #3962, whose check takes seconds (most
 /// of the cut's time, in the edges' curve analyses). Measured in the token's polls, not in
 /// time: a counting token (`CancelToken::after_polls`) first counts the polls of the whole
 /// check, `whole`; a token cancelled from a quarter of them then stops the check of the same
@@ -1991,7 +1991,7 @@ fn the_check_of_a_long_coil_cut_stops_on_cancel() {
     assert_eq!(token.polls(), Some(n + 1));
 }
 
-/// tangency-labs/solidcraft#22578: a rod along x (0 to 72, radius 4, chamfered ends, relief
+/// upstream #22578: a rod along x (0 to 72, radius 4, chamfered ends, relief
 /// grooves of radius 3.25 at x 25 to 25.5 and 46.5 to 47) and a thread cut of pitch 1.25 and
 /// 21.25 turns from x = -1.25 along +x, a 60 degree V with a rounded root, its top on the rod's
 /// radius, so the coil's outer wall is a cylinder on the rod's own. The cut was refused by the
@@ -4635,7 +4635,7 @@ fn reversed(l: Loop2) -> Loop2 {
     }
 }
 
-/// The two bodies of tangency-labs/solidcraft#11749. A half pipe along x from -40 to 40: the
+/// The two bodies of upstream #11749. A half pipe along x from -40 to 40: the
 /// region 23 ≤ r ≤ 25, z ≥ 0 of the YZ plane, closed by two half discs below z = 0 whose centres
 /// sit at (±24, -0.005) (the sketch's numbers), so their radius is 1.0000125 and they bulge
 /// 1.25e-5 past y = ±25. And a ring from z = -h to h: an 84 × 54 rectangle less a rounded
@@ -4696,7 +4696,7 @@ fn half_pipe_and_ring(h: f64) -> (Body, Body) {
 }
 
 /// A symmetric cut through the half pipe gives the same body for every length past the pipe
-/// (tangency-labs/solidcraft#11749). At each corner (±16, ±25, 0) the ring's corner cylinder
+/// (upstream #11749). At each corner (±16, ±25, 0) the ring's corner cylinder
 /// only touches a cap: along x the cap is straight and the corner cylinder curves away from it.
 /// A longer ring once read one of those touches as a 5e-4 crossing curve, which split the
 /// pipe's edge there and kept that corner of the pipe whole (+575.19 mm³ and one face less per
@@ -5257,7 +5257,7 @@ fn a_boss_overhanging_a_half_torus_flat_face_by_a_tolerance_at_its_seam_joins() 
     }
 }
 
-/// tangency-labs/solidcraft#18235: a half torus of radii 30 and 8 (cut flat at z = 0), and
+/// upstream #18235: a half torus of radii 30 and 8 (cut flat at z = 0), and
 /// two pins of radius 0.95 and height 1.9 joined in turn under its flat face at x = 36.4,
 /// their axes 1.9 − ε apart so that they overlap by ε, all through their records as SolidCraft
 /// hands them on. At ε = 1e-5, exactly the contact tolerance, the second join failed the check
@@ -5292,7 +5292,7 @@ fn two_pins_overlapping_by_the_tolerance_join_under_a_half_torus() {
 }
 
 /// The band past `two_cylinders_overlapping_by_up_to_the_tolerance_unite_as_touching`
-/// (tangency-labs/solidcraft#18235): the same two cylinders (radius 5, z −30..30, at x = 26
+/// (upstream #18235): the same two cylinders (radius 5, z −30..30, at x = 26
 /// and x = 36 − ε), with SolidCraft's seam (`rod`, through records), overlapping past
 /// touching by ε more than the contact tolerance (1e-5) and up to the intersection tolerance
 /// (2e-5). The walls cross in two lines √(20ε − ε²) apart, and between them each lies within ε
@@ -5340,7 +5340,7 @@ fn two_cylinders_overlapping_a_hair_past_the_contact_tolerance_join_as_one_solid
     }
 }
 
-/// The half-torus pair of tangency-labs/solidcraft#18235 (the 0.46.1 regression) in the band
+/// The half-torus pair of upstream #18235 (the 0.46.1 regression) in the band
 /// past `two_pins_overlapping_by_the_tolerance_join_under_a_half_torus`: two pins of radius 0.95
 /// and height 1.9 under the flat face of a half torus (radii 30 and 8) at x = 36.4, their axes
 /// 1.9 − ε apart, overlapping past touching by ε, joined one after the other, in either order.
@@ -5879,7 +5879,7 @@ fn polyhedron(
     }
 }
 
-/// tangency-labs/solidcraft#4102: a part whose corner is one vertex with a tolerance wider than
+/// upstream #4102: a part whose corner is one vertex with a tolerance wider than
 /// the body's (an imported corner off its edges' ends, its gap covered, as Repair leaves one),
 /// cut against the same part built with an edge shorter than that tolerance at the corner. The
 /// tolerance says the corner's exact point lies anywhere in its ball, and the short edge lies
@@ -8469,7 +8469,7 @@ fn notch_in_a_torus_s_equator(ring: f64, tube: f64, r: f64) -> f64 {
     v * PI / f64::from(n)
 }
 
-/// tangency-labs/solidcraft#19261: a whole torus of radii 1.8 and 0.6 as SolidCraft revolves
+/// upstream #19261: a whole torus of radii 1.8 and 0.6 as SolidCraft revolves
 /// it (about −z, from the profile circle's outer point: the seam meridian in the xz plane on
 /// +x, the other seam the outer equator), and a round notch of radius 0.07 cut 0.3 deep under
 /// the equator's plane, its axis through the outer equator at the arc length 0.07 + `d` from
@@ -9554,7 +9554,7 @@ fn a_cut_tangent_to_a_flat_at_a_point_of_its_spline_outline_makes_one_vertex_the
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
-/// tangency-labs/solidcraft#27975: a blind cylinder cut whose flat end face lands at
+/// upstream #27975: a blind cylinder cut whose flat end face lands at
 /// `y = -8.0`, grazing a cavity's cylindrical arc face (`y_min ≈ -8.0000027`, within the
 /// 1e-5 contact tolerance) must split the cavity face cleanly and return a valid solid
 /// whose volume sits monotonically between `height = 28.99` and `height = 29.01`.
@@ -9901,7 +9901,7 @@ fn pipe_reference(n: [f64; 3]) -> [f64; 3] {
     unit([0, 1, 2].map(|i| cand[i] - n[i] * along))
 }
 
-/// tangency-labs/solidcraft#14418: a tube of radius 3 swept from the origin along a path drawn
+/// upstream #14418: a tube of radius 3 swept from the origin along a path drawn
 /// on the plane of unit directions `e1` (x) and `e2` (y): `line` straight on along `e1` (none
 /// for 0), then a quarter turn of radius 20 towards `e2`, the profile circle's angle 0 along
 /// `reference` (square to `e1`). Pipe and Sweep make the same body with the circle started
@@ -9938,7 +9938,7 @@ fn tube_14418(e1: [f64; 3], e2: [f64; 3], line: f64, reference: [f64; 3]) -> Bod
         .0
 }
 
-/// The path planes of tangency-labs/solidcraft#14418: XY and the issue's XZ (x along x, y
+/// The path planes of upstream #14418: XY and the issue's XZ (x along x, y
 /// along z), both exact, then XY turned about x by 10, 35 and 60 degrees and turned 50 degrees
 /// about (1, 1, 1).
 fn planes_14418() -> Vec<(&'static str, [f64; 3], [f64; 3])> {
@@ -9996,7 +9996,7 @@ fn same_body_booleans(what: &str, make: impl Fn(bool) -> Body, counts: [usize; 3
     }
 }
 
-/// tangency-labs/solidcraft#14418: a pipe of diameter 6 and a sweep of a circle of radius 3
+/// upstream #14418: a pipe of diameter 6 and a sweep of a circle of radius 3
 /// along one quarter turn of radius 20 are one body, pi 3^2 (20 pi / 2) = 90 pi^2 =
 /// 888.2644 mm^3 of three faces (two caps, a torus), three edges and two vertices, but Pipe
 /// starts its circle along z x (the path's start direction) and the sweep along its sketch's x
@@ -10032,7 +10032,7 @@ fn a_pipe_and_a_sweep_of_one_arc_off_the_xy_plane_intersect_and_unite_to_the_bod
     );
 }
 
-/// tangency-labs/solidcraft#14418, its cause on its own: on one tilted plane (35 degrees about
+/// upstream #14418, its cause on its own: on one tilted plane (35 degrees about
 /// x), a pipe's circle starts along [`pipe_reference`], and a sweep's circle of the same tube
 /// starts 0, 37, 90, 180 or 270 degrees on from it about the path's start direction. Every
 /// pair is one body (90 pi^2 mm^3, three faces, three edges, two vertices): the intersection
@@ -10061,7 +10061,7 @@ fn a_sweep_whose_circle_starts_at_any_angle_intersects_and_unites_with_a_pipe_to
     }
 }
 
-/// tangency-labs/solidcraft#14418's controls: two pipes, or two sweeps, of one arc start their
+/// upstream #14418's controls: two pipes, or two sweeps, of one arc start their
 /// circles at one angle and were the body itself on every plane before the fix; they still
 /// are (same closed form as above).
 #[test]
@@ -10080,7 +10080,7 @@ fn two_pipes_or_two_sweeps_of_one_arc_intersect_and_unite_to_the_body_itself() {
     }
 }
 
-/// tangency-labs/solidcraft#27976: a Ø18 cylinder cut ending at `x = -8.0` slices
+/// upstream #27976: a Ø18 cylinder cut ending at `x = -8.0` slices
 /// 0.002 mm past the `+X` crest (`x = -7.998`) of an inner R7 cylindrical arc. For the
 /// default `solid.cylinder` seam (`ref = [0, -1, 0], start = 0.6131`), the lower rim leaf
 /// midpoint lands on the stationary penetration extremum between the two 0.439 mm-spaced
@@ -10214,7 +10214,7 @@ fn cylinder_cut_ending_slightly_inside_inner_arc_closes_loop() {
     }
 }
 
-/// tangency-labs/solidcraft#14418 along a path of a line and an arc: 10 straight on, then the
+/// upstream #14418 along a path of a line and an arc: 10 straight on, then the
 /// quarter turn of radius 20. A pipe and a sweep of it are one body, pi 3^2 (10 + 10 pi) =
 /// 90 pi + 90 pi^2 mm^3, of four faces (two caps, the cylinder and the torus), five edges (the
 /// three circles, the cylinder's and the torus's seams) and three vertices (one on each

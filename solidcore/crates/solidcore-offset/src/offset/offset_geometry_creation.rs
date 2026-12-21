@@ -2436,7 +2436,7 @@ fn drop_index<T>(list: &mut Vec<T>, index: usize) {
     });
 }
 
-/// Not upstream (tangency-labs/solidcraft#16727): whether `old` on `old_ivl` lies on `new` on
+/// Not upstream (upstream #16727): whether `old` on `old_ivl` lies on `new` on
 /// `new_ivl`: its points a quarter, a half and three quarters of the way along its interval each
 /// drop onto `new` within `tol` (a global drop, so the two curves' parameterisations need not
 /// agree). Ends that agree prove nothing about the curve between them: a face turned about a hinge

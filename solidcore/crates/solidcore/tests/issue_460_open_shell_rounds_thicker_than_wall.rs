@@ -10,11 +10,11 @@
 //! the same core grown by 1. Open at the top, the cavity also takes the 24 x 14 x 2
 //! slab between the cavity's flat top (z = 8) and the removed top face (z = 10).
 //!
-//! tangency-labs/solidcraft#15108 is the same family at r5 on a 40 x 30 x 20 box: its open
+//! upstream #15108 is the same family at r5 on a 40 x 30 x 20 box: its open
 //! shell failed only with the box centred on `y = 0` (the ball extension's farthest-point
 //! angle, `surface::extend::ball`).
 //!
-//! tangency-labs/solidcraft#16983: a rib thinner than twice the wall, its top edges rounded
+//! upstream #16983: a rib thinner than twice the wall, its top edges rounded
 //! thinner than the wall, shelled open at the bottom. The offsets of the rib's two sides
 //! cross over each other, so the offset of the rib's top and of the end faces across the
 //! rib turn inside out; the shell was refused ("an edge of its offset closes to nothing").
@@ -138,7 +138,7 @@ fn issue_460_closed_shell_by_round_set() {
     }
 }
 
-/// tangency-labs/solidcraft#15108: a 40 x 30 x 20 box centred at `c`, all twelve edges
+/// upstream #15108: a 40 x 30 x 20 box centred at `c`, all twelve edges
 /// rounded r5 and shelled 2 inward with the top open, with the options SolidCraft's
 /// `smlib_shell` passes and SolidCraft's fix set: every opt-in fix. Returns the shell's
 /// volume.
@@ -478,7 +478,7 @@ fn turned(k: &mut Kernel, mut body: Brep, deg: f64, dx: f64) -> Brep {
     body
 }
 
-/// tangency-labs/solidcraft#22784: a 4.8 mm cube pad on a 60 x 40 x 25 block, turned about its
+/// upstream #22784: a 4.8 mm cube pad on a 60 x 40 x 25 block, turned about its
 /// own vertical axis and moved along x, shelled closed with a 3 mm wall (more than half the
 /// pad). The pad's opposite sides' offsets cross, so it stays solid at every angle and
 /// position, as it does unturned: the cavity is the block's alone, 54 x 34 x 19, and the shell
@@ -555,7 +555,7 @@ fn issue_22784_a_turned_wide_boss_keeps_its_cavity() {
     }
 }
 
-/// tangency-labs/solidcraft#22783: a pad on a 60 x 40 x 25 block shelled closed with a wall of
+/// upstream #22783: a pad on a 60 x 40 x 25 block shelled closed with a wall of
 /// exactly half the pad's width. The offsets of the pad's two opposite sides land on one plane,
 /// so what the pad would hold of the cavity is part of that plane, of zero volume: the pad stays
 /// solid, as it does at any thicker wall, and the cavity is the block's alone,

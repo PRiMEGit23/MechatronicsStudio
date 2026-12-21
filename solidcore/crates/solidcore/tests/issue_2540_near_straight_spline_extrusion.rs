@@ -174,7 +174,7 @@ fn near_straight_spline_extrudes_to_the_prism_its_profile_describes() {
     );
 }
 
-/// The span where SolidCraft's sketch of it lies (tangency-labs/solidcraft#11394): the same
+/// The span where SolidCraft's sketch of it lies (upstream #11394): the same
 /// four control points in the plane z = 0, the profile closed by three segments down to
 /// y = -5, extruded 10 along +Z.
 const Q: [[f64; 3]; 4] = [
@@ -191,7 +191,7 @@ const Q5: [f64; 3] = [-69.446366, -5.0, 0.0];
 /// `5581067920105950431 / 800000000000000000` mm², recomputed in exact rationals.
 const DERIVED_VOLUME_IN_Z0_MM3: f64 = 69.763_349_001_324_39;
 
-/// tangency-labs/solidcraft#11394: with arcs swept as cylinders
+/// upstream #11394: with arcs swept as cylinders
 /// (`linear_sweep_arc_is_cylinder`, which SolidCraft runs with) the sweep took this span for
 /// an arc and made its wall a cylinder of radius 216985.56, the circle through the span's
 /// points at 0, 0.45 and 0.9 of its parameter. The span is 4.7e-8 off that circle, inside

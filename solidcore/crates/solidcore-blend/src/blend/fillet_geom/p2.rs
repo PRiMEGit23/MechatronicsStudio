@@ -5094,7 +5094,7 @@ impl FilletBrep {
                     dropped.result_uv,
                     b.uv,
                 )?;
-                // Not the fork's (tangency-labs/solidcraft#21940): at a Join whose side seam ends
+                // Not the fork's (upstream #21940): at a Join whose side seam ends
                 // inside the band (`FilletCorner::seam_short_of_rails`, this foot's face: a
                 // sphere turned so that its seam runs from a closed rim's vertex into the face,
                 // ending at a pole short of the rails), the rails never cross the seam, and the

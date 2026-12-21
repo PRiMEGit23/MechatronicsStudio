@@ -1,6 +1,6 @@
 {
- "issue": "https://github.com/tangency-labs/solidcraft/issues/1648",
- "pr": "https://github.com/tangency-labs/solidcraft/pull/1850",
+ "issue": "upstream #1648",
+ "pr": "upstream PR #1850",
  "test": "crates/kernel/src/thin_face_tests.rs: sphere_touching_a_box_edge_unites_soundly",
  "summary": "The union of a sphere (centre (2.5, 15, 27.5), radius 12.5) and a 5 x 7.5 x 5 box at (0, 0, 17.5), from SolidCraft's boolean property tests, was not a sound solid ('1 face(s) don't mesh'). The sphere takes in the box's edge at y = 7.5, z = 22.5 and touches the edge below it, y = 7.5, z = 17.5, in one point, (2.5, 7.5, 17.5): on the box's face y = 7.5 the sphere's circle (centre (2.5, 27.5), radius 10) is tangent to that edge, so the part of the face outside the sphere is a strip 5 mm long, 0.318 mm tall at its ends and pinched to a point in the middle (0.526 mm^2). truck made no vertex at the touch, and its mesher, given that face's loop crossing itself by 2.8e-7 mm, left the face without triangles. Geometry is the PR test's, with the sphere 0.1 smaller (clear of the edge) and 0.1 larger (across it) as controls. Each volume is the sphere plus the box less O, the ball inside the box. With u = x - 2.5, the ball meets the box only where |u| <= 2.5, y <= 7.5 and 17.5 <= z <= 22.5 (the face y = 0 is out of its reach), so O is an integral over u of the area of a disc beyond two chords. It is integrated in closed form with int (R^2 - u^2)*asin(c/sqrt(R^2 - u^2)) du = (R^2*u - u^3/3)*asin(c/sqrt(R^2 - u^2)) - c*((p^2/6 - 2*R^2/3)*asin(u/p) - u*sqrt(p^2 - u^2)/6) - 2*R^3/3*atan(c*u/(R*sqrt(p^2 - u^2))), p^2 = R^2 - c^2. The tolerance is 0.01 mm^3, as in the other boolean cases.",
  "cases": [

@@ -712,8 +712,8 @@ analytic lines and 1,000 generated face segments, median time fell from **45.90 
 identity is compared. This measures certification only, not complete extrusion, file-open
 latency or Boolean operations; it does not establish an end-to-end loading speedup.
 Remaining cold geometry rebuild and import costs are tracked in
-[#255](https://github.com/bherbruck/solidcraft/issues/255); certification work is
-[#254](https://github.com/bherbruck/solidcraft/issues/254).
+#255; certification work is
+#254.
 
 ## Cold geometry rebuilds after 0.3.1
 

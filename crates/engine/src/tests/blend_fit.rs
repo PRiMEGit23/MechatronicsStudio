@@ -881,7 +881,7 @@ fn crease_round_too_large_for_a_narrow_round_reduces_to_fit() {
     assert!(ratio > 0.94 && ratio < 1.11, "{reduced} vs {at_039}");
 }
 
-/// [T-4812](https://tickets.solidcraft.io/t/4812): a block with its long top edges rounded, cut
+/// [T-4812](https://tickets.mechstudio.invalid/t/4812): a block with its long top edges rounded, cut
 /// through by a periodic spline that leaves a sliver ("Body1"), and the sliver's rim rounded 2 mm
 /// with Certify geometry off (the design as filed). The rim is one tangent chain of four edges:
 /// two straight ones on the flat top, whose rounds are built exactly (an arc in two rational
@@ -909,7 +909,7 @@ fn a_sliver_rim_rounded_with_certify_off_meshes_every_face() {
     });
 }
 
-/// [T-4812](https://tickets.solidcraft.io/t/4812) certified: the rim's round along the first
+/// [T-4812](https://tickets.mechstudio.invalid/t/4812) certified: the rim's round along the first
 /// round, where the sliver runs down to its lowest, was refused as cutting the part in pieces.
 /// At one of its 32 sections the plane solve had found a ball touching the faces' extensions
 /// about 32 mm from the edge (the band's own section there lies about 6 mm out, as at its
@@ -930,7 +930,7 @@ fn a_sliver_rim_certified_is_not_refused_as_cutting_the_part() {
     assert!(cuts.is_empty(), "{cuts:?}");
 }
 
-/// [T-4812](https://tickets.solidcraft.io/t/4812) with Certify geometry on: the rim's rounds along
+/// [T-4812](https://tickets.mechstudio.invalid/t/4812) with Certify geometry on: the rim's rounds along
 /// the r 10 round (Fillet3, Fillet4) are certified on the r 10 round's definition. That round's
 /// feet cross its spline wall's old end (u = 1, where the wall's tangent extension starts: `C^1`),
 /// and the rim's crossing station sits there; the definition's enclosure over a box across that

@@ -16,7 +16,7 @@
 //! 2/3 π (`r_out³` − `r_in³`), to the accuracy the volume integration is asked for (1e-6;
 //! the results come within 1.4e-6 relative).
 //!
-//! The last cases (tangency-labs/solidcraft#15282) thicken a sheet of two loft faces that are
+//! The last cases (upstream #15282) thicken a sheet of two loft faces that are
 //! tangent at the ends of their shared edge and creased between them; see the section's
 //! comment.
 #![allow(
@@ -223,7 +223,7 @@ fn stitched_hemisphere_quarters_thickened_out() {
 
 // ---- #15282: two loft faces tangent at the ends of their shared edge ------------------------
 //
-// The HoodCorner sheet of tangency-labs/solidcraft#15282 (its STEP's two rational patches,
+// The HoodCorner sheet of upstream #15282 (its STEP's two rational patches,
 // degree 1 by 2): face A is ruled between a conic at y = 30 and a line at y = 60, face B
 // between a conic at y = 30 and a quarter circle at y = 60, and they share the ruling from
 // (31.68, 30, 23.59) to (94, 60, 70). Their normals agree at both ends of that edge and

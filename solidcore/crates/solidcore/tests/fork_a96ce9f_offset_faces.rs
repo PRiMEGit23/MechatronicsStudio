@@ -3,17 +3,17 @@
 //! `offset::offset_faces::OffsetFacesExecutive`): the body is
 //! blend(move(unblend(body))). The cases are the fork's capi tests
 //! (`capi/tests/ops_kernel.cpp`):
-//! - tangency-labs/solidcraft#3468: a 60 x 40 x 10 plate with a boss r 10, 10 high, at
+//! - upstream #3468: a 60 x 40 x 10 plate with a boss r 10, 10 high, at
 //!   (30, 20), its foot rounded r 2, the wall moved out by 1 and in by 1 and 3:
 //!   24000 + pi R^2 10 + 2 pi (R + d) A for R = 11, 9, 7, with A = r^2 (1 - pi/4) and
 //!   d = r^3 (5/6 - pi/4) / A (Pappus), nine faces;
 //! - a 60 x 40 x 20 block, its top front edge rounded r 2, the top up and down by 1:
 //!   2400 (20 +- 1) - 60 A, seven faces;
-//! - tangency-labs/solidcraft#3468's boxes: a 40 x 30 x 20 box with one edge rounded r 3,
+//! - upstream #3468's boxes: a 40 x 30 x 20 box with one edge rounded r 3,
 //!   the face beside the round (the wall beside a vertical round, the top beside a top
 //!   round) out by 2, seven faces, on the box as built and on a copy its caller names.
 //!
-//! Beside them, tangency-labs/solidcraft#17598: a block cut from an imported part around
+//! Beside them, upstream #17598: a block cut from an imported part around
 //! a corner patch whose edges meet at a pole, its bottom moved down.
 //!
 //! Pinned SMLib's face move (`FaceuseOffset` and `SmBrep::LocalOperation`, unchanged)
@@ -226,7 +226,7 @@ fn caller_named_copy(k: &mut Kernel, b: &Brep, domain: u64) -> Brep {
     copy
 }
 
-/// tangency-labs/solidcraft#3468's boxes (the `3468-offset-face-next-to-fillet` cases): a
+/// upstream #3468's boxes (the `3468-offset-face-next-to-fillet` cases): a
 /// 40 x 30 x 20 box with the edge whose vertices satisfy `on_edge` rounded r 3, and the plane
 /// face whose vertices satisfy `on_face` moved out by 2, on the box as built or on a copy its
 /// caller names (`caller_named`). Its volume and face count.
@@ -313,7 +313,7 @@ fn a_face_without_blends_moves_as_the_local_operation_moves_it() {
     assert_eq!(b.face_list().len(), 6);
 }
 
-/// A 5 x 4 x 3 block the kernel cut from the part of tangency-labs/solidcraft#17598
+/// A 5 x 4 x 3 block the kernel cut from the part of upstream #17598
 /// (`CADGenBench` task 215, imported from STEP; `data/issue_17598_pole_corner_patch.smb`)
 /// around a three-sided corner patch: a B-spline whose one side closes to a pole, where
 /// two of its edges end, one of them on a plane beside it.
@@ -344,7 +344,7 @@ fn counts(k: &mut Kernel, b: &Brep) -> (usize, usize, usize, usize) {
     )
 }
 
-/// tangency-labs/solidcraft#17598: every face of the block moved by the local operation
+/// upstream #17598: every face of the block moved by the local operation
 /// failed with "a kept edge use, nor its mate, has an offset", whichever face it was. The
 /// patch keeps its surface and is rebuilt from its own loops; its edge on the plane runs
 /// into the pole at v = 0, and dropped again from the lifted edge its trim curve ended at
@@ -686,7 +686,7 @@ fn lens(r: f64, y: f64) -> f64 {
     2.0 * r * r * det::acos(y / r) - 2.0 * y * (r * r - y * y).sqrt()
 }
 
-/// tangency-labs/solidcraft#24992: the block's bottom (z 0) moved `d` along its outward
+/// upstream #24992: the block's bottom (z 0) moved `d` along its outward
 /// normal (down for `d` > 0), the pins staying as they are. The bottom then lies at
 /// z -`d`: the block is 4 x 4 x (1 + `d`) and the pins stand 0.14 - `d` below it, their
 /// section the two disks less the lens they share:
@@ -763,7 +763,7 @@ fn a_bottom_moves_out_past_two_pins_overlapping_or_apart() {
     }
 }
 
-/// tangency-labs/solidcraft#25355: the pins touch exactly (y 0.07), side to side along the
+/// upstream #25355: the pins touch exactly (y 0.07), side to side along the
 /// line x 1.5, y 0, and share no area, so the bottom moved out 0.07 leaves
 /// 4 x 4 x 1.07 + 2 pi 0.07^2 0.07 = 17.12 + 0.0021551326 = 17.1221551326 (and moved in 0.05,
 /// 16 x 0.95 + 2 pi 0.07^2 0.19). The move was refused before anything changed: the boolean

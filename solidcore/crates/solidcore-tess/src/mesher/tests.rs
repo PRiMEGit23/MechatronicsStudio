@@ -175,7 +175,7 @@ fn assert_touching_holes_mesh(shift: f64) {
 /// the face's (u, v), leaves it), by 1e-12 and by 1e-9, and up by 1e-12. Either way the holes
 /// still touch, well within the edges' 1e-5, and the face is the same within its tolerance: it
 /// meshes as that test's does, the two circles' nodes there one point of the face
-/// (tangency-labs/solidcraft#27250).
+/// (upstream #27250).
 #[test]
 fn circle_holes_touching_a_hair_off_the_same_point_mesh() {
     for shift in [0.75 * f64::EPSILON, 1e-12, 1e-9, -1e-12] {

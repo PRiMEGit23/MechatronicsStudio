@@ -299,11 +299,11 @@ and intervals:
 - torus ray roots for thin, large and nearly tangent cases, and torus silhouettes near
   the axis direction.
 
-[rfc]: https://github.com/tangency-labs/solidcraft/issues/860
-[plan]: https://github.com/tangency-labs/solidcraft/issues/860#issuecomment-6234779815
-[findings]: https://github.com/tangency-labs/solidcraft/issues/860#issuecomment-6243691483
-[issue]: https://github.com/tangency-labs/solidcraft/issues/2455
-[pr]: https://github.com/tangency-labs/solidcraft/pull/2457
-[pr2]: https://github.com/tangency-labs/solidcraft/pull/3013
-[w05-issue]: https://github.com/tangency-labs/solidcraft/issues/2105
-[w05-pr]: https://github.com/tangency-labs/solidcraft/pull/2106
+[rfc]: upstream #860
+[plan]: upstream #860
+[findings]: upstream #860
+[issue]: upstream #2455
+[pr]: upstream PR #2457
+[pr2]: upstream PR #3013
+[w05-issue]: upstream #2105
+[w05-pr]: upstream PR #2106

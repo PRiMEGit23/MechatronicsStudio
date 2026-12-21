@@ -4386,7 +4386,7 @@ mod tests {
 
     /// Two adjacent walls of a 10 mm box moved out 1 each grow into each other: each lies
     /// on its new plane past the extent of the wall it was offset from. They give the
-    /// 11 x 11 x 10 box (tangency-labs/solidcraft#14412).
+    /// 11 x 11 x 10 box (upstream #14412).
     #[test]
     fn adjacent_walls_moved_out_grow_onto_their_planes() {
         let mut k = Kernel::default();
@@ -4402,7 +4402,7 @@ mod tests {
     /// Offset Face rebuilds every edge of the body, each new vertex taking the tolerance of
     /// the original vertex it stands for, not the larger of its edge's two ends: a corner
     /// of a 10 mm box given 1e-3 leaves the corners along its edges under 1e-3 when the
-    /// bottom is moved down 1, twice (tangency-labs/solidcraft#17624: each offset spread a
+    /// bottom is moved down 1, twice (upstream #17624: each offset spread a
     /// loose tolerance one edge further, until it reached past a short edge and the merge
     /// joined that edge's ends).
     #[test]

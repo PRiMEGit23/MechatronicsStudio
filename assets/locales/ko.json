@@ -4640,7 +4640,7 @@
   "prefs.render_previous_geometry_budget": "이전 렌더 미리보기 형상 한도 사용",
   "prefs.reports": "문제 보고서",
   "prefs.reports.github": "버그 신고가 대신 공개 GitHub 초안을 엽니다",
-  "prefs.reports.github_help": "끄기: 버그 신고가 tickets.solidcraft.io에 티켓을 만듭니다. 켜기: 이전처럼 공개 GitHub 이슈 초안을 엽니다.",
+  "prefs.reports.github_help": "끄기: 버그 신고가 tickets.mechstudio.invalid에 티켓을 만듭니다. 켜기: 이전처럼 공개 GitHub 이슈 초안을 엽니다.",
   "prefs.reports_saved": "{n}개 저장됨",
   "prefs.reuse_imports": "이전에 연 파일의 가져오기 결과 재사용",
   "prefs.reuse_imports_note": "변경되지 않은 STEP 및 IGES 파일을 로컬 모델 캐시에서 다시 엽니다. 끄면 매번 가져옵니다. 캐시를 지워도 세우기 응답은 유지됩니다.",

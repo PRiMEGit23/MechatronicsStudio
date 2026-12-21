@@ -11,7 +11,7 @@
     "method": "V = pi r^2 h = 250 pi = 785.3982; A = 2 pi r h + 2 pi r^2 = 471.2389; 3 faces, 3 edges (two circles, one seam), 2 vertices",
     "source": "analytic",
     "sources": [
-      "tangency-labs/solidcraft#4005"
+      "upstream #4005"
     ],
     "vertices": 2,
     "volume_mm3": 785.3982,
@@ -43,7 +43,7 @@
     "status": "pass"
   },
   "sources": [
-    "tangency-labs/solidcraft#4005"
+    "upstream #4005"
   ],
   "traced_ops": [],
   "ungraded": [],

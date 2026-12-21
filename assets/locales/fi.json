@@ -3810,7 +3810,7 @@
   "prefs.render_previous_geometry_budget": "Käytä aiempaa renderöinnin esikatselun geometriabudjettia",
   "prefs.reports": "Ongelmaraportit",
   "prefs.reports.github": "Ilmoita virheestä avaa sen sijaan julkisen GitHub-luonnoksen",
-  "prefs.reports.github_help": "Pois: Ilmoita virheestä luo tiketin osoitteeseen tickets.solidcraft.io. Päällä: se avaa julkisen GitHub-issueluonnoksen, kuten ennen.",
+  "prefs.reports.github_help": "Pois: Ilmoita virheestä luo tiketin osoitteeseen tickets.mechstudio.invalid. Päällä: se avaa julkisen GitHub-issueluonnoksen, kuten ennen.",
   "prefs.reports_saved": "{n} tallennettu",
   "prefs.reuse_imports": "Käytä uudelleen aiemmin avaamiani tuonteja",
   "prefs.reuse_imports_note": "Avaa muuttumattomat STEP- ja IGES-tiedostot uudelleen paikallisesta mallivälimuistista. Poista käytöstä tuodaksesi joka kerta. Tyhjennä poistaa välimuistiin tallennetut tuonnit mutta säilyttää muistetut pystyttämisvastaukset.",

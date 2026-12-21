@@ -5,9 +5,9 @@
 | Status | Draft, open for comment |
 | Started | 2026-11-25 |
 | Apps | SolidCraft (the target list and the launch rules live in the shared plugin crate, so other Craft apps can use them) |
-| Discussion | [#22333](https://github.com/tangency-labs/solidcraft/issues/22333) |
-| Extends | [RFC 0002](0002-plugins.md) (plugins: a new `launch` permission), RFC 0017 (marketplace: one amendment and one tier rule, section 7), proposed in [#22332](https://github.com/tangency-labs/solidcraft/pull/22332) and not yet on main, so its file is linked there until that PR merges |
-| Related | [RFC 0015](0015-plugin-ui-workspaces.md) (where a plugin puts its button), [#16089](https://github.com/tangency-labs/solidcraft/issues/16089) (send STEP to slicers, remember the format per slicer), [#16440](https://github.com/tangency-labs/solidcraft/issues/16440) and [#17078](https://github.com/tangency-labs/solidcraft/issues/17078) (the name of the sent file), [#10980](https://github.com/tangency-labs/solidcraft/issues/10980) (open in a print server), [#21070](https://github.com/tangency-labs/solidcraft/issues/21070) (manufacturing intent and export), [#2951](https://github.com/tangency-labs/solidcraft/issues/2951) (link to Drive or S3), [#22311](https://github.com/tangency-labs/solidcraft/issues/22311) (plugin permissions) |
+| Discussion | #22333 |
+| Extends | [RFC 0002](0002-plugins.md) (plugins: a new `launch` permission), RFC 0017 (marketplace: one amendment and one tier rule, section 7), proposed in #22332 and not yet on main, so its file is linked there until that PR merges |
+| Related | [RFC 0015](0015-plugin-ui-workspaces.md) (where a plugin puts its button), #16089 (send STEP to slicers, remember the format per slicer), #16440 and #17078 (the name of the sent file), #10980 (open in a print server), #21070 (manufacturing intent and export), #2951 (link to Drive or S3), #22311 (plugin permissions) |
 
 A person should be able to click one button and have the design they have open handed to another program on the same computer: an app that uploads it to a file-sharing site, a viewer, a CAM tool, a converter. SolidCraft already does this for slicers, with a 3MF or STL file. This RFC says how to do it for any local program, in the format that program wants, and how a plugin can offer such a button without ever starting a program itself.
 
@@ -33,7 +33,7 @@ These are proposed here and are open for comment until the RFC is accepted.
 10. **`net` stays reserved.** This RFC does not need it (section 12).
 11. **No new Preferences rows.** Targets are managed in their own dialog.
 
-**Where it stands.** The maintainers have agreed to start with Part 1, a user-added Send to App target next to Slicer, local only. The first implementation is the host-only step of section 4 (no plugin, no `launch` permission), in [#22350](https://github.com/tangency-labs/solidcraft/pull/22350). Two parts of this RFC are held:
+**Where it stands.** The maintainers have agreed to start with Part 1, a user-added Send to App target next to Slicer, local only. The first implementation is the host-only step of section 4 (no plugin, no `launch` permission), in #22350. Two parts of this RFC are held:
 - **The plugin `launch` permission** (sections 5 and 7) is **pending security review**, because it lets a plugin ask the host to start programs.
 - **The app report-back callback** (section 9) is **parked**, because it needs the `solidcraft://` handler and a token design that are not wanted yet.
 
@@ -290,7 +290,7 @@ None of this needs the network. The upload app has its own, and `net` stays rese
 | Phase | What |
 |---|---|
 | 0 | This RFC, discussed in its pull request. |
-| 1 | Section 4 (first implementation, [#22350](https://github.com/tangency-labs/solidcraft/pull/22350)): the Send to App kind, user-added targets with argument templates and per-target formats including `sc` and STEP, `file.send_to_app` and `file.apps` with schemas. Not a slicer, no plugin. One topic, one PR. Per-target format also closes the STEP half of #16089. |
+| 1 | Section 4 (first implementation, #22350): the Send to App kind, user-added targets with argument templates and per-target formats including `sc` and STEP, `file.send_to_app` and `file.apps` with schemas. Not a slicer, no plugin. One topic, one PR. Per-target format also closes the STEP half of #16089. |
 | 2 | Section 6: slicers as a kind in the same list, the file-association start, one set of schemas. |
 | 3 | Sections 5 and 7 (pending security review): the `launch` permission, `send_targets` in the manifest, the approval screen, the tier rule, and the amendment to RFC 0017. |
 | 4 | Section 8's exit status and reveal, if they are not already in phase 1. |

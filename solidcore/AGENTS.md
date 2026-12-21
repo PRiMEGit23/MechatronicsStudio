@@ -147,7 +147,7 @@ because it matches an earlier run. Never loosen a tolerance or a floor to hide a
 **The C++ is a reading reference.** `upstream/` is read for test inputs, expected values and
 known constructions (§4b). Nothing in this repository builds, links or runs it.
 
-**Git.** Work happens through pull requests to github.com/tangency-labs/solidcraft (solidcore
+**Git.** Work happens through pull requests to upstream (solidcore
 lives there at `solidcore/`; github.com/tangency-labs/solidcore is a mirror: no PRs there). Never
 push to `main` directly, never force-push shared branches, never rewrite `main`'s
 history, never `reset`/`checkout`/`restore` files you did not write. Stage explicit

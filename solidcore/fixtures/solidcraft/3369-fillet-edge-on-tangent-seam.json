@@ -1,6 +1,6 @@
 {
- "issue": "https://github.com/tangency-labs/solidcraft/issues/3369",
- "pr": "https://github.com/tangency-labs/solidcraft/pull/3922",
+ "issue": "upstream #3369",
+ "pr": "upstream PR #3922",
  "test": "crates/kernel/src/blend.rs: a_blend_ends_on_a_slot_wall_where_its_face_runs_on_into_a_round (draft PR)",
  "summary": "An r 2 fillet on the edge between a stadium bar's flat top and a slot floor was refused because each end of the edge also lies on the seam where the top runs tangent into the rounded end. Geometry is the issue's repro (the PR test's stadium, extruded 14 along X); the bar is built as a box and two cylinders along X instead of an extruded profile. Expected: the round's section (4 - pi) along the 6 mm between the slot walls, with the PR test's 1e-3 relative tolerance on that removed volume. The control is the issue's: the slot floor 0.5 mm into the bar, off the seam.",
  "cases": [

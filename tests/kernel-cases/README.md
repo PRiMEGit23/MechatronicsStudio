@@ -78,7 +78,7 @@ Each area also has `skipped.json` (or several, `skipped-<part>.json`, where an a
 parts): every issue and PR looked at that did not become a case, with one line each saying why.
 
 ```json
-[{"source": "tangency-labs/solidcraft#123", "why": "UI only: the selection highlight, no geometry"}]
+[{"source": "upstream #123", "why": "UI only: the selection highlight, no geometry"}]
 ```
 
 `sources.json` says what kind each source number is (an open or closed issue, a merged PR, one of
@@ -88,7 +88,7 @@ the frozen truck-geometry PRs, a `kernel-paused` PR), for the report's coverage 
 
 ```json
 {
-  "sources": ["tangency-labs/solidcraft#1894", "tangency-labs/solidcraft#1629"],
+  "sources": ["upstream #1894", "upstream #1629"],
   "what": "a prism cut whose walls only touch the target's walls",
   "source": "analytic",
   "method": "box 40x30x20 minus the prism 10x30x5 flush with the side: V = 24000 - 1500",

@@ -6,7 +6,7 @@
 | Started | 2026-11-12 |
 | Apps | SolidCraft |
 | Extends | [RFC 0002](0002-plugins.md) (plugins) |
-| Related | [#15100](https://github.com/tangency-labs/solidcraft/issues/15100) (design forms), [#15184](https://github.com/tangency-labs/solidcraft/pull/15184) (shared panel host), [#15112](https://github.com/tangency-labs/solidcraft/pull/15112) (plugin runtime, phase 1), [#4980](https://github.com/tangency-labs/solidcraft/pull/4980) (streaming) |
+| Related | #15100 (design forms), #15184 (shared panel host), #15112 (plugin runtime, phase 1), #4980 (streaming) |
 
 Plugins should be able to add declarative panels, whole workspaces, and enough viewport and file support to hold a full custom manufacturing workflow. This RFC says how, without breaking the rules RFC 0002 already set.
 
@@ -259,7 +259,7 @@ interface ui-provider {
 | Docking | Through the shared panel host (#15184, `panel_runtime`), as a registered kind. Its allowed zones come from the manifest. It can't use `PinOuter` or Fill height, and placement memory is saved per workspace like built-in panels. |
 | Permissions | None beyond the plugin being enabled. Declaring a panel is listed on the approval screen. |
 | Limits | 8 panels per plugin. 512 widgets per layout. 1 MiB of data per panel. Tables and trees scroll virtually, up to 100,000 rows. Charts: 8 series, 20,000 points. |
-| Design-changed listeners (phase 3) | A panel can name entries that re-run when the design changes, so a read-only check refreshes its list as the user works. Declared in the manifest, for example `"listeners": [{"entry": "refresh", "on": ["design.changed"]}]`, and listed on the approval screen. Read-only: a listener entry may call only read commands and update its own panel with `ui.set-data`; it never edits the design or writes files. It runs only while the plugin's panel or workspace is open, never in the background. Debounced: one call per finished batch of changes, at most the rate of `control.subscribe`'s `design.changed` (about 10 a second), and changes that finish while a call is still running are folded together, not queued: when that call returns, the host makes one more call if anything changed meanwhile, so the panel always ends on the latest design. A failing listener never fails the edit that triggered it; its error shows in its own panel. The first version carries a plain "the design changed" signal and no hooks on other user actions; typed events can come later from comparing document snapshots. Asked for in [#1221 (2026-10-19)](https://github.com/tangency-labs/solidcraft/issues/1221#issuecomment-6278997181), a parameter change re-running a slice, and [#1221 (2026-11-17)](https://github.com/tangency-labs/solidcraft/issues/1221#issuecomment-6962128558), a release check whose list shrinks as problems are fixed. |
+| Design-changed listeners (phase 3) | A panel can name entries that re-run when the design changes, so a read-only check refreshes its list as the user works. Declared in the manifest, for example `"listeners": [{"entry": "refresh", "on": ["design.changed"]}]`, and listed on the approval screen. Read-only: a listener entry may call only read commands and update its own panel with `ui.set-data`; it never edits the design or writes files. It runs only while the plugin's panel or workspace is open, never in the background. Debounced: one call per finished batch of changes, at most the rate of `control.subscribe`'s `design.changed` (about 10 a second), and changes that finish while a call is still running are folded together, not queued: when that call returns, the host makes one more call if anything changed meanwhile, so the panel always ends on the latest design. A failing listener never fails the edit that triggered it; its error shows in its own panel. The first version carries a plain "the design changed" signal and no hooks on other user actions; typed events can come later from comparing document snapshots. Asked for in #1221 (2026-10-19), a parameter change re-running a slice, and #1221 (2026-11-17), a release check whose list shrinks as problems are fixed. |
 
 An opt-in background role is specified in [RFC 0002 section 6d](0002-plugins.md#6d-background-plugins).
 It can receive the same phase 3 design-changed signal with panels closed, under separate idle and call budgets.
@@ -267,7 +267,7 @@ Ordinary panel listeners keep the open-panel lifetime above; neither kind may ed
 
 ### 1a. Layouts that change at run time
 
-Section 1 fixes a panel's layout at install time and changes only its data. That covers a table of tools or a list of operations, but not a workspace whose editors depend on what is selected: an operation list where a pocket row opens one set of fields and a drilling row another, or a setup that gains a fixture section. Asked for in [#1221 (2026-11-20)](https://github.com/tangency-labs/solidcraft/issues/1221#issuecomment-7040940413).
+Section 1 fixes a panel's layout at install time and changes only its data. That covers a table of tools or a list of operations, but not a workspace whose editors depend on what is selected: an operation list where a pocket row opens one set of fields and a drilling row another, or a setup that gains a fixture section. Asked for in #1221 (2026-11-20).
 
 Two additions cover it, both still host-drawn from reviewed widget kinds, so a plugin never paints and never ships UI code:
 
@@ -584,7 +584,7 @@ An independent plugin, `manufacture`, built outside the repo. It asks only for `
 | Phase 3 | Workspaces (section 2). Viewport overlays with picking, timeline and scrubber (section 3). Trees and charts. Design-changed listeners for open panels (section 1). Layouts that change at run time (section 1a). A reference Manufacturing plugin outside the repo, used as the end-to-end test. |
 | Later | Plugin icons (if agreed), Monty or Rhai on the same surface, and a per-plugin network permission. Parametric plugin features stay in their own phase, as in RFC 0002. |
 
-Phase 1 ([#15112](https://github.com/tangency-labs/solidcraft/pull/15112), led by @raykholo) targets `command-plugin` and is unchanged apart from the package name.
+Phase 1 (#15112, led by @raykholo) targets `command-plugin` and is unchanged apart from the package name.
 
 ## Risks
 
@@ -673,7 +673,7 @@ memory (a trail that stays where it was drawn).
 
 A plugin's own ribbon tab (`tools@0.1`), the groundwork for CAM, PCB, manufacturing and simulation
 workspaces, is a separate amendment that builds on the entry slots added by
-[#15609](https://github.com/tangency-labs/solidcraft/pull/15609).
+#15609.
 
 ## Amendment 2: the widget vocabulary comes from the UI kit
 

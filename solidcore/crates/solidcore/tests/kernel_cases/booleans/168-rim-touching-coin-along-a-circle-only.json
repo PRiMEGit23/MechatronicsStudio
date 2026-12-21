@@ -9,8 +9,8 @@
     "outcome": "solid_or_refused",
     "source": "analytic",
     "sources": [
-      "tangency-labs/solidcraft#168",
-      "tangency-labs/solidcraft#3841"
+      "upstream #168",
+      "upstream #3841"
     ],
     "volume_mm3": 2475.5750110287568,
     "what": "a rim on a coin's top face that meets the coin along one circle only (no shared area, no shared volume): it must not be joined into it"
@@ -41,8 +41,8 @@
     "status": "pass"
   },
   "sources": [
-    "tangency-labs/solidcraft#168",
-    "tangency-labs/solidcraft#3841"
+    "upstream #168",
+    "upstream #3841"
   ],
   "traced_ops": [
     "extrude",

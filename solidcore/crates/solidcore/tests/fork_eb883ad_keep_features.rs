@@ -879,7 +879,7 @@ fn a_cut_whose_wall_the_round_rolls_on_gets_no_crease() {
 
 // ---- A boss on a curved face: the island of a groove cut into a cylinder (#26006) ----
 
-/// tangency-labs/solidcraft#26006: a cylinder r 10, 40 long about x, with a thin racetrack
+/// upstream #26006: a cylinder r 10, 40 long about x, with a thin racetrack
 /// groove 1 wide cut down to r 9.8 into its top, its walls upright (along z). The racetrack's
 /// straights run x 10 to 30 at y = +-2, its ends are half circles r 2 about (10, 0) and (30, 0);
 /// the groove takes 0.5 either side of it, so its outer walls are at y = +-2.5 (ends r 2.5) and

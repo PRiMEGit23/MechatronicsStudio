@@ -1,4 +1,4 @@
-# The documentation site on GitHub Pages: the book (docs/book) at https://docs.solidcraft.io/
+# The documentation site on GitHub Pages: the book (docs/book) at https://docs.mechstudio.invalid/
 # the web app at /app/ (the latest release), /app-rc/ (the newest release candidate) and
 # /app-edge/ (this commit), and the UI kit's component gallery at /kit/ (this commit). Needs
 # Settings → Pages → Source = GitHub Actions; skipped while the repository is private.
@@ -127,7 +127,7 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v4
 
-  # https://app.solidcraft.io/ is tangency-labs/solidcraft-app's Pages site, which publishes the
+  # https://app.mechstudio.invalid/ is tangency-labs/solidcraft-app's Pages site, which publishes the
   # same web zip as /app/ above. Tell it when the stable release changes, so both addresses move
   # together: its own hourly check runs hours late. It deploys on every push to its main.
   app-site:
@@ -141,7 +141,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "$APP_DEPLOY_KEY" ]; then
-            echo "::warning::SOLIDCRAFT_APP_DEPLOY_KEY is not set, so app.solidcraft.io waits for its own hourly check."
+            echo "::warning::SOLIDCRAFT_APP_DEPLOY_KEY is not set, so app.mechstudio.invalid waits for its own hourly check."
             exit 0
           fi
           # The same choice as packaging/web-channels.sh: the latest release that is not a pre-release.

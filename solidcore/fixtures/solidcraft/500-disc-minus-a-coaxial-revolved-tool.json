@@ -1,7 +1,7 @@
 {
- "issue": "https://github.com/tangency-labs/solidcraft/issues/500",
- "pr": "https://github.com/tangency-labs/solidcraft/pull/4012",
- "test": "none: open on SolidCraft's truck kernel (kernel work paused under tangency-labs/solidcraft#3992); geometry is the issue's",
+ "issue": "upstream #500",
+ "pr": "upstream PR #4012",
+ "test": "none: open on SolidCraft's truck kernel (kernel work paused under upstream #3992); geometry is the issue's",
  "summary": "A disc on the x axis minus a coaxial r 20 tool, revolved from a rectangle with an edge on the axis, lost 2.6 % of its volume on SolidCraft's truck kernel (#500). The disc is r 40 from x = -1; the tool runs from x = 0 to 60. A thicker disc to x = 2 is the issue's control.",
  "cases": [
   {

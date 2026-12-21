@@ -70,9 +70,9 @@
          ProductCode, then removes that old path on upgrade (#9366). -->
     <Icon Id="SolidcraftIcon.exe" SourceFile="$(var.IconPath)" />
     <Property Id="ARPPRODUCTICON" Value="SolidcraftIcon.exe" />
-    <Property Id="ARPURLINFOABOUT" Value="https://docs.solidcraft.io/" />
-    <Property Id="ARPURLUPDATEINFO" Value="https://github.com/bherbruck/solidcraft/releases" />
-    <Property Id="ARPHELPLINK" Value="https://github.com/bherbruck/solidcraft/issues" />
+    <Property Id="ARPURLINFOABOUT" Value="https://docs.mechstudio.invalid/" />
+    <Property Id="ARPURLUPDATEINFO" Value="upstream" />
+    <Property Id="ARPHELPLINK" Value="upstream" />
 
     <StandardDirectory Id="ProgramFiles6432Folder">
       <Directory Id="INSTALLFOLDER" Name="SolidCraft" />

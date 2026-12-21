@@ -1886,7 +1886,7 @@ mod tests {
         }
     }
 
-    /// tangency-labs/solidcraft#15727: with one axis 5e-12 rad off, the holes of the issue711 test
+    /// upstream #15727: with one axis 5e-12 rad off, the holes of the issue711 test
     /// still cross in both lines, in either order; both were dropped and the cut came back empty.
     #[test]
     fn cylinders_a_hair_off_parallel_keep_both_crossing_lines() {

@@ -1,7 +1,7 @@
 {
- "issue": "https://github.com/tangency-labs/solidcraft/issues/2069",
- "pr": "https://github.com/tangency-labs/solidcraft/pull/2069",
- "test": "crates/kernel/src/measure_placement_tests.rs: ring_volume_does_not_depend_on_placement, cylinder_and_cone_volumes_far_from_the_origin (PR closed unmerged; kernel-paused under tangency-labs/solidcraft#3992)",
+ "issue": "upstream #2069",
+ "pr": "upstream PR #2069",
+ "test": "crates/kernel/src/measure_placement_tests.rs: ring_volume_does_not_depend_on_placement, cylinder_and_cone_volumes_far_from_the_origin (PR closed unmerged; kernel-paused under upstream #3992)",
  "summary": "A body's measured volume grew with its distance from the world origin on SolidCraft's earlier kernel (no separate issue; #2069 is the fixing PR): a part ring measured 992.03 mm^3 at the origin, 999.17 moved 100 mm and 1063.48 moved 1000 mm. Its meshes left a crack, and the divergence-theorem sums, taken about the world origin, closed it with a cone to the origin. The fix measured such a body about its box centre. Volume is a property of the solid, so it must not depend on placement. Geometry is the PR's kernel tests: a full ring revolved about Z from the section (5,0) (9,0) (11,2) (11,6) (8,8) (5,8) in (radius, height), with cones top and bottom and cylinders inside and out, placed at the origin and with its axis 100, 1000 and 10000 mm away along X, Y, Z and the diagonal; a cylinder r 7, h 12 and a frustum, radii 7 and 3, height 10, at the origin and at (5000, -3000, 8000). The PR's combine-cut ring is left out: its expected value came from a grid quadrature, not a closed form. Volumes are closed forms (Pappus for the ring); only lumps and volume are expected, at the 0.01 mm^3 tolerance of the other cases.",
  "cases": [
   {

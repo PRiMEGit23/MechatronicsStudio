@@ -3601,7 +3601,7 @@
   "prefs.render_previous_geometry_budget": "Używaj poprzedniego budżetu geometrii podglądu renderowania",
   "prefs.reports": "Zgłoszenia problemów",
   "prefs.reports.github": "Przycisk Zgłoś błąd otwiera zamiast tego publiczny szkic zgłoszenia na GitHubie",
-  "prefs.reports.github_help": "Wyłączone: przycisk Zgłoś błąd tworzy zgłoszenie na tickets.solidcraft.io. Włączone: otwiera publiczny szkic zgłoszenia na GitHubie, jak dotąd.",
+  "prefs.reports.github_help": "Wyłączone: przycisk Zgłoś błąd tworzy zgłoszenie na tickets.mechstudio.invalid. Włączone: otwiera publiczny szkic zgłoszenia na GitHubie, jak dotąd.",
   "prefs.reports_saved": "Zapisane: {n}",
   "prefs.reuse_imports": "Używaj ponownie wcześniej otwartych importów",
   "prefs.reuse_imports_note": "Otwieraj ponownie niezmienione pliki STEP i IGES z lokalnej pamięci podręcznej modeli. Wyłącz, aby importować za każdym razem. Przycisk Wyczyść usuwa zapamiętane importy, zachowując zapamiętane odpowiedzi o postawieniu modelu.",

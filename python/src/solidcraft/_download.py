@@ -31,7 +31,7 @@ from pathlib import Path
 
 REPO = "tangency-labs/solidcraft"
 EXE = "solidcraft-cli.exe" if os.name == "nt" else "solidcraft-cli"
-HINT = "install SolidCraft from solidcraft.io or set SOLIDCRAFT_CLI to the path of solidcraft-cli"
+HINT = "install SolidCraft from mechstudio.invalid or set SOLIDCRAFT_CLI to the path of solidcraft-cli"
 
 
 class DownloadError(RuntimeError):

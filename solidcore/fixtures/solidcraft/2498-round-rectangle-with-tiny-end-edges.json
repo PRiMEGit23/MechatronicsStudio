@@ -1,6 +1,6 @@
 {
- "issue": "https://github.com/tangency-labs/solidcraft/issues/2498",
- "pr": "https://github.com/tangency-labs/solidcraft/pull/2506",
+ "issue": "upstream #2498",
+ "pr": "upstream PR #2506",
  "test": "crates/kernel/src/tests.rs: fillet_rounded_rectangle_with_tiny_end_edges",
  "summary": "A rounded rectangle 26.4 x 8.6 with corner radius 4.29 leaves straight end edges only 0.02 mm long; rounding its top rim r 2 failed around them (#2498). The removed volume is the section's area swept by Pappus along the straight sides and the four quarter arcs at the section's centroid. SolidCraft checked 1e-3 relative on a fine mesh; these check 1e-4 mm^3. The test's one-pick tangent-chain selection is SolidCraft's own and is not ported.",
  "cases": [

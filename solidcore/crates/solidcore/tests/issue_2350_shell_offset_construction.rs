@@ -787,7 +787,7 @@ fn turned_square_boss_inset_by_half_its_width_stays_solid_wherever_it_stands() {
 }
 
 /// A 200 x 200 x 40 block (z -40..0) with a blind hole of radius 25 about (50, 25) from its
-/// top down to z = -29, so an 11 thick floor lies under the hole (tangency-labs/solidcraft#21674,
+/// top down to z = -29, so an 11 thick floor lies under the hole (upstream #21674,
 /// rebuilt from upstream's `Fillet/box_diff_cyl_big_rad.smb`).
 fn blind_hole_block(k: &mut Kernel) -> Brep {
     use solidcore::boolean::api_brep::boolean_difference;

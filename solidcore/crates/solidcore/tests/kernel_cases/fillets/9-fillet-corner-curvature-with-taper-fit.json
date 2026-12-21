@@ -10,7 +10,7 @@
     "missing": "solid.fillet builds `corner: g2` with `fit: exact` only",
     "source": "invariants",
     "sources": [
-      "tangency-labs/solidcraft#9"
+      "upstream #9"
     ],
     "what": "three r2 rounds at a box corner, curvature (g2) corner, fit taper (the radius fits)"
   },
@@ -28,7 +28,7 @@
     "status": "unsupported"
   },
   "sources": [
-    "tangency-labs/solidcraft#9"
+    "upstream #9"
   ],
   "traced_ops": [],
   "ungraded": [],

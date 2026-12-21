@@ -7032,7 +7032,7 @@ mod app_bar_tests {
                     crate::update::Release::parse(
                         &serde_json::to_vec(&json!({
                             "tag_name": "v99.0.0", "name": "SolidCraft 99.0.0", "body": "", "assets": [],
-                            "html_url": "https://github.com/tangency-labs/solidcraft/releases/tag/v99.0.0"
+                            "html_url": "upstream release v99.0.0"
                         }))
                         .unwrap(),
                     )

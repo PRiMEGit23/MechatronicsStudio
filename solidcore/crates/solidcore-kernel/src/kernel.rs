@@ -178,7 +178,7 @@ pub struct Caches {
     /// their domains. A [`Cell`] so that test can set it through the `&Kernel` it takes.
     /// Crate-private: not a kernel option.
     pub(crate) refit_raising_trims: Cell<bool>,
-    /// Not upstream (tangency-labs/solidcraft#26422): whether a UV trim built now on an edge
+    /// Not upstream (upstream #26422): whether a UV trim built now on an edge
     /// looser than `topology::edgeuse::p3`'s `LOOSE_EDGE` that would raise the edge is fitted
     /// again, tighter, as in a cover test ([`Self::refit_raising_trims`]). Set while a boolean
     /// runs ([`Kernel::with_loose_trim_refit`]), which refits the trims of the edges it splits:
@@ -193,7 +193,7 @@ pub struct Caches {
     /// other cover keeps upstream's, within the covering surface's own sweep. A [`Cell`] as
     /// [`Self::refit_raising_trims`]. Crate-private: not a kernel option.
     pub(crate) cover_across_sweeps: Cell<bool>,
-    /// Not upstream (tangency-labs/solidcraft#23831): whether a face whose surface is not
+    /// Not upstream (upstream #23831): whether a face whose surface is not
     /// analytic (a cove refitted as a B-spline) may be taken out by an analytic face it lies
     /// on, the analytic surface covering it (`topology::edge::is_topological`); the analytic
     /// face is then the only one that may cover. Set only while
@@ -899,7 +899,7 @@ impl WorkCounters {
     /// (`query::curve_surface_gap`'s `bound_trim_pair`: a boolean's carried trims, a moved
     /// trim's cover, a raised tolerance), so a test can check that a trim along a join of
     /// its surface's net closes in as many pieces as one beside it
-    /// (tangency-labs/solidcraft#25065). Not the fork's.
+    /// (upstream #25065). Not the fork's.
     #[must_use]
     pub fn trim_bisection_pieces(&self) -> u64 {
         self.trim_bisection_pieces.get()
@@ -2143,7 +2143,7 @@ pub struct Kernel {
 }
 
 /// Test-only seam of `boolean::topology_intersector::curved_strip`
-/// (tangency-labs/solidcraft#18166): where an operation's topology intersector drops the
+/// (upstream #18166): where an operation's topology intersector drops the
 /// curves over curved coincident strips, each run in `runs` is made first on a copy of the
 /// operation's real intersection list, and the number of intervals it drops appended to
 /// `dropped`. `active` is the run being made; its perturbations are read by the drop's
@@ -2472,7 +2472,7 @@ impl Kernel {
     /// Runs `f` as a boolean runs, with a UV trim built on an edge looser than
     /// `topology::edgeuse::p3`'s `LOOSE_EDGE` that would raise the edge fitted again, tighter
     /// ([`Caches::refit_loose_trims`]), then restores the previous mode, whether `f` returns a
-    /// value or an error (tangency-labs/solidcraft#26422).
+    /// value or an error (upstream #26422).
     pub fn with_loose_trim_refit<T>(&mut self, f: impl FnOnce(&mut Kernel) -> T) -> T {
         let held = self.caches.refit_loose_trims.replace(true);
         let out = f(self);

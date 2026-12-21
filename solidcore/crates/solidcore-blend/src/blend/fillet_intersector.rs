@@ -48,7 +48,7 @@
 //!   `FlushCurve` makes to the geometry, its rails and their mate edge uses go to
 //!   the pseudo B-rep ([`FilletBrep`]) its caller passes (upstream reaches it through
 //!   the geometry pointer).
-//! - **Flush outcome (not upstream, tangency-labs/solidcraft#16686).** `FlushCurve`
+//! - **Flush outcome (not upstream, upstream #16686).** `FlushCurve`
 //!   notes what it did to its fillet geometry in [`FlushOutcome`], which the solver's
 //!   trace reads after each pass ([`FilletIntersector::take_flush_outcome`]): `made`
 //!   once it saved the surface, centre line and rails, `unmade` on any error exit
@@ -1243,12 +1243,12 @@ pub struct FilletIntersector<'s, 't, O, G> {
     curr_fillet_touch_boundary: bool,
     /// `m_bSelfIntersect` (no longer used upstream).
     self_intersect: bool,
-    /// Not upstream (tangency-labs/solidcraft#16686): what the [`Self::flush_curve`]s did
+    /// Not upstream (upstream #16686): what the [`Self::flush_curve`]s did
     /// to their fillet geometry since [`Self::take_flush_outcome`] last read it.
     flush_outcome: FlushOutcome,
 }
 
-/// Not upstream (tangency-labs/solidcraft#16686): what [`FilletIntersector::flush_curve`]s
+/// Not upstream (upstream #16686): what [`FilletIntersector::flush_curve`]s
 /// did to their fillet geometry.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct FlushOutcome {
@@ -1321,14 +1321,14 @@ impl<'s, 't, O: SolutionObject + 't, G: Clone> FilletIntersector<'s, 't, O, G> {
         self.self_intersect = is_self_intersect;
     }
 
-    /// Not upstream (tangency-labs/solidcraft#16686): what the [`Self::flush_curve`]s since
+    /// Not upstream (upstream #16686): what the [`Self::flush_curve`]s since
     /// the last call did to their fillet geometry; clears it.
     pub fn take_flush_outcome(&mut self) -> FlushOutcome {
         std::mem::take(&mut self.flush_outcome)
     }
 
     /// [`Self::flush_curve`], noting any error exit as the geometry left unmade
-    /// ([`FlushOutcome::unmade`]; not upstream, tangency-labs/solidcraft#16686): the flush
+    /// ([`FlushOutcome::unmade`]; not upstream, upstream #16686): the flush
     /// may have written part of it.
     ///
     /// # Errors

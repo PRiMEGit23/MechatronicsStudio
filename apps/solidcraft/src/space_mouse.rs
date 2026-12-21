@@ -48,7 +48,7 @@ const STALE_AFTER: Duration = Duration::from_millis(150);
 const HELD_SETTLE_AFTER: Duration = Duration::from_millis(500);
 /// How far from rest (raw units, full deflection is 350) every axis of a held reading must be for
 /// it to settle. The dead zone is 20, but the last records of real releases reach 129 on one axis
-/// (tangency-labs/solidcraft#3523), so this sits well above it. A firmer push is a deliberate
+/// (upstream #3523), so this sits well above it. A firmer push is a deliberate
 /// hold and stays.
 const HELD_SETTLE_BAND: u16 = 150;
 /// Whether the 3Dconnexion driver (macOS) has the device: it then reports the cap, and reading
@@ -2072,7 +2072,7 @@ mod tests {
 
     #[test]
     fn a_held_reading_near_rest_settles_after_the_timeout() {
-        // The last records of seven releases from tangency-labs/solidcraft#3523: spacenavd sends
+        // The last records of seven releases from upstream #3523: spacenavd sends
         // nothing after them.
         let leftovers = [
             [15, -60, 13, 59, 34, 129],

@@ -95,7 +95,7 @@ A sketch with nothing else to write is not saved: the export says so instead of 
 empty file.
 **File → Export Current View as DXF…** instead writes a projected drawing made of straight
 segments, so circles and arcs become segmented curves. See
-[view DXF export](https://github.com/tangency-labs/solidcraft/blob/main/docs/view-dxf.md)
+view DXF export (upstream docs/view-dxf.md)
 for projection and tolerance settings.
 
 Opening a STEP, IGES, FreeCAD or Rhino file creates a design with the file's bodies as a base feature, and
@@ -325,17 +325,17 @@ folder, and one Undo removes them all.
 ordinary 3MF in which every triangle also names the B-rep face it lies on and every coordinate
 is the tessellation's own double-precision value. Meshing and analysis tools can use the tags to
 keep a model's faces (for loads, boundary conditions or feature edges); other 3MF readers ignore
-them. The format is specified in [`docs/formats/3mf-face-tags.md`](https://github.com/tangency-labs/solidcraft/blob/main/docs/formats/3mf-face-tags.md).
+them. The format is specified in `docs/formats/3mf-face-tags.md`.
 
 `file.export` with `format: "stla"` (or `file.export_stl` with `ascii: true`) and `solids: "face"` writes an ASCII STL with
 one named `solid` block per B-rep face, named by the face's persistent name, so CFD meshers such as snappyHexMesh and
 cfMesh make a boundary patch of each. It is command-only for now. The naming rule is in
-[`docs/formats/stl-face-solids.md`](https://github.com/tangency-labs/solidcraft/blob/main/docs/formats/stl-face-solids.md).
+`docs/formats/stl-face-solids.md`.
 
 **File → Export URDF…** (`file.export` with a `.urdf` path) writes the assembly for robot
 simulators and ROS: a link per component placement with its mesh, mass and inertia, and the
 assembly's joints, so the parts move in the simulator as they do in SolidCraft. The meshes are
-written as STL files next to the `.urdf`. See [`docs/urdf.md`](https://github.com/tangency-labs/solidcraft/blob/main/docs/urdf.md).
+written as STL files next to the `.urdf`. See `docs/urdf.md`.
 
 Saves are atomic: a crash at any moment leaves either the old file or the new one, and the
 replaced version is kept as `<file>.bak`. A save keeps the file's permissions, and a design

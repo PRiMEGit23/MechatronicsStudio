@@ -37,9 +37,9 @@
   </description>
   <launchable type="desktop-id">io.tangencylabs.solidcraft.desktop</launchable>
   <icon type="stock">io.tangencylabs.solidcraft</icon>
-  <url type="homepage">https://docs.solidcraft.io/</url>
-  <url type="bugtracker">https://github.com/bherbruck/solidcraft/issues</url>
-  <url type="help">https://docs.solidcraft.io/</url>
+  <url type="homepage">https://docs.mechstudio.invalid/</url>
+  <url type="bugtracker">upstream</url>
+  <url type="help">https://docs.mechstudio.invalid/</url>
   <categories>
     <category>Graphics</category>
     <category>3DGraphics</category>
@@ -57,7 +57,7 @@
     <screenshot type="default">
       <caption>A sample part with its sketches and feature timeline</caption>
       <caption xml:lang="ru">Пример детали с эскизами и шкалой операций</caption>
-      <image>https://raw.githubusercontent.com/bherbruck/solidcraft/main/docs/screenshots/sample-plate.png</image>
+      <image>upstream</image>
     </screenshot>
   </screenshots>
   <requires>

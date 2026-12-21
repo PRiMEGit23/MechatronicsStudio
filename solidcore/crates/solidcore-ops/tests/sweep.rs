@@ -1798,7 +1798,7 @@ fn two_lines(y: [f64; 3], z: f64) -> Vec<Curve> {
 
 /// A sheet lofted through three sections of two lines each, whose corners move differently from
 /// one section to the next (the middle one unevenly, so each column's chords differ), is one
-/// skin: its two faces share the seam between them (tangency-labs/solidcraft#14048, where each
+/// skin: its two faces share the seam between them (upstream #14048, where each
 /// column skinned on its own took parameters of its own and the seams parted). Each face is
 /// traced to its one column, the face between the first lines lying over x 0…5 and the other
 /// over x 5…10: curves `k`, `2 + k` and `4 + k`.
@@ -2560,7 +2560,7 @@ fn a_swept_circle_s_record_opens_again() {
 }
 
 /// A swept circle saved before #21509 squared the record's plane axes: its cap planes' v axes
-/// are off square by about 1.36e-14 times their size (tangency-labs/solidcraft#21752). The
+/// are off square by about 1.36e-14 times their size (upstream #21752). The
 /// record opens, as the same solid, and the record it writes again opens too.
 #[test]
 fn a_swept_circle_saved_with_its_caps_off_square_opens() {
@@ -3414,7 +3414,7 @@ fn built(got: &Result<(Body, [Affine; 3], SweepRoute), Error>) -> String {
 }
 
 /// A section reaching further in than a corner of its closed path is round
-/// (tangency-labs/solidcore#3294: 3.6 in, R3 corners; tangency-labs/solidcraft#23824: a
+/// (tangency-labs/solidcore#3294: 3.6 in, R3 corners; upstream #23824: a
 /// rectangle 2.1 or 3 each side of a path with R2 corners). Round each corner the section's
 /// part past the corner's centre turns back through the walls beside it: no solid, so the
 /// sweep is refused, also by the curve sweep alone (SolidCraft's route round a closed path).
@@ -3439,7 +3439,7 @@ fn a_section_reaching_past_a_closed_paths_corner_centres_is_refused() {
     }
 }
 
-/// tangency-labs/solidcraft#23824 kept upright: round the closed 40 x 20 rectangle with R2
+/// upstream #23824 kept upright: round the closed 40 x 20 rectangle with R2
 /// corners in z = 0, an up direction square to the path's plane (`+z` or `-z`) turns the
 /// section with the path exactly as [`SweepFrame::Follow`] does. A `2w` x 1 rectangle centred
 /// on the path with `w` = 2.1 or 3 reaches past the corner centres, by `sweep_placed` and by
@@ -3643,7 +3643,7 @@ fn a_section_past_a_corner_far_from_the_origin_is_refused() {
     }
 }
 
-/// The hexagon of tangency-labs/solidcraft#24712, circumradius 20 in the plane y = 0 (x, z),
+/// The hexagon of upstream #24712, circumradius 20 in the plane y = 0 (x, z),
 /// corners as the sketch solver left them (up to 1.4e-10 off the exact ones), or exact.
 fn hexagon_24712(exact: bool) -> [[f64; 3]; 6] {
     let xz = if exact {
@@ -3669,7 +3669,7 @@ fn hexagon_24712(exact: bool) -> [[f64; 3]; 6] {
     xz.map(|[x, z]| [x, 0.0, z])
 }
 
-/// tangency-labs/solidcraft#24712: a hexagon of circumradius 20 with a hole of diameter 22,
+/// upstream #24712: a hexagon of circumradius 20 with a hole of diameter 22,
 /// swept along a line of 15 in y, a quarter turn of radius 20 about x up to z = 20 and a line
 /// of 15 in z. The turn's axis, x through (0, 15, 20), touches the hexagon's top corner. With
 /// the corners the sketch solver left (that corner 1.3e-10 above the axis), as with exact
@@ -3716,7 +3716,7 @@ fn a_hexagon_touching_a_turns_axis_sweeps_along_line_turn_line() {
     }
 }
 
-/// The path of tangency-labs/solidcraft#24712 moved by `s`: a line of 15 in y, a quarter turn
+/// The path of upstream #24712 moved by `s`: a line of 15 in y, a quarter turn
 /// of radius 20 about x up to z = 20, a line of 15 in z.
 fn line_turn_line_24712(s: [f64; 3]) -> [Curve; 3] {
     let at = |p: [f64; 3]| [p[0] + s[0], p[1] + s[1], p[2] + s[2]];
@@ -3734,7 +3734,7 @@ fn line_turn_line_24712(s: [f64; 3]) -> [Curve; 3] {
     ]
 }
 
-/// tangency-labs/solidcraft#24712's case a million from the origin in x, y and z: the solver's
+/// upstream #24712's case a million from the origin in x, y and z: the solver's
 /// corners (rounded there to 1.2e-10) still leave the top one off the turn's axis, and moving
 /// it onto the axis must close the cones there too: a valid solid with the counts the case has
 /// at the origin, 23 faces, 48 edges and 27 vertices.
@@ -3756,7 +3756,7 @@ fn a_hexagon_touching_a_turns_axis_far_from_the_origin_sweeps() {
 }
 
 /// A 10 x (30 + d) rectangle in the plane y = 0, x from 0 to 10 and z from -10 to 20 + d,
-/// along tangency-labs/solidcraft#24712's path: its top side lies on the turn's axis and its
+/// along upstream #24712's path: its top side lies on the turn's axis and its
 /// sides x = 0 and x = 10 are square to the axis, so round the turn they sweep quarter discs
 /// (the plane the rotational sweep trims), each closing to its top corner on the axis. With
 /// d = 0 and d = 1.3e-10 (the top corners a hair past the axis, as a solver leaves them) a
@@ -4213,7 +4213,7 @@ fn bezier_length(b: &[[f64; 3]; 4]) -> f64 {
     sum / (3.0 * f64::from(n))
 }
 
-/// tangency-labs/solidcraft#20501: a circle of radius 2 along a 3D spline whose tightest bend
+/// upstream #20501: a circle of radius 2 along a 3D spline whose tightest bend
 /// (radius 2.624, where its last span starts) lies between the circle's radius and its control
 /// polygon's corners (2 sqrt(2) = 2.83, the circle a rational quadratic of four arcs). The tube
 /// does not fold, but the row of a corner control point steps back inside the bend, and the

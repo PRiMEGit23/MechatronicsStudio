@@ -140,9 +140,9 @@ Tests: `flatpak_twins_map_our_sandbox_data_to_the_old_app_ids`,
 ## Flatpak remotes added from the former website address
 
 The feed has moved twice: from the old address, then from `bherbruck.github.io/solidcraft`
-when the project moved to `docs.solidcraft.io` (#1920). A remote added from either address no
+when the project moved to `docs.mechstudio.invalid` (#1920). A remote added from either address no
 longer finds updates. Point it at the current one:
-`flatpak remote-modify --user --url=https://docs.solidcraft.io/flatpak/repo/ solidcraft`
+`flatpak remote-modify --user --url=https://docs.mechstudio.invalid/flatpak/repo/ solidcraft`
 (use your remote's name), then `flatpak update --user`.
 
 ## Split pieces in designs saved before format 14

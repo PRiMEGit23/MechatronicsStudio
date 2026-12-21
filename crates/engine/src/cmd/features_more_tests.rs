@@ -6140,7 +6140,7 @@ fn a_dome_keeps_other_flat_faces_attachable_for_print_face_and_sketch() {
 /// A 3° draft on a pocket wall whose vertical corners carry 4 mm rounds drafts the wall with the
 /// rounds following, or refuses and says what to do; never a bare kernel status. With sharp
 /// corners it builds; with the rounds it is "SMLib failed (status 1001)" today
-/// ([T-97](https://tickets.solidcraft.io/t/97), #17592).
+/// ([T-97](https://tickets.mechstudio.invalid/t/97), #17592).
 #[test]
 fn a_draft_on_a_pocket_wall_beside_rounds_never_fails_with_a_bare_status() {
     let mut s = Session::default();

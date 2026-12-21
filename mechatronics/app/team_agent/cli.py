@@ -51,7 +51,7 @@ TOOLS = [
     ("SolidCraft CLI", lambda: shutil.which("solidcraft-cli") or shutil.which("solidcraft")
      or next((p for p in [r"C:\Program Files\SolidCraft\solidcraft-cli.exe"] if Path(p).exists()), None),
      "CAD (the app itself hands its tools to the team)",
-     {"Windows": "Install SolidCraft (docs.solidcraft.io); CLI is C:\\Program Files\\SolidCraft\\solidcraft-cli.exe",
+     {"Windows": "Install SolidCraft (docs.mechstudio.invalid); CLI is C:\\Program Files\\SolidCraft\\solidcraft-cli.exe",
       "Darwin": "Install SolidCraft .dmg; or `pip install solidcraft` for the headless CLI",
       "Linux": "SolidCraft AppImage/Snap; or `pip install solidcraft` for the headless CLI"}),
     ("llama-server", lambda: os.environ.get("LLAMA_SERVER") if os.environ.get("LLAMA_SERVER") and Path(os.environ["LLAMA_SERVER"]).exists() else shutil.which("llama-server"),

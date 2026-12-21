@@ -4666,7 +4666,7 @@
   "prefs.render_previous_geometry_budget": "Fer servir el pressupost de geometria anterior de la previsualització del renderitzat",
   "prefs.reports": "Informes de problemes",
   "prefs.reports.github": "Notificar un error obre un esborrany públic de GitHub",
-  "prefs.reports.github_help": "Desactivat: Notificar un error crea un ticket a tickets.solidcraft.io. Activat: obre un esborrany d'incidència pública a GitHub, com abans.",
+  "prefs.reports.github_help": "Desactivat: Notificar un error crea un ticket a tickets.mechstudio.invalid. Activat: obre un esborrany d'incidència pública a GitHub, com abans.",
   "prefs.reports_saved": "{n} desats",
   "prefs.reuse_imports": "Reutilitzar les importacions que he obert abans",
   "prefs.reuse_imports_note": "Torna a obrir fitxers STEP i IGES sense canvis des d'una memòria cau de models local. Desactiveu-ho per importar cada vegada. Buida elimina les importacions a la memòria cau i conserva les respostes d'obertura recordades.",

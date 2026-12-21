@@ -2499,14 +2499,14 @@ mod tests {
     }
 
     /// The corpus has no known refusal left (`324-*/round_4_over_hole`, the last, builds
-    /// since the cliff overflow is the only path, tangency-labs/solidcraft#13841): a case
+    /// since the cliff overflow is the only path, upstream #13841): a case
     /// whose last step fails with a fixed error stands in for one.
     #[test]
     fn a_refusal_defers_only_its_own_step_and_error() {
         let refused: Case = serde_json::from_value(json!({
             "name": "a_step_that_fails",
             "refused_by": {
-                "issue": "tangency-labs/solidcraft#13841",
+                "issue": "upstream #13841",
                 "step": "result",
                 "error": "no body `missing`"
             },

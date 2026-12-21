@@ -7684,7 +7684,7 @@ mod tests {
     }
 
     /// `keep_source_tolerances` pairs each end of a matched edge with the original vertex
-    /// it stands for, whichever way the matched uses run (tangency-labs/solidcraft#17624):
+    /// it stands for, whichever way the matched uses run (upstream #17624):
     /// a box's copy, matched once by the same edge use and once by its mate (the same edge
     /// run the other way), gives the loose start vertex's tolerance to that vertex only.
     #[test]
@@ -7869,7 +7869,7 @@ mod tests {
     }
 
     /// `MapEdgeuses` pairs ends at its base UV tolerance, not at the scaled one it matched
-    /// the uses with (tangency-labs/solidcraft#18010). A box's edge, start loosened to 2e-4,
+    /// the uses with (upstream #18010). A box's edge, start loosened to 2e-4,
     /// end to 1e-4, the edge to 5e-5, is split in the copy 40 base tolerances before its
     /// end: the long piece, met first round the face, has its middle 20 base tolerances from
     /// the edge's, so scales 1 and 10 miss it and it matches at 100, which the split end is

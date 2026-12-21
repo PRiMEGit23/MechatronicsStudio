@@ -73,7 +73,7 @@ fn volume(k: &Kernel, b: &mut Brep) -> f64 {
 /// curve, so its gain has no closed form. The gain is the flux over the faces that differ, taken
 /// about a point of the chain (`direct_gain`): 80.12239 at accuracy 1e-11, 80.12228 at 1e-9.
 /// The body is about 5.1e6 and some 500 from the world origin, and a whole-body volume about the
-/// box's middle misses its asked 1e-11 by 1.5e-9 relative there (tangency-labs/solidcraft#14170),
+/// box's middle misses its asked 1e-11 by 1.5e-9 relative there (upstream #14170),
 /// so the gain is not a difference of two volumes. It is checked against an independent estimate,
 /// not a closed form: the chamfer's sections integrated along the chain from the faces and the
 /// rails alone, the chain's ends sectioned with their end faces (`integrated_gain`, 79.82 +-

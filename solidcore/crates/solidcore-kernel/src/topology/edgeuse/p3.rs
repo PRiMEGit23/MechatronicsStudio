@@ -2459,7 +2459,7 @@ fn compact_refused_trim(
 ///
 /// It runs while a boolean's cleanup tests two faces for a cover that grows no tolerance
 /// (`Caches::refit_raising_trims`), and while a boolean runs on an edge whose tolerance is
-/// above [`LOOSE_EDGE`] (`Caches::refit_loose_trims`; tangency-labs/solidcraft#26422): a
+/// above [`LOOSE_EDGE`] (`Caches::refit_loose_trims`; upstream #26422): a
 /// trim built outside a boolean (a read, a transform, an offset) is fitted once, as before.
 /// Fitted at the edge's own tolerance, a trim lies up to that tolerance from the edge, and
 /// `SetUVTrimCurve` raises the edge to twice its distance: each further trim of a loose edge,

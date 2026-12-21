@@ -396,11 +396,11 @@ out, or a wide tooth) lets the hub go on one way only. The numbers that size the
 top of the dialog, and the rest is in groups that open and close: **Tooth form**, **Fit** (the
 clearances), **Tip corners**, **Chamfers**, **Groove end**, **Master spline**, **Hub** and **As
 made** (what the clearances come to). Scripts use `shaft_spline.insert`. How the numbers work is in the
-[shaft spline details](https://github.com/tangency-labs/solidcraft/blob/main/docs/shaft-splines.md).
+shaft spline details (upstream docs/shaft-splines.md).
 
 Fillets and chamfers handle straight edges between planar faces, whole smooth loops, runs of
 neighbouring edges with mitred or spherical corners, and closed chains of curved edges (a rolling
-ball). See the roadmap's [known limitations](https://github.com/tangency-labs/solidcraft/blob/main/docs/roadmap-detail.md#known-limitations) for the rest.
+ball). See the roadmap's known limitations (upstream docs/roadmap-detail.md) for the rest.
 
 **Continuity** in the Fillet dialog chooses how a constant round meets its faces: **Tangent (G1)**,
 the circular round (the default), or **Curvature (G2)**, which blends straight edges between two

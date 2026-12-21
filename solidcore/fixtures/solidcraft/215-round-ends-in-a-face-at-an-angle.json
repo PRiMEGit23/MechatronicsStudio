@@ -1,6 +1,6 @@
 {
- "issue": "https://github.com/tangency-labs/solidcraft/issues/215",
- "pr": "https://github.com/tangency-labs/solidcraft/pull/362",
+ "issue": "upstream #215",
+ "pr": "upstream PR #362",
  "test": "crates/kernel/src/tests.rs: fillet_ends_in_an_end_face_at_an_angle",
  "summary": "A round must end in an end face that is not square to its edge, along that face's section of the round (#215). A prism on a trapezoid, 10 high, has the top edge along y = 0 rounded r 2; one end face is square, the other leans in (far 30) or out (far 50). The removed section's length at depth y into the top face is 40 + (far - 40) y / 20, linear, so the removed volume is the section's area times the length at its centroid: closed form. SolidCraft checked 2e-4 relative on a mesh; these check 1e-4 mm^3. The test's chamfer-mitre case (a Monte Carlo estimate) is not ported.",
  "cases": [

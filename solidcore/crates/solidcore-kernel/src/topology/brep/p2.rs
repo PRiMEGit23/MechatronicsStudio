@@ -4358,7 +4358,7 @@ mod tests {
     /// (at most `2 pi`), traversed twice.
     ///
     /// `EDGES_AREA` (25.144566844852648) was computed outside the kernel (review r1 of
-    /// tangency-labs/solidcraft#19295): each edge's 3D curve (within 1e-7 of the sphere about
+    /// upstream #19295): each edge's 3D curve (within 1e-7 of the sphere about
     /// (10, 2, 2) of radius 2) projected radially onto the sphere, and the region the
     /// projected loop bounds integrated by quadrature in the sphere's angles.
     #[test]

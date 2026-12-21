@@ -113,9 +113,9 @@
     "outcome": "solid",
     "source": "analytic",
     "sources": [
-      "tangency-labs/solidcraft#2193",
-      "tangency-labs/solidcraft#2263",
-      "tangency-labs/solidcraft#4153"
+      "upstream #2193",
+      "upstream #2263",
+      "upstream #4153"
     ],
     "tolerance": {
       "rel": 0.01
@@ -155,9 +155,9 @@
     "status": "pass"
   },
   "sources": [
-    "tangency-labs/solidcraft#2193",
-    "tangency-labs/solidcraft#2263",
-    "tangency-labs/solidcraft#4153"
+    "upstream #2193",
+    "upstream #2263",
+    "upstream #4153"
   ],
   "traced_ops": [
     "extrude",

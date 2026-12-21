@@ -390,7 +390,7 @@ fn curvature_rounds_meet_at_a_g2_corner() {
     assert!((a - b).abs() < 7.5f64.powi(3), "{a} vs {b}");
 }
 
-/// fillets/every-box-corner-three-edges-r3-curvature-setback-3-5 (tangency-labs/solidcraft#13913):
+/// fillets/every-box-corner-three-edges-r3-curvature-setback-3-5 (upstream #13913):
 /// the 40 x 30 x 20 box's corner (40, 30, 20), its three edges rounded r3, set back 3.5. The
 /// refusal carries the same fill setback as the plain path, but the G2 patch replaces that
 /// fill, so it must not claim that the setback builds the G2 corner (#14427). Keep the

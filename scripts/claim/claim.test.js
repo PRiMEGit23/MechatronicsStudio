@@ -387,7 +387,7 @@ test('a PR in another repository cannot reserve a local issue with the same numb
     byNumber: { 7: openIssue(7) },
     timeline: [pr(42, 'bob', 'open', {
       repository: { full_name: 'someone/other-project' },
-      body: 'Fixes #7. Related: bherbruck/solidcraft#7.',
+      body: 'Fixes #7. Related: upstream #7.',
     })],
   });
   assert.deepEqual(await claim.handlePull({ github, context: pullCtx(50, 'Thing (#7)') }), [7]);

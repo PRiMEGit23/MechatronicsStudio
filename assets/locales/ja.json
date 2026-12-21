@@ -4667,7 +4667,7 @@
   "prefs.render_previous_geometry_budget": "レンダープレビューで以前のジオメトリ予算を使用",
   "prefs.reports": "問題レポート",
   "prefs.reports.github": "「バグを報告」で代わりに GitHub の公開下書きを開く",
-  "prefs.reports.github_help": "オフ: 「バグを報告」は tickets.solidcraft.io にチケットを作成します。オン: 以前と同様に GitHub の公開 Issue の下書きを開きます。",
+  "prefs.reports.github_help": "オフ: 「バグを報告」は tickets.mechstudio.invalid にチケットを作成します。オン: 以前と同様に GitHub の公開 Issue の下書きを開きます。",
   "prefs.reports_saved": "{n} 件保存済み",
   "prefs.reuse_imports": "以前開いたファイルのインポート結果を再利用する",
   "prefs.reuse_imports_note": "変更されていないSTEP・IGESファイルをローカルのモデルキャッシュから開きます。オフにすると毎回インポートします。クリアしても正立の回答は保持されます。",

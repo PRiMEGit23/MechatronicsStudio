@@ -4666,7 +4666,7 @@
   "prefs.render_previous_geometry_budget": "Izmantot iepriekšējo renderēšanas priekšskatījuma ģeometrijas budžetu",
   "prefs.reports": "Problēmu ziņojumi",
   "prefs.reports.github": "Ziņot par kļūdu tā vietā atver publisku GitHub melnrakstu",
-  "prefs.reports.github_help": "Izslēgts: Ziņot par kļūdu iesniedz pieteikumu vietnē tickets.solidcraft.io. Ieslēgts: tas atver publiska GitHub ziņojuma melnrakstu, kā agrāk.",
+  "prefs.reports.github_help": "Izslēgts: Ziņot par kļūdu iesniedz pieteikumu vietnē tickets.mechstudio.invalid. Ieslēgts: tas atver publiska GitHub ziņojuma melnrakstu, kā agrāk.",
   "prefs.reports_saved": "saglabātas: {n}",
   "prefs.reuse_imports": "Atkārtoti izmantot jau atvērtus importus",
   "prefs.reuse_imports_note": "Atkārtoti atvērt nemainītus STEP un IGES failus no lokālās modeļu kešatmiņas. Izslēdziet, lai importētu katru reizi. Notīrīt noņem kešatmiņā saglabātos importus, paturot atcerētās pastatīšanas stāvus atbildes.",

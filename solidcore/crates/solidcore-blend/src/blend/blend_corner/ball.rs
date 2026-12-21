@@ -470,7 +470,7 @@ fn ball_inverse(m: &[[f64; 3]; 3]) -> Option<[[f64; 3]; 3]> {
 /// test on the box of half-width `half` about the iterate, which proves it holds exactly
 /// one root (the gradients are affine, so the Jacobian over the box is the iterate's plus
 /// `2 A` times the box, exactly), through the crate's one Krawczyk operator in rounded
-/// intervals (`geom::krawczyk`, tangency-labs/solidcraft#15140; the fork bounds the rounding
+/// intervals (`geom::krawczyk`, upstream #15140; the fork bounds the rounding
 /// by the terms' magnitudes in floating point instead). The iterate, and whether it is
 /// proved (`false` where Newton fails or the test does not prove the box). Bounded: at most
 /// 50 Newton steps.

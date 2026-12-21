@@ -38,7 +38,7 @@
 //! [`OrientSheetNote::into_error`] (status 1). Mutation success paths
 //! remain uncertified while part 2 and face notification dependencies defer;
 //! passing refusal/projection comparisons do not certify those paths.
-//! Not upstream (WR-469, tangency-labs/solidcraft#17985): after `RefreshTolerance`, which
+//! Not upstream (WR-469, upstream #17985): after `RefreshTolerance`, which
 //! keeps a vertex's tolerance as it was, `MakeEdgeInFaceWithVU` grows each end vertex's
 //! tolerance to twice the farthest edge end at it (the new edge's end and every other
 //! edge's end at the vertex; doubling is exact, so every such end lies within half of it;

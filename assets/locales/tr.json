@@ -4785,7 +4785,7 @@
   "prefs.render_previous_geometry_budget": "Önceki Render önizleme geometri bütçesini kullan",
   "prefs.reports": "Sorun bildirimleri",
   "prefs.reports.github": "Hata bildir bunun yerine herkese açık bir GitHub taslağı açar",
-  "prefs.reports.github_help": "Kapalı: Hata bildir, tickets.solidcraft.io üzerinde bir destek kaydı oluşturur. Açık: Eskisi gibi herkese açık bir GitHub sorun taslağı açar.",
+  "prefs.reports.github_help": "Kapalı: Hata bildir, tickets.mechstudio.invalid üzerinde bir destek kaydı oluşturur. Açık: Eskisi gibi herkese açık bir GitHub sorun taslağı açar.",
   "prefs.reports_saved": "{n} kayıtlı",
   "prefs.restore_page_defaults": "Sayfa varsayılanlarını geri yükle",
   "prefs.reuse_imports": "Daha önce açtığım içe aktarmaları yeniden kullan",

@@ -62,7 +62,7 @@
 //!   curve on the surface and the line are the same curve, parameter for parameter, and an
 //!   analytic curve has its intersections with lines and circles in closed form, where a
 //!   curve on a surface needs a cache and a subdivision solve
-//!   (tangency-labs/solidcraft#11574). The seam checks intersect the line in the seam's
+//!   (upstream #11574). The seam checks intersect the line in the seam's
 //!   place and read the seam itself everywhere else.
 //! - **Classification** (`sm_ClassifyCurveSurfaceXSectPoint`) returns the outputs as
 //!   [`XsectClassification`]; an out-of-domain guess keeps its unclamped values, as
@@ -2863,7 +2863,7 @@ mod tests {
         }
     }
 
-    /// tangency-labs/solidcraft#11574: a native cone's or cylinder's seam runs along a
+    /// upstream #11574: a native cone's or cylinder's seam runs along a
     /// ruling, a line that is the seam curve on the surface parameter for parameter,
     /// whichever NURB direction is the sweep, inside out or not, bounded or not. A
     /// sphere's and a torus's seams have none.

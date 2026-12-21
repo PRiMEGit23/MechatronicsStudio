@@ -2,7 +2,7 @@
 
 Report a bug (the title bar's button), Help › Report an Issue, a dialog's Create Issue and the
 Crash Reports window open **Report a problem**: an in-app form for a ticket on
-[tickets.solidcraft.io](https://tickets.solidcraft.io). Only the reporter, triagers and admins
+[tickets.mechstudio.invalid](https://tickets.mechstudio.invalid). Only the reporter, triagers and admins
 can see a ticket unless the reporter makes it public.
 
 The form has the app (SolidCraft unless another is picked), the type (bug, feature or question),

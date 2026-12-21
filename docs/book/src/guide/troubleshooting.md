@@ -169,7 +169,7 @@ SOLIDCRAFT_WAYLAND=1 solidcraft
 
 On native Wayland, dropping files onto the window doesn't work; use File > Open or pass the file
 on the command line.
-[Wayland, XWayland, niri and Hyprland](https://github.com/tangency-labs/solidcraft/blob/main/docs/nix.md#wayland-xwayland-niri-and-hyprland)
+Wayland, XWayland, niri and Hyprland (upstream docs/nix.md)
 has the details.
 
 ## Trackpad pinch does nothing on Linux

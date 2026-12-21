@@ -1,7 +1,7 @@
 {
- "issue": "https://github.com/tangency-labs/solidcraft/issues/4058",
- "pr": "https://github.com/tangency-labs/solidcraft/pull/4012",
- "test": "none: open on SolidCraft's truck kernel (kernel work paused under tangency-labs/solidcraft#3992); geometry is the issue's",
+ "issue": "upstream #4058",
+ "pr": "upstream PR #4012",
+ "test": "none: open on SolidCraft's truck kernel (kernel work paused under upstream #3992); geometry is the issue's",
  "summary": "Walls extruded as a join from a ring sketched round a part's floor failed with 'no result' on SolidCraft's truck kernel (#4058). The floor is a 60 x 50 rounded rectangle (r 4) 3.25 thick, with a 40 x 30 (r 3) pocket 2.25 deep whose sides slope 15 degrees (a ruled loft to the outline inset 2.25 tan 15, r 3 - inset) and a 36 x 26 socket 4.75 deep under it. The ring round it, 80 x 70 with r 14 corners less the floor's outline, is extruded 40 and joined. The ring only touches the floor, back to back on its sides and round corners, so the union adds exactly the ring's area times 40 (the issue's own figure, 97 819.5): checked as the volume removed from the floor, negative.",
  "cases": [
   {

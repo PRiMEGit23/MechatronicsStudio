@@ -13,7 +13,7 @@
 //!   is kept once ([`drop_coincident`]); [`near`] tells whether a point lies on a piece.
 //!
 //! Not upstream: SolidCraft's whole-body projection (`crates/doc/src/project.rs`, MIT OR
-//! Apache-2.0, tangency-labs/solidcraft#19386 and #19413), moved into the kernel so that the
+//! Apache-2.0, upstream #19386 and #19413), moved into the kernel so that the
 //! application computes no geometry (docs/layers.md §1). The arithmetic is SolidCraft's, step for
 //! step: a vector's length is `hypot`, and a division divides each coordinate.
 //!

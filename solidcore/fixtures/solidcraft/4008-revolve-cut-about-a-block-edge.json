@@ -1,7 +1,7 @@
 {
- "issue": "https://github.com/tangency-labs/solidcraft/issues/4008",
- "pr": "https://github.com/tangency-labs/solidcraft/pull/4012",
- "test": "none: open on SolidCraft's truck kernel (kernel work paused under tangency-labs/solidcraft#3992); geometry is the issue's",
+ "issue": "upstream #4008",
+ "pr": "upstream PR #4012",
+ "test": "none: open on SolidCraft's truck kernel (kernel work paused under upstream #3992); geometry is the issue's",
  "summary": "A revolve cut about the block's edge was refused on SolidCraft's truck kernel (#4008). The rectangle y 10.4..17.4, z 2..23 in the plane x = 0 is turned 180 degrees about the vertical line through (0, 20) (the block's edge y = 20), from x = 0 through x > 0: the issue's symmetric +-90 degree revolve, turned to start in the sketch plane. Half of the half annulus, radii 2.6..9.6, lies inside the block. 60 and 50 long blocks.",
  "cases": [
   {

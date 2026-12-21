@@ -51,7 +51,7 @@
 //!   `smos_WriteBuffer` messages are dropped.
 //! - **Analytic revolutions** (not upstream: WR-448, tangency-labs/solidcore#545;
 //!   SolidCraft change, tangency-labs/smlib 0b143f7; the only path since
-//!   tangency-labs/solidcraft#14425). With `make_analytics` set (the default),
+//!   upstream #14425). With `make_analytics` set (the default),
 //!   `EdgeSweepHigher` gives a line or circular arc its
 //!   cylinder, cone, sphere or torus in the B-spline surface's layout (a line
 //!   falling along the axis: the reversed line's, its cylinder or cone built from the
@@ -76,7 +76,7 @@
 //!   tolerance `eps` of the axis (its vertex sweeps no arc) is revolved from that end moved
 //!   onto the axis (`ends_on_axis`, which the full revolve uses for B-spline ends), so its
 //!   cone or plane closes to a point on its boundary, not a rounding error past or short of
-//!   it (tangency-labs/solidcraft#24712). An end only within a closed path's corner band is
+//!   it (upstream #24712). An end only within a closed path's corner band is
 //!   not moved: the band's corner keeps [`cover_axis_chords`]. Not upstream.
 //! - **Recursion.** None.
 
@@ -371,8 +371,8 @@ fn check_edge_vertices_on_axis(
 /// control point moved there, its weight kept, where the curve is clamped at that end (that
 /// control point is the end); a line rebuilt between its ends so moved, over the same
 /// interval, unless both ends are that close (the line lies along the axis). `None` for
-/// another curve, or when no end moves. Not upstream (tangency-labs/solidcraft#17204 for
-/// B-splines in the full turn; tangency-labs/solidcraft#24712 for straight edges in the
+/// another curve, or when no end moves. Not upstream (upstream #17204 for
+/// B-splines in the full turn; upstream #24712 for straight edges in the
 /// partial turn).
 ///
 /// Within that tolerance the end is on the axis for the body: its vertex sweeps no circle,
@@ -1845,7 +1845,7 @@ mod tests {
     }
 
     /// A line whose end lies within `eps` of the axis is revolved from that end moved
-    /// onto the axis (tangency-labs/solidcraft#24712), but not when the move would take
+    /// onto the axis (upstream #24712), but not when the move would take
     /// the end further than `eps` from its vertex: the edge, its curve's end 0.92 `eps`
     /// from its vertex, still sweeps, and is not refused as ending 1.2 `eps` off it.
     #[test]
@@ -1866,7 +1866,7 @@ mod tests {
 
     /// Every line and circular arc swept a part turn is its analytic surface, never
     /// inside out, laid out so that its boundary makes the loop the B-spline surface of
-    /// revolution (`make_analytics` off) makes (tangency-labs/solidcraft#14425).
+    /// revolution (`make_analytics` off) makes (upstream #14425).
     #[test]
     fn analytic_revolutions_keep_the_b_spline_loop() {
         use crate::surface::surface::SurfaceKind;

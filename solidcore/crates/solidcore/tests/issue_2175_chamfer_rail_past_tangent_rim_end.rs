@@ -25,7 +25,7 @@
 //! face (`NoRoomReason::RailLeavesFace`), before the corners, where the bevelled End
 //! corners would only later turn the global merge on (the fork's own refusal).
 //!
-//! tangency-labs/solidcraft#17646: that judgment followed where each closed rail's parameter
+//! upstream #17646: that judgment followed where each closed rail's parameter
 //! starts. A closed rail of an open edge is now judged by its stretches in span. Both rails'
 //! far-side runs lie wholly past the ends, and the back-face rail's crossing of the bottom
 //! face's edge, in span, heads out past the bottom end, so the rails fit on both kernels. The
@@ -222,7 +222,7 @@ fn refusal(k: &mut Kernel) -> String {
     info.comment.clone()
 }
 
-/// tangency-labs/solidcraft#17646: both rails of the chamfer are closed circles that run off
+/// upstream #17646: both rails of the chamfer are closed circles that run off
 /// their faces round the far side, past both ends of the rim edge, and come back. The
 /// back-face rail first leaves its face across the bottom face's edge, in span, heading out
 /// past the bottom end, where that edge is tangent to the rim. Neither run is off its face

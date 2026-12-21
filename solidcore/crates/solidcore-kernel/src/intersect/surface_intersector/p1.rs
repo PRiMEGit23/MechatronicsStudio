@@ -802,7 +802,7 @@ fn polyline_length(k: &Kernel, surface: &Surface, uvs: [Point2; 3]) -> Result<Op
     Ok((length.is_finite() && length > 0.0).then_some(length))
 }
 
-/// Not upstream (tangency-labs/solidcraft#17720): the size and scale of `surface` over
+/// Not upstream (upstream #17720): the size and scale of `surface` over
 /// `domain` for the default tolerance of [`SurfaceIntersector::new`]. A domain with an
 /// inverted range (the inside-out extent among them) gives neither. A parameter range is
 /// unbounded when it is at least [`INFINITE_PARAMETER`] long. With exactly one
@@ -3183,7 +3183,7 @@ mod tests {
         )
     }
 
-    /// tangency-labs/solidcraft#17720: two planes over their natural domains have no
+    /// upstream #17720: two planes over their natural domains have no
     /// scale (both ranges unbounded), so the default falls back to the smaller size,
     /// `2 sqrt(2) 1234567 / 1000 = 3491.9`, upstream's value, in either order.
     #[test]
@@ -3199,7 +3199,7 @@ mod tests {
         assert_near(got, 2.0 * 2.0f64.sqrt() * INFINITE_PARAMETER / 1000.0);
     }
 
-    /// tangency-labs/solidcraft#17720: a cone with no height runs over `[apex, 1234567]`
+    /// upstream #17720: a cone with no height runs over `[apex, 1234567]`
     /// in v (`[-1234567, apex]` for a negative semi-angle, WR-713), unbounded, so its
     /// scale is its cross-section at height 0, the base circle, `4 r` along its u range.
     /// Against a plane over its natural domain (no scale) the default is `4 r / 1000` in
@@ -3220,7 +3220,7 @@ mod tests {
         }
     }
 
-    /// tangency-labs/solidcraft#17720: swapped, the cone's unbounded range is u, and its
+    /// upstream #17720: swapped, the cone's unbounded range is u, and its
     /// scale is taken along v at the u nearest 0: the same default as unswapped.
     #[test]
     fn a_swapped_cone_scales_as_the_unswapped_one() {
@@ -3239,7 +3239,7 @@ mod tests {
         assert_near(tol(true), unswapped[0]);
     }
 
-    /// tangency-labs/solidcraft#17720: an extrusion's scale is its profile (length 3)
+    /// upstream #17720: an extrusion's scale is its profile (length 3)
     /// whenever its sweep range is unbounded, `[-1234567, 1234567]` or the half-infinite
     /// `[0, 1234567]`. A range one shorter is bounded, and the scale is then the size
     /// along the diagonal, `2 sqrt(1.5^2 + 617283^2)`: the default jumps by about 4e5 at
@@ -3268,7 +3268,7 @@ mod tests {
         );
     }
 
-    /// tangency-labs/solidcraft#17720: a surface counts for the default only over a domain
+    /// upstream #17720: a surface counts for the default only over a domain
     /// of positive area and where all its evaluations succeed; otherwise the other surface
     /// decides, in either order. Here the unit plane (size `sqrt 2`) over the inside-out
     /// extent, and a STEP surface with no base surface (every evaluation `InvalidInput`),

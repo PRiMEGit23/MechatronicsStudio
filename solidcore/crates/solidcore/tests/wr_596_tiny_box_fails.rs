@@ -3,7 +3,7 @@
 //! far smaller than the tolerance (`smlib_fuzz` leak-000bffce). Pinned `CreateBox` drops
 //! every face and stitch status and returns success with a 4-face body that fails its
 //! own check; the fork returns the failing status (1001), and so does the port's
-//! `create_box` (tangency-labs/solidcraft#15350: no longer opt-in).
+//! `create_box` (upstream #15350: no longer opt-in).
 #![allow(
     clippy::unwrap_used,
     clippy::expect_used,

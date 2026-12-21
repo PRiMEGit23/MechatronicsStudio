@@ -32,7 +32,7 @@ controls.
 ## Which models work?
 
 These results were measured with the standard test (v1) in
-[#4851](https://github.com/tangency-labs/solidcraft/issues/4851). The table in that
+#4851. The table in that
 issue is the up-to-date one.
 
 | Model | Size / quant | Passed (v1) |
@@ -65,6 +65,6 @@ For about 8 GB of graphics memory, start with `gemma4` (the default tag, 6.1 GB)
 
 ## Measure a model yourself
 
-Follow [the standard test in #4851](https://github.com/tangency-labs/solidcraft/issues/4851)
+Follow the standard test in #4851
 to compare your model with these results. It gives the exact prompts, starting
 designs, pass rules, and a template for sharing results.

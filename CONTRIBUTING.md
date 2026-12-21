@@ -85,7 +85,7 @@ Drawings work targets the `drawings` branch, not `main`.
 solidcore's open PRs were re-opened here on `moved/solidcore-N` branches in tangency-labs, so
 contributors without write access can't push to them. To update one:
 
-1. `git fetch https://github.com/tangency-labs/solidcraft moved/solidcore-N:moved/solidcore-N`, then
+1. `git fetch upstream moved/solidcore-N:moved/solidcore-N`, then
    `git switch moved/solidcore-N`.
 2. Commit your changes on it and push it to your fork: `git push <your-fork> moved/solidcore-N`.
 3. Open a PR against `main` that says "Replaces #M" (M is the moved PR's number). The moved one
@@ -101,7 +101,7 @@ you also need [`trunk`](https://github.com/trunk-rs/trunk)
 ([documentation](https://trunk-rs.github.io/trunk/)).
 
 ```sh
-git clone https://github.com/tangency-labs/solidcraft && cd solidcraft
+git clone upstream && cd solidcraft
 cargo run --release -p solidcraft -- --sample      # desktop app with a sample part
 cargo xtask test                                   # unit, engine and UI-scenario tests
 cargo xtask ci                                     # before pushing: runs what your change needs
@@ -224,12 +224,12 @@ document, engine and UI) holds state and maps input to commands, with no geometr
    `navigation::handle`; never read drags, the wheel or pinch to move the camera yourself. The
    `hand_rolled_camera_input_is_rejected` test fails if a page does.
 7. **Build UI from the kit.** See the component gallery at
-   [docs.solidcraft.io/kit/](https://docs.solidcraft.io/kit/) before adding UI: every `ui_kit`
+   [docs.mechstudio.invalid/kit/](https://docs.mechstudio.invalid/kit/) before adding UI: every `ui_kit`
    component live, with how to call it and its do's and don'ts (`cargo run -p ui-kit-gallery`
    opens it on the desktop).
 
 Labels, parameter docs, messages and docs use the terms in the
-[glossary](https://docs.solidcraft.io/reference/glossary.html): one term for each idea. A change that adds a new
+[glossary](https://docs.mechstudio.invalid/reference/glossary.html): one term for each idea. A change that adds a new
 idea adds its term there.
 
 [AGENTS.md](AGENTS.md) has the long form of these rules. It's written for AI agents, but it's
@@ -459,7 +459,7 @@ and a fresh CI run:
 
 ## Sending a change
 
-1. Work is tracked in [GitHub issues](https://github.com/tangency-labs/solidcraft/issues), labelled
+1. Work is tracked in GitHub issues (upstream), labelled
    by area (`area:kernel`, `area:sketch`, `area:doc`, `area:ui`, `area:infra`). For anything
    bigger than a bug fix that has no issue yet, open one first. **Claim the issue with a draft
    PR** before you start, so two people don't build the same thing:
@@ -603,14 +603,14 @@ correct them freely and it won't put them back.
   steps, removes the label; an issue that stays in `needs-info` for 14 days is closed, and can be
   reopened any time. Feature requests, app reports with their details, and maintainers' issues
   are never asked.
-- `needs-triage` is the queue: [open issues with it](https://github.com/tangency-labs/solidcraft/issues?q=is%3Aopen+label%3Aneeds-triage).
+- `needs-triage` is the queue: open issues with it (upstream).
 
 ## Where help is wanted most
 
-**Kernel speed (slow fillets, booleans, STEP):** report slow cases with a file under the `kernel-perf` label, and put kernel effort into the vendored kernel, [solidcore](https://github.com/tangency-labs/solidcore) ([progress](https://tangency-labs.github.io/solidcore/)). See [#1597](https://github.com/tangency-labs/solidcraft/issues/1597).
+**Kernel speed (slow fillets, booleans, STEP):** report slow cases with a file under the `kernel-perf` label, and put kernel effort into the vendored kernel, [solidcore](https://github.com/tangency-labs/solidcore) ([progress](https://tangency-labs.github.io/solidcore/)). See #1597.
 
-See the [`help wanted`](https://github.com/tangency-labs/solidcraft/labels/help%20wanted) and
-[`good first issue`](https://github.com/tangency-labs/solidcraft/labels/good%20first%20issue) labels.
+See the `help wanted` (upstream) and
+`good first issue` (upstream) labels.
 In order of how much they'd help users:
 
 1. **Fillet and blend robustness.** Fillets are the vendored kernel's code (`solidcore`).

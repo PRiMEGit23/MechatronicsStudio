@@ -1,5 +1,5 @@
 // The old address's side of moving designs out of the browser's storage for
-// https://docs.solidcraft.io/app/ (browsers keep storage per address).
+// https://docs.mechstudio.invalid/app/ (browsers keep storage per address).
 //
 // In a frame of the exact origin NEW_ORIGIN (its move-designs.html, in tangency-labs/solidcraft-app)
 // this answers that page's requests and shows nothing. Opened on its own it lists the designs with
@@ -15,7 +15,7 @@
 // from that parent. The ancestor check adds a refusal when another page sits above the parent.
 "use strict";
 (() => {
-  const NEW_ORIGIN = "https://app.solidcraft.io";
+  const NEW_ORIGIN = "https://app.mechstudio.invalid";
   const PROTOCOL = 1;
   /** solidcraft_io::MAX_DESIGN_BYTES: the largest design the app opens. */
   const MAX_FILE_BYTES = 256 * 1024 * 1024;
@@ -203,7 +203,7 @@
     const status = document.getElementById("status");
     const entries = [...(await listing()).values()].sort((a, b) => a.name.localeCompare(b.name));
     if (entries.length === 0) {
-      status.textContent = "This browser keeps no designs for the old address. Designs you saved to a file on your computer are still there: open them at app.solidcraft.io with File > Open.";
+      status.textContent = "This browser keeps no designs for the old address. Designs you saved to a file on your computer are still there: open them at app.mechstudio.invalid with File > Open.";
       return;
     }
     status.textContent = entries.length === 1 ? "1 design found." : `${entries.length} designs found.`;

@@ -660,7 +660,7 @@ fn run_side_edge_on_along_its_line(
     Ok(false)
 }
 
-/// Not the fork's (tangency-labs/solidcraft#17715): a side edge whose faces meet
+/// Not the fork's (upstream #17715): a side edge whose faces meet
 /// tangentially at the corner's vertex (a tangent seam T, as in
 /// [`run_side_edge_on_along_its_line`]), and whose UV trim on the rail's surface is a line
 /// of that surface's parameters, runs on past that vertex along the same line, as far as
@@ -746,7 +746,7 @@ fn run_tangent_seam_on_in_its_surface(
 /// The point where the trim's line leaves the box is fixed by the line alone; the parameter
 /// that reaches it is the root of the trim's position along the line, found by Newton's
 /// method from the first-order estimate, so a straight trim whose parameter runs at an uneven
-/// rate stops at the boundary as an even one does (tangency-labs/solidcraft#17715). The chord
+/// rate stops at the boundary as an even one does (upstream #17715). The chord
 /// between the interval's ends would not: on a quadratic with control points 0, 0.25 and 1
 /// over [0, 1] it carries the trim to t = 1.5 for a boundary at u = 1.5, where u = 1.875.
 ///

@@ -1,7 +1,7 @@
 {
- "issue": "https://github.com/tangency-labs/solidcraft/issues/1488",
- "pr": "https://github.com/tangency-labs/solidcraft/pull/4012",
- "test": "none: open on SolidCraft's truck kernel (kernel work paused under tangency-labs/solidcraft#3992); geometry is the issue's",
+ "issue": "upstream #1488",
+ "pr": "upstream PR #4012",
+ "test": "none: open on SolidCraft's truck kernel (kernel work paused under upstream #3992); geometry is the issue's",
  "summary": "On SolidCraft's truck kernel a join that only succeeded after its coplanar retry nudged the tool left 1e-4 mm sliver faces, and every later fillet on the body failed (#1488; the fillet failure is gone there, the slivers remain). A 120 x 3.5 x 95 slab with a 48 mm window cut through it; a ruled loft from an 18-point pleated outline at z = 0 to a flat 18-point strip 3 deep at z = 90.5 is joined into it, flush with the slab's inner face (y = 0..3 against 0..3.5); then the slab's top end edge at x = -60 is rounded r 1. A clean join leaves that edge's faces as they were, so the round removes exactly (1 - pi/4) * 3.5. The issue's 3 mm slab, flush on both faces, is the control.",
  "cases": [
   {

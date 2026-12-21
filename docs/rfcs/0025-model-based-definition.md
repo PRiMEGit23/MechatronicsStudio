@@ -5,8 +5,8 @@
 | Status | Draft, adopted in principle (§12: the recommended answers stand) |
 | Started | 2026-12-06 |
 | Apps | SolidCraft (`crates/doc`, `crates/sketch`, `crates/geom`, `crates/engine`, `crates/ui-egui`, `crates/kernel` STEP writer, `crates/cadmpeg`) |
-| Discussion | [#18275](https://github.com/tangency-labs/solidcraft/issues/18275), model annotations |
-| Related | [#7257](https://github.com/tangency-labs/solidcraft/issues/7257) and [#7362](https://github.com/tangency-labs/solidcraft/pull/7362) (the GD&T records), [#860](https://github.com/tangency-labs/solidcraft/issues/860) W28 (the drawing plan), [#26104](https://github.com/tangency-labs/solidcraft/pull/26104) (drawing GD&T on the sheet), [#27127](https://github.com/tangency-labs/solidcraft/pull/27127) (3D Notes tool), [#1631](https://github.com/tangency-labs/solidcraft/issues/1631) (notes), [#15132](https://github.com/tangency-labs/solidcraft/issues/15132) (welds epic), [#7259](https://github.com/tangency-labs/solidcraft/issues/7259) and [#21761](https://github.com/tangency-labs/solidcraft/pull/21761) (weld symbol records and strokes), RFC 0021 (cadmpeg boundary), `docs/design/drawing-ui` (drawing UI spec) |
+| Discussion | #18275, model annotations |
+| Related | #7257 and #7362 (the GD&T records), #860 W28 (the drawing plan), #26104 (drawing GD&T on the sheet), #27127 (3D Notes tool), #1631 (notes), #15132 (welds epic), #7259 and #21761 (weld symbol records and strokes), RFC 0021 (cadmpeg boundary), `docs/design/drawing-ui` (drawing UI spec) |
 
 Read against `origin/main` at `272362afec` (2026-12-06 12:36 ET); the weld and bend sections at `489d1f4198` (13:35 ET).
 Every "today" statement cites the file it comes from.

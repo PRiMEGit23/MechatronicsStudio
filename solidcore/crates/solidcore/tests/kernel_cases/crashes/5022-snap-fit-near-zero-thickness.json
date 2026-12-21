@@ -9,7 +9,7 @@
     "refusal": "the snap fit's thickness must be at least 0.01 mm",
     "source": "invariants",
     "sources": [
-      "tangency-labs/solidcraft#5022"
+      "upstream #5022"
     ],
     "what": "a snap fit 1e-9 mm thick on a box: it got past validation and panicked in the kernel ('tolerance must be no less than 1e-6')"
   },
@@ -28,7 +28,7 @@
     "status": "pass"
   },
   "sources": [
-    "tangency-labs/solidcraft#5022"
+    "upstream #5022"
   ],
   "traced_ops": [
     "extrude"

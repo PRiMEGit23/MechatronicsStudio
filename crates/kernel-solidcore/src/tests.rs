@@ -1319,7 +1319,7 @@ fn sphere_booleans() {
 
 #[test]
 fn similar_spheres_meet() {
-    // bherbruck/solidcraft#232: the contact test compared every pair of nearby triangles of the
+    // upstream #232: the contact test compared every pair of nearby triangles of the
     // two fine sphere meshes and gave up past its work limit, so their join was refused.
     let a = sphere(Vec3::ZERO, 10.0).unwrap();
     for (x, meet) in [(12.0, true), (4.0, true), (20.0, true), (20.5, false)] {
@@ -3873,7 +3873,7 @@ fn a_stopped_job_does_not_decide_which_face_a_refusal_names() {
 /// degrees off square to the block's top, its root rounded 1. Turned, the supports are a plane
 /// and a cylinder not square to it: a canal round, its spine an ellipse, whose net the
 /// definition's certificate cannot always prove on the offsets to rounding
-/// (tangency-labs/solidcraft#14000). The round is built as with the axis square, keeping a
+/// (upstream #14000). The round is built as with the axis square, keeping a
 /// definition where it is proved and none where it is not. Square, it adds by Pappus
 /// 2 pi (R + x) r^2 (1 - pi / 4), x = r (10 - 3 pi) / (12 - 3 pi). Turned by a, the corner's
 /// angle round the root is 90 degrees + a cos t, so the change in its area is first order in a

@@ -550,7 +550,7 @@ fn a_torus_label_stands_on_a_form_that_shows_a_short_arc_of_its_tube() {
 }
 
 /// The two short pieces of a chained 2 mm round where a plane meets a 45 degree cone about the
-/// world z axis (tangency-labs/solidcraft#17004), their nets as the body's record holds them
+/// world z axis (upstream #17004), their nets as the body's record holds them
 /// (`data/short_swept_revolution_nets.jsonl`): surfaces of revolution swept 0.4466 degrees at a
 /// radius of about 15.6 mm, mirror images of each other in y = 0, sweeping along v. The
 /// recogniser's axis is a circle's through three evaluated points of so short an arc; its
@@ -578,7 +578,7 @@ fn short_swept_revolution_nets_derive_about_their_own_axis() {
     }
 }
 
-/// The 2 mm round's piece of the same body (tangency-labs/solidcraft#17004) on the cone's
+/// The 2 mm round's piece of the same body (upstream #17004) on the cone's
 /// lower rim, its net as the body's record holds it (`data/long_swept_revolution_net.jsonl`):
 /// a surface of revolution swept 286.26 degrees, from 36.87 degrees through 180 to 323.13,
 /// in four Bezier spans along u. Its generator's two ends, the control rows of radius 14.17

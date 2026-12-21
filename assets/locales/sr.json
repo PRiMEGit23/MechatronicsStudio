@@ -3577,7 +3577,7 @@
   "prefs.render_previous_geometry_budget": "Користи претходни буџет геометрије за преглед у Рендеровању",
   "prefs.reports": "Пријаве проблема",
   "prefs.reports.github": "Пријави грешку уместо тога отвара јавни нацрт на GitHub-у",
-  "prefs.reports.github_help": "Искључено: Пријави грешку отвара тикет на tickets.solidcraft.io. Укључено: отвара јавни нацрт GitHub issue-а, као раније.",
+  "prefs.reports.github_help": "Искључено: Пријави грешку отвара тикет на tickets.mechstudio.invalid. Укључено: отвара јавни нацрт GitHub issue-а, као раније.",
   "prefs.reports_saved": "Сачувано: {n}",
   "prefs.reuse_imports": "Поново користи увозе које сам раније отварао",
   "prefs.reuse_imports_note": "Поново отвара непромењене STEP и IGES датотеке из локалног кеша модела. Искључите да бисте увозили сваки пут. Очисти уклања кеширане увозе, а задржава запамћене одговоре о усправљању.",

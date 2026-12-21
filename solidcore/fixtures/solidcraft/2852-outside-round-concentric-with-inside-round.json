@@ -1,6 +1,6 @@
 {
- "issue": "https://github.com/tangency-labs/solidcraft/issues/1668 (earlier report); fix PR below",
- "pr": "https://github.com/tangency-labs/solidcraft/pull/2852",
+ "issue": "upstream #1668 (earlier report); fix PR below",
+ "pr": "upstream PR #2852",
  "test": "crates/kernel/src/blend_fit.rs (fit check), test outside_round_concentric_with_the_inside_round_of_a_wall_fits",
  "summary": "An upside-down U, 3 mm thick, 60 x 20 x 50: an r 15 round on the two inside top edges, then an r 18 round on the two outside ones (concentric, wall stays 3 mm) was refused by SolidCraft's fit check. Volume from the PR test: the shell plus 2 * 20 * (1 - pi/4) * (15^2 - 18^2). Also expected: r 30 outside is refused (largest radius ~25.24).",
  "cases": [

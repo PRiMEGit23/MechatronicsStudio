@@ -170,7 +170,7 @@ git remote -v
 Ensure `origin` points to the person's fork. If `upstream` is absent, add it:
 
 ```sh
-git remote add upstream https://github.com/tangency-labs/solidcraft.git
+git remote add upstream upstream.git
 ```
 
 Never push to upstream. If cloning an existing fork instead, check the same remote

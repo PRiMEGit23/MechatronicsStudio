@@ -2101,7 +2101,7 @@ fn cover_other_coincident_face(
 
 /// Whether the two faces' surfaces may go on to the cover test: both `extendable`
 /// (analytic, or planar within the test's tolerance), as upstream. Not upstream
-/// (tangency-labs/solidcraft#23831): under `cover_spline_by_analytic` also exactly one
+/// (upstream #23831): under `cover_spline_by_analytic` also exactly one
 /// analytic surface beside one that is not, which the cover then takes as the only covering
 /// surface (`Surface::cover_other_coincident_surface_in`). The admission is that same
 /// one-analytic test: a planar B-spline beside a curved B-spline is extendable on one side

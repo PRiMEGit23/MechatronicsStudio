@@ -4667,7 +4667,7 @@
   "prefs.render_previous_geometry_budget": "استخدام ميزانية الهندسة السابقة لمعاينة التصيير",
   "prefs.reports": "تقارير المشكلات",
   "prefs.reports.github": "زر الإبلاغ عن خطأ يفتح مسودة عامة على GitHub بدلًا من ذلك",
-  "prefs.reports.github_help": "إيقاف: ينشئ زر الإبلاغ عن خطأ تذكرة على tickets.solidcraft.io. تشغيل: يفتح مسودة مشكلة عامة على GitHub كما كان سابقًا.",
+  "prefs.reports.github_help": "إيقاف: ينشئ زر الإبلاغ عن خطأ تذكرة على tickets.mechstudio.invalid. تشغيل: يفتح مسودة مشكلة عامة على GitHub كما كان سابقًا.",
   "prefs.reports_saved": "{n} محفوظة",
   "prefs.reuse_imports": "إعادة استخدام استيرادات الملفات التي فتحتها",
   "prefs.reuse_imports_note": "افتح ملفات STEP وIGES غير المتغيرة من ذاكرة نماذج محلية. عطّل الخيار للاستيراد كل مرة. يمسح زر المسح الاستيرادات المخزنة مع إبقاء إجابات تعديل الاتجاه.",

@@ -55,7 +55,7 @@
 //!   the radius's span, `height / (old_top_radius - old_bot_radius)`, so a truncated
 //!   cone's offset keeps its slope and stays `S + d n` at the same parameters; full apex
 //!   cones give the same value.
-//! - **Shallow cones (tangency-labs/solidcraft#18005).** `IsNurbSurfaceCone` refuses
+//! - **Shallow cones (upstream #18005).** `IsNurbSurfaceCone` refuses
 //!   any cone whose end circles' centres are less than `EFF_ZERO_SQRT` apart as a disk.
 //!   Here [`Cone::is_nurb_surface_cone`] refuses one only when its height is under
 //!   `EFF_ZERO`, or when its height and the difference of its end radii are both under
@@ -1251,9 +1251,9 @@ impl Cone {
     /// The height (the distance between its end circles' centres) below which
     /// [`Self::rebuild_step_from_nurb_parameters`] refuses to rebuild a cone, and
     /// [`Self::is_nurb_surface_cone`] refuses a NURB as a disk, not a cone, when its end
-    /// radii also differ by less than this (tangency-labs/solidcraft#18005). Named so that the
+    /// radii also differ by less than this (upstream #18005). Named so that the
     /// rotational sweep, which builds no analytic cone lower than this, and these tests use
-    /// the same number (tangency-labs/solidcraft#17085). Above it a form can still be refused
+    /// the same number (upstream #17085). Above it a form can still be refused
     /// by the other tests.
     pub(crate) const MIN_HEIGHT: f64 = EFF_ZERO_SQRT;
 
@@ -1374,7 +1374,7 @@ impl Cone {
 
         // not a cone - height of cone is degenerate (cone is a disk): no height at all, or
         // a height and a radial span both under the floor. A shallow cone whose radii differ
-        // by more keeps its cone (tangency-labs/solidcraft#18005).
+        // by more keeps its cone (upstream #18005).
         if height < EFF_ZERO || height.max((top.radius - bot.radius).abs()) < Self::MIN_HEIGHT {
             return Ok(None);
         }
@@ -3684,7 +3684,7 @@ mod tests {
     /// part of this NURB domain, anchored at the end that survives (an inside-out cone's
     /// NURB runs the generator backwards), so a point of the kept cone keeps its
     /// parameter and the face's UV trims lift onto the offset unchanged
-    /// (tangency-labs/solidcraft#11774: the part sat at the domain's other end, the
+    /// (upstream #11774: the part sat at the domain's other end, the
     /// rim's UV moved, and a shell's edge-use mapping could not pair the rim, so the
     /// shell refused a cone with an apex).
     #[test]
@@ -3892,7 +3892,7 @@ mod tests {
         }
     }
 
-    /// tangency-labs/solidcraft#15165: a truncated cone (bot 1, top 2, height 3) offset
+    /// upstream #15165: a truncated cone (bot 1, top 2, height 3) offset
     /// inward by 1.2 collapses at its bot end. Its radii move by `cos(semi) d` with
     /// `tan(semi) = 1 / 3`, so the offset top radius is `2 - 1.2 * 3 / sqrt(10)` =
     /// 0.86158 and, at the original's slope (the radius grows 1 over 3 of height), the

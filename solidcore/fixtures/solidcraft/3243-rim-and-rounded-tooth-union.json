@@ -1,7 +1,7 @@
 {
- "issue": "https://github.com/tangency-labs/solidcraft/issues/3243",
- "pr": "https://github.com/tangency-labs/solidcraft/pull/4012",
- "test": "none: open on SolidCraft's truck kernel (kernel work paused under tangency-labs/solidcraft#3992); geometry is the issue's",
+ "issue": "upstream #3243",
+ "pr": "upstream PR #4012",
+ "test": "none: open on SolidCraft's truck kernel (kernel work paused under upstream #3992); geometry is the issue's",
  "summary": "Joining a small rounded tooth to the cylindrical rim it overlaps failed with 'no result' on SolidCraft's truck kernel (#3243). The base is an r 16.65 cylinder 5 tall with an r 15.27 hole from z = 1.76 (a disc and a rim r 15.27..16.65 up to z = 5). The tooth is a triangle with a rounded tip (the arc through (0, 7.7), centre (0, 7.450) and radius 0.250 from the issue's three points) in the XZ plane from z = 4.99, extruded over y 14.962..16.65 (the issue's plane faces +y; the profile is symmetric, so the runner's xz plane at y = 16.65 extruded toward -y gives the same solid). It is then cut by the r 15.27 cylinder and intersected with the r 16.65 one over z 4.98..7.71, so it sits on the rim and overlaps it by 0.01 in z. The union must be one solid; its volume has no closed form here.",
  "cases": [
   {

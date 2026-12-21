@@ -1466,7 +1466,7 @@ impl PrimitiveCreation {
                         a.brep(brep)?.tolerance(),
                     )?;
                 }
-                // not upstream (tangency-labs/solidcraft#20501): a fitted wall without a
+                // not upstream (upstream #20501): a fitted wall without a
                 // definition whose net alone doubles back (the profile's control points
                 // reaching past a bend the profile stays inside) takes knots along the
                 // profile: the same surface. A wall with a definition keeps the net its
@@ -2219,7 +2219,7 @@ const REFINE_ALONG_PROFILE: usize = 3;
 /// radius `r`, a rational quadratic of four arcs, has its corner points at `r sqrt(2)` from
 /// its centre. Along a path whose bend is tighter than that but wider than `r` the tube does
 /// not fold, yet the row of a corner point, carried round the inside of the bend, steps back,
-/// and the check refused a valid wall (tangency-labs/solidcraft#20501). Knot insertion keeps
+/// and the check refused a valid wall (upstream #20501). Knot insertion keeps
 /// the surface and brings the net to it: after `k` halvings the circle's corner points lie at
 /// `r / cos(pi / 2^(k + 2))`, that is 1.082 `r`, 1.020 `r` and 1.005 `r`. Nothing is refitted
 /// and no tolerance changes. A wall that folds through itself (the profile reaching past the

@@ -6,10 +6,10 @@
   "license": "MIT OR Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/tangency-labs/solidcraft.git",
+    "url": "git+upstream.git",
     "directory": "typescript"
   },
-  "homepage": "https://solidcraft.io",
+  "homepage": "https://mechstudio.invalid",
   "bin": {
     "solidcraft-ts": "./src/bin.ts"
   },

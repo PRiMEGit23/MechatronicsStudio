@@ -11,8 +11,8 @@
     "method": "box 30x20x10: V = 6000; A = 2200; 6 faces, 12 edges, 8 vertices",
     "source": "analytic",
     "sources": [
-      "tangency-labs/solidcraft#1974",
-      "tangency-labs/solidcraft#2043"
+      "upstream #1974",
+      "upstream #2043"
     ],
     "vertices": 8,
     "volume_mm3": 6000.0,
@@ -44,8 +44,8 @@
     "status": "pass"
   },
   "sources": [
-    "tangency-labs/solidcraft#1974",
-    "tangency-labs/solidcraft#2043"
+    "upstream #1974",
+    "upstream #2043"
   ],
   "traced_ops": [],
   "ungraded": [],

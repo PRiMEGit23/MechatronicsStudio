@@ -1,6 +1,6 @@
 {
- "issue": "https://github.com/tangency-labs/solidcraft/issues/1510",
- "pr": "https://github.com/tangency-labs/solidcraft/pull/1897",
+ "issue": "upstream #1510",
+ "pr": "upstream PR #1897",
  "test": "crates/kernel/src/issue_1510_tests.rs: a_split_in_the_plane_of_a_face_keeps_all_of_the_body",
  "summary": "Split Body by a plane that a face of the body lies in: the ceiling of a groove that runs into a through hole. On truck the split first failed ('boolean Intersect: the operation failed: no result'); with the boolean's retry it then nudged each part's box off the plane on its own, so in the issue's part the cut faces ended at z = 1.5019 and 1.4981 and the slab between them was lost. Split Body takes each part as the body intersected with a box on one side of the plane, so that box's face coincides with the groove's ceiling. Geometry is the PR test's: a 40 x 20 x 2.5 plate, a through hole of radius 2.5 at (20, 10), and a groove 1.5 deep from the bottom, from the hole's centre out through the edge, 4 mm wide and 5 mm wide (as wide as the hole); the plane is z = 1.5. For each width: the plate alone (control), the part above and the part below. Volumes are closed form; the tolerance is 0.01 mm^3, since a cut face off the plane by 1.5e-5 mm moves either part's volume by more (each part meets the plane over 690 to 780 mm^2).",
  "cases": [

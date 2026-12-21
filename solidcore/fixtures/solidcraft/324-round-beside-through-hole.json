@@ -1,6 +1,6 @@
 {
- "issue": "https://github.com/tangency-labs/solidcraft/issues/324",
- "pr": "https://github.com/tangency-labs/solidcraft/pull/1885",
+ "issue": "upstream #324",
+ "pr": "upstream PR #1885",
  "test": "crates/kernel/src/issue_324_tests.rs: the_radius_offered_beside_a_hole_fits (the round offered for R4, at most 2.5 mm, builds and measures the block less the hole and the round's corner; the PR also built R2.5 at 7663.611 against 7663.606). The R4 case that contours the hole is not fixed on truck, which refuses that round",
  "summary": "A round on a block's top edge beside a through hole. On truck an R4 round that would run into the hole is refused, and the refusal offered 2.721 mm, which was refused the same way: the hole's wall reaches y = 17.5, so any radius over 2.5 mm runs into it. Geometry is the PR test's: a 40 x 20 x 10 block, a through hole of radius 3 at (20, 14.5), the round on the top edge at y = 20. The cases are the block and hole alone (control), an R2 round clear of the hole, the R2.5 round whose edge on the top face touches the hole's rim, and the R4 round contouring the hole as #324 asks. Volumes are closed form, the R4 overlap a 1D integral of closed-form terms (mpmath, 30 digits). Tolerances are 0.1 % of the round's volume.",
  "cases": [
@@ -167,7 +167,7 @@
   },
   {
    "name": "round_4_over_hole",
-   "note": "#324's own request: an R4 round that runs into the hole and contours it, i.e. the block less the hole and the round's corner. Not fixed on truck, which refuses it; SMLib returns a body that is not a closed manifold solid (tangency-labs/solidcore#422). The round's rail on the top face runs over the hole, a cliff: it is built as a cliff overflow (the only path since tangency-labs/solidcraft#13841), as if the top went on, and only what lies in the block is removed.",
+   "note": "#324's own request: an R4 round that runs into the hole and contours it, i.e. the block less the hole and the round's corner. Not fixed on truck, which refuses it; SMLib returns a body that is not a closed manifold solid (tangency-labs/solidcore#422). The round's rail on the top face runs over the hole, a cliff: it is built as a cliff overflow (the only path since upstream #13841), as if the top went on, and only what lies in the block is removed.",
    "steps": [
     {
      "op": "box",

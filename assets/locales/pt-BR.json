@@ -3854,7 +3854,7 @@
   "prefs.render_previous_geometry_budget": "Usar o orçamento de geometria anterior da prévia de Renderizar",
   "prefs.reports": "Relatórios de problemas",
   "prefs.reports.github": "Relatar um bug abre um rascunho público no GitHub",
-  "prefs.reports.github_help": "Desligado: Relatar um bug abre um chamado em tickets.solidcraft.io. Ligado: abre um rascunho de issue público no GitHub, como antes.",
+  "prefs.reports.github_help": "Desligado: Relatar um bug abre um chamado em tickets.mechstudio.invalid. Ligado: abre um rascunho de issue público no GitHub, como antes.",
   "prefs.reports_saved": "{n} salvos",
   "prefs.reuse_imports": "Reutilizar importações que abri antes",
   "prefs.reuse_imports_note": "Reabrir arquivos STEP e IGES inalterados de um cache local de modelos. Desligado para importar cada vez. Limpar remove importações em cache, mantendo respostas de colocar em pé memorizadas.",

@@ -11,8 +11,8 @@
     "method": "segment of a circle r=10 over theta=2pi/3: A_seg = r^2/2 (theta - sin theta) = 61.418485; height 5; V = A_seg*h = 307.0924; A = 2*A_seg + chord 2 r sin(theta/2)*h + arc r*theta*h = 314.1593; 4 faces, 6 edges, 4 vertices",
     "source": "analytic",
     "sources": [
-      "tangency-labs/solidcraft#3120",
-      "tangency-labs/solidcraft#3208"
+      "upstream #3120",
+      "upstream #3208"
     ],
     "vertices": 4,
     "volume_mm3": 307.0924,
@@ -44,8 +44,8 @@
     "status": "pass"
   },
   "sources": [
-    "tangency-labs/solidcraft#3120",
-    "tangency-labs/solidcraft#3208"
+    "upstream #3120",
+    "upstream #3208"
   ],
   "traced_ops": [],
   "ungraded": [],

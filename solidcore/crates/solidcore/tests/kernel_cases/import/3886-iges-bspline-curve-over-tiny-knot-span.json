@@ -10,8 +10,8 @@
     "method": "box 10 x 20 x 30 of six trimmed bilinear patches: V = 6000; A = 2(200+300+600) = 2200; 6 faces",
     "source": "analytic",
     "sources": [
-      "tangency-labs/solidcraft#3885",
-      "tangency-labs/solidcraft#3886"
+      "upstream #3885",
+      "upstream #3886"
     ],
     "volume_mm3": 6000.0,
     "what": "a box of six trimmed planes with one edge written as a B-spline curve (126) over a knot span of 1e-7: both faces it bounds must be kept"
@@ -42,8 +42,8 @@
     "status": "pass"
   },
   "sources": [
-    "tangency-labs/solidcraft#3885",
-    "tangency-labs/solidcraft#3886"
+    "upstream #3885",
+    "upstream #3886"
   ],
   "traced_ops": [],
   "ungraded": [],

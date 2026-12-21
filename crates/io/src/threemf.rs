@@ -45,7 +45,7 @@ const CORE_NS: &str = "http://schemas.microsoft.com/3dmanufacturing/core/2015/02
 const MODEL_REL: &str = "http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel";
 /// SolidCraft's face-tag namespace, version 1: `ft:face` on triangles, `ft:faces` on objects
 /// (docs/formats/3mf-face-tags.md).
-pub const FACE_TAGS_NS: &str = "https://github.com/bherbruck/solidcraft/formats/3mf-face-tags/2026/10";
+pub const FACE_TAGS_NS: &str = "upstream";
 
 /// A named triangle mesh (millimetres, counter-clockwise seen from outside).
 #[derive(Clone, Debug, Default, PartialEq)]

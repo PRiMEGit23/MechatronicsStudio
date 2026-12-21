@@ -876,7 +876,7 @@ fn closed_fit_spline(points: &[(f64, f64)]) -> solidcore::curve::curve::Curve {
     ))
 }
 
-/// tangency-labs/solidcraft#18510: the top of a 1 mm extrusion of a closed fit spline
+/// upstream #18510: the top of a 1 mm extrusion of a closed fit spline
 /// through eight points, 1000 wide, offset up 0.4. The wall is the spline's extrusion, a
 /// net closed round its seam; the top's reach beside it is the plane's trace meeting it,
 /// proved by Krawczyk's boxes. Near the seam Newton's root, carried from piece to piece,

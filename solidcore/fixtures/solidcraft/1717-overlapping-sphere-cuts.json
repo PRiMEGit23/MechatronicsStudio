@@ -1,6 +1,6 @@
 {
- "issue": "https://github.com/tangency-labs/solidcraft/issues/1717",
- "pr": "https://github.com/tangency-labs/solidcraft/pull/2158",
+ "issue": "upstream #1717",
+ "pr": "upstream PR #2158",
  "test": "crates/kernel/src/issue_1717_tests.rs: overlapping_sphere_cuts_on_a_box_edge",
  "summary": "Robustness seed 2 cut a sphere twice in a rectangular pattern, 5 mm apart, and the second cut failed with `boolean Cut: no result`. The issue cuts it down to a 30 x 20 x 5 box with an r 10 sphere centred on its back bottom edge (y = 20, z = 0) at x = 12, then the same sphere at x = 17. The two intersection curves that end on the edge between the box's top face and the first cut's face were traced apart and ended 1.5e-6 mm from each other, so one shell merged the ends and the other didn't, and a loop on the tool's face never closed. Each cut takes the quarter y <= 20, 0 <= z <= 5 of its ball. Volumes are closed form.",
  "cases": [

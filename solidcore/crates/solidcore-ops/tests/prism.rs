@@ -1347,7 +1347,7 @@ fn tool_faces_touching_at_a_point_cut_both_whole() {
 
 /// [`touching_square_and_circle`] with the circle starting at pi / 2 (the touch inside its edge)
 /// or at pi (its vertex at the touch): the 2D boolean gives no faces at all, an empty result,
-/// where 12 - 1 - pi / 4 should be left (tangency-labs/solidcraft#27249). Fails when it comes
+/// where 12 - 1 - pi / 4 should be left (upstream #27249). Fails when it comes
 /// out right.
 #[test]
 fn tool_faces_touching_at_a_point_cut_nothing_known_failing() {
@@ -1375,7 +1375,7 @@ fn tool_faces_touching_at_a_point_cut_nothing_known_failing() {
 /// Today the 2D boolean refuses: "solidcore failed (status 1001)", the kernel's reason
 /// "`boolean::topology_intersector::p1::record`: relating the operands' entities failed: an
 /// entity of the B-rep is related to an entity and was asked for an entity: another entity is
-/// already related to the other one" (tangency-labs/solidcraft#27249). The left square and the
+/// already related to the other one" (upstream #27249). The left square and the
 /// circle alone give an empty result, as in
 /// [`tool_faces_touching_at_a_point_cut_nothing_known_failing`]. Fails when it comes out right.
 #[test]
@@ -2905,12 +2905,12 @@ fn bridged_walls_come_back_in_the_record_types_and_fill() {
 }
 
 /// An extruded rectangle on a sketch plane that is not axis-aligned reads its record back, also
-/// as saved before #21509 (tangency-labs/solidcraft#13737: two side walls' planes were written
+/// as saved before #21509 (upstream #13737: two side walls' planes were written
 /// with `u·v` = -3.886e-16, 1.2 times past the reader's old squareness bound, and
 /// `from_record` refused them).
 #[test]
 fn an_extruded_rectangle_on_a_tilted_plane_reads_its_record_back() {
-    // x = (584.394, 0, 385.337) made unit, the slot of tangency-labs/solidcraft#12365
+    // x = (584.394, 0, 385.337) made unit, the slot of upstream #12365
     let x = Vec3::new(0.8348477614519991, 0.0, 0.5504808944900683);
     let plane = Plane {
         origin: Vec3::new(3.302884, 0.0, -5.009087),

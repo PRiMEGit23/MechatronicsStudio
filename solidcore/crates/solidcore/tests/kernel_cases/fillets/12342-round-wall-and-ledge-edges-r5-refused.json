@@ -79,7 +79,7 @@
     "outcome": "solid",
     "source": "invariants",
     "sources": [
-      "tangency-labs/solidcraft#12342",
+      "upstream #12342",
       "tangency-labs/solidcore#2845"
     ],
     "volume_mm3": 9242.426134804866,
@@ -95,7 +95,7 @@
     }
   ],
   "sources": [
-    "tangency-labs/solidcraft#12342",
+    "upstream #12342",
     "tangency-labs/solidcore#2845"
   ],
   "ungraded": [],

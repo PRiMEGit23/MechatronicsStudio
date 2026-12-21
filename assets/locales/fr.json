@@ -4666,7 +4666,7 @@
   "prefs.render_previous_geometry_budget": "Utiliser l’ancien budget de géométrie de l’aperçu Rendu",
   "prefs.reports": "Rapports de problème",
   "prefs.reports.github": "« Signaler un bogue » ouvre plutôt un brouillon GitHub public",
-  "prefs.reports.github_help": "Désactivé : « Signaler un bogue » crée un ticket sur tickets.solidcraft.io. Activé : il ouvre un brouillon d’issue GitHub public, comme auparavant.",
+  "prefs.reports.github_help": "Désactivé : « Signaler un bogue » crée un ticket sur tickets.mechstudio.invalid. Activé : il ouvre un brouillon d’issue GitHub public, comme auparavant.",
   "prefs.reports_saved": "Enregistrés : {n}",
   "prefs.reuse_imports": "Réutiliser les imports déjà effectués",
   "prefs.reuse_imports_note": "Rouvre les fichiers STEP et IGES inchangés depuis un cache local de modèles. Désactivez cette option pour importer à chaque fois. Le bouton Effacer supprime les imports en cache, mais conserve les réponses de redressement mémorisées.",

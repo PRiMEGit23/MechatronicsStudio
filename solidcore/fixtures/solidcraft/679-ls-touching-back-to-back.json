@@ -1,6 +1,6 @@
 {
- "issue": "https://github.com/tangency-labs/solidcraft/issues/679",
- "pr": "https://github.com/tangency-labs/solidcraft/pull/704",
+ "issue": "upstream #679",
+ "pr": "upstream PR #704",
  "test": "crates/kernel/src/issue_679_tests.rs: two_ls_up_and_down_fuse_into_one_solid, several_contact_regions_and_edge_contact",
  "summary": "Bodies that touch back to back over part of a face did not fuse into one solid on SolidCraft's earlier kernel: two L-shaped prisms of a 2 x 2 grid of 10 mm cells, one extruded up from z = 0 and one down, share two whole cells, an edge and a point at z = 0 (#679). The fix's test also fuses a plate under two separate blocks (two contact regions) and a plate under one block, flush with two of its sides. All bodies are planar, so each union is exactly the sum of its operands' volumes; tolerance 1e-6 mm^3 and one solid, as in the test. The test's #674 case (a pad half past a block's edge) is already fixtures/solidcraft/674-partial-face-contact.json; its random-rectangle sweep is not ported.",
  "cases": [

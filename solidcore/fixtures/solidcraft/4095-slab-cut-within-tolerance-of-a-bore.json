@@ -1,7 +1,7 @@
 {
- "issue": "https://github.com/tangency-labs/solidcraft/issues/4095",
- "pr": "https://github.com/tangency-labs/solidcraft/pull/4012",
- "test": "none: open on SolidCraft's truck kernel (kernel work paused under tangency-labs/solidcraft#3992); geometry is the issue's",
+ "issue": "upstream #4095",
+ "pr": "upstream PR #4012",
+ "test": "none: open on SolidCraft's truck kernel (kernel work paused under upstream #3992); geometry is the issue's",
  "summary": "On SolidCraft's truck kernel a slab cut whose planar face stands 8.8e-5 mm from a bore (closer than the 1e-4 tolerance) came out 0.708 mm^3 short (#4095). A 90 x 60 x 20 block with an r 15 bore through it; the 6 x 16 x 14 slab's face x = -15.000088 stands just outside the bore. The slab removes exactly its 6 x 16 x 8 inside the block. A control puts the face at -15.00022, outside the tolerance.",
  "cases": [
   {

@@ -1,5 +1,5 @@
 //! The #2252 pipe-on-plate G2 round (r 2, order 2, w 0) by WR-685's G^n section on
-//! SolidCraft's flag profile (tangency-labs/solidcraft#8526
+//! SolidCraft's flag profile (upstream #8526
 //! at c494a18, `crates/smlib/src/core.rs` `fixes()`, 292 flags), reported on #2260.
 //!
 //! Passing on the statuses SMLib drops (WR-663, tangency-labs/smlib 8311f8e),

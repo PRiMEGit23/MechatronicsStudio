@@ -4675,7 +4675,7 @@
   "prefs.render_previous_geometry_budget": "Use previous Render preview geometry budget",
   "prefs.reports": "Problem reports",
   "prefs.reports.github": "Report a bug opens a public GitHub draft instead",
-  "prefs.reports.github_help": "Off: Report a bug files a ticket on tickets.solidcraft.io. On: it opens a public GitHub issue draft, as before.",
+  "prefs.reports.github_help": "Off: Report a bug files a ticket on tickets.mechstudio.invalid. On: it opens a public GitHub issue draft, as before.",
   "prefs.reports_saved": "{n} saved",
   "prefs.reuse_imports": "Reuse imports I've opened before",
   "prefs.reuse_imports_note": "Reopen unchanged STEP and IGES files from a local model cache. Turn off to import each time. Clear removes cached imports, keeping remembered stand-up answers.",

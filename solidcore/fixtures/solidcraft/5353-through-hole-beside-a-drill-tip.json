@@ -1,7 +1,7 @@
 {
- "issue": "https://github.com/tangency-labs/solidcraft/issues/5353",
- "pr": "https://github.com/tangency-labs/solidcraft/pull/4012",
- "test": "none: open on SolidCraft's truck kernel (kernel work paused under tangency-labs/solidcraft#3992); geometry is the issue's",
+ "issue": "upstream #5353",
+ "pr": "upstream PR #4012",
+ "test": "none: open on SolidCraft's truck kernel (kernel work paused under upstream #3992); geometry is the issue's",
  "summary": "A plain through hole was refused because of a blind drilled hole's 118 degree tip elsewhere in the body, on SolidCraft's truck kernel (#5353). A 90 x 60 x 14 base with a 50 x 24 x 40 tower on it; a drilled hole d 4.2 along +y into the tower's front face at (-16, -12, 34), 15.2 deep to its shoulder with a 118 degree tip (built as a revolve; the tool starts 1 mm outside the face); then two d 9 through holes in the plate at (-32, -20) and (-32, 20), far from the tower. The second through hole must remove exactly its cylinder. The holes run flush with the plate's faces as in the issue, and in a control 1 mm past them.",
  "cases": [
   {

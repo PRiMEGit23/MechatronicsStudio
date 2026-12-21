@@ -4667,7 +4667,7 @@
   "prefs.render_previous_geometry_budget": "Dùng ngân sách hình học trước đây cho bản xem trước kết xuất",
   "prefs.reports": "Báo cáo sự cố",
   "prefs.reports.github": "Nút Báo lỗi mở bản nháp GitHub công khai thay thế",
-  "prefs.reports.github_help": "Tắt: Báo lỗi tạo phiếu trên tickets.solidcraft.io. Bật: mở bản nháp issue công khai trên GitHub như trước.",
+  "prefs.reports.github_help": "Tắt: Báo lỗi tạo phiếu trên tickets.mechstudio.invalid. Bật: mở bản nháp issue công khai trên GitHub như trước.",
   "prefs.reports_saved": "Đã lưu {n}",
   "prefs.reuse_imports": "Dùng lại kết quả nhập các tệp tôi đã mở",
   "prefs.reuse_imports_note": "Mở lại tệp STEP và IGES chưa thay đổi từ bộ nhớ đệm mô hình cục bộ. Tắt để nhập mỗi lần. Xóa bộ nhớ đệm vẫn giữ các câu trả lời dựng đứng đã nhớ.",

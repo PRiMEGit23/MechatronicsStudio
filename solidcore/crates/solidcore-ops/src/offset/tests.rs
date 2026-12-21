@@ -574,7 +574,7 @@ fn exact_round_radii(b: &Body) -> Vec<f64> {
 /// A shell offsets a round of an exact class whose net is a B-spline (solidcore#3424: a
 /// round on a slanted rim refused every wall since the shell kept the rounds' definitions).
 /// That round's own offset is the round of the moved radius about the same centre line, a
-/// net of the round's own spans that keeps its definition (tangency-labs/solidcraft#25065:
+/// net of the round's own spans that keeps its definition (upstream #25065:
 /// it was the offset surface of the round's net, kept without a definition, which the shell
 /// then fitted with a net of as many spans as its tolerance asked for).
 /// The body is convex, so a closed shell of wall 1 leaves the cavity of its points at least
@@ -685,7 +685,7 @@ fn slanted_box_with_a_rounded_rim(
     body
 }
 
-/// tangency-labs/solidcraft#25065: a shell proves the trims along the ends of its cavity's
+/// upstream #25065: a shell proves the trims along the ends of its cavity's
 /// rounds in the pieces of any other trim. The shell extends each cavity round's net past
 /// its ends before it cuts the cavity's faces by each other, so the edge where a round of a
 /// tangent chain ends on the next lies on a join of its net (a knot of full multiplicity,

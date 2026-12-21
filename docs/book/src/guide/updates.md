@@ -42,7 +42,7 @@ Where SolidCraft can replace itself safely, the window also has **Update now**:
 Every download is verified before anything changes: its SHA-256 must match the release's
 `SHA256SUMS.txt`, fetched over HTTPS from the same release, and, once the project signs its
 releases, that list must carry a valid signature by SolidCraft's release key that names the
-release (see [releasing](https://github.com/tangency-labs/solidcraft/blob/main/docs/releasing.md#update-signing)).
+release (see releasing (upstream docs/releasing.md)).
 A download that doesn't verify is deleted and the installed copy is left as it was; **Download**
 still gets the package for a manual install. On macOS SolidCraft opens the disk image rather than
 replacing the app itself: you drag the new app to Applications, as you did the first time. The
@@ -55,12 +55,12 @@ fails with a message, and **Download** is the way to update it.
 ## Updating from 0.11 to 0.14
 
 SolidCraft 0.11.0 to 0.14.0 only accept packages from the project's old GitHub address. Since
-the repository moved to `github.com/tangency-labs/solidcraft`, every release names the new address,
+the repository moved to `upstream`, every release names the new address,
 so these versions see that a newer release is out but find no package in it: **Update now** can't
 install it, and **Download** opens the release page.
 
 Download 0.15.0 or later once yourself, from the release page or the
-[download links](https://github.com/tangency-labs/solidcraft#download), and install it over the old
+[download links](upstream#download), and install it over the old
 version as you first installed it. From 0.15.0 on, SolidCraft accepts either address, and
 **Update now** works again. Package managers (Flatpak, Snap, WinGet, `.deb`, `.rpm`) aren't
 affected.
@@ -77,7 +77,7 @@ X-GitHub-Api-Version: 2022-11-28
 ```
 
 **Update now** then downloads `SHA256SUMS.txt` (and its signature) and the one package from the
-release's own `github.com/tangency-labs/solidcraft/releases/download/…` links, with the same
+release's own `upstream release download` links, with the same
 User-Agent. That's all: no version number, no machine or user identifier, no usage data, no cookies. GitHub
 sees the request like any other visit to the API (your IP address, the time); see
 [GitHub's privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
@@ -128,7 +128,7 @@ off.
 
 ## Which file Download gets
 
-Releases attach the main packages under fixed names (see [releasing](https://github.com/tangency-labs/solidcraft/blob/main/docs/releasing.md)),
+Releases attach the main packages under fixed names (see releasing (upstream docs/releasing.md)),
 and SolidCraft picks the one matching how it was installed:
 
 | Installed as | Detected by | Download | How to update |

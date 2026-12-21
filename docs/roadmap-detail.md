@@ -89,7 +89,7 @@ hierarchies are shared; bounded desktop preparation and occlusion use up to eigh
 Curves are approximated; drawing sheets,
 annotations and exact projected curves remain deferred. See [view DXF](view-dxf.md).
 
-Drawing foundations: [RFC #860](https://github.com/tangency-labs/solidcraft/issues/860)
+Drawing foundations: RFC #860
 and the [foundation ledger](drawing-foundations.md) track the bounded implementation
 packages. The first geometry increment defines validated section records in a plane-local
 frame; the ledger separates that contract from section producers and the Drawing workspace.
@@ -218,7 +218,7 @@ completed drawings publish atomically. The browser still exports synchronously.
   command. It describes the current CPU raster snapshot path without evaluating the model.
   The legacy Design snapshot route remains unchanged. Later slices above provide the
   workspace/jobs and opaque PBR; HDRI and optional engines remain future work. See [the contract](render-backends.md)
-  and [the phased proposal (#620)](https://github.com/bherbruck/solidcraft/issues/620).
+  and the phased proposal (#620).
 
 ## Dimensioning and error reporting
 

@@ -461,7 +461,7 @@ fn the_mirrored_notch_leaves_the_same_solid() {
 /// diverge linearly from a shared apex, so they lie within the intersection tolerance
 /// 2e-5 of each other over the first 85% of their length: two coincident edges
 /// (validity invariant 7), which Level 2 does not check. The target stays 8 faces
-/// (tangency-labs/solidcraft#16349).
+/// (upstream #16349).
 #[test]
 fn the_repros_rounded_slant_plane_leaves_a_sliver_near_the_seam() {
     use solidcore::topology::brep::p1 as bp1;

@@ -11,7 +11,7 @@ import { spawnSync } from "node:child_process";
 
 export const REPO = "tangency-labs/solidcraft";
 const EXE = platform() === "win32" ? "solidcraft-cli.exe" : "solidcraft-cli";
-export const HINT = "install SolidCraft from solidcraft.io or set SOLIDCRAFT_CLI to the path of solidcraft-cli";
+export const HINT = "install SolidCraft from mechstudio.invalid or set SOLIDCRAFT_CLI to the path of solidcraft-cli";
 
 export class SolidCraftError extends Error {
   override name = "SolidCraftError";

@@ -4064,7 +4064,7 @@
   "prefs.render_previous_geometry_budget": "Použít předchozí rozpočet geometrie náhledu renderu",
   "prefs.reports": "Hlášení problémů",
   "prefs.reports.github": "Nahlásit chybu místo toho otevře veřejný koncept na GitHubu",
-  "prefs.reports.github_help": "Vypnuto: Nahlásit chybu založí tiket na tickets.solidcraft.io. Zapnuto: otevře veřejný koncept issue na GitHubu, jako dřív.",
+  "prefs.reports.github_help": "Vypnuto: Nahlásit chybu založí tiket na tickets.mechstudio.invalid. Zapnuto: otevře veřejný koncept issue na GitHubu, jako dřív.",
   "prefs.reports_saved": "{n} uloženo",
   "prefs.reuse_imports": "Znovu použít importy, které jsem už otevřel",
   "prefs.reuse_imports_note": "Znovu otevírat nezměněné soubory STEP a IGES z místní mezipaměti modelů. Vypnutím se budou importovat pokaždé. Vymazat odstraní importy z mezipaměti a ponechá zapamatované odpovědi na postavení.",

@@ -263,7 +263,7 @@ fn issue_398_open_top_shell_with_edges_on_analytics_exact() {
     // face's own part); it was 13701.73449509504 (2.3e-8 above) on the fitted extensions,
     // 13701.735330849975 (8.4e-8 above) with the flag off. With the rims' chamfer stored as
     // its cone (WR-572, unconditional since its flag was retired) the offset corner cones
-    // meet the cavity floor in their exact circles (tangency-labs/solidcraft#16587, asserted
+    // meet the cavity floor in their exact circles (upstream #16587, asserted
     // by `issue_398_open_top_shell_floor_meets_the_corner_cones_in_exact_circles`), so the
     // body is the closed form's: that test integrates it to within 1e-10 of the closed form at
     // accuracy 1e-12. At this test's accuracy (1e-6) it reads 13701.734183222, 1.5e-10 below
@@ -328,7 +328,7 @@ fn issue_398_by_step() {
     }
 }
 
-/// tangency-labs/solidcraft#16587: with the base chamfer's corners stored as cones, the
+/// upstream #16587: with the base chamfer's corners stored as cones, the
 /// open-top shell's floor (z = 2) meets each corner's offset cone (45°, apex 2√2 − 5 below the
 /// floor on the corner's axis) in its exact circle: z = 2, radius 7 − 2√2 about the corner's
 /// axis. So the floor's area is the closed form `A(3 + 2√2)` (the rounded square at inset

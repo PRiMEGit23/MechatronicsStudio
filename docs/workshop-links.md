@@ -1,6 +1,6 @@
 # Workshop links (`solidcraft://`)
 
-Every item page on the Workshop (<https://workshop.solidcraft.io>) has an **Open in SolidCraft**
+Every item page on the Workshop (<https://workshop.mechstudio.invalid>) has an **Open in SolidCraft**
 button. It is a plain link the browser hands to the desktop app:
 
 ```
@@ -16,7 +16,7 @@ in the Workshop's `docs/link-scheme.md`; the app's parser is `crates/ui-egui/src
 1. **Parses the link strictly.** Anything that isn't exactly a Workshop link (a query, a fragment,
    percent escapes, another host, upper case, a pre-release version) is refused with a message.
    The link names an item only; it never carries a file or an address to fetch.
-2. **Reads the signed index** from `https://workshop.solidcraft.io/api/index.json` (no redirects)
+2. **Reads the signed index** from `https://workshop.mechstudio.invalid/api/index.json` (no redirects)
    and checks its Ed25519 signature from the same response's `X-Workshop-Signature` header against
    the key built into the app (key id `5247b5af3f50dbc4`). An index that doesn't verify, names
    another key, has a lower `sequence` than one seen before, or has expired is refused, and

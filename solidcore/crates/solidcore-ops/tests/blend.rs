@@ -1656,7 +1656,7 @@ fn a_block_s_rounds_between_planes_take_their_closed_forms() {
     assert!(rel(volume(&body), 18000.0 + edge * r * r * 20.0) < 1e-9);
 }
 
-/// tangency-labs/solidcraft#24294: rounds on the upright edges of a cavity sealed inside a
+/// upstream #24294: rounds on the upright edges of a cavity sealed inside a
 /// block, the pocket of an open block closed over by a lid. The block [-20, 20]^2 x [0, 21]
 /// less the cavity [-8, 8] x [-6, 6] x [10, 20] holds 33600 - 1920 = 31680; each R2 round
 /// of a right-angled inside corner fills the corner's square less its quarter disc,
@@ -2759,7 +2759,7 @@ fn auto_turns_mitre_where_a_swept_turn_leaves_a_short_round_no_room() {
     assert_eq!(b.counts().unwrap()[0], 18);
 }
 
-/// tangency-labs/solidcraft#22795 (stress corpus S1409, S3776, S5016, S6582, S6937, S7015,
+/// upstream #22795 (stress corpus S1409, S3776, S5016, S6582, S6937, S7015,
 /// S7940): a 100 x 200 x 1 plate with a 1 x 1 notch 0.5 deep centred on its top's +Y edge (at
 /// Y = 100), the top's outer loop rounded r 0.2 with [`Turn::Auto`]. The notch's two inner
 /// upright edges are concave under convex rounds, so Auto sweeps the turns there: two horn
@@ -2826,7 +2826,7 @@ fn auto_turns_swept_at_a_notch_far_from_the_origin_pass_the_check() {
     assert_eq!(b.counts().unwrap()[0], 20);
 }
 
-/// tangency-labs/solidcraft#22796 (stress corpus S3514, S2598): the notched block of
+/// upstream #22796 (stress corpus S3514, S2598): the notched block of
 /// [`auto_turns_mitre_where_a_swept_turn_leaves_a_short_round_no_room`] with a 2 radius blind hole
 /// 10 deep at x = -26, y = 0 (2 of wall to the -X side), the top's outer loop rounded r 2.8. The
 /// round is past the notch's 2.4 side edges and into the hole at once; each alone builds. The
@@ -2901,7 +2901,7 @@ fn a_round_past_a_short_notch_edge_and_into_a_hole_builds() {
     }
 }
 
-/// tangency-labs/solidcraft#16897: an 80 x 60 x 10.5 plate with a 30 x 3 x 65 tab on it
+/// upstream #16897: an 80 x 60 x 10.5 plate with a 30 x 3 x 65 tab on it
 /// (x -15..15, y -1.5..1.5), the tab's four base edges rounded. Past r 1.5 the rounds of the
 /// tab's 3 long ends run on past their end face's own extent to meet the long sides' rounds in
 /// their mitres (0.41 built them only up to r 1.5).
@@ -3854,7 +3854,7 @@ fn a_variable_round_runs_from_its_start() {
 /// is one face, which carries the round's definition as the upright boss's round does: a law
 /// that runs out to nothing past the edge's foot (the plate's cases, and 2 to 0 alone) leaves
 /// the upright round a skin held to the tolerance (#15256) without its definition too (that is
-/// tangency-labs/solidcraft#15657), while 2 to 1 alone stays positive and keeps it.
+/// upstream #15657), while 2 to 1 alone stays positive and keeps it.
 #[test]
 fn a_variable_round_on_a_drafted_boss_s_upright_edge_builds() {
     use solidcore_ops::{boolean::boolean, BooleanOp};
@@ -4026,7 +4026,7 @@ fn a_variable_round_s_net_is_certified_on_wide_pieces() {
     assert_eq!(rounds, 1);
 }
 
-/// tangency-labs/solidcraft#18324: a kernel a boolean copies for its workers shares the
+/// upstream #18324: a kernel a boolean copies for its workers shares the
 /// certificates the parent finished. The design there reads its one round again on a kernel
 /// another pool made (a copy, or the session's own), and paid the 4.5 s certificate a second
 /// time for a record an identical key already held. A kernel sharing the parent's
@@ -4085,7 +4085,7 @@ fn a_kernel_sharing_a_recertify_memo_certifies_nothing_the_parent_did() {
     assert_eq!(once, thrice, "an unrelated kernel built a different body");
 }
 
-/// tangency-labs/solidcraft#17640: a kernel certifies a record's procedural blend once. Every
+/// upstream #17640: a kernel certifies a record's procedural blend once. Every
 /// boolean in an application gives back a record that the next operation reads again, and each
 /// read gave every blend its definition back and certified its net again (6 s a boolean on a
 /// part of 60 such rounds). Read on one kernel twice, the variable round's record certifies its
@@ -7719,7 +7719,7 @@ fn a_session_failure_says_what_its_session_noted() {
     );
 }
 
-/// tangency-labs/solidcraft#12175: a ring (radii 17.5 and 7.5, z -10 to 10) joined by a tab
+/// upstream #12175: a ring (radii 17.5 and 7.5, z -10 to 10) joined by a tab
 /// 20 wide (x 10 to 60, z -5 to 5), its edges at the ring and its long edges rounded r 2, a part
 /// mirror symmetric about z = 0. A round on the ring's outer circle builds alike at the bottom
 /// and at the top. It runs the whole closed edge, so its end section is its start one, but the
@@ -8590,7 +8590,7 @@ fn bezier_circle(x: f64, r: f64, phase: f64, skew: f64) -> Vec<Curve> {
 }
 
 /// A round on the end rim of a ruled loft whose one side face is G1 only to about 1e-10
-/// rad at its knot lines (tangency-labs/solidcraft#15858). The loft runs from a circle of
+/// rad at its knot lines (upstream #15858). The loft runs from a circle of
 /// radius 15 to one of radius 20 turned 0.01 rad, each 12 Bezier pieces that join with one
 /// tangent direction. The first circle's pieces join at equal speeds and the second's at
 /// speeds 1e-7 apart, and the two sections' tangents at a joint are 0.01 rad apart, so the
@@ -9378,7 +9378,7 @@ fn a_round_along_a_chamfered_rounded_outline_builds() {
     );
 }
 
-/// The ring and the wedge of tangency-labs/solidcraft#17715: a ring about x, its outer side a
+/// The ring and the wedge of upstream #17715: a ring about x, its outer side a
 /// band of the torus of radii 40 and 5 (the generating circle's arc from 175 to 210 degrees in
 /// the meridian half-plane, x = 5 cos t, rho = 40 + 5 sin t), and a wedge revolved 16 degrees
 /// about x, between the half-planes at 12 and 28 degrees from the ring's seam, the half-plane
@@ -9440,7 +9440,7 @@ fn ring_and_wedge() -> Body {
 
 /// A round on the short edge where the wedge's end cap meets the ring's torus band, the arc
 /// from 180 to 210 degrees of the generating circle in the cap's half-plane at 28 degrees
-/// (tangency-labs/solidcraft#17715), builds. The cap lies between that arc and the plane line
+/// (upstream #17715), builds. The cap lies between that arc and the plane line
 /// x = -5, which leaves the arc's 180 degree end along it: the cap closes to a cusp there, and
 /// the round's rail on it, the circle of radius 5 + r about the arc's centre, lies past x = -5
 /// wherever |t - 180| < acos(5 / (5 + r)), 19.4 degrees for r 0.3. There the material the
@@ -9948,7 +9948,7 @@ const NUB_AND_SOCKET: [(solidcore_ops::BooleanOp, f64); 3] = [
     (solidcore_ops::BooleanOp::Subtract, 1.0),
 ];
 
-/// tangency-labs/solidcraft#18829 and #18826: a round where a sphere meets a flat face it is
+/// upstream #18829 and #18826: a round where a sphere meets a flat face it is
 /// centred on, as a nub (joined) or a socket (cut), with the face square to each axis. The
 /// sphere's poles lie on its z axis, so on a face square to x or y the rim runs through both
 /// poles and is split into its edges there: at each pole two pieces of the round meet as one
@@ -10106,7 +10106,7 @@ fn a_chamfer_whose_faces_turn_tangent_at_its_ends_builds() {
     }
 }
 
-/// tangency-labs/solidcraft#21941: one edge of a sphere's rim rounded alone, where the sphere
+/// upstream #21941: one edge of a sphere's rim rounded alone, where the sphere
 /// is centred on a plate's face square to x or y, as a nub or a socket. The rim is split at the
 /// poles and where it crosses the sphere's seam, so each edge is a quarter or a half of it, and
 /// its round ends on the edges that run on smoothly from it, unrounded. Where the rim's edge
@@ -10208,7 +10208,7 @@ fn one_edge_of_a_rim_through_a_spheres_poles_rounds_alone() {
     }
 }
 
-/// tangency-labs/solidcraft#21940: a round on the whole rim of a sphere centred on a plate's face
+/// upstream #21940: a round on the whole rim of a sphere centred on a plate's face
 /// square to y, the sphere first turned about x, which lies in the face. The turn moves only the
 /// sphere's poles and seam: the rim is one closed edge with a vertex where the seam leaves it,
 /// and the seam runs into the sphere's face up to a pole `r sin(turn)` from the rim. Between
@@ -11695,7 +11695,7 @@ fn seamed_notched_cylinder(seam: f64, sign: f64) -> Body {
         .unwrap()
 }
 
-/// tangency-labs/solidcraft#21416: the notch's inside edge (y = 5, z = 26) rounded or chamfered
+/// upstream #21416: the notch's inside edge (y = 5, z = 26) rounded or chamfered
 /// 1 builds wherever the cylinder's seam lies. The blend adds material in the notch's corner and
 /// ends on the cylinder at both ends; near x > 0 its end curve runs from the wall's rail, at
 /// atan(5 / 8.078) = 31.76 degrees, to the floor's, at atan(6 / 7.365) = 39.17 degrees. Where
@@ -18532,7 +18532,7 @@ fn a_rim_round_ending_on_a_notch_of_a_large_ring_keeps_its_trims_on_its_edges() 
     assert!(report.is_valid(), "{report}");
 }
 
-/// T-4956 (<https://tickets.solidcraft.io/t/4956>, the reporter's design, shared as a test
+/// T-4956 (<https://tickets.mechstudio.invalid/t/4956>, the reporter's design, shared as a test
 /// case): a housing 174 x 110 with R20 upright corners and its bottom edges rounded R20, so each
 /// bottom corner is a ball of R20 about (±67, ±35, 20) meeting the rounds of the long and short
 /// sides tangentially, shelled, with a flange at each corner whose top is z = 12. At the corner

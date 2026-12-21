@@ -9,8 +9,8 @@
     "refusal": "is smooth",
     "source": "invariants",
     "sources": [
-      "tangency-labs/solidcraft#896",
-      "tangency-labs/solidcraft#936"
+      "upstream #896",
+      "upstream #936"
     ],
     "what": "a fillet picked on the seam where a rounded edge runs tangent into the flat top has no corner to round and is refused as an invalid pick"
   },
@@ -29,8 +29,8 @@
     "status": "pass"
   },
   "sources": [
-    "tangency-labs/solidcraft#896",
-    "tangency-labs/solidcraft#936"
+    "upstream #896",
+    "upstream #936"
   ],
   "traced_ops": [
     "extrude",

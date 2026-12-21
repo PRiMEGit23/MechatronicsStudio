@@ -696,7 +696,7 @@ fn a_twisted_side_round_is_its_walls_round_between_sections() {
 /// only fitted): every edge of the result carries a stored tolerance at least its measured
 /// gap to its faces, and every vertex one whose half bounds its gap, so the level-2 check
 /// reports no edge-use gaps. Only the vertex/face gaps over the intersection tolerance that
-/// the side rounds' fit leaves remain (tangency-labs/solidcraft#13772).
+/// the side rounds' fit leaves remain (upstream #13772).
 #[test]
 fn the_twisted_disc_s_top_round_keeps_tolerances_at_least_its_measured_gaps() {
     let mut k = kernel();

@@ -5,8 +5,8 @@
 | Status | Draft, open for comment |
 | Started | 2026-12-01 |
 | Scope | **Requirements only.** What users need, not how to build it. An official PDM and integration is planned by the SolidCraft maintainers; this RFC collects the needs that will shape it. |
-| Discussion | [#24799](https://github.com/tangency-labs/solidcraft/issues/24799) |
-| Related | [RFC 0017](0017-workshop.md) (the Workshop), [RFC 0018](0018-send-to-app.md) (Send to App), [RFC 0002](0002-plugins.md) (plugins), File → Package ([#23178](https://github.com/tangency-labs/solidcraft/issues/23178)) |
+| Discussion | #24799 |
+| Related | [RFC 0017](0017-workshop.md) (the Workshop), [RFC 0018](0018-send-to-app.md) (Send to App), [RFC 0002](0002-plugins.md) (plugins), File → Package (#23178) |
 
 One or two paragraphs: who manages design data today with SolidCraft (solo makers, small shops, teams, schools), and what breaks or hurts as projects grow.
 

@@ -3424,7 +3424,7 @@ fn a_loft_of_arches_offset_to_97_and_193_points_runs_foot_to_foot_and_cuts_its_l
 /// shelled 3 mm with both broad faces removed; the second is the first turned a quarter turn
 /// about z. The join itself builds, but SMLib's final check refuses it for tight-curvature
 /// warnings on the intersection curves (Bad CurveCusp, Bad CurveKink)
-/// ([T-69](https://tickets.solidcraft.io/t/69), #14150).
+/// ([T-69](https://tickets.mechstudio.invalid/t/69), #14150).
 #[test]
 fn crossed_hollow_twisted_vanes_join() {
     let mut s = crate::session();
@@ -3557,7 +3557,7 @@ fn a_twisted_strip_joins_its_turned_copy_through_the_end_faces_branch_point() {
 /// the bore's own circle about the cube's bottom edge 40 mm away. The torus meets the bore
 /// tangentially along that circle, and the boolean refuses it ("no radial sector of the edge
 /// takes the new edge use"), as it does at 100°/100°, while 120°/80° works
-/// ([T-73](https://tickets.solidcraft.io/t/73)). The same cuts made the other way round (the
+/// ([T-73](https://tickets.mechstudio.invalid/t/73)). The same cuts made the other way round (the
 /// revolve first, then the bore) build, so the volume must match that.
 #[test]
 fn two_sided_revolve_cut_tangent_to_a_bore_matches_the_other_order() {

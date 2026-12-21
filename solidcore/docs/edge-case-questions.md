@@ -237,7 +237,7 @@ matrix (§10) unchanged or better.
 
 ## 10. The trigger matrix
 
-`solidcore-ops/tests/trigger_matrix.rs` ([#24839](https://github.com/tangency-labs/solidcraft/pull/24839)) builds one body per recurring trigger from primitives (a
+`solidcore-ops/tests/trigger_matrix.rs` (#24839) builds one body per recurring trigger from primitives (a
 notch at a cylinder's seam, a hole a hair off a seam, a pole on a rim, a tangent chain over a pole, a
 body 2 m from the origin, faces flush with each other, a 0.02 mm sliver) and runs each through every
 operation: fillet, chamfer, cut, join, shell, Offset Face, draft and Extend. Every cell's outcome is

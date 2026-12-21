@@ -151,7 +151,7 @@ dimension parameters. Repeated child instances remain shared within the new copy
 appearances and wholly internal joints/motion records receive copied references. Design-wide
 user parameters remain shared; retained external links and omitted cross-boundary motion
 records are reported. Unsupported destructive links refuse the entire copy. See
-[individual-instance and copy details](https://github.com/tangency-labs/solidcraft/blob/main/docs/occurrence-workflows.md).
+individual-instance and copy details (upstream docs/occurrence-workflows.md).
 
 **Extract to File** (`component.extract`, under **Component** in a component's right-click menu) moves a component
 into a design of its own: its sketches, features, bodies, subcomponents and the joints among them
@@ -472,7 +472,7 @@ association is detached. Changes and their generated curves undo and redo togeth
 A trace takes 2 to 500
 samples: 100 by default for a joint, one per step for a study.
 
-The [Chebyshev linkage demo](https://github.com/tangency-labs/solidcraft/blob/main/docs/chebyshev-motion-trace.md)
+The Chebyshev linkage demo (upstream docs/chebyshev-motion-trace.md)
 builds a complete four-joint mechanism, plays a saved study and demonstrates the
 same retained trajectory updating after a link-length or driving-range edit.
 
@@ -919,7 +919,7 @@ measuring their union. A placement's Properties also shows where it sits: **Posi
 **Rotation** (angle, then axis), with **Frame** choosing between **In parent** and **World**, and
 **Copy matrix** for the matrix `occurrence.move` takes. The same workflow is available through `component.properties` and
 `occurrence.properties`; see
-[placement and measurement details](https://github.com/tangency-labs/solidcraft/blob/main/docs/assembly-properties.md).
+placement and measurement details (upstream docs/assembly-properties.md).
 
 ## Part properties and the bill of materials
 

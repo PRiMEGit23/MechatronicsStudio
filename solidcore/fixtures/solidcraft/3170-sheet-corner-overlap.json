@@ -1,6 +1,6 @@
 {
- "issue": "https://github.com/tangency-labs/solidcraft/issues/3170",
- "pr": "https://github.com/tangency-labs/solidcraft/pull/3472",
+ "issue": "upstream #3170",
+ "pr": "upstream PR #3472",
  "test": "crates/doc/src/sheet.rs: overlapping_corners_keep_surface_clearance_and_flat_material",
  "summary": "Port of the original 16-case regression, not a replacement by pre-trimmed boxes. Four inside flanges on a 120 x 90 mm XY base are joined at the front/left corner. The original alu rule is thickness 2, radius 1, K 0.5, notch relief 2 x 1, corner relief 8 and gap 0.5 mm. Covering/covered end distances are measured at both thickness faces against the neighbour's signed inner plane. Every case requires a valid folded solid, exactly one non-overlapping flat region, changed flat area after closing the corner, and abs(volume - flat_area * thickness) < volume * 1e-3. Sheet construction, corner joining and unfolding have no harness adapter yet; these cases must defer, never pass on volume or lump count alone.",
  "cases": [

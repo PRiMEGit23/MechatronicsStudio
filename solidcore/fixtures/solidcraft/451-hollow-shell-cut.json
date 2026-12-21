@@ -1,6 +1,6 @@
 {
- "issue": "https://github.com/tangency-labs/solidcraft/issues/451",
- "pr": "https://github.com/tangency-labs/solidcraft/pull/4182",
+ "issue": "upstream #451",
+ "pr": "upstream PR #4182",
  "test": "crates/engine/src/boolean_regression_tests.rs: spherical_shell_cuts_and_joins_a_block_crossing_its_hollow",
  "summary": "Cutting with a hollow tool, a spherical shell r 18.5 to 40 revolved a full turn from a half ring in XY about the X axis, removed an 8 mm block lying wholly in the hollow, and could not cut a 12 x 8 x 8 block from x = 8 to 20 crossing the inner sphere. The revolve swept the profile's two edges on the axis into zero-area faces joining the spheres at the poles, and the boolean took the tool's void shell as a body of its own. Geometry is the PR test's (the issue's two blocks, plus x = 8 to 50 through both spheres and a join); a last case builds the same shell as a difference of two spheres. Volumes: the block's part inside r = R over its 8 x 8 section is F(R), integrated in closed form (G below, so F = 4*G(4, 4)); cross-checked by Richardson-extrapolated midpoint quadrature (agrees to 3e-10) and against the PR's Simpson values. The half-ring profile's inner arc runs 0 to 180 degrees, against the loop's direction (arcs are counter-clockwise only). The tolerance is 0.01 mm^3, as in the other boolean cases.",
  "cases": [

@@ -132,7 +132,7 @@ fn the_notched_block_s_second_rounds_meet_the_first() {
 }
 
 /// A 60 x 40 plate with corners of radius 8, `h` thick, and its top outline: its four sides and
-/// four corner arcs, one tangent chain (tangency-labs/solidcraft#10843: a mask's 1.1 rim with a
+/// four corner arcs, one tangent chain (upstream #10843: a mask's 1.1 rim with a
 /// 1.3 round round its top).
 fn rounded_plate(h: f64) -> (Body, Vec<usize>) {
     use solidcore_ops::sweep::{extrude, Curve, DraftCorner};
@@ -213,7 +213,7 @@ fn rounded_plate_volume(r: f64, h: f64) -> f64 {
     h * (2400.0 - (4.0 - PI) * 64.0) - 136.0 * area - 2.0 * PI * (8.0 * area - moment)
 }
 
-/// tangency-labs/solidcraft#10843: the 1.1 plate's top outline rounded past its thickness in one
+/// upstream #10843: the 1.1 plate's top outline rounded past its thickness in one
 /// call. Each round overflows the wall below it, whose foot is a cliff: the round is built on the
 /// walls continued and trimmed where it crosses the bottom face, so the walls go and the sharp
 /// edge moves down to the bottom (generic-blend.md §3.4). Each of the eight edges is first

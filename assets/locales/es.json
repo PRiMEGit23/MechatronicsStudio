@@ -4666,7 +4666,7 @@
   "prefs.render_previous_geometry_budget": "Usar presupuesto de geometría previo de Render",
   "prefs.reports": "Informes de problemas",
   "prefs.reports.github": "Notificar un error abre un borrador público de GitHub en su lugar",
-  "prefs.reports.github_help": "Desactivado: Notificar un error crea un ticket en tickets.solidcraft.io. Activado: abre un borrador de incidencia pública en GitHub, como antes.",
+  "prefs.reports.github_help": "Desactivado: Notificar un error crea un ticket en tickets.mechstudio.invalid. Activado: abre un borrador de incidencia pública en GitHub, como antes.",
   "prefs.reports_saved": "{n} guardados",
   "prefs.reuse_imports": "Reutilizar las importaciones que he abierto antes",
   "prefs.reuse_imports_note": "Vuelve a abrir archivos STEP e IGES sin cambios desde una caché de modelos local. Desactívalo para importar cada vez. Vaciar elimina las importaciones en caché y conserva las respuestas de apertura recordadas.",

@@ -1,6 +1,6 @@
 {
- "issue": "https://github.com/tangency-labs/solidcraft/issues/3665",
- "pr": "https://github.com/tangency-labs/solidcraft/pull/3666",
+ "issue": "upstream #3665",
+ "pr": "upstream PR #3666",
  "test": "crates/engine/src/boolean_regression_tests.rs: column_standing_in_a_channel_joins_as_drawn",
  "summary": "A join extrude of a column standing in a housing's ring channel, on its floor and against its curved wall, failed with `Union: no result`. The kernel boolean underneath is a union of two bodies that only touch. The column is the channel between two r 3.04 pellet circles centred on r 20, so each touches the r 23.04 wall and the column ends in two sharp corners on the wall. Radii, heights and circle centres are the user's own design (examples/regressions/join_column_in_channel.json on the PR's branch); the housing is simplified to coaxial cylinders (outer r 25, floor 2.8, boss r 20 to z 11, wall to z 12.5). The column is cut from a box whose x = 0 and x = 7.58016 faces pass through those corners (inside the pellet circles everywhere else). Volumes are closed form.",
  "cases": [
@@ -153,7 +153,7 @@
   },
   {
    "name": "column_beside_tangent_opening",
-   "note": "Bug 2, found on the user's design after fix 1: first the r 3.04 opening at (0, 20) is cut through the floor. It touches the wall, so the floor face under the column pinches to a point there, at the column's own sharp corner. SolidCraft's fix was never shipped (tangency-labs/solidcraft#3992); its local test is column_beside_an_opening_tangent_to_the_wall_combines.",
+   "note": "Bug 2, found on the user's design after fix 1: first the r 3.04 opening at (0, 20) is cut through the floor. It touches the wall, so the floor face under the column pinches to a point there, at the column's own sharp corner. SolidCraft's fix was never shipped (upstream #3992); its local test is column_beside_an_opening_tangent_to_the_wall_combines.",
    "steps": [
     {
      "op": "cylinder",

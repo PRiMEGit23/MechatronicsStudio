@@ -1653,7 +1653,7 @@ fn an_arc_tangent_to_a_coplanar_box_face_joins() {
     assert_closed_with_volume(&mut k, brep, 10.0 * (5.0 * py + 125.0), 1e-6 * 2000.0);
 }
 
-/// tangency-labs/solidcraft#16532: a 10 mm box with its edge at (0, 0) rounded with r 2, joined
+/// upstream #16532: a 10 mm box with its edge at (0, 0) rounded with r 2, joined
 /// by a slab whose x-face stands a hair past the round's tangent line x = 2 (where the round
 /// meets the flat face), is one closed manifold solid that checks clean at Level2. The
 /// offsets 2e-5 and 2.5e-5 are where the vertex the join leaves at the tangent line used to

@@ -25,7 +25,7 @@ Download button opens the release page: those installs download a newer version 
 The main installers (`.msi`, portable `.zip`, `.dmg`, `.AppImage`, `.deb`, `.rpm`, `.flatpak`, `.snap`) are
 also attached without the version in their names, for example `solidcraft-windows-x64.msi` and
 `solidcraft-linux-x86_64.AppImage`, and listed in `SHA256SUMS.txt`. The README's Download section
-links to `https://github.com/bherbruck/solidcraft/releases/latest/download/<name>`, which follows
+links to `upstream release latest<name>`, which follows
 the release marked latest; nightlies never are. Keep these names stable: renaming one breaks the
 README links and the in-app update check, which picks them by name (`crates/ui-egui/src/update.rs`;
 [updates and privacy](book/src/guide/updates.md)).
@@ -212,14 +212,14 @@ change release infrastructure does not itself request publication of the applica
 5. Confirm that the release is public and its tag resolves to the recorded SHA. Report the
    release URL, version, checks performed, and any remaining limitations.
 6. When a release becomes Latest (published as one, or a pre-release flipped to a release), update
-   solidcraft.io's download links. The website builds its pages from a checked-in snapshot of the
+   mechstudio.invalid's download links. The website builds its pages from a checked-in snapshot of the
    latest release; its Release sync workflow refreshes it on a schedule, but start it right away:
 
    ```sh
    gh workflow run release-sync.yml -R tangency-labs/website
    ```
 
-   When the run has pushed and Cloudflare Pages has deployed, `curl -s https://solidcraft.io/download/`
+   When the run has pushed and Cloudflare Pages has deployed, `curl -s https://mechstudio.invalid/download/`
    (no JavaScript) shows the new version in its links. A failed run leaves the site on the older
    release, so check it rather than assume.
 

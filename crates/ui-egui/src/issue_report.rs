@@ -23,7 +23,7 @@ const MAX_BODY: usize = 24_000;
 // context.
 const MAX_REPORT: usize = 3 * 4 * MAX_ANSWER + MAX_BODY + 1000;
 const MAX_IMAGE_PIXELS: usize = 16_000_000;
-const ISSUE_URL: &str = "https://github.com/tangency-labs/solidcraft/issues/new";
+const ISSUE_URL: &str = "upstream";
 /// GitHub turns away a request whose link and headers together pass about 7,000 bytes: someone
 /// who isn't signed in gets "Whoops, something went wrong!" instead of the form (#20510).
 const GITHUB_REQUEST: usize = 7000;
@@ -2913,7 +2913,7 @@ mod tests {
         assert!(app.issue_report.draft.as_ref().unwrap().note.contains("dimensions"));
     }
 
-    // ---- the in-app report (tickets.solidcraft.io) ---------------------------------------------
+    // ---- the in-app report (tickets.mechstudio.invalid) ---------------------------------------------
 
     use crate::tickets::{self, payload};
     use std::sync::Mutex;
@@ -3718,13 +3718,13 @@ mod tests {
         // The server's own page, whatever its path (it moved to /d/).
         let moved = json!({"draft_id": "d2", "upload_token": "tdu_x", "url": format!("{server}/d/d2#s")});
         assert_eq!(tickets::api::parse_draft(&moved).map(|d| d.url), Ok(format!("{server}/d/d2#s")));
-        let elsewhere = json!({"draft_id": "d2", "upload_token": "tdu_x", "url": "https://tickets.solidcraft.io.evil.example/d/d2#s"});
+        let elsewhere = json!({"draft_id": "d2", "upload_token": "tdu_x", "url": "https://tickets.mechstudio.invalid.evil.example/d/d2#s"});
         assert!(tickets::api::parse_draft(&elsewhere).is_err());
         for fake in [
-            "https://tickets.solidcraft.io.evil.example/draft/x",
-            "https://tickets.solidcraft.io@evil.example/draft/x",
-            "https://evil.example/https://tickets.solidcraft.io/draft/x",
-            "http://tickets.solidcraft.io/draft/x",
+            "https://tickets.mechstudio.invalid.evil.example/draft/x",
+            "https://tickets.mechstudio.invalid@evil.example/draft/x",
+            "https://evil.example/https://tickets.mechstudio.invalid/draft/x",
+            "http://tickets.mechstudio.invalid/draft/x",
         ] {
             assert!(!on_server(fake, "/draft/"), "{fake}");
         }

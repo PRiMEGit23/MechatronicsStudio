@@ -9,7 +9,7 @@
     "refusal": "the largest radius that fits is",
     "source": "analytic",
     "sources": [
-      "tangency-labs/solidcraft#477"
+      "upstream #477"
     ],
     "what": "the three edges at a 20 mm cube's corner rounded R20, as wide as their faces: refused as too large, naming the largest radius that fits"
   },
@@ -28,7 +28,7 @@
     "status": "pass"
   },
   "sources": [
-    "tangency-labs/solidcraft#477"
+    "upstream #477"
   ],
   "traced_ops": [
     "extrude",

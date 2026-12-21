@@ -1,6 +1,6 @@
 {
- "issue": "https://github.com/tangency-labs/solidcraft/issues/5562",
- "pr": "https://github.com/tangency-labs/solidcraft/pull/5812",
+ "issue": "upstream #5562",
+ "pr": "upstream PR #5812",
  "test": "crates/engine/src/boolean_regression_tests.rs: revolve_cut_round_a_box_corner_does_not_panic",
  "summary": "A 360-degree revolve cut on a plain box panicked in truck's intersection-curve code (intersection_curve.rs:133, unwrap on None). The box is 20.4 x 12 x 10 (x -5.4..15, y -5..7, z 0..10, from a rectangle (-5.4, 7)..(15, -5) extruded 10 mm). The profile is a circle of radius r = sqrt(21.76) = 4.664761515876241 centred on the corner (15, -5, 0) of the side face y = -5 (the script's p3), sliced to that face: a quarter disc, revolved 360 degrees about the face's vertical edge x = 15, y = -5 (the script's l4). The tool is a half ball above z = 0 whose pole lies on that edge, and the box must lose the eighth of the ball inside it, pi*r^3/6 = 53.148 mm^3. #5812 fixed only the panic: on SolidCraft's kernel the cut still failed with an ordinary error and left the box whole (the PR test accepts that outcome); the pole on the edge was left as kernel work. The controls move the same quarter disc and its vertical axis so the pole lies on the face y = -5 (the box loses a quarter ball) or inside the box (a half ball). All turns are full, so the sweep's sense does not matter. The tolerance is 0.01 mm^3, as in the other boolean cases.",
  "cases": [

@@ -1,5 +1,5 @@
 //! tangency-labs/solidcore#2656: the blend regressions SolidCraft's pin bump found
-//! (tangency-labs/solidcraft#11875, 8ddce9016 to 5d2635d36), on
+//! (upstream #11875, 8ddce9016 to 5d2635d36), on
 //! the blend corner (WR-697), with SolidCraft's fix set at that pin.
 //!
 //! **#2364 (smlib#124's End at a smooth vertex).** A blended edge that runs on tangentially
@@ -61,7 +61,7 @@ use solidcore::Kernel;
 use std::f64::consts::FRAC_PI_4;
 
 /// SolidCraft's whole preset (`support/solidcraft_fixes.rs`). That includes the 5d2635d36 bump's
-/// other fixes (tangency-labs/solidcraft#11875: `closed_smooth_pole_tangent_limit`; its
+/// other fixes (upstream #11875: `closed_smooth_pole_tangent_limit`; its
 /// `fillet_chamfer_corner` and `face_swap_uv_transposes_trims` are no longer flags).
 /// Every value here is unchanged under it.
 fn solidcraft_kernel() -> Kernel {
@@ -734,7 +734,7 @@ fn a_cancel_during_the_run_on_check_comes_back() {
     );
 }
 
-/// **tangency-labs/solidcraft#15437 (an End at a smooth vertex at a shallow crease).** A round
+/// **upstream #15437 (an End at a smooth vertex at a shallow crease).** A round
 /// on one piece of an edge that ends at the vertex where one of its faces changes plane by a few
 /// degrees: its edge runs on, nearly in line, into the other piece, which is not rounded. The
 /// End caps the round on a plane through the vertex. Square to the edge, that plane holds the

@@ -418,7 +418,7 @@ pub struct BuiltComposites {
     pub unused: Vec<Curve>,
     /// For each composite, where each of its segments came from, in segment order: the
     /// input curve's index, or `None` for a line the builder put across a gap (not upstream:
-    /// the skin's trace, tangency-labs/solidcraft#13632).
+    /// the skin's trace, upstream #13632).
     pub sources: Vec<Vec<Option<usize>>>,
 }
 

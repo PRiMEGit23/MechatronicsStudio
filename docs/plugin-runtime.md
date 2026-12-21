@@ -1,9 +1,9 @@
 # Experimental command plugin runtime
 
 This is the implemented one-shot native runtime. It does not implement every part of
-[issue #1221](https://github.com/tangency-labs/solidcraft/issues/1221), the broader
-[interface proposal #4980](https://github.com/tangency-labs/solidcraft/pull/4980), or
-[Utilities placement proposal #4933](https://github.com/tangency-labs/solidcraft/pull/4933).
+issue #1221, the broader
+interface proposal #4980, or
+Utilities placement proposal #4933.
 The [current plugin RFC](rfcs/0002-plugins.md), especially its Decisions section, takes
 precedence over these earlier proposals. The shared command world is defined in
 [`craft-plugin`'s WIT](../crates/craft-plugin/wit/plugin.wit). The package

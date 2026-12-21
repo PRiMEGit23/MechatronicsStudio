@@ -1942,7 +1942,7 @@ mod tests {
         let launch = Launch::parse("?embed&open=/dutchman/jobs/abc/part.solidcraft%3Fx%3Da%2520b");
         assert!(launch.embed);
         assert!(!launch.persists());
-        let page = url::Url::parse("http://solidcraft.io/?embed#view").expect("synthetic page");
+        let page = url::Url::parse("http://mechstudio.invalid/?embed#view").expect("synthetic page");
         let full = url::Url::parse(&launch.full_app_url(page)).expect("full app URL");
         let reopened = Launch::parse(full.query().unwrap_or_default());
         assert_eq!(reopened.open, launch.open);
@@ -1975,7 +1975,7 @@ mod tests {
 
     #[test]
     fn design_links_refuse_hostile_schemes_credentials_and_sizes() {
-        assert!(design_url("https://example.org/arm.solidcraft?download=1", "http://solidcraft.io").is_ok());
+        assert!(design_url("https://example.org/arm.solidcraft?download=1", "http://mechstudio.invalid").is_ok());
         for value in [
             "http://example.org/a",
             "data:application/json,{}",
@@ -1996,17 +1996,17 @@ mod tests {
             "/a%3f/../x",
             "/a/..#view",
             "/a/..?download=1",
-            "https://solidcraft.io/a/../x",
-            "http://user:secret@solidcraft.io/x",
-            "http://solidcraft.io.evil.example/x",
-            "http://solidcraft.io:8080/x",
+            "https://mechstudio.invalid/a/../x",
+            "http://user:secret@mechstudio.invalid/x",
+            "http://mechstudio.invalid.evil.example/x",
+            "http://mechstudio.invalid:8080/x",
             "relative.solidcraft",
             "",
         ] {
-            assert!(design_url(value, "http://solidcraft.io").is_err(), "{value}");
+            assert!(design_url(value, "http://mechstudio.invalid").is_err(), "{value}");
         }
-        assert!(design_url(&format!("https://example.org/{}", "x".repeat(16_384)), "http://solidcraft.io").is_err());
-        assert!(design_url("http://redirect.example.org/a", "http://solidcraft.io").is_err());
+        assert!(design_url(&format!("https://example.org/{}", "x".repeat(16_384)), "http://mechstudio.invalid").is_err());
+        assert!(design_url("http://redirect.example.org/a", "http://mechstudio.invalid").is_err());
 
         let cap = solidcraft_engine::io::MAX_DESIGN_BYTES;
         assert!(check_download_size(0, cap as u64).is_ok());
@@ -2020,15 +2020,15 @@ mod tests {
 
     #[test]
     fn design_links_allow_same_origin_paths_and_redirects() {
-        for origin in ["http://solidcraft.io", "https://solidcraft.io", "http://solidcraft.io:8080"] {
+        for origin in ["http://mechstudio.invalid", "https://mechstudio.invalid", "http://mechstudio.invalid:8080"] {
             assert_eq!(design_url("/a/b.solidcraft", origin).map(|url| url.to_string()), Ok(format!("{origin}/a/b.solidcraft")));
             assert!(design_url(&format!("{origin}/x"), origin).is_ok());
             // Final response URLs follow the same origin and scheme rules as the request.
-            assert!(design_url("https://docs.solidcraft.io/x", origin).is_ok());
+            assert!(design_url("https://docs.mechstudio.invalid/x", origin).is_ok());
             assert!(design_url("http://other/x", origin).is_err());
         }
-        assert!(design_url("http://solidcraft.io/x", "https://solidcraft.io").is_err());
-        assert!(design_url("http://SOLIDCRAFT.io:80/x", "http://solidcraft.io").is_ok());
+        assert!(design_url("http://mechstudio.invalid/x", "https://mechstudio.invalid").is_err());
+        assert!(design_url("http://MECHSTUDIO.invalid:80/x", "http://mechstudio.invalid").is_ok());
     }
 
     #[test]

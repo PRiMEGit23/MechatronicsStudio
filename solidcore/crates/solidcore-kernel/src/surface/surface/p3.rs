@@ -1247,7 +1247,7 @@ impl Surface {
                 big_domain.add_point(plane.project_point_to_uv_domain(corner));
             }
         }
-        // Not upstream (tangency-labs/solidcraft#14418): where the drops' angles lie, for the
+        // Not upstream (upstream #14418): where the drops' angles lie, for the
         // seam moves and the clip below; `big_domain` but for a torus's tube ([`cover_window`]).
         let window = cover_window(k, self, &big_domain)?;
 
@@ -1621,7 +1621,7 @@ impl Surface {
         // would happen if the domain is against the seam of a surface of revolution, for
         // example.
         // (status ignored upstream; passed on as the fork does)
-        // Not upstream (tangency-labs/solidcraft#14418): a torus's tube angle within its
+        // Not upstream (upstream #14418): a torus's tube angle within its
         // generator's domain ([`cover_window`]).
         new_domain = with_pole_v(new_domain.intersect(&window)?, &pole_v);
 
@@ -2420,7 +2420,7 @@ fn sweep_turn_window(surface: &Surface) -> Option<Extent1d> {
     (own.length() < 360.0).then(|| Extent1d::from_min_max(own.max() - 360.0, own.min() + 360.0))
 }
 
-/// Not upstream (tangency-labs/solidcraft#14418): the domain `CoverCoincidentSurface` keeps the
+/// Not upstream (upstream #14418): the domain `CoverCoincidentSurface` keeps the
 /// covered part within and moves a drop on a seam to. That is `big` (the surface's maximum
 /// analytic domain, `GetMaxAnalyticDomain`), except for the tube angle v of a torus, which is
 /// the generator circle's maximum analytic domain, as for every other surface of revolution
@@ -2741,7 +2741,7 @@ mod tests {
         Ok(s)
     }
 
-    /// WR-407, tangency-labs/solidcraft#17215: a degenerate edge of the surface's own
+    /// WR-407, upstream #17215: a degenerate edge of the surface's own
     /// domain is no fold. `P(u, v) = (u + v, v^3)` has `Du = (1, 0)` and
     /// `Dv = (1, 3 v^2)`, parallel on its edge v = 0, so its normal `(0, 0, 3 v^2)` is
     /// exactly zero on the grid column v = 0 of `[0, 1] x [-1, 1]` (sample 10 of 20) and
@@ -2795,7 +2795,7 @@ mod tests {
         Ok(())
     }
 
-    /// A fold between samples is not accepted (tangency-labs/solidcraft#17453 review):
+    /// A fold between samples is not accepted (upstream #17453 review):
     /// `P(u, v) = (u + v, 64 v^3 + 3 v^2)` (Bezier y controls `0, 0, 1, 67`) has the
     /// normal `(0, 0, 192 v^2 + 6 v)`, zero on its own edge v = 0 and at v = -1/32, and
     /// negative between them, on the continuation. Over `[0, 1] x [-1, 1]` the grid's
@@ -3031,7 +3031,7 @@ mod tests {
     }
 
     /// The bilinear shortcut of `CoverCoincidentSurface` runs the fold rule
-    /// (tangency-labs/solidcraft#17453 review): the planar bilinear sheet
+    /// (upstream #17453 review): the planar bilinear sheet
     /// `(u, v (1 - u / 2))` on `[0, 1]^2`, covering the bilinear patch that is the same
     /// sheet over `[0, 2.5] x [0, 1]`, folds at u = 2 (its normal `(1 - u / 2) z`
     /// reverses), so the cover is refused; the patch over `[0, 1.9] x [0, 1]` is covered.

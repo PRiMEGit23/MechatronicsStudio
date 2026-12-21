@@ -1,6 +1,6 @@
 {
- "issue": "https://github.com/tangency-labs/solidcraft/issues/3526",
- "pr": "https://github.com/tangency-labs/solidcraft/pull/3888",
+ "issue": "upstream #3526",
+ "pr": "upstream PR #3888",
  "test": "crates/engine/src/boolean_regression_tests.rs: intersect_keeps_every_lump_of_a_target",
  "summary": "Two r 4 spheres joined into one body while apart (two lumps), intersected with a box holding the bottom half of each, came out empty. Geometry, expected values and the 1e-3 relative tolerance are the PR test's.",
  "cases": [

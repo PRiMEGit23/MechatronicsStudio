@@ -1,6 +1,6 @@
 # scx: a script-first "hybrid" MCP server for SolidCraft
 
-scx lets a language model build CAD parts in [SolidCraft](https://github.com/tangency-labs/solidcraft) by
+scx lets a language model build CAD parts in SolidCraft (upstream) by
 writing short Python scripts in SolidCraft's own words (`box`, `cylinder`, `sketch`, `hole`, `fillet`,
 `part`, ...) instead of calling dozens of separate tools. Every script runs at once in SolidCraft, and every
 reply ends with a short list of what changed, with volumes and bounding boxes, so the model can check its

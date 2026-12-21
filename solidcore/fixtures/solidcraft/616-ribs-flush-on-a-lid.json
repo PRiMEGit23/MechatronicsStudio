@@ -1,6 +1,6 @@
 {
- "issue": "https://github.com/tangency-labs/solidcraft/issues/616",
- "pr": "https://github.com/tangency-labs/solidcraft/pull/644",
+ "issue": "upstream #616",
+ "pr": "upstream PR #644",
  "test": "crates/kernel/src/issue_616_tests.rs: ribs_joined_flush_to_the_lid_change_nothing_else, glue_joins_every_face_the_pieces_share",
  "summary": "Small boxes joined flush to the walls and floor of a part changed it away from the box on SolidCraft's earlier kernel: four ribs joined to a lid left a slit through the far wall (#616). The lid (the issue's public dimensions) is a 76.8 x 89.3 x 2.4 plate with its four vertical corner edges rounded r 3, a skirt ring (outer 71.5 x 84, wall 1.5, 3 tall) on it, a window and a slot cut through, and a notch cut through the skirt's +y wall. Each rib, 1.6 x 6 x 11.7, stands on the plate over the skirt's -x or +x wall, flush with the window's side, and adds exactly its volume less the 1.35 x 6 x 3 inside the skirt. SolidCraft's test measured the lid as 6703.5222 from a mesh; the closed form is used here. The fix's second test cuts a rectangular frame in two along y = 15 and joins the halves back: the glue must join both faces the pieces share. Its guard and random-box tests use SolidCraft's own retry checks and are not ported.",
  "cases": [

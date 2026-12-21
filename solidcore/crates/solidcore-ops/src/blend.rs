@@ -5209,7 +5209,7 @@ struct WithoutSplitsDetail {
 /// boolean left on a tube's cylinder or on a cove two blocks share), those edges are taken out
 /// as a boolean's post-process takes such edges out, and the vertex with them where that leaves
 /// it redundant. A vertex three picks share stays a corner of the blend, without the split that
-/// would otherwise run between its rails (tangency-labs/solidcraft#23831: a round of a fold and
+/// would otherwise run between its rails (upstream #23831: a round of a fold and
 /// the two cove edges at its end, where the cove is split at the fold's height). Only the kernel decides
 /// which edges are such splits (`SmBrep::RemoveTopologicalEdgesAndVertices`); every other edge
 /// and vertex of the body stays. A vertex where an edge that is no such split meets the picks
@@ -6490,7 +6490,7 @@ fn moved_faces_fill(
     Ok(fill)
 }
 
-/// Not upstream (tangency-labs/solidcraft#22821): the slab of [`fill_running_out`]'s part
+/// Not upstream (upstream #22821): the slab of [`fill_running_out`]'s part
 /// behind the first of the concave edge's two faces where that slab is a uniform prism along
 /// the face's outward normal `d`, with the part within it. The slab
 /// ([`solidcore::blend::run_out::BackingSlab`]) is twice the section's reach deep, just behind
@@ -6544,7 +6544,7 @@ fn prism_slab(
     Ok(None)
 }
 
-/// Not upstream (tangency-labs/solidcraft#22821): [`fill_running_out`]'s air within `prism`
+/// Not upstream (upstream #22821): [`fill_running_out`]'s air within `prism`
 /// backed by `behind`, the part within `slab` ([`prism_slab`]), moved along the face's normal by
 /// the slab's own depth: the part with the faces at the edge's ends carried on past the face,
 /// as far as the blend reaches, each within the part's tolerance of the face it carries on. The
