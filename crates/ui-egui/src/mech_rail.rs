@@ -169,7 +169,8 @@ pub fn show(app: &mut SolveApp, ui: &mut egui::Ui, rect: Rect) {
     let t = solidcraft_theme::Tokens::get();
     let painter = ui.painter_at(rect);
     painter.rect_filled(rect, 0.0, t.app_bar);
-    painter.line_segment([rect.right_top(), rect.right_bottom()], Stroke::new(1.0, t.border.gamma_multiply(0.6)));
+    // The rail is part of the app bar: its colours and inks, which read on the bar in both themes.
+    painter.line_segment([rect.right_top(), rect.right_bottom()], Stroke::new(1.0, t.app_bar_separator));
     let active = current(app);
     let cell = ((rect.height() - 40.0) / (Department::ALL.len() as f32 + 2.6)).clamp(40.0, 56.0);
     let mut y = rect.top() + 8.0;
@@ -181,7 +182,7 @@ pub fn show(app: &mut SolveApp, ui: &mut egui::Ui, rect: Rect) {
         }
         y += cell;
         if d == Department::Parts || d == Department::Firmware || d == Department::Make {
-            painter.line_segment([pos2(r.left() + 16.0, y + 3.0), pos2(r.right() - 16.0, y + 3.0)], Stroke::new(1.0, t.border.gamma_multiply(0.7)));
+            painter.line_segment([pos2(r.left() + 16.0, y + 3.0), pos2(r.right() - 16.0, y + 3.0)], Stroke::new(1.0, t.app_bar_separator));
             y += 7.0;
         }
     }
@@ -221,14 +222,16 @@ fn button(
         painter.rect_filled(inner, 6.0, t.accent.gamma_multiply(0.13));
         painter.rect_filled(Rect::from_min_size(pos2(r.left(), inner.top() + 8.0), vec2(3.0, inner.height() - 16.0)), 1.5, t.accent);
     } else if hovered {
-        painter.rect_filled(inner, 6.0, t.hover);
+        painter.rect_filled(inner, 6.0, t.app_bar_hover);
     }
+    let text = t.app_bar_text.to_opaque();
+    let dim = text.gamma_multiply(0.78);
     let ink = if on {
         t.accent
     } else if hovered {
-        t.text
+        text
     } else {
-        t.text_dim
+        dim
     };
     draw(painter, pos2(r.center().x, r.top() + r.height() * 0.4), Stroke::new(1.6, ink));
     painter.text(
@@ -236,7 +239,7 @@ fn button(
         egui::Align2::CENTER_CENTER,
         label,
         if on { solidcraft_ui_kit::type_face::semibold(t.font_small) } else { egui::FontId::proportional(t.font_small) },
-        if on { t.text } else { t.text_dim },
+        if on || hovered { text } else { dim },
     );
     response.clicked()
 }
