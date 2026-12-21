@@ -2141,7 +2141,8 @@ mod tests {
     fn navigation_board_colours_are_themeable_and_roundtrip_on_both_bases() {
         for (base, tokens, colours) in [
             ("light", Tokens::light(), ["#e9edf2", "#dce2ea", "#8895a7", "#eef1f5", "#1b2430", "#ffffff", "#ffffff"]),
-            ("dark", Tokens::dark(), ["#3a4150", "#464e60", "#7c879a", "#262b35", "#eef1f5", "#1b2430", "#2f343e"]),
+            // The fork's Graphite dark board (warm greys), not upstream's blue-greys.
+            ("dark", Tokens::dark(), ["#3c3a3c", "#4a4748", "#8e8982", "#202022", "#eef1f5", "#1b2430", "#2d2c2f"]),
         ] {
             for (actual, hex) in
                 [tokens.nav_hover, tokens.nav_press, tokens.nav_dim, tokens.nav_viewport, tokens.nav_tip, tokens.nav_tip_ink, tokens.nav_field]
