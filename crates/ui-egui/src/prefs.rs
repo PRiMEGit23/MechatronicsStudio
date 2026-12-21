@@ -6602,7 +6602,12 @@ mod tests {
         // "Export STEP and IGES with cadmpeg" below it has a label short enough for one line.
         let (long, short, page) = (rect("prefs:cadmpeg_import"), rect("prefs:cadmpeg_export"), rect("dialog:page_body"));
         assert!(long.left() >= page.left() && long.right() <= page.right() + 0.5, "the label stays inside the page: {long:?} in {page:?}");
-        assert!(long.height() > short.height() + 1.0, "the label takes a second line: {long:?}, one line is {short:?}");
+        // Rows, not heights: two rows of the fork's Archivo are as tall as a one-row control (28).
+        let rows = h.shapes.iter().find_map(|s| match &s.shape {
+            egui::Shape::Text(text) if text.galley.job.text.contains("cadmpeg straight") => Some(text.galley.rows.len()),
+            _ => None,
+        });
+        assert!(rows.is_some_and(|rows| rows > 1), "the label takes a second line: {rows:?} rows, {long:?}, one row is {short:?}");
     }
 
     #[test]
