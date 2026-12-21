@@ -1,4 +1,4 @@
-# cargo test -p solidcraft-ui-egui --lib on Windows, 2026-12-21: 10334 passed, 21 failed, 99 ignored (Graphite corners 3/4 on both themes since then).
+# cargo test -p solidcraft-ui-egui --lib on Windows, 2026-12-21: 10335 passed, 20 failed, 99 ignored (after the corner and label-wrap changes below). All 20 failures are upstream.
 # Each failing line: upstream (also fails on the plain SolidCraft base on Windows) or fork, then the test.
 upstream browser::card_tests::browser_card_shrinks_and_scrolls_without_covering_history
 upstream dialogs_move::tests::a_moved_bodys_woken_points_show_where_it_is_drawn
@@ -20,8 +20,6 @@ upstream viewport::overlays_tests::analysis_status_escape_owner_survives_egui_la
 upstream viewport::overlays_tests::frame_rate_readout_stays_beside_a_right_pane
 upstream viewport::overlays_tests::section_only_status_modal_owners_take_first_escape_across_real_layout_repasses
 upstream viewport::tests::a_move_that_arrives_with_the_release_still_moves_the_box
-fork prefs::tests::a_long_label_on_the_general_page_wraps_inside_the_page
-#   Archivo fits the label on one line at 1000 px, so it no longer exercises wrapping; at 760 px it is cut, not wrapped: needs a look.
 
 # How the fork's other test failures were settled (2026-12-21), smallest change first:
 # - Prompt bar over fixed view points or layout (21 tests): h.app.mechatronics.ui.prompt.off = true in the test.
@@ -35,4 +33,6 @@ fork prefs::tests::a_long_label_on_the_general_page_wraps_inside_the_page
 #   labels without short names; white on amber in the base dark theme; ribbon labels 0.4 px over their slot;
 #   raw egui widgets and hand-read wheel in the engineering panels (now ui_kit controls and navigation::axis_wheel);
 #   13 panel strings missing from the catalog; the light theme's control/sketch-mode corners now 3/4 as on dark (owner's choice).
+# The long preferences label does wrap (2 rows at 700-1000 px); two Archivo rows are as tall as a one-row control,
+#   so its test now counts the label's rows instead of comparing heights.
 # Flaky once in a full run (passes alone and in the next full run): dialogs_generator::tests::hostile_codes_never_panic_the_dialog.
