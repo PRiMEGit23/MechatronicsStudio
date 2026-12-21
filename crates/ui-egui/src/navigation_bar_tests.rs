@@ -451,7 +451,14 @@ fn navigation_board_metrics_and_state_colors_are_shared_in_both_themes() {
         assert_eq!(navigation_fill(&tokens, NavigationFill::Press), Some(tokens.nav_press));
         assert_eq!(navigation_fill(&tokens, NavigationFill::Active), Some(tokens.selected_bg));
         assert_eq!(navigation_fill(&tokens, NavigationFill::Strong), Some(tokens.form_primary_fill));
-        assert_eq!(navigation_ink(&tokens, NavigationFill::Strong), tokens.on_accent);
+        // The ink that reads better on the fill: the base dark theme's amber takes the dark one.
+        let fill = tokens.form_primary_fill;
+        let better = if solidcraft_theme::contrast_ratio(tokens.on_accent, fill) >= solidcraft_theme::contrast_ratio(tokens.tab_on_fill_dark, fill) {
+            tokens.on_accent
+        } else {
+            tokens.tab_on_fill_dark
+        };
+        assert_eq!(navigation_ink(&tokens, NavigationFill::Strong), better);
         let frame = navigation_popup_frame();
         assert_eq!(frame.fill, tokens.dialog_body);
         assert_eq!(frame.stroke, Menu::frame().stroke);

@@ -150,7 +150,10 @@ pub fn navigation_fill(t: &Tokens, fill: NavigationFill) -> Option<egui::Color32
 /// gets the theme's selected-text ink instead, so an active toggle never turns into a blank block.
 pub fn navigation_ink(t: &Tokens, fill: NavigationFill) -> egui::Color32 {
     if fill == NavigationFill::Strong {
-        return t.on_accent;
+        // The ink that reads better on the primary fill: white on blue, dark on the fork's amber.
+        let on = t.form_primary_fill;
+        let (accent_ink, dark_ink) = (t.on_accent, t.tab_on_fill_dark);
+        return if solidcraft_theme::contrast_ratio(accent_ink, on) >= solidcraft_theme::contrast_ratio(dark_ink, on) { accent_ink } else { dark_ink };
     }
     if fill != NavigationFill::Active {
         return t.form_ink;
