@@ -52,6 +52,7 @@ pub use server::Server;
 pub use skill_reference::skill_file;
 pub use skill_reference::skills;
 pub use solidcraft_mcp_server::PROTOCOL_VERSION;
+pub use solidcraft_mcp_server::ProgressReporter;
 pub use solidcraft_mcp_server::SUPPORTED_VERSIONS;
 pub use tools::ASSISTANT_TOOLS;
 pub use tools::CORE_TOOLS;

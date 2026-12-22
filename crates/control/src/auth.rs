@@ -168,6 +168,16 @@ impl App {
         let restrict = |_: &Path| Ok(());
         write_token_file_with(path, token, restrict)
     }
+
+    /// Write `text` to `path` as [`App::write_token_file`] does (the file limited to the user
+    /// before anything goes in), without a process file beside it.
+    pub fn write_private_file(&self, path: &Path, text: &str) -> Result<()> {
+        #[cfg(windows)]
+        let restrict = |p: &Path| restrict_to_user(p, self.custom_control_dir().is_some());
+        #[cfg(not(windows))]
+        let restrict = |_: &Path| Ok(());
+        write_private_with(path, text, restrict)
+    }
 }
 
 fn parse_port(text: &str) -> Option<u16> {
@@ -332,6 +342,28 @@ pub fn tokens_match(a: &str, b: &str) -> bool {
 
 /// [`App::write_token_file`], with `restrict` limiting the new file to the user (Windows).
 fn write_token_file_with(path: &Path, token: &str, restrict: impl FnOnce(&Path) -> Result<()>) -> Result<()> {
+    write_new_private(path, &format!("{token}\n"), restrict)?;
+    let pid = std::process::id();
+    let line = process_start(pid).map_or_else(|| format!("{pid}\n"), |start| format!("{pid} {start}\n"));
+    let _ = std::fs::write(pid_path(path), line);
+    Ok(())
+}
+
+/// [`App::write_private_file`]: the text goes into `<path>.tmp`, limited to the user first, which
+/// is then renamed over `path`, so a reader never finds the file missing or half written.
+fn write_private_with(path: &Path, text: &str, restrict: impl FnOnce(&Path) -> Result<()>) -> Result<()> {
+    let mut tmp = path.as_os_str().to_owned();
+    tmp.push(".tmp");
+    let tmp = PathBuf::from(tmp);
+    write_new_private(&tmp, text, restrict)?;
+    rename_with_retry(|| std::fs::rename(&tmp, path), cfg!(windows), std::thread::sleep).inspect_err(|_| {
+        let _ = std::fs::remove_file(&tmp);
+    })
+}
+
+/// Replace `path` with a new file holding `text`, limited to the user by `restrict` before
+/// anything is written (a refusal removes the still empty file).
+fn write_new_private(path: &Path, text: &str, restrict: impl FnOnce(&Path) -> Result<()>) -> Result<()> {
     let dir = path.parent().ok_or_else(|| Error::new(ErrorKind::InvalidInput, "no folder"))?;
     std::fs::create_dir_all(dir)?;
     let _ = std::fs::remove_file(path);
@@ -352,13 +384,8 @@ fn write_token_file_with(path: &Path, token: &str, restrict: impl FnOnce(&Path) 
             return Err(e);
         }
     };
-    f.write_all(token.as_bytes())?;
-    f.write_all(b"\n")?;
-    f.sync_all()?;
-    let pid = std::process::id();
-    let line = process_start(pid).map_or_else(|| format!("{pid}\n"), |start| format!("{pid} {start}\n"));
-    let _ = std::fs::write(pid_path(path), line);
-    Ok(())
+    f.write_all(text.as_bytes())?;
+    f.sync_all()
 }
 
 /// Write `port` to the discovery file `path` atomically: create the parent folder (`0700` on

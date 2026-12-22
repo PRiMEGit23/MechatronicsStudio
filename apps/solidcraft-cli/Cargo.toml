@@ -23,6 +23,12 @@ path = "src/main.rs"
 # the CLI, so a package holds one copy of the engine (packaging/*/package.*, packaging/windows/
 # package.ps1). The CLI-only downloads and the Python client get the real CLI, which the package
 # scripts build beside it.
+# The stdio MCP server AI apps run (Claude Code, LM Studio): bridged to the running app through
+# control.json, re-read on every request (src/mstudio_mcp.rs).
+[[bin]]
+name = "mstudio-mcp"
+path = "src/mstudio_mcp.rs"
+
 [[bin]]
 name = "solidcraft-cli-bundle"
 path = "src/bundle_stub.rs"

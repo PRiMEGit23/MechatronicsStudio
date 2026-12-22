@@ -159,7 +159,10 @@ pub fn start(listen_on: auth::Listen, ctx: egui::Context, wake: Wake) -> Result<
     use control_switch::StartError;
     let (tx, rx) = channel::<ControlRequest>();
     // Every connection must show the token before anything runs (docs/control-protocol.md).
-    let Some(token) = APP.env_token().or_else(server::new_token) else {
+    // The token lasts across launches (control.json), so a bridge started earlier keeps working;
+    // a launch with its own token or token folder (tests, scripts) leaves control.json alone.
+    let lasting = APP.env_token().is_none() && std::env::var_os("SOLIDCRAFT_CONTROL_DIR").is_none();
+    let Some(token) = APP.env_token().or_else(solidcraft_engine::control_auth::lasting_token) else {
         solidcraft_engine::note!("solidcraft: control server not started: no random token available");
         return Err(StartError::Failed("no random token available".into()));
     };
@@ -189,6 +192,10 @@ pub fn start(listen_on: auth::Listen, ctx: egui::Context, wake: Wake) -> Result<
             }
         }
         Err(e) => solidcraft_engine::note!("solidcraft: could not write the control discovery file ({e})"),
+    }
+    // control.json: the port and the lasting token, where `mstudio-mcp` finds this app.
+    if lasting && let Err(e) = solidcraft_engine::control_auth::write_control_json(port, &token) {
+        solidcraft_engine::note!("solidcraft: could not write control.json ({e})");
     }
     let stop = Box::new(move || {
         stop.stop();
