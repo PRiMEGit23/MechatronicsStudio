@@ -1,16 +1,16 @@
-"""Engine side of the Mechatronics plugin for SolidCraft.
+"""Engine side of the Mechatronics plugin for Mechatronics Studio.
 
-The plugin (sandboxed WebAssembly inside SolidCraft) and this engine (a normal local process that
+The plugin (sandboxed WebAssembly inside Mechatronics Studio) and this engine (a normal local process that
 may run CalculiX, Gmsh, KiCad, PlatformIO …) talk through one folder the user grants the plugin:
 
   <bridge>/requests/<job>-<entry>.json   plugin → engine   a button press, selection or form change
   <bridge>/panels/<panel>.tsv            engine → plugin   what each docked panel shows
-  <bridge>/pre/<entry>.tsv               engine → plugin   SolidCraft commands to run on the next press
+  <bridge>/pre/<entry>.tsv               engine → plugin   Mechatronics Studio commands to run on the next press
   <bridge>/outbox/                       plugin → engine   bodies the plugin exported (STEP)
   <bridge>/results/                      engine → plugin   meshes for the plugin to insert (stress plots)
   <bridge>/design.json                   plugin → engine   the open design's bodies
 
-When SolidCraft lets agents connect (Preferences › Assistant › Agents through MCP), the engine also
+When Mechatronics Studio lets agents connect (Preferences › Assistant › Agents through MCP), the engine also
 asks the app to re-show the panels after a job finishes, so results appear without pressing Refresh.
 """
 from __future__ import annotations
@@ -33,10 +33,10 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from team_agent.blackboard import Blackboard  # noqa: E402
+from mstudio_team.core.blackboard import Blackboard  # noqa: E402
 from team_agent.bridge_ext import EngineExt  # noqa: E402
 from team_agent.bridge_prep import PrepExt  # noqa: E402
-from team_agent.config import load_config  # noqa: E402
+from mstudio_team.config import load_config  # noqa: E402
 from workbench import calcs, fea, firmware, harness, kicad, parts, quality, report  # noqa: E402
 from workbench.common import NO_WINDOW, find_program  # noqa: E402
 
@@ -136,7 +136,7 @@ def stress_glb(field: dict, path: Path, bands: int = 10, deform: float = 0.0) ->
 
 # ======================================================================================= app link
 class AppLink:
-    """Optional connection to the running SolidCraft app, used only to re-show the plugin's panels."""
+    """Optional connection to the running Mechatronics Studio app, used only to re-show the plugin's panels."""
 
     def __init__(self):
         self.client = None
@@ -148,11 +148,11 @@ class AppLink:
             return
         try:
             if self.client is None:
-                from team_agent.mcp_client import McpClient
-                cli = find_program("solidcraft-cli", "solidcraft", env_var="SOLIDCRAFT_CLI") or \
-                    (r"C:\Program Files\SolidCraft\solidcraft-cli.exe" if Path(r"C:\Program Files\SolidCraft\solidcraft-cli.exe").exists() else None)
+                from mstudio_team.mcp_client import McpClient
+                cli = find_program("mechstudio-cli", "mechstudio", env_var="MECHSTUDIO_CLI") or \
+                    (r"C:\Program Files\MechStudio\mechstudio-cli.exe" if Path(r"C:\Program Files\MechStudio\mechstudio-cli.exe").exists() else None)
                 if not cli:
-                    raise RuntimeError("solidcraft-cli not found")
+                    raise RuntimeError("mechstudio-cli not found")
                 self.client = McpClient("app", cli, ["mcp", "--connect", os.environ.get("SC_APP_ADDR", "127.0.0.1:27878")]).start(timeout=20)
                 folder = self._plugin_folder()
                 t, err, _ = self.client.call_tool("execute", {"command": "plugin.inspect", "params": {"path": str(folder)}})
@@ -172,11 +172,11 @@ class AppLink:
     def _plugin_folder() -> Path:
         if platform.system() == "Windows":
             base = Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming"))
-            cands = [base / "SolidCraft" / "plugins", base / "solidcraft" / "plugins"]
+            cands = [base / "Mechatronics Studio" / "plugins", base / "mechstudio" / "plugins"]
         elif platform.system() == "Darwin":
-            cands = [Path.home() / "Library" / "Application Support" / "SolidCraft" / "plugins"]
+            cands = [Path.home() / "Library" / "Application Support" / "Mechatronics Studio" / "plugins"]
         else:
-            cands = [Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share")) / "solidcraft" / "plugins"]
+            cands = [Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share")) / "mechstudio" / "plugins"]
         for c in cands:
             if (c / PLUGIN_ID).exists():
                 return c / PLUGIN_ID
@@ -973,7 +973,7 @@ class Engine(EngineExt, PrepExt):
         harness.record_route(root, name, pts, radius_used if len(pts) > 2 else 0.0, group)
         if res is None:
             self.status["wiring"] = ("Planned", f"{name}: {harness.polyline_length(pts, radius_used):.0f} mm. Mechatronics Studio lays it "
-                                                "in the model; this SolidCraft has no engine link, so only the length is recorded.")
+                                                "in the model; this Mechatronics Studio has no engine link, so only the length is recorded.")
             return
         bad = [x for x in res if not x.get("ok")]
         if bad and not (len(bad) == 1 and "route.delete" in json.dumps(res[:1])):
@@ -1001,7 +1001,7 @@ class Engine(EngineExt, PrepExt):
         cmds.append({"command": "file.insert_mesh", "params": {"path": str(out), "name": "Harness wires", "up": "z"}})
         res = self.app_run(cmds)
         if res is None:
-            self.status["wiring"] = ("Wires made", f"{out} (insert it with Insert › Mesh; this SolidCraft has no engine link).")
+            self.status["wiring"] = ("Wires made", f"{out} (insert it with Insert › Mesh; this Mechatronics Studio has no engine link).")
             return
         last = res[-1] if res else {}
         if last.get("ok"):

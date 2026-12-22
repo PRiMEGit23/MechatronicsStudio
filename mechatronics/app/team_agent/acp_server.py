@@ -1,7 +1,11 @@
-"""Agent Client Protocol (ACP) server on stdin/stdout, so SolidCraft's Assistant panel can run the team.
+"""Agent Client Protocol (ACP) server on stdin/stdout, so Mechatronics Studio's chat panel can run the team.
 
-SolidCraft: Preferences → AI → Agents → Add agent… → Custom command →  sc-eng-team
-(or: python -m team_agent). SolidCraft passes its `solidcraft-app` MCP server in session/new; the
+Transport only: the team (roster, routing, prompts, memory) is `mstudio_team.core`, the model
+connection is `mstudio_team.llm`; LM Studio's chat reaches the same core through
+`mstudio_team.mcp_server`.
+
+Mechatronics Studio: Preferences → AI → Agents → Add agent… → Custom command →  sc-eng-team
+(or: python -m team_agent). Mechatronics Studio passes its `mechstudio-app` MCP server in session/new; the
 team drives the open design through it, and every delegation/tool call shows as a card in the panel.
 """
 from __future__ import annotations
@@ -15,12 +19,12 @@ import traceback
 import uuid
 from pathlib import Path
 
-from .blackboard import Blackboard
-from .config import load_config
-from .llm import LLMError
-from .mcp_client import McpClient, from_acp_server
-from .roster import Roster
-from .runtime import Cancelled, CadBridge, TeamRuntime
+from mstudio_team.config import load_config, save_llm_setting
+from mstudio_team.core import Blackboard, Cancelled, CadBridge, Roster, Team, TeamRuntime
+from mstudio_team.llm import LLMError
+from mstudio_team.llm import list_models as llm_models
+from mstudio_team.llm import pick_model
+from mstudio_team.mcp_client import McpClient, from_acp_server
 
 ROOT = Path(__file__).resolve().parent.parent
 _out_lock = threading.Lock()
@@ -51,9 +55,9 @@ class Session:
         self.clients: list[McpClient] = []
         cad = None
         entries = list(mcp_entries or [])
-        if not entries and cfg.get("solidcraft_fallback"):
-            fb = cfg["solidcraft_fallback"]
-            entries = [{"name": "solidcraft", "command": fb["command"], "args": fb.get("args", []), "env": []}]
+        if not entries and cfg.get("mechstudio_fallback"):
+            fb = cfg["mechstudio_fallback"]
+            entries = [{"name": "mechstudio", "command": fb["command"], "args": fb.get("args", []), "env": []}]
         for e in entries:
             try:
                 c = from_acp_server(e, log=log).start()
@@ -67,6 +71,9 @@ class Session:
         rules_file = ROOT / "config" / "shared_rules.md"
         self.rt = TeamRuntime(roster, board, cfg, self, cad,
                               rules_file.read_text(encoding="utf-8") if rules_file.exists() else "")
+        # The same advice path LM Studio's ask_team uses, shown as cards in this panel.
+        team = Team(cfg, cad=cad, events=self, roster=roster)
+        self.rt.consult_fn = lambda question, context="": team.ask_team(question, context)
         self.cad_ok = cad is not None
 
     # ----------------------------------------------------------- Events protocol (used by runtime)
@@ -139,7 +146,7 @@ class Session:
                 texts.append(f"\n[file: {b.get('uri') or b.get('name')}]")
         text = "\n".join(texts).strip()
         if not self.cad_ok:
-            text += "\n\n(System: no SolidCraft MCP tools are connected in this session.)"
+            text += "\n\n(System: no Mechatronics Studio MCP tools are connected in this session.)"
         if self.mode == "step":
             text += "\n\n(System: STEP mode — pause after each pipeline stage and ask the user to continue.)"
         try:
@@ -148,7 +155,8 @@ class Session:
         except Cancelled:
             return "cancelled"
         except LLMError as e:
-            self.message(f"\n⚠️ Model error: {e}\nIs llama-server running at {self.cfg['llm']['base_url']}?")
+            self.message(f"\n⚠️ Model error: {e}\nIs LM Studio running at {self.cfg['llm']['base_url']} with a model "
+                         "loaded? Check with: python -m mstudio_team doctor")
             return "end_turn"
         except Exception as e:
             log(traceback.format_exc())
@@ -161,35 +169,22 @@ class Session:
 
 
 def list_models(cfg: dict) -> list[dict]:
-    """The models the model server offers (OpenAI-style GET /models: LM Studio, llama-server, Ollama…)."""
-    import urllib.request
-    base = cfg["llm"]["base_url"].rstrip("/")
-    req = urllib.request.Request(base + "/models")
-    if cfg["llm"].get("api_key"):
-        req.add_header("Authorization", "Bearer " + cfg["llm"]["api_key"])
-    try:
-        with urllib.request.urlopen(req, timeout=3) as r:
-            data = json.loads(r.read().decode("utf-8", "replace"))
-    except Exception as e:
-        log("model list:", e)
-        return []
-    out = []
-    for m in data.get("data", []) or data.get("models", []):
-        mid = m.get("id") or m.get("name") or m.get("model")
-        if mid and "embed" not in mid.lower():
-            out.append({"modelId": mid, "name": mid, "description": m.get("owned_by", "")})
-    return out[:60]
+    """The models the model server offers, loaded ones first (from the shared client)."""
+    ms = llm_models(cfg["llm"]["base_url"], cfg["llm"].get("api_key", ""), timeout=3)
+    ms.sort(key=lambda m: not m.get("loaded"))
+    return [{"modelId": m["id"], "name": m["id"] + (" (loaded)" if m.get("loaded") else ""),
+             "description": ""} for m in ms][:60]
+
+
+def current_model(cfg: dict) -> str:
+    ms = llm_models(cfg["llm"]["base_url"], cfg["llm"].get("api_key", ""), timeout=3)
+    return pick_model(cfg["llm"].get("model", ""), ms) or cfg["llm"].get("model", "") or "(no model loaded)"
 
 
 def save_model(model: str) -> None:
-    """Keep the chosen model for next time (~/.sc-eng-team/config.json)."""
-    from pathlib import Path
-    f = Path.home() / ".sc-eng-team" / "config.json"
+    """Keep the chosen model for next time (team.toml)."""
     try:
-        data = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
-        data.setdefault("llm", {})["model"] = model
-        f.parent.mkdir(parents=True, exist_ok=True)
-        f.write_text(json.dumps(data, indent=2), encoding="utf-8")
+        save_llm_setting("model", model)
     except Exception as e:
         log("could not save the model choice:", e)
 
@@ -250,11 +245,11 @@ class AcpServer:
                 sid = f"team-{uuid.uuid4().hex[:10]}"
                 self.sessions[sid] = Session(self, sid, self.cfg, p.get("mcpServers", []), p.get("cwd", ""))
                 models = list_models(self.cfg)
-                if models and self.cfg["llm"]["model"] not in [m["modelId"] for m in models]:
-                    models.insert(0, {"modelId": self.cfg["llm"]["model"], "name": self.cfg["llm"]["model"]})
+                cur = current_model(self.cfg)
+                if cur not in [m["modelId"] for m in models]:
+                    models.insert(0, {"modelId": cur, "name": cur})
                 self.reply(rid, {"sessionId": sid,
-                                 "models": {"currentModelId": self.cfg["llm"]["model"], "availableModels": models
-                                            or [{"modelId": self.cfg["llm"]["model"], "name": self.cfg["llm"]["model"]}]},
+                                 "models": {"currentModelId": cur, "availableModels": models},
                                  "modes": {"currentModeId": "auto", "availableModes": [
                     {"id": "auto", "name": "Team: run all stages", "description": "After the spec is locked, run stages 1-7"},
                     {"id": "step", "name": "Team: pause each stage", "description": "Stop for review after every stage"}]}})
@@ -264,6 +259,8 @@ class AcpServer:
                     self.reply(rid, error={"code": -32602, "message": "no modelId"})
                     return
                 self.cfg["llm"]["model"] = model          # every session shares this config
+                from mstudio_team.llm import forget_models
+                forget_models()
                 save_model(model)
                 self.reply(rid, {})
                 s = self.sessions.get(p.get("sessionId"))
@@ -298,7 +295,7 @@ class AcpServer:
                 self.reply(rid, error={"code": -32603, "message": f"{type(e).__name__}: {e}"})
 
     def serve(self):
-        log(f"sc-eng-team ACP server started; LLM {self.cfg['llm']['base_url']} model {self.cfg['llm']['model']}")
+        log(f"team ACP server started; LLM {self.cfg['llm']['base_url']} model {self.cfg['llm']['model'] or '(loaded model)'}")
         for line in sys.stdin:
             line = line.strip()
             if not line:
@@ -316,7 +313,7 @@ class AcpServer:
 def main():
     sys.path.insert(0, str(ROOT))
     args = sys.argv[1:]
-    if args:  # command-line tools (doctor, studio, calc …); no arguments = ACP agent for SolidCraft
+    if args:  # command-line tools (doctor, studio, calc …); no arguments = ACP agent for Mechatronics Studio
         from .cli import main as cli_main
         sys.exit(cli_main(args))
     AcpServer().serve()

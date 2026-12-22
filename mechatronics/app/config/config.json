@@ -1,12 +1,4 @@
 {
-  "llm": {
-    "base_url": "http://127.0.0.1:8080/v1",
-    "model": "Qwen4-35B-A3B",
-    "api_key": "",
-    "temperature": 0.3,
-    "max_tokens": 4096,
-    "timeout_s": 900
-  },
   "workspace": "~/sc-eng-team/projects",
   "approvals": "ask",
   "vision": false,
@@ -14,5 +6,5 @@
   "chief_max_steps": 40,
   "max_tool_chars": 6000,
   "max_report_chars": 5000,
-  "solidcraft_fallback": null
+  "mechstudio_fallback": null
 }

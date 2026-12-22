@@ -7,12 +7,12 @@ how its parts fit together, what state each part is in, and what to work on next
 
 ## 1. What this is
 
-A desktop CAD + engineering workspace for a mechatronics design engineer, built on SolidCraft
+A desktop CAD + engineering workspace for a mechatronics design engineer, built on Mechatronics Studio
 (clean-room Rust parametric CAD). One app covers the work of several tools:
 
 | Area | Inspired by | Where |
 |---|---|---|
-| Part/assembly CAD | SolidCraft itself | upstream crates |
+| Part/assembly CAD | Mechatronics Studio itself | upstream crates |
 | Class-A surfacing, surface checks, concept sketching, design reviews | Autodesk Alias | `mech_studio.rs` |
 | Knowledge rules, design tables, templates, tubing, composites, DMU | CATIA | `mech_systems.rs` |
 | Meshing, mesh quality, connections, load cases, solver decks, morphing | ANSA | `mech_prep.rs`, `workbench/preproc.py`, `team_agent/bridge_prep.py` |
@@ -21,7 +21,7 @@ A desktop CAD + engineering workspace for a mechatronics design engineer, built 
 | Parts library (~2,900 parts, real pinouts, board LEDs) | McMaster/Misumi/KiCad libs | `workbench/parts/`, `parts_library.rs` |
 | Fasteners (64 families, holes, torque, BOM) | Fusion/SolidWorks Toolbox | `workbench/fasteners/`, `mech_fasteners.rs` |
 | Live simulation: powered boards, running firmware, working LEDs | Wokwi / Tinkercad Circuits | `mech_live.rs`, `workbench/live/` |
-| AI engineering team (mechanical, electronics, communication, systems, review) | — | `mechatronics/app/team_agent/`, `agents/` |
+| AI engineering team (mechanical, electronics, communication, systems, review) | — | `mechatronics/app/mstudio_team/` (core), `team_agent/` (chat panel), `agents/` |
 
 Owner: a mechatronics design engineer (Arduino, ESP32, Pico, 3D printing, CAD) working alone or with
 2–3 people. Runs on Windows 11, AMD RX 9070 XT (16 GB), local LLMs through LM Studio (Qwen3.6
@@ -35,14 +35,15 @@ egui app (Rust)                                Python engine (bundled CPython 3.
  ├─ department rail (mech_rail.rs)              mechatronics/app/
  ├─ native panels (mech_*.rs) ──control::execute──▶ CAD commands (same as CLI / MCP)
  ├─ engine panels (TSV/JSON) ◀──bridge.py────────── team_agent/bridge*.py  on_<entry>() handlers
- ├─ prompt bar (mech_prompt.rs) ──ACP────────────▶ team_agent/acp_server.py → runtime.py → llm.py
- ├─ agent chat (agent_chat/) ──MCP (gate.rs)──────▶ solidcraft MCP server (tool calls into the app)
+ ├─ prompt bar (mech_prompt.rs) ──ACP────────────▶ team_agent/acp_server.py → mstudio_team.core → mstudio_team/llm.py
+ LM Studio chat ──MCP (stdio)──▶ mstudio_team/mcp_server.py → mstudio_team.core (same team, same model)
+ ├─ agent chat (agent_chat/) ──MCP (gate.rs)──────▶ mechstudio MCP server (tool calls into the app)
  └─ Live panel ──spawns──▶ python -m workbench.live <program> --board <json>  (JSON lines in/out)
-solidcraft-cli.exe: headless kernel; builds every library part from a JSON command script.
+mechstudio-cli.exe: headless kernel; builds every library part from a JSON command script.
 ```
 
 Key facts:
-- **Everything that changes the model is a command** (`solidcraft-cli commands` lists them all).
+- **Everything that changes the model is a command** (`mechstudio-cli commands` lists them all).
   Native panels call `crate::control::execute(app, cmd, params)`; agents call the same commands.
 - **Parts are code**: each part is a `Part` command script (`workbench/parts/build.py`) built to STEP
   at install time by `export_tree.py`. Bodies are named (pins `J2-1 D7`, LEDs `LED PWR`), so the
@@ -50,7 +51,7 @@ Key facts:
 - **Live LEDs never touch the document**: `mech_live::State::colour(body)` is read in
   `viewport.rs::resolve_appearance`, and its generation is hashed into `scene_key_for`.
 - User data lives in `~/sc-eng-team/` (ecad, systems, studio, live, library caches) and
-  `~/.sc-eng-team/config.json` (LLM settings).
+  `%APPDATA%/MechatronicsStudio/team.toml` (team model settings; old `~/.sc-eng-team/config.json` still read).
 - Install layout: `<install>/mechatronics/{app, python, library, fasteners}`;
   `mechatronics.rs::bundle_dir()` finds it, `python()` launches the bundled interpreter.
 
@@ -60,8 +61,8 @@ Legend: ✅ works and tested · 🟡 works, known gaps · 🔴 written, never ru
 
 | Area | State | Known gaps |
 |---|---|---|
-| Build kit / installer | 🟡 | 2026-12-17: full Windows release build of this tree passes (22 min cold) and `cargo clippy -p solidcraft -- -D warnings` is clean. Not yet done: installer via `Build from source folder.cmd`, opening every panel in the GUI. |
-| Unit tests (ui-egui, theme) | 🟡 | 2026-12-21, `cargo test -p solidcraft-ui-egui --lib` runs to the end: 10,335 passed, 20 failed, 99 ignored; every failure, and how the fork's were settled, in `docs/mechatronics/ui-egui-test-failures.txt` (diff it after each run). `solidcraft-theme`: 23/23. `solidcraft-ui-kit`: 775 passed, 2 failed (both upstream: `radial::tests::{long_radial_labels_wrap_without_losing_the_action_name, wheel_backgrounds_do_not_cover_previous_wedge_labels}`), 5 ignored (removed pills); its 10 fork failures fixed or settled the same way. ui-egui: all 20 **fail upstream on Windows** (also on the plain SolidCraft base): `navigation::tests::canvas_trace_modifier_wheel_normalises_notches_and_keeps_other_events`, `input_sources::tests::unnamed_pen_mirrors_match_before_recovery_with_integer_touch_coordinates`, `prefs::pen::tests::tap_discovery_keeps_waiting_then_offers_descriptor_choices`, `browser::card_tests::browser_card_shrinks_and_scrolls_without_covering_history`, `dialogs_move::tests::a_moved_bodys_woken_points_show_where_it_is_drawn`, `shell::tests::browser_and_history_cards_block_input_while_their_gaps_and_space_below_browser_do_not`, `save_job::tests::an_agents_save_is_written_on_the_save_worker_and_answered_as_on_the_window_thread`, `sketch_dims::tests::{rectangle_boxes_sit_beside_it_between_the_panels_too, dimension_new_shapes_dimensions_every_size_only_when_on, small_rounded_rectangle_boxes_at_borders_fit_without_overlap, rectangle_boxes_stay_near_their_edges_at_window_borders}`, `sketch3d_frame_ui_tests::create3d_in_the_sketch_panel_menu_opens_a_3d_sketch_with_3d_line_and_no_plane_to_pick`, `sketch_tools::corner_ui_tests::{an_edge_center_rectangle_whose_edge_end_lost_its_curve_to_undo_keeps_its_clicked_direction, a_tangent_arc_or_blend_curve_whose_stored_end_was_undone_starts_over}`, `toolbar::fill_width_tests::toolbar_fills_its_width_from_wide_to_narrow_windows`, `viewport::overlays_tests::{frame_rate_readout_stays_beside_a_right_pane, section_only_status_modal_owners_take_first_escape_across_real_layout_repasses, analysis_status_escape_owner_survives_egui_layout_repasses}`, `viewport::tests::a_move_that_arrives_with_the_release_still_moves_the_box`, `i18n_painted_tests::no_english_is_painted_where_the_language_has_a_translation`. **No fork-caused failures.** They were real bugs fixed (placeholder icons, missing short ribbon names, white on amber, ribbon overflow, raw egui widgets in the engineering panels, missing catalog strings, light theme corners 3/4 as on dark) or tests updated for intended fork changes (a wrapped label counted by rows, as two Archivo rows are one control tall; prompt bar: `h.app.mechatronics.ui.prompt.off = true`; rail: shift by `mech_rail::WIDTH`; removed statistics/updates/pills: `#[ignore = reason]`). Known colour-vision gaps on the dark Graphite theme: protan `figure_conflict` vs `figure_face_top`; deutan `preview_new` vs `sel_face`/`preview_add`. |
+| Build kit / installer | 🟡 | 2026-12-17: full Windows release build of this tree passes (22 min cold) and `cargo clippy -p mechstudio -- -D warnings` is clean. Not yet done: installer via `Build from source folder.cmd`, opening every panel in the GUI. |
+| Unit tests (ui-egui, theme) | 🟡 | 2026-12-21, `cargo test -p mechstudio-ui-egui --lib` runs to the end: 10,335 passed, 20 failed, 99 ignored; every failure, and how the fork's were settled, in `docs/mechatronics/ui-egui-test-failures.txt` (diff it after each run). `mechstudio-theme`: 23/23. `mechstudio-ui-kit`: 775 passed, 2 failed (both upstream: `radial::tests::{long_radial_labels_wrap_without_losing_the_action_name, wheel_backgrounds_do_not_cover_previous_wedge_labels}`), 5 ignored (removed pills); its 10 fork failures fixed or settled the same way. ui-egui: all 20 **fail upstream on Windows** (also on the plain Mechatronics Studio base): `navigation::tests::canvas_trace_modifier_wheel_normalises_notches_and_keeps_other_events`, `input_sources::tests::unnamed_pen_mirrors_match_before_recovery_with_integer_touch_coordinates`, `prefs::pen::tests::tap_discovery_keeps_waiting_then_offers_descriptor_choices`, `browser::card_tests::browser_card_shrinks_and_scrolls_without_covering_history`, `dialogs_move::tests::a_moved_bodys_woken_points_show_where_it_is_drawn`, `shell::tests::browser_and_history_cards_block_input_while_their_gaps_and_space_below_browser_do_not`, `save_job::tests::an_agents_save_is_written_on_the_save_worker_and_answered_as_on_the_window_thread`, `sketch_dims::tests::{rectangle_boxes_sit_beside_it_between_the_panels_too, dimension_new_shapes_dimensions_every_size_only_when_on, small_rounded_rectangle_boxes_at_borders_fit_without_overlap, rectangle_boxes_stay_near_their_edges_at_window_borders}`, `sketch3d_frame_ui_tests::create3d_in_the_sketch_panel_menu_opens_a_3d_sketch_with_3d_line_and_no_plane_to_pick`, `sketch_tools::corner_ui_tests::{an_edge_center_rectangle_whose_edge_end_lost_its_curve_to_undo_keeps_its_clicked_direction, a_tangent_arc_or_blend_curve_whose_stored_end_was_undone_starts_over}`, `toolbar::fill_width_tests::toolbar_fills_its_width_from_wide_to_narrow_windows`, `viewport::overlays_tests::{frame_rate_readout_stays_beside_a_right_pane, section_only_status_modal_owners_take_first_escape_across_real_layout_repasses, analysis_status_escape_owner_survives_egui_layout_repasses}`, `viewport::tests::a_move_that_arrives_with_the_release_still_moves_the_box`, `i18n_painted_tests::no_english_is_painted_where_the_language_has_a_translation`. **No fork-caused failures.** They were real bugs fixed (placeholder icons, missing short ribbon names, white on amber, ribbon overflow, raw egui widgets in the engineering panels, missing catalog strings, light theme corners 3/4 as on dark) or tests updated for intended fork changes (a wrapped label counted by rows, as two Archivo rows are one control tall; prompt bar: `h.app.mechatronics.ui.prompt.off = true`; rail: shift by `mech_rail::WIDTH`; removed statistics/updates/pills: `#[ignore = reason]`). Known colour-vision gaps on the dark Graphite theme: protan `figure_conflict` vs `figure_face_top`; deutan `preview_new` vs `sel_face`/`preview_add`. |
 | Parts library | ✅ geometry builds (CLI), 🟡 realism | Positions of LEDs/headers on less common boards are "typical"; relay bodies overlap terminals slightly; ring gear teeth ±0.25 m; worm wheel throat is a chamfer; toggle clamps/latches/pumps are blocky envelopes. |
 | Pinouts | ✅ 1,219 parts, tests pass | Generic GPIO names on boards without a maker table (marked typical). |
 | Fasteners | 🟡 | 2026-12-20: the five panel materials match the kernel's `material.list` and each inserts (CLI); the BOM counts kernel fasteners and STEP-placed ones (component names matched to `catalog.json`; renamed STEP components are missed; occurrences inside a sub-assembly placed several times count once). Built parts are several bodies, not one solid. Checked in the GUI (run-dev): 2 STEP pan head screws + 1 titanium cap screw counted. |
@@ -70,7 +71,7 @@ Legend: ✅ works and tested · 🟡 works, known gaps · 🔴 written, never ru
 | Studio (Alias) | 🔴 GUI | G2 checks use kernel `inspect.continuity`; G3 never benchmarked. |
 | Systems (CATIA) | 🔴 GUI | Laminate/tube maths tested standalone. |
 | Sim prep (ANSA) | ✅ engine tests, 🔴 GUI | Needs Gmsh + CalculiX installed (listed in README). |
-| AI team / prompt bar | 🟡 | Local models lose track on long tool chains; text-only models get views as notes (fallback added). |
+| AI team / prompt bar | 🟡 | 2026-12-22: one core (`mstudio_team`) for the chat panel and LM Studio's chat (MCP server "mechatronics-team", registered by the installer and app start); 20 tests incl. stdio MCP pass; `doctor` passes against LM Studio. Local models lose track on long tool chains; text-only models get views as notes. MCP CAD tools need the rebuilt `mechstudio-cli.exe`. |
 | Agent chat | ✅ fixes in | `control.subscribe` refusal hidden; image refusal → text-only. |
 
 ## 4. What to work on next (in order)
@@ -78,8 +79,8 @@ Legend: ✅ works and tested · 🟡 works, known gaps · 🔴 written, never ru
 Do one item per session. Each has a "done when".
 
 ### P0 — Make the current tree real on Windows
-1. **Full build + smoke test.** `cargo build --release --locked -p solidcraft -p solidcraft-cli --bins`.
-   Fix every compile error/warning (`cargo clippy -p solidcraft -- -D warnings` too).
+1. **Full build + smoke test.** `cargo build --release --locked -p mechstudio -p mechstudio-cli --bins`.
+   Fix every compile error/warning (`cargo clippy -p mechstudio -- -D warnings` too).
    Then open each department in the rail once: Parts, Fasteners, Wiring, Circuits, Firmware,
    Simulate, Live, Prep, Studio, Systems, PCB, Motion, Make. Fix any panic/blank panel.
    *Done when:* installer builds via `Build from source folder.cmd`, every panel opens without error.
@@ -126,7 +127,7 @@ Do one item per session. Each has a "done when".
 
 ## 5. How to work here (token-light)
 - Before editing, read only the files the task names; use `rg` to find symbols.
-- After a Rust change: `cargo check --locked -p solidcraft`. After Python: the five test files.
+- After a Rust change: `cargo check --locked -p mechstudio`. After Python: the five test files.
 - For a part change, build that one part with the CLI and look at it before committing.
 - Commit per finished item: `git commit -m "<area>: <what changed>"`. Update section 3 of this file
   when an area's state changes, and tick the item in section 4.

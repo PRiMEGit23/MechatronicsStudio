@@ -1,6 +1,6 @@
 # Mechatronics Studio: instructions for Claude Code (read first)
 
-This folder is **Mechatronics Studio**, a private fork of SolidCraft 0.59.0 (base commit
+This folder is **Mechatronics Studio**, a private fork of Mechatronics Studio 0.59.0 (base commit
 `ba908dc3313d842d5fd2e65413b3d0110fb4f10b`, branch `mechatronics-studio`). It is built and used on
 this Windows PC only. AGENTS.md below is upstream's guide: follow its engineering rules (no
 panics/unwrap in app code, commands for everything, theme colours, no GPL code), but **ignore its
@@ -12,9 +12,14 @@ One commit per fix, plain messages "<area>: <what>". Git Credential Manager must
 
 ## Layout (what the fork added)
 - `mechatronics/app/` Python engine and AI team (runs in the bundled Python 3.12)
-  - `team_agent/` agents runtime: `bridge.py` (+ `bridge_ext.py`, `bridge_prep.py`) answers the
-    native panels; `runtime.py` agent loop; `llm.py` OpenAI-compatible client (config
-    `~/.sc-eng-team/config.json` "llm": base_url, model, temperature, max_tokens, vision, extra).
+  - `mstudio_team/` the AI team's one core: `core/` (roster, `runtime.py` agent loop, `team.py`
+    ask_team/ask_department/design_review, blackboard memory), `llm.py` the only model client
+    (settings `%APPDATA%/MechatronicsStudio/team.toml` [llm] base_url, api_key, model; empty model =
+    the model LM Studio has loaded, never a second), `mcp_server.py` (the team in LM Studio's chat,
+    stdio, `mcp` SDK), `studio.py` (CAD tools to the running app), `cli.py`
+    (`python -m mstudio_team setup-lmstudio | doctor | ask "..."`). Tests: `tests/test_team.py`.
+  - `team_agent/` transports only: `acp_server.py` (the chat panel's ACP agent, uses the core),
+    `bridge.py` (+ `bridge_ext.py`, `bridge_prep.py`) answers the native panels.
   - `agents/<department>/*.md` agent briefs. `workbench/registry.py` the agents' tools.
   - `workbench/parts/` parts library (about 2,900 parts) built as STEP by the CLI:
     `families_*.py` builders, `build.py` Part API (box, cyl, ring, hexagon, prism, revolve, side_prism,
@@ -43,15 +48,15 @@ One commit per fix, plain messages "<area>: <what>". Git Credential Manager must
 - `packaging/mechatronics/installer.nsi`, `mechatronics/VERSION`, `MECHATRONICS.md` (user docs).
 
 ## Commands (PowerShell, from this folder)
-- Compile check: `cargo check --locked -p solidcraft`
-- Build: `cargo build --release --locked -p solidcraft -p solidcraft-cli --bins`
+- Compile check: `cargo check --locked -p mechstudio`
+- Build: `cargo build --release --locked -p mechstudio -p mechstudio-cli --bins`
   (the full installer: run `build.ps1 -Source <this folder>` from the build kit).
-- Python tests: `cd mechatronics/app; python -m unittest tests.test_pinouts tests.test_mechanical tests.test_fasteners tests.test_live tests.test_preproc`
+- Python tests: `cd mechatronics/app; python -m unittest tests.test_pinouts tests.test_mechanical tests.test_fasteners tests.test_live tests.test_preproc tests.test_team`
 - Build a part to check its geometry: `python -c "..."` to dump `P._parts()['<id>'].script()` to
-  JSON, then `target\release\solidcraft-cli.exe run part.json --out part.step --quiet`
-  (`solidcraft-cli commands` lists every command and its parameters).
-- Rebuild the library: `python -m workbench.parts.export_tree <dest> --cli <solidcraft-cli.exe>`;
-  fasteners: `python -m workbench.fasteners.export <dest> --cli <solidcraft-cli.exe>`.
+  JSON, then `target\release\mechstudio-cli.exe run part.json --out part.step --quiet`
+  (`mechstudio-cli commands` lists every command and its parameters).
+- Rebuild the library: `python -m workbench.parts.export_tree <dest> --cli <mechstudio-cli.exe>`;
+  fasteners: `python -m workbench.fasteners.export <dest> --cli <mechstudio-cli.exe>`.
 
 ## Conventions
 - Parts: lower-left board corner at the origin, component side up (+Z); bodies named (pins

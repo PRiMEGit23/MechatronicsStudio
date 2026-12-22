@@ -97,6 +97,7 @@ pub fn tick(app: &mut SolveApp, ctx: &egui::Context) {
         if !app.mechatronics.agent_done {
             app.mechatronics.agent_done = true;
             add_agent(app, &bundle);
+            register_lmstudio(&bundle);
         }
         if !app.mechatronics.engine_tried {
             app.mechatronics.engine_tried = true;
@@ -184,7 +185,7 @@ fn prepare_bridge() {
 /// Earlier versions put the engineering panels in a plugin; the native panels replace it.
 #[cfg(not(target_arch = "wasm32"))]
 fn remove_old_plugin(app: &mut SolveApp) {
-    let installed = solidcraft_engine::recovery::data_dir().is_some_and(|d| d.join("plugins").join(PLUGIN_ID).is_dir());
+    let installed = mechstudio_engine::recovery::data_dir().is_some_and(|d| d.join("plugins").join(PLUGIN_ID).is_dir());
     if installed {
         let _ = crate::plugins::start_package(app, "plugin.remove", serde_json::json!({"id": PLUGIN_ID}), crate::plugins::PackageAction::Remove);
     }
@@ -249,6 +250,28 @@ fn add_agent(app: &mut SolveApp, bundle: &Path) {
         if !prefs.agent_allowed_paths.iter().any(|p| p == &root) {
             prefs.agent_allowed_paths.push(root);
         }
+    }
+}
+
+/// The same team in LM Studio's own chat: `mstudio_team setup-lmstudio` adds the
+/// "mechatronics-team" MCP server to LM Studio's mcp.json (a backup first, other servers kept,
+/// nothing written when it is already there). Runs hidden; it never holds up the app.
+#[cfg(not(target_arch = "wasm32"))]
+fn register_lmstudio(bundle: &Path) {
+    let mut cmd = std::process::Command::new(python(bundle, false));
+    cmd.args(["-m", "mstudio_team", "setup-lmstudio", "--quiet"]).current_dir(bundle.join("app"));
+    cmd.stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null());
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
+    }
+    if let Ok(child) = cmd.spawn() {
+        // Reap it off the window thread so no zombie is left behind.
+        std::thread::spawn(move || {
+            let mut child = child;
+            let _ = child.wait();
+        });
     }
 }
 

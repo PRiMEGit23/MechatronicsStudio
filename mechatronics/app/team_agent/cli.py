@@ -1,11 +1,11 @@
 """sc-eng-team command line.
 
-  sc-eng-team                 run as an ACP agent (what SolidCraft launches; no arguments)
-  sc-eng-team engine          run the engineering engine behind the Mechatronics plugin in SolidCraft
-  sc-eng-team studio          one click: start the local model if needed, then open SolidCraft
+  sc-eng-team                 run as an ACP agent (what Mechatronics Studio launches; no arguments)
+  sc-eng-team engine          run the engineering engine behind the Mechatronics plugin in Mechatronics Studio
+  sc-eng-team studio          one click: start the local model if needed, then open Mechatronics Studio
   sc-eng-team doctor [--probe] check every tool, the model endpoint (and tool calling with --probe)
   sc-eng-team setup [--yes]   install the pip-installable pieces, print the rest per OS
-  sc-eng-team register        print the exact SolidCraft "Custom command" line
+  sc-eng-team register        print the exact Mechatronics Studio "Custom command" line
   sc-eng-team calc [name] [json]   run / list engineering calculations from a terminal
   sc-eng-team report <project>     build docs/Design_Package.html for a project
   sc-eng-team team            print the org chart
@@ -22,7 +22,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-from .config import load_config
+from mstudio_team.config import load_config
 
 ROOT = Path(__file__).resolve().parent.parent
 OS = platform.system()  # Windows | Darwin | Linux
@@ -48,12 +48,12 @@ def _llm_up(cfg) -> bool:
 
 TOOLS = [
     # name, finder, purpose, install per OS
-    ("SolidCraft CLI", lambda: shutil.which("solidcraft-cli") or shutil.which("solidcraft")
-     or next((p for p in [r"C:\Program Files\SolidCraft\solidcraft-cli.exe"] if Path(p).exists()), None),
+    ("Mechatronics Studio CLI", lambda: shutil.which("mechstudio-cli") or shutil.which("mechstudio")
+     or next((p for p in [r"C:\Program Files\MechStudio\mechstudio-cli.exe"] if Path(p).exists()), None),
      "CAD (the app itself hands its tools to the team)",
-     {"Windows": "Install SolidCraft (docs.mechstudio.invalid); CLI is C:\\Program Files\\SolidCraft\\solidcraft-cli.exe",
-      "Darwin": "Install SolidCraft .dmg; or `pip install solidcraft` for the headless CLI",
-      "Linux": "SolidCraft AppImage/Snap; or `pip install solidcraft` for the headless CLI"}),
+     {"Windows": "Install Mechatronics Studio (docs.mechstudio.invalid); CLI is C:\\Program Files\\MechStudio\\mechstudio-cli.exe",
+      "Darwin": "Install Mechatronics Studio .dmg; or `pip install mechstudio` for the headless CLI",
+      "Linux": "Mechatronics Studio AppImage/Snap; or `pip install mechstudio` for the headless CLI"}),
     ("llama-server", lambda: os.environ.get("LLAMA_SERVER") if os.environ.get("LLAMA_SERVER") and Path(os.environ["LLAMA_SERVER"]).exists() else shutil.which("llama-server"),
      "local model server", {"Windows": "llama.cpp release zip (CUDA) → add folder to PATH or set LLAMA_SERVER",
                             "Darwin": "brew install llama.cpp", "Linux": "build llama.cpp with -DGGML_CUDA=ON or use a release binary"}),
@@ -103,7 +103,7 @@ def cmd_doctor(args):
     print(f"\n  {'✓' if up else '✗'} model endpoint   {cfg['llm']['base_url']} ({cfg['llm']['model']})"
           + ("" if up else "  → run `sc-eng-team studio` or start_brain"))
     if up and "--probe" in args:
-        from .llm import LLM
+        from mstudio_team.llm import LLM
         tool = {"type": "function", "function": {"name": "eng_calc", "description": "run a calculation",
                                                   "parameters": {"type": "object", "properties": {"name": {"type": "string"}}, "required": ["name"]}}}
         t = time.time()
@@ -123,7 +123,7 @@ def cmd_doctor(args):
         print(f"  ✓ workspace        {ws}")
     except OSError as e:
         print(f"  ✗ workspace        {ws}: {e}")
-    print(f"\nIn SolidCraft: Preferences → AI → Add agent… → Custom command:\n    {_launcher()}")
+    print(f"\nIn Mechatronics Studio: Preferences → AI → Add agent… → Custom command:\n    {_launcher()}")
     print(f"and Preferences → Assistant → Allowed folders: add\n    {ws}")
     return 0 if ok_all and up else 1
 
@@ -153,26 +153,26 @@ def cmd_setup(args):
     return 0
 
 
-def _find_solidcraft_app(cfg):
-    if cfg.get("solidcraft_app"):
-        return [cfg["solidcraft_app"]]
+def _find_mechstudio_app(cfg):
+    if cfg.get("mechstudio_app"):
+        return [cfg["mechstudio_app"]]
     if OS == "Windows":
-        for p in (r"C:\Program Files\SolidCraft\SolidCraft.exe", r"C:\Program Files\SolidCraft\solidcraft.exe",
-                  os.path.expandvars(r"%LOCALAPPDATA%\Programs\SolidCraft\SolidCraft.exe")):
+        for p in (r"C:\Program Files\MechStudio\MechStudio.exe", r"C:\Program Files\MechStudio\mechstudio.exe",
+                  os.path.expandvars(r"%LOCALAPPDATA%\Programs\MechStudio\MechStudio.exe")):
             if Path(p).exists():
                 return [p]
     elif OS == "Darwin":
-        if Path("/Applications/SolidCraft.app").exists():
-            return ["open", "-a", "SolidCraft"]
+        if Path("/Applications/MechStudio.app").exists():
+            return ["open", "-a", "Mechatronics Studio"]
     else:
-        for name in ("solidcraft-app", "SolidCraft"):
+        for name in ("mechstudio-app", "Mechatronics Studio"):
             if shutil.which(name):
                 return [shutil.which(name)]
-        imgs = sorted(Path.home().glob("Applications/SolidCraft*.AppImage")) + sorted(Path.home().glob("SolidCraft*.AppImage"))
+        imgs = sorted(Path.home().glob("Applications/MechStudio*.AppImage")) + sorted(Path.home().glob("Mechatronics Studio*.AppImage"))
         if imgs:
             return [str(imgs[-1])]
-        if shutil.which("snap") and Path("/snap/bin/solidcraft").exists():
-            return ["/snap/bin/solidcraft"]
+        if shutil.which("snap") and Path("/snap/bin/mechstudio").exists():
+            return ["/snap/bin/mechstudio"]
     return None
 
 
@@ -197,13 +197,13 @@ def cmd_studio(args):
         else:
             print("✗ model did not come up in time — check the log; set MODEL / LLAMA_SERVER for start_brain")
             return 1
-    app = _find_solidcraft_app(cfg)
+    app = _find_mechstudio_app(cfg)
     if not app:
-        print("✗ SolidCraft app not found — set \"solidcraft_app\" in config/config.json to its executable")
+        print("✗ Mechatronics Studio app not found — set \"mechstudio_app\" in config/config.json to its executable")
         return 1
-    print("✓ opening SolidCraft:", " ".join(app))
+    print("✓ opening Mechatronics Studio:", " ".join(app))
     subprocess.Popen(app, start_new_session=(OS != "Windows"))
-    print("\nIn SolidCraft: open the Assistant (Ctrl+Shift+A) and pick **sc-eng-team**."
+    print("\nIn Mechatronics Studio: open the Assistant (Ctrl+Shift+A) and pick **sc-eng-team**."
           f"\nFirst time only — Preferences → AI → Add agent… → Custom command: {_launcher()}")
     return 0
 
@@ -240,7 +240,7 @@ def cmd_report(args):
 
 
 def cmd_team(args):
-    from .roster import Roster
+    from mstudio_team.core.roster import Roster
     r = Roster(ROOT / load_config().get("agents_dir", "agents"))
     print(r.org_chart())
     print(f"\n{len(r.agents)} agents")
@@ -293,17 +293,17 @@ def doctor_data() -> dict:
             "model": {"url": cfg["llm"]["base_url"], "name": cfg["llm"]["model"], "up": _llm_up(cfg)}}
 
 
-# ------------------------------------------------------------------------------- SolidCraft setup
-def _solidcraft_cli():
-    cands = [shutil.which("solidcraft-cli"), shutil.which("solidcraft")]
+# ------------------------------------------------------------------------------- Mechatronics Studio setup
+def _mechstudio_cli():
+    cands = [shutil.which("mechstudio-cli"), shutil.which("mechstudio")]
     if OS == "Windows":
         for base in (os.environ.get("ProgramFiles", r"C:\Program Files"), os.environ.get("LOCALAPPDATA", "") + r"\Programs"):
-            cands.append(str(Path(base) / "SolidCraft" / "solidcraft-cli.exe"))
+            cands.append(str(Path(base) / "Mechatronics Studio" / "mechstudio-cli.exe"))
     elif OS == "Darwin":
-        cands.append("/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli")
+        cands.append("/Applications/MechStudio.app/Contents/MacOS/mechstudio-cli")
     cfg = load_config()
-    if cfg.get("solidcraft_cli"):
-        cands.insert(0, cfg["solidcraft_cli"])
+    if cfg.get("mechstudio_cli"):
+        cands.insert(0, cfg["mechstudio_cli"])
     return next((c for c in cands if c and Path(c).exists()), None)
 
 
@@ -312,8 +312,8 @@ def _run_quiet(cmd):
     return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180, **kw)
 
 
-def cmd_setup_solidcraft(args):
-    """Install the Mechatronics plugin into SolidCraft with its folder grant, prepare the agent launcher,
+def cmd_setup_mechstudio(args):
+    """Install the Mechatronics plugin into Mechatronics Studio with its folder grant, prepare the agent launcher,
     and start the engine (and on Windows, start it at sign-in). Safe to run again."""
     cfg = load_config()
     bridge = Path(os.path.expanduser(cfg.get("bridge", "~/sc-eng-team/bridge")))
@@ -323,10 +323,10 @@ def cmd_setup_solidcraft(args):
     report = [f"Projects folder: {ws}", f"Plugin bridge folder: {bridge}"]
     ok = True
     zipf = next((p for p in (ROOT / "plugin" / "mechatronics.zip", ROOT / "plugin" / "build" / "mechatronics.zip") if p.exists()), None)
-    cli = _solidcraft_cli()
+    cli = _mechstudio_cli()
     if not cli:
         ok = False
-        report.append("SolidCraft not found. Install SolidCraft, then run 'Connect to SolidCraft' from the Start menu.")
+        report.append("Mechatronics Studio not found. Install Mechatronics Studio, then run 'Connect to Mechatronics Studio' from the Start menu.")
     elif not zipf:
         ok = False
         report.append("Plugin package missing from this installation.")
@@ -336,11 +336,11 @@ def cmd_setup_solidcraft(args):
             "fuel": 2000000000, "memory_mib": 64}})
         r = _run_quiet([cli, "--keep-plugin-approvals", "exec", "plugin.install", payload])
         if r.returncode == 0 and '"installed": true' in r.stdout:
-            report.append("Mechatronics plugin installed in SolidCraft (Engineering and Project workspaces).")
+            report.append("Mechatronics plugin installed in Mechatronics Studio (Engineering and Project workspaces).")
         else:
             ok = False
             report.append("Plugin install failed: " + (r.stderr or r.stdout)[-600:])
-    # Assistant agent launcher with absolute paths (what SolidCraft's 'Custom command' runs)
+    # Assistant agent launcher with absolute paths (what Mechatronics Studio's 'Custom command' runs)
     py = Path(sys.executable)
     if py.name.lower() == "pythonw.exe":
         py = py.parent / "python.exe"
@@ -369,7 +369,7 @@ def cmd_setup_solidcraft(args):
         report.append("Engine started.")
     except Exception as e:
         report.append(f"Engine not started: {e}")
-    report += ["", "In SolidCraft (once):",
+    report += ["", "In Mechatronics Studio (once):",
                f"  1. Preferences > AI > Agents > Add agent... > Custom command:  {launcher}",
                f"  2. Preferences > Assistant > Allowed folders: add  {ws}",
                "  3. Preferences > Assistant > Agents through MCP > turn on 'Let AI agents connect' (panels update by themselves)",
@@ -381,8 +381,8 @@ def cmd_setup_solidcraft(args):
     return 0 if ok else 1
 
 
-def cmd_uninstall_solidcraft(args):
-    cli = _solidcraft_cli()
+def cmd_uninstall_mechstudio(args):
+    cli = _mechstudio_cli()
     if cli:
         _run_quiet([cli, "--keep-plugin-approvals", "exec", "plugin.remove", json.dumps({"id": "mechatronics"})])
     if OS == "Windows":
@@ -402,9 +402,9 @@ def cmd_uninstall_solidcraft(args):
             os.kill(pid, 15)
     except Exception:
         pass
-    print("Mechatronics removed from SolidCraft.")
+    print("Mechatronics removed from Mechatronics Studio.")
     return 0
 
 
-COMMANDS["setup-solidcraft"] = cmd_setup_solidcraft
-COMMANDS["uninstall-solidcraft"] = cmd_uninstall_solidcraft
+COMMANDS["setup-mechstudio"] = cmd_setup_mechstudio
+COMMANDS["uninstall-mechstudio"] = cmd_uninstall_mechstudio

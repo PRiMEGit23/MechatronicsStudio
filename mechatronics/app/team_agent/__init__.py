@@ -1,4 +1,4 @@
-"""sc-eng-team: a hierarchical engineering agent team for SolidCraft (ACP agent)."""
+"""sc-eng-team: a hierarchical engineering agent team for Mechatronics Studio (ACP agent)."""
 import sys
 from pathlib import Path
 

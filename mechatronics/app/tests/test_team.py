@@ -1,0 +1,314 @@
+"""The shared team core, its model choice, settings, LM Studio setup and the MCP server.
+
+    cd mechatronics/app; python -m unittest tests.test_team
+The integration test (stdio MCP server, ask_team end to end) needs the `mcp` package; it is
+skipped without it. No real model is used: a scripted fake answers.
+"""
+from __future__ import annotations
+
+import json
+import os
+import socket
+import sys
+import tempfile
+import threading
+import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from unittest import mock
+
+APP = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(APP))
+
+from mstudio_team import cli as team_cli  # noqa: E402
+from mstudio_team import config as team_config  # noqa: E402
+from mstudio_team.core import Team  # noqa: E402
+from mstudio_team.core.team import keyword_route, parse_departments, parse_findings  # noqa: E402
+from mstudio_team.llm import pick_model  # noqa: E402
+from mstudio_team.mcp_server import TeamService  # noqa: E402
+from mstudio_team.studio import NOT_RUNNING, Studio  # noqa: E402
+
+
+def fake_reply(messages: list[dict], tools: list[dict] | None) -> dict:
+    """What the scripted model says, from the system prompt it gets."""
+    system = str(messages[0].get("content", "")) if messages else ""
+    last = str(messages[-1].get("content", ""))
+    names = {t["function"]["name"] for t in tools or []}
+    if "deciding who answers" in system:
+        return {"content": '{"departments": ["mechanical", "electronics"]}', "tool_calls": []}
+    if "Combine the department answers" in system:
+        return {"content": "COMBINED: 3 mm PETG bracket, two MG996R servos, 6 V 5 A supply.", "tool_calls": []}
+    if "Review this design spec" in last:
+        dept = "mech" if "Mechanical" in system[:400] else "other"
+        return {"content": '[{"severity": "critical", "finding": "no stall torque margin (' + dept + ')", '
+                           '"action": "size servos for 2x the static torque"}]', "tool_calls": []}
+    if "delegate_to_member" in names and messages[-1].get("role") == "user" and "servo" in last.lower() \
+            and "Mechanical" in system[:400]:
+        return {"content": "", "tool_calls": [{"id": "c1", "name": "delegate_to_member",
+                                               "arguments": {"member": "design_engineer", "task": "bracket wall thickness?"}}]}
+    if messages[-1].get("role") == "tool":
+        return {"content": "MECH: 3 mm walls (from the design engineer).", "tool_calls": []}
+    if "Task from" in last:
+        return {"content": "3 mm walls, M3 inserts.", "tool_calls": []}
+    who = "MECH" if "Mechanical" in system[:400] else ("ELEC" if "Electronics" in system[:400] else "COMM")
+    return {"content": f"{who}: advice.", "tool_calls": []}
+
+
+class FakeLLM:
+    def __init__(self):
+        self.calls = 0
+        self.tool_lists: list[set] = []
+
+    def chat(self, messages, tools=None):
+        self.calls += 1
+        self.tool_lists.append({t["function"]["name"] for t in tools or []})
+        r = fake_reply(messages, tools)
+        return {"content": r["content"], "reasoning": "", "tool_calls": r["tool_calls"], "finish_reason": "stop", "usage": {}}
+
+
+def cfg(**team):
+    c = team_config.load_config()
+    c["team"] = {**c["team"], **team}
+    c["workspace"] = tempfile.mkdtemp()
+    return c
+
+
+class TestRouting(unittest.TestCase):
+    def test_parse_departments(self):
+        self.assertEqual(parse_departments('{"departments": ["Electronics", "mech"]}'), ["electronics", "mechanical"])
+        self.assertEqual(parse_departments("mechanical and communication"), ["mechanical", "communication"])
+        self.assertEqual(parse_departments("nothing"), [])
+
+    def test_keyword_route(self):
+        self.assertEqual(keyword_route("bracket stiffness and wall thickness")[0], "mechanical")
+        self.assertIn("communication", keyword_route("esp32 firmware over i2c"))
+        self.assertEqual(keyword_route("hello"), ["mechanical", "electronics", "communication"])
+
+    def test_ask_team_routes_and_combines(self):
+        llm = FakeLLM()
+        r = Team(cfg(), llm=llm).ask_team("design a 2-DOF servo arm bracket")
+        self.assertEqual(r["departments"], ["mechanical", "electronics"])
+        self.assertTrue(r["answer"].startswith("COMBINED"))
+        self.assertIn("Mechanical", r["summary"])
+        self.assertIn("ELEC: advice.", r["summary"])
+
+    def test_lead_asks_a_specialist(self):
+        llm = FakeLLM()
+        r = Team(cfg(), llm=llm).ask_department("mechanical", "servo bracket walls?")
+        self.assertIn("design engineer", r["answer"])
+
+    def test_depth_limit_hides_delegation(self):
+        llm = FakeLLM()
+        Team(cfg(max_depth=1), llm=llm).ask_department("mechanical", "servo bracket walls?")
+        self.assertTrue(all("delegate_to_member" not in t for t in llm.tool_lists))
+
+    def test_advice_only_tools(self):
+        llm = FakeLLM()
+        Team(cfg(), llm=llm).ask_department("electronics", "power for two servos")
+        used = set().union(*llm.tool_lists)
+        for banned in ("project_write", "log_decision", "write_spec", "delegate_to_lead", "ask_team"):
+            self.assertNotIn(banned, used)
+
+    def test_unknown_department(self):
+        self.assertIn("error", Team(cfg(), llm=FakeLLM()).ask_department("marketing", "q"))
+
+    def test_design_review(self):
+        r = Team(cfg(), llm=FakeLLM()).design_review("2-DOF arm, MG996R servos, 300 g payload at 200 mm")
+        self.assertEqual(r["verdict"], "fail")
+        self.assertEqual({f["department"] for f in r["findings"]}, {"mechanical", "electronics", "communication"})
+
+    def test_parse_findings_fallback(self):
+        self.assertEqual(parse_findings("looks fine")[0]["severity"], "minor")
+        self.assertEqual(parse_findings(""), [])
+
+
+class TestModelChoice(unittest.TestCase):
+    def test_never_a_second_model(self):
+        ms = [{"id": "qwen3.6-35b-a3b", "loaded": True}, {"id": "Qwen4-35B-A3B", "loaded": False}]
+        self.assertEqual(pick_model("Qwen4-35B-A3B", ms), "qwen3.6-35b-a3b")
+        self.assertEqual(pick_model("", ms), "qwen3.6-35b-a3b")
+        self.assertEqual(pick_model("qwen3.6-35b-a3b", ms), "qwen3.6-35b-a3b")
+
+    def test_unknown_state_keeps_the_setting(self):
+        ms = [{"id": "a", "loaded": None}, {"id": "b", "loaded": None}]
+        self.assertEqual(pick_model("b", ms), "b")
+        self.assertEqual(pick_model("", ms), "a")
+        self.assertEqual(pick_model("x", [{"id": "x", "loaded": False}]), "x")   # nothing loaded: one load
+
+
+class TestSettings(unittest.TestCase):
+    def test_team_toml(self):
+        d = tempfile.mkdtemp()
+        f = Path(d, "team.toml")
+        with mock.patch.dict(os.environ, {"MSTUDIO_TEAM_CONFIG": str(f)}):
+            for k in ("MSTUDIO_TEAM_MODEL", "SC_TEAM_MODEL", "MSTUDIO_TEAM_BASE_URL", "SC_TEAM_LLM_URL"):
+                os.environ.pop(k, None)
+            team_config.save_llm_setting("model", "gpt-oss-20b")
+            team_config.save_llm_setting("base_url", "https://openrouter.ai/api/v1")
+            c = team_config.load_config()
+            self.assertEqual(c["llm"]["model"], "gpt-oss-20b")
+            self.assertEqual(c["llm"]["base_url"], "https://openrouter.ai/api/v1")
+            self.assertIn("[team]", f.read_text(encoding="utf-8"))
+
+
+class TestSetupLmStudio(unittest.TestCase):
+    def test_merge_keeps_others_and_backs_up(self):
+        d = Path(tempfile.mkdtemp())
+        f = d / "mcp.json"
+        f.write_text(json.dumps({"mcpServers": {"other": {"command": "x"}}}), encoding="utf-8")
+        with mock.patch.dict(os.environ, {"LMSTUDIO_MCP_JSON": str(f), "MSTUDIO_TEAM_CONFIG": str(d / "team.toml")}):
+            self.assertEqual(team_cli.setup_lmstudio(quiet=True), 0)
+            data = json.loads(f.read_text(encoding="utf-8"))
+            self.assertEqual(data["mcpServers"]["other"], {"command": "x"})
+            e = data["mcpServers"]["mechatronics-team"]
+            self.assertEqual(e["args"], ["-m", "mstudio_team.mcp_server"])
+            self.assertTrue(Path(e["command"]).is_absolute())
+            self.assertEqual(len(list(d.glob("mcp.json.bak-*"))), 1)
+            before = f.read_text(encoding="utf-8")
+            self.assertEqual(team_cli.setup_lmstudio(quiet=True), 0)        # no-op when present
+            self.assertEqual(f.read_text(encoding="utf-8"), before)
+            self.assertEqual(len(list(d.glob("mcp.json.bak-*"))), 1)
+
+    def test_broken_file_is_left_alone(self):
+        d = Path(tempfile.mkdtemp())
+        f = d / "mcp.json"
+        f.write_text("{ not json", encoding="utf-8")
+        with mock.patch.dict(os.environ, {"LMSTUDIO_MCP_JSON": str(f)}):
+            self.assertEqual(team_cli.setup_lmstudio(quiet=True), 1)
+        self.assertEqual(f.read_text(encoding="utf-8"), "{ not json")
+
+
+def free_port() -> int:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+class TestMcpTools(unittest.TestCase):
+    def service(self, **team):
+        return TeamService(cfg(**team), llm=FakeLLM())
+
+    def test_team_tools(self):
+        s = self.service()
+        self.assertTrue(s.ask_team("design a 2-DOF servo arm bracket")["answer"].startswith("COMBINED"))
+        self.assertEqual(s.ask_department("electronics", "servo supply?")["department"], "electronics")
+        self.assertEqual(s.design_review("spec text")["verdict"], "fail")
+        self.assertIn("error", s.ask_team("  "))
+
+    def test_recursion_guard(self):
+        with mock.patch.dict(os.environ, {"MSTUDIO_TEAM_DEPTH": "2"}):
+            s = self.service()
+        self.assertIn("inside a team call", s.ask_team("q")["error"])
+
+    def test_one_call_at_a_time(self):
+        s = self.service()
+        s._busy.acquire()
+        try:
+            self.assertIn("already working", s.ask_team("q")["error"])
+        finally:
+            s._busy.release()
+
+    def test_cad_tools_without_the_app(self):
+        with mock.patch.dict(os.environ, {"MSTUDIO_PORT": str(free_port())}):
+            s = TeamService(cfg(), llm=FakeLLM(), studio=Studio())
+            for r in (s.list_features(), s.create_part([{"command": "sketch.create", "params": {}}]),
+                      s.edit_feature("Extrude1", {"extent": {"distance": "30"}}), s.export("C:/tmp/a.step")):
+                self.assertFalse(r["ok"])
+                self.assertEqual(r["error"], NOT_RUNNING)
+        self.assertFalse(TeamService(cfg(), llm=FakeLLM()).create_part([])["ok"])
+
+    def test_cad_tools_forward(self):
+        class FakeStudio:
+            def __init__(self):
+                self.seen = []
+
+            def call(self, tool, args):
+                self.seen.append((tool, args))
+                return {"ok": True, "result": "done"}
+        st = FakeStudio()
+        s = TeamService(cfg(), llm=FakeLLM(), studio=st)
+        s.create_part([{"command": "sketch.create", "params": {}}])
+        s.edit_feature("Extrude1", {"extent": {"distance": "30"}})
+        s.list_features()
+        s.export("a.step", "step")
+        self.assertEqual([t for t, _ in st.seen], ["batch", "execute", "inspect_design", "export"])
+        self.assertEqual(st.seen[1][1]["command"], "timeline.edit")
+
+
+# ---------------------------------------------------------------------------- integration
+class _FakeOpenAI(BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def _send(self, code, obj):
+        body = json.dumps(obj).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        if self.path.endswith("/v1/models"):
+            self._send(200, {"data": [{"id": "fake-model"}]})
+        else:
+            self._send(404, {"error": "not found"})
+
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+        r = fake_reply(body.get("messages", []), body.get("tools"))
+        msg = {"role": "assistant", "content": r["content"]}
+        if r["tool_calls"]:
+            msg["tool_calls"] = [{"id": c["id"], "type": "function",
+                                  "function": {"name": c["name"], "arguments": json.dumps(c["arguments"])}}
+                                 for c in r["tool_calls"]]
+        self._send(200, {"choices": [{"message": msg, "finish_reason": "stop"}], "usage": {}})
+
+
+try:
+    import mcp  # noqa: F401
+    HAVE_MCP = True
+except ImportError:
+    HAVE_MCP = False
+
+
+@unittest.skipUnless(HAVE_MCP, "the mcp package is not installed")
+class TestMcpServerStdio(unittest.TestCase):
+    def test_list_tools_and_ask_team(self):
+        import anyio
+        from mcp import ClientSession
+        from mcp.client.stdio import StdioServerParameters, stdio_client
+
+        httpd = ThreadingHTTPServer(("127.0.0.1", 0), _FakeOpenAI)
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        d = tempfile.mkdtemp()
+        env = {**os.environ, "PYTHONPATH": str(APP), "PYTHONIOENCODING": "utf-8",
+               "MSTUDIO_TEAM_BASE_URL": f"http://127.0.0.1:{httpd.server_port}/v1",
+               "MSTUDIO_TEAM_MODEL": "fake-model", "MSTUDIO_TEAM_CONFIG": str(Path(d, "team.toml")),
+               "SC_TEAM_WORKSPACE": d, "MSTUDIO_PORT": str(free_port())}
+        env.pop("MSTUDIO_TEAM_DEPTH", None)
+        params = StdioServerParameters(command=sys.executable, args=["-m", "mstudio_team.mcp_server"], env=env, cwd=d)
+        out = {}
+
+        async def run():
+            async with stdio_client(params) as (r, w):
+                async with ClientSession(r, w) as s:
+                    await s.initialize()
+                    out["tools"] = sorted(t.name for t in (await s.list_tools()).tools)
+                    res = await s.call_tool("ask_team", {"question": "design a 2-DOF servo arm bracket"})
+                    out["answer"] = json.loads(res.content[0].text)
+                    res = await s.call_tool("list_features", {})
+                    out["cad"] = json.loads(res.content[0].text)
+        try:
+            anyio.run(run)
+        finally:
+            httpd.shutdown()
+        self.assertEqual(out["tools"], ["ask_department", "ask_team", "create_part", "design_review",
+                                        "edit_feature", "export", "list_features"])
+        self.assertTrue(out["answer"]["answer"].startswith("COMBINED"), out["answer"])
+        self.assertEqual(out["answer"]["departments"], ["mechanical", "electronics"])
+        self.assertEqual(out["cad"]["error"], NOT_RUNNING)
+
+
+if __name__ == "__main__":
+    unittest.main()
