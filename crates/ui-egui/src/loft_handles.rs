@@ -24,11 +24,11 @@ use crate::ui_kit::{Item, Menu};
 use crate::viewport::Proj;
 use egui::{Color32, Pos2, Stroke, vec2};
 use serde_json::{Map, Value, json};
-use solidcraft_engine::doc::expr::Kind as ValueKind;
-use solidcraft_engine::doc::{LoftConnector, LoftConnectorPoint, LoftEndLeave, LoftHandleAt, LoftHandleSection, LoftHandles};
-use solidcraft_engine::geom::prelude::*;
-use solidcraft_kernel::api::Vec3;
-use solidcraft_theme::Tokens;
+use mstudio_engine::doc::expr::Kind as ValueKind;
+use mstudio_engine::doc::{LoftConnector, LoftConnectorPoint, LoftEndLeave, LoftHandleAt, LoftHandleSection, LoftHandles};
+use mstudio_engine::geom::prelude::*;
+use mstudio_kernel::api::Vec3;
+use mstudio_theme::Tokens;
 use std::sync::Arc;
 
 /// The dialog parameter that holds the stored connectors, each a list of points
@@ -971,7 +971,7 @@ fn arrows(ui: &mut egui::Ui, painter: &egui::Painter, proj: &Proj, d: &mut Dialo
             // `loft_arrow_angle`).
             let pointer_angle = |p: Pos2| -> Option<f64> {
                 let (origin, ray) = proj.ray(p);
-                solidcraft_kernel::loft_arrow_angle(origin, ray, foot, l, o)
+                mstudio_kernel::loft_arrow_angle(origin, ray, foot, l, o)
             };
             if ar.drag_started_by(egui::PointerButton::Primary)
                 && let Some(p) = ar.interact_pointer_pos()

@@ -1,15 +1,15 @@
 //! The router's hatching ([`solidcraft_kernel_api::hatch::Hatching`]), as
 //! `solidcraft_kernel::hatch`: line families clipped to a region into marks, and a pen dot.
 
-use solidcraft_kernel_api::OpKind;
-use solidcraft_kernel_api::hatch::Hatching;
-use solidcraft_kernel_api::record::profile::line_family::{Invalid, LineFamily};
-use solidcraft_kernel_api::record::{Region2, Vec2};
+use mstudio_kernel_api::OpKind;
+use mstudio_kernel_api::hatch::Hatching;
+use mstudio_kernel_api::record::profile::line_family::{Invalid, LineFamily};
+use mstudio_kernel_api::record::{Region2, Vec2};
 
-pub use solidcraft_kernel_api::record::profile::line_family::Mark;
+pub use mstudio_kernel_api::record::profile::line_family::Mark;
 
 use crate::{Which, which};
-use solidcraft_kernel_solidcore::backend::Solidcore;
+use mstudio_kernel_solidcore::backend::Solidcore;
 
 /// The most line families one clip takes: the kernel's. This build holds solidcore only.
 pub const MAX_FAMILIES: usize = <Solidcore as Hatching>::MAX_FAMILIES;

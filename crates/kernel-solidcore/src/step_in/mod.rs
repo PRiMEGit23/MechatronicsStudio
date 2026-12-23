@@ -2022,7 +2022,7 @@ fn metadata_name_ok(name: &str) -> bool {
 /// the file does not parse or has no solid the reader can read.
 pub fn step_orientation_errors(text: &str) -> std::result::Result<Vec<String>, String> {
     let ex = p21::parse(text)?;
-    let read = solidcore_step::topology::read_solids_with(&ex, &solidcraft_smlib::pcurves::SmlibImportTrims);
+    let read = solidcore_step::topology::read_solids_with(&ex, &mstudio_smlib::pcurves::SmlibImportTrims);
     if read.solids.is_empty() {
         return Err(read.failures.first().map_or_else(|| "the file has no solids".into(), |f| format!("solid #{}: {}", f.item, f.message)));
     }
@@ -2150,7 +2150,7 @@ pub fn step_import_shared_with_workers(text: &str, workers: usize) -> Result<std
 /// rather than the one it was first read from. Clones the import only when the stamp changed
 /// (the bodies share their storage, so the clone is shallow).
 fn with_file_time_stamp(imp: Arc<StepImport>, text: &str) -> Arc<StepImport> {
-    let Some(time_stamp) = solidcraft_geom::step_text::file_name_timestamp(text.as_bytes()) else {
+    let Some(time_stamp) = mstudio_geom::step_text::file_name_timestamp(text.as_bytes()) else {
         return imp;
     };
     if imp.time_stamp == time_stamp {
@@ -2173,7 +2173,7 @@ fn with_file_time_stamp(imp: Arc<StepImport>, text: &str) -> Arc<StepImport> {
 /// keys only: the parser always sees the original text. Borrows the input when nothing needs
 /// pinning (a header already pinned, or no header at all).
 fn pinned_text(text: &str) -> std::borrow::Cow<'_, str> {
-    match solidcraft_geom::step_text::normalize_header_timestamps(text.as_bytes()) {
+    match mstudio_geom::step_text::normalize_header_timestamps(text.as_bytes()) {
         std::borrow::Cow::Borrowed(_) => std::borrow::Cow::Borrowed(text),
         std::borrow::Cow::Owned(bytes) => match String::from_utf8(bytes) {
             Ok(pinned) => std::borrow::Cow::Owned(pinned),
@@ -2188,7 +2188,7 @@ fn step_import_selection_with_workers(text: &str, workers: usize, body_index: Op
     if let Some(imp) = recent(key, heal) {
         return Ok(with_file_time_stamp(imp, text));
     }
-    let _span = solidcraft_profile::span("import", "step.import");
+    let _span = mstudio_profile::span("import", "step.import");
     // The same bytes read under the same settings by this build before, checked: taken as kept
     // ([`store`]), not read again.
     let stored = store::find(pinned.as_ref(), body_index, heal);
@@ -2309,7 +2309,7 @@ pub fn step_import(text: &str) -> Result<StepImport> {
 }
 
 fn step_import_with_workers(text: &str, workers: usize) -> Result<StepImport> {
-    let _span = solidcraft_profile::span("import", "step.import");
+    let _span = mstudio_profile::span("import", "step.import");
     let heal = crate::heals_tolerance_defects();
     let stored = store::find(text, None, heal);
     if let Some((store, stored_key)) = &stored
@@ -2324,7 +2324,7 @@ fn step_import_with_workers(text: &str, workers: usize) -> Result<StepImport> {
 /// the bodies as read, for a caller that only meshes them and models on none (an IFC item read
 /// as the exact shape it is). A part SMLib refuses outright still says so.
 pub fn step_import_unchecked(text: &str) -> Result<StepImport> {
-    let _span = solidcraft_profile::span("import", "step.import");
+    let _span = mstudio_profile::span("import", "step.import");
     let workers = parallel::workers();
     let mut reading = LiveReading::with_selection_mode(text, workers, workers <= 1, None, None)?;
     reading.rd.check_parts = false;
@@ -2448,11 +2448,11 @@ impl LiveReading {
         body_index: Option<usize>,
         stored: Option<(Arc<dyn ImportStore>, String)>,
     ) -> Result<LiveReading> {
-        let _span = solidcraft_profile::span("import", "step.read_structure");
+        let _span = mstudio_profile::span("import", "step.read_structure");
         let key = text_key(pinned_text(text).as_ref(), body_index);
         let watch = crate::watch::current();
         let cancelled = || watch.as_ref().is_some_and(|w| w.cancelled());
-        let parsed = solidcraft_profile::scope("import", "step.parse", || p21::parse(text));
+        let parsed = mstudio_profile::scope("import", "step.parse", || p21::parse(text));
         let ex = match parsed {
             Ok(ex) => Arc::new(ex),
             Err(_) if cancelled() => return Err(crate::watch::cancelled_error("STEP import")),
@@ -2461,7 +2461,7 @@ impl LiveReading {
         let mut rd = Reader::new(ex.clone(), workers);
         rd.solid_items = ex.entities.values().filter(|e| solidcore_step::topology::is_solid_item(e.name()) || tessellated::is_item(e)).count();
         rd.watch = watch.clone();
-        solidcraft_profile::scope("import", "step.index", || rd.index());
+        mstudio_profile::scope("import", "step.index", || rd.index());
         // The figures the file states for its parts are about whole parts: a read of one body
         // occurrence does not check them.
         if body_index.is_none() {
@@ -2568,7 +2568,7 @@ impl LiveReading {
     /// With no worker threads, the steps after the last conversion check the parts in SMLib, one
     /// part a step ([`checks`]); with them, [`Self::finish_shared`] leaves the checks running.
     fn step(&mut self) -> bool {
-        let _span = solidcraft_profile::span("import", "step.convert_batch");
+        let _span = mstudio_profile::span("import", "step.convert_batch");
         if self.rd.convert_next(self.single) {
             return true;
         }
@@ -2590,7 +2590,7 @@ impl LiveReading {
     /// done: what the check found is in its warnings, after the read's own.
     fn finish(mut self) -> Result<StepImport> {
         let stored = self.stored.take();
-        let over = solidcraft_smlib::stop::current();
+        let over = mstudio_smlib::stop::current();
         let imp = self.finish_checking(over)?;
         if let Some((store, stored_key)) = stored {
             store::keep_when_checked(store, stored_key, &imp);
@@ -2600,26 +2600,26 @@ impl LiveReading {
 
     /// The import, once [`Self::step`] has converted every solid, with SMLib's check of its parts
     /// started (under `over` too, when given): [`ImportReport::checks`].
-    fn finish_checking(mut self, over: Option<solidcraft_smlib::stop::Stop>) -> Result<StepImport> {
+    fn finish_checking(mut self, over: Option<mstudio_smlib::stop::Stop>) -> Result<StepImport> {
         // Explicit frame-by-frame reads keep their original step size. A desktop caller
         // finishing the whole read can start independent parts across the next window boundary.
         #[cfg(not(target_arch = "wasm32"))]
         if !self.single && self.rd.plan.len() - self.rd.converted > MAX_WINDOW {
-            let parent = solidcraft_smlib::stop::current();
+            let parent = mstudio_smlib::stop::current();
             parallel::with_queue(&self.rd.ex.clone(), self.rd.workers, self.rd.converted, |mut queue| {
                 loop {
                     if parent.as_ref().is_some_and(|token| token.is_stopped()) {
                         self.rd.cancelled = true;
                         break;
                     }
-                    if !solidcraft_profile::scope("import", "step.convert_batch", || self.rd.convert_window(false, queue.as_deref_mut())) {
+                    if !mstudio_profile::scope("import", "step.convert_batch", || self.rd.convert_window(false, queue.as_deref_mut())) {
                         break;
                     }
                 }
             });
         }
         while self.step() {}
-        let _span = solidcraft_profile::span("import", "step.finish");
+        let _span = mstudio_profile::span("import", "step.finish");
         let rd = &mut self.rd;
         // Cancelled: what was read so far is dropped here, not cached.
         if rd.cancelled || rd.watch.as_ref().is_some_and(|w| w.cancelled()) {

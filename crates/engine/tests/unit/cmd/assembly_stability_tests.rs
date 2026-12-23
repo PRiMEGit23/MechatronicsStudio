@@ -2,7 +2,7 @@
 //! same with a payload that moves the centre of mass, and inputs it must refuse.
 
 use serde_json::Value;
-use solidcraft_derive::json;
+use mstudio_derive::json;
 
 use crate::Session;
 

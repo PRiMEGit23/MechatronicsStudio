@@ -3,7 +3,7 @@
 //! (`solidcraft_kernel`'s `prism_local`). The B-rep boolean finds no result on these.
 
 use serde_json::Value;
-use solidcraft_derive::json;
+use mstudio_derive::json;
 use std::f64::consts::PI;
 
 use crate::Session;

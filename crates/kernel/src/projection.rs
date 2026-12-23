@@ -2,15 +2,15 @@
 //! `solidcraft_kernel::projection`: sketch curves carried between planes, body edges read in a
 //! plane as sketch geometry, and projected outlines tidied.
 
-use solidcraft_kernel_api::record::brep::{Brep, Curve};
-use solidcraft_kernel_api::record::{Plane, Seg2, Vec2, Vec3};
-use solidcraft_kernel_api::{OpKind, Projections};
+use mstudio_kernel_api::record::brep::{Brep, Curve};
+use mstudio_kernel_api::record::{Plane, Seg2, Vec2, Vec3};
+use mstudio_kernel_api::{OpKind, Projections};
 
-pub use solidcraft_kernel_api::projection::ProjectionRefused;
-pub use solidcraft_kernel_api::record::projection::{OutlinePiece, PlanarPiece, PlanarSpline, PlaneRelation, Projection};
+pub use mstudio_kernel_api::projection::ProjectionRefused;
+pub use mstudio_kernel_api::record::projection::{OutlinePiece, PlanarPiece, PlanarSpline, PlaneRelation, Projection};
 
 use crate::{Which, which};
-use solidcraft_kernel_solidcore::backend::Solidcore;
+use mstudio_kernel_solidcore::backend::Solidcore;
 
 /// The budget of one body's big nets ([`is_big_net`]): a caller that reads many edges of one body
 /// starts at this and passes it to each read ([`project_curve_within`]).

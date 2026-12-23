@@ -2,10 +2,10 @@ use std::cell::Cell;
 use std::collections::BTreeSet;
 
 use serde_json::Value;
-use solidcraft_derive::json;
-use solidcraft_doc::{Mat, apply_point};
-use solidcraft_geom::{Aabb3, Mesh, MeshGeom};
-use solidcraft_kernel::api::record::Vec3;
+use mstudio_derive::json;
+use mstudio_doc::{Mat, apply_point};
+use mstudio_geom::{Aabb3, Mesh, MeshGeom};
+use mstudio_kernel::api::record::Vec3;
 
 use super::{ContactGeometry, MEASURED, Member, MemberKey, OUT_OF_COLLISION_WORK, limit, member_pair};
 use crate::{Result, Session};
@@ -105,7 +105,7 @@ fn revolute_cannot_cross_a_blocker_between_clear_endpoints() {
     assert!(result["stopped_by_contact"].is_object(), "{result}");
     let angle = s.doc.assembly.joints.iter().find(|j| j.name == "Pivot").unwrap().values[0];
     assert!(angle > 60_f64.to_radians() && angle < 90_f64.to_radians(), "angle={angle}");
-    let arm = solidcraft_doc::apply_point(&solidcraft_doc::joints::occurrence_world(&s.doc, occurrence(&s, "Arm")), Vec3::new(22.0, 0.0, 0.0));
+    let arm = mstudio_doc::apply_point(&mstudio_doc::joints::occurrence_world(&s.doc, occurrence(&s, "Arm")), Vec3::new(22.0, 0.0, 0.0));
     assert!(arm.y > 20.0 && arm.x > 2.0, "{arm:?}");
 }
 
@@ -153,7 +153,7 @@ fn over_budget_sweep_errors_and_restores_document() {
 #[test]
 fn thin_tilted_plates_cannot_cross_between_axis_bound_samples() {
     let mut s = Session::default();
-    let normal = solidcraft_doc::apply_vector(&solidcraft_doc::rigid(Vec3::ZERO, Vec3::ZERO, Vec3::new(1.0, 1.0, 0.0), 55_f64.to_radians()), Vec3::Z);
+    let normal = mstudio_doc::apply_vector(&mstudio_doc::rigid(Vec3::ZERO, Vec3::ZERO, Vec3::new(1.0, 1.0, 0.0), 55_f64.to_radians()), Vec3::Z);
     for name in ["Plate A", "Plate B"] {
         run(&mut s, "component.activate", json!({"component": 0}));
         run(&mut s, "component.create", json!({"name": name}));

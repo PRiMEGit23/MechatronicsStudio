@@ -17,7 +17,7 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import _parts, solidcraft_cli
+from . import _parts, mstudio_cli
 
 BAD = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 
@@ -104,9 +104,9 @@ def main() -> int:
     ap.add_argument("--cli")
     ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     a = ap.parse_args()
-    cli = a.cli or solidcraft_cli()
+    cli = a.cli or mstudio_cli()
     if not cli:
-        print("solidcraft-cli not found", file=sys.stderr)
+        print("mstudio-cli not found", file=sys.stderr)
         return 2
     dest = Path(a.dest)
     try:

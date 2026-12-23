@@ -18,7 +18,7 @@
 use solidcore::math::det;
 
 #[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
-mod solidcraft_fixes;
+mod mstudio_fixes;
 
 mod common;
 
@@ -75,7 +75,7 @@ const ONE_FACE_REMOVES: f64 = 14.507_855_941_242;
 
 #[test]
 fn the_rounds_together_build_through_the_cusp() {
-    session::set_thread_fixes(solidcraft_fixes::solidcraft_fix_names()).unwrap();
+    session::set_thread_fixes(mstudio_fixes::mstudio_fix_names()).unwrap();
     let (body, _) = Body::from_record(&operand(), true).unwrap();
     let y0 = 10.0 * det::tan(5.0_f64.to_radians());
     let picks = [

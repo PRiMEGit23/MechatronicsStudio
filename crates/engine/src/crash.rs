@@ -46,7 +46,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Mutex, OnceLock};
 
 use serde_json::{Value, json};
-use solidcraft_doc::{Document, drawing};
+use mstudio_doc::{Document, drawing};
 
 use crate::Session;
 use crate::io::civil;
@@ -191,7 +191,7 @@ pub fn default_dir() -> Option<PathBuf> {
     if cfg!(test) {
         return Some(std::env::temp_dir().join(format!("solidcraft-test-crashes-{}", std::process::id())));
     }
-    if let Some(d) = solidcraft_geom::env::var_os("CRASH_DIR").filter(|d| !d.is_empty()) {
+    if let Some(d) = mstudio_geom::env::var_os("CRASH_DIR").filter(|d| !d.is_empty()) {
         return Some(PathBuf::from(d));
     }
     crate::recovery::default_dir().and_then(|d| d.parent().map(|p| p.join("crashes")))
@@ -571,9 +571,9 @@ fn device_lost_report(reason: &str, recovered: bool) -> Option<String> {
     }
     if let Some(id) = &written {
         if recovered {
-            solidcraft_geom::note!("SolidCraft graphics: device lost and replaced; recorded in {}", state.dir.join(id).display());
+            mstudio_geom::note!("SolidCraft graphics: device lost and replaced; recorded in {}", state.dir.join(id).display());
         } else {
-            solidcraft_geom::note!("SolidCraft graphics: device lost; crash report {}", state.dir.join(id).display());
+            mstudio_geom::note!("SolidCraft graphics: device lost; crash report {}", state.dir.join(id).display());
         }
     }
     written
@@ -738,15 +738,15 @@ fn hook(info: &std::panic::PanicHookInfo<'_>) -> bool {
     if graphics_device_lost(&message, &location, std::thread::current().name()) {
         // What met the loss survives it (the window's painter, a command), and the app starts
         // again as for any lost device: not a crash to report.
-        solidcraft_geom::note!("SolidCraft graphics: the device was lost during GPU work ({location}); starting again");
+        mstudio_geom::note!("SolidCraft graphics: the device was lost during GPU work ({location}); starting again");
         IN_HOOK.store(false, Ordering::SeqCst);
         return true;
     }
     let sig = signature(&location, &message);
-    let recovered = solidcraft_kernel::guarded();
+    let recovered = mstudio_kernel::guarded();
     let in_command = IN_COMMAND.with(Cell::get) > 0;
     // A pool worker does not inherit this thread's command scope or guard flag.
-    let on_pool = !in_command && solidcraft_kernel::on_pool_thread();
+    let on_pool = !in_command && mstudio_kernel::on_pool_thread();
     let command_open = on_pool && with_pool_panics(|g| g.commands > 0);
     let quiet = recovered || in_command || command_open;
     // Already reported (this run or before): count it, nothing else. A panic outside commands
@@ -788,12 +788,12 @@ fn hook(info: &std::panic::PanicHookInfo<'_>) -> bool {
                 q.push(p);
             }
         });
-        solidcraft_geom::note!("SolidCraft: internal error caught in a command; a crash report will be written");
+        mstudio_geom::note!("SolidCraft: internal error caught in a command; a crash report will be written");
         true
     } else if on_pool {
         match hold_pool_panic(p) {
             PoolHold::Kept => {
-                solidcraft_geom::note!("SolidCraft: internal error caught in a command; a crash report will be written");
+                mstudio_geom::note!("SolidCraft: internal error caught in a command; a crash report will be written");
                 true
             }
             PoolHold::Now(p) => {
@@ -837,7 +837,7 @@ enum PoolHold {
 fn write_panic_now(state: &State, p: &Panic) {
     let kind = if p.recovered { "kernel_panic_recovered" } else { "panic" };
     if let Some(id) = write_from_journal(state, kind, Some(p)) {
-        solidcraft_geom::note!("SolidCraft: internal error; crash report {}", state.dir.join(&id).display());
+        mstudio_geom::note!("SolidCraft: internal error; crash report {}", state.dir.join(&id).display());
         if !p.recovered
             && let Ok(mut j) = state.journal.try_lock()
         {
@@ -985,7 +985,7 @@ pub(crate) fn command_done(
         let (openable, left_out) = drawing::openable(before);
         // A container, as the design's own file is: it carries binary data a JSON design can't.
         // Kept even when it would not open again: that may be the fault.
-        let design = solidcraft_io::write_design_container_as_is(&openable).ok();
+        let design = mstudio_io::write_design_container_as_is(&openable).ok();
         let replay = json!({ "commands": [{ "command": id, "params": params }], "ids": ids });
         let recent = if journaled { read_live_journal(state).recent } else { Vec::new() };
         let extra = Extra {
@@ -1177,7 +1177,7 @@ impl Journal {
             "pid": std::process::id(),
             "version": build.version,
             "commit": build.commit,
-            "kernel": solidcraft_kernel::kernel_route(),
+            "kernel": mstudio_kernel::kernel_route(),
         })
         .to_string();
         let mut j = Journal {
@@ -1446,7 +1446,7 @@ fn read_journal_prefix(mut file: File, bytes: u64) -> JournalRead {
 const MAX_NATIVE_BYTES: u64 = 256 << 10;
 
 /// What a run that died left in its journal, read before [`install`] turns it into a report: what
-/// a restart after the crash tells the user (`apps/solidcraft/src/watchdog.rs`).
+/// a restart after the crash tells the user (`apps/mstudio/src/watchdog.rs`).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct DeadSession {
     /// Changes made after the last recovery copy (autosave) or save: what the copy lacks. Counted
@@ -1544,7 +1544,7 @@ pub fn record_exit(dir: &Path, run: &crate::recovery::Run, status: std::process:
         && let Some(path) = journal_for_run(dir, run)
         && let Ok(bytes) = serde_json::to_vec(&exit)
     {
-        let _ = solidcraft_io::write_atomic(&path.with_extension("exit.json"), &bytes, false);
+        let _ = mstudio_io::write_atomic(&path.with_extension("exit.json"), &bytes, false);
     }
 }
 
@@ -1610,7 +1610,7 @@ fn unclean_exit(dir: &Path, build: &Build, journal: &Path) {
     // stopped recording (it may have been in a command), is still reported.
     let up = j.phase.as_ref().is_some_and(|(p, _)| p == RUNNING);
     if up && j.complete && native.is_none() && doing.is_none() && j.stuck.is_none() && was != "?" && was != build.version {
-        solidcraft_geom::note!(
+        mstudio_geom::note!(
             "SolidCraft: {was} (started {when}) ended without a clean exit between commands; not reported, as this is {}",
             build.version
         );
@@ -1829,13 +1829,13 @@ fn write_report(state: &State, kind: &str, p: Option<&Panic>, extra: Extra) -> O
         fs::create_dir_all(&folder).ok()?;
         let mut files = serde_json::Map::new();
         let mut notes = extra.notes;
-        if let Some(call) = solidcraft_kernel::native_call_in_flight() {
+        if let Some(call) = mstudio_kernel::native_call_in_flight() {
             notes.push(format!("native kernel call in flight: {call}"));
         }
         if let Some(d) = &extra.design {
             if d.len() <= MAX_DESIGN_BYTES {
-                let name = format!("design.{}", solidcraft_io::DESIGN_EXT);
-                if solidcraft_io::write_atomic(&folder.join(&name), d, false).is_ok() {
+                let name = format!("design.{}", mstudio_io::DESIGN_EXT);
+                if mstudio_io::write_atomic(&folder.join(&name), d, false).is_ok() {
                     files.insert("design".into(), json!(name));
                 }
             } else {
@@ -1844,7 +1844,7 @@ fn write_report(state: &State, kind: &str, p: Option<&Panic>, extra: Extra) -> O
         }
         if let Some(r) = &extra.replay
             && let Ok(b) = serde_json::to_vec_pretty(r)
-            && solidcraft_io::write_atomic(&folder.join("replay.json"), &b, false).is_ok()
+            && mstudio_io::write_atomic(&folder.join("replay.json"), &b, false).is_ok()
         {
             files.insert("replay".into(), json!("replay.json"));
         }
@@ -1855,8 +1855,8 @@ fn write_report(state: &State, kind: &str, p: Option<&Panic>, extra: Extra) -> O
             }
         }
         let reproduce = match (files.contains_key("replay"), files.contains_key("design")) {
-            (true, true) => Some(format!("solidcraft-cli crashes replay {id}")),
-            (true, false) => Some(format!("solidcraft-cli crashes replay {id}  (starts from a new design)")),
+            (true, true) => Some(format!("mstudio-cli crashes replay {id}")),
+            (true, false) => Some(format!("mstudio-cli crashes replay {id}  (starts from a new design)")),
             _ => None,
         };
         let environment = state.environment.lock().map(|e| e.clone()).unwrap_or_default();
@@ -1888,10 +1888,10 @@ fn write_report(state: &State, kind: &str, p: Option<&Panic>, extra: Extra) -> O
             }
             // Which kernel made the bodies (the crashed run's, from its journal, when it was an
             // earlier run), so triage replays on the route the report names.
-            r.entry("kernel").or_insert_with(|| serde_json::to_value(solidcraft_kernel::kernel_route()).unwrap_or(Value::Null));
+            r.entry("kernel").or_insert_with(|| serde_json::to_value(mstudio_kernel::kernel_route()).unwrap_or(Value::Null));
         }
         let bytes = serde_json::to_vec_pretty(&report).ok()?;
-        solidcraft_io::write_atomic(&folder.join("report.json"), &bytes, false).ok()?;
+        mstudio_io::write_atomic(&folder.join("report.json"), &bytes, false).ok()?;
         prune(&state.dir, t);
         return Some(id);
     }
@@ -1909,7 +1909,7 @@ fn bump(dir: &Path, id: &str, n: u64) {
     v["count"] = json!(count);
     v["last_seen"] = json!(utc(now()));
     if let Ok(b) = serde_json::to_vec_pretty(&v) {
-        let _ = solidcraft_io::write_atomic(&path, &b, false);
+        let _ = mstudio_io::write_atomic(&path, &b, false);
     }
 }
 
@@ -2022,7 +2022,7 @@ pub fn read(dir: &Path, id: &str) -> std::result::Result<Value, String> {
     let mut v = read_report_file(&folder.join("report.json")).ok_or_else(|| format!("no crash report `{id}`"))?;
     v["path"] = json!(folder.to_string_lossy());
     // Reports from earlier releases hold `design.solidcraft`.
-    if let Some(design) = solidcraft_io::DESIGN_EXTS.iter().map(|ext| folder.join(format!("design.{ext}"))).find(|p| p.is_file()) {
+    if let Some(design) = mstudio_io::DESIGN_EXTS.iter().map(|ext| folder.join(format!("design.{ext}"))).find(|p| p.is_file()) {
         v["design_path"] = json!(design.to_string_lossy());
     }
     for (k, f) in [("replay_path", "replay.json"), ("minidump_path", "minidump.dmp")] {

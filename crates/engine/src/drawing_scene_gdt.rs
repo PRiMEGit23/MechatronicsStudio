@@ -12,14 +12,14 @@
 
 use std::collections::BTreeMap;
 
-use solidcraft_doc::drawing::Drawing;
-use solidcraft_doc::drawing::gdt::Controls;
-use solidcraft_feature_drawing::gdt_leader::{datum_triangle, foot_on_line};
-use solidcraft_geom::drawing_view::ViewFrame;
-use solidcraft_geom::gdt::{self, DatumIdentifier, Style};
-use solidcraft_geom::paper::annotate::{ArrowShape, Leader, Terminator};
-use solidcraft_geom::paper::{Group, Item, ObjectKind};
-use solidcraft_kernel::api::record::Vec2;
+use mstudio_doc::drawing::Drawing;
+use mstudio_doc::drawing::gdt::Controls;
+use mstudio_feature_drawing::gdt_leader::{datum_triangle, foot_on_line};
+use mstudio_geom::drawing_view::ViewFrame;
+use mstudio_geom::gdt::{self, DatumIdentifier, Style};
+use mstudio_geom::paper::annotate::{ArrowShape, Leader, Terminator};
+use mstudio_geom::paper::{Group, Item, ObjectKind};
+use mstudio_kernel::api::record::Vec2;
 
 use super::marks::Mark;
 use crate::Session;

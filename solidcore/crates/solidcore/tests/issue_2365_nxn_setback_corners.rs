@@ -33,7 +33,7 @@
 )] // test helpers
 
 #[path = "support/solidcraft_fixes.rs"]
-mod solidcraft_fixes;
+mod mstudio_fixes;
 
 use solidcore::blend::blend_refusal::{BlendRefusal, SetbackTooShortWhy};
 use solidcore::blend::fillet_executive::session::FilletSession;
@@ -54,9 +54,9 @@ use solidcore::{Brep, Kernel, SolidError};
 /// SolidCraft's whole preset (`support/solidcraft_fixes.rs`). That includes
 /// `closed_smooth_pole_tangent_limit`, which the rig run also turned on. Every value here
 /// is unchanged under it.
-fn solidcraft_fixes() -> Kernel {
+fn mstudio_fixes() -> Kernel {
     Kernel {
-        fixes: solidcraft_fixes::solidcraft_fixes(),
+        fixes: mstudio_fixes::mstudio_fixes(),
         ..Kernel::default()
     }
 }
@@ -202,7 +202,7 @@ fn box_corner(
     setback: f64,
     mark: bool,
 ) -> Made {
-    let mut k = solidcraft_fixes();
+    let mut k = mstudio_fixes();
     let mut b = create_box(&mut k, Point3::new(0.0, 0.0, 0.0), l, w, h).unwrap();
     let (kind, patch) =
         round_set_back(&mut k, &mut b, at, radius, [l, w, h], setback, mark).unwrap();
@@ -295,7 +295,7 @@ fn ladder_015_and_9_g2_corner_patch_is_marked() {
 fn every_box_corner_r3_setback_3_5_is_refused_naming_the_setback_that_builds() {
     let at = [[20.0, 30.0, 20.0], [40.0, 15.0, 20.0], [40.0, 30.0, 10.0]];
     let corner = [40.0, 30.0, 20.0];
-    let mut k = solidcraft_fixes();
+    let mut k = mstudio_fixes();
     let mut b = create_box(&mut k, Point3::new(0.0, 0.0, 0.0), 40.0, 30.0, 20.0).unwrap();
     let v = vertex_at(&b, corner);
     let (code, comment, error) =
@@ -331,7 +331,7 @@ fn every_box_corner_r3_setback_3_5_is_refused_naming_the_setback_that_builds() {
         "{least} against {named}: {comment}"
     );
     // set back that far, the corner builds
-    let mut k = solidcraft_fixes();
+    let mut k = mstudio_fixes();
     let mut b = create_box(&mut k, Point3::new(0.0, 0.0, 0.0), 40.0, 30.0, 20.0).unwrap();
     let (kind, patch) = round_set_back(&mut k, &mut b, &at, 3.0, corner, least, true).unwrap();
     #[cfg(not(target_os = "windows"))]
@@ -385,7 +385,7 @@ fn named_setback_on_search_grid(comment: &str) -> f64 {
 /// faces, 27 edges).
 #[test]
 fn bar_into_post_g2_corner_patch_is_marked() {
-    let mut k = solidcraft_fixes();
+    let mut k = mstudio_fixes();
     let (b, kind, patch) = bar_into_post(&mut k);
     let m = finish(&mut k, b, kind, patch);
     assert_made(
@@ -403,7 +403,7 @@ fn bar_into_post_g2_corner_patch_is_marked() {
 /// away: the three rounds outside it (rig: V 9342.029547, 13 faces, 33 edges).
 #[test]
 fn bar_into_post_outside_the_setback_cube() {
-    let mut k = solidcraft_fixes();
+    let mut k = mstudio_fixes();
     let (mut b, kind, patch) = bar_into_post(&mut k);
     stitch_and_orient(&mut k, &mut b, &StitchAndOrientOptions::default()).unwrap();
     let cube = create_box(&mut k, Point3::new(-1.0, -1.0, 7.0), 4.0, 4.0, 4.0).unwrap();
@@ -425,7 +425,7 @@ fn bar_into_post_outside_the_setback_cube() {
 /// 44254.341161, 13 faces, 33 edges).
 #[test]
 fn ladder_019_concave_corner_g2_patch_is_marked() {
-    let mut k = solidcraft_fixes();
+    let mut k = mstudio_fixes();
     let bx = create_box(&mut k, Point3::new(0.0, 0.0, 0.0), 60.0, 40.0, 20.0).unwrap();
     let notch = create_box(&mut k, Point3::new(40.0, 20.0, 10.0), 30.0, 30.0, 20.0).unwrap();
     let mut b = boolean_difference(&mut k, bx, notch).unwrap();
@@ -528,14 +528,14 @@ fn open_setback_with_an_ease_is_the_g2_setback_with_its_patch_marked() {
         (Circular, 2.0, (6, Some(((15, 36, 23), true)))),
         (BlendCurve, 0.0, (6, Some(((15, 36, 23), true)))),
     ] {
-        let mut k = solidcraft_fixes();
+        let mut k = mstudio_fixes();
         let mut b = boxed(&mut k);
         let got = open_fill(
             &mut k, &mut b, &BOX_EDGES, corner, 5.0, 7.5, generator, ease,
         );
         assert_eq!(got, want, "box {generator:?} ease {ease}");
     }
-    let mut k = solidcraft_fixes();
+    let mut k = mstudio_fixes();
     let bar = create_box(&mut k, Point3::new(0.0, 0.0, 0.0), 40.0, 16.0, 10.0).unwrap();
     let post = create_cylinder(&mut k, Point3::new(40.0, 8.0, 0.0), 8.0, 20.0).unwrap();
     let mut b = boolean_union(&mut k, bar, post).unwrap();
@@ -551,7 +551,7 @@ fn open_setback_with_an_ease_is_the_g2_setback_with_its_patch_marked() {
         1.0,
     );
     assert_eq!(got, (6, Some(((16, 39, 25), true))), "bar");
-    let mut k = solidcraft_fixes();
+    let mut k = mstudio_fixes();
     let bx = boxed(&mut k);
     let notch = create_box(&mut k, Point3::new(40.0, 20.0, 10.0), 30.0, 30.0, 20.0).unwrap();
     let mut b = boolean_difference(&mut k, bx, notch).unwrap();
@@ -578,7 +578,7 @@ fn fill_asked(
     Option<solidcore::blend::blend_corner::BlendCornerEvent>,
     Result<Made, (i32, String)>,
 ) {
-    let mut k = solidcraft_fixes();
+    let mut k = mstudio_fixes();
     let mut b = create_box(&mut k, Point3::new(0.0, 0.0, 0.0), 60.0, 40.0, 20.0).unwrap();
     let edges: Vec<EdgeId> = BOX_EDGES.iter().map(|&p| pick(&k, &b, p)).collect();
     let v = vertex_at(&b, [60.0, 40.0, 20.0]);

@@ -88,9 +88,9 @@ jobs:
           name: mas-bin-${{ matrix.arch }}
           path: |
             target/${{ matrix.target }}/release/solidcraft
-            target/${{ matrix.target }}/release/solidcraft-cli-bundle
-            target/${{ matrix.target }}/release/solidcraft-thumbnail-extension
-            target/${{ matrix.target }}/release/solidcraft-preview-extension
+            target/${{ matrix.target }}/release/mstudio-cli-bundle
+            target/${{ matrix.target }}/release/mstudio-thumbnail-extension
+            target/${{ matrix.target }}/release/mstudio-preview-extension
           if-no-files-found: error
 
   mas:

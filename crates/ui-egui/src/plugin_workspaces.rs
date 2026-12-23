@@ -6,12 +6,12 @@ use std::sync::mpsc::{Receiver, TryRecvError};
 
 use serde_json::json;
 use sha2::{Digest, Sha256};
-use solidcraft_engine::panels::*;
-use solidcraft_engine::plugin::ui::{DesignKind, DockZone, WorkspaceSpec};
+use mstudio_engine::panels::*;
+use mstudio_engine::plugin::ui::{DesignKind, DockZone, WorkspaceSpec};
 
 use crate::{SolveApp, plugins};
 
-type HookReply = Result<solidcraft_engine::plugin::PanelUpdates, String>;
+type HookReply = Result<mstudio_engine::plugin::PanelUpdates, String>;
 type CommandQueue = Rc<RefCell<VecDeque<(String, String)>>>;
 
 #[derive(Clone)]
@@ -275,7 +275,7 @@ pub(crate) fn leave(app: &mut SolveApp) -> Result<(), String> {
 }
 
 fn app_error(key: &str) -> String {
-    solidcraft_ui_text::tr_by_id(key).to_owned()
+    mstudio_ui_text::tr_by_id(key).to_owned()
 }
 
 /// Show a plugin's panels again (its workspace's enter hook) when that workspace is open: an
@@ -336,7 +336,7 @@ pub(crate) fn poll_hook(app: &mut SolveApp) {
             match result {
                 // The hook ran against a snapshot; only its panel updates reach this design, and
                 // only if it is still the design the hook started in.
-                Ok(updates) if document.is_current(app) => solidcraft_engine::plugin::adopt_panel_updates(&mut app.session, updates),
+                Ok(updates) if document.is_current(app) => mstudio_engine::plugin::adopt_panel_updates(&mut app.session, updates),
                 Ok(_) => {}
                 Err(error) => report_hook_error(app, &document, id, error),
             }
@@ -383,12 +383,12 @@ pub(crate) fn tick(app: &mut SolveApp, ctx: &egui::Context) {
         let started = std::thread::Builder::new()
             .name("plugin-workspace-hook".into())
             .spawn(move || {
-                let result = solidcraft_engine::plugin::read_package(&workspace.plugin.path)
+                let result = mstudio_engine::plugin::read_package(&workspace.plugin.path)
                     .and_then(|package| {
                         if package.approval != workspace.plugin.approval {
-                            return Err(solidcraft_engine::EngineError::Other(package_changed));
+                            return Err(mstudio_engine::EngineError::Other(package_changed));
                         }
-                        solidcraft_engine::plugin::run_workspace_hook(&mut session, package, &workspace.spec.id, entering)
+                        mstudio_engine::plugin::run_workspace_hook(&mut session, package, &workspace.spec.id, entering)
                     })
                     .map(|(_, updates)| updates)
                     .map_err(|error| error.to_string());
@@ -418,7 +418,7 @@ pub(crate) fn tick(app: &mut SolveApp, ctx: &egui::Context) {
 /// Returns `Some(already shown)` when a tab was clicked, like the built-in ribbon.
 pub(crate) fn ribbon(app: &mut SolveApp, ui: &mut egui::Ui, rect: egui::Rect, folded: bool) -> Option<bool> {
     let workspace = app.plugin_workspaces.active.clone()?;
-    let t = solidcraft_theme::Tokens::get();
+    let t = mstudio_theme::Tokens::get();
     let tab = app.plugin_workspaces.tabs.entry(workspace.id.clone()).or_default();
     let mut child = ui.new_child(egui::UiBuilder::new().id_salt("plugin-workspace-ribbon").max_rect(rect));
     child.set_clip_rect(ui.clip_rect().intersect(rect));
@@ -457,10 +457,10 @@ struct EntryButton {
 
 /// The tab's groups below the tab row, drawn by the shared ribbon row so the buttons are the
 /// ribbon buttons of the Model tab's Plugins group.
-fn groups(app: &mut SolveApp, ui: &mut egui::Ui, rect: egui::Rect, workspace: &Workspace, tab: &solidcraft_engine::plugin::ui::RibbonTab) {
+fn groups(app: &mut SolveApp, ui: &mut egui::Ui, rect: egui::Rect, workspace: &Workspace, tab: &mstudio_engine::plugin::ui::RibbonTab) {
     use crate::ribbon;
     use crate::ui_kit::BackingTooltipExt as _;
-    let t = solidcraft_theme::Tokens::get();
+    let t = mstudio_theme::Tokens::get();
     let labels = app.preferences.ribbon_labels;
     let built: Vec<(String, Vec<EntryButton>)> = tab
         .groups
@@ -535,7 +535,7 @@ fn groups(app: &mut SolveApp, ui: &mut egui::Ui, rect: egui::Rect, workspace: &W
         accent: crate::workspace::tab_accent(&t, &app.ui.tab),
         exit: false,
         reveal: None,
-        more_tip: solidcraft_ui_text::tr_label("More toolbar panels"),
+        more_tip: mstudio_ui_text::tr_label("More toolbar panels"),
         handles: crate::toolbar::RIBBON_HANDLES,
     };
     let below = egui::Rect::from_min_max(egui::pos2(rect.left(), rect.top() + ribbon::TAB_ROW_HEIGHT), rect.max);

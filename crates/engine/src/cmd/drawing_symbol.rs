@@ -9,11 +9,11 @@
 use std::sync::Arc;
 
 use serde_json::Value;
-use solidcraft_doc::bom::Tree;
-use solidcraft_doc::drawing::OnSheet;
-use solidcraft_doc::drawing::fields::Values;
-use solidcraft_doc::drawing::symbol::{PlacedSymbol, Symbol};
-use solidcraft_doc::ids;
+use mstudio_doc::bom::Tree;
+use mstudio_doc::drawing::OnSheet;
+use mstudio_doc::drawing::fields::Values;
+use mstudio_doc::drawing::symbol::{PlacedSymbol, Symbol};
+use mstudio_doc::ids;
 
 use super::CommandSpec;
 use super::drawing_dimension::status_words;
@@ -249,7 +249,7 @@ fn placed_inspect(s: &mut Session, p: &Value) -> Result<Value> {
     let symbol = d.symbols.by_id(placed.symbol).ok_or_else(|| missing(PLACED_INSPECT, placed.symbol))?;
     // On the model its view shows (another configuration row's, if it shows one), as Check Drawing reads it.
     let read = crate::drawing_view::ViewSessions::new(s)
-        .read_on(d, &[(id, placed.anchor.view().unwrap_or_default())], solidcraft_doc::Document::resolve_placements)
+        .read_on(d, &[(id, placed.anchor.view().unwrap_or_default())], mstudio_doc::Document::resolve_placements)
         .map_err(|e| bad(PLACED_INSPECT, e.to_string()))?;
     let end = read.into_iter().next().ok_or_else(|| bad(PLACED_INSPECT, format!("placed symbol {} wasn't read", ids::encode(id))))?;
     let (status, why, candidates) = status_words(end.status);

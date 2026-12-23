@@ -13,14 +13,14 @@ use std::cell::OnceCell;
 use std::collections::{BTreeMap, BTreeSet};
 
 use cad_values::Vec2;
-use solidcraft_doc::drawing::Drawing;
-use solidcraft_doc::drawing::image::{ImageFile, SheetImage};
-use solidcraft_doc::ids;
-use solidcraft_geom::Aabb2;
-use solidcraft_geom::paper::{Group, Item, MAX_IMAGE_PIXELS, ObjectKind, Picture, Pictures};
-use solidcraft_geom::pixel_grid::{GridWindow, PixelGrid};
-use solidcraft_geom::title_block::CellKind;
-use solidcraft_render::sheet_image;
+use mstudio_doc::drawing::Drawing;
+use mstudio_doc::drawing::image::{ImageFile, SheetImage};
+use mstudio_doc::ids;
+use mstudio_geom::Aabb2;
+use mstudio_geom::paper::{Group, Item, MAX_IMAGE_PIXELS, ObjectKind, Picture, Pictures};
+use mstudio_geom::pixel_grid::{GridWindow, PixelGrid};
+use mstudio_geom::title_block::CellKind;
+use mstudio_render::sheet_image;
 
 use crate::Session;
 use crate::drawing_picture::ViewPictures;
@@ -72,7 +72,7 @@ fn logos(d: &Drawing, sheet: u64) -> Vec<Logo<'_>> {
     let mut taken: BTreeSet<u64> = on_sheet(d, sheet).map(|place| place.id).collect();
     taken.extend(crate::drawing_picture::sources_on(d, sheet));
     let mut sources = (1u64..).filter(|source| !taken.contains(source));
-    let logo = |(cell, placed): (&solidcraft_geom::title_block::Cell, &solidcraft_geom::title_block::CellLayout)| {
+    let logo = |(cell, placed): (&mstudio_geom::title_block::Cell, &mstudio_geom::title_block::CellLayout)| {
         let CellKind::Text(text) = &cell.kind else { return None };
         let file = d.images.by_id(text.image?)?;
         Some(Logo { source: sources.next()?, file, rect: fitted(placed.value_box, file.shown_pixels()) })

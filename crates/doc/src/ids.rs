@@ -19,7 +19,7 @@ use std::hash::BuildHasher;
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-pub use solidcraft_geom::ids::{ID_CHARS, decode, deserialize, encode, serialize};
+pub use mstudio_geom::ids::{ID_CHARS, decode, deserialize, encode, serialize};
 
 use crate::{DocError, Result};
 

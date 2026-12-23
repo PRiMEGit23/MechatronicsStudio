@@ -4,8 +4,8 @@
 
 /// The analytic surface a face lies on, with its outward side, and the record edges each face
 /// uses: kernel-api's, which every build has.
-pub use solidcraft_kernel_api::brep_values::{Surf, face_edges};
-use solidcraft_kernel_api::record::brep::Brep;
+pub use mstudio_kernel_api::brep_values::{Surf, face_edges};
+use mstudio_kernel_api::record::brep::Brep;
 
 use super::unanswered;
 

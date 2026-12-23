@@ -1,5 +1,5 @@
 [package]
-name = "solidcraft-exchange"
+name = "mstudio-exchange"
 description = "SolidCraft exchange: a stable, data-only snapshot of a design (parameters, materials, welded per-body meshes with named, typed faces) for analysis tools"
 version.workspace = true
 edition.workspace = true
@@ -10,10 +10,10 @@ workspace = true
 
 [dependencies]
 cad-values = { workspace = true }
-solidcraft-geom = { workspace = true }
-solidcraft-kernel = { workspace = true }
-solidcraft-doc = { workspace = true }
-solidcraft-io = { workspace = true }
+mstudio-geom = { workspace = true }
+mstudio-kernel = { workspace = true }
+mstudio-doc = { workspace = true }
+mstudio-io = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
@@ -26,4 +26,4 @@ zip = { workspace = true }
 default = ["solidcore"]
 # solidcore, the kernel we ship (crates/kernel's `solidcore`); off in the kernel stub build
 # (`cargo xtask kernel-stub`, docs/design/kernel-layer.md §3).
-solidcore = ["solidcraft-kernel/solidcore"]
+solidcore = ["mstudio-kernel/solidcore"]

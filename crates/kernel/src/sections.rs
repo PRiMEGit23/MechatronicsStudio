@@ -2,13 +2,13 @@
 //! `solidcraft_kernel::sections`: the frames of a cross-section given by its points, and which
 //! open sections of a blend to turn round.
 
-use solidcraft_kernel_api::OpKind;
-use solidcraft_kernel_api::sections::Sections;
+use mstudio_kernel_api::OpKind;
+use mstudio_kernel_api::sections::Sections;
 
-pub use solidcraft_kernel_api::sections::{BlendFrame, FramesRefused, TurnRefusal};
+pub use mstudio_kernel_api::sections::{BlendFrame, FramesRefused, TurnRefusal};
 
 use crate::{Which, which};
-use solidcraft_kernel_solidcore::backend::Solidcore;
+use mstudio_kernel_solidcore::backend::Solidcore;
 
 /// The frames of a cross-section given by its points in order (the polyline through them), at
 /// `stations` stations of even arc length, leaving along `leave` with no bend.

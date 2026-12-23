@@ -6,25 +6,25 @@ use crate::ui_kit::present::resolve;
 use crate::ui_kit::{self, Container, Edge, Surface};
 use egui::{Color32, FontId, Rect, Sense, Stroke, pos2, vec2};
 use serde_json::{Value, json};
-use solidcraft_engine::cmd::state::{self, COMPONENT_COLORS, StateOverlay, command_state};
+use mstudio_engine::cmd::state::{self, COMPONENT_COLORS, StateOverlay, command_state};
 #[cfg(test)]
-use solidcraft_engine::cmd::state::{PERSISTENT_COMMANDS, persistent_command};
+use mstudio_engine::cmd::state::{PERSISTENT_COMMANDS, persistent_command};
 
 use crate::ribbon::{self, BUTTON_MIN_WIDTH, ButtonSize, GROUP_HEIGHT, ICON_GROUP_HEIGHT};
 use crate::{SolveApp, app_bar};
-use solidcraft_theme::Tokens;
+use mstudio_theme::Tokens;
 
 pub use crate::workspace::TABS;
 
 /// Planned Drawing tools stay unavailable to the engine, but reviewed option layouts can open.
 /// Execution availability remains entirely owned by the engine command.
-pub(crate) fn can_start(app: &SolveApp, info: &solidcraft_engine::CommandInfo) -> bool {
+pub(crate) fn can_start(app: &SolveApp, info: &mstudio_engine::CommandInfo) -> bool {
     info.enabled || (crate::drawing_workspace::active(app) && crate::drawing_workspace::can_open_options(info.id))
 }
 
 /// A planned Drawing tool with a working options panel is a working tool, drawn and described as
 /// one. Only a planned tool that opens nothing yet is faded and says it is coming soon.
-pub(crate) fn coming_soon(app: &SolveApp, command: &solidcraft_engine::CommandSpec) -> bool {
+pub(crate) fn coming_soon(app: &SolveApp, command: &mstudio_engine::CommandSpec) -> bool {
     command.planned.is_some() && !(crate::drawing_workspace::active(app) && crate::drawing_workspace::can_open_options(command.id))
 }
 
@@ -71,9 +71,9 @@ pub(crate) fn ribbon_height(labels: bool) -> f32 {
 /// The commands a panel's drop-down (or its » submenu) lists: its own, then any button moved
 /// into it from another panel.
 pub(crate) fn menu_commands(
-    cmds: &[&'static solidcraft_engine::CommandSpec],
-    shown: &[&'static solidcraft_engine::CommandSpec],
-) -> Vec<&'static solidcraft_engine::CommandSpec> {
+    cmds: &[&'static mstudio_engine::CommandSpec],
+    shown: &[&'static mstudio_engine::CommandSpec],
+) -> Vec<&'static mstudio_engine::CommandSpec> {
     let mut out = cmds.to_vec();
     for c in shown {
         if !out.iter().any(|o| o.id == c.id) {
@@ -307,14 +307,14 @@ pub fn app_bar(app: &mut SolveApp, ui: &mut egui::Ui) {
             let url = crate::update::release_notes_url(crate::update::current_version(), crate::update::release_build());
             let file_open = ui.ctx().data(|d| d.get_temp::<bool>(egui::Id::unique("sc_file_menu")).unwrap_or(false));
             let quick_ids: Vec<_> =
-                app.toolbar_custom.quick_access.iter().filter(|id| solidcraft_engine::find_command(id).is_some()).map(String::as_str).collect();
+                app.toolbar_custom.quick_access.iter().filter(|id| mstudio_engine::find_command(id).is_some()).map(String::as_str).collect();
             let action = |id, icon, tip, enabled, wide_only| app_bar::BarButton { id, icon, tip, enabled, narrow: true, wide_only };
             let palette_shortcut = crate::keymap::display_for(app, "ui.palette");
             // Narrow windows retain Save; Undo and Redo remain available from their shortcuts and menus.
             let bar = app_bar::AppBar {
                 items: Some(&preview_layout),
                 quick_ids: &quick_ids,
-                mark: &|painter, at| solidcraft_look::glyphs::brand_mark(painter, at),
+                mark: &|painter, at| mstudio_look::glyphs::brand_mark(painter, at),
                 name: "Mechatronics Studio",
                 leading: crate::parts_library::available(app).then_some(vec2(app_bar::ITEM_HEIGHT, app_bar::ITEM_HEIGHT)),
                 home: app_bar::BarButton { id: "home", icon: "home", tip: tr!(app, "ui.start_page"), enabled: idle, narrow: false, wide_only: false },
@@ -333,7 +333,7 @@ pub fn app_bar(app: &mut SolveApp, ui: &mut egui::Ui) {
                     tip: if crate::issue_report::ticket::enabled(app) {
                         tr!("report.pill_tip")
                     } else {
-                        solidcraft_ui_text::tr_label("Report a bug — review a screenshot and open a GitHub draft")
+                        mstudio_ui_text::tr_label("Report a bug — review a screenshot and open a GitHub draft")
                     },
                     icon_only: app.header.report == ReportButton::Icon,
                 },
@@ -565,7 +565,7 @@ fn fill_overflow_rows(app: &SolveApp, rows: &mut [app_bar::OverflowItem], shown:
                     .id
                     .strip_prefix("quick:")
                     .and_then(|i| i.parse::<usize>().ok())
-                    .and_then(|i| app.toolbar_custom.quick_access.iter().filter_map(|id| solidcraft_engine::find_command(id)).nth(i))
+                    .and_then(|i| app.toolbar_custom.quick_access.iter().filter_map(|id| mstudio_engine::find_command(id)).nth(i))
                 {
                     let info = command.info(&app.session);
                     row.label = app.tr_command(command.id, info.label).to_string();
@@ -592,7 +592,7 @@ fn run_overflow_control(app: &mut SolveApp, id: &str) {
             if let Some(command) = id
                 .strip_prefix("quick:")
                 .and_then(|i| i.parse::<usize>().ok())
-                .and_then(|i| app.toolbar_custom.quick_access.iter().filter_map(|id| solidcraft_engine::find_command(id)).nth(i))
+                .and_then(|i| app.toolbar_custom.quick_access.iter().filter_map(|id| mstudio_engine::find_command(id)).nth(i))
                 && !end_running_tool(app, command.id)
             {
                 app.start_pinned(command.id, None);
@@ -1125,21 +1125,21 @@ pub(crate) fn save_as(app: &mut SolveApp) {
 fn own_design_extension(app: &SolveApp) -> &'static str {
     let own = app.session.path.as_deref().and_then(|path| std::path::Path::new(path).extension()).and_then(|e| e.to_str());
     let fresh = if app.session.path.is_none() { app.session.save_extension } else { None };
-    solidcraft_engine::io::SAVED_DESIGN_EXTS
+    mstudio_engine::io::SAVED_DESIGN_EXTS
         .iter()
         .copied()
         .find(|ext| own.or(fresh).is_some_and(|own| own.eq_ignore_ascii_case(ext)))
-        .unwrap_or(solidcraft_engine::io::DESIGN_EXT)
+        .unwrap_or(mstudio_engine::io::DESIGN_EXT)
 }
 
 /// Save As for a drawing kept in the drawing file `file`: a new `.scdwg` the drawing is kept in
 /// from then on (`drawing.save_file`); the design and the old file stay as they are.
 fn save_drawing_file_as(app: &mut SolveApp, id: u64, file: &str) {
     let stem = std::path::Path::new(file).file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| app.session.save_as_name());
-    let name = format!("{stem}.{}", solidcraft_engine::io::DRAWING_EXT);
-    app.pick_save(&name, &[solidcraft_engine::io::DRAWING_EXT], move |app, path| {
+    let name = format!("{stem}.{}", mstudio_engine::io::DRAWING_EXT);
+    app.pick_save(&name, &[mstudio_engine::io::DRAWING_EXT], move |app, path| {
         let Some(path) = path else { return };
-        let params = json!({"path": path, "drawing": solidcraft_engine::doc::ids::encode(id)});
+        let params = json!({"path": path, "drawing": mstudio_engine::doc::ids::encode(id)});
         match app.run("drawing.save_file", params) {
             Ok(saved) => {
                 let written = saved["path"].as_str().unwrap_or(&path).to_string();
@@ -1180,7 +1180,7 @@ pub(crate) fn save_as_named(app: &mut SolveApp, name: &str, extension: &str) {
         return;
     }
     let name = format!("{name}.{extension}");
-    app.pick_save(&name, &solidcraft_engine::io::formats::DESIGN_SAVE_EXTS, |app, path| {
+    app.pick_save(&name, &mstudio_engine::io::formats::DESIGN_SAVE_EXTS, |app, path| {
         // A save under way answers a closing tab when it ends.
         if let Some(path) = path
             && {
@@ -1212,10 +1212,10 @@ pub(crate) fn download_design(app: &mut SolveApp) {
         app.tree.capture_prompt = Some(crate::browser::DOWNLOAD.into());
         return;
     }
-    let name = format!("{}.{}", app.session.doc.name, solidcraft_engine::io::DESIGN_EXT);
+    let name = format!("{}.{}", app.session.doc.name, mstudio_engine::io::DESIGN_EXT);
     let result = app
         .session
-        .design_container(solidcraft_engine::io::DesignCompression::Fast, false, false)
+        .design_container(mstudio_engine::io::DesignCompression::Fast, false, false)
         .map_err(|e| e.to_string())
         .and_then(|bytes| app.services.download_design.as_ref().map_or(Ok(()), |download| download(&name, &bytes)));
     match result {
@@ -1273,7 +1273,7 @@ pub(crate) fn start_export(app: &mut SolveApp, id: &str) -> bool {
 /// SolidCraft's own writer writes it. The command never reads the preference itself.
 pub(crate) fn with_export_writer(app: &SolveApp, name: &str, params: &mut Value) {
     let step_or_iges =
-        matches!(solidcraft_engine::io::Format::from_name(name), Ok(solidcraft_engine::io::Format::Step | solidcraft_engine::io::Format::Iges));
+        matches!(mstudio_engine::io::Format::from_name(name), Ok(mstudio_engine::io::Format::Step | mstudio_engine::io::Format::Iges));
     if app.preferences.cadmpeg_export && step_or_iges {
         params["writer"] = json!("cadmpeg");
     }
@@ -1286,7 +1286,7 @@ fn export_as(app: &mut SolveApp, ext: &str, format: Option<&str>) {
     let format = format.map(str::to_string);
     // OpenUSD: the extension chosen picks binary (`.usd`, `.usdc`), text (`.usda`) or a package
     // (`.usdz`).
-    let exts: &[&str] = if solidcraft_engine::io::is_usd_path(&name) { &solidcraft_engine::io::USD_EXTS } else { std::slice::from_ref(&ext) };
+    let exts: &[&str] = if mstudio_engine::io::is_usd_path(&name) { &mstudio_engine::io::USD_EXTS } else { std::slice::from_ref(&ext) };
     app.pick_save(&name, exts, move |app, path| {
         let Some(path) = path else { return };
         let mut params = json!({"path": path});
@@ -1312,7 +1312,7 @@ pub(crate) fn exported(app: &mut SolveApp, path: &str, result: &Value) {
         result.get(key).and_then(Value::as_array).map(|a| a.iter().filter_map(Value::as_str).map(str::to_string).collect()).unwrap_or_default()
     };
     let warnings = listed("warnings");
-    let language = solidcraft_ui_text::Locale::for_language(&app.preferences.language);
+    let language = mstudio_ui_text::Locale::for_language(&app.preferences.language);
     for warning in &warnings {
         let text = language.diagnostic(warning);
         app.messages.push(&text, false, crate::now_ms());
@@ -1346,7 +1346,7 @@ pub(crate) fn persistent_pressed(app: &SolveApp, id: &str) -> bool {
 /// whichever of its commands the button shows.
 fn ribbon_size_label(
     app: &SolveApp,
-    c: &'static solidcraft_engine::CommandSpec,
+    c: &'static mstudio_engine::CommandSpec,
     family: Option<&'static crate::sketch_families::Family>,
 ) -> &'static str {
     match family {
@@ -1358,7 +1358,7 @@ fn ribbon_size_label(
 /// A command's name as the ribbon says it beside its button: in its tooltip, and for a
 /// button painted over its panel. The label the command shows now, from the command's own
 /// entry ([`SolveApp::tr_command`]), so the tooltip reads as the button does.
-fn ribbon_command_name(app: &SolveApp, command: &solidcraft_engine::CommandSpec) -> &'static str {
+fn ribbon_command_name(app: &SolveApp, command: &mstudio_engine::CommandSpec) -> &'static str {
     app.tr_command(command.id, crate::render_workspace::interactive_command_info(app, command).label)
 }
 
@@ -1370,22 +1370,22 @@ fn persistent_kept(app: &SolveApp, id: &str) -> bool {
 /// The persistent commands whose effect is made in a tool confirmed with OK.
 const KEPT_WITH_TOOL: &[&str] = &["inspect.section"];
 
-pub(crate) fn persistent_button_name(app: &SolveApp, command: &solidcraft_engine::CommandSpec) -> String {
+pub(crate) fn persistent_button_name(app: &SolveApp, command: &mstudio_engine::CommandSpec) -> String {
     let info = crate::render_workspace::interactive_command_info(app, command);
     app.tr_command(command.id, button_label(command, info.label)).to_string()
 }
 
-fn persistent_hint(app: &SolveApp, command: &solidcraft_engine::CommandSpec, enabled: bool) -> Option<String> {
+fn persistent_hint(app: &SolveApp, command: &mstudio_engine::CommandSpec, enabled: bool) -> Option<String> {
     (enabled && command.id != COMPONENT_COLORS && persistent_pressed(app, command.id)).then(|| {
         let name = persistent_button_name(app, command);
-        tr!(solidcraft_ui_text::Locale::for_language(&app.preferences.language), "ui.viewport_status_clear_hint", name = &name)
+        tr!(mstudio_ui_text::Locale::for_language(&app.preferences.language), "ui.viewport_status_clear_hint", name = &name)
     })
 }
 
 /// A ribbon button or grid icon whose command has a persistent effect, painted after every
 /// command of the pass ran ([`ribbon::paint_deferred`]). These records never survive the frame.
 struct PersistentRibbonPaint {
-    command: &'static solidcraft_engine::CommandSpec,
+    command: &'static mstudio_engine::CommandSpec,
     deferred: ribbon::Deferred,
     label: Option<String>,
     enabled: bool,
@@ -1739,8 +1739,8 @@ struct PanelButton<'a> {
     node: &'a Node,
     shortcut: Option<&'a str>,
     split: Option<&'a Node>,
-    pinned: &'static solidcraft_engine::CommandSpec,
-    selected: &'static solidcraft_engine::CommandSpec,
+    pinned: &'static mstudio_engine::CommandSpec,
+    selected: &'static mstudio_engine::CommandSpec,
     /// The family whose first variant is pinned here: its variants' menu hangs under the button.
     family: Option<&'static crate::sketch_families::Family>,
     /// The commands the button stands for in its panel's drop-down.
@@ -1828,10 +1828,10 @@ pub(crate) fn children(node: &Node) -> &[Node] {
     }
 }
 
-fn command_action(node: &Node) -> Option<(&CatalogAction, &'static solidcraft_engine::CommandSpec)> {
+fn command_action(node: &Node) -> Option<(&CatalogAction, &'static mstudio_engine::CommandSpec)> {
     let NodeKind::Action(action) = &node.kind else { return None };
     let ActionRef::Command { id, .. } = &action.action else { return None };
-    Some((action, solidcraft_engine::find_command(id)?))
+    Some((action, mstudio_engine::find_command(id)?))
 }
 
 pub(crate) fn disabled_reason(action: &CatalogAction) -> Option<String> {
@@ -1861,7 +1861,7 @@ impl<'n> RibbonPanels<'n> {
             let commands = commands
                 .iter()
                 .copied()
-                .filter(|c| app.preferences.sketch_construction_lines || solidcraft_engine::cmd::construction_line_mode(c.id).is_none());
+                .filter(|c| app.preferences.sketch_construction_lines || mstudio_engine::cmd::construction_line_mode(c.id).is_none());
             let first_command = commands.clone().next();
             let commands: Vec<_> = commands.map(|c| c.id).collect();
             let mut large = Vec::new();
@@ -1990,7 +1990,7 @@ impl<'n> RibbonPanels<'n> {
 
     fn row<'a>(
         &'a self,
-        accent: solidcraft_theme::TabAccent,
+        accent: mstudio_theme::TabAccent,
         labels: bool,
         reveal: Option<ribbon::Reveal<'a>>,
         more_tip: &'a str,
@@ -2134,7 +2134,7 @@ pub(crate) const RIBBON_HANDLES: ribbon::Handles<'static> = ribbon::Handles {
 };
 
 /// One panel of a tab: its name, every command and the buttons it shows.
-pub(crate) type PanelList = (&'static str, Vec<&'static solidcraft_engine::CommandSpec>, Vec<&'static solidcraft_engine::CommandSpec>);
+pub(crate) type PanelList = (&'static str, Vec<&'static mstudio_engine::CommandSpec>, Vec<&'static mstudio_engine::CommandSpec>);
 
 /// Ordered sections, all menu commands and promoted buttons, before the host fits its width.
 pub(crate) fn ribbon_panels(app: &SolveApp, tab: &str) -> Vec<PanelList> {
@@ -2145,7 +2145,7 @@ pub(crate) fn ribbon_panels(app: &SolveApp, tab: &str) -> Vec<PanelList> {
             let promote =
                 if tab == "SKETCH" && panel == "CREATE" && !app.preferences.sketch_construction_lines { promote.saturating_sub(1) } else { promote };
             if !app.preferences.sketch_construction_lines {
-                cmds.retain(|c| solidcraft_engine::cmd::construction_line_mode(c.id).is_none());
+                cmds.retain(|c| mstudio_engine::cmd::construction_line_mode(c.id).is_none());
             }
             let mut shown = crate::toolbar_custom::buttons(app, tab, panel, &cmds, promote);
             // Gallery cells are painted together after the large buttons, in their order.
@@ -2161,13 +2161,13 @@ pub(crate) fn ribbon_button(
     app: &SolveApp,
     tab: &str,
     panel: &str,
-    c: &'static solidcraft_engine::CommandSpec,
-) -> (Option<&'static crate::sketch_families::Family>, &'static solidcraft_engine::CommandSpec) {
+    c: &'static mstudio_engine::CommandSpec,
+) -> (Option<&'static crate::sketch_families::Family>, &'static mstudio_engine::CommandSpec) {
     let family = crate::sketch_families::family(c.id).filter(|f| tab == "SKETCH" && panel == "CREATE" && f.commands.first().copied() == Some(c.id));
     (family, family.and_then(|f| app.preferences.sketch_variants.selected(f)).unwrap_or(c))
 }
 
-pub(crate) fn button_label<'a>(command: &'a solidcraft_engine::CommandSpec, current: &'a str) -> &'a str {
+pub(crate) fn button_label<'a>(command: &'a mstudio_engine::CommandSpec, current: &'a str) -> &'a str {
     let label = crate::workspace::ribbon_button_label(command);
     if label == command.label { current } else { label }
 }
@@ -2189,7 +2189,7 @@ fn ribbon_contents(app: &mut SolveApp, ui: &mut egui::Ui, shape: RibbonShape) ->
         if floating {
             for card in [ws, cards.ribbon] {
                 let fill =
-                    if crate::render_workspace::active(app) && card == ws { solidcraft_theme::TabAccent::current(ui.ctx()).soft } else { t.toolbar };
+                    if crate::render_workspace::active(app) && card == ws { mstudio_theme::TabAccent::current(ui.ctx()).soft } else { t.toolbar };
                 let frame = host.frame(ui.ctx(), fill, crate::frame::Side::Left);
                 host.paint_background(ui.painter(), frame, card);
                 // Blank card space owns clicks as well as its buttons.
@@ -2238,7 +2238,7 @@ fn ribbon_contents(app: &mut SolveApp, ui: &mut egui::Ui, shape: RibbonShape) ->
             labels,
             folded,
             stage: render,
-            accent: if render { solidcraft_theme::TabAccent::current(ui.ctx()).color } else { t.accent },
+            accent: if render { mstudio_theme::TabAccent::current(ui.ctx()).color } else { t.accent },
             handle_rect: "workspace_switcher",
             handle_target: "ribbon:workspace",
         };
@@ -2305,7 +2305,7 @@ fn ribbon_contents(app: &mut SolveApp, ui: &mut egui::Ui, shape: RibbonShape) ->
             crate::scenario::publish_handle("ribbon:tabs_hidden", at);
         }
         let panels = RibbonPanels::new(app, ui, &tab, sections, &painter);
-        let more_tip = solidcraft_ui_text::tr_label("More toolbar panels");
+        let more_tip = mstudio_ui_text::tr_label("More toolbar panels");
         let accent = crate::workspace::tab_accent(&t, &tab);
         let mut row = panels.row(accent, labels, reveal.as_ref().map(|r| ribbon::Reveal { id: r.id, preview: r.preview, strength: pulse }), more_tip);
         let plugin_groups = crate::plugin_slots::ribbon_groups(app, ui, &tab);
@@ -2447,7 +2447,7 @@ fn ribbon_contents(app: &mut SolveApp, ui: &mut egui::Ui, shape: RibbonShape) ->
                     app.activate_ribbon_node(ui.ctx(), &button.node.id, Some(rect));
                 }
                 ribbon::Action::Menu { id, at } => {
-                    if let Some(command) = solidcraft_engine::find_command(&id) {
+                    if let Some(command) = mstudio_engine::find_command(&id) {
                         menu = Some((at, command.id, false));
                     }
                 }
@@ -2583,7 +2583,7 @@ fn ribbon_contents(app: &mut SolveApp, ui: &mut egui::Ui, shape: RibbonShape) ->
 
         // Dragging a command: its icon follows the pointer; a toolbar button dragged off the
         // toolbar (or into the open drop-down) shows it will be removed.
-        let icon_of = |id: &str| solidcraft_engine::find_command(id).map(|c| c.info(&app.session).icon.to_string());
+        let icon_of = |id: &str| mstudio_engine::find_command(id).map(|c| c.info(&app.session).icon.to_string());
         if let Some(id) = ribbon::drag_end(ui, r, popup_rect, drop.is_some(), &icon_of, &RIBBON_HANDLES) {
             crate::toolbar_custom::remove(app, &tab, &id);
         }
@@ -2609,7 +2609,7 @@ fn ribbon_contents(app: &mut SolveApp, ui: &mut egui::Ui, shape: RibbonShape) ->
 /// right-click and drag use the shared application-bar editor. Each button uses its own
 /// [`app_bar::BarOut::quick_slots`] position.
 fn quick_access_bar(app: &mut SolveApp, ui: &mut egui::Ui, bar: Rect, slots: &[(usize, f32)], shown: bool) {
-    let commands: Vec<_> = app.toolbar_custom.quick_access.iter().filter_map(|id| solidcraft_engine::find_command(id)).collect();
+    let commands: Vec<_> = app.toolbar_custom.quick_access.iter().filter_map(|id| mstudio_engine::find_command(id)).collect();
     let mut ids: Vec<_> = slots.iter().filter_map(|&(i, x)| commands.get(i).map(|c| (*c, x))).collect();
     ids.sort_by(|a, b| a.1.total_cmp(&b.1));
     if ids.is_empty() {
@@ -2701,7 +2701,7 @@ struct RowData<'a> {
 
 impl RowData<'static> {
     #[cfg(test)]
-    fn new(app: &SolveApp, c: &'static solidcraft_engine::CommandSpec) -> Self {
+    fn new(app: &SolveApp, c: &'static mstudio_engine::CommandSpec) -> Self {
         let info = crate::render_workspace::interactive_command_info(app, c);
         let label = app.tr_command(c.id, info.label).to_string();
         let checked = if c.id == "view.shots_strip" {
@@ -2725,7 +2725,7 @@ impl RowData<'static> {
 }
 
 #[cfg(test)]
-fn command_items(app: &SolveApp, commands: &[&'static solidcraft_engine::CommandSpec]) -> Vec<ui_kit::Item> {
+fn command_items(app: &SolveApp, commands: &[&'static mstudio_engine::CommandSpec]) -> Vec<ui_kit::Item> {
     commands.iter().map(|command| command_item(app, command, RowData::new(app, command))).collect()
 }
 
@@ -2757,7 +2757,7 @@ fn catalog_item(app: &SolveApp, node: &Node) -> Option<ui_kit::Item> {
     Some(item)
 }
 
-fn command_item(app: &SolveApp, command: &solidcraft_engine::CommandSpec, data: RowData<'_>) -> ui_kit::Item {
+fn command_item(app: &SolveApp, command: &mstudio_engine::CommandSpec, data: RowData<'_>) -> ui_kit::Item {
     let mut item = ui_kit::Item::action(command.id, &data.label, data.icon).key(&data.shortcut).on_if(data.enabled);
     item.checked = data.checked;
     item.tip = match (data.tip, data.help.filter(|_| !data.hint)) {
@@ -2771,11 +2771,11 @@ fn command_item(app: &SolveApp, command: &solidcraft_engine::CommandSpec, data: 
     let context = crate::context_menu::items(app, &crate::context_menu::Target::ToolbarCommand { id: command.id.to_owned() });
     let mut more = ui_kit::Item::submenu(
         &format!("command_options:{}", command.id),
-        solidcraft_ui_text::tr_label("More: pin, keyboard shortcut, toolbar"),
+        mstudio_ui_text::tr_label("More: pin, keyboard shortcut, toolbar"),
         "dots",
         context.clone(),
     );
-    more.tip = Some(solidcraft_ui_text::tr_label("More: pin, keyboard shortcut, toolbar").to_owned());
+    more.tip = Some(mstudio_ui_text::tr_label("More: pin, keyboard shortcut, toolbar").to_owned());
     more.aliases.push(format!("dropdown_more:{}", command.id));
     item.secondary = Some(Box::new(more));
     item.context = context;
@@ -2786,13 +2786,13 @@ const SKETCH_CHAMFERS: &[&str] = &["sketch.chamfer.equal_distance", "sketch.cham
 
 /// Menu order and grouping before rows acquire their widgets, tooltips and drag handles.
 pub(crate) enum MenuPart {
-    Command(&'static solidcraft_engine::CommandSpec),
+    Command(&'static mstudio_engine::CommandSpec),
     Heading(&'static str),
     Separator,
-    Family { key: &'static str, label: &'static str, variants: Vec<&'static solidcraft_engine::CommandSpec> },
+    Family { key: &'static str, label: &'static str, variants: Vec<&'static mstudio_engine::CommandSpec> },
 }
 
-pub(crate) fn menu_parts(app: &SolveApp, tab: &str, panel: &str, commands: &[&'static solidcraft_engine::CommandSpec]) -> Vec<MenuPart> {
+pub(crate) fn menu_parts(app: &SolveApp, tab: &str, panel: &str, commands: &[&'static mstudio_engine::CommandSpec]) -> Vec<MenuPart> {
     let variants = |ids: &[&str]| ids.iter().filter_map(|id| commands.iter().find(|c| c.id == *id).copied()).collect::<Vec<_>>();
     let mut items = Vec::new();
     if panel == "SELECT" {
@@ -2844,7 +2844,7 @@ pub(crate) fn menu_parts(app: &SolveApp, tab: &str, panel: &str, commands: &[&'s
 }
 
 #[cfg(test)]
-fn command_menu_items(app: &SolveApp, tab: &str, panel: &str, commands: &[&'static solidcraft_engine::CommandSpec]) -> Vec<ui_kit::Item> {
+fn command_menu_items(app: &SolveApp, tab: &str, panel: &str, commands: &[&'static mstudio_engine::CommandSpec]) -> Vec<ui_kit::Item> {
     if panel == "SELECT" {
         return selection_filter_items(app);
     }
@@ -2864,7 +2864,7 @@ fn command_menu_items(app: &SolveApp, tab: &str, panel: &str, commands: &[&'stat
         }
     }
     if items.is_empty() && !(tab == "SKETCH" && panel == "CREATE") {
-        items.push(ui_kit::Item::action("unavailable", solidcraft_ui_text::tr_label("Not available yet"), "").on_if(false));
+        items.push(ui_kit::Item::action("unavailable", mstudio_ui_text::tr_label("Not available yet"), "").on_if(false));
     }
     items
 }
@@ -2930,7 +2930,7 @@ impl Panel<'_> {
             }
         }
         if items.is_empty() && !(tab == "SKETCH" && self.panel == "CREATE") {
-            items.push(ui_kit::Item::action("unavailable", solidcraft_ui_text::tr_label("Not available yet"), "").on_if(false));
+            items.push(ui_kit::Item::action("unavailable", mstudio_ui_text::tr_label("Not available yet"), "").on_if(false));
         }
         items
     }
@@ -2956,7 +2956,7 @@ fn dispatch_ribbon_menu(app: &mut SolveApp, ui: &egui::Ui, item: &ui_kit::Item, 
 fn record_command_menu_rows(app: &SolveApp, ui: &egui::Ui, rows: &[(ui_kit::Item, egui::Response)]) -> Vec<(&'static str, Rect)> {
     let mut placed = Vec::new();
     for (item, response) in rows {
-        let Some(command) = solidcraft_engine::find_command(&item.id) else { continue };
+        let Some(command) = mstudio_engine::find_command(&item.id) else { continue };
         if response.drag_started() {
             response.dnd_set_drag_payload(ui_kit::ReorderPayload { id: command.id.to_string(), from_menu: true });
         }
@@ -2989,8 +2989,8 @@ fn dispatch_command_menu(app: &mut SolveApp, item: &ui_kit::Item, rect: Option<R
         return;
     }
     if let Some(mode) = item.id.strip_prefix("selection_mode:") {
-        let mode = if mode == "bodies" { solidcraft_engine::PickMode::Bodies } else { solidcraft_engine::PickMode::Parts };
-        crate::selection_mode::set(app, if app.ui.pick_mode == mode { solidcraft_engine::PickMode::Faces } else { mode });
+        let mode = if mode == "bodies" { mstudio_engine::PickMode::Bodies } else { mstudio_engine::PickMode::Parts };
+        crate::selection_mode::set(app, if app.ui.pick_mode == mode { mstudio_engine::PickMode::Faces } else { mode });
     } else if let Some(filter) = item.id.strip_prefix("selection_filter:") {
         if app.ui.pick_off.iter().any(|value| value == filter) {
             app.ui.pick_off.retain(|value| value != filter);
@@ -2999,7 +2999,7 @@ fn dispatch_command_menu(app: &mut SolveApp, item: &ui_kit::Item, rect: Option<R
         }
     } else if item.id == "selection_lasso" {
         app.ui.lasso_select = !app.ui.lasso_select;
-    } else if let Some(command) = solidcraft_engine::find_command(&item.id) {
+    } else if let Some(command) = mstudio_engine::find_command(&item.id) {
         RibbonPlace::Menu.activate_at(app, command.id, rect);
     } else {
         crate::context_menu::run_item(app, item, rect.map_or(egui::Pos2::ZERO, |rect| rect.left_bottom()));
@@ -3090,7 +3090,7 @@ fn menu_drop(
 const TOOLTIP_ICON: f32 = 32.0;
 
 /// Source label (or message ID) for the disabled ribbon tooltip.
-pub(crate) fn ribbon_disabled_reason<'a>(app: &SolveApp, command: &solidcraft_engine::CommandSpec, disabled: Option<&'a str>) -> Option<&'a str> {
+pub(crate) fn ribbon_disabled_reason<'a>(app: &SolveApp, command: &mstudio_engine::CommandSpec, disabled: Option<&'a str>) -> Option<&'a str> {
     if crate::drawing_workspace::active(app) && command.planned.is_some() {
         coming_soon(app, command).then_some("ui.drawing_ribbon.planned")
     } else {
@@ -3120,7 +3120,7 @@ fn plugin_tooltip(app: &SolveApp, response: egui::Response, button: &crate::plug
     })
 }
 
-fn ribbon_tooltip(app: &SolveApp, response: egui::Response, command: &solidcraft_engine::CommandSpec, disabled: Option<&str>) -> egui::Response {
+fn ribbon_tooltip(app: &SolveApp, response: egui::Response, command: &mstudio_engine::CommandSpec, disabled: Option<&str>) -> egui::Response {
     let reason = ribbon_disabled_reason(app, command, disabled).map(|s| app.tr_label(s));
     let enabled = disabled.is_none() && command.info(&app.session).enabled;
     command_tooltip(
@@ -3137,7 +3137,7 @@ fn ribbon_tooltip(app: &SolveApp, response: egui::Response, command: &solidcraft
 fn command_tooltip(
     app: &SolveApp,
     response: egui::Response,
-    command: &solidcraft_engine::CommandSpec,
+    command: &mstudio_engine::CommandSpec,
     name: &str,
     shortcut: Option<&str>,
     reason: Option<&str>,
@@ -3150,12 +3150,12 @@ fn command_tooltip(
         let t = Tokens::get();
         let name_width = ui
             .painter()
-            .layout_no_wrap(name.to_string(), crate::ui_kit::type_face::semibold(solidcraft_theme::Tokens::get().font_heading), t.text)
+            .layout_no_wrap(name.to_string(), crate::ui_kit::type_face::semibold(mstudio_theme::Tokens::get().font_heading), t.text)
             .size()
             .x;
         let key_width = shortcut
             .map(|key| {
-                ui.painter().layout_no_wrap(key.to_string(), FontId::monospace(solidcraft_theme::Tokens::get().font_body), t.text_dim).size().x + 24.0
+                ui.painter().layout_no_wrap(key.to_string(), FontId::monospace(mstudio_theme::Tokens::get().font_body), t.text_dim).size().x + 24.0
             })
             .unwrap_or(0.0);
         ui.set_width(280.0_f32.max(TOOLTIP_ICON + 8.0 + name_width + key_width + 12.0));
@@ -3216,7 +3216,7 @@ fn reveal_tooltip(
     app: &SolveApp,
     ui: &egui::Ui,
     rect: Rect,
-    command: &solidcraft_engine::CommandSpec,
+    command: &mstudio_engine::CommandSpec,
     (label, key): (&str, Option<&str>),
     align: egui::RectAlign,
 ) {
@@ -3244,34 +3244,34 @@ fn reveal_tooltip(
 
 /// A group heading's text: its name in the interface language, as written.
 pub(crate) fn group_heading_text(label: &str) -> &str {
-    if label.starts_with("ui.") { solidcraft_ui_text::tr_by_id(label) } else { solidcraft_ui_text::tr_label(label) }
+    if label.starts_with("ui.") { mstudio_ui_text::tr_by_id(label) } else { mstudio_ui_text::tr_label(label) }
 }
 
 /// Menu placements for the buttons the host has room to show. The catalog describes
 /// the full-size row. A narrower host can place additional pins in overflow.
 pub(crate) fn panel_menu_commands(
     app: &SolveApp,
-    commands: &[&'static solidcraft_engine::CommandSpec],
-    pins: &[&'static solidcraft_engine::CommandSpec],
+    commands: &[&'static mstudio_engine::CommandSpec],
+    pins: &[&'static mstudio_engine::CommandSpec],
     visible: &[&str],
     trimmed: bool,
-) -> Vec<&'static solidcraft_engine::CommandSpec> {
+) -> Vec<&'static mstudio_engine::CommandSpec> {
     let menu = if trimmed { menu_commands(commands, pins) } else { commands.to_vec() };
     if app.preferences.ribbon_menus_skip_pinned { skip_on_ribbon(menu, visible) } else { menu }
 }
 
 /// A drop-down's commands without those the ribbon shows as buttons (`ribbon_menus_skip_pinned`),
 /// unless that leaves none.
-fn skip_on_ribbon(cmds: Vec<&'static solidcraft_engine::CommandSpec>, on_ribbon: &[&str]) -> Vec<&'static solidcraft_engine::CommandSpec> {
+fn skip_on_ribbon(cmds: Vec<&'static mstudio_engine::CommandSpec>, on_ribbon: &[&str]) -> Vec<&'static mstudio_engine::CommandSpec> {
     let rest: Vec<_> = cmds.iter().copied().filter(|c| !on_ribbon.contains(&c.id)).collect();
     if rest.is_empty() { cmds } else { rest }
 }
 
 fn selection_filter_items(app: &SolveApp) -> Vec<ui_kit::Item> {
-    let mut items = vec![ui_kit::Item::heading(solidcraft_ui_text::tr_label("Selection filter"))];
+    let mut items = vec![ui_kit::Item::heading(mstudio_ui_text::tr_label("Selection filter"))];
     for (id, mode, label) in [
-        ("bodies", solidcraft_engine::PickMode::Bodies, app.tr_label("Select bodies (a face picks its body)")),
-        ("parts", solidcraft_engine::PickMode::Parts, tr!(app, "ui.select_components_by_face")),
+        ("bodies", mstudio_engine::PickMode::Bodies, app.tr_label("Select bodies (a face picks its body)")),
+        ("parts", mstudio_engine::PickMode::Parts, tr!(app, "ui.select_components_by_face")),
     ] {
         let mut item = ui_kit::Item::action(&format!("selection_mode:{id}"), label, "");
         item.checked = Some(app.ui.pick_mode == mode);
@@ -3288,7 +3288,7 @@ fn selection_filter_items(app: &SolveApp) -> Vec<ui_kit::Item> {
         ("dimensions", "Sketch dimensions"),
         ("constraints", "Sketch constraints"),
     ] {
-        let mut item = ui_kit::Item::action(&format!("selection_filter:{filter}"), solidcraft_ui_text::tr_label(label), "");
+        let mut item = ui_kit::Item::action(&format!("selection_filter:{filter}"), mstudio_ui_text::tr_label(label), "");
         item.checked = Some(!app.ui.pick_off.iter().any(|value| value == filter));
         item.keep_open = true;
         items.push(item);
@@ -3304,7 +3304,7 @@ fn selection_filter_items(app: &SolveApp) -> Vec<ui_kit::Item> {
 fn sketch_create_menu(
     app: &mut SolveApp,
     ui: &mut egui::Ui,
-    commands: &[&'static solidcraft_engine::CommandSpec],
+    commands: &[&'static mstudio_engine::CommandSpec],
     _width: f32,
     _menu: &mut Option<(egui::Pos2, &'static str, bool)>,
     _toggle: &mut Option<&'static str>,
@@ -4033,7 +4033,7 @@ mod header_report_tests {
 
     #[test]
     fn shared_select_bodies_row_tracks_and_toggles_the_mode() {
-        use solidcraft_engine::PickMode;
+        use mstudio_engine::PickMode;
         let mut app = SolveApp::new(Default::default(), Default::default());
         for (from, to) in [
             (PickMode::Faces, PickMode::Bodies),
@@ -4054,7 +4054,7 @@ mod header_report_tests {
         for (chord, input) in [("Alt+1", json!({"key":"1", "alt":true})), ("Ctrl+Shift+W", json!({"key":"W", "cmd":true, "shift":true}))] {
             let mut h = crate::scenario::Harness::new();
             h.app.home.open = false;
-            let second = h.app.docs.views.open(solidcraft_views::ViewKind::Model, None, false);
+            let second = h.app.docs.views.open(mstudio_views::ViewKind::Model, None, false);
             crate::keymap::bind_at(&mut h.app, "view.grid", None, chord, true).unwrap();
             h.frames(2);
             let grid = h.app.ui.show_grid;
@@ -4117,7 +4117,7 @@ mod header_report_tests {
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
         h.app.run("parameters.change", json!({"name":"width","expression":"10 mm"})).unwrap();
-        h.app.session.selection = vec![solidcraft_engine::Sel::Plane { name: "XY".into(), feature: None }];
+        h.app.session.selection = vec![mstudio_engine::Sel::Plane { name: "XY".into(), feature: None }];
         h.step(&json!({"start":"parameters.change"})).unwrap();
         let before = (h.app.session.doc.to_json(), h.app.session.undo.len(), h.app.session.selection.clone());
         h.step(&json!({"click":{"handle":"appbar:file"}})).unwrap();
@@ -4340,7 +4340,7 @@ mod header_report_tests {
         });
         exported(&mut h.app, "part.3dm", &result);
         let (line, _, error) = h.app.status.clone().expect("a status line");
-        let language = solidcraft_ui_text::Locale::for_language(&h.app.preferences.language);
+        let language = mstudio_ui_text::Locale::for_language(&h.app.preferences.language);
         let skipped = tr!(language, "ui.exported_skipped", items = "Hidden");
         let expected = tr!(
             language,
@@ -4368,7 +4368,7 @@ mod header_report_tests {
         crate::i18n::install();
         let mut h = crate::scenario::Harness::new();
         h.app.preferences.language = "de".into();
-        let _language = solidcraft_ui_text::scope("de");
+        let _language = mstudio_ui_text::scope("de");
         let sentence = "Stitch result `A` remains open (boundary edges: 2).";
         let stitch = crate::i18n::tr_diagnostic(sentence);
         assert_ne!(stitch, sentence, "the sample is a known engine sentence");
@@ -4378,7 +4378,7 @@ mod header_report_tests {
         assert_eq!(line, format!("Exported {path}"));
         exported(&mut h.app, &path, &json!({"path": path, "warnings": [sentence], "skipped": ["Hidden"]}));
         let line = h.app.status.as_ref().map(|s| s.0.clone()).unwrap_or_default();
-        let language = solidcraft_ui_text::Locale::for_language(&h.app.preferences.language);
+        let language = mstudio_ui_text::Locale::for_language(&h.app.preferences.language);
         let skipped = tr!(language, "ui.exported_skipped", items = "Hidden");
         let expected = tr!(language, "ui.exported_with_warnings", path = &path, count = "1", warning = &stitch);
         assert_eq!(line, expected + skipped.as_str());
@@ -4387,7 +4387,7 @@ mod header_report_tests {
     /// New designs are saved as `.sc`. A design opened from a `.solidcraft` file is saved back to
     /// that file by Save (no rename behind the user's back); Save As offers `.sc` and leaves it.
     #[test]
-    fn save_offers_sc_and_keeps_an_opened_solidcraft_file() {
+    fn save_offers_sc_and_keeps_an_opened_mstudio_file() {
         let mut h = crate::scenario::Harness::new();
         let offered = std::rc::Rc::new(std::cell::RefCell::new(Vec::<(String, Vec<String>)>::new()));
         let (seen, dir) = (offered.clone(), h.dir.clone());
@@ -4419,7 +4419,7 @@ mod header_report_tests {
         assert_eq!(offered.borrow().len(), asked, "Save writes the opened file without asking");
         assert_eq!(h.app.session.path.as_deref(), Some(old.to_string_lossy().as_ref()));
         assert!(!h.app.session.is_dirty());
-        assert_eq!(solidcraft_engine::io::read_design(&std::fs::read(&old).unwrap()).unwrap().features.len(), 2);
+        assert_eq!(mstudio_engine::io::read_design(&std::fs::read(&old).unwrap()).unwrap().features.len(), 2);
         assert!(!h.dir.join("Old.sc").exists() && !h.dir.join("Bracket.sc").exists(), "nothing renamed");
 
         FileAction::SaveAs.run(&mut h.app);
@@ -4446,7 +4446,7 @@ mod header_report_tests {
         let mut h = crate::scenario::Harness::new();
         h.app.services.pick_save = Some(Box::new(|_, _| panic!("unfinished Forms must be refused before a path is requested")));
         h.app.run("form.prototype.create", json!({"primitive":"box"})).unwrap();
-        save_as_named(&mut h.app, "Draft", solidcraft_engine::io::DESIGN_EXT);
+        save_as_named(&mut h.app, "Draft", mstudio_engine::io::DESIGN_EXT);
         let (message, _, error) = h.app.status.as_ref().unwrap();
         assert!(*error);
         assert_eq!(message, tr!(h.app, "forms.prototype.finish_before_save"));
@@ -4665,8 +4665,8 @@ mod header_report_tests {
             assert_eq!(all.iter().find(|item| item.id == id).unwrap().icon, "mesh_export");
         }
         assert_eq!(all.iter().find(|item| item.id == "file.insert_mesh").unwrap().icon, "mesh_import");
-        assert_eq!(solidcraft_engine_app::find_command("file.insert_mesh").unwrap().icon, "import", "other command surfaces keep their icon");
-        assert_eq!(solidcraft_engine_app::find_command("file.export_obj").unwrap().icon, "export", "OBJ's mesh accent is local to File");
+        assert_eq!(mstudio_engine_app::find_command("file.insert_mesh").unwrap().icon, "import", "other command surfaces keep their icon");
+        assert_eq!(mstudio_engine_app::find_command("file.export_obj").unwrap().icon, "export", "OBJ's mesh accent is local to File");
         for id in [
             "file.export_step",
             "file.export_view_dxf",
@@ -4727,8 +4727,8 @@ mod header_report_tests {
         h.settle();
         let saved = h.app.session.path.clone().unwrap();
         let bytes = std::fs::read(&saved).unwrap();
-        assert!(!solidcraft_engine::io::is_design_container(&bytes));
-        assert_eq!(solidcraft_engine::io::read_design(&bytes).unwrap(), *h.app.session.doc);
+        assert!(!mstudio_engine::io::is_design_container(&bytes));
+        assert_eq!(mstudio_engine::io::read_design(&bytes).unwrap(), *h.app.session.doc);
         h.app.session.doc_mut().name = "Exported copy".into();
         let dir = h.dir.clone();
         h.app.services.pick_save = Some(Box::new(move |name, _| Box::pin(std::future::ready(Some(dir.join(name).to_string_lossy().into_owned())))));
@@ -4739,7 +4739,7 @@ mod header_report_tests {
         assert_eq!(h.app.session.path.as_deref(), Some(saved.as_str()));
         assert!(h.dir.join("Exported copy.json").is_file());
         h.app.run("file.save", json!({})).unwrap();
-        assert!(!solidcraft_engine::io::is_design_container(&std::fs::read(saved).unwrap()), "subsequent Save keeps a .json choice");
+        assert!(!mstudio_engine::io::is_design_container(&std::fs::read(saved).unwrap()), "subsequent Save keeps a .json choice");
     }
 
     /// File › Export STL… and Export 3MF… both open the Save as mesh dialog with their format
@@ -4846,7 +4846,7 @@ mod header_report_tests {
         let got = got.borrow();
         assert_eq!(got.len(), 1);
         assert_eq!(got[0].0, "Plate.sc");
-        assert!(solidcraft_engine::io::is_design_container(&got[0].1));
+        assert!(mstudio_engine::io::is_design_container(&got[0].1));
         assert!(h.app.session.path.is_none(), "a download is no save: the design keeps no file");
     }
 
@@ -4867,7 +4867,7 @@ mod header_report_tests {
         assert_eq!(h.app.session.path.as_deref(), h.dir.join("Copy.sc").to_str(), "Ctrl+Shift+S must open Save As, not save over the current file");
         assert_eq!(std::fs::read(&source).unwrap(), bytes, "Save As keeps the file the design came from");
         // The File menu shows the shortcut of the command it runs.
-        let spec = solidcraft_engine_app::find_command("file.save_as").expect("file.save_as is a command");
+        let spec = mstudio_engine_app::find_command("file.save_as").expect("file.save_as is a command");
         assert_eq!(spec.shortcut, Some("Ctrl+Shift+S"), "the File menu shows the shortcut of Save As");
         h.frames(3);
         h.step(&json!({"click":{"handle":"appbar:file"}})).unwrap();
@@ -4901,7 +4901,7 @@ mod header_report_tests {
         assert_eq!(h.app.session.uid, active_uid, "Ctrl+Alt+S must preserve the active tab");
         assert!(!h.app.session.is_dirty(), "active tab must be clean after Ctrl+Alt+S");
         assert!(h.app.docs.background().all(|s| !s.is_dirty()), "saved background tab must be clean after Ctrl+Alt+S");
-        let spec = solidcraft_engine_app::find_command("file.save_all").expect("file.save_all is a command");
+        let spec = mstudio_engine_app::find_command("file.save_all").expect("file.save_all is a command");
         assert_eq!(spec.shortcut, Some("Ctrl+Alt+S"), "the File menu shows the shortcut of Save All");
         h.frames(3);
         h.step(&json!({"click":{"handle":"appbar:file"}})).unwrap();
@@ -4917,7 +4917,7 @@ mod header_report_tests {
     #[test]
     fn panel_accents_share_the_tab_mapping_but_constraints_keep_their_role() {
         for dark in [false, true] {
-            for vision in solidcraft_theme::ColorVision::ALL {
+            for vision in mstudio_theme::ColorVision::ALL {
                 let t = Tokens::themed(dark, vision);
                 for tab in TABS.iter().copied().chain(["SKETCH", "FORM", "RENDER"]) {
                     assert_eq!(panel_accent(&t, tab, "CREATE"), crate::workspace::tab_accent(&t, tab).color);
@@ -5345,7 +5345,7 @@ mod header_report_tests {
     fn opened_robot(scale: f64) -> crate::scenario::Harness {
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
-        let mut s = solidcraft_engine::Session::default();
+        let mut s = mstudio_engine::Session::default();
         for (id, p) in crate::perf_big_tests::robot(scale) {
             s.execute(&id, &p).unwrap_or_else(|e| panic!("{id}: {e}"));
         }
@@ -5477,7 +5477,7 @@ mod header_report_tests {
             v.sort_by(f64::total_cmp);
             v[v.len() / 2]
         }
-        let var = |name: &str, default: f64| solidcraft_engine::geom::env::var(name).and_then(|v| v.parse::<f64>().ok()).unwrap_or(default);
+        let var = |name: &str, default: f64| mstudio_engine::geom::env::var(name).and_then(|v| v.parse::<f64>().ok()).unwrap_or(default);
         let (scale, rounds) = (var("EXPORT_BENCH_SCALE", 1.0), (var("EXPORT_BENCH_ROUNDS", 3.0) as usize).max(1));
         let ms = |t: std::time::Instant| t.elapsed().as_secs_f64() * 1000.0;
         let began = std::time::Instant::now();
@@ -5552,7 +5552,7 @@ mod home_tests {
             h.app.run("solid.box", json!({"length": 10, "width": 10, "height": 10, "body_name": "Main"})).unwrap();
             h.app.run("solid.box", json!({"length": 5, "width": 5, "height": 5, "corner": [20, 0, 0]})).unwrap();
             h.app.run("edit.undo", json!({})).unwrap();
-            h.app.session.selection = vec![solidcraft_engine::Sel::Body { name: "Main".into() }];
+            h.app.session.selection = vec![mstudio_engine::Sel::Body { name: "Main".into() }];
             let rev = h.app.session.revision;
             h.app.home.show(rev);
             h.frames(2);
@@ -5654,10 +5654,10 @@ mod home_tests {
     #[test]
     fn needs_design_tooltip_is_translated() {
         crate::i18n::install();
-        let english = solidcraft_ui_text::Locale::for_language("en").text("ui.needs_design");
+        let english = mstudio_ui_text::Locale::for_language("en").text("ui.needs_design");
         assert!(english.contains("{command}"));
         for catalog in crate::i18n::LOCALES.iter().filter(|c| !matches!(c.id, "en" | "en-GB")) {
-            let text = solidcraft_ui_text::Locale::for_language(catalog.id).text("ui.needs_design");
+            let text = mstudio_ui_text::Locale::for_language(catalog.id).text("ui.needs_design");
             assert!(text != english && text.contains("{command}"), "{} must translate ui.needs_design", catalog.id);
         }
     }
@@ -5722,7 +5722,7 @@ mod dropdown_tests {
         let finish = crate::scenario::rect_of("button:sketch.finish").unwrap();
         let to = finish.center_top() + vec2(0.0, Tokens::get().space_4);
         let target_layer = h.ctx.layer_id_at(to).expect("the visible ribbon drop target has a layer");
-        let (commands, _) = crate::workspace::layout("SKETCH", "CREATE", &solidcraft_engine_app::command_specs()).unwrap();
+        let (commands, _) = crate::workspace::layout("SKETCH", "CREATE", &mstudio_engine_app::command_specs()).unwrap();
         let definitions = command_menu_items(&h.app, "SKETCH", "CREATE", &commands);
         let family = definitions.iter().find(|item| item.enabled && !item.children.is_empty()).unwrap();
         let command = family.children.iter().find(|item| item.enabled && item.draggable && item.children.is_empty()).unwrap().id.clone();
@@ -5845,7 +5845,7 @@ mod dropdown_tests {
             h.app.preferences.ribbon_icon_grid = grid;
             h.app.run("sketch.create", json!({"plane":"XY"})).unwrap();
             h.frames(4);
-            let (commands, _) = crate::workspace::layout("SKETCH", "MODIFY", &solidcraft_engine_app::command_specs()).unwrap();
+            let (commands, _) = crate::workspace::layout("SKETCH", "MODIFY", &mstudio_engine_app::command_specs()).unwrap();
             let items = command_menu_items(&h.app, "SKETCH", "MODIFY", &commands);
             let usable: Vec<_> = items.iter().filter(|item| item.enabled && !item.is_sep() && !item.is_heading()).collect();
             let at = usable.iter().position(|item| item.id == "sketch_chamfer_family").expect("Chamfer is a usable row");
@@ -5948,7 +5948,7 @@ mod dropdown_tests {
     fn sketch_create_family_rows_paint_the_first_variants_icons() {
         let mut h = crate::scenario::Harness::new();
         h.app.run("sketch.create", json!({"plane":"XY"})).unwrap();
-        let cmds: Vec<_> = solidcraft_engine_app::command_specs().into_iter().filter(|c| c.tab == "SKETCH" && c.panel == "CREATE").collect();
+        let cmds: Vec<_> = mstudio_engine_app::command_specs().into_iter().filter(|c| c.tab == "SKETCH" && c.panel == "CREATE").collect();
         crate::icon_svg::audit::start();
         let mut output = h.ctx.run_ui(egui::RawInput::default(), |ui| {
             sketch_create_menu(&mut h.app, ui, &cmds, 200.0, &mut None, &mut None);
@@ -5957,7 +5957,7 @@ mod dropdown_tests {
         let requested = crate::icon_svg::audit::take();
         crate::icon_svg::audit::stop();
         for family in crate::sketch_families::FAMILIES {
-            let first = solidcraft_engine_app::find_command(family.commands[0]).unwrap();
+            let first = mstudio_engine_app::find_command(family.commands[0]).unwrap();
             assert!(!first.icon.is_empty());
             assert!(requested.iter().any(|icon| icon.name == first.icon && !icon.placeholder), "{} must paint {}", family.label, first.icon);
         }
@@ -6073,7 +6073,7 @@ mod dropdown_tests {
                     "{heading} in grid={grid}, grouped={grouped}"
                 );
             }
-            let (cmds, _) = crate::workspace::layout("MODEL", "CONSTRUCT", &solidcraft_engine_app::command_specs()).unwrap();
+            let (cmds, _) = crate::workspace::layout("MODEL", "CONSTRUCT", &mstudio_engine_app::command_specs()).unwrap();
             let prefix = "dropdown:";
             if !grouped {
                 let mut positions: Vec<_> = cmds.iter().map(|c| (c.id, crate::scenario::handle_at(&format!("{prefix}{}", c.id)).unwrap())).collect();
@@ -6098,7 +6098,7 @@ mod dropdown_tests {
     #[test]
     fn a_command_in_no_group_stays_apart_when_a_group_is_left_out() {
         let h = crate::scenario::Harness::new();
-        let specs = solidcraft_engine_app::command_specs();
+        let specs = mstudio_engine_app::command_specs();
         let (commands, _) = crate::workspace::layout("MODEL", "MODIFY", &specs).unwrap();
         for commands in [commands.clone(), skip_on_ribbon(commands, &["sheet.convert"])] {
             let items = command_menu_items(&h.app, "MODEL", "MODIFY", &commands);
@@ -6179,7 +6179,7 @@ mod dropdown_tests {
             h.call("ui.resize", json!({"width":width,"height":1000}));
             h.app.preferences.ribbon_icon_grid = true;
             h.frames(4);
-            let specs = solidcraft_engine_app::command_specs();
+            let specs = mstudio_engine_app::command_specs();
             for panel in ["CREATE", "MODIFY", "CONSTRUCT"] {
                 let Some(handle) = [format!("panel:MODEL:{panel}"), format!("collapsed:MODEL:{panel}")]
                     .into_iter()
@@ -6363,7 +6363,7 @@ mod dropdown_tests {
     #[test]
     fn sketch_create_defines_every_variant_in_shared_family_submenus() {
         let h = crate::scenario::Harness::new();
-        let specs = solidcraft_engine_app::command_specs();
+        let specs = mstudio_engine_app::command_specs();
         let (commands, _) = crate::workspace::layout("SKETCH", "CREATE", &specs).unwrap();
         let items = command_menu_items(&h.app, "SKETCH", "CREATE", &commands);
         let ids = items.iter().flat_map(|item| std::iter::once(item).chain(item.children.iter())).map(|item| item.id.as_str()).collect::<Vec<_>>();
@@ -6410,7 +6410,7 @@ mod dropdown_tests {
             let folded = rows(&mut h, panel);
             assert!(folded.iter().any(|id| id == "dropdown:solid.extrude"), "grid {grid}: Extrude, off the ribbon, is listed: {folded:?}");
         }
-        let box_ = solidcraft_engine_app::find_command("solid.box").unwrap();
+        let box_ = mstudio_engine_app::find_command("solid.box").unwrap();
         assert_eq!(skip_on_ribbon(vec![box_], &["solid.box"]).len(), 1, "a drop-down is never left empty");
     }
 
@@ -6447,7 +6447,7 @@ mod dropdown_tests {
                     });
                 }
                 let panel_name = panel.rsplit(':').next().unwrap();
-                let (commands, _) = crate::workspace::layout("MODEL", panel_name, &solidcraft_engine_app::command_specs()).unwrap();
+                let (commands, _) = crate::workspace::layout("MODEL", panel_name, &mstudio_engine_app::command_specs()).unwrap();
                 let definitions = command_menu_items(&h.app, "MODEL", panel_name, &commands);
                 assert_eq!(
                     rules.len(),
@@ -6457,7 +6457,7 @@ mod dropdown_tests {
                 let expected = crate::ui_kit::Menu::separator_stroke(&Tokens::get());
                 assert!(rules.iter().all(|stroke| *stroke == expected), "{theme} {panel}: expected shared menu separator stroke");
                 assert!(
-                    solidcraft_theme::contrast_ratio(expected.color, Tokens::get().dialog_body) >= crate::ui_kit::Menu::SEPARATOR_MIN_CONTRAST,
+                    mstudio_theme::contrast_ratio(expected.color, Tokens::get().dialog_body) >= crate::ui_kit::Menu::SEPARATOR_MIN_CONTRAST,
                     "{theme} {panel}: separator {:?} blends into {:?}",
                     expected,
                     Tokens::get().dialog_body
@@ -6608,7 +6608,7 @@ mod dropdown_toggle_tests {
     /// grid ends the same way. With the preference off, the click starts the tool again.
     #[test]
     fn a_second_click_on_a_running_tools_button_ends_it() {
-        use solidcraft_engine::Sel;
+        use mstudio_engine::Sel;
         let mut h = Harness::new();
         h.app.home.open = false;
         h.app.set_origin_shown(false);
@@ -6677,7 +6677,7 @@ mod dropdown_toggle_tests {
         h.frames(3);
         assert!(h.app.params.is_some(), "the first click opens Parameters");
         assert_eq!(lit(&h), [true, false], "Parameters' button lights while its window is open");
-        h.app.session.selection = vec![solidcraft_engine::Sel::Body { name: "Body1".into() }];
+        h.app.session.selection = vec![mstudio_engine::Sel::Body { name: "Body1".into() }];
         h.step(&json!({"click": {"handle": "button:solid.extrude"}})).unwrap();
         h.frames(3);
         assert_eq!(h.app.dialog.as_ref().and_then(|d| d.command()), Some("solid.extrude"));
@@ -6738,7 +6738,7 @@ mod dropdown_toggle_tests {
         h.step(&json!({"click": {"handle": "button:sketch.ellipse"}})).unwrap();
         assert_eq!(h.app.tool.as_ref().map(|t| t.cmd), Some("sketch.ellipse"), "the click starts the tool");
         h.frames(3);
-        let soft = crate::workspace::tab_accent(&solidcraft_theme::Tokens::get(), "SKETCH").soft;
+        let soft = crate::workspace::tab_accent(&mstudio_theme::Tokens::get(), "SKETCH").soft;
         let pressed = |h: &Harness, id: &str| {
             let r = rect_of(&format!("button:{id}")).unwrap();
             let mut all = Vec::new();
@@ -6939,7 +6939,7 @@ mod dropdown_toggle_tests {
         h.frames(2);
         h.step(&json!({"move": {"handle": "dropdown:solid.shell"}})).unwrap();
         h.frames(40);
-        let command = solidcraft_engine_app::find_command("solid.shell").unwrap();
+        let command = mstudio_engine_app::find_command("solid.shell").unwrap();
         let tip = super::command_items(&h.app, &[command]).remove(0).tip.expect("Shell has a shared command tooltip");
         assert!(tip.contains("Shift+J"), "the command tooltip names the rebound key");
         assert!(h.widget(&tip).is_some(), "the actual shared tooltip renders the rebound key and command help");
@@ -7392,7 +7392,7 @@ mod app_bar_tests {
             for clipped in &h.shapes {
                 tray_paint_leaves(&clipped.shape, &mut shapes);
             }
-            let t = solidcraft_theme::Tokens::get();
+            let t = mstudio_theme::Tokens::get();
             let shared = Container::floating_card(Surface::Panel).frame(&h.ctx, t.panel, ui_kit::frame::Side::Left);
             let panel = shapes.iter().position(|shape| matches!(shape, egui::Shape::Rect(r) if (r.rect.width() - card.width()).abs() <= 2.0 && r.rect.contains(card.center()) && r.fill == shared.fill && r.stroke == shared.stroke && r.corner_radius == shared.corner_radius)).expect("the shared panel fill, alpha, border and radius back the tray");
             let scrim = shapes.iter().position(|shape| matches!(shape, egui::Shape::Rect(r) if r.rect.top() == app_bar::height(true) && r.rect.bottom() == 720.0 && r.rect.width() == width && r.fill.a() > 0)).expect("the scrim is painted");
@@ -7473,7 +7473,7 @@ mod app_bar_tests {
         assert_eq!(reply["result"], json!({"available":true}));
         assert!(!h.app.toolbar_custom.app_bar_customizing);
         assert!(h.app.dialog.is_none());
-        h.app.session.param_check = solidcraft_engine::schema::ParamCheck::Strict;
+        h.app.session.param_check = mstudio_engine::schema::ParamCheck::Strict;
         let invalid = h.call("engine.execute", json!({"command":"ui.appBarCustomize","params":{"open":true}}));
         assert_eq!(invalid["ok"], false);
         assert!(!h.app.toolbar_custom.app_bar_customizing);
@@ -7670,9 +7670,9 @@ mod app_bar_tests {
         let before = (h.app.session.doc.to_json(), h.app.session.revision, h.app.session.undo.len(), h.app.session.redo.len());
         let row = crate::shortcut_box::search(&h.app, "Reset App Bar").into_iter().find(|row| row.0 == "ui.appBarReset").unwrap();
         assert_eq!(row.1, "Reset App Bar");
-        assert!(solidcraft_engine_app::find_command(row.0).unwrap().info(&h.app.session).enabled);
+        assert!(mstudio_engine_app::find_command(row.0).unwrap().info(&h.app.session).enabled);
         h.app.toolbar_custom.apply_app_bar(custom.clone());
-        h.app.session.param_check = solidcraft_engine::schema::ParamCheck::Strict;
+        h.app.session.param_check = mstudio_engine::schema::ParamCheck::Strict;
         let invalid = h.call("engine.execute", json!({"command":"ui.appBarReset","params":{"reset":false}}));
         assert_eq!(invalid["ok"], false, "{invalid}");
         assert_eq!(h.app.toolbar_custom.app_bar, custom, "validation precedes the UI effect");
@@ -7702,7 +7702,7 @@ mod app_bar_tests {
     #[test]
     #[ignore = "Mechatronics Studio has no Donate, Discord or Report a bug pills"]
     fn a_pill_the_policy_shows_stays_on_the_bar_through_every_hide() {
-        let _language = solidcraft_ui_text::scope("en");
+        let _language = mstudio_ui_text::scope("en");
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
         h.app.preferences.language = "en".into();
@@ -8091,7 +8091,7 @@ mod app_bar_tests {
             (a.max(b) + 0.05) / (a.min(b) + 0.05)
         }
         for dark in [false, true] {
-            for vision in solidcraft_theme::ColorVision::ALL {
+            for vision in mstudio_theme::ColorVision::ALL {
                 let t = Tokens::themed(dark, vision);
                 for fill in [t.app_bar_hover, t.app_bar_hover_subtle, t.app_bar_hover_button, t.app_bar_hover_strong] {
                     let channel = |fg: u8, bg: u8| fg.saturating_add((u16::from(bg) * u16::from(255 - fill.a()) / 255) as u8);
@@ -8129,7 +8129,7 @@ mod app_bar_tests {
         h.step(&json!({"click":{"handle":"titlebar:save"}})).unwrap();
         wait_for_save(&mut h);
         assert_eq!(h.app.session.path.as_deref(), Some(path.as_str()));
-        let saved = solidcraft_engine::io::read_design(&std::fs::read(path).unwrap()).unwrap();
+        let saved = mstudio_engine::io::read_design(&std::fs::read(path).unwrap()).unwrap();
         assert_eq!(saved, *h.app.session.doc);
     }
 
@@ -8140,12 +8140,12 @@ mod app_bar_tests {
     fn german_download_status_keeps_a_stitch_diagnostic_file_name() {
         let mut h = crate::scenario::Harness::new();
         h.app.preferences.language = "de".into();
-        let _language = solidcraft_ui_text::scope("de");
+        let _language = mstudio_ui_text::scope("de");
         h.app.run("solid.box", json!({"length":2,"width":3,"height":4})).unwrap();
         // `{doc.name}.{DESIGN_EXT}` is the stitch file name. The sentence's period is the dot before `sc`.
         h.app.session.doc_mut().name = "Stitch result `A` remains open (boundary edges: 2)".into();
         h.app.services.download_design = Some(Box::new(|_, _| Ok(())));
-        let name = format!("{}.{}", h.app.session.doc.name, solidcraft_engine::io::DESIGN_EXT);
+        let name = format!("{}.{}", h.app.session.doc.name, mstudio_engine::io::DESIGN_EXT);
         download_design(&mut h.app);
         let status = h.app.status.as_ref().map(|status| status.0.clone()).unwrap_or_default();
         assert_eq!(status, format!("Downloaded {name}"));
@@ -8161,7 +8161,7 @@ mod ribbon_label_tests {
         for (language, model_captions) in [("en", ["Modify", "Arrange", "Construct"]), ("de", ["Ändern", "Anordnen", "Konstruktion"])] {
             let mut h = crate::scenario::Harness::new();
             h.app.preferences.language = language.into();
-            let _language = solidcraft_ui_text::scope(language);
+            let _language = mstudio_ui_text::scope(language);
             h.app.home.open = false;
             h.app.preferences.hidden_toolbar_tabs.clear();
             h.app.preferences.sketch_tab_always = true;
@@ -8214,7 +8214,7 @@ mod ribbon_label_tests {
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
         h.app.preferences.language = "de".into();
-        let _language = solidcraft_ui_text::scope("de");
+        let _language = mstudio_ui_text::scope("de");
         h.app.preferences.hidden_toolbar_tabs.clear();
         h.app.preferences.ribbon_menus_skip_pinned = true;
         h.app.run("sketch.create", json!({"plane":"XY"})).unwrap();
@@ -8299,11 +8299,11 @@ mod ribbon_label_tests {
     fn a_ribbon_button_is_sized_from_the_label_it_draws() {
         let mut h = crate::scenario::Harness::new();
         h.call("ui.prefs", json!({"language": "es"}));
-        let ground = solidcraft_engine_app::find_command("occurrence.ground").unwrap();
+        let ground = mstudio_engine_app::find_command("occurrence.ground").unwrap();
         assert_eq!(ribbon_size_label(&h.app, ground, None), "Fijar");
         assert_eq!(ribbon_size_label(&h.app, ground, None), h.app.tr_command(ground.id, crate::workspace::ribbon_button_label(ground)));
         let family = crate::sketch_families::family("sketch.construction_line").unwrap();
-        let first = solidcraft_engine_app::find_command(family.commands.first().unwrap()).unwrap();
+        let first = mstudio_engine_app::find_command(family.commands.first().unwrap()).unwrap();
         assert_eq!(ribbon_size_label(&h.app, first, Some(family)), h.app.tr_label(crate::workspace::ribbon_family_label(family)));
     }
 
@@ -8314,7 +8314,7 @@ mod ribbon_label_tests {
         let mut h = crate::scenario::Harness::new();
         h.call("ui.prefs", json!({"language": "es"}));
         for (id, name) in [("occurrence.ground", "Fijar"), ("file.export", "Exportar")] {
-            let command = solidcraft_engine_app::find_command(id).unwrap();
+            let command = mstudio_engine_app::find_command(id).unwrap();
             assert_eq!(ribbon_command_name(&h.app, command), name, "{id}");
             assert_eq!(ribbon_command_name(&h.app, command), ribbon_size_label(&h.app, command, None), "{id}");
         }
@@ -8356,7 +8356,7 @@ mod ribbon_label_tests {
         crate::test_support::host_data();
         let mut themes = Vec::new();
         for dark in [false, true] {
-            for vision in solidcraft_theme::ColorVision::ALL {
+            for vision in mstudio_theme::ColorVision::ALL {
                 themes.push(Tokens::themed(dark, vision));
             }
         }
@@ -8380,11 +8380,11 @@ mod ribbon_label_tests {
                             ..ribbon::tab_style(&t, crate::workspace::tab_accent(&t, tab), false, false, hovered)
                         }
                     );
-                    assert!(solidcraft_theme::contrast_ratio(active.ink, active.fill) >= 4.5, "{tab}: selected text must remain readable");
+                    assert!(mstudio_theme::contrast_ratio(active.ink, active.fill) >= 4.5, "{tab}: selected text must remain readable");
                     // The selected contextual tab is the solid pill; the unselected one never is.
                     assert!(
-                        solidcraft_theme::contrast_ratio(active.fill, t.toolbar)
-                            > solidcraft_theme::contrast_ratio(if hovered { t.hover } else { t.toolbar }, t.toolbar),
+                        mstudio_theme::contrast_ratio(active.fill, t.toolbar)
+                            > mstudio_theme::contrast_ratio(if hovered { t.hover } else { t.toolbar }, t.toolbar),
                         "{tab}: the selected tab must be the more prominent one"
                     );
                 }
@@ -8448,12 +8448,12 @@ mod ribbon_label_tests {
         let mut two_lines = 0;
         let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
             let painter = ui.painter().clone();
-            let specs = solidcraft_engine_app::command_specs();
+            let specs = mstudio_engine_app::command_specs();
             for section in crate::workspace::SECTIONS {
                 let (commands, count) = crate::workspace::layout(section.tab, section.panel, &specs).unwrap();
                 for command in commands.iter().take(count) {
                     for catalog in crate::i18n::LOCALES {
-                        let locale = solidcraft_ui_text::Locale::for_language(catalog.id);
+                        let locale = mstudio_ui_text::Locale::for_language(catalog.id);
                         let label = locale.label(crate::workspace::ribbon_button_label(command));
                         let whole = Rect::from_min_size(pos2(40.0, 2.0), vec2(ribbon::button_width(&painter, label), ribbon::BUTTON_HEIGHT));
                         let galley = ribbon::button_galley(&painter, label, whole.width() - ribbon::BUTTON_LABEL_PADDING, Color32::WHITE);
@@ -8480,18 +8480,18 @@ mod ribbon_label_tests {
         let ctx = crate::fonts::test_context();
         let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
             let painter = ui.painter().clone();
-            let specs = solidcraft_engine_app::command_specs();
+            let specs = mstudio_engine_app::command_specs();
             for section in crate::workspace::SECTIONS {
                 let (commands, count) = crate::workspace::layout(section.tab, section.panel, &specs).unwrap();
                 for command in commands.iter().take(count) {
                     for catalog in crate::i18n::LOCALES {
-                        let locale = solidcraft_ui_text::Locale::for_language(catalog.id);
+                        let locale = mstudio_ui_text::Locale::for_language(catalog.id);
                         let label = locale.label(crate::workspace::ribbon_button_label(command));
                         let width = ribbon::button_width(&painter, label) - ribbon::BUTTON_LABEL_PADDING;
                         let galley = ribbon::button_galley(&painter, label, width, Color32::WHITE);
                         assert!(galley.rows.len() <= 2, "{}: {label}", command.id);
                         assert!(galley.size().x <= width + 0.01, "{}: {label}: {} > {width}", command.id, galley.size().x);
-                        if solidcraft_ui_text::bidi::has_rtl(label) {
+                        if mstudio_ui_text::bidi::has_rtl(label) {
                             // epaint adds zero-width glyphs to right-to-left rows, so their text
                             // is not the source text: check the lines the galley is built from.
                             let lines = ribbon::button_lines(&painter, label, width);
@@ -8537,7 +8537,7 @@ mod ribbon_label_tests {
                 assert_eq!(ribbon::button_lines(&painter, label, width - ribbon::BUTTON_LABEL_PADDING), vec![label]);
                 assert!((BUTTON_MIN_WIDTH..=ribbon::BUTTON_MAX_WIDTH).contains(&width));
             }
-            let finish = solidcraft_engine_app::find_command("sketch.finish").unwrap();
+            let finish = mstudio_engine_app::find_command("sketch.finish").unwrap();
             let label = crate::workspace::ribbon_button_label(finish);
             let width = ribbon::button_width(&painter, label);
             assert_eq!(ribbon::button_lines(&painter, label, width - ribbon::BUTTON_LABEL_PADDING), vec!["Finish", "Sketch"]);
@@ -8563,11 +8563,11 @@ mod ribbon_label_tests {
             assert!(lines[0].ends_with('…'));
             // Hebrew comes in display order (`solidcraft_ui_text::bidi::visual`): the reader starts at the right end,
             // so "סקיצה חדשה" (New Sketch, stored as "חדשה סקיצה") puts סקיצה on the first line.
-            let label = solidcraft_ui_text::bidi::visual("סקיצה חדשה").into_owned();
+            let label = mstudio_ui_text::bidi::visual("סקיצה חדשה").into_owned();
             let width = ribbon::label_width(&painter, "סקיצה").max(ribbon::label_width(&painter, "חדשה")) + 1.0;
             assert!(ribbon::label_width(&painter, &label) > width);
             assert_eq!(ribbon::button_lines(&painter, &label, width), vec!["סקיצה", "חדשה"]);
-            let lines = ribbon::button_lines(&painter, &solidcraft_ui_text::bidi::visual("אחת שתיים שלוש ארבע חמש"), 50.0);
+            let lines = ribbon::button_lines(&painter, &mstudio_ui_text::bidi::visual("אחת שתיים שלוש ארבע חמש"), 50.0);
             assert_eq!(lines.len(), 2);
             assert!(lines[1].starts_with('…'), "{lines:?}");
         });
@@ -8580,7 +8580,7 @@ mod ribbon_label_tests {
         ctx.run_ui(egui::RawInput::default(), |_| {}).textures_delta.clear();
         let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
             let painter = ui.painter().clone();
-            let ja = solidcraft_ui_text::Locale::for_language("ja");
+            let ja = mstudio_ui_text::Locale::for_language("ja");
             for (id, expected) in [
                 ("sketch.create", vec!["新規", "スケッチ"]),
                 ("config.table", vec!["構成", "テーブル"]),
@@ -8591,12 +8591,12 @@ mod ribbon_label_tests {
                 ("joint.origin", vec!["ジョイント", "原点"]),
                 ("joint.drive", vec!["ジョイントを", "駆動"]),
             ] {
-                let command = solidcraft_engine_app::find_command(id).unwrap();
+                let command = mstudio_engine_app::find_command(id).unwrap();
                 let label = ja.label(crate::workspace::ribbon_button_label(command));
                 let width = ribbon::button_width(&painter, label) - ribbon::BUTTON_LABEL_PADDING;
                 assert_eq!(ribbon::button_lines(&painter, label, width), expected, "{id}");
             }
-            let comp = solidcraft_engine_app::find_command("component.create").unwrap();
+            let comp = mstudio_engine_app::find_command("component.create").unwrap();
             assert_eq!(ja.label(comp.label), "新規コンポーネント");
         });
         output.textures_delta.clear();
@@ -9162,7 +9162,7 @@ mod command_start_tab_tests {
         h.app.run("select.set", json!({"items": [{"type": "body", "name": "Body1"}]})).unwrap();
         h.app.start("occurrence.ground");
         assert!(grounded(&h), "the picked body's placement is grounded: {:?}", h.app.status);
-        let face = solidcraft_engine::Sel::Face { body: "Body1".into(), index: 0, point: Default::default() };
+        let face = mstudio_engine::Sel::Face { body: "Body1".into(), index: 0, point: Default::default() };
         h.app.session.selection = vec![face];
         h.app.start("occurrence.ground");
         assert!(!grounded(&h), "a picked face toggles its placement back: {:?}", h.app.status);
@@ -9174,7 +9174,7 @@ mod command_start_tab_tests {
         let folder = std::env::temp_dir().join(format!("solidcraft-break-link-{name}-{}", std::process::id()));
         std::fs::create_dir_all(&folder).unwrap();
         let source = folder.join("part.solidcraft");
-        let mut part = solidcraft_engine_app::session();
+        let mut part = mstudio_engine_app::session();
         part.execute("solid.box", &json!({"length": 40, "width": 30, "height": 20})).unwrap();
         part.execute("file.save", &json!({"path": source})).unwrap();
         let mut h = Harness::new();
@@ -9209,7 +9209,7 @@ mod command_start_tab_tests {
     #[test]
     fn german_break_link_status_keeps_a_stitch_diagnostic_component_name() {
         crate::i18n::install();
-        let _language = solidcraft_ui_text::scope("de");
+        let _language = mstudio_ui_text::scope("de");
         let sentence = "Stitch result `A` remains open (boundary edges: 2).";
         let stitch = crate::i18n::tr_diagnostic(sentence);
         assert_ne!(stitch, sentence, "the sample is a known engine sentence");
@@ -9222,7 +9222,7 @@ mod command_start_tab_tests {
         h.app.start("component.break_link");
         assert!(!h.app.session.doc.links.contains_key(&component), "the link is broken: {:?}", h.app.status);
         let status = h.app.status.clone().map(|s| s.0).unwrap_or_default();
-        let language = solidcraft_ui_text::Locale::for_language("de");
+        let language = mstudio_ui_text::Locale::for_language("de");
         assert_eq!(status, tr!(language, "ui.break_link_done", name = sentence));
         assert!(!status.contains(&stitch), "{status}");
         let _ = std::fs::remove_dir_all(folder);
@@ -9256,7 +9256,7 @@ mod command_start_tab_tests {
             let folder = std::env::temp_dir().join(format!("solidcraft-break-link-{name}-{}", std::process::id()));
             std::fs::create_dir_all(&folder).unwrap();
             let source = folder.join("part.solidcraft");
-            let mut part = solidcraft_engine_app::session();
+            let mut part = mstudio_engine_app::session();
             part.execute("solid.box", &json!({"length": 40, "width": 30, "height": 20})).unwrap();
             part.execute("file.save", &json!({"path": source})).unwrap();
             let mut h = Harness::new();
@@ -9570,7 +9570,7 @@ mod persistent_ribbon_tests {
 
     fn assert_status_menu(h: &Harness, id: &str, selected: bool, toggled: Option<egui::accesskit::Toggled>) {
         assert!(scenario::rect_of(&format!("dropdown:{id}")).is_some());
-        let command = solidcraft_engine_app::find_command(id).unwrap();
+        let command = mstudio_engine_app::find_command(id).unwrap();
         let items = command_items(&h.app, &[command]);
         assert_eq!(items[0].checked == Some(true), selected, "{id} checked state follows the effect and presentation preferences");
         assert_eq!(items[0].checked, toggled.map(|state| state == egui::accesskit::Toggled::True), "{id} retains the expected check semantics");
@@ -9639,7 +9639,7 @@ mod persistent_ribbon_tests {
         assert_status_menu(&h, "inspect.section", true, Some(egui::accesskit::Toggled::True));
         h.step(&json!({"move":{"handle":"dropdown:inspect.section"}})).unwrap();
         h.frames(100);
-        let command = solidcraft_engine_app::find_command("inspect.section").unwrap();
+        let command = mstudio_engine_app::find_command("inspect.section").unwrap();
         let hint = persistent_hint(&h.app, command, true).unwrap();
         let mut drawn = Vec::new();
         for shape in &h.shapes {
@@ -9666,7 +9666,7 @@ mod persistent_ribbon_tests {
             assert_eq!(h.app.session.status_items(), before, "pointer down is not activation");
             h.frame_with(crate::test_support::pointer(at, false));
             assert_paint(&h, id, false);
-            let command = solidcraft_engine_app::find_command(id).unwrap();
+            let command = mstudio_engine_app::find_command(id).unwrap();
             assert_eq!(command_items(&h.app, &[command])[0].checked, Some(false));
             assert_eq!(!h.app.session.section.is_empty(), id != "inspect.section");
             assert_eq!(h.app.session.analysis.is_some(), id != "inspect.zebra");
@@ -9687,7 +9687,7 @@ mod persistent_ribbon_tests {
         h.app.preferences.viewport_section_status = false;
         h.frame();
         assert_paint(&h, "inspect.section", false);
-        assert!(persistent_hint(&h.app, solidcraft_engine_app::find_command("inspect.section").unwrap(), true).is_none());
+        assert!(persistent_hint(&h.app, mstudio_engine_app::find_command("inspect.section").unwrap(), true).is_none());
         assert!(!h.app.session.section.is_empty());
         h.app.preferences.viewport_section_status = true;
         h.app.preferences.persistent_ribbon_pressed = false;
@@ -9745,7 +9745,7 @@ mod persistent_ribbon_tests {
                 for c in PERSISTENT_COMMANDS {
                     assert_paint(&h, c, *c == id);
                 }
-                let c = solidcraft_engine_app::find_command(id).unwrap();
+                let c = mstudio_engine_app::find_command(id).unwrap();
                 assert_eq!(
                     persistent_hint(&h.app, c, true),
                     Some(format!("Turn off {} · Esc", h.app.tr_label(crate::workspace::ribbon_button_label(c))))
@@ -9778,7 +9778,7 @@ mod persistent_ribbon_tests {
             assert_paint(&h, id, false);
         }
         assert_eq!(h.app.session.status_items(), before);
-        let label = h.app.tr_label(solidcraft_engine_app::find_command("inspect.zebra").unwrap().info(&h.app.session).label);
+        let label = h.app.tr_label(mstudio_engine_app::find_command("inspect.zebra").unwrap().info(&h.app.session).label);
         let old_node = h
             .output
             .accesskit_update
@@ -9787,7 +9787,7 @@ mod persistent_ribbon_tests {
             .map(|(_, n)| n)
             .expect("old neutral accessible button label");
         assert_eq!(old_node.toggled(), None, "the old presentation makes no false inactive-effect announcement");
-        assert!(persistent_hint(&h.app, solidcraft_engine_app::find_command("inspect.zebra").unwrap(), true).is_none());
+        assert!(persistent_hint(&h.app, mstudio_engine_app::find_command("inspect.zebra").unwrap(), true).is_none());
         h.app.preferences.persistent_ribbon_pressed = true;
         h.frame();
         assert_paint(&h, "inspect.zebra", true);
@@ -9795,7 +9795,7 @@ mod persistent_ribbon_tests {
         h.app.last_command = Some(("inspect.draft".into(), "Draft".into()));
         h.frame();
         assert_paint(&h, "inspect.draft", false);
-        assert!(persistent_hint(&h.app, solidcraft_engine_app::find_command("inspect.zebra").unwrap(), false).is_none());
+        assert!(persistent_hint(&h.app, mstudio_engine_app::find_command("inspect.zebra").unwrap(), false).is_none());
     }
 
     #[test]
@@ -9849,9 +9849,9 @@ mod persistent_ribbon_tests {
         h.app.session.execute("inspect.zebra", &json!({})).unwrap();
         for language in ["en", "de", "ja"] {
             h.call("ui.prefs", json!({"language":language}));
-            let command = solidcraft_engine_app::find_command("inspect.zebra").unwrap();
+            let command = mstudio_engine_app::find_command("inspect.zebra").unwrap();
             let name = h.app.tr_label(crate::workspace::ribbon_button_label(command));
-            let expected = tr!(solidcraft_ui_text::Locale::for_language(language), "ui.viewport_status_clear_hint", name = name);
+            let expected = tr!(mstudio_ui_text::Locale::for_language(language), "ui.viewport_status_clear_hint", name = name);
             assert_eq!(persistent_hint(&h.app, command, true), Some(expected.clone()));
             let at = scenario::handle_at("button:inspect.zebra").unwrap();
             h.frame_with(vec![egui::Event::PointerMoved(at)]);
@@ -9866,7 +9866,7 @@ mod persistent_ribbon_tests {
         h.frame_with(vec![egui::Event::PointerMoved(egui::Pos2::ZERO)]);
         h.frame_with(vec![egui::Event::PointerMoved(scenario::handle_at("button:inspect.zebra").unwrap())]);
         h.frames(100);
-        assert!(persistent_hint(&h.app, solidcraft_engine_app::find_command("inspect.zebra").unwrap(), true).is_none());
+        assert!(persistent_hint(&h.app, mstudio_engine_app::find_command("inspect.zebra").unwrap(), true).is_none());
         assert_paint(&h, "inspect.zebra", false);
     }
 

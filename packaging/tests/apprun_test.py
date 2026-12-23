@@ -1,4 +1,4 @@
-"""AppRun puts a `solidcraft-cli` wrapper on PATH (~/.local/bin), the wrapper runs the bundled
+"""AppRun puts a `mstudio-cli` wrapper on PATH (~/.local/bin), the wrapper runs the bundled
 CLI, and the desktop entry it writes is marked so a user-edited entry is never overwritten."""
 import os
 import shutil
@@ -19,7 +19,7 @@ class AppRunCli(unittest.TestCase):
         (self.appdir / "usr/share/applications").mkdir(parents=True)
         shutil.copy(ROOT / "packaging/linux/AppRun", self.appdir / "AppRun")
         (self.appdir / "usr/share/applications/io.tangencylabs.solidcraft.desktop").write_text("[Desktop Entry]\nExec=solidcraft\n")
-        for name in ("solidcraft", "solidcraft-cli"):
+        for name in ("solidcraft", "mstudio-cli"):
             p = self.appdir / "usr/bin" / name
             p.write_text(f"#!/bin/sh\necho {name} \"$@\"\n")
             p.chmod(0o755)
@@ -31,7 +31,7 @@ class AppRunCli(unittest.TestCase):
         self.home = self.tmp / "home"
         self.home.mkdir()
         self.env = {"PATH": os.environ["PATH"], "HOME": str(self.home), "APPIMAGE": str(self.image)}
-        self.wrapper = self.home / ".local/bin/solidcraft-cli"
+        self.wrapper = self.home / ".local/bin/mstudio-cli"
 
     def run_apprun(self, *args, **extra):
         env = {**self.env, **extra}
@@ -41,7 +41,7 @@ class AppRunCli(unittest.TestCase):
         self.assertEqual(self.run_apprun("a"), "solidcraft a")
         self.assertTrue(self.wrapper.is_file())
         out = subprocess.run([str(self.wrapper), "mcp", "setup"], env=self.env, capture_output=True, text=True, check=True).stdout.strip()
-        self.assertEqual(out, "solidcraft-cli mcp setup")
+        self.assertEqual(out, "mstudio-cli mcp setup")
 
     def test_wrapper_follows_a_moved_appimage(self):
         self.run_apprun()
@@ -51,7 +51,7 @@ class AppRunCli(unittest.TestCase):
         self.run_apprun()
         self.assertIn(str(moved), self.wrapper.read_text())
         out = subprocess.run([str(self.wrapper), "mcp"], env=self.env, capture_output=True, text=True, check=True).stdout.strip()
-        self.assertEqual(out, "solidcraft-cli mcp")
+        self.assertEqual(out, "mstudio-cli mcp")
 
     def test_wrapper_of_a_removed_appimage_says_so_in_one_line(self):
         self.run_apprun()
@@ -69,7 +69,7 @@ class AppRunCli(unittest.TestCase):
         self.wrapper.write_text("#!/bin/sh\necho mine\n")
         self.run_apprun()
         self.assertEqual(self.wrapper.read_text(), "#!/bin/sh\necho mine\n")
-        other = self.home / ".local/bin/solidcraft-cli"
+        other = self.home / ".local/bin/mstudio-cli"
         other.unlink()
         other.symlink_to("/bin/true")
         self.run_apprun()

@@ -5,8 +5,8 @@
 
 use cad_values::Vec3;
 use serde_json::Value;
-use solidcraft_doc::bend_notes::{BendNote, MAX_BEND_NOTES, offset_is_valid};
-use solidcraft_doc::model_ref::Status;
+use mstudio_doc::bend_notes::{BendNote, MAX_BEND_NOTES, offset_is_valid};
+use mstudio_doc::model_ref::Status;
 
 use super::CommandSpec;
 use crate::params::bad;

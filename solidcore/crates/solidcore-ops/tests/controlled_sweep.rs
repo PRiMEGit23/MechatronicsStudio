@@ -22,7 +22,7 @@
 use solidcore::math::det;
 
 #[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
-mod solidcraft_fixes;
+mod mstudio_fixes;
 
 use solidcore_ops::boolean::boolean;
 use solidcore_ops::sweep::controlled::{sweep_controlled, ControlledSweep, Piece, SweptFaces};
@@ -179,7 +179,7 @@ fn a_twisted_scaled_square_ends_turned_and_scaled() {
 /// equal volumes for opposite twists. The inner corner has a unique radius, identifying
 /// the same vertex at the far end without relying on face or vertex ordering.
 fn opposite_twist_cuts(profile: &[Curve], inner_radius: f64) {
-    session::set_thread_fixes(solidcraft_fixes::solidcraft_fix_names()).unwrap();
+    session::set_thread_fixes(mstudio_fixes::mstudio_fix_names()).unwrap();
     let cylinder_volume = PI * 36.0 * L;
     // A modest twist first, then the angle of the reported end mill (#20171).
     for degrees in [30.0_f64, 343.8] {
@@ -357,7 +357,7 @@ fn a_cornered_or_closed_path_is_refused() {
 /// SolidCraft's limits are the ops entry's, passed to the kernel's laws: five turns of twist
 /// and an end scale past 0.01 to 100 are refused, though the kernel's own defaults take them.
 #[test]
-fn solidcraft_s_limits_refuse_here() {
+fn mstudio_s_limits_refuse_here() {
     use solidcore_ops::sweep::controlled::{MAX_SCALE, MAX_TWIST, MIN_SCALE};
     let refused = |laws: ControlledSweep| {
         let got = sweep_controlled(&square(), [0.0, 0.0, 1.0], &up(L), &laws);

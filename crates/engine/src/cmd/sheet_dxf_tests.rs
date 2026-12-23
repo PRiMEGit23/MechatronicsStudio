@@ -2,13 +2,13 @@
 //! a laser-cutting shop can use it as it is: layers by role, bend notes, letters cut or etched,
 //! one file per sheet body.
 
-use solidcraft_geom::prelude::*;
+use mstudio_geom::prelude::*;
 use std::f64::consts::{PI, TAU};
 
 use cad_values::{Seg2, Vec2};
 use serde_json::Value;
-use solidcraft_derive::json;
-use solidcraft_io::{DxfEntityWeight, DxfShape, DxfTextRecordKind};
+use mstudio_derive::json;
+use mstudio_io::{DxfEntityWeight, DxfShape, DxfTextRecordKind};
 
 use crate::Session;
 
@@ -84,7 +84,7 @@ struct TestTextSource {
 struct Entity(String, DxfShape, String, Option<DxfEntityWeight>, Option<TestTextSource>);
 
 fn entities(dxf: &str) -> Vec<Entity> {
-    let file = solidcraft_io::read_dxf_file(dxf).unwrap();
+    let file = mstudio_io::read_dxf_file(dxf).unwrap();
     file.entities()
         .iter()
         .map(|e| {
@@ -205,8 +205,8 @@ fn an_elliptic_cut_out_is_one_ellipse() {
     let DxfShape::Ellipse { ratio, t0, t1, .. } = &e.1 else { panic!("{e:?}") };
     assert!((*ratio - 8.0 / 15.0).abs() < 1e-9 && *t0 == 0.0 && (*t1 - TAU).abs() < 1e-9);
     // Our reader gets the same ellipse back, and the same plate: 6000 mm² less π·15·8.
-    let read = solidcraft_io::read_dxf(&dxf).unwrap();
-    assert!(read.iter().any(|g| matches!(g, solidcraft_io::Geom2::Ellipse { c, major, minor }
+    let read = mstudio_io::read_dxf(&dxf).unwrap();
+    assert!(read.iter().any(|g| matches!(g, mstudio_io::Geom2::Ellipse { c, major, minor }
         if c.dist(Vec2::new(40.0, 30.0)) < 1e-9 && (major.dist(*c) - 15.0).abs() < 1e-9 && (minor - 8.0).abs() < 1e-9)));
     let areas = reimported_areas(&dxf);
     assert!(areas.len() == 2 && (areas[0] - (6000.0 - PI * 120.0)).abs() < 1e-6 && (areas[1] - PI * 120.0).abs() < 1e-6, "{areas:?}");
@@ -376,14 +376,14 @@ fn on_layer(es: &[Entity], layer: &str) -> Vec<(DxfShape, Option<DxfEntityWeight
 
 /// The actual owned layer table: name → (colour, linetype).
 fn layer_table(dxf: &str) -> std::collections::BTreeMap<String, (i64, String)> {
-    let file = solidcraft_io::read_dxf_file(dxf).unwrap();
+    let file = mstudio_io::read_dxf_file(dxf).unwrap();
     file.layers()
         .iter()
         .map(|layer| {
             let line = match layer.linetype() {
-                solidcraft_io::DxfLinetype::Continuous => "Continuous",
-                solidcraft_io::DxfLinetype::Dashed => "DASHED",
-                solidcraft_io::DxfLinetype::Hidden => "HIDDEN",
+                mstudio_io::DxfLinetype::Continuous => "Continuous",
+                mstudio_io::DxfLinetype::Dashed => "DASHED",
+                mstudio_io::DxfLinetype::Hidden => "HIDDEN",
             };
             (layer.name().to_string(), (i64::from(layer.color()), line.to_string()))
         })
@@ -407,7 +407,7 @@ fn the_flat_pattern_is_on_layers_by_role_and_inner_contours_come_first() {
         regions.iter().max_by(|a, b| a.area().total_cmp(&b.area())).map(|r| r.outer.clone()).unwrap_or(cad_values::Loop2 { segs: Vec::new() });
     assert_eq!(
         on("OUTLINE").len(),
-        solidcraft_io::path_shapes(solidcraft_io::DxfPath::Closed(&plate), solidcraft_io::DxfPathStyle::Exact).unwrap().len(),
+        mstudio_io::path_shapes(mstudio_io::DxfPath::Closed(&plate), mstudio_io::DxfPathStyle::Exact).unwrap().len(),
     );
     assert!(on("OUTLINE").iter().all(|e| e.0 == "LINE" || e.0 == "ARC"), "{:?}", on("OUTLINE").iter().map(|e| &e.0).collect::<Vec<_>>());
     // CUT: what is cut out inside it that is no text: the Ø5 hole as one CIRCLE, the slot's four lines.
@@ -775,7 +775,7 @@ fn each_sheet_body_can_have_a_file_of_its_own() {
     let bend_lines = |f: &Value| entities(f["dxf"].as_str().unwrap_or_default()).iter().filter(|e| layer_of(e) == "BEND_UP").count();
     assert_eq!((bend_lines(&files[0]), bend_lines(&files[1])), (0, 1));
     // With a path, each body is written to a file named after it, beside the path, and no text comes back.
-    let dir = solidcraft_io::vfs::temp_dir().join(format!("solidcraft-dxf-per-body-{}", std::process::id()));
+    let dir = mstudio_io::vfs::temp_dir().join(format!("solidcraft-dxf-per-body-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap_or_default();
     let path = dir.join("panel.dxf").to_string_lossy().to_string();
@@ -896,7 +896,7 @@ fn a_dxf_profile_gives_each_role_its_layer_colour_and_linetype() {
             ("BEND_NOTES", 8, "Continuous"),
         ],
     );
-    let neutral = solidcraft_io::DxfExportProfile::neutral().to_json();
+    let neutral = mstudio_io::DxfExportProfile::neutral().to_json();
     assert_eq!(export(&mut s, json!({"bend_notes": true, "profile": neutral})), standard_dxf);
     assert_eq!(export(&mut s, json!({"bend_notes": true, "profile": {"format": "solidcraft-dxf-profile"}})), standard_dxf);
     for options in [json!({}), json!({"curves": "arcs", "text": "etch", "bend_lines": false})] {
@@ -932,7 +932,7 @@ fn a_dxf_profile_gives_each_role_its_layer_colour_and_linetype() {
     assert_eq!(on_layer(&etched, "MARK"), on_layer(&standard, "TEXT"));
 
     // A profile file is the same profile. Every sheet body's file is written with it.
-    let dir = solidcraft_io::vfs::temp_dir().join(format!("solidcraft-dxf-profile-{}", std::process::id()));
+    let dir = mstudio_io::vfs::temp_dir().join(format!("solidcraft-dxf-profile-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap_or_default();
     let file = dir.join("example-laser.json").to_string_lossy().to_string();
@@ -973,7 +973,7 @@ fn a_dxf_profile_keeps_a_pockets_depth_in_its_layer_name() {
 #[test]
 fn a_dxf_profile_that_cannot_be_used_is_refused_and_writes_nothing() {
     let mut s = tray_with(&[]);
-    let dir = solidcraft_io::vfs::temp_dir().join(format!("solidcraft-dxf-profile-refused-{}", std::process::id()));
+    let dir = mstudio_io::vfs::temp_dir().join(format!("solidcraft-dxf-profile-refused-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap_or_default();
     let out = dir.join("flat.dxf").to_string_lossy().to_string();
@@ -999,7 +999,7 @@ fn a_dxf_profile_that_cannot_be_used_is_refused_and_writes_nothing() {
         assert!(!std::path::Path::new(&out).exists(), "{given}");
     }
     // Everything on layer 0 and a layer for each role are two answers to one question.
-    let neutral = solidcraft_io::DxfExportProfile::neutral().to_json();
+    let neutral = mstudio_io::DxfExportProfile::neutral().to_json();
     let error = s.execute("sheet.export_dxf", &json!({"layers": "single", "profile": neutral})).err().map(|e| e.to_string()).unwrap_or_default();
     assert!(error.contains("`layers: single`"), "{error}");
     assert!(s.execute("sheet.export_dxf", &json!({"layers": "roles", "profile": neutral})).is_ok());
@@ -1651,7 +1651,7 @@ mod byte_regressions {
                 let mut once = |on: bool| {
                     run(s, "document.certify_geometry", json!({"on": on}));
                     let t = std::time::Instant::now();
-                    solidcraft_kernel::rigor::following_designs(|| {
+                    mstudio_kernel::rigor::following_designs(|| {
                         if flat {
                             run(s, "sheet.flat_pattern", json!({"summary": true}));
                         } else {
@@ -1705,7 +1705,7 @@ mod byte_regressions {
         // As the application exports it with "Certify geometry" off (a new design): the sampled
         // fit, main's bytes. Certified (the test thread's rigor), the proved fit: the same pieces,
         // so the same bytes.
-        solidcraft_kernel::rigor::following_designs(|| modes(&mut capture, "cubic-spline", &mut spline));
+        mstudio_kernel::rigor::following_designs(|| modes(&mut capture, "cubic-spline", &mut spline));
         capture.dxf("cubic-spline-certified-arcs", &export(&mut spline, json!({"curves": "arcs"})));
         modes(&mut capture, "degree-nine", &mut g4_plate());
 
@@ -1793,8 +1793,8 @@ mod byte_regressions {
 
         // The writer is the reachable API for arbitrary TEXT. Sheet text is outlines and
         // bend notes are generated ASCII; no synthetic public command is added to inject text.
-        use solidcraft_io::test_support::{DxfEntity, DxfLayer, legacy_dxf_baseline};
-        use solidcraft_io::{DxfShape, IoError};
+        use mstudio_io::test_support::{DxfEntity, DxfLayer, legacy_dxf_baseline};
+        use mstudio_io::{DxfShape, IoError};
         let note = |text: String| DxfEntity {
             layer: "NOTES".into(),
             shape: DxfShape::Text { at: Vec2::new(30.0, 12.0), height: 3.0, angle_deg: 90.0, text },
@@ -1843,7 +1843,7 @@ mod byte_regressions {
 mod caller_circle_compatibility {
     use super::*;
     use cad_values::Loop2;
-    use solidcraft_io::{DxfPathStyle, DxfShape};
+    use mstudio_io::{DxfPathStyle, DxfShape};
 
     fn halves(center: Vec2, radius: f64, second_center: Vec2, second_radius: f64) -> Loop2 {
         Loop2 {
@@ -1869,7 +1869,7 @@ mod caller_circle_compatibility {
     }
     fn expect_arcs(lp: &Loop2) {
         assert!(super::super::loop_circle(lp).is_none());
-        assert!(solidcraft_kernel::affine::loop_circle(lp).is_none(), "generic recognition must remain strict");
+        assert!(mstudio_kernel::affine::loop_circle(lp).is_none(), "generic recognition must remain strict");
         let json = serde_json::to_value(super::super::loop_shape(lp)).unwrap();
         assert!(json.get("circle").is_none());
         let segments = json["segments"].as_array().unwrap();
@@ -1908,7 +1908,7 @@ mod caller_circle_compatibility {
         assert!(center.dist(second) > 0.0 && center.dist(second) < 1e-9);
         assert!(other_radius > radius && other_radius - radius < 1e-9);
         let lp = halves(center, radius, second, other_radius);
-        assert!(solidcraft_kernel::affine::loop_circle(&lp).is_none(), "unequal stored supports remain unequal in generic geom");
+        assert!(mstudio_kernel::affine::loop_circle(&lp).is_none(), "unequal stored supports remain unequal in generic geom");
         expect_circle(&lp, center, radius);
     }
     #[test]
@@ -1991,7 +1991,7 @@ mod caller_circle_compatibility {
 #[test]
 fn legacy_caller_circle_keeps_an_admitted_sub_writer_precision_arc() {
     use cad_values::Loop2;
-    use solidcraft_io::{DxfPath, DxfPathStyle, DxfShape, path_shapes};
+    use mstudio_io::{DxfPath, DxfPathStyle, DxfShape, path_shapes};
 
     let center = Vec2::ZERO;
     let lp = Loop2 {
@@ -2002,7 +2002,7 @@ fn legacy_caller_circle_keeps_an_admitted_sub_writer_precision_arc() {
         ],
     };
     assert_eq!(super::loop_circle(&lp), Some((center, 8.0)));
-    assert!(solidcraft_kernel::affine::loop_circle(&lp).is_none(), "the generic recognizer must retain exact centre identity");
+    assert!(mstudio_kernel::affine::loop_circle(&lp).is_none(), "the generic recognizer must retain exact centre identity");
     let error = path_shapes(DxfPath::Closed(&lp), DxfPathStyle::Exact).unwrap_err();
     assert!(error.to_string().contains("arc endpoints collapse"));
 

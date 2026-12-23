@@ -39,7 +39,7 @@
 use solidcore::math::det;
 
 #[path = "support/solidcraft_fixes.rs"]
-mod solidcraft_fixes;
+mod mstudio_fixes;
 
 use std::f64::consts::PI;
 
@@ -61,7 +61,7 @@ use solidcore::{Brep, Kernel};
 /// SolidCraft's fix list (`support/solidcraft_fixes.rs`).
 fn kernel() -> Kernel {
     Kernel {
-        fixes: solidcraft_fixes::solidcraft_fixes(),
+        fixes: mstudio_fixes::mstudio_fixes(),
         ..Kernel::default()
     }
 }

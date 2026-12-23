@@ -3,15 +3,15 @@
 
 use cad_values::{Vec2, Vec3};
 use serde_json::{Value, json};
-use solidcraft_doc::expr::Kind;
-use solidcraft_doc::hardware_catalog::{HOLE_TOLERANCE, HardwareKind, hardware_size, hardware_sizes_of};
-use solidcraft_doc::sheet::{self, SheetRule, compact_number as compact};
-use solidcraft_doc::sheet_library as library;
-use solidcraft_doc::{BodyName, CornerJoinKind, SheetEdgeName, SketchId};
-use solidcraft_doc::{FacePick, Position};
-use solidcraft_doc::{FeatureKind, FlangeEdge, FlangeSegment};
-use solidcraft_geom::prelude::*;
-use solidcraft_geom::{Aabb2, Ring};
+use mstudio_doc::expr::Kind;
+use mstudio_doc::hardware_catalog::{HOLE_TOLERANCE, HardwareKind, hardware_size, hardware_sizes_of};
+use mstudio_doc::sheet::{self, SheetRule, compact_number as compact};
+use mstudio_doc::sheet_library as library;
+use mstudio_doc::{BodyName, CornerJoinKind, SheetEdgeName, SketchId};
+use mstudio_doc::{FacePick, Position};
+use mstudio_doc::{FeatureKind, FlangeEdge, FlangeSegment};
+use mstudio_geom::prelude::*;
+use mstudio_geom::{Aabb2, Ring};
 
 use super::CommandSpec;
 use super::features::{add_feature, check_expr, default_extrude_profiles, feature_sketch, sketch_id};
@@ -321,7 +321,7 @@ const MAX_THEN: usize = 16;
 
 /// One further bend of an edge flange: its angle, its height and, if it has its own, which way
 /// it turns (`flip`; the flange's own otherwise).
-pub(crate) type ThenStep = (solidcraft_doc::Expr, solidcraft_doc::Expr, Option<bool>);
+pub(crate) type ThenStep = (mstudio_doc::Expr, mstudio_doc::Expr, Option<bool>);
 
 /// The further bends of an edge flange (`then`): each an angle and a height, made one after
 /// the other, every one on the far edge of the flange before it.
@@ -485,7 +485,7 @@ pub(crate) fn flange_edge(i: usize, v: &Value) -> std::result::Result<FlangeEdge
         return Err(format!("edges[{i}]: unknown key `{k}` (an edge takes point, angle, height and segments)"));
     }
     let point = o.get("point").and_then(vec3).ok_or_else(|| format!("edges[{i}]: `point` must be [x, y, z]"))?;
-    let own = |k: &str| -> std::result::Result<Option<solidcraft_doc::Expr>, String> {
+    let own = |k: &str| -> std::result::Result<Option<mstudio_doc::Expr>, String> {
         if o.get(k).is_none_or(Value::is_null) {
             return Ok(None);
         }
@@ -537,7 +537,7 @@ pub(crate) fn flange_segments(i: usize, v: &Value) -> std::result::Result<Vec<Fl
             Some(v) => Some(v.as_bool().ok_or_else(|| format!("edges[{i}].segments[{j}].flip must be true or false"))?),
             None => None,
         };
-        let own = |k: &str| -> std::result::Result<Option<solidcraft_doc::Expr>, String> {
+        let own = |k: &str| -> std::result::Result<Option<mstudio_doc::Expr>, String> {
             if o.get(k).is_none_or(Value::is_null) {
                 return Ok(None);
             }
@@ -725,7 +725,7 @@ fn flange(s: &mut Session, p: &Value) -> Result<Value> {
             let corner_relief_shape = match p.get("corner_relief_shape").filter(|v| !v.is_null()) {
                 Some(v) => Some(
                     v.as_str()
-                        .and_then(solidcraft_doc::sheet::ReliefShape::parse)
+                        .and_then(mstudio_doc::sheet::ReliefShape::parse)
                         .map(|shape| shape.name().to_string())
                         .ok_or_else(|| bad(cmd, "`corner_relief_shape` must be notch, round, rectangular or tear"))?,
                 ),
@@ -735,7 +735,7 @@ fn flange(s: &mut Session, p: &Value) -> Result<Value> {
             let bend_relief_shape = match p.get("bend_relief_shape").filter(|v| !v.is_null()) {
                 Some(v) => Some(
                     v.as_str()
-                        .and_then(solidcraft_doc::sheet::BendReliefShape::parse)
+                        .and_then(mstudio_doc::sheet::BendReliefShape::parse)
                         .map(|shape| shape.name().to_string())
                         .ok_or_else(|| bad(cmd, "`bend_relief_shape` must be rectangular, obround or tear"))?,
                 ),
@@ -878,7 +878,7 @@ fn flange(s: &mut Session, p: &Value) -> Result<Value> {
     }
 }
 
-pub(super) fn flange_corners(s: &Session, p: &Value, cmd: &str) -> Result<Vec<solidcraft_doc::CornerJoinParams>> {
+pub(super) fn flange_corners(s: &Session, p: &Value, cmd: &str) -> Result<Vec<mstudio_doc::CornerJoinParams>> {
     let Some(value) = p.get("corners").filter(|value| !value.is_null()) else {
         return Ok(Vec::new());
     };
@@ -901,7 +901,7 @@ fn corner_join(s: &mut Session, p: &Value) -> Result<Value> {
     add_feature(s, p, FeatureKind::SheetCornerJoin { body: str_(p, "body").map(|name| BodyName(name.to_string())), corner })
 }
 
-fn read_corner_join(s: &Session, p: &Value, cmd: &str) -> Result<solidcraft_doc::CornerJoinParams> {
+fn read_corner_join(s: &Session, p: &Value, cmd: &str) -> Result<mstudio_doc::CornerJoinParams> {
     let source = |key| {
         let text = str_(p, key).ok_or_else(|| bad(cmd, format!("{key}: a central sheet edge name is required")))?;
         SheetEdgeName::parse(text).map_err(|error| bad(cmd, format!("{key}: {error}")))
@@ -926,7 +926,7 @@ fn read_corner_join(s: &Session, p: &Value, cmd: &str) -> Result<solidcraft_doc:
     } else {
         None
     };
-    Ok(solidcraft_doc::CornerJoinParams { covering, covered, kind, overlap, gap })
+    Ok(mstudio_doc::CornerJoinParams { covering, covered, kind, overlap, gap })
 }
 
 /// The three kinds of flange.
@@ -1078,7 +1078,7 @@ fn hardware(s: &mut Session, p: &Value) -> Result<Value> {
         (false, None) => None,
         (true, Some(e)) => {
             // A bare number is in the design's unit, as `add_feature` will write it: check what it stores.
-            let e: solidcraft_doc::Expr = s.doc.with_design_unit(e.as_str(), Kind::Length).into();
+            let e: mstudio_doc::Expr = s.doc.with_design_unit(e.as_str(), Kind::Length).into();
             check_expr(s, &e, Kind::Length, cmd, "length")?;
             let mm = s.doc.eval(&e, Kind::Length).map_err(|err| bad(cmd, format!("length: {err}")))?;
             if !(mm.is_finite() && mm > 0.0 && mm <= LONGEST_HARDWARE) {
@@ -1091,7 +1091,7 @@ fn hardware(s: &mut Session, p: &Value) -> Result<Value> {
     let diameter = match expr(p, "diameter") {
         None => format!("{} mm", size.hole),
         Some(e) => {
-            let e: solidcraft_doc::Expr = s.doc.with_design_unit(e.as_str(), Kind::Length).into();
+            let e: mstudio_doc::Expr = s.doc.with_design_unit(e.as_str(), Kind::Length).into();
             check_expr(s, &e, Kind::Length, cmd, "diameter")?;
             let mm = s.doc.eval(&e, Kind::Length).map_err(|err| bad(cmd, format!("diameter: {err}")))?;
             let (low, high) = (size.hole, size.hole + HOLE_TOLERANCE);
@@ -1110,7 +1110,7 @@ fn hardware(s: &mut Session, p: &Value) -> Result<Value> {
         q.remove(key);
     }
     q.insert("diameter".into(), json!(diameter));
-    let hardware = solidcraft_doc::Hardware { kind, thread: size.thread.to_string(), length: length.clone(), part: size.part() };
+    let hardware = mstudio_doc::Hardware { kind, thread: size.thread.to_string(), length: length.clone(), part: size.part() };
     let mut reply = super::features::hole_with(s, &Value::Object(q), cmd, Some(hardware))?;
     // The hole must lie in a sheet metal part, in a sheet thick enough for the hardware. A
     // refusal here undoes the feature; a design that is rebuilt thinner later only warns.
@@ -1248,11 +1248,11 @@ fn fold(s: &mut Session, p: &Value) -> Result<Value> {
 }
 
 /// A fold's or a jog's `stays`: left or right of its line as drawn.
-fn stays_param(p: &Value, cmd: &str) -> Result<Option<solidcraft_doc::FoldSide>> {
+fn stays_param(p: &Value, cmd: &str) -> Result<Option<mstudio_doc::FoldSide>> {
     Ok(match str_(p, "stays") {
         Some(t) => match fold_stays(t).as_deref() {
-            Some("left") => Some(solidcraft_doc::FoldSide::Left),
-            Some(_) => Some(solidcraft_doc::FoldSide::Right),
+            Some("left") => Some(mstudio_doc::FoldSide::Left),
+            Some(_) => Some(mstudio_doc::FoldSide::Right),
             None => return Err(bad(cmd, "`stays` must be left or right")),
         },
         None => None,
@@ -1305,8 +1305,8 @@ fn bead(s: &mut Session, p: &Value) -> Result<Value> {
     let cmd = "sheet.bead";
     let sketch = feature_sketch(s, p, cmd)?;
     let curves = string_list(cmd, p, "curves")?;
-    if curves.is_empty() || curves.len() > solidcraft_doc::MAX_BEADS {
-        return Err(bad(cmd, format!("`curves` must list the beads' centrelines (1…{})", solidcraft_doc::MAX_BEADS)));
+    if curves.is_empty() || curves.len() > mstudio_doc::MAX_BEADS {
+        return Err(bad(cmd, format!("`curves` must list the beads' centrelines (1…{})", mstudio_doc::MAX_BEADS)));
     }
     let shape = str_(p, "shape").map(str::to_string);
     if !matches!(shape.as_deref(), None | Some("trapezoid")) {
@@ -1574,10 +1574,10 @@ fn recognize(s: &mut Session, p: &Value) -> Result<Value> {
 
 /// Body `body` measured as sheet metal, as Recognize reads it (see `measure_sheet_body`): the
 /// side of the face at `face`, or its larger side, less the faces at `skip`.
-fn measure(s: &Session, cmd: &str, body: &str, face: Option<Vec3>, skip: &[Vec3]) -> Result<solidcraft_doc::SheetMeasure> {
+fn measure(s: &Session, cmd: &str, body: &str, face: Option<Vec3>, skip: &[Vec3]) -> Result<mstudio_doc::SheetMeasure> {
     let state = s.model.state();
     let mb = state.body(body).ok_or_else(|| bad(cmd, format!("no body `{body}`")))?;
-    solidcraft_doc::measure_sheet_body(mb, face, skip, &solidcraft_doc::IDENTITY).map_err(|e| bad(cmd, e.to_string()))
+    mstudio_doc::measure_sheet_body(mb, face, skip, &mstudio_doc::IDENTITY).map_err(|e| bad(cmd, e.to_string()))
 }
 
 /// The rule `name` made from body `body` for Recognize (#6748), added to the design's rules: the
@@ -1689,7 +1689,7 @@ fn rules(s: &mut Session, p: &Value) -> Result<Value> {
         rule.unfold_value.clear();
     }
     if let Some(shape) = p.get("corner_relief_shape").filter(|v| !v.is_null()) {
-        let shape = shape.as_str().and_then(solidcraft_doc::sheet::ReliefShape::parse);
+        let shape = shape.as_str().and_then(mstudio_doc::sheet::ReliefShape::parse);
         rule.corner_relief_shape = shape.ok_or_else(|| bad(cmd, "`corner_relief_shape` must be notch, round, rectangular or tear"))?.name().into();
     }
     if let Some(shape) = p.get("bend_relief_shape").filter(|v| !v.is_null()) {
@@ -1737,7 +1737,7 @@ fn library_k_and_radius(
     cmd: &str,
     p: &Value,
     entry: &library::PackRule,
-    vals: &std::collections::BTreeMap<String, solidcraft_doc::expr::Value>,
+    vals: &std::collections::BTreeMap<String, mstudio_doc::expr::Value>,
     rule: &mut SheetRule,
     notes: &mut Vec<String>,
 ) -> Result<()> {
@@ -1874,17 +1874,17 @@ fn no_sheet_body(cmd: &str) -> EngineError {
 
 /// The sheet (#6748) whose flat a command reads: the named body's, or with none named, the last
 /// sheet metal body. A named body that is no sheet is refused, and so is a design with none.
-fn surfaces_of(s: &Session, p: &Value, cmd: &str) -> Result<solidcraft_doc::SurfaceSheet> {
+fn surfaces_of(s: &Session, p: &Value, cmd: &str) -> Result<mstudio_doc::SurfaceSheet> {
     surfaces_named(s, str_(p, "body"), cmd)
 }
 
 /// The sheet metal body `body`, else the last one.
-fn surfaces_named(s: &Session, body: Option<&str>, cmd: &str) -> Result<solidcraft_doc::SurfaceSheet> {
+fn surfaces_named(s: &Session, body: Option<&str>, cmd: &str) -> Result<mstudio_doc::SurfaceSheet> {
     sheet_named(&s.model.state(), body, cmd).cloned()
 }
 
 /// [`surfaces_named`]'s sheet in `st`, read where it is.
-fn sheet_named<'a>(st: &'a solidcraft_doc::ModelState, body: Option<&str>, cmd: &str) -> Result<&'a solidcraft_doc::SurfaceSheet> {
+fn sheet_named<'a>(st: &'a mstudio_doc::ModelState, body: Option<&str>, cmd: &str) -> Result<&'a mstudio_doc::SurfaceSheet> {
     match body {
         Some(b) => st.surface_sheets.iter().find(|x| x.body == b).ok_or_else(|| bad(cmd, format!("`{b}` is not a sheet metal body"))),
         None => st.surface_sheets.last().ok_or_else(|| no_sheet_body(cmd)),
@@ -1892,7 +1892,7 @@ fn sheet_named<'a>(st: &'a solidcraft_doc::ModelState, body: Option<&str>, cmd: 
 }
 
 /// A pocket of a flat as `sheet.flat_pattern` reports it, on a sheet `t` thick.
-fn pocket_json(p: &solidcraft_doc::sheet::SheetPocket, t: f64, summary: bool) -> Result<Value> {
+fn pocket_json(p: &mstudio_doc::sheet::SheetPocket, t: f64, summary: bool) -> Result<Value> {
     let pt = |v: &Vec2| json!([v.x, v.y]);
     let side = if p.z0 == 0.0 {
         "bottom"
@@ -1916,7 +1916,7 @@ fn pocket_json(p: &solidcraft_doc::sheet::SheetPocket, t: f64, summary: bool) ->
 
 /// A converted body's flat as `sheet.flat_pattern` reports a sheet's, with how many of its panels are rolls
 /// and the largest stretch any panel's flat leaves.
-fn surface_flat_json(sk: &solidcraft_doc::SurfaceSheet) -> Result<Value> {
+fn surface_flat_json(sk: &mstudio_doc::SurfaceSheet) -> Result<Value> {
     surface_flat_json_with_summary(sk, false)
 }
 
@@ -1932,7 +1932,7 @@ pub(crate) fn flats_worked_out() -> u64 {
     FLATS_WORKED_OUT.with(std::cell::Cell::get)
 }
 
-fn surface_flat_json_with_summary(sk: &solidcraft_doc::SurfaceSheet, summary: bool) -> Result<Value> {
+fn surface_flat_json_with_summary(sk: &mstudio_doc::SurfaceSheet, summary: bool) -> Result<Value> {
     #[cfg(test)]
     FLATS_WORKED_OUT.with(|n| n.set(n.get() + 1));
     let sk = &sk.shown();
@@ -1942,13 +1942,13 @@ fn surface_flat_json_with_summary(sk: &solidcraft_doc::SurfaceSheet, summary: bo
     let hole_shapes: Vec<FlatShape> = sk.regions.iter().flat_map(|r| &r.holes).map(loop_shape).collect();
     let bend_infos = sk.bend_infos();
     let bend_lines: Vec<[Vec2; 2]> = bend_infos.iter().map(|b| [b.start, b.end]).collect();
-    let (blank_size_mm, blank_angle_deg, blank_axes) = match solidcraft_doc::develop::blank_bounds(&sk.regions, &bend_lines) {
+    let (blank_size_mm, blank_angle_deg, blank_axes) = match mstudio_doc::develop::blank_bounds(&sk.regions, &bend_lines) {
         Some(b) => (
             [b.length, b.width],
             b.angle_deg,
             match b.axes {
-                solidcraft_doc::develop::BlankAxes::Bends => "bends",
-                solidcraft_doc::develop::BlankAxes::MinArea => "min_area",
+                mstudio_doc::develop::BlankAxes::Bends => "bends",
+                mstudio_doc::develop::BlankAxes::MinArea => "min_area",
             },
         ),
         None => ([size.x.max(size.y), size.x.min(size.y)], 0.0, "min_area"),
@@ -2063,8 +2063,8 @@ fn loop_circle(lp: &cad_values::Loop2) -> Option<(Vec2, f64)> {
 
 /// Admit every original piece, style and input budget before this caller's legacy merge.
 /// The selected CIRCLE still passes the shared converter's final representation checks.
-fn flat_loop_shapes(lp: &cad_values::Loop2, style: solidcraft_io::DxfPathStyle) -> solidcraft_io::Result<Vec<solidcraft_io::DxfShape>> {
-    use solidcraft_io::{DxfPath, IoError, admit_path, path_shapes};
+fn flat_loop_shapes(lp: &cad_values::Loop2, style: mstudio_io::DxfPathStyle) -> mstudio_io::Result<Vec<mstudio_io::DxfShape>> {
+    use mstudio_io::{DxfPath, IoError, admit_path, path_shapes};
     admit_path(DxfPath::Closed(lp), style)?;
     if let Some((c, r)) = loop_circle(lp) {
         let circle = cad_values::Loop2::circle(c, r);
@@ -2105,9 +2105,9 @@ fn summary_outline_shape(lp: &cad_values::Loop2) -> Result<FlatShape> {
         return Ok(loop_shape(lp));
     }
     // proved when the work runs certified (Certify Geometry), sampled when it runs fast
-    let certify = solidcraft_kernel::rigor::rigor() == solidcraft_kernel::rigor::Rigor::Certified;
+    let certify = mstudio_kernel::rigor::rigor() == mstudio_kernel::rigor::Rigor::Certified;
     let fitted = lp
-        .fit_arcs_within(solidcraft_kernel::PLANAR_FIT_TOL, certify)
+        .fit_arcs_within(mstudio_kernel::PLANAR_FIT_TOL, certify)
         .filter(|p| !p.segs.is_empty() && p.is_line_arc())
         .ok_or_else(|| bad("sheet.flat_pattern", "outline could not be fitted to lines and arcs within tolerance"))?;
     Ok(loop_shape(&fitted))
@@ -2152,7 +2152,7 @@ pub(crate) fn flat_hardware(s: &Session, body: Option<&str>, cmd: &str) -> Resul
 /// Runs `f` at the rigor of `s`'s design ("Certify geometry", as the application follows it): the
 /// flat outline's and the DXF's arc fits are proved when it is on and sampled when it is off.
 fn at_design_rigor<R>(s: &Session, f: impl FnOnce() -> R) -> R {
-    solidcraft_kernel::with_rigor(solidcraft_kernel::rigor::for_design(s.doc.certify_geometry), f)
+    mstudio_kernel::with_rigor(mstudio_kernel::rigor::for_design(s.doc.certify_geometry), f)
 }
 
 /// How the flat DXF writes the curves that are neither lines nor circular arcs.
@@ -2228,11 +2228,11 @@ pub struct DxfOptions {
 /// 6 magenta, 7 white or black, 8 grey) and, for the bend lines, a dashed line. The pocket layers
 /// and PERFORATION are green.
 fn dxf_layer(
-    file: &mut solidcraft_io::DxfFile<solidcraft_io::DxfShape>,
+    file: &mut mstudio_io::DxfFile<mstudio_io::DxfShape>,
     name: &str,
     one_layer: bool,
-) -> solidcraft_io::Result<solidcraft_io::DxfLayerId> {
-    use solidcraft_io::DxfLinetype;
+) -> mstudio_io::Result<mstudio_io::DxfLayerId> {
+    use mstudio_io::DxfLinetype;
     if one_layer {
         return Ok(file.default_layer());
     }
@@ -2254,7 +2254,7 @@ fn dxf_layer(
 /// The note beside a bend line, `B1 UP 90° R2.5` (number, direction, angle as `display` reads
 /// it, inner radius): as high as `height`, centred half a height beside the middle of the line,
 /// parallel to it and readable from below or from the right. The radius is in the drawing's units.
-fn bend_note(b: &solidcraft_doc::sheet::BendInfo, height: f64, display: sheet::AngleDisplay, units: DxfUnits) -> solidcraft_io::DxfShape {
+fn bend_note(b: &mstudio_doc::sheet::BendInfo, height: f64, display: sheet::AngleDisplay, units: DxfUnits) -> mstudio_io::DxfShape {
     let along = (b.end - b.start).normalized().unwrap_or(Vec2::X);
     let mut angle = along.angle().to_degrees();
     if angle > 90.0 + 1e-9 {
@@ -2267,7 +2267,7 @@ fn bend_note(b: &solidcraft_doc::sheet::BendInfo, height: f64, display: sheet::A
         DxfUnits::Millimetres => 3,
         DxfUnits::Inches => 4,
     };
-    solidcraft_io::DxfShape::Text {
+    mstudio_io::DxfShape::Text {
         at: (b.start + b.end) * 0.5 + beside * (height * 0.5),
         height,
         angle_deg: angle,
@@ -2276,7 +2276,7 @@ fn bend_note(b: &solidcraft_doc::sheet::BendInfo, height: f64, display: sheet::A
 }
 
 /// The note beside a hardware hole: its thread, kind and a stud's or standoff's length, `M4 stud 10 mm`.
-fn hardware_note(h: &solidcraft_doc::sheet::SheetHardware) -> String {
+fn hardware_note(h: &mstudio_doc::sheet::SheetHardware) -> String {
     let kind = h.kind.name().replace('_', " ");
     match h.length {
         Some(length) => format!("{} {kind} {} mm", h.thread, compact(length, 3)),
@@ -2292,16 +2292,16 @@ fn hardware_note(h: &solidcraft_doc::sheet::SheetHardware) -> String {
 /// outline, so a program that follows the file's order cuts inside-out. Free-form curves as
 /// `o.curves` says. A DXF profile writes it its own way: its layer, colour and linetype for each
 /// role, and the roles it turns off left out.
-fn surface_dxf(s: &Session, sk: &solidcraft_doc::SurfaceSheet, o: &DxfOptions, profile: Option<&solidcraft_io::DxfExportProfile>) -> Result<String> {
+fn surface_dxf(s: &Session, sk: &mstudio_doc::SurfaceSheet, o: &DxfOptions, profile: Option<&mstudio_io::DxfExportProfile>) -> Result<String> {
     at_design_rigor(s, || surface_dxf_at(s, sk, o, profile))
 }
 
 /// [`surface_dxf`] at the thread's rigor.
 fn surface_dxf_at(
     s: &Session,
-    sk: &solidcraft_doc::SurfaceSheet,
+    sk: &mstudio_doc::SurfaceSheet,
     o: &DxfOptions,
-    profile: Option<&solidcraft_io::DxfExportProfile>,
+    profile: Option<&mstudio_io::DxfExportProfile>,
 ) -> Result<String> {
     let sk = &sk.shown();
     let rule = s.doc.sheet_rule(Some(&sk.rule));
@@ -2338,10 +2338,10 @@ fn surface_dxf_at(
 struct FlatDrawing {
     body: String,
     regions: Vec<cad_values::Region2>,
-    pockets: Vec<solidcraft_doc::sheet::SheetPocket>,
+    pockets: Vec<mstudio_doc::sheet::SheetPocket>,
     letters: sheet::Letters,
     perforation: Vec<(Vec2, f64)>,
-    bends: Vec<solidcraft_doc::sheet::BendInfo>,
+    bends: Vec<mstudio_doc::sheet::BendInfo>,
     rolls: Vec<(Vec2, Vec2)>,
     slits: Vec<(Vec2, Vec2)>,
     /// Each press-in hardware hole: its centre, radius and the note that names it (#17752).
@@ -2365,10 +2365,10 @@ struct FlatBead {
 }
 
 impl FlatDrawing {
-    fn dxf(&self, o: &DxfOptions, profile: Option<&solidcraft_io::DxfExportProfile>) -> Result<String> {
-        use solidcraft_io::{DxfFile, DxfPathStyle, DxfShape};
+    fn dxf(&self, o: &DxfOptions, profile: Option<&mstudio_io::DxfExportProfile>) -> Result<String> {
+        use mstudio_io::{DxfFile, DxfPathStyle, DxfShape};
         let (regions, pockets, letters) = (&self.regions, &self.pockets, &self.letters);
-        let pocket_layer = |p: &solidcraft_doc::sheet::SheetPocket| {
+        let pocket_layer = |p: &mstudio_doc::sheet::SheetPocket| {
             let side = if p.z0 == 0.0 {
                 "BOTTOM"
             } else if p.z1 == self.thickness {
@@ -2457,14 +2457,14 @@ impl FlatDrawing {
         // In the file's units: every length scaled before it is written; the notes' text and the
         // layers' names read in those units.
         let k = o.units.scale();
-        let push = |file: &mut DxfFile<DxfShape>, layer: solidcraft_io::DxfLayerId, shape: DxfShape| -> Result<()> {
+        let push = |file: &mut DxfFile<DxfShape>, layer: mstudio_io::DxfLayerId, shape: DxfShape| -> Result<()> {
             file.push(layer, shape.scaled(k), None)?;
             Ok(())
         };
         for (i, (_, h, layer)) in loops.into_iter().enumerate() {
             let style = match o.curves {
                 DxfCurves::Exact => DxfPathStyle::Exact,
-                DxfCurves::Arcs => DxfPathStyle::Arcs { tolerance_mm: solidcraft_kernel::PLANAR_FIT_TOL },
+                DxfCurves::Arcs => DxfPathStyle::Arcs { tolerance_mm: mstudio_kernel::PLANAR_FIT_TOL },
             };
             let shapes = flat_loop_shapes(h, style)
                 .map_err(|e| EngineError::Other(format!("flat-pattern body {:?}, layer {layer:?}, contour {}: {e}", self.body, i + 1)))?;
@@ -2504,7 +2504,7 @@ impl FlatDrawing {
         if let Some(height) = o.hardware_notes {
             for (c, r, text) in &self.hardware {
                 let layer = dxf_layer(&mut file, "HARDWARE", o.one_layer)?;
-                let at = solidcraft_kernel::affine::note_beside((*c, *r), height);
+                let at = mstudio_kernel::affine::note_beside((*c, *r), height);
                 push(&mut file, layer, DxfShape::Text { at, height, angle_deg: 0.0, text: text.clone() })?;
             }
         }
@@ -2543,8 +2543,8 @@ impl FlatDrawing {
         // The drawing is made on the standard layers either way; a profile restyles it as it is
         // written.
         Ok(match profile {
-            None => solidcraft_io::write_dxf_file(&file)?,
-            Some(profile) => solidcraft_io::write_dxf_file_as(&file, profile)?,
+            None => mstudio_io::write_dxf_file(&file)?,
+            Some(profile) => mstudio_io::write_dxf_file_as(&file, profile)?,
         })
     }
 }
@@ -2642,13 +2642,13 @@ fn dxf_options(p: &Value, cmd: &str) -> Result<DxfOptions> {
 /// A `sheet.export_dxf` call's `profile`: a profile file's path, or the profile itself as an
 /// object (`docs/formats/dxf-profiles.md`). A profile that cannot be read or used as it stands is
 /// refused, and so is one together with `layers: single`, which has no layers to style.
-fn dxf_profile(p: &Value, cmd: &str, options: &DxfOptions) -> Result<Option<solidcraft_io::DxfExportProfile>> {
-    use solidcraft_io::DxfExportProfile;
+fn dxf_profile(p: &Value, cmd: &str, options: &DxfOptions) -> Result<Option<mstudio_io::DxfExportProfile>> {
+    use mstudio_io::DxfExportProfile;
     let profile = match p.get("profile").filter(|v| !v.is_null()) {
         None => return Ok(None),
         Some(Value::String(path)) if !path.trim().is_empty() => {
             let bytes =
-                solidcraft_io::vfs::read(path, solidcraft_io::MAX_DXF_PROFILE_BYTES).map_err(|e| bad(cmd, format!("`profile` {path}: {e}")))?;
+                mstudio_io::vfs::read(path, mstudio_io::MAX_DXF_PROFILE_BYTES).map_err(|e| bad(cmd, format!("`profile` {path}: {e}")))?;
             DxfExportProfile::read(&bytes).map_err(|e| bad(cmd, format!("`profile` {path}: {e}")))?
         }
         Some(given @ Value::Object(_)) => DxfExportProfile::from_json(given).map_err(|e| bad(cmd, format!("`profile`: {e}")))?,
@@ -2714,7 +2714,7 @@ fn export_dxf(s: &mut Session, p: &Value) -> Result<Value> {
         let mut files = Vec::new();
         for (i, (body, text, bends)) in made.iter().enumerate() {
             if let Some(file) = paths.as_ref().and_then(|paths| paths.get(i)) {
-                solidcraft_io::vfs::write(file, text.as_bytes()).map_err(|e| EngineError::Other(format!("{file}: {e}")))?;
+                mstudio_io::vfs::write(file, text.as_bytes()).map_err(|e| EngineError::Other(format!("{file}: {e}")))?;
                 files.push(DxfFile { body: body.clone(), path: Some(file.clone()), dxf: None, bends: *bends });
             } else {
                 files.push(DxfFile { body: body.clone(), path: None, dxf: Some(text.clone()), bends: *bends });
@@ -2727,7 +2727,7 @@ fn export_dxf(s: &mut Session, p: &Value) -> Result<Value> {
     let text = surface_dxf(s, &sk, &options, profile.as_ref())?;
     let bends = sk.bends.len();
     let reply = if let Some(path) = path {
-        solidcraft_io::vfs::write(path, text.as_bytes()).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
+        mstudio_io::vfs::write(path, text.as_bytes()).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
         ExportDxfResult::Written { path: path.to_string(), bends, param_warnings: Vec::new() }
     } else {
         ExportDxfResult::Text { dxf: text, bends, param_warnings: Vec::new() }
@@ -2755,7 +2755,7 @@ fn export_bend_table(s: &mut Session, p: &Value) -> Result<Value> {
     } else {
         // Always quote text fields: body/rule names may include commas, quotes or newlines, or start
         // as a spreadsheet formula does.
-        let quote = solidcraft_doc::csv::quoted;
+        let quote = mstudio_doc::csv::quoted;
         let mut csv =
             "body,rule,thickness_mm,k_factor,bend,angle_deg,direction,radius_mm,allowance_mm,length_mm,start_x_mm,start_y_mm,end_x_mm,end_y_mm,included_angle_deg\r\n"
                 .to_string();
@@ -2782,7 +2782,7 @@ fn export_bend_table(s: &mut Session, p: &Value) -> Result<Value> {
         csv
     };
     let reply = if let Some(path) = str_(p, "path").filter(|x| !x.trim().is_empty()) {
-        solidcraft_io::vfs::write(path, text.as_bytes()).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
+        mstudio_io::vfs::write(path, text.as_bytes()).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
         BendTableResult::Written { path: path.to_string(), format, bends: bends.len(), param_warnings: Vec::new() }
     } else {
         BendTableResult::Text { format, text, bends: bends.len(), param_warnings: Vec::new() }

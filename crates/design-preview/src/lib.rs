@@ -1,6 +1,6 @@
 //! A saved design's picture and 3D display meshes, read for file browsers without the kernel.
 //!
-//! Finder icons and Quick Look (apps/solidcraft-quicklook) show a `.sc` design without opening it:
+//! Finder icons and Quick Look (apps/mstudio-quicklook) show a `.sc` design without opening it:
 //! they read the picture a desktop save keeps at `cache/thumbnail.png` ([`picture`]) and the
 //! display meshes a save may keep at `cache/preview.bin` ([`model`]). Nothing here evaluates or
 //! tessellates the model, and nothing depends on the kernel, so an extension that links this

@@ -6,9 +6,9 @@
 
 use cad_values::Vec3;
 use serde_json::{Value, json};
-use solidcraft_geom::mesh_distance::TriangleSet;
-use solidcraft_geom::prelude::*;
-use solidcraft_geom::{Mesh, UnitVec3};
+use mstudio_geom::mesh_distance::TriangleSet;
+use mstudio_geom::prelude::*;
+use mstudio_geom::{Mesh, UnitVec3};
 
 use super::measure_shape::{Shape, Slot, add_round, centre};
 use crate::params::bad;
@@ -102,7 +102,7 @@ fn fit_circle(pts: &[Vec3], tol: f64) -> Option<(Vec3, UnitVec3, f64)> {
 /// The round shape of mesh edge `index` of body `b`: from the kernel's exact curve when it
 /// is the same edge (its ends on the polyline), else fitted to the polyline's points; and
 /// whether it is the exact one.
-fn edge_round(b: &solidcraft_doc::ModelBody, m: &Mesh, index: usize, whole: bool) -> Option<(Shape, bool)> {
+fn edge_round(b: &mstudio_doc::ModelBody, m: &Mesh, index: usize, whole: bool) -> Option<(Shape, bool)> {
     edge_round_within(b, m, index, whole, edge_tolerance(m))
 }
 
@@ -113,9 +113,9 @@ fn edge_tolerance(m: &Mesh) -> f64 {
 
 /// [`edge_round`] with the mesh's tolerance already worked out: finding it reads every vertex of
 /// the mesh, which a caller going through many edges should do once.
-fn edge_round_within(b: &solidcraft_doc::ModelBody, m: &Mesh, index: usize, whole: bool, tol: f64) -> Option<(Shape, bool)> {
+fn edge_round_within(b: &mstudio_doc::ModelBody, m: &Mesh, index: usize, whole: bool, tol: f64) -> Option<(Shape, bool)> {
     let pts = m.edges.get(index)?;
-    let exact = solidcraft_kernel::edge_circle(&b.body, index).filter(|c| {
+    let exact = mstudio_kernel::edge_circle(&b.body, index).filter(|c| {
         let ends = [pts.first(), pts.last()].into_iter().flatten().all(|p| p.dist(c.start).min(p.dist(c.end)) <= tol * 10.0);
         let on = pts.iter().all(|p| (p.dist(c.center) - c.radius).abs() <= tol * 10.0);
         ends && on
@@ -161,10 +161,10 @@ fn arc_points(center: Vec3, axis: UnitVec3, start: Vec3, angle: f64) -> Vec<Vec3
 /// sketch, else the last sketch with that id.
 pub(super) fn sketch_of<'a>(
     s: &Session,
-    st: &'a solidcraft_doc::ModelState,
+    st: &'a mstudio_doc::ModelState,
     sketch: Option<u64>,
-    has: impl Fn(&solidcraft_sketch::Sketch) -> bool,
-) -> Option<&'a solidcraft_doc::SolvedSketch> {
+    has: impl Fn(&mstudio_sketch::Sketch) -> bool,
+) -> Option<&'a mstudio_doc::SolvedSketch> {
     if let Some(id) = sketch {
         return st.sketch(id);
     }
@@ -174,8 +174,8 @@ pub(super) fn sketch_of<'a>(
     st.sketches.iter().rev().map(|ss| &**ss).find(|ss| has(&ss.sketch))
 }
 
-fn sketch_curve(ss: &solidcraft_doc::SolvedSketch, id: &str) -> Option<Item> {
-    use solidcraft_sketch::CurveKind;
+fn sketch_curve(ss: &mstudio_doc::SolvedSketch, id: &str) -> Option<Item> {
+    use mstudio_sketch::CurveKind;
     let sk = &ss.sketch;
     let Some(index) = sk.curve_index(id) else { return sketch_wire(sk, id) };
     let c = sk.curves.get(index)?;
@@ -223,7 +223,7 @@ fn sketch_curve(ss: &solidcraft_doc::SolvedSketch, id: &str) -> Option<Item> {
 /// A curve drawn in a 3D sketch, or a linked 3D curve (a wire, #14051), whose points are in world
 /// coordinates: a line measures as a line, an exact arc as its circle, and any other curve along
 /// its points. A single point is not a curve.
-fn sketch_wire(sk: &solidcraft_sketch::Sketch, id: &str) -> Option<Item> {
+fn sketch_wire(sk: &mstudio_sketch::Sketch, id: &str) -> Option<Item> {
     let w = sk.wires.get(sk.wire_index(id)?)?;
     let mut json = json!({"type": "sketch_curve", "id": id});
     if let Some(arc) = w.arc {
@@ -267,7 +267,7 @@ fn sketch_wire(sk: &solidcraft_sketch::Sketch, id: &str) -> Option<Item> {
 
 /// A profile (closed region of a sketch): its area, and when it is a circle or a slot, its
 /// sizes.
-fn profile(ss: &solidcraft_doc::SolvedSketch, index: usize) -> Option<Item> {
+fn profile(ss: &mstudio_doc::SolvedSketch, index: usize) -> Option<Item> {
     use cad_values::{Seg2, Vec2};
     let pr = ss.profiles.get(index)?;
     let outline: Vec<Vec3> = pr.region.outer.polyline(1e-3).iter().map(|p| ss.plane.to_world(*p)).collect();
@@ -318,7 +318,7 @@ fn profile(ss: &solidcraft_doc::SolvedSketch, index: usize) -> Option<Item> {
 }
 
 /// A slot this cylindrical face is one end of, from the body's other faces.
-fn face_slot(b: &solidcraft_doc::ModelBody, m: &Mesh, shape: &Shape, pts: &[Vec3]) -> Option<Slot> {
+fn face_slot(b: &mstudio_doc::ModelBody, m: &Mesh, shape: &Shape, pts: &[Vec3]) -> Option<Slot> {
     let faces = m.tri_face.iter().map(|f| *f as usize + 1).max().unwrap_or(0);
     if faces > 4000 {
         return None;
@@ -329,13 +329,13 @@ fn face_slot(b: &solidcraft_doc::ModelBody, m: &Mesh, shape: &Shape, pts: &[Vec3
             v.extend(tri);
         }
     }
-    let surfaces: Vec<(solidcraft_kernel::FaceSurface, Vec<Vec3>)> =
-        verts.into_iter().enumerate().filter_map(|(i, v)| Some((solidcraft_kernel::face_surface(&b.body, i)?, v))).collect();
+    let surfaces: Vec<(mstudio_kernel::FaceSurface, Vec<Vec3>)> =
+        verts.into_iter().enumerate().filter_map(|(i, v)| Some((mstudio_kernel::face_surface(&b.body, i)?, v))).collect();
     super::measure_shape::slot_from_faces(shape, pts, &surfaces)
 }
 
 /// `sel` in the placed model `st`.
-fn describe(s: &Session, st: &solidcraft_doc::ModelState, sel: &Sel) -> Option<Item> {
+fn describe(s: &Session, st: &mstudio_doc::ModelState, sel: &Sel) -> Option<Item> {
     match sel {
         Sel::Plane { name, feature } => {
             let (point, normal) = plane_named(s, name, *feature)?;
@@ -441,12 +441,12 @@ fn describe(s: &Session, st: &solidcraft_doc::ModelState, sel: &Sel) -> Option<I
                 }
             }
             let verts: Vec<Vec3> = tris.iter().flat_map(|t| t.iter().copied()).collect();
-            let surface = solidcraft_kernel::face_surface(&b.body, *index);
+            let surface = mstudio_kernel::face_surface(&b.body, *index);
             let shape = match surface {
-                Some(solidcraft_kernel::FaceSurface::Cylinder { origin, axis, radius }) => {
+                Some(mstudio_kernel::FaceSurface::Cylinder { origin, axis, radius }) => {
                     super::measure_shape::cylinder(origin, axis, radius, &verts).unwrap_or(Shape::Other)
                 }
-                Some(solidcraft_kernel::FaceSurface::Plane { normal, point }) if planar.is_some() => Shape::Plane { point, normal },
+                Some(mstudio_kernel::FaceSurface::Plane { normal, point }) if planar.is_some() => Shape::Plane { point, normal },
                 None => match (planar, verts.first()) {
                     (Some(normal), Some(point)) => Shape::Plane { point: *point, normal },
                     _ => Shape::Other,
@@ -533,7 +533,7 @@ pub(crate) fn shape_of(s: &Session, sel: &Sel) -> Option<(Shape, Vec<Vec3>, Vec<
 /// `inspect.measure` gives it (length, area, volume, radius…), its direction where it has one
 /// (a planar face's normal, a straight edge's direction) and, for an edge, whether it is a line,
 /// a circle, an arc or another curve.
-pub(super) fn resolve(s: &Session, st: &solidcraft_doc::ModelState, sel: &Sel) -> Option<(Value, Option<Vec3>)> {
+pub(super) fn resolve(s: &Session, st: &mstudio_doc::ModelState, sel: &Sel) -> Option<(Value, Option<Vec3>)> {
     let item = describe(s, st, sel)?;
     let mut json = item.json;
     if matches!(sel, Sel::Edge { .. }) {
@@ -648,8 +648,8 @@ fn closest(a: &Item, b: &Item) -> Option<(Vec3, Vec3)> {
 /// vertices against one another, bounded sketch lines against trimmed body faces, and two whole
 /// bodies against each other. Returns `None` for unsupported pairs and mesh bodies, whose
 /// triangles are their geometry.
-fn exact_closest(st: &solidcraft_doc::ModelState, a: &Item, b: &Item) -> std::result::Result<Option<solidcraft_kernel::BodyDistance>, String> {
-    use solidcraft_kernel::{BodyDistance, Members, edges_closest, faces_closest, point_closest, segment_closest};
+fn exact_closest(st: &mstudio_doc::ModelState, a: &Item, b: &Item) -> std::result::Result<Option<mstudio_kernel::BodyDistance>, String> {
+    use mstudio_kernel::{BodyDistance, Members, edges_closest, faces_closest, point_closest, segment_closest};
     let body = |name: &str| st.body(name).map(|b| &b.body).ok_or_else(|| format!("no body named '{name}'"));
     let swap = |d: Option<BodyDistance>| d.map(|d| BodyDistance { from: d.to, to: d.from, ..d });
     #[cfg(test)]
@@ -750,7 +750,7 @@ struct Pick {
 
 /// Resolves a face or edge pick to the [`Sel`] it means, merging the two kernel halves of one
 /// visible item (a split cylinder's patches, a circle's two arcs) into one measurement target.
-fn resolve_pick(st: &solidcraft_doc::ModelState, face: bool, value: &Value) -> std::result::Result<Sel, String> {
+fn resolve_pick(st: &mstudio_doc::ModelState, face: bool, value: &Value) -> std::result::Result<Sel, String> {
     let Pick { body, point, index } = serde_json::from_value(value.clone()).map_err(|e| e.to_string())?;
     let b = st.body(&body).ok_or_else(|| format!("no body named '{body}'"))?;
     let m = b.mesh();
@@ -763,13 +763,13 @@ fn resolve_pick(st: &solidcraft_doc::ModelState, face: bool, value: &Value) -> s
     if face {
         let index = match index {
             Some(i) => i,
-            None => solidcraft_doc::appearance::face_index_at(b, point).ok_or_else(|| format!("no face of '{body}' at the picked point"))?,
+            None => mstudio_doc::appearance::face_index_at(b, point).ok_or_else(|| format!("no face of '{body}' at the picked point"))?,
         };
         let index = m.surface_patch(index).first().copied().unwrap_or(index);
         return Ok(Sel::Face { body, index, point });
     }
     let resolved = edge_index(&m, index, point)
-        .filter(|&i| index.is_some() || m.edges.get(i).is_some_and(|e| polyline_dist(e, point) <= solidcraft_doc::appearance::pick_tolerance(b)))
+        .filter(|&i| index.is_some() || m.edges.get(i).is_some_and(|e| polyline_dist(e, point) <= mstudio_doc::appearance::pick_tolerance(b)))
         .or(index)
         .ok_or_else(|| format!("no edge of '{body}' at the picked point"))?;
     let index = m.circular_rim(resolved).first().copied().unwrap_or(resolved);
@@ -785,15 +785,15 @@ fn spacing(cmd: &str, items: &[Item]) -> Result<Spacing> {
         let Shape::Round { center, axis, .. } = item.shape else { return Err(bad(cmd, MEASURE_ITEM_COUNT)) };
         rounds.push((center.into(), Vec3::from(axis).into()));
     }
-    let k = solidcraft_feature_holes::ops::hole_spacing::spacing(&rounds).map_err(|e| {
+    let k = mstudio_feature_holes::ops::hole_spacing::spacing(&rounds).map_err(|e| {
         // The kernel's words, without the name of its routine.
         let words = e.to_string();
         bad(cmd, words.split_once(": ").map_or(words.as_str(), |(_, reason)| reason).to_owned())
     })?;
     let pattern = match k.pattern {
-        solidcraft_feature_holes::ops::hole_spacing::Pattern::Line => SpacingPattern::Line,
-        solidcraft_feature_holes::ops::hole_spacing::Pattern::Circle => SpacingPattern::Circle,
-        solidcraft_feature_holes::ops::hole_spacing::Pattern::None => SpacingPattern::None,
+        mstudio_feature_holes::ops::hole_spacing::Pattern::Line => SpacingPattern::Line,
+        mstudio_feature_holes::ops::hole_spacing::Pattern::Circle => SpacingPattern::Circle,
+        mstudio_feature_holes::ops::hole_spacing::Pattern::None => SpacingPattern::None,
     };
     Ok(Spacing {
         pattern,

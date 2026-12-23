@@ -24,8 +24,8 @@
 use super::{Anchor, Bend, Rigid2};
 use cad_values::Vec2;
 use cad_values::{Loop2, Seg2};
-use solidcraft_kernel::affine::loop_holds;
-use solidcraft_math::prelude::*;
+use mstudio_kernel::affine::loop_holds;
+use mstudio_math::prelude::*;
 
 /// A corner of a panel's outline this close (mm) to the line square to its anchor at the bend's
 /// end lies on that line.

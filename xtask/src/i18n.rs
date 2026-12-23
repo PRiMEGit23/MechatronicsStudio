@@ -54,14 +54,14 @@ impl Report {
 /// fails the check; only an explicit `--no-registry` skips it.
 pub fn run(root: &Path, args: &[&str]) -> Result<(), String> {
     let cli = match args.iter().position(|a| *a == "--cli") {
-        Some(i) => Some(args.get(i + 1).ok_or("--cli needs the path of a built solidcraft-cli")?.to_string()),
+        Some(i) => Some(args.get(i + 1).ok_or("--cli needs the path of a built mstudio-cli")?.to_string()),
         None => None,
     };
     if args.contains(&"--no-registry") {
         if cli.is_some() || args.contains(&"--add-missing") {
             return Err("--no-registry cannot be combined with --cli or --add-missing".into());
         }
-        println!("i18n: catalog coverage only; command labels are checked where solidcraft-cli is built (--cli)");
+        println!("i18n: catalog coverage only; command labels are checked where mstudio-cli is built (--cli)");
         return run_with_registry(root, args, || Ok(Vec::new()));
     }
     run_with_registry(root, args, || registry(cli.as_deref()))
@@ -213,13 +213,13 @@ fn registry(cli: Option<&str>) -> Result<Vec<Value>, String> {
         }
         None => {
             let mut c = crate::cargo();
-            c.args(["run", "-q", "--profile", "ci", "-p", "solidcraft-cli", "--", "commands"]);
+            c.args(["run", "-q", "--profile", "ci", "-p", "mstudio-cli", "--", "commands"]);
             c
         }
     };
-    let out = command.output().map_err(|e| format!("solidcraft-cli: {e}"))?;
+    let out = command.output().map_err(|e| format!("mstudio-cli: {e}"))?;
     if !out.status.success() {
-        return Err(format!("solidcraft-cli commands failed:\n{}", String::from_utf8_lossy(&out.stderr)));
+        return Err(format!("mstudio-cli commands failed:\n{}", String::from_utf8_lossy(&out.stderr)));
     }
     serde_json::from_slice(&out.stdout).map_err(|e| format!("commands JSON: {e}"))
 }
@@ -296,8 +296,8 @@ mod tests {
         let english = root.join(DIR).join("en.json");
         let before = std::fs::read(&english).unwrap();
         let errors = [
-            format!("solidcraft-cli: {}", std::io::Error::from(std::io::ErrorKind::NotFound)),
-            "solidcraft-cli commands failed:\ncompiler failed".to_owned(),
+            format!("mstudio-cli: {}", std::io::Error::from(std::io::ErrorKind::NotFound)),
+            "mstudio-cli commands failed:\ncompiler failed".to_owned(),
             format!("commands JSON: {}", serde_json::from_slice::<Vec<Value>>(b"not JSON").unwrap_err()),
         ];
         for mode in [None, Some("--check"), Some("--add-missing")] {
@@ -377,7 +377,7 @@ mod tests {
     #[test]
     fn an_unreadable_cli_fails_the_check() {
         let root = catalog_root();
-        let error = run(&root, &["--check", "--cli", "/nonexistent/solidcraft-cli"]).unwrap_err();
-        assert!(error.starts_with("solidcraft-cli:"), "{error}");
+        let error = run(&root, &["--check", "--cli", "/nonexistent/mstudio-cli"]).unwrap_err();
+        assert!(error.starts_with("mstudio-cli:"), "{error}");
     }
 }

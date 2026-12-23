@@ -10,8 +10,8 @@
 //! [`Constraint::text`]: crate::Constraint::text
 
 use cad_values::{Seg2, Vec2};
-use solidcraft_geom::prelude::*;
-use solidcraft_geom::{Aabb2, ArcMap};
+use mstudio_geom::prelude::*;
+use mstudio_geom::{Aabb2, ArcMap};
 
 use crate::model::{ConstraintKind, CurveKind, MAX_COORD, Sketch, TwoCircles};
 use crate::union_find::{find, union};

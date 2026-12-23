@@ -10,7 +10,7 @@ use crate::{
     union_find::{find, union},
 };
 use cad_values::Vec2;
-use solidcraft_geom::prelude::*;
+use mstudio_geom::prelude::*;
 
 const MAX_VARIABLES: usize = 400;
 const MAX_STEPS: usize = 96;

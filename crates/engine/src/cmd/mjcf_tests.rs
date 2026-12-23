@@ -5,14 +5,14 @@
 use std::collections::BTreeMap;
 
 use serde_json::Value;
-use solidcraft_derive::json;
-use solidcraft_io::MjcfPackage;
+use mstudio_derive::json;
+use mstudio_io::MjcfPackage;
 
 use super::urdf_tests::{M4, fan, hinge, joint, link, m4_apply, m4_mul, m4_rot, m4_shift, occ, run, temp, tool_frame, two_cubes};
 use crate::Session;
 
 fn package(s: &Session) -> MjcfPackage {
-    match solidcraft_io::mjcf(&s.doc, &s.doc.painted(&s.model.state()), "t") {
+    match mstudio_io::mjcf(&s.doc, &s.doc.painted(&s.model.state()), "t") {
         Ok(p) => p,
         Err(e) => panic!("{e}"),
     }

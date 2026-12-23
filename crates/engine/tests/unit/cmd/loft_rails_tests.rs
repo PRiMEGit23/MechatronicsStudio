@@ -7,8 +7,8 @@
 use std::f64::consts::PI;
 
 use serde_json::Value;
-use solidcraft_derive::json;
-use solidcraft_geom::Vec3Geom;
+use mstudio_derive::json;
+use mstudio_geom::Vec3Geom;
 
 use crate::Session;
 
@@ -57,8 +57,8 @@ fn setup() -> Session {
     s
 }
 
-fn measure(s: &Session, body: &str) -> solidcraft_kernel::BodyMeasure {
-    solidcraft_kernel::measure(&s.world_state().unwrap().body(body).unwrap().body).unwrap()
+fn measure(s: &Session, body: &str) -> mstudio_kernel::BodyMeasure {
+    mstudio_kernel::measure(&s.world_state().unwrap().body(body).unwrap().body).unwrap()
 }
 
 fn loft(s: &mut Session, body: &str, extra: Value) -> Result<Value, String> {
@@ -96,7 +96,7 @@ fn a_rail_turns_a_loft_into_its_solid_of_revolution_and_stretching_is_an_edit() 
     assert!((m.bbox.max.x - 15.0).abs() < 1e-2, "{:?}", m.bbox);
     assert_eq!(face_names(&mut s, "Plain"), face_names(&mut s, "Vase"));
 
-    let doc = solidcraft_doc::Document::from_json(&s.doc.to_json()).unwrap();
+    let doc = mstudio_doc::Document::from_json(&s.doc.to_json()).unwrap();
     let reopened = crate::session_new(doc);
     assert!((measure(&reopened, "Vase").volume - m.volume).abs() < 1e-9 * volume);
 
@@ -292,7 +292,7 @@ fn a_loft_to_a_point_follows_its_rail() {
     assert!((m.volume - cone).abs() < 1e-4 * cone, "volume {} vs {cone}", m.volume);
     assert!((m.bbox.max.z - 40.0).abs() < 1e-6, "{:?}", m.bbox);
     assert_eq!(face_names(&mut s, "Cone"), face_names(&mut s, "Railed"));
-    let reopened = crate::session_new(solidcraft_doc::Document::from_json(&s.doc.to_json()).unwrap());
+    let reopened = crate::session_new(mstudio_doc::Document::from_json(&s.doc.to_json()).unwrap());
     assert!((measure(&reopened, "Railed").volume - m.volume).abs() < 1e-9 * cone);
 
     run(&mut s, "solid.loft", to_point(json!([{"sketch": "Spine", "curves": ["bow"]}]), "Bowed"));
@@ -487,7 +487,7 @@ fn a_rail_of_curves_from_two_sketches_shapes_a_loft_as_one_sketchs_rail_does() {
     let v: Value = serde_json::from_str(&saved).unwrap();
     let chained = v["features"].as_array().unwrap().iter().find(|f| f["name"] == "Chained").unwrap();
     assert_eq!(chained["rails"][0]["curves"], json!(["lower", {"sketch": upper, "curve": "upper"}]), "{chained}");
-    let reopened = crate::session_new(solidcraft_doc::Document::from_json(&saved).unwrap());
+    let reopened = crate::session_new(mstudio_doc::Document::from_json(&saved).unwrap());
     assert!((measure(&reopened, "Split").volume - m.volume).abs() < 1e-9 * volume);
 
     let backwards = json!([{"sketch": "UpperRail", "curves": ["upper", {"sketch": "LowerRail", "curve": "lower"}]}]);

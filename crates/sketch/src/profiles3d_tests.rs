@@ -2,7 +2,7 @@
 //! nesting, tolerance, and the no-duplication rule against the 2D profiles.
 
 use cad_values::{Plane, Vec2, Vec3};
-use solidcraft_geom::prelude::*;
+use mstudio_geom::prelude::*;
 
 use crate::model::{CurveKind, Sketch};
 use crate::profiles3d::find_planar_3d_profiles;

@@ -8,7 +8,7 @@
 use std::collections::{BTreeSet, HashMap, HashSet};
 
 use serde_json::{Value, json};
-use solidcraft_doc::Document;
+use mstudio_doc::Document;
 
 use super::CommandSpec;
 use crate::params::{MAX_STRING_LIST, bad};
@@ -79,7 +79,7 @@ fn free_occurrences(s: &mut Session, p: &Value) -> Result<Value> {
 
     // The joint solve, as joint.list reports it: remaining degrees of freedom per occurrence.
     let model_state = s.model.state();
-    let solution = solidcraft_doc::joints::solve(&s.doc, &model_state);
+    let solution = mstudio_doc::joints::solve(&s.doc, &model_state);
 
     // (id, name, component) of the free top-level occurrences, in document order.
     let free: Vec<(u64, String, u64)> = s

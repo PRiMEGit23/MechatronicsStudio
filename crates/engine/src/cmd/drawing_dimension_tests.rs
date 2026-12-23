@@ -1,11 +1,11 @@
 use std::collections::BTreeSet;
 
 use cad_values::{Vec2, Vec3};
-use solidcraft_derive::json;
-use solidcraft_doc::drawing::view::{View, ViewKind, ViewPlace};
-use solidcraft_doc::drawing_view::{ViewDirection, ViewOverrides};
-use solidcraft_geom::Aabb2;
-use solidcraft_geom::drawing_view::NamedView;
+use mstudio_derive::json;
+use mstudio_doc::drawing::view::{View, ViewKind, ViewPlace};
+use mstudio_doc::drawing_view::{ViewDirection, ViewOverrides};
+use mstudio_geom::Aabb2;
+use mstudio_geom::drawing_view::NamedView;
 
 use super::*;
 use crate::drawing_dimension_paper::GAP_MM;
@@ -506,7 +506,7 @@ fn a_radial_dimension_reads_where_a_countersink_meets_its_bore() {
     // The one piece, by its name: the edge between the bore's side and the countersink's.
     let pieces: Vec<usize> = {
         let state = s.model.state();
-        let names = solidcraft_doc::naming::edge_names(state.body("Box").unwrap());
+        let names = mstudio_doc::naming::edge_names(state.body("Box").unwrap());
         names.iter().enumerate().filter(|(_, name)| name.starts_with("F2:bore:side:0|F2:csink:side:0")).map(|(i, _)| i).collect()
     };
     assert_eq!(pieces.len(), 1, "{pieces:?}");
@@ -1064,7 +1064,7 @@ fn an_ordinate_set_reads_each_hole_and_follows_a_model_edit() {
 /// leader and 0 cover that distance, and the corner 80 mm along still gets its own leader.
 #[test]
 fn an_ordinate_set_prints_one_zero_at_its_origin() {
-    use solidcraft_geom::paper::Item;
+    use mstudio_geom::paper::Item;
 
     let (mut s, view) = front_view();
     let kind = json!({"ordinate": {"origin": [0, 0, 0], "targets": [[0, 0, 30], [80, 0, 0]], "direction": "horizontal"}});
@@ -1091,7 +1091,7 @@ fn an_ordinate_set_prints_one_zero_at_its_origin() {
 /// the nearest solid line of a view (exactly), how much of the leader lies within 0.05 mm of one
 /// (sampled every 0.01 mm), and its far end. With the box round the views' solid lines.
 fn leaders_by_the_outline(sheet: &crate::drawing_scene::SheetScene, added: &Value) -> (Vec<(Vec2, f64, f64, Vec2)>, Aabb2) {
-    use solidcraft_geom::paper::{Item, ObjectKind};
+    use mstudio_geom::paper::{Item, ObjectKind};
     let views = sheet.scene.groups.iter().filter(|g| g.kind == ObjectKind::View).flat_map(|g| &g.items);
     let outline: Vec<_> = views
         .filter_map(|item| match item {
@@ -1245,7 +1245,7 @@ fn the_block_beside(others: &[(NamedView, [f64; 2])]) -> (Session, u64, Vec<u64>
 
 /// The box view `id` stands in on `sheet`: its boundary.
 fn view_boundary(sheet: &crate::drawing_scene::SheetScene, id: u64) -> Aabb2 {
-    let placed = sheet.objects.iter().find(|o| o.kind == solidcraft_geom::paper::ObjectKind::View && o.object == id);
+    let placed = sheet.objects.iter().find(|o| o.kind == mstudio_geom::paper::ObjectKind::View && o.object == id);
     placed.and_then(|o| o.boundary_mm).unwrap_or_else(|| panic!("view {id} isn't on the sheet"))
 }
 
@@ -1584,7 +1584,7 @@ fn a_cylinders_diameter_is_read_between_its_silhouettes() {
     assert!(saved["body"] == "Box" && saved["name"].as_str().is_some_and(|n| !n.is_empty()), "{saved}");
     let index = {
         let state = s.model.state();
-        solidcraft_doc::appearance::face_index_at(state.body("Box").unwrap(), Vec3::from(on_boss)).unwrap()
+        mstudio_doc::appearance::face_index_at(state.body("Box").unwrap(), Vec3::from(on_boss)).unwrap()
     };
     let by_index = add(&mut s, view, json!({"cylinder": {"face": {"body": "Box", "index": index}}}));
     assert_eq!(by_index["record"]["kind"], boss["record"]["kind"]);
@@ -1642,7 +1642,7 @@ fn a_spheres_size_is_its_diameter_when_whole_and_its_radius_when_part() {
     assert!(saved["body"] == "Ball" && saved["name"].as_str().is_some_and(|n| !n.is_empty()), "{saved}");
     let index = {
         let state = s.model.state();
-        solidcraft_doc::appearance::face_index_at(state.body("Ball").unwrap(), Vec3::from(on_ball)).unwrap()
+        mstudio_doc::appearance::face_index_at(state.body("Ball").unwrap(), Vec3::from(on_ball)).unwrap()
     };
     let by_index = add(&mut s, view, json!({"sphere": {"face": {"body": "Ball", "index": index}}}));
     assert_eq!(by_index["record"]["kind"], ball["record"]["kind"]);
@@ -1690,7 +1690,7 @@ fn an_outline_on_the_sheet_reads_its_cylinder_and_side() {
     // At 1:1 the part's box (x 0..80, z 0..22) is centred on (200, 150).
     let mut outline_at = |at: Vec2| {
         let hit = crate::drawing_scene::line_at(&mut s, sheet, at, 1.0).unwrap().unwrap_or_else(|| panic!("nothing at {at:?}"));
-        let solidcraft_kernel::hlr::Source::Silhouette { face } = hit.source else { panic!("not an outline at {at:?}: {:?}", hit.source) };
+        let mstudio_kernel::hlr::Source::Silhouette { face } = hit.source else { panic!("not an outline at {at:?}: {:?}", hit.source) };
         (face, outline(&s, view, &hit.body.body, face, &hit.body.path, at).unwrap_or_else(|| panic!("no outline at {at:?}")))
     };
     let ((left_face, left), (_, right), (_, boss)) =
@@ -1730,7 +1730,7 @@ fn an_outline_of_a_tiny_cylinder_is_the_side_picked() {
     // The box's middle (500, 250) is at (200, 150), so the pins' axes are at x = 195 and 205.
     let mut face_at = |x: f64| {
         let hit = crate::drawing_scene::line_at(&mut s, sheet, Vec2::new(x, 150.0), 0.5).unwrap().unwrap();
-        let solidcraft_kernel::hlr::Source::Silhouette { face } = hit.source else { panic!("not an outline: {:?}", hit.source) };
+        let mstudio_kernel::hlr::Source::Silhouette { face } = hit.source else { panic!("not an outline: {:?}", hit.source) };
         (hit.body.body, face)
     };
     let pins = [face_at(195.0), face_at(205.0)];
@@ -1884,7 +1884,7 @@ fn two_flat_faces_read_the_distance_between_them() {
     assert!(saved["a"]["body"] == "Box" && saved["b"]["name"].is_string() && saved["direction"] == "aligned", "{saved}");
     let by_index = {
         let state = s.model.state();
-        solidcraft_doc::appearance::face_index_at(state.body("Box").unwrap(), Vec3::new(0.0, 20.0, 15.0)).unwrap()
+        mstudio_doc::appearance::face_index_at(state.body("Box").unwrap(), Vec3::new(0.0, 20.0, 15.0)).unwrap()
     };
     let same = add(&mut s, view, json!({"faces": {"a": {"body": "Box", "index": by_index}, "b": [80, 20, 15]}}));
     assert_eq!(same["record"]["kind"], added["record"]["kind"]);
@@ -2483,7 +2483,7 @@ fn inspect_of(s: &mut Session, dimension: u64) -> Value {
 /// nothing to save.
 #[test]
 fn a_lost_dimension_keeps_its_last_good_value_after_reopening() {
-    for name in [format!("part.{}", solidcraft_io::DESIGN_EXT), "part.json".to_string()] {
+    for name in [format!("part.{}", mstudio_io::DESIGN_EXT), "part.json".to_string()] {
         let (mut s, drawing, dimension) = read_once();
         lose_the_edge(&mut s);
         let mut opened = reopened(&mut s, drawing, &name);
@@ -2707,7 +2707,7 @@ fn an_edge_whose_name_is_past_512_bytes_is_dimensioned_and_found_again_after_reo
 fn each_slot_reaches_its_own_reference() {
     let edge = |name: &str| ModelEdge { body: "Box".into(), origin_feature: 1, name: format!("edge {name}"), path: Vec::new() };
     let point = |name: &str| {
-        ModelPoint::Body(solidcraft_doc::drawing::dimension::BodyPoint {
+        ModelPoint::Body(mstudio_doc::drawing::dimension::BodyPoint {
             body: "Box".into(),
             origin_feature: 1,
             edges: vec![format!("corner {name}")],
@@ -2717,7 +2717,7 @@ fn each_slot_reaches_its_own_reference() {
         })
     };
     let face = |name: &str| ModelFace { body: "Box".into(), origin_feature: 1, name: format!("face {name}"), path: Vec::new() };
-    let side = |name: &str| Silhouette { face: face(name), side: solidcraft_doc::drawing::measure::SilhouetteSide::Far };
+    let side = |name: &str| Silhouette { face: face(name), side: mstudio_doc::drawing::measure::SilhouetteSide::Far };
     let (direction, reading) = (LinearDirection::Aligned, Reading::Projected);
     let (a, b) = (SlotParam::A, SlotParam::B);
     let mut kinds = [
@@ -2767,12 +2767,12 @@ fn a_read_stays_out_of_the_document() {
     assert!(Arc::ptr_eq(&s.doc, &doc) && s.undo.len() == steps && !s.is_dirty());
     assert_eq!(s.doc.drawing(drawing).unwrap().dimension(dimension).unwrap().last_good, None, "only in the file's copy");
     assert_eq!(s.design().drawing(drawing).unwrap().dimension(dimension).unwrap().last_good, Some(80.0));
-    let opened = Session::new(solidcraft_io::read_design(&std::fs::read(&path).unwrap()).unwrap());
+    let opened = Session::new(mstudio_io::read_design(&std::fs::read(&path).unwrap()).unwrap());
     let _ = std::fs::remove_file(&path);
     assert!(matches!(opened.design(), std::borrow::Cow::Borrowed(_)), "nothing read: nothing to copy");
     assert_eq!(opened.doc.drawing(drawing).unwrap().dimension(dimension).unwrap().last_good, Some(80.0));
-    let bytes = solidcraft_io::write_design(&opened.design()).unwrap();
-    assert_eq!(solidcraft_io::write_design(&solidcraft_io::read_design(&bytes).unwrap()).unwrap(), bytes, "save, open, save: the same bytes");
+    let bytes = mstudio_io::write_design(&opened.design()).unwrap();
+    assert_eq!(mstudio_io::write_design(&mstudio_io::read_design(&bytes).unwrap()).unwrap(), bytes, "save, open, save: the same bytes");
 }
 
 /// A saved value is only ever what it last read: measured now, a dimension reads the model and has
@@ -2827,7 +2827,7 @@ fn a_value_past_what_a_drawing_saves_leaves_the_file_able_to_open() {
 #[test]
 fn background_saves_and_autosaves_keep_the_last_good_value() {
     let (s, drawing, dimension) = read_once();
-    let last_good = |doc: &solidcraft_doc::Document| doc.drawing(drawing).unwrap().dimension(dimension).unwrap().last_good;
+    let last_good = |doc: &mstudio_doc::Document| doc.drawing(drawing).unwrap().dimension(dimension).unwrap().last_good;
     assert_eq!(last_good(&s.scratch().design()), Some(80.0));
     let dir = std::env::temp_dir().join(format!("solidcraft-last-good-autosave-{}", std::process::id()));
     let mut saver = crate::recovery::Autosaver::new(&dir, std::time::Duration::from_secs(3600)).unwrap();
@@ -2845,7 +2845,7 @@ fn background_saves_and_autosaves_keep_the_last_good_value() {
 fn opening_a_design_starts_with_no_last_good_values() {
     let (mut s, _, _) = read_once();
     let path = std::env::temp_dir().join(format!("solidcraft-last-good-open-{}.json", std::process::id()));
-    std::fs::write(&path, solidcraft_io::write_design(&s.doc).unwrap()).unwrap();
+    std::fs::write(&path, mstudio_io::write_design(&s.doc).unwrap()).unwrap();
     run(&mut s, "doc.open", json!({"path": path}));
     let _ = std::fs::remove_file(&path);
     assert!(s.dimension_values.is_empty());
@@ -3260,7 +3260,7 @@ fn tips_apart(sheet: &crate::drawing_scene::SheetScene, added: &Value) -> f64 {
         .items
         .iter()
         .filter_map(|item| match item {
-            solidcraft_geom::paper::Item::Fill { region } => Some(region.outer.segs[0].start()),
+            mstudio_geom::paper::Item::Fill { region } => Some(region.outer.segs[0].start()),
             _ => None,
         })
         .collect();
@@ -3560,7 +3560,7 @@ fn same_points(a: &[Vec2], b: &[Vec2], tolerance: f64) -> bool {
 /// What `added`'s group on `sheet` draws: its strokes point by point, its arrowheads' tips and its
 /// text runs' origins.
 fn drawn_parts(sheet: &crate::drawing_scene::SheetScene, added: &Value) -> (Vec<Vec<Vec2>>, Vec<Vec2>, Vec<Vec2>) {
-    use solidcraft_geom::paper::Item;
+    use mstudio_geom::paper::Item;
     let id = ids::decode(added["dimension"].as_str().unwrap()).unwrap();
     let group = sheet.scene.groups.iter().find(|g| g.object == id).unwrap_or_else(|| panic!("{} isn't drawn", added["dimension"]));
     let (mut strokes, mut tips, mut origins) = (Vec::new(), Vec::new(), Vec::new());
@@ -3706,7 +3706,7 @@ fn a_dimension_not_drawn_has_no_layout_and_says_why() {
     let on_bolt = add(&mut s, view, json!({"length": {"edge": {"point": [5, 0, 10], "path": [bolt]}}}));
     let mut d = (**s.drawing("test").unwrap()).clone();
     let record = d.views.iter_mut().find(|v| v.id == view).unwrap();
-    Arc::make_mut(record).settings.exploded = Some(solidcraft_doc::drawing_view::Exploded::View(s.doc.assembly.exploded[0].id));
+    Arc::make_mut(record).settings.exploded = Some(mstudio_doc::drawing_view::Exploded::View(s.doc.assembly.exploded[0].id));
     d.validate().unwrap();
     s.doc_mut().put_drawing(Arc::new(d));
     let apart = run(&mut s, INSPECT, json!({"dimension": on_bolt["dimension"]}));
@@ -4880,7 +4880,7 @@ fn cylinder_face_index(s: &Session, body: &str) -> usize {
     let state = s.model.state();
     let b = state.bodies.iter().find(|b| b.name == body).unwrap();
     (0..b.body.face_count())
-        .find(|&f| matches!(solidcraft_kernel::face_surface(&b.body, f), Some(solidcraft_kernel::FaceSurface::Cylinder { .. })))
+        .find(|&f| matches!(mstudio_kernel::face_surface(&b.body, f), Some(mstudio_kernel::FaceSurface::Cylinder { .. })))
         .unwrap()
 }
 

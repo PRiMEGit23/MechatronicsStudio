@@ -3,7 +3,7 @@
 //! holding the whole weld; the same passes in a turned frame; layouts refused.
 
 use cad_values::Vec3;
-use solidcraft_kernel::profiles::ProfileCurve;
+use mstudio_kernel::profiles::ProfileCurve;
 
 use super::*;
 
@@ -41,7 +41,7 @@ fn frame() -> Plane {
 fn left_over(body: &Body, cutters: &[&Body]) -> f64 {
     let mut rest = body.clone();
     for c in cutters {
-        match solidcraft_kernel::boolean(&rest, c, BoolOp::Cut).unwrap() {
+        match mstudio_kernel::boolean(&rest, c, BoolOp::Cut).unwrap() {
             Some(r) => rest = r,
             None => return 0.0,
         }
@@ -58,7 +58,7 @@ fn a_v_groove_s_passes_fill_it_round_bead_on_round_bead() {
         assert_eq!(p.body.lumps().unwrap().len(), 1, "pass {}", p.number);
         // no pass reaches into a plate
         for part in [&left, &right] {
-            let inside = solidcraft_kernel::boolean(&p.body, part, BoolOp::Intersect).unwrap().map_or(0.0, |b| vol(&b));
+            let inside = mstudio_kernel::boolean(&p.body, part, BoolOp::Intersect).unwrap().map_or(0.0, |b| vol(&b));
             assert!(inside <= 1e-9 * vol(&weld), "pass {} enters a plate by {inside}", p.number);
         }
     }

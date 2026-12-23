@@ -43,7 +43,7 @@ use std::f64::consts::TAU;
 
 use cad_values::Vec2;
 use cad_values::{Loop2, Seg2};
-use solidcraft_math::prelude::*;
+use mstudio_math::prelude::*;
 
 use super::exact::ExactField;
 use super::free::{self, Cell as FreeCell};

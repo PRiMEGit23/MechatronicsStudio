@@ -5,7 +5,7 @@ mod common;
 use std::f64::consts::PI;
 
 use common::*;
-use solidcraft_exchange::{
+use mstudio_exchange::{
     AppliedEdit, BodyName, Curve, Direction, Edit, Error, FeatureId, FeatureKind, Mm, Operation, Plane, Point, Surface, open, to_json,
 };
 
@@ -49,8 +49,8 @@ fn features_list_their_kinds_dimensions_and_faces() {
 #[test]
 fn a_cylinder_axis_is_its_expressions_evaluated() {
     let mut doc = holed_doc();
-    let Some(solidcraft_doc::FeatureKind::Cylinder { base, axis, .. }) = doc.features.get_mut(1).map(|f| &mut f.kind) else { panic!("the cylinder") };
-    *base = solidcraft_doc::point_expr(cad_values::Vec3::new(10.0, 10.0, 11.0));
+    let Some(mstudio_doc::FeatureKind::Cylinder { base, axis, .. }) = doc.features.get_mut(1).map(|f| &mut f.kind) else { panic!("the cylinder") };
+    *base = mstudio_doc::point_expr(cad_values::Vec3::new(10.0, 10.0, 11.0));
     *axis = ["0".into(), "1 - 1".into(), "-2 * 3".into()];
     let s = snap_with(&doc, Vec::new()).unwrap();
     let FeatureKind::Cylinder { axis, .. } = &s.features[1].kind else { panic!("{:?}", s.features[1].kind) };
@@ -136,7 +136,7 @@ fn hostile_edits_are_refused_without_panicking() {
             assert!(matches!(r, Err(Error::NoBody(_) | Error::NoFace { .. } | Error::NoFeature(_))), "{e:?}: {r:?}");
         }
     }
-    assert!(matches!(snap_with(&doc, vec![Edit::Suppress(FeatureId(1)); solidcraft_exchange::MAX_EDITS + 1]), Err(Error::Limit(_))));
+    assert!(matches!(snap_with(&doc, vec![Edit::Suppress(FeatureId(1)); mstudio_exchange::MAX_EDITS + 1]), Err(Error::Limit(_))));
     // A plane that misses every body cuts nothing.
     let miss = Edit::Partition { name: "Far".into(), plane: plane([500.0, 0.0, 0.0], [1.0, 0.0, 0.0]), bodies: Vec::new() };
     let s = snap_with(&doc, vec![miss]).unwrap();
@@ -158,6 +158,6 @@ fn hostile_edits_are_refused_without_panicking() {
     // Edits give the same bytes every time.
     let cut = Edit::Partition { name: "Mid".into(), plane: x, bodies: Vec::new() };
     let design = open(&bytes(&doc)).unwrap();
-    let options = solidcraft_exchange::Options::default().with_edits(vec![cut]);
+    let options = mstudio_exchange::Options::default().with_edits(vec![cut]);
     assert_eq!(to_json(&design.snapshot(&options).unwrap()).unwrap(), to_json(&design.snapshot(&options).unwrap()).unwrap());
 }

@@ -5,7 +5,7 @@
 use super::install::{self, InstallError, Unpacked};
 use super::*;
 use crate::schema::plugin::{CheckProblem, CheckResult, Severity};
-use solidcraft_io::safe_zip;
+use mstudio_io::safe_zip;
 
 /// Where a checked package came from.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -32,11 +32,11 @@ fn error_problem(field: impl Into<String>, text: impl Into<String>, fix: impl In
 pub fn read(path: &str) -> std::result::Result<(Unpacked, Source), CheckProblem> {
     let is_zip = Path::new(path).extension().is_some_and(|e| e.eq_ignore_ascii_case("zip"));
     if is_zip {
-        let zip = solidcraft_io::vfs::read(path, install::MAX_ZIP_BYTES)
+        let zip = mstudio_io::vfs::read(path, install::MAX_ZIP_BYTES)
             .map_err(|e| error_problem("package", format!("could not read {path}: {e}"), "Give the path of the plugin's .zip, at most 80 MiB."))?;
         return install::unpack(&zip).map(|u| (u, Source::Zip)).map_err(|e| install_problem(&e));
     }
-    let meta = solidcraft_io::vfs::check(path).and_then(|()| std::fs::metadata(path)).map_err(|e| {
+    let meta = mstudio_io::vfs::check(path).and_then(|()| std::fs::metadata(path)).map_err(|e| {
         error_problem("package", format!("could not read {path}: {e}"), "Give the plugin's package folder (the one with plugin.json) or its .zip.")
     })?;
     if !meta.is_dir() {
@@ -71,7 +71,7 @@ fn read_folder(root: &Path) -> std::result::Result<Vec<safe_zip::File>, CheckPro
     let mut seen = 0usize;
     let mut pending = vec![(root.to_path_buf(), String::new())];
     while let Some((dir, prefix)) = pending.pop() {
-        solidcraft_io::vfs::check(&dir.to_string_lossy()).map_err(|e| unreadable(&dir, &e))?;
+        mstudio_io::vfs::check(&dir.to_string_lossy()).map_err(|e| unreadable(&dir, &e))?;
         // Counted while listing, so one huge folder is not listed in full before the limit
         // applies; an entry the listing cannot read is an error, not a file left out.
         let mut entries = Vec::new();
@@ -113,7 +113,7 @@ fn read_folder(root: &Path) -> std::result::Result<Vec<safe_zip::File>, CheckPro
             }
             let path = entry.path();
             let max = usize::try_from(limits.max_entry_bytes).unwrap_or(usize::MAX);
-            let bytes = solidcraft_io::vfs::read(&path.to_string_lossy(), max)
+            let bytes = mstudio_io::vfs::read(&path.to_string_lossy(), max)
                 .map_err(|e| too_big(format!("{relative} could not be read within {} MiB: {e}", limits.max_entry_bytes >> 20)))?;
             total += bytes.len() as u64;
             if total > limits.max_total_bytes {
@@ -151,7 +151,7 @@ fn fix_for(field: &str) -> String {
             "Name the component in \"runtime.module\": one lowercase file name ending in .wasm, such as \"gear-maker.wasm\", beside plugin.json."
         }
         "runtime.commands" => {
-            "List exact command ids from `solidcraft-cli commands`; a command that reaches past the open design also needs its group in runtime.permissions.command_groups. An importer lists none."
+            "List exact command ids from `mstudio-cli commands`; a command that reaches past the open design also needs its group in runtime.permissions.command_groups. An importer lists none."
         }
         "runtime.entries" => {
             "Declare 1 to 32 entries, all commands, all importers or all exporters, each with its own name of lowercase letters, digits and dashes, such as \"make-gear\" (no underscores)."
@@ -177,10 +177,10 @@ fn fix_for(field: &str) -> String {
             "Set \"memory_mib\" to 1..4096. Above the user's ceiling (128 unless raised), Install asks the user to approve it."
         }
         "runtime.limits.deadline_ms" => {
-            "Set \"deadline_ms\" to a positive number within Max plugin guest time (ms) in Preferences › Plugins (in solidcraft-cli, max_deadline_ms in the --plugin-limits file). Importers keep their existing 600000 ms ceiling unless the user raises it further."
+            "Set \"deadline_ms\" to a positive number within Max plugin guest time (ms) in Preferences › Plugins (in mstudio-cli, max_deadline_ms in the --plugin-limits file). Importers keep their existing 600000 ms ceiling unless the user raises it further."
         }
         "runtime.limits.host_calls" => {
-            "Set \"host_calls\" to a positive number within Max plugin host calls in Preferences › Plugins (in solidcraft-cli, max_host_calls in the --plugin-limits file)."
+            "Set \"host_calls\" to a positive number within Max plugin host calls in Preferences › Plugins (in mstudio-cli, max_host_calls in the --plugin-limits file)."
         }
         "runtime.limits.stack_kib" => "Set \"stack_kib\" to 64..65536; a command may ask for at most 1024.",
         "capabilities" => "",
@@ -303,7 +303,7 @@ fn image_problems(entries: &[Entry], files: &[safe_zip::File]) -> Vec<CheckProbl
     let mut named: Vec<_> = entries.iter().flat_map(|entry| images::referenced(&entry.input_schema)).collect();
     named.sort();
     named.dedup();
-    let palette = solidcraft_color::ICON_PALETTE.parse::<toml_edit::DocumentMut>();
+    let palette = mstudio_color::ICON_PALETTE.parse::<toml_edit::DocumentMut>();
     let check = |rel: &str| -> std::result::Result<(), String> {
         if !images::valid_path(rel) {
             return Err("not a relative .svg path inside the package".into());
@@ -322,7 +322,7 @@ fn image_problems(entries: &[Entry], files: &[safe_zip::File]) -> Vec<CheckProbl
             .ok_or("the icon palette has a role without a source colour")?
             .into_iter()
             .unzip();
-        solidcraft_icon_svg::parse(src, &names, &hexes).map(|_| ())
+        mstudio_icon_svg::parse(src, &names, &hexes).map(|_| ())
     };
     let mut problems = Vec::new();
     for entry in entries {
@@ -436,7 +436,7 @@ pub fn check(session: &Session, path: &str) -> CheckResult {
             Severity::Warning,
             "runtime.limits.memory_mib",
             format!("asks for {} MiB of memory, over the app's ceiling of {} MiB", runtime.limits.memory_mib, ceilings.max_memory_mib),
-            "Install asks the user to allow the extra memory; a plugin copied in by hand runs only once the user raises Max plugin memory (MiB) in Preferences › Plugins (in solidcraft-cli, max_memory_mib in the --plugin-limits file).",
+            "Install asks the user to allow the extra memory; a plugin copied in by hand runs only once the user raises Max plugin memory (MiB) in Preferences › Plugins (in mstudio-cli, max_memory_mib in the --plugin-limits file).",
         ));
     }
     if !runtime.is_importer() && runtime.limits.host_calls > ceilings.max_host_calls {
@@ -466,7 +466,7 @@ pub fn check(session: &Session, path: &str) -> CheckResult {
         Severity::Warning,
         "component",
         "this build runs no plugins, so the component was not checked",
-        "Run the check with the desktop command line, solidcraft-cli.",
+        "Run the check with the desktop command line, mstudio-cli.",
     ));
     result.problems.sort_by_key(|p| p.severity != Severity::Error);
     result.ok = !result.problems.iter().any(|p| p.severity == Severity::Error);

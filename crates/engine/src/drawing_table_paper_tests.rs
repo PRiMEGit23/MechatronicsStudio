@@ -1,7 +1,7 @@
-use solidcraft_doc::drawing::SheetComponent;
-use solidcraft_doc::drawing::table::PartsList;
-use solidcraft_geom::cell::Content;
-use solidcraft_geom::table::Heading;
+use mstudio_doc::drawing::SheetComponent;
+use mstudio_doc::drawing::table::PartsList;
+use mstudio_geom::cell::Content;
+use mstudio_geom::table::Heading;
 
 use super::*;
 

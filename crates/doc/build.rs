@@ -6,7 +6,7 @@
 
 use std::path::PathBuf;
 
-use solidcraft_format::build::Family;
+use mstudio_format::build::Family;
 
 /// Every family, each read by `scripts/fold-format-pending.sh` too. A design's upgrade steps are
 /// written out in `format.rs` up to 22 (`JSON_STEPS`); a drawing's first format is 1.
@@ -21,7 +21,7 @@ fn main() {
         std::process::exit(1);
     }
     let manifest = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap());
-    let lists = solidcraft_format::build::lists(&manifest, &FAMILIES).unwrap_or_else(|e| panic!("{e}"));
+    let lists = mstudio_format::build::lists(&manifest, &FAMILIES).unwrap_or_else(|e| panic!("{e}"));
     for folder in &lists.watch {
         println!("cargo:rerun-if-changed={}", folder.display());
     }

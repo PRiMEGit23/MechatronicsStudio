@@ -9,7 +9,7 @@
 //! sampling, no flattening.
 
 use cad_values::Vec2;
-use solidcraft_math::prelude::*;
+use mstudio_math::prelude::*;
 
 use super::free;
 use super::region::Prim;

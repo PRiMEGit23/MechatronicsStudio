@@ -9,19 +9,19 @@ use crate::tool_form::{Accessory, Content, Control, Field, Report};
 use cad_values::{Vec2, Vec3};
 use egui::{Align2, Color32, FontId, Pos2, Rect, Stroke, pos2, vec2};
 use serde_json::{Map, Value, json};
-use solidcraft_engine::Sel;
-use solidcraft_engine::doc::expr::Kind as ValueKind;
-use solidcraft_engine::doc::hardware_catalog::{HardwareKind, hardware_size, hardware_sizes_of};
-use solidcraft_engine::doc::sheet::SheetRule;
-use solidcraft_engine::doc::{CornerJoinKind, FeatureKind, FoldSide, ModelState, ProfileSel, SheetEdgeName};
-use solidcraft_engine::geom::prelude::*;
-use solidcraft_engine::io::{DxfExportProfile, DxfLinetype, DxfRole, DxfRoleStyle};
-use solidcraft_panel_layout::form::Quantity;
+use mstudio_engine::Sel;
+use mstudio_engine::doc::expr::Kind as ValueKind;
+use mstudio_engine::doc::hardware_catalog::{HardwareKind, hardware_size, hardware_sizes_of};
+use mstudio_engine::doc::sheet::SheetRule;
+use mstudio_engine::doc::{CornerJoinKind, FeatureKind, FoldSide, ModelState, ProfileSel, SheetEdgeName};
+use mstudio_engine::geom::prelude::*;
+use mstudio_engine::io::{DxfExportProfile, DxfLinetype, DxfRole, DxfRoleStyle};
+use mstudio_panel_layout::form::Quantity;
 
 use crate::SolveApp;
 use crate::dialogs::{Dialog, HOLE_FACES, Kind, edge_sel, edge_sel_on, face_sel, profile_indices};
 use crate::selection::{AXES, BODIES, CURVES, EDGES, FACES, PLANAR_FACES, PROFILES, SelInput, SelectionExt as _, items, point_value as pt};
-use solidcraft_theme::Tokens;
+use mstudio_theme::Tokens;
 
 const PERFORATION_PATTERNS: [&str; 2] = ["staggered", "square"];
 const PERFORATION_LABELS: [&str; 2] = ["ui.perforate_staggered", "ui.perforate_square"];
@@ -39,8 +39,8 @@ const CORNER_KINDS: [CornerJoinKind; 3] = [CornerJoinKind::Butt, CornerJoinKind:
 /// yet shows its word for Measure, as it did before, not the English one.
 pub(crate) fn jog_measure_label() -> &'static str {
     const OWN: &str = "ui.sheet_jog.measure";
-    let untranslated = solidcraft_ui_text::tr_by_id(OWN) == solidcraft_ui_text::Locale::for_language("en").text(OWN);
-    if untranslated && solidcraft_ui_text::language() != "en" { "ui.measure" } else { OWN }
+    let untranslated = mstudio_ui_text::tr_by_id(OWN) == mstudio_ui_text::Locale::for_language("en").text(OWN);
+    if untranslated && mstudio_ui_text::language() != "en" { "ui.measure" } else { OWN }
 }
 
 const FOLD_POSITIONS: [&str; 4] = ["centerline", "start", "end", "mould"];
@@ -90,7 +90,7 @@ pub(crate) const ANGLE_DISPLAYS: [&str; 2] = ["bend", "included"];
 const ANGLE_DISPLAY_LABELS: [&str; 2] = ["Bend", "Included"];
 /// The manager's unfold choice for a rule's `unfold_method` (the K-factor for an unknown one).
 pub(crate) fn unfold_index(method: &str) -> usize {
-    let method = solidcraft_engine::doc::sheet::UnfoldMethod::parse(method).unwrap_or_default();
+    let method = mstudio_engine::doc::sheet::UnfoldMethod::parse(method).unwrap_or_default();
     UNFOLD_METHODS.iter().position(|m| *m == method.name()).unwrap_or(0)
 }
 /// Switching the manager's Unfold choice keeps the part as it is, whichever way it goes, so the
@@ -105,8 +105,8 @@ pub(crate) fn unfold_index(method: &str) -> usize {
 /// `main` holds the rule's fields in `RULE_FIELDS` order (thickness, K Factor, bend radius, …) and
 /// `extra` the 90° value. `Thickness` in the bend radius is the rule's thickness, as the rule
 /// itself reads it. A field that does not evaluate leaves everything as typed.
-pub(crate) fn switch_unfold(doc: &solidcraft_engine::doc::Document, main: &mut [String], extra: &mut [String], from: usize, to: usize) {
-    use solidcraft_engine::doc::{expr::Kind as Ek, sheet::UnfoldMethod};
+pub(crate) fn switch_unfold(doc: &mstudio_engine::doc::Document, main: &mut [String], extra: &mut [String], from: usize, to: usize) {
+    use mstudio_engine::doc::{expr::Kind as Ek, sheet::UnfoldMethod};
     /// Two K-factors that give the same flat pattern to well under a nanometre.
     const SAME_K: f64 = 1e-9;
     let method = |i: usize| UNFOLD_METHODS.get(i).and_then(|m| UnfoldMethod::parse(m));
@@ -162,7 +162,7 @@ pub struct DxfProfileChoice {
 
 impl DxfProfileChoice {
     pub(crate) fn open(path: String) -> Self {
-        let read = solidcraft_engine::io::vfs::read(&path, solidcraft_engine::io::MAX_DXF_PROFILE_BYTES)
+        let read = mstudio_engine::io::vfs::read(&path, mstudio_engine::io::MAX_DXF_PROFILE_BYTES)
             .map_err(|e| e.to_string())
             .and_then(|bytes| DxfExportProfile::read(&bytes).map_err(|e| e.to_string()));
         Self { path, read }
@@ -252,7 +252,7 @@ fn dxf_profile_rows(app: &mut SolveApp, host: &mut impl ToolBody, profile: &mut 
 /// layers do. A foldable section drawn below the export buttons: however long the list, it never
 /// pushes Export DXF… out of reach.
 fn dxf_profile_change_rows(host: &mut impl ToolBody, profile: Option<&DxfProfileChoice>) {
-    use solidcraft_ui_text::tr;
+    use mstudio_ui_text::tr;
     let Some(DxfProfileChoice { read: Ok(read), .. }) = profile else { return };
     let changes = dxf_profile_changes(read);
     if changes.is_empty() {
@@ -277,7 +277,7 @@ fn dxf_profile_change_rows(host: &mut impl ToolBody, profile: Option<&DxfProfile
             (dxf_role_label(role), text)
         })
         .collect();
-    let children = values.iter().map(|(id, text)| Field::value(id, solidcraft_ui_text::tr_by_id(id), text)).collect();
+    let children = values.iter().map(|(id, text)| Field::value(id, mstudio_ui_text::tr_by_id(id), text)).collect();
     render(
         host,
         [Field::accessory(
@@ -734,7 +734,7 @@ fn rule_list(app: &SolveApp) -> Vec<SheetRule> {
 
 /// The rules the manager lists for this design: its own, or the default steel rule when it has
 /// none.
-pub(crate) fn design_rules(doc: &solidcraft_engine::doc::Document) -> Vec<SheetRule> {
+pub(crate) fn design_rules(doc: &mstudio_engine::doc::Document) -> Vec<SheetRule> {
     let r = &doc.sheet.rules;
     if r.is_empty() { vec![SheetRule::steel()] } else { r.clone() }
 }
@@ -802,7 +802,7 @@ fn picked_body(inputs: &[SelInput]) -> Option<String> {
 fn own_thickness(app: &SolveApp, name: &str) -> Option<f64> {
     let state = app.session.model.state();
     let mb = state.body(name).filter(|b| !b.is_surface())?;
-    solidcraft_engine::doc::measure_sheet_body(mb, None, &[], &solidcraft_engine::doc::IDENTITY).ok().map(|m| m.thickness)
+    mstudio_engine::doc::measure_sheet_body(mb, None, &[], &mstudio_engine::doc::IDENTITY).ok().map(|m| m.thickness)
 }
 
 /// What Recognize reads of body `name` (#6748), as its dialog says it: its thickness and its
@@ -812,7 +812,7 @@ fn own_thickness(app: &SolveApp, name: &str) -> Option<f64> {
 fn measure_text(app: &SolveApp, name: &str, face: Option<Vec3>, skip: &[Vec3]) -> Result<String, String> {
     let state = crate::open_meshing::session_world(&app.session);
     let mb = state.body(name).ok_or_else(|| format!("no body `{name}`"))?;
-    let m = solidcraft_engine::doc::measure_sheet_body(mb, face, skip, &solidcraft_engine::doc::IDENTITY).map_err(|e| e.to_string())?;
+    let m = mstudio_engine::doc::measure_sheet_body(mb, face, skip, &mstudio_engine::doc::IDENTITY).map_err(|e| e.to_string())?;
     let radii: Vec<String> = m.radii.iter().map(|r| format!("R {r:.3}")).collect();
     let bends = if radii.is_empty() { "-".to_string() } else { radii.join(", ") };
     Ok(tr!("sheet.recognize_measured", thickness = &format!("{:.3}", m.thickness), bends = &bends))
@@ -874,7 +874,7 @@ pub(crate) fn corner_kind(kind: usize, overlap: &str) -> CornerJoinKind {
     }
 }
 
-pub(crate) fn corner_overlap_error(doc: &solidcraft_engine::doc::Document, kind: usize, overlap: &str, thickness: Option<f64>) -> Option<String> {
+pub(crate) fn corner_overlap_error(doc: &mstudio_engine::doc::Document, kind: usize, overlap: &str, thickness: Option<f64>) -> Option<String> {
     if corner_kind(kind, overlap) != CornerJoinKind::PartialOverlap {
         return None;
     }
@@ -916,7 +916,7 @@ fn corner_fields<'a>(
             selected: kind,
             labels: &["ui.surface_corner_butt", "ui.surface_corner_overlap"],
             icons,
-            leading: can_swap.then_some(solidcraft_panel_layout::form::IconAction {
+            leading: can_swap.then_some(mstudio_panel_layout::form::IconAction {
                 icon: "swap",
                 label: "ui.surface_corner_swap",
                 target: "dialog:corner_swap",
@@ -926,7 +926,7 @@ fn corner_fields<'a>(
         },
     )];
     fields.push(
-        Field::expr("sm_corner_gap", "ui.surface_corner_gap", gap, solidcraft_ui_text::tr_label("from the rule")).with_quantity(Quantity::Length),
+        Field::expr("sm_corner_gap", "ui.surface_corner_gap", gap, mstudio_ui_text::tr_label("from the rule")).with_quantity(Quantity::Length),
     );
     if overlap_selected {
         fields.push(Field::accessory(
@@ -1091,7 +1091,7 @@ impl FlangeReferences {
         self.keys.clear();
         let points = picks.edge_points();
         let state = crate::open_meshing::session_world(&app.session);
-        let names = solidcraft_engine::doc::sheet::sheet_edge_names(&state, &points);
+        let names = mstudio_engine::doc::sheet::sheet_edge_names(&state, &points);
         let edges: Vec<_> = picks
             .iter()
             .filter_map(|s| match s {
@@ -1171,7 +1171,7 @@ impl StretchFields {
                 Accessory::RemovableHeading {
                     title: &self.title,
                     action_name: legacy_heading,
-                    tooltip: solidcraft_ui_text::tr_label("Remove this segment"),
+                    tooltip: mstudio_ui_text::tr_label("Remove this segment"),
                     removed: &mut self.remove,
                 },
             ),
@@ -1220,7 +1220,7 @@ impl EdgeRow<'_> {
                 .with_quantity(Quantity::Length)
                 .target(height_target),
             Field::labeled_action("split", "Segments", "Split Edge", self.list.len() < 64, &mut self.split)
-                .with_help(solidcraft_ui_text::tr_label("One more stretch of the picked edge, each with its own angle, height and turns")),
+                .with_help(mstudio_ui_text::tr_label("One more stretch of the picked edge, each with its own angle, height and turns")),
         ];
         for (fields, row) in self.stretches.iter_mut().zip(&mut self.list) {
             children.extend(fields.fields(row));
@@ -1321,7 +1321,7 @@ impl BendRow {
                 Accessory::RemovableHeading {
                     title: &self.title,
                     action_name: &self.title,
-                    tooltip: solidcraft_ui_text::tr_label("Remove this bend"),
+                    tooltip: mstudio_ui_text::tr_label("Remove this bend"),
                     removed: &mut self.removed,
                 },
             ),
@@ -1366,10 +1366,10 @@ pub(crate) fn flange_fields(app: &mut SolveApp, k: &mut Sm, inputs: &[SelInput],
         return;
     };
     *ty = flange_type(inputs);
-    let kind = FLANGE_TYPES.get(*ty).copied().map(solidcraft_ui_text::tr_by_id).unwrap_or("");
+    let kind = FLANGE_TYPES.get(*ty).copied().map(mstudio_ui_text::tr_by_id).unwrap_or("");
     let mut fields = vec![Field::value("sm_flange_type", "Type", kind)];
-    let from_rule = solidcraft_ui_text::tr_label("from the rule");
-    let none = solidcraft_ui_text::tr_label("none");
+    let from_rule = mstudio_ui_text::tr_label("from the rule");
+    let none = mstudio_ui_text::tr_label("none");
     app.preview.hovered_corner = None;
     references.hovered = None;
     if *ty != 1 {
@@ -1418,7 +1418,7 @@ pub(crate) fn flange_fields(app: &mut SolveApp, k: &mut Sm, inputs: &[SelInput],
     let mut add = false;
     let mut further = vec![
         Field::action("sm_add_bend", "Add bend", then.len() < 16, &mut add)
-            .with_help(solidcraft_ui_text::tr_label("Another bend on the far edge of the last flange")),
+            .with_help(mstudio_ui_text::tr_label("Another bend on the far edge of the last flange")),
     ];
     for (row, (a, h, _)) in bends.iter_mut().zip(then.iter_mut()) {
         further.extend(row.fields(a, h));
@@ -1511,7 +1511,7 @@ pub fn rows(app: &mut SolveApp, host: &mut impl ToolBody, k: &mut Sm, inputs: &m
                 [
                     Field::expr("sm_perforate_diameter", "ui.diameter", diameter, ""),
                     Field::expr("sm_perforate_pitch", "ui.perforate_pitch", pitch, ""),
-                    Field::expr("sm_perforate_margin", "Margin", margin, solidcraft_ui_text::tr_label("ui.perforate_margin_default")),
+                    Field::expr("sm_perforate_margin", "Margin", margin, mstudio_ui_text::tr_label("ui.perforate_margin_default")),
                     Field::choice("sm_perforate_pattern", "Pattern", pattern, &PERFORATION_LABELS),
                     Field::section(
                         "sm_perforate_options",
@@ -1526,9 +1526,9 @@ pub fn rows(app: &mut SolveApp, host: &mut impl ToolBody, k: &mut Sm, inputs: &m
             enter |= render(
                 host,
                 [
-                    Field::value("sm_hem_type", "Type", solidcraft_ui_text::tr_label("Flat")),
+                    Field::value("sm_hem_type", "Type", mstudio_ui_text::tr_label("Flat")),
                     Field::expr("sm_hem_length", "Length", length, ""),
-                    Field::expr("sm_hem_gap", "ui.sheet_gap", gap, solidcraft_ui_text::tr_label("from the rule")),
+                    Field::expr("sm_hem_gap", "ui.sheet_gap", gap, mstudio_ui_text::tr_label("from the rule")),
                     Field::section("sheet_options", "Options", true, vec![Field::toggle("sm_hem_flip", "Flip", flip)]),
                 ],
             );
@@ -1539,7 +1539,7 @@ pub fn rows(app: &mut SolveApp, host: &mut impl ToolBody, k: &mut Sm, inputs: &m
                 [
                     Field::choice("sm_fold_pos", "Bend Line Position", position, &FOLD_POSITION_LABELS),
                     Field::expr("sm_fold_angle", "Angle", angle, ""),
-                    Field::expr("sm_fold_radius", "Bend Radius", radius, solidcraft_ui_text::tr_label("from the rule")),
+                    Field::expr("sm_fold_radius", "Bend Radius", radius, mstudio_ui_text::tr_label("from the rule")),
                     Field::section("sheet_options", "Options", true, vec![Field::toggle("sm_fold_flip", "Flip", flip)]),
                 ],
             );
@@ -1550,14 +1550,14 @@ pub fn rows(app: &mut SolveApp, host: &mut impl ToolBody, k: &mut Sm, inputs: &m
             // What the path makes: a flange per line, as long as the line (the sketch's lengths).
             let lengths = path_lengths(app, inputs);
             let flanges = if lengths.is_empty() {
-                solidcraft_ui_text::tr_label("pick the path").to_string()
+                mstudio_ui_text::tr_label("pick the path").to_string()
             } else {
                 let each: Vec<String> = lengths.iter().map(|l| format!("{l:.1}")).collect();
                 format!("{} mm", each.join(" · "))
             };
             render(host, [Field::value("sm_path_flanges", "Flanges", &flanges)]);
-            render(host, [Field::hint("sm_flange_path_hint", solidcraft_ui_text::tr_label("set by the sketch's lines"))]);
-            enter |= render(host, [Field::expr("sm_path_radius", "Bend Radius", radius, solidcraft_ui_text::tr_label("from the rule"))]);
+            render(host, [Field::hint("sm_flange_path_hint", mstudio_ui_text::tr_label("set by the sketch's lines"))]);
+            enter |= render(host, [Field::expr("sm_path_radius", "Bend Radius", radius, mstudio_ui_text::tr_label("from the rule"))]);
         }
         Sm::Jog { offset, measure, angle, radius, position, flip, stays } => {
             enter |= render(
@@ -1567,7 +1567,7 @@ pub fn rows(app: &mut SolveApp, host: &mut impl ToolBody, k: &mut Sm, inputs: &m
                     Field::choice("sm_jog_measure", jog_measure_label(), measure, &JOG_MEASURE_LABELS),
                     Field::expr("sm_jog_angle", "Angle", angle, ""),
                     Field::choice("sm_jog_pos", "Bend Line Position", position, &JOG_POSITION_LABELS),
-                    Field::expr("sm_jog_radius", "Bend Radius", radius, solidcraft_ui_text::tr_label("from the rule")),
+                    Field::expr("sm_jog_radius", "Bend Radius", radius, mstudio_ui_text::tr_label("from the rule")),
                     Field::section("sheet_options", "Options", true, vec![Field::toggle("sm_jog_flip", "Flip", flip)]),
                 ],
             );
@@ -1604,7 +1604,7 @@ pub fn rows(app: &mut SolveApp, host: &mut impl ToolBody, k: &mut Sm, inputs: &m
         }
         Sm::Tab {} => {
             // No thickness to set: the tab takes the sheet's own.
-            render(host, [Field::value("sm_tab_thickness", "Thickness", solidcraft_ui_text::tr_label("from the rule"))]);
+            render(host, [Field::value("sm_tab_thickness", "Thickness", mstudio_ui_text::tr_label("from the rule"))]);
         }
         Sm::Unfold { .. } => {}
         Sm::Convert { rule, side, thin, keep_body } => {
@@ -1644,7 +1644,7 @@ pub fn rows(app: &mut SolveApp, host: &mut impl ToolBody, k: &mut Sm, inputs: &m
                 None => {}
             }
             rule_combo(app, host, "sm_rec_rule", rule);
-            enter |= render(host, [Field::expr("sm_rec_new_rule", "New Rule", new_rule, solidcraft_ui_text::tr_label("none: the rule above"))]);
+            enter |= render(host, [Field::expr("sm_rec_new_rule", "New Rule", new_rule, mstudio_ui_text::tr_label("none: the rule above"))]);
         }
         Sm::Rules { pick, name, values, relief, bend_relief, angles, unfold, active, loaded, material } => {
             let rules = rule_list(app);
@@ -1710,7 +1710,7 @@ pub fn rows(app: &mut SolveApp, host: &mut impl ToolBody, k: &mut Sm, inputs: &m
             }
             let mut delete = false;
             if *pick < rules.len() && !app.session.doc.sheet.rules.is_empty() {
-                render(host, [Field::action("sm_delete_rule", solidcraft_ui_text::tr_label("Delete rule"), true, &mut delete)]);
+                render(host, [Field::action("sm_delete_rule", mstudio_ui_text::tr_label("Delete rule"), true, &mut delete)]);
             }
             if delete {
                 let n = rules.get(*pick).map(|r| r.name.clone()).unwrap_or_default();
@@ -1814,7 +1814,7 @@ pub fn rows(app: &mut SolveApp, host: &mut impl ToolBody, k: &mut Sm, inputs: &m
                         render(
                             host,
                             [
-                                Field::action("sm_flat_dxf_save", solidcraft_ui_text::tr_label("Export DXF…"), true, &mut save)
+                                Field::action("sm_flat_dxf_save", mstudio_ui_text::tr_label("Export DXF…"), true, &mut save)
                                     .target("dialog:sheet_dxf:save"),
                                 Field::action("sm_flat_dxf_cancel", tr!(app, "ui.cancel"), true, &mut cancel).target("dialog:sheet_dxf:cancel"),
                             ],
@@ -1844,7 +1844,7 @@ pub fn rows(app: &mut SolveApp, host: &mut impl ToolBody, k: &mut Sm, inputs: &m
                         host,
                         [Field::action(
                             "sm_flat_export_bend_table",
-                            solidcraft_ui_text::tr_label("Export Bend Table…"),
+                            mstudio_ui_text::tr_label("Export Bend Table…"),
                             true,
                             &mut export_bend_table,
                         )],
@@ -1870,7 +1870,7 @@ pub fn rows(app: &mut SolveApp, host: &mut impl ToolBody, k: &mut Sm, inputs: &m
 
 fn export_button(host: &mut impl ToolBody, handle: &str) -> bool {
     let mut clicked = false;
-    render(host, [Field::action("sm_export_dxf", solidcraft_ui_text::tr_label("Export DXF…"), true, &mut clicked).target(handle)]);
+    render(host, [Field::action("sm_export_dxf", mstudio_ui_text::tr_label("Export DXF…"), true, &mut clicked).target(handle)]);
     clicked
 }
 
@@ -1984,7 +1984,7 @@ fn rule_value(app: &SolveApp, rule: usize) -> Option<String> {
 /// decides it again.
 fn stays_row(host: &mut impl ToolBody, inputs: &[SelInput], stays: &mut usize, value_id: &str, swap_id: &str) {
     let picked = inputs.get(1).is_some_and(|i| !i.items.is_empty());
-    let stationary_side = solidcraft_ui_text::tr_label(match *stays {
+    let stationary_side = mstudio_ui_text::tr_label(match *stays {
         _ if picked => "Fixed Face",
         1 => "Left",
         2 => "Right",
@@ -1994,7 +1994,7 @@ fn stays_row(host: &mut impl ToolBody, inputs: &[SelInput], stays: &mut usize, v
     render(
         host,
         std::iter::once(Field::value(value_id, "Stationary Side", stationary_side))
-            .chain((!picked && *stays > 0).then(|| Field::action(swap_id, solidcraft_ui_text::tr_label("Swap"), true, &mut swapped))),
+            .chain((!picked && *stays > 0).then(|| Field::action(swap_id, mstudio_ui_text::tr_label("Swap"), true, &mut swapped))),
     );
     if swapped {
         *stays = 3 - *stays;
@@ -3173,7 +3173,7 @@ pub fn hem_handle(app: &SolveApp, d: &Dialog) -> Option<(Vec3, Vec3)> {
 /// Bend line colours: up and down (theme tokens, legible on either theme and in every colour
 /// vision mode).
 fn bend_colors() -> (Color32, Color32) {
-    let t = solidcraft_theme::Tokens::get();
+    let t = mstudio_theme::Tokens::get();
     (t.bend_up, t.bend_down)
 }
 
@@ -3189,7 +3189,7 @@ pub fn overlay(app: &mut SolveApp, painter: &egui::Painter, rect: Rect, d: &Dial
             rect.center(),
             Align2::CENTER_CENTER,
             "no sheet metal body",
-            FontId::proportional(solidcraft_theme::Tokens::get().font_heading),
+            FontId::proportional(mstudio_theme::Tokens::get().font_heading),
             t.text_dim,
         );
         return true;
@@ -3291,7 +3291,7 @@ pub fn overlay(app: &mut SolveApp, painter: &egui::Painter, rect: Rect, d: &Dial
         }
     }
     for (anchor, labels) in pocket_annotations {
-        painter.text(anchor, Align2::CENTER_BOTTOM, labels.join("\n"), FontId::proportional(solidcraft_theme::Tokens::get().font_body), t.accent);
+        painter.text(anchor, Align2::CENTER_BOTTOM, labels.join("\n"), FontId::proportional(mstudio_theme::Tokens::get().font_body), t.accent);
     }
     for b in v["bends"].as_array().into_iter().flatten() {
         let (Some(a), Some(e)) = (read(&b["start"]), read(&b["end"])) else { continue };
@@ -3312,7 +3312,7 @@ pub fn overlay(app: &mut SolveApp, painter: &egui::Painter, rect: Rect, d: &Dial
         pos2(rect.left() + 14.0, y),
         Align2::LEFT_TOP,
         "FLAT PATTERN",
-        FontId::proportional(solidcraft_theme::Tokens::get().font_button),
+        FontId::proportional(mstudio_theme::Tokens::get().font_button),
         t.text,
     );
     for (label, col) in [("Bend up", up_col), ("Bend down", down_col)] {
@@ -3322,7 +3322,7 @@ pub fn overlay(app: &mut SolveApp, painter: &egui::Painter, rect: Rect, d: &Dial
             pos2(rect.left() + 44.0, y),
             Align2::LEFT_TOP,
             label,
-            FontId::proportional(solidcraft_theme::Tokens::get().font_body),
+            FontId::proportional(mstudio_theme::Tokens::get().font_body),
             t.text_dim,
         );
     }
@@ -3338,7 +3338,7 @@ pub fn overlay(app: &mut SolveApp, painter: &egui::Painter, rect: Rect, d: &Dial
             pos2(rect.left() + 44.0, y),
             Align2::LEFT_TOP,
             "Roll start and end (middle dashed)",
-            FontId::proportional(solidcraft_theme::Tokens::get().font_body),
+            FontId::proportional(mstudio_theme::Tokens::get().font_body),
             t.text_dim,
         );
     }
@@ -3354,7 +3354,7 @@ pub fn overlay(app: &mut SolveApp, painter: &egui::Painter, rect: Rect, d: &Dial
             pos2(rect.left() + 44.0, y),
             Align2::LEFT_TOP,
             "Pocket boundary (material remains)",
-            FontId::proportional(solidcraft_theme::Tokens::get().font_body),
+            FontId::proportional(mstudio_theme::Tokens::get().font_body),
             t.text_dim,
         );
     }
@@ -3365,26 +3365,26 @@ pub fn overlay(app: &mut SolveApp, painter: &egui::Painter, rect: Rect, d: &Dial
 /// y up, millimetres), so the shared navigation moves it like any other camera. The Design
 /// camera is left alone while this has the viewport.
 pub struct FlatView {
-    pub cam: solidcraft_viewport::Camera,
+    pub cam: mstudio_viewport::Camera,
     /// The camera frames the pattern; cleared by Fit and Home, and whenever the dialog is closed.
     pub fitted: bool,
     /// Flat centres stay out of the command JSON and are reused while navigating.
-    perforation_key: Option<(std::sync::Weak<solidcraft_engine::doc::ModelState>, String)>,
+    perforation_key: Option<(std::sync::Weak<mstudio_engine::doc::ModelState>, String)>,
     perforations: Vec<(Vec2, f64)>,
 }
 
 impl Default for FlatView {
     fn default() -> Self {
-        let mut cam = solidcraft_viewport::Camera::default();
-        cam.set_view(solidcraft_viewport::StandardView::Top);
+        let mut cam = mstudio_viewport::Camera::default();
+        cam.set_view(mstudio_viewport::StandardView::Top);
         cam.fov = 0.0;
-        cam.up = solidcraft_viewport::UpAxis::Z;
+        cam.up = mstudio_viewport::UpAxis::Z;
         FlatView { cam, fitted: false, perforation_key: None, perforations: Vec::new() }
     }
 }
 
 impl FlatView {
-    fn cache_perforations(&mut self, session: &solidcraft_engine::Session, body: &str) {
+    fn cache_perforations(&mut self, session: &mstudio_engine::Session, body: &str) {
         let state = crate::open_meshing::session_world(session);
         let state_key = std::sync::Arc::downgrade(&state);
         if self.perforation_key.as_ref().is_some_and(|(cached, name)| cached.ptr_eq(&state_key) && name == body) {

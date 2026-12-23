@@ -8,7 +8,7 @@
 //! one (see `slicers::TargetKind`) and send through this same function.
 
 use serde_json::{Value, json};
-use solidcraft_io::Format;
+use mstudio_io::Format;
 
 use super::easyprint::{Exported, export_bodies};
 use super::export_laid_to;
@@ -65,7 +65,7 @@ pub(super) struct Send<'a> {
     pub parts: Vec<(String, Vec<String>)>,
     pub format: Format,
     /// Only for [`Dest::Path`]; the slicer folder's file is always standard.
-    pub quality: solidcraft_io::MeshQuality,
+    pub quality: mstudio_io::MeshQuality,
     pub dest: Dest<'a>,
     /// Only for [`Dest::Folder`]: the file's name without extension, already checked with
     /// `slicer_files::check_name`. `None` keeps the name made from the design and the bodies.

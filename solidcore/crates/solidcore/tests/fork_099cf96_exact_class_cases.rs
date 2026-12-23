@@ -614,7 +614,7 @@ fn check_all(mark: fn(&str) -> Mark, kernel: fn() -> Kernel, fitted_kind: RoundK
 }
 
 /// All current fixes, including the later procedural representation.
-fn solidcraft_kernel() -> Kernel {
+fn mstudio_kernel() -> Kernel {
     let mut k = Kernel::new(&KernelOptions::default());
     let mut f = UpstreamFixes::default();
     for &name in UpstreamFixes::NAMES {
@@ -631,10 +631,10 @@ fn exact_kernel() -> Kernel {
 }
 
 #[test]
-fn with_solidcraft_s_fixes_the_fitted_round_is_its_definition() {
+fn with_mstudio_s_fixes_the_fitted_round_is_its_definition() {
     check_all(
         mark_with_section_fixes,
-        solidcraft_kernel,
+        mstudio_kernel,
         RoundKind::Procedural,
     );
 }
@@ -678,7 +678,7 @@ fn the_ball_s_half_rim_runs_on_across_the_seam() {
         .find(|c| c.name == "sphere_plane")
         .unwrap();
     case.points.truncate(1);
-    let got = grade(&case, &mut solidcraft_kernel());
+    let got = grade(&case, &mut mstudio_kernel());
     assert!(holds(Mark::Passes, &got), "{got:?}");
 }
 
@@ -720,11 +720,11 @@ fn the_grading_distinguishes_a_definition_from_a_fitted_surface() {
     };
     assert!(holds(
         Mark::Passes,
-        &graded(&mut solidcraft_kernel(), RoundKind::Procedural, 1.0)
+        &graded(&mut mstudio_kernel(), RoundKind::Procedural, 1.0)
     ));
     for got in [
-        graded(&mut solidcraft_kernel(), RoundKind::Fitted, 1.0),
-        graded(&mut solidcraft_kernel(), RoundKind::Procedural, 1.00001),
+        graded(&mut mstudio_kernel(), RoundKind::Fitted, 1.0),
+        graded(&mut mstudio_kernel(), RoundKind::Procedural, 1.00001),
     ] {
         assert!(!holds(Mark::Passes, &got), "{got:?}");
     }

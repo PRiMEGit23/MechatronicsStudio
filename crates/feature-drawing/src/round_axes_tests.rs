@@ -1,5 +1,5 @@
 use super::*;
-use solidcraft_kernel_api::record::brep::{Curve2, Face, OrientedEdge, Vertex};
+use mstudio_kernel_api::record::brep::{Curve2, Face, OrientedEdge, Vertex};
 
 const L: f64 = 80.0;
 const R: f64 = 10.0;

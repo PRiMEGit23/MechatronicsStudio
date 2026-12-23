@@ -6,7 +6,7 @@ use crate::data::{CellGridPlan, CellGridSpec, GridCell, SketchCell};
 use crate::{CellGridError, MAX_SIDES, MAX_SNAP_INSET, MIN_SIZE};
 use cad_values::{Loop2, Region2};
 
-use solidcraft_kernel::{KernelError, Result};
+use mstudio_kernel::{KernelError, Result};
 
 /// The ranges a cell grid's spec is taken in.
 pub const CELL_GRID_LIMITS: CellGridLimits = CellGridLimits { min_size: MIN_SIZE, max_sides: MAX_SIDES, max_snap_inset: MAX_SNAP_INSET };
@@ -63,7 +63,7 @@ mod tests {
         // a refusal carries solidcore's words whole
         let bad = CellGridSpec { size: f64::NAN, ..spec };
         let words = ops::plan_cell_grid(&field, &bad).unwrap_err().to_string();
-        assert_eq!(plan_cell_grid(&field, &bad).unwrap_err(), solidcraft_kernel::KernelError::Invalid(words));
+        assert_eq!(plan_cell_grid(&field, &bad).unwrap_err(), mstudio_kernel::KernelError::Invalid(words));
     }
 
     #[test]
@@ -80,6 +80,6 @@ mod tests {
         // a refusal carries solidcore's words whole
         let bad = SketchCell { pitch_x: f64::NAN, ..cell };
         let words = ops::plan_sketch_cell_grid(&field, &bad, &spec).unwrap_err().to_string();
-        assert_eq!(plan_sketch_cell_grid(&field, &bad, &spec).unwrap_err(), solidcraft_kernel::KernelError::Invalid(words));
+        assert_eq!(plan_sketch_cell_grid(&field, &bad, &spec).unwrap_err(), mstudio_kernel::KernelError::Invalid(words));
     }
 }

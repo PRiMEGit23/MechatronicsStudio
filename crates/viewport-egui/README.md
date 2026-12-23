@@ -1,4 +1,4 @@
-# solidcraft-viewport-egui
+# mstudio-viewport-egui
 
 The shared viewport renderer in an egui window: `solidcraft-viewport-gpu`'s pipelines drawn in
 egui-wgpu paint callbacks, on the host's device and render pass, over a background the host paints

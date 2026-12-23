@@ -109,12 +109,12 @@ check something, it says "we believe" or is left out.
 
 | Part | Where | Status |
 |---|---|---|
-| Stock eframe and egui-wgpu setup | `apps/solidcraft/src/main.rs` (`wgpu_options`) | on main (#23352) |
+| Stock eframe and egui-wgpu setup | `apps/mstudio/src/main.rs` (`wgpu_options`) | on main (#23352) |
 | D3D12 alone on Windows in Automatic | `startup::window_backends` | in progress ([T-2962](https://tickets.mechstudio.invalid/t/2962)) |
-| Start-up probe child process | `apps/solidcraft/src/gpu_probe.rs` | in progress |
+| Start-up probe child process | `apps/mstudio/src/gpu_probe.rs` | in progress |
 | Software after one failed start | `startup::SafeGraphics`, `startup::begin` | on main |
 | Crash recording before graphics | `solidcraft_engine::crash`, `native_crash` | on main |
-| Our own window runner as the default | `apps/solidcraft/src/own_runner.rs`, `crates/window-gpu` | on main (R5; `SOLIDCRAFT_WINDOW_RUNNER=eframe` runs eframe's) |
+| Our own window runner as the default | `apps/mstudio/src/own_runner.rs`, `crates/window-gpu` | on main (R5; `SOLIDCRAFT_WINDOW_RUNNER=eframe` runs eframe's) |
 | Device recovery on our runner | `crates/window-gpu` | planned |
 | Watchdog restart after a hard crash | | in progress |
 | Targeted fixes behind detection | `crates/viewport-gpu` (`window_device_request`) | on main (#23466) |
@@ -188,7 +188,7 @@ its log (#23386,
 ### 3.6 In-process device recovery on our runner
 
 Today a lost device closes the app, keeping unsaved changes for recovery, and starts it again
-(`apps/solidcraft/src/device_lost.rs`); a second loss soon after starts on software. That is the
+(`apps/mstudio/src/device_lost.rs`); a second loss soon after starts on software. That is the
 most stock eframe allows: its painter owns the device and surface.
 
 Our own runner (`crates/window-gpu`: a copy of egui-wgpu 0.37's painter on its public API, plus

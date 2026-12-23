@@ -28,7 +28,7 @@ use solidcore::math::det;
 #[path = "support/offset_fixture.rs"]
 mod offset_fixture;
 #[path = "support/solidcraft_fixes.rs"]
-mod solidcraft_fixes;
+mod mstudio_fixes;
 
 use offset_fixture::{offset_full, planar_faces_at, volume, Notifications};
 use solidcore::curve::curve::Curve;
@@ -46,7 +46,7 @@ use solidcore::sweep::api_surfaces::create_skin_primitive;
 use solidcore::topology::brep::is_outward_solid;
 use solidcore::topology::brep::validation::{check_brep, CheckLevel};
 use solidcore::{Brep, Kernel};
-use solidcraft_fixes::solidcraft_fixes;
+use mstudio_fixes::mstudio_fixes;
 
 /// The issue's loft: a 40 x 40 square (or, for the control, a circle r 15) at z = 0 to a
 /// circle r 15 at z = 60, each section four curves, the circle's quarter arcs starting at
@@ -185,8 +185,8 @@ fn assert_sound(k: &mut Kernel, mut wall: Brep, label: &str) {
 
 /// SolidCraft's fixes (`support/solidcraft_fixes.rs`): the same sound body, with loop-gap closure unconditional.
 #[test]
-fn solidcraft_fixes_shell_the_square_to_circle_loft() {
-    let (mut k, result) = shell(&solidcraft_fixes(), true);
+fn mstudio_fixes_shell_the_square_to_circle_loft() {
+    let (mut k, result) = shell(&mstudio_fixes(), true);
     assert_sound(&mut k, result.result.unwrap(), "SolidCraft fixes");
 }
 

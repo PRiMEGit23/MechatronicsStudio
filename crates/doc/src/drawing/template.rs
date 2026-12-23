@@ -24,10 +24,10 @@ use std::collections::btree_map::Entry;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
-use solidcraft_geom::cell::Part;
-use solidcraft_geom::drawing_sheet::{self, DrawingBorderProfile, Orientation, PaperSize};
-use solidcraft_geom::revision::RevisionRecord;
-use solidcraft_geom::title_block::{self, CellKind, TitleBlock};
+use mstudio_geom::cell::Part;
+use mstudio_geom::drawing_sheet::{self, DrawingBorderProfile, Orientation, PaperSize};
+use mstudio_geom::revision::RevisionRecord;
+use mstudio_geom::title_block::{self, CellKind, TitleBlock};
 
 use super::image::ImageFile;
 use super::note::Anchor;

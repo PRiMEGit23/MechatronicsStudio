@@ -19,7 +19,7 @@
 use crate::SolveApp;
 use crate::context_menu::Target;
 use crate::ui_kit::{self, Item};
-use solidcraft_engine::Sel;
+use mstudio_engine::Sel;
 
 /// The commands the pill may offer, most useful first. What the selection's context menu does
 /// not list, or lists disabled, is left out.
@@ -68,7 +68,7 @@ pub fn move_body(app: &mut SolveApp, body: &str) -> bool {
 /// is on, outlined while it is off. Its label is dropped when the bar is too narrow, and it is left
 /// out when even the icon does not fit. Returns its rectangle.
 pub(crate) fn bar_switch(app: &mut SolveApp, ui: &mut egui::Ui, span: egui::Rect) -> Option<egui::Rect> {
-    use solidcraft_ui_kit::app_bar;
+    use mstudio_ui_kit::app_bar;
     let label = app.tr("creative_mode.switch").to_string();
     let on = on(app);
     let control = |labelled| app_bar::Control::Switch { icon: "style", label: &label, labelled, on };
@@ -143,7 +143,7 @@ pub(crate) fn overlays(app: &mut SolveApp, ui: &mut egui::Ui) {
         crate::shell::register_panel(app, "creative:selection", None);
         return;
     };
-    let t = solidcraft_theme::Tokens::get();
+    let t = mstudio_theme::Tokens::get();
     // The view below the ribbon and clear of the panels floating over it, as the Render
     // workspace's cards use: a selection reaching the top of the view keeps the pill off the ribbon.
     let free = crate::shell::workspace_content(app, crate::shell::panel_bounds(app, crate::shell::content_rect(app, viewport))).shrink(t.space_8);
@@ -152,7 +152,7 @@ pub(crate) fn overlays(app: &mut SolveApp, ui: &mut egui::Ui) {
     for x in [bounds.min.x, bounds.max.x] {
         for y in [bounds.min.y, bounds.max.y] {
             for z in [bounds.min.z, bounds.max.z] {
-                if let Some(p) = proj.to_screen(solidcraft_kernel_api::Vec3::new(x, y, z)).filter(|p| p.is_finite()) {
+                if let Some(p) = proj.to_screen(mstudio_kernel_api::Vec3::new(x, y, z)).filter(|p| p.is_finite()) {
                     screen.extend_with(p);
                 }
             }

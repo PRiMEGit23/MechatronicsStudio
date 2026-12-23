@@ -18,7 +18,7 @@
 use std::collections::BTreeMap;
 
 use cad_values::Vec3;
-use solidcraft_feature_weld::edge_place::{self, FaceEdge};
+use mstudio_feature_weld::edge_place::{self, FaceEdge};
 
 use crate::name_lookup::{faces_with_stem, locate_edge, locate_on};
 use crate::naming::{edge_names, face_names, face_spot};
@@ -323,7 +323,7 @@ fn on_face(part: &ModelBody, face: usize, p: Vec3) -> bool {
 /// Edge `edge` of `part` as a straight edge of its face `face`: a point on it and the direction
 /// into the face; `None` for a curved edge or one that does not bound the face.
 fn face_edge(part: &ModelBody, edge: usize, face: usize) -> Option<FaceEdge> {
-    let (origin, _) = solidcraft_kernel::datum::edge_line(&part.body, edge).ok()?;
+    let (origin, _) = mstudio_kernel::datum::edge_line(&part.body, edge).ok()?;
     let inward = part.body.edge_inward(edge, face).ok()?;
     Some(FaceEdge { origin: [origin.x, origin.y, origin.z], inward })
 }
@@ -358,7 +358,7 @@ fn from_edges_at(part: &ModelBody, face: usize, p: Vec3) -> Option<FromEdges> {
         .filter(|(e, (faces, _))| faces.contains(&on) && names.get(*e).is_some_and(|n| !n.is_empty()))
         .filter_map(|(e, _)| {
             let edge = face_edge(part, e, face)?;
-            let far = solidcraft_kernel::point_closest(p, &part.body, solidcraft_kernel::Members::Edges(&[e])).ok()??;
+            let far = mstudio_kernel::point_closest(p, &part.body, mstudio_kernel::Members::Edges(&[e])).ok()??;
             Some((far.distance, e, edge))
         })
         .collect();
@@ -378,7 +378,7 @@ fn from_edges_at(part: &ModelBody, face: usize, p: Vec3) -> Option<FromEdges> {
 /// takes as on it ([`TOUCH`]). A face pick saved without a point cannot tell, so it does not.
 fn saved_point_on(part: &ModelBody, pick: &WeldPick, index: usize) -> bool {
     if let Some(at) = pick.edge {
-        let edge = solidcraft_kernel::point_closest(Vec3::from(at), &part.body, solidcraft_kernel::Members::Edges(&[index]));
+        let edge = mstudio_kernel::point_closest(Vec3::from(at), &part.body, mstudio_kernel::Members::Edges(&[index]));
         return matches!(edge, Ok(Some(nearest)) if nearest.distance <= TOUCH);
     }
     pick.face.is_some_and(|at| part.body.point_lies_on_face(index, Vec3::from(at), TOUCH).ok().flatten().is_some())
@@ -386,7 +386,7 @@ fn saved_point_on(part: &ModelBody, pick: &WeldPick, index: usize) -> bool {
 
 /// The point of face `face` of `part` nearest `p`, on the exact face.
 fn nearest_on(part: &ModelBody, face: usize, p: Vec3) -> Option<Vec3> {
-    match solidcraft_kernel::point_closest(p, &part.body, solidcraft_kernel::Members::Faces(&[face])) {
+    match mstudio_kernel::point_closest(p, &part.body, mstudio_kernel::Members::Faces(&[face])) {
         Ok(Some(nearest)) => Some(nearest.to),
         _ => None,
     }

@@ -5,8 +5,8 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-use solidcraft_engine::Session;
-use solidcraft_engine::panels::*;
+use mstudio_engine::Session;
+use mstudio_engine::panels::*;
 
 use super::*;
 
@@ -334,7 +334,7 @@ impl Product {
                         .filter(|spec| [TIMELINE_SETTINGS, TIMELINE_EXPAND, TIMELINE_COLLAPSE].contains(&spec.id.0.as_str()))
                         .map(|spec| RuntimeAction {
                             id: spec.id,
-                            label: solidcraft_ui_text::tr_by_id(&spec.label_key).into(),
+                            label: mstudio_ui_text::tr_by_id(&spec.label_key).into(),
                             enabled: true,
                             disabled_reason: None,
                             pressed: None,
@@ -357,7 +357,7 @@ impl Product {
                     let enabled = true;
                     RuntimeAction {
                         id: action.id,
-                        label: solidcraft_ui_text::tr_by_id(label_key).into(),
+                        label: mstudio_ui_text::tr_by_id(label_key).into(),
                         enabled,
                         disabled_reason: (!enabled).then(|| tr!("ui.agent_chat_export_empty").into()),
                         pressed: follow_action.then_some(app.preferences.agent_follow_opened_tabs),
@@ -372,7 +372,7 @@ impl Product {
             .into_iter()
             .map(|(id, key, pressed)| RuntimeAction {
                 id: ControlId(id.into()),
-                label: solidcraft_ui_text::tr_by_id(key).into(),
+                label: mstudio_ui_text::tr_by_id(key).into(),
                 enabled: true,
                 disabled_reason: None,
                 pressed: Some(pressed),
@@ -386,7 +386,7 @@ impl Product {
                         .enumerate()
                         .map(|(index, action)| RuntimeAction {
                             id: action.id,
-                            label: solidcraft_ui_text::tr_by_id(&action.label_key).into(),
+                            label: mstudio_ui_text::tr_by_id(&action.label_key).into(),
                             enabled: true,
                             disabled_reason: None,
                             pressed: Some(mode == index),
@@ -417,7 +417,7 @@ impl Product {
                     .into_iter()
                     .map(|action| RuntimeAction {
                         id: action.id,
-                        label: solidcraft_ui_text::tr_by_id(&action.label_key).into(),
+                        label: mstudio_ui_text::tr_by_id(&action.label_key).into(),
                         enabled: true,
                         disabled_reason: None,
                         pressed: None,
@@ -438,7 +438,7 @@ impl Product {
                 presentation.menu_heading = Some(tr!("ui.tab_view").into());
                 let folds = crate::browser::MENU_FOLDS.map(|(id, label, _)| RuntimeAction {
                     id: ControlId(id.into()),
-                    label: solidcraft_ui_text::tr_by_id(label).into(),
+                    label: mstudio_ui_text::tr_by_id(label).into(),
                     enabled: true,
                     disabled_reason: None,
                     pressed: None,
@@ -447,7 +447,7 @@ impl Product {
                     .chain(folds)
                     .chain(crate::browser::menu_toggles(app).into_iter().map(|(id, label, on)| RuntimeAction {
                         id: ControlId(id.into()),
-                        label: solidcraft_ui_text::tr_by_id(label).into(),
+                        label: mstudio_ui_text::tr_by_id(label).into(),
                         enabled: true,
                         disabled_reason: None,
                         pressed: Some(on),
@@ -462,7 +462,7 @@ impl Product {
                         let enabled = action.id.0 != "design-folder" || app.session.path.is_some();
                         RuntimeAction {
                             id: action.id,
-                            label: solidcraft_ui_text::tr_by_id(&action.label_key).into(),
+                            label: mstudio_ui_text::tr_by_id(&action.label_key).into(),
                             enabled,
                             disabled_reason: (!enabled).then(|| tr!("parts_library.design_folder").into()),
                             pressed: None,
@@ -476,7 +476,7 @@ impl Product {
     }
     fn empty_presentation(self) -> PanelPresentation {
         PanelPresentation {
-            title: solidcraft_ui_text::tr_by_id(self.title_key()).into(),
+            title: mstudio_ui_text::tr_by_id(self.title_key()).into(),
             icon: self.icon().into(),
             status: None,
             attention: false,
@@ -607,7 +607,7 @@ fn enable_production_for(app: &mut crate::SolveApp, window: &str, pop_out: Optio
     // Register inert plugin declarations before decoding saved workspace layouts.
     // Otherwise their placements would be quarantined as unknown at every startup.
     crate::plugins::sync_policy(app);
-    solidcraft_engine::plugin::sync_panels(&mut app.session);
+    mstudio_engine::plugin::sync_panels(&mut app.session);
     let plugins = super::plugin::PluginState::initial(&app.session)?;
     let state = ProductionState::new(app)?;
     let mut registry = registry()?;
@@ -1316,13 +1316,13 @@ pub(crate) const TIMELINE_SETTINGS: &str = "settings";
 /// The bottom History as a one-row strip: a 28-point chip and six-point inset on each side, plus the
 /// shared content slot's own symmetric two-point inset.
 fn strip_height() -> f32 {
-    let tokens = solidcraft_theme::Tokens::get();
+    let tokens = mstudio_theme::Tokens::get();
     tokens.form_header_height.max(tokens.space_24 + tokens.space_4 + 2.0 * tokens.space_6 + 2.0 * tokens.space_2)
 }
 
 /// The 2D Timeline's grid heights plus the host's header and content inset above and below it.
 fn chrome_2d() -> f32 {
-    super::HostMetrics::default().header_height + 2.0 * solidcraft_theme::Tokens::get().space_2
+    super::HostMetrics::default().header_height + 2.0 * mstudio_theme::Tokens::get().space_2
 }
 
 /// The smallest bottom height that shows the 2D Timeline: History's own panel, tall.
@@ -1393,7 +1393,7 @@ pub(crate) fn set_timeline_tall(app: &mut crate::SolveApp, tall: bool) -> PanelR
 fn registry() -> PanelResult<PanelRegistry> {
     use crate::timeline_2d::canvas::{DOCK_TOTAL_HEIGHT, MIN_DOCK_HEIGHT};
     let mut registry = PanelRegistry::default();
-    let tokens = solidcraft_theme::Tokens::get();
+    let tokens = mstudio_theme::Tokens::get();
     let chrome_2d = chrome_2d();
     let bottom_height = strip_height();
     for product in Product::ALL.iter().copied() {
@@ -1652,7 +1652,7 @@ impl PanelController for ProductionController {
         Ok(Arc::new(ProductionMetrics {
             extent: panel.and_then(|panel| panel.extent),
             strip_width: (self.product == Product::History).then(|| crate::ui_kit::history_width(false)),
-            inset: solidcraft_theme::Tokens::get().space_2 * 2.0,
+            inset: mstudio_theme::Tokens::get().space_2 * 2.0,
             policy: if panel.is_some_and(|panel| panel.fills) { SideHeightPolicy::Fill } else { spec.side_height_policy },
         }))
     }
@@ -1945,7 +1945,7 @@ impl FramePanelContent for ProductionFrame<'_> {
         if !matches!(slot, ContentSlot::Body | ContentSlot::Inline) {
             return Ok(());
         }
-        let _catalog_labels = solidcraft_ui_text::catalog_labels();
+        let _catalog_labels = mstudio_ui_text::catalog_labels();
         context.validate()?;
         let product = Product::from_instance(&context.instance)?;
         let owner = ContentOwner::Document(DocumentId::new(self.app.session.document_id.clone())?);

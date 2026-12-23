@@ -5,18 +5,18 @@
 #![cfg_attr(not(feature = "solidcore"), allow(unused_variables))]
 
 #[cfg(feature = "solidcore")]
-use solidcraft_kernel_api::Developables;
-use solidcraft_kernel_api::OpKind;
-use solidcraft_kernel_api::record::brep::{Curve, Curve2, Surface};
-use solidcraft_kernel_api::record::{Seg2, Vec2, Vec3};
+use mstudio_kernel_api::Developables;
+use mstudio_kernel_api::OpKind;
+use mstudio_kernel_api::record::brep::{Curve, Curve2, Surface};
+use mstudio_kernel_api::record::{Seg2, Vec2, Vec3};
 
-pub use solidcraft_kernel_api::developables::{DevelopRefused, FlatEdge};
+pub use mstudio_kernel_api::developables::{DevelopRefused, FlatEdge};
 
 #[cfg(not(feature = "solidcore"))]
 use crate::stub::{Never, unanswered};
 use crate::{Which, which};
 #[cfg(feature = "solidcore")]
-use solidcraft_kernel_solidcore::backend::Solidcore;
+use mstudio_kernel_solidcore::backend::Solidcore;
 
 /// The relative rounding a cubic piece's control points carry ([`cubic`]): the kernel's. This
 /// build holds solidcore only, so it is solidcore's, known when it is compiled.

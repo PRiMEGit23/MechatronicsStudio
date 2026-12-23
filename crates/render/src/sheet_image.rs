@@ -14,10 +14,10 @@
 use std::io::Cursor;
 
 use image::{ImageDecoder, ImageReader};
-use solidcraft_color::srgb::{decode8, encode8};
-use solidcraft_geom::Aabb2;
-use solidcraft_geom::paper::MAX_IMAGE_PIXELS;
-use solidcraft_geom::pixel_grid::{GridWindow, PixelGrid};
+use mstudio_color::srgb::{decode8, encode8};
+use mstudio_geom::Aabb2;
+use mstudio_geom::paper::MAX_IMAGE_PIXELS;
+use mstudio_geom::pixel_grid::{GridWindow, PixelGrid};
 
 use crate::image_orientation;
 use crate::texture_input::is_whole;

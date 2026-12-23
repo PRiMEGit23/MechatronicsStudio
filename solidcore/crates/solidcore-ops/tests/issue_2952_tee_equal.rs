@@ -19,7 +19,7 @@
 use solidcore::math::det;
 
 #[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
-mod solidcraft_fixes;
+mod mstudio_fixes;
 
 mod common;
 
@@ -41,7 +41,7 @@ const CASE: &str = "cov-junction-tee-equal-round";
 
 /// The tee with the case's half ellipse rounded `r`.
 fn rounded(r: f64) -> Body {
-    session::set_thread_fixes(solidcraft_fixes::solidcraft_fix_names()).unwrap();
+    session::set_thread_fixes(mstudio_fixes::mstudio_fix_names()).unwrap();
     let gz = std::fs::File::open(format!(
         "{}/../solidcore/tests/kernel_cases/fillets/{CASE}.bodies.json.gz",
         env!("CARGO_MANIFEST_DIR")

@@ -1,7 +1,7 @@
 #![allow(clippy::unwrap_used, clippy::panic)]
 //! #11597: offsetting a chain of an arc, a line and a spline.
 use serde_json::Value;
-use solidcraft_derive::json;
+use mstudio_derive::json;
 
 use crate::Session;
 
@@ -59,9 +59,9 @@ fn the_chain_offset_ends_lie_one_millimetre_from_the_source_ends() {
     let kinds: Vec<&str> = curves
         .iter()
         .map(|c| match sk.curves[sk.curve_index(c.as_str().unwrap()).unwrap()].kind {
-            solidcraft_sketch::CurveKind::Arc { .. } => "arc",
-            solidcraft_sketch::CurveKind::Line { .. } => "line",
-            solidcraft_sketch::CurveKind::Spline { .. } => "spline",
+            mstudio_sketch::CurveKind::Arc { .. } => "arc",
+            mstudio_sketch::CurveKind::Line { .. } => "line",
+            mstudio_sketch::CurveKind::Spline { .. } => "spline",
             _ => "other",
         })
         .collect();

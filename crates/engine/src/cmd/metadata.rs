@@ -7,8 +7,8 @@
 //! rules ([`reading`], [`setting`], [`removing`]), through `drawing.properties`.
 
 use serde_json::{Map, Value, json};
-use solidcraft_doc::Metadata;
-use solidcraft_doc::metadata::{self, MAX_KEYS, Owner, PART_ONLY};
+use mstudio_doc::Metadata;
+use mstudio_doc::metadata::{self, MAX_KEYS, Owner, PART_ONLY};
 
 use super::CommandSpec;
 use crate::params::{bad, str_};
@@ -100,7 +100,7 @@ pub(super) fn setting(cmd: &str, m: &Metadata, p: &Value) -> Result<(Metadata, V
 /// parameter changes keep it up to date ([`solidcraft_doc::Document::refreshed_part_numbers`]).
 pub(super) fn built_part_number(
     cmd: &str,
-    doc: &solidcraft_doc::Document,
+    doc: &mstudio_doc::Document,
     owner: Owner,
     next: &mut Metadata,
     changed: &mut Vec<String>,
@@ -247,7 +247,7 @@ mod tests {
         let mut back = Session::default();
         run(&mut back, "doc.open", json!({"path": path}));
         assert_eq!((back.doc.metadata.text("material"), back.doc.metadata.text("finish")), (Some("CRS, 16 ga"), Some("Zinc plate, clear")));
-        for hostile in [json!("a\u{7}b"), json!("x".repeat(solidcraft_doc::metadata::MAX_TEXT_BYTES + 1)), json!(5), json!({"a": 1})] {
+        for hostile in [json!("a\u{7}b"), json!("x".repeat(mstudio_doc::metadata::MAX_TEXT_BYTES + 1)), json!(5), json!({"a": 1})] {
             let before = s.doc.metadata.clone();
             assert!(s.execute("document.metadata.set", &json!({"key": "finish", "value": hostile})).is_err(), "{hostile}");
             assert_eq!(s.doc.metadata, before);
@@ -344,7 +344,7 @@ mod tests {
             "org.printfarm": {"slicer_profile": "PETG-0.2"},
             "future_key": ["kept"],
         });
-        let mut design: Value = serde_json::from_str(&solidcraft_doc::Document::new("Foreign").to_json()).unwrap();
+        let mut design: Value = serde_json::from_str(&mstudio_doc::Document::new("Foreign").to_json()).unwrap();
         design["metadata"] = foreign.clone();
         let plain = dir.join("foreign.json");
         std::fs::write(&plain, serde_json::to_string_pretty(&design).unwrap()).unwrap();
@@ -374,10 +374,10 @@ mod tests {
     fn a_design_without_properties_saves_as_before() {
         let mut s = Session::default();
         run(&mut s, "solid.box", json!({"length": 10, "width": 10, "height": 10}));
-        let before = solidcraft_io::write_design(&s.doc).unwrap();
+        let before = mstudio_io::write_design(&s.doc).unwrap();
         run(&mut s, "document.metadata.set", json!({"key": "author", "value": "Jane"}));
         run(&mut s, "document.metadata.remove", json!({"key": "author"}));
-        assert_eq!(solidcraft_io::write_design(&s.doc).unwrap(), before, "byte for byte");
+        assert_eq!(mstudio_io::write_design(&s.doc).unwrap(), before, "byte for byte");
         assert!(!String::from_utf8_lossy(&before).contains("\"metadata\""));
     }
 
@@ -467,7 +467,7 @@ mod tests {
         revision_c.metadata.set(Owner::Design, "author", json!("Jane")).unwrap();
         let path = dir.join("bracket-rev-c.json");
         std::fs::write(&path, revision_c.to_json()).unwrap();
-        let (read, _) = solidcraft_io::read_design_file(path.to_str().unwrap(), None::<fn(solidcraft_io::DesignPreview)>).unwrap();
+        let (read, _) = mstudio_io::read_design_file(path.to_str().unwrap(), None::<fn(mstudio_io::DesignPreview)>).unwrap();
         assert!(read.differs_only_in_part_properties(&s.doc), "the two revisions differ only in their properties");
 
         run(&mut s, "doc.open", json!({"path": path}));

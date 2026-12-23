@@ -12,11 +12,11 @@
 use std::sync::Arc;
 
 use serde_json::Value;
-use solidcraft_doc::bom::Unlisted;
-use solidcraft_doc::drawing::OnSheet;
-use solidcraft_doc::drawing::balloon::{Balloon, RowRead, balloon_rows};
-use solidcraft_doc::drawing::dimension::{EdgePick, ModelEdge, Reference};
-use solidcraft_doc::ids;
+use mstudio_doc::bom::Unlisted;
+use mstudio_doc::drawing::OnSheet;
+use mstudio_doc::drawing::balloon::{Balloon, RowRead, balloon_rows};
+use mstudio_doc::drawing::dimension::{EdgePick, ModelEdge, Reference};
+use mstudio_doc::ids;
 
 use super::CommandSpec;
 use super::drawing_dimension::{Slot, repair_reference, status_words};
@@ -171,7 +171,7 @@ fn repair(s: &mut Session, p: &Value) -> Result<Value> {
     let d = s.drawing(REPAIR)?;
     let view = d.balloons.by_id(id).ok_or_else(unknown)?.view;
     let read = crate::drawing_view::ViewSessions::new(s)
-        .read_on(d, &[(id, view)], solidcraft_doc::Document::resolve_balloons)
+        .read_on(d, &[(id, view)], mstudio_doc::Document::resolve_balloons)
         .map_err(|e| bad(REPAIR, e.to_string()))?;
     let now = read.into_iter().next().map(|r| r.status).ok_or_else(unknown)?;
     repair_reference(s, REPAIR, now, |s, copy| {
@@ -191,7 +191,7 @@ fn answer(s: &Session, cmd: &str, id: u64) -> Result<Value> {
     let d = s.drawing(cmd)?;
     let balloon = d.balloons.by_id(id).ok_or_else(|| bad(cmd, format!("the drawing has no balloon {}", ids::encode(id))))?;
     let resolved = crate::drawing_view::ViewSessions::new(s)
-        .read_on(d, &[(id, balloon.view)], solidcraft_doc::Document::resolve_balloons)
+        .read_on(d, &[(id, balloon.view)], mstudio_doc::Document::resolve_balloons)
         .map_err(|e| bad(cmd, e.to_string()))?;
     let r = resolved.into_iter().next().ok_or_else(|| bad(cmd, format!("balloon {} wasn't read", ids::encode(id))))?;
     let (status, why, candidates) = status_words(r.status);

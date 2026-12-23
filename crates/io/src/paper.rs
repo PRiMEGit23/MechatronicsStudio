@@ -3,7 +3,7 @@
 
 use std::fmt::Write;
 
-use solidcraft_geom::paper::Grid;
+use mstudio_geom::paper::Grid;
 
 use crate::{IoError, Result};
 

@@ -1,4 +1,4 @@
-"""A minimal MCP client over stdio to ``solidcraft-cli mcp --structured``.
+"""A minimal MCP client over stdio to ``mstudio-cli mcp --structured``.
 
 One JSON-RPC message per line. ``--structured`` makes every tool result carry its reply as data
 (``structuredContent: {"result", "notes"?}``), so nothing here parses text."""
@@ -29,7 +29,7 @@ def _version_tuple(text: str) -> tuple[int, int] | None:
 
 
 def path_cli_ok(path: str, version: str, where: str = "found on PATH") -> tuple[bool, str]:
-    """Whether a ``solidcraft-cli`` found on PATH (or ``where``) may stand in for this package's own
+    """Whether a ``mstudio-cli`` found on PATH (or ``where``) may stand in for this package's own
     version: it must start and be the same minor version or newer. Returns (usable, why not)."""
     try:
         r = subprocess.run([path, "--version"], capture_output=True, text=True, timeout=30, check=False)
@@ -45,7 +45,7 @@ def path_cli_ok(path: str, version: str, where: str = "found on PATH") -> tuple[
 
 
 def installed_app_clis() -> list[str]:
-    """Where an installed SolidCraft app keeps its ``solidcraft-cli``, best first. That file is a
+    """Where an installed SolidCraft app keeps its ``mstudio-cli``, best first. That file is a
     small launcher beside the app that runs the app itself as the CLI (``SolidCraft --cli``), so an
     installed app needs no second copy.
     Places a package puts on ``PATH`` anyway (``/usr/bin``) are listed too, for a ``PATH`` that
@@ -55,20 +55,20 @@ def installed_app_clis() -> list[str]:
         roots = [os.environ.get("ProgramFiles"), os.environ.get("LOCALAPPDATA") and os.path.join(os.environ["LOCALAPPDATA"], "Programs")]
         return [os.path.join(r, "SolidCraft", _download.EXE) for r in roots if r]
     if sys.platform == "darwin":
-        bundle = os.path.join("SolidCraft.app", "Contents", "MacOS", "solidcraft-cli")
+        bundle = os.path.join("SolidCraft.app", "Contents", "MacOS", "mstudio-cli")
         return [os.path.join("/Applications", bundle), os.path.join(home, "Applications", bundle)]
     # The deb, rpm and Arch packages; the Snap's command; the AppImage's wrapper; Nix; FreeBSD.
     return [
-        "/usr/bin/solidcraft-cli",
-        "/usr/local/bin/solidcraft-cli",
+        "/usr/bin/mstudio-cli",
+        "/usr/local/bin/mstudio-cli",
         "/snap/bin/solidcraft.cli",
-        os.path.join(os.environ.get("XDG_BIN_HOME") or os.path.join(home, ".local", "bin"), "solidcraft-cli"),
-        os.path.join(home, ".nix-profile", "bin", "solidcraft-cli"),
+        os.path.join(os.environ.get("XDG_BIN_HOME") or os.path.join(home, ".local", "bin"), "mstudio-cli"),
+        os.path.join(home, ".nix-profile", "bin", "mstudio-cli"),
     ]
 
 
 def locate_cli() -> tuple[str, str]:
-    """``(path, where it came from)`` of the ``solidcraft-cli`` to run: ``$SOLIDCRAFT_CLI``, one
+    """``(path, where it came from)`` of the ``mstudio-cli`` to run: ``$SOLIDCRAFT_CLI``, one
     bundled in the package, the one downloaded earlier for this version, one on ``PATH`` of the same
     minor version or newer, then the installed SolidCraft app's of the same minor version or newer
     (``installed_app_clis``), then a download of this version's own (``_download``)."""
@@ -83,7 +83,7 @@ def locate_cli() -> tuple[str, str]:
     if cached:
         return cached, "downloaded for this version"
     skipped = ""
-    found = shutil.which("solidcraft-cli")
+    found = shutil.which("mstudio-cli")
     if found:
         ok, skipped = path_cli_ok(found, version)
         if ok:
@@ -95,10 +95,10 @@ def locate_cli() -> tuple[str, str]:
                 return app, "the installed SolidCraft app"
             skipped = f"{skipped}; {why}" if skipped else why
     if not version:
-        raise SolidCraftError(f"solidcraft-cli not found; {skipped + '; ' if skipped else ''}{_download.HINT}")
+        raise SolidCraftError(f"mstudio-cli not found; {skipped + '; ' if skipped else ''}{_download.HINT}")
     if _download.disabled():
         raise SolidCraftError(
-            f"solidcraft-cli not found and SOLIDCRAFT_NO_DOWNLOAD is set; {skipped + '; ' if skipped else ''}{_download.HINT}"
+            f"mstudio-cli not found and SOLIDCRAFT_NO_DOWNLOAD is set; {skipped + '; ' if skipped else ''}{_download.HINT}"
         )
     try:
         return _download.download(version), "downloaded for this version"
@@ -107,12 +107,12 @@ def locate_cli() -> tuple[str, str]:
 
 
 def find_cli() -> str:
-    """The ``solidcraft-cli`` to run (``locate_cli``'s order); may download it the first time."""
+    """The ``mstudio-cli`` to run (``locate_cli``'s order); may download it the first time."""
     return locate_cli()[0]
 
 
 class Client:
-    """One ``solidcraft-cli mcp`` process and its MCP session."""
+    """One ``mstudio-cli mcp`` process and its MCP session."""
 
     def __init__(self, args: Sequence[str], cli: str | None = None) -> None:
         argv = [cli or find_cli(), "mcp", "--structured", *args]
@@ -160,8 +160,8 @@ class Client:
         r = self._rpc("tools/call", {"name": name, "arguments": arguments})
         if "structuredContent" not in r and not r.get("isError"):
             raise SolidCraftError(
-                f"solidcraft-cli {self.server_version} sends no structured results (`mcp --structured` needs a newer SolidCraft); "
-                "set SOLIDCRAFT_CLI to a newer solidcraft-cli"
+                f"mstudio-cli {self.server_version} sends no structured results (`mcp --structured` needs a newer SolidCraft); "
+                "set SOLIDCRAFT_CLI to a newer mstudio-cli"
             )
         data = r.get("structuredContent") or {}
         result = data.get("result")

@@ -1,9 +1,9 @@
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
-use solidcraft_derive::json;
-use solidcraft_io::design_lock::{self, Lock, ProcessState, STALE_SECS};
-use solidcraft_io::vfs::{PathScope, scoped};
+use mstudio_derive::json;
+use mstudio_io::design_lock::{self, Lock, ProcessState, STALE_SECS};
+use mstudio_io::vfs::{PathScope, scoped};
 
 use super::{FileLocksParams, FileLocksResult};
 use crate::schema::tests::{assert_keys, assert_strict_keeps_todays_errors, conforms};
@@ -61,7 +61,7 @@ fn folder(tag: &str) -> PathBuf {
 /// A saved design file in `dir`, as small as one can be, by its path.
 fn saved(dir: &Path, name: &str) -> String {
     let path = dir.join(name);
-    let bytes = solidcraft_io::write_design(&solidcraft_doc::Document::new(name)).unwrap_or_else(|e| panic!("{e}"));
+    let bytes = mstudio_io::write_design(&mstudio_doc::Document::new(name)).unwrap_or_else(|e| panic!("{e}"));
     std::fs::write(&path, bytes).unwrap_or_else(|e| panic!("{e}"));
     path.to_string_lossy().into_owned()
 }

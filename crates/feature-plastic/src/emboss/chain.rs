@@ -13,11 +13,11 @@ use super::{Wrap, arr, fail, meets, refusal};
 use cad_values::{Loop2, Plane, Seg2, Vec2, Vec3};
 use solidcore_record::brep::history::{Change, FaceProv};
 use solidcore_record::brep::{Curve, Curve2, Frame, Surface};
-use solidcraft_kernel::Body;
-use solidcraft_kernel::assemble::{AFace, AUse, Assembly};
-use solidcraft_kernel::{KernelError, Result};
-use solidcraft_math::numbered::NumberedRegion;
-use solidcraft_math::prelude::*;
+use mstudio_kernel::Body;
+use mstudio_kernel::assemble::{AFace, AUse, Assembly};
+use mstudio_kernel::{KernelError, Result};
+use mstudio_math::numbered::NumberedRegion;
+use mstudio_math::prelude::*;
 
 /// A vertex of the profiles' pieces: a loop's corner (region, loop, segment) or a crossing.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -132,7 +132,7 @@ impl<'a> Chain<'a> {
         let f = *self.flat(k)?;
         let (below, above) = (self.plane(k, 0.0)?, self.plane(k, self.depth)?);
         let curve =
-            |p: &Plane| solidcraft_kernel::api::brep_values::sketch_record_curve(p, seg).ok_or_else(|| fail("a profile curve on a tangent plane"));
+            |p: &Plane| mstudio_kernel::api::brep_values::sketch_record_curve(p, seg).ok_or_else(|| fail("a profile curve on a tangent plane"));
         let ((cb, ib), (ct, it)) = (curve(&below)?, curve(&above)?);
         let eb = asm.edge(cb.clone(), ib, ba, bb)?;
         let et = asm.edge(ct, it, ta, tb)?;
@@ -285,7 +285,7 @@ impl<'a> Chain<'a> {
                             (b, t, f, true)
                         }
                     };
-                    added.push((face, solidcraft_kernel::api::history::profile(nl.numbers(piece.of))));
+                    added.push((face, mstudio_kernel::api::history::profile(nl.numbers(piece.of))));
                     pieces.push(Built { base, top, seg: *seg, exact });
                 }
                 per_loop.push(pieces);
@@ -334,7 +334,7 @@ impl<'a> Chain<'a> {
                         }
                     };
                     caps.push(added.len());
-                    added.push((face, solidcraft_kernel::api::history::cap(true)));
+                    added.push((face, mstudio_kernel::api::history::cap(true)));
                 }
             }
             caps_of.push(caps);
@@ -374,7 +374,7 @@ impl<'a> Chain<'a> {
                     f.loops = f.loops.iter().map(|l| super::reversed(l)).collect();
                 }
             }
-            let solid = solidcraft_kernel::assemble::body(&a).map_err(|_| refusal(raised))?;
+            let solid = mstudio_kernel::assemble::body(&a).map_err(|_| refusal(raised))?;
             if !solid.validity().is_empty() || meets(body, &solid, raised)? {
                 return Err(refusal(raised));
             }
@@ -414,7 +414,7 @@ impl<'a> Chain<'a> {
                     shell,
                     domain: if keeps_box { face.domain } else { None },
                 };
-                kept.push((f, solidcraft_kernel::api::history::from_face(0, record_face, change)));
+                kept.push((f, mstudio_kernel::api::history::from_face(0, record_face, change)));
             }
         }
         let mut removed = vec![fi];

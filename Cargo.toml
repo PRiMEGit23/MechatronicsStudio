@@ -20,89 +20,89 @@ craft-plugin = { path = "crates/craft-plugin" }
 craft-plugin-wasm = { path = "crates/craft-plugin-wasm" }
 # the one embedded script runtime: Rhai in a sandbox (docs/design/scripting.md)
 craft-script = { path = "crates/script" }
-solidcraft-geom = { path = "crates/geom" }
-solidcraft-math = { path = "crates/math" }
-solidcraft-smlib = { path = "crates/smlib" }
-solidcraft-profile = { path = "crates/profile" }
-solidcraft-feature-sheet-metal = { path = "crates/feature-sheet-metal", default-features = false }
-solidcraft-feature-drawing = { path = "crates/feature-drawing" }
-solidcraft-feature-holes = { path = "crates/feature-holes", default-features = false }
-solidcraft-feature-frames = { path = "crates/feature-frames", default-features = false }
-solidcraft-feature-route = { path = "crates/feature-route" }
-solidcraft-feature-cell-grid = { path = "crates/feature-cell-grid", default-features = false }
+mstudio-geom = { path = "crates/geom" }
+mstudio-math = { path = "crates/math" }
+mstudio-smlib = { path = "crates/smlib" }
+mstudio-profile = { path = "crates/profile" }
+mstudio-feature-sheet-metal = { path = "crates/feature-sheet-metal", default-features = false }
+mstudio-feature-drawing = { path = "crates/feature-drawing" }
+mstudio-feature-holes = { path = "crates/feature-holes", default-features = false }
+mstudio-feature-frames = { path = "crates/feature-frames", default-features = false }
+mstudio-feature-route = { path = "crates/feature-route" }
+mstudio-feature-cell-grid = { path = "crates/feature-cell-grid", default-features = false }
 # Without its default `mesh-convert` (Convert Mesh's Standard method, which still needs
-# solidcore): solidcraft-doc's `mesh-convert` turns it on, and the app roots turn that on.
-solidcraft-feature-mesh-fit = { path = "crates/feature-mesh-fit", default-features = false, features = ["parallel"] }
-solidcraft-feature-fabrication = { path = "crates/feature-fabrication", default-features = false }
-solidcraft-feature-shaft-spline = { path = "crates/feature-shaft-spline", default-features = false }
-solidcraft-feature-weld = { path = "crates/feature-weld", default-features = false }
-solidcraft-feature-plastic = { path = "crates/feature-plastic", default-features = false }
-solidcraft-feature-cam = { path = "crates/feature-cam" }
-solidcraft-feature-forms = { path = "crates/feature-forms" }
-solidcraft-feature-contact = { path = "crates/feature-contact", default-features = false }
-solidcraft-sketch = { path = "crates/sketch", default-features = false }
+# solidcore): mstudio-doc's `mesh-convert` turns it on, and the app roots turn that on.
+mstudio-feature-mesh-fit = { path = "crates/feature-mesh-fit", default-features = false, features = ["parallel"] }
+mstudio-feature-fabrication = { path = "crates/feature-fabrication", default-features = false }
+mstudio-feature-shaft-spline = { path = "crates/feature-shaft-spline", default-features = false }
+mstudio-feature-weld = { path = "crates/feature-weld", default-features = false }
+mstudio-feature-plastic = { path = "crates/feature-plastic", default-features = false }
+mstudio-feature-cam = { path = "crates/feature-cam" }
+mstudio-feature-forms = { path = "crates/feature-forms" }
+mstudio-feature-contact = { path = "crates/feature-contact", default-features = false }
+mstudio-sketch = { path = "crates/sketch", default-features = false }
 # The kernel router, and each crate that calls the kernel (the feature-*, sketch, io, exchange,
 # cadmpeg, doc, engine and mcp lines here), without their default `solidcore` feature: each app root
 # turns solidcore on in its own defaults, so the roots' `--no-default-features --features
 # kernel-stub` build has no solidcore crate in it (`cargo xtask kernel-stub`, docs/design/
 # kernel-layer.md §3). A crate's own build and tests take its defaults, solidcore included.
-solidcraft-kernel = { path = "crates/kernel", default-features = false }
+mstudio-kernel = { path = "crates/kernel", default-features = false }
 # solidcore's adapter behind the router (docs/design/kernel-layer.md §1, §12 step 10): only crates/kernel names it
-solidcraft-kernel-solidcore = { path = "crates/kernel-solidcore" }
-solidcraft-kernel-services = { path = "crates/kernel/services" }
+mstudio-kernel-solidcore = { path = "crates/kernel-solidcore" }
+mstudio-kernel-services = { path = "crates/kernel/services" }
 # The kernel interface: the trait a kernel's adapter implements (docs/design/kernel-layer.md)
-solidcraft-kernel-api = { path = "crates/kernel-api" }
+mstudio-kernel-api = { path = "crates/kernel-api" }
 # A kernel of its own built against the kernel interface alone (tests of the seam)
-solidcraft-kernel-probe = { path = "crates/kernel-probe" }
-solidcraft-render = { path = "crates/render" }
-solidcraft-dynamics = { path = "crates/dynamics" }
-solidcraft-gpu = { path = "crates/gpu" }
+mstudio-kernel-probe = { path = "crates/kernel-probe" }
+mstudio-render = { path = "crates/render" }
+mstudio-dynamics = { path = "crates/dynamics" }
+mstudio-gpu = { path = "crates/gpu" }
 # Without its default `mesh-convert`: only the app roots (and tests) turn it on, so the kernel stub
 # build (`cargo xtask kernel-stub`) can leave it out.
-solidcraft-doc = { path = "crates/doc", default-features = false }
+mstudio-doc = { path = "crates/doc", default-features = false }
 # Versioned file formats: the format tag, the version registry and its upgrade, a newer file told
-solidcraft-format = { path = "crates/format" }
-solidcraft-io = { path = "crates/io", default-features = false }
+mstudio-format = { path = "crates/format" }
+mstudio-io = { path = "crates/io", default-features = false }
 # FreeCAD, Rhino, OpenUSD and IGES read through cadmpeg (RFC 0021)
-# Without its default `cadir` (exact shapes through solidcore-cadir): solidcraft-io's `cadir` turns
+# Without its default `cadir` (exact shapes through solidcore-cadir): mstudio-io's `cadir` turns
 # it on, and the app roots turn that on, so the kernel stub build can leave it out.
-solidcraft-cadmpeg = { path = "crates/cadmpeg", default-features = false }
-solidcraft-exchange = { path = "crates/exchange", default-features = false }
-# A saved design's picture and summary for file browsers, without the kernel (apps/solidcraft-quicklook)
-solidcraft-design-preview = { path = "crates/design-preview" }
+mstudio-cadmpeg = { path = "crates/cadmpeg", default-features = false }
+mstudio-exchange = { path = "crates/exchange", default-features = false }
+# A saved design's picture and summary for file browsers, without the kernel (apps/mstudio-quicklook)
+mstudio-design-preview = { path = "crates/design-preview" }
 # A PNG or JPEG file's header and EXIF orientation, read the same way by doc and render (#19106)
-solidcraft-image-orientation = { path = "crates/image-orientation" }
-solidcraft-icon-svg = { path = "crates/icon-svg" }
-solidcraft-engine = { path = "crates/engine", default-features = false, features = ["plugins"] }
-solidcraft-engine-app = { path = "crates/engine-app", default-features = false }
-solidcraft-engine-cam = { path = "crates/engine-cam", default-features = false }
+mstudio-image-orientation = { path = "crates/image-orientation" }
+mstudio-icon-svg = { path = "crates/icon-svg" }
+mstudio-engine = { path = "crates/engine", default-features = false, features = ["plugins"] }
+mstudio-engine-app = { path = "crates/engine-app", default-features = false }
+mstudio-engine-cam = { path = "crates/engine-cam", default-features = false }
 # Without its default features, so an app built with `--no-default-features` leaves out what
 # they bring (usage statistics); each app turns them on in its own defaults.
-solidcraft-ui-egui = { path = "crates/ui-egui", default-features = false }
-solidcraft-ui-intent = { path = "crates/ui-intent" }
-solidcraft-ui-kit = { path = "crates/ui-kit" }
+mstudio-ui-egui = { path = "crates/ui-egui", default-features = false }
+mstudio-ui-intent = { path = "crates/ui-intent" }
+mstudio-ui-kit = { path = "crates/ui-kit" }
 # The app-neutral panel placement core: panels by id, dock, floating and window placement, saved layout values
-solidcraft-panel-layout = { path = "crates/panel-layout" }
-solidcraft-look = { path = "crates/look" }
-solidcraft-ui-registry = { path = "crates/ui-registry" }
-solidcraft-color = { path = "crates/color" }
-solidcraft-display-units = { path = "crates/display-units" }
-solidcraft-ui-text = { path = "crates/ui-text" }
-solidcraft-ui-text-macros = { path = "crates/ui-text-macros" }
-solidcraft-theme = { path = "crates/theme" }
-solidcraft-viewport = { path = "crates/viewport" }
-solidcraft-views = { path = "crates/views" }
-solidcraft-viewport-egui = { path = "crates/viewport-egui" }
-solidcraft-viewport-gpu = { path = "crates/viewport-gpu" }
-solidcraft-window-gpu = { path = "crates/window-gpu" }
-solidcraft-space-mouse = { path = "crates/space-mouse" }
-solidcraft-mcp = { path = "crates/mcp", default-features = false }
-solidcraft-mcp-server = { path = "crates/mcp-server" }
-solidcraft-control = { path = "crates/control" }
-solidcraft-control-egui = { path = "crates/control-egui" }
-solidcraft-derive = { path = "crates/derive" }
-solidcraft-3dx-client = { path = "crates/threedx-client" }
-solidcraft-bookmarks = { path = "crates/bookmarks" }
+mstudio-panel-layout = { path = "crates/panel-layout" }
+mstudio-look = { path = "crates/look" }
+mstudio-ui-registry = { path = "crates/ui-registry" }
+mstudio-color = { path = "crates/color" }
+mstudio-display-units = { path = "crates/display-units" }
+mstudio-ui-text = { path = "crates/ui-text" }
+mstudio-ui-text-macros = { path = "crates/ui-text-macros" }
+mstudio-theme = { path = "crates/theme" }
+mstudio-viewport = { path = "crates/viewport" }
+mstudio-views = { path = "crates/views" }
+mstudio-viewport-egui = { path = "crates/viewport-egui" }
+mstudio-viewport-gpu = { path = "crates/viewport-gpu" }
+mstudio-window-gpu = { path = "crates/window-gpu" }
+mstudio-space-mouse = { path = "crates/space-mouse" }
+mstudio-mcp = { path = "crates/mcp", default-features = false }
+mstudio-mcp-server = { path = "crates/mcp-server" }
+mstudio-control = { path = "crates/control" }
+mstudio-control-egui = { path = "crates/control-egui" }
+mstudio-derive = { path = "crates/derive" }
+mstudio-3dx-client = { path = "crates/threedx-client" }
+mstudio-bookmarks = { path = "crates/bookmarks" }
 # The Rust port of NVIDIA's SMLib (Apache-2.0), the B-rep kernel behind crates/smlib. Vendored with
 # `git subtree` at solidcore: that tree is the source of truth, and
 # .github/workflows/solidcore-mirror.yml pushes changes in it back to its own repository (#13153).
@@ -135,7 +135,7 @@ solidcore-cadir = { path = "solidcore/crates/solidcore-cadir" }
 # SolidCraft's meshes are. Vendored with solidcore, in the same subtree.
 solidcore-tess = { path = "solidcore/crates/solidcore-tess" }
 # test tooling: a dev-dependency only (xtask/src/layers.rs)
-solidcraft-testkit = { path = "crates/testkit" }
+mstudio-testkit = { path = "crates/testkit" }
 
 # foundation
 thiserror = "2"
@@ -250,8 +250,8 @@ type_complexity = "allow"
 # `!(x > tol)` is our idiom for "not a usable number" (NaN-safe).
 neg_cmp_op_on_partial_ord = "allow"
 # `eprintln!` and `eprint!` panic when stderr is a pipe whose reader has closed, which an agent
-# running `solidcraft mcp` (and the app that one starts) can leave behind (#10111). Write through
-# `solidcraft_geom::note!` (`solidcraft_engine::note!`), which ignores a failed write. Tests are
+# running `mstudio mcp` (and the app that one starts) can leave behind (#10111). Write through
+# `mstudio_geom::note!` (`mstudio_engine::note!`), which ignores a failed write. Tests are
 # exempt (clippy.toml `allow-print-in-tests`); examples and build scripts allow it at the top.
 print_stderr = "deny"
 
@@ -346,7 +346,7 @@ inherits = "release"
 lto = false
 incremental = true
 
-# The browser build's release profile (apps/solidcraft-web/index.html picks it): every visit
+# The browser build's release profile (apps/mstudio-web/index.html picks it): every visit
 # downloads the wasm, so most crates are built for size. The crates below do the geometry, solve
 # sketches and draw the view and the interface, so they stay built for speed. Native builds use
 # `release`.
@@ -392,46 +392,46 @@ opt-level = 3
 opt-level = 3
 [profile.web-release.package.solidcore-tess]
 opt-level = 3
-[profile.web-release.package.solidcraft-kernel]
+[profile.web-release.package.mstudio-kernel]
 opt-level = 3
-[profile.web-release.package.solidcraft-kernel-solidcore]
+[profile.web-release.package.mstudio-kernel-solidcore]
 opt-level = 3
 # The feature crates that hold geometry maths.
-[profile.web-release.package.solidcraft-feature-sheet-metal]
+[profile.web-release.package.mstudio-feature-sheet-metal]
 opt-level = 3
-[profile.web-release.package.solidcraft-feature-cam]
+[profile.web-release.package.mstudio-feature-cam]
 opt-level = 3
-[profile.web-release.package.solidcraft-feature-forms]
+[profile.web-release.package.mstudio-feature-forms]
 opt-level = 3
-[profile.web-release.package.solidcraft-feature-cell-grid]
+[profile.web-release.package.mstudio-feature-cell-grid]
 opt-level = 3
-[profile.web-release.package.solidcraft-feature-contact]
+[profile.web-release.package.mstudio-feature-contact]
 opt-level = 3
-[profile.web-release.package.solidcraft-feature-drawing]
+[profile.web-release.package.mstudio-feature-drawing]
 opt-level = 3
-[profile.web-release.package.solidcraft-feature-fabrication]
+[profile.web-release.package.mstudio-feature-fabrication]
 opt-level = 3
-[profile.web-release.package.solidcraft-feature-frames]
+[profile.web-release.package.mstudio-feature-frames]
 opt-level = 3
-[profile.web-release.package.solidcraft-feature-holes]
+[profile.web-release.package.mstudio-feature-holes]
 opt-level = 3
-[profile.web-release.package.solidcraft-feature-plastic]
+[profile.web-release.package.mstudio-feature-plastic]
 opt-level = 3
-[profile.web-release.package.solidcraft-feature-shaft-spline]
+[profile.web-release.package.mstudio-feature-shaft-spline]
 opt-level = 3
-[profile.web-release.package.solidcraft-feature-weld]
+[profile.web-release.package.mstudio-feature-weld]
 opt-level = 3
-[profile.web-release.package.solidcraft-feature-mesh-fit]
+[profile.web-release.package.mstudio-feature-mesh-fit]
 opt-level = 3
-[profile.web-release.package.solidcraft-geom]
+[profile.web-release.package.mstudio-geom]
 opt-level = 3
-[profile.web-release.package.solidcraft-math]
+[profile.web-release.package.mstudio-math]
 opt-level = 3
-[profile.web-release.package.solidcraft-smlib]
+[profile.web-release.package.mstudio-smlib]
 opt-level = 3
-[profile.web-release.package.solidcraft-render]
+[profile.web-release.package.mstudio-render]
 opt-level = 3
-[profile.web-release.package.solidcraft-sketch]
+[profile.web-release.package.mstudio-sketch]
 opt-level = 3
 [profile.web-release.package.egui]
 opt-level = 3

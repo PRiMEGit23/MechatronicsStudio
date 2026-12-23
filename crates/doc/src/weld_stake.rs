@@ -34,8 +34,8 @@
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
 use cad_values::{Seg2, Vec2, Vec3};
-use solidcraft_feature_sheet_metal::route as develop;
-use solidcraft_kernel::{Body, BoolOp, KernelError, PointClass, affine, profiles};
+use mstudio_feature_sheet_metal::route as develop;
+use mstudio_kernel::{Body, BoolOp, KernelError, PointClass, affine, profiles};
 
 use crate::weld_fusion::{FusionRefusal, FusionShape, FusionWeld, fusion_weld};
 use crate::weld_seam::{Laid, SeamNotice, SeamPiece, SeamRefusal, add, corners, lay, scale};
@@ -213,7 +213,7 @@ pub fn stake_weld(weld: &StakeWeld, skin: &Body, web: &Body) -> Result<Stake> {
             continue;
         }
         for (part, side) in [(skin, SpotSide::Lower), (web, SpotSide::Upper)] {
-            let Some(body) = solidcraft_kernel::boolean(&piece.body, part, BoolOp::Intersect)? else {
+            let Some(body) = mstudio_kernel::boolean(&piece.body, part, BoolOp::Intersect)? else {
                 return bad("a stake weld zone that meets no metal of the top sheet or the web");
             };
             pieces.push(SpotPiece { body, zone: SpotZone::Inside, side });

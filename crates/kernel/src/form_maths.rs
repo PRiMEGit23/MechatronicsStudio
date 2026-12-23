@@ -16,15 +16,15 @@
 
 use std::fmt;
 
-use solidcraft_kernel_api::OpKind;
-use solidcraft_kernel_api::affine::Matrix;
-use solidcraft_kernel_api::record::Vec3;
+use mstudio_kernel_api::OpKind;
+use mstudio_kernel_api::affine::Matrix;
+use mstudio_kernel_api::record::Vec3;
 
 #[cfg(not(feature = "solidcore"))]
 use crate::stub::{NO_KERNEL, unanswered};
 use crate::{Which, which};
 #[cfg(feature = "solidcore")]
-use solidcraft_kernel_solidcore::services;
+use mstudio_kernel_solidcore::services;
 
 /// A Forms call refused, in the kernel's words.
 #[derive(Clone, Debug, PartialEq, Eq)]

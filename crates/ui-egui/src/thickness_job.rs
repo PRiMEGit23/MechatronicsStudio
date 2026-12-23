@@ -10,7 +10,7 @@ use crate::operations::Outcome;
 
 /// A Thickness analysis measuring on a worker.
 pub struct Measuring {
-    pub(crate) job: solidcraft_engine::ThicknessJob,
+    pub(crate) job: mstudio_engine::ThicknessJob,
     /// Names the operations-panel row, so a later measuring is not taken for this one.
     pub(crate) serial: u64,
     /// The session it measures for: one in another tab is not this one's.

@@ -1,6 +1,6 @@
-use solidcraft_geom::cell::{Content, Projection};
-use solidcraft_geom::drawing_sheet::SheetSize;
-use solidcraft_geom::title_block;
+use mstudio_geom::cell::{Content, Projection};
+use mstudio_geom::drawing_sheet::SheetSize;
+use mstudio_geom::title_block;
 
 use super::*;
 use crate::drawing::Sheet;
@@ -280,8 +280,8 @@ fn a_template_drops_gdt_and_symbols_with_their_views() {
     use crate::drawing::gdt::{Controls, DatumFeature, FeatureFrame};
     use crate::drawing::symbol::{Piece, PlacedSymbol, Symbol};
     use cad_values::{Seg2, Vec2};
-    use solidcraft_geom::gdt::{Characteristic, DatumReference, Zone, ZoneShape};
-    use solidcraft_geom::paper::line::LineKind;
+    use mstudio_geom::gdt::{Characteristic, DatumReference, Zone, ZoneShape};
+    use mstudio_geom::paper::line::LineKind;
 
     let mut d = plate();
     let (view, sheet) = (d.views[0].id, d.sheets[0].id);

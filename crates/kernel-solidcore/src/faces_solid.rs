@@ -6,7 +6,7 @@
 use solidcore_step::geom::{BSplineCurve, Curve, CurveForm, KnotSpec, Logical, Placement, Surface};
 use solidcore_step::p21::Param;
 use solidcore_step::write::{GeomWriter, Writer};
-use solidcraft_kernel_api::faces::{self, Frame};
+use mstudio_kernel_api::faces::{self, Frame};
 
 use crate::body::Body;
 use crate::{KernelError, Result};

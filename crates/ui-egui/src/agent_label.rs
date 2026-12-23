@@ -5,7 +5,7 @@
 //! [`name`] is the one place that turns such a name into words; the operations panel, the agent's
 //! cursor, the status line and the Assistant's tool cards all use it.
 
-use solidcraft_ui_text::Locale;
+use mstudio_ui_text::Locale;
 
 /// The most commands a batch's name lists before it ends with an ellipsis.
 const BATCH_NAMES: usize = 3;
@@ -53,13 +53,13 @@ fn humanised(id: &str) -> String {
 
 /// The command a tool's name stands for: the id itself, `solid_fillet` as `solid.fillet`, or a
 /// bare `fillet` when exactly one command ends in it.
-fn command_of(id: &str) -> Option<&'static solidcraft_engine::CommandSpec> {
-    if let Some(c) = solidcraft_engine::find_command(id) {
+fn command_of(id: &str) -> Option<&'static mstudio_engine::CommandSpec> {
+    if let Some(c) = mstudio_engine::find_command(id) {
         return Some(c);
     }
     if !id.contains('.')
         && id.contains('_')
-        && let Some(c) = solidcraft_engine::find_command(&id.replacen('_', ".", 1))
+        && let Some(c) = mstudio_engine::find_command(&id.replacen('_', ".", 1))
     {
         return Some(c);
     }
@@ -67,14 +67,14 @@ fn command_of(id: &str) -> Option<&'static solidcraft_engine::CommandSpec> {
         return None;
     }
     let dotted = format!(".{id}");
-    let mut found = solidcraft_engine::command_specs().into_iter().filter(|c| c.id.ends_with(&dotted));
+    let mut found = mstudio_engine::command_specs().into_iter().filter(|c| c.id.ends_with(&dotted));
     found.next().filter(|_| found.next().is_none())
 }
 
 /// What a command, tool or control method is called for a person, in `language`.
 pub fn name_in(language: Locale, raw: &str) -> String {
     let id = tool_of(raw);
-    if let Some(c) = solidcraft_engine::agent_tools::tool_command(id).and_then(solidcraft_engine::find_command) {
+    if let Some(c) = mstudio_engine::agent_tools::tool_command(id).and_then(mstudio_engine::find_command) {
         return language.command(c.id, c.label).to_string();
     }
     if let Some(c) = command_of(id) {
@@ -92,7 +92,7 @@ pub fn name_in(language: Locale, raw: &str) -> String {
 
 /// [`name_in`] in the language being drawn.
 pub fn name(raw: &str) -> String {
-    name_in(solidcraft_ui_text::locale(), raw)
+    name_in(mstudio_ui_text::locale(), raw)
 }
 
 /// A batch's name from its commands' names: "Batch: Fillet, Chamfer, …".
@@ -129,7 +129,7 @@ mod tests {
     use super::*;
 
     fn english() -> Locale {
-        solidcraft_engine_app::install();
+        mstudio_engine_app::install();
         crate::i18n::install();
         Locale::for_language("en")
     }
@@ -176,7 +176,7 @@ mod tests {
     /// Every tool the engine lists has a name a person can read, never its id.
     #[test]
     fn every_listed_tool_has_a_readable_name() {
-        use solidcraft_engine::agent_tools::{MESSAGE_TOOLS, TOOL_COMMANDS};
+        use mstudio_engine::agent_tools::{MESSAGE_TOOLS, TOOL_COMMANDS};
         let ids = TOOL_COMMANDS.iter().map(|(t, _)| *t).chain(MESSAGE_TOOLS.iter().copied());
         for id in ids {
             for raw in [id.to_string(), format!("mcp__solidcraft-app__{id}"), format!("mcp.solidcraft_{id}")] {
@@ -191,7 +191,7 @@ mod tests {
             assert_ne!(english().text(&message), message, "{message} is not in the catalog");
         }
         for (_, command) in TOOL_COMMANDS {
-            assert!(solidcraft_engine_app::find_command(command).is_some(), "{command} is no command");
+            assert!(mstudio_engine_app::find_command(command).is_some(), "{command} is no command");
         }
         assert_eq!(name_in(english(), "mcp__solidcraft-app__undo"), "Undo");
     }

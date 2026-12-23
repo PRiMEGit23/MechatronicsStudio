@@ -1,6 +1,6 @@
 //! Mirror selection is resolved through stable controls and logical face identities.
 use super::*;
-use solidcraft_feature_forms::{hierarchy::Hierarchy, symmetry::Symmetry};
+use mstudio_feature_forms::{hierarchy::Hierarchy, symmetry::Symmetry};
 use std::collections::{BTreeMap, BTreeSet};
 
 impl Form {

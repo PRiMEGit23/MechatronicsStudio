@@ -9,13 +9,13 @@
 //! bodies the feature built itself (whose faces are named by their role: the sketch curve they
 //! sweep, the cap they are). Naming (`history_names`) reads it; nothing here samples geometry.
 
-use solidcraft_geom::prelude::*;
+use mstudio_geom::prelude::*;
 use std::sync::{Arc, OnceLock};
 
 use cad_values::{Region2, Vec3};
-use solidcraft_feature_mesh_fit::ops::mesh::{FACE_ORDER_VERSION, ReconstructionKind};
-use solidcraft_kernel::Body;
-use solidcraft_kernel::history::{BodyHistory, Change, EdgeProv, FaceOrigin, FaceProv, History};
+use mstudio_feature_mesh_fit::ops::mesh::{FACE_ORDER_VERSION, ReconstructionKind};
+use mstudio_kernel::Body;
+use mstudio_kernel::history::{BodyHistory, Change, EdgeProv, FaceOrigin, FaceProv, History};
 
 use crate::SolvedSketch;
 
@@ -619,7 +619,7 @@ pub(crate) fn box_tool(body: Body) -> Traced {
         sources
             .iter()
             .map(|source| match source {
-                Some(solidcraft_kernel::FaceSource::Box { axis, high, .. }) => {
+                Some(mstudio_kernel::FaceSource::Box { axis, high, .. }) => {
                     ["x", "y", "z"].get(usize::from(*axis)).map(|a| vec![format!("{}{a}", if *high { "+" } else { "-" })]).unwrap_or_default()
                 }
                 _ => Vec::new(),
@@ -1161,7 +1161,7 @@ fn sheet_role(
     let toward = |key: &str| {
         let i = sheet.sheet.panels.iter().position(|p| p.name == key)?;
         sheet.sheet.joints.iter().find_map(|j| match &j.kind {
-            solidcraft_feature_sheet_metal::JointKind::Bend(b) if j.b.panel == i => Some(b.toward_material),
+            mstudio_feature_sheet_metal::JointKind::Bend(b) if j.b.panel == i => Some(b.toward_material),
             _ => None,
         })
     };
@@ -1227,7 +1227,7 @@ fn sheet_role(
             let joins = |key: &str| {
                 let i = sheet.sheet.panels.iter().position(|p| p.name == key)?;
                 sheet.sheet.joints.iter().find_map(|j| match &j.kind {
-                    solidcraft_feature_sheet_metal::JointKind::Bend(_) if j.b.panel == i => Some([j.a.panel, j.b.panel]),
+                    mstudio_feature_sheet_metal::JointKind::Bend(_) if j.b.panel == i => Some([j.a.panel, j.b.panel]),
                     _ => None,
                 })
             };
@@ -1486,7 +1486,7 @@ fn order_legacy_family(bodies: &mut [crate::ModelBody], members: &[usize], doc: 
                 m.triangles
                     .iter()
                     .filter_map(|t| m.tri(t))
-                    .map(|[a, b, c]| solidcraft_geom::compare::closest_on_triangle(*p, a, b, c).dist(*p))
+                    .map(|[a, b, c]| mstudio_geom::compare::closest_on_triangle(*p, a, b, c).dist(*p))
                     .fold(f64::INFINITY, f64::min)
             })
             .fold(0.0, f64::max)

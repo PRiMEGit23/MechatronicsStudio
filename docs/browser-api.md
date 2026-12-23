@@ -63,7 +63,7 @@ design files keeps those links as paths; the files themselves are not in `text`.
 
 ## Verify a browser build
 
-Build the app with `trunk build` in `apps/solidcraft-web`, then run from the repository root:
+Build the app with `trunk build` in `apps/mstudio-web`, then run from the repository root:
 
 ```sh
 cargo xtask web-api-test --site dist/web

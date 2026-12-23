@@ -4,13 +4,13 @@
 // The stub build answers without reading the arguments.
 #![cfg_attr(not(feature = "solidcore"), allow(unused_variables))]
 
-use solidcraft_kernel_api::OpKind;
+use mstudio_kernel_api::OpKind;
 #[cfg(feature = "solidcore")]
-use solidcraft_kernel_api::Points;
-use solidcraft_kernel_api::record::brep::Brep;
-use solidcraft_kernel_api::record::{Plane, Vec3};
+use mstudio_kernel_api::Points;
+use mstudio_kernel_api::record::brep::Brep;
+use mstudio_kernel_api::record::{Plane, Vec3};
 
-pub use solidcraft_kernel_api::points::{ClassifiedPoint, Distance, EdgeEnd, PointNormalFace, PointSetSummary, PointsRefused, UnitNormal};
+pub use mstudio_kernel_api::points::{ClassifiedPoint, Distance, EdgeEnd, PointNormalFace, PointSetSummary, PointsRefused, UnitNormal};
 
 #[cfg(feature = "solidcore")]
 use crate::Body;
@@ -18,7 +18,7 @@ use crate::Body;
 use crate::stub::{NO_KERNEL, unanswered};
 use crate::{Which, which};
 #[cfg(feature = "solidcore")]
-use solidcraft_kernel_solidcore::backend::Solidcore;
+use mstudio_kernel_solidcore::backend::Solidcore;
 
 /// The distance from `a` to `b`, with its proved rounding bound.
 pub fn point_distance(a: [f64; 3], b: [f64; 3]) -> Result<Distance, PointsRefused> {

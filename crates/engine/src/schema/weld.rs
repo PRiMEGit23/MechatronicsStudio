@@ -13,7 +13,7 @@ mod tests {
     #[test]
     fn weld_named_settings_spans_and_type_sizes() {
         let mut s = Session::default();
-        for typ in solidcraft_doc::weld::TYPES {
+        for typ in mstudio_doc::weld::TYPES {
             let result = s.execute("weld.create", &json!({"weld_type":typ})).unwrap();
             assert!(result["id"].is_u64());
             s.doc.welds.last().unwrap().settings.validate().unwrap();
@@ -385,7 +385,7 @@ pub struct WeldCreateParams {
     /// Welding symbol built from the settings; validated using the geometry record's rules.
     #[serde(default)]
     #[schemars(with = "Option<SymbolSchema>")]
-    pub symbol: Option<solidcraft_feature_weld::symbol_drawing::Weld>,
+    pub symbol: Option<mstudio_feature_weld::symbol_drawing::Weld>,
 }
 
 /// Non-destructive testing of one weld.

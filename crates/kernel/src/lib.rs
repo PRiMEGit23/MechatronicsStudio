@@ -38,13 +38,13 @@
 /// The application's error, kernel-api's, in every build: the stub build's refusals and caught
 /// panics are it too (solidcore's adapter, re-exported below, names the same type).
 #[cfg(not(feature = "solidcore"))]
-pub use solidcraft_kernel_api::error::{KernelError, Result};
+pub use mstudio_kernel_api::error::{KernelError, Result};
 /// The record's history types and their builders, kernel-api's, as `solidcraft_kernel::history`
 /// as in the solidcore build.
 #[cfg(not(feature = "solidcore"))]
-pub use solidcraft_kernel_api::history;
+pub use mstudio_kernel_api::history;
 #[cfg(feature = "solidcore")]
-pub use solidcraft_kernel_solidcore::*;
+pub use mstudio_kernel_solidcore::*;
 /// The stub build's bodies built face by face, as `solidcraft_kernel::assemble`.
 #[cfg(not(feature = "solidcore"))]
 pub use stub::assemble;
@@ -108,24 +108,24 @@ pub use modelling::{
 
 /// SolidCraft's kernel interface: the trait each kernel's adapter implements, its operations,
 /// inputs and errors. The router's own, so the stub build has it too.
-pub use solidcraft_kernel_api as api;
+pub use mstudio_kernel_api as api;
 /// A sweep path's segment, kernel-api's `PathSpan` under the name the applications use, in every
 /// build: the type the solidcore adapter re-exports as `PathSeg` too.
-pub use solidcraft_kernel_api::PathSpan as PathSeg;
+pub use mstudio_kernel_api::PathSpan as PathSeg;
 /// kernel-api's fit words (a blend's size notes) and a sketch segment's record curve, in every
 /// build: the same items the solidcore adapter re-exports.
-pub use solidcraft_kernel_api::brep_values::sketch_record_curve;
-pub use solidcraft_kernel_api::face_sources::{CapSignature, FaceSource};
-pub use solidcraft_kernel_api::fit::{
+pub use mstudio_kernel_api::brep_values::sketch_record_curve;
+pub use mstudio_kernel_api::face_sources::{CapSignature, FaceSource};
+pub use mstudio_kernel_api::fit::{
     BlendFit, built_fit_note, largest_fit_note, named_blend_fit, named_fit, names_largest_fit, scale_fit_note, with_fit_note, without_fit_note,
 };
-pub use solidcraft_kernel_api::validation::Validation;
+pub use mstudio_kernel_api::validation::Validation;
 /// kernel-api's value types the application names at the root, in every build: the same items the
 /// solidcore adapter re-exports, so the stub build has them too.
-pub use solidcraft_kernel_api::{
+pub use mstudio_kernel_api::{
     ChamferSide, Construction, Continuity, DraftCorner, EndChamfer, ErrorCode, FilletTurn, RailFit, SweepOrientation, TrimKeep,
 };
-pub use solidcraft_kernel_api::{EdgeExact, FaceExact};
+pub use mstudio_kernel_api::{EdgeExact, FaceExact};
 /// Meshes fitted as solids and repaired, by the kernel that runs the call.
 pub mod mesh_fit;
 /// A morph's checks, answered by the kernel that runs the call.
@@ -185,9 +185,9 @@ pub use continuity::{Builds, built_by, continuity_levels};
 pub use runtime::stop_token;
 /// Progress and cancellation for long kernel work, kernel-api's in every build: the same watch the
 /// solidcore adapter's work checks.
-pub use solidcraft_kernel_api::watch;
+pub use mstudio_kernel_api::watch;
 
-use solidcraft_kernel_api::OpKind;
+use mstudio_kernel_api::OpKind;
 
 /// A kernel compiled into this build.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

@@ -2,8 +2,8 @@
 use crate::dialogs::Kind;
 use crate::scenario::Harness;
 use serde_json::{Value, json};
-use solidcraft_engine::Sel;
-use solidcraft_engine::geom::prelude::*;
+use mstudio_engine::Sel;
+use mstudio_engine::geom::prelude::*;
 
 fn result(h: &Harness) -> &Value {
     match &h.app.dialog.as_ref().unwrap().kind {

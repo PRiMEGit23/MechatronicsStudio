@@ -119,7 +119,7 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context, fallback: Rect) {
         return;
     }
     poll_speech(app, ctx);
-    let t = solidcraft_theme::Tokens::get();
+    let t = mstudio_theme::Tokens::get();
     let free = free_rect(app, fallback);
     // The lowest the bar may reach: above the view's navigation bar while that sits on the bottom
     // edge (the bar takes no space, so the navigation bar does not move up for it).
@@ -360,7 +360,7 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context, fallback: Rect) {
 }
 
 fn menu_frame(ctx: &egui::Context, id: &str, anchor: Rect, width: f32, add: impl FnOnce(&mut egui::Ui)) -> Rect {
-    let t = solidcraft_theme::Tokens::get();
+    let t = mstudio_theme::Tokens::get();
     let area = egui::Area::new(Id::unique(id)).order(egui::Order::Foreground).pivot(Align2::LEFT_BOTTOM).fixed_pos(pos2(anchor.left(), anchor.top() - 6.0));
     area.show(ctx, |ui| {
         egui::Frame::new()
@@ -391,7 +391,7 @@ fn model_menu(app: &mut SolveApp, ctx: &egui::Context, anchor: Rect) {
                 State::Failed | State::Exited => "The team could not start. Is your model server (LM Studio) running?",
                 _ => "No models listed yet. Start your model server (LM Studio, llama-server, Ollama).",
             };
-            ui.label(egui::RichText::new(msg).color(solidcraft_theme::Tokens::get().text_dim));
+            ui.label(egui::RichText::new(msg).color(mstudio_theme::Tokens::get().text_dim));
         }
         egui::ScrollArea::vertical().max_height(300.0).show(ui, |ui| {
             for (id, name, desc) in &models {
@@ -486,7 +486,7 @@ fn card(app: &mut SolveApp, ctx: &egui::Context, bar_rect: Rect) {
         shield(app, 1, None);
         return;
     }
-    let t = solidcraft_theme::Tokens::get();
+    let t = mstudio_theme::Tokens::get();
     let items = &app.agent_chat.items;
     let start = since.min(items.len());
     let mut answer = String::new();

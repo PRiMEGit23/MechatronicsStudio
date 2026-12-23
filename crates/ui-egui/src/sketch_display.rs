@@ -1,13 +1,13 @@
 //! Display-only sampling. CAD curves, profiles and constraints are never changed here.
-use solidcraft_engine::geom::prelude::*;
+use mstudio_engine::geom::prelude::*;
 use std::collections::HashMap;
 use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
 use cad_values::{Loop2, Plane, Region2, Vec2, Vec3};
-use solidcraft_engine::doc::ModelState;
-use solidcraft_engine::render::{PixelCurveView, SampledPath, SamplingBudget, SamplingQuality, sample_segment, sample_segment_unclipped};
-use solidcraft_engine::sketch::Sketch;
+use mstudio_engine::doc::ModelState;
+use mstudio_engine::render::{PixelCurveView, SampledPath, SamplingBudget, SamplingQuality, sample_segment, sample_segment_unclipped};
+use mstudio_engine::sketch::Sketch;
 
 use crate::SolveApp;
 use crate::viewport::Proj;
@@ -80,7 +80,7 @@ pub fn dash_phase(sketch: &Sketch, index: usize, plane: &Plane, piece: &[Vec3]) 
 /// [`dash_phase`] from the curve's exact pieces ([`pieces`]).
 fn dash_phase_of(segs: &[cad_values::Seg2], plane: &Plane, piece: &[Vec3]) -> f64 {
     match segs {
-        [segment] => solidcraft_engine::render::dash_phase(segment, plane, piece),
+        [segment] => mstudio_engine::render::dash_phase(segment, plane, piece),
         _ => 0.0,
     }
 }

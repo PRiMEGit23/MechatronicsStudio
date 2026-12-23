@@ -4,9 +4,9 @@
 //! the drawing's fixed unit and its content language are the defaults.
 
 use serde_json::Value;
-use solidcraft_doc::drawing::Units;
-use solidcraft_doc::drawing::hole_callout::{self, DEFAULT_DECIMALS, HoleRef, Resolution, TextStyle};
-use solidcraft_doc::expr;
+use mstudio_doc::drawing::Units;
+use mstudio_doc::drawing::hole_callout::{self, DEFAULT_DECIMALS, HoleRef, Resolution, TextStyle};
+use mstudio_doc::expr;
 
 use super::CommandSpec;
 use crate::params::bad;

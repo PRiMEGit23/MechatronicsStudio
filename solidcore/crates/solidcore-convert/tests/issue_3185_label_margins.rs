@@ -25,7 +25,7 @@
 use solidcore::math::det;
 
 #[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
-mod solidcraft_fixes;
+mod mstudio_fixes;
 
 use std::fmt::Write as _;
 use std::io::Read as _;
@@ -50,7 +50,7 @@ fn corpus() -> PathBuf {
 /// The corpus's kernel, its fixes on (as the parity run and SolidCraft run it).
 fn kernel() -> Kernel {
     let mut k = Kernel::new(&KernelOptions::default());
-    k.fixes = solidcraft_fixes::solidcraft_fixes();
+    k.fixes = mstudio_fixes::mstudio_fixes();
     k
 }
 

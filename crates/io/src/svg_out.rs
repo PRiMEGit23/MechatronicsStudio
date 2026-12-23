@@ -11,7 +11,7 @@ use std::f64::consts::{FRAC_PI_2, PI, TAU};
 use std::fmt::Write as _;
 
 use cad_values::{Loop2, Seg2, Vec2};
-use solidcraft_geom::prelude::*;
+use mstudio_geom::prelude::*;
 
 use crate::{IoError, Result};
 
@@ -219,7 +219,7 @@ impl Page {
     /// conic as ([`solidcraft_kernel::curves::conic_ellipse_arc`]). None for anything else.
     fn elliptic_arc(&self, s: &Seg2) -> Option<String> {
         let Seg2::Conic { a, apex, b, w } = *s else { return None };
-        let arc = solidcraft_kernel::curves::conic_ellipse_arc(a, apex, b, w)?;
+        let arc = mstudio_kernel::curves::conic_ellipse_arc(a, apex, b, w)?;
         let rx = arc.major.len();
         let sweep = arc.end - arc.start;
         if !(rx.is_finite() && rx > 0.0 && sweep.is_finite() && sweep != 0.0 && sweep.abs() < TAU) {

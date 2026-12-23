@@ -12,7 +12,7 @@ use crate::schema::{TypedContract, output_schema_for};
 use crate::{EngineError, Result, Session};
 use serde::Serialize;
 use serde_json::Value;
-use solidcraft_doc::weld::{MAX_WELDS, TYPES, WeldRecord, WeldSpans};
+use mstudio_doc::weld::{MAX_WELDS, TYPES, WeldRecord, WeldSpans};
 use std::collections::BTreeMap;
 
 const CMD: &str = "weld.export";
@@ -158,7 +158,7 @@ fn text(value: &Option<String>) -> String {
 /// The list as CSV: a header, then one row a side of each weld. Every field is quoted, and one a
 /// spreadsheet would run as a formula is written as text (`solidcraft_doc::csv`).
 fn csv(entries: &[Entry]) -> (String, usize) {
-    let quote = solidcraft_doc::csv::quoted;
+    let quote = mstudio_doc::csv::quoted;
     let mut header: Vec<String> = ["id", "number", "label", "side", "side_count", "weld_type"].map(String::from).to_vec();
     header.extend(SIZE_COLUMNS.iter().map(|key| if *key == "n" { "size_n".to_string() } else { format!("size_{key}_mm") }));
     header.extend(["spans_count", "spans_length_mm", "spans_pitch_mm", "joint_length_mm", "deposited_length_mm"].map(String::from));
@@ -266,8 +266,8 @@ fn export(s: &mut Session, p: &Value) -> Result<Value> {
         Some(path) => {
             // Checked just before writing, then written whole or not at all: a failed write
             // leaves the list that was there, as the sheet export does.
-            solidcraft_io::vfs::check(&path).map_err(|e| EngineError::Other(e.to_string()))?;
-            solidcraft_io::write_atomic(std::path::Path::new(&path), text.as_bytes(), false)
+            mstudio_io::vfs::check(&path).map_err(|e| EngineError::Other(e.to_string()))?;
+            mstudio_io::write_atomic(std::path::Path::new(&path), text.as_bytes(), false)
                 .map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
             reply.path = Some(path);
         }

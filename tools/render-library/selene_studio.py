@@ -41,7 +41,7 @@ class RenderMcp(NativeMcp):
         for name in ("temporary", "recovery", "crash", "control"):
             (directory / name).mkdir()
         env.update(RAYON_NUM_THREADS="2", SOLIDCRAFT_GPU="hardware", SOLIDCRAFT_REQUIRE_GPU="1",
-                   WGPU_BACKEND="vulkan", RUST_LOG="solidcraft_gpu::path=info,wgpu_core=warn",
+                   WGPU_BACKEND="vulkan", RUST_LOG="mstudio_gpu::path=info,wgpu_core=warn",
                    TEMP=str(directory / "temporary"), TMP=str(directory / "temporary"),
                    SOLIDCRAFT_RECOVERY_DIR=str(directory / "recovery"),
                    SOLIDCRAFT_CRASH_DIR=str(directory / "crash"),

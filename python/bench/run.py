@@ -1,6 +1,6 @@
 """The experiment of docs/python-api.md: the same tasks, model and checker on five setups.
 
-    A  plain SolidCraft MCP (`solidcraft-cli mcp --headless`)
+    A  plain SolidCraft MCP (`mstudio-cli mcp --headless`)
     B  scx v15.1 as shipped (math and itertools only)
     C  scx v15.1 with imports opened (numpy, scipy, pandas)
     D  the generated full API through the agent's own Python (Bash), with the change report
@@ -340,7 +340,7 @@ def main() -> int:
     ap.add_argument("--model", default="haiku")
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--timeout", type=int, default=1200)
-    ap.add_argument("--cli", default=os.environ.get("SOLIDCRAFT_CLI", str(REPO / "target/ci/solidcraft-cli")))
+    ap.add_argument("--cli", default=os.environ.get("SOLIDCRAFT_CLI", str(REPO / "target/ci/mstudio-cli")))
     ap.add_argument("--claude", default=shutil.which("claude") or "claude")
     ap.add_argument("--root", default=str(HERE / "work"))
     ap.add_argument("--tag", default=time.strftime("%Y%m%d-%H%M%S"))

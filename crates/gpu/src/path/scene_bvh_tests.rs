@@ -1,13 +1,13 @@
 use super::{MAX_BVH_DEPTH, Node, PARALLEL_BIN_THRESHOLD, PARALLEL_BVH_THRESHOLD, PreparedKey, PreparedSceneCache, Triangle, build, build_bvh};
-use solidcraft_geom::{Mesh, MeshGeom};
-use solidcraft_kernel_api::Vec3;
-use solidcraft_render::{
+use mstudio_geom::{Mesh, MeshGeom};
+use mstudio_kernel_api::Vec3;
+use mstudio_render::{
     FaceAppearance, ProductMesh, ProductScene,
     glass_model::{Dispersion, GlassModel, ThinFilm},
     job::CancelToken,
     transmission::{Transmission, subsurface::Subsurface},
 };
-use solidcraft_viewport::{clear_coat::ClearCoat, surface::OpaqueSurface};
+use mstudio_viewport::{clear_coat::ClearCoat, surface::OpaqueSurface};
 use std::sync::{
     Arc,
     atomic::{AtomicUsize, Ordering},

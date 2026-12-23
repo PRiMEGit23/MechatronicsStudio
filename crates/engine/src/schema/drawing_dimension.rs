@@ -11,9 +11,9 @@ use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Map, Value};
-use solidcraft_doc::MAX_PLACEMENT_DEPTH;
-use solidcraft_doc::drawing::dimension::{CornerPick, EdgePick, LinePick, MAX_CHAIN_POINTS, MAX_SET_TARGETS, TextPlace};
-use solidcraft_doc::drawing::measure::{LinearDirection, Reading, SilhouetteSide};
+use mstudio_doc::MAX_PLACEMENT_DEPTH;
+use mstudio_doc::drawing::dimension::{CornerPick, EdgePick, LinePick, MAX_CHAIN_POINTS, MAX_SET_TARGETS, TextPlace};
+use mstudio_doc::drawing::measure::{LinearDirection, Reading, SilhouetteSide};
 
 use super::Point2;
 use super::drawing_view::ViewIdParam;
@@ -321,7 +321,7 @@ pub struct DimensionIdParam(pub u64);
 impl<'de> Deserialize<'de> for DimensionIdParam {
     fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
         match Value::deserialize(d)? {
-            Value::String(s) => solidcraft_doc::ids::decode(&s).map(DimensionIdParam).ok_or_else(|| D::Error::custom("must be a dimension's id")),
+            Value::String(s) => mstudio_doc::ids::decode(&s).map(DimensionIdParam).ok_or_else(|| D::Error::custom("must be a dimension's id")),
             _ => Err(D::Error::custom("must be a dimension's id")),
         }
     }

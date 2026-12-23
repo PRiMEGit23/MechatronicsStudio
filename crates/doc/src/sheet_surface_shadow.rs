@@ -22,15 +22,15 @@
 //! chamfered face edge, a drill point, a recess, a cut that stops inside a bend), walls that reach
 //! the sheet's outline, and walls whose shapes in the flat overlap.
 
-use solidcraft_geom::prelude::*;
+use mstudio_geom::prelude::*;
 use std::collections::BTreeSet;
 use std::f64::consts::{PI, TAU};
 
 use cad_values::{Loop2, Region2, Seg2, Vec2, Vec3};
-use solidcraft_feature_sheet_metal::{Bent, Fold, Query, Rigid2, Rigid3, Surface, curve_through};
-use solidcraft_kernel::api::eval::{CurveEval as _, RecordEval as _, SurfaceEval as _};
-use solidcraft_kernel::api::record::brep::{Face as RecordFace, Loop as Bounds, Shell};
-use solidcraft_kernel::{Body, FaceSurface, RecordCurve, RecordEvaluator, RecordSurface, face_surface};
+use mstudio_feature_sheet_metal::{Bent, Fold, Query, Rigid2, Rigid3, Surface, curve_through};
+use mstudio_kernel::api::eval::{CurveEval as _, RecordEval as _, SurfaceEval as _};
+use mstudio_kernel::api::record::brep::{Face as RecordFace, Loop as Bounds, Shell};
+use mstudio_kernel::{Body, FaceSurface, RecordCurve, RecordEvaluator, RecordSurface, face_surface};
 
 use crate::Result as DocResult;
 use crate::sheet_surface::entry;
@@ -322,10 +322,10 @@ pub(crate) fn reached(q: &Query, folded: &Folded, walls: &[usize], sag: f64) -> 
 /// [`solidcraft_kernel::same_face_record_surface`] for spline and blend surfaces): a cut leaves
 /// the faces it didn't make on the surfaces they had, even when a boolean shifts operands far from
 /// the origin and back to the last few units of floating-point rounding.
-fn same_surface(a: (Option<FaceSurface>, &RecordFace), b: (Option<FaceSurface>, &RecordFace), tol: f64, region: &solidcraft_geom::Aabb3) -> bool {
+fn same_surface(a: (Option<FaceSurface>, &RecordFace), b: (Option<FaceSurface>, &RecordFace), tol: f64, region: &mstudio_geom::Aabb3) -> bool {
     match (a.0, b.0) {
-        (Some(x), Some(y)) => solidcraft_kernel::same_surface(&x, &y, tol, region),
-        (None, None) => solidcraft_kernel::same_face_record_surface(a.1, b.1, tol),
+        (Some(x), Some(y)) => mstudio_kernel::same_surface(&x, &y, tol, region),
+        (None, None) => mstudio_kernel::same_face_record_surface(a.1, b.1, tol),
         _ => false,
     }
 }
@@ -737,7 +737,7 @@ pub(crate) fn shadow(
 ) -> Result<Vec<Region2>, String> {
     let rec = q.record();
     let mine: BTreeSet<usize> = walls.iter().copied().collect();
-    let wall = |f: usize, face: &solidcraft_kernel::api::record::brep::Face| -> Option<Wall> {
+    let wall = |f: usize, face: &mstudio_kernel::api::record::brep::Face| -> Option<Wall> {
         let surface = RecordEvaluator::default().surface(&face.surface).ok()?;
         // Its side from a point of its edges where the record's own normal is had.
         let sign = face.loops.iter().find_map(|l| {
@@ -1202,15 +1202,15 @@ fn nest(loops: Vec<Loop2>) -> Result<Vec<Region2>, String> {
 #[cfg(test)]
 mod tests {
     use cad_values::{Loop2, Region2, Vec2, Vec3};
-    use solidcraft_feature_sheet_metal::{Query, Rigid3, Surface};
-    use solidcraft_kernel::api::eval::RecordEval as _;
+    use mstudio_feature_sheet_metal::{Query, Rigid3, Surface};
+    use mstudio_kernel::api::eval::RecordEval as _;
 
     use super::{Edge, Folded, Kind, Reader, Slab, components, reached, shadow, within};
     use crate::DocError;
 
     /// A plate 10 × 10 × 2 mm, its faces the record's only faces.
-    fn plate() -> solidcraft_kernel::Body {
-        solidcraft_kernel::box_solid(Vec3::ZERO, Vec3::new(10.0, 10.0, 2.0)).expect("plate")
+    fn plate() -> mstudio_kernel::Body {
+        mstudio_kernel::box_solid(Vec3::ZERO, Vec3::new(10.0, 10.0, 2.0)).expect("plate")
     }
 
     /// A wall id read from a stale record, past the body's faces, is a typed error naming the
@@ -1248,7 +1248,7 @@ mod tests {
         let slab = Slab::new(&surface, Rigid3::IDENTITY, 2.0);
         let rec = body.record();
         let first = rec.edges.first().expect("a box has edges");
-        let curve = solidcraft_kernel::RecordEvaluator::default().curve(first.parameters()).expect("a box's edge");
+        let curve = mstudio_kernel::RecordEvaluator::default().curve(first.parameters()).expect("a box's edge");
         let r = Reader { q: &q, slab: &slab, surfaces: Vec::new(), tol: 1e-6, sag: 1e-3, step: 0.1, name: "the panel" };
         let stale = Edge { e: rec.edges.len() + 3, kind: Kind::Rim { far: false, wall: 0 }, curve, span: first.interval, corners: Vec::new() };
         assert_eq!(r.crossing(&stale, 0, Vec3::ZERO), Err("an edge of the cut on the panel can't be read".to_string()));

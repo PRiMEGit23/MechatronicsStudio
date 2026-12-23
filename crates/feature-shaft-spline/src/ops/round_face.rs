@@ -19,7 +19,7 @@ use crate::round_face_data::{End, Extent, GrowBlock, RoundFaceRefusal};
 use crate::shaft_spline_data::SeatFrame;
 use cad_values::{Loop2, Region2, Vec2, Vec3};
 
-use solidcraft_kernel::{Body, BoolOp, Result, boolean, extrude_planar_regions, transform_matrix};
+use mstudio_kernel::{Body, BoolOp, Result, boolean, extrude_planar_regions, transform_matrix};
 
 /// How many points along an edge held as a curve other than a circle or a line the band reading
 /// takes.
@@ -224,11 +224,11 @@ pub fn end_carried(end: &End, from: f64, to: f64) -> f64 {
 mod tests {
     use super::*;
     use cad_values::Plane;
-    use solidcraft_kernel::revolve;
+    use mstudio_kernel::revolve;
 
     /// A cylinder of radius `radius` standing on the axis from `z` up `height`.
     fn make_cylinder(z: f64, radius: f64, height: f64) -> Body {
-        solidcraft_kernel::cylinder(Vec3::new(0.0, 0.0, z), Vec3::Z, radius, height).unwrap()
+        mstudio_kernel::cylinder(Vec3::new(0.0, 0.0, z), Vec3::Z, radius, height).unwrap()
     }
 
     /// A cone on the axis from radius `base` at `z` to radius `top` at `z + height`.

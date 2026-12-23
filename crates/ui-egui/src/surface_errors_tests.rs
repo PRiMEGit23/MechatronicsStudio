@@ -6,7 +6,7 @@
 //! without an error scope.
 
 use egui_wgpu::wgpu;
-use solidcraft_viewport_gpu::capture_errors;
+use mstudio_viewport_gpu::capture_errors;
 
 #[test]
 fn an_error_under_capture_is_returned_not_a_panic() {
@@ -30,7 +30,7 @@ fn an_error_under_capture_is_returned_not_a_panic() {
 #[test]
 fn an_uncaught_gpu_error_is_not_a_panic() {
     let Some((_, device, queue)) = crate::gpu::offscreen_own_device() else { return };
-    solidcraft_viewport_egui::log_uncaptured_errors(&device, crate::gpu::report_gpu_error);
+    mstudio_viewport_egui::log_uncaptured_errors(&device, crate::gpu::report_gpu_error);
     // No error scope around it: mapped at creation with a size that isn't a multiple of 4.
     let _bad =
         device.create_buffer(&wgpu::BufferDescriptor { label: Some("bad"), size: 3, usage: wgpu::BufferUsages::MAP_WRITE, mapped_at_creation: true });

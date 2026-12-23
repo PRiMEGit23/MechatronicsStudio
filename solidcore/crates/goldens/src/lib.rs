@@ -49,7 +49,7 @@ pub(crate) mod own_reader;
 pub mod rng;
 pub mod runner;
 pub mod script;
-pub mod solidcraft;
+pub mod mstudio;
 pub mod soundness;
 pub mod ssi;
 pub mod step;

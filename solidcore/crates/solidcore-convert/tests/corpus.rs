@@ -13,7 +13,7 @@
 )] // test
 
 #[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
-mod solidcraft_fixes;
+mod mstudio_fixes;
 
 use std::io::Read as _;
 use std::path::{Path, PathBuf};
@@ -191,7 +191,7 @@ fn differences(at: &str, a: &Value, b: &Value, out: &mut Vec<String>) {
 fn a_sample_of_the_corpus_bodies_goes_round_unchanged() {
     let mut files = Vec::new();
     entries(&corpus(), &mut files);
-    let fixes = solidcraft_fixes::solidcraft_fixes();
+    let fixes = mstudio_fixes::mstudio_fixes();
     let mut t = Tally::default();
     let with_bodies = files.iter().filter_map(|f| {
         let e: Value = serde_json::from_str(&std::fs::read_to_string(f).unwrap()).unwrap();

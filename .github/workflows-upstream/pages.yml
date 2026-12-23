@@ -54,7 +54,7 @@ jobs:
           tar -xzf "$RUNNER_TEMP/trunk.tar.gz" -C "$HOME/.local/bin"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Install a software Vulkan driver (lavapipe)
-        # The book's pictures are `solidcraft-cli snapshot`s, drawn on the GPU; the runner has none.
+        # The book's pictures are `mstudio-cli snapshot`s, drawn on the GPU; the runner has none.
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers libvulkan1
@@ -63,7 +63,7 @@ jobs:
           SOLIDCRAFT_GPU: software
         run: cargo xtask book
       - name: Build the web app
-        working-directory: apps/solidcraft-web
+        working-directory: apps/mstudio-web
         run: trunk build --release --public-url ./
       - name: Check the web app's wasm sizes (xtask/web-size-budget.toml)
         id: web-size

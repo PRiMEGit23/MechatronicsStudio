@@ -5,10 +5,10 @@ use super::{body_with_face_at, out_of_pick_reach};
 use crate::Session;
 use cad_values::Vec3;
 use serde_json::{Value, json};
-use solidcraft_doc::appearance::{nearest_face, pick_tolerance};
-use solidcraft_doc::{ModelBody, ModelState};
-use solidcraft_geom::Aabb3;
-use solidcraft_geom::prelude::*;
+use mstudio_doc::appearance::{nearest_face, pick_tolerance};
+use mstudio_doc::{ModelBody, ModelState};
+use mstudio_geom::Aabb3;
+use mstudio_geom::prelude::*;
 use std::cell::Cell;
 
 thread_local! {

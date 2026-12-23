@@ -478,7 +478,7 @@ mod tests {
             "kind": "unclean_exit",
             "message": format!("could not read /home/ada/parts/{CANARY}.sc"),
             "location": "C:\\Users\\ada\\src\\crash.rs:12",
-            "backtrace": ["solidcraft_engine::crash (C:\\Users\\ada\\.cargo\\registry\\src\\index\\solidcraft-engine-0.40.0\\src\\crash.rs:12)"],
+            "backtrace": ["mstudio_engine::crash (C:\\Users\\ada\\.cargo\\registry\\src\\index\\mstudio-engine-0.40.0\\src\\crash.rs:12)"],
             "command": {
                 "command": "solid.extrude",
                 "params": {
@@ -503,7 +503,7 @@ mod tests {
         let unknown_call = for_draft(&json!({"command":{"command":"solid.extrude","params":{"distance":format!("{CANARY}(2) + 5")}}}));
         assert!(!unknown_call.command.to_string().contains(CANARY));
         assert!(shared.replaced.contains("path") && shared.replaced.contains("name"), "{}", shared.replaced);
-        assert!(shared.backtrace[0].contains("solidcraft-engine-0.40.0/src/crash.rs:12"), "{}", shared.backtrace[0]);
+        assert!(shared.backtrace[0].contains("mstudio-engine-0.40.0/src/crash.rs:12"), "{}", shared.backtrace[0]);
     }
 
     #[test]

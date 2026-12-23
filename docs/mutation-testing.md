@@ -14,7 +14,7 @@ nobody would notice, and solidcore could get the same thing wrong without anyone
 
 `.cargo/mutants.toml` judges mutants by the black-box suites only:
 
-- `oracle_suite` (`apps/solidcraft-cli/tests/oracle_cases.rs`): every case in `tests/oracle` with
+- `oracle_suite` (`apps/mstudio-cli/tests/oracle_cases.rs`): every case in `tests/oracle` with
   expected values and no `known_failure` must pass, as `cargo xtask oracle` requires. It is
   `#[ignore]`d so CI doesn't replay the oracle twice.
 

@@ -437,7 +437,7 @@ pub fn tick_at(app: &mut SolveApp, unix: i64, now: f64, input: bool) {
         return;
     }
     forget(app, now);
-    let counted = solidcraft_engine::usage::take();
+    let counted = mstudio_engine::usage::take();
     if !on {
         // Off, or no OK yet: nothing is kept to send later.
         app.usage.store.days.clear();
@@ -452,7 +452,7 @@ pub fn tick_at(app: &mut SolveApp, unix: i64, now: f64, input: bool) {
     let today = date(today_number);
     // A dialog applying off the window thread is still open until its result is in.
     let tool_open = app.tool.is_some() || app.dialog.is_some() || app.applying.is_some();
-    let operations = counted.counts.keys().any(|(bucket, ..)| *bucket == solidcraft_engine::usage::Bucket::Operations);
+    let operations = counted.counts.keys().any(|(bucket, ..)| *bucket == mstudio_engine::usage::Bucket::Operations);
     let timed = time_tools(&mut app.usage, now, tool_open, operations);
     let day = app.usage.store.days.entry(today.clone()).or_default();
     for (tool, outcome, bucket) in timed {
@@ -477,8 +477,8 @@ pub fn tick_at(app: &mut SolveApp, unix: i64, now: f64, input: bool) {
     }
     for ((bucket, source, id), n) in counted.counts {
         let counts = match bucket {
-            solidcraft_engine::usage::Bucket::Operations => &mut day.operations,
-            solidcraft_engine::usage::Bucket::Tools => &mut day.tools,
+            mstudio_engine::usage::Bucket::Operations => &mut day.operations,
+            mstudio_engine::usage::Bucket::Tools => &mut day.tools,
         };
         let ids = counts.entry(source.name().to_string()).or_default();
         if ids.len() < MAX_COMMANDS || ids.contains_key(id) {

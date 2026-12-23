@@ -2,7 +2,7 @@
 //! (`v2-numbers.py`, or the `python3 -I` sums named beside them).
 
 use super::*;
-use solidcraft_kernel::affine::region_extent_along;
+use mstudio_kernel::affine::region_extent_along;
 
 const LASER: f64 = 0.7; // laser_g_min(0.1, 0.5)
 

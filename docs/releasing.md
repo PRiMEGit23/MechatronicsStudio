@@ -35,9 +35,9 @@ repository under `/solidcraft/`. Do not add a separate owner-site publisher or p
 old-name Pages/Flatpak aliases. GitHub repository redirects are separate from Pages hosting;
 verify the new project URLs after deployment.
 
-The browser app keeps itself for offline use (`apps/solidcraft-web/sw.js`). Browsers keep that
+The browser app keeps itself for offline use (`apps/mstudio-web/sw.js`). Browsers keep that
 service worker after the code that registered it is gone, so to switch it off deploy
-`apps/solidcraft-web/sw.js` unbuilt (as `trunk serve` builds do): it deletes what it kept and
+`apps/mstudio-web/sw.js` unbuilt (as `trunk serve` builds do): it deletes what it kept and
 unregisters. A site without `build.json` is also safe: launches then go to the network.
 
 The site serves the web app three ways (`packaging/web-channels.sh`, run by `pages.yml`):
@@ -46,7 +46,7 @@ zip of the newest published `v*-rc.N` pre-release (a page saying there is none, 
 newer than the release), and `/app-edge/` the build of `main`. Publishing a release or
 pre-release deploys the site again through `flatpak-pages.yml`. The directories are separate
 because a service worker controls everything beneath its own, and each pre-release channel keeps
-its browser storage under its own names (`apps/solidcraft-web/src/channel.rs`), so a design saved
+its browser storage under its own names (`apps/mstudio-web/src/channel.rs`), so a design saved
 in one can't reach another. Nightly tags (`vX.Y.Z-nightly...`) are not release candidates.
 
 ## Nightly prereleases

@@ -3,12 +3,12 @@
 //! drawing's unit and language, and, on a flat pattern view, where its hole is in the flat. Both are
 //! none when the hole is lost, so the note keeps its saved text and draws no leader there.
 
-use solidcraft_doc::drawing::hardware_callout::{self, HardwareRef};
-use solidcraft_doc::drawing::hole_callout::{DEFAULT_DECIMALS, TextStyle};
-use solidcraft_doc::drawing::note::Note;
-use solidcraft_doc::drawing::{Drawing, Units};
-use solidcraft_doc::expr;
-use solidcraft_kernel::api::record::Vec2;
+use mstudio_doc::drawing::hardware_callout::{self, HardwareRef};
+use mstudio_doc::drawing::hole_callout::{DEFAULT_DECIMALS, TextStyle};
+use mstudio_doc::drawing::note::Note;
+use mstudio_doc::drawing::{Drawing, Units};
+use mstudio_doc::expr;
+use mstudio_kernel::api::record::Vec2;
 
 use crate::Session;
 

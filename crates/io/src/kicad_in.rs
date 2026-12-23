@@ -15,8 +15,8 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 use cad_values::{Loop2, Plane, Region2, Seg2, Vec2, Vec3};
-use solidcraft_doc::Mat;
-use solidcraft_geom::prelude::*;
+use mstudio_doc::Mat;
+use mstudio_geom::prelude::*;
 
 use crate::{IoError, Result};
 
@@ -991,7 +991,7 @@ fn pad_drill(transform: &Mat, pad: &KicadPad) -> Option<KicadDrill> {
     // The pad's own X axis, turned by its rotation in the footprint frame, on the board.
     let [ux, uy] = pad_axis(pad);
     let ahead = apply2(transform, pad.at[0] + ux, pad.at[1] + uy);
-    let angle = solidcraft_feature_holes::ops::board_drill::direction_angle(center, ahead);
+    let angle = mstudio_feature_holes::ops::board_drill::direction_angle(center, ahead);
     Some(KicadDrill { center, size: [drill[0].abs(), drill[1].abs()], angle, plated: pad.kind == "thru_hole" })
 }
 
@@ -1044,12 +1044,12 @@ fn keep_holes(board: &mut KicadBoard, holes: KicadHoles) {
 /// Does a drill reach an outline, the board's edge or a cutout's? Measured to the drill's own
 /// shape, so a slot counts when its end comes to an edge and not when it only lies beside one.
 fn reaches_an_outline(outlines: &[Vec<[f64; 2]>], drill: &KicadDrill) -> bool {
-    solidcraft_feature_holes::ops::board_drill::hole_reaches_loops(drill.center, drill.size, drill.angle, outlines)
+    mstudio_feature_holes::ops::board_drill::hole_reaches_loops(drill.center, drill.size, drill.angle, outlines)
 }
 
 /// The matrix that maps a board point (KiCad's Y down) to SolidCraft's Y up.
 fn board_to_world() -> Mat {
-    let mut m = solidcraft_doc::IDENTITY;
+    let mut m = mstudio_doc::IDENTITY;
     m[1][1] = -1.0;
     m
 }
@@ -1057,13 +1057,13 @@ fn board_to_world() -> Mat {
 /// The world transform of a footprint's own frame: KiCad's board position (Y negated), its
 /// rotation, and the Y-down to Y-up map for footprint-local points.
 fn footprint_world(footprint: &KicadFootprint) -> Mat {
-    let position = solidcraft_doc::rigid(Vec3::new(footprint.at[0], -footprint.at[1], 0.0), Vec3::ZERO, Vec3::Z, footprint.at[2].to_radians());
-    solidcraft_doc::mat_mul(&position, &board_to_world())
+    let position = mstudio_doc::rigid(Vec3::new(footprint.at[0], -footprint.at[1], 0.0), Vec3::ZERO, Vec3::Z, footprint.at[2].to_radians());
+    mstudio_doc::mat_mul(&position, &board_to_world())
 }
 
 /// The matrix that puts a footprint-local point (board file convention) into the world.
 fn apply2(m: &Mat, x: f64, y: f64) -> [f64; 2] {
-    let p = solidcraft_doc::apply_point(m, Vec3::new(x, y, 0.0));
+    let p = mstudio_doc::apply_point(m, Vec3::new(x, y, 0.0));
     [p.x, p.y]
 }
 
@@ -1231,7 +1231,7 @@ fn circle_points(center: [f64; 2], radius: f64) -> Vec<[f64; 2]> {
 
 /// A circular arc through `start`, `mid` and `end`.
 fn arc_segment(start: [f64; 2], mid: [f64; 2], end: [f64; 2]) -> Seg2 {
-    use solidcraft_kernel::planar;
+    use mstudio_kernel::planar;
     let line = || Seg2::Line { a: Vec2::new(start[0], start[1]), b: Vec2::new(end[0], end[1]) };
     // The kernel's circle through the three points: its centre, radius and the arc's unsigned sweep.
     let Some((center, radius, sweep)) = planar::three_point_circle(start, end, mid) else { return line() };
@@ -1239,8 +1239,8 @@ fn arc_segment(start: [f64; 2], mid: [f64; 2], end: [f64; 2]) -> Seg2 {
         return line();
     }
     // The arc runs anticlockwise when the middle point comes before the end, going anticlockwise from the start.
-    let from = solidcraft_feature_holes::ops::board_drill::direction_angle(center, start);
-    let turn = |to: [f64; 2]| (solidcraft_feature_holes::ops::board_drill::direction_angle(center, to) - from).rem_euclid(std::f64::consts::TAU);
+    let from = mstudio_feature_holes::ops::board_drill::direction_angle(center, start);
+    let turn = |to: [f64; 2]| (mstudio_feature_holes::ops::board_drill::direction_angle(center, to) - from).rem_euclid(std::f64::consts::TAU);
     let anticlockwise = turn(mid) <= turn(end);
     Seg2::Arc { center: Vec2::new(center[0], center[1]), radius, start: from, sweep: if anticlockwise { sweep.abs() } else { -sweep.abs() } }
 }
@@ -1813,7 +1813,7 @@ fn kicad_board_mesh_noted(board: &KicadBoard, thickness: f64, notes: &mut Vec<St
         }
     };
     // One body: the board's areas, at the height it stands at.
-    let mut mesh = solidcraft_geom::Mesh::default();
+    let mut mesh = mstudio_geom::Mesh::default();
     for part in &parts {
         mesh.append(part, 0);
     }
@@ -1830,13 +1830,13 @@ fn kicad_board_mesh_noted(board: &KicadBoard, thickness: f64, notes: &mut Vec<St
 /// `thickness`, with whether the drilled holes were lost and the notes on the half-holes. With
 /// `plating`, the wall of every plated hole takes the colour of the pads' plating, as a face colour:
 /// the board's own faces, so it costs no geometry.
-fn board_bodies(board: &KicadBoard, thickness: f64, plating: bool) -> Result<(Vec<solidcraft_kernel::Body>, bool, Vec<String>)> {
+fn board_bodies(board: &KicadBoard, thickness: f64, plating: bool) -> Result<(Vec<mstudio_kernel::Body>, bool, Vec<String>)> {
     let loops = outline_loops(board)?;
     let mut notes = Vec::new();
     let regions = regions_from_loops_noted(loops.clone(), Some(&board.drills), &mut notes);
     // SMLib's check of each extrusion runs here: a board with drills it refuses is built without them.
     let checked = |regions: &[Region2]| {
-        solidcraft_kernel::validating(solidcraft_kernel::Validation::EachStep, || extrude_regions_bodies(regions, 0.0, thickness)).0
+        mstudio_kernel::validating(mstudio_kernel::Validation::EachStep, || extrude_regions_bodies(regions, 0.0, thickness)).0
     };
     let mut holes_lost = false;
     let bodies = checked(&regions).or_else(|_| {
@@ -1853,18 +1853,18 @@ fn board_bodies(board: &KicadBoard, thickness: f64, plating: bool) -> Result<(Ve
     let bodies = bodies
         .into_iter()
         .map(|body| {
-            let faces: Vec<solidcraft_kernel::FacePaint> = body
+            let faces: Vec<mstudio_kernel::FacePaint> = body
                 .face_sources()
                 .unwrap_or_default()
                 .iter()
                 .enumerate()
                 .filter(|(_, source)| match source {
-                    Some(solidcraft_kernel::FaceSource::ExtrudeSide { segment, .. }) => plated.iter().any(|drill| on_drill_wall(drill, segment)),
+                    Some(mstudio_kernel::FaceSource::ExtrudeSide { segment, .. }) => plated.iter().any(|drill| on_drill_wall(drill, segment)),
                     _ => false,
                 })
-                .map(|(face, _)| solidcraft_kernel::FacePaint { face, color: PAD_COLOR, opacity: 1.0, name: None })
+                .map(|(face, _)| mstudio_kernel::FacePaint { face, color: PAD_COLOR, opacity: 1.0, name: None })
                 .collect();
-            if faces.is_empty() { body } else { body.with_paint(Some(solidcraft_kernel::Paint { opacity: 1.0, faces, name: None, layer: None })) }
+            if faces.is_empty() { body } else { body.with_paint(Some(mstudio_kernel::Paint { opacity: 1.0, faces, name: None, layer: None })) }
         })
         .collect();
     Ok((bodies, holes_lost, notes))
@@ -1877,24 +1877,24 @@ fn board_bodies(board: &KicadBoard, thickness: f64, plating: bool) -> Result<(Ve
 /// kernel's test allows for that.
 fn on_drill_wall(drill: &KicadDrill, segment: &Seg2) -> bool {
     let points = [segment.start(), segment.mid(), segment.end()].map(|p| [p.x, p.y]);
-    solidcraft_feature_holes::ops::board_drill::side_on_hole_wall(drill.center, drill.size, drill.angle, &points, CURVE_TOLERANCE)
+    mstudio_feature_holes::ops::board_drill::side_on_hole_wall(drill.center, drill.size, drill.angle, &points, CURVE_TOLERANCE)
 }
 
 /// The board substrate as exact solids, exported as a STEP file: the engine adds it as an Import
 /// feature, so its faces and edges can be picked and used like any other body.
 fn board_solid(board: &KicadBoard, thickness: f64, plating: bool) -> Result<(String, bool, Vec<String>)> {
     let (bodies, holes_lost, notes) = board_bodies(board, thickness, plating)?;
-    let exports: Vec<solidcraft_kernel::ExportBody<'_>> = bodies
+    let exports: Vec<mstudio_kernel::ExportBody<'_>> = bodies
         .iter()
         .enumerate()
-        .map(|(n, body)| solidcraft_kernel::ExportBody {
+        .map(|(n, body)| mstudio_kernel::ExportBody {
             name: if n == 0 { board.name.clone() } else { format!("{} {}", board.name, n + 1) },
             body,
             color: Some(board.color),
         })
         .collect();
-    let header = solidcraft_kernel::StepHeader { file_name: "board.step".into(), organization: "SolidCraft".into(), ..Default::default() };
-    let step = solidcraft_kernel::step_export_bodies(&exports, &header)
+    let header = mstudio_kernel::StepHeader { file_name: "board.step".into(), organization: "SolidCraft".into(), ..Default::default() };
+    let step = mstudio_kernel::step_export_bodies(&exports, &header)
         .map_err(|e| IoError::Invalid(format!("the board could not be written as a solid: {e}")))?;
     if step.len() > crate::MAX_STEP_BYTES {
         return Err(IoError::Invalid(format!(
@@ -1911,7 +1911,7 @@ const IMPORT_STEP_UNITS: [usize; 6] = [0, 100, 250, 400, 900, 1000];
 
 /// Tell the watcher how far the import is; the window shows it as part of its one bar.
 fn report_import(step: usize) {
-    if let Some(watch) = solidcraft_kernel::watch::current() {
+    if let Some(watch) = mstudio_kernel::watch::current() {
         let units = IMPORT_STEP_UNITS.get(step).copied().unwrap_or(1000);
         watch.progress("reading", units, 1000);
     }
@@ -2019,7 +2019,7 @@ pub fn read_kicad(bytes: &[u8], file: &str, options: &KicadOptions, load: KicadL
                                     .iter()
                                     .map(|p| Vec3::new(p.x * KICAD_VRML_UNIT_MM, p.y * KICAD_VRML_UNIT_MM, p.z * KICAD_VRML_UNIT_MM))
                                     .collect();
-                                match solidcraft_kernel::mesh_body(&positions, &m.triangles) {
+                                match mstudio_kernel::mesh_body(&positions, &m.triangles) {
                                     Ok(_) => (vec![mesh_data(component_name(&model.path), positions, m.triangles, m.color)], None, notes),
                                     Err(e) => (Vec::new(), Some(short_reason(&e.to_string())), std::mem::take(&mut notes)),
                                 }
@@ -2065,10 +2065,10 @@ pub fn read_kicad(bytes: &[u8], file: &str, options: &KicadOptions, load: KicadL
                         .as_chunks::<3>()
                         .0
                         .iter()
-                        .map(|p| solidcraft_doc::apply_point(&transform, Vec3::new(p[0], p[1], p[2])))
+                        .map(|p| mstudio_doc::apply_point(&transform, Vec3::new(p[0], p[1], p[2])))
                         .collect();
                     let triangles: Vec<[u32; 3]> = mesh.triangles.as_chunks::<3>().0.to_vec();
-                    if let Err(error) = solidcraft_kernel::mesh_body(&positions, &triangles) {
+                    if let Err(error) = mstudio_kernel::mesh_body(&positions, &triangles) {
                         failed = Some(error.to_string());
                         break;
                     }
@@ -2116,7 +2116,7 @@ pub fn read_kicad(bytes: &[u8], file: &str, options: &KicadOptions, load: KicadL
     let file_name = Path::new(file).file_name().map(|name| name.to_string_lossy().to_string()).unwrap_or_else(|| file.to_string());
     let feature = crate::MeshFeature {
         name: board.name.clone(),
-        kind: solidcraft_doc::FeatureKind::MeshImport { file: file_name, meshes },
+        kind: mstudio_doc::FeatureKind::MeshImport { file: file_name, meshes },
         body_names,
         warnings,
     };
@@ -2406,13 +2406,13 @@ fn step_model_meshes(
     text: &str,
     label: &str,
     totals: &mut (usize, usize),
-) -> std::result::Result<(Vec<solidcraft_doc::MeshData>, Vec<String>), String> {
-    let imported = solidcraft_kernel::step_import_shared(text).map_err(|error| short_reason(&error.to_string()))?;
+) -> std::result::Result<(Vec<mstudio_doc::MeshData>, Vec<String>), String> {
+    let imported = mstudio_kernel::step_import_shared(text).map_err(|error| short_reason(&error.to_string()))?;
     let mut missing: Vec<String> = imported
         .report
         .issues
         .iter()
-        .filter(|issue| matches!(issue.kind, solidcraft_kernel::IssueKind::NotImported | solidcraft_kernel::IssueKind::Refused))
+        .filter(|issue| matches!(issue.kind, mstudio_kernel::IssueKind::NotImported | mstudio_kernel::IssueKind::Refused))
         .map(|issue| short_reason(&issue.detail))
         .collect();
     let total = imported.bodies.len().saturating_add(missing.len());
@@ -2478,7 +2478,7 @@ fn place_model(
 /// for a back-side footprint, whose model is then turned over by [`model_local_matrix`].
 fn footprint_place(footprint: &KicadFootprint, back: bool, thickness: f64) -> Mat {
     let z = if back { 0.0 } else { thickness };
-    solidcraft_doc::rigid(Vec3::new(footprint.at[0], -footprint.at[1], z), Vec3::ZERO, Vec3::Z, footprint.at[2].to_radians())
+    mstudio_doc::rigid(Vec3::new(footprint.at[0], -footprint.at[1], z), Vec3::ZERO, Vec3::Z, footprint.at[2].to_radians())
 }
 
 /// A model's transform in the footprint's 3D frame: a half turn about X on the back, the
@@ -2488,23 +2488,23 @@ fn footprint_place(footprint: &KicadFootprint, back: bool, thickness: f64) -> Ma
 /// points the other way in Y and Z (a positive Z offset moves it away from the board, which is
 /// down).
 fn model_local_matrix(model: &KicadModel, back: bool) -> Mat {
-    let mut m = solidcraft_doc::rigid(Vec3::new(model.at[0], model.at[1], model.at[2]), Vec3::ZERO, Vec3::Z, 0.0);
+    let mut m = mstudio_doc::rigid(Vec3::new(model.at[0], model.at[1], model.at[2]), Vec3::ZERO, Vec3::Z, 0.0);
     if back {
-        m = solidcraft_doc::mat_mul(&solidcraft_doc::rigid(Vec3::ZERO, Vec3::ZERO, Vec3::X, std::f64::consts::PI), &m);
+        m = mstudio_doc::mat_mul(&mstudio_doc::rigid(Vec3::ZERO, Vec3::ZERO, Vec3::X, std::f64::consts::PI), &m);
     }
-    let rx = solidcraft_doc::rigid(Vec3::ZERO, Vec3::ZERO, Vec3::X, -model.rotate[0].to_radians());
-    let ry = solidcraft_doc::rigid(Vec3::ZERO, Vec3::ZERO, Vec3::Y, -model.rotate[1].to_radians());
-    let rz = solidcraft_doc::rigid(Vec3::ZERO, Vec3::ZERO, Vec3::Z, -model.rotate[2].to_radians());
-    m = solidcraft_doc::mat_mul(&m, &solidcraft_doc::mat_mul(&rz, &solidcraft_doc::mat_mul(&ry, &rx)));
-    let mut scale = solidcraft_doc::IDENTITY;
+    let rx = mstudio_doc::rigid(Vec3::ZERO, Vec3::ZERO, Vec3::X, -model.rotate[0].to_radians());
+    let ry = mstudio_doc::rigid(Vec3::ZERO, Vec3::ZERO, Vec3::Y, -model.rotate[1].to_radians());
+    let rz = mstudio_doc::rigid(Vec3::ZERO, Vec3::ZERO, Vec3::Z, -model.rotate[2].to_radians());
+    m = mstudio_doc::mat_mul(&m, &mstudio_doc::mat_mul(&rz, &mstudio_doc::mat_mul(&ry, &rx)));
+    let mut scale = mstudio_doc::IDENTITY;
     scale[0][0] = model.scale[0];
     scale[1][1] = model.scale[1];
     scale[2][2] = model.scale[2];
-    solidcraft_doc::mat_mul(&m, &scale)
+    mstudio_doc::mat_mul(&m, &scale)
 }
 
-fn mesh_data(name: String, positions: Vec<Vec3>, triangles: Vec<[u32; 3]>, color: Option<[f32; 3]>) -> solidcraft_doc::MeshData {
-    solidcraft_doc::MeshData {
+fn mesh_data(name: String, positions: Vec<Vec3>, triangles: Vec<[u32; 3]>, color: Option<[f32; 3]>) -> mstudio_doc::MeshData {
+    mstudio_doc::MeshData {
         name,
         positions: positions.into_iter().flat_map(|p| [p.x, p.y, p.z]).collect(),
         triangles: triangles.into_iter().flatten().collect(),
@@ -2517,8 +2517,8 @@ fn mesh_data(name: String, positions: Vec<Vec3>, triangles: Vec<[u32; 3]>, color
 /// A STEP model body as meshes, one per colour it carries: a package's plastic, pins and pads
 /// have colours of their own (`body.color` is the body-wide style, often absent), and a mesh body
 /// shows only one colour. A body without per-face colours stays a single mesh.
-fn model_body_meshes(name: &str, body: &solidcraft_kernel::Body, color: Option<[f32; 3]>) -> Result<Vec<solidcraft_doc::MeshData>> {
-    let mesh = body.mesh(&solidcraft_kernel::MeshTolerance::chord(0.1)).map_err(|e| IoError::Invalid(format!("KiCad model: {e}")))?;
+fn model_body_meshes(name: &str, body: &mstudio_kernel::Body, color: Option<[f32; 3]>) -> Result<Vec<mstudio_doc::MeshData>> {
+    let mesh = body.mesh(&mstudio_kernel::MeshTolerance::chord(0.1)).map_err(|e| IoError::Invalid(format!("KiCad model: {e}")))?;
     let painted: HashMap<usize, [f32; 3]> = body.paint().map(|p| p.faces.iter().map(|f| (f.face, f.color)).collect()).unwrap_or_default();
     let same = |a: Option<[f32; 3]>, b: Option<[f32; 3]>| match (a, b) {
         (Some(a), Some(b)) => a.iter().zip(b.iter()).all(|(x, y)| x.to_bits() == y.to_bits()),
@@ -2565,7 +2565,7 @@ fn model_body_meshes(name: &str, body: &solidcraft_kernel::Body, color: Option<[
             continue;
         }
         let name = if colors.len() == 1 { name.to_string() } else { format!("{name} {}", n + 1) };
-        out.push(solidcraft_doc::MeshData {
+        out.push(mstudio_doc::MeshData {
             name,
             positions: positions.into_iter().flat_map(|p| [p.x, p.y, p.z]).collect(),
             triangles: triangles.into(),
@@ -2857,7 +2857,7 @@ fn slot_loop(center: Vec2, width: f64, height: f64, angle: f64) -> Loop2 {
 
 /// A point inside `loop_`: its centroid when that is inside, else a point just in from a side of
 /// `poly`, the loop's polyline (computed once by the caller).
-fn loop_sample_cached(loop_: &Loop2, poly: &solidcraft_geom::Ring<Vec2>) -> Vec2 {
+fn loop_sample_cached(loop_: &Loop2, poly: &mstudio_geom::Ring<Vec2>) -> Vec2 {
     let c = loop_.centroid();
     if poly.contains(c) {
         return c;
@@ -2874,7 +2874,7 @@ fn loop_sample_cached(loop_: &Loop2, poly: &solidcraft_geom::Ring<Vec2>) -> Vec2
 }
 
 /// Extrude regions between `z0` and `z1` into B-rep bodies (one per region).
-fn extrude_regions_bodies(regions: &[Region2], z0: f64, z1: f64) -> Result<Vec<solidcraft_kernel::Body>> {
+fn extrude_regions_bodies(regions: &[Region2], z0: f64, z1: f64) -> Result<Vec<mstudio_kernel::Body>> {
     if regions.is_empty() {
         return Err(IoError::Invalid("nothing to extrude".into()));
     }
@@ -2882,7 +2882,7 @@ fn extrude_regions_bodies(regions: &[Region2], z0: f64, z1: f64) -> Result<Vec<s
         return Err(IoError::Invalid("KiCad copper has a zero or invalid thickness".into()));
     }
     let plane = Plane { origin: Vec3::new(0.0, 0.0, z0), ..Plane::XY };
-    solidcraft_kernel::guard("KiCad profile", || solidcraft_kernel::extrude(&plane, regions, 0.0, (z1 - z0).abs()))
+    mstudio_kernel::guard("KiCad profile", || mstudio_kernel::extrude(&plane, regions, 0.0, (z1 - z0).abs()))
         .map_err(|e| IoError::Invalid(format!("KiCad profile: {e}")))
 }
 
@@ -2931,7 +2931,7 @@ fn region_loops(region: &Region2) -> Result<Vec<Vec<[f64; 2]>>> {
 /// four faces. Two areas that meet at a single vertex share no edge, so they come back as
 /// separate meshes — one surface each, since a body whose surfaces touch at a point is not a
 /// manifold either.
-fn extrude_regions(regions: &[Region2], z0: f64, z1: f64) -> Result<Vec<solidcraft_geom::Mesh>> {
+fn extrude_regions(regions: &[Region2], z0: f64, z1: f64) -> Result<Vec<mstudio_geom::Mesh>> {
     if regions.is_empty() {
         return Err(IoError::Invalid("nothing to extrude".into()));
     }
@@ -2944,7 +2944,7 @@ fn extrude_regions(regions: &[Region2], z0: f64, z1: f64) -> Result<Vec<solidcra
         items.push(region_loops(region)?);
     }
     let (mut points, triangles) =
-        solidcraft_kernel::tessellate::triangulate_union(&items).map_err(|error| IoError::Invalid(format!("KiCad copper: {error}")))?;
+        mstudio_kernel::tessellate::triangulate_union(&items).map_err(|error| IoError::Invalid(format!("KiCad copper: {error}")))?;
     // One face of each triangle, without the ones that could not be on a surface: a corner twice
     // has an edge of its own, and the same triangle twice would put two faces on one edge.
     let mut seen: HashSet<[u32; 3]> = HashSet::with_capacity(triangles.len());
@@ -3008,7 +3008,7 @@ fn extrude_regions(regions: &[Region2], z0: f64, z1: f64) -> Result<Vec<solidcra
             None => bodies.push((group, points_used)),
         }
     }
-    let mut out: Vec<solidcraft_geom::Mesh> = Vec::with_capacity(bodies.len());
+    let mut out: Vec<mstudio_geom::Mesh> = Vec::with_capacity(bodies.len());
     for (mut group, _) in bodies {
         // A body's own pinches, before its walls are built from the outline.
         split_pinches(&mut points, &mut group);
@@ -3020,7 +3020,7 @@ fn extrude_regions(regions: &[Region2], z0: f64, z1: f64) -> Result<Vec<solidcra
         let local = |id: u32| used.binary_search(&id).map(|at| at as u32).unwrap_or(u32::MAX);
         let count = u32::try_from(used.len()).map_err(|_| too_many())?;
         count.checked_add(count).ok_or_else(too_many)?;
-        let mut mesh = solidcraft_geom::Mesh::default();
+        let mut mesh = mstudio_geom::Mesh::default();
         for z in [z0, z1] {
             for &id in &used {
                 let Some(point) = points.get(id as usize) else { return Err(too_many()) };
@@ -3407,8 +3407,8 @@ fn glyph_bezier(points: &[Vec2], t: f64) -> Vec2 {
 
 /// A glyph outline element as a polyline (the text engine emits lines, conics and control
 /// splines; circles and arcs are handled for completeness).
-fn glyph_polyline(link: &solidcraft_sketch::LinkGeom) -> Vec<Vec2> {
-    use solidcraft_sketch::LinkGeom;
+fn glyph_polyline(link: &mstudio_sketch::LinkGeom) -> Vec<Vec2> {
+    use mstudio_sketch::LinkGeom;
     match link {
         LinkGeom::Line(a, b) => vec![*a, *b],
         LinkGeom::Circle(c, r) => {
@@ -3465,7 +3465,7 @@ fn glyph_polyline(link: &solidcraft_sketch::LinkGeom) -> Vec<Vec2> {
 }
 
 /// The closed contours of a text's glyph outlines, in glyph coordinates.
-fn glyph_loops(geometry: &[solidcraft_sketch::LinkGeom]) -> Vec<Vec<Vec2>> {
+fn glyph_loops(geometry: &[mstudio_sketch::LinkGeom]) -> Vec<Vec<Vec2>> {
     let mut loops = Vec::new();
     let mut current: Vec<Vec2> = Vec::new();
     let mut points = 0usize;
@@ -3507,8 +3507,8 @@ fn glyph_loops(geometry: &[solidcraft_sketch::LinkGeom]) -> Vec<Vec<Vec2>> {
 
 /// The filled glyph outlines of a text item, in world coordinates.
 fn text_regions(text: &KicadText, origin: Vec2, angle: f64) -> Vec<Region2> {
-    let style = solidcraft_sketch::TextStyle { bold: text.bold, italic: text.italic, ..Default::default() };
-    let Ok(geometry) = solidcraft_sketch::text_geometry_styled(None, &text.text, Vec2::new(0.0, 0.0), text.height, 0.0, &style, None) else {
+    let style = mstudio_sketch::TextStyle { bold: text.bold, italic: text.italic, ..Default::default() };
+    let Ok(geometry) = mstudio_sketch::text_geometry_styled(None, &text.text, Vec2::new(0.0, 0.0), text.height, 0.0, &style, None) else {
         return Vec::new();
     };
     let contours = glyph_loops(&geometry);
@@ -3696,7 +3696,7 @@ impl Plate {
     fn add_surface_region(&mut self, region: &Region2, z0: f64, z1: f64) -> bool {
         let Some(front) = self.surface else { return false };
         let Ok(loops) = region_loops(region) else { return false };
-        let Ok((points, mut triangles)) = solidcraft_kernel::tessellate::triangulate_planar(&loops) else { return false };
+        let Ok((points, mut triangles)) = mstudio_kernel::tessellate::triangulate_planar(&loops) else { return false };
         if triangles.is_empty() {
             return false;
         }

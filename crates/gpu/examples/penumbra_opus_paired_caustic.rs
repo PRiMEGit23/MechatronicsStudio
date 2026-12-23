@@ -1,8 +1,8 @@
 //! Native CAD rotor and receiver sharing a calibrated directional flux pass.
 use serde_json::json;
-use solidcraft_engine::{Session, product_scene};
-use solidcraft_gpu::wavefront;
-use solidcraft_render::{
+use mstudio_engine::{Session, product_scene};
+use mstudio_gpu::wavefront;
+use mstudio_render::{
     ProductScene,
     job::{CancelToken, ImageHost, ImageRequest, JobId, JobOptions, Phase},
 };
@@ -39,11 +39,11 @@ fn render(h: &ImageHost, out: &Path, key: &str, i: u64, s: ProductScene, r: &Ima
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
-    solidcraft_engine_app::install();
-    use solidcraft_geom::MeshGeom;
-    use solidcraft_kernel_api::Vec3;
-    use solidcraft_render::transmission::Transmission;
-    use solidcraft_viewport::surface::OpaqueSurface;
+    mstudio_engine_app::install();
+    use mstudio_geom::MeshGeom;
+    use mstudio_kernel_api::Vec3;
+    use mstudio_render::transmission::Transmission;
+    use mstudio_viewport::surface::OpaqueSurface;
     use std::sync::Arc;
     let argv: Vec<_> = std::env::args_os().collect();
     if argv.len() != 5 {
@@ -56,7 +56,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     if anim.len() > 64 * 1024 * 1024 {
         return Err("motion document too large".into());
     }
-    let mut solved = Session::new(solidcraft_io::read_design(&anim)?);
+    let mut solved = Session::new(mstudio_io::read_design(&anim)?);
     solved.execute("motion.play", &json!({"study":"OPUS IV Audit - glass rotor","step":step}))?;
     let mut authored = product_scene::extract_where(&solved, |m| m.name == "Rotor - twelve facet convex glass")?;
     assert_eq!(authored.meshes.len(), 1);

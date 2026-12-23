@@ -116,7 +116,7 @@ pub use layout::{crossings, curve_through, develop};
 pub use meet::{overlap_across, rip_gap_limit, shared_edge_ways, zone_middle, zones_cross};
 pub use perforation::{HoleBend, HoleRefusal, cut_holes, flat_hole_masses, hole_masses};
 pub use refusal::{CornerTailRefusal, JointRefusal, PanelRefusal, Refusal, RuleRefusal};
-pub use solidcraft_math::{Rigid2, Rigid3};
+pub use mstudio_math::{Rigid2, Rigid3};
 
 pub use slit::{
     ApartCorner, inside_corner_depth, inside_corner_slit, opening_corner_apart, opening_corner_slit, slit_side_across, stretch_through, tear_slit,

@@ -4,9 +4,9 @@
 //! solidcore's version stays the one implementation, and the stub build keeps its stand-ins
 //! (`stub::body::ops`, `stub::body::transform`).
 
-pub use solidcraft_kernel_solidcore::ops::*;
+pub use mstudio_kernel_solidcore::ops::*;
 
-use solidcraft_kernel_api::record::Vec3;
+use mstudio_kernel_api::record::Vec3;
 
 use crate::{Body, Result};
 
@@ -16,7 +16,7 @@ use crate::{Body, Result};
 /// # Errors
 /// The kernel's refusal (records it cannot put side by side).
 pub fn join_pieces(pieces: Vec<Body>) -> Result<Option<Body>> {
-    solidcraft_kernel_solidcore::ops::join_pieces(pieces)
+    mstudio_kernel_solidcore::ops::join_pieces(pieces)
 }
 
 /// `body` turned by `angle` radians about `axis` through `origin`, then moved by `translate`.
@@ -28,5 +28,5 @@ pub fn join_pieces(pieces: Vec<Body>) -> Result<Option<Body>> {
 /// # Errors
 /// The kernel's refusal (a motion that is not finite, a zero rotation axis).
 pub fn transform(body: &Body, translate: Vec3, origin: Vec3, axis: Vec3, angle: f64) -> Result<Body> {
-    solidcraft_kernel_solidcore::ops::transform(body, translate, origin, axis, angle)
+    mstudio_kernel_solidcore::ops::transform(body, translate, origin, axis, angle)
 }

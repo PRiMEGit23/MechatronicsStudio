@@ -2,9 +2,9 @@
 //! `keep_joints`, `joint.edit`'s `translate_world` and the `offset_axis_world` of `joint.list`.
 
 use serde_json::Value;
-use solidcraft_derive::json;
-use solidcraft_doc::apply_point;
-use solidcraft_doc::joints;
+use mstudio_derive::json;
+use mstudio_doc::apply_point;
+use mstudio_doc::joints;
 
 use crate::{Session, Vec3};
 

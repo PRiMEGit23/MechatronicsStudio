@@ -1,7 +1,7 @@
 [package]
 # Include the ignored inputs staged by scripts/package-inputs.py before cargo package/publish.
 include = ["**"]
-name = "solidcraft-io"
+name = "mstudio-io"
 description = "SolidCraft file formats: designs (JSON), STL, OBJ, STEP, IGES, 3MF and glTF, and FreeCAD/Rhino import"
 version.workspace = true
 edition.workspace = true
@@ -14,11 +14,11 @@ workspace = true
 default = ["solidcore"]
 # solidcore, the kernel we ship (crates/kernel's `solidcore`); off in the kernel stub build
 # (`cargo xtask kernel-stub`, docs/design/kernel-layer.md §3).
-solidcore = ["solidcraft-kernel/solidcore"]
-# FreeCAD, Rhino, OpenUSD and IGES bodies as exact shapes (solidcraft-cadmpeg's `cadir`, which
+solidcore = ["mstudio-kernel/solidcore"]
+# FreeCAD, Rhino, OpenUSD and IGES bodies as exact shapes (mstudio-cadmpeg's `cadir`, which
 # needs solidcore-cadir). Not a default: the app roots turn it on, the kernel stub build leaves it
 # out; io's own tests turn it on through the dev-dependency below.
-cadir = ["solidcraft-cadmpeg/cadir"]
+cadir = ["mstudio-cadmpeg/cadir"]
 # Tests only: preserve frozen legacy DXF byte/error baselines during migration.
 dxf-legacy-baseline-tests = []
 # Tests only: simulate a Document Portal runtime directory for an export.
@@ -28,22 +28,22 @@ trust-unknown-source = []
 
 [dependencies]
 cad-values = { workspace = true }
-solidcraft-feature-holes = { workspace = true }
-solidcraft-feature-weld = { workspace = true }
-solidcraft-color = { workspace = true }
-solidcraft-geom = { workspace = true }
-solidcraft-feature-forms = { workspace = true }
-solidcraft-kernel = { workspace = true }
-solidcraft-doc = { workspace = true }
-solidcraft-format = { workspace = true }
+mstudio-feature-holes = { workspace = true }
+mstudio-feature-weld = { workspace = true }
+mstudio-color = { workspace = true }
+mstudio-geom = { workspace = true }
+mstudio-feature-forms = { workspace = true }
+mstudio-kernel = { workspace = true }
+mstudio-doc = { workspace = true }
+mstudio-format = { workspace = true }
 # Signed provenance records in a design container (`src/design/provenance.rs`).
 ciborium = { workspace = true }
 serde_bytes = { workspace = true }
 coset = { workspace = true }
 ed25519-dalek = { workspace = true }
 pgp = { workspace = true }
-solidcraft-profile = { workspace = true }
-solidcraft-sketch = { workspace = true }
+mstudio-profile = { workspace = true }
+mstudio-sketch = { workspace = true }
 thiserror = { workspace = true }
 log = { workspace = true }
 zip = { workspace = true }
@@ -55,7 +55,7 @@ sha2 = { workspace = true }
 chardetng = { workspace = true }
 encoding_rs = { workspace = true }
 # FreeCAD, Rhino, OpenUSD and IGES import read through crates/cadmpeg (RFC 0021).
-solidcraft-cadmpeg = { workspace = true }
+mstudio-cadmpeg = { workspace = true }
 # Sheet PNGs (src/paper/png.rs).
 png = { workspace = true }
 tiny-skia = { workspace = true }
@@ -98,8 +98,8 @@ trash = "5.2.9"
 
 [dev-dependencies]
 # The native CAD tests read and write exact shapes (`cadir` above).
-solidcraft-cadmpeg = { workspace = true, features = ["cadir"] }
-solidcraft-sketch = { workspace = true }
-solidcraft-testkit = { workspace = true }
+mstudio-cadmpeg = { workspace = true, features = ["cadir"] }
+mstudio-sketch = { workspace = true }
+mstudio-testkit = { workspace = true }
 # Provenance tests sign with a software OpenPGP key, so they need no GnuPG or smartcard.
 rand = "0.8"

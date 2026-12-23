@@ -6,7 +6,7 @@
 //! Deterministic (fixed LCG seeds), no timing.
 
 use cad_values::Vec2;
-use solidcraft_geom::prelude::*;
+use mstudio_geom::prelude::*;
 
 use crate::construct::{Placement, seed};
 use crate::decompose::Budget;

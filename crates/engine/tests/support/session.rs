@@ -5,25 +5,25 @@
 
 /// [`solidcraft_engine::Session::default`], with every command family installed.
 #[allow(dead_code)]
-pub(crate) fn session() -> solidcraft_engine::Session {
-    solidcraft_engine_app::install();
-    solidcraft_engine::Session::default()
+pub(crate) fn session() -> mstudio_engine::Session {
+    mstudio_engine_app::install();
+    mstudio_engine::Session::default()
 }
 
 /// [`solidcraft_engine::Session::new`], with every command family installed.
 #[allow(dead_code)]
-pub(crate) fn session_new(doc: solidcraft_doc::Document) -> solidcraft_engine::Session {
-    solidcraft_engine_app::install();
-    solidcraft_engine::Session::new(doc)
+pub(crate) fn session_new(doc: mstudio_doc::Document) -> mstudio_engine::Session {
+    mstudio_engine_app::install();
+    mstudio_engine::Session::new(doc)
 }
 
 /// [`solidcraft_engine::Session::opened_at`], with every command family installed.
 #[allow(dead_code)]
 pub(crate) fn session_opened_at(
-    doc: solidcraft_doc::Document,
-    saved: Option<&solidcraft_doc::SavedModel>,
+    doc: mstudio_doc::Document,
+    saved: Option<&mstudio_doc::SavedModel>,
     path: Option<&str>,
-) -> solidcraft_engine::Session {
-    solidcraft_engine_app::install();
-    solidcraft_engine::Session::opened_at(doc, saved, path)
+) -> mstudio_engine::Session {
+    mstudio_engine_app::install();
+    mstudio_engine::Session::opened_at(doc, saved, path)
 }

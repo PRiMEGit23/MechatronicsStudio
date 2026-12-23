@@ -1,8 +1,8 @@
 //! Helical sweeps (coils, springs) and lofts to a point (pyramids, cones).
 
 use solidcore_record::{Loop2, Plane, Region2, Vec2, Vec3};
-use solidcraft_geom::Mesh;
-use solidcraft_geom::prelude::*;
+use mstudio_geom::Mesh;
+use mstudio_geom::prelude::*;
 
 use crate::body::Body;
 use crate::{KernelError, Result};
@@ -67,7 +67,7 @@ fn region_holds_axis(plane: &Plane, region: &Region2, axis_origin: Vec3, axis: V
 /// its attitude relative to the axis, as a screw motion does: SMLib's screw sweep, one wall per
 /// profile segment.
 pub fn sweep_helix(plane: &Plane, region: &Region2, axis_origin: Vec3, axis: Vec3, pitch: f64, turns: f64) -> Result<Body> {
-    let _span = solidcraft_profile::span("kernel", "sweep_helix");
+    let _span = mstudio_profile::span("kernel", "sweep_helix");
     let (k, profile) = helix_profile(region, axis_origin, axis, pitch, turns)?;
     check_turns(plane, &profile, axis_origin, k, pitch, turns, true)?;
     crate::smlib_sweeps::screw(plane, &crate::smlib_sweeps::pieces([&profile]), axis_origin, k, pitch, turns)
@@ -88,7 +88,7 @@ pub fn sweep_helix_radial(
     law: &[(f64, f64)],
     continuous_flanks: bool,
 ) -> Result<Body> {
-    let _span = solidcraft_profile::span("kernel", "sweep_helix_radial");
+    let _span = mstudio_profile::span("kernel", "sweep_helix_radial");
     let (k, profile) = helix_profile(region, axis_origin, axis, pitch, turns)?;
     if !law.windows(2).all(|w| matches!(w, [a, b] if b.0 > a.0))
         || law.iter().any(|(t, o)| !(t.is_finite() && o.is_finite() && *t >= 0.0 && *t <= turns))
@@ -171,7 +171,7 @@ fn check_turns_clear(plane: &Plane, lp: &Loop2, axis_origin: Vec3, k: Vec3, pitc
 /// wound outward: `stations` sections per turn, flat end caps. Watertight by construction, for
 /// faceted booleans (modelled threads).
 pub fn sweep_helix_mesh(plane: &Plane, polygon: &[Vec2], axis_origin: Vec3, axis: Vec3, pitch: f64, turns: f64, stations: usize) -> Result<Mesh> {
-    let _span = solidcraft_profile::span("kernel", "sweep_helix_mesh");
+    let _span = mstudio_profile::span("kernel", "sweep_helix_mesh");
     let k = axis.normalized().ok_or_else(|| KernelError::Invalid("helix axis".into()))?;
     let m = polygon.len();
     if !(pitch.is_finite() && turns.is_finite() && turns > 0.0 && turns <= 200.0 && (3..=64).contains(&m) && (8..=720).contains(&stations)) {
@@ -216,7 +216,7 @@ fn apex_above(plane: &Plane, apex: Vec3) -> Result<bool> {
 /// A solid from a planar loop of straight segments to an apex point off its plane (a pyramid):
 /// SMLib's loft to a point.
 pub fn loft_to_point(plane: &Plane, lp: &Loop2, apex: Vec3) -> Result<Body> {
-    let _span = solidcraft_profile::span("kernel", "loft_to_point");
+    let _span = mstudio_profile::span("kernel", "loft_to_point");
     crate::smlib_sweeps::loft_to_point(plane, &loft_to_point_plan(plane, lp, apex)?, apex)
 }
 
@@ -225,7 +225,7 @@ pub fn loft_to_point(plane: &Plane, lp: &Loop2, apex: Vec3) -> Result<Body> {
 /// square to `plane` and reaching the apex tangent to the plane through it parallel to `plane`.
 /// Its volume is 2/3 of the loop's area times the apex's height over `plane`.
 pub fn loft_to_point_tangent(plane: &Plane, lp: &Loop2, apex: Vec3) -> Result<Body> {
-    let _span = solidcraft_profile::span("kernel", "loft_to_point_tangent");
+    let _span = mstudio_profile::span("kernel", "loft_to_point_tangent");
     crate::smlib_sweeps::loft_to_point_tangent(plane, &loft_to_point_plan(plane, lp, apex)?, apex)
 }
 
@@ -248,7 +248,7 @@ pub fn loft_to_point_with_rails(plane: &Plane, lp: &Loop2, apex: Vec3, rails: &[
     if rails.is_empty() {
         return loft_to_point(plane, lp, apex);
     }
-    let _span = solidcraft_profile::span("kernel", "loft_to_point_with_rails");
+    let _span = mstudio_profile::span("kernel", "loft_to_point_with_rails");
     if !apex.is_finite() || lp.segs.is_empty() || lp.segs.len() > 10_000 {
         return Err(KernelError::Invalid("loft to a point: bad section or apex".into()));
     }

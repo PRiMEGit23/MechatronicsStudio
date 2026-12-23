@@ -1,7 +1,7 @@
 [package]
 # Include the ignored inputs staged by scripts/package-inputs.py before cargo package/publish.
 include = ["**"]
-name = "solidcraft-feature-mesh-fit"
+name = "mstudio-feature-mesh-fit"
 description = "SolidCraft mesh fitting and scan alignment: bodies rebuilt from meshes, and the Untessellator reconstruction (Convert Mesh's Reconstruct)"
 version.workspace = true
 edition.workspace = true
@@ -14,9 +14,9 @@ workspace = true
 solidcore-ops = { workspace = true, optional = true }
 solidcore-record = { workspace = true, optional = true }
 thiserror = { workspace = true }
-solidcraft-kernel = { workspace = true }
-solidcraft-kernel-api = { workspace = true }
-solidcraft-math = { workspace = true }
+mstudio-kernel = { workspace = true }
+mstudio-kernel-api = { workspace = true }
+mstudio-math = { workspace = true }
 cad-values = { workspace = true }
 serde = { workspace = true }
 # the Untessellator module's work spread over rayon's threads (in the pool the caller runs it in); without it, on
@@ -27,7 +27,7 @@ rayon = { workspace = true, optional = true }
 default = ["parallel", "mesh-convert", "solidcore"]
 # solidcore, the kernel we ship (crates/kernel's `solidcore`); off in the kernel stub build
 # (`cargo xtask kernel-stub`, docs/design/kernel-layer.md §3).
-solidcore = ["solidcraft-kernel/solidcore"]
+solidcore = ["mstudio-kernel/solidcore"]
 parallel = ["dep:rayon"]
 # Convert Mesh's Standard method and its Repair option (`ops::mesh`): the kernel's mesh fitting
 # and repair, called through solidcore-ops, so it needs solidcore. Off in the kernel stub build

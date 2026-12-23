@@ -2,7 +2,7 @@
 
 use cad_values::Vec2;
 use serde::{Deserialize, Serialize};
-use solidcraft_geom::prelude::*;
+use mstudio_geom::prelude::*;
 
 use crate::{ConstraintKind, Curve, CurveKind, Sketch, SketchError};
 

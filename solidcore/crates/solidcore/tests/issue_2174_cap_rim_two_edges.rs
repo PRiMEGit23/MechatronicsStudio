@@ -124,7 +124,7 @@ fn turned_cap(k: &mut Kernel) -> Brep {
 }
 
 /// SolidCraft's sheet, written by SolidCraft (binary `.smb`).
-fn solidcraft_cap(k: &mut Kernel) -> Brep {
+fn mstudio_cap(k: &mut Kernel) -> Brep {
     let fresh = Brep::new();
     let mut store = AttributeStore::new();
     let mut records = NotifyRecords::new();
@@ -218,13 +218,13 @@ fn turned_cap_thickens_in() {
 }
 
 #[test]
-fn solidcraft_cap_thickens_out() {
-    assert_sound(issue_kernel(), solidcraft_cap, 1.0);
+fn mstudio_cap_thickens_out() {
+    assert_sound(issue_kernel(), mstudio_cap, 1.0);
 }
 
 #[test]
-fn solidcraft_cap_thickens_in() {
-    assert_sound(issue_kernel(), solidcraft_cap, -1.0);
+fn mstudio_cap_thickens_in() {
+    assert_sound(issue_kernel(), mstudio_cap, -1.0);
 }
 
 /// At the defaults the sheet thickens to the sector both ways (upstream, the pinned C++

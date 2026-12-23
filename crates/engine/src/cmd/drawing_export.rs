@@ -10,13 +10,13 @@
 use std::path::Path;
 
 use serde_json::Value;
-use solidcraft_doc::drawing::DEFAULT_DPI;
-use solidcraft_doc::drawing::Drawing;
-use solidcraft_doc::ids;
-use solidcraft_geom::paper::line::LineKind;
-use solidcraft_geom::paper::{GridReport, Group, MAX_RECORDS, Pictures, Prepared, Scene};
-use solidcraft_io::MAX_DRAWING_BYTES;
-use solidcraft_io::paper::{DPI, PaperColour, PdfMetadata, PdfOptions, PdfPictures, PngColour, PngOptions};
+use mstudio_doc::drawing::DEFAULT_DPI;
+use mstudio_doc::drawing::Drawing;
+use mstudio_doc::ids;
+use mstudio_geom::paper::line::LineKind;
+use mstudio_geom::paper::{GridReport, Group, MAX_RECORDS, Pictures, Prepared, Scene};
+use mstudio_io::MAX_DRAWING_BYTES;
+use mstudio_io::paper::{DPI, PaperColour, PdfMetadata, PdfOptions, PdfPictures, PngColour, PngOptions};
 
 use super::CommandSpec;
 use crate::drawing_pictures::SheetPictures;
@@ -246,7 +246,7 @@ fn export_reply(s: &mut Session, p: &Value, bytes_out: Option<&mut Vec<u8>>, act
         if path.len() > MAX_PATH_BYTES || !named {
             return Err(bad(CMD, format!("path must be a .{extension} file")));
         }
-        solidcraft_io::vfs::check(path).map_err(|e| EngineError::Other(e.to_string()))?;
+        mstudio_io::vfs::check(path).map_err(|e| EngineError::Other(e.to_string()))?;
     }
     let mut drawn = Vec::with_capacity(sheets.len());
     // What lies outside each sheet is read before anything is written, by the check's own rule. It
@@ -289,7 +289,7 @@ fn export_reply(s: &mut Session, p: &Value, bytes_out: Option<&mut Vec<u8>>, act
                 let group = d.resolve_view(view).map_or(sheet_group, |view| view.line_group.value);
                 LineKind::Visible.width_mm(group)
             };
-            let (dxf, report) = solidcraft_io::paper::paper_dxf(prepared, &wide).map_err(|e| bad(CMD, e.to_string()))?;
+            let (dxf, report) = mstudio_io::paper::paper_dxf(prepared, &wide).map_err(|e| bad(CMD, e.to_string()))?;
             pictures_left_out = Some(report.pictures_left_out);
             (dxf.into_bytes(), GridReport::default(), None)
         }
@@ -305,7 +305,7 @@ fn export_reply(s: &mut Session, p: &Value, bytes_out: Option<&mut Vec<u8>>, act
             let xmp = stamp.as_ref().map(|(stamp, _)| stamp.xmp()).unwrap_or_default();
             let info = stamp.as_ref().map(|(stamp, _)| stamp.info()).unwrap_or_default();
             let metadata = stamp.is_some().then_some(PdfMetadata { xmp: &xmp, info: &info });
-            let (pdf, reports) = solidcraft_io::paper::paper_pdf_pages_with_metadata(
+            let (pdf, reports) = mstudio_io::paper::paper_pdf_pages_with_metadata(
                 &scenes,
                 &options,
                 Some(PdfPictures { pages: &sources, dpi: DEFAULT_DPI }),
@@ -320,7 +320,7 @@ fn export_reply(s: &mut Session, p: &Value, bytes_out: Option<&mut Vec<u8>>, act
             (pdf, grid, None)
         }
         (_, None) => {
-            let (svg, grid) = solidcraft_io::paper::paper_svg_on(prepared, paper, &pictures[0], DEFAULT_DPI).map_err(|e| bad(CMD, e.to_string()))?;
+            let (svg, grid) = mstudio_io::paper::paper_svg_on(prepared, paper, &pictures[0], DEFAULT_DPI).map_err(|e| bad(CMD, e.to_string()))?;
             let svg = match &stamp {
                 Some((stamp, _)) => stamp.into_svg(svg),
                 None => svg,
@@ -331,7 +331,7 @@ fn export_reply(s: &mut Session, p: &Value, bytes_out: Option<&mut Vec<u8>>, act
             // Bounded only for the reply: a file may be as large as the sheet needs.
             let limit = if request.path.is_some() { usize::MAX } else { MAX_DRAWING_BYTES };
             let mut held = Held { bytes: Vec::new(), limit };
-            let written = solidcraft_io::paper::paper_png(prepared, options, &pictures[0], &mut held).map_err(|e| bad(CMD, e.to_string()))?;
+            let written = mstudio_io::paper::paper_png(prepared, options, &pictures[0], &mut held).map_err(|e| bad(CMD, e.to_string()))?;
             (held.bytes, written.grid, Some(written.pixels))
         }
     };
@@ -344,8 +344,8 @@ fn export_reply(s: &mut Session, p: &Value, bytes_out: Option<&mut Vec<u8>>, act
     let (path, svg) = match (request.path, bytes_out) {
         (Some(path), _) => {
             // Checked again just before writing, as the view DXF does.
-            solidcraft_io::vfs::check(&path).map_err(|e| EngineError::Other(e.to_string()))?;
-            solidcraft_io::write_atomic(Path::new(&path), &document, false).map_err(|e| EngineError::Other(e.to_string()))?;
+            mstudio_io::vfs::check(&path).map_err(|e| EngineError::Other(e.to_string()))?;
+            mstudio_io::write_atomic(Path::new(&path), &document, false).map_err(|e| EngineError::Other(e.to_string()))?;
             (Some(path), None)
         }
         (None, Some(out)) => {
@@ -401,7 +401,7 @@ fn stamp_sheets(
     d: &Drawing,
     sheets: &[u64],
     drawn: &mut [SheetScene],
-) -> std::result::Result<(solidcraft_io::export_stamp::ExportStamp, String), String> {
+) -> std::result::Result<(mstudio_io::export_stamp::ExportStamp, String), String> {
     let mut stamp = super::export_stamp::design_stamp(s)?;
     stamp.drawing = Some(d.name.clone()).filter(|name| !name.is_empty());
     stamp.revision = sheets.first().and_then(|sheet| super::export_stamp::sheet_revision(d, *sheet));

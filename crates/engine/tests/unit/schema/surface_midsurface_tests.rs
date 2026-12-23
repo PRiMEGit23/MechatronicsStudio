@@ -1,5 +1,5 @@
 use serde_json::Value;
-use solidcraft_derive::json;
+use mstudio_derive::json;
 
 use super::{MidsurfaceAnalysis, MidsurfaceAnalyzeParams, MidsurfaceParams};
 use crate::Session;
@@ -126,7 +126,7 @@ fn the_aspect_limit_asked_for_is_stored_and_the_warning_asks_no_decision() {
     let warning = reply.get("warning").and_then(Value::as_str).unwrap_or("");
     assert!(!warning.contains("need a decision"), "{reply}");
     let stored = s.doc.features.iter().rev().find_map(|f| match &f.kind {
-        solidcraft_doc::FeatureKind::SurfaceMidsurface { min_aspect, .. } => Some(*min_aspect),
+        mstudio_doc::FeatureKind::SurfaceMidsurface { min_aspect, .. } => Some(*min_aspect),
         _ => None,
     });
     assert_eq!(stored, Some(Some(0.0)), "{reply}");
@@ -164,12 +164,12 @@ fn the_aspect_limit_asked_for_is_stored_and_the_warning_asks_no_decision() {
 #[test]
 fn a_placed_plates_midsurface_is_where_the_plate_is() {
     use cad_values::Vec3;
-    use solidcraft_geom::MeshGeom;
+    use mstudio_geom::MeshGeom;
     // A body's own placement applies within a component (a part), as an inserted part's does.
     let mut s = crate::session();
     s.execute("component.create", &json!({"name": "Part", "grounded": false})).unwrap_or_else(|e| panic!("{e}"));
     s.execute("solid.box", &json!({"length": 40, "width": 30, "height": 2, "body_name": "Plate"})).unwrap_or_else(|e| panic!("{e}"));
-    s.doc_mut().body_offsets.insert("Plate".into(), solidcraft_doc::rigid(Vec3::new(100.0, 0.0, 0.0), Vec3::ZERO, Vec3::Z, 0.0));
+    s.doc_mut().body_offsets.insert("Plate".into(), mstudio_doc::rigid(Vec3::new(100.0, 0.0, 0.0), Vec3::ZERO, Vec3::Z, 0.0));
     s.refresh();
     let reply = s.execute("surface.midsurface", &json!({"body": "Plate", "max_thickness": "5 mm"})).unwrap_or_else(|e| panic!("{e}"));
     let name = reply.get("created_bodies").and_then(|c| c.get(0)).and_then(Value::as_str).unwrap_or_else(|| panic!("{reply}")).to_string();
@@ -210,7 +210,7 @@ fn midsurface_area(s: &mut Session, body: &str, extra: Value) -> (f64, String) {
     let warning = reply.get("warning").and_then(Value::as_str).unwrap_or_default().to_string();
     let state = s.model.state();
     let mid = state.body("Mid").unwrap_or_else(|| panic!("no midsurface: {reply}"));
-    (solidcraft_kernel::measure(&mid.body).unwrap_or_else(|e| panic!("{e}")).area, warning)
+    (mstudio_kernel::measure(&mid.body).unwrap_or_else(|e| panic!("{e}")).area, warning)
 }
 
 /// The analysis reply's joints of one kind.

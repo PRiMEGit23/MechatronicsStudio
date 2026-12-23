@@ -8,7 +8,7 @@
 //! into [`solidcraft_kernel_api::BackendError`] for anything that compares kernels.
 
 use solidcore_record::brep::Brep;
-use solidcraft_kernel_api::{Backend, BackendId, ExactBody, ExactExported, Exported, OpKind, Support};
+use mstudio_kernel_api::{Backend, BackendId, ExactBody, ExactExported, Exported, OpKind, Support};
 
 mod affine;
 mod curves;
@@ -55,7 +55,7 @@ impl Backend for Solidcore {
     const ID: BackendId = BackendId("solidcore");
 
     fn version(&self) -> &'static str {
-        concat!("solidcore (solidcraft-kernel ", env!("CARGO_PKG_VERSION"), ")")
+        concat!("solidcore (mstudio-kernel ", env!("CARGO_PKG_VERSION"), ")")
     }
 
     fn supports(&self, _op: OpKind) -> Support {
@@ -89,7 +89,7 @@ impl Backend for Solidcore {
 mod tests {
     use super::*;
     use solidcore_record::Vec3;
-    use solidcraft_kernel_api::BackendError;
+    use mstudio_kernel_api::BackendError;
 
     #[test]
     fn errors_keep_their_words_both_ways() {

@@ -828,8 +828,8 @@ fn family(key: &str) -> &'static [CommandSpec] {
         Some(families) => families.iter().find(|(k, _)| *k == key).map(|(_, c)| *c).unwrap_or(&[]),
         None if cfg!(test) => &[],
         None => panic!(
-            "solidcraft_engine_app::install() was not called before the first command lookup \
-             (a test binary gets it by listing solidcraft-engine-app under [dev-dependencies] with the `test-support` feature)"
+            "mstudio_engine_app::install() was not called before the first command lookup \
+             (a test binary gets it by listing mstudio-engine-app under [dev-dependencies] with the `test-support` feature)"
         ),
     }
 }
@@ -1100,20 +1100,20 @@ pub(crate) fn edit_distance(a: &str, b: &str) -> usize {
     row[b.len()]
 }
 
-pub(super) fn alignment_param(p: &Value, key: &str, cmd: &str) -> Result<solidcraft_sketch::PatternAlignment> {
-    p.get(key).map_or(Ok(solidcraft_sketch::PatternAlignment::default()), |value| {
+pub(super) fn alignment_param(p: &Value, key: &str, cmd: &str) -> Result<mstudio_sketch::PatternAlignment> {
+    p.get(key).map_or(Ok(mstudio_sketch::PatternAlignment::default()), |value| {
         serde_json::from_value(value.clone()).map_err(|_| crate::params::bad(cmd, format!("`{key}` must be left, center or right")))
     })
 }
 
 /// A rectangular sketch pattern direction's distance type under `key` (#23878), the words a solid
 /// Rectangular Pattern takes. Left out or `null`: count and spacing.
-pub(super) fn pattern_distance_param(p: &Value, key: &str, cmd: &str) -> Result<solidcraft_sketch::PatternDistance> {
+pub(super) fn pattern_distance_param(p: &Value, key: &str, cmd: &str) -> Result<mstudio_sketch::PatternDistance> {
     match p.get(key) {
-        None | Some(Value::Null) => Ok(solidcraft_sketch::PatternDistance::default()),
+        None | Some(Value::Null) => Ok(mstudio_sketch::PatternDistance::default()),
         Some(value) => value
             .as_str()
-            .and_then(solidcraft_sketch::PatternDistance::from_word)
+            .and_then(mstudio_sketch::PatternDistance::from_word)
             .ok_or_else(|| crate::params::bad(cmd, format!("`{key}` must be count_spacing, count_extent, spacing_extent or count_list"))),
     }
 }

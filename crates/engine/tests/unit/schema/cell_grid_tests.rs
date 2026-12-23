@@ -1,4 +1,4 @@
-use solidcraft_derive::json;
+use mstudio_derive::json;
 
 use super::CellGridParams;
 use crate::schema::features::FeatureResult;

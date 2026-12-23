@@ -1,9 +1,9 @@
 //! Synthetic receiver identity regression. No external geometry or flux data.
 use serde_json::json;
-use solidcraft_geom::{Mesh, MeshGeom};
-use solidcraft_gpu::wavefront;
-use solidcraft_kernel_api::Vec3;
-use solidcraft_render::{
+use mstudio_geom::{Mesh, MeshGeom};
+use mstudio_gpu::wavefront;
+use mstudio_kernel_api::Vec3;
+use mstudio_render::{
     ProductMesh, ProductScene,
     job::{CancelToken, ImageHost, ImageRequest, JobId, JobOptions, Phase},
 };

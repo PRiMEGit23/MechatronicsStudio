@@ -24,9 +24,9 @@
 
 use crate::dogbone;
 use crate::{Refused, Result};
-use solidcraft_kernel::affine::{LoopPlacement, loop_distance, loop_holds, loop_placement};
-use solidcraft_math::prelude::*;
-use solidcraft_math::{Loop2, Region2, Seg2, Vec2, Vec3};
+use mstudio_kernel::affine::{LoopPlacement, loop_distance, loop_holds, loop_placement};
+use mstudio_math::prelude::*;
+use mstudio_math::{Loop2, Region2, Seg2, Vec2, Vec3};
 
 /// The relative slack with which a spacing fits a whole number of times (design 5.1, 6.2): `n`
 /// spacings fit in `U − W` when `n q ≤ U − W + LENGTH_SLACK · max(U − W, n q)`. Picked well over

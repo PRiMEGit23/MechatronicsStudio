@@ -16,7 +16,7 @@ fn default_features(manifest: &str) -> String {
 fn the_store_build_is_never_a_default_feature() {
     // The DMG, the Linux and Windows packages and the browser build are built with the default
     // features: `mas` among them would take the updater out of all of them.
-    for manifest in ["Cargo.toml", "../../apps/solidcraft/Cargo.toml"] {
+    for manifest in ["Cargo.toml", "../../apps/mstudio/Cargo.toml"] {
         let line = default_features(manifest);
         assert!(!line.contains("\"mas\""), "{manifest}: {line}");
     }

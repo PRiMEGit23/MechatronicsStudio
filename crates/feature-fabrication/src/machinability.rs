@@ -41,10 +41,10 @@
 
 use crate::{Refused, Result};
 use cad_values::Vec3;
-use solidcraft_feature_holes::hole_stacks::{edge_points, frame_axis};
-use solidcraft_kernel::api::record::brep::{Brep, Curve, Face, Loop, Shell, Surface};
-use solidcraft_kernel::query::{Query, face_form_turns};
-use solidcraft_math::prelude::*;
+use mstudio_feature_holes::hole_stacks::{edge_points, frame_axis};
+use mstudio_kernel::api::record::brep::{Brep, Curve, Face, Loop, Shell, Surface};
+use mstudio_kernel::query::{Query, face_form_turns};
+use mstudio_math::prelude::*;
 
 /// What [`analyse`] names in its refusals.
 const OP: &str = "machinability";

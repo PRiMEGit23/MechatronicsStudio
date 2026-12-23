@@ -124,7 +124,7 @@ fn a_place_or_library_that_cannot_be_read_stays_listed_with_its_reason() {
 
 /// A folder can't stand in for SolidCraft's own library, wherever it sits in the list.
 #[test]
-fn a_library_folder_cannot_take_solidcrafts_own_ids() {
+fn a_library_folder_cannot_take_mstudios_own_ids() {
     let dir = tempfile::tempdir().unwrap();
     for (folder, id) in [("builtin", BUILT_IN_ID), ("other", "solidcraft.metals")] {
         shop(&dir.path().join(folder), id);
@@ -172,7 +172,7 @@ fn a_bad_entry_stays_listed_as_refused_and_the_rest_of_the_library_reads() {
 fn an_unknown_field_inside_a_material_card_reads_as_newer() {
     let dir = tempfile::tempdir().unwrap();
     shop(dir.path(), ID);
-    let card = solidcraft_doc::physical_material::ValidatedCard::from_value(
+    let card = mstudio_doc::physical_material::ValidatedCard::from_value(
         &json!({"schema_version":1,"designation":"Original synthetic card","family":"other",
         "sources":[{"id":"fixture","title":"Original invented constants","kind":"illustrative"}],
         "properties":[{"source_id":"fixture","data":{"kind":"elasticity","model":{
@@ -345,7 +345,7 @@ fn the_built_in_library_has_fixed_ids_and_todays_values() {
             from("crates/doc/embedded/assets/appearances/opaque_finishes.rs"),
             from("crates/doc/embedded/assets/appearances/starter_pack.rs")
         ],
-        [14, solidcraft_doc::appearance::LIBRARY.len(), solidcraft_doc::appearance::OPAQUE_FINISHES.len(), 34]
+        [14, mstudio_doc::appearance::LIBRARY.len(), mstudio_doc::appearance::OPAQUE_FINISHES.len(), 34]
     );
     // Written out, not read from the starter pack: renaming a preset there must fail here.
     assert_eq!(

@@ -489,7 +489,7 @@ fn wr575_every_fix_at_1e_6_adds_no_check_failure() {
 }
 
 /// SolidCraft's profile: every fix on.
-fn solidcraft() -> Kernel {
+fn mstudio() -> Kernel {
     Kernel {
         fixes: UpstreamFixes::all(),
         ..Kernel::default()
@@ -543,7 +543,7 @@ fn fine_volume(k: &Kernel, b: &mut Brep) -> f64 {
 /// clean (upstream's tolerance refused it: `SmEllipse` test 2, 3.97e-9 against 3.81e-9).
 #[test]
 fn wr741_the_notched_tool_checks_clean() {
-    let mut k = solidcraft();
+    let mut k = mstudio();
     let mut tool = read_notify_named(&mut k, TOOL);
     assert!(is_manifold_solid(&tool).unwrap());
     checks_clean(&mut k, &mut tool);
@@ -554,7 +554,7 @@ fn wr741_the_notched_tool_checks_clean() {
 /// keeps from `t24`, as above).
 #[test]
 fn wr741_e3_cone_minus_the_notched_tool() {
-    let mut k = solidcraft();
+    let mut k = mstudio();
     let cone = read_notify_named(&mut k, CONE);
     let tool = read_notify_named(&mut k, TOOL);
     let mut r = boolean(&mut k, cone, tool, BooleanOperation::Difference)
@@ -575,7 +575,7 @@ fn wr741_e3_cone_minus_the_notched_tool() {
 /// cut, 72170.402 to 70319.173).
 #[test]
 fn wr741_periph_case_minus_the_notched_tool() {
-    let mut k = solidcraft();
+    let mut k = mstudio();
     let (part, tool) = (
         read_notify_named(&mut k, PART),
         read_notify_named(&mut k, TOOL),

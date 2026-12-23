@@ -267,7 +267,7 @@ At 0.51.0 this gives 898 commands and 27 tools.
   - `find`;
   - the daemon keeping one design across two script processes.
 - `xtask/src/python.rs`: unit tests for names, annotations, callable namespaces and clashes.
-- `apps/solidcraft-cli/tests/commands_output.rs` and `crates/mcp/src/tests.rs`: `--schemas` and
+- `apps/mstudio-cli/tests/commands_output.rs` and `crates/mcp/src/tests.rs`: `--schemas` and
   `--structured`.
 
 ### Packaging: one wheel and the CLI archives on every release

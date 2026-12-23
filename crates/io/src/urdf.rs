@@ -9,18 +9,18 @@
 //! `L = T_A · F_a` and the parent-side joint frame `L · M(q)`, the chain inverted (reversed, axes
 //! negated, so each URDF value still equals SolidCraft's).
 
-use solidcraft_geom::prelude::*;
+use mstudio_geom::prelude::*;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 use std::sync::Arc;
 
 use cad_values::Vec3;
-use solidcraft_doc::joints::{self, Assembly, Joint, JointDynamics, JointKind, JointOrigin};
-use solidcraft_doc::{
+use mstudio_doc::joints::{self, Assembly, Joint, JointDynamics, JointKind, JointOrigin};
+use mstudio_doc::{
     CollisionShape, DesignLink, Document, FeatureKind, IDENTITY, MAX_PLACEMENT_DEPTH, MAX_PLACEMENTS, Mat, ModelState, Occurrence, PhysicalOverride,
     apply_point, mat_inverse, mat_mul,
 };
-use solidcraft_geom::Mesh;
-use solidcraft_geom::inertia::principal;
+use mstudio_geom::Mesh;
+use mstudio_geom::inertia::principal;
 
 use crate::{IoError, Result, export_mesh_noted, stl_binary, weld, weld_eps};
 
@@ -275,7 +275,7 @@ impl CollisionGeom {
     }
 }
 
-pub use solidcraft_geom::inertia::Inertial;
+pub use mstudio_geom::inertia::Inertial;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Step {
@@ -559,11 +559,11 @@ impl Names {
 }
 
 /// One body's mass properties in its component's frame: (mass kg, centre mm, inertia kg mm²).
-pub(crate) type BodyMass = solidcraft_geom::inertia::BodyMass;
+pub(crate) type BodyMass = mstudio_geom::inertia::BodyMass;
 
 /// Use the same mass properties as the assembly report. Export tessellation only affects
 /// visual and collision geometry.
-pub(crate) fn measured_body_mass(doc: &Document, state: &ModelState, b: &solidcraft_doc::ModelBody) -> Result<Option<BodyMass>> {
+pub(crate) fn measured_body_mass(doc: &Document, state: &ModelState, b: &mstudio_doc::ModelBody) -> Result<Option<BodyMass>> {
     if !b.is_closed() {
         return Ok(None);
     }
@@ -577,7 +577,7 @@ pub(crate) fn measured_body_mass(doc: &Document, state: &ModelState, b: &solidcr
             sheet.correct_perforation_mass_properties(&mut moments, &IDENTITY)?;
             (measured.volume, measured.centroid)
         } else {
-            let measured = solidcraft_kernel::measure_mass(&b.body)?;
+            let measured = mstudio_kernel::measure_mass(&b.body)?;
             (measured.volume, measured.centroid)
         };
     let gyration = moments.gyration().ok_or_else(|| IoError::Invalid("invalid body gyration".into()))?;
@@ -587,7 +587,7 @@ pub(crate) fn measured_body_mass(doc: &Document, state: &ModelState, b: &solidcr
         + l[0][2] * (l[1][0] * l[2][1] - l[1][1] * l[2][0]);
     let mass = volume * det.abs() * doc.density(&b.name) * 1e-6;
     let center = apply_point(at, centroid);
-    let tensor = solidcraft_geom::inertia::from_gyration(&solidcraft_geom::inertia::transformed(&gyration, &l), mass);
+    let tensor = mstudio_geom::inertia::from_gyration(&mstudio_geom::inertia::transformed(&gyration, &l), mass);
     if !(mass > 0.0 && mass.is_finite() && center.is_finite() && tensor.iter().flatten().all(|x| x.is_finite())) {
         return Err(IoError::Invalid("non-finite or non-positive body mass properties".into()));
     }
@@ -2059,7 +2059,7 @@ fn walk_scope(run: &mut Run<'_>, doc: &Document, st: &ModelState, stem: &str, ct
         visual: root_parts.and_then(|p| p.visual.clone()),
         collision: root_parts.map(|p| p.collision.clone()).unwrap_or_default(),
         color: root_parts.and_then(|p| p.color),
-        inertial: root_parts.and_then(|p| solidcraft_geom::inertia::combine(&p.masses, &IDENTITY)),
+        inertial: root_parts.and_then(|p| mstudio_geom::inertia::combine(&p.masses, &IDENTITY)),
         decals: root_decals,
     };
     tree.model.links.push(root_link);
@@ -2410,7 +2410,7 @@ fn in_link(part: Option<&Part>, mesh_origin: &Mat) -> (Vec<CollisionGeom>, Optio
 
 /// What a part's link weighs: its bodies' values, or the override in their place.
 fn link_inertial(part: &Part, to_link: &Mat) -> Option<Inertial> {
-    let computed = solidcraft_geom::inertia::combine(&part.masses, to_link);
+    let computed = mstudio_geom::inertia::combine(&part.masses, to_link);
     let Some(o) = part.physical_override else { return computed };
     let com = match (o.com, computed) {
         (Some([x, y, z]), _) => apply_point(to_link, Vec3::new(x, y, z)),
@@ -2506,7 +2506,7 @@ pub(crate) fn metres(m: &Mesh) -> Mesh {
 /// altogether.
 pub(crate) fn decal_dae(name: &str, corners: &[Vec3; 4], image: &str) -> Option<String> {
     // The quad lifted clear of the face on both sides, from the kernel.
-    let (normal, front, back) = solidcraft_kernel::affine::offset_quad(corners.map(|p| [p.x, p.y, p.z]), DECAL_LIFT_MM)?;
+    let (normal, front, back) = mstudio_kernel::affine::offset_quad(corners.map(|p| [p.x, p.y, p.z]), DECAL_LIFT_MM)?;
     let normal = Vec3::new(normal[0], normal[1], normal[2]);
     let metres = |[x, y, z]: [f64; 3]| Vec3::new(x, y, z) * 1e-3;
     let positions = front.into_iter().chain(back).map(|p| triple(metres(p))).collect::<Vec<_>>().join(" ");

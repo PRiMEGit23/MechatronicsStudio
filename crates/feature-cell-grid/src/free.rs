@@ -8,7 +8,7 @@
 //! holes clockwise.
 
 use cad_values::Vec2;
-use solidcraft_math::prelude::*;
+use mstudio_math::prelude::*;
 
 use super::region::ring_next;
 

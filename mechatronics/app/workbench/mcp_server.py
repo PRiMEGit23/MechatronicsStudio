@@ -1,7 +1,7 @@
 """Expose the engineering workbench as a stdio MCP server (standard library only).
 
 For external MCP clients (Claude Code, OpenCode, Cursor …) that drive SolidCraft through
-`solidcraft-cli mcp` and want the same FEA / SPICE / KiCad / PlatformIO / URDF tools:
+`mstudio-cli mcp` and want the same FEA / SPICE / KiCad / PlatformIO / URDF tools:
 
     {"mcpServers": {"sc-workbench": {"command": "python", "args": ["-m", "workbench.mcp_server",
                                       "--project", "/path/to/project"]}}}

@@ -8,7 +8,7 @@
 use solidcore::math::det;
 
 #[path = "support/solidcraft_fixes.rs"]
-mod solidcraft_fixes;
+mod mstudio_fixes;
 
 use solidcore::boolean::api_brep::{boolean_difference, boolean_intersection, boolean_union};
 use solidcore::curve::curve::Curve;
@@ -450,7 +450,7 @@ fn boolean_sources_name_no_smlib_symbol_in_a_string() {
 /// SolidCraft's fix list (`support/solidcraft_fixes.rs`).
 fn rig_kernel() -> Kernel {
     Kernel {
-        fixes: solidcraft_fixes::solidcraft_fixes(),
+        fixes: mstudio_fixes::mstudio_fixes(),
         ..Kernel::default()
     }
 }
@@ -1607,7 +1607,7 @@ fn a_boss_a_hair_past_a_cut_balls_rim_joins() {
     let want =
         4.0 / 3.0 * PI * det::powi(big, 3) - PI * c * c * (3.0 * big - c) / 3.0 + PI * r * r * h;
     let kernel = |zone: f64| Kernel {
-        fixes: solidcraft_fixes::solidcraft_fixes(),
+        fixes: mstudio_fixes::mstudio_fixes(),
         ..Kernel::new(&solidcore::KernelOptions {
             tolerances: solidcore::Tolerances {
                 zone_tol_3d: zone,

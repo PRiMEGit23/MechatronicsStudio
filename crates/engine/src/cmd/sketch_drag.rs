@@ -12,11 +12,11 @@
 //! geometry cannot reach stop short at the edge of that stretch and go on past it. It steps only
 //! when the move is long next to the dragged geometry, so a normal mouse frame is a single solve.
 
-use solidcraft_geom::prelude::*;
+use mstudio_geom::prelude::*;
 use std::f64::consts::{PI, TAU};
 
 use cad_values::Vec2;
-use solidcraft_sketch::{Analysis, Budget, ConstraintKind, CurveKind, Hold, Sketch, conic_rho_from_point};
+use mstudio_sketch::{Analysis, Budget, ConstraintKind, CurveKind, Hold, Sketch, conic_rho_from_point};
 
 use super::{Ent, Left, counted_solve};
 
@@ -151,7 +151,7 @@ pub(super) fn drag_entity(
     from: Vec2,
     to: Vec2,
     live: bool,
-    solved: Option<&solidcraft_doc::SolvedSketch>,
+    solved: Option<&mstudio_doc::SolvedSketch>,
 ) -> (Dragged, Left) {
     // An unchanged, solved entity with no freedom cannot follow a drag. Holding it at a
     // different position only makes its constraints conflict, and a large pattern would spend
@@ -292,7 +292,7 @@ pub(super) fn drag_entity(
         if ahead && batch > 1 && !live && failed.is_some() && line_grab.is_none() {
             let next: Vec<f64> =
                 (1..=batch).map(|j| at(base, dt, k + j)).scan(false, |done, t| (!std::mem::replace(done, t >= 1.0)).then_some(t)).collect();
-            let tried = solidcraft_kernel::map_on_threads(&next, batch, |&t| {
+            let tried = mstudio_kernel::map_on_threads(&next, batch, |&t| {
                 let mut sk = sk.clone();
                 let mut budget = Budget::full();
                 let ok = held(&mut sk, &last, t, &mut budget);
@@ -402,11 +402,11 @@ pub(super) fn drag_entity(
                 && !geometry.shrank(after)
                 && !geometry.flung(after, reach)
                 && !as_found.squashed(after)
-                && solidcraft_sketch::fillets_kept(before, after)
+                && mstudio_sketch::fillets_kept(before, after)
         };
         let followed = match (e, line_grab) {
-            (Ent::Point(q), _) => solidcraft_sketch::move_point_towards(sk, q, to, max_step, frame.as_mut(), valid),
-            (_, Some(g)) => solidcraft_sketch::move_line_towards(sk, g.curve, g.local, to, max_step, frame.as_mut(), valid),
+            (Ent::Point(q), _) => mstudio_sketch::move_point_towards(sk, q, to, max_step, frame.as_mut(), valid),
+            (_, Some(g)) => mstudio_sketch::move_line_towards(sk, g.curve, g.local, to, max_step, frame.as_mut(), valid),
             _ => false,
         };
         #[cfg(test)]

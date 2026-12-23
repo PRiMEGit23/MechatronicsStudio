@@ -1,7 +1,7 @@
 //! Split Face: the top of a box divided by a plane, by another body's face and by sketch curves.
 
 use serde_json::Value;
-use solidcraft_derive::json;
+use mstudio_derive::json;
 
 use crate::Session;
 
@@ -77,7 +77,7 @@ fn split_a_face_by_a_spline_along_its_exact_shape() {
     let mut doc: serde_json::Value = serde_json::from_str(&s.doc.to_json()).unwrap();
     let split = doc["features"].as_array_mut().unwrap().iter_mut().rev().find(|f| f["type"] == "split_face").unwrap();
     split["drawn_polylines"] = Value::Bool(true);
-    let mut old = crate::session_new(solidcraft_doc::Document::from_json(&doc.to_string()).unwrap());
+    let mut old = crate::session_new(mstudio_doc::Document::from_json(&doc.to_string()).unwrap());
     assert!(edges(&mut old) > 40, "{}", edges(&mut old));
     assert_eq!(faces_volume(&mut old, "B").0, 7);
 }
@@ -176,8 +176,8 @@ fn split_pieces_count_and_move_apart() {
 fn face_at(s: &Session, b: &str, p: [f64; 3]) -> (usize, String) {
     let st = s.model.state();
     let body = st.body(b).unwrap();
-    let i = solidcraft_doc::appearance::face_index_at(body, solidcraft_kernel::api::record::Vec3::new(p[0], p[1], p[2])).unwrap();
-    (i, solidcraft_doc::naming::face_names(body)[i].clone())
+    let i = mstudio_doc::appearance::face_index_at(body, mstudio_kernel::api::record::Vec3::new(p[0], p[1], p[2])).unwrap();
+    (i, mstudio_doc::naming::face_names(body)[i].clone())
 }
 
 /// The faces of body `b` with a look of their own, and the colour.
@@ -207,7 +207,7 @@ fn disc_in_top() -> Session {
 fn split_face_names_its_pieces_by_their_side_of_the_tool() {
     let s = disc_in_top();
     let split = s.doc.find_feature("Cut").unwrap().id;
-    let top = solidcraft_doc::naming::strip_piece(&face_at(&s, "B", [20., 15., 20.]).1).to_string();
+    let top = mstudio_doc::naming::strip_piece(&face_at(&s, "B", [20., 15., 20.]).1).to_string();
     assert_eq!(face_at(&s, "B", [20., 15., 20.]).1, format!("{top}#[F{split}:split:in]"));
     assert_eq!(face_at(&s, "B", [5., 5., 20.]).1, format!("{top}#[F{split}:split:out]"));
 
@@ -274,12 +274,12 @@ fn a_design_saved_before_finds_split_pieces_by_their_former_names() {
     let raised = faces_volume(&mut s, "B").1;
     assert!((raised - (24000.0 + std::f64::consts::PI * 25.0 * 2.0)).abs() < 1e-6 * raised, "{raised}");
     let (disc, name) = face_at(&s, "B", [20., 15., 22.]);
-    let top = solidcraft_doc::naming::strip_piece(&name).to_string();
+    let top = mstudio_doc::naming::strip_piece(&name).to_string();
     let k = s.doc.features.iter().position(|f| f.name == "Raise").unwrap();
     // As an older build saved the Offset Face's pick: the disc by the top's bare name.
-    let mut old: solidcraft_doc::Document = (*s.doc).clone();
+    let mut old: mstudio_doc::Document = (*s.doc).clone();
     old.features[k].face_names = vec![top.clone()];
-    let mut t = crate::session_new(solidcraft_doc::Document::from_json(&old.to_json()).unwrap());
+    let mut t = crate::session_new(mstudio_doc::Document::from_json(&old.to_json()).unwrap());
     t.refresh();
     assert!(t.model.results.iter().all(|r| r.error.is_none()), "{:?}", t.model.results);
     assert!((faces_volume(&mut t, "B").1 - raised).abs() < 1e-9 * raised);
@@ -290,7 +290,7 @@ fn a_design_saved_before_finds_split_pieces_by_their_former_names() {
     sides.sort();
     let ring_old = format!("{top}#[{}]", sides.join(","));
     let at = |n: &str, p: [f64; 3]| {
-        solidcraft_doc::naming::locate_face(&st, n, solidcraft_kernel::api::record::Vec3::new(p[0], p[1], p[2])).map(|h| h.face)
+        mstudio_doc::naming::locate_face(&st, n, mstudio_kernel::api::record::Vec3::new(p[0], p[1], p[2])).map(|h| h.face)
     };
     assert_eq!(at(&ring_old, [2., 2., 20.]), Some(ring));
     assert_eq!(at(&top, [20., 15., 22.]), Some(disc));
@@ -310,7 +310,7 @@ const SPLIT_TWICE_049: &str = r#"{"features":[{"axis":[0.0,0.0,1.0],"base":[0.0,
 /// be picked again.
 #[test]
 fn a_design_saved_before_finds_pieces_of_split_pieces_by_their_former_names() {
-    let old = solidcraft_doc::Document::from_json(SPLIT_TWICE_049).unwrap();
+    let old = mstudio_doc::Document::from_json(SPLIT_TWICE_049).unwrap();
     let mut t = crate::session_new(old.clone());
     t.refresh();
     let errors: Vec<_> = t.model.results.iter().filter_map(|r| r.error.as_ref()).collect();
@@ -421,8 +421,8 @@ fn split_face_by_a_3d_spline_across_a_curved_sheet() {
     let near_enough = |a: f64, b: f64| (a - b).abs() <= 2e-3 * b;
     assert!(near_enough(a[0], near) && near_enough(a[1], sheet_area() - near), "{a:?} against {near} and {}", sheet_area() - near);
     assert!(close(a[0] + a[1], sheet_area()));
-    let solidcraft_doc::FeatureKind::SplitFace { wires, direction, .. } = &s.doc.features.last().unwrap().kind else { panic!("a Split Face") };
-    assert_eq!((wires.clone(), direction.map(|d| d.0)), (vec![w], Some(solidcraft_kernel::api::record::Vec3::Y)));
+    let mstudio_doc::FeatureKind::SplitFace { wires, direction, .. } = &s.doc.features.last().unwrap().kind else { panic!("a Split Face") };
+    assert_eq!((wires.clone(), direction.map(|d| d.0)), (vec![w], Some(mstudio_kernel::api::record::Vec3::Y)));
 }
 
 /// The sheet's own cross-section at z = 15 as a 3D arc from edge to edge: swept along the mean
@@ -478,9 +478,9 @@ fn split_face_by_3d_curves_refuses_a_tangent_sweep_and_a_miss() {
 /// and 30 · 30 = 900 mm². The curve is read in the body's stored frame, not at its world x = 110.
 #[test]
 fn split_face_by_a_3d_line_on_a_placed_body() {
-    use solidcraft_kernel::api::record::Vec3;
+    use mstudio_kernel::api::record::Vec3;
     let mut s = boxed();
-    s.doc_mut().body_offsets.insert("B".into(), solidcraft_doc::rigid(Vec3::new(100.0, 0.0, 0.0), Vec3::ZERO, Vec3::Z, 0.0));
+    s.doc_mut().body_offsets.insert("B".into(), mstudio_doc::rigid(Vec3::new(100.0, 0.0, 0.0), Vec3::ZERO, Vec3::Z, 0.0));
     s.refresh();
     run(&mut s, "sketch.create", json!({"plane": "XY", "name": "Marks"}));
     run(&mut s, "sketch.options", json!({"sketch_3d": true}));
@@ -509,7 +509,7 @@ fn body_faces(s: &mut Session, b: &str) -> Vec<f64> {
 /// Moving another body, or setting the same offset again, leaves the split as it was.
 #[test]
 fn split_face_by_a_3d_line_follows_its_body_offset() {
-    use solidcraft_kernel::api::record::Vec3;
+    use mstudio_kernel::api::record::Vec3;
     let mut s = boxed();
     run(&mut s, "solid.box", json!({"corner": [100, 0, 0], "length": 10, "width": 10, "height": 10, "body_name": "Other"}));
     run(&mut s, "sketch.create", json!({"plane": "XY", "name": "Marks"}));
@@ -520,7 +520,7 @@ fn split_face_by_a_3d_line_follows_its_body_offset() {
     let a = body_faces(&mut s, "B");
     assert!(close(a[0], 300.0) && close(a[5], 900.0), "{a:?}");
 
-    let offset = solidcraft_doc::rigid(Vec3::new(2.0, 0.0, 0.0), Vec3::ZERO, Vec3::Z, 0.0);
+    let offset = mstudio_doc::rigid(Vec3::new(2.0, 0.0, 0.0), Vec3::ZERO, Vec3::Z, 0.0);
     s.doc_mut().body_offsets.insert("B".into(), offset);
     s.refresh();
     assert!(s.model.last_recomputed >= 1, "the split is built again");
@@ -531,7 +531,7 @@ fn split_face_by_a_3d_line_follows_its_body_offset() {
 
     // The same placement: nothing is built again.
     s.doc_mut().body_offsets.insert("B".into(), offset);
-    s.doc_mut().body_offsets.insert("Other".into(), solidcraft_doc::rigid(Vec3::new(0.0, 50.0, 0.0), Vec3::ZERO, Vec3::Z, 0.0));
+    s.doc_mut().body_offsets.insert("Other".into(), mstudio_doc::rigid(Vec3::new(0.0, 50.0, 0.0), Vec3::ZERO, Vec3::Z, 0.0));
     s.refresh();
     assert_eq!(s.model.last_recomputed, 0, "an unchanged placement of B reuses the split");
     let a = body_faces(&mut s, "B");
@@ -576,13 +576,13 @@ fn a_canopy_split_by_a_closed_3d_spline_computes_each_polar_box_once() {
     pts.push(pts[0]);
     run(&mut s, "sketch.spline3d", json!({"points": pts}));
     run(&mut s, "sketch.finish", json!({}));
-    let built = solidcraft_kernel::polar_boxes_built();
+    let built = mstudio_kernel::polar_boxes_built();
     run(
         &mut s,
         "solid.split_face",
         json!({"faces": [[0.0, 890.0, 1200.0 - 10.0 - 390.0 / 32.0]], "body": "Canopy", "sketch": "Window", "loops": true, "direction": [0, 1, 0]}),
     );
-    let boxes = solidcraft_kernel::polar_boxes_built() - built;
+    let boxes = mstudio_kernel::polar_boxes_built() - built;
     let f = run(&mut s, "model.faces", json!({"body": "Canopy"}));
     let mut a: Vec<f64> = f["faces"].as_array().cloned().unwrap_or_default().iter().map(|x| x["area"].as_f64().unwrap_or(f64::NAN)).collect();
     a.sort_by(f64::total_cmp);

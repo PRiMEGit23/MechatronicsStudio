@@ -3,7 +3,7 @@
 //! library's staleness test) still builds when the generated file is out of date.
 
 use serde_json::{Value, json};
-use solidcraft_ui_kit::plugin_ui::check;
+use mstudio_ui_kit::plugin_ui::check;
 
 #[allow(dead_code)]
 #[macro_use]

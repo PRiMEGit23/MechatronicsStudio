@@ -3,9 +3,9 @@
 
 use cad_values::Vec3;
 use serde_json::json;
-use solidcraft_engine::Sel;
-use solidcraft_engine::doc::FeatureKind;
-use solidcraft_engine::geom::prelude::*;
+use mstudio_engine::Sel;
+use mstudio_engine::doc::FeatureKind;
+use mstudio_engine::geom::prelude::*;
 
 use crate::scenario::Harness;
 

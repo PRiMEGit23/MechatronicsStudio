@@ -14,8 +14,8 @@ use super::{
 use cad_values::Vec2;
 use cad_values::Vec3;
 use cad_values::{Loop2, Region2, Seg2};
-use solidcraft_math::Box2;
-use solidcraft_math::prelude::*;
+use mstudio_math::Box2;
+use mstudio_math::prelude::*;
 
 const T: f64 = 2.0;
 const R: f64 = 2.0;
@@ -421,7 +421,7 @@ fn a_hole_in_a_roll_flattens_to_an_exact_ellipse() {
     let on_surface = |p: Vec2| Vec2::new(p.x, p.y / r);
     let at = |h: [f64; 3]| on_surface(Vec2::new(h[0] / h[2], h[1] / h[2]));
     let quarters: Vec<Seg2> =
-        solidcraft_kernel::profiles::seg_spans(&Seg2::Arc { center: c, radius: hole, start: 0.0, sweep: std::f64::consts::TAU })
+        mstudio_kernel::profiles::seg_spans(&Seg2::Arc { center: c, radius: hole, start: 0.0, sweep: std::f64::consts::TAU })
             .unwrap_or_default()
             .into_iter()
             .map(|s| match s.as_slice() {

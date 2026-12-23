@@ -33,7 +33,7 @@ jobs:
         shell: pwsh
         run: |
           $env:CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS = '-C target-feature=+crt-static'
-          cargo build --release --locked -p solidcraft -p solidcraft-cli --bins --target $env:TARGET
+          cargo build --release --locked -p solidcraft -p mstudio-cli --bins --target $env:TARGET
           if ($LASTEXITCODE -ne 0) { throw "cargo build failed" }
 
       - name: Stage
@@ -43,8 +43,8 @@ jobs:
           $stage = "target/mechatronics-stage"
           New-Item -ItemType Directory -Force $stage | Out-Null
           Copy-Item "$bin/solidcraft.exe" $stage
-          Copy-Item "$bin/solidcraft-cli-bundle.exe" "$stage/solidcraft-cli.exe"
-          Copy-Item "$bin/solidcraft-cli.exe" "$stage/solidcraft-cli-full.exe"
+          Copy-Item "$bin/mstudio-cli-bundle.exe" "$stage/mstudio-cli.exe"
+          Copy-Item "$bin/mstudio-cli.exe" "$stage/mstudio-cli-full.exe"
           foreach ($f in 'LICENSE-MIT','LICENSE-APACHE','NOTICE','THIRD-PARTY-LICENSES.txt') { Copy-Item $f $stage }
           Copy-Item mechatronics/studio.ico $stage
           Copy-Item mechatronics/app/LICENSE "$stage/LICENSE.txt"

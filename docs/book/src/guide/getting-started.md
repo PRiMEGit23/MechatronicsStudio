@@ -213,7 +213,7 @@ To build it yourself:
 
 ```sh
 rustup target add wasm32-unknown-unknown
-cd apps/solidcraft-web && trunk serve --release --no-autoreload
+cd apps/mstudio-web && trunk serve --release --no-autoreload
 ```
 
 Offline use needs `--no-autoreload`: Trunk's live reload changes the page as it serves it, so it

@@ -3,8 +3,8 @@
 //! area against its closed form.
 use crate::*;
 use solidcore_record::{Plane, Seg2, Vec2, Vec3};
-use solidcraft_geom::bspline::HPoint;
-use solidcraft_geom::prelude::*;
+use mstudio_geom::bspline::HPoint;
+use mstudio_geom::prelude::*;
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
 const R: f64 = 29.0;

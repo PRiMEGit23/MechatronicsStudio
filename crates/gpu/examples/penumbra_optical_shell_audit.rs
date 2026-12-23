@@ -1,8 +1,8 @@
 //! Audit retained, individually recentered optical meshes; never starts a render.
-use solidcraft_geom::Vec3Geom;
-use solidcraft_gpu::wavefront::{OpticalShellAudit, audit_optical_shell};
-use solidcraft_kernel_api::Vec3;
-use solidcraft_render::{
+use mstudio_geom::Vec3Geom;
+use mstudio_gpu::wavefront::{OpticalShellAudit, audit_optical_shell};
+use mstudio_kernel_api::Vec3;
+use mstudio_render::{
     job::{CancelToken, ErrorCode},
     optical_boundary::{ContactIndex, forbidden_contact},
 };

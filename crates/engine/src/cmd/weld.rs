@@ -9,9 +9,9 @@ use crate::schema::weld::{
 use crate::schema::{TypedContract, output_schema_for};
 use crate::{Result, Session};
 use serde_json::Value;
-use solidcraft_doc::expr::Kind;
-use solidcraft_doc::weld::{MAX_WELDS, WeldPick, WeldRecord, WeldSettings};
-use solidcraft_doc::weld_symbol_place::Placement;
+use mstudio_doc::expr::Kind;
+use mstudio_doc::weld::{MAX_WELDS, WeldPick, WeldRecord, WeldSettings};
+use mstudio_doc::weld_symbol_place::Placement;
 const CREATE: TypedContract<WeldCreateParams> = TypedContract::new();
 const DELETE: TypedContract<WeldDeleteParams> = TypedContract::new();
 const SIZE_UP_TO: TypedContract<WeldSizeUpToParams> = TypedContract::new();
@@ -62,11 +62,11 @@ fn create(s: &mut Session, p: &Value) -> Result<Value> {
         return Err(bad(CMD, "too many weld graphics"));
     }
     // A source id names one spot in the design: existing welds stay as they are.
-    if let Some((weld, source)) = solidcraft_doc::weld::source_taken(&s.doc.welds, &settings) {
+    if let Some((weld, source)) = mstudio_doc::weld::source_taken(&s.doc.welds, &settings) {
         return Err(bad(CMD, format!("the source id {source} is already on a point of weld {}", weld.name())));
     }
-    let number = solidcraft_doc::weld::next_number(&s.doc.welds).ok_or_else(|| bad(CMD, "too many weld numbers"))?;
-    if s.doc.next_item_id()? > solidcraft_doc::MAX_FEATURE_ID {
+    let number = mstudio_doc::weld::next_number(&s.doc.welds).ok_or_else(|| bad(CMD, "too many weld numbers"))?;
+    if s.doc.next_item_id()? > mstudio_doc::MAX_FEATURE_ID {
         return Err(bad(CMD, "too many document identities"));
     }
     let id = s.doc_mut().allocate_id()?;
@@ -97,14 +97,14 @@ fn size_up_to(s: &mut Session, p: &Value) -> Result<Value> {
         let body = state.body(name).ok_or_else(|| bad(CMD, "picked body does not exist"))?;
         parts.push((name, &body.body));
     }
-    let value_mm = solidcraft_doc::weld_build::size_up_to(&settings, &parts, key, &target).map_err(|e| bad(CMD, e.to_string()))?;
+    let value_mm = mstudio_doc::weld_build::size_up_to(&settings, &parts, key, &target).map_err(|e| bad(CMD, e.to_string()))?;
     serde_json::to_value(WeldSizeMeasured { value_mm, param_warnings: Vec::new() }).map_err(|e| bad(CMD, e.to_string()))
 }
 /// Where the design's welds stand with their parts as they are now (T80): each found again by its
 /// picks' names on the final model and built there ([`solidcraft_doc::weld_follow::follow_document`]),
 /// on a copy of the design: nothing is saved, the bodies built are dropped.
 fn status(s: &mut Session, p: &Value) -> Result<Value> {
-    use solidcraft_doc::weld_follow::{WeldStatus, follow_document};
+    use mstudio_doc::weld_follow::{WeldStatus, follow_document};
     const CMD: &str = "weld.status";
     let params: WeldStatusParams = serde_json::from_value(p.clone()).map_err(|e| bad(CMD, e.to_string()))?;
     let state = s.world_state().map_err(|e| bad(CMD, e.to_string()))?;
@@ -158,12 +158,12 @@ fn exact_coordinates(cmd: &str, item: &mut Value) -> Result<()> {
 }
 /// The weld settings `p` describes (weld.create's parameters), its expressions evaluated and
 /// validated, and the symbol it gives or its settings build.
-fn settings_from(s: &Session, cmd: &str, p: &Value) -> Result<(WeldSettings, Option<solidcraft_feature_weld::symbol_drawing::Weld>)> {
+fn settings_from(s: &Session, cmd: &str, p: &Value) -> Result<(WeldSettings, Option<mstudio_feature_weld::symbol_drawing::Weld>)> {
     let mut raw = p.as_object().cloned().ok_or_else(|| bad(cmd, "parameters must be an object"))?;
     let symbol = raw
         .remove("symbol")
         .filter(|v| !v.is_null())
-        .map(serde_json::from_value::<solidcraft_feature_weld::symbol_drawing::Weld>)
+        .map(serde_json::from_value::<mstudio_feature_weld::symbol_drawing::Weld>)
         .transpose()
         .map_err(|e| bad(cmd, e.to_string()))?;
     if let Some(symbol) = &symbol {
@@ -177,7 +177,7 @@ fn settings_from(s: &Session, cmd: &str, p: &Value) -> Result<(WeldSettings, Opt
         for group in groups.values_mut() {
             let items = group.as_array_mut().ok_or_else(|| bad(cmd, "a pick group must be a list"))?;
             total = total.saturating_add(items.len());
-            if total > solidcraft_doc::weld::MAX_PICKS {
+            if total > mstudio_doc::weld::MAX_PICKS {
                 return Err(bad(cmd, "too many weld picks"));
             }
             for item in items {
@@ -209,7 +209,7 @@ fn settings_from(s: &Session, cmd: &str, p: &Value) -> Result<(WeldSettings, Opt
     }
     if let Some(size) = raw.get("size") {
         let values = size.as_object().ok_or_else(|| bad(cmd, "size must be an object"))?;
-        if values.len() > solidcraft_doc::weld::SIZE_KEYS.len() {
+        if values.len() > mstudio_doc::weld::SIZE_KEYS.len() {
             return Err(bad(cmd, "too many size fields"));
         }
         let mut evaluated = serde_json::Map::new();

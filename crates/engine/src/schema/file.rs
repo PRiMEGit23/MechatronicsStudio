@@ -11,8 +11,8 @@ use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Map, Value};
-use solidcraft_doc::point_cloud::{MAX_POINTS, UNITS};
-use solidcraft_io::Format;
+use mstudio_doc::point_cloud::{MAX_POINTS, UNITS};
+use mstudio_io::Format;
 
 use super::check::whole;
 use super::types::{StringList, not_blank_pattern};
@@ -45,7 +45,7 @@ pub enum ObjectsParam {
 #[serde(rename_all = "lowercase")]
 pub enum ExportWriter {
     /// SolidCraft's own STEP and IGES writers (the default).
-    Solidcraft,
+    Mstudio,
     /// cadmpeg's, from the design written into its neutral model.
     Cadmpeg,
 }
@@ -82,7 +82,7 @@ pub(crate) fn export_writer(value: Option<&Value>, format: Format) -> Result<Opt
     let writer = match value {
         None | Some(Value::Null) => return Ok(None),
         Some(Value::String(w)) => match w.trim().to_ascii_lowercase().as_str() {
-            "solidcraft" => ExportWriter::Solidcraft,
+            "solidcraft" => ExportWriter::Mstudio,
             "cadmpeg" => ExportWriter::Cadmpeg,
             _ => return Err(format!("`writer` must be solidcraft or cadmpeg, not {w}")),
         },
@@ -101,7 +101,7 @@ pub(crate) fn export_writer(value: Option<&Value>, format: Format) -> Result<Opt
 pub struct ExportStepParams {
     /// Per-export names by placed body and persistent face reference. Each name can appear on several faces.
     #[serde(default)]
-    pub face_names: solidcraft_io::StepFaceNames,
+    pub face_names: mstudio_io::StepFaceNames,
     /// The file to write.
     pub path: String,
     /// The bodies to export, by name. Default: every body.
@@ -337,8 +337,8 @@ pub struct WeldedComponentReport {
     pub reason: String,
 }
 
-impl From<&solidcraft_io::urdf::RobotReport> for RobotExportReport {
-    fn from(r: &solidcraft_io::urdf::RobotReport) -> Self {
+impl From<&mstudio_io::urdf::RobotReport> for RobotExportReport {
+    fn from(r: &mstudio_io::urdf::RobotReport) -> Self {
         RobotExportReport {
             expanded: r
                 .expanded
@@ -641,12 +641,12 @@ fn flag<E: serde::de::Error>(m: &Map<String, Value>, key: &str) -> Result<Option
 fn quality<E: serde::de::Error>(m: &Map<String, Value>) -> Result<Option<MeshQualityParam>, E> {
     Ok(match m.get("quality") {
         None | Some(Value::Null) => None,
-        Some(v) => Some(match v.as_str().and_then(solidcraft_io::MeshQuality::from_name) {
-            Some(solidcraft_io::MeshQuality::Standard) => MeshQualityParam::Standard,
-            Some(solidcraft_io::MeshQuality::Fine) => MeshQualityParam::Fine,
-            Some(solidcraft_io::MeshQuality::Finest) => MeshQualityParam::Finest,
+        Some(v) => Some(match v.as_str().and_then(mstudio_io::MeshQuality::from_name) {
+            Some(mstudio_io::MeshQuality::Standard) => MeshQualityParam::Standard,
+            Some(mstudio_io::MeshQuality::Fine) => MeshQualityParam::Fine,
+            Some(mstudio_io::MeshQuality::Finest) => MeshQualityParam::Finest,
             // `from_name` gives no chord: that is `chord`'s.
-            Some(solidcraft_io::MeshQuality::Chord(_)) | None => {
+            Some(mstudio_io::MeshQuality::Chord(_)) | None => {
                 return Err(refuse(format!("`quality` must be standard, fine or finest, not {v}")));
             }
         }),
@@ -657,9 +657,9 @@ fn quality<E: serde::de::Error>(m: &Map<String, Value>) -> Result<Option<MeshQua
 fn chord_value<E: serde::de::Error>(v: &Value) -> Result<Option<f64>, E> {
     match v {
         Value::Null => Ok(None),
-        _ => match v.as_f64().and_then(solidcraft_io::MeshQuality::from_chord) {
+        _ => match v.as_f64().and_then(mstudio_io::MeshQuality::from_chord) {
             Some(_) => Ok(v.as_f64()),
-            None => Err(refuse(format!("`chord` must be a number of mm from {} to {}, not {v}", solidcraft_io::MIN_CHORD, solidcraft_io::MAX_CHORD))),
+            None => Err(refuse(format!("`chord` must be a number of mm from {} to {}, not {v}", mstudio_io::MIN_CHORD, mstudio_io::MAX_CHORD))),
         },
     }
 }
@@ -670,7 +670,7 @@ pub(super) fn chord_mm<'de, D: Deserializer<'de>>(d: D) -> Result<Option<f64>, D
 }
 
 pub(super) fn chord_schema(_: &mut SchemaGenerator) -> Schema {
-    json_schema!({"type": ["number", "null"], "minimum": solidcraft_io::MIN_CHORD, "maximum": solidcraft_io::MAX_CHORD})
+    json_schema!({"type": ["number", "null"], "minimum": mstudio_io::MIN_CHORD, "maximum": mstudio_io::MAX_CHORD})
 }
 
 /// `quality` and `chord` as the handler reads them (`mesh_quality`): one of them at most.
@@ -1047,7 +1047,7 @@ impl JsonSchema for UpParam {
 
 /// What the bodies of a STEP, IGES, FreeCAD or Rhino file are named after.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub struct NamesParam(pub solidcraft_io::StepNames);
+pub struct NamesParam(pub mstudio_io::StepNames);
 
 impl<'de> Deserialize<'de> for NamesParam {
     fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
@@ -1142,13 +1142,13 @@ pub enum HistoryParam {
 /// model read straight into B-rep records: a STEP or IGES file decoded by cadmpeg's STEP or IGES
 /// decoder), read as the handler reads it.
 #[derive(Clone, Copy, Debug)]
-pub struct ReaderParam(pub solidcraft_io::StepReader);
+pub struct ReaderParam(pub mstudio_io::StepReader);
 
 impl<'de> Deserialize<'de> for ReaderParam {
     fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
         Value::deserialize(d)?
             .as_str()
-            .and_then(solidcraft_io::StepReader::parse)
+            .and_then(mstudio_io::StepReader::parse)
             .map(ReaderParam)
             .ok_or_else(|| D::Error::custom(whole(crate::cmd::READER_MESSAGE)))
     }

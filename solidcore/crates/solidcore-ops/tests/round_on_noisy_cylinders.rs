@@ -17,7 +17,7 @@
 use solidcore::math::det;
 
 #[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
-mod solidcraft_fixes;
+mod mstudio_fixes;
 
 mod common;
 
@@ -112,7 +112,7 @@ fn exact_wedge() -> Body {
 
 #[test]
 fn rounds_as_the_exact_wedge_does() {
-    session::set_thread_fixes(solidcraft_fixes::solidcraft_fix_names()).unwrap();
+    session::set_thread_fixes(mstudio_fixes::mstudio_fix_names()).unwrap();
     let record: Record =
         serde_json::from_str(include_str!("data/raked_wedge_noisy_cylinders.json")).unwrap();
     let (noisy, _) = Body::from_record(&record, true).unwrap();

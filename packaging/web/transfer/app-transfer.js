@@ -17,13 +17,13 @@
 (() => {
   const NEW_ORIGIN = "https://app.mechstudio.invalid";
   const PROTOCOL = 1;
-  /** solidcraft_io::MAX_DESIGN_BYTES: the largest design the app opens. */
+  /** mstudio_io::MAX_DESIGN_BYTES: the largest design the app opens. */
   const MAX_FILE_BYTES = 256 * 1024 * 1024;
   const MAX_FILES = 5000;
   /** The format number of a larger file isn't worth reading into memory. */
   const MAX_FORMAT_SCAN_BYTES = 64 * 1024 * 1024;
   const MAX_SETTING_CHARS = 8 * 1024 * 1024;
-  /** apps/solidcraft-web/src/files.rs: the stable channel's names, newest first. */
+  /** apps/mstudio-web/src/files.rs: the stable channel's names, newest first. */
   const LOCAL_PREFIXES = ["solidcraft.file."];
   const RECOVERY = ["recovery.sc", "recovery.solidcraft"];
   const RECOVERY_META = "recovery.json";

@@ -169,7 +169,7 @@ const TOP: [Point3; 2] = [
 
 /// SolidCraft's fixes: every `UpstreamFixes` field on, so
 /// both rounds are built by the blend corner, the construction kept since WR-641's `fillet_through_extended_rail_end` was removed (#2500).
-fn solidcraft_kernel() -> Kernel {
+fn mstudio_kernel() -> Kernel {
     let mut k = Kernel::default();
     for &name in UpstreamFixes::NAMES {
         *k.fixes.flag_mut(name).unwrap() = true;
@@ -302,7 +302,7 @@ fn off_definition(k: &Kernel, b: &mut Brep) -> [(f64, usize); 2] {
 /// Both rounds under SolidCraft's fixes: the volumes after the first and the second, and
 /// the second body's `check_brep` failures, lump count and round on its definition.
 fn run() -> (f64, f64, Vec<String>, usize, [(f64, usize); 2]) {
-    let mut k = solidcraft_kernel();
+    let mut k = mstudio_kernel();
     let b = base(&mut k);
     let mut b1 = round(&mut k, &b, &ARC, 2.0).unwrap();
     let mut b2 = round(&mut k, &b1, &TOP, 2.0).unwrap();

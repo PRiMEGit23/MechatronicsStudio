@@ -14,7 +14,7 @@
 use std::path::Path;
 use std::time::{Duration, Instant};
 
-use goldens::solidcraft::{self, Run};
+use goldens::mstudio::{self, Run};
 use solidcore::kernel::Kernel;
 
 fn summary(run: &Run) -> String {
@@ -57,8 +57,8 @@ fn main() {
         std::process::exit(2);
     }
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let dir = dir.unwrap_or_else(|| solidcraft::cases_dir(&root));
-    let cases = match solidcraft::load(&dir, glob.as_deref()) {
+    let dir = dir.unwrap_or_else(|| mstudio::cases_dir(&root));
+    let cases = match mstudio::load(&dir, glob.as_deref()) {
         Ok(c) => c,
         Err(e) => {
             eprintln!("{e}");
@@ -80,7 +80,7 @@ fn main() {
         let mut out = String::new();
         for _ in 0..reps.max(1) {
             let t0 = Instant::now();
-            let run = solidcraft::run_rust_on(Kernel::default(), &case);
+            let run = mstudio::run_rust_on(Kernel::default(), &case);
             best = best.min(t0.elapsed());
             out = summary(&run);
         }

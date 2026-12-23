@@ -1,4 +1,4 @@
-use solidcraft_derive::json;
+use mstudio_derive::json;
 
 use super::*;
 use crate::schema::tests::{assert_keys, conforms, drawing_session};

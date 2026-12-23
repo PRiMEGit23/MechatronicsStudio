@@ -5,7 +5,7 @@
 use solidcore_ops::datum as od;
 use solidcore_record::brep::{Brep, Curve, Frame};
 use solidcore_record::{Plane, Vec3};
-use solidcraft_geom::prelude::*;
+use mstudio_geom::prelude::*;
 
 pub use solidcore_ops::datum::DatumRefusal;
 

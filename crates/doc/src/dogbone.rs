@@ -10,8 +10,8 @@ use std::collections::BTreeMap;
 
 use cad_values::Vec3;
 use serde::{Deserialize, Serialize};
-use solidcraft_feature_fabrication::dogbone_body as db;
-use solidcraft_kernel as kernel;
+use mstudio_feature_fabrication::dogbone_body as db;
+use mstudio_kernel as kernel;
 
 use crate::expr::{Kind, Value};
 use crate::{DocError, Document, Feature, FeatureKind, ModelState, Operation, Result};

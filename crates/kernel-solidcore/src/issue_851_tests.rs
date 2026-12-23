@@ -2,7 +2,7 @@
 use crate::services::tess::EvaluateMesh as _;
 use crate::*;
 use solidcore_record::Vec3;
-use solidcraft_geom::MeshGeom;
+use mstudio_geom::MeshGeom;
 use std::f64::consts::PI;
 
 const R_WALL: f64 = 21.0;

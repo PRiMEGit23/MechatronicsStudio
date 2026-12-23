@@ -2,9 +2,9 @@
 //! where it comes to, and the point follows the parameters without a dimension or a solve.
 
 use serde_json::Value;
-use solidcraft_derive::json;
-use solidcraft_geom::prelude::*;
-use solidcraft_kernel::api::record::Vec2;
+use mstudio_derive::json;
+use mstudio_geom::prelude::*;
+use mstudio_kernel::api::record::Vec2;
 
 use crate::Session;
 
@@ -34,7 +34,7 @@ fn solved(s: &Session, id: &str) -> Vec2 {
 }
 
 fn reopened(s: &Session) -> Session {
-    crate::session_new(solidcraft_doc::Document::from_json(&s.doc.to_json()).unwrap())
+    crate::session_new(mstudio_doc::Document::from_json(&s.doc.to_json()).unwrap())
 }
 
 /// A point placed by an expression that reads another point's coordinate follows it (#19232):
@@ -107,9 +107,9 @@ fn two_points_reading_each_other_are_refused() {
     {
         let sk = doc.sketch_mut(f).unwrap();
         let a = sk.points.iter_mut().find(|p| p.id == "a").unwrap();
-        a.exprs = Some(Box::new(solidcraft_sketch::PointExprs { x: Some("b.x".into()), y: None }));
+        a.exprs = Some(Box::new(mstudio_sketch::PointExprs { x: Some("b.x".into()), y: None }));
         let b = sk.points.iter_mut().find(|p| p.id == "b").unwrap();
-        b.exprs = Some(Box::new(solidcraft_sketch::PointExprs { x: Some("a.x".into()), y: None }));
+        b.exprs = Some(Box::new(mstudio_sketch::PointExprs { x: Some("a.x".into()), y: None }));
     }
     let r = crate::session_new(doc);
     let errors: Vec<String> = r.model.results.iter().filter_map(|r| r.error.clone()).collect();
@@ -207,7 +207,7 @@ fn a_point_its_parameters_put_out_of_range_is_an_error_not_a_crash() {
     let file = s.doc.to_json();
     let hostile = file.replace("\"x\": \"W\"", "\"x\": \"W * 1e300 * 1e300\"").replace("\"x\":\"W\"", "\"x\":\"W * 1e300 * 1e300\"");
     assert_ne!(hostile, file, "the point's expression is in the file");
-    let r = crate::session_new(solidcraft_doc::Document::from_json(&hostile).unwrap());
+    let r = crate::session_new(mstudio_doc::Document::from_json(&hostile).unwrap());
     assert!(r.model.results.iter().any(|r| r.error.is_some()), "the sketch reports the bad point");
 }
 
@@ -244,7 +244,7 @@ fn a_tangent_from_a_placed_point_keeps_the_side_it_was_drawn_on() {
     let side = |s: &Session| {
         let st = s.model.state();
         let sk = &st.sketch(f).unwrap().sketch;
-        let Some(solidcraft_sketch::CurveKind::Line { a, b }) = sk.curves.iter().find(|c| c.id == "flank").map(|c| &c.kind) else {
+        let Some(mstudio_sketch::CurveKind::Line { a, b }) = sk.curves.iter().find(|c| c.id == "flank").map(|c| &c.kind) else {
             panic!("no flank")
         };
         let (e, t) = (sk.points[*a].pos, sk.points[*b].pos);
@@ -320,7 +320,7 @@ fn a_circle_size_typed_as_an_expression_is_a_dimension_that_follows_its_paramete
         let sk = &st.sketch(f).unwrap().sketch;
         let c = sk.curves.iter().find(|c| c.id == id).unwrap();
         match c.kind {
-            solidcraft_sketch::CurveKind::Circle { r, .. } => r,
+            mstudio_sketch::CurveKind::Circle { r, .. } => r,
             _ => f64::NAN,
         }
     };
@@ -401,7 +401,7 @@ fn arc_radius(s: &Session, id: &str) -> f64 {
     let st = s.model.state();
     let sk = &st.sketch(f).unwrap().sketch;
     match sk.curves.iter().find(|c| c.id == id).map(|c| &c.kind) {
-        Some(solidcraft_sketch::CurveKind::Arc { c, a, .. }) => sk.points[*c].pos.dist(sk.points[*a].pos),
+        Some(mstudio_sketch::CurveKind::Arc { c, a, .. }) => sk.points[*c].pos.dist(sk.points[*a].pos),
         _ => f64::NAN,
     }
 }
@@ -411,7 +411,7 @@ fn circle_radius(s: &Session, id: &str) -> f64 {
     let st = s.model.state();
     let sk = &st.sketch(f).unwrap().sketch;
     match sk.curves.iter().find(|c| c.id == id).map(|c| &c.kind) {
-        Some(solidcraft_sketch::CurveKind::Circle { r, .. }) => *r,
+        Some(mstudio_sketch::CurveKind::Circle { r, .. }) => *r,
         _ => f64::NAN,
     }
 }
@@ -510,7 +510,7 @@ fn a_size_expression_reads_in_the_design_unit_and_one_naming_no_parameter_is_a_n
 fn circle_radius_live(s: &Session, id: &str) -> f64 {
     let f = s.doc.find_feature("S").unwrap().id;
     match s.doc.sketch(f).ok().and_then(|sk| sk.curves.iter().find(|c| c.id == id).map(|c| c.kind.clone())) {
-        Some(solidcraft_sketch::CurveKind::Circle { r, .. }) => r,
+        Some(mstudio_sketch::CurveKind::Circle { r, .. }) => r,
         _ => f64::NAN,
     }
 }
@@ -593,7 +593,7 @@ fn ellipse_at(s: &Session, id: &str) -> (Vec2, Vec2, f64) {
     let st = s.model.state();
     let sk = &st.sketch(f).unwrap().sketch;
     match sk.curves.iter().find(|c| c.id == id).map(|c| &c.kind) {
-        Some(solidcraft_sketch::CurveKind::Ellipse { c, m, r }) => (sk.points[*c].pos, sk.points[*m].pos, *r),
+        Some(mstudio_sketch::CurveKind::Ellipse { c, m, r }) => (sk.points[*c].pos, sk.points[*m].pos, *r),
         _ => (Vec2::new(f64::NAN, f64::NAN), Vec2::new(f64::NAN, f64::NAN), f64::NAN),
     }
 }

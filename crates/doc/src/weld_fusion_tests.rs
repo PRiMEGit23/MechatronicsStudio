@@ -8,7 +8,7 @@
 use std::f64::consts::{FRAC_PI_2, PI};
 
 use cad_values::Vec3;
-use solidcraft_kernel::{Body, SmlibCheck, box_solid, validity};
+use mstudio_kernel::{Body, SmlibCheck, box_solid, validity};
 
 use super::*;
 use crate::weld_seam::Turn;

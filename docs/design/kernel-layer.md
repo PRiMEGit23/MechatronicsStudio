@@ -829,7 +829,7 @@ so they produce the same histories and the same names.
 ### Which corpus designs are at risk
 
 These counts come from grepping feature kinds over the corpus sources on `origin/main`:
-`apps/solidcraft-cli/tests/corpus`, `examples/**`, `tests/action_matrix/designs`, the engine
+`apps/mstudio-cli/tests/corpus`, `examples/**`, `tests/action_matrix/designs`, the engine
 fixtures, the hole, taper and projection designs, and `tests/oracle`. The generated samples
 aren't counted, and one design can appear in several rows.
 
@@ -1353,7 +1353,7 @@ item, and how the rule is enforced.
 | `crates/feature-sheet-metal` | record, ops |
 | `crates/ui-egui` | record, ops, tess |
 | `crates/gpu`, `crates/render`, `crates/viewport`, `crates/viewport-gpu` | record, tess |
-| `crates/dynamics`, `apps/solidcraft-cli` | record |
+| `crates/dynamics`, `apps/mstudio-cli` | record |
 | `tools/bench/tess` (path dependency) | record, ops, tess |
 
 `xtask/solidcore-public.txt` currently lets SolidCraft use `-ops`, `-tess`, `-record`, `-step`

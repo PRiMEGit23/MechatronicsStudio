@@ -13,20 +13,20 @@ use std::collections::BTreeMap;
 use std::f64::consts::{FRAC_1_SQRT_2, PI, TAU};
 
 use cad_values::{Seg2, Vec2};
-use solidcraft_doc::drawing::Drawing;
-use solidcraft_doc::drawing::dimension::{Dimension, DimensionKind, LabelKind, Resolved, ResolvedTolerance, TextPlace};
-use solidcraft_doc::drawing::line_maths::{LineCoords, covers, spread_along};
-use solidcraft_doc::drawing::measure::LinearDirection;
-use solidcraft_geom::drawing_break::BreakMap;
-use solidcraft_geom::drawing_view::ViewFrame;
-use solidcraft_geom::gdt::Standard;
-use solidcraft_geom::paper::annotate::{ArrowShape, Terminator};
-use solidcraft_geom::paper::line::{LineGroup, LineKind};
-use solidcraft_geom::paper::text::{Font, TextRun};
-use solidcraft_geom::paper::{Group, Item, ObjectKind};
-use solidcraft_geom::prelude::*;
-use solidcraft_geom::{Aabb2, EPS};
-use solidcraft_sketch::{DimFrame, DimSizes, DimText, Outcome, PaperFonts, TextStyle, dim_layout_sized, encode_text, turned_back};
+use mstudio_doc::drawing::Drawing;
+use mstudio_doc::drawing::dimension::{Dimension, DimensionKind, LabelKind, Resolved, ResolvedTolerance, TextPlace};
+use mstudio_doc::drawing::line_maths::{LineCoords, covers, spread_along};
+use mstudio_doc::drawing::measure::LinearDirection;
+use mstudio_geom::drawing_break::BreakMap;
+use mstudio_geom::drawing_view::ViewFrame;
+use mstudio_geom::gdt::Standard;
+use mstudio_geom::paper::annotate::{ArrowShape, Terminator};
+use mstudio_geom::paper::line::{LineGroup, LineKind};
+use mstudio_geom::paper::text::{Font, TextRun};
+use mstudio_geom::paper::{Group, Item, ObjectKind};
+use mstudio_geom::prelude::*;
+use mstudio_geom::{Aabb2, EPS};
+use mstudio_sketch::{DimFrame, DimSizes, DimText, Outcome, PaperFonts, TextStyle, dim_layout_sized, encode_text, turned_back};
 
 /// A dimension's sizes on paper, defaulting to text above an unbroken line (ISO 129-1).
 const SIZES: DimSizes = DimSizes { arrow: 3.0, gap: 1.0, overshoot: 2.0, offset: 10.0, above: true };
@@ -314,7 +314,7 @@ fn anchor_points(resolved: &Resolved, frame: &ViewFrame, turn: Turn, breaks: Opt
         .map(|p| {
             let paper = frame.to_paper(*p);
             let shown = match breaks {
-                Some(map) => solidcraft_feature_drawing::view_break::paper_point(frame, map, paper).ok()??,
+                Some(map) => mstudio_feature_drawing::view_break::paper_point(frame, map, paper).ok()??,
                 None => paper,
             };
             Some(turn.back(shown))
@@ -646,7 +646,7 @@ impl Default for Turn {
 impl Turn {
     /// The turn of a view turned by `degrees` anticlockwise.
     pub fn of(degrees: f64) -> Turn {
-        let (sin, cos) = solidcraft_doc::drawing::view::turn_sin_cos(degrees);
+        let (sin, cos) = mstudio_doc::drawing::view::turn_sin_cos(degrees);
         Turn { sin, cos }
     }
 
@@ -915,7 +915,7 @@ impl Outline {
 /// Where an ordinate leader from `p` running along `u` starts, clear of the view's `lines`
 /// ([`solidcraft_sketch::clear_start`]).
 fn clear_start(p: Vec2, u: Vec2, across: f64, lines: &[Seg2]) -> Vec2 {
-    solidcraft_sketch::clear_start(p, u, across, lines, SIZES.gap)
+    mstudio_sketch::clear_start(p, u, across, lines, SIZES.gap)
 }
 
 /// A line between two silhouettes or faces, each from one end to the other, at the ends on the side `offset`

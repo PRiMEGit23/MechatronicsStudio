@@ -21,7 +21,7 @@ use crate::{Body, CheckLevel, Error};
 
 /// SolidCraft's fix preset, shared with solidcore's tests.
 #[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
-pub(crate) mod solidcraft_fixes;
+pub(crate) mod mstudio_fixes;
 
 fn corpus() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../solidcore/tests/kernel_cases")
@@ -99,7 +99,7 @@ pub(crate) fn raw_counts(e: &Value) -> [usize; 3] {
 
 /// The rig's fix set (SolidCraft's preset, `solidcraft_fixes.rs`), as SolidCraft's rig ran.
 pub(crate) fn rig_fixes() {
-    session::set_thread_fixes(solidcraft_fixes::solidcraft_fix_names()).unwrap();
+    session::set_thread_fixes(mstudio_fixes::mstudio_fix_names()).unwrap();
 }
 
 /// `|a - b| / |b|`.

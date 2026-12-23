@@ -3,8 +3,8 @@
 use super::{Bounds, Result, TraceError, Triangle, WorkBudget};
 use crate::job::CancelToken;
 use cad_values::Vec3;
-use solidcraft_geom::Mesh;
-use solidcraft_geom::prelude::*;
+use mstudio_geom::Mesh;
+use mstudio_geom::prelude::*;
 use std::{cmp::Ordering, mem::size_of};
 
 type Edge = ([u64; 3], [u64; 3]);

@@ -1,8 +1,8 @@
 //! Native synthetic capacity/coverage check: authored Opus is not a test asset.
-use solidcraft_geom::{Aabb3, Mesh, MeshGeom};
-use solidcraft_gpu::wavefront;
-use solidcraft_kernel_api::Vec3;
-use solidcraft_render::{
+use mstudio_geom::{Aabb3, Mesh, MeshGeom};
+use mstudio_gpu::wavefront;
+use mstudio_kernel_api::Vec3;
+use mstudio_render::{
     ProductMesh, ProductScene,
     job::{
         CancelToken, ImageRequest, JobId, JobOptions, Phase,
@@ -10,7 +10,7 @@ use solidcraft_render::{
     },
     texture_input::MapRole,
 };
-use solidcraft_viewport::Camera;
+use mstudio_viewport::Camera;
 use std::{error::Error, fs, path::Path, sync::Arc, time::Duration};
 
 const BODIES: usize = 511;

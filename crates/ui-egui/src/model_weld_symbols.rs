@@ -17,10 +17,10 @@ use std::sync::Arc;
 
 use cad_values::Vec3;
 use egui::{FontId, Stroke, vec2};
-use solidcraft_engine::doc::weld::WeldRecord;
-use solidcraft_engine::doc::weld_symbol_place::{Resolved, weld_tie};
-use solidcraft_feature_weld::symbol_drawing as weld;
-use solidcraft_theme::Tokens;
+use mstudio_engine::doc::weld::WeldRecord;
+use mstudio_engine::doc::weld_symbol_place::{Resolved, weld_tie};
+use mstudio_feature_weld::symbol_drawing as weld;
+use mstudio_theme::Tokens;
 
 use crate::SolveApp;
 use crate::viewport::Proj;
@@ -81,7 +81,7 @@ pub(crate) fn worked(app: &SolveApp) -> Arc<Vec<Shown>> {
         .filter_map(|record| {
             let symbol = record.symbol.clone().or_else(|| record.settings.symbol().ok())?;
             // The parts its picks name, as they are placed now.
-            let parts: Vec<(&str, &solidcraft_engine::kernel::Body)> = record
+            let parts: Vec<(&str, &mstudio_engine::kernel::Body)> = record
                 .settings
                 .picks
                 .values()
@@ -147,7 +147,7 @@ pub(crate) fn draw(app: &SolveApp, painter: &egui::Painter, proj: &Proj) {
 
 /// A dimension's text as the weld panel writes it: trailing zeros left out.
 fn format_number(value: f64) -> weld::Result<(String, f64)> {
-    use solidcraft_engine::doc::display_units::{NumberFormat, format_number};
+    use mstudio_engine::doc::display_units::{NumberFormat, format_number};
     let shown =
         format_number(value, 6, &NumberFormat { trailing_zeros: false, ..Default::default() }).map_err(|_| weld::Invalid("invalid dimension"))?;
     Ok((shown.text, shown.value))

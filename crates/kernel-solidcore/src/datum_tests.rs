@@ -3,8 +3,8 @@
 #![allow(clippy::unwrap_used, clippy::panic)]
 use solidcore_record::brep::Curve;
 use solidcore_record::{Plane, Vec3};
-use solidcraft_geom::UnitVec3;
-use solidcraft_geom::prelude::*;
+use mstudio_geom::UnitVec3;
+use mstudio_geom::prelude::*;
 
 use crate::datum::{
     DatumRefusal, arc_curve, centroid, curve_circle, edge_circle, edge_line, line_meets_plane, line_through_points, lines_closest,

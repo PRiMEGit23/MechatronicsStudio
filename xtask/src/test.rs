@@ -23,7 +23,7 @@ struct TestBin {
 
 /// The kernel's boolean property tests draw new random inputs every run, so CI runs them only in
 /// its nightly property-tests job, and so does this unless `SOLIDCRAFT_PROPERTY_TESTS` is set.
-const PROPERTY_TESTS: &str = "solidcraft-kernel-solidcore::boolean_props";
+const PROPERTY_TESTS: &str = "mstudio-kernel-solidcore::boolean_props";
 
 /// The tests CI's gate (`cargo xtask known-failing`) lets fail: those known to fail today and
 /// the flaky ones in quarantine, by nextest's `<binary id>::<test name>`.
@@ -113,8 +113,8 @@ pub fn run(cargo_args: &[&str], test_args: &[&str], side: Vec<(String, Command)>
 /// they run with every test thread at once, beside the other binaries on the GPU (#9040). Each
 /// entry is the binary's id, the libtest filter, and whether the filter names one test exactly.
 const GPU_PATH: [(&str, &str, bool); 2] = [
-    ("solidcraft-gpu", "path::", false),
-    ("solidcraft-ui-egui", "render_workspace::tests::progressive_image_controls_route_to_the_registered_host", true),
+    ("mstudio-gpu", "path::", false),
+    ("mstudio-ui-egui", "render_workspace::tests::progressive_image_controls_route_to_the_registered_host", true),
 ];
 
 /// The test arguments a caller may pass and still have the `gpu-path` tests run apart: flags that
@@ -534,19 +534,19 @@ mod tests {
 
     #[test]
     fn gpu_path_tests_run_one_at_a_time_apart_from_the_rest_of_their_binary() {
-        let (rest, alone) = gpu_path_split("solidcraft-gpu", &[], false).unwrap();
+        let (rest, alone) = gpu_path_split("mstudio-gpu", &[], false).unwrap();
         assert_eq!(rest, ["--skip", "path::"]);
         assert_eq!(alone, ["path::", "--test-threads", "1"]);
-        let (rest, alone) = gpu_path_split("solidcraft-ui-egui", &["--nocapture"], false).unwrap();
+        let (rest, alone) = gpu_path_split("mstudio-ui-egui", &["--nocapture"], false).unwrap();
         let test = "render_workspace::tests::progressive_image_controls_route_to_the_registered_host";
         assert_eq!(rest, ["--exact", "--skip", test]);
         assert_eq!(alone, ["--exact", test, "--test-threads", "1"]);
-        assert_eq!(gpu_path_split("solidcraft-engine", &[], false), None);
-        assert_eq!(gpu_path_split("solidcraft-gpu::depth", &[], false), None, "only the library holds the path tests");
+        assert_eq!(gpu_path_split("mstudio-engine", &[], false), None);
+        assert_eq!(gpu_path_split("mstudio-gpu::depth", &[], false), None, "only the library holds the path tests");
         for caller in [&["path::tracer"][..], &["--exact", "x"], &["--test-threads", "4"], &["--skip", "slow"]] {
-            assert_eq!(gpu_path_split("solidcraft-gpu", caller, false), None, "{caller:?} chose tests or threads");
+            assert_eq!(gpu_path_split("mstudio-gpu", caller, false), None, "{caller:?} chose tests or threads");
         }
-        assert_eq!(gpu_path_split("solidcraft-gpu", &[], true), None, "RUST_TEST_THREADS chose the threads");
+        assert_eq!(gpu_path_split("mstudio-gpu", &[], true), None, "RUST_TEST_THREADS chose the threads");
     }
 
     #[test]
@@ -573,11 +573,11 @@ mod tests {
 
     #[test]
     fn binary_ids_match_nextest() {
-        assert_eq!(binary_id("solidcraft-kernel", "lib", "solidcraft_kernel"), "solidcraft-kernel");
-        assert_eq!(binary_id("solidcraft-cli", "test", "naming_corpus"), "solidcraft-cli::naming_corpus");
-        assert_eq!(binary_id("solidcraft", "bin", "solidcraft"), "solidcraft::bin/solidcraft");
-        assert_eq!(package_name("path+file:///w/crates/engine#solidcraft-engine@0.45.0"), "solidcraft-engine");
-        assert_eq!(package_name("path+file:///w/apps/solidcraft-cli#0.45.0"), "solidcraft-cli");
+        assert_eq!(binary_id("mstudio-kernel", "lib", "mstudio_kernel"), "mstudio-kernel");
+        assert_eq!(binary_id("mstudio-cli", "test", "naming_corpus"), "mstudio-cli::naming_corpus");
+        assert_eq!(binary_id("solidcraft", "bin", "solidcraft"), "mstudio::bin/solidcraft");
+        assert_eq!(package_name("path+file:///w/crates/engine#mstudio-engine@0.45.0"), "mstudio-engine");
+        assert_eq!(package_name("path+file:///w/apps/mstudio-cli#0.45.0"), "mstudio-cli");
     }
 
     /// libtest's pretty output for `results`, (name, passed), with each failure's captured

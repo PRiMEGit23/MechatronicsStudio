@@ -7,15 +7,15 @@
 //! centre like a view's, with no leader to what it points at.
 
 use cad_values::{Loop2, Region2, Vec2};
-use solidcraft_geom::cell::HAlign;
-use solidcraft_sketch::{PaperFonts, TextAlign, TextStyle};
+use mstudio_geom::cell::HAlign;
+use mstudio_sketch::{PaperFonts, TextAlign, TextStyle};
 
 use crate::drawing_dimension_paper::{OnPaper, TEXT_MM, Text, placed as set_runs};
-use solidcraft_doc::drawing::symbol::{Piece, PlacedSymbol, Symbol};
-use solidcraft_geom::Similarity2;
-use solidcraft_geom::paper::line::LineGroup;
-use solidcraft_geom::paper::{Dashes, Group, Item, ObjectKind};
-use solidcraft_geom::prelude::*;
+use mstudio_doc::drawing::symbol::{Piece, PlacedSymbol, Symbol};
+use mstudio_geom::Similarity2;
+use mstudio_geom::paper::line::LineGroup;
+use mstudio_geom::paper::{Dashes, Group, Item, ObjectKind};
+use mstudio_geom::prelude::*;
 
 /// What `placed` of `symbol` draws, its insertion point at `at` plus `origin` (the centre of the
 /// view it is anchored to, or zero on a sheet), in `line_group`'s lines. Why not, when its scale,

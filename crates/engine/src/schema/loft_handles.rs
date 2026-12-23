@@ -145,26 +145,26 @@ pub struct LoftHandles {
     pub problems: Vec<String>,
 }
 
-impl From<solidcraft_doc::LoftHandlePoint> for LoftHandlePoint {
-    fn from(p: solidcraft_doc::LoftHandlePoint) -> Self {
-        let solidcraft_doc::LoftHandlePoint { at, curve, fraction, before } = p;
+impl From<mstudio_doc::LoftHandlePoint> for LoftHandlePoint {
+    fn from(p: mstudio_doc::LoftHandlePoint) -> Self {
+        let mstudio_doc::LoftHandlePoint { at, curve, fraction, before } = p;
         let before = before.map(|b| {
-            let solidcraft_doc::LoftHandleLabel { curve, fraction } = b;
+            let mstudio_doc::LoftHandleLabel { curve, fraction } = b;
             LoftHandleLabel { curve, fraction }
         });
         LoftHandlePoint { at, curve, fraction, before }
     }
 }
 
-impl From<solidcraft_doc::LoftHandles> for LoftHandles {
-    fn from(h: solidcraft_doc::LoftHandles) -> Self {
-        let solidcraft_doc::LoftHandles { sections, connectors, ends, proposed, problems } = h;
-        let connector = |c: solidcraft_doc::LoftHandleConnector| LoftHandleConnector {
+impl From<mstudio_doc::LoftHandles> for LoftHandles {
+    fn from(h: mstudio_doc::LoftHandles) -> Self {
+        let mstudio_doc::LoftHandles { sections, connectors, ends, proposed, problems } = h;
+        let connector = |c: mstudio_doc::LoftHandleConnector| LoftHandleConnector {
             stored: c.stored,
             points: c.points.into_iter().map(Into::into).collect(),
             places: c.places,
         };
-        let section = |s: solidcraft_doc::LoftHandleSection| LoftHandleSection {
+        let section = |s: mstudio_doc::LoftHandleSection| LoftHandleSection {
             outline: s.outline.into_iter().map(Into::into).collect(),
             lengths: s.lengths,
             closed: s.closed,
@@ -175,7 +175,7 @@ impl From<solidcraft_doc::LoftHandles> for LoftHandles {
             ends: ends
                 .into_iter()
                 .map(|e| {
-                    let solidcraft_doc::LoftHandleEnd {
+                    let mstudio_doc::LoftHandleEnd {
                         foot,
                         leaving,
                         speed,

@@ -303,7 +303,7 @@ fn unhex(text: &str) -> Option<Vec<u8>> {
 pub(crate) fn colours_to_srgb(ir: &mut CadIr) {
     use cadmpeg_ir::topology::Color;
     let srgb = |c: Color| {
-        let f = |v: f32| solidcraft_color::srgb::encode(f64::from(v).clamp(0.0, 1.0)).clamp(0.0, 1.0) as f32;
+        let f = |v: f32| mstudio_color::srgb::encode(f64::from(v).clamp(0.0, 1.0)).clamp(0.0, 1.0) as f32;
         Color::new(f(c.r()), f(c.g()), f(c.b()), c.a()).unwrap_or(c)
     };
     for b in &mut ir.model.bodies {

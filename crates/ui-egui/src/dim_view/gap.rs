@@ -21,7 +21,7 @@ impl Curves {
     /// `line` split into the runs that keep clear of every curve.
     pub(crate) fn clear_runs(&self, line: &[Pos2]) -> Vec<Vec<Pos2>> {
         let line: Vec<[f64; 2]> = line.iter().copied().map(to_point).collect();
-        solidcraft_engine::geom::dimension_gap::clear_runs(&self.0, &line, GAP)
+        mstudio_engine::geom::dimension_gap::clear_runs(&self.0, &line, GAP)
             .into_iter()
             .map(|run| run.into_iter().map(|p| Pos2::new(p[0] as f32, p[1] as f32)).collect())
             .collect()

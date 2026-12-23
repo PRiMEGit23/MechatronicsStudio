@@ -47,7 +47,7 @@ const MAX_UNZIPPED: u64 = 1 << 30;
 
 /// The host's HTTPS download to a file: calls `progress(done, total)` as it goes and stops when
 /// that returns false.
-pub use solidcraft_engine::plugin::github::HttpDownload;
+pub use mstudio_engine::plugin::github::HttpDownload;
 
 /// How an installation is updated in place.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -181,7 +181,7 @@ impl Progress {
         let selected = self.selected.lock().unwrap_or_else(|e| e.into_inner());
         match selected.as_ref() {
             None => tr!("update.refresh_checking").to_string(),
-            Some((release, fallback)) => solidcraft_ui_text::format(
+            Some((release, fallback)) => mstudio_ui_text::format(
                 if *fallback { "update.refresh_fallback" } else { "update.refresh_selected" },
                 &[("version", release.version())],
             ),
@@ -353,7 +353,7 @@ pub fn apply(method: &Method, package: &Path) -> Result<Outcome, String> {
         Method::PortableZip(exe) => {
             let dir = exe.parent().ok_or_else(|| format!("{} has no folder", exe.display()))?;
             let name = exe.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| "solidcraft.exe".into());
-            let files = [name.as_str(), "solidcraft-cli.exe"];
+            let files = [name.as_str(), "mstudio-cli.exe"];
             let mut extracted = Vec::new();
             for file in files {
                 let to = dir.join(format!("{file}.update"));
@@ -464,7 +464,7 @@ fn make_executable(_: &Path) -> Result<(), String> {
 
 /// At start: delete the executable a previous update moved aside (`solidcraft.exe.old`).
 pub fn clean_up_after_update(exe: Option<&Path>) {
-    for file in [exe.map(Path::to_path_buf), exe.and_then(|e| e.parent()).map(|d| d.join("solidcraft-cli.exe"))].into_iter().flatten() {
+    for file in [exe.map(Path::to_path_buf), exe.and_then(|e| e.parent()).map(|d| d.join("mstudio-cli.exe"))].into_iter().flatten() {
         if let Ok(old) = sibling(&file, ".old")
             && old.exists()
         {

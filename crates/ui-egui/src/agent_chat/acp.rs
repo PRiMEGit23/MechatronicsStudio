@@ -297,7 +297,7 @@ fn absolute_path(path: std::path::PathBuf) -> Option<std::path::PathBuf> {
 
 impl McpBridge {
     pub fn to_json(&self) -> Value {
-        let control_dir = solidcraft_engine::control_auth::APP
+        let control_dir = mstudio_engine::control_auth::APP
             .token_path(self.port)
             .and_then(|path| path.parent().map(std::path::Path::to_path_buf))
             .and_then(absolute_path);
@@ -1082,8 +1082,8 @@ mod tests {
             "",
             "solidcraft",
             "SolidCraft",
-            "run solidcraft-cli; ls",
-            "solidcraft-cli --version",
+            "run mstudio-cli; ls",
+            "mstudio-cli --version",
             "Edit ~/.local/share/solidcraft/agent-chat/work/notes.txt",
             // A user's own MCP server (docs/mcp.md), which SolidCraft's gate doesn't see.
             "mcp__solidcraft__batch",
@@ -1114,7 +1114,7 @@ mod tests {
 
     #[test]
     fn the_session_gets_the_bridged_mcp_server_without_a_token_or_any_path() {
-        let b = McpBridge { cli: "/opt/solidcraft/solidcraft-cli".into(), cli_args: Vec::new(), port: 41234, allow_paths: Vec::new() };
+        let b = McpBridge { cli: "/opt/solidcraft/mstudio-cli".into(), cli_args: Vec::new(), port: 41234, allow_paths: Vec::new() };
         let p = session_new_params(std::path::Path::new("/home/u/designs"), Some(&b), &json!({}), SYSTEM_NOTE, true);
         let s = &p["mcpServers"][0];
         assert_eq!(s["name"], BRIDGE_NAME);
@@ -1136,7 +1136,7 @@ mod tests {
     #[test]
     fn the_bridged_mcp_server_forwards_configured_allow_paths() {
         let b = McpBridge {
-            cli: "/opt/solidcraft/solidcraft-cli".into(),
+            cli: "/opt/solidcraft/mstudio-cli".into(),
             cli_args: Vec::new(),
             port: 41234,
             allow_paths: vec![" /work/cad ".into(), "".into(), "/work/shared".into()],
@@ -1155,7 +1155,7 @@ mod tests {
     /// recognised (#16458).
     #[test]
     fn claude_code_gets_only_the_chats_server_and_named_tools() {
-        let b = McpBridge { cli: "/opt/solidcraft/solidcraft-cli".into(), cli_args: Vec::new(), port: 41234, allow_paths: Vec::new() };
+        let b = McpBridge { cli: "/opt/solidcraft/mstudio-cli".into(), cli_args: Vec::new(), port: 41234, allow_paths: Vec::new() };
         for (bridge, claude) in [(Some(&b), true), (None, true), (None, false)] {
             let p = session_new_params(std::path::Path::new("/tmp"), bridge, &json!({}), SYSTEM_NOTE, claude);
             let options = &p["_meta"]["claudeCode"]["options"];
@@ -1230,7 +1230,7 @@ mod tests {
 
         let wsl = |p: &str| wsl_path(std::path::Path::new(p)).to_string_lossy().into_owned();
         assert_eq!(wsl(r"C:\Users\u\AppData\Local\SolidCraft\agent-chat\work"), "/mnt/c/Users/u/AppData/Local/SolidCraft/agent-chat/work");
-        assert_eq!(wsl(r"\\?\D:\Program Files\SolidCraft\solidcraft-cli.exe"), "/mnt/d/Program Files/SolidCraft/solidcraft-cli.exe");
+        assert_eq!(wsl(r"\\?\D:\Program Files\SolidCraft\mstudio-cli.exe"), "/mnt/d/Program Files/SolidCraft/mstudio-cli.exe");
         assert_eq!(wsl("E:/designs"), "/mnt/e/designs");
         assert_eq!(wsl("C:"), "/mnt/c/");
         assert_eq!(wsl("/home/u/designs"), "/home/u/designs");

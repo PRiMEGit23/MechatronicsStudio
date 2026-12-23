@@ -58,12 +58,12 @@ use std::sync::Arc;
 use cad_values::Vec2;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use solidcraft_geom::Aabb2;
-use solidcraft_geom::cell::Projection;
-use solidcraft_geom::drawing_sheet::{self, DrawingBorderProfile};
-use solidcraft_geom::paper::line::LineGroup;
-use solidcraft_geom::revision::RevisionRecord;
-use solidcraft_geom::title_block::{TitleBlock, TitleBlockLayout};
+use mstudio_geom::Aabb2;
+use mstudio_geom::cell::Projection;
+use mstudio_geom::drawing_sheet::{self, DrawingBorderProfile};
+use mstudio_geom::paper::line::LineGroup;
+use mstudio_geom::revision::RevisionRecord;
+use mstudio_geom::title_block::{TitleBlock, TitleBlockLayout};
 
 use crate::format::{CheckNumbers as _, DRAWING};
 use crate::ids::{self, IdSource};
@@ -235,7 +235,7 @@ pub struct Drawing {
     pub placed_symbols: ById<PlacedSymbol>,
     /// ISO or ASME for its GD&T, once chosen ([`Drawing::gdt_standard_in_use`]).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub gdt_standard: Option<solidcraft_geom::gdt::Standard>,
+    pub gdt_standard: Option<mstudio_geom::gdt::Standard>,
     /// Its feature control frames, by id ([`gdt`]).
     #[serde(default, skip_serializing_if = "ById::is_empty")]
     pub feature_frames: ById<gdt::FeatureFrame>,
@@ -963,7 +963,7 @@ impl Drawing {
         require(is_language_tag(&self.language), || {
             format!("the language is not a BCP 47 tag of 2 to {MAX_LANGUAGE_CHARS} characters (such as `en` or `en-GB`)")
         })?;
-        solidcraft_sketch::check_family(&self.font).map_err(|e| DocError::Invalid(format!("the drawing's font: {e}")))?;
+        mstudio_sketch::check_family(&self.font).map_err(|e| DocError::Invalid(format!("the drawing's font: {e}")))?;
         if let Units::Fixed { unit } = &self.units {
             require(is_length_unit(unit), || "the drawing's unit is not a length unit (such as `mm` or `in`)".into())?;
         }
@@ -1033,7 +1033,7 @@ impl Drawing {
             require(fields::overridable(sheet.title_block.as_ref(), name), named)?;
         }
         let texts = sheet.title_block_overrides.values().map(String::as_str);
-        solidcraft_geom::cell::check_text(texts).map_err(|e| DocError::Invalid(e.to_string()))?;
+        mstudio_geom::cell::check_text(texts).map_err(|e| DocError::Invalid(e.to_string()))?;
         require((MIN_DPI..=MAX_DPI).contains(&sheet.dpi), || format!("its pictures are {MIN_DPI} to {MAX_DPI} dpi"))?;
         match sheet.documents {
             Some(SheetComponent { source, .. }) => {
@@ -1305,7 +1305,7 @@ struct DrawingWire<'a> {
     #[serde(default)]
     placed_symbols: ById<PlacedSymbol>,
     #[serde(default)]
-    gdt_standard: Option<solidcraft_geom::gdt::Standard>,
+    gdt_standard: Option<mstudio_geom::gdt::Standard>,
     #[serde(default)]
     feature_frames: ById<gdt::FeatureFrame>,
     #[serde(default)]

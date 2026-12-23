@@ -36,7 +36,7 @@ pub struct Gate {
 pub const PATH_GATES: &[Gate] = &[
     Gate {
         check: "i18n --check",
-        globs: &["assets/locales/**", "crates/ui-egui/**", "crates/engine/src/cmd/**", "apps/solidcraft-cli/**", "xtask/src/i18n.rs"],
+        globs: &["assets/locales/**", "crates/ui-egui/**", "crates/engine/src/cmd/**", "apps/mstudio-cli/**", "xtask/src/i18n.rs"],
         what: "locale files or UI strings",
     },
     Gate {
@@ -145,7 +145,7 @@ fn plan(paths: Option<&[String]>, all: bool) -> Vec<(&'static Gate, bool, String
 /// A built solidcraft-cli in the target directory: `profile`'s, when there is one.
 fn built_cli(profile: &str) -> Option<PathBuf> {
     let target = std::env::var_os("CARGO_TARGET_DIR").map(PathBuf::from).unwrap_or_else(|| crate::root().join("target"));
-    let p = target.join(profile).join(format!("solidcraft-cli{}", std::env::consts::EXE_SUFFIX));
+    let p = target.join(profile).join(format!("mstudio-cli{}", std::env::consts::EXE_SUFFIX));
     p.is_file().then_some(p)
 }
 

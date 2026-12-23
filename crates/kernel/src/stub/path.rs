@@ -1,7 +1,7 @@
 //! The stub build's sweep path searches, as the solidcore build's `solidcraft_kernel::path_nearest`
 //! and `path_plane_normal`: both read the path as a kernel's sweep does, so neither is answered.
 
-use solidcraft_kernel_api::Vec3;
+use mstudio_kernel_api::Vec3;
 
 use super::unanswered;
 use crate::PathSeg;

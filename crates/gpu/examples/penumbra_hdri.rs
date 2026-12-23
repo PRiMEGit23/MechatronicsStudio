@@ -1,13 +1,13 @@
 //! Native HDRI exposure/rotation probe using an existing SolidCraft HDR source.
-use solidcraft_geom::{Aabb3, Mesh, MeshGeom};
-use solidcraft_gpu::wavefront;
-use solidcraft_kernel_api::Vec3;
-use solidcraft_render::{
+use mstudio_geom::{Aabb3, Mesh, MeshGeom};
+use mstudio_gpu::wavefront;
+use mstudio_kernel_api::Vec3;
+use mstudio_render::{
     ProductMesh, ProductScene,
     job::{ImageRequest, JobId, JobOptions, Phase},
     lighting::environment::{EnvironmentSource, SkyGradient},
 };
-use solidcraft_viewport::{Camera, surface::OpaqueSurface};
+use mstudio_viewport::{Camera, surface::OpaqueSurface};
 use std::{error::Error, fs, path::Path, sync::Arc, time::Duration};
 
 fn ball(name: &str, x: f64, metal: bool) -> Result<ProductMesh, Box<dyn Error>> {

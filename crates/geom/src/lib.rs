@@ -53,13 +53,13 @@ pub mod table;
 /// through geom. Each module goes as its maths moves out of solidcore into that crate
 /// (docs/design/kernel-layer.md §12).
 pub mod form_services {
-    pub use solidcraft_kernel_services::{form_cage, form_curves, form_match, form_pipe, form_subdivision};
+    pub use mstudio_kernel_services::{form_cage, form_curves, form_match, form_pipe, form_subdivision};
 }
 /// The plan evaluator and the display plan, solidcore-tess's (RFC 0003, items 1.1 and 1.8;
 /// `solidcore_tess::eval`), under their old path: the kernel services' plan glue
 /// (`solidcraft_kernel_services::plan_glue`, docs/design/kernel-layer.md §12 step 6).
 pub mod tess {
-    pub use solidcraft_kernel_services::plan_glue::*;
+    pub use mstudio_kernel_services::plan_glue::*;
 
     /// The plan representation of a fitted, nonperiodic spline patch.
     pub fn nurbs_surface(surface: &crate::bspline::NurbsSurface) -> EvalSurface {
@@ -98,26 +98,26 @@ pub use mesh::MeshMeasure;
 pub use mesh::TANGENT_CHAIN;
 pub use mesh::find_close_pair;
 pub use mesh::weld_distance;
-pub use solidcraft_math::Aabb2;
-pub use solidcraft_math::ArcMap;
-pub use solidcraft_math::Chain;
-pub use solidcraft_math::Closed;
-pub use solidcraft_math::Ends;
-pub use solidcraft_math::Loop2Geom;
-pub use solidcraft_math::MAX_DERIVATIVE_ORDER;
-pub use solidcraft_math::Open;
-pub use solidcraft_math::Path;
-pub use solidcraft_math::Planar;
-pub use solidcraft_math::PlaneGeom;
-pub use solidcraft_math::Region2Geom;
-pub use solidcraft_math::Ring;
-pub use solidcraft_math::Seg2Geom;
-pub use solidcraft_math::Similarity2;
-pub use solidcraft_math::UnitVec3;
-pub use solidcraft_math::Vec2Geom;
-pub use solidcraft_math::Vec3Geom;
-pub use solidcraft_math::bezier;
-pub use solidcraft_math::regions_apart;
+pub use mstudio_math::Aabb2;
+pub use mstudio_math::ArcMap;
+pub use mstudio_math::Chain;
+pub use mstudio_math::Closed;
+pub use mstudio_math::Ends;
+pub use mstudio_math::Loop2Geom;
+pub use mstudio_math::MAX_DERIVATIVE_ORDER;
+pub use mstudio_math::Open;
+pub use mstudio_math::Path;
+pub use mstudio_math::Planar;
+pub use mstudio_math::PlaneGeom;
+pub use mstudio_math::Region2Geom;
+pub use mstudio_math::Ring;
+pub use mstudio_math::Seg2Geom;
+pub use mstudio_math::Similarity2;
+pub use mstudio_math::UnitVec3;
+pub use mstudio_math::Vec2Geom;
+pub use mstudio_math::Vec3Geom;
+pub use mstudio_math::bezier;
+pub use mstudio_math::regions_apart;
 
 /// The geometry traits of the record's plain data ([`cad_values::Vec3`],
 /// [`cad_values::Plane`], the profile types), in scope with `use solidcraft_geom::prelude::*`.
@@ -135,7 +135,7 @@ pub mod prelude {
 }
 
 /// Geometric tolerance for coincidence tests (mm).
-pub use solidcraft_math::EPS;
+pub use mstudio_math::EPS;
 /// Linear tolerance used for "same point" decisions in modelling (mm).
 pub const LINEAR_TOL: f64 = 1e-6;
 

@@ -8,9 +8,9 @@
 //!
 //! `WGPU_BACKEND` and `WGPU_DX12_COMPILER` are wgpu's own and are read where wgpu reads them.
 
-use solidcraft_viewport_gpu::capture::Headless;
-use solidcraft_viewport_gpu::select::Policy;
-use solidcraft_viewport_gpu::{GpuError, TessGpu};
+use mstudio_viewport_gpu::capture::Headless;
+use mstudio_viewport_gpu::select::Policy;
+use mstudio_viewport_gpu::{GpuError, TessGpu};
 
 /// The variable naming the adapter policy.
 pub const POLICY: &str = "SOLIDCRAFT_GPU";
@@ -18,7 +18,7 @@ pub const POLICY: &str = "SOLIDCRAFT_GPU";
 pub const CPU_TESS: &str = "SOLIDCRAFT_CPU_TESS";
 
 /// What to tell someone whose machine has no adapter under the policy.
-const NO_ADAPTER_HINT: &str = "set SOLIDCRAFT_GPU to choose another policy; `solidcraft-cli gpu` lists the adapters this machine offers";
+const NO_ADAPTER_HINT: &str = "set SOLIDCRAFT_GPU to choose another policy; `mstudio-cli gpu` lists the adapters this machine offers";
 
 /// The policy `value` (the variable's value, `None` when unset) names: [`Policy::Auto`] when unset,
 /// an error naming the variable when it names none.
@@ -55,13 +55,13 @@ pub fn explain(e: &GpuError) -> String {
 
 /// What draws this process's headless pictures under `SOLIDCRAFT_GPU` ([`solidcraft_viewport_gpu::capture::headless`]).
 pub fn headless() -> Result<Headless, String> {
-    solidcraft_viewport_gpu::capture::headless(policy()?).map_err(explain)
+    mstudio_viewport_gpu::capture::headless(policy()?).map_err(explain)
 }
 
 /// A picture of `scene` drawn as [`headless`] draws it ([`Headless::rgba`]).
 pub fn headless_rgba(
-    scene: &solidcraft_viewport::Scene,
-    cam: &solidcraft_viewport::Camera,
+    scene: &mstudio_viewport::Scene,
+    cam: &mstudio_viewport::Camera,
     width: u32,
     height: u32,
 ) -> Result<(Vec<u8>, &'static str), String> {
@@ -70,10 +70,10 @@ pub fn headless_rgba(
 
 /// Start a multi-frame GPU capture sequence under `SOLIDCRAFT_GPU`, or `Ok(None)` for CPU.
 pub fn headless_sequence(
-    scene: &solidcraft_viewport::Scene,
+    scene: &mstudio_viewport::Scene,
     width: u32,
     height: u32,
-) -> Result<Option<solidcraft_viewport_gpu::capture::CaptureSequence>, String> {
+) -> Result<Option<mstudio_viewport_gpu::capture::CaptureSequence>, String> {
     headless()?.begin_sequence(scene, width, height)
 }
 
@@ -110,7 +110,7 @@ mod tests {
     fn a_missing_adapter_is_explained_with_the_apps_variable() {
         let e = explain(&GpuError::NoAdapter("hardware"));
         assert!(
-            e.starts_with(&GpuError::NoAdapter("hardware").to_string()) && e.contains("SOLIDCRAFT_GPU") && e.contains("solidcraft-cli gpu"),
+            e.starts_with(&GpuError::NoAdapter("hardware").to_string()) && e.contains("SOLIDCRAFT_GPU") && e.contains("mstudio-cli gpu"),
             "{e}"
         );
         assert_eq!(explain(&GpuError::DeviceLost), GpuError::DeviceLost.to_string());
@@ -137,11 +137,11 @@ mod tests {
                 for (n, line) in std::fs::read_to_string(&path).unwrap().lines().enumerate() {
                     let lower = line
                         .to_ascii_lowercase()
-                        .replace("solidcraft_color", "")
-                        .replace("solidcraft-color", "")
-                        .replace("solidcraft_viewport", "")
-                        .replace("solidcraft-viewport", "");
-                    assert!(!lower.contains("solidcraft"), "{}:{}: {line}", path.display(), n + 1);
+                        .replace("mstudio_color", "")
+                        .replace("mstudio-color", "")
+                        .replace("mstudio_viewport", "")
+                        .replace("mstudio-viewport", "");
+                    assert!(!lower.contains("mstudio"), "{}:{}: {line}", path.display(), n + 1);
                 }
             }
         }

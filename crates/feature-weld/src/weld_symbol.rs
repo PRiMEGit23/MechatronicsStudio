@@ -11,7 +11,7 @@
 use std::f64::consts::FRAC_PI_3;
 
 use cad_values::{Seg2, Vec2};
-use solidcraft_math::prelude::*;
+use mstudio_math::prelude::*;
 
 /// Why a weld symbol construction refuses its input: the construction and the reason.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, thiserror::Error)]

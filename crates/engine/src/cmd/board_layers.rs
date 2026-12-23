@@ -7,8 +7,8 @@
 //! The image is display only; nothing is decided from it.
 
 use serde_json::{Value, json};
-use solidcraft_io::{Geom2, MAX_DRAWING_BYTES};
-use solidcraft_kernel::api::record::Vec2;
+use mstudio_io::{Geom2, MAX_DRAWING_BYTES};
+use mstudio_kernel::api::record::Vec2;
 use tiny_skia::{FillRule, Mask, Path, PathBuilder, Transform};
 
 use super::board_import::{CMD, fetch, run};
@@ -106,14 +106,14 @@ pub(super) enum Source<'a> {
 }
 
 /// Read the layers' files; their warnings go to `warnings`, named by file.
-pub(super) fn read(given: &[(Role, Source)], set: Option<&solidcraft_io::GerberSet>, warnings: &mut Vec<String>) -> Result<Vec<Layer>> {
+pub(super) fn read(given: &[(Role, Source)], set: Option<&mstudio_io::GerberSet>, warnings: &mut Vec<String>) -> Result<Vec<Layer>> {
     let mut out = Vec::with_capacity(given.len());
     for (role, src) in given {
         let (label, text) = match src {
             Source::Path(path) => fetch(set, path)?,
             Source::Text(t) => (format!("{} text", role.name.to_lowercase()), (*t).to_string()),
         };
-        let layer = solidcraft_io::read_gerber_layer(&text).map_err(|e| EngineError::Other(format!("{label}: {e}")))?;
+        let layer = mstudio_io::read_gerber_layer(&text).map_err(|e| EngineError::Other(format!("{label}: {e}")))?;
         warnings.extend(layer.warnings.iter().map(|w| format!("{label}: {w}")));
         out.push(Layer { role: *role, file: label, loops: layer.loops });
     }

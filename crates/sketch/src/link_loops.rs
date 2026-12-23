@@ -3,8 +3,8 @@
 use super::{LCurve, curve_points};
 use crate::{Shape, intersections};
 use cad_values::Vec2;
-use solidcraft_geom::Aabb2;
-use solidcraft_geom::prelude::*;
+use mstudio_geom::Aabb2;
+use mstudio_geom::prelude::*;
 use std::f64::consts::TAU;
 
 #[cfg(test)]

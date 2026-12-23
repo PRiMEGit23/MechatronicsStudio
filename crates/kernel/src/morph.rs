@@ -8,7 +8,7 @@
 // The stub build answers without reading the arguments.
 #![cfg_attr(not(feature = "solidcore"), allow(unused_variables))]
 
-use solidcraft_kernel_api::OpKind;
+use mstudio_kernel_api::OpKind;
 
 #[cfg(not(feature = "solidcore"))]
 use crate::KernelError;
@@ -24,7 +24,7 @@ use crate::{Result, Which, which};
 pub fn direction_valid(dir: [f64; 3]) -> Result<bool> {
     match which(OpKind::Query) {
         #[cfg(feature = "solidcore")]
-        Which::Solidcore => Ok(solidcraft_kernel_solidcore::services::morph::is_valid_direction(dir)),
+        Which::Solidcore => Ok(mstudio_kernel_solidcore::services::morph::is_valid_direction(dir)),
         #[cfg(not(feature = "solidcore"))]
         Which::Stub => Err(KernelError::Failed(format!("checking a morph direction: {NO_KERNEL}"))),
     }

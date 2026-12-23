@@ -6,7 +6,7 @@
 //! when the distance between the two segments is at most that radius.
 
 use cad_values::Vec2;
-use solidcraft_math::prelude::*;
+use mstudio_math::prelude::*;
 
 /// The direction from `from` to `to`, in radians anticlockwise from +X, in `-π..=π`; `0` when
 /// the points coincide or a coordinate is not finite.

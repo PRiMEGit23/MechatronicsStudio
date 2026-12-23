@@ -9,8 +9,8 @@
 
 use std::f64::consts::{FRAC_PI_2, PI};
 
-use solidcraft_kernel::api::record::Vec3;
-use solidcraft_kernel::{BoolOp, SmlibCheck, box_solid, validity};
+use mstudio_kernel::api::record::Vec3;
+use mstudio_kernel::{BoolOp, SmlibCheck, box_solid, validity};
 
 use super::*;
 use crate::weld_spot::SpotRefusal;
@@ -334,7 +334,7 @@ fn a_path_passing_a_face_edge_is_refused_with_the_width_that_fits() {
     let lower = sheet(0.0, 1.5);
     let plate = sheet(1.5, 1.0);
     let notch = block([-2.0, 1.5, 1.0], [4.0, 30.0, 2.0]);
-    let upper = solidcraft_kernel::boolean(&plate, &notch, BoolOp::Cut).unwrap().unwrap();
+    let upper = mstudio_kernel::boolean(&plate, &notch, BoolOp::Cut).unwrap().unwrap();
     let got = site(&[&lower, &upper], 0, [-15.0, 0.0, 0.0], &[SeamPiece::Line { to: [15.0, 0.0, 0.0] }]);
     let Err(SeamRefusal::PastFaceEdge { piece: 0, sheet: 1, width, fits, .. }) = got else {
         panic!("{got:?}");
@@ -351,7 +351,7 @@ fn an_edge_zone_near_a_face_edge_is_drawn_only_as_far_as_the_room() {
     let lower = sheet(0.0, 1.5);
     let plate = sheet(1.5, 1.0);
     let notch = block([-2.0, 1.5, 1.0], [4.0, 30.0, 2.0]);
-    let upper = solidcraft_kernel::boolean(&plate, &notch, BoolOp::Cut).unwrap().unwrap();
+    let upper = mstudio_kernel::boolean(&plate, &notch, BoolOp::Cut).unwrap().unwrap();
     let start = [-15.0, 0.0, 0.0];
     let s = seam_site(&[&lower, &upper], 0, face_at(&lower, start), start, &[SeamPiece::Line { to: [15.0, 0.0, 0.0] }], 2.9).unwrap();
     assert!((s.room - 1.5).abs() < 1e-6, "room {}", s.room);

@@ -18,7 +18,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::hash::{Hash, Hasher};
 use std::sync::{Arc, Mutex};
 
-use solidcraft_kernel as kernel;
+use mstudio_kernel as kernel;
 
 use super::{
     CachedEval, Change, ComponentDigests, Document, EvalCache, EvalKey, EvalValidationGuard, Feature, FeatureKind, FeatureResult, FrameBodies,
@@ -802,7 +802,7 @@ mod tests {
                     pitch: 1.0,
                     internal: true,
                     axis_point: Vec3::new(55.0, 5.0, 0.0),
-                    axis: solidcraft_geom::UnitVec3::new(Vec3::Z).unwrap(),
+                    axis: mstudio_geom::UnitVec3::new(Vec3::Z).unwrap(),
                     start: 0.0,
                     end: 8.0,
                     series: crate::thread_forms::default_series(),

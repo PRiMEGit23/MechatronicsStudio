@@ -1,14 +1,14 @@
 //! Isolated optical A/B for copy-only M2 repair candidates; never opens or changes a CAD design.
 use serde_json::{Value, json};
-use solidcraft_geom::{Aabb3, Mesh, MeshGeom, Vec3Geom};
-use solidcraft_gpu::wavefront;
-use solidcraft_kernel_api::Vec3;
-use solidcraft_render::{
+use mstudio_geom::{Aabb3, Mesh, MeshGeom, Vec3Geom};
+use mstudio_gpu::wavefront;
+use mstudio_kernel_api::Vec3;
+use mstudio_render::{
     ProductMesh, ProductScene,
     job::{CancelToken, ImageRequest, JobId, JobOptions, Phase},
     transmission::Transmission,
 };
-use solidcraft_viewport::surface::OpaqueSurface;
+use mstudio_viewport::surface::OpaqueSurface;
 use std::{error::Error, fs, path::Path, sync::Arc, time::Duration};
 type R<T> = Result<T, Box<dyn Error>>;
 fn add(m: &mut Mesh, tri: [Vec3; 3]) -> R<()> {

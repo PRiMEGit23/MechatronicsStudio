@@ -166,7 +166,7 @@ pub fn show(app: &mut SolveApp, ui: &mut egui::Ui, rect: Rect) {
             app.start("ui.assistant");
         }
     }
-    let t = solidcraft_theme::Tokens::get();
+    let t = mstudio_theme::Tokens::get();
     let painter = ui.painter_at(rect);
     painter.rect_filled(rect, 0.0, t.app_bar);
     // The rail is part of the app bar: its colours and inks, which read on the bar in both themes.
@@ -214,7 +214,7 @@ fn button(
     on: bool,
     draw: impl Fn(&egui::Painter, Pos2, Stroke),
 ) -> bool {
-    let t = solidcraft_theme::Tokens::get();
+    let t = mstudio_theme::Tokens::get();
     let response = ui.interact(r, ui.scope_id().with(("mech_rail", label)), egui::Sense::click()).on_hover_text(tip);
     let hovered = response.hovered();
     let inner = r.shrink2(vec2(6.0, 3.0));
@@ -238,7 +238,7 @@ fn button(
         pos2(r.center().x, r.bottom() - r.height() * 0.2),
         egui::Align2::CENTER_CENTER,
         label,
-        if on { solidcraft_ui_kit::type_face::semibold(t.font_small) } else { egui::FontId::proportional(t.font_small) },
+        if on { mstudio_ui_kit::type_face::semibold(t.font_small) } else { egui::FontId::proportional(t.font_small) },
         if on || hovered { text } else { dim },
     );
     response.clicked()

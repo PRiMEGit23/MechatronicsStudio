@@ -13,11 +13,11 @@
 //! copy the shrunk case into a `#[test]` below (ignored, with its issue, until the kernel is fixed).
 
 // The adapter's own tests and examples, written against the router's name for it.
-extern crate solidcraft_kernel_solidcore as solidcraft_kernel;
+extern crate mstudio_kernel_solidcore as mstudio_kernel;
 
 use proptest::prelude::*;
 use solidcore_record::Vec3;
-use solidcraft_kernel::{Body, BoolOp, boolean, box_solid, cylinder, measure, sphere, transform};
+use mstudio_kernel::{Body, BoolOp, boolean, box_solid, cylinder, measure, sphere, transform};
 
 /// Relative volume tolerance. The same 0.2 % that `fuzz::boolean_case` uses.
 const REL: f64 = 2e-3;

@@ -8,14 +8,14 @@
 use solidcore::kernel::UpstreamFixes;
 
 /// Every `UpstreamFixes` flag on, as SolidCraft runs.
-pub fn solidcraft_fixes() -> UpstreamFixes {
+pub fn mstudio_fixes() -> UpstreamFixes {
     UpstreamFixes::all()
 }
 
 /// The names of the flags [`solidcraft_fixes`] turns on, sorted by name (as
 /// `UpstreamFixes::NAMES`).
-pub fn solidcraft_fix_names() -> Vec<&'static str> {
-    solidcraft_fixes()
+pub fn mstudio_fix_names() -> Vec<&'static str> {
+    mstudio_fixes()
         .flags()
         .filter(|&(_, on)| on)
         .map(|(name, _)| name)

@@ -37,12 +37,12 @@ pub fn run(root: &Path, build: bool) -> Result<(), String> {
     let book = root.join("docs/book");
     std::fs::copy(root.join("assets/branding/web/source/og.png"), book.join("src/og.png")).map_err(|e| format!("book preview card: {e}"))?;
     let mut c = cargo();
-    c.args(["build", "-q", "--release", "-p", "solidcraft-cli"]);
-    crate::run(c, "cargo build -p solidcraft-cli")?;
+    c.args(["build", "-q", "--release", "-p", "mstudio-cli"]);
+    crate::run(c, "cargo build -p mstudio-cli")?;
 
-    let out = cli().arg("commands").output().map_err(|e| format!("solidcraft-cli: {e}"))?;
+    let out = cli().arg("commands").output().map_err(|e| format!("mstudio-cli: {e}"))?;
     if !out.status.success() {
-        return Err(format!("solidcraft-cli commands failed:\n{}", String::from_utf8_lossy(&out.stderr)));
+        return Err(format!("mstudio-cli commands failed:\n{}", String::from_utf8_lossy(&out.stderr)));
     }
     let cmds: Value = serde_json::from_slice(&out.stdout).map_err(|e| format!("commands JSON: {e}"))?;
     let cmds = cmds.as_array().ok_or("commands JSON must be an array")?;
@@ -57,7 +57,7 @@ pub fn run(root: &Path, build: bool) -> Result<(), String> {
         let png = gen_dir.join(format!("{stem}.png"));
         let mut c = cli();
         c.arg("snapshot").arg(s).arg("--out").arg(&png).args(["--width", SNAPSHOT_SIZE.0, "--height", SNAPSHOT_SIZE.1]);
-        let o = c.output().map_err(|e| format!("solidcraft-cli snapshot: {e}"))?;
+        let o = c.output().map_err(|e| format!("mstudio-cli snapshot: {e}"))?;
         if !o.status.success() {
             return Err(format!("snapshot of {} failed:\n{}", s.display(), String::from_utf8_lossy(&o.stderr)));
         }
@@ -79,7 +79,7 @@ pub fn run(root: &Path, build: bool) -> Result<(), String> {
 /// The release solidcraft-cli just built.
 fn cli() -> std::process::Command {
     let mut c = cargo();
-    c.args(["run", "-q", "--release", "-p", "solidcraft-cli", "--"]);
+    c.args(["run", "-q", "--release", "-p", "mstudio-cli", "--"]);
     c
 }
 
@@ -116,7 +116,7 @@ fn reference(cmds: &[Value], guides: &BTreeMap<String, String>) -> String {
          [Contribute a guide, tip, demo or model link](../dev/command-guides.md).\n\n\
          Expand **Automation details** for the command ID and parameters used by scripts, the CLI and MCP. \
          In that notation, `?` marks an optional parameter and `expr` means a number or an expression with units.\n\n\
-         This catalog is generated from `solidcraft-cli commands` by `cargo xtask book` ({} commands).\n",
+         This catalog is generated from `mstudio-cli commands` by `cargo xtask book` ({} commands).\n",
         cmds.len()
     );
     let practical: Vec<_> = cmds.iter().filter(|c| guides.contains_key(command_text(c, "id"))).collect();

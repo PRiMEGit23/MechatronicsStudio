@@ -48,8 +48,8 @@ pub fn map_with_local_pools<T: Sync, R: Send>(items: &[T], max_threads: usize, f
             }
             let pool = cell.get().ok_or_else(|| crate::KernelError::Failed("missing mesh worker".into()))?;
             let scope = crate::validation::current();
-            let stop = solidcraft_smlib::stop::current();
-            let traced = solidcraft_smlib::trace::current();
+            let stop = mstudio_smlib::stop::current();
+            let traced = mstudio_smlib::trace::current();
             let watch = crate::watch::current();
             let held_heal = crate::tolerance_heal::held_current();
             let rigor = crate::rigor::rigor();
@@ -57,8 +57,8 @@ pub fn map_with_local_pools<T: Sync, R: Send>(items: &[T], max_threads: usize, f
                 crate::rigor::with_rigor(rigor, || {
                     crate::tolerance_heal::within_held(held_heal, || {
                         crate::watch::scoped(watch, || {
-                            solidcraft_smlib::trace::scoped(traced, || {
-                                solidcraft_smlib::stop::scoped(stop, || crate::validation::within(scope, || guard("mesh worker", || f(item))))
+                            mstudio_smlib::trace::scoped(traced, || {
+                                mstudio_smlib::stop::scoped(stop, || crate::validation::within(scope, || guard("mesh worker", || f(item))))
                             })
                         })
                     })
@@ -81,8 +81,8 @@ pub fn map_on_threads<T: Sync, R: Send>(items: &[T], max_threads: usize, f: impl
     // (`crate::rigor`), stop token, watch (`crate::watch`), test heal preference and
     // traced run (`solidcraft_smlib::trace`).
     let scope = crate::validation::current();
-    let stop = solidcraft_smlib::stop::current();
-    let traced = solidcraft_smlib::trace::current();
+    let stop = mstudio_smlib::stop::current();
+    let traced = mstudio_smlib::trace::current();
     let watch = crate::watch::current();
     let held_heal = crate::tolerance_heal::held_current();
     let rigor = crate::rigor::rigor();
@@ -90,8 +90,8 @@ pub fn map_on_threads<T: Sync, R: Send>(items: &[T], max_threads: usize, f: impl
         crate::rigor::with_rigor(rigor, || {
             crate::tolerance_heal::within_held(held_heal, || {
                 crate::watch::scoped(watch.clone(), || {
-                    solidcraft_smlib::trace::scoped(traced.clone(), || {
-                        solidcraft_smlib::stop::scoped(stop.clone(), || {
+                    mstudio_smlib::trace::scoped(traced.clone(), || {
+                        mstudio_smlib::stop::scoped(stop.clone(), || {
                             crate::validation::within(scope.clone(), || guard("parallel item", || Ok(f(item))).ok())
                         })
                     })

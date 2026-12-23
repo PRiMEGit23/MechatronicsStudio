@@ -1,9 +1,9 @@
 //! A new joint given no angle keeps the part's turn about the joint's axis: two faces that
 //! already meet stay as they are instead of the part spinning a half turn about their normal.
 
-use solidcraft_derive::json;
-use solidcraft_geom::prelude::*;
-use solidcraft_kernel::api::record::Vec3;
+use mstudio_derive::json;
+use mstudio_geom::prelude::*;
+use mstudio_kernel::api::record::Vec3;
 
 use super::tests::{occ, place, run};
 use crate::Session;

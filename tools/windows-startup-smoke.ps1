@@ -150,7 +150,7 @@ foreach ($case in $cases) {
     if ($ok) { Write-Host "PASS: $($case.Name)" } else { Write-Host "FAIL: $($case.Name): $why"; $failed += $case.Name }
 }
 
-# The watchdog (apps/solidcraft/src/watchdog.rs): a crash starts the app again by itself, and a
+# The watchdog (apps/mstudio/src/watchdog.rs): a crash starts the app again by itself, and a
 # quit after that ends the watchdog with exit code 0. The control channel normally turns the
 # watchdog off; SOLIDCRAFT_WATCHDOG=1 keeps it on, and the crash test aborts the app on purpose.
 function Connect-Control([int]$Port, [System.Diagnostics.Process]$Watchdog) {

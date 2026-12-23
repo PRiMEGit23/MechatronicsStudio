@@ -211,7 +211,7 @@ pub fn run_file_with_budget(spec: &FileRunSpec<'_>) -> FileResult {
                 spec,
                 FileOutcome::Crash,
                 Some("spawn"),
-                format!("failed to spawn solidcraft-cli ({prog}): {e}"),
+                format!("failed to spawn mstudio-cli ({prog}): {e}"),
                 started.elapsed().as_millis() as u64,
             );
         }
@@ -1258,7 +1258,7 @@ impl McpPipe {
             line.clear();
             let n = self.stdout.read_line(&mut line).map_err(|e| RpcErr::transport(format!("mcp read {method}: {e}")))?;
             if n == 0 {
-                return Err(RpcErr::transport(format!("solidcraft-cli exited before replying to {method}")));
+                return Err(RpcErr::transport(format!("mstudio-cli exited before replying to {method}")));
             }
             let msg: Value = serde_json::from_str(&line).map_err(|e| RpcErr::transport(format!("mcp json {method}: {e}")))?;
             if msg.get("id").and_then(Value::as_u64) == Some(id) {

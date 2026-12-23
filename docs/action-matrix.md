@@ -4,7 +4,7 @@ The action matrix tries every ordinary action on every face, edge, vertex and bo
 bodies of a corpus of real designs, through the same commands and parameters the desktop sends,
 and records what works. [`tests/action_matrix/baseline.json`](../tests/action_matrix/baseline.json)
 is a ratchet: an action that passed there and fails now is a regression and fails the test.
-The test is [`apps/solidcraft-cli/tests/action_matrix.rs`](../apps/solidcraft-cli/tests/action_matrix.rs).
+The test is [`apps/mstudio-cli/tests/action_matrix.rs`](../apps/mstudio-cli/tests/action_matrix.rs).
 
 ## Running it
 
@@ -41,7 +41,7 @@ The test is [`apps/solidcraft-cli/tests/action_matrix.rs`](../apps/solidcraft-cl
   passed, recorded as `<action>+unfold`. To recheck one design on its own:
   `ACTION_MATRIX_DESIGN=oracle/69-sm-tray ACTION_MATRIX_OUT=out.jsonl ACTION_MATRIX_ACTIONS=face.hole
   cargo test --profile ci -p solidcraft-cli --test action_matrix action_matrix_worker -- --exact --ignored`
-  (from `apps/solidcraft-cli`).
+  (from `apps/mstudio-cli`).
 
 Each design runs in its own process, so an action that hangs (90 s without a result) or aborts is
 recorded as `timeout` or `crash` and the rest of the design still runs. An action that passes in the baseline and
@@ -60,7 +60,7 @@ lists which still fail; skip `action_matrix_` to leave out the matrix itself).
 
 ## The corpus
 
-- `corpus/*`: the old design files of [`apps/solidcraft-cli/tests/corpus`](../apps/solidcraft-cli/tests/corpus/).
+- `corpus/*`: the old design files of [`apps/mstudio-cli/tests/corpus`](../apps/mstudio-cli/tests/corpus/).
 - `examples/*`, `regressions/*`: the scripts in [`examples/`](../examples/).
 - `oracle/*`: the 76 reference recipes, rebuilt (`solidcraft-cli recipe`).
 - `demo/enclosure_steps`: the electronics enclosure built over MCP;

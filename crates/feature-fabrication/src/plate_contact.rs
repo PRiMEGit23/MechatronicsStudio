@@ -26,10 +26,10 @@
 
 use crate::{Refused, Result};
 use cad_values::Plane as SketchPlane;
-use solidcraft_kernel::affine::{LoopPlacement, loop_holds, loop_placement, region_extent_along, segment_crossings};
-use solidcraft_kernel::{Body, KernelError, extrude, faces_closest, planar_faces_on, plane_section_regions, regions_overlap};
-use solidcraft_math::prelude::*;
-use solidcraft_math::{Loop2, Region2, Seg2, Vec2, Vec3};
+use mstudio_kernel::affine::{LoopPlacement, loop_holds, loop_placement, region_extent_along, segment_crossings};
+use mstudio_kernel::{Body, KernelError, extrude, faces_closest, planar_faces_on, plane_section_regions, regions_overlap};
+use mstudio_math::prelude::*;
+use mstudio_math::{Loop2, Region2, Seg2, Vec2, Vec3};
 use std::collections::BTreeMap;
 
 /// Two plane normals within this angle (radians) of each other are parallel; a normal within it

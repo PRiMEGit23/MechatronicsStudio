@@ -25,7 +25,7 @@ use solidcore_ops::eval_surface::ExactSurface;
 use solidcore_ops::eval_surface::{SectionJet, normal_section};
 use solidcore_record::Vec3;
 use solidcore_record::brep::{self as b};
-use solidcraft_geom::prelude::*;
+use mstudio_geom::prelude::*;
 
 use crate::body::Body;
 use crate::continuity_order::Continuity;

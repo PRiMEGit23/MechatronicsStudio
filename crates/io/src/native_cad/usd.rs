@@ -39,15 +39,15 @@ pub fn is_usd_path(path: &str) -> bool {
 pub(super) fn read(bytes: &[u8], file: &str) -> Result<(GltfImport, bool), String> {
     let name = std::path::Path::new(file).file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| file.to_string());
     crate::limits::check(crate::limits::Kind::Step, bytes.len() as u64).map_err(|e| format!("{name}: {e}"))?;
-    let options = solidcraft_cadmpeg::ImportOptions { bodies: false, meshes: true, ..super::cadmpeg_options(file) };
-    let imported = solidcraft_cadmpeg::import(bytes, solidcraft_cadmpeg::Format::Usd, &options).map_err(|e| e.to_string())?;
+    let options = mstudio_cadmpeg::ImportOptions { bodies: false, meshes: true, ..super::cadmpeg_options(file) };
+    let imported = mstudio_cadmpeg::import(bytes, mstudio_cadmpeg::Format::Usd, &options).map_err(|e| e.to_string())?;
     let read = imported.meshes.unwrap_or_else(|| Err(format!("{name}: no meshes were read")))?;
     let plan = MeshPlan {
         slots: read.slots,
         places: read.places.into_iter().map(|p| PlanPlace { slot: p.slot, parent: p.parent, transform: p.transform, name: None }).collect(),
         bodies: read.bodies,
     };
-    let kind = solidcraft_doc::FeatureKind::MeshImport { file: name.clone(), meshes: read.meshes.clone() };
+    let kind = mstudio_doc::FeatureKind::MeshImport { file: name.clone(), meshes: read.meshes.clone() };
     let feature_name = match read.meshes.as_slice() {
         [only] if !only.name.trim().is_empty() => only.name.clone(),
         _ => read.stem,

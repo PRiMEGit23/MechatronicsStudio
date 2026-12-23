@@ -9,13 +9,13 @@
 //! whose smooth spline is the centripetal Catmull–Rom curve through the points, so the same
 //! point count and tolerance rule applies to it ([`sample3`], [`fit3`]).
 
-use solidcraft_geom::prelude::*;
+use mstudio_geom::prelude::*;
 use std::collections::BTreeMap;
 
 use cad_values::Vec2;
 use cad_values::Vec3;
-use solidcraft_geom::catmull_rom;
-use solidcraft_sketch::{
+use mstudio_geom::catmull_rom;
+use mstudio_sketch::{
     EquationCurve, MAX_COORD, MAX_EQUATION_TEXT, MAX_SPLINE_POINTS, Sketch, VariableUnit, bezier_distance, bezier_distance3, fit_beziers_mode,
 };
 
@@ -449,7 +449,7 @@ impl crate::Document {
                 continue;
             }
             let Some(ci) = sk.curve_index(&eq.curve) else { continue };
-            let Some(solidcraft_sketch::CurveKind::Spline { pts, control: false, periodic, .. }) = sk.curves.get(ci).map(|c| &c.kind) else {
+            let Some(mstudio_sketch::CurveKind::Spline { pts, control: false, periodic, .. }) = sk.curves.get(ci).map(|c| &c.kind) else {
                 continue;
             };
             let (count, closed) = (pts.len(), *periodic);

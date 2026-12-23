@@ -8,7 +8,7 @@
 
 use serde_json::{Map, Value};
 
-use solidcraft_ui_text::{format as trf, tr_command};
+use mstudio_ui_text::{format as trf, tr_command};
 
 /// Steps of a batch named before "and N more".
 const MAX_STEPS: usize = 4;
@@ -270,7 +270,7 @@ fn plural((one, other): (&str, &str), count: usize) -> String {
 
 /// A command's label in the interface language.
 fn label(id: &str) -> Option<&'static str> {
-    solidcraft_engine::find_command(id).map(|c| tr_command(c.id, c.label))
+    mstudio_engine::find_command(id).map(|c| tr_command(c.id, c.label))
 }
 
 /// A file's name without its folders; `None` for a temporary file (the agent's scratch, not
@@ -286,7 +286,7 @@ fn file_name(path: &str) -> Option<String> {
 /// own scratch folders.
 fn is_temp(path: &str) -> bool {
     let p = path.replace('\\', "/").to_ascii_lowercase();
-    ["/tmp/", "/temp/", "/var/folders/", "/appdata/local/temp", "solidcraft-mcp-", "/dev/shm/"].iter().any(|m| p.contains(m))
+    ["/tmp/", "/temp/", "/var/folders/", "/appdata/local/temp", "mstudio-mcp-", "/dev/shm/"].iter().any(|m| p.contains(m))
         || p.ends_with("/tmp")
         || p.ends_with("/temp")
 }

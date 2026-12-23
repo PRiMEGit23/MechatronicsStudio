@@ -4,7 +4,7 @@
 //! infeasible; an edit the continuation cannot reach, solved in steps; and the solve without
 //! continuation when nothing it could help with changed.
 use cad_values::Vec2;
-use solidcraft_geom::prelude::*;
+use mstudio_geom::prelude::*;
 
 use crate::construct::switch;
 use crate::model::{ConstraintKind, CurveKind, Sketch};

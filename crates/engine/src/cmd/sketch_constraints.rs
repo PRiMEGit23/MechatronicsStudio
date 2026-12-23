@@ -3,8 +3,8 @@
 
 use cad_values::Vec2;
 use serde_json::Value;
-use solidcraft_geom::prelude::*;
-use solidcraft_sketch::{ConstraintKind, CurveKind, Sketch};
+use mstudio_geom::prelude::*;
+use mstudio_sketch::{ConstraintKind, CurveKind, Sketch};
 
 use super::sketch::{add_c, dof_now, edit, keep_redundant, listed, redundancy, residual_of};
 use super::sketch_store;
@@ -195,7 +195,7 @@ const MAX_TRIALS: usize = 2000;
 
 /// Add `k` if it removes a degree of freedom and the sketch still solves; else leave the
 /// sketch as it was. Returns the new dof when kept.
-fn try_add(sk: &mut Sketch, doc: &mut solidcraft_doc::Document, k: ConstraintKind, dof: usize, dim: bool) -> Result<Option<usize>> {
+fn try_add(sk: &mut Sketch, doc: &mut mstudio_doc::Document, k: ConstraintKind, dof: usize, dim: bool) -> Result<Option<usize>> {
     let saved = sk.clone();
     let param = if dim {
         let Some(v) = k.value() else { return Ok(None) };
@@ -211,7 +211,7 @@ fn try_add(sk: &mut Sketch, doc: &mut solidcraft_doc::Document, k: ConstraintKin
         return Ok(None);
     }
     let mut trial = sk.clone();
-    let rep = solidcraft_sketch::solve_with(&mut trial, &solidcraft_sketch::Hold::default(), None, solidcraft_sketch::Analysis::Freedom, None);
+    let rep = mstudio_sketch::solve_with(&mut trial, &mstudio_sketch::Hold::default(), None, mstudio_sketch::Analysis::Freedom, None);
     if rep.ok() && rep.dof < dof {
         *sk = trial;
         return Ok(Some(rep.dof));
@@ -223,7 +223,7 @@ fn try_add(sk: &mut Sketch, doc: &mut solidcraft_doc::Document, k: ConstraintKin
     Ok(None)
 }
 
-fn run_auto(sk: &mut Sketch, doc: &mut solidcraft_doc::Document, p: &Value, datum: usize, mut dof: usize) -> Result<(Vec<String>, usize)> {
+fn run_auto(sk: &mut Sketch, doc: &mut mstudio_doc::Document, p: &Value, datum: usize, mut dof: usize) -> Result<(Vec<String>, usize)> {
     use ConstraintKind::*;
     let tol = num(p, "tolerance").filter(|t| *t > 0.0).unwrap_or(0.01);
     let atol = num(p, "angle_tolerance").filter(|t| *t > 0.0).unwrap_or(1.0).to_radians();
@@ -242,7 +242,7 @@ fn run_auto(sk: &mut Sketch, doc: &mut solidcraft_doc::Document, p: &Value, datu
             !(ps.iter().all(|p| points.get(*p).copied().unwrap_or(false)) && cs.iter().all(|c| curves.get(*c).copied().unwrap_or(false)))
         })
     };
-    let mut attempt = |sk: &mut Sketch, doc: &mut solidcraft_doc::Document, k: ConstraintKind, dim: bool, dof: &mut usize| -> Result<()> {
+    let mut attempt = |sk: &mut Sketch, doc: &mut mstudio_doc::Document, k: ConstraintKind, dim: bool, dof: &mut usize| -> Result<()> {
         if *dof == 0 || trials >= MAX_TRIALS || groups.hold(&k) || outside_open(&k) {
             return Ok(());
         }
@@ -384,7 +384,7 @@ fn guess(sk: &Sketch, ents: &[String], cmd: &str) -> Result<ConstraintKind> {
         sk.resolve_point(r).map(|p| (Some(p), None)).ok_or_else(|| bad(cmd, format!("unknown sketch entity `{r}`")))
     };
     let line_dir = |c: usize| match sk.shape(c) {
-        Some(solidcraft_sketch::Shape::Line { a, b }) => (b - a).normalized(),
+        Some(mstudio_sketch::Shape::Line { a, b }) => (b - a).normalized(),
         _ => None,
     };
     let round = |c: usize| matches!(sk.curves.get(c).map(|c| &c.kind), Some(CurveKind::Circle { .. } | CurveKind::Arc { .. }));
@@ -413,7 +413,7 @@ fn guess(sk: &Sketch, ents: &[String], cmd: &str) -> Result<ConstraintKind> {
                     if cross < 0.2 {
                         // Parallel; on one line → collinear.
                         let off = match (sk.shape(x), sk.shape(y)) {
-                            (Some(solidcraft_sketch::Shape::Line { a, .. }), Some(solidcraft_sketch::Shape::Line { a: b0, .. })) => {
+                            (Some(mstudio_sketch::Shape::Line { a, .. }), Some(mstudio_sketch::Shape::Line { a: b0, .. })) => {
                                 u.cross(b0 - a).abs()
                             }
                             _ => f64::INFINITY,
@@ -504,7 +504,7 @@ fn toggle_driven(s: &mut Session, p: &Value) -> Result<Value> {
                     }
                     return Ok((true, Some(dname.clone())));
                 }
-                if let Some(why) = solidcraft_doc::Document::param_name_problem(dname) {
+                if let Some(why) = mstudio_doc::Document::param_name_problem(dname) {
                     return Err(bad(cmd, format!("name: {why}")));
                 }
                 if doc.param(dname).is_some()
@@ -526,7 +526,7 @@ fn toggle_driven(s: &mut Session, p: &Value) -> Result<Value> {
             let old_param = slot.param.take();
             slot.driven = true;
             if let Some(ref dname) = driven_name {
-                if let Some(why) = solidcraft_doc::Document::param_name_problem(dname) {
+                if let Some(why) = mstudio_doc::Document::param_name_problem(dname) {
                     return Err(bad(cmd, format!("name: {why}")));
                 }
                 let reusing_own = old_param.as_deref() == Some(dname.as_str()) && doc.param(dname).is_some_and(|p| p.model);
@@ -553,7 +553,7 @@ fn toggle_driven(s: &mut Session, p: &Value) -> Result<Value> {
         slot.driven = false;
         slot.param = Some(match old_driven {
             Some(old_name) => {
-                doc.params.push(solidcraft_doc::Param { name: old_name.clone(), expr: e, unit, comment: String::new(), model: true });
+                doc.params.push(mstudio_doc::Param { name: old_name.clone(), expr: e, unit, comment: String::new(), model: true });
                 old_name
             }
             None => doc.new_model_param(&e, &unit)?,
@@ -600,7 +600,7 @@ fn reference_line(sk: &Sketch, l: usize) -> bool {
             || c.link
                 .as_deref()
                 .and_then(|k| sk.link(k))
-                .is_some_and(|k| matches!(k.source, solidcraft_sketch::LinkSource::Axis { .. } | solidcraft_sketch::LinkSource::SketchAxis { .. })))
+                .is_some_and(|k| matches!(k.source, mstudio_sketch::LinkSource::Axis { .. } | mstudio_sketch::LinkSource::SketchAxis { .. })))
 }
 
 fn toggle_diameter(s: &mut Session, p: &Value) -> Result<Value> {
@@ -644,7 +644,7 @@ fn toggle_diameter(s: &mut Session, p: &Value) -> Result<Value> {
                 .param_users(name)
                 .into_iter()
                 .filter(
-                    |u| !matches!(u, solidcraft_doc::ParamUser::Dimension { feature, constraint, .. } if *feature == sketch && *constraint == cid),
+                    |u| !matches!(u, mstudio_doc::ParamUser::Dimension { feature, constraint, .. } if *feature == sketch && *constraint == cid),
                 )
                 .map(|u| u.describe())
                 .collect();
@@ -652,7 +652,7 @@ fn toggle_diameter(s: &mut Session, p: &Value) -> Result<Value> {
                 return Err(bad(cmd, format!("`{name}` is also used by {}; switching `{cid}` would change them", others.join(", "))));
             }
             let e = doc.param(name).map(|p| p.expr.clone()).ok_or_else(|| bad(cmd, format!("no parameter `{name}`")))?;
-            let e = if solidcraft_doc::expr::references(&e).is_empty() {
+            let e = if mstudio_doc::expr::references(&e).is_empty() {
                 doc.design_length(value).1
             } else if diameter {
                 format!("2 * ({e})")

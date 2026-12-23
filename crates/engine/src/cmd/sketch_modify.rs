@@ -1,14 +1,14 @@
 //! Sketch modify tools: trim, extend, break, fillet, chamfer, offset, mirror, circular and
 //! rectangular patterns, move/copy and scale.
 
-use solidcraft_geom::prelude::*;
+use mstudio_geom::prelude::*;
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
 use cad_values::{Plane, Vec2};
 use serde_json::{Value, json};
-use solidcraft_doc::ProfileSel;
-use solidcraft_kernel::planar;
-use solidcraft_sketch::{ConstraintKind, Curve, CurveKind, Shape, Sketch, TwoCircles, Wire, WireSpace, intersections, intersections_within};
+use mstudio_doc::ProfileSel;
+use mstudio_kernel::planar;
+use mstudio_sketch::{ConstraintKind, Curve, CurveKind, Shape, Sketch, TwoCircles, Wire, WireSpace, intersections, intersections_within};
 
 use super::sketch::{add_c, coincident_points, dof_now, edit, ids_of, line_or_axis_ref, mark_construction, solve_current};
 use super::sketch_store;
@@ -827,23 +827,23 @@ fn refuse_offset_ends(sk: &Sketch, ci: usize, what: &str, cmd: &str) -> Result<(
 
 /// Read a pick point: `[x, y, z]` (world) or `[x, y]` (sketch plane). An object containing `"z"`
 /// is parsed strictly as a 3D world point so an invalid `"z"` is never silently dropped.
-fn pick_point(v: &Value) -> Option<solidcraft_sketch::WirePick> {
+fn pick_point(v: &Value) -> Option<mstudio_sketch::WirePick> {
     if v.as_object().is_some_and(|o| o.contains_key("z")) {
-        crate::params::vec3(v).map(solidcraft_sketch::WirePick::World)
+        crate::params::vec3(v).map(mstudio_sketch::WirePick::World)
     } else {
-        crate::params::vec3(v).map(solidcraft_sketch::WirePick::World).or_else(|| vec2(v).map(solidcraft_sketch::WirePick::Plane))
+        crate::params::vec3(v).map(mstudio_sketch::WirePick::World).or_else(|| vec2(v).map(mstudio_sketch::WirePick::Plane))
     }
 }
 
-fn req_pick_point(cmd: &str, p: &Value, k: &str) -> Result<solidcraft_sketch::WirePick> {
+fn req_pick_point(cmd: &str, p: &Value, k: &str) -> Result<mstudio_sketch::WirePick> {
     p.get(k).and_then(pick_point).ok_or_else(|| bad(cmd, format!("`{k}` must be a point [x, y]")))
 }
 
 /// Resolve a `WirePick` onto the sketch plane for a 2D planar curve.
-fn pick_to_plane(s: &Session, p: &Value, cmd: &str, pick: solidcraft_sketch::WirePick) -> Result<Vec2> {
+fn pick_to_plane(s: &Session, p: &Value, cmd: &str, pick: mstudio_sketch::WirePick) -> Result<Vec2> {
     match pick {
-        solidcraft_sketch::WirePick::Plane(v) => Ok(v),
-        solidcraft_sketch::WirePick::World(w) => {
+        mstudio_sketch::WirePick::Plane(v) => Ok(v),
+        mstudio_sketch::WirePick::World(w) => {
             if s.sheet_sketching() {
                 return Err(bad(cmd, "a 3D point is not supported on a sheet sketch; give `[x, y]`"));
             }
@@ -940,7 +940,7 @@ fn released_family(kind: &CurveKind) -> Option<Released> {
 /// offsets when they are all lines or all round; a source in a chain mixing lines with arcs keeps
 /// its offset's association, unless the trim removes the whole curve: an association cannot
 /// outlive its source (#26522).
-fn release_trim_offsets(sk: &mut Sketch, doc: &solidcraft_doc::Document, ci: usize, at: Vec2, cmd: &str) -> Result<Vec<String>> {
+fn release_trim_offsets(sk: &mut Sketch, doc: &mstudio_doc::Document, ci: usize, at: Vec2, cmd: &str) -> Result<Vec<String>> {
     let Some(curve) = sk.curves.get(ci) else { return Ok(Vec::new()) };
     let id = curve.id.clone();
     // A trimmed chain offset's source: the offset's curves stay as ordinary geometry, and the
@@ -999,7 +999,7 @@ fn release_trim_offsets(sk: &mut Sketch, doc: &solidcraft_doc::Document, ci: usi
 /// its source at the offset's distance, as a point-line dimension, and each arc keeps its
 /// source's centre with the gap between their radii dimensioned. The dimensions keep the
 /// offset's driving parameter; without one, the stored distance stays a fixed distance.
-fn release_offsets(sk: &mut Sketch, doc: &solidcraft_doc::Document, mut affected: Vec<usize>, cmd: &str) -> Result<Vec<String>> {
+fn release_offsets(sk: &mut Sketch, doc: &mstudio_doc::Document, mut affected: Vec<usize>, cmd: &str) -> Result<Vec<String>> {
     affected.sort_unstable();
     affected.dedup();
     if affected.is_empty() {
@@ -1365,7 +1365,7 @@ fn trim_path_reply(s: &mut Session, p: &Value) -> Result<TrimPathResult> {
 type PathTrims = (Vec<TrimOutcome>, Vec<Vec<[f64; 2]>>, Vec<String>);
 
 /// Trim each piece of `sk` that `path` crosses, in the order it crosses them; refused when none is.
-fn trim_along(sk: &mut Sketch, doc: &solidcraft_doc::Document, path: &[Vec2], cmd: &str) -> Result<PathTrims> {
+fn trim_along(sk: &mut Sketch, doc: &mstudio_doc::Document, path: &[Vec2], cmd: &str) -> Result<PathTrims> {
     let mut trimmed: Vec<TrimOutcome> = Vec::new();
     let mut removed: Vec<Vec<[f64; 2]>> = Vec::new();
     let mut skipped: Vec<String> = Vec::new();
@@ -1620,7 +1620,7 @@ fn separate_end(sk: &mut Sketch, ci: usize, end: usize) -> Result<()> {
     let name = format!("{}.{role}", curve.id);
     let own = match sk.add_point(pos, Some(&name)) {
         Ok(i) => i,
-        Err(solidcraft_sketch::SketchError::Duplicate(_)) => sk.add_point(pos, None)?,
+        Err(mstudio_sketch::SketchError::Duplicate(_)) => sk.add_point(pos, None)?,
         Err(e) => return Err(e.into()),
     };
     if let Some(c) = sk.curves.get_mut(ci) {
@@ -1742,7 +1742,7 @@ fn line_aim(sk: &Sketch, ci: usize, at: Vec2) -> Result<Option<LineAim>> {
 /// nearest `hover_pos` reaches, from the same search `sketch.extend` makes. `None` when the curve
 /// is not a line to extend, when it is an infinite line, or when the extension has nowhere to go
 /// (the end is connected to a line running on from it).
-pub fn extend_preview(sk: &solidcraft_sketch::Sketch, ci: usize, hover_pos: Vec2) -> Option<Vec2> {
+pub fn extend_preview(sk: &mstudio_sketch::Sketch, ci: usize, hover_pos: Vec2) -> Option<Vec2> {
     line_aim(sk, ci, hover_pos).ok().flatten().map(|aim| aim.hit)
 }
 
@@ -1987,7 +1987,7 @@ fn arc_end_held(sk: &Sketch, ci: usize, end: usize) -> bool {
         return true;
     }
     sk.constraints.iter().any(|c| {
-        use solidcraft_sketch::ConstraintKind::*;
+        use mstudio_sketch::ConstraintKind::*;
         match c.kind {
             Coincident { p, q } => p == end || q == end,
             Fix { p } | PointOnCurve { p, .. } | PointAlong { p, .. } | Midpoint { p, .. } => p == end,
@@ -2022,8 +2022,8 @@ fn grow_arc(sk: &mut Sketch, ci: usize, aim: ArcAim) -> Result<String> {
         pt.pos = aim.hit;
     }
     let before = sk.points.iter().map(|p| p.pos).collect::<Vec<_>>();
-    let hold = solidcraft_sketch::Hold { points: (0..sk.points.len()).filter(|i| *i != aim.end).collect(), radii: (0..sk.curves.len()).collect() };
-    let moved = solidcraft_sketch::solve_with(sk, &hold, None, solidcraft_sketch::Analysis::StatusOnly, None).ok()
+    let hold = mstudio_sketch::Hold { points: (0..sk.points.len()).filter(|i| *i != aim.end).collect(), radii: (0..sk.curves.len()).collect() };
+    let moved = mstudio_sketch::solve_with(sk, &hold, None, mstudio_sketch::Analysis::StatusOnly, None).ok()
         && sk.point(aim.end).is_some_and(|point| point.dist(aim.hit) <= TOL)
         && sk.points.iter().enumerate().all(|(i, point)| i == aim.end || point.pos.dist(before[i]) <= TOL);
     if !moved {
@@ -2048,7 +2048,7 @@ fn grow_arc(sk: &mut Sketch, ci: usize, aim: ArcAim) -> Result<String> {
 /// The arc `sketch.extend` would add from the end of `ci` nearest `hover_pos`, for the viewport to
 /// show before the click: the new arc as points, the growing end first. `None` when the arc cannot
 /// grow (it is already a whole circle).
-pub fn extend_arc_preview(sk: &solidcraft_sketch::Sketch, ci: usize, hover_pos: Vec2) -> Option<Vec<Vec2>> {
+pub fn extend_arc_preview(sk: &mstudio_sketch::Sketch, ci: usize, hover_pos: Vec2) -> Option<Vec<Vec2>> {
     let aim = arc_aim(sk, ci, hover_pos, "sketch.extend").ok().flatten()?;
     Some(aim.points())
 }
@@ -2157,7 +2157,7 @@ fn grow_line(sk: &mut Sketch, ci: usize, aim: LineAim) -> Result<String> {
 
     // An end that is only held on curves (a coincident to an edge) lets go of them, so the line
     // itself runs on (#25266). When the solve can't put it there, nothing is released.
-    let on_curve = |c: &solidcraft_sketch::Constraint| matches!(c.kind, solidcraft_sketch::ConstraintKind::PointOnCurve { p, .. } if p == end);
+    let on_curve = |c: &mstudio_sketch::Constraint| matches!(c.kind, mstudio_sketch::ConstraintKind::PointOnCurve { p, .. } if p == end);
     if sk.constraints.iter().any(on_curve) && !sk.constraints.iter().any(|c| !on_curve(c) && holds(&c.kind, end)) {
         let mut released = sk.clone();
         released.constraints.retain(|c| !on_curve(c));
@@ -2284,11 +2284,11 @@ fn move_cluster(sk: &mut Sketch, end: usize, q: Vec2, stop: Option<usize>, cutte
         pin(&mut attempt, end, cutter)?;
     }
     let before = sk.points.iter().map(|p| p.pos).collect::<Vec<_>>();
-    let hold = solidcraft_sketch::Hold {
+    let hold = mstudio_sketch::Hold {
         points: (0..attempt.points.len()).filter(|i| !cluster.contains(i)).collect(),
         radii: (0..attempt.curves.len()).collect(),
     };
-    let moved = solidcraft_sketch::solve_with(&mut attempt, &hold, None, solidcraft_sketch::Analysis::StatusOnly, None).ok()
+    let moved = mstudio_sketch::solve_with(&mut attempt, &hold, None, mstudio_sketch::Analysis::StatusOnly, None).ok()
         && attempt.point(end).is_some_and(|point| point.dist(q) <= TOL)
         && attempt.points.iter().enumerate().all(|(i, point)| cluster.contains(&i) || before.get(i).is_some_and(|was| point.pos.dist(*was) <= TOL));
     if moved {
@@ -2320,7 +2320,7 @@ fn constraint_on_the_line(sk: &Sketch, ci: usize) -> Option<&'static str> {
 /// Whether point `end` stays put for its own sake: it is fixed, or coincident with points no
 /// curve uses, and no other constraint (a dimension of the line, say) speaks of it.
 fn held_by_a_point(sk: &Sketch, end: usize) -> bool {
-    use solidcraft_sketch::ConstraintKind::*;
+    use mstudio_sketch::ConstraintKind::*;
     let bare = |p: usize| !sk.curves.iter().any(|c| uses(c, p));
     let mut held = sk.points.get(end).is_some_and(|p| p.fixed);
     for constraint in &sk.constraints {
@@ -2337,7 +2337,7 @@ fn held_by_a_point(sk: &Sketch, end: usize) -> bool {
 
 /// Whether constraint `kind` holds point `end` where Extend would have to move it.
 fn holds(kind: &ConstraintKind, end: usize) -> bool {
-    use solidcraft_sketch::ConstraintKind::*;
+    use mstudio_sketch::ConstraintKind::*;
     match *kind {
         Coincident { p, q } | HorizontalPoints { p, q } | VerticalPoints { p, q } => p == end || q == end,
         Fix { p } | PointOnCurve { p, .. } | PointAlong { p, .. } | Midpoint { p, .. } => p == end,
@@ -2364,8 +2364,8 @@ fn move_end(sk: &mut Sketch, end: usize, q: Vec2, stop: Option<usize>, cutter: O
     }
     let before = sk.points.iter().map(|p| p.pos).collect::<Vec<_>>();
     let hold =
-        solidcraft_sketch::Hold { points: (0..attempt.points.len()).filter(|i| *i != end).collect(), radii: (0..attempt.curves.len()).collect() };
-    let moved = solidcraft_sketch::solve_with(&mut attempt, &hold, None, solidcraft_sketch::Analysis::StatusOnly, None).ok()
+        mstudio_sketch::Hold { points: (0..attempt.points.len()).filter(|i| *i != end).collect(), radii: (0..attempt.curves.len()).collect() };
+    let moved = mstudio_sketch::solve_with(&mut attempt, &hold, None, mstudio_sketch::Analysis::StatusOnly, None).ok()
         && attempt.point(end).is_some_and(|point| point.dist(q) <= TOL)
         && attempt.points.iter().enumerate().all(|(i, point)| i == end || point.pos.dist(before[i]) <= TOL);
     if moved {
@@ -2377,7 +2377,7 @@ fn move_end(sk: &mut Sketch, end: usize, q: Vec2, stop: Option<usize>, cutter: O
 
 /// The two-curve form of `sketch.extend`: `curves` names exactly two curves, `at` optionally one
 /// point per curve. `None` when the request is the single-curve form.
-fn pair_request(p: &Value, cmd: &str) -> Result<Option<(Vec<String>, Option<[solidcraft_sketch::WirePick; 2]>)>> {
+fn pair_request(p: &Value, cmd: &str) -> Result<Option<(Vec<String>, Option<[mstudio_sketch::WirePick; 2]>)>> {
     let Some(list) = p.get("curves") else { return Ok(None) };
     if p.get("curve").is_some() {
         return Err(bad(cmd, "give `curve` with `at` (one curve) or `curves` (two curves), not both"));
@@ -2391,7 +2391,7 @@ fn pair_request(p: &Value, cmd: &str) -> Result<Option<(Vec<String>, Option<[sol
         None => None,
         Some(v) => {
             let pts = v.as_array().filter(|a| a.len() == 2).and_then(|a| a.iter().map(pick_point).collect::<Option<Vec<_>>>());
-            match pts.map(<[solidcraft_sketch::WirePick; 2]>::try_from) {
+            match pts.map(<[mstudio_sketch::WirePick; 2]>::try_from) {
                 Some(Ok(two)) => Some(two),
                 _ => return Err(bad(cmd, "with `curves`, `at` is one point per curve: [[x,y],[x,y]]")),
             }
@@ -2776,7 +2776,7 @@ fn refuse_offset_corner(sk: &Sketch, p: &Value, cmd: &str) -> Result<()> {
 /// distance (see [`release_offsets`]), so the corner can be cut like any other. Offsets of
 /// smooth convex boundaries, free-form offsets and chains with circles keep their association,
 /// and [`refuse_offset_corner`] still refuses their corners.
-fn release_corner_offsets(sk: &mut Sketch, doc: &solidcraft_doc::Document, corners: &[Value], cmd: &str) -> Result<Vec<String>> {
+fn release_corner_offsets(sk: &mut Sketch, doc: &mstudio_doc::Document, corners: &[Value], cmd: &str) -> Result<Vec<String>> {
     let mut at: Vec<String> = Vec::new();
     for q in corners {
         match str_(q, "point").and_then(|r| sk.resolve_point(r)) {
@@ -2903,7 +2903,7 @@ fn meet_lines(sk: &mut Sketch, p: &Value, cmd: &str) -> Result<()> {
     }
     // Nor may one end bring an expression placement and the other a link: the expressions would
     // overwrite where the linked model vertex moves the corner to.
-    let kinds = |(e, l): &(Option<Box<solidcraft_sketch::PointExprs>>, Option<String>)| (e.is_some(), l.is_some());
+    let kinds = |(e, l): &(Option<Box<mstudio_sketch::PointExprs>>, Option<String>)| (e.is_some(), l.is_some());
     let mixed = |a: (bool, bool), b: (bool, bool)| a == (true, false) && b == (false, true);
     let (keep_kinds, gone_kinds) = (kinds(&keep_placed), kinds(&gone_placed));
     if clash(keep == 0, &keep_placed.0, &gone_placed.0)
@@ -2932,20 +2932,20 @@ fn meet_lines(sk: &mut Sketch, p: &Value, cmd: &str) -> Result<()> {
     }
     // Only a constraint the move changed can now repeat another: such a repeat is said once. Equal
     // constraints elsewhere in the sketch are not this fillet's to touch.
-    let mut moved: Vec<(solidcraft_sketch::Constraint, bool)> = Vec::with_capacity(sk.constraints.len());
+    let mut moved: Vec<(mstudio_sketch::Constraint, bool)> = Vec::with_capacity(sk.constraints.len());
     for mut k in std::mem::take(&mut sk.constraints) {
         let before = k.kind.clone();
         k.kind.remap(&|x| Some(if x == gone { keep } else { x }), &Some);
         let changed = k.kind != before;
         moved.push((k, changed));
     }
-    let same = |a: &solidcraft_sketch::Constraint, b: &solidcraft_sketch::Constraint| a.kind == b.kind && a.param == b.param;
+    let same = |a: &mstudio_sketch::Constraint, b: &mstudio_sketch::Constraint| a.kind == b.kind && a.param == b.param;
     let repeats: Vec<bool> = moved
         .iter()
         .enumerate()
         .map(|(i, (k, changed))| *changed && moved.iter().enumerate().any(|(j, (o, o_changed))| j != i && same(k, o) && (j < i || !*o_changed)))
         .collect();
-    let kept: Vec<solidcraft_sketch::Constraint> = moved.into_iter().zip(repeats).filter(|(_, repeat)| !repeat).map(|((k, _), _)| k).collect();
+    let kept: Vec<mstudio_sketch::Constraint> = moved.into_iter().zip(repeats).filter(|(_, repeat)| !repeat).map(|((k, _), _)| k).collect();
     sk.constraints = kept;
     sk.remove_points(&[gone]);
     Ok(())
@@ -3619,7 +3619,7 @@ fn fillet(s: &mut Session, p: &Value) -> Result<Value> {
         for q in &corners {
             refuse_group_corner(sk, q, cmd)?;
         }
-        let r = doc.eval(&r_expr, solidcraft_doc::expr::Kind::Length).map_err(|e| bad(cmd, format!("radius: {e}")))?;
+        let r = doc.eval(&r_expr, mstudio_doc::expr::Kind::Length).map_err(|e| bad(cmd, format!("radius: {e}")))?;
         if !(r > 1e-9 && r < 1e8) {
             return Err(bad(cmd, "radius must be positive"));
         }
@@ -3882,7 +3882,7 @@ fn fillet_corner(sk: &mut Sketch, p: &Value, r: f64, far_end: bool, cmd: &str) -
             if a != far && b != far {
                 return false;
             }
-            end_direction(sk, i, far).is_some_and(|t| dir.cross(t).abs() <= solidcraft_sketch::TANGENT_ANGLE_TOL)
+            end_direction(sk, i, far).is_some_and(|t| dir.cross(t).abs() <= mstudio_sketch::TANGENT_ANGLE_TOL)
         })
     }
     refuse_spatial_corner(sk, p, cmd)?;
@@ -3928,7 +3928,7 @@ fn fillet_corner(sk: &mut Sketch, p: &Value, r: f64, far_end: bool, cmd: &str) -
     let (len_a, len_b) = (pa.dist(pc), pb.dist(pc));
     // The tangent point lands on a line's far end within the sketch's own end-join tolerance:
     // that line leaves the profile. Any further and the radius does not fit.
-    let tol = solidcraft_sketch::ENDPOINT_JOIN_TOL;
+    let tol = mstudio_sketch::ENDPOINT_JOIN_TOL;
     if d > len_a + tol || d > len_b + tol {
         let largest = len_a.min(len_b) * half.tan();
         return Err(bad(
@@ -4110,7 +4110,7 @@ enum ChamferSecond {
     Angle(f64), // Degrees, as entered.
 }
 
-fn chamfer_dimension_binding(doc: &mut solidcraft_doc::Document, on_sheet: bool, base: &str, value: f64, unit: &str, cmd: &str) -> Result<String> {
+fn chamfer_dimension_binding(doc: &mut mstudio_doc::Document, on_sheet: bool, base: &str, value: f64, unit: &str, cmd: &str) -> Result<String> {
     let expression = format!("{value} {unit}");
     if on_sheet {
         return Ok(expression);
@@ -4779,7 +4779,7 @@ fn offset_side(sk: &mut Sketch, cmd: &str, order: &[(usize, bool)], sources: &[(
             .map(|topology| topology.roles.clone())
             .ok_or_else(|| bad(cmd, "new offset association is missing"))?;
         for (source, role) in sources.iter().zip(&roles) {
-            if role.kind == solidcraft_sketch::OffsetRoleKind::Line {
+            if role.kind == mstudio_sketch::OffsetRoleKind::Line {
                 let a = sk.curve_index(&source.0).ok_or_else(|| bad(cmd, "offset source line vanished"))?;
                 let b = sk.curve_index(&role.output).ok_or_else(|| bad(cmd, "offset output line vanished"))?;
                 cons.push(add_c(sk, ConstraintKind::Parallel { a, b })?);
@@ -4914,7 +4914,7 @@ fn offset_side(sk: &mut Sketch, cmd: &str, order: &[(usize, bool)], sources: &[(
     }
     let outputs = ids_of(sk, &made);
     if pieces.iter().all(|p| !matches!(p, Piece::Free(_))) {
-        sk.offsets.push(solidcraft_sketch::OffsetChain { sources: sources.to_vec(), outputs: outputs.clone(), distance: d, closed, topology: None });
+        sk.offsets.push(mstudio_sketch::OffsetChain { sources: sources.to_vec(), outputs: outputs.clone(), distance: d, closed, topology: None });
         sk.refresh_offsets()?;
     }
     Ok(Side { distance: d, curves: outputs, constraints: cons, association: None, param: None })
@@ -4927,9 +4927,9 @@ fn offset_length(s: &Session, p: &Value, key: &str, positive: bool) -> Result<(f
         Some(v) => format!("{v} mm"),
         None => expr(p, key).ok_or_else(|| bad(cmd, format!("`{key}` must be a length expression")))?.into_string(),
     };
-    let expression = s.doc.with_design_unit(&expression, solidcraft_doc::expr::Kind::Length);
-    let value = s.doc.eval(&expression, solidcraft_doc::expr::Kind::Length)?;
-    if !value.is_finite() || value.abs() <= 1e-9 || value.abs() > solidcraft_sketch::MAX_COORD || (positive && value < 0.0) {
+    let expression = s.doc.with_design_unit(&expression, mstudio_doc::expr::Kind::Length);
+    let value = s.doc.eval(&expression, mstudio_doc::expr::Kind::Length)?;
+    if !value.is_finite() || value.abs() <= 1e-9 || value.abs() > mstudio_sketch::MAX_COORD || (positive && value < 0.0) {
         return Err(bad(cmd, format!("`{key}` must be a {}length within the sketch bounds", if positive { "positive " } else { "finite nonzero " })));
     }
     Ok((value, expression))
@@ -4944,7 +4944,7 @@ fn offset_instances(s: &Session, p: &Value, cmd: &str) -> Result<usize> {
         Some(Value::Number(_)) => num(p, "instances").ok_or_else(|| bad(cmd, message.clone()))?,
         Some(_) => {
             let expression = expr(p, "instances").ok_or_else(|| bad(cmd, message.clone()))?.into_string();
-            s.doc.eval(&expression, solidcraft_doc::expr::Kind::Unitless).map_err(|error| bad(cmd, format!("`instances`: {error}")))?
+            s.doc.eval(&expression, mstudio_doc::expr::Kind::Unitless).map_err(|error| bad(cmd, format!("`instances`: {error}")))?
         }
     };
     if !count.is_finite() || count.fract() != 0.0 || !(1.0..=MAX_INSTANCES as f64).contains(&count) {
@@ -5046,7 +5046,7 @@ fn offset_group(
             }
             let ci = sk.add_circle(cc, nr, Some(c), None)?;
             let outputs = ids_of(sk, &[ci]);
-            sk.offsets.push(solidcraft_sketch::OffsetChain {
+            sk.offsets.push(mstudio_sketch::OffsetChain {
                 sources: vec![(source.clone(), true)],
                 outputs: outputs.clone(),
                 distance: r - nr,
@@ -5112,10 +5112,10 @@ fn offset_group(
         for dd in runs {
             let side = match order.as_slice() {
                 [(source, forward)] => match sk.offset_freeform(*source, *forward, dd)? {
-                    solidcraft_sketch::FreeformOffsetOutput::Linked(output) => {
+                    mstudio_sketch::FreeformOffsetOutput::Linked(output) => {
                         Side { distance: dd, curves: ids_of(sk, &[output]), constraints: Vec::new(), association: None, param: None }
                     }
-                    solidcraft_sketch::FreeformOffsetOutput::Unlinked(curves) => {
+                    mstudio_sketch::FreeformOffsetOutput::Unlinked(curves) => {
                         sk.record_freeform_chain_offset(&[(*source, *forward)], &curves, dd)?;
                         unlinked(sk, dd, &curves)
                     }
@@ -5529,7 +5529,7 @@ fn break_offset(s: &mut Session, p: &Value) -> Result<Value> {
 
 /// A broken logical boundary becomes ordinary geometry. Keep downstream features
 /// on that exact current boundary while other associations retain their full roles.
-fn freeze_offset_profiles(doc: &mut solidcraft_doc::Document, sketch: u64, boundary: &Sketch, association: &str) -> Result<()> {
+fn freeze_offset_profiles(doc: &mut mstudio_doc::Document, sketch: u64, boundary: &Sketch, association: &str) -> Result<()> {
     let cmd = "sketch.offset.break";
     let mut groups = std::collections::BTreeMap::new();
     let mut work = 0usize;
@@ -5757,8 +5757,8 @@ fn copy_through(
     );
     let mut seen = std::collections::BTreeSet::new();
     sources.retain(|source| seen.insert(*source));
-    if sk.curves.len().saturating_add(sources.len()) > solidcraft_sketch::limits::max_curves() {
-        return Err(solidcraft_sketch::SketchError::TooLarge.into());
+    if sk.curves.len().saturating_add(sources.len()) > mstudio_sketch::limits::max_curves() {
+        return Err(mstudio_sketch::SketchError::TooLarge.into());
     }
     let pts = involved_points(sk, &sources, ps);
     // A batch indexes the sketch's ids once, so each new point and curve id costs one lookup
@@ -5850,11 +5850,11 @@ fn mirror(s: &mut Session, p: &Value) -> Result<Value> {
         let (cs, ps) = entities(sk, p, cmd)?;
         let l = if let Some((source, geom)) = origin_axis {
             let link =
-                sk.links.iter().find(|link| link.kind == solidcraft_sketch::LinkKind::Project && link.source == source).map(|link| link.id.clone());
+                sk.links.iter().find(|link| link.kind == mstudio_sketch::LinkKind::Project && link.source == source).map(|link| link.id.clone());
             let link = match link {
                 Some(link) => link,
                 None => {
-                    let link = sk.add_link(solidcraft_sketch::LinkKind::Project, source, &geom)?;
+                    let link = sk.add_link(mstudio_sketch::LinkKind::Project, source, &geom)?;
                     // A mirror line is reference geometry: it stays out of profiles, as the
                     // sketch's own axes do.
                     for c in sk.link_curves(&link) {
@@ -5937,7 +5937,7 @@ fn transform_in_place(sk: &mut Sketch, cs: &[usize], ps: &[usize], f: &dyn Fn(Ve
     // its source: it cannot move by itself. The refusal names the point and says which of the
     // two it is, so the user knows what to move instead (#16164). One the transform takes onto
     // itself, as a turn or scale about the origin takes the origin, is left where it is (#24823).
-    let held = |x: &solidcraft_sketch::SPoint| x.fixed || x.link.is_some();
+    let held = |x: &mstudio_sketch::SPoint| x.fixed || x.link.is_some();
     if let Some((id, reason)) = pts.iter().find_map(|q| {
         let x = sk.points.get(*q)?;
         (held(x) && (f(x.pos) - x.pos).len() > TOL).then(|| (x.id.as_str(), if x.link.is_some() { "projected" } else { "fixed" }))
@@ -5978,7 +5978,7 @@ fn transform_in_place(sk: &mut Sketch, cs: &[usize], ps: &[usize], f: &dyn Fn(Ve
 /// and perpendicular relations between those lines take their place so a rectangle stays one at
 /// the new angle (returned as `{id, kind}`). Every other constraint keeps its meaning under a
 /// rigid move.
-fn rotate_axis_constraints(sk: &mut Sketch, doc: &mut solidcraft_doc::Document, moved: &[usize], angle: f64) -> Result<Vec<Value>> {
+fn rotate_axis_constraints(sk: &mut Sketch, doc: &mut mstudio_doc::Document, moved: &[usize], angle: f64) -> Result<Vec<Value>> {
     let quarters = angle.rem_euclid(TAU) / FRAC_PI_2;
     let turns = quarters.round();
     if turns.rem_euclid(4.0) == 0.0 && (quarters - turns).abs() < 1e-10 {
@@ -6038,7 +6038,7 @@ fn rotate_axis_constraints(sk: &mut Sketch, doc: &mut solidcraft_doc::Document, 
         let Some(param) = doc.param(&name) else { continue };
         let degrees = (angle.to_degrees() * 1e6).round() / 1e6;
         // A literal becomes the new angle; a formula keeps its references and gains the turn.
-        let expr = if solidcraft_doc::expr::references(&param.expr).is_empty() {
+        let expr = if mstudio_doc::expr::references(&param.expr).is_empty() {
             format!("{} deg", (turned.to_degrees() * 1e6).round() / 1e6)
         } else {
             format!("({}) + {degrees} deg", param.expr)
@@ -6069,8 +6069,8 @@ fn keep_rectangles(sk: &mut Sketch, level: &[usize], upright: &[usize]) -> Vec<V
         let name = kind.name();
         let Ok(id) = sk.add_constraint(kind, None) else { continue };
         let mut probe = sk.clone();
-        let report = solidcraft_sketch::solve(&mut probe);
-        if report.status != solidcraft_sketch::SolveStatus::Solved || report.redundant.contains(&id) {
+        let report = mstudio_sketch::solve(&mut probe);
+        if report.status != mstudio_sketch::SolveStatus::Solved || report.redundant.contains(&id) {
             sk.constraints.retain(|c| c.id != id);
         } else {
             added.push(json!({"id": id, "kind": name}));
@@ -6389,7 +6389,7 @@ fn stretch_round_curves(sk: &mut Sketch, cs: &[usize], released: &mut Vec<Value>
         let pos = |sk: &Sketch, q: usize| sk.point(q).unwrap_or_default();
         match kind {
             CurveKind::Arc { c, a, b } => {
-                let (control, nurbs) = solidcraft_sketch::arc_nurbs(pos(sk, c), pos(sk, a), pos(sk, b));
+                let (control, nurbs) = mstudio_sketch::arc_nurbs(pos(sk, c), pos(sk, a), pos(sk, b));
                 let last = control.len().saturating_sub(1);
                 let mut pts = Vec::with_capacity(control.len());
                 for (n, q) in control.into_iter().enumerate() {
@@ -6423,7 +6423,7 @@ fn stretch_round_curves(sk: &mut Sketch, cs: &[usize], released: &mut Vec<Value>
                 let pieces = if periodic || !handles.is_empty() {
                     Vec::new()
                 } else {
-                    solidcraft_sketch::Nurbs::from_fit_points(&fit, false).unwrap_or_default()
+                    mstudio_sketch::Nurbs::from_fit_points(&fit, false).unwrap_or_default()
                 };
                 let ([(control, nurbs)], [first, .., last]) = (pieces.as_slice(), pts.as_slice()) else { continue };
                 let end = control.len().saturating_sub(1);
@@ -6486,7 +6486,7 @@ fn stretched_ellipse_axes(
         let minor_line = axes.and_then(|(_, minor)| minor);
         // Each end of the minor axis keeps its side.
         let toward = minor_line.and_then(|(_, a, _)| sk.point(a)).map_or(Vec2::ZERO, |q| f(q) - c);
-        let (major, minor) = solidcraft_sketch::ellipse_axes(f(o + u) - c, f(o + v) - c, toward);
+        let (major, minor) = mstudio_sketch::ellipse_axes(f(o + u) - c, f(o + v) - c, toward);
         let mut at = vec![(*m, c + major)];
         if let Some((Some((_, other)), _)) = axes {
             at.push((other, c - major));
@@ -6526,7 +6526,7 @@ fn place_stretched_ellipses(sk: &mut Sketch, axes: Vec<(usize, f64, Vec<(usize, 
 /// The driving lengths wholly inside a transformed selection scale with it. Keep formulas
 /// tied to their user parameters, and compensate references between scaled dimensions so a
 /// dimension such as `d1 / 2` does not get the factor twice.
-fn scale_dimensions(sk: &mut Sketch, doc: &mut solidcraft_doc::Document, curves: &[usize], points: &[usize], factor: f64) -> Result<()> {
+fn scale_dimensions(sk: &mut Sketch, doc: &mut mstudio_doc::Document, curves: &[usize], points: &[usize], factor: f64) -> Result<()> {
     if factor == 1.0 {
         return Ok(());
     }
@@ -6558,8 +6558,8 @@ fn scale_dimensions(sk: &mut Sketch, doc: &mut solidcraft_doc::Document, curves:
         if let Some(name) = &c.param
             && let Some(param) = doc.param(name)
         {
-            let expression = if solidcraft_doc::expr::references(&param.expr).is_empty() {
-                format!("{} mm", doc.eval(name, solidcraft_doc::expr::Kind::Length)? * factor)
+            let expression = if mstudio_doc::expr::references(&param.expr).is_empty() {
+                format!("{} mm", doc.eval(name, mstudio_doc::expr::Kind::Length)? * factor)
             } else {
                 let formula = param.expr.trim().strip_prefix('=').unwrap_or(&param.expr);
                 format!("({formula}) * {factor}")
@@ -6568,9 +6568,9 @@ fn scale_dimensions(sk: &mut Sketch, doc: &mut solidcraft_doc::Document, curves:
         }
     }
     for (name, mut expression) in expressions.clone() {
-        for reference in solidcraft_doc::expr::references(&expression) {
+        for reference in mstudio_doc::expr::references(&expression) {
             if expressions.contains_key(&reference) {
-                expression = solidcraft_doc::expr::rename_reference(&expression, &reference, &format!("({reference} / {factor})"));
+                expression = mstudio_doc::expr::rename_reference(&expression, &reference, &format!("({reference} / {factor})"));
             }
         }
         doc.set_param(&name, &expression, None, None)?;
@@ -6590,7 +6590,7 @@ fn holding(sk: &Sketch, moved: &[usize], inside: bool) -> Vec<(String, &'static 
             let touched = sk.constraint_points(&c.kind);
             touched.iter().any(|q| moved.contains(q)) && (inside || touched.iter().any(|q| !moved.contains(q)))
         })
-        .filter(|(ci, c)| solidcraft_sketch::constraint_residual(sk, *ci).is_some_and(|r| r <= broken_at(sk, &c.kind)))
+        .filter(|(ci, c)| mstudio_sketch::constraint_residual(sk, *ci).is_some_and(|r| r <= broken_at(sk, &c.kind)))
         .map(|(_, c)| (c.id.clone(), c.kind.name()))
         .collect()
 }
@@ -6605,7 +6605,7 @@ fn release_broken(sk: &mut Sketch, held: &[(String, &'static str)]) -> Vec<Value
         .iter()
         .enumerate()
         .filter(|(_, c)| held.iter().any(|(id, _)| *id == c.id))
-        .filter(|(ci, c)| solidcraft_sketch::constraint_residual(sk, *ci).is_some_and(|r| r > broken_at(sk, &c.kind)))
+        .filter(|(ci, c)| mstudio_sketch::constraint_residual(sk, *ci).is_some_and(|r| r > broken_at(sk, &c.kind)))
         .map(|(_, c)| c.id.clone())
         .collect();
     sk.constraints.retain(|c| !broken.contains(&c.id));

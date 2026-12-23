@@ -28,9 +28,9 @@ use solidcore::topology::{loopuse, EdgeId, EdgeuseId, FaceId};
 use solidcore::{Brep, Kernel};
 
 /// Default fixes, or every fix on but WR-707 (SolidCraft's profile at its ws/pin-16).
-fn kernel(solidcraft: bool) -> Kernel {
+fn kernel(mstudio: bool) -> Kernel {
     let mut k = Kernel::default();
-    if solidcraft {
+    if mstudio {
         k.fixes = UpstreamFixes::all();
     }
     k
@@ -56,7 +56,7 @@ fn read_notify_named(k: &mut Kernel, bytes: Vec<u8>) -> Brep {
 /// SolidCraft's joined block and boss (its `box_solid` and `cylinder`, extruded from sketch
 /// regions with the circle's seam at 0.6131 rad, then `boolean` union), written as binary SMB
 /// by SolidCraft's solidcore backend (SolidCraft ws/pin-16, solidcore 97ed188db).
-fn solidcraft_body(k: &mut Kernel) -> Brep {
+fn mstudio_body(k: &mut Kernel) -> Brep {
     let bytes = include_bytes!("data/issue_2370_solidcraft_block_boss.smb").to_vec();
     read_notify_named(k, bytes)
 }
@@ -140,20 +140,20 @@ fn round_front_top(mut k: Kernel, mut b: Brep, hole: bool) {
 }
 
 /// No feature is kept: the round is the closed form's.
-fn assert_rounds_clear(solidcraft: bool, body: impl Fn(&mut Kernel) -> Brep, hole: bool) {
-    let mut k = kernel(solidcraft);
+fn assert_rounds_clear(mstudio: bool, body: impl Fn(&mut Kernel) -> Brep, hole: bool) {
+    let mut k = kernel(mstudio);
     let b = body(&mut k);
     round_front_top(k, b, hole);
 }
 
 #[test]
-fn solidcraft_body_rounds_clear_of_the_boss() {
-    assert_rounds_clear(true, solidcraft_body, false);
+fn mstudio_body_rounds_clear_of_the_boss() {
+    assert_rounds_clear(true, mstudio_body, false);
 }
 
 #[test]
-fn solidcraft_body_rounds_clear_of_the_boss_default_fixes() {
-    assert_rounds_clear(false, solidcraft_body, false);
+fn mstudio_body_rounds_clear_of_the_boss_default_fixes() {
+    assert_rounds_clear(false, mstudio_body, false);
 }
 
 #[test]

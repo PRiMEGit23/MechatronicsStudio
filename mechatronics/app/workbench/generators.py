@@ -1,5 +1,5 @@
 """Mechanism generators: parametric gear pairs, belt drives, springs, cams, four-bar linkages and
-rack-and-pinion sets, each as a library Part (built to STEP by solidcraft-cli) plus the numbers
+rack-and-pinion sets, each as a library Part (built to STEP by mstudio-cli) plus the numbers
 that size it.
 
 Every generator returns {"part": Part, "summary": [(name, value), ...], "warnings": [...]}.

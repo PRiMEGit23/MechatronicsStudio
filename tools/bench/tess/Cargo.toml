@@ -10,8 +10,8 @@ publish = false
 [workspace]
 
 [dependencies]
-solidcraft-kernel = { path = "../../../crates/kernel" }
-solidcraft-geom = { path = "../../../crates/geom" }
+mstudio-kernel = { path = "../../../crates/kernel" }
+mstudio-geom = { path = "../../../crates/geom" }
 serde_json = "1"
 
 [profile.release]

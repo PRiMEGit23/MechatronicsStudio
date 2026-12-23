@@ -2,7 +2,7 @@
 //! ([`solidcraft_kernel_api::sweep`]): copies field for field, so a path or option set comes back
 //! exactly as it went.
 
-use solidcraft_kernel_api::{PathSpan, PointPiece, SweepOptions};
+use mstudio_kernel_api::{PathSpan, PointPiece, SweepOptions};
 
 use crate::point_path::{PathPiece, PointPath};
 use crate::{PathSeg, Result, SweepControl};
@@ -26,16 +26,16 @@ pub(crate) fn control(o: &SweepOptions) -> SweepControl {
     SweepControl { orientation: o.orientation, twist: o.twist, scale: o.scale, rails: o.rails.clone(), rail_fit: o.rail_fit }
 }
 
-pub(crate) fn point_path(p: &PointPath) -> solidcraft_kernel_api::PointPath {
+pub(crate) fn point_path(p: &PointPath) -> mstudio_kernel_api::PointPath {
     let piece = |x: &PathPiece| match x {
         PathPiece::Polyline(pts) => PointPiece::Polyline(pts.clone()),
         PathPiece::Spline { fit, reversed } => PointPiece::Spline { fit: fit.clone(), reversed: *reversed },
         PathPiece::Segs(s) => PointPiece::Spans(spans(s)),
     };
-    solidcraft_kernel_api::PointPath { pieces: p.pieces.iter().map(piece).collect() }
+    mstudio_kernel_api::PointPath { pieces: p.pieces.iter().map(piece).collect() }
 }
 
-pub(crate) fn path_of_points(p: &solidcraft_kernel_api::PointPath) -> Result<PointPath> {
+pub(crate) fn path_of_points(p: &mstudio_kernel_api::PointPath) -> Result<PointPath> {
     let piece = |x: &PointPiece| -> Result<PathPiece> {
         Ok(match x {
             PointPiece::Polyline(pts) => PathPiece::Polyline(pts.clone()),

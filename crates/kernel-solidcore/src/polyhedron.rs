@@ -4,7 +4,7 @@
 //! planes (vertices are triple-plane intersections, edges lines, faces planes, pcurves exact),
 //! taken by SMLib and checked there.
 
-use solidcraft_geom::prelude::*;
+use mstudio_geom::prelude::*;
 use std::collections::HashMap;
 
 use solidcore_record::Vec3;
@@ -201,7 +201,7 @@ fn polyhedron_record(hs: &[HalfSpace], verts: &[Vec3], faces: &[(usize, Vec<usiz
 /// came from (face certificates: sketches and press-pulls attach to them), and the body keeps
 /// the lines its faces were split along on purpose.
 pub fn shell(b: &Body, open: &[Vec3], thickness: f64) -> Result<Body> {
-    let _span = solidcraft_profile::span("kernel", "shell");
+    let _span = mstudio_profile::span("kernel", "shell");
     crate::offset_backend::shell(b, open, thickness)?.inherit_split_lines(&[b]).with_shell_planar_sources(b, thickness, open)
 }
 
@@ -210,7 +210,7 @@ pub fn shell(b: &Body, open: &[Vec3], thickness: f64) -> Result<Body> {
 /// with `round` rounded with `distance` as the radius, so every point of the result's surface is
 /// `distance` from the body's.
 pub fn offset_solid(b: &Body, distance: f64, round: bool) -> Result<Body> {
-    let _span = solidcraft_profile::span("kernel", "offset_solid");
+    let _span = mstudio_profile::span("kernel", "offset_solid");
     b.require_brep("offset")?;
     crate::offset_backend::offset_solid(b, distance, round)
 }
@@ -223,7 +223,7 @@ pub fn offset_solid(b: &Body, distance: f64, round: bool) -> Result<Body> {
 /// distance from the tool, as a rolling ball. A radius too large for the faces round an edge is
 /// the fillet's refusal ([`KernelError::TooLarge`]).
 pub fn offset_tool(b: &Body, faces: Option<&[Vec3]>, distance: f64, round: Option<f64>) -> Result<Body> {
-    let _span = solidcraft_profile::span("kernel", "offset_tool");
+    let _span = mstudio_profile::span("kernel", "offset_tool");
     b.require_brep("offset")?;
     if !(distance.is_finite() && distance.abs() > 1e-9 && distance.abs() <= 1e6) {
         return Err(KernelError::Invalid("the offset distance must be non-zero and at most 1e6 mm".into()));
@@ -290,7 +290,7 @@ pub fn offset_tool(b: &Body, faces: Option<&[Vec3]>, distance: f64, round: Optio
 /// Tilt the faces near `faces` by `angle` about their line on the neutral plane, so that they
 /// lean in (positive angle) going along `pull` (SMLib's draft).
 pub fn draft(b: &Body, faces: &[Vec3], neutral: &solidcore_record::Plane, pull: Vec3, angle: f64) -> Result<Body> {
-    let _span = solidcraft_profile::span("kernel", "draft");
+    let _span = mstudio_profile::span("kernel", "draft");
     b.require_brep("draft")?;
     crate::offset_backend::draft(b, faces, neutral, pull, angle)
 }
@@ -298,7 +298,7 @@ pub fn draft(b: &Body, faces: &[Vec3], neutral: &solidcore_record::Plane, pull: 
 /// Move the faces at the given points along their outward normals by `distance` (negative: into
 /// the body), SMLib's offset of faces: the faces around them are extended or trimmed to meet them.
 pub fn offset_faces(b: &Body, at: &[Vec3], distance: f64) -> Result<Body> {
-    let _span = solidcraft_profile::span("kernel", "offset_faces");
+    let _span = mstudio_profile::span("kernel", "offset_faces");
     b.require_brep("offset faces")?;
     if !distance.is_finite() || distance.abs() > 1e6 {
         return Err(KernelError::Invalid("offset distance".into()));

@@ -1,5 +1,5 @@
 # A GitHub release's Python wheel (solidcraft-*.whl, made by release.yml's python job; it carries no
-# binary and downloads the release's solidcraft-cli on first use) goes to TestPyPI when it is published as a pre-release, and to PyPI
+# binary and downloads the release's mstudio-cli on first use) goes to TestPyPI when it is published as a pre-release, and to PyPI
 # when it becomes a full release: `released` fires both when a pre-release is flipped to a release
 # and when a release is published as one, so `published` uploads pre-releases only (a stable
 # publish would otherwise upload twice) and the flip never re-uploads to TestPyPI. A pre-release
@@ -85,7 +85,7 @@ jobs:
           if [ "$EVENT" = release ] && [ "$ACTION" = released ] && [ "$prerelease" = true ]; then skip=true; fi
           mkdir -p dist
           if [ "$skip" = false ] && [ "$source" = false ]; then
-            # Only the pure-Python wheel: it downloads the release's solidcraft-cli on first use.
+            # Only the pure-Python wheel: it downloads the release's mstudio-cli on first use.
             gh release download "$TAG" --pattern 'solidcraft-*-py3-none-any.whl' --dir dist || true
           fi
           {
@@ -116,7 +116,7 @@ jobs:
           gh release download "$BASE" --pattern "solidcraft-$base_version-linux-x86_64.tar.gz" --dir "$RUNNER_TEMP/base"
           (cd "$RUNNER_TEMP/base" && gh release download "$BASE" --pattern SHA256SUMS.txt && sha256sum --check --ignore-missing SHA256SUMS.txt)
           tar -xzf "$RUNNER_TEMP/base/solidcraft-$base_version-linux-x86_64.tar.gz" -C "$RUNNER_TEMP/base"
-          cli="$(find "$RUNNER_TEMP/base" -type f -name solidcraft-cli | head -n 1)"
+          cli="$(find "$RUNNER_TEMP/base" -type f -name mstudio-cli | head -n 1)"
           chmod +x "$cli"
           cd src
           cargo run -q --release -p xtask -- python --cli "$cli"

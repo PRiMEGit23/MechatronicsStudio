@@ -19,16 +19,16 @@ use std::cell::{Cell, OnceCell};
 use std::collections::{BTreeMap, BTreeSet};
 
 use cad_values::Vec2;
-use solidcraft_doc::drawing::Drawing;
-use solidcraft_doc::ids;
-use solidcraft_geom::Aabb2;
-use solidcraft_geom::drawing_view::ViewFrame;
-use solidcraft_geom::paper::{Item, Picture, Pictures};
-use solidcraft_geom::pixel_grid::{GridWindow, PixelGrid};
-use solidcraft_render::job::{
+use mstudio_doc::drawing::Drawing;
+use mstudio_doc::ids;
+use mstudio_geom::Aabb2;
+use mstudio_geom::drawing_view::ViewFrame;
+use mstudio_geom::paper::{Item, Picture, Pictures};
+use mstudio_geom::pixel_grid::{GridWindow, PixelGrid};
+use mstudio_render::job::{
     BodyRole, CancelToken, MAX_PICTURE_PIXEL_TESTS, OrthoFrame, Phase, PicturePoll, PictureRequest, PictureTask, PixelWindow, Projection, Supersample,
 };
-use solidcraft_render::{ProductScene, VisualStyle};
+use mstudio_render::{ProductScene, VisualStyle};
 
 use crate::drawing_view::{DrawnView, ShownSet, Styles, Unmeasured};
 use crate::params::bad;

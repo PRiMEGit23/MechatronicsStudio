@@ -33,7 +33,7 @@ pub fn cancelled_error() -> std::io::Error {
 
 /// The watch over this thread's work asked it to stop.
 pub(crate) fn cancelled() -> bool {
-    solidcraft_kernel::watch::current().is_some_and(|w| w.cancelled())
+    mstudio_kernel::watch::current().is_some_and(|w| w.cancelled())
 }
 
 /// Write `bytes` to a new file at `path` and flush it, a piece at a time: a watched write
@@ -44,7 +44,7 @@ pub(crate) fn cancelled() -> bool {
 /// written (on Unix it is created no more open than they are), so a private design is never
 /// readable by others part way through a save; failing to set them fails the write.
 fn write_synced(path: &Path, bytes: &[u8], report: bool, like: Option<&fs::Permissions>) -> std::io::Result<fs::File> {
-    let watch = solidcraft_kernel::watch::current();
+    let watch = mstudio_kernel::watch::current();
     let mut options = OpenOptions::new();
     options.write(true).create_new(true);
     #[cfg(unix)]
@@ -80,7 +80,7 @@ fn write_synced(path: &Path, bytes: &[u8], report: bool, like: Option<&fs::Permi
 
 /// Write `bytes` to `f` a [`CHUNK`] at a time, stopping when `watch` is cancelled and, with
 /// `report`, telling it how far the write is.
-fn write_chunks(f: &mut fs::File, bytes: &[u8], report: bool, watch: Option<&dyn solidcraft_kernel::watch::Watch>) -> std::io::Result<()> {
+fn write_chunks(f: &mut fs::File, bytes: &[u8], report: bool, watch: Option<&dyn mstudio_kernel::watch::Watch>) -> std::io::Result<()> {
     let mut done = 0usize;
     bytes.chunks(CHUNK).try_for_each(|chunk| {
         if watch.is_some_and(|w| w.cancelled()) {
@@ -395,7 +395,7 @@ fn document_portal_grant_parent(path: &Path, runtime_dir: Option<&Path>) -> bool
 /// Write `bytes` directly to `path`, for virtual filesystems like the XDG document portal
 /// that refuse creating temporary files beside the target (#23097).
 fn write_in_place(path: &Path, bytes: &[u8], report: bool) -> std::io::Result<fs::File> {
-    let watch = solidcraft_kernel::watch::current();
+    let watch = mstudio_kernel::watch::current();
     let mut f = OpenOptions::new().write(true).create(true).truncate(true).open(path)?;
     write_chunks(&mut f, bytes, report, watch.as_deref())?;
     f.set_len(bytes.len() as u64)?;
@@ -1425,7 +1425,7 @@ mod tests {
         let p = d.join("render.exr");
         let watch = watched(usize::MAX);
         watch.cancelled.store(true, std::sync::atomic::Ordering::Relaxed);
-        let result = solidcraft_kernel::watch::watching(watch, || create_atomic(&p, &vec![5u8; 2 * CHUNK]));
+        let result = mstudio_kernel::watch::watching(watch, || create_atomic(&p, &vec![5u8; 2 * CHUNK]));
         assert_eq!(result.map_err(|e| e.kind()), Err(std::io::ErrorKind::Interrupted));
         assert!(!p.exists(), "nothing has the name");
         assert!(stale_temps(&p).is_empty(), "no temporary file is left");
@@ -1447,7 +1447,7 @@ mod tests {
         cancelled: std::sync::atomic::AtomicBool,
     }
 
-    impl solidcraft_kernel::watch::Watch for TestWatch {
+    impl mstudio_kernel::watch::Watch for TestWatch {
         fn cancelled(&self) -> bool {
             self.cancelled.load(std::sync::atomic::Ordering::Relaxed)
         }
@@ -1477,7 +1477,7 @@ mod tests {
         let big = vec![7u8; 3 * CHUNK + 5];
         // Written to the end: each piece reported, the last the whole file.
         let watch = watched(usize::MAX);
-        solidcraft_kernel::watch::watching(watch.clone(), || write_atomic(&path, &big, true)).unwrap();
+        mstudio_kernel::watch::watching(watch.clone(), || write_atomic(&path, &big, true)).unwrap();
         let reported = watch.reported.lock().unwrap().clone();
         assert_eq!(reported.len(), 4, "{reported:?}");
         assert_eq!(reported.last(), Some(&("writing", big.len(), big.len())));
@@ -1486,7 +1486,7 @@ mod tests {
         // Cancelled after the first piece: refused as cancelled, nothing replaced.
         let watch = watched(1);
         let newer = vec![9u8; 3 * CHUNK];
-        let e = solidcraft_kernel::watch::watching(watch.clone(), || write_atomic(&path, &newer, true)).unwrap_err();
+        let e = mstudio_kernel::watch::watching(watch.clone(), || write_atomic(&path, &newer, true)).unwrap_err();
         assert_eq!(e.kind(), std::io::ErrorKind::Interrupted);
         assert_eq!(watch.reported.lock().unwrap().len(), 1, "stopped at the next piece");
         assert_eq!(fs::read(&path).unwrap(), big, "the file is as it was");
@@ -1494,7 +1494,7 @@ mod tests {
         assert!(stale_temps(&path).is_empty(), "no temporary file left");
         // A new file (nothing to back up) cancelled is never created.
         let fresh = d.join("New.solidcraft");
-        let e = solidcraft_kernel::watch::watching(watched(1), || write_atomic(&fresh, &newer, true)).unwrap_err();
+        let e = mstudio_kernel::watch::watching(watched(1), || write_atomic(&fresh, &newer, true)).unwrap_err();
         assert_eq!(e.kind(), std::io::ErrorKind::Interrupted);
         assert!(!fresh.exists() && stale_temps(&fresh).is_empty());
         let _ = fs::remove_dir_all(&d);
@@ -1514,7 +1514,7 @@ mod tests {
             // The watch asks to stop exactly when the temp file's last piece is reported: after
             // its write and before the backup is linked or copied.
             let bytes = b"new file";
-            let e = solidcraft_kernel::watch::watching(watched(bytes.len()), || write_atomic(&path, bytes, true)).unwrap_err();
+            let e = mstudio_kernel::watch::watching(watched(bytes.len()), || write_atomic(&path, bytes, true)).unwrap_err();
             assert_eq!(e.kind(), std::io::ErrorKind::Interrupted);
             assert_eq!(fs::read(&path).unwrap(), b"backed up", "the target is as it was, refused {refused}");
             assert_eq!(fs::read(backup_path(&path)).unwrap(), b"old", "and the backup was not refreshed, refused {refused}");

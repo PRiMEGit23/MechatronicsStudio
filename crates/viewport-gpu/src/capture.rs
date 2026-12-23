@@ -7,15 +7,15 @@
 //! renderer that drew it (`gpu`, `gpu-software` or `cpu`); `hardware` and `software` fail with an
 //! error that names the policy.
 
-use solidcraft_viewport::vec::Vec3Ops;
+use mstudio_viewport::vec::Vec3Ops;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use cad_values::Vec3;
-use solidcraft_viewport::hatch::Hatch;
-use solidcraft_viewport::surface::OpaqueSurface;
-use solidcraft_viewport::{AnalysisMode, Camera, Rgb, SECTION_CAP, Scene, SceneMesh, UpAxis};
+use mstudio_viewport::hatch::Hatch;
+use mstudio_viewport::surface::OpaqueSurface;
+use mstudio_viewport::{AnalysisMode, Camera, Rgb, SECTION_CAP, Scene, SceneMesh, UpAxis};
 
 use crate::view::{AccessMap, DrawStats, Frame, GpuScene, GpuTarget, Material, Palette, PaletteIndex, Renderer, analysis_colors, analysis_uniform};
 use crate::{GpuError, Result, caught, error_scopes};
@@ -492,7 +492,7 @@ impl Capturer {
     /// [`Capturer::rgba`] as PNG bytes.
     pub fn png(&self, scene: &Scene, cam: &Camera, width: u32, height: u32) -> Result<Vec<u8>> {
         let rgba = self.rgba(scene, cam, width, height)?;
-        solidcraft_viewport::png(width as usize, height as usize, rgba).ok_or_else(|| GpuError::Render("PNG encoding failed".into()))
+        mstudio_viewport::png(width as usize, height as usize, rgba).ok_or_else(|| GpuError::Render("PNG encoding failed".into()))
     }
 }
 
@@ -644,7 +644,7 @@ impl Headless {
                 if !(1..=MAX_SIDE).contains(&width) || !(1..=MAX_SIDE).contains(&height) {
                     return Err(format!("a picture is 1 to {MAX_SIDE} pixels a side, not {width} × {height}"));
                 }
-                let canvas = solidcraft_viewport::render(scene, cam, width as usize, height as usize);
+                let canvas = mstudio_viewport::render(scene, cam, width as usize, height as usize);
                 Ok((canvas.rgba, "cpu"))
             }
         }
@@ -1120,7 +1120,7 @@ mod tests {
 
     #[test]
     fn overhang_colors_only_the_part_above_the_plate_and_past_the_limit() {
-        use solidcraft_viewport::{SceneAnalysis, StandardView};
+        use mstudio_viewport::{SceneAnalysis, StandardView};
 
         let capturer = match Capturer::headless_single_sample(crate::test_env::policy()) {
             Ok(capturer) => capturer,
@@ -1137,7 +1137,7 @@ mod tests {
                 radius: RADIUS,
                 analysis: Some(SceneAnalysis {
                     mode: AnalysisMode::Overhang { direction: Vec3::Z, angle: EFFECTIVE_LIMIT, plate_level: Some(level) },
-                    colors: solidcraft_color::AnalysisColors::DEFAULT,
+                    colors: mstudio_color::AnalysisColors::DEFAULT,
                 }),
                 ..Default::default()
             };

@@ -1,6 +1,6 @@
 use serde_json::Value;
-use solidcraft_derive::json;
-use solidcraft_kernel::api::record::Vec3;
+use mstudio_derive::json;
+use mstudio_kernel::api::record::Vec3;
 
 use super::MatchSurfaceParams;
 use crate::Session;

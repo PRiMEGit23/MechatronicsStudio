@@ -7,7 +7,7 @@
 //! themselves.
 
 use serde_json::{Value, json};
-use solidcraft_engine::report_issue::{self as mailbox, Request};
+use mstudio_engine::report_issue::{self as mailbox, Request};
 
 use super::{Outcome, api, payload};
 use crate::SolveApp;

@@ -1,6 +1,6 @@
 use super::*;
-use solidcraft_geom::paper::{Group, ObjectKind, Scene};
-use solidcraft_math::prelude::*;
+use mstudio_geom::paper::{Group, ObjectKind, Scene};
+use mstudio_math::prelude::*;
 
 fn fillet(size: f64) -> WeldSide {
     WeldSide { kind: Kind::Fillet, size: Some(Size::Leg(size)), length_mm: Some(50.0), intermittent: None, contour: None }

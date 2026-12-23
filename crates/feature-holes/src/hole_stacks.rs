@@ -33,8 +33,8 @@
 use std::collections::BTreeMap;
 
 use cad_values::Vec3;
-use solidcraft_kernel::api::record::brep::{Brep, Curve, Curve2, Edge, Face, Frame, Loop, Shell, Surface};
-use solidcraft_math::prelude::*;
+use mstudio_kernel::api::record::brep::{Brep, Curve, Curve2, Edge, Face, Frame, Loop, Shell, Surface};
+use mstudio_math::prelude::*;
 
 pub use crate::hole_stacks_data::{Layer, Lone, Slot, Stack, Stacks};
 use crate::{Refused, Result};
@@ -142,7 +142,7 @@ struct Line {
 /// finite.
 pub fn edge_points(curve: Option<&Curve>, interval: [f64; 2]) -> Option<([Vec3; 2], Vec3)> {
     let curve = curve?;
-    let at = |t: f64| solidcraft_kernel::curves::curve_point(curve, t);
+    let at = |t: f64| mstudio_kernel::curves::curve_point(curve, t);
     let a = at(interval[0])?;
     let b = at(interval[1])?;
     let mid = at(interval[0] / 2.0 + interval[1] / 2.0)?;
@@ -203,7 +203,7 @@ fn label_forward(record: &Brep) -> Vec<Option<bool>> {
         }
     }
     for (i, slot) in forward.iter_mut().enumerate() {
-        *slot = match (*slot, solidcraft_kernel::query::face_form_turns(record, i)) {
+        *slot = match (*slot, mstudio_kernel::query::face_form_turns(record, i)) {
             (Some(forward), Some(turns)) => Some(forward != turns),
             _ => None,
         };

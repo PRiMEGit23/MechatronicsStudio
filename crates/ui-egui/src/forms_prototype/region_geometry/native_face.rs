@@ -2,8 +2,8 @@
 use super::super::curves::projection;
 use crate::{selection::BoxSel, viewport::Proj};
 pub(super) use exact::{PreparedFace, QueryError};
-use solidcraft_engine::doc::kernel::Body;
-use solidcraft_kernel::{api::Vec3, services::forms_view_queries::native_face as exact};
+use mstudio_engine::doc::kernel::Body;
+use mstudio_kernel::{api::Vec3, services::forms_view_queries::native_face as exact};
 
 type Result<T> = std::result::Result<T, String>;
 pub(super) fn prepare(body: &Body, native_face: usize, remaining: &mut usize) -> Result<PreparedFace> {
@@ -59,13 +59,13 @@ pub(super) fn diagnostic(
 mod tests {
     use super::*;
     use egui::{Rect, pos2};
-    use solidcraft_engine::{
+    use mstudio_engine::{
         doc::kernel,
         geom::bspline::{HPoint, NurbsSurface},
     };
-    use solidcraft_kernel::api::record::brep::Curve2;
-    use solidcraft_kernel::services::forms_view_queries::{TrimPiece, pcurve_pieces};
-    use solidcraft_viewport::{Camera, Mat4};
+    use mstudio_kernel::api::record::brep::Curve2;
+    use mstudio_kernel::services::forms_view_queries::{TrimPiece, pcurve_pieces};
+    use mstudio_viewport::{Camera, Mat4};
     fn viewport() -> Proj {
         Proj {
             cam: Camera::default(),
@@ -113,8 +113,8 @@ mod tests {
             homogeneous: vec![[1.0, 0.0, 1.0], [1.0, 1.0, 0.5_f64.sqrt()], [0.0, 1.0, 1.0]],
         };
         let pieces = pcurve_pieces(&curve, [0.2, 0.8], &mut 1_000_000).unwrap();
-        let a = solidcraft_kernel::curves::pcurve_eval(&curve, 0.2).unwrap();
-        let b = solidcraft_kernel::curves::pcurve_eval(&curve, 0.8).unwrap();
+        let a = mstudio_kernel::curves::pcurve_eval(&curve, 0.2).unwrap();
+        let b = mstudio_kernel::curves::pcurve_eval(&curve, 0.8).unwrap();
         let start = uv_endpoint(&pieces, true).unwrap();
         let end = uv_endpoint(&pieces, false).unwrap();
         assert!((start[0] - a[0]).abs() < 1e-12 && (start[1] - a[1]).abs() < 1e-12);
@@ -127,8 +127,8 @@ mod tests {
         let pieces = pcurve_pieces(&curve, [0.0, 1.0], &mut 1_000_000).unwrap();
         let start = uv_endpoint(&pieces, true).unwrap();
         let end = uv_endpoint(&pieces, false).unwrap();
-        assert_eq!(start, solidcraft_kernel::curves::pcurve_eval(&curve, drift).unwrap());
-        assert_eq!(end, solidcraft_kernel::curves::pcurve_eval(&curve, 1.0).unwrap());
+        assert_eq!(start, mstudio_kernel::curves::pcurve_eval(&curve, drift).unwrap());
+        assert_eq!(end, mstudio_kernel::curves::pcurve_eval(&curve, 1.0).unwrap());
         assert!(end[0] < 1.0, "do not extend a canonical clamped read to a different saved endpoint");
     }
 }

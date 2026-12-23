@@ -88,7 +88,7 @@ pub(crate) fn options(rest: &[&str], out: &str) -> Result<Options, String> {
         return Err("--kernel needs a kernel's name (SOLIDCRAFT_KERNEL's: loopback, probe, …)".into());
     }
     if kernel.is_some() && arg("--cli").is_none() {
-        return Err("--kernel needs --cli: a solidcraft-cli built with that kernel (the loopback's or the probe's feature)".into());
+        return Err("--kernel needs --cli: a mstudio-cli built with that kernel (the loopback's or the probe's feature)".into());
     }
     if rest.contains(&"--strict") && kernel.is_none() {
         return Err("--strict grades the fallbacks to solidcore of a run on another kernel: give --kernel NAME".into());
@@ -266,7 +266,7 @@ fn run_case(o: &Options, case: &Path) -> Value {
         Some(bin) => Command::new(bin),
         None => {
             let mut c = cargo();
-            c.args(["run", "-q", "--release", "-p", "solidcraft-cli", "--"]);
+            c.args(["run", "-q", "--release", "-p", "mstudio-cli", "--"]);
             c
         }
     };
@@ -306,7 +306,7 @@ fn run_case(o: &Options, case: &Path) -> Value {
     };
     let child = match cmd.spawn() {
         Ok(c) => c,
-        Err(e) => return base("fail", format!("solidcraft-cli: {e}")),
+        Err(e) => return base("fail", format!("mstudio-cli: {e}")),
     };
     // A case may need longer than the run's timeout (`timeout_s`, at most 30 min).
     let timeout = read(&case.join("expected.json"))["timeout_s"].as_u64().map_or(o.timeout, |s| Duration::from_secs(s.min(1800)).max(o.timeout));
@@ -337,9 +337,9 @@ pub(crate) fn run_all(o: &Options, list: &[PathBuf]) -> Vec<Value> {
     // spend their timeout compiling it.
     if o.cli.is_none() {
         let mut c = cargo();
-        c.args(["build", "-q", "--release", "-p", "solidcraft-cli"]);
+        c.args(["build", "-q", "--release", "-p", "mstudio-cli"]);
         if let Err(e) = c.status().map_err(|e| e.to_string()).and_then(|s| if s.success() { Ok(()) } else { Err(s.to_string()) }) {
-            eprintln!("kernel-cases: building solidcraft-cli failed ({e}); each case will say why");
+            eprintln!("kernel-cases: building mstudio-cli failed ({e}); each case will say why");
         }
     }
     let next = Arc::new(Mutex::new(0usize));
@@ -671,13 +671,13 @@ fn registry(o: &Options) -> Result<Vec<(String, bool)>, String> {
         Some(bin) => Command::new(bin),
         None => {
             let mut c = cargo();
-            c.args(["run", "-q", "--release", "-p", "solidcraft-cli", "--"]);
+            c.args(["run", "-q", "--release", "-p", "mstudio-cli", "--"]);
             c
         }
     };
-    let out = cmd.current_dir(root()).arg("commands").output().map_err(|e| format!("solidcraft-cli: {e}"))?;
+    let out = cmd.current_dir(root()).arg("commands").output().map_err(|e| format!("mstudio-cli: {e}"))?;
     if !out.status.success() {
-        return Err(format!("solidcraft-cli commands failed:\n{}", String::from_utf8_lossy(&out.stderr)));
+        return Err(format!("mstudio-cli commands failed:\n{}", String::from_utf8_lossy(&out.stderr)));
     }
     let list: Value = serde_json::from_slice(&out.stdout).map_err(|e| format!("commands JSON: {e}"))?;
     let list = list.as_array().ok_or("commands JSON: not a list")?;

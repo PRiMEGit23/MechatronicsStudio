@@ -12,9 +12,9 @@
 use std::collections::{HashMap, HashSet};
 
 use cad_values::Vec3;
-use solidcraft_doc::{Document, IDENTITY, ModelBody, ModelState};
-use solidcraft_geom::Mesh;
-use solidcraft_geom::prelude::*;
+use mstudio_doc::{Document, IDENTITY, ModelBody, ModelState};
+use mstudio_geom::Mesh;
+use mstudio_geom::prelude::*;
 
 use crate::urdf::{
     BodyMass, CollisionGeom, DECAL_LIFT_MM, Inertial, Names, Note, RobotOptions, RobotReport, Step, UrdfJoint, UrdfOptions, attr, image_kind, metres,
@@ -90,7 +90,7 @@ fn distinct_files(files: Vec<(String, Vec<u8>)>) -> (Vec<(String, Vec<u8>)>, Has
 /// albedo map in `model.sdf`, so the quad names no material. `None` when the corners are not
 /// finite or give no plane.
 pub(crate) fn decal_obj(name: &str, corners: &[Vec3; 4]) -> Option<String> {
-    let (normal, front, back) = solidcraft_kernel::affine::offset_quad(corners.map(|p| [p.x, p.y, p.z]), DECAL_LIFT_MM)?;
+    let (normal, front, back) = mstudio_kernel::affine::offset_quad(corners.map(|p| [p.x, p.y, p.z]), DECAL_LIFT_MM)?;
     let normal = Vec3::new(normal[0], normal[1], normal[2]);
     let mut obj = format!("# Exported by SolidCraft: decal {name}; units: m, Z up\no {name}\n");
     for [x, y, z] in front.into_iter().chain(back) {
@@ -245,7 +245,7 @@ pub fn sdf_model(doc: &Document, world: &ModelState, options: &SdfOptions) -> Re
     let inertial_xml = if options.is_static {
         String::new()
     } else {
-        let i = solidcraft_geom::inertia::combine(&masses, &IDENTITY).unwrap_or_else(|| {
+        let i = mstudio_geom::inertia::combine(&masses, &IDENTITY).unwrap_or_else(|| {
             warnings.push("no closed body gives the model a mass: it has a token mass of 1 mg".into());
             token()
         });
@@ -282,7 +282,7 @@ pub fn sdf_model(doc: &Document, world: &ModelState, options: &SdfOptions) -> Re
 const NO_MIMIC: &str = "SDFormat 1.9 has no motion link element: the followers are left free";
 
 /// A frame as an SDF `<pose>`: `x y z roll pitch yaw`, in m and rad.
-fn pose_text(m: &solidcraft_doc::Mat) -> String {
+fn pose_text(m: &mstudio_doc::Mat) -> String {
     let (xyz, rpy) = xyz_rpy(m);
     format!("{} {}", triple(xyz), triple(rpy))
 }

@@ -35,8 +35,8 @@ mod model;
 mod system;
 
 use serde::{Deserialize, Serialize};
-use solidcraft_geom::prelude::*;
-use solidcraft_kernel_api::Vec3;
+use mstudio_geom::prelude::*;
+use mstudio_kernel_api::Vec3;
 
 pub use endstop::Bound;
 pub use endstop::DamperForce;

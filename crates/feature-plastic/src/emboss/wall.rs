@@ -2,7 +2,7 @@
 //! wrapped profile unrolls to; all on plain numbers.
 
 use cad_values::Vec3;
-use solidcraft_math::prelude::*;
+use mstudio_math::prelude::*;
 
 /// The directions at the line where a plane touches a cylindrical wall.
 #[derive(Clone, Copy)]

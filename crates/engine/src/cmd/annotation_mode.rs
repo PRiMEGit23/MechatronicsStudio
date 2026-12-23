@@ -8,7 +8,7 @@
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-use solidcraft_doc::Document;
+use mstudio_doc::Document;
 
 use super::CommandSpec;
 use crate::params::bad;

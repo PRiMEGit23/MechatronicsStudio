@@ -124,17 +124,17 @@ def search(q: str = "", category: str = "", limit: int = 200) -> list[dict]:
 
 
 # ------------------------------------------------------------------------------------- building
-def solidcraft_cli() -> str | None:
+def mstudio_cli() -> str | None:
     cands = [os.environ.get("SOLIDCRAFT_CLI")]
     here = Path(__file__).resolve()
     for up in list(here.parents)[:6]:                     # Mechatronics Studio: <install>/mechatronics/app/workbench/parts
-        for n in ("solidcraft-cli-full.exe", "solidcraft-cli.exe", "solidcraft-cli"):
+        for n in ("mstudio-cli-full.exe", "mstudio-cli.exe", "mstudio-cli"):
             cands.append(str(up / n))
-    cands += [shutil.which("solidcraft-cli"), shutil.which("solidcraft")]
+    cands += [shutil.which("mstudio-cli"), shutil.which("solidcraft")]
     if platform.system() == "Windows":
         for base in (os.environ.get("ProgramFiles", r"C:\Program Files"), os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs")):
-            cands.append(os.path.join(base, "SolidCraft", "solidcraft-cli.exe"))
-            cands.append(os.path.join(base, "MechatronicsStudio", "solidcraft-cli.exe"))
+            cands.append(os.path.join(base, "SolidCraft", "mstudio-cli.exe"))
+            cands.append(os.path.join(base, "MechatronicsStudio", "mstudio-cli.exe"))
     return next((c for c in cands if c and Path(c).is_file()), None)
 
 
@@ -186,9 +186,9 @@ def step_for(pid: str, rebuild: bool = False) -> dict:
     meta = library_dir() / "parts" / f"{pid}.json"
     if out.exists() and not rebuild and meta.exists() and json.loads(meta.read_text()).get("v") == LIB_VERSION:
         return {"ok": True, "path": str(out), "record": p.record(), "cached": True}
-    cli = solidcraft_cli()
+    cli = mstudio_cli()
     if not cli:
-        return {"ok": False, "error": "solidcraft-cli was not found, so the part cannot be built"}
+        return {"ok": False, "error": "mstudio-cli was not found, so the part cannot be built"}
     with tempfile.TemporaryDirectory() as td:
         script = Path(td) / "part.json"
         script.write_text(json.dumps(p.script()))

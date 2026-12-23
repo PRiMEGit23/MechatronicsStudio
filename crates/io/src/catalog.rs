@@ -2,7 +2,7 @@
 //! This file is the single-file envelope; the entry rules both envelopes share are in [`entry`].
 use crate::Result;
 use serde::{Deserialize, Serialize};
-use solidcraft_doc::Document;
+use mstudio_doc::Document;
 use std::collections::BTreeMap;
 
 mod entry;

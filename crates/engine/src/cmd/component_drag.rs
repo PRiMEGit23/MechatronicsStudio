@@ -8,7 +8,7 @@ use std::collections::{HashMap, HashSet};
 
 use cad_values::Vec3;
 use serde_json::Value;
-use solidcraft_doc::{mat_inverse, mat_mul};
+use mstudio_doc::{mat_inverse, mat_mul};
 
 use super::{move_vector, occurrence, occurrence_path, translation, valid_position};
 use crate::params::bad;
@@ -213,7 +213,7 @@ pub(super) fn drag(s: &mut Session, p: &Value) -> Result<Value> {
             return Err(bad(cmd, "give either `rotate` or `at` and `point`, not both"));
         }
         let turn = rotation(r, cmd)?;
-        (solidcraft_doc::rigid(Vec3::ZERO, turn.origin.0, turn.axis.0, turn.angle), Vec3::ZERO, Some(turn))
+        (mstudio_doc::rigid(Vec3::ZERO, turn.origin.0, turn.axis.0, turn.angle), Vec3::ZERO, Some(turn))
     } else {
         if p.get("at").is_none() || p.get("point").is_none() {
             return Err(bad(cmd, "`at` and `point` must both be given"));
@@ -254,7 +254,7 @@ pub(super) fn drag(s: &mut Session, p: &Value) -> Result<Value> {
         moves.push((placement.occurrence, next));
     }
     let moved: Vec<u64> = moves.iter().map(|(id, _)| *id).collect();
-    if world_move != solidcraft_doc::IDENTITY {
+    if world_move != mstudio_doc::IDENTITY {
         for (id, next) in moves {
             s.clear_pending_move(id);
             if let Some(o) = s.doc_mut().occurrences.iter_mut().find(|o| o.id == id) {

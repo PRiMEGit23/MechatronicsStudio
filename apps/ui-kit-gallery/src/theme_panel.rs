@@ -6,9 +6,9 @@
 //! frame), the same override the kit's own tests draw other palettes with.
 
 use egui::{Color32, Ui};
-use solidcraft_theme::Tokens;
-use solidcraft_ui_kit as ui_kit;
-use solidcraft_ui_kit::theme_files::{self, Base};
+use mstudio_theme::Tokens;
+use mstudio_ui_kit as ui_kit;
+use mstudio_ui_kit::theme_files::{self, Base};
 
 /// A theme the panel offers: its name, base and resolved tokens and icon palette.
 pub struct Theme {
@@ -94,7 +94,7 @@ impl ThemeEditor {
             ui_kit::icons::set_theme_palette(icons.map(|p| (self.dark, p)));
             ui_kit::icons::clear_texture_cache(ctx);
         }
-        solidcraft_theme::apply(ctx);
+        mstudio_theme::apply(ctx);
         self.applied = Some(now);
     }
 

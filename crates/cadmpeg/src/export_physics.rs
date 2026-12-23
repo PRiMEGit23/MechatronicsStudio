@@ -30,8 +30,8 @@ use cadmpeg_ir::physics::{Articulation, MassProperties, PhysicsScene, PhysicsTar
 use cadmpeg_ir::products::{AssemblyJoint, JointConnector, JointId, JointLimits, JointOperand, PairedJointKind, PlaneSense};
 use cadmpeg_ir::scalar::{NonNegativeReal, PositiveReal};
 use cadmpeg_ir::transform::Transform;
-use solidcraft_doc::joints::{Coupling, Joint, JointKind, MotionLink};
-use solidcraft_doc::{IDENTITY, Mat};
+use mstudio_doc::joints::{Coupling, Joint, JointKind, MotionLink};
+use mstudio_doc::{IDENTITY, Mat};
 
 use crate::{BodyMass, ExportPhysics, ExportPlacement, Side};
 
@@ -177,8 +177,8 @@ pub(crate) fn build(
     components.sort_by_key(|(c, _)| **c);
     for (component, bodies) in components {
         let Some(definition) = definitions.get(component) else { continue };
-        let bodies: Vec<solidcraft_geom::inertia::BodyMass> = bodies.iter().map(|m| (m.mass, m.centre, m.inertia)).collect();
-        let Some(inertial) = solidcraft_geom::inertia::combine(&bodies, &IDENTITY) else { continue };
+        let bodies: Vec<mstudio_geom::inertia::BodyMass> = bodies.iter().map(|m| (m.mass, m.centre, m.inertia)).collect();
+        let Some(inertial) = mstudio_geom::inertia::combine(&bodies, &IDENTITY) else { continue };
         // kg m² back to kg mm².
         let tensor = inertial.inertia.map(|row| row.map(|x| x * 1e6));
         let inertia = principal(tensor).and_then(|(moments, axes)| match moments.map(|m| NonNegativeReal::new(m.max(0.0))) {
@@ -394,7 +394,7 @@ const EQUAL_MOMENTS: f64 = 1e-9;
 /// principal axes (`t = R · diag(moments) · Rᵀ`), `None` when they are the tensor's own axes;
 /// [`solidcraft_geom::inertia::principal`] finds them. `None` for a tensor with non-finite entries.
 pub(crate) fn principal(t: [[f64; 3]; 3]) -> Option<([f64; 3], Option<Transform>)> {
-    let (moments, [a, b, c]) = solidcraft_geom::inertia::principal(&t, EQUAL_MOMENTS)?;
+    let (moments, [a, b, c]) = mstudio_geom::inertia::principal(&t, EQUAL_MOMENTS)?;
     let own = [a, b, c] == [cad_values::Vec3::X, cad_values::Vec3::Y, cad_values::Vec3::Z];
     let axes = if own { None } else { Transform::affine([[a.x, b.x, c.x, 0.0], [a.y, b.y, c.y, 0.0], [a.z, b.z, c.z, 0.0]]) };
     Some((moments, axes))
@@ -515,7 +515,7 @@ mod tests {
     mod couplings {
         use super::super::coupling;
         use cadmpeg_ir::products::{JointId, PairedJointKind};
-        use solidcraft_doc::joints::{Coupling, JointKind, MotionLink, Size};
+        use mstudio_doc::joints::{Coupling, JointKind, MotionLink, Size};
         use std::collections::HashMap;
 
         fn joint(n: u64) -> JointId {

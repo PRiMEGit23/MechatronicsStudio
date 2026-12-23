@@ -2,13 +2,13 @@
 //! `solidcraft_kernel::tessellate`: closed planar loops, or the union of planar regions, filled
 //! with triangles.
 
-use solidcraft_kernel_api::OpKind;
-use solidcraft_kernel_api::tessellate::Tessellate;
+use mstudio_kernel_api::OpKind;
+use mstudio_kernel_api::tessellate::Tessellate;
 
-pub use solidcraft_kernel_api::tessellate::{PlanarFill, TessRefused};
+pub use mstudio_kernel_api::tessellate::{PlanarFill, TessRefused};
 
 use crate::{Which, which};
-use solidcraft_kernel_solidcore::backend::Solidcore;
+use mstudio_kernel_solidcore::backend::Solidcore;
 
 /// Closed planar boundary loops filled, their holes kept: the first loop is the outer boundary,
 /// the rest are holes.

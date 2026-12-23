@@ -12,10 +12,10 @@
 //!   ([`solidcraft_geom::paper::Dashes::under_round_caps`]) a round dot one width across.
 
 use cad_values::{Loop2, Seg2, Vec2};
-use solidcraft_geom::cell::Projection;
-use solidcraft_geom::paper::line::{LineGroup, LineKind};
-use solidcraft_geom::paper::{Dashes, Group, Item};
-use solidcraft_geom::title_block::TitleBlockLayout;
+use mstudio_geom::cell::Projection;
+use mstudio_geom::paper::line::{LineGroup, LineKind};
+use mstudio_geom::paper::{Dashes, Group, Item};
+use mstudio_geom::title_block::TitleBlockLayout;
 
 /// The block as one paper group of `object` (its sheet): its lines ([`TitleBlockLayout::paper`]),
 /// then the projection symbol in `projection` centred in each cell that holds it.

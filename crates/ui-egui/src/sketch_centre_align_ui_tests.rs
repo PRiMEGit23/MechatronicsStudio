@@ -5,8 +5,8 @@
 
 use cad_values::Vec2;
 use serde_json::json;
-use solidcraft_engine::Sel::{SketchCurve, SketchPoint};
-use solidcraft_engine::geom::prelude::*;
+use mstudio_engine::Sel::{SketchCurve, SketchPoint};
+use mstudio_engine::geom::prelude::*;
 
 use crate::context_menu::{self, Target};
 use crate::scenario::Harness;

@@ -3,7 +3,7 @@
 //! leaving a plane cannot meet that same plane again at a positive distance.
 use super::{Triangle, invalid, medium_root, reserved};
 use robust::{Coord, Coord3D, orient2d, orient3d};
-use solidcraft_render::job::{CancelToken, Result};
+use mstudio_render::job::{CancelToken, Result};
 
 #[derive(Eq, PartialEq, Ord, PartialOrd)]
 struct Edge {
@@ -113,9 +113,9 @@ pub(super) fn ids(triangles: &[Triangle], cancel: &CancelToken) -> Result<Vec<u3
 #[cfg(test)]
 mod tests {
     use super::*;
-    use solidcraft_geom::MeshGeom;
-    use solidcraft_kernel_api::Vec3;
-    use solidcraft_viewport::surface::OpaqueSurface;
+    use mstudio_geom::MeshGeom;
+    use mstudio_kernel_api::Vec3;
+    use mstudio_viewport::surface::OpaqueSurface;
 
     fn triangle(p: [[f64; 3]; 3], body: u32) -> Triangle {
         Triangle {
@@ -196,8 +196,8 @@ mod tests {
 
     #[test]
     fn packing_offset_and_ids_follow_bvh_reordering() {
-        use solidcraft_geom::Mesh;
-        use solidcraft_render::{ProductMesh, ProductScene};
+        use mstudio_geom::Mesh;
+        use mstudio_render::{ProductMesh, ProductScene};
         use std::sync::Arc;
         let mut mesh = Mesh::default();
         for z in [5.0, 0.0, 10.0] {

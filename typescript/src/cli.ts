@@ -1,4 +1,4 @@
-// Finding `solidcraft-cli`, the program every session talks to, in the order the Python client
+// Finding `mstudio-cli`, the program every session talks to, in the order the Python client
 // uses (python/src/solidcraft/_mcp.py, _download.py): $SOLIDCRAFT_CLI, the one downloaded earlier
 // for this package's version, one on PATH of the same minor version or newer, then a download of
 // this version's own from the GitHub release, checked against its SHA256SUMS.txt. The cache folder
@@ -10,8 +10,8 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 
 export const REPO = "tangency-labs/solidcraft";
-const EXE = platform() === "win32" ? "solidcraft-cli.exe" : "solidcraft-cli";
-export const HINT = "install SolidCraft from mechstudio.invalid or set SOLIDCRAFT_CLI to the path of solidcraft-cli";
+const EXE = platform() === "win32" ? "mstudio-cli.exe" : "mstudio-cli";
+export const HINT = "install SolidCraft from mechstudio.invalid or set SOLIDCRAFT_CLI to the path of mstudio-cli";
 
 export class SolidCraftError extends Error {
   override name = "SolidCraftError";
@@ -38,24 +38,24 @@ export function cacheDir(version: string): string {
   return join(base, "solidcraft", "cli", version);
 }
 
-/** This platform's release archives that hold `solidcraft-cli`, best first (as the Python client). */
+/** This platform's release archives that hold `mstudio-cli`, best first (as the Python client). */
 export function assetNames(version: string): string[] {
   const a = arch();
   switch (platform()) {
     case "linux": {
       const cpu = a === "x64" ? "x86_64" : a === "arm64" ? "aarch64" : "";
-      return cpu ? [`solidcraft-cli-${version}-linux-${cpu}.tar.gz`, `solidcraft-${version}-linux-${cpu}.tar.gz`] : [];
+      return cpu ? [`mstudio-cli-${version}-linux-${cpu}.tar.gz`, `solidcraft-${version}-linux-${cpu}.tar.gz`] : [];
     }
     case "darwin": {
       const cpu = a === "x64" ? "x86_64" : a === "arm64" ? "aarch64" : "";
-      return cpu ? [`solidcraft-cli-${version}-macos-${cpu}.zip`] : [];
+      return cpu ? [`mstudio-cli-${version}-macos-${cpu}.zip`] : [];
     }
     case "win32": {
       const cpu = a === "x64" ? "x64" : a === "arm64" ? "arm64" : "";
-      return cpu ? [`solidcraft-cli-${version}-windows-${cpu}.zip`, `solidcraft-${version}-windows-${cpu}-portable.zip`] : [];
+      return cpu ? [`mstudio-cli-${version}-windows-${cpu}.zip`, `solidcraft-${version}-windows-${cpu}-portable.zip`] : [];
     }
     case "freebsd":
-      return [`solidcraft-cli-${version}-freebsd-x86_64.tar.gz`, `solidcraft-${version}-freebsd-x86_64.tar.gz`];
+      return [`mstudio-cli-${version}-freebsd-x86_64.tar.gz`, `solidcraft-${version}-freebsd-x86_64.tar.gz`];
     default:
       return [];
   }
@@ -88,7 +88,7 @@ export function checksums(text: string): Record<string, string> {
 
 async function download(version: string): Promise<string> {
   const names = assetNames(version);
-  if (!names.length) throw new SolidCraftError(`the SolidCraft ${version} release has no solidcraft-cli for ${platform()} ${arch()}`);
+  if (!names.length) throw new SolidCraftError(`the SolidCraft ${version} release has no mstudio-cli for ${platform()} ${arch()}`);
   const base = (process.env.SOLIDCRAFT_DOWNLOAD_URL || `https://github.com/${REPO}/releases/download/v${version}`).replace(/\/$/, "");
   const sumsRes = await fetch(`${base}/SHA256SUMS.txt`, { headers: { "User-Agent": "solidcraft-typescript" } });
   if (!sumsRes.ok) throw new SolidCraftError(`cannot download ${base}/SHA256SUMS.txt: HTTP ${sumsRes.status}`);
@@ -97,7 +97,7 @@ async function download(version: string): Promise<string> {
   if (!name) throw new SolidCraftError(`the SolidCraft ${version} release lists none of ${names.join(", ")} in SHA256SUMS.txt`);
   const folder = cacheDir(version);
   mkdirSync(folder, { recursive: true });
-  process.stderr.write(`solidcraft: downloading solidcraft-cli ${version}, once; it is kept in ${folder}\n`);
+  process.stderr.write(`solidcraft: downloading mstudio-cli ${version}, once; it is kept in ${folder}\n`);
   const res = await fetch(`${base}/${name}`, { headers: { "User-Agent": "solidcraft-typescript" } });
   if (!res.ok) throw new SolidCraftError(`cannot download ${base}/${name}: HTTP ${res.status}`);
   const bytes = new Uint8Array(await res.arrayBuffer());
@@ -131,7 +131,7 @@ function findFile(dir: string, name: string): string | undefined {
   return undefined;
 }
 
-/** The `solidcraft-cli` to run and where it came from; may download it the first time. */
+/** The `mstudio-cli` to run and where it came from; may download it the first time. */
 export async function locateCli(): Promise<{ path: string; from: string }> {
   const env = process.env.SOLIDCRAFT_CLI;
   if (env) return { path: env, from: "SOLIDCRAFT_CLI" };
@@ -146,8 +146,8 @@ export async function locateCli(): Promise<{ path: string; from: string }> {
     if (got && (!want || got[0] > want[0] || (got[0] === want[0] && got[1] >= want[1]))) return { path: found, from: "found on PATH" };
     skipped = `${found} (found on PATH) is ${r.status === 0 ? r.stdout.trim() : "not runnable"}; `;
   }
-  if (!version) throw new SolidCraftError(`solidcraft-cli not found; ${skipped}${HINT}`);
+  if (!version) throw new SolidCraftError(`mstudio-cli not found; ${skipped}${HINT}`);
   if (["1", "true", "yes"].includes((process.env.SOLIDCRAFT_NO_DOWNLOAD ?? "").trim().toLowerCase()))
-    throw new SolidCraftError(`solidcraft-cli not found and SOLIDCRAFT_NO_DOWNLOAD is set; ${skipped}${HINT}`);
+    throw new SolidCraftError(`mstudio-cli not found and SOLIDCRAFT_NO_DOWNLOAD is set; ${skipped}${HINT}`);
   return { path: await download(version), from: "downloaded for this version" };
 }

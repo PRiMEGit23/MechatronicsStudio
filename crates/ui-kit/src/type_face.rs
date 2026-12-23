@@ -205,7 +205,7 @@ impl CjkFontLoader {
                 self.status = CjkFontStatus::Unloaded;
             }
         }
-        if !needs_cjk_font(solidcraft_ui_text::effective_language(language)) {
+        if !needs_cjk_font(mstudio_ui_text::effective_language(language)) {
             return false;
         }
         if ready {
@@ -248,7 +248,7 @@ impl CjkFontLoader {
             self.status = CjkFontStatus::Installed;
         } else {
             self.status = CjkFontStatus::Failed;
-            if needs_cjk_font(solidcraft_ui_text::effective_language(language)) {
+            if needs_cjk_font(mstudio_ui_text::effective_language(language)) {
                 self.fall_back(language);
             }
         }

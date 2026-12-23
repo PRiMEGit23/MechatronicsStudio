@@ -13,7 +13,7 @@
 use solidcore::math::det;
 
 #[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
-mod solidcraft_fixes;
+mod mstudio_fixes;
 
 mod common;
 
@@ -89,7 +89,7 @@ fn the_same_on_the_default_kernel() {
 /// The case's record body (`fillets/12342-*`): the same L, each face's plane bounded to its
 /// face (x 16..23 for the back face), as SolidCraft writes it; on the kernel rig's fix set.
 fn recorded_stepped_wall() -> Body {
-    session::set_thread_fixes(solidcraft_fixes::solidcraft_fix_names()).unwrap();
+    session::set_thread_fixes(mstudio_fixes::mstudio_fix_names()).unwrap();
     let path = format!(
         "{}/../solidcore/tests/kernel_cases/fillets/12342-round-wall-edge-r5-past-the-wall-refused.bodies.json.gz",
         env!("CARGO_MANIFEST_DIR")

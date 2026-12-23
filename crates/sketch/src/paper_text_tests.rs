@@ -7,9 +7,9 @@ use std::path::PathBuf;
 
 use cad_values::Vec2;
 use sha2::{Digest, Sha256};
-use solidcraft_geom::paper::text::{Embed, Font, TextRun};
-use solidcraft_geom::paper::{Group, Item, ObjectKind, Scene};
-use solidcraft_geom::prelude::*;
+use mstudio_geom::paper::text::{Embed, Font, TextRun};
+use mstudio_geom::paper::{Group, Item, ObjectKind, Scene};
+use mstudio_geom::prelude::*;
 
 use crate::fonts::fallback::{Han, Query};
 use crate::fonts::font_data;
@@ -1371,7 +1371,7 @@ fn source_flow_bounds_text_runs_and_cumulative_fingerprint_work() {
     assert!(matches!(paper_text_with_flow(&"A".repeat(MAX_TEXT_CHARS + 1), None, "", AT, 5.0, 0.0, &plain), Err(SketchError::TooLarge)));
     let (mut runs, _) = set("A", &plain);
     let glyph = runs[0].glyphs[0];
-    runs[0].glyphs.resize(solidcraft_geom::paper::text::MAX_RUN_GLYPHS + 1, glyph);
+    runs[0].glyphs.resize(mstudio_geom::paper::text::MAX_RUN_GLYPHS + 1, glyph);
     assert!(super::PaperTextFlow::issue("A", &runs, std::iter::once(0..1).collect()).is_err());
     runs[0].glyphs.pop();
     let many = vec![runs[0].clone(); 26];

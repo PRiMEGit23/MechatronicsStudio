@@ -7,7 +7,7 @@
 //! The helpers here read a body's schema 4 record: planar faces' outward normals, the direction
 //! into a face across an edge, an edge's tangent at its ends.
 
-use solidcraft_geom::prelude::*;
+use mstudio_geom::prelude::*;
 use std::collections::BTreeSet;
 
 use solidcore_ops::eval_curve::ExactCurve;
@@ -18,8 +18,8 @@ use solidcore_record::brep::{Brep, Curve, Loop, OrientedEdge, Shell, Surface};
 use crate::body::Body;
 use crate::{KernelError, Result};
 
-pub(crate) use solidcraft_kernel_api::fit::trimmed_mm;
-pub use solidcraft_kernel_api::fit::{
+pub(crate) use mstudio_kernel_api::fit::trimmed_mm;
+pub use mstudio_kernel_api::fit::{
     BlendFit, built_fit_note, largest_fit_note, named_blend_fit, named_fit, names_largest_fit, scale_fit_note, with_fit_note, without_fit_note,
 };
 
@@ -175,7 +175,7 @@ pub(crate) fn curve_tangent(c: &Curve, t: f64) -> Option<Vec3> {
 /// built by carrying that face on ([`or_carried_on`]); a boolean of that build fails on the G2
 /// face at some radii, and the refusal stays there.
 pub fn fillet_g2(body: &Body, edges: &[Vec3], radius: f64) -> Result<Body> {
-    let _span = solidcraft_profile::span("kernel", "fillet_g2");
+    let _span = mstudio_profile::span("kernel", "fillet_g2");
     let checked = || crate::checks::fillet_g2(edges, radius);
     body.require_brep("G2 fillet")?;
     checked()?;
@@ -219,7 +219,7 @@ fn closed(input: &Body, b: Body) -> Result<Body> {
     }
 }
 
-pub use solidcraft_kernel_api::FilletTurn;
+pub use mstudio_kernel_api::FilletTurn;
 
 /// Constant-radius fillet of the edges nearest to the given points. A radius too large for the
 /// faces around the edges is refused with [`KernelError::TooLarge`] ([`fillet_max`] finds the
@@ -230,7 +230,7 @@ pub fn fillet(body: &Body, edges: &[Vec3], radius: f64) -> Result<Body> {
 
 /// [`fillet`], its rounds turning at side edges as `turn` says.
 pub(crate) fn fillet_turning(body: &Body, edges: &[Vec3], radius: f64, turn: FilletTurn) -> Result<Body> {
-    let _span = solidcraft_profile::span("kernel", "fillet");
+    let _span = mstudio_profile::span("kernel", "fillet");
     body.require_brep("fillet")?;
     crate::blend_smlib::fillet(body, edges, radius, turn).and_then(|b| closed(body, b))
 }
@@ -242,7 +242,7 @@ pub(crate) fn fillet_turning(body: &Body, edges: &[Vec3], radius: f64, turn: Fil
 /// concave round whose contact line runs off the flat face it rolls on is built by carrying that
 /// face on ([`concave_overflow_round`]); where that does not apply, SMLib's error.
 pub fn fillet_removing(body: &Body, edges: &[Vec3], radius: f64, turn: FilletTurn) -> Result<(Body, Vec<Vec3>)> {
-    let _span = solidcraft_profile::span("kernel", "fillet");
+    let _span = mstudio_profile::span("kernel", "fillet");
     body.require_brep("fillet")?;
     match crate::blend_smlib::fillet_removing(body, edges, radius, turn) {
         Ok((b, gone)) => Ok((closed(body, b)?, gone)),
@@ -435,7 +435,7 @@ impl solidcore_ops::CarryOnOps for CarryOn<'_> {
         crate::thicken(sheet, thickness, true)
     }
 
-    fn exact_bounds(&self, b: &Body) -> Result<solidcraft_geom::Aabb3> {
+    fn exact_bounds(&self, b: &Body) -> Result<mstudio_geom::Aabb3> {
         b.exact_bounds()
     }
 
@@ -541,7 +541,7 @@ pub const SETBACK_AT_LEAST: &str = "the smallest setback that builds is ";
 /// where some edge is not rounded is refused as not supported, a setback as long as an edge at
 /// its corner as too large.
 pub fn fillet_setback(body: &Body, edges: &[Vec3], radius: f64, setbacks: &[(Vec3, f64)]) -> Result<Body> {
-    let _span = solidcraft_profile::span("kernel", "fillet_setback");
+    let _span = mstudio_profile::span("kernel", "fillet_setback");
     body.require_brep("fillet")?;
     crate::blend_smlib::fillet_setback(body, edges, radius, setbacks).and_then(|b| closed(body, b))
 }
@@ -661,7 +661,7 @@ pub fn fillet_g2_with_g2_corners(body: &Body, edges: &[Vec3], radius: f64, setba
 
 /// [`fillet_g2_corners`] (circular sections) or [`fillet_g2_with_g2_corners`] (`curvature`).
 fn g2_corners(body: &Body, edges: &[Vec3], radius: f64, setbacks: &[(Vec3, f64)], curvature: bool) -> Result<Body> {
-    let _span = solidcraft_profile::span("kernel", "fillet_g2_corners");
+    let _span = mstudio_profile::span("kernel", "fillet_g2_corners");
     let checked = || crate::checks::fillet_g2_corners(radius);
     body.require_brep("fillet")?;
     checked()?;
@@ -792,7 +792,7 @@ pub fn fillet_max(body: &Body, edges: &[Vec3], radius: f64, turn: FilletTurn) ->
 /// [`fillet_max`], with what the search found when nothing builds ([`FitSearch`]). `hint`: the
 /// largest radius the refusal of `radius` named ([`named_fit`]), tried first.
 pub fn fillet_max_why(body: &Body, edges: &[Vec3], radius: f64, turn: FilletTurn, hint: Option<f64>) -> Result<FitSearch> {
-    let _span = solidcraft_profile::span("kernel", "fillet_max");
+    let _span = mstudio_profile::span("kernel", "fillet_max");
     largest_that_fits(radius, hint, |r| fillet_turning(body, edges, r, turn))
 }
 
@@ -805,7 +805,7 @@ pub fn chamfer_max(body: &Body, edges: &[Vec3], distance: f64) -> Result<Option<
 /// [`chamfer_max`], with what the search found when nothing builds ([`FitSearch`]). `hint` as
 /// for [`fillet_max_why`].
 pub fn chamfer_max_why(body: &Body, edges: &[Vec3], distance: f64, hint: Option<f64>) -> Result<FitSearch> {
-    let _span = solidcraft_profile::span("kernel", "chamfer_max");
+    let _span = mstudio_profile::span("kernel", "chamfer_max");
     largest_that_fits(distance, hint, |d| chamfer(body, edges, d))
 }
 
@@ -816,7 +816,7 @@ pub fn chamfer_max_why(body: &Body, edges: &[Vec3], distance: f64, hint: Option<
 /// the faces beside its edges inside the blend (status 1001) instead of refusing it as too large,
 /// a candidate that builds says it was its size (#18545).
 pub fn chamfer_sides_max_why(body: &Body, edges: &[Vec3], d1: f64, side: ChamferSide, flip: bool) -> Result<FitSearch> {
-    let _span = solidcraft_profile::span("kernel", "chamfer_sides_max");
+    let _span = mstudio_profile::span("kernel", "chamfer_sides_max");
     largest_that_fits(1.0, None, |scale| {
         let side = match side {
             ChamferSide::Distance(d2) => ChamferSide::Distance(d2 * scale),
@@ -890,7 +890,7 @@ fn largest_that_fits_within(size: f64, hint: Option<f64>, blend: impl Fn(f64) ->
 /// (T-5606: without it the search bisects from half the radius, each size refused above the
 /// largest that fits costing a whole blend).
 pub fn fillet_max_each(body: &Body, edges: &[Vec3], radius: f64, turn: FilletTurn, hint: Option<f64>) -> Result<Option<(Vec<f64>, Body)>> {
-    let _span = solidcraft_profile::span("kernel", "fillet_max_each");
+    let _span = mstudio_profile::span("kernel", "fillet_max_each");
     // A search of sizes: its refusals name solidcore's estimates ([`largest_that_fits`]).
     solidcore_ops::with_estimated_sizes(|| fillet_max_each_estimated(body, edges, radius, turn, hint))
 }
@@ -934,7 +934,7 @@ fn fillet_max_each_estimated(body: &Body, edges: &[Vec3], radius: f64, turn: Fil
 /// The fillet of each edge at its own radius (`radii` in `edges`' order), all in one SMLib
 /// blend.
 pub fn fillet_each(body: &Body, edges: &[Vec3], radii: &[f64], turn: FilletTurn) -> Result<Body> {
-    let _span = solidcraft_profile::span("kernel", "fillet_each");
+    let _span = mstudio_profile::span("kernel", "fillet_each");
     if radii.len() != edges.len() {
         return Err(KernelError::Invalid("one radius per edge".into()));
     }
@@ -981,7 +981,7 @@ fn interacting_groups(body: &Body, pts: &[Vec3]) -> Option<Vec<Vec<usize>>> {
 /// Equal-distance chamfer of the edges nearest to the given points, `distance` back along each
 /// face, neighbouring chamfers meeting in a mitre.
 pub fn chamfer(body: &Body, edges: &[Vec3], distance: f64) -> Result<Body> {
-    let _span = solidcraft_profile::span("kernel", "chamfer");
+    let _span = mstudio_profile::span("kernel", "chamfer");
     body.require_brep("chamfer")?;
     if !(distance.is_finite() && distance > 1e-6 && distance < 1e6) {
         return Err(KernelError::Invalid("chamfer size must be positive".into()));
@@ -1000,7 +1000,7 @@ pub fn fillet_two_distances(body: &Body, edges: &[Vec3], distances: [f64; 2], fl
     crate::blend_smlib::fillet_two_distances(body, edges, distances, flip)
 }
 
-pub use solidcraft_kernel_api::ChamferSide;
+pub use mstudio_kernel_api::ChamferSide;
 
 /// A chamfer with different setbacks on the two faces of each edge: `d1` along the first face
 /// (the one facing up most, the other with `flip`), the second side by distance or angle.
@@ -1010,7 +1010,7 @@ pub use solidcraft_kernel_api::ChamferSide;
 /// every turn the edges are built in, each turn on the body the one before it made, whose faces
 /// may be listed in another order ([`first_directions`]).
 pub fn chamfer_sides(body: &Body, edges: &[Vec3], d1: f64, side: ChamferSide, flip: bool) -> Result<Body> {
-    let _span = solidcraft_profile::span("kernel", "chamfer_sides");
+    let _span = mstudio_profile::span("kernel", "chamfer_sides");
     body.require_brep("chamfer")?;
     let ok = |x: f64| x.is_finite() && x > 1e-6 && x < 1e6;
     let valid = ok(d1)
@@ -1093,8 +1093,8 @@ fn first_directions(body: &Body, edges: &[Vec3], flip: bool, normals: bool) -> O
 
 /// A thread's end chamfered ([`solidcraft_kernel_api::EndChamfer`]): the cut by its cone, the
 /// construction of an equal chamfer of a rim a modelled thread's groove crosses.
-pub fn chamfer_end(body: &Body, end: &solidcraft_kernel_api::EndChamfer) -> Result<Body> {
-    let _span = solidcraft_profile::span("kernel", "chamfer_end");
+pub fn chamfer_end(body: &Body, end: &mstudio_kernel_api::EndChamfer) -> Result<Body> {
+    let _span = mstudio_profile::span("kernel", "chamfer_end");
     body.require_brep("chamfer")?;
     let ok = |x: f64| x.is_finite() && x > 1e-6 && x < 1e6;
     if !(ok(end.radius) && ok(end.distance) && ok(end.depth)) || !(end.centre.is_finite() && end.axis.is_finite()) || end.wall.is_nan() {
@@ -1465,7 +1465,7 @@ fn smooth_join(rec: &Faces, e: usize) -> Result<bool> {
 /// stops where the crease of two curved faces closes.
 fn chain_of(rec: &Faces, seeds: &[usize], hidden: &[bool]) -> Result<Vec<usize>> {
     let passed_over: Vec<usize> = hidden.iter().enumerate().filter(|(_, h)| **h).map(|(i, _)| i).collect();
-    let angles = solidcore_ops::ChainAngles { join: solidcraft_geom::TANGENT_CHAIN, smooth: TANGENT, stop_where_creases_close: true };
+    let angles = solidcore_ops::ChainAngles { join: mstudio_geom::TANGENT_CHAIN, smooth: TANGENT, stop_where_creases_close: true };
     let form = rec.body.ops_body_result("tangent chain", || KernelError::Invalid("a mesh body has no tangent chain".into()))?;
     let (ops, order) = &*form;
     let chain = solidcore_ops::tangent_chain_with(ops, Some(order), seeds, &passed_over, angles)
@@ -2985,14 +2985,14 @@ mod tests {
     /// statuses its words name among them, and the blend failure SMLib gives the two-sided chamfer
     /// of [`a_two_sided_chamfer_that_is_not_carried_on_keeps_smlibs_error`] (its status 1001).
     #[allow(deprecated)] // solidcore-ops' bare status is one of the wrapper errors
-    fn wrapper_errors() -> Vec<solidcraft_smlib::Error> {
+    fn wrapper_errors() -> Vec<mstudio_smlib::Error> {
         use solidcore_ops::Error as Ops;
-        use solidcraft_smlib::Error as E;
+        use mstudio_smlib::Error as E;
         let body = boss_on_rounded_plate();
         let (sb, _) = crate::native::smlib_body_ordered(&body).unwrap();
         let tol = body.size() * 0.05 + 1e-3;
         let pick = [BOSS_EDGE.x, BOSS_EDGE.y, BOSS_EDGE.z];
-        let blend_failed = sb.chamfer_sides(&[pick], tol, 5.0, solidcraft_smlib::ChamferSecond::Distance(16.0), [0.0, 0.0, 1.0]).unwrap_err();
+        let blend_failed = sb.chamfer_sides(&[pick], tol, 5.0, mstudio_smlib::ChamferSecond::Distance(16.0), [0.0, 0.0, 1.0]).unwrap_err();
         let E::Refused(refusal) = &blend_failed else { panic!("{blend_failed:?}") };
         let at = [1.0, 2.0, 3.0];
         vec![
@@ -3010,7 +3010,7 @@ mod tests {
             E::WallLeavesNoRoom { wall: 2.0, needs: 2.00005, deepest: Some(1.5), unproved: false },
             E::WallsTouch,
             E::OutlineTouches { at, detail: "the kernel's failure".into() },
-            E::TooLarge { size: 0.5, kind: solidcraft_smlib::FitKind::Scale, at: Some(at), face: Some(at), why: None, builds: false },
+            E::TooLarge { size: 0.5, kind: mstudio_smlib::FitKind::Scale, at: Some(at), face: Some(at), why: None, builds: false },
             E::SetbackTooShort { least: 1.5, at: Some(at), builds: true, rails_cross: None },
             E::WallFolds { largest: Some(0.25), at: None },
             E::Unsupported,
@@ -3023,9 +3023,9 @@ mod tests {
             E::NoEffect,
             E::ToolStopsShort,
             E::NotExact,
-            E::Corner { why: solidcraft_smlib::sweeps::CornerRefusal::Apart, at },
+            E::Corner { why: mstudio_smlib::sweeps::CornerRefusal::Apart, at },
             E::Exception,
-            E::Record(solidcraft_smlib::import::Unsupported::NotYet("a part")),
+            E::Record(mstudio_smlib::import::Unsupported::NotYet("a part")),
             E::Solidcore("smlib_chamfer_sides: the kernel's failure".into()),
             E::Refused(Ops::Status(1001)),
             E::Refused(Ops::NoRoom),
@@ -3051,7 +3051,7 @@ mod tests {
         for e in errors {
             let made = crate::smlib_error(CALL, e.clone());
             let text = match &e {
-                solidcraft_smlib::Error::Internal(m) => KernelError::Internal(format!("{CALL}: {m}")),
+                mstudio_smlib::Error::Internal(m) => KernelError::Internal(format!("{CALL}: {m}")),
                 e => KernelError::Failed(format!("{CALL}: {e}")),
             };
             assert_eq!(made.to_string(), text.to_string(), "{e:?}");
@@ -3068,11 +3068,11 @@ mod tests {
     #[test]
     fn a_failed_wrapper_call_keeps_its_error_and_its_status_by_type() {
         const CALL: &str = "SMLib chamfer: operation";
-        let text = crate::smlib_error(CALL, solidcraft_smlib::Error::Solidcore("smlib_copy: solidcore failed (status 1001)".into()));
+        let text = crate::smlib_error(CALL, mstudio_smlib::Error::Solidcore("smlib_copy: solidcore failed (status 1001)".into()));
         assert_eq!(text.wrapper_status(), None);
         for e in wrapper_errors() {
             let made = crate::smlib_error(CALL, e.clone());
-            if let solidcraft_smlib::Error::Internal(_) = e {
+            if let mstudio_smlib::Error::Internal(_) = e {
                 assert!(matches!(made, KernelError::Internal(_)), "{made:?}");
                 continue;
             }
@@ -3107,16 +3107,16 @@ mod tests {
                 "the operation failed: the blend runs off the flat face beside its edge, and building it with that face carried on failed {WHAT}: {why}"
             )
         };
-        let step = crate::smlib_error("SMLib boolean: union", solidcraft_smlib::Error::Status(1001));
+        let step = crate::smlib_error("SMLib boolean: union", mstudio_smlib::Error::Status(1001));
         let why = step.failed_words().unwrap();
         let failed = carried_on_failure((WHAT, why.clone(), Some(step)));
         assert_eq!(failed.to_string(), said(&why));
         assert_eq!(failed.wrapper_status(), Some(1001));
-        let noted = with_continuation(crate::smlib_error("SMLib boolean: union", solidcraft_smlib::Error::Status(1001)), Some(Vec3::ZERO));
+        let noted = with_continuation(crate::smlib_error("SMLib boolean: union", mstudio_smlib::Error::Status(1001)), Some(Vec3::ZERO));
         let why = noted.failed_words().unwrap();
         let failed = carried_on_failure((WHAT, why.clone(), Some(noted)));
         assert_eq!((failed.to_string(), failed.wrapper_status()), (said(&why), Some(1001)));
-        let fit = solidcraft_smlib::Error::Solidcore("blend: the round is too large; the largest radius that fits is 2 mm".into());
+        let fit = mstudio_smlib::Error::Solidcore("blend: the round is too large; the largest radius that fits is 2 mm".into());
         let step = crate::smlib_error("SMLib fillet: operation", fit);
         let why = without_fit_note(&step.failed_words().unwrap());
         assert!(!why.contains("2 mm"), "{why}");
@@ -3590,7 +3590,7 @@ mod tests {
     /// keep.
     fn chain_by_scan(rec: &Faces, seeds: &[usize], hidden: &[bool]) -> Vec<usize> {
         let mut chain = seeds.to_vec();
-        let cos = solidcraft_geom::TANGENT_CHAIN.cos();
+        let cos = mstudio_geom::TANGENT_CHAIN.cos();
         let mut k = 0;
         while k < chain.len() {
             let e = chain[k];
@@ -3638,7 +3638,7 @@ mod tests {
         assert!(chain.len() >= 2, "the side edge runs on into the round's end curve: {chain:?}");
         let form = rounded.ops_body().unwrap();
         let (ops, order) = &*form;
-        let angles = solidcore_ops::ChainAngles { join: solidcraft_geom::TANGENT_CHAIN, smooth: TANGENT, stop_where_creases_close: true };
+        let angles = solidcore_ops::ChainAngles { join: mstudio_geom::TANGENT_CHAIN, smooth: TANGENT, stop_where_creases_close: true };
         let walked = solidcore_ops::tangent_chain_with(ops, Some(order), &chain[..1], &[], angles).unwrap();
         assert!(walked.undecided.is_empty(), "undecided: {:?}", walked.undecided);
     }

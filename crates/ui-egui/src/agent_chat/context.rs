@@ -2,7 +2,7 @@
 //! The describing lives in `solidcraft_engine::selection_context`, shared with the MCP server's
 //! `selection` block; this is the chat's view of it.
 
-pub use solidcraft_engine::selection_context::{
+pub use mstudio_engine::selection_context::{
     Context, Entry, Kind, MAX_ITEMS, NameCache, clicked, current_sels, describe, describe_groups, describe_selection, is_gone, selection_count,
 };
 

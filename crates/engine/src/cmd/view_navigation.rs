@@ -1,7 +1,7 @@
 //! Stateless camera commands shared by the view navigators and programmatic callers.
 use serde_json::{Value, json};
-use solidcraft_geom::prelude::*;
-use solidcraft_viewport::{Camera, StandardView};
+use mstudio_geom::prelude::*;
+use mstudio_viewport::{Camera, StandardView};
 
 use super::CommandSpec;
 use crate::params::{bad, direction3, num, req_vec2, req_vec3};
@@ -822,7 +822,7 @@ fn continuous(mut cam: Camera, p: &Value) -> Result<Value> {
 mod tests {
     use super::*;
     use cad_values::Vec3;
-    use solidcraft_viewport::UpAxis;
+    use mstudio_viewport::UpAxis;
 
     #[test]
     fn view_bar_commands_validate_json_without_editing_design_or_history() {

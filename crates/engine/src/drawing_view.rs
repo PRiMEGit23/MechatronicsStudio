@@ -17,17 +17,17 @@ use std::fmt;
 use std::sync::{Arc, Weak};
 
 use cad_values::{Plane, Vec2};
-use solidcraft_doc::config::RowKey;
-use solidcraft_doc::drawing::cutting_line::SectionKind;
-use solidcraft_doc::drawing::view::{Cut, ResolvedView, SetBy, View, ViewKind};
-use solidcraft_doc::drawing::{Drawing, Sheet};
-use solidcraft_doc::drawing_view::{Exploded, HiddenBody, Pose, Shows, StudyStep, ViewConfiguration};
-use solidcraft_doc::{MAX_PLACEMENT_DEPTH, MAX_PLACEMENTS, ModelBody, ModelState, ids};
-use solidcraft_geom::drawing_detail::{Boundary, Shape};
-use solidcraft_geom::drawing_view::{Scale, ViewFrame};
-use solidcraft_geom::paper::line::LineGroup;
-use solidcraft_geom::{Aabb2, EPS};
-use solidcraft_render::VisualStyle;
+use mstudio_doc::config::RowKey;
+use mstudio_doc::drawing::cutting_line::SectionKind;
+use mstudio_doc::drawing::view::{Cut, ResolvedView, SetBy, View, ViewKind};
+use mstudio_doc::drawing::{Drawing, Sheet};
+use mstudio_doc::drawing_view::{Exploded, HiddenBody, Pose, Shows, StudyStep, ViewConfiguration};
+use mstudio_doc::{MAX_PLACEMENT_DEPTH, MAX_PLACEMENTS, ModelBody, ModelState, ids};
+use mstudio_geom::drawing_detail::{Boundary, Shape};
+use mstudio_geom::drawing_view::{Scale, ViewFrame};
+use mstudio_geom::paper::line::LineGroup;
+use mstudio_geom::{Aabb2, EPS};
+use mstudio_render::VisualStyle;
 
 use crate::mesh_lines::EdgeClip;
 use crate::occurrences::DesignHidden;
@@ -203,7 +203,7 @@ struct SectionEdges {
     faces: BTreeSet<[u32; 2]>,
     /// Edges the cut left between a wall and a hatched face.
     wall_edges: Vec<usize>,
-    silhouettes: Vec<solidcraft_kernel::hlr::SilhouetteClip>,
+    silhouettes: Vec<mstudio_kernel::hlr::SilhouetteClip>,
 }
 
 impl SectionEdges {
@@ -406,7 +406,7 @@ impl DrawnView {
 /// the last few (design, model state) pairs: a sheet asks for it for each flat view every time it is
 /// read, and finding a note's bend folds the sheet. A body without notes asks nothing.
 fn flat_bend_notes(s: &Session, body: &str) -> Vec<(usize, String)> {
-    type Kept = (std::sync::Weak<solidcraft_doc::Document>, std::sync::Weak<solidcraft_doc::ModelState>, String, Vec<(usize, String)>);
+    type Kept = (std::sync::Weak<mstudio_doc::Document>, std::sync::Weak<mstudio_doc::ModelState>, String, Vec<(usize, String)>);
     thread_local! {
         static KEPT: std::cell::RefCell<Vec<Kept>> = const { std::cell::RefCell::new(Vec::new()) };
     }
@@ -428,7 +428,7 @@ fn flat_bend_notes(s: &Session, body: &str) -> Vec<(usize, String)> {
 }
 
 /// View `id` of `d` as it draws from `s` ([`DrawnView::new`]).
-pub fn drawn_view(s: &Session, d: &Drawing, id: u64) -> solidcraft_doc::Result<DrawnView> {
+pub fn drawn_view(s: &Session, d: &Drawing, id: u64) -> mstudio_doc::Result<DrawnView> {
     d.resolve_view(id).map(|view| DrawnView::of(s, d, view))
 }
 
@@ -620,8 +620,8 @@ impl<'a> ViewSessions<'a> {
         &mut self,
         d: &Drawing,
         records: &[(u64, u64)],
-        read: impl Fn(&solidcraft_doc::Document, &solidcraft_doc::Model, &Drawing, &[u64]) -> solidcraft_doc::Result<Vec<T>>,
-    ) -> solidcraft_doc::Result<Vec<T>> {
+        read: impl Fn(&mstudio_doc::Document, &mstudio_doc::Model, &Drawing, &[u64]) -> mstudio_doc::Result<Vec<T>>,
+    ) -> mstudio_doc::Result<Vec<T>> {
         let mut states: BTreeMap<Choice, Vec<usize>> = BTreeMap::new();
         for (at, (_, view)) in records.iter().enumerate() {
             let choice = d.resolve_view(*view).map(|view| self.choice(&view)).unwrap_or_default();
@@ -692,7 +692,7 @@ pub fn copy_for(placed: &Session, choice: &Choice) -> std::result::Result<ViewCo
     if let Exploded::View(id) = choice.exploded {
         let view = copy.doc.assembly.exploded.iter().find(|v| v.id == id).ok_or(Unmeasured::NoExplodedView)?;
         let moves = exploded_at(&explode_moves(&copy, view), 1.0);
-        if !moves.values().all(solidcraft_doc::is_placement) {
+        if !moves.values().all(mstudio_doc::is_placement) {
             return Err(Unmeasured::NotPlaced);
         }
         // What `world_state` would do with them as pending moves, once, in the copy's design.
@@ -1048,7 +1048,7 @@ fn warm_mesh_in_place(bodies: &[&ModelBody]) {
         })
         .collect();
     if cold.len() > 1 {
-        solidcraft_kernel::map_on_threads(&cold, 16, |&b| {
+        mstudio_kernel::map_on_threads(&cold, 16, |&b| {
             let _ = b.mesh_in_place();
         });
     }
@@ -1077,7 +1077,7 @@ fn sectioned_reusing(set: &ShownSet, cut: &Cut, earlier: &[EarlierCut]) -> std::
         Err(_) => Vec::new(),
     };
     let cut_one = |body: &ModelBody, planes: &[Plane]| -> SectionCut {
-        if solidcraft_kernel::watch::current().is_some_and(|w| w.cancelled()) {
+        if mstudio_kernel::watch::current().is_some_and(|w| w.cancelled()) {
             return SectionCut::Failed("cancelled".into());
         }
         let section = if offset {
@@ -1121,7 +1121,7 @@ fn sectioned_reusing(set: &ShownSet, cut: &Cut, earlier: &[EarlierCut]) -> std::
     let fresh: Vec<&ModelBody> = to_cut.iter().zip(&reused).filter(|(_, r)| r.is_none()).map(|(body, _)| *body).collect();
     let mut cut_now = match &planes {
         Ok(planes) if fresh.len() > 1 => {
-            solidcraft_kernel::map_with_local_pools(&fresh, crate::mesh_lines::WORKERS, |&body| Ok(cut_one(body, planes)))
+            mstudio_kernel::map_with_local_pools(&fresh, crate::mesh_lines::WORKERS, |&body| Ok(cut_one(body, planes)))
                 .into_iter()
                 .map(|r| r.unwrap_or_else(|e| SectionCut::Failed(e.to_string())))
                 .collect::<Vec<_>>()
@@ -1278,7 +1278,7 @@ pub fn on_sheet(s: &Session, drawing: &Drawing, id: u64, cmd: &str) -> Result<On
 
 /// Where a saved view puts what it draws on its sheet ([`view_on_sheet`]).
 pub(crate) struct ViewOnSheet {
-    pub breaks: Option<solidcraft_geom::drawing_break::BreakMap>,
+    pub breaks: Option<mstudio_geom::drawing_break::BreakMap>,
     /// The frame its records are laid out through, centred on the view.
     pub frame: ViewFrame,
     /// The view's centre, in paper mm from the sheet's lower-left corner.
@@ -1366,7 +1366,7 @@ pub fn placed(view: &ResolvedView, measured: std::result::Result<(Extents, Aabb2
         && let Some(breaks) = &view.breaks
     {
         let map = breaks.map(view.scale.value).map_err(|e| bad(cmd, e.to_string()))?;
-        placed.boundary = solidcraft_feature_drawing::view_break::boundary(&frame, &map, placed.boundary).map_err(|e| bad(cmd, e.to_string()))?;
+        placed.boundary = mstudio_feature_drawing::view_break::boundary(&frame, &map, placed.boundary).map_err(|e| bad(cmd, e.to_string()))?;
     }
     Ok(placed)
 }
@@ -1518,8 +1518,8 @@ mod tests {
     /// sectioning in exact body order, cut-face map, extents and repeated determinism.
     #[test]
     fn parallel_section_cut_preserves_order_and_matches_serial() {
-        use solidcraft_doc::drawing::cutting_line::{ArrowSide, CuttingLine};
-        use solidcraft_geom::drawing_view::NamedView;
+        use mstudio_doc::drawing::cutting_line::{ArrowSide, CuttingLine};
+        use mstudio_geom::drawing_view::NamedView;
 
         let mut s = Session::default();
         // 10 boxes: 2 wholly below z = 10, 6 spanning z = 10, 2 wholly above z = 10.
@@ -1580,11 +1580,11 @@ mod tests {
     /// A cancelled kernel watch stops parallel section cuts without cutting remaining bodies.
     #[test]
     fn section_cut_respects_watch_cancellation() {
-        use solidcraft_doc::drawing::cutting_line::{ArrowSide, CuttingLine};
-        use solidcraft_geom::drawing_view::NamedView;
+        use mstudio_doc::drawing::cutting_line::{ArrowSide, CuttingLine};
+        use mstudio_geom::drawing_view::NamedView;
 
         struct Cancelled;
-        impl solidcraft_kernel::watch::Watch for Cancelled {
+        impl mstudio_kernel::watch::Watch for Cancelled {
             fn cancelled(&self) -> bool {
                 true
             }
@@ -1610,7 +1610,7 @@ mod tests {
         let parent = NamedView::Front.basis();
         let line = CuttingLine::new(SectionKind::Full, vec![Vec2::new(-10.0, 10.0), Vec2::new(100.0, 10.0)], ArrowSide::Left).unwrap();
         let cut = Cut { parent, line };
-        let result = solidcraft_kernel::watch::watching(Arc::new(Cancelled), || sectioned(&set, &cut)).unwrap();
+        let result = mstudio_kernel::watch::watching(Arc::new(Cancelled), || sectioned(&set, &cut)).unwrap();
         assert!(result.cut.is_empty());
         assert!(result.uncut.as_deref().is_some_and(|why| why.contains("cancelled")), "{:?}", result.uncut);
     }

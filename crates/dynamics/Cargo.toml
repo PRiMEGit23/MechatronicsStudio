@@ -1,5 +1,5 @@
 [package]
-name = "solidcraft-dynamics"
+name = "mstudio-dynamics"
 description = "SolidCraft multibody dynamics: rigid bodies, joint constraints, gravity and springs, integrated in time"
 version.workspace = true
 edition.workspace = true
@@ -9,8 +9,8 @@ license.workspace = true
 workspace = true
 
 [dependencies]
-solidcraft-geom = { workspace = true }
-solidcraft-kernel-api = { workspace = true }
+mstudio-geom = { workspace = true }
+mstudio-kernel-api = { workspace = true }
 serde = { workspace = true }
 thiserror = { workspace = true }
 

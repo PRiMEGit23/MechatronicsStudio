@@ -14,10 +14,10 @@
 //! listed by id.
 
 use serde::{Deserialize, Serialize};
-use solidcraft_geom::cell::{Content, Format, HAlign, Part, Source};
-use solidcraft_geom::drawing_view::is_paper_coordinate;
-use solidcraft_geom::paper::MAX_SIDE_MM;
-use solidcraft_geom::table::{self, BALLOONED, Column, Filter, Heading, Table};
+use mstudio_geom::cell::{Content, Format, HAlign, Part, Source};
+use mstudio_geom::drawing_view::is_paper_coordinate;
+use mstudio_geom::paper::MAX_SIDE_MM;
+use mstudio_geom::table::{self, BALLOONED, Column, Filter, Heading, Table};
 
 use super::by_id::Record;
 use super::{Drawing, SheetComponent, require};

@@ -55,7 +55,7 @@ pub static COMMANDS: &[CommandSpec] = &[
         .params(
             "limit?: number (default 20). Lists this computer's crash reports, newest first: {dir, reports: [{id, kind, time, message, \
              command, count, version, path, replayable}]}. kind: command_panic | panic | kernel_panic_recovered | unclean_exit | device_lost | device_lost_recovered (a lost graphics device replaced in the same session, with its renderer). \
-             Read one with diagnostics.crash_report; reproduce it with `solidcraft-cli crashes replay <id>`",
+             Read one with diagnostics.crash_report; reproduce it with `mstudio-cli crashes replay <id>`",
         ),
     CommandSpec::new("diagnostics.crash_report", "Crash Report", crate::checked!("diagnostics.crash_report", read))
         .any_part()
@@ -66,7 +66,7 @@ pub static COMMANDS: &[CommandSpec] = &[
         .params(
             "id: report id. The whole report: message, location, backtrace, app version and commit, system, the command that \
              crashed and the recent ones, notes, and design_path / replay_path when the crash can be replayed \
-             (`solidcraft-cli run <replay_path> --in <design_path>`)",
+             (`mstudio-cli run <replay_path> --in <design_path>`)",
         ),
     CommandSpec::new("diagnostics.crash_reports.clear", "Delete Crash Reports", crate::checked!("diagnostics.crash_reports.clear", clear))
         .any_part()
@@ -155,7 +155,7 @@ fn clear(_: &mut Session, p: &Value) -> Result<Value> {
 }
 
 fn crash_test_enabled(_: &Session) -> std::result::Result<(), String> {
-    if solidcraft_geom::env::var_os("CRASH_TEST").is_some() { Ok(()) } else { Err("set SOLIDCRAFT_CRASH_TEST to use the crash test".into()) }
+    if mstudio_geom::env::var_os("CRASH_TEST").is_some() { Ok(()) } else { Err("set SOLIDCRAFT_CRASH_TEST to use the crash test".into()) }
 }
 
 /// `diagnostics.crash_test`: the one deliberate panic. It proves the crash reports work, and runs
@@ -168,15 +168,15 @@ fn crash_test(_: &mut Session, p: &Value) -> Result<Value> {
     match str_(p, "mode") {
         Some("panic") => std::panic::panic_any(String::from("crash test: an internal error in a command")),
         Some("kernel") => {
-            solidcraft_kernel::crash_test()?;
+            mstudio_kernel::crash_test()?;
             Err(EngineError::Other("crash test: the kernel error was not caught".into()))
         }
         Some("worker") => {
-            solidcraft_kernel::crash_test_worker_panic("an internal error in the kernel on a worker")?;
+            mstudio_kernel::crash_test_worker_panic("an internal error in the kernel on a worker")?;
             Err(EngineError::Other("crash test: the kernel error was not caught".into()))
         }
         Some("worker_raw") => {
-            solidcraft_kernel::crash_test_worker_panic_raw("a worker panic in a command")?;
+            mstudio_kernel::crash_test_worker_panic_raw("a worker panic in a command")?;
             Err(EngineError::Other("crash test: the worker panic was not resumed".into()))
         }
         Some("abort") => std::process::abort(),
@@ -194,7 +194,7 @@ fn validation(s: &mut Session, p: &Value) -> Result<Value> {
         None | Some(Value::Null) => None,
         Some(v) => Some(
             v.as_str()
-                .and_then(solidcraft_kernel::Validation::parse)
+                .and_then(mstudio_kernel::Validation::parse)
                 .ok_or_else(|| bad(cmd, format!("`mode` {}", crate::schema::diagnostics::VALIDATION_MODES)))?,
         ),
     };
@@ -214,7 +214,7 @@ fn validation(s: &mut Session, p: &Value) -> Result<Value> {
 /// Proves the faces every body of the design was built with Certify Geometry off
 /// ([`solidcraft_kernel::Body::prove`]), as a check of the bodies asks first.
 fn prove_bodies(s: &Session, cmd: &str) -> Result<crate::schema::diagnostics::FacesProved> {
-    use solidcraft_kernel::rigor::Certainty;
+    use mstudio_kernel::rigor::Certainty;
     let mut out = crate::schema::diagnostics::FacesProved::default();
     for b in &s.model.state().bodies {
         if b.body.unchecked_faces().is_empty() {
@@ -252,20 +252,20 @@ fn profile(_: &mut Session, p: &Value) -> Result<Value> {
         None | Some(Value::Null) => None,
         Some(_) => Some(str_(p, "trace").filter(|t| !t.trim().is_empty() && t.len() < 4096).ok_or_else(|| bad(cmd, "`trace` must be a file path"))?),
     };
-    let report = solidcraft_profile::report();
+    let report = mstudio_profile::report();
     let mut out = crate::schema::diagnostics::ProfileReport::new(&report, top);
     if let Some(path) = trace {
         let mut bytes = Vec::new();
-        solidcraft_profile::write_chrome_trace(&mut bytes).map_err(|e| bad(cmd, format!("trace: {e}")))?;
-        solidcraft_io::vfs::write(path, &bytes).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
+        mstudio_profile::write_chrome_trace(&mut bytes).map_err(|e| bad(cmd, format!("trace: {e}")))?;
+        mstudio_io::vfs::write(path, &bytes).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
         out.trace = Some(path.to_string());
     }
     if reset == Some(true) {
-        solidcraft_profile::reset();
+        mstudio_profile::reset();
     }
     if let Some(on) = enabled {
-        solidcraft_profile::set_enabled(on);
-        out.enabled = solidcraft_profile::enabled();
+        mstudio_profile::set_enabled(on);
+        out.enabled = mstudio_profile::enabled();
     }
     serde_json::to_value(out).map_err(|e| EngineError::Other(format!("{cmd}: {e}")))
 }
@@ -282,7 +282,7 @@ fn report_issue(s: &mut Session, p: &Value) -> Result<Value> {
     if !crate::report_issue::host_attached() {
         return Err(bad(
             cmd,
-            "not supported yet: reports are filed from the SolidCraft app; connect to it (solidcraft-cli mcp --connect) instead of a headless session",
+            "not supported yet: reports are filed from the SolidCraft app; connect to it (mstudio-cli mcp --connect) instead of a headless session",
         ));
     }
     let id = crate::report_issue::submit(s.uid, p.clone());

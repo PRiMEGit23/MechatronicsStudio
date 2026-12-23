@@ -10,12 +10,12 @@
 //!
 //! [`HeldKernel::continuity_levels`]: solidcraft_kernel_api::HeldKernel::continuity_levels
 
-use solidcraft_kernel_api::{Construction, Continuity, ContinuityLevels, NotBuilt, Shipped};
+use mstudio_kernel_api::{Construction, Continuity, ContinuityLevels, NotBuilt, Shipped};
 
 /// The kernel we ship as the fallback for `by`: solidcore, through its adapter.
 #[cfg(feature = "solidcore")]
 fn shipped(by: Construction) -> Option<Shipped> {
-    Some(solidcraft_kernel_solidcore::solidcore_shipped(by))
+    Some(mstudio_kernel_solidcore::solidcore_shipped(by))
 }
 
 /// No kernel is shipped in the stub build.
@@ -65,7 +65,7 @@ impl Builds for Construction {
 mod tests {
     use std::sync::Arc;
 
-    use solidcraft_kernel_api::{BackendId, HeldKernel};
+    use mstudio_kernel_api::{BackendId, HeldKernel};
 
     use super::*;
     use crate::held_kernel::{fallbacks, with};

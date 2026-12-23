@@ -21,7 +21,7 @@
 use solidcore::math::det;
 
 #[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
-mod solidcraft_fixes;
+mod mstudio_fixes;
 
 mod common;
 
@@ -536,7 +536,7 @@ fn run(op: &Op) -> solidcore_ops::Result<Body> {
 /// kernel. The setting is thread-local, so every test thread sets it: a `Once` would give the
 /// rig's set to the first thread only.
 fn rig_fixes() {
-    solidcore_ops::session::set_thread_fixes(solidcraft_fixes::solidcraft_fix_names()).unwrap();
+    solidcore_ops::session::set_thread_fixes(mstudio_fixes::mstudio_fix_names()).unwrap();
 }
 
 fn check(name: &str) {

@@ -3002,7 +3002,7 @@ fn api_tool_name(name: &str) -> Option<String> {
 /// tool `<plugin>.<entry>`; any other name is the same in both.
 fn mcp_tool_name(api: &str) -> String {
     match api.split_once("__") {
-        Some((plugin, entry)) if solidcraft_engine::plugin::valid_id(plugin) && solidcraft_engine::plugin::valid_id(entry) => {
+        Some((plugin, entry)) if mstudio_engine::plugin::valid_id(plugin) && mstudio_engine::plugin::valid_id(entry) => {
             format!("{plugin}.{entry}")
         }
         _ => api.to_string(),
@@ -3359,7 +3359,7 @@ pub fn test_endpoint(http: &HttpFn, base_url: &str, key: Option<&str>, model: &s
     }
     let models = model_entries(http, base_url, headers)?;
     let found = model.is_empty() || models.iter().any(|m| m.id == model);
-    Ok(solidcraft_ui_text::format(
+    Ok(mstudio_ui_text::format(
         if found { "ui.ai_test_ok" } else { "ui.ai_test_no_model" },
         &[("count", &models.len().to_string()), ("model", model)],
     ))
@@ -4557,7 +4557,7 @@ mod tests {
     /// picker says why and asks again later; a list with nothing in it is a list.
     #[test]
     fn an_answer_that_is_no_model_list_is_an_error() {
-        let expected = solidcraft_ui_text::tr_by_id("ui.agent_chat_models_not_a_list").to_string();
+        let expected = mstudio_ui_text::tr_by_id("ui.agent_chat_models_not_a_list").to_string();
         let page: HttpFn = Arc::new(|_: &HttpRequest| Ok((200, b"<!doctype html><html><body>Control UI</body></html>".to_vec())));
         assert_eq!(model_list(&page, "http://localhost:18789/v1", None, false).unwrap_err(), expected);
         assert_eq!(anthropic_model_list(&page, "http://localhost:18789/v1", None).unwrap_err(), expected);

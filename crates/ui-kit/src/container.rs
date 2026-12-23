@@ -4,7 +4,7 @@
 use crate::frame::Side;
 use egui::{Color32, Context, Frame, Id, Stroke, WidgetText};
 use serde::{Deserialize, Serialize};
-use solidcraft_theme::Tokens;
+use mstudio_theme::Tokens;
 
 pub type Background = fn(&egui::Painter, Frame, egui::Rect, egui::Shape) -> egui::Shape;
 
@@ -743,7 +743,7 @@ impl Container {
         tip.show(|ui| {
             let body = |ui: &mut egui::Ui| {
                 ui.label(text);
-                solidcraft_ui_registry::publish_rect("kit:tooltip", ui.min_rect());
+                mstudio_ui_registry::publish_rect("kit:tooltip", ui.min_rect());
             };
             match slot {
                 Some(slot) => slot.body(ui, body),
@@ -767,7 +767,7 @@ impl Container {
         tip.show(|ui| {
             let body = |ui: &mut egui::Ui| {
                 add(ui);
-                solidcraft_ui_registry::publish_rect("kit:tooltip", ui.min_rect());
+                mstudio_ui_registry::publish_rect("kit:tooltip", ui.min_rect());
             };
             match slot {
                 Some(slot) => slot.body(ui, body),
@@ -1201,7 +1201,7 @@ impl Container {
     /// popup in both layouts; only the universal module constructs the egui popup frame.
     pub fn popup_frame(style: &egui::Style) -> Frame {
         let mut frame = Frame::popup(style);
-        frame.stroke = Tokens::get().borders.stroke(solidcraft_theme::BorderRole::Primary, frame.stroke);
+        frame.stroke = Tokens::get().borders.stroke(mstudio_theme::BorderRole::Primary, frame.stroke);
         frame
     }
 

@@ -24,8 +24,8 @@ use solidcore_ops::eval_curve::ExactCurve;
 use solidcore_ops::eval_surface::ExactSurface;
 use solidcore_record::Vec3;
 use solidcore_record::brep::{Brep, Loop, Shell, Surface};
-use solidcraft_geom::Mesh;
-use solidcraft_geom::prelude::*;
+use mstudio_geom::Mesh;
+use mstudio_geom::prelude::*;
 
 use crate::body::Body;
 

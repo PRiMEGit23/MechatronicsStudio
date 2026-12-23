@@ -59,7 +59,7 @@ use context::Context;
 
 use crate::{ControlRequest, SolveApp};
 use backend::{ChatBackend, Event, PermissionOption, PromptPart, ToolStatus};
-use solidcraft_ui_text::tr_by_id;
+use mstudio_ui_text::tr_by_id;
 
 pub(crate) const HOLE_REVIEW_COMMAND: &str = hole_review::COMMAND;
 
@@ -78,7 +78,7 @@ pub use panel::tip as panel_tip;
 pub use panel::toggle;
 pub use panel::toggle_shortcut;
 pub(crate) use panel::tool_space;
-use solidcraft_ui_text::tr;
+use mstudio_ui_text::tr;
 
 /// Most entries kept in the conversation; older ones are dropped.
 const MAX_ITEMS: usize = 2000;
@@ -222,7 +222,7 @@ fn decode_picture(bytes: &[u8]) -> Option<egui::ColorImage> {
     limits.max_image_height = Some(20_000);
     limits.max_alloc = Some(1 << 30);
     reader.limits(limits);
-    let rgba = solidcraft_engine::render::image_orientation::decode_upright(reader).ok()?.0.to_rgba8();
+    let rgba = mstudio_engine::render::image_orientation::decode_upright(reader).ok()?.0.to_rgba8();
     let size = [usize::try_from(rgba.width()).ok()?, usize::try_from(rgba.height()).ok()?];
     Some(egui::ColorImage::from_rgba_unmultiplied(size, rgba.as_raw()))
 }
@@ -371,21 +371,21 @@ pub enum Item {
 #[derive(Clone, Debug)]
 pub struct UndoMark {
     depth: usize,
-    top: Option<Box<solidcraft_engine::Snapshot>>,
+    top: Option<Box<mstudio_engine::Snapshot>>,
 }
 
 impl UndoMark {
-    pub fn of(undo: &[solidcraft_engine::Snapshot]) -> Self {
+    pub fn of(undo: &[mstudio_engine::Snapshot]) -> Self {
         UndoMark { depth: undo.len(), top: undo.last().cloned().map(Box::new) }
     }
 
     /// `undo` as it is now, as the chat keeps it.
-    pub fn revision(undo: &[solidcraft_engine::Snapshot]) -> Revision {
+    pub fn revision(undo: &[mstudio_engine::Snapshot]) -> Revision {
         Revision::of(&Arc::new(Self::of(undo)))
     }
 
     /// Whether `undo` is still as it was when marked.
-    pub fn is_at(&self, undo: &[solidcraft_engine::Snapshot]) -> bool {
+    pub fn is_at(&self, undo: &[mstudio_engine::Snapshot]) -> bool {
         self.depth == undo.len()
             && match (&self.top, undo.last()) {
                 (Some(a), Some(b)) => same_step(a, b),
@@ -394,12 +394,12 @@ impl UndoMark {
     }
 
     /// Whether `mark` ([`UndoMark::revision`]) is where `undo` is now.
-    fn reached(mark: &Revision, undo: &[solidcraft_engine::Snapshot]) -> bool {
+    fn reached(mark: &Revision, undo: &[mstudio_engine::Snapshot]) -> bool {
         mark.get::<UndoMark>().is_some_and(|m| m.is_at(undo))
     }
 
     /// The history a message's changes in `items` left, while `undo` is still there.
-    pub(crate) fn current(items: &[Item], undo: &[solidcraft_engine::Snapshot]) -> Option<Revision> {
+    pub(crate) fn current(items: &[Item], undo: &[mstudio_engine::Snapshot]) -> Option<Revision> {
         items.iter().rev().find_map(|item| match item {
             Item::Changes { history, undone: false, .. } if Self::reached(history, undo) => Some(history.clone()),
             _ => None,
@@ -407,7 +407,7 @@ impl UndoMark {
     }
 }
 
-fn same_step(a: &solidcraft_engine::Snapshot, b: &solidcraft_engine::Snapshot) -> bool {
+fn same_step(a: &mstudio_engine::Snapshot, b: &mstudio_engine::Snapshot) -> bool {
     Arc::ptr_eq(&a.doc, &b.doc)
         && a.label == b.label
         && a.section == b.section
@@ -427,7 +427,7 @@ struct Turn {
     start: Revision,
     start_undo: Revision,
     /// The latest feature definitions written by admitted tools on the named design.
-    feature_changes: (String, HashMap<u64, solidcraft_engine::doc::Feature>),
+    feature_changes: (String, HashMap<u64, mstudio_engine::doc::Feature>),
     /// Requests that ran commands, and requests of any kind.
     changes: u32,
     requests: u32,
@@ -611,11 +611,11 @@ pub struct AgentChat {
     pub attach_selection: OnByDefault,
     /// How many things the current selection is by clicks, kept while the selection and the design
     /// stay as they are: (the selection, the design's address, the count).
-    selected_count: Option<(Vec<solidcraft_engine::Sel>, usize, usize)>,
+    selected_count: Option<(Vec<mstudio_engine::Sel>, usize, usize)>,
     /// What the chip under the pointer stands for, lit up in the model while the pointer is on it.
-    pub hover: Vec<solidcraft_engine::Sel>,
+    pub hover: Vec<mstudio_engine::Sel>,
     /// The completion card whose changes are shown, and the design revision at the click.
-    model_changes_shown: Option<(usize, solidcraft_engine::plugin::DesignToken)>,
+    model_changes_shown: Option<(usize, mstudio_engine::plugin::DesignToken)>,
     /// The pill or chip the pointer is on, as the panel saw it while drawing; the host lights what
     /// it stands for after the draw ([`light_hovered`]).
     pub hovered: Option<panel::Hovered>,
@@ -625,7 +625,7 @@ pub struct AgentChat {
     entity_index_cache: entity_links::EntityIndexCache,
     /// What was lit last, and for which entries in which design (a hash): the pointer resting on a
     /// pill asks every frame.
-    lit_cache: Option<(u64, Vec<solidcraft_engine::Sel>)>,
+    lit_cache: Option<(u64, Vec<mstudio_engine::Sel>)>,
     pub gone: Gone,
     /// Counts up whenever chips are added, removed or the conversation shifts: the flags in
     /// [`Gone`] are worked out again.
@@ -929,7 +929,7 @@ impl AgentChat {
         other.model_changes_shown = None;
     }
 
-    pub(crate) fn disconnect_document(&mut self, session: &mut solidcraft_engine::Session, wait: bool) {
+    pub(crate) fn disconnect_document(&mut self, session: &mut mstudio_engine::Session, wait: bool) {
         finish_turn(self, session);
         self.unread_done = false;
         self.clear_config();
@@ -941,7 +941,7 @@ impl AgentChat {
     }
 
     #[cfg(not(target_arch = "wasm32"))]
-    pub(crate) fn disconnect_document_async(&mut self, session: &mut solidcraft_engine::Session) -> Option<std::thread::JoinHandle<()>> {
+    pub(crate) fn disconnect_document_async(&mut self, session: &mut mstudio_engine::Session) -> Option<std::thread::JoinHandle<()>> {
         finish_turn(self, session);
         self.clear_config();
         self.usage = None;
@@ -956,7 +956,7 @@ impl AgentChat {
         self.model_changes_shown = None;
     }
 
-    pub(crate) fn disconnect_endpoint(&mut self, session: &mut solidcraft_engine::Session, id: &str) -> bool {
+    pub(crate) fn disconnect_endpoint(&mut self, session: &mut mstudio_engine::Session, id: &str) -> bool {
         #[cfg(not(target_arch = "wasm32"))]
         settings::forget_card_listing(&mut self.settings, id);
         if self.running_id == id {
@@ -1072,11 +1072,11 @@ impl AgentChat {
         job: impl FnOnce() -> std::result::Result<attach::Attachment, String> + Send + 'static,
     ) -> std::result::Result<String, String> {
         let (tx, rx) = std::sync::mpsc::channel();
-        let language = solidcraft_ui_text::language();
+        let language = mstudio_ui_text::language();
         std::thread::Builder::new()
             .name("chat-file".into())
             .spawn(move || {
-                let _language = solidcraft_ui_text::scope(language);
+                let _language = mstudio_ui_text::scope(language);
                 let _ = tx.send(job());
             })
             .map_err(|e| tr!("ui.agent_chat_file_error", name = &name, error = &e.to_string()))?;
@@ -1116,7 +1116,7 @@ impl AgentChat {
         self.state = Some(state);
     }
     #[cfg(test)]
-    pub(crate) fn start_test_turn(&mut self, session: &solidcraft_engine::Session, target_tab: Option<u64>) {
+    pub(crate) fn start_test_turn(&mut self, session: &mstudio_engine::Session, target_tab: Option<u64>) {
         start_turn_with_on(self, session, target_tab, "task".into(), false, None, Vec::new(), None, None);
     }
     #[cfg(test)]
@@ -1702,7 +1702,7 @@ pub(crate) fn bridge_cli() -> Option<(std::path::PathBuf, Vec<String>)> {
 /// `SOLIDCRAFT_CLI`, when it names a file.
 #[cfg(not(target_arch = "wasm32"))]
 fn cli_override() -> Option<std::path::PathBuf> {
-    solidcraft_engine::geom::env::var("CLI").map(std::path::PathBuf::from).filter(|p| p.is_file())
+    mstudio_engine::geom::env::var("CLI").map(std::path::PathBuf::from).filter(|p| p.is_file())
 }
 
 /// `solidcraft-cli` next to this program, else on the search path: the command an assistant
@@ -1710,7 +1710,7 @@ fn cli_override() -> Option<std::path::PathBuf> {
 /// window.
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn find_cli() -> Option<std::path::PathBuf> {
-    let name = if cfg!(windows) { "solidcraft-cli.exe" } else { "solidcraft-cli" };
+    let name = if cfg!(windows) { "mstudio-cli.exe" } else { "mstudio-cli" };
     if let Some(p) = cli_override() {
         return Some(p);
     }
@@ -1718,13 +1718,13 @@ pub(crate) fn find_cli() -> Option<std::path::PathBuf> {
         .ok()
         .and_then(|e| e.parent().map(|d| d.join(name)))
         .filter(|p| p.is_file())
-        .or_else(|| discover::find_in("solidcraft-cli", &discover::search_dirs()))
+        .or_else(|| discover::find_in("mstudio-cli", &discover::search_dirs()))
 }
 
 /// The agent's working folder: an empty folder of SolidCraft's own, so an agent's own file tools
 /// (where it has them) see nothing of the user's.
 fn working_dir() -> std::path::PathBuf {
-    let d = solidcraft_engine::recovery::data_dir()
+    let d = mstudio_engine::recovery::data_dir()
         .map(|d| d.join("agent-chat").join("work"))
         .unwrap_or_else(|| std::env::temp_dir().join("solidcraft-agent-chat"));
     #[cfg(not(target_arch = "wasm32"))]
@@ -2161,9 +2161,9 @@ pub fn shutdown(app: &mut SolveApp) {
 /// (used by background tabs executing per-tab tool calls without touching the foreground app).
 pub(crate) fn with_tool_request_on<T>(
     chat: &mut AgentChat,
-    session: &mut solidcraft_engine::Session,
+    session: &mut mstudio_engine::Session,
     active: Option<&Arc<std::sync::atomic::AtomicBool>>,
-    run: impl FnOnce(&mut solidcraft_engine::Session) -> T,
+    run: impl FnOnce(&mut mstudio_engine::Session) -> T,
 ) -> T {
     let own = active.is_some_and(|active| {
         active.load(std::sync::atomic::Ordering::Relaxed) && chat.turn.as_ref().is_some_and(|turn| Arc::ptr_eq(active, &turn.active))
@@ -2181,7 +2181,7 @@ pub(crate) fn with_tool_request_on<T>(
         } else if document == session.document_id {
             record_feature_changes(turn, &document, &doc, &session.doc);
         } else if !turn.start.same(&start)
-            && let Some(new_start) = turn.start.get::<solidcraft_engine::doc::Document>()
+            && let Some(new_start) = turn.start.get::<mstudio_engine::doc::Document>()
         {
             record_feature_changes(turn, &session.document_id, &new_start, &session.doc);
         }
@@ -2247,7 +2247,7 @@ pub(crate) fn with_tool_request<T>(
         } else if document == app.session.document_id {
             record_feature_changes(turn, &document, &doc, &app.session.doc);
         } else if !turn.start.same(&start)
-            && let Some(new_start) = turn.start.get::<solidcraft_engine::doc::Document>()
+            && let Some(new_start) = turn.start.get::<mstudio_engine::doc::Document>()
         {
             // A batch can start a new design and make edits in it. The new design's
             // initial features came from the file, so compare only the steps since it opened.
@@ -2263,7 +2263,7 @@ pub(crate) fn continue_in_document(app: &mut SolveApp) {
     continue_in_session(&mut app.agent_chat, &app.session);
 }
 
-fn continue_in_session(chat: &mut AgentChat, session: &solidcraft_engine::Session) {
+fn continue_in_session(chat: &mut AgentChat, session: &mstudio_engine::Session) {
     chat.model_changes_shown = None;
     if let Some(turn) = chat.turn.as_mut() {
         turn.start = Revision::of(&session.doc);
@@ -2285,7 +2285,7 @@ fn continue_in_session(chat: &mut AgentChat, session: &solidcraft_engine::Sessio
 
 /// Group any undo steps made during the active turn into one step on `session` before switching
 /// tabs (#16282).
-pub(crate) fn merge_active_turn_on_session(chat: &mut AgentChat, session: &mut solidcraft_engine::Session) {
+pub(crate) fn merge_active_turn_on_session(chat: &mut AgentChat, session: &mut mstudio_engine::Session) {
     if let Some(turn) = chat.turn.as_ref() {
         let steps = merge_turn(&mut session.undo, turn);
         if steps > 0 {
@@ -2303,7 +2303,7 @@ pub(crate) fn merge_active_turn_for_switch(app: &mut SolveApp) {
 
 /// In shared-session mode, merge the active turn's undo on whichever tab currently owns
 /// `target_tab` (the outgoing active tab, the incoming `slot`, or another background slot).
-pub(crate) fn merge_active_turn_for_switch_with_incoming(app: &mut SolveApp, incoming: &mut solidcraft_engine::Session, incoming_tab: u64) {
+pub(crate) fn merge_active_turn_for_switch_with_incoming(app: &mut SolveApp, incoming: &mut mstudio_engine::Session, incoming_tab: u64) {
     let target = app.agent_chat.target_tab();
     match target {
         Some(tab) if tab != app.docs.current_tab() => {
@@ -2540,8 +2540,8 @@ enum MarkerChange {
     End,
 }
 
-fn diff_documents(seen: &solidcraft_engine::doc::Document, now: &solidcraft_engine::doc::Document) -> DocumentDiff {
-    use solidcraft_engine::doc::Feature;
+fn diff_documents(seen: &mstudio_engine::doc::Document, now: &mstudio_engine::doc::Document) -> DocumentDiff {
+    use mstudio_engine::doc::Feature;
     use std::collections::HashMap;
     if seen == now {
         return DocumentDiff::default();
@@ -2599,7 +2599,7 @@ fn feature_label(name: &str, kind: &str) -> String {
 /// Concise, bounded per-turn design diff lines for the Undo card: added/edited/removed features,
 /// parameter changes (skipping auto-generated model parameters added or removed alongside features),
 /// and History marker movement.
-fn turn_diff_summary(before: &solidcraft_engine::doc::Document, after: &solidcraft_engine::doc::Document) -> Vec<String> {
+fn turn_diff_summary(before: &mstudio_engine::doc::Document, after: &mstudio_engine::doc::Document) -> Vec<String> {
     let diff = diff_documents(before, after);
     let mut lines = Vec::new();
     for feature in diff.features {
@@ -2632,15 +2632,15 @@ fn turn_diff_summary(before: &solidcraft_engine::doc::Document, after: &solidcra
     lines
 }
 
-fn turn_summary(turn: &Turn, now: &solidcraft_engine::doc::Document) -> Vec<String> {
-    turn.start.get::<solidcraft_engine::doc::Document>().map_or_else(Vec::new, |before| turn_diff_summary(&before, now))
+fn turn_summary(turn: &Turn, now: &mstudio_engine::doc::Document) -> Vec<String> {
+    turn.start.get::<mstudio_engine::doc::Document>().map_or_else(Vec::new, |before| turn_diff_summary(&before, now))
 }
 
 /// Said to the agent before a message when the design is not the one its last turn left: the user
 /// changed it by hand in between (#10854). Names the parameters and features that changed and
 /// where the History marker went, so the agent reads the design again instead of reusing
 /// positions and picks from before.
-fn changed_note(seen: &solidcraft_engine::doc::Document, now: &solidcraft_engine::doc::Document) -> Option<String> {
+fn changed_note(seen: &mstudio_engine::doc::Document, now: &mstudio_engine::doc::Document) -> Option<String> {
     if seen == now {
         return None;
     }
@@ -2720,7 +2720,7 @@ pub fn refresh_gone(app: &mut SolveApp) {
 }
 
 /// What the chip under the pointer stands for, to light up in the model.
-pub fn hovered_chip(app: &SolveApp) -> &[solidcraft_engine::Sel] {
+pub fn hovered_chip(app: &SolveApp) -> &[mstudio_engine::Sel] {
     &app.agent_chat.hover
 }
 
@@ -2768,10 +2768,10 @@ pub fn light_hovered(app: &mut SolveApp) {
 /// Worked out again only when the design or the entries change (`cache` keeps the last answer):
 /// while the pointer rests on a pill this is asked every frame.
 pub(crate) fn lit<'a>(
-    cache: &mut Option<(u64, Vec<solidcraft_engine::Sel>)>,
-    session: &solidcraft_engine::Session,
+    cache: &mut Option<(u64, Vec<mstudio_engine::Sel>)>,
+    session: &mstudio_engine::Session,
     entries: impl Iterator<Item = &'a context::Entry>,
-) -> Vec<solidcraft_engine::Sel> {
+) -> Vec<mstudio_engine::Sel> {
     use std::hash::{Hash, Hasher};
     let entries: Vec<&context::Entry> = entries.collect();
     let mut hasher = std::collections::hash_map::DefaultHasher::new();
@@ -2789,7 +2789,7 @@ pub(crate) fn lit<'a>(
         return sels.clone();
     }
     let mut names = context::NameCache::new();
-    let sels: Vec<solidcraft_engine::Sel> = entries.iter().flat_map(|e| context::current_sels(session, e, &mut names)).collect();
+    let sels: Vec<mstudio_engine::Sel> = entries.iter().flat_map(|e| context::current_sels(session, e, &mut names)).collect();
     *cache = Some((key, sels.clone()));
     sels
 }
@@ -2824,7 +2824,7 @@ pub fn start_pick(app: &mut SolveApp, at: Option<usize>) {
 /// The picker's OK: what its inputs hold becomes a pill in the box, where the pick was started.
 /// Nothing picked, nothing added.
 pub(crate) fn pick_done(app: &mut SolveApp, d: &crate::dialogs::Dialog) -> Result<(), String> {
-    let mut picked: Vec<solidcraft_engine::Sel> = Vec::new();
+    let mut picked: Vec<mstudio_engine::Sel> = Vec::new();
     for sel in d.inputs.iter().flat_map(|i| i.items.iter()) {
         if !picked.contains(sel) {
             picked.push(sel.clone());
@@ -3344,7 +3344,7 @@ fn start_turn_with(app: &mut SolveApp, text: String, image: bool, at: Option<usi
 #[allow(clippy::too_many_arguments)]
 fn start_turn_with_on(
     chat: &mut AgentChat,
-    session: &solidcraft_engine::Session,
+    session: &mstudio_engine::Session,
     target_tab: Option<u64>,
     text: String,
     image: bool,
@@ -3362,7 +3362,7 @@ fn start_turn_with_on(
     let changed = if switched.is_some() {
         switched
     } else {
-        chat.seen.as_ref().and_then(Revision::get::<solidcraft_engine::doc::Document>).and_then(|seen| changed_note(&seen, &session.doc))
+        chat.seen.as_ref().and_then(Revision::get::<mstudio_engine::doc::Document>).and_then(|seen| changed_note(&seen, &session.doc))
     };
     let notes: Vec<&str> = note.into_iter().chain(changed.as_deref()).collect();
     let lead = if notes.is_empty() { text.clone() } else { format!("{}\n\n{text}", notes.join("\n")) };
@@ -3613,7 +3613,7 @@ fn decline_all_on(chat: &mut AgentChat, why: &str) {
                 *answer = Some(false);
             }
         }
-        let _ = h.req.reply.send(json!({"ok": false, "error": format!("{} {why}", solidcraft_control::NOT_RUN)}));
+        let _ = h.req.reply.send(json!({"ok": false, "error": format!("{} {why}", mstudio_control::NOT_RUN)}));
     }
 }
 
@@ -3803,7 +3803,7 @@ fn requires_foreground_in_shared_session(req: &ControlRequest) -> bool {
     let Some(cmd) = req.params.get("command").or(req.params.get("id")).and_then(Value::as_str) else {
         return false;
     };
-    let id = solidcraft_engine::find_command(cmd).map_or(cmd, |spec| spec.id);
+    let id = mstudio_engine::find_command(cmd).map_or(cmd, |spec| spec.id);
     match id {
         "document.activate" | "view.next_tab" | "view.previous_tab" | "doc.open" => true,
         "file.new" => req.params.get("params").and_then(|p| p.get("new_tab")).and_then(Value::as_bool) == Some(true),
@@ -3840,7 +3840,7 @@ fn approve_with_on(chat: &mut AgentChat, out_held: &mut std::collections::VecDeq
     if allow {
         out_held.push_back(h.req);
     } else {
-        let _ = h.req.reply.send(json!({"ok": false, "error": format!("{} {why}", solidcraft_control::NOT_RUN)}));
+        let _ = h.req.reply.send(json!({"ok": false, "error": format!("{} {why}", mstudio_control::NOT_RUN)}));
     }
 }
 
@@ -3873,13 +3873,13 @@ fn end_turn(app: &mut SolveApp) {
     end_turn_on(&mut app.agent_chat, &mut app.session);
 }
 
-fn end_turn_on(chat: &mut AgentChat, session: &mut solidcraft_engine::Session) {
+fn end_turn_on(chat: &mut AgentChat, session: &mut mstudio_engine::Session) {
     decline_all_on(chat, "the message ended");
     retire_permission_cards(chat);
     finish_turn(chat, session);
 }
 
-fn finish_turn(chat: &mut AgentChat, session: &mut solidcraft_engine::Session) {
+fn finish_turn(chat: &mut AgentChat, session: &mut mstudio_engine::Session) {
     let Some(turn) = chat.turn.take() else { return };
     turn.active.store(false, std::sync::atomic::Ordering::Relaxed);
     let steps = merge_turn(&mut session.undo, &turn);
@@ -3917,7 +3917,7 @@ fn finish_turn(chat: &mut AgentChat, session: &mut solidcraft_engine::Session) {
 
 /// Collect only the features written by this request. Human edits that happened while the
 /// command computed are already part of `before`, taken on the window thread at commit time.
-fn record_feature_changes(turn: &mut Turn, document: &str, before: &solidcraft_engine::doc::Document, after: &solidcraft_engine::doc::Document) {
+fn record_feature_changes(turn: &mut Turn, document: &str, before: &mstudio_engine::doc::Document, after: &mstudio_engine::doc::Document) {
     let (recorded_document, features) = &mut turn.feature_changes;
     if recorded_document != document {
         recorded_document.clear();
@@ -3935,11 +3935,11 @@ fn record_feature_changes(turn: &mut Turn, document: &str, before: &solidcraft_e
 }
 
 /// The card's model targets are still present and evaluated at the end of the message.
-fn change_item(session: &solidcraft_engine::Session, turn: &Turn, steps: usize) -> Item {
+fn change_item(session: &mstudio_engine::Session, turn: &Turn, steps: usize) -> Item {
     let (document, changed) = &turn.feature_changes;
     let mut features = Vec::new();
     if document == &session.document_id && !changed.is_empty() {
-        let start = turn.start.get::<solidcraft_engine::doc::Document>();
+        let start = turn.start.get::<mstudio_engine::doc::Document>();
         let before: HashMap<_, _> = start.iter().flat_map(|doc| &doc.features).map(|feature| (feature.id, feature)).collect();
         let evaluated: HashSet<_> = session
             .model
@@ -3967,8 +3967,8 @@ fn change_item(session: &solidcraft_engine::Session, turn: &Turn, steps: usize) 
 
 /// [`merge_undo`] of `turn`'s steps: the design and history it began on come back from its
 /// revisions.
-fn merge_turn(undo: &mut Vec<solidcraft_engine::Snapshot>, turn: &Turn) -> usize {
-    let (Some(start_doc), Some(start)) = (turn.start.get::<solidcraft_engine::doc::Document>(), turn.start_undo.get::<UndoMark>()) else {
+fn merge_turn(undo: &mut Vec<mstudio_engine::Snapshot>, turn: &Turn) -> usize {
+    let (Some(start_doc), Some(start)) = (turn.start.get::<mstudio_engine::doc::Document>(), turn.start_undo.get::<UndoMark>()) else {
         return 0;
     };
     merge_undo(undo, &start_doc, &start, &tr!("ui.agent_chat_undo_label", message = &turn.label))
@@ -3978,8 +3978,8 @@ fn merge_turn(undo: &mut Vec<solidcraft_engine::Snapshot>, turn: &Turn) -> usize
 /// `label`; how many steps it took in (0: none were made, the history no longer reaches that far, or
 /// they changed several parts of the design, whose steps are each undone in their own part).
 pub(crate) fn merge_undo(
-    undo: &mut Vec<solidcraft_engine::Snapshot>,
-    start_doc: &Arc<solidcraft_engine::doc::Document>,
+    undo: &mut Vec<mstudio_engine::Snapshot>,
+    start_doc: &Arc<mstudio_engine::doc::Document>,
     start: &UndoMark,
     label: &str,
 ) -> usize {
@@ -4038,11 +4038,11 @@ pub(crate) fn hole_review_commands(app: &mut SolveApp) -> Option<Vec<(String, Va
     Some(vec![("solid.hole".into(), review.params()?)])
 }
 
-fn matches_review_document(session: &mut solidcraft_engine::Session, guard: &solidcraft_control::DesignGuard) -> bool {
+fn matches_review_document(session: &mut mstudio_engine::Session, guard: &mstudio_control::DesignGuard) -> bool {
     guard.document_id == session.document_id && guard.session_revision == session.revision && guard.design_revision == session.design_revision()
 }
 
-pub(crate) fn refuse_stale_review(session: &mut solidcraft_engine::Session, request: &ControlRequest) -> bool {
+pub(crate) fn refuse_stale_review(session: &mut mstudio_engine::Session, request: &ControlRequest) -> bool {
     let Some(guard) = &request.design_guard else { return false };
     if matches_review_document(session, guard) {
         return false;
@@ -4050,7 +4050,7 @@ pub(crate) fn refuse_stale_review(session: &mut solidcraft_engine::Session, requ
     request.ticket.cancel();
     let _ = request.reply.send(json!({
         "ok": false,
-        "error": format!("{} the design changed after the edit was reviewed", solidcraft_control::NOT_RUN)
+        "error": format!("{} the design changed after the edit was reviewed", mstudio_control::NOT_RUN)
     }));
     true
 }
@@ -4104,7 +4104,7 @@ fn apply_hole_review(app: &mut SolveApp, id: u64) {
     approve_with(app, id, true, "");
 }
 
-fn hold_hole_review(chat: &mut AgentChat, session: &mut solidcraft_engine::Session, req: ControlRequest, foreground: bool) {
+fn hold_hole_review(chat: &mut AgentChat, session: &mut mstudio_engine::Session, req: ControlRequest, foreground: bool) {
     let result = if !foreground {
         Err("show the design's Model view before asking to review a Hole proposal".into())
     } else if chat.stopped || chat.steering || req.ticket.is_cancelled() {
@@ -4123,14 +4123,14 @@ fn hold_hole_review(chat: &mut AgentChat, session: &mut solidcraft_engine::Sessi
             chat.held.push(Held { id, req, since: crate::now_ms(), review: Some(review) });
         }
         Err(error) => {
-            let _ = req.reply.send(json!({"ok": false, "error": format!("{} {error}", solidcraft_control::NOT_RUN)}));
+            let _ = req.reply.send(json!({"ok": false, "error": format!("{} {error}", mstudio_control::NOT_RUN)}));
         }
     }
 }
 
 fn model_changes_view_visible(app: &SolveApp) -> bool {
     !app.home.open
-        && app.docs.views.active().kind == solidcraft_views::ViewKind::Model
+        && app.docs.views.active().kind == mstudio_views::ViewKind::Model
         && !crate::drawing_workspace::active(app)
         && !crate::render_workspace::active(app)
 }
@@ -4155,8 +4155,8 @@ pub(crate) fn model_changes_index(app: &SolveApp) -> Option<usize> {
     active_model_changes(app).map(|(index, _)| index)
 }
 
-pub(crate) fn model_changes_targets(app: &SolveApp) -> impl Iterator<Item = solidcraft_engine::Sel> + '_ {
-    active_model_changes(app).map(|(_, features)| features).into_iter().flatten().map(|&id| solidcraft_engine::Sel::Feature { id })
+pub(crate) fn model_changes_targets(app: &SolveApp) -> impl Iterator<Item = mstudio_engine::Sel> + '_ {
+    active_model_changes(app).map(|(_, features)| features).into_iter().flatten().map(|&id| mstudio_engine::Sel::Feature { id })
 }
 
 fn toggle_model_changes(app: &mut SolveApp, index: usize) {
@@ -4191,7 +4191,7 @@ fn pump_tools(app: &mut SolveApp) {
 #[allow(clippy::too_many_arguments)]
 fn pump_tools_for(
     chat: &mut AgentChat,
-    session: &mut solidcraft_engine::Session,
+    session: &mut mstudio_engine::Session,
     preferences: &crate::prefs::Prefs,
     policy: &crate::policy::Policy,
     out_held: &mut std::collections::VecDeque<ControlRequest>,
@@ -4410,8 +4410,8 @@ fn take_loaded_on(chat: &mut AgentChat, ctx: &egui::Context) {
 #[allow(clippy::too_many_arguments)]
 fn poll_background_events(
     chat: &mut AgentChat,
-    session: &mut solidcraft_engine::Session,
-    cam: &solidcraft_viewport::Camera,
+    session: &mut mstudio_engine::Session,
+    cam: &mstudio_viewport::Camera,
     preferences: &mut crate::prefs::Prefs,
     policy: &crate::policy::Policy,
     entries: &[agents::Entry],
@@ -4450,7 +4450,7 @@ fn poll_background_events(
             }
             Some(Outcome::Unasked { tool }) => {
                 let key = if acp::CLAUDE_PLAN_TOOLS.contains(&tool.as_str()) { "ui.ai_unasked_write" } else { "ui.ai_unasked_read" };
-                chat.push(Item::Notice { text: solidcraft_ui_text::format(key, &[("tool", &tool)]), error: true });
+                chat.push(Item::Notice { text: mstudio_ui_text::format(key, &[("tool", &tool)]), error: true });
                 if chat.turn.is_some() {
                     cancel_on(chat);
                 }
@@ -4511,8 +4511,8 @@ fn poll_background_events(
 
 fn after_turn_background(
     chat: &mut AgentChat,
-    session: &solidcraft_engine::Session,
-    cam: &solidcraft_viewport::Camera,
+    session: &mstudio_engine::Session,
+    cam: &mstudio_viewport::Camera,
     preferences: &crate::prefs::Prefs,
     entries: &[agents::Entry],
     viewport_dark: bool,
@@ -4752,7 +4752,7 @@ pub fn poll(app: &mut SolveApp, ctx: &egui::Context) {
                 // Claude Code's reads and writes must ask (its session's ask rule) so that the chat
                 // can check each one; one that didn't means its adapter no longer honours the rule.
                 let key = if acp::CLAUDE_PLAN_TOOLS.contains(&tool.as_str()) { "ui.ai_unasked_write" } else { "ui.ai_unasked_read" };
-                app.agent_chat.push(Item::Notice { text: solidcraft_ui_text::format(key, &[("tool", &tool)]), error: true });
+                app.agent_chat.push(Item::Notice { text: mstudio_ui_text::format(key, &[("tool", &tool)]), error: true });
                 if app.agent_chat.turn.is_some() {
                     cancel(app);
                 }
@@ -5513,15 +5513,15 @@ pub fn control(app: &mut SolveApp, ctx: &egui::Context, p: &Value) -> Result<Val
         app.preferences.agent_chat_popped = w;
     }
     let side = match p.get("side").and_then(Value::as_str) {
-        Some("left") => Some(solidcraft_engine::panels::Zone::Left),
-        Some("right") => Some(solidcraft_engine::panels::Zone::Right),
+        Some("left") => Some(mstudio_engine::panels::Zone::Left),
+        Some("right") => Some(mstudio_engine::panels::Zone::Right),
         Some(_) => return Err("side must be left or right".into()),
         None => None,
     };
     let width = p.get("width").and_then(Value::as_f64).filter(|width| width.is_finite()).map(|width| width as f32);
     let collapsed = p.get("minimized").and_then(Value::as_bool);
     if (side.is_some() || width.is_some() || collapsed.is_some()) && !app.preferences.agent_chat_popped {
-        crate::panel_runtime::place_assistant(app, side, width, collapsed).map_err(solidcraft_engine::panels::commands::error_text)?;
+        crate::panel_runtime::place_assistant(app, side, width, collapsed).map_err(mstudio_engine::panels::commands::error_text)?;
     }
     if let Some(path) = p.get("attach").and_then(Value::as_str) {
         attach_path(app, path)?;

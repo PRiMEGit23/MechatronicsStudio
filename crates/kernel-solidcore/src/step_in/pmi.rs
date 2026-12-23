@@ -38,7 +38,7 @@ pub struct ReadPmi {
 /// ([`crate::step_import`]'s bodies). A file with none reads as an empty [`ReadPmi`]; refused only
 /// when the text does not parse.
 pub fn step_read_pmi(text: &str, bodies: &[ImportedBody]) -> Result<ReadPmi> {
-    let _span = solidcraft_profile::span("kernel", "step_read_pmi");
+    let _span = mstudio_profile::span("kernel", "step_read_pmi");
     let ex = p21::parse(text).map_err(|e| KernelError::Invalid(format!("STEP PMI: the file does not read: {e}")))?;
     let (by_id, mut not_read) = read_ids(&ex);
     let found = Found::new(&ex, bodies);

@@ -69,7 +69,7 @@ apps:
     extensions: [gnome]
     plugs: *app-plugs
   cli:
-    command: usr/bin/solidcraft-cli
+    command: usr/bin/mstudio-cli
     plugs: [home, removable-media, network, network-bind]
 
 parts:

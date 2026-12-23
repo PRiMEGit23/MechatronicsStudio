@@ -383,13 +383,13 @@ fn remap_occurrence_path(path: &mut Vec<u64>, placements: Option<&ClonePlacement
 }
 
 pub(crate) fn remap_link(
-    source: &mut solidcraft_sketch::LinkSource,
+    source: &mut mstudio_sketch::LinkSource,
     ids: &BTreeMap<u64, u64>,
     names: &BTreeMap<String, String>,
     bodies: &BTreeMap<String, String>,
     depth: usize,
 ) {
-    use solidcraft_sketch::LinkSource;
+    use mstudio_sketch::LinkSource;
     if depth > 64 {
         return;
     }
@@ -749,16 +749,16 @@ fn checked_plane(p: &PlaneRef, depth: usize) -> crate::Result<()> {
     }
     Ok(())
 }
-fn checked_link(source: &solidcraft_sketch::LinkSource, depth: usize) -> crate::Result<()> {
+fn checked_link(source: &mstudio_sketch::LinkSource, depth: usize) -> crate::Result<()> {
     if depth > 64 {
         return Err(crate::DocError::Invalid("copy link nesting exceeds 64".into()));
     }
     match source {
-        solidcraft_sketch::LinkSource::Intersection { a, b } => {
+        mstudio_sketch::LinkSource::Intersection { a, b } => {
             checked_link(a, depth + 1)?;
             checked_link(b, depth + 1)?;
         }
-        solidcraft_sketch::LinkSource::FaceOffset { from, .. } => checked_link(from, depth + 1)?,
+        mstudio_sketch::LinkSource::FaceOffset { from, .. } => checked_link(from, depth + 1)?,
         _ => {}
     }
     Ok(())

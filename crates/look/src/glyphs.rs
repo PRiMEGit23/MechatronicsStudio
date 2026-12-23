@@ -1,7 +1,7 @@
 //! Collected glyph artwork. Caption geometry adapted from VectorCraft (MIT OR Apache-2.0).
 use egui::{Color32, Pos2, Rect, Stroke, Ui, pos2, vec2};
-use solidcraft_ui_kit::icons::glyphs::Glyphs;
-use solidcraft_ui_kit::window_chrome::Caption;
+use mstudio_ui_kit::icons::glyphs::Glyphs;
+use mstudio_ui_kit::window_chrome::Caption;
 
 /// [`Glyphs::transport`]: a history transport mark centred on `c`.
 pub fn transport_glyph(p: &egui::Painter, c: egui::Pos2, what: &str, col: Color32) {
@@ -116,7 +116,7 @@ pub fn breadcrumb(p: &egui::Painter, c: egui::Pos2, col: Color32) {
 
 /// The SolidCraft mark in its colours, 20 points high, centred on `c` (the application bar).
 pub fn brand_mark(p: &egui::Painter, c: Pos2) {
-    brand_mark_styled(p, c, 20.0, solidcraft_theme::Tokens::get().logo, true);
+    brand_mark_styled(p, c, 20.0, mstudio_theme::Tokens::get().logo, true);
 }
 
 /// The same original mark as a single quiet silhouette, without face seams or outlines.
@@ -164,5 +164,5 @@ pub static GLYPHS: Glyphs = Glyphs {
 
 /// Make [`GLYPHS`] the glyphs the kit draws, once per process; calling it again does nothing.
 pub fn install() {
-    solidcraft_ui_kit::icons::glyphs::install(&GLYPHS);
+    mstudio_ui_kit::icons::glyphs::install(&GLYPHS);
 }

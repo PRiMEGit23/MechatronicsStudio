@@ -12446,7 +12446,7 @@ mod rails_fit_seam_tests {
     use std::f64::consts::PI;
 
     /// SolidCraft's fixes: every `UpstreamFixes` field on.
-    fn solidcraft_kernel() -> Kernel {
+    fn mstudio_kernel() -> Kernel {
         let mut k = Kernel::new(&KernelOptions::default());
         let mut f = UpstreamFixes::default();
         for &name in UpstreamFixes::NAMES {
@@ -12674,9 +12674,9 @@ mod rails_fit_seam_tests {
     /// the second, judged off its face (`left_across` and `return_across` one entry longer).
     #[test]
     fn the_back_face_rail_is_judged_the_same_wherever_it_starts() {
-        let mut k = solidcraft_kernel();
+        let mut k = mstudio_kernel();
         let (inside_run, _, _) = chamfer_judged(&mut k, 0.0);
-        let mut k = solidcraft_kernel();
+        let mut k = mstudio_kernel();
         let (on_face, _, _) = chamfer_judged(&mut k, 0.68);
         assert_eq!(inside_run, on_face);
     }
@@ -12688,7 +12688,7 @@ mod rails_fit_seam_tests {
     /// the chamfer (`tests/issue_2175_chamfer_rail_past_tangent_rim_end.rs`), on both kernels.
     #[test]
     fn the_chamfer_s_crossing_is_passed_to_the_bottom_end() {
-        for kernel in [solidcraft_kernel, Kernel::default] {
+        for kernel in [mstudio_kernel, Kernel::default] {
             let mut k = kernel();
             let (fit, crossings, _) = chamfer_judged(&mut k, 0.0);
             assert!(fit.fit && !fit.wraps_past_both_ends, "{fit:?}");

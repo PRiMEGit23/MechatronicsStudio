@@ -24,10 +24,10 @@
 //! [`MAX_FEATURE_FRAMES`] frames and [`MAX_DATUM_FEATURES`] datum features, each listed by id.
 
 use serde::{Deserialize, Serialize};
-use solidcraft_geom::drawing_sheet::{PaperSize, SheetSize};
-use solidcraft_geom::drawing_view::is_paper_coordinate;
-use solidcraft_geom::gdt::{self, Characteristic, DatumReference, Feature, Standard, Zone};
-use solidcraft_geom::paper::MAX_SIDE_MM;
+use mstudio_geom::drawing_sheet::{PaperSize, SheetSize};
+use mstudio_geom::drawing_view::is_paper_coordinate;
+use mstudio_geom::gdt::{self, Characteristic, DatumReference, Feature, Standard, Zone};
+use mstudio_geom::paper::MAX_SIDE_MM;
 
 use super::by_id::Record;
 use cad_values::Vec3;

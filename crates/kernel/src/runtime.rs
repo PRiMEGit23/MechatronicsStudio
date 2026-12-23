@@ -2,17 +2,17 @@
 //! `solidcraft_kernel::runtime`: the cancel token the kernel's work polls, for work outside the
 //! kernel that stops with it (a sketch solve), and the code of the kernel's last failed call.
 
-use solidcraft_kernel_api::OpKind;
+use mstudio_kernel_api::OpKind;
 #[cfg(feature = "solidcore")]
-use solidcraft_kernel_api::runtime::Runtime;
+use mstudio_kernel_api::runtime::Runtime;
 
-pub use solidcraft_kernel_api::runtime::{ErrorClass, FailureCode};
+pub use mstudio_kernel_api::runtime::{ErrorClass, FailureCode};
 
 #[cfg(not(feature = "solidcore"))]
 use crate::stub::Stub;
 use crate::{Which, which};
 #[cfg(feature = "solidcore")]
-use solidcraft_kernel_solidcore::backend::Solidcore;
+use mstudio_kernel_solidcore::backend::Solidcore;
 
 /// The kernel whose runtime this is.
 #[cfg(feature = "solidcore")]

@@ -108,9 +108,9 @@ class RealWorkspace(unittest.TestCase):
     def test_render_change_selects_render_and_dependents_not_kernel(self):
         full, pk = affected.select(self.meta, ["crates/render/src/lib.rs"])
         self.assertFalse(full)
-        self.assertIn("solidcraft-render", pk)
+        self.assertIn("mstudio-render", pk)
         self.assertGreater(len(pk), 1)
-        self.assertNotIn("solidcraft-kernel", pk)
+        self.assertNotIn("mstudio-kernel", pk)
 
     def test_cargo_lock_selects_full(self):
         self.assertEqual(affected.select(self.meta, ["Cargo.lock"]), (True, []))
@@ -121,26 +121,26 @@ class RealWorkspace(unittest.TestCase):
     def test_engine_test_data_selects_the_engine_and_its_dependents_not_the_kernel(self):
         full, pk = affected.select(self.meta, ["tests/hole_matrix/known_failures.txt"])
         self.assertFalse(full)
-        self.assertIn("solidcraft-engine", pk)
-        self.assertNotIn("solidcraft-kernel", pk)
-        self.assertNotIn("solidcraft-render", pk)
+        self.assertIn("mstudio-engine", pk)
+        self.assertNotIn("mstudio-kernel", pk)
+        self.assertNotIn("mstudio-render", pk)
 
     def test_oracle_cases_select_the_cli_and_xtask_not_the_kernel(self):
         full, pk = affected.select(self.meta, ["tests/oracle/box/recipe.json"])
         self.assertFalse(full)
-        self.assertIn("solidcraft-cli", pk)
+        self.assertIn("mstudio-cli", pk)
         self.assertIn("xtask", pk)
-        self.assertNotIn("solidcraft-kernel", pk)
+        self.assertNotIn("mstudio-kernel", pk)
 
     def test_embedded_root_files_select_their_crate(self):
-        for path, pkg in [("ATTRIBUTION.md", "solidcraft-ui-egui"), ("LICENSE-MIT", "solidcraft-engine"),
-                          ("NOTICE", "solidcraft-engine"), ("THIRD-PARTY-LICENSES.txt", "solidcraft-engine"),
-                          ("skills/solidcraft-modeling/SKILL.md", "solidcraft-mcp"),
+        for path, pkg in [("ATTRIBUTION.md", "mstudio-ui-egui"), ("LICENSE-MIT", "mstudio-engine"),
+                          ("NOTICE", "mstudio-engine"), ("THIRD-PARTY-LICENSES.txt", "mstudio-engine"),
+                          ("skills/solidcraft-modeling/SKILL.md", "mstudio-mcp"),
                           (".agents/skills/solidcraft-tests/SKILL.md", "xtask"), (".claude/skills", "xtask")]:
             full, pk = affected.select(self.meta, [path])
             self.assertFalse(full, path)
             self.assertIn(pkg, pk, path)
-            self.assertNotIn("solidcraft-kernel", pk, path)
+            self.assertNotIn("mstudio-kernel", pk, path)
 
     def test_unmapped_test_data_selects_full(self):
         self.assertEqual(affected.select(self.meta, ["tests/tools/x.json"]), (True, []))
@@ -148,10 +148,10 @@ class RealWorkspace(unittest.TestCase):
     def test_vendored_egui_selects_the_ui_and_apps_not_the_kernel(self):
         full, pk = affected.select(self.meta, ["vendor/egui/crates/egui-wgpu/src/winit.rs"])
         self.assertFalse(full)
-        self.assertIn("solidcraft-ui-egui", pk)
+        self.assertIn("mstudio-ui-egui", pk)
         self.assertIn("solidcraft", pk)
-        self.assertNotIn("solidcraft-kernel", pk)
-        self.assertNotIn("solidcraft-engine", pk)
+        self.assertNotIn("mstudio-kernel", pk)
+        self.assertNotIn("mstudio-engine", pk)
 
     def test_vendor_readme_alone_selects_nothing(self):
         self.assertEqual(affected.select(self.meta, ["vendor/README.md"]), (False, []))
@@ -159,10 +159,10 @@ class RealWorkspace(unittest.TestCase):
     def test_translation_selects_the_ui_and_xtask_not_the_kernel(self):
         full, pk = affected.select(self.meta, ["assets/locales/ja.json", "assets/locales/it.json"])
         self.assertFalse(full)
-        self.assertIn("solidcraft-ui-egui", pk)
+        self.assertIn("mstudio-ui-egui", pk)
         self.assertIn("xtask", pk)
-        self.assertNotIn("solidcraft-kernel", pk)
-        self.assertNotIn("solidcraft-engine", pk)
+        self.assertNotIn("mstudio-kernel", pk)
+        self.assertNotIn("mstudio-engine", pk)
 
 
 if __name__ == "__main__":

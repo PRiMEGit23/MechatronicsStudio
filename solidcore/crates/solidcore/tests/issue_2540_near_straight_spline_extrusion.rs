@@ -304,7 +304,7 @@ fn swept_net() -> BSplineSurface {
 /// SolidCraft's own fix profile: every flag on, as
 /// `issue_2370_keep_features_band_clear_of_boss` names that profile. The issue measured
 /// through SolidCraft, so this is the set its refusal came from.
-fn solidcraft_fixes() -> UpstreamFixes {
+fn mstudio_fixes() -> UpstreamFixes {
     UpstreamFixes::all()
 }
 
@@ -318,7 +318,7 @@ fn solidcraft_fixes() -> UpstreamFixes {
 fn measured_fix_sets() -> Vec<(&'static str, UpstreamFixes)> {
     let mut sets = vec![
         ("default", UpstreamFixes::default()),
-        ("solidcraft", solidcraft_fixes()),
+        ("solidcraft", mstudio_fixes()),
         ("all", UpstreamFixes::all()),
     ];
     for &name in UpstreamFixes::NAMES {

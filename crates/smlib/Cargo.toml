@@ -1,5 +1,5 @@
 [package]
-name = "solidcraft-smlib"
+name = "mstudio-smlib"
 description = "SolidCraft: the B-rep kernel, solidcore (tangency-labs/solidcore, the Rust port of NVIDIA's SMLib, Apache-2.0), behind a safe wrapper"
 version.workspace = true
 edition.workspace = true
@@ -14,9 +14,9 @@ solidcore-record = { workspace = true }
 solidcore-ops = { workspace = true }
 log = { workspace = true }
 serde_json = { workspace = true }
-solidcraft-geom = { workspace = true }
-solidcraft-kernel-services = { workspace = true }
-solidcraft-profile = { workspace = true }
+mstudio-geom = { workspace = true }
+mstudio-kernel-services = { workspace = true }
+mstudio-profile = { workspace = true }
 solidcore = { workspace = true }
 
 [features]
@@ -26,5 +26,5 @@ solidcore = { workspace = true }
 solidcore-profile = ["solidcore/profile", "solidcore-ops/profile"]
 
 [dev-dependencies]
-solidcraft-profile = { workspace = true, features = ["enabled"] }
+mstudio-profile = { workspace = true, features = ["enabled"] }
 flate2 = "1.1"

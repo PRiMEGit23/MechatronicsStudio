@@ -325,9 +325,9 @@ pub use vrml_in::is_vrml_path;
 pub use vrml_in::read_vrml;
 
 use cad_values::Vec3;
-use solidcraft_doc::{Document, Metadata, ModelState};
-use solidcraft_geom::prelude::*;
-use solidcraft_geom::{MassProperties, Mesh, weld_distance};
+use mstudio_doc::{Document, Metadata, ModelState};
+use mstudio_geom::prelude::*;
+use mstudio_geom::{MassProperties, Mesh, weld_distance};
 
 static SOURCE_COMMIT: std::sync::OnceLock<&'static str> = std::sync::OnceLock::new();
 
@@ -416,9 +416,9 @@ pub enum IoError {
     #[error("{0}")]
     Invalid(String),
     #[error(transparent)]
-    Kernel(#[from] solidcraft_kernel::KernelError),
+    Kernel(#[from] mstudio_kernel::KernelError),
     #[error(transparent)]
-    Doc(#[from] solidcraft_doc::DocError),
+    Doc(#[from] mstudio_doc::DocError),
 }
 
 pub type Result<T> = std::result::Result<T, IoError>;
@@ -502,13 +502,13 @@ fn choose_body_name(name: &str, common_face_name: Option<&String>, path: &[Strin
     chosen.cloned().unwrap_or_else(|| name.to_string())
 }
 
-fn body_name(b: &solidcraft_kernel::ImportedBody, names: StepNames) -> String {
+fn body_name(b: &mstudio_kernel::ImportedBody, names: StepNames) -> String {
     choose_body_name(&b.name, b.common_face_name.as_ref(), &b.path, b.instance.as_ref(), names)
 }
 
 /// The body names `records` produces under `names`, read directly from the stored metadata without
 /// rebuilding any B-rep bodies.
-pub fn records_body_names(records: &solidcraft_kernel::ImportRecords, names: StepNames) -> Vec<String> {
+pub fn records_body_names(records: &mstudio_kernel::ImportRecords, names: StepNames) -> Vec<String> {
     records.bodies.iter().map(|b| choose_body_name(&b.name, None, &b.path, b.instance.as_ref(), names)).collect()
 }
 
@@ -531,7 +531,7 @@ fn placeholder_name(n: &str) -> bool {
 /// named product's name instead (`Terminal`), and a body that is that product itself only its
 /// name (`R63`). A body in no named product keeps its name, or its nearest product's. Names are
 /// not made unique here: the Import feature numbers repeats, as for any import.
-pub fn flat_body_names(imp: &solidcraft_kernel::StepImport, chosen: &[String]) -> Vec<String> {
+pub fn flat_body_names(imp: &mstudio_kernel::StepImport, chosen: &[String]) -> Vec<String> {
     // One root product is the import itself (its component); several are parts of it.
     let below_root = usize::from(imp.report.single_root);
     imp.bodies
@@ -561,7 +561,7 @@ pub fn flat_body_names(imp: &solidcraft_kernel::StepImport, chosen: &[String]) -
 pub struct StepFeature {
     /// Timeline name: the root product's name, else the file name.
     pub name: String,
-    pub kind: solidcraft_doc::FeatureKind,
+    pub kind: mstudio_doc::FeatureKind,
     /// Body names from the file, as [`StepNames`] chose them (automatic by default).
     pub body_names: Vec<String>,
     /// By body, whether the file marks it invisible: the design starts with it hidden.
@@ -569,7 +569,7 @@ pub struct StepFeature {
     pub warnings: Vec<String>,
     /// The file as read. Hold it until the feature has been evaluated: the timeline then reuses
     /// it instead of reading the file again (it is freed with the last holder).
-    pub import: std::sync::Arc<solidcraft_kernel::StepImport>,
+    pub import: std::sync::Arc<mstudio_kernel::StepImport>,
 }
 
 /// Bytes the encoding detector sees at most: the lines with 8-bit bytes in the strings that are
@@ -709,7 +709,7 @@ pub enum StepReader {
     /// file is decoded by cadmpeg and restated as STEP by cadmpeg's STEP writer first, as before
     /// the records route.
     #[default]
-    SolidCraft,
+    MStudio,
     /// cadmpeg's neutral model read straight into B-rep records, with no STEP text in between: a
     /// FreeCAD or Rhino file's solids, or a STEP file decoded by cadmpeg's STEP decoder (to
     /// compare with SolidCraft's reader). IGES is always SolidCraft's. The Preferences switch
@@ -720,13 +720,13 @@ pub enum StepReader {
 impl StepReader {
     /// Whether this reader can select one body occurrence from this kind of file.
     pub fn supports_body_selection(self, file: &str) -> bool {
-        self == Self::SolidCraft && is_step_path(file) && !is_iges_path(file) && !is_native_cad_path(file)
+        self == Self::MStudio && is_step_path(file) && !is_iges_path(file) && !is_native_cad_path(file)
     }
 
     /// `solidcraft` or `cadmpeg` (any case); `None` for anything else.
     pub fn parse(s: &str) -> Option<StepReader> {
         match s.trim().to_ascii_lowercase().as_str() {
-            "solidcraft" => Some(StepReader::SolidCraft),
+            "solidcraft" => Some(StepReader::MStudio),
             "cadmpeg" => Some(StepReader::Cadmpeg),
             _ => None,
         }
@@ -735,7 +735,7 @@ impl StepReader {
 
 /// [`step_import_feature`], with the bodies named after `names`.
 pub fn step_import_feature_named(bytes: &[u8], file: &str, names: StepNames) -> Result<StepFeature> {
-    step_import_feature_read(bytes, file, names, StepReader::SolidCraft)
+    step_import_feature_read(bytes, file, names, StepReader::MStudio)
 }
 
 /// [`step_import_feature_named`], a STEP, IGES, FreeCAD or Rhino file read by `reader`.
@@ -756,7 +756,7 @@ pub fn step_import_feature_selection(
     if body_index.is_some() && !reader.supports_body_selection(file) {
         return Err(IoError::Invalid("`body_index` requires a STEP file and the SolidCraft reader".into()));
     }
-    let _span = solidcraft_profile::span("import", "step_import_feature_named");
+    let _span = mstudio_profile::span("import", "step_import_feature_named");
     limits::check(limits::Kind::Step, bytes.len() as u64).map_err(IoError::Invalid)?;
     if reader == StepReader::Cadmpeg && is_iges_path(file) {
         return records_import_feature(cadmpeg_iges_records(bytes, file).map_err(IoError::Invalid)?, file, names);
@@ -772,7 +772,7 @@ pub fn step_import_feature_selection(
     let (text, iges_warnings) = if is_native_cad_path(file) {
         native_cad_to_step(bytes, file).map_err(IoError::Invalid)?
     } else if is_iges_path(file) {
-        solidcraft_kernel::iges_to_step_bytes(bytes, &iges_decoder(bytes)).map_err(IoError::Invalid)?
+        mstudio_kernel::iges_to_step_bytes(bytes, &iges_decoder(bytes)).map_err(IoError::Invalid)?
     } else {
         (step_text(bytes), Vec::new())
     };
@@ -780,7 +780,7 @@ pub fn step_import_feature_selection(
     // (#2721): the restated text is checked against the import limit, and the design file
     // limit applies to the design that is saved, which refuses it there.
     design::check_step_importable(&text)?;
-    let imp = solidcraft_kernel::step_import_selection_shared(&text, body_index)?;
+    let imp = mstudio_kernel::step_import_selection_shared(&text, body_index)?;
     let stem = std::path::Path::new(file)
         .file_stem()
         .map(|s| s.to_string_lossy().to_string())
@@ -805,7 +805,7 @@ pub fn step_import_feature_selection(
         name,
         body_names,
         invisible,
-        kind: solidcraft_doc::FeatureKind::Import {
+        kind: mstudio_doc::FeatureKind::Import {
             file: file_name,
             step: text.into(),
             components: imp.tree.clone(),
@@ -846,7 +846,7 @@ impl UsdGeometry {
 /// an Import feature keeping records, as a FreeCAD or Rhino file read by cadmpeg is, with the
 /// bodies named after `names`; and whether the file says Y is up.
 pub fn usd_import_feature(bytes: &[u8], file: &str, names: StepNames) -> Result<(StepFeature, bool)> {
-    let _span = solidcraft_profile::span("import", "usd_import_feature");
+    let _span = mstudio_profile::span("import", "usd_import_feature");
     limits::check(limits::Kind::Step, bytes.len() as u64).map_err(IoError::Invalid)?;
     let (records, warnings, y_up) = usd_records(bytes, file).map_err(IoError::Invalid)?;
     let read = RecordsRead { records, warnings, freecad: false, preprocessor: String::new(), description: String::new() };
@@ -862,7 +862,7 @@ pub fn usd_import_feature(bytes: &[u8], file: &str, names: StepNames) -> Result<
 fn records_import_feature(read: RecordsRead, file: &str, names: StepNames) -> Result<StepFeature> {
     let RecordsRead { records, warnings: decode_warnings, freecad, preprocessor, description } = read;
     design::check_step_importable_bytes(records.digest()?.bytes)?;
-    let mut imp = solidcraft_kernel::records_import_shared(&records)?;
+    let mut imp = mstudio_kernel::records_import_shared(&records)?;
     // The rest of a STEP header, which the records do not keep, as a STEP import has it: with the
     // program (the records' `system`) it says whether the file has Y up. A copy, so the shared
     // import other reads of the same records find is not changed.
@@ -896,12 +896,12 @@ fn records_import_feature(read: RecordsRead, file: &str, names: StepNames) -> Re
         name,
         body_names,
         invisible,
-        kind: solidcraft_doc::FeatureKind::Import {
+        kind: mstudio_doc::FeatureKind::Import {
             file: file_name,
             step: "".into(),
             components: imp.tree.clone(),
             skip,
-            records: Some(solidcraft_kernel::SharedRecords::new(records)),
+            records: Some(mstudio_kernel::SharedRecords::new(records)),
             body_index: None,
         },
         warnings: decode_warnings.into_iter().chain(imp.warnings.iter().cloned()).collect(),
@@ -912,9 +912,9 @@ fn records_import_feature(read: RecordsRead, file: &str, names: StepNames) -> Re
 /// Package SolidCraft's own evaluated B-rep bodies directly into an Import feature keeping native
 /// B-rep records (no STEP export/re-import round-trip), matching [`step_import_feature`]'s naming,
 /// size limits and shared-import caching.
-pub fn native_records_import_feature(design_name: &str, bodies: &[solidcraft_kernel::NativeRecordBody<'_>], file: &str) -> Result<StepFeature> {
-    let _span = solidcraft_profile::span("import", "native_records_import_feature");
-    let (records, imp) = solidcraft_kernel::records_from_bodies(design_name, bodies)?;
+pub fn native_records_import_feature(design_name: &str, bodies: &[mstudio_kernel::NativeRecordBody<'_>], file: &str) -> Result<StepFeature> {
+    let _span = mstudio_profile::span("import", "native_records_import_feature");
+    let (records, imp) = mstudio_kernel::records_from_bodies(design_name, bodies)?;
     design::check_step_importable_bytes(records.digest()?.bytes)?;
     if imp.bodies.is_empty() {
         return Err(IoError::Invalid(format!("{file}: no bodies could be made of this file")));
@@ -936,7 +936,7 @@ pub fn native_records_import_feature(design_name: &str, bodies: &[solidcraft_ker
         name,
         body_names,
         invisible,
-        kind: solidcraft_doc::FeatureKind::Import {
+        kind: mstudio_doc::FeatureKind::Import {
             file: file_name,
             step: "".into(),
             components: imp.tree.clone(),
@@ -963,7 +963,7 @@ pub fn is_mesh_path(path: &str) -> bool {
 pub struct MeshFeature {
     /// Timeline name: the only mesh's name, else the file name.
     pub name: String,
-    pub kind: solidcraft_doc::FeatureKind,
+    pub kind: mstudio_doc::FeatureKind,
     pub body_names: Vec<String>,
     pub warnings: Vec<String>,
 }
@@ -989,8 +989,8 @@ pub fn mesh_import_feature_in_prepared(
     bytes: &[u8],
     file: &str,
     mm_per_unit: f64,
-) -> Result<(MeshFeature, Option<solidcraft_doc::PreparedMeshImport>)> {
-    let _span = solidcraft_profile::span("import", "mesh_import_feature");
+) -> Result<(MeshFeature, Option<mstudio_doc::PreparedMeshImport>)> {
+    let _span = mstudio_profile::span("import", "mesh_import_feature");
     if !mm_per_unit.is_finite() || mm_per_unit <= 0.0 {
         return Err(IoError::Invalid("the unit must be a positive number of millimetres".into()));
     }
@@ -1038,7 +1038,7 @@ pub fn mesh_import_feature_in_prepared(
         read_3mf(bytes)?
     };
     if mm_per_unit != 1.0 {
-        let limit = solidcraft_doc::point_cloud::MAX_COORD;
+        let limit = mstudio_doc::point_cloud::MAX_COORD;
         for o in &mut objects {
             for p in &mut o.positions {
                 *p = *p * mm_per_unit;
@@ -1055,7 +1055,7 @@ pub fn mesh_import_feature_in_prepared(
     // Drop the decoded arrays before building a body from the packed arrays.
     let mut meshes: Vec<_> = objects
         .into_iter()
-        .map(|object| solidcraft_doc::MeshData {
+        .map(|object| mstudio_doc::MeshData {
             name: object.name,
             positions: object.positions.into_iter().flat_map(<[f64; 3]>::from).collect(),
             triangles: object.triangles.into_iter().flatten().collect(),
@@ -1066,15 +1066,15 @@ pub fn mesh_import_feature_in_prepared(
         .collect();
     // Check every mesh now, so the command fails rather than the timeline.
     let prepared = match meshes.as_mut_slice() {
-        [mesh] if ext == "stl" => solidcraft_doc::PreparedMeshImport::build_indexed_flat(mesh),
-        meshes => solidcraft_doc::PreparedMeshImport::build(meshes),
+        [mesh] if ext == "stl" => mstudio_doc::PreparedMeshImport::build_indexed_flat(mesh),
+        meshes => mstudio_doc::PreparedMeshImport::build(meshes),
     }
     .map_err(|e| IoError::Invalid(e.to_string()))?;
     let file_name = path.file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| file.to_string());
     let feature = MeshFeature {
         name,
         body_names: meshes.iter().map(|m| m.name.clone()).collect(),
-        kind: solidcraft_doc::FeatureKind::MeshImport { file: file_name, meshes },
+        kind: mstudio_doc::FeatureKind::MeshImport { file: file_name, meshes },
         warnings,
     };
     Ok((feature, Some(prepared)))
@@ -1199,19 +1199,19 @@ impl MeshQuality {
     /// ([`MeshQuality::chord`]), no size asked (the mesh path's default, a fifth of the body's
     /// extent, less where a face's curvature asks for less) and the default smallest angle
     /// ([`solidcraft_kernel::MESH_MIN_ANGLE`]).
-    pub fn spec(self, size: f64) -> solidcraft_kernel::MeshSpec {
-        solidcraft_kernel::MeshSpec::chord(self.chord(size))
+    pub fn spec(self, size: f64) -> mstudio_kernel::MeshSpec {
+        mstudio_kernel::MeshSpec::chord(self.chord(size))
     }
 }
 
 /// The export mesh of a body at standard quality ([`export_mesh_at`]).
-pub fn export_mesh(b: &solidcraft_kernel::Body) -> Result<Mesh> {
+pub fn export_mesh(b: &mstudio_kernel::Body) -> Result<Mesh> {
     export_mesh_at(b, MeshQuality::Standard)
 }
 
 /// The export mesh of a body at `quality` ([`export_mesh_noted`]), its notes logged as warnings.
 /// The exports themselves take [`export_mesh_noted`] and report the notes.
-pub fn export_mesh_at(b: &solidcraft_kernel::Body, quality: MeshQuality) -> Result<Mesh> {
+pub fn export_mesh_at(b: &mstudio_kernel::Body, quality: MeshQuality) -> Result<Mesh> {
     let (mesh, notes) = export_mesh_noted(b, quality)?;
     for n in notes {
         log::warn!("export mesh: {n}");
@@ -1223,14 +1223,14 @@ pub fn export_mesh_at(b: &solidcraft_kernel::Body, quality: MeshQuality) -> Resu
 /// to [`MeshQuality::spec`]), never the display's. Strict: a face it cannot mesh fails the
 /// export, naming the face. With it, a note for each face left short of the smallest angle or
 /// the chord tolerance (and each edge whose sampling stopped off it), for the export's warnings.
-pub fn export_mesh_noted(b: &solidcraft_kernel::Body, quality: MeshQuality) -> Result<(Mesh, Vec<String>)> {
+pub fn export_mesh_noted(b: &mstudio_kernel::Body, quality: MeshQuality) -> Result<(Mesh, Vec<String>)> {
     export_mesh_sized(b, b.size(), quality)
 }
 
 /// [`export_mesh_noted`] with the chord taken from `size` rather than the body's own: placements
 /// of one part ([`shared_placements`]) all take their first placement's, so they ask for the one
 /// mesh (a rotated copy's box, and so its own size, is not the part's).
-fn export_mesh_sized(b: &solidcraft_kernel::Body, size: f64, quality: MeshQuality) -> Result<(Mesh, Vec<String>)> {
+fn export_mesh_sized(b: &mstudio_kernel::Body, size: f64, quality: MeshQuality) -> Result<(Mesh, Vec<String>)> {
     let spec = quality.spec(size);
     let (mesh, stats) = b.export_mesh(&spec)?;
     Ok((mesh, mesh_notes(&stats, &spec)))
@@ -1240,7 +1240,7 @@ fn export_mesh_sized(b: &solidcraft_kernel::Body, size: f64, quality: MeshQualit
 /// whose sampling stopped off its chord tolerance: what an export reports as warnings, so a
 /// mesh that falls short of its spec is never written silently. `spec` is the spec it was
 /// meshed to.
-fn mesh_notes(stats: &solidcraft_kernel::PlanStats, spec: &solidcraft_kernel::MeshSpec) -> Vec<String> {
+fn mesh_notes(stats: &mstudio_kernel::PlanStats, spec: &mstudio_kernel::MeshSpec) -> Vec<String> {
     let mut notes = Vec::new();
     for u in &stats.unshaped {
         let limits = if u.limits.is_empty() {
@@ -1292,8 +1292,8 @@ fn mesh_notes(stats: &solidcraft_kernel::PlanStats, spec: &solidcraft_kernel::Me
 
 /// The display mesh of a body at `quality`'s chord ([`solidcraft_kernel::Body::mesh`]): for the
 /// GLB export, a format for viewing, and the mass properties.
-pub(crate) fn display_mesh_at(b: &solidcraft_kernel::Body, quality: MeshQuality) -> Result<Mesh> {
-    Ok(b.mesh(&solidcraft_kernel::MeshTolerance::chord(quality.chord(b.size())))?)
+pub(crate) fn display_mesh_at(b: &mstudio_kernel::Body, quality: MeshQuality) -> Result<Mesh> {
+    Ok(b.mesh(&mstudio_kernel::MeshTolerance::chord(quality.chord(b.size())))?)
 }
 
 /// The export's warning for a closed body whose welded mesh is not a clean closed surface: the
@@ -1366,17 +1366,17 @@ pub(crate) fn unsealed_note(positions: &[Vec3], triangles: &[[u32; 3]], as_f32: 
 }
 
 /// Distance within which an exported mesh's vertices are welded (STL, 3MF and OBJ alike).
-fn weld_eps(b: &solidcraft_kernel::Body) -> f64 {
+fn weld_eps(b: &mstudio_kernel::Body) -> f64 {
     weld_distance(b.size())
 }
 
 /// Unit-density mass properties about a closed body's centre for reports and robot exports.
 /// Use the kernel's exact integral when available. Mesh bodies and bodies held by a kernel
 /// without an inertia integral use their welded mesh.
-pub fn inertia_properties(b: &solidcraft_kernel::Body) -> Result<Option<MassProperties>> {
-    if let Some(inertia) = solidcraft_kernel::measure_inertia(b)? {
+pub fn inertia_properties(b: &mstudio_kernel::Body) -> Result<Option<MassProperties>> {
+    if let Some(inertia) = mstudio_kernel::measure_inertia(b)? {
         // The same integration cached the volume and centroid.
-        let m = solidcraft_kernel::measure_mass(b)?;
+        let m = mstudio_kernel::measure_mass(b)?;
         return Ok(Some(MassProperties { volume: m.volume, centroid: m.centroid, inertia }));
     }
     mass_properties(b)
@@ -1384,7 +1384,7 @@ pub fn inertia_properties(b: &solidcraft_kernel::Body) -> Result<Option<MassProp
 
 /// Unit-density [`MassProperties`] of the body's welded display mesh at standard quality.
 /// Returns `None` when that mesh does not close.
-pub fn mass_properties(b: &solidcraft_kernel::Body) -> Result<Option<MassProperties>> {
+pub fn mass_properties(b: &mstudio_kernel::Body) -> Result<Option<MassProperties>> {
     let m = display_mesh_at(b, MeshQuality::Standard)?;
     let (positions, triangles) = weld(&m.positions, &m.triangles, weld_eps(b));
     Ok(Mesh { positions, triangles, ..Mesh::default() }.mass_properties())
@@ -1474,7 +1474,7 @@ pub fn export_stl_face_solids(state: &ModelState, bodies: &[String], quality: Me
     let mut used = std::collections::HashSet::new();
     let mut out = String::new();
     for (b, (mesh, faces)) in &items {
-        let names = solidcraft_doc::naming::face_names(b);
+        let names = mstudio_doc::naming::face_names(b);
         let mut by_face: std::collections::BTreeMap<u32, Vec<&[u32; 3]>> = std::collections::BTreeMap::new();
         for (t, f) in mesh.triangles.iter().zip(faces) {
             by_face.entry(*f).or_default().push(t);
@@ -1574,7 +1574,7 @@ pub fn obj_files(bodies: &[ObjBody<'_>], mtl_name: &str) -> ObjFiles {
 fn mesh_text(mesh: &Mesh, vbase: usize, nbase: usize) -> (String, usize, usize) {
     use std::collections::HashMap;
     use std::fmt::Write as _;
-    let mut bounds = solidcraft_geom::Aabb3::EMPTY;
+    let mut bounds = mstudio_geom::Aabb3::EMPTY;
     for p in &mesh.positions {
         bounds.add(*p);
     }
@@ -1681,8 +1681,8 @@ fn kd(color: [f32; 3]) -> String {
 }
 
 /// The bodies of a model an export takes (all when `bodies` is empty).
-fn selected<'a>(state: &'a ModelState, bodies: &[String]) -> Result<Vec<&'a solidcraft_doc::ModelBody>> {
-    let sel: Vec<&solidcraft_doc::ModelBody> = state.bodies.iter().filter(|b| bodies.is_empty() || bodies.contains(&b.name)).collect();
+fn selected<'a>(state: &'a ModelState, bodies: &[String]) -> Result<Vec<&'a mstudio_doc::ModelBody>> {
+    let sel: Vec<&mstudio_doc::ModelBody> = state.bodies.iter().filter(|b| bodies.is_empty() || bodies.contains(&b.name)).collect();
     if sel.is_empty() {
         return Err(IoError::Empty);
     }
@@ -1700,8 +1700,8 @@ const NAMED_MESHES: usize = 3;
 /// body's name, as the mesh exports' skip notes are. When every body is a mesh there is nothing
 /// to write: the error names them, the first [`NAMED_MESHES`] and a count of the rest, and says
 /// how to make them solids.
-fn exact_bodies<'a>(sel: &[&'a solidcraft_doc::ModelBody], format: &str) -> Result<(Vec<&'a solidcraft_doc::ModelBody>, Vec<String>)> {
-    let (meshes, exact): (Vec<&solidcraft_doc::ModelBody>, Vec<&solidcraft_doc::ModelBody>) = sel.iter().copied().partition(|b| b.body.is_mesh());
+fn exact_bodies<'a>(sel: &[&'a mstudio_doc::ModelBody], format: &str) -> Result<(Vec<&'a mstudio_doc::ModelBody>, Vec<String>)> {
+    let (meshes, exact): (Vec<&mstudio_doc::ModelBody>, Vec<&mstudio_doc::ModelBody>) = sel.iter().copied().partition(|b| b.body.is_mesh());
     if exact.is_empty() && !meshes.is_empty() {
         let n = meshes.len();
         let mut names: Vec<String> = meshes.iter().take(NAMED_MESHES).map(|b| format!("`{}`", b.name)).collect();
@@ -1748,7 +1748,7 @@ pub fn export_step_with_pmi(
     names: Option<&StepFaceNames>,
     name: &str,
     meta: &Metadata,
-    annotations: &solidcraft_doc::annotations::Annotations,
+    annotations: &mstudio_doc::annotations::Annotations,
     units: &str,
 ) -> Result<(Vec<u8>, Vec<String>, PmiReport)> {
     let (bytes, notes, report) =
@@ -1757,18 +1757,18 @@ pub fn export_step_with_pmi(
 }
 
 fn export_step_bodies(
-    selected: &[&solidcraft_doc::ModelBody],
+    selected: &[&mstudio_doc::ModelBody],
     name: &str,
     meta: &Metadata,
     names: Option<&StepFaceNames>,
-    pmi: Option<(&solidcraft_doc::annotations::Annotations, &str)>,
+    pmi: Option<(&mstudio_doc::annotations::Annotations, &str)>,
 ) -> Result<(Vec<u8>, Vec<String>, Option<PmiReport>)> {
     let (bodies, notes) = exact_bodies(selected, "STEP")?;
     let header = step_header(format!("{name}.step"), meta);
     let exported: Vec<_> =
-        bodies.iter().map(|b| solidcraft_kernel::ExportBody { name: b.name.clone(), body: &b.body, color: b.body.color() }).collect();
+        bodies.iter().map(|b| mstudio_kernel::ExportBody { name: b.name.clone(), body: &b.body, color: b.body.color() }).collect();
     if names.is_none() && pmi.is_none() {
-        return Ok((solidcraft_kernel::step_export_bodies(&exported, &header)?.into_bytes(), notes, None));
+        return Ok((mstudio_kernel::step_export_bodies(&exported, &header)?.into_bytes(), notes, None));
     }
     let mut resolved = std::collections::BTreeMap::new();
     if let Some(names) = names {
@@ -1776,7 +1776,7 @@ fn export_step_bodies(
         for (body, wanted) in names {
             let index = *by_body.get(body.as_str()).ok_or_else(|| IoError::Invalid(format!("STEP face names: body {body} is outside the export")))?;
             let placed = bodies.get(index).ok_or(IoError::Empty)?;
-            let refs = solidcraft_doc::naming::face_names(placed);
+            let refs = mstudio_doc::naming::face_names(placed);
             let mut seen = std::collections::BTreeSet::new();
             for (face, reference) in refs.iter().enumerate() {
                 if let Some(label) = wanted.get(reference) {
@@ -1796,9 +1796,9 @@ fn export_step_bodies(
             let (pmi, report) = step_pmi::step_pmi(annotations, units, &bodies);
             (pmi, Some(report))
         }
-        None => (solidcraft_kernel::StepPmi::default(), None),
+        None => (mstudio_kernel::StepPmi::default(), None),
     };
-    let out = solidcraft_kernel::step_export_bodies_with_pmi(
+    let out = mstudio_kernel::step_export_bodies_with_pmi(
         &exported,
         &header,
         |body, face| resolved.get(&(body, face)).copied().unwrap_or_default().to_owned(),
@@ -1820,7 +1820,7 @@ pub fn export_obj(state: &ModelState, bodies: &[String], mtl_name: &str, quality
 }
 
 /// The OBJ export of the given bodies: the mesh file and the material library beside it.
-fn obj_export(sel: &[&solidcraft_doc::ModelBody], mtl_name: &str, quality: MeshQuality) -> Result<ObjFiles> {
+fn obj_export(sel: &[&mstudio_doc::ModelBody], mtl_name: &str, quality: MeshQuality) -> Result<ObjFiles> {
     let (items, warnings) = per_placed_body(sel, MeshFailures::KeepSuccessfulBodies, |b, body| body_mesh(b, body, quality))?;
     let bodies: Vec<ObjBody<'_>> = items.iter().map(|(b, mesh)| ObjBody { name: b.name.as_str(), mesh, color: b.body.color() }).collect();
     Ok(ObjFiles { warnings, ..obj_files(&bodies, mtl_name) })
@@ -1830,7 +1830,7 @@ fn obj_export(sel: &[&solidcraft_doc::ModelBody], mtl_name: &str, quality: MeshQ
 /// ([`PartMesh::placed`]) for a placement of a part, else its own ([`export_mesh_sized`]), its
 /// chord from `size`, with its notes, each led by the body's name. A mesh it cannot make is an
 /// error led by the body's name too, so an export of several bodies says whose face it is.
-fn body_mesh(b: &solidcraft_doc::ModelBody, (body, size, part): &Placed, quality: MeshQuality) -> Result<(Mesh, Vec<String>)> {
+fn body_mesh(b: &mstudio_doc::ModelBody, (body, size, part): &Placed, quality: MeshQuality) -> Result<(Mesh, Vec<String>)> {
     #[cfg(test)]
     if test_unmeshable::is(&b.name) {
         return Err(IoError::Invalid(format!("{}: tessellation: face 7 (cylinder): boundary crosses itself", b.name)));
@@ -1853,26 +1853,26 @@ fn body_mesh(b: &solidcraft_doc::ModelBody, (body, size, part): &Placed, quality
 /// A body of an export as it is meshed ([`shared_placements`]): the body, the size its chord is
 /// taken from, and for a placement of a part, the part's meshes and the placement relative to
 /// the part's first.
-type Placed = (solidcraft_kernel::Body, f64, Option<(std::sync::Arc<PartMesh>, solidcraft_doc::Mat)>);
+type Placed = (mstudio_kernel::Body, f64, Option<(std::sync::Arc<PartMesh>, mstudio_doc::Mat)>);
 
 /// A part's export meshes (its first placement's body), made once for all its placements, by
 /// spec: asked again, the same mesh without meshing again. The lock is held while meshing, so
 /// placements asking for the mesh wait for that one mesh rather than make it too.
 struct PartMesh {
-    original: solidcraft_kernel::Body,
-    made: std::sync::Mutex<Vec<((u64, Option<u64>, u64), std::sync::Arc<(Mesh, solidcraft_kernel::PlanStats)>)>>,
+    original: mstudio_kernel::Body,
+    made: std::sync::Mutex<Vec<((u64, Option<u64>, u64), std::sync::Arc<(Mesh, mstudio_kernel::PlanStats)>)>>,
 }
 
 /// Meshes a [`PartMesh`] keeps at most (the oldest goes first).
 const PART_MESHES: usize = 4;
 
 impl PartMesh {
-    fn new(original: solidcraft_kernel::Body) -> Self {
+    fn new(original: mstudio_kernel::Body) -> Self {
         PartMesh { original, made: std::sync::Mutex::new(Vec::new()) }
     }
 
     /// The part's mesh to `spec` ([`solidcraft_kernel::Body::export_mesh`]), made now or kept.
-    fn mesh(&self, spec: &solidcraft_kernel::MeshSpec) -> Result<std::sync::Arc<(Mesh, solidcraft_kernel::PlanStats)>> {
+    fn mesh(&self, spec: &mstudio_kernel::MeshSpec) -> Result<std::sync::Arc<(Mesh, mstudio_kernel::PlanStats)>> {
         let make = || self.original.export_mesh(spec).map(std::sync::Arc::new);
         let Ok(mut made) = self.made.lock() else { return Ok(make()?) };
         let key = (spec.chord.to_bits(), spec.size.map(f64::to_bits), spec.min_angle.to_bits());
@@ -1889,9 +1889,9 @@ impl PartMesh {
 
     /// The part's mesh to `spec`, moved by `rel` ([`solidcraft_kernel::placed_mesh`]), with its
     /// notes; `None` when `rel` is no rotation and translation (the placement is meshed on its own).
-    fn placed(&self, spec: &solidcraft_kernel::MeshSpec, rel: &solidcraft_doc::Mat) -> Result<Option<(Mesh, Vec<String>)>> {
+    fn placed(&self, spec: &mstudio_kernel::MeshSpec, rel: &mstudio_doc::Mat) -> Result<Option<(Mesh, Vec<String>)>> {
         let made = self.mesh(spec)?;
-        Ok(solidcraft_kernel::placed_mesh(&made.0, rel).map(|m| (m, mesh_notes(&made.1, spec))))
+        Ok(mstudio_kernel::placed_mesh(&made.0, rel).map(|m| (m, mesh_notes(&made.1, spec))))
     }
 }
 
@@ -1907,8 +1907,8 @@ impl PartMesh {
 /// one mesh rather than make it again; other parts are meshed on other threads meanwhile. Any
 /// other body is meshed as it is at its own size, and so is a placement that is not its first
 /// placement moved ([`placed_vertices_match`]).
-fn shared_placements(sel: &[&solidcraft_doc::ModelBody]) -> Vec<Placed> {
-    type Leader = (std::sync::Arc<PartMesh>, solidcraft_doc::Mat, f64);
+fn shared_placements(sel: &[&mstudio_doc::ModelBody]) -> Vec<Placed> {
+    type Leader = (std::sync::Arc<PartMesh>, mstudio_doc::Mat, f64);
     let mut leaders: std::collections::BTreeMap<(String, u64), Leader> = std::collections::BTreeMap::new();
     sel.iter()
         .map(|b| {
@@ -1922,10 +1922,10 @@ fn shared_placements(sel: &[&solidcraft_doc::ModelBody]) -> Vec<Placed> {
                     let share = std::sync::Arc::new(PartMesh::new(b.body.clone()));
                     let size = b.body.size();
                     leaders.insert((name.clone(), key), (share.clone(), *b.source_transform, size));
-                    (b.body.clone(), size, Some((share, solidcraft_doc::IDENTITY)))
+                    (b.body.clone(), size, Some((share, mstudio_doc::IDENTITY)))
                 }
                 Some((share, first, size)) => {
-                    let Some(rel) = solidcraft_doc::mat_inverse(first).map(|inv| solidcraft_doc::mat_mul(&b.source_transform, &inv)) else {
+                    let Some(rel) = mstudio_doc::mat_inverse(first).map(|inv| mstudio_doc::mat_mul(&b.source_transform, &inv)) else {
                         return own;
                     };
                     if !placed_vertices_match(&share.original, &b.body, &rel) {
@@ -1941,13 +1941,13 @@ fn shared_placements(sel: &[&solidcraft_doc::ModelBody]) -> Vec<Placed> {
 /// `copy` is `original` moved by `m`: as many faces, edges and vertices, at least one vertex
 /// (so the comparison says something), each of `copy`'s vertices `original`'s moved, in the
 /// same order, within the export's weld distance ([`weld_distance`]), and so their boxes too.
-fn placed_vertices_match(original: &solidcraft_kernel::Body, copy: &solidcraft_kernel::Body, m: &solidcraft_doc::Mat) -> bool {
+fn placed_vertices_match(original: &mstudio_kernel::Body, copy: &mstudio_kernel::Body, m: &mstudio_doc::Mat) -> bool {
     let (a, b) = (original.record(), copy.record());
     let eps = weld_distance(copy.size());
-    let at = |q: &solidcraft_kernel::api::record::brep::Vertex| Vec3::new(q.point[0], q.point[1], q.point[2]);
-    let moved: Vec<Vec3> = a.vertices.iter().map(|p| solidcraft_doc::apply_point(m, at(p))).collect();
+    let at = |q: &mstudio_kernel::api::record::brep::Vertex| Vec3::new(q.point[0], q.point[1], q.point[2]);
+    let moved: Vec<Vec3> = a.vertices.iter().map(|p| mstudio_doc::apply_point(m, at(p))).collect();
     let boxed = |ps: &mut dyn Iterator<Item = Vec3>| {
-        ps.fold(solidcraft_geom::Aabb3::EMPTY, |mut x, p| {
+        ps.fold(mstudio_geom::Aabb3::EMPTY, |mut x, p| {
             x.add(p);
             x
         })
@@ -1975,19 +1975,19 @@ enum MeshFailures {
 /// rest of the assembly can still be exported (#18780). If all bodies fail (or only one body was
 /// selected and failed), the first error is returned.
 fn per_placed_body<'a, R: Send>(
-    sel: &[&'a solidcraft_doc::ModelBody],
+    sel: &[&'a mstudio_doc::ModelBody],
     failures: MeshFailures,
-    f: impl Fn(&solidcraft_doc::ModelBody, &Placed) -> Result<(R, Vec<String>)> + Sync,
-) -> Result<(Vec<(&'a solidcraft_doc::ModelBody, R)>, Vec<String>)> {
+    f: impl Fn(&mstudio_doc::ModelBody, &Placed) -> Result<(R, Vec<String>)> + Sync,
+) -> Result<(Vec<(&'a mstudio_doc::ModelBody, R)>, Vec<String>)> {
     let meshed = shared_placements(sel);
-    let pairs: Vec<(&solidcraft_doc::ModelBody, &Placed)> = sel.iter().copied().zip(&meshed).collect();
-    let watch = solidcraft_kernel::watch::current();
+    let pairs: Vec<(&mstudio_doc::ModelBody, &Placed)> = sel.iter().copied().zip(&meshed).collect();
+    let watch = mstudio_kernel::watch::current();
     let cancelled = || watch.as_ref().is_some_and(|watch| watch.cancelled());
     let completed = std::sync::Mutex::new(0);
     if let Some(watch) = &watch {
         watch.progress("mesh_export", 0, sel.len());
     }
-    let thread_results = solidcraft_kernel::map_on_threads(&pairs, EXPORT_THREADS, |(b, body)| {
+    let thread_results = mstudio_kernel::map_on_threads(&pairs, EXPORT_THREADS, |(b, body)| {
         if cancelled() {
             return None;
         }
@@ -2065,8 +2065,8 @@ pub fn export(state: &ModelState, bodies: &[String], format: Format, name: &str)
 
 /// The STEP or IGES header of an export named `file_name`: the design's author, organization
 /// and description (#1015).
-fn step_header(file_name: String, meta: &Metadata) -> solidcraft_kernel::StepHeader {
-    solidcraft_kernel::StepHeader {
+fn step_header(file_name: String, meta: &Metadata) -> mstudio_kernel::StepHeader {
+    mstudio_kernel::StepHeader {
         file_name,
         author: header_line(meta.author()),
         organization: header_line(meta.organization()),
@@ -2109,7 +2109,7 @@ pub fn export_with_quality(
     meta: &Metadata,
     quality: MeshQuality,
 ) -> Result<Vec<u8>> {
-    let _span = solidcraft_profile::span("io", "export_with_quality");
+    let _span = mstudio_profile::span("io", "export_with_quality");
     export_with_parts(state, bodies, &[], format, name, meta, quality, None)
 }
 
@@ -2199,9 +2199,9 @@ pub fn export_with_parts_as_noted(
         }
         Format::Iges => {
             let (exact, notes) = exact_bodies(&sel, "IGES")?;
-            let bs: Vec<solidcraft_kernel::ExportBody> =
-                exact.iter().map(|b| solidcraft_kernel::ExportBody { name: b.name.clone(), body: &b.body, color: b.body.color() }).collect();
-            (solidcraft_kernel::iges_export_bodies(&bs, &step_header(format!("{name}.igs"), meta))?.into_bytes(), notes)
+            let bs: Vec<mstudio_kernel::ExportBody> =
+                exact.iter().map(|b| mstudio_kernel::ExportBody { name: b.name.clone(), body: &b.body, color: b.body.color() }).collect();
+            (mstudio_kernel::iges_export_bodies(&bs, &step_header(format!("{name}.igs"), meta))?.into_bytes(), notes)
         }
         Format::ThreeMf | Format::ThreeMfTagged => {
             // The Save As Mesh dialog passes every body the user selected, including
@@ -2244,19 +2244,19 @@ pub struct TaggedMesh {
 
 /// [`TaggedMesh`] of a body at chord tolerance `tolerance` (mm, finite and above zero): at the
 /// export's chord ([`MeshQuality::spec`]) the tagged 3MF export's own mesh.
-pub fn tagged_mesh(body: &solidcraft_kernel::Body, tolerance: f64) -> Result<TaggedMesh> {
+pub fn tagged_mesh(body: &mstudio_kernel::Body, tolerance: f64) -> Result<TaggedMesh> {
     Ok(tagged_mesh_with_edges(body, tolerance)?.0)
 }
 
 /// [`tagged_mesh`] with the body's B-rep edges, in its edge order: the welded vertices along
 /// each, in order (empty for an edge the mesh does not hold), and the faces it bounds.
-pub fn tagged_mesh_with_edges(body: &solidcraft_kernel::Body, tolerance: f64) -> Result<(TaggedMesh, Vec<Vec<u32>>, Vec<Vec<u32>>)> {
+pub fn tagged_mesh_with_edges(body: &mstudio_kernel::Body, tolerance: f64) -> Result<(TaggedMesh, Vec<Vec<u32>>, Vec<Vec<u32>>)> {
     if !(tolerance.is_finite() && tolerance > 0.0) {
         return Err(IoError::Invalid(format!("chord tolerance {tolerance} is not a positive number")));
     }
     // The mesh path the exports take ([`export_mesh_noted`]), so at the export's chord this is
     // the tagged 3MF's mesh.
-    let (Mesh { positions, triangles, tri_face, edges, edge_faces, .. }, _) = body.export_mesh(&solidcraft_kernel::MeshSpec::chord(tolerance))?;
+    let (Mesh { positions, triangles, tri_face, edges, edge_faces, .. }, _) = body.export_mesh(&mstudio_kernel::MeshSpec::chord(tolerance))?;
     // Weld with each triangle's own index as its tag: the pieces of a split triangle keep it,
     // and its face follows from it.
     let n = u32::try_from(triangles.len()).map_err(|_| IoError::Invalid("mesh too large".into()))?;
@@ -2273,7 +2273,7 @@ type TaggedTriangles = (Vec<Vec3>, Vec<[u32; 3]>, Vec<u32>);
 
 /// A finely sampled solid can have separate edges closer than the usual weld distance. If the
 /// weld breaks closure, try smaller distances on the same triangles, checking at file precision.
-fn weld_for_3mf(b: &solidcraft_doc::ModelBody, m: &Mesh, tagged: bool, notes: &mut Vec<String>) -> Result<TaggedTriangles> {
+fn weld_for_3mf(b: &mstudio_doc::ModelBody, m: &Mesh, tagged: bool, notes: &mut Vec<String>) -> Result<TaggedTriangles> {
     let n = u32::try_from(m.triangles.len()).map_err(|_| IoError::Invalid("mesh too large".into()))?;
     let source: Vec<u32> = (0..n).collect();
     let eps = weld_eps(&b.body);
@@ -2296,7 +2296,7 @@ fn weld_for_3mf(b: &solidcraft_doc::ModelBody, m: &Mesh, tagged: bool, notes: &m
 
 /// A body as a 3MF mesh: welded watertight (T-junctions split), coloured, and with `tagged`
 /// each triangle keeps the B-rep face it came from.
-fn mesh_object(b: &solidcraft_doc::ModelBody, body: &Placed, tagged: bool, quality: MeshQuality) -> Result<(MeshObject, Vec<String>)> {
+fn mesh_object(b: &mstudio_doc::ModelBody, body: &Placed, tagged: bool, quality: MeshQuality) -> Result<(MeshObject, Vec<String>)> {
     let (m, mut notes) = body_mesh(b, body, quality)?;
     // Faces with colours of their own tag their triangles.
     let paint = b.body.paint();
@@ -2345,8 +2345,8 @@ fn mesh_object(b: &solidcraft_doc::ModelBody, body: &Placed, tagged: bool, quali
 /// Mesh bodies are left out with a note each, led by the body's name, as
 /// [`export_with_parts_noted`] leaves them out of a STEP of bodies (#24825).
 pub fn step_assembly(doc: &Document, local: &ModelState, name: &str) -> Result<(Vec<u8>, Vec<String>)> {
-    let _span = solidcraft_profile::span("io", "step_assembly");
-    use solidcraft_kernel::{ExportBody, ExportProduct};
+    let _span = mstudio_profile::span("io", "step_assembly");
+    use mstudio_kernel::{ExportBody, ExportProduct};
     let mut index: std::collections::HashMap<u64, usize> = std::collections::HashMap::new();
     index.insert(0, 0);
     let mut products = vec![ExportProduct { name: doc.name.clone(), bodies: Vec::new(), children: Vec::new() }];
@@ -2354,16 +2354,16 @@ pub fn step_assembly(doc: &Document, local: &ModelState, name: &str) -> Result<(
         index.insert(c.id, products.len());
         products.push(ExportProduct { name: c.name.clone(), bodies: Vec::new(), children: Vec::new() });
     }
-    let framed: Vec<Option<solidcraft_kernel::Body>> = local
+    let framed: Vec<Option<mstudio_kernel::Body>> = local
         .bodies
         .iter()
         .map(|b| match doc.model_body_offset(b) {
-            Some(offset) if !solidcraft_doc::is_identity(offset) => solidcraft_kernel::transform_matrix(&b.body, *offset).map(Some),
+            Some(offset) if !mstudio_doc::is_identity(offset) => mstudio_kernel::transform_matrix(&b.body, *offset).map(Some),
             _ => Ok(None),
         })
         .collect::<std::result::Result<_, _>>()?;
     let owners = doc.model_body_components(local);
-    let all: Vec<&solidcraft_doc::ModelBody> = local.bodies.iter().collect();
+    let all: Vec<&mstudio_doc::ModelBody> = local.bodies.iter().collect();
     let (_, notes) = exact_bodies(&all, "STEP")?;
     for ((b, framed), comp) in local.bodies.iter().zip(&framed).zip(owners) {
         if b.body.is_mesh() {
@@ -2384,7 +2384,7 @@ pub fn step_assembly(doc: &Document, local: &ModelState, name: &str) -> Result<(
             p.children.push((child, o.transform, o.name.clone()));
         }
     }
-    Ok((solidcraft_kernel::step_export_products(&products, 0, &step_header(format!("{name}.step"), &doc.metadata))?.into_bytes(), notes))
+    Ok((mstudio_kernel::step_export_products(&products, 0, &step_header(format!("{name}.step"), &doc.metadata))?.into_bytes(), notes))
 }
 
 /// The products that the posed occurrences of a design need for themselves in a STEP assembly.
@@ -2393,7 +2393,7 @@ struct Posed<'d> {
     /// The product every occurrence of a component shares, by component.
     index: &'d std::collections::HashMap<u64, usize>,
     /// The occurrences placed in each component.
-    children: std::collections::HashMap<u64, Vec<&'d solidcraft_doc::Occurrence>>,
+    children: std::collections::HashMap<u64, Vec<&'d mstudio_doc::Occurrence>>,
     /// The occurrences that have poses, each with the inner occurrences it has them for.
     poses: std::collections::HashMap<u64, std::collections::HashSet<u64>>,
     /// The occurrences a pose says its copy is under (`PlacedPose::through`).
@@ -2417,7 +2417,7 @@ impl<'d> Posed<'d> {
             poses.entry(pose.occurrence).or_default().insert(pose.inner);
             under.extend(pose.through.iter().copied());
         }
-        let mut children: std::collections::HashMap<u64, Vec<&solidcraft_doc::Occurrence>> = std::collections::HashMap::new();
+        let mut children: std::collections::HashMap<u64, Vec<&mstudio_doc::Occurrence>> = std::collections::HashMap::new();
         if !poses.is_empty() {
             for o in &doc.occurrences {
                 children.entry(o.parent).or_default().push(o);
@@ -2440,7 +2440,7 @@ impl<'d> Posed<'d> {
         let inner: Vec<(u64, u64)> = self.children.get(&component).into_iter().flatten().map(|x| (x.id, x.component)).collect();
         let has = |poses: &Self, id: u64| poses.poses.get(&posed).is_some_and(|mine| mine.contains(&id));
         let found =
-            depth < solidcraft_doc::MAX_PLACEMENT_DEPTH && inner.iter().any(|(id, below)| has(self, *id) || self.holds(*below, posed, depth + 1));
+            depth < mstudio_doc::MAX_PLACEMENT_DEPTH && inner.iter().any(|(id, below)| has(self, *id) || self.holds(*below, posed, depth + 1));
         self.holds.insert((component, posed), found);
         found
     }
@@ -2450,10 +2450,10 @@ impl<'d> Posed<'d> {
     /// occurrence shares when no occurrence of the path has a pose inside it, else one of its
     /// own with its children where the world shows them along that path
     /// ([`Document::posed_local`]), made once for the occurrences of the path that decide that.
-    fn product<'a>(&mut self, products: &mut Vec<solidcraft_kernel::ExportProduct<'a>>, component: u64, path: &[u64], depth: usize) -> Result<usize> {
+    fn product<'a>(&mut self, products: &mut Vec<mstudio_kernel::ExportProduct<'a>>, component: u64, path: &[u64], depth: usize) -> Result<usize> {
         let lost = || IoError::Invalid("the design's occurrences do not lead from one to the next".into());
         let shared = *self.index.get(&component).ok_or_else(lost)?;
-        if depth > solidcraft_doc::MAX_PLACEMENT_DEPTH {
+        if depth > mstudio_doc::MAX_PLACEMENT_DEPTH {
             return Ok(shared);
         }
         let posed: Vec<u64> = path.iter().copied().filter(|id| self.poses.contains_key(id)).collect();
@@ -2467,7 +2467,7 @@ impl<'d> Posed<'d> {
         if let Some(made) = self.made.get(&(component, key.clone())) {
             return Ok(*made);
         }
-        if products.len() >= solidcraft_doc::MAX_PLACEMENTS {
+        if products.len() >= mstudio_doc::MAX_PLACEMENTS {
             return Err(IoError::Invalid(
                 "the design has more posed arrangements than a STEP assembly can hold: make fewer occurrences flexible".into(),
             ));
@@ -2476,13 +2476,13 @@ impl<'d> Posed<'d> {
             let plain = products.get(shared).ok_or_else(lost)?;
             let of =
                 matter.first().and_then(|posed| self.doc.occurrences.iter().find(|o| o.id == *posed)).map(|o| o.name.as_str()).unwrap_or_default();
-            let bodies = plain.bodies.iter().map(|b| solidcraft_kernel::ExportBody { name: b.name.clone(), body: b.body, color: b.color }).collect();
+            let bodies = plain.bodies.iter().map(|b| mstudio_kernel::ExportBody { name: b.name.clone(), body: b.body, color: b.color }).collect();
             (format!("{} ({of})", plain.name), bodies)
         };
         let at = products.len();
-        products.push(solidcraft_kernel::ExportProduct { name, bodies, children: Vec::new() });
+        products.push(mstudio_kernel::ExportProduct { name, bodies, children: Vec::new() });
         self.made.insert((component, key), at);
-        let inner: Vec<&'d solidcraft_doc::Occurrence> = self.children.get(&component).cloned().unwrap_or_default();
+        let inner: Vec<&'d mstudio_doc::Occurrence> = self.children.get(&component).cloned().unwrap_or_default();
         let mut children = Vec::with_capacity(inner.len());
         let mut below = path.to_vec();
         for x in inner {
@@ -2507,7 +2507,7 @@ pub(crate) fn is_dwg(bytes: &[u8]) -> bool {
 
 /// Read a design file's bytes.
 pub fn read_design(bytes: &[u8]) -> Result<Document> {
-    let _span = solidcraft_profile::span("io", "read_design");
+    let _span = mstudio_profile::span("io", "read_design");
     limits::check(limits::Kind::Design, bytes.len() as u64).map_err(|e| IoError::Invalid(format!("design {e}")))?;
     if is_design_container(bytes) {
         return design::read(bytes);
@@ -2651,11 +2651,11 @@ mod test_unmeshable {
 mod tests {
     use super::*;
     use cad_values::Vec3;
-    use solidcraft_doc::{FeatureKind, Model, Operation, point_expr};
+    use mstudio_doc::{FeatureKind, Model, Operation, point_expr};
 
     #[test]
     fn blend_editable_cages_preserve_units_faces_creases_and_multiple_objects() {
-        use solidcraft_feature_forms::{EdgeCrease, VertexCrease, primitives::Parameters};
+        use mstudio_feature_forms::{EdgeCrease, VertexCrease, primitives::Parameters};
         let mut cage = Parameters { segments: [1; 3], dimensions: [4., 6., 8.], ..Default::default() }.build().unwrap();
         let edge = [cage.faces[0][0], cage.faces[0][1]];
         cage.edge_creases.push(EdgeCrease { edge, sharpness: 2.5 });
@@ -2702,7 +2702,7 @@ mod tests {
 
     #[test]
     fn blend_hostile_headers_layouts_pointers_and_truncation_are_errors() {
-        let cage = solidcraft_feature_forms::primitives::Parameters { segments: [1; 3], ..Default::default() }.build().unwrap();
+        let cage = mstudio_feature_forms::primitives::Parameters { segments: [1; 3], ..Default::default() }.build().unwrap();
         let bytes = blend::write(&[blend::Object { name: "Hostile reference".into(), cage, levels: 2 }]).unwrap();
         for n in (0..bytes.len()).step_by(37) {
             assert!(blend::read(&bytes[..n]).is_err(), "truncated at {n}");
@@ -2783,11 +2783,11 @@ mod tests {
 
     fn mesh_volume(bytes: &[u8]) -> f64 {
         let f = mesh_import_feature(bytes, "x.stl").unwrap();
-        let solidcraft_doc::FeatureKind::MeshImport { meshes, .. } = f.kind else { panic!() };
+        let mstudio_doc::FeatureKind::MeshImport { meshes, .. } = f.kind else { panic!() };
         let m = &meshes[0];
         let pos: Vec<Vec3> = m.positions.chunks(3).map(|c| Vec3::new(c[0], c[1], c[2])).collect();
         let tris: Vec<[u32; 3]> = m.triangles.chunks(3).map(|c| [c[0], c[1], c[2]]).collect();
-        solidcraft_kernel::measure(&solidcraft_kernel::mesh_body(&pos, &tris).unwrap()).unwrap().volume
+        mstudio_kernel::measure(&mstudio_kernel::mesh_body(&pos, &tris).unwrap()).unwrap().volume
     }
 
     /// A unit scales an STL's coordinates to millimetres once, as it is read (an inch cube of 10 is
@@ -2798,11 +2798,11 @@ mod tests {
         let stl = cube_stl(&[], b"solid exported by something", None, [0.0; 3]);
         let volume = |mm: f64| {
             let f = mesh_import_feature_in(&stl, "x.stl", mm).unwrap();
-            let solidcraft_doc::FeatureKind::MeshImport { meshes, .. } = f.kind else { panic!() };
+            let mstudio_doc::FeatureKind::MeshImport { meshes, .. } = f.kind else { panic!() };
             let m = &meshes[0];
             let pos: Vec<Vec3> = m.positions.chunks(3).map(|c| Vec3::new(c[0], c[1], c[2])).collect();
             let tris: Vec<[u32; 3]> = m.triangles.chunks(3).map(|c| [c[0], c[1], c[2]]).collect();
-            solidcraft_kernel::measure(&solidcraft_kernel::mesh_body(&pos, &tris).unwrap()).unwrap().volume
+            mstudio_kernel::measure(&mstudio_kernel::mesh_body(&pos, &tris).unwrap()).unwrap().volume
         };
         assert!((volume(1.0) - 1000.0).abs() < 1e-6);
         assert!((volume(25.4) - 1000.0 * 25.4f64.powi(3)).abs() < 1e-3 * 25.4f64.powi(3));
@@ -2837,9 +2837,9 @@ mod tests {
         let (a, b, c, d) = ([0.5, -3.75, 1.25], [7.0, 0.25, -2.5], [-1.5, 4.0, 0.125], [2.0, 2.0, 9.5]);
         let triangles = [[a, b, c], [a, c, d], [a, d, b], [b, d, c]];
         let stl = stl_of(&triangles);
-        for (unit, mm) in solidcraft_doc::point_cloud::UNITS {
+        for (unit, mm) in mstudio_doc::point_cloud::UNITS {
             let feature = mesh_import_feature_in(&stl, "t.stl", mm).unwrap();
-            let solidcraft_doc::FeatureKind::MeshImport { meshes, .. } = feature.kind else { panic!() };
+            let mstudio_doc::FeatureKind::MeshImport { meshes, .. } = feature.kind else { panic!() };
             let want: Vec<f64> = triangles.iter().flatten().flatten().map(|v| f64::from(*v) * mm).collect();
             let mesh = &meshes[0];
             assert_eq!(mesh.positions.len(), 4 * 3, "{unit}");
@@ -2869,9 +2869,9 @@ mod tests {
             v.sort_by(f64::total_cmp);
             v
         };
-        for (unit, mm) in solidcraft_doc::point_cloud::UNITS {
+        for (unit, mm) in mstudio_doc::point_cloud::UNITS {
             let feature = mesh_import_feature_in(ply.as_bytes(), "t.ply", mm).unwrap();
-            let solidcraft_doc::FeatureKind::MeshImport { meshes, .. } = feature.kind else { panic!() };
+            let mstudio_doc::FeatureKind::MeshImport { meshes, .. } = feature.kind else { panic!() };
             let want: Vec<f64> = corners.iter().flatten().map(|v| f64::from(*v) * mm).collect();
             assert_eq!(sorted(meshes[0].positions.to_vec()), sorted(want), "{unit}");
         }
@@ -2969,7 +2969,7 @@ mod tests {
         for t in &tris {
             let [a, b, c] = t.map(|i| points[i - 1]);
             let smallest = corner(a, b, c).min(corner(b, c, a)).min(corner(c, a, b));
-            assert!(smallest >= solidcraft_kernel::MESH_MIN_ANGLE - 1e-6, "{smallest}°");
+            assert!(smallest >= mstudio_kernel::MESH_MIN_ANGLE - 1e-6, "{smallest}°");
             area += (b - a).cross(c - a).len() / 2.0;
             volume += a.dot(b.cross(c)) / 6.0;
         }
@@ -3090,7 +3090,7 @@ mod tests {
         broken_model_body.name = "BrokenSliver".into();
 
         let sel = [valid_body, &broken_model_body];
-        let mesh = |b: &solidcraft_doc::ModelBody, body: &Placed| {
+        let mesh = |b: &mstudio_doc::ModelBody, body: &Placed| {
             if b.name == "BrokenSliver" {
                 Err(IoError::Invalid("not supported yet: tessellation: face 0 (cylinder)".into()))
             } else {
@@ -3239,7 +3239,7 @@ mod tests {
         assert!(text.contains("CLOSED_SHELL") && text.contains(&solid), "{solid}");
 
         let solid_body = st.bodies.iter().find(|b| b.name == solid).unwrap();
-        let face = solidcraft_doc::naming::face_names(solid_body)[0].clone();
+        let face = mstudio_doc::naming::face_names(solid_body)[0].clone();
         let names = [(solid.clone(), [(face.clone(), "outer".to_string())].into())].into();
         let (bytes, notes) = export_named_step(&st, &[], &names, "t", &Metadata::default()).unwrap();
         assert_eq!(String::from_utf8(bytes).unwrap().matches("ADVANCED_FACE('outer',").count(), 1);
@@ -3301,7 +3301,7 @@ mod tests {
         assert!(rebuilt.results.iter().all(|r| r.error.is_none()));
         let state = rebuilt.state();
         assert_eq!(state.bodies.len(), 1);
-        assert!((solidcraft_kernel::measure(&state.bodies[0].body).unwrap().volume - 6000.0).abs() < 1e-6);
+        assert!((mstudio_kernel::measure(&state.bodies[0].body).unwrap().volume - 6000.0).abs() < 1e-6);
         assert!(step_import_feature(b"ISO-10303-21;", "x.step").is_err());
         assert!(step_import_feature(&[0xff, 0xfe, 0x00], "x.step").is_err());
         assert!(Format::from_name("a.dwg").is_err());
@@ -3328,7 +3328,7 @@ mod tests {
     /// A frame holding a plate and two posts, whose solids carry the names of the last feature
     /// that made them, as some CAD systems write them; as STEP text.
     fn frame_step() -> String {
-        use solidcraft_kernel::{ExportBody, ExportProduct, StepHeader, box_solid, step_export_products};
+        use mstudio_kernel::{ExportBody, ExportProduct, StepHeader, box_solid, step_export_products};
         let plate = box_solid(Vec3::ZERO, Vec3::new(10.0, 10.0, 2.0)).unwrap();
         let post = box_solid(Vec3::ZERO, Vec3::new(2.0, 2.0, 8.0)).unwrap();
         let at = |x: f64| [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [x, 0.0, 0.0, 1.0]];
@@ -3439,7 +3439,7 @@ mod tests {
         doc.add_feature(
             FeatureKind::Fillet {
                 faces: Vec::new(),
-                edges: vec![solidcraft_doc::Position(Vec3::new(0.0, 0.0, 5.0))],
+                edges: vec![mstudio_doc::Position(Vec3::new(0.0, 0.0, 5.0))],
                 radius: "4".into(),
                 body: None,
                 style: Default::default(),
@@ -3456,7 +3456,7 @@ mod tests {
         doc.add_feature(
             FeatureKind::Cylinder {
                 base: point_expr(Vec3::new(80.0, 0.0, 0.0)),
-                axis: solidcraft_doc::dir_expr(Vec3::Z),
+                axis: mstudio_doc::dir_expr(Vec3::Z),
                 radius: "6".into(),
                 height: "15".into(),
                 operation: Operation::NewBody,
@@ -3498,7 +3498,7 @@ mod tests {
     }
 
     /// The smallest angle the mesh export asks for: `MeshSpec::chord`'s default.
-    const EXPORT_MIN_ANGLE: f64 = solidcraft_kernel::MESH_MIN_ANGLE;
+    const EXPORT_MIN_ANGLE: f64 = mstudio_kernel::MESH_MIN_ANGLE;
 
     /// How far an STL corner's angle may move from the mesh's own when the coordinates are
     /// rounded to `f32` (a relative 6e-8 of each coordinate, on parts of 10 to 30 mm with sides
@@ -3510,19 +3510,19 @@ mod tests {
     /// once for every placement.
     #[test]
     fn a_placed_copys_export_mesh_is_its_originals_moved() {
-        let part = solidcraft_kernel::box_solid(Vec3::ZERO, Vec3::new(30.0, 20.0, 10.0)).unwrap();
+        let part = mstudio_kernel::box_solid(Vec3::ZERO, Vec3::new(30.0, 20.0, 10.0)).unwrap();
         let share = PartMesh::new(part.clone());
         let (angle, shift) = (0.7f64, Vec3::new(50.0, -20.0, 5.0));
         let (c, s) = (angle.cos(), angle.sin());
         let t = [[c, s, 0., 0.], [-s, c, 0., 0.], [0., 0., 1., 0.], [shift.x, shift.y, shift.z, 1.]];
-        let spec = solidcraft_kernel::MeshSpec::chord(part.size() * 2e-4);
+        let spec = mstudio_kernel::MeshSpec::chord(part.size() * 2e-4);
         let (original, stats) = part.export_mesh(&spec).unwrap();
         for _ in 0..2 {
             let (m, notes) = share.placed(&spec, &t).unwrap().unwrap();
             assert_eq!(m.triangles, original.triangles);
             assert_eq!(m.tri_face, original.tri_face);
             assert_eq!(notes, mesh_notes(&stats, &spec));
-            let placed = solidcraft_kernel::placed_mesh(&original, &t).unwrap();
+            let placed = mstudio_kernel::placed_mesh(&original, &t).unwrap();
             let far = m.positions.iter().zip(&placed.positions).map(|(p, q)| p.dist(*q)).fold(0.0, f64::max);
             assert!(far < 1e-9, "{far}");
         }
@@ -3533,9 +3533,9 @@ mod tests {
     /// another spec meshes anew.
     #[test]
     fn a_part_keeps_its_export_meshes_by_spec() {
-        let kept = PartMesh::new(solidcraft_kernel::box_solid(Vec3::ZERO, Vec3::new(30.0, 20.0, 10.0)).unwrap());
+        let kept = PartMesh::new(mstudio_kernel::box_solid(Vec3::ZERO, Vec3::new(30.0, 20.0, 10.0)).unwrap());
         let (a, b) =
-            (solidcraft_kernel::MeshSpec::chord(0.01), solidcraft_kernel::MeshSpec { min_angle: 20.0, ..solidcraft_kernel::MeshSpec::chord(0.01) });
+            (mstudio_kernel::MeshSpec::chord(0.01), mstudio_kernel::MeshSpec { min_angle: 20.0, ..mstudio_kernel::MeshSpec::chord(0.01) });
         let first = kept.mesh(&a).unwrap();
         let again = kept.mesh(&a).unwrap();
         assert!(std::sync::Arc::ptr_eq(&first, &again));
@@ -3548,14 +3548,14 @@ mod tests {
     /// after it reached the angle is said to have reached it. A mesh with nothing to report has no notes.
     #[test]
     fn notes_say_short_only_for_a_face_under_the_angle() {
-        let spec = solidcraft_kernel::MeshSpec::chord(0.01);
-        assert!(mesh_notes(&solidcraft_kernel::PlanStats::default(), &spec).is_empty());
-        let unshaped = |face: usize, smallest_angle: f64| solidcraft_kernel::Unshaped {
+        let spec = mstudio_kernel::MeshSpec::chord(0.01);
+        assert!(mesh_notes(&mstudio_kernel::PlanStats::default(), &spec).is_empty());
+        let unshaped = |face: usize, smallest_angle: f64| mstudio_kernel::Unshaped {
             face,
             smallest_angle,
-            limits: vec![solidcraft_kernel::ShapeLimit::Rounds],
+            limits: vec![mstudio_kernel::ShapeLimit::Rounds],
         };
-        let stats = solidcraft_kernel::PlanStats { unshaped: vec![unshaped(3, 18.5), unshaped(7, 27.25)], ..Default::default() };
+        let stats = mstudio_kernel::PlanStats { unshaped: vec![unshaped(3, 18.5), unshaped(7, 27.25)], ..Default::default() };
         let notes = mesh_notes(&stats, &spec);
         assert_eq!(notes.len(), 2);
         assert!(notes[0].starts_with("face 3: smallest angle 18.50°, short of the 25° asked"), "{}", notes[0]);
@@ -3605,7 +3605,7 @@ mod tests {
         });
         add(FeatureKind::Cylinder {
             base: point_expr(Vec3::new(40.0, 0.0, 0.0)),
-            axis: solidcraft_doc::dir_expr(Vec3::Z),
+            axis: mstudio_doc::dir_expr(Vec3::Z),
             radius: "6".into(),
             height: "15".into(),
             operation: Operation::NewBody,
@@ -3645,7 +3645,7 @@ mod tests {
         doc.add_feature(
             FeatureKind::Cylinder {
                 base: point_expr(Vec3::ZERO),
-                axis: solidcraft_doc::dir_expr(Vec3::Z),
+                axis: mstudio_doc::dir_expr(Vec3::Z),
                 radius: "6".into(),
                 height: "15".into(),
                 operation: Operation::NewBody,
@@ -3685,7 +3685,7 @@ mod tests {
         for (a, b) in st.bodies.iter().zip(&st2.bodies) {
             assert!(b.body.is_mesh() && b.body.is_closed_mesh(), "{} is not watertight", a.name);
             let v_stl = stl_volume(&export(&st, std::slice::from_ref(&a.name), Format::StlBinary, "t").unwrap());
-            let v = solidcraft_kernel::measure(&b.body).unwrap().volume;
+            let v = mstudio_kernel::measure(&b.body).unwrap().volume;
             assert!((v - v_stl).abs() <= 1e-6 * v_stl.abs(), "{}: {v} vs {v_stl}", a.name);
         }
     }
@@ -3710,7 +3710,7 @@ mod tests {
             assert_eq!(a.name, b.name);
             assert!(b.body.is_mesh() && b.body.is_closed_mesh(), "{} is not watertight", b.name);
             let v_stl = stl_volume(&export(&st, std::slice::from_ref(&a.name), Format::StlBinary, "t").unwrap());
-            let v = solidcraft_kernel::measure(&b.body).unwrap().volume;
+            let v = mstudio_kernel::measure(&b.body).unwrap().volume;
             assert!((v - v_stl).abs() <= 1e-6 * v_stl.abs(), "{}: {v} vs {v_stl}", a.name);
         }
         // Mesh bodies export again (3MF, STL, OBJ) but not as STEP.
@@ -3749,7 +3749,7 @@ mod tests {
         doc.add_feature(
             FeatureKind::Fillet {
                 faces: Vec::new(),
-                edges: vec![solidcraft_doc::Position(Vec3::new(0.1, -0.3, 5.0 + 1.0 / 3.0))],
+                edges: vec![mstudio_doc::Position(Vec3::new(0.1, -0.3, 5.0 + 1.0 / 3.0))],
                 radius: "4".into(),
                 body: None,
                 style: Default::default(),

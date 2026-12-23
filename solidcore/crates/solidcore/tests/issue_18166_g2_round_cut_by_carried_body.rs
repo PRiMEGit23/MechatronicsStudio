@@ -28,7 +28,7 @@ use solidcore::Kernel;
 
 /// The fixes SolidCraft's core turns on at this case (`crates/smlib/src/core.rs` `fixes()`),
 /// less those retired since (their behaviour is now the default).
-const SOLIDCRAFT_FIXES: &[&str] = &[
+const MSTUDIO_FIXES: &[&str] = &[
     "fillet_chamfer_cone_on_arc",
     "fillet_patch_keeps_fillet_edges",
     "fillet_knife_edge_rounds",
@@ -44,7 +44,7 @@ const SOLIDCRAFT_FIXES: &[&str] = &[
 fn kernel() -> Kernel {
     let mut k = Kernel::default();
     let mut f = UpstreamFixes::default();
-    for &name in SOLIDCRAFT_FIXES {
+    for &name in MSTUDIO_FIXES {
         *f.flag_mut(name).unwrap() = true;
     }
     k.fixes = f;

@@ -76,7 +76,7 @@ impl Parse for Input {
 fn message(input: &Input, unfilled: bool) -> syn::Result<proc_macro2::TokenStream> {
     let ((place, ids), values) = check(input, unfilled)?;
     let id = &input.id;
-    let msg = quote!(::solidcraft_ui_text::Msg::checked(#place, #ids, #id));
+    let msg = quote!(::mstudio_ui_text::Msg::checked(#place, #ids, #id));
     Ok(match values {
         None => msg,
         Some(values) => {
@@ -84,7 +84,7 @@ fn message(input: &Input, unfilled: bool) -> syn::Result<proc_macro2::TokenStrea
                 let name = name.to_string();
                 quote!((#name, #value))
             });
-            quote!(::solidcraft_ui_text::Filled::checked(#msg, [#(#pairs),*]))
+            quote!(::mstudio_ui_text::Filled::checked(#msg, [#(#pairs),*]))
         }
     })
 }

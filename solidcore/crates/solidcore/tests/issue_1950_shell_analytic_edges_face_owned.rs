@@ -24,7 +24,7 @@
 #[path = "support/offset_fixture.rs"]
 mod offset_fixture;
 #[path = "support/solidcraft_fixes.rs"]
-mod solidcraft_fixes;
+mod mstudio_fixes;
 
 #[path = "support/volume_leak.rs"]
 mod volume_leak;
@@ -39,7 +39,7 @@ use solidcore::query::api_queries::brep_is_manifold_solid;
 use solidcore::sweep::api_brep as sweeps;
 use solidcore::topology::proto_topology::p1::api_transform::{api_rotate, TransformObject};
 use solidcore::{Brep, Kernel};
-use solidcraft_fixes::solidcraft_fixes;
+use mstudio_fixes::mstudio_fixes;
 
 /// SolidCraft's volume of the shelled plate (without the flag).
 const RIG_VOLUME: f64 = 10400.2131;
@@ -126,8 +126,8 @@ fn check(v: f64, want: f64) {
 /// from the closed form with and without the flag (it was 10400.212799740975 and
 /// 10400.212799756418, +4.26e-4: the old integrator's leak, each move checked on the body).
 #[test]
-fn shelled_plate_with_solidcraft_fixes() {
-    let mut fixes = solidcraft_fixes();
+fn shelled_plate_with_mstudio_fixes() {
+    let mut fixes = mstudio_fixes();
     // Off, as in the list this test copied before: with it the extruded half circle is a
     // cylinder rather than a surface of extrusion, so the operand is not the one pinned below
     // (its shell measures 10400.213233570486, +8.6e-4 against the closed form, 8.3e-8

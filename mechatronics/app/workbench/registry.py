@@ -74,7 +74,7 @@ def build_workbench_tools(project_root: Callable[[], Path]) -> list[ToolSpec]:
 
     def _generate(kind: str, inputs: dict) -> dict:
         res = generators.generate(kind, {k: float(v) for k, v in inputs.items()})
-        cli = parts.solidcraft_cli()
+        cli = parts.mstudio_cli()
         out = resolve_in(project_root(), f"mechanisms/{kind}.step")
         out.parent.mkdir(parents=True, exist_ok=True)
         built = None
@@ -89,7 +89,7 @@ def build_workbench_tools(project_root: Callable[[], Path]) -> list[ToolSpec]:
                 built = out.exists() and p.returncode == 0
         return {"ok": True, "summary": dict(res["summary"]), "warnings": res["warnings"],
                 "step": str(out) if built else None, "name": res["part"].name,
-                "note": None if built else "solidcraft-cli not found: numbers only"}
+                "note": None if built else "mstudio-cli not found: numbers only"}
 
     def _csim(template: str, values: str) -> dict:
         r = circuits.simulate(template, values)

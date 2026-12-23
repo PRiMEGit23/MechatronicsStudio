@@ -21,8 +21,8 @@
 //!   first other pick's, leader from above.
 
 use serde::{Deserialize, Serialize};
-use solidcraft_feature_weld::symbol_place as place;
-use solidcraft_kernel::{Body, Result};
+use mstudio_feature_weld::symbol_place as place;
+use mstudio_kernel::{Body, Result};
 
 use crate::weld::{WeldPick, WeldSettings};
 use crate::weld_joints::{DEFAULT_REACH_MM, joint_group, joint_of};

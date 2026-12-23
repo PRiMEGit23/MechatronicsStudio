@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Build and package SolidCraft for macOS:
 #
-#   $DIST/solidcraft-<version>-macos-<arch>.dmg        SolidCraft.app (with solidcraft-cli and the
+#   $DIST/solidcraft-<version>-macos-<arch>.dmg        SolidCraft.app (with mstudio-cli and the
 #                                                      Quick Look extensions inside) on a
 #                                                      drag-to-Applications DMG with a drawn window
 #                                                      (assets/platforms/macos/dmg)
-#   $DIST/solidcraft-cli-<version>-macos-<arch>.zip    the headless CLI with the licence files
+#   $DIST/mstudio-cli-<version>-macos-<arch>.zip    the headless CLI with the licence files
 #
 # Usage: packaging/macos/package.sh [--arch universal|aarch64|x86_64] [--skip-build] [--sign]
 #        packaging/macos/package.sh --build-only <rust-target>
@@ -157,7 +157,7 @@ SHORT_VERSION="${VERSION%%-*}"
 WORK="$CARGO_TARGET_DIR/macos-package"
 APP="$WORK/SolidCraft.app"
 DMG="$DIST/solidcraft-$VERSION-macos-$ARCH.dmg"
-CLI_ZIP="$DIST/solidcraft-cli-$VERSION-macos-$ARCH.zip"
+CLI_ZIP="$DIST/mstudio-cli-$VERSION-macos-$ARCH.zip"
 
 # The architecture name the app's symbol index uses, matching `std::env::consts::ARCH`.
 arch_of() {
@@ -187,7 +187,7 @@ if [ -n "$BUILD_ONLY" ]; then
     *) echo "unknown --build-only target $BUILD_ONLY" >&2; exit 2 ;;
   esac
   echo "==> SolidCraft $VERSION for macOS ($BUILD_ONLY, build only)"
-  (cd "$ROOT" && cargo build --release --locked -p solidcraft -p solidcraft-cli -p solidcraft-quicklook --target "$BUILD_ONLY")
+  (cd "$ROOT" && cargo build --release --locked -p solidcraft -p mstudio-cli -p mstudio-quicklook --target "$BUILD_ONLY")
   write_symbols "$BUILD_ONLY"
   exit 0
 fi
@@ -196,15 +196,15 @@ echo "==> SolidCraft $VERSION for macOS ($ARCH)"
 if [ "$SKIP_BUILD" = 0 ]; then
   args=()
   for t in "${TARGETS[@]}"; do args+=(--target "$t"); done
-  (cd "$ROOT" && cargo build --release --locked -p solidcraft -p solidcraft-cli -p solidcraft-quicklook "${args[@]}")
+  (cd "$ROOT" && cargo build --release --locked -p solidcraft -p mstudio-cli -p mstudio-quicklook "${args[@]}")
   for t in "${TARGETS[@]}"; do write_symbols "$t"; done
 fi
 
 rm -rf "$WORK"
 mkdir -p "$WORK/bin"
-# The Quick Look extensions (apps/solidcraft-quicklook): Finder icons and Space previews of designs.
+# The Quick Look extensions (apps/mstudio-quicklook): Finder icons and Space previews of designs.
 EXTENSIONS=(thumbnail preview)
-for bin in solidcraft solidcraft-cli solidcraft-cli-bundle solidcraft-thumbnail-extension solidcraft-preview-extension; do
+for bin in solidcraft mstudio-cli mstudio-cli-bundle mstudio-thumbnail-extension mstudio-preview-extension; do
   inputs=()
   for t in "${TARGETS[@]}"; do inputs+=("$CARGO_TARGET_DIR/$t/release/$bin"); done
   # lipo skips a missing input without an error, which would ship a one-architecture universal app.
@@ -217,19 +217,19 @@ done
 # PyPI's 100 MB limit. The app's frame names are in the symbol indexes written above instead
 # (docs/crash-reports.md). Stripped here, before anything is signed, so every copy carries the same
 # signed bytes.
-strip "$WORK/bin/solidcraft" "$WORK/bin/solidcraft-cli"
-codesign --force --sign - --timestamp=none "$WORK/bin/solidcraft-cli" # runnable here (Apple silicon) until signed for good below
+strip "$WORK/bin/solidcraft" "$WORK/bin/mstudio-cli"
+codesign --force --sign - --timestamp=none "$WORK/bin/mstudio-cli" # runnable here (Apple silicon) until signed for good below
 
 # ---- SolidCraft.app ----------------------------------------------------------------------------
 echo "==> assembling $APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$WORK/bin/solidcraft" "$APP/Contents/MacOS/SolidCraft"
-# solidcraft-cli next to the app, as every other package has it: the agent chat starts it as the
-# agent's MCP server (`solidcraft-cli mcp --connect`) and looks for it beside the running program.
-# It is the launcher (apps/solidcraft-cli/src/bundle_stub.rs), not a second engine: the launcher
+# mstudio-cli next to the app, as every other package has it: the agent chat starts it as the
+# agent's MCP server (`mstudio-cli mcp --connect`) and looks for it beside the running program.
+# It is the launcher (apps/mstudio-cli/src/bundle_stub.rs), not a second engine: the launcher
 # starts this app's own executable as the CLI (`SolidCraft --cli …`), so the app holds one copy of
 # the engine (about 0.86 GB) instead of two (about 1.36 GB).
-cp "$WORK/bin/solidcraft-cli-bundle" "$APP/Contents/MacOS/solidcraft-cli"
+cp "$WORK/bin/mstudio-cli-bundle" "$APP/Contents/MacOS/mstudio-cli"
 # Apple-compiled layered icon and older-macOS fallback (regeneration: assets/README.md).
 # Keep compiled resources so packaging also works on runners with older Xcode versions.
 cp "$ROOT/assets/icons/app/macos/exports/Assets.car" "$APP/Contents/Resources/Assets.car"
@@ -263,7 +263,7 @@ done
 # unsigned helper in Contents/MacOS. The entitlements go on the bundle (they apply to the main
 # executable): the 3D mouse driver is loaded by the app, not by the CLI. The extensions get their
 # sandbox entitlements even when ad-hoc signed.
-sign_code "$APP/Contents/MacOS/solidcraft-cli" "$MACOS_BUNDLE_ID.cli" "$SCRIPT_DIR/cli-entitlements.plist"
+sign_code "$APP/Contents/MacOS/mstudio-cli" "$MACOS_BUNDLE_ID.cli" "$SCRIPT_DIR/cli-entitlements.plist"
 for appex in "$APP"/Contents/PlugIns/*.appex; do
   sign_code "$appex" "" "$SCRIPT_DIR/quicklook-entitlements.plist" always
 done
@@ -277,7 +277,7 @@ if [ -n "$SIGN_IDENTITY" ]; then
   info="$(codesign --display --entitlements - --xml "$APP" 2>/dev/null)"
   grep -q 'com.apple.security.cs.disable-library-validation' <<<"$info"
 fi
-test -x "$APP/Contents/MacOS/solidcraft-cli" || { echo "solidcraft-cli is missing from $APP" >&2; exit 1; }
+test -x "$APP/Contents/MacOS/mstudio-cli" || { echo "mstudio-cli is missing from $APP" >&2; exit 1; }
 for appex in "$APP"/Contents/PlugIns/SolidCraft{Thumbnail,Preview}.appex; do
   # macOS loads an extension only when it is sandboxed.
   info="$(codesign --display --entitlements - --xml "$appex" 2>/dev/null)"
@@ -353,10 +353,10 @@ fi
 
 # ---- CLI ---------------------------------------------------------------------------------------
 echo "==> building $CLI_ZIP"
-CLI_DIR="$WORK/solidcraft-cli-$VERSION-macos-$ARCH"
+CLI_DIR="$WORK/mstudio-cli-$VERSION-macos-$ARCH"
 mkdir -p "$CLI_DIR"
-cp "$WORK/bin/solidcraft-cli" "$CLI_DIR/"
-sign_code "$CLI_DIR/solidcraft-cli" "$MACOS_BUNDLE_ID.cli" "$SCRIPT_DIR/cli-entitlements.plist"
+cp "$WORK/bin/mstudio-cli" "$CLI_DIR/"
+sign_code "$CLI_DIR/mstudio-cli" "$MACOS_BUNDLE_ID.cli" "$SCRIPT_DIR/cli-entitlements.plist"
 copy_docs "$CLI_DIR"
 rm -f "$CLI_ZIP"
 ditto -c -k --keepParent "$CLI_DIR" "$CLI_ZIP"
@@ -366,6 +366,6 @@ if [ "$NOTARIZE" = 1 ]; then
   notarize "$CLI_ZIP"
 fi
 
-"$WORK/bin/solidcraft-cli" --version
+"$WORK/bin/mstudio-cli" --version
 echo "==> done"
 ls -lh "$DMG" "$CLI_ZIP"

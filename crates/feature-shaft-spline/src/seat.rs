@@ -19,9 +19,9 @@
 use std::f64::consts::FRAC_PI_2;
 
 use cad_values::{Plane, Vec2, Vec3};
-use solidcraft_kernel::affine;
-use solidcraft_math::prelude::*;
-use solidcraft_math::{line_point_distance, span_along};
+use mstudio_kernel::affine;
+use mstudio_math::prelude::*;
+use mstudio_math::{line_point_distance, span_along};
 
 pub use crate::shaft_spline_data::{AxisGap, ChordGap, RoundFace, SeatFrame, SeatRefusal};
 

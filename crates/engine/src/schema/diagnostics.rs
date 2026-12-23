@@ -85,7 +85,7 @@ impl JsonSchema for CrashReport {
                 "notes": {"description": "What the report could not record, and why."},
                 "path": {"description": "The report's folder on this computer.", "type": "string"},
                 "design_path": path("design"),
-                "replay_path": path("replay (`solidcraft-cli run <replay_path> --in <design_path>`)"),
+                "replay_path": path("replay (`mstudio-cli run <replay_path> --in <design_path>`)"),
                 "minidump_path": path("minidump"),
                 "param_warnings": {"description": "In the warn parameter-check mode: what the call's parameters got wrong.", "type": "array", "items": {"type": "string"}}
             }
@@ -257,7 +257,7 @@ fn ms(d: std::time::Duration) -> f64 {
 
 impl ProfileReport {
     /// `report` with its `top` rows of most self time (0: all of them).
-    pub fn new(report: &solidcraft_profile::Report, top: usize) -> ProfileReport {
+    pub fn new(report: &mstudio_profile::Report, top: usize) -> ProfileReport {
         let sorted = report.sorted();
         let all: f64 = report.rows.iter().map(|r| r.self_time.as_secs_f64()).sum();
         let by_category = report
@@ -324,16 +324,16 @@ pub enum ValidationMode {
 
 impl ValidationMode {
     fn parse(id: &str) -> Option<ValidationMode> {
-        solidcraft_kernel::Validation::parse(id).map(ValidationMode::from)
+        mstudio_kernel::Validation::parse(id).map(ValidationMode::from)
     }
 }
 
-impl From<solidcraft_kernel::Validation> for ValidationMode {
-    fn from(v: solidcraft_kernel::Validation) -> Self {
+impl From<mstudio_kernel::Validation> for ValidationMode {
+    fn from(v: mstudio_kernel::Validation) -> Self {
         match v {
-            solidcraft_kernel::Validation::EachStep => ValidationMode::EachStep,
-            solidcraft_kernel::Validation::EachFeature => ValidationMode::EachFeature,
-            solidcraft_kernel::Validation::Off => ValidationMode::Off,
+            mstudio_kernel::Validation::EachStep => ValidationMode::EachStep,
+            mstudio_kernel::Validation::EachFeature => ValidationMode::EachFeature,
+            mstudio_kernel::Validation::Off => ValidationMode::Off,
         }
     }
 }

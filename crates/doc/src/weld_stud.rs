@@ -32,10 +32,10 @@
 use std::f64::consts::TAU;
 
 use cad_values::Vec3;
-use solidcraft_kernel::api::record::brep::{Curve as RecordCurve, Surface};
-use solidcraft_kernel::curves as curve;
-use solidcraft_kernel::profiles::{self, ProfileCurve as Curve};
-use solidcraft_kernel::{Body, KernelError, affine};
+use mstudio_kernel::api::record::brep::{Curve as RecordCurve, Surface};
+use mstudio_kernel::curves as curve;
+use mstudio_kernel::profiles::{self, ProfileCurve as Curve};
+use mstudio_kernel::{Body, KernelError, affine};
 
 use crate::weld::WeldSettings;
 use crate::weld_seam::{add, scale};

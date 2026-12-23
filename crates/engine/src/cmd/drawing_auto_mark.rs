@@ -11,11 +11,11 @@ use crate::schema::drawing_auto_mark::{
 use crate::schema::{TypedContract, output_schema_for};
 use crate::{EngineError, Result, Session};
 use serde_json::Value;
-use solidcraft_doc::drawing::auto_marks::{bolt_circles, resolve_exclusions};
-use solidcraft_doc::drawing::dimension::ModelEdge;
-use solidcraft_doc::drawing::view::AutoMarks;
-use solidcraft_doc::ids;
-use solidcraft_geom::PlaneGeom;
+use mstudio_doc::drawing::auto_marks::{bolt_circles, resolve_exclusions};
+use mstudio_doc::drawing::dimension::ModelEdge;
+use mstudio_doc::drawing::view::AutoMarks;
+use mstudio_doc::ids;
+use mstudio_geom::PlaneGeom;
 
 const SET: &str = "drawing.auto_center_mark.set";
 const INSPECT: &str = "drawing.auto_center_mark.inspect";

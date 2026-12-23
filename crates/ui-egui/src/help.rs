@@ -33,7 +33,7 @@ pub const DOCS_URL: &str = "https://docs.mechstudio.invalid/";
 const ATTRIBUTION: &str = include_str!(concat!(env!("OUT_DIR"), "/package-inputs/ATTRIBUTION.md"));
 /// ATTRIBUTION.md as Markdown, parsed once: its tables run to a thousand rows (#7776).
 static ATTRIBUTION_BLOCKS: std::sync::LazyLock<Vec<crate::update::Block>> = std::sync::LazyLock::new(|| crate::update::parse_markdown(ATTRIBUTION));
-use solidcraft_engine::licences::{LICENSE_APACHE, LICENSE_MIT, NOTICE, THIRD_PARTY};
+use mstudio_engine::licences::{LICENSE_APACHE, LICENSE_MIT, NOTICE, THIRD_PARTY};
 
 #[derive(Default)]
 pub struct HelpState {
@@ -56,7 +56,7 @@ pub(crate) fn diagnostics_for_session(
     gpu: Option<&str>,
     custom_titlebar: bool,
     policy: &crate::policy::Policy,
-    session: &solidcraft_engine::Session,
+    session: &mstudio_engine::Session,
 ) -> String {
     let renderer = if has_gpu { "GPU" } else { "CPU" };
     let count = |n: usize, one: &str, many: &str| format!("{n} {}", if n == 1 { one } else { many });
@@ -67,7 +67,7 @@ pub(crate) fn diagnostics_for_session(
         std::env::consts::OS,
         std::env::consts::ARCH,
         gpu.map(|g| format!(", {g}")).unwrap_or_default(),
-        solidcraft_kernel::kernel_route().line(),
+        mstudio_kernel::kernel_route().line(),
         if custom_titlebar { "custom title bar" } else { "system title bar" },
         session.doc.name,
         count(session.doc.features.len(), "feature", "features"),
@@ -147,7 +147,7 @@ pub struct ConnectView {
     /// The `solidcraft-cli` written into the assistants' files, or why there is none.
     pub cli: Option<String>,
     pub problem: Option<String>,
-    pub assistants: Vec<solidcraft_engine::agent_setup::Assistant>,
+    pub assistants: Vec<mstudio_engine::agent_setup::Assistant>,
     /// What the last Connect did, and whether it failed.
     pub result: Option<(String, bool)>,
 }
@@ -155,9 +155,9 @@ pub struct ConnectView {
 /// The `solidcraft-cli` beside this program, as the path to write into an assistant's settings.
 #[cfg(not(target_arch = "wasm32"))]
 fn lasting_cli() -> Result<String, String> {
-    use solidcraft_engine::agent_setup as setup;
+    use mstudio_engine::agent_setup as setup;
     let cli = crate::agent_chat::find_cli()
-        .ok_or_else(|| "solidcraft-cli was not found next to Mechatronics Studio; run `solidcraft-cli mcp setup` from a terminal.".to_owned())?;
+        .ok_or_else(|| "mstudio-cli was not found next to Mechatronics Studio; run `mstudio-cli mcp setup` from a terminal.".to_owned())?;
     let cli = setup::plain_path(&cli.canonicalize().unwrap_or(cli));
     setup::lasting_cli(&cli).ok_or_else(|| setup::NO_LASTING_CLI.to_owned())
 }
@@ -170,7 +170,7 @@ fn lasting_cli() -> Result<String, String> {
 /// Look for the assistants on this computer now (the same detection as the start-up
 /// registration and `solidcraft-cli mcp setup`), writing nothing.
 fn connect_view(result: Option<(String, bool)>) -> ConnectView {
-    use solidcraft_engine::agent_setup as setup;
+    use mstudio_engine::agent_setup as setup;
     match lasting_cli() {
         Ok(cli) => {
             let assistants = setup::assistants(&setup::Env::from_process(), &cli);
@@ -182,7 +182,7 @@ fn connect_view(result: Option<(String, bool)>) -> ConnectView {
 
 /// Add the `solidcraft` server to one assistant, then look again so every row is current.
 fn connect_one(view: &ConnectView, client: &'static str, file: &std::path::Path) -> ConnectView {
-    use solidcraft_engine::agent_setup as setup;
+    use mstudio_engine::agent_setup as setup;
     let name = crate::ai_connect::client_name(client);
     let result = match &view.cli {
         Some(cli) => match setup::connect(&setup::Env::from_process(), cli, client, file) {
@@ -194,8 +194,8 @@ fn connect_one(view: &ConnectView, client: &'static str, file: &std::path::Path)
     connect_view(Some(result))
 }
 
-fn state_label(state: &solidcraft_engine::agent_setup::State) -> String {
-    use solidcraft_engine::agent_setup::State;
+fn state_label(state: &mstudio_engine::agent_setup::State) -> String {
+    use mstudio_engine::agent_setup::State;
     match state {
         State::Connected => tr!("help.connect_state_connected").to_string(),
         State::NotConnected => tr!("help.connect_state_not_connected").to_string(),
@@ -212,7 +212,7 @@ fn connect(app: &mut SolveApp, ctx: &egui::Context) {
     };
     let mut picked: Option<(&'static str, std::path::PathBuf)> = None;
     let (closed, action) =
-        ui_kit::Window::new(egui::Id::unique("sc_connect_assistants"), "help", solidcraft_ui_text::tr_label("Connect AI assistants"))
+        ui_kit::Window::new(egui::Id::unique("sc_connect_assistants"), "help", mstudio_ui_text::tr_label("Connect AI assistants"))
             .cards(2.0)
             .actions("", "ui.close", None)
             .show(ctx, true, |ui| {
@@ -236,7 +236,7 @@ fn connect(app: &mut SolveApp, ctx: &egui::Context) {
                             let state = state_label(&a.state);
                             row.cell(|ui| {
                                 let r = ui_kit::text(ui, &state, ui_kit::Text::Cell);
-                                if let solidcraft_engine::agent_setup::State::Unreadable(why) = &a.state {
+                                if let mstudio_engine::agent_setup::State::Unreadable(why) = &a.state {
                                     r.backing_on_hover_text(why);
                                 }
                             });
@@ -260,10 +260,10 @@ fn connect(app: &mut SolveApp, ctx: &egui::Context) {
                     );
                 }
                 if let Some(cli) = &view.cli {
-                    ui.add_space(solidcraft_theme::Tokens::get().space_8);
+                    ui.add_space(mstudio_theme::Tokens::get().space_8);
                     ui_kit::text(ui, tr!("help.connect_other"), ui_kit::Text::Heading("connect_other"));
                     ui_kit::text(ui, tr!("help.connect_other_note"), ui_kit::Text::Note("connect_other_note"));
-                    let snippet = solidcraft_engine::agent_setup::snippet(cli);
+                    let snippet = mstudio_engine::agent_setup::snippet(cli);
                     ui_kit::read_only_text(ui, &snippet);
                     let copy = ui_kit::button(ui, tr!("ui.copy"), ui_kit::Button::Normal);
                     crate::scenario::publish_target("connect:copy_snippet", copy.rect);
@@ -294,7 +294,7 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context, anchor: egui::Pos2) {
             ("report", "Report an Issue…", "bug_report"),
             ("crashes", "Crash Reports…", "status_error"),
             ("connect", "Connect AI assistants…", "settings"),
-            ("install_cli", "Install solidcraft-cli command", "settings"),
+            ("install_cli", "Install mstudio-cli command", "settings"),
         ]
         .into_iter()
         .filter(|(id, ..)| listed(id))
@@ -306,7 +306,7 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context, anchor: egui::Pos2) {
             }
         }
         items.push(Item::sep());
-        items.extend(crate::links::LINKS.iter().map(|link| Item::action(link.id, solidcraft_ui_text::tr_by_id(link.menu), link.icon)));
+        items.extend(crate::links::LINKS.iter().map(|link| Item::action(link.id, mstudio_ui_text::tr_by_id(link.menu), link.icon)));
         let plugins = crate::plugin_slots::items(app, crate::plugin_slots::Slot::Menu("Help"));
         if !plugins.is_empty() {
             items.push(Item::sep());
@@ -336,7 +336,7 @@ fn about(app: &mut SolveApp, ctx: &egui::Context) {
     if !app.help.about {
         return;
     }
-    let (closed, action) = ui_kit::Window::new(egui::Id::unique("sc_about"), "help", solidcraft_ui_text::tr_label("About SolidCraft"))
+    let (closed, action) = ui_kit::Window::new(egui::Id::unique("sc_about"), "help", mstudio_ui_text::tr_label("About SolidCraft"))
         .cards(2.0)
         .actions("", "ui.close", None)
         .show(ctx, true, |ui| {
@@ -349,39 +349,39 @@ fn about(app: &mut SolveApp, ctx: &egui::Context) {
             crate::policy::note(app, ui, "about:managed");
             ui.horizontal(|ui| {
                 for link in crate::links::LINKS {
-                    let button = ui_kit::button(ui, solidcraft_ui_text::tr_by_id(link.label), ui_kit::Button::Normal).backing_on_hover_text(link.url);
+                    let button = ui_kit::button(ui, mstudio_ui_text::tr_by_id(link.label), ui_kit::Button::Normal).backing_on_hover_text(link.url);
                     crate::scenario::publish_target(&format!("about:{}", link.id), button.rect);
                     if button.clicked() {
                         crate::links::run(ui.ctx(), link.id);
                     }
                 }
             });
-            let copy = ui_kit::button(ui, solidcraft_ui_text::tr_label("Copy diagnostic information"), ui_kit::Button::Normal);
+            let copy = ui_kit::button(ui, mstudio_ui_text::tr_label("Copy diagnostic information"), ui_kit::Button::Normal);
             crate::scenario::publish_target("about:copy_diagnostics", copy.rect);
             if copy.clicked() {
                 ctx.copy_text(diagnostics(app));
             }
-            egui::ScrollArea::vertical().max_height(solidcraft_theme::Tokens::get().control_height * 15.0).show(ui, |ui| {
+            egui::ScrollArea::vertical().max_height(mstudio_theme::Tokens::get().control_height * 15.0).show(ui, |ui| {
                 ui_kit::section(ui, "attributions", tr!("help.attributions"), false, |ui| {
-                    crate::update::markdown_blocks(ui, &ATTRIBUTION_BLOCKS, &solidcraft_theme::Tokens::get());
+                    crate::update::markdown_blocks(ui, &ATTRIBUTION_BLOCKS, &mstudio_theme::Tokens::get());
                 });
                 ui_kit::section(ui, "fonts", tr!("help.fonts"), false, |ui| {
                     ui_kit::text(ui, tr!("help.font_details"), ui_kit::Text::Report("fonts", false));
                 });
                 ui_kit::section(ui, "licences", tr!("help.licences"), false, |ui| {
                     // Indented, so the licences read as the children of Licences (#14388).
-                    ui.spacing_mut().indent = solidcraft_theme::Tokens::get().space_14;
+                    ui.spacing_mut().indent = mstudio_theme::Tokens::get().space_14;
                     ui.indent("licence_list", |ui| {
                         for (id, title, text) in
                             [("notice", "help.notice", NOTICE), ("mit", "help.mit", LICENSE_MIT), ("apache", "help.apache", LICENSE_APACHE)]
                         {
-                            ui_kit::section(ui, id, solidcraft_ui_text::tr_by_id(title), false, |ui| {
+                            ui_kit::section(ui, id, mstudio_ui_text::tr_by_id(title), false, |ui| {
                                 ui_kit::text(ui, text, ui_kit::Text::Report(id, false));
                             });
                         }
                         ui_kit::section(ui, "third_party", tr!("help.third_party"), false, |ui| {
-                            if ui_kit::button(ui, solidcraft_ui_text::tr_label("Copy all licences"), ui_kit::Button::Normal).clicked() {
-                                ctx.copy_text(solidcraft_engine::licences::all());
+                            if ui_kit::button(ui, mstudio_ui_text::tr_label("Copy all licences"), ui_kit::Button::Normal).clicked() {
+                                ctx.copy_text(mstudio_engine::licences::all());
                             }
                             ui_kit::text_lines(ui, "sc_third_party", THIRD_PARTY);
                         });
@@ -428,15 +428,15 @@ mod tests {
         let mut h = crate::scenario::Harness::new();
         h.app.help.about = true;
         h.frames(2);
-        let key = |id: &str| format!("dialog:section:{}", solidcraft_ui_text::tr_by_id(id));
+        let key = |id: &str| format!("dialog:section:{}", mstudio_ui_text::tr_by_id(id));
         h.step(&serde_json::json!({"click": {"handle": key("help.licences")}})).unwrap();
         h.frames(2);
-        let left = |id: &str| solidcraft_ui_registry::rect_of(&key(id)).map(|r| r.left());
+        let left = |id: &str| mstudio_ui_registry::rect_of(&key(id)).map(|r| r.left());
         let parent = left("help.licences").expect("the Licences heading");
         assert_eq!(left("help.fonts"), Some(parent), "Fonts stays beside Licences");
         for child in ["help.notice", "help.mit", "help.apache", "help.third_party"] {
             let x = left(child).unwrap_or_else(|| panic!("{child} is not shown"));
-            assert!(x >= parent + solidcraft_theme::Tokens::get().space_14 - 0.5, "{child} at {x}, Licences at {parent}");
+            assert!(x >= parent + mstudio_theme::Tokens::get().space_14 - 0.5, "{child} at {x}, Licences at {parent}");
         }
     }
 
@@ -444,17 +444,17 @@ mod tests {
     fn about_knows_its_build_and_diagnostics_say_where_it_runs() {
         assert!(!commit().is_empty() && !build_date().is_empty(), "{} {}", commit(), build_date());
         assert!(ATTRIBUTION.contains("ATTRIBUTION") || ATTRIBUTION.contains("Attribution"));
-        let app = SolveApp::new(solidcraft_engine::Session::default(), Default::default());
+        let app = SolveApp::new(mstudio_engine::Session::default(), Default::default());
         let d = diagnostics(&app);
         assert!(d.contains(VERSION) && d.contains(std::env::consts::OS) && d.contains("Renderer: CPU"), "{d}");
         // Which kernel makes the bodies, the default route included.
-        assert!(d.contains(&solidcraft_kernel::kernel_route().line()) && d.contains("Kernel: "), "{d}");
+        assert!(d.contains(&mstudio_kernel::kernel_route().line()) && d.contains("Kernel: "), "{d}");
     }
 
     /// One feature and one body are counted in the singular (#9085), more in the plural.
     #[test]
     fn diagnostics_count_one_feature_and_one_body_in_the_singular() {
-        let mut app = SolveApp::new(solidcraft_engine::Session::default(), Default::default());
+        let mut app = SolveApp::new(mstudio_engine::Session::default(), Default::default());
         assert!(diagnostics(&app).ends_with("(0 features, 0 bodies)"), "{}", diagnostics(&app));
         app.session.execute("solid.box", &serde_json::json!({"length": 10, "width": 10, "height": 10})).unwrap();
         assert!(diagnostics(&app).ends_with("(1 feature, 1 body)"), "{}", diagnostics(&app));

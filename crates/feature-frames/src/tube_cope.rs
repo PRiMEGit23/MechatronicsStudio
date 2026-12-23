@@ -24,7 +24,7 @@
 //! Deviations: no upstream counterpart.
 
 use cad_values::Vec3;
-use solidcraft_math::prelude::*;
+use mstudio_math::prelude::*;
 
 pub use crate::tube_cope_api::{CopeRefusal as Refusal, TemplateRefusal};
 pub use crate::tube_cope_data::{Box3, Cope, Fit, Mate, Template, Terminal};

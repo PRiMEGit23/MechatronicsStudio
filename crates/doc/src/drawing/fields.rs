@@ -30,9 +30,9 @@
 
 use std::collections::BTreeMap;
 
-use solidcraft_geom::cell::{Content, MISSING, Part, Source};
-use solidcraft_geom::revision::{Field, RevisionRow};
-use solidcraft_geom::title_block::{CellKind, TitleBlock};
+use mstudio_geom::cell::{Content, MISSING, Part, Source};
+use mstudio_geom::revision::{Field, RevisionRow};
+use mstudio_geom::title_block::{CellKind, TitleBlock};
 
 use super::Drawing;
 use crate::display_units::format_length;

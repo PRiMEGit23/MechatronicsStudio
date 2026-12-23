@@ -27,7 +27,7 @@ use serde_json::Value;
 
 use crate::SolveApp;
 use crate::ui_kit;
-use solidcraft_theme::Tokens;
+use mstudio_theme::Tokens;
 
 /// The Mac App Store build (the `mas` cargo feature, issue #26091): the store updates the app, so
 /// it never checks, offers, downloads or installs an update, and Help and Preferences leave the
@@ -77,7 +77,7 @@ const TAB_ROOM: f32 = 300.0;
 /// The Linux app ID (Flatpak, desktop files).
 pub const APP_ID: &str = "io.tangencylabs.solidcraft";
 
-pub use solidcraft_engine::plugin::github::{FetchError, HttpGet};
+pub use mstudio_engine::plugin::github::{FetchError, HttpGet};
 
 // ---- versions ---------------------------------------------------------------------------------
 
@@ -236,7 +236,7 @@ pub fn detect(p: &Probe) -> InstallKind {
             if installed || under("ProgramFiles") || under("ProgramW6432") || under("ProgramFiles(x86)") {
                 return InstallKind::WindowsMsi;
             }
-            if exe.parent().is_some_and(|d| (p.exists)(&d.join("solidcraft-cli.exe"))) {
+            if exe.parent().is_some_and(|d| (p.exists)(&d.join("mstudio-cli.exe"))) {
                 return InstallKind::WindowsPortable;
             }
             InstallKind::WindowsExe
@@ -387,7 +387,7 @@ pub fn managed_by(
         places.push(p.clone());
     }
     // The launcher runs an unpacked tarball with its own HOME, so the usual place is out of reach:
-    // `<launcher data>/apps/solidcraft/…` has the record two levels up.
+    // `<launcher data>/apps/mstudio/…` has the record two levels up.
     let beside_apps = exe.into_iter().flat_map(Path::ancestors).find(|a| a.file_name().is_some_and(|n| n == "apps")).and_then(Path::parent);
     let records = beside_apps.map(|d| d.join("installed.json")).into_iter().chain(launcher_record_path(os, env));
     let ignore_case = matches!(os, "windows" | "macos");
@@ -1157,7 +1157,7 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context) {
                     InstallKind::Deb | InstallKind::Rpm | InstallKind::Snap { store: false } => "update.package_hint",
                     _ => "update.system_hint",
                 };
-                ui_kit::text(ui, &solidcraft_ui_text::format(how, &[("kind", kind.label())]), ui_kit::Text::Report("how", false));
+                ui_kit::text(ui, &mstudio_ui_text::format(how, &[("kind", kind.label())]), ui_kit::Text::Report("how", false));
                 ui_kit::label_actions(ui, &cmd, |ui| {
                     if ui_kit::button(ui, tr!("update.copy"), ui_kit::Button::Small).clicked() {
                         ui.ctx().copy_text(cmd.clone());
@@ -1326,13 +1326,13 @@ pub fn prefs_rows(app: &mut SolveApp, ui: &mut egui::Ui) {
             }
             let last = app.preferences.update.last_check;
             if last.is_finite() && last > 0.0 {
-                let time = solidcraft_engine::crash::utc(last as u64);
+                let time = mstudio_engine::crash::utc(last as u64);
                 let checked = tr!("prefs.general.last_check", time = &time);
                 ui_kit::settings_inline_note(ui, &checked);
             }
         } else {
             let why = if policy == Some(false) { "policy.updates_off" } else { "update.check_unavailable" };
-            ui_kit::settings_inline_note(ui, solidcraft_ui_text::tr_by_id(why));
+            ui_kit::settings_inline_note(ui, mstudio_ui_text::tr_by_id(why));
         }
         let busy = app.updater.status == Status::Checking;
         let r = ui_kit::button(ui, tr!("update.check_now"), ui_kit::Button::Enabled(can && !busy));
@@ -1652,7 +1652,7 @@ fn show_markdown_blocks(ui: &mut egui::Ui, blocks: &[Block], t: &Tokens, inline_
                 let indent = 6.0 + 12.0 * (*depth).min(4) as f32;
                 ui.horizontal_top(|ui| {
                     ui.add_space(indent);
-                    ui.label(RichText::new("•").size(solidcraft_theme::Tokens::get().font_label));
+                    ui.label(RichText::new("•").size(mstudio_theme::Tokens::get().font_label));
                     draw(ui, spans, t.font_label, false, width - indent - 14.0);
                 });
                 links(ui, spans, indent + 14.0);

@@ -5,23 +5,23 @@
 // The stub build answers without reading the arguments.
 #![cfg_attr(not(feature = "solidcore"), allow(unused_variables))]
 
-use solidcraft_kernel_api::OpKind;
-use solidcraft_kernel_api::affine::Matrix;
+use mstudio_kernel_api::OpKind;
+use mstudio_kernel_api::affine::Matrix;
 #[cfg(feature = "solidcore")]
-use solidcraft_kernel_api::profiles::Profiles;
-use solidcraft_kernel_api::record::Seg2;
-use solidcraft_kernel_api::record::brep::Curve;
+use mstudio_kernel_api::profiles::Profiles;
+use mstudio_kernel_api::record::Seg2;
+use mstudio_kernel_api::record::brep::Curve;
 
-pub use solidcraft_kernel_api::profiles::{ProfileCurve, ProfileRefused};
+pub use mstudio_kernel_api::profiles::{ProfileCurve, ProfileRefused};
 
 use crate::Body;
 #[cfg(not(feature = "solidcore"))]
 use crate::stub::NO_KERNEL;
 use crate::{Which, which};
 #[cfg(feature = "solidcore")]
-use solidcraft_kernel_api::{BackendError, HeldBody, HeldKernel};
+use mstudio_kernel_api::{BackendError, HeldBody, HeldKernel};
 #[cfg(feature = "solidcore")]
-use solidcraft_kernel_solidcore::backend::Solidcore;
+use mstudio_kernel_solidcore::backend::Solidcore;
 
 /// The largest coordinate a profile's body may reach (mm).
 #[cfg(feature = "solidcore")]
@@ -41,7 +41,7 @@ fn held(
     let what = OpKind::Profiles.name();
     let refused = |e: crate::KernelError| ProfileRefused(e.to_string());
     if let Some(made) = crate::held_kernel::ask(what, ask) {
-        return made.and_then(solidcraft_kernel_solidcore::adopt::made_from_nothing).map_err(refused);
+        return made.and_then(mstudio_kernel_solidcore::adopt::made_from_nothing).map_err(refused);
     }
     // solidcore's refusal keeps its own words: only its rerun is counted.
     let mut words = None;
@@ -222,7 +222,7 @@ mod tests {
     #[cfg(feature = "backend-loopback")]
     #[test]
     fn a_registered_loopback_makes_the_bodies_from_profiles() {
-        use solidcraft_kernel_solidcore::loopback::{LoopbackKernel, NAME};
+        use mstudio_kernel_solidcore::loopback::{LoopbackKernel, NAME};
         let want = made();
         let got = crate::held_kernel::with(std::sync::Arc::new(LoopbackKernel), made);
         for (i, (got, want)) in got.iter().zip(&want).enumerate() {

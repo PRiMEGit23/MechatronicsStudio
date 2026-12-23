@@ -1,13 +1,13 @@
 //! SolidCraft's control channel identity for the shared token files (`solidcraft_control::auth`):
 //! its name, data folder, `SOLIDCRAFT_` environment and default port (docs/control-protocol.md).
 
-use solidcraft_control::auth::App;
+use mstudio_control::auth::App;
 use std::path::PathBuf;
 
 /// SolidCraft's control channel: token files in `<data folder>/control` (`SOLIDCRAFT_CONTROL_DIR`
 /// replaces it), `SOLIDCRAFT_CONTROL_TOKEN`, and 27878 first when the launch names no port.
 pub const APP: App =
-    App { name: "SolidCraft", data_dir: crate::recovery::data_dir, env: solidcraft_geom::env::var_os, utc: crate::crash::utc, default_port: 27878 };
+    App { name: "SolidCraft", data_dir: crate::recovery::data_dir, env: mstudio_geom::env::var_os, utc: crate::crash::utc, default_port: 27878 };
 
 /// What `control.json` holds: where the app's control channel last listened and its lasting
 /// token, for the `mstudio-mcp` bridge, which reads it again on every request.
@@ -22,7 +22,7 @@ pub struct ControlInfo {
 /// The per-user settings folder: `%APPDATA%\MechatronicsStudio` (Windows), else the data folder.
 pub fn settings_dir() -> Option<PathBuf> {
     if cfg!(windows)
-        && let Some(a) = solidcraft_geom::env::var_os("APPDATA").filter(|a| !a.is_empty())
+        && let Some(a) = mstudio_geom::env::var_os("APPDATA").filter(|a| !a.is_empty())
     {
         return Some(PathBuf::from(a).join("MechatronicsStudio"));
     }
@@ -60,7 +60,7 @@ pub fn read_control_json() -> Option<ControlInfo> {
 /// resets it).
 #[cfg(not(target_arch = "wasm32"))]
 pub fn lasting_token() -> Option<String> {
-    read_control_json().map(|c| c.token).or_else(solidcraft_control::server::new_token)
+    read_control_json().map(|c| c.token).or_else(mstudio_control::server::new_token)
 }
 
 /// Record `port` and `token` in `control.json` (the file replaced atomically, readable only by
@@ -75,7 +75,7 @@ pub fn write_control_json(port: u16, token: &str) -> std::io::Result<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use solidcraft_control::auth::{ClientToken, TokenSource};
+    use mstudio_control::auth::{ClientToken, TokenSource};
     use std::path::PathBuf;
     use std::time::UNIX_EPOCH;
 

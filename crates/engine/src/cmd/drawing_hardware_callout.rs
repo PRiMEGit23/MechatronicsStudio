@@ -9,11 +9,11 @@
 use std::sync::Arc;
 
 use serde_json::Value;
-use solidcraft_doc::drawing::dimension::{CornerPick, EdgePick};
-use solidcraft_doc::drawing::hardware_callout::{self, HardwareRef};
-use solidcraft_doc::drawing::note::{Anchor, Note};
-use solidcraft_geom::cell::{Content, HAlign, Part};
-use solidcraft_geom::drawing_view::is_paper_coordinate;
+use mstudio_doc::drawing::dimension::{CornerPick, EdgePick};
+use mstudio_doc::drawing::hardware_callout::{self, HardwareRef};
+use mstudio_doc::drawing::note::{Anchor, Note};
+use mstudio_geom::cell::{Content, HAlign, Part};
+use mstudio_geom::drawing_view::is_paper_coordinate;
 
 use super::CommandSpec;
 use super::drawing_note::answer;
@@ -55,7 +55,7 @@ fn add(s: &mut Session, p: &Value) -> Result<Value> {
     hole.validate().map_err(|e| bad(ADD, e.to_string()))?;
     let record = s.drawing(ADD)?.clone();
     let view = request.view.0;
-    let resolved = record.resolve_view(view).map_err(|_| bad(ADD, format!("the drawing has no view {}", solidcraft_doc::ids::encode(view))))?;
+    let resolved = record.resolve_view(view).map_err(|_| bad(ADD, format!("the drawing has no view {}", mstudio_doc::ids::encode(view))))?;
     let state = s.model.state();
     let read = hardware_callout::read(&state.surface_sheets, &hole).map_err(|why| bad(ADD, why))?;
     let anchor = match (&resolved.flat, request.corner) {

@@ -3,16 +3,16 @@
 //! joint graph and moves the occurrences it places; the session re-solves after any edit too,
 //! so joints follow the geometry their origins snap to.
 
-use solidcraft_geom::prelude::*;
+use mstudio_geom::prelude::*;
 use std::collections::{BTreeMap, BTreeSet};
 
 use cad_values::Vec3;
 use serde_json::{Value, json};
-use solidcraft_doc::expr::{self, Kind};
-use solidcraft_doc::joints::cam::{self, Cam, CamProfile, Follower};
-use solidcraft_doc::joints::{self, Coupling, Joint, JointDynamics, JointExprs, JointKind, JointOrigin, MotionLink, NamedOrigin, Size, Snap, XRef};
-use solidcraft_doc::{Document, ModelState};
-use solidcraft_geom::Aabb3;
+use mstudio_doc::expr::{self, Kind};
+use mstudio_doc::joints::cam::{self, Cam, CamProfile, Follower};
+use mstudio_doc::joints::{self, Coupling, Joint, JointDynamics, JointExprs, JointKind, JointOrigin, MotionLink, NamedOrigin, Size, Snap, XRef};
+use mstudio_doc::{Document, ModelState};
+use mstudio_geom::Aabb3;
 
 use super::CommandSpec;
 use crate::params::{bad, bool_, direction3, num, str_, unique_reference, vec3};
@@ -312,7 +312,7 @@ fn reexpress_studies(s: &mut Session) {
 }
 
 fn reexpressed_studies(doc: &Document) -> Vec<(usize, usize, Vec<(f64, f64)>)> {
-    if !doc.assembly.studies.iter().any(|m| m.keys.iter().any(solidcraft_doc::motion::StudyKey::has_exprs)) {
+    if !doc.assembly.studies.iter().any(|m| m.keys.iter().any(mstudio_doc::motion::StudyKey::has_exprs)) {
         return Vec::new();
     }
     let params = joints::Params::new(doc);
@@ -320,7 +320,7 @@ fn reexpressed_studies(doc: &Document) -> Vec<(usize, usize, Vec<(f64, f64)>)> {
     for (si, study) in doc.assembly.studies.iter().enumerate() {
         for (ki, key) in study.keys.iter().enumerate().filter(|(_, k)| k.has_exprs()) {
             let joint = doc.assembly.joints.iter().find(|j| j.id == key.joint);
-            let (points, _) = solidcraft_doc::motion::expressed_key_points_lenient(&params, &study.name, key, joint);
+            let (points, _) = mstudio_doc::motion::expressed_key_points_lenient(&params, &study.name, key, joint);
             if points != key.points {
                 out.push((si, ki, points));
             }
@@ -482,9 +482,9 @@ fn apply_solution(s: &mut Session, sol: &joints::Solution, adjust_base: bool) {
             s.set_doc(next);
             s.revision += 1;
             for (id, shown, before, after) in follow {
-                let placed = solidcraft_doc::mat_inverse(&before)
-                    .map(|inv| solidcraft_doc::mat_mul(&solidcraft_doc::mat_mul(&shown, &inv), &after))
-                    .filter(solidcraft_doc::is_placement);
+                let placed = mstudio_doc::mat_inverse(&before)
+                    .map(|inv| mstudio_doc::mat_mul(&mstudio_doc::mat_mul(&shown, &inv), &after))
+                    .filter(mstudio_doc::is_placement);
                 if let Some(placed) = placed {
                     s.pending_moves.insert(id, placed);
                     s.exploded.insert(id, placed);
@@ -747,19 +747,19 @@ pub(crate) fn occurrence_at(s: &Session, p: Vec3) -> Option<u64> {
 
 /// Distance from `p` to an imported mesh body's triangles (`0.0` inside a closed mesh's solid
 /// material, keeping wall distance inside a hollow cavity), or `None` if past `limit`.
-fn mesh_point_distance(body: &solidcraft_kernel::Body, p: Vec3, limit: f64) -> Option<f64> {
+fn mesh_point_distance(body: &mstudio_kernel::Body, p: Vec3, limit: f64) -> Option<f64> {
     if !p.is_finite() {
         return None;
     }
     let (positions, indices) = body.triangle_mesh()?;
     if body.is_closed_mesh()
         && body.exact_bounds().is_ok_and(|bb| bb.contains(p))
-        && matches!(body.classify_point(p), Ok(solidcraft_kernel::PointClass::Inside | solidcraft_kernel::PointClass::OnBoundary))
+        && matches!(body.classify_point(p), Ok(mstudio_kernel::PointClass::Inside | mstudio_kernel::PointClass::OnBoundary))
     {
         return Some(0.0);
     }
-    let set = solidcraft_geom::mesh_distance::TriangleSet::try_from_indexed(positions, indices, &[], None).ok()?;
-    let probe = solidcraft_geom::mesh_distance::TriangleSet::try_from_indexed(&[p], &[[0, 0, 0]], &[], None).ok()?;
+    let set = mstudio_geom::mesh_distance::TriangleSet::try_from_indexed(positions, indices, &[], None).ok()?;
+    let probe = mstudio_geom::mesh_distance::TriangleSet::try_from_indexed(&[p], &[[0, 0, 0]], &[], None).ok()?;
     set.closest(&probe, limit).map(|c| c.distance)
 }
 
@@ -769,7 +769,7 @@ fn mesh_point_distance(body: &solidcraft_kernel::Body, p: Vec3, limit: f64) -> O
 pub(crate) fn placement_at(s: &Session, p: Vec3) -> Option<Vec<u64>> {
     let st = s.model.state();
     let placements = s.doc.placements_moved(&s.pending_moves);
-    let mut of: BTreeMap<u64, Vec<&(u64, Vec<u64>, solidcraft_doc::Mat)>> = BTreeMap::new();
+    let mut of: BTreeMap<u64, Vec<&(u64, Vec<u64>, mstudio_doc::Mat)>> = BTreeMap::new();
     for placement in &placements {
         of.entry(placement.0).or_default().push(placement);
     }
@@ -780,11 +780,11 @@ pub(crate) fn placement_at(s: &Session, p: Vec3) -> Option<Vec<u64>> {
         let offset = s.doc.model_body_offset(b);
         for (_, path, t) in of.get(&s.doc.model_body_component(b)).into_iter().flatten() {
             let bm = match offset {
-                Some(o) => solidcraft_doc::mat_mul(t, o),
+                Some(o) => mstudio_doc::mat_mul(t, o),
                 None => *t,
             }; // A placement that can't be undone (a hand-edited file) is skipped, not every pick.
-            let Some(inv) = solidcraft_doc::mat_inverse(&bm) else { continue };
-            let q = solidcraft_doc::apply_point(&inv, p);
+            let Some(inv) = mstudio_doc::mat_inverse(&bm) else { continue };
+            let q = mstudio_doc::apply_point(&inv, p);
             let c = Vec3::new(q.x.clamp(bb.min.x, bb.max.x), q.y.clamp(bb.min.y, bb.max.y), q.z.clamp(bb.min.z, bb.max.z));
             candidates.push((c.dist(q), path, b, q));
         }
@@ -850,18 +850,18 @@ fn picked_placement(s: &Session, v: &Value, world: Option<Vec3>, cmd: &str) -> R
 pub(crate) fn in_first_placement(s: &Session, v: &Value, path: &[u64], cmd: &str) -> Result<Value> {
     let placed = s.doc.path_placement(path).map(|(_, m)| m).ok_or_else(|| bad(cmd, "that occurrence path is not in the design"))?;
     let first = joints::occurrence_world(&s.doc, path.last().copied().unwrap_or(0));
-    let to_first = solidcraft_doc::mat_inverse(&placed)
-        .map(|inv| solidcraft_doc::mat_mul(&first, &inv))
+    let to_first = mstudio_doc::mat_inverse(&placed)
+        .map(|inv| mstudio_doc::mat_mul(&first, &inv))
         .ok_or_else(|| bad(cmd, "invalid occurrence placement"))?;
     let point = |v: &mut Value| {
         if let Some(p) = vec3(v) {
-            let p = solidcraft_doc::apply_point(&to_first, p);
+            let p = mstudio_doc::apply_point(&to_first, p);
             *v = json!([p.x, p.y, p.z]);
         }
     };
     let dir = |v: &mut Value| {
         if let Some(d) = direction3(v) {
-            let d = solidcraft_doc::apply_vector(&to_first, d);
+            let d = mstudio_doc::apply_vector(&to_first, d);
             *v = json!([d.x, d.y, d.z]);
         }
     };
@@ -904,27 +904,27 @@ fn occurrence_path(s: &Session, occurrence: u64) -> Vec<u64> {
 
 /// The side's own origin plane: the root keeps `PlaneRef::Origin` ("XY" of the design, as
 /// before), a placement saves its exact datum, re-resolved at every solve.
-fn own_plane(s: &Session, occurrence: u64, name: &str) -> solidcraft_doc::PlaneRef {
-    match solidcraft_doc::construct::DatumItem::parse(name).filter(|_| occurrence != 0) {
-        Some(item) => solidcraft_doc::PlaneRef::Datum { datum: solidcraft_doc::construct::DatumRef { path: occurrence_path(s, occurrence), item } },
-        None => solidcraft_doc::PlaneRef::Origin { name: name.to_string() },
+fn own_plane(s: &Session, occurrence: u64, name: &str) -> mstudio_doc::PlaneRef {
+    match mstudio_doc::construct::DatumItem::parse(name).filter(|_| occurrence != 0) {
+        Some(item) => mstudio_doc::PlaneRef::Datum { datum: mstudio_doc::construct::DatumRef { path: occurrence_path(s, occurrence), item } },
+        None => mstudio_doc::PlaneRef::Origin { name: name.to_string() },
     }
 }
 
 /// A side's plane from a name, in the order every resolver shares: the feature named exactly,
 /// then the datum key, then the origin planes. A bare "XY"/"XZ"/"YZ" is the side's own
 /// component's datum (the root's own when `occurrence` is 0).
-fn plane_side(s: &Session, name: &str, occurrence: u64, cmd: &str) -> Result<solidcraft_doc::PlaneRef> {
+fn plane_side(s: &Session, name: &str, occurrence: u64, cmd: &str) -> Result<mstudio_doc::PlaneRef> {
     let trimmed = name.trim();
     let st = s.model.state();
     if let Some(c) = st.construct.iter().find(|c| c.name == trimmed) {
-        if matches!(c.geom, solidcraft_doc::construct::ConstructGeom::Plane(_)) {
-            return Ok(solidcraft_doc::PlaneRef::Construction { feature: c.feature.into(), placement: None });
+        if matches!(c.geom, mstudio_doc::construct::ConstructGeom::Plane(_)) {
+            return Ok(mstudio_doc::PlaneRef::Construction { feature: c.feature.into(), placement: None });
         }
         return Err(bad(cmd, format!("`{trimmed}` is not a construction plane")));
     }
-    if let Some(datum) = solidcraft_doc::construct::DatumRef::parse_key(trimmed) {
-        return Ok(solidcraft_doc::PlaneRef::Datum { datum });
+    if let Some(datum) = mstudio_doc::construct::DatumRef::parse_key(trimmed) {
+        return Ok(mstudio_doc::PlaneRef::Datum { datum });
     }
     let upper = trimmed.to_ascii_uppercase();
     if matches!(upper.as_str(), "XY" | "XZ" | "YZ") {
@@ -935,21 +935,21 @@ fn plane_side(s: &Session, name: &str, occurrence: u64, cmd: &str) -> Result<sol
 
 /// A side's axis from a name, in the same order: the feature named exactly, then the datum key,
 /// then the origin axes. A bare "X"/"Y"/"Z" is the side's own component's axis.
-fn axis_side(s: &Session, name: &str, cmd: &str) -> Result<solidcraft_doc::joints::AxisRef> {
+fn axis_side(s: &Session, name: &str, cmd: &str) -> Result<mstudio_doc::joints::AxisRef> {
     let trimmed = name.trim();
     let st = s.model.state();
     if let Some(c) = st.construct.iter().find(|c| c.name == trimmed) {
-        if matches!(c.geom, solidcraft_doc::construct::ConstructGeom::Axis { .. }) {
-            return Ok(solidcraft_doc::joints::AxisRef::construction(trimmed.to_string()));
+        if matches!(c.geom, mstudio_doc::construct::ConstructGeom::Axis { .. }) {
+            return Ok(mstudio_doc::joints::AxisRef::construction(trimmed.to_string()));
         }
         return Err(bad(cmd, format!("`{trimmed}` is not a construction axis")));
     }
-    if let Some(datum) = solidcraft_doc::construct::DatumRef::parse_key(trimmed) {
-        return Ok(solidcraft_doc::joints::AxisRef::datum(datum));
+    if let Some(datum) = mstudio_doc::construct::DatumRef::parse_key(trimmed) {
+        return Ok(mstudio_doc::joints::AxisRef::datum(datum));
     }
     let upper = trimmed.to_ascii_uppercase();
     if matches!(upper.as_str(), "X" | "Y" | "Z") {
-        return Ok(solidcraft_doc::joints::AxisRef::origin(upper));
+        return Ok(mstudio_doc::joints::AxisRef::origin(upper));
     }
     Err(bad(cmd, format!("no axis `{trimmed}`")))
 }
@@ -964,7 +964,7 @@ fn side_occurrence(s: &Session, name: &str, world_pick: Option<Vec3>) -> u64 {
         let comp = s.doc.feature(c.feature).map(|f| f.component).unwrap_or(0);
         return if comp == 0 { 0 } else { s.doc.occurrence_of(comp).map(|o| o.id).unwrap_or(0) };
     }
-    if let Some(datum) = solidcraft_doc::construct::DatumRef::parse_key(trimmed) {
+    if let Some(datum) = mstudio_doc::construct::DatumRef::parse_key(trimmed) {
         return datum.path.last().copied().unwrap_or(0);
     }
     let upper = trimmed.to_ascii_uppercase();
@@ -988,13 +988,13 @@ fn origin_from_name(s: &Session, name: &str, occurrence: Option<u64>, cmd: &str)
             if comp == 0 { 0 } else { s.doc.occurrence_of(comp).map(|o| o.id).unwrap_or(0) }
         });
         let snap = match &c.geom {
-            solidcraft_doc::construct::ConstructGeom::Plane(_) => Snap::Plane {
-                plane: Box::new(solidcraft_doc::PlaneRef::Construction { feature: c.feature.into(), placement: None }),
+            mstudio_doc::construct::ConstructGeom::Plane(_) => Snap::Plane {
+                plane: Box::new(mstudio_doc::PlaneRef::Construction { feature: c.feature.into(), placement: None }),
                 pick: None,
                 x: None,
             },
-            solidcraft_doc::construct::ConstructGeom::Axis { .. } => {
-                Snap::Axis { axis: Box::new(solidcraft_doc::joints::AxisRef::construction(name_trim.to_string())), pick: None, x: None }
+            mstudio_doc::construct::ConstructGeom::Axis { .. } => {
+                Snap::Axis { axis: Box::new(mstudio_doc::joints::AxisRef::construction(name_trim.to_string())), pick: None, x: None }
             }
             _ => return Ok(None),
         };
@@ -1007,7 +1007,7 @@ fn origin_from_name(s: &Session, name: &str, occurrence: Option<u64>, cmd: &str)
         return settle(s, JointOrigin::new(occ, snap), &json!({}), cmd).map(Some);
     }
     if matches!(upper.as_str(), "X" | "Y" | "Z") {
-        let snap = Snap::Axis { axis: Box::new(solidcraft_doc::joints::AxisRef::origin(upper)), pick: None, x: None };
+        let snap = Snap::Axis { axis: Box::new(mstudio_doc::joints::AxisRef::origin(upper)), pick: None, x: None };
         return settle(s, JointOrigin::new(occ, snap), &json!({}), cmd).map(Some);
     }
     Ok(None)
@@ -1026,10 +1026,10 @@ fn plane_origin(s: &Session, v: &Value, cmd: &str) -> Result<JointOrigin> {
             .map(|name| side_occurrence(s, name, world_pick))
             .unwrap_or_else(|| world_pick.map_or(0, |w| occurrence_at(s, w).unwrap_or(0))),
     };
-    let key = p_val.as_str().and_then(|name| solidcraft_doc::construct::DatumRef::parse_key(name.trim())).map(|datum| datum.path);
+    let key = p_val.as_str().and_then(|name| mstudio_doc::construct::DatumRef::parse_key(name.trim())).map(|datum| datum.path);
     let (placement, t) = datum_placement(s, v, occurrence, key, cmd)?;
-    let inv = solidcraft_doc::mat_inverse(&t).ok_or_else(|| bad(cmd, "occurrence transform"))?;
-    let local = |p: Vec3| solidcraft_doc::apply_point(&inv, p);
+    let inv = mstudio_doc::mat_inverse(&t).ok_or_else(|| bad(cmd, "occurrence transform"))?;
+    let local = |p: Vec3| mstudio_doc::apply_point(&inv, p);
     let component = component_of(s, occurrence);
 
     let plane_ref = match p_val {
@@ -1047,7 +1047,7 @@ fn plane_origin(s: &Session, v: &Value, cmd: &str) -> Result<JointOrigin> {
 /// The placement a plane or axis side is on, and that placement's frame in the world: the
 /// `path` given, else the one the side's own datum key names, else the first placement of its
 /// occurrence. The path is `None` for the first placement, where an occurrence alone says it.
-fn datum_placement(s: &Session, v: &Value, occurrence: u64, key: Option<Vec<u64>>, cmd: &str) -> Result<(Option<Vec<u64>>, solidcraft_doc::Mat)> {
+fn datum_placement(s: &Session, v: &Value, occurrence: u64, key: Option<Vec<u64>>, cmd: &str) -> Result<(Option<Vec<u64>>, mstudio_doc::Mat)> {
     let first = occurrence_path(s, occurrence);
     let given = picked_placement(s, v, None, cmd)?;
     if given.as_ref().is_some_and(|path| path.last() != Some(&occurrence)) {
@@ -1056,7 +1056,7 @@ fn datum_placement(s: &Session, v: &Value, occurrence: u64, key: Option<Vec<u64>
     let path = given.or(key.filter(|path| path.last() == Some(&occurrence))).filter(|path| *path != first);
     let world = match &path {
         Some(path) => s.doc.path_placement(path).map(|(_, m)| m).ok_or_else(|| bad(cmd, "that occurrence path is not in the design"))?,
-        None if occurrence == 0 => solidcraft_doc::IDENTITY,
+        None if occurrence == 0 => mstudio_doc::IDENTITY,
         None => joints::occurrence_world(&s.doc, occurrence),
     };
     Ok((path, world))
@@ -1066,7 +1066,7 @@ fn datum_placement(s: &Session, v: &Value, occurrence: u64, key: Option<Vec<u64>
 pub(super) fn datum_path(snap: &mut Snap) -> Option<&mut Vec<u64>> {
     match snap {
         Snap::Plane { plane, .. } => match plane.as_mut() {
-            solidcraft_doc::PlaneRef::Datum { datum } => Some(&mut datum.path),
+            mstudio_doc::PlaneRef::Datum { datum } => Some(&mut datum.path),
             _ => None,
         },
         Snap::Axis { axis, .. } => axis.datum_mut().map(|datum| &mut datum.path),
@@ -1114,10 +1114,10 @@ fn axis_origin(s: &Session, v: &Value, cmd: &str) -> Result<JointOrigin> {
             .map(|name| side_occurrence(s, name, world_pick))
             .unwrap_or_else(|| world_pick.map_or(0, |w| occurrence_at(s, w).unwrap_or(0))),
     };
-    let key = a_val.as_str().and_then(|name| solidcraft_doc::construct::DatumRef::parse_key(name.trim())).map(|datum| datum.path);
+    let key = a_val.as_str().and_then(|name| mstudio_doc::construct::DatumRef::parse_key(name.trim())).map(|datum| datum.path);
     let (placement, t) = datum_placement(s, v, occurrence, key, cmd)?;
-    let inv = solidcraft_doc::mat_inverse(&t).ok_or_else(|| bad(cmd, "occurrence transform"))?;
-    let local = |p: Vec3| solidcraft_doc::apply_point(&inv, p);
+    let inv = mstudio_doc::mat_inverse(&t).ok_or_else(|| bad(cmd, "occurrence transform"))?;
+    let local = |p: Vec3| mstudio_doc::apply_point(&inv, p);
     let component = component_of(s, occurrence);
 
     let axis_ref = match a_val {
@@ -1163,13 +1163,13 @@ fn sketch_origin(s: &Session, v: &Value, cmd: &str) -> Result<JointOrigin> {
         Value::String(name) if !name.is_empty() => {
             let want_comp = explicit_occ.map(|occ| component_of(s, occ));
             let in_comp = want_comp.and_then(|c| {
-                s.doc.features.iter().find(|f| f.component == c && f.name == *name && matches!(f.kind, solidcraft_doc::FeatureKind::Sketch { .. }))
+                s.doc.features.iter().find(|f| f.component == c && f.name == *name && matches!(f.kind, mstudio_doc::FeatureKind::Sketch { .. }))
             });
             in_comp.or_else(|| s.doc.find_feature(name)).ok_or_else(|| bad(cmd, format!("no sketch `{name}`")))?
         }
         _ => return Err(bad(cmd, "`sketch` must be a sketch id or name")),
     };
-    if !matches!(feat.kind, solidcraft_doc::FeatureKind::Sketch { .. }) {
+    if !matches!(feat.kind, mstudio_doc::FeatureKind::Sketch { .. }) {
         return Err(bad(cmd, format!("feature `{}` is not a sketch", feat.name)));
     }
     let sketch = feat.id;
@@ -1210,9 +1210,9 @@ fn sketch_origin(s: &Session, v: &Value, cmd: &str) -> Result<JointOrigin> {
             .ok_or_else(|| bad(cmd, format!("sketch `{}` has no curve `{c}`", feat.name)))?;
         if !matches!(
             kind,
-            solidcraft_doc::sketch::CurveKind::Circle { .. }
-                | solidcraft_doc::sketch::CurveKind::Arc { .. }
-                | solidcraft_doc::sketch::CurveKind::Ellipse { .. }
+            mstudio_doc::sketch::CurveKind::Circle { .. }
+                | mstudio_doc::sketch::CurveKind::Arc { .. }
+                | mstudio_doc::sketch::CurveKind::Ellipse { .. }
         ) {
             return Err(bad(cmd, format!("sketch curve `{c}` is not a circle, arc or ellipse")));
         }
@@ -1220,8 +1220,8 @@ fn sketch_origin(s: &Session, v: &Value, cmd: &str) -> Result<JointOrigin> {
     } else {
         return Err(bad(cmd, "a sketch origin needs `point` (e.g. \"c1.center\", \"p1\") or `curve` (a circle, arc or ellipse id)"));
     };
-    let t = if occurrence == 0 { solidcraft_doc::IDENTITY } else { joints::occurrence_world(&s.doc, occurrence) };
-    let inv = solidcraft_doc::mat_inverse(&t).ok_or_else(|| bad(cmd, "occurrence transform"))?;
+    let t = if occurrence == 0 { mstudio_doc::IDENTITY } else { joints::occurrence_world(&s.doc, occurrence) };
+    let inv = mstudio_doc::mat_inverse(&t).ok_or_else(|| bad(cmd, "occurrence transform"))?;
     let component = component_of(s, occurrence);
     let x = x_param(s, v, component, &inv, cmd)?;
     let snap = Snap::SketchPoint { sketch, point, x };
@@ -1401,10 +1401,10 @@ fn origin_on_part(s: &Session, v: &Value, cmd: &str) -> Result<JointOrigin> {
         None => occurrence_at(s, world).ok_or_else(|| bad(cmd, "no body there"))?,
     };
     // World → the component's own coordinates.
-    let t = if occurrence == 0 { solidcraft_doc::IDENTITY } else { joints::occurrence_world(&s.doc, occurrence) };
-    let inv = solidcraft_doc::mat_inverse(&t).ok_or_else(|| bad(cmd, "occurrence transform"))?;
-    let local = |p: Vec3| solidcraft_doc::apply_point(&inv, p);
-    let local_dir = |d: Vec3| solidcraft_doc::apply_vector(&inv, d);
+    let t = if occurrence == 0 { mstudio_doc::IDENTITY } else { joints::occurrence_world(&s.doc, occurrence) };
+    let inv = mstudio_doc::mat_inverse(&t).ok_or_else(|| bad(cmd, "occurrence transform"))?;
+    let local = |p: Vec3| mstudio_doc::apply_point(&inv, p);
+    let local_dir = |d: Vec3| mstudio_doc::apply_vector(&inv, d);
     let component = component_of(s, occurrence);
     let st = s.model.state();
     let snap = match what {
@@ -1582,8 +1582,8 @@ fn origin_by_name(s: &Session, v: &Value, what: &str, name: &str, cmd: &str) -> 
     if component_of(s, occurrence) != component {
         return Err(bad(cmd, format!("face `{name}` is not on that occurrence's component")));
     }
-    let t = if occurrence == 0 { solidcraft_doc::IDENTITY } else { joints::occurrence_world(&s.doc, occurrence) };
-    let inv = solidcraft_doc::mat_inverse(&t).ok_or_else(|| bad(cmd, "occurrence transform"))?;
+    let t = if occurrence == 0 { mstudio_doc::IDENTITY } else { joints::occurrence_world(&s.doc, occurrence) };
+    let inv = mstudio_doc::mat_inverse(&t).ok_or_else(|| bad(cmd, "occurrence transform"))?;
     let x = x_param(s, v, component, &inv, cmd)?;
     let face = Some(name.to_string());
     let round = what == "circle" || joints::face_is_round(&s.doc, &st, component, pick, name);
@@ -1622,7 +1622,7 @@ fn settle(s: &Session, mut o: JointOrigin, v: &Value, cmd: &str) -> Result<Joint
 
 /// A joint origin's x reference (its turn about z): `x: [x, y, z]` (a direction, world), `x:
 /// "<face name>"`, or `x: {face: [x, y, z]}` (the face of the origin's component there, world).
-fn x_param(s: &Session, v: &Value, component: u64, inv: &solidcraft_doc::Mat, cmd: &str) -> Result<Option<XRef>> {
+fn x_param(s: &Session, v: &Value, component: u64, inv: &mstudio_doc::Mat, cmd: &str) -> Result<Option<XRef>> {
     let st = s.model.state();
     let named = |name: &str| -> Result<Option<XRef>> {
         joints::named_face_spot(&s.doc, &st, None, name).map_err(|why| bad(cmd, format!("`x`: {why}")))?;
@@ -1642,7 +1642,7 @@ fn x_param(s: &Session, v: &Value, component: u64, inv: &solidcraft_doc::Mat, cm
         Some(o @ Value::Object(_)) => match o.get("face") {
             Some(Value::String(name)) if !name.is_empty() && name.len() <= MAX_FACE_NAME => named(name),
             Some(p) => {
-                let pick = vec3(p).map(|p| solidcraft_doc::apply_point(inv, p)).ok_or_else(wrong)?;
+                let pick = vec3(p).map(|p| mstudio_doc::apply_point(inv, p)).ok_or_else(wrong)?;
                 let face = joints::face_name_at(&s.doc, &st, component, pick, false).ok_or_else(|| bad(cmd, "`x`: no named face there"))?;
                 Ok(Some(XRef::Face { face, pick: Some(pick) }))
             }
@@ -1650,7 +1650,7 @@ fn x_param(s: &Session, v: &Value, component: u64, inv: &solidcraft_doc::Mat, cm
         },
         Some(d) => {
             let d = direction3(d).filter(|d| d.is_finite() && d.len() > 1e-9).ok_or_else(wrong)?;
-            Ok(Some(XRef::Dir(solidcraft_doc::apply_vector(inv, d))))
+            Ok(Some(XRef::Dir(mstudio_doc::apply_vector(inv, d))))
         }
     }
 }
@@ -1661,7 +1661,7 @@ fn circle_centre(s: &Session, occurrence: u64, pick: Vec3) -> Option<Snap> {
     let component = if occurrence == 0 { 0 } else { s.doc.occurrences.iter().find(|o| o.id == occurrence)?.component };
     let st = s.model.state();
     if let Some(c) =
-        st.bodies.iter().filter(|b| s.doc.model_body_component(b) == component).find_map(|b| solidcraft_doc::kernel::cylinder_end_at(&b.body, pick))
+        st.bodies.iter().filter(|b| s.doc.model_body_component(b) == component).find_map(|b| mstudio_doc::kernel::cylinder_end_at(&b.body, pick))
     {
         let along = (pick - c.axis_point).dot(c.axis);
         let (at, dir) = if (along - c.start).abs() <= (c.end - along).abs() { (c.start, -1.0) } else { (c.end, 1.0) };
@@ -1673,7 +1673,7 @@ fn circle_centre(s: &Session, occurrence: u64, pick: Vec3) -> Option<Snap> {
         let tol = (size * 1e-3).max(1e-3);
         let rim_tol = (size * 1e-6).max(1e-6);
         for f in 0..b.body.face_count() {
-            let Some((c, half_angle)) = solidcraft_doc::kernel::cone_face(&b.body, f) else { continue };
+            let Some((c, half_angle)) = mstudio_doc::kernel::cone_face(&b.body, f) else { continue };
             let tan_h = half_angle.tan();
             let v = pick - c.axis_point;
             let along = v.dot(c.axis);
@@ -1723,7 +1723,7 @@ pub(crate) fn value(s: &Session, v: &Value, angle: bool, cmd: &str) -> Result<f6
     .ok_or_else(|| bad(cmd, format!("a joint value {}", crate::params::expr_problem(Some(v)))))?;
     let x = s.doc.eval(&e, kind).map_err(|e| bad(cmd, e.to_string()))?;
     // An expression gets the bound a number has, or the design would save and not open again.
-    if x.abs() >= solidcraft_doc::format::MAX_REAL {
+    if x.abs() >= mstudio_doc::format::MAX_REAL {
         return Err(bad(cmd, "values must be within ±1e9"));
     }
     Ok(x)
@@ -1745,7 +1745,7 @@ fn lateral_value(s: &Session, v: &Value, cmd: &str) -> Result<f64> {
 /// (`None` for a plain number, or for text that names no parameter, such as `"5 mm"`).
 pub(super) fn typed(v: Option<&Value>) -> Option<String> {
     match v {
-        Some(Value::String(t)) if !solidcraft_doc::expr::references(t).is_empty() => Some(t.trim().to_string()),
+        Some(Value::String(t)) if !mstudio_doc::expr::references(t).is_empty() => Some(t.trim().to_string()),
         _ => None,
     }
 }
@@ -2621,13 +2621,13 @@ fn reach(s: &mut Session, p: &Value) -> Result<Value> {
     let given = |k: &str| p.get(k).and_then(vec3).filter(|v| v.is_finite() && v.len() < 1e9);
     let to = given("point").ok_or_else(|| bad(cmd, "`point` must be [x, y, z]"))?;
     let world = match (occ, path.is_empty()) {
-        (0, _) => solidcraft_doc::IDENTITY,
+        (0, _) => mstudio_doc::IDENTITY,
         (_, true) => joints::occurrence_world(&s.doc, occ),
         (_, false) => s.doc.path_placement(&path).map(|(_, m)| m).ok_or_else(|| bad(cmd, "that occurrence path is not in the design"))?,
     };
-    let inv = solidcraft_doc::mat_inverse(&world).ok_or_else(|| bad(cmd, "occurrence transform"))?;
+    let inv = mstudio_doc::mat_inverse(&world).ok_or_else(|| bad(cmd, "occurrence transform"))?;
     let at = match p.get("at") {
-        Some(_) => solidcraft_doc::apply_point(&inv, given("at").ok_or_else(|| bad(cmd, "`at` must be [x, y, z]"))?),
+        Some(_) => mstudio_doc::apply_point(&inv, given("at").ok_or_else(|| bad(cmd, "`at` must be [x, y, z]"))?),
         None => body_centre(s, occ),
     };
     let unit = |k: &str| -> Result<Option<Vec3>> {
@@ -2640,7 +2640,7 @@ fn reach(s: &mut Session, p: &Value) -> Result<Value> {
     if axis.is_some() && z.is_none() {
         return Err(bad(cmd, "`axis` goes with `z`, the way it points"));
     }
-    let axis = z.map(|z| (axis.map(|a| solidcraft_doc::apply_vector(&inv, a)).and_then(Vec3::normalized).unwrap_or(Vec3::Z), z));
+    let axis = z.map(|z| (axis.map(|a| mstudio_doc::apply_vector(&inv, a)).and_then(Vec3::normalized).unwrap_or(Vec3::Z), z));
     let only = match p.get("joints") {
         None => None,
         Some(Value::Array(a)) if a.len() <= MAX_REACH_JOINTS => Some(a.iter().map(|v| joint_id(s, Some(v), cmd)).collect::<Result<BTreeSet<u64>>>()?),
@@ -2736,12 +2736,12 @@ fn reach(s: &mut Session, p: &Value) -> Result<Value> {
     // where that occurrence shows it.
     let placed = if path.is_empty() { None } else { s.doc.path_placement(&path).map(|(_, m)| m) };
     let t = placed.unwrap_or_else(|| joints::occurrence_world(&s.doc, occ));
-    let got = solidcraft_doc::apply_point(&t, at);
+    let got = mstudio_doc::apply_point(&t, at);
     let mut there = got.dist(to) <= joints::REACH_TOL;
     let mut error_deg = None;
     if let Some((a, z)) = axis {
         // From the sine too: the cosine alone loses small angles to rounding.
-        let v = solidcraft_doc::apply_vector(&t, a);
+        let v = mstudio_doc::apply_vector(&t, a);
         let deg = v.cross(z).len().atan2(v.dot(z)).to_degrees();
         error_deg = Some(deg);
         there &= deg <= joints::REACH_TOL;
@@ -2805,12 +2805,12 @@ fn reach(s: &mut Session, p: &Value) -> Result<Value> {
 fn reach_on_past_a_contact(s: &mut Session, asked: &joints::Reach, stop: &ContactStop, reached: &joints::Reached, frame: bool) -> Vec<u64> {
     let miss = |s: &Session| {
         let placed = if asked.path.is_empty() { None } else { s.doc.path_placement(&asked.path).map(|(_, m)| m) };
-        solidcraft_doc::apply_point(&placed.unwrap_or_else(|| joints::occurrence_world(&s.doc, asked.occurrence)), asked.point).dist(asked.to)
+        mstudio_doc::apply_point(&placed.unwrap_or_else(|| joints::occurrence_world(&s.doc, asked.occurrence)), asked.point).dist(asked.to)
     };
     // Where every copy of the two is, with all that is inside it: a set may hold a subassembly, and a
     // joint inside it moves part of what touches.
     let touching: BTreeSet<u64> = s.doc.occurrences.iter().filter(|o| o.name == stop.a || o.name == stop.b).map(|o| o.id).collect();
-    let stands = |s: &Session| -> Vec<solidcraft_doc::Mat> {
+    let stands = |s: &Session| -> Vec<mstudio_doc::Mat> {
         s.doc.placements().into_iter().filter(|(_, path, _)| path.iter().any(|id| touching.contains(id))).map(|(_, _, at)| at).collect()
     };
     let reach = |s: &Session, joints: BTreeSet<u64>, frame: bool| {
@@ -3328,17 +3328,17 @@ fn cam_profile(s: &Session, p: &Value, cmd: &str) -> Result<CamProfile> {
         Some(o) => occurrence_id(s, Some(o), cmd)?,
         None => world.first().and_then(|w| occurrence_at(s, *w)).ok_or_else(|| bad(cmd, "no body there"))?,
     };
-    let t = if occurrence == 0 { solidcraft_doc::IDENTITY } else { joints::occurrence_world(&s.doc, occurrence) };
-    let inv = solidcraft_doc::mat_inverse(&t).ok_or_else(|| bad(cmd, "occurrence transform"))?;
-    let picks: Vec<Vec3> = world.iter().map(|w| solidcraft_doc::apply_point(&inv, *w)).collect();
+    let t = if occurrence == 0 { mstudio_doc::IDENTITY } else { joints::occurrence_world(&s.doc, occurrence) };
+    let inv = mstudio_doc::mat_inverse(&t).ok_or_else(|| bad(cmd, "occurrence transform"))?;
+    let picks: Vec<Vec3> = world.iter().map(|w| mstudio_doc::apply_point(&inv, *w)).collect();
     let comp = s.doc.occurrences.iter().find(|o| o.id == occurrence).map(|o| o.component).unwrap_or(0);
     let st = s.model.state();
-    let bodies: Vec<&solidcraft_doc::ModelBody> = st.bodies.iter().filter(|b| s.doc.model_body_component(b) == comp).collect();
+    let bodies: Vec<&mstudio_doc::ModelBody> = st.bodies.iter().filter(|b| s.doc.model_body_component(b) == comp).collect();
     // Each pick's edge name on the body whose edges pass nearest it.
     let names = picks
         .iter()
         .map(|q| {
-            let near = |b: &&solidcraft_doc::ModelBody| {
+            let near = |b: &&mstudio_doc::ModelBody| {
                 b.mesh()
                     .edges
                     .iter()
@@ -3349,7 +3349,7 @@ fn cam_profile(s: &Session, p: &Value, cmd: &str) -> Result<CamProfile> {
             bodies
                 .iter()
                 .min_by(|x, y| near(x).total_cmp(&near(y)))
-                .and_then(|b| solidcraft_doc::naming::edge_names_at(b, &[*q]).into_iter().next())
+                .and_then(|b| mstudio_doc::naming::edge_names_at(b, &[*q]).into_iter().next())
                 .unwrap_or_default()
         })
         .collect();
@@ -3539,8 +3539,8 @@ fn local_shift(s: &Session, j: &Joint, world: Vec3, cmd: &str) -> Result<Vec3> {
         return Err(bad(cmd, format!("{} is not a plain rigid joint: only those can be kept or shifted in world coordinates", j.name)));
     }
     let frame = s.doc.origin_world(&s.model.state(), &j.a).map_err(|e| bad(cmd, format!("{}: its side a cannot be placed ({e})", j.name)))?;
-    let inverse = solidcraft_doc::mat_inverse(&frame).ok_or_else(|| bad(cmd, format!("{}: its frame is singular", j.name)))?;
-    let local = solidcraft_doc::apply_vector(&inverse, world);
+    let inverse = mstudio_doc::mat_inverse(&frame).ok_or_else(|| bad(cmd, format!("{}: its frame is singular", j.name)))?;
+    let local = mstudio_doc::apply_vector(&inverse, world);
     let beyond = |x: f64| !(x.is_finite() && x.abs() < MAX_JOINT_OFFSET);
     if !local.is_finite() || beyond(j.offset_xy[0] + local.x) || beyond(j.offset_xy[1] + local.y) || beyond(j.offset + local.z) {
         return Err(bad(cmd, format!("{}: the shift takes an offset beyond {MAX_JOINT_OFFSET} mm", j.name)));
@@ -4051,7 +4051,7 @@ pub(super) fn edit_joint(s: &mut Session, p: &Value, plain: bool) -> Result<Valu
 }
 
 /// Shared mutation for individual joints and timeline folders; the caller resolves once.
-pub(super) fn suppress_joints(doc: &mut solidcraft_doc::Document, ids: &[u64], suppressed: bool) {
+pub(super) fn suppress_joints(doc: &mut mstudio_doc::Document, ids: &[u64], suppressed: bool) {
     let ids: std::collections::BTreeSet<_> = ids.iter().copied().collect();
     for joint in &mut doc.assembly.joints {
         if ids.contains(&joint.id) {
@@ -4060,7 +4060,7 @@ pub(super) fn suppress_joints(doc: &mut solidcraft_doc::Document, ids: &[u64], s
     }
 }
 
-pub(super) fn delete_joints(doc: &mut solidcraft_doc::Document, ids: &[u64]) {
+pub(super) fn delete_joints(doc: &mut mstudio_doc::Document, ids: &[u64]) {
     let ids_set: std::collections::BTreeSet<_> = ids.iter().copied().collect();
     doc.assembly.joints.retain(|joint| !ids_set.contains(&joint.id));
     doc.assembly.links.retain(|link| !ids_set.contains(&link.a) && !ids_set.contains(&link.b));
@@ -4194,7 +4194,7 @@ fn list(s: &mut Session, p: &Value) -> Result<Value> {
 
 /// A motion link as `joint.list` and `joint.inspect` give it: ratio per degree, offset in b's
 /// units, a coupling's definition (and why it can't be worked out), a cam's lift in place of a ratio.
-fn link_info(s: &Session, st: &solidcraft_doc::ModelState, l: &MotionLink) -> LinkInfo {
+fn link_info(s: &Session, st: &mstudio_doc::ModelState, l: &MotionLink) -> LinkInfo {
     let angle = is_angle(s, l.b, l.ib);
     let offset = if angle { l.offset.to_degrees() } else { l.offset };
     let ratio = l.ratio / ratio_scale(s, l.a, l.ia, l.b, l.ib);
@@ -4364,7 +4364,7 @@ mod turn_tests;
 /// Per-thread work counts for ordinary engine regression tests; no production instrumentation.
 #[cfg(test)]
 pub(super) mod solve_counts {
-    use solidcraft_doc::joints::Analysis;
+    use mstudio_doc::joints::Analysis;
     use std::cell::Cell;
 
     thread_local! {

@@ -15,16 +15,16 @@
 //! drawn triangles (#1064). Display only: the reference mesh the model reads, exports and the
 //! B-rep never change.
 
-use solidcraft_engine::geom::prelude::*;
+use mstudio_engine::geom::prelude::*;
 use std::collections::HashMap;
 use std::sync::Arc;
 
 use cad_values::Vec3;
-use solidcraft_engine::doc::ModelBody;
-use solidcraft_engine::doc::display_quality::{DisplayQuality, MAX_REFINE, refinement_for};
-use solidcraft_engine::geom::{Aabb3, Mesh};
-use solidcraft_kernel::api::DisplayPlan as _;
-use solidcraft_kernel::api::TessPlan;
+use mstudio_engine::doc::ModelBody;
+use mstudio_engine::doc::display_quality::{DisplayQuality, MAX_REFINE, refinement_for};
+use mstudio_engine::geom::{Aabb3, Mesh};
+use mstudio_kernel::api::DisplayPlan as _;
+use mstudio_kernel::api::TessPlan;
 
 /// Most triangles all refined bodies may draw together (on top of the rest of the model).
 pub(crate) const TRIANGLE_BUDGET: usize = 6_000_000;
@@ -84,7 +84,7 @@ pub(crate) struct Lens {
 
 impl Lens {
     /// The view of `cam` in a viewport `height_px` physical pixels high.
-    pub fn new(cam: &solidcraft_viewport::Camera, height_px: f64) -> Lens {
+    pub fn new(cam: &mstudio_viewport::Camera, height_px: f64) -> Lens {
         let perspective = cam.fov > 0.0;
         let scale = if perspective { height_px / (2.0 * (cam.fov * 0.5).tan()) } else { height_px / (2.0 * cam.half_height()) };
         Lens { eye: cam.eye(), back: cam.back(), scale, perspective, near: (cam.distance * 1e-2).max(1e-3) }
@@ -499,10 +499,10 @@ fn mesh_bytes(m: &Mesh) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use solidcraft_viewport::Camera;
+    use mstudio_viewport::Camera;
 
     fn cylinder() -> ModelBody {
-        let body = solidcraft_engine::kernel::cylinder(Vec3::ZERO, Vec3::Z, 10.0, 20.0).unwrap();
+        let body = mstudio_engine::kernel::cylinder(Vec3::ZERO, Vec3::Z, 10.0, 20.0).unwrap();
         ModelBody::new("Body1".into(), body, 1)
     }
 
@@ -559,8 +559,8 @@ mod tests {
             // The side wall's own triangles: the flat caps have corners on the rim too.
             .filter(|(_, f)| {
                 matches!(
-                    solidcraft_engine::kernel::face_surface(&b.body, **f as usize),
-                    Some(solidcraft_engine::kernel::FaceSurface::Cylinder { .. })
+                    mstudio_engine::kernel::face_surface(&b.body, **f as usize),
+                    Some(mstudio_engine::kernel::FaceSurface::Cylinder { .. })
                 )
             })
             .map(|(t, _)| t.map(|i| mesh.positions[i as usize]))
@@ -606,8 +606,8 @@ mod tests {
     #[test]
     fn a_part_turned_by_a_motion_study_is_refined_once() {
         use serde_json::json;
-        let mut s = solidcraft_engine_app::session();
-        let run = |s: &mut solidcraft_engine::Session, id: &str, p: serde_json::Value| s.execute(id, &p).unwrap();
+        let mut s = mstudio_engine_app::session();
+        let run = |s: &mut mstudio_engine::Session, id: &str, p: serde_json::Value| s.execute(id, &p).unwrap();
         run(&mut s, "solid.box", json!({"length": 10, "width": 10, "height": 10, "center": [0, 0, -20], "body_name": "Base", "name": "Base"}));
         run(
             &mut s,
@@ -624,7 +624,7 @@ mod tests {
             json!({"type": "revolute", "a": "Static", "b": "Rotor", "at": {"point": [0, 0, 0], "z": [0, 0, 1]}, "name": "J"}),
         );
         run(&mut s, "motion.study", json!({"name": "Spin", "steps": 10, "keys": [{"joint": "J", "points": [[0, 0], [10, 90]]}]}));
-        let pose = |s: &mut solidcraft_engine::Session, step: u32| {
+        let pose = |s: &mut mstudio_engine::Session, step: u32| {
             run(s, "motion.play", json!({"study": "Spin", "step": step}));
             s.world_state().unwrap().bodies.iter().find(|b| b.name == "Lead").unwrap().clone()
         };

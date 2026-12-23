@@ -5,10 +5,10 @@ use super::{
 };
 use crate::{DocError, ModelBody, ModelState, Result, kernel};
 use serde::{Deserialize, Serialize};
-use solidcraft_feature_forms::Cage;
-use solidcraft_geom::prelude::*;
-use solidcraft_geom::tess::{from_kernel, to_kernel};
-use solidcraft_kernel::api::Vec3;
+use mstudio_feature_forms::Cage;
+use mstudio_geom::prelude::*;
+use mstudio_geom::tess::{from_kernel, to_kernel};
+use mstudio_kernel::api::Vec3;
 use std::collections::BTreeSet;
 
 mod partition;
@@ -45,7 +45,7 @@ pub struct ProfileAnchor {
 }
 /// The display and its exact edited skin, produced together by one fit.
 pub struct ProfileDisplay {
-    pub mesh: solidcraft_geom::Mesh,
+    pub mesh: mstudio_geom::Mesh,
     pub report: super::ConversionReport,
     pub patch: kernel::Body,
     /// Logical cell owners in patch-native face order. None does not authorize
@@ -70,9 +70,9 @@ fn is_false(value: &bool) -> bool {
 impl Profile {
     /// Guide geometry while an exact CAD fit is pending. These are interpolation
     /// guides, so subdivision shrinkage must never move the boundary handles.
-    pub fn preview(&self, cage: &Cage) -> Result<solidcraft_feature_forms::SurfacePreview> {
+    pub fn preview(&self, cage: &Cage) -> Result<mstudio_feature_forms::SurfacePreview> {
         self.validate(cage)?;
-        let mut mesh = solidcraft_geom::Mesh { positions: cage.points.clone(), ..Default::default() };
+        let mut mesh = mstudio_geom::Mesh { positions: cage.points.clone(), ..Default::default() };
         for (id, face) in cage.faces.iter().enumerate() {
             let &[a, b, c, d] = face.as_slice() else {
                 return Err(invalid("invalid Form Surface guide quad"));
@@ -81,7 +81,7 @@ impl Profile {
                 mesh.push_triangle(triangle, if self.partition { id as u32 } else { u32::MAX });
             }
         }
-        mesh.normals = solidcraft_kernel::services::form_subdivision::vertex_normals(&mesh.positions, mesh.triangle_indices())
+        mesh.normals = mstudio_kernel::services::form_subdivision::vertex_normals(&mesh.positions, mesh.triangle_indices())
             .map_err(|e| invalid(e.to_string()))?;
         let boundaries = cage
             .edges()
@@ -89,8 +89,8 @@ impl Profile {
             .into_iter()
             .map(|edge| (edge, vec![cage.points[edge[0]], cage.points[edge[1]]]))
             .collect();
-        let index = solidcraft_geom::MeshIndex::new(&mesh);
-        Ok(solidcraft_feature_forms::SurfacePreview { mesh, vertices: cage.points.clone(), boundaries, index })
+        let index = mstudio_geom::MeshIndex::new(&mesh);
+        Ok(mstudio_feature_forms::SurfacePreview { mesh, vertices: cage.points.clone(), boundaries, index })
     }
     /// CAD display and editable guide edges evaluated on the same filled surface.
     pub fn display(
@@ -99,7 +99,7 @@ impl Profile {
         cage: &Cage,
         placement: &Placement,
         tolerance: f64,
-    ) -> Result<(solidcraft_geom::Mesh, super::ConversionReport)> {
+    ) -> Result<(mstudio_geom::Mesh, super::ConversionReport)> {
         let display = self.display_with_body(state, cage, placement, tolerance)?;
         Ok((display.mesh, display.report))
     }
@@ -332,7 +332,7 @@ impl Profile {
                     let after = grid_frame(&rest, self.segments, i)?;
                     // Preserve sculpted lengths in millimetres. Stretch and
                     // shear rotate the material frame without scaling details.
-                    solidcraft_kernel::services::form_curves::transport_detail(*new, delta, before, after)
+                    mstudio_kernel::services::form_curves::transport_detail(*new, delta, before, after)
                 };
             }
         }
@@ -383,7 +383,7 @@ impl Profile {
                 let delta = *point - *old;
                 let before = grid_frame(&self.rest, self.segments, index)?;
                 let after = grid_frame(&rest, self.segments, index)?;
-                solidcraft_kernel::services::form_curves::transport_detail(*new, delta, before, after)
+                mstudio_kernel::services::form_curves::transport_detail(*new, delta, before, after)
             };
         }
         profile.rest = rest;
@@ -418,7 +418,7 @@ impl Profile {
         let open = kernel::remove_faces(&source.body, &[index])?;
         let boundary = self.boundary();
         let guides: Vec<_> = cage.points.iter().enumerate().filter(|(i, _)| !boundary.contains(i)).map(|(_, p)| placement.point(*p)).collect();
-        let maximum = solidcraft_geom::fill_general::MAX_FILL_POINTS;
+        let maximum = mstudio_geom::fill_general::MAX_FILL_POINTS;
         let mut selected: BTreeSet<usize> = (0..guides.len().min(maximum)).map(|i| i * guides.len() / guides.len().min(maximum).max(1)).collect();
         for _ in 0..4 {
             let spec = kernel::PatchSpec {
@@ -474,7 +474,7 @@ pub(super) fn quilt_guide_edges(
     edges: &[[usize; 2]],
     rim: &QuiltRim,
 ) -> Result<Vec<Vec<Vec3>>> {
-    use solidcraft_geom::tess::uv;
+    use mstudio_geom::tess::uv;
     let surfaces = (0..patch.face_count()).map(|face| kernel::face_geometry(patch, face)).collect::<kernel::Result<Vec<_>>>()?;
     let domains: Vec<_> = surfaces.iter().map(|face| uv::domain(&face.surface)).collect();
     let starts: Vec<_> = surfaces.iter().map(|_| uv::Starts::default()).collect();
@@ -725,7 +725,7 @@ fn grid_frame(points: &[Vec3], [u, v]: [usize; 2], index: usize) -> Result<[Vec3
     let at = |id| points.get(id).copied().ok_or_else(|| invalid("missing Form Surface tangent sample"));
     let tangent = at(index + 1)? - at(index - 1)?;
     let across = at(index + u + 1)? - at(index - u - 1)?;
-    solidcraft_kernel::services::form_curves::guide_frame(tangent, across).ok_or_else(|| invalid("singular Form Surface guide frame"))
+    mstudio_kernel::services::form_curves::guide_frame(tangent, across).ok_or_else(|| invalid("singular Form Surface guide frame"))
 }
 impl crate::walk::Walk for Profile {
     fn walk_refs<'a>(&'a self, f: &mut dyn FnMut(crate::walk::RefItem<'a>)) {

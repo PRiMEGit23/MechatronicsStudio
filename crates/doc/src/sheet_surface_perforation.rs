@@ -13,7 +13,7 @@
 use std::collections::HashSet;
 
 use cad_values::{Loop2, Region2, Vec2};
-use solidcraft_feature_sheet_metal::{Development, HoleBend, HoleMass, HolePanel, HoleRefusal, Surface};
+use mstudio_feature_sheet_metal::{Development, HoleBend, HoleMass, HolePanel, HoleRefusal, Surface};
 
 use crate::{DocError, Result, SurfaceSheet};
 
@@ -50,7 +50,7 @@ pub(crate) fn modelled_holes(sk: &SurfaceSheet, dev: &Development, keep_out: &[R
     let holes = flat_holes(sk);
     let (panels, material, bends) = hole_sheet(sk, dev, false)?;
     let asked: Vec<((Vec2, f64), u64, bool)> = holes.iter().map(|h| ((h.centre, h.radius), h.feature, h.model)).collect();
-    let on = solidcraft_feature_sheet_metal::cut_holes(&panels, &material, &bends, &asked, keep_out).map_err(|r| refused(sk, r))?;
+    let on = mstudio_feature_sheet_metal::cut_holes(&panels, &material, &bends, &asked, keep_out).map_err(|r| refused(sk, r))?;
     let n = on.iter().filter(|p| p.is_some()).count();
     if n > MAX_CUT_HOLES {
         return Err(DocError::Invalid(format!(
@@ -198,10 +198,10 @@ pub(crate) fn hole_masses(sk: &SurfaceSheet) -> Result<Vec<HoleMass>> {
     // Laid out flat, the flat is one plane, the sheet's own flat frame (never a panel's, which a
     // cut can take away): every hole is a cylinder through it.
     let Some(dev) = dev.filter(|_| !sk.unfolded) else {
-        return solidcraft_feature_sheet_metal::flat_hole_masses(&sk.flat, &circles, t).map_err(|r| refused(sk, r));
+        return mstudio_feature_sheet_metal::flat_hole_masses(&sk.flat, &circles, t).map_err(|r| refused(sk, r));
     };
     let (panels, material, bends) = hole_sheet(sk, &dev, true)?;
-    solidcraft_feature_sheet_metal::hole_masses(&panels, &material, &bends, &circles, t).map_err(|r| refused(sk, r))
+    mstudio_feature_sheet_metal::hole_masses(&panels, &material, &bends, &circles, t).map_err(|r| refused(sk, r))
 }
 
 #[cfg(test)]
@@ -209,8 +209,8 @@ mod tests {
     use std::f64::consts::PI;
 
     use cad_values::{Plane, Vec3};
-    use solidcraft_geom::prelude::*;
-    use solidcraft_kernel::{BoolOp, boolean, extrude};
+    use mstudio_geom::prelude::*;
+    use mstudio_kernel::{BoolOp, boolean, extrude};
 
     use super::*;
     use crate::sheet::{BendReliefShape, PolyRegion, ReliefShape, SheetPerforation};

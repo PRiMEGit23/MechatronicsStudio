@@ -185,7 +185,7 @@ fn prepare_bridge() {
 /// Earlier versions put the engineering panels in a plugin; the native panels replace it.
 #[cfg(not(target_arch = "wasm32"))]
 fn remove_old_plugin(app: &mut SolveApp) {
-    let installed = solidcraft_engine::recovery::data_dir().is_some_and(|d| d.join("plugins").join(PLUGIN_ID).is_dir());
+    let installed = mstudio_engine::recovery::data_dir().is_some_and(|d| d.join("plugins").join(PLUGIN_ID).is_dir());
     if installed {
         let _ = crate::plugins::start_package(app, "plugin.remove", serde_json::json!({"id": PLUGIN_ID}), crate::plugins::PackageAction::Remove);
     }

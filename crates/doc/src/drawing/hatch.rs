@@ -12,8 +12,8 @@ use std::f64::consts::FRAC_PI_4;
 
 use cad_values::{Region2, Vec2};
 use serde::{Deserialize, Serialize};
-use solidcraft_kernel::api::record::profile::line_family::LineFamily;
-use solidcraft_kernel::hatch::{MAX_FAMILIES, Mark, clip_line_family};
+use mstudio_kernel::api::record::profile::line_family::LineFamily;
+use mstudio_kernel::hatch::{MAX_FAMILIES, Mark, clip_line_family};
 
 /// The longest pattern name, in ASCII bytes.
 pub const MAX_NAME_BYTES: usize = 31;

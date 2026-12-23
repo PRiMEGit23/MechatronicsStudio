@@ -164,7 +164,7 @@ impl Document {
                     .collect();
                 let mut certificate = None;
                 for index in indices {
-                    if !matches!(new.body.face_sources().and_then(|sources| sources.get(index)), Some(Some(solidcraft_kernel::FaceSource::Imported { producer: Some(id), .. })) if *id == feature)
+                    if !matches!(new.body.face_sources().and_then(|sources| sources.get(index)), Some(Some(mstudio_kernel::FaceSource::Imported { producer: Some(id), .. })) if *id == feature)
                     {
                         return Err(missing());
                     }
@@ -271,8 +271,8 @@ impl Document {
 
 use crate::{Feature, Model};
 use cad_values::Vec3;
-use solidcraft_kernel as kernel;
-use solidcraft_sketch::Sketch;
+use mstudio_kernel as kernel;
+use mstudio_sketch::Sketch;
 use std::sync::Arc;
 
 fn step_box(x: f64, size: f64) -> Arc<str> {

@@ -1,12 +1,12 @@
 //! Native qualification for the final film path. The geometry is procedural, not Opus.
-use solidcraft_geom::{Mesh, MeshGeom};
-use solidcraft_gpu::wavefront::{self, FilmPlan, render_linear_scanlines};
-use solidcraft_kernel_api::Vec3;
-use solidcraft_render::{
+use mstudio_geom::{Mesh, MeshGeom};
+use mstudio_gpu::wavefront::{self, FilmPlan, render_linear_scanlines};
+use mstudio_kernel_api::Vec3;
+use mstudio_render::{
     ProductMesh, ProductScene,
     job::{CancelToken, ImageRequest, JobId, JobOptions, Phase, ThinLens, linear_exr::ExrScanlineWriter},
 };
-use solidcraft_viewport::Camera;
+use mstudio_viewport::Camera;
 use std::{
     error::Error,
     fs::{self, File},
@@ -121,6 +121,6 @@ fn main() -> Result<(), Box<dyn Error>> {
         Ok(())
     });
     assert_eq!(seen, 1);
-    assert_eq!(stopped.unwrap_err().code, solidcraft_render::job::ErrorCode::Cancelled);
+    assert_eq!(stopped.unwrap_err().code, mstudio_render::job::ErrorCode::Cancelled);
     Ok(())
 }

@@ -12,7 +12,7 @@
 )]
 
 #[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
-mod solidcraft_fixes;
+mod mstudio_fixes;
 
 use std::f64::consts::PI;
 
@@ -23,7 +23,7 @@ const Z: [f64; 3] = [0.0, 0.0, 1.0];
 
 /// The kernel rig's fixes, as the sweep tests run them.
 fn rig_fixes() {
-    solidcore_ops::session::set_thread_fixes(solidcraft_fixes::solidcraft_fix_names()).unwrap();
+    solidcore_ops::session::set_thread_fixes(mstudio_fixes::mstudio_fix_names()).unwrap();
 }
 
 /// A D in the plane z = 0: the half circle of radius 5 about the origin from (0, -5) over

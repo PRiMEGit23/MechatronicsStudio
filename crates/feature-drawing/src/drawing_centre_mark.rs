@@ -5,11 +5,11 @@
 use std::cell::Cell;
 
 use cad_values::{Seg2, Vec2, Vec3};
-use solidcraft_geom::{Aabb3, Bvh};
-use solidcraft_math::prelude::*;
+use mstudio_geom::{Aabb3, Bvh};
+use mstudio_math::prelude::*;
 
 use crate::paper_gaps;
-use solidcraft_geom::paper::{MAX_COORDINATE_MM, MAX_SIDE_MM};
+use mstudio_geom::paper::{MAX_COORDINATE_MM, MAX_SIDE_MM};
 
 /// A centre mark that cannot be represented on the paper scene.
 #[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]

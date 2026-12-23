@@ -425,10 +425,10 @@ pub enum ThreadHand {
 /// standards' lists.
 #[derive(Clone, Copy, Debug, Serialize)]
 #[serde(transparent)]
-pub struct ThreadSeries(pub solidcraft_kernel::threads::ThreadItem);
+pub struct ThreadSeries(pub mstudio_kernel::threads::ThreadItem);
 
-impl From<solidcraft_kernel::threads::ThreadItem> for ThreadSeries {
-    fn from(item: solidcraft_kernel::threads::ThreadItem) -> Self {
+impl From<mstudio_kernel::threads::ThreadItem> for ThreadSeries {
+    fn from(item: mstudio_kernel::threads::ThreadItem) -> Self {
         ThreadSeries(item)
     }
 }
@@ -439,7 +439,7 @@ impl JsonSchema for ThreadSeries {
     }
     fn json_schema(_: &mut SchemaGenerator) -> Schema {
         // Each item as its key, as a design saves it, and the catalogue's name for it.
-        let items: Vec<Value> = solidcraft_kernel::threads::items()
+        let items: Vec<Value> = mstudio_kernel::threads::items()
             .into_iter()
             .filter_map(|i| Some(json!({"type": "string", "const": serde_json::to_value(i.item).ok()?, "description": format!("{}.", i.name)})))
             .collect();
@@ -450,9 +450,9 @@ impl JsonSchema for ThreadSeries {
     }
 }
 
-impl From<&solidcraft_doc::ThreadInfo> for ModelThread {
-    fn from(t: &solidcraft_doc::ThreadInfo) -> Self {
-        use solidcraft_doc::thread_forms::ThreadHand as Hand;
+impl From<&mstudio_doc::ThreadInfo> for ModelThread {
+    fn from(t: &mstudio_doc::ThreadInfo) -> Self {
+        use mstudio_doc::thread_forms::ThreadHand as Hand;
         ModelThread {
             feature: t.feature,
             body: t.body.clone(),
@@ -739,8 +739,8 @@ pub struct ErrorCodeReply {
     pub class: String,
 }
 
-impl From<&solidcraft_kernel::ErrorCode> for ErrorCodeReply {
-    fn from(c: &solidcraft_kernel::ErrorCode) -> Self {
+impl From<&mstudio_kernel::ErrorCode> for ErrorCodeReply {
+    fn from(c: &mstudio_kernel::ErrorCode) -> Self {
         ErrorCodeReply { call: c.call.clone(), kind: c.kind, operation: c.operation.clone(), class: c.class.clone() }
     }
 }
@@ -951,11 +951,11 @@ pub enum SketchStatus {
     Failed,
 }
 
-impl From<solidcraft_sketch::SolveStatus> for SketchStatus {
-    fn from(s: solidcraft_sketch::SolveStatus) -> Self {
+impl From<mstudio_sketch::SolveStatus> for SketchStatus {
+    fn from(s: mstudio_sketch::SolveStatus) -> Self {
         match s {
-            solidcraft_sketch::SolveStatus::Solved => SketchStatus::Solved,
-            solidcraft_sketch::SolveStatus::Failed => SketchStatus::Failed,
+            mstudio_sketch::SolveStatus::Solved => SketchStatus::Solved,
+            mstudio_sketch::SolveStatus::Failed => SketchStatus::Failed,
         }
     }
 }

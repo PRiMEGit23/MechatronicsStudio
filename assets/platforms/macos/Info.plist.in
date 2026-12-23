@@ -40,7 +40,7 @@
   <key>NSSupportsAutomaticGraphicsSwitching</key>
   <true/>
   <!-- solidcraft:// links (a Workshop page's Open in SolidCraft button, docs/workshop-links.md):
-       AppKit hands them to application:openURLs: (apps/solidcraft/src/open_documents.rs). -->
+       AppKit hands them to application:openURLs: (apps/mstudio/src/open_documents.rs). -->
   <key>CFBundleURLTypes</key>
   <array>
     <dict>

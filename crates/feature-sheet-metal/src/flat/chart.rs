@@ -17,10 +17,10 @@
 use std::f64::consts::FRAC_PI_2;
 
 use cad_values::{Loop2, Region2, Seg2, Vec2};
-use solidcraft_kernel::api::record::brep::{Curve2, Frame, Surface as Placed};
-use solidcraft_kernel::developables::{DevelopRefused, FlatEdge, chart_jacobian, chart_param, chart_point, flatten_curves};
-use solidcraft_kernel::profiles::seg_spans;
-use solidcraft_math::prelude::*;
+use mstudio_kernel::api::record::brep::{Curve2, Frame, Surface as Placed};
+use mstudio_kernel::developables::{DevelopRefused, FlatEdge, chart_jacobian, chart_param, chart_point, flatten_curves};
+use mstudio_kernel::profiles::seg_spans;
+use mstudio_math::prelude::*;
 
 use super::{PanelRefusal, Sheet, Surface};
 
@@ -267,7 +267,7 @@ fn refusal(e: DevelopRefused) -> PanelRefusal {
 mod tests {
     use super::{FOLLOW_TOL, Flatten, Loop2, ROLL_K, Region2, Seg2, Vec2};
     use crate::flat::{PanelRefusal, Sheet, Surface};
-    use solidcraft_math::prelude::*;
+    use mstudio_math::prelude::*;
 
     fn from_angle(a: f64) -> Vec2 {
         Vec2::from_angle(a)

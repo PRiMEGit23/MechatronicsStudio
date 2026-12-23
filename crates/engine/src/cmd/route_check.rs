@@ -9,10 +9,10 @@
 //! fit on the spans at each pose, and the centreline length with them rounded (part of #3719).
 
 use serde_json::{Value, json};
-use solidcraft_doc::routes::{CableRoute, RouteAnchor};
-use solidcraft_feature_route::shape::{Hold, Shape, ShapeAnchor, ShapeError, ShapeOptions, shape};
-use solidcraft_feature_route::{RoundedOutcome, RoundedSample, Unresolved, Unrounded, measure, rounded, tube, tube_chord_error};
-use solidcraft_geom::mesh_distance::TriangleSet;
+use mstudio_doc::routes::{CableRoute, RouteAnchor};
+use mstudio_feature_route::shape::{Hold, Shape, ShapeAnchor, ShapeError, ShapeOptions, shape};
+use mstudio_feature_route::{RoundedOutcome, RoundedSample, Unresolved, Unrounded, measure, rounded, tube, tube_chord_error};
+use mstudio_geom::mesh_distance::TriangleSet;
 
 use crate::params::bad;
 use crate::schema::motion_play::{ContactStop, LoopStop};
@@ -255,10 +255,10 @@ pub(super) fn check(s: &mut Session, p: &Value) -> Result<Value> {
                 .zip(&anchored)
                 .map(|(anchor, (path, _))| {
                     let Some(d) = anchor.direction else { return Ok((path.clone(), None)) };
-                    let inverse = solidcraft_doc::mat_inverse(&super::path_world(&placed, path, cmd)?)
+                    let inverse = mstudio_doc::mat_inverse(&super::path_world(&placed, path, cmd)?)
                         .ok_or_else(|| bad(cmd, "the occurrence's placement is not invertible"))?;
                     let local = super::routes::turned(&inverse, Vec3::new(d[0], d[1], d[2]));
-                    let local = solidcraft_feature_route::shape::unit_direction(local)
+                    let local = mstudio_feature_route::shape::unit_direction(local)
                         .ok_or_else(|| bad(cmd, "an anchor's `direction` must be [x, y, z] of some length"))?;
                     Ok((path.clone(), Some(local)))
                 })
@@ -294,14 +294,14 @@ pub(super) fn check(s: &mut Session, p: &Value) -> Result<Value> {
                 let (verts, tris) = tube(&at, clearance.radius, TUBE_SIDES).map_err(|e| bad(cmd, e))?;
                 for (body, set) in clearance.bodies.iter().zip(&clearance.sets) {
                     let frame = super::contact_sweep::path_frame(&t.doc, &body.path, &body.offset)?;
-                    let Some(inverse) = solidcraft_doc::mat_inverse(&frame) else {
+                    let Some(inverse) = mstudio_doc::mat_inverse(&frame) else {
                         return Err(bad(cmd, "a checked part's placement is not invertible"));
                     };
                     let tube_set = TriangleSet::try_from_indexed(&verts, &tris, &[], Some(&inverse)).map_err(|e| bad(cmd, e.to_string()))?;
                     if let Some(hit) = set.closest(&tube_set, f64::INFINITY) {
                         let gap = (hit.distance - clearance.chord - body.chord).max(0.0);
                         if clearance_best.as_ref().is_none_or(|&(_, _, _, best)| gap < best) {
-                            let point = solidcraft_doc::apply_point(&frame, hit.a);
+                            let point = mstudio_doc::apply_point(&frame, hit.a);
                             clearance_best = Some((k, body.name.clone(), [point.x, point.y, point.z], gap));
                         }
                     }
@@ -428,7 +428,7 @@ fn shapes(
 }
 
 fn world_point(t: &Session, path: &[u64], local: Vec3, cmd: &str) -> Result<Vec3> {
-    let point = solidcraft_doc::apply_point(&super::path_world(t, path, cmd)?, local);
+    let point = mstudio_doc::apply_point(&super::path_world(t, path, cmd)?, local);
     point.is_finite().then_some(point).ok_or_else(|| bad(cmd, "an anchor's world point is not finite"))
 }
 

@@ -8,18 +8,18 @@
 // The stub build answers without reading the arguments.
 #![cfg_attr(not(feature = "solidcore"), allow(unused_variables))]
 
-use solidcraft_kernel_api::OpKind;
-use solidcraft_kernel_api::record::{Loop2, Region2, Seg2, Vec2};
+use mstudio_kernel_api::OpKind;
+use mstudio_kernel_api::record::{Loop2, Region2, Seg2, Vec2};
 #[cfg(feature = "solidcore")]
-use solidcraft_kernel_api::{Affine, Probes};
+use mstudio_kernel_api::{Affine, Probes};
 
-pub use solidcraft_kernel_api::affine::{AffineRefused, AxisRefusal, LoopPlacement, Matrix, OffsetQuad, SignedArea};
+pub use mstudio_kernel_api::affine::{AffineRefused, AxisRefusal, LoopPlacement, Matrix, OffsetQuad, SignedArea};
 
 #[cfg(not(feature = "solidcore"))]
 use crate::stub::{NO_KERNEL, unanswered};
 use crate::{Which, which};
 #[cfg(feature = "solidcore")]
-use solidcraft_kernel_solidcore::backend::Solidcore;
+use mstudio_kernel_solidcore::backend::Solidcore;
 
 /// Signed volume scale of the linear part.
 pub fn linear_determinant(matrix: &Matrix) -> f64 {

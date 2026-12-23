@@ -2,9 +2,9 @@
 //! on `file.insert_step` and `doc.open`.
 
 use serde_json::Value;
-use solidcraft_derive::json;
-use solidcraft_kernel::api::record::Vec3;
-use solidcraft_kernel::{ExportBody, ExportProduct, StepHeader, box_solid, step_export_bodies, step_export_products};
+use mstudio_derive::json;
+use mstudio_kernel::api::record::Vec3;
+use mstudio_kernel::{ExportBody, ExportProduct, StepHeader, box_solid, step_export_bodies, step_export_products};
 
 use super::run;
 use crate::*;
@@ -530,7 +530,7 @@ fn an_indexed_step_body_keeps_its_named_root_component() {
         ExportProduct {
             name: "Container".into(),
             bodies: Vec::new(),
-            children: vec![(1, solidcraft_doc::IDENTITY, "Left occurrence".into()), (2, solidcraft_doc::IDENTITY, "Right occurrence".into())],
+            children: vec![(1, mstudio_doc::IDENTITY, "Left occurrence".into()), (2, mstudio_doc::IDENTITY, "Right occurrence".into())],
         },
         product("Left product", "Left block", &left),
         product("Right product", "Right block", &right),

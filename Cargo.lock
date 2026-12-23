@@ -3753,6 +3753,1064 @@ dependencies = [
 ]
 
 [[package]]
+name = "mstudio"
+version = "0.59.0"
+dependencies = [
+ "block2 0.6.2",
+ "eframe",
+ "egui",
+ "embed-resource",
+ "hidapi",
+ "interprocess",
+ "keyring",
+ "libc",
+ "log",
+ "mstudio-3dx-client",
+ "mstudio-bookmarks",
+ "mstudio-cli",
+ "mstudio-control",
+ "mstudio-engine",
+ "mstudio-engine-app",
+ "mstudio-gpu",
+ "mstudio-look",
+ "mstudio-mcp",
+ "mstudio-space-mouse",
+ "mstudio-theme",
+ "mstudio-ui-egui",
+ "mstudio-ui-kit",
+ "mstudio-ui-text",
+ "mstudio-viewport",
+ "mstudio-viewport-gpu",
+ "mstudio-window-gpu",
+ "muda",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
+ "pollster 0.4.0",
+ "quick-xml",
+ "raw-window-handle",
+ "rfd",
+ "ron",
+ "rustix 1.1.6",
+ "rustls",
+ "serde",
+ "serde_json",
+ "signal-hook",
+ "smed-client",
+ "ureq",
+ "windows-sys 0.61.2",
+ "winit",
+ "winreg",
+ "x11rb",
+ "zbus 5.19.0",
+]
+
+[[package]]
+name = "mstudio-3dx-client"
+version = "0.59.0"
+
+[[package]]
+name = "mstudio-bookmarks"
+version = "0.59.0"
+dependencies = [
+ "objc2 0.6.5",
+ "objc2-foundation 0.3.2",
+ "sha2 0.10.9",
+]
+
+[[package]]
+name = "mstudio-cadmpeg"
+version = "0.59.0"
+dependencies = [
+ "cad-values",
+ "cadmpeg-core",
+ "cadmpeg-ir",
+ "cadmpeg-registry",
+ "mstudio-color",
+ "mstudio-doc",
+ "mstudio-geom",
+ "mstudio-kernel",
+ "mstudio-profile",
+ "png",
+ "serde_json",
+ "solidcore-cadir",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "mstudio-cli"
+version = "0.59.0"
+dependencies = [
+ "cad-values",
+ "image",
+ "log",
+ "mstudio-engine",
+ "mstudio-engine-app",
+ "mstudio-exchange",
+ "mstudio-gpu",
+ "mstudio-kernel",
+ "mstudio-kernel-probe",
+ "mstudio-mcp",
+ "mstudio-viewport",
+ "mstudio-viewport-gpu",
+ "serde",
+ "serde_json",
+ "signal-hook",
+ "wat",
+]
+
+[[package]]
+name = "mstudio-color"
+version = "0.59.0"
+
+[[package]]
+name = "mstudio-control"
+version = "0.59.0"
+dependencies = [
+ "getrandom 0.3.4",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "mstudio-control-egui"
+version = "0.59.0"
+dependencies = [
+ "egui",
+ "image",
+ "mstudio-control",
+ "serde_json",
+]
+
+[[package]]
+name = "mstudio-derive"
+version = "0.59.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
+
+[[package]]
+name = "mstudio-design-preview"
+version = "0.59.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "zip",
+]
+
+[[package]]
+name = "mstudio-display-units"
+version = "0.59.0"
+
+[[package]]
+name = "mstudio-doc"
+version = "0.59.0"
+dependencies = [
+ "cad-geom",
+ "cad-values",
+ "log",
+ "mstudio-color",
+ "mstudio-derive",
+ "mstudio-feature-cam",
+ "mstudio-feature-cell-grid",
+ "mstudio-feature-drawing",
+ "mstudio-feature-fabrication",
+ "mstudio-feature-forms",
+ "mstudio-feature-frames",
+ "mstudio-feature-holes",
+ "mstudio-feature-mesh-fit",
+ "mstudio-feature-plastic",
+ "mstudio-feature-route",
+ "mstudio-feature-shaft-spline",
+ "mstudio-feature-sheet-metal",
+ "mstudio-feature-weld",
+ "mstudio-format",
+ "mstudio-geom",
+ "mstudio-image-orientation",
+ "mstudio-kernel",
+ "mstudio-profile",
+ "mstudio-render",
+ "mstudio-sketch",
+ "mstudio-viewport",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "thiserror 2.0.21",
+ "web-time",
+]
+
+[[package]]
+name = "mstudio-dynamics"
+version = "0.59.0"
+dependencies = [
+ "mstudio-geom",
+ "mstudio-kernel-api",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "mstudio-engine"
+version = "0.59.0"
+dependencies = [
+ "backtrace",
+ "cad-geom",
+ "cad-values",
+ "craft-plugin",
+ "craft-plugin-wasm",
+ "craft-script",
+ "crc32fast",
+ "flate2",
+ "image",
+ "log",
+ "mstudio-bookmarks",
+ "mstudio-color",
+ "mstudio-control",
+ "mstudio-derive",
+ "mstudio-doc",
+ "mstudio-dynamics",
+ "mstudio-engine-app",
+ "mstudio-feature-cell-grid",
+ "mstudio-feature-contact",
+ "mstudio-feature-drawing",
+ "mstudio-feature-fabrication",
+ "mstudio-feature-forms",
+ "mstudio-feature-frames",
+ "mstudio-feature-holes",
+ "mstudio-feature-mesh-fit",
+ "mstudio-feature-plastic",
+ "mstudio-feature-route",
+ "mstudio-feature-shaft-spline",
+ "mstudio-feature-sheet-metal",
+ "mstudio-feature-weld",
+ "mstudio-geom",
+ "mstudio-icon-svg",
+ "mstudio-io",
+ "mstudio-kernel",
+ "mstudio-panel-layout",
+ "mstudio-profile",
+ "mstudio-render",
+ "mstudio-sketch",
+ "mstudio-ui-text",
+ "mstudio-viewport",
+ "mstudio-views",
+ "png",
+ "quick-xml",
+ "resvg",
+ "rustc-demangle",
+ "rustls",
+ "schemars",
+ "semver",
+ "serde",
+ "serde_json",
+ "serde_path_to_error",
+ "sha2 0.10.9",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tiny-skia",
+ "toml 1.1.8+spec-1.1.0",
+ "toml_edit",
+ "ureq",
+ "wat",
+ "web-time",
+ "zip",
+]
+
+[[package]]
+name = "mstudio-engine-app"
+version = "0.59.0"
+dependencies = [
+ "mstudio-engine",
+ "mstudio-engine-cam",
+]
+
+[[package]]
+name = "mstudio-engine-cam"
+version = "0.59.0"
+dependencies = [
+ "mstudio-engine",
+ "mstudio-feature-cam",
+ "mstudio-kernel",
+ "mstudio-sketch",
+ "serde_json",
+]
+
+[[package]]
+name = "mstudio-exchange"
+version = "0.59.0"
+dependencies = [
+ "cad-values",
+ "mstudio-doc",
+ "mstudio-geom",
+ "mstudio-io",
+ "mstudio-kernel",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "zip",
+]
+
+[[package]]
+name = "mstudio-feature-cam"
+version = "0.59.0"
+dependencies = [
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "mstudio-feature-cell-grid"
+version = "0.59.0"
+dependencies = [
+ "cad-values",
+ "mstudio-geom",
+ "mstudio-kernel",
+ "mstudio-kernel-api",
+ "mstudio-math",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "mstudio-feature-contact"
+version = "0.59.0"
+dependencies = [
+ "cad-values",
+ "mstudio-kernel",
+ "mstudio-math",
+]
+
+[[package]]
+name = "mstudio-feature-drawing"
+version = "0.59.0"
+dependencies = [
+ "cad-values",
+ "mstudio-geom",
+ "mstudio-kernel-api",
+ "mstudio-math",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "mstudio-feature-fabrication"
+version = "0.59.0"
+dependencies = [
+ "cad-values",
+ "mstudio-feature-holes",
+ "mstudio-kernel",
+ "mstudio-kernel-api",
+ "mstudio-math",
+ "serde",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "mstudio-feature-forms"
+version = "0.59.0"
+dependencies = [
+ "cad-values",
+ "mstudio-geom",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "mstudio-feature-frames"
+version = "0.59.0"
+dependencies = [
+ "cad-values",
+ "mstudio-kernel",
+ "mstudio-kernel-api",
+ "mstudio-math",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "mstudio-feature-holes"
+version = "0.59.0"
+dependencies = [
+ "cad-values",
+ "mstudio-geom",
+ "mstudio-kernel",
+ "mstudio-math",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "mstudio-feature-mesh-fit"
+version = "0.59.0"
+dependencies = [
+ "cad-values",
+ "mstudio-kernel",
+ "mstudio-kernel-api",
+ "mstudio-math",
+ "rayon",
+ "serde",
+ "solidcore-ops",
+ "solidcore-record",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "mstudio-feature-plastic"
+version = "0.59.0"
+dependencies = [
+ "cad-values",
+ "mstudio-feature-sheet-metal",
+ "mstudio-geom",
+ "mstudio-kernel",
+ "mstudio-math",
+ "solidcore-record",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "mstudio-feature-route"
+version = "0.59.0"
+dependencies = [
+ "cad-geom",
+ "cad-values",
+ "mstudio-math",
+]
+
+[[package]]
+name = "mstudio-feature-shaft-spline"
+version = "0.59.0"
+dependencies = [
+ "cad-geom",
+ "cad-values",
+ "mstudio-kernel",
+ "mstudio-kernel-api",
+ "mstudio-math",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "mstudio-feature-sheet-metal"
+version = "0.59.0"
+dependencies = [
+ "cad-values",
+ "mstudio-kernel",
+ "mstudio-math",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "mstudio-feature-weld"
+version = "0.59.0"
+dependencies = [
+ "cad-values",
+ "mstudio-geom",
+ "mstudio-kernel",
+ "mstudio-math",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "mstudio-format"
+version = "0.59.0"
+dependencies = [
+ "crc32fast",
+ "serde_json",
+ "sha2 0.10.9",
+ "zip",
+]
+
+[[package]]
+name = "mstudio-geom"
+version = "0.59.0"
+dependencies = [
+ "cad-geom",
+ "cad-mesh",
+ "cad-values",
+ "mstudio-kernel-api",
+ "mstudio-kernel-services",
+ "mstudio-math",
+ "serde",
+ "serde_json",
+ "solidcore-nurbs",
+ "solidcore-record",
+ "thiserror 2.0.21",
+ "unicode-general-category",
+]
+
+[[package]]
+name = "mstudio-gpu"
+version = "0.59.0"
+dependencies = [
+ "cad-geom",
+ "image",
+ "log",
+ "mstudio-color",
+ "mstudio-engine",
+ "mstudio-engine-app",
+ "mstudio-geom",
+ "mstudio-io",
+ "mstudio-kernel",
+ "mstudio-kernel-api",
+ "mstudio-render",
+ "mstudio-viewport",
+ "mstudio-viewport-gpu",
+ "naga",
+ "pollster 0.4.0",
+ "rayon",
+ "robust",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "thiserror 2.0.21",
+ "wgpu",
+]
+
+[[package]]
+name = "mstudio-icon-svg"
+version = "0.59.0"
+dependencies = [
+ "tiny-skia",
+]
+
+[[package]]
+name = "mstudio-image-orientation"
+version = "0.59.0"
+dependencies = [
+ "image",
+ "png",
+]
+
+[[package]]
+name = "mstudio-io"
+version = "0.59.0"
+dependencies = [
+ "cad-values",
+ "cavalier_contours",
+ "chardetng",
+ "ciborium",
+ "coset",
+ "ed25519-dalek",
+ "encoding_rs",
+ "flate2",
+ "gerber_parser",
+ "gethostname",
+ "gltf",
+ "log",
+ "mstudio-cadmpeg",
+ "mstudio-color",
+ "mstudio-doc",
+ "mstudio-feature-forms",
+ "mstudio-feature-holes",
+ "mstudio-feature-weld",
+ "mstudio-format",
+ "mstudio-geom",
+ "mstudio-kernel",
+ "mstudio-profile",
+ "mstudio-sketch",
+ "mstudio-testkit",
+ "pdf-writer",
+ "pgp",
+ "png",
+ "quick-xml",
+ "rand 0.8.8",
+ "rustix 1.1.6",
+ "ruzstd",
+ "same-file",
+ "serde",
+ "serde_bytes",
+ "serde_json",
+ "sha2 0.10.9",
+ "sysinfo",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tiny-skia",
+ "trash",
+ "unicode-normalization",
+ "zip",
+]
+
+[[package]]
+name = "mstudio-kernel"
+version = "0.59.0"
+dependencies = [
+ "cad-geom",
+ "log",
+ "mstudio-kernel-api",
+ "mstudio-kernel-probe",
+ "mstudio-kernel-solidcore",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "mstudio-kernel-api"
+version = "0.59.0"
+dependencies = [
+ "cad-geom",
+ "cad-mesh",
+ "cad-refusals",
+ "cad-values",
+ "serde",
+ "serde_json",
+ "solidcore-record",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "mstudio-kernel-probe"
+version = "0.59.0"
+dependencies = [
+ "mstudio-kernel-api",
+]
+
+[[package]]
+name = "mstudio-kernel-services"
+version = "0.59.0"
+dependencies = [
+ "cad-geom",
+ "cad-mesh",
+ "cad-values",
+ "mstudio-kernel-api",
+ "mstudio-math",
+ "solidcore-ops",
+ "solidcore-record",
+ "solidcore-tess",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "mstudio-kernel-solidcore"
+version = "0.59.0"
+dependencies = [
+ "cad-geom",
+ "log",
+ "mstudio-feature-forms",
+ "mstudio-geom",
+ "mstudio-kernel-api",
+ "mstudio-kernel-probe",
+ "mstudio-kernel-services",
+ "mstudio-math",
+ "mstudio-profile",
+ "mstudio-smlib",
+ "occt-capi",
+ "proptest",
+ "rayon",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "solidcore-ops",
+ "solidcore-record",
+ "solidcore-step",
+ "solidcore-tess",
+ "spade",
+ "sysinfo",
+ "thiserror 2.0.21",
+ "web-time",
+]
+
+[[package]]
+name = "mstudio-look"
+version = "0.59.0"
+dependencies = [
+ "egui",
+ "log",
+ "mstudio-color",
+ "mstudio-theme",
+ "mstudio-ui-kit",
+ "tiny-skia",
+ "toml 1.1.8+spec-1.1.0",
+]
+
+[[package]]
+name = "mstudio-math"
+version = "0.59.0"
+dependencies = [
+ "cad-geom",
+ "cad-values",
+ "either",
+ "memchr",
+ "num-traits",
+ "serde",
+ "smallvec",
+ "syn 2.0.119",
+ "syn 3.0.6",
+]
+
+[[package]]
+name = "mstudio-mcp"
+version = "0.59.0"
+dependencies = [
+ "image",
+ "mstudio-control",
+ "mstudio-engine",
+ "mstudio-engine-app",
+ "mstudio-gpu",
+ "mstudio-mcp-server",
+ "mstudio-viewport",
+ "mstudio-viewport-gpu",
+ "serde_json",
+ "tempfile",
+ "wat",
+]
+
+[[package]]
+name = "mstudio-mcp-server"
+version = "0.59.0"
+dependencies = [
+ "serde_json",
+]
+
+[[package]]
+name = "mstudio-panel-layout"
+version = "0.59.0"
+dependencies = [
+ "schemars",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "mstudio-profile"
+version = "0.59.0"
+dependencies = [
+ "serde_json",
+ "web-time",
+]
+
+[[package]]
+name = "mstudio-quicklook"
+version = "0.59.0"
+dependencies = [
+ "block2 0.6.2",
+ "mstudio-design-preview",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-core-foundation",
+ "objc2-core-graphics",
+ "objc2-foundation 0.3.2",
+ "objc2-metal 0.3.2",
+ "objc2-quartz-core 0.3.2",
+ "objc2-quick-look-thumbnailing",
+ "objc2-quick-look-ui",
+]
+
+[[package]]
+name = "mstudio-render"
+version = "0.59.0"
+dependencies = [
+ "cad-values",
+ "flate2",
+ "image",
+ "moxcms",
+ "mstudio-color",
+ "mstudio-geom",
+ "mstudio-image-orientation",
+ "mstudio-kernel-api",
+ "mstudio-viewport",
+ "png",
+ "rayon",
+ "robust",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "sysinfo",
+ "web-time",
+ "weezl",
+]
+
+[[package]]
+name = "mstudio-sketch"
+version = "0.59.0"
+dependencies = [
+ "cad-geom",
+ "cad-values",
+ "harfrust",
+ "mstudio-geom",
+ "mstudio-kernel",
+ "mstudio-testkit",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "thiserror 2.0.21",
+ "ttf-parser",
+ "unicode-bidi",
+ "winreg",
+]
+
+[[package]]
+name = "mstudio-smlib"
+version = "0.59.0"
+dependencies = [
+ "flate2",
+ "log",
+ "mstudio-geom",
+ "mstudio-kernel-services",
+ "mstudio-profile",
+ "serde_json",
+ "solidcore",
+ "solidcore-ops",
+ "solidcore-record",
+]
+
+[[package]]
+name = "mstudio-space-mouse"
+version = "0.59.0"
+dependencies = [
+ "serde",
+]
+
+[[package]]
+name = "mstudio-testkit"
+version = "0.59.0"
+dependencies = [
+ "rustix 1.1.6",
+]
+
+[[package]]
+name = "mstudio-theme"
+version = "0.59.0"
+dependencies = [
+ "egui",
+ "mstudio-color",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "mstudio-ui-egui"
+version = "0.59.0"
+dependencies = [
+ "arboard",
+ "cad-values",
+ "craft-plugin",
+ "craft-plugin-wasm",
+ "dhat",
+ "ed25519-dalek",
+ "eframe",
+ "egui",
+ "egui-wgpu",
+ "flate2",
+ "fontdb",
+ "getrandom 0.2.17",
+ "image",
+ "log",
+ "minisign-verify",
+ "mstudio-bookmarks",
+ "mstudio-color",
+ "mstudio-control",
+ "mstudio-control-egui",
+ "mstudio-engine",
+ "mstudio-engine-app",
+ "mstudio-feature-cell-grid",
+ "mstudio-feature-drawing",
+ "mstudio-feature-forms",
+ "mstudio-feature-frames",
+ "mstudio-feature-weld",
+ "mstudio-gpu",
+ "mstudio-io",
+ "mstudio-kernel",
+ "mstudio-kernel-api",
+ "mstudio-look",
+ "mstudio-panel-layout",
+ "mstudio-space-mouse",
+ "mstudio-theme",
+ "mstudio-ui-intent",
+ "mstudio-ui-kit",
+ "mstudio-ui-registry",
+ "mstudio-ui-text",
+ "mstudio-ui-text-macros",
+ "mstudio-viewport",
+ "mstudio-viewport-egui",
+ "mstudio-viewport-gpu",
+ "mstudio-views",
+ "mstudio-window-gpu",
+ "nix 0.31.3",
+ "pollster 0.4.0",
+ "proc-macro2",
+ "quote",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "syn 2.0.119",
+ "tiny-skia",
+ "ttf-parser",
+ "wat",
+ "web-time",
+ "winreg",
+ "zip",
+]
+
+[[package]]
+name = "mstudio-ui-intent"
+version = "0.59.0"
+dependencies = [
+ "schemars",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "mstudio-ui-kit"
+version = "0.59.0"
+dependencies = [
+ "arboard",
+ "egui",
+ "egui-wgpu",
+ "image",
+ "log",
+ "mstudio-color",
+ "mstudio-icon-svg",
+ "mstudio-panel-layout",
+ "mstudio-space-mouse",
+ "mstudio-theme",
+ "mstudio-ui-intent",
+ "mstudio-ui-registry",
+ "mstudio-ui-text",
+ "mstudio-viewport-egui",
+ "mstudio-viewport-gpu",
+ "mstudio-window-gpu",
+ "muda",
+ "serde",
+ "serde_json",
+ "syn 2.0.119",
+ "tiny-skia",
+ "web-time",
+]
+
+[[package]]
+name = "mstudio-ui-registry"
+version = "0.59.0"
+dependencies = [
+ "egui",
+]
+
+[[package]]
+name = "mstudio-ui-text"
+version = "0.59.0"
+dependencies = [
+ "flate2",
+ "log",
+ "serde_json",
+ "sys-locale",
+ "unicode-bidi",
+]
+
+[[package]]
+name = "mstudio-ui-text-macros"
+version = "0.59.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "serde_json",
+ "syn 2.0.119",
+]
+
+[[package]]
+name = "mstudio-viewport"
+version = "0.59.0"
+dependencies = [
+ "cad-geom",
+ "cad-mesh",
+ "cad-values",
+ "image",
+ "mstudio-color",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "mstudio-viewport-egui"
+version = "0.59.0"
+dependencies = [
+ "egui",
+ "egui-wgpu",
+ "log",
+ "mstudio-viewport-gpu",
+ "wgpu",
+]
+
+[[package]]
+name = "mstudio-viewport-gpu"
+version = "0.59.0"
+dependencies = [
+ "cad-mesh",
+ "cad-values",
+ "log",
+ "mstudio-color",
+ "mstudio-viewport",
+ "naga",
+ "pollster 0.4.0",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "wgpu",
+]
+
+[[package]]
+name = "mstudio-views"
+version = "0.59.0"
+dependencies = [
+ "mstudio-viewport",
+ "schemars",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "mstudio-web"
+version = "0.59.0"
+dependencies = [
+ "eframe",
+ "egui",
+ "js-sys",
+ "log",
+ "mstudio-control",
+ "mstudio-engine",
+ "mstudio-engine-app",
+ "mstudio-look",
+ "mstudio-ui-egui",
+ "mstudio-ui-text",
+ "mstudio-viewport-gpu",
+ "percent-encoding",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "url",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
+]
+
+[[package]]
+name = "mstudio-window-gpu"
+version = "0.59.0"
+dependencies = [
+ "egui",
+ "egui-wgpu",
+ "egui-winit",
+ "log",
+ "pollster 0.4.0",
+ "thiserror 2.0.21",
+ "web-time",
+ "wgpu",
+ "winit",
+]
+
+[[package]]
 name = "muda"
 version = "0.21.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6311,1064 +7369,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "solidcraft"
-version = "0.59.0"
-dependencies = [
- "block2 0.6.2",
- "eframe",
- "egui",
- "embed-resource",
- "hidapi",
- "interprocess",
- "keyring",
- "libc",
- "log",
- "muda",
- "objc2 0.6.5",
- "objc2-app-kit 0.3.2",
- "objc2-foundation 0.3.2",
- "pollster 0.4.0",
- "quick-xml",
- "raw-window-handle",
- "rfd",
- "ron",
- "rustix 1.1.6",
- "rustls",
- "serde",
- "serde_json",
- "signal-hook",
- "smed-client",
- "solidcraft-3dx-client",
- "solidcraft-bookmarks",
- "solidcraft-cli",
- "solidcraft-control",
- "solidcraft-engine",
- "solidcraft-engine-app",
- "solidcraft-gpu",
- "solidcraft-look",
- "solidcraft-mcp",
- "solidcraft-space-mouse",
- "solidcraft-theme",
- "solidcraft-ui-egui",
- "solidcraft-ui-kit",
- "solidcraft-ui-text",
- "solidcraft-viewport",
- "solidcraft-viewport-gpu",
- "solidcraft-window-gpu",
- "ureq",
- "windows-sys 0.61.2",
- "winit",
- "winreg",
- "x11rb",
- "zbus 5.19.0",
-]
-
-[[package]]
-name = "solidcraft-3dx-client"
-version = "0.59.0"
-
-[[package]]
-name = "solidcraft-bookmarks"
-version = "0.59.0"
-dependencies = [
- "objc2 0.6.5",
- "objc2-foundation 0.3.2",
- "sha2 0.10.9",
-]
-
-[[package]]
-name = "solidcraft-cadmpeg"
-version = "0.59.0"
-dependencies = [
- "cad-values",
- "cadmpeg-core",
- "cadmpeg-ir",
- "cadmpeg-registry",
- "png",
- "serde_json",
- "solidcore-cadir",
- "solidcraft-color",
- "solidcraft-doc",
- "solidcraft-geom",
- "solidcraft-kernel",
- "solidcraft-profile",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "solidcraft-cli"
-version = "0.59.0"
-dependencies = [
- "cad-values",
- "image",
- "log",
- "serde",
- "serde_json",
- "signal-hook",
- "solidcraft-engine",
- "solidcraft-engine-app",
- "solidcraft-exchange",
- "solidcraft-gpu",
- "solidcraft-kernel",
- "solidcraft-kernel-probe",
- "solidcraft-mcp",
- "solidcraft-viewport",
- "solidcraft-viewport-gpu",
- "wat",
-]
-
-[[package]]
-name = "solidcraft-color"
-version = "0.59.0"
-
-[[package]]
-name = "solidcraft-control"
-version = "0.59.0"
-dependencies = [
- "getrandom 0.3.4",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "solidcraft-control-egui"
-version = "0.59.0"
-dependencies = [
- "egui",
- "image",
- "serde_json",
- "solidcraft-control",
-]
-
-[[package]]
-name = "solidcraft-derive"
-version = "0.59.0"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 2.0.119",
-]
-
-[[package]]
-name = "solidcraft-design-preview"
-version = "0.59.0"
-dependencies = [
- "serde",
- "serde_json",
- "zip",
-]
-
-[[package]]
-name = "solidcraft-display-units"
-version = "0.59.0"
-
-[[package]]
-name = "solidcraft-doc"
-version = "0.59.0"
-dependencies = [
- "cad-geom",
- "cad-values",
- "log",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "solidcraft-color",
- "solidcraft-derive",
- "solidcraft-feature-cam",
- "solidcraft-feature-cell-grid",
- "solidcraft-feature-drawing",
- "solidcraft-feature-fabrication",
- "solidcraft-feature-forms",
- "solidcraft-feature-frames",
- "solidcraft-feature-holes",
- "solidcraft-feature-mesh-fit",
- "solidcraft-feature-plastic",
- "solidcraft-feature-route",
- "solidcraft-feature-shaft-spline",
- "solidcraft-feature-sheet-metal",
- "solidcraft-feature-weld",
- "solidcraft-format",
- "solidcraft-geom",
- "solidcraft-image-orientation",
- "solidcraft-kernel",
- "solidcraft-profile",
- "solidcraft-render",
- "solidcraft-sketch",
- "solidcraft-viewport",
- "thiserror 2.0.21",
- "web-time",
-]
-
-[[package]]
-name = "solidcraft-dynamics"
-version = "0.59.0"
-dependencies = [
- "serde",
- "serde_json",
- "solidcraft-geom",
- "solidcraft-kernel-api",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "solidcraft-engine"
-version = "0.59.0"
-dependencies = [
- "backtrace",
- "cad-geom",
- "cad-values",
- "craft-plugin",
- "craft-plugin-wasm",
- "craft-script",
- "crc32fast",
- "flate2",
- "image",
- "log",
- "png",
- "quick-xml",
- "resvg",
- "rustc-demangle",
- "rustls",
- "schemars",
- "semver",
- "serde",
- "serde_json",
- "serde_path_to_error",
- "sha2 0.10.9",
- "solidcraft-bookmarks",
- "solidcraft-color",
- "solidcraft-control",
- "solidcraft-derive",
- "solidcraft-doc",
- "solidcraft-dynamics",
- "solidcraft-engine-app",
- "solidcraft-feature-cell-grid",
- "solidcraft-feature-contact",
- "solidcraft-feature-drawing",
- "solidcraft-feature-fabrication",
- "solidcraft-feature-forms",
- "solidcraft-feature-frames",
- "solidcraft-feature-holes",
- "solidcraft-feature-mesh-fit",
- "solidcraft-feature-plastic",
- "solidcraft-feature-route",
- "solidcraft-feature-shaft-spline",
- "solidcraft-feature-sheet-metal",
- "solidcraft-feature-weld",
- "solidcraft-geom",
- "solidcraft-icon-svg",
- "solidcraft-io",
- "solidcraft-kernel",
- "solidcraft-panel-layout",
- "solidcraft-profile",
- "solidcraft-render",
- "solidcraft-sketch",
- "solidcraft-ui-text",
- "solidcraft-viewport",
- "solidcraft-views",
- "tempfile",
- "thiserror 2.0.21",
- "tiny-skia",
- "toml 1.1.8+spec-1.1.0",
- "toml_edit",
- "ureq",
- "wat",
- "web-time",
- "zip",
-]
-
-[[package]]
-name = "solidcraft-engine-app"
-version = "0.59.0"
-dependencies = [
- "solidcraft-engine",
- "solidcraft-engine-cam",
-]
-
-[[package]]
-name = "solidcraft-engine-cam"
-version = "0.59.0"
-dependencies = [
- "serde_json",
- "solidcraft-engine",
- "solidcraft-feature-cam",
- "solidcraft-kernel",
- "solidcraft-sketch",
-]
-
-[[package]]
-name = "solidcraft-exchange"
-version = "0.59.0"
-dependencies = [
- "cad-values",
- "serde",
- "serde_json",
- "solidcraft-doc",
- "solidcraft-geom",
- "solidcraft-io",
- "solidcraft-kernel",
- "thiserror 2.0.21",
- "zip",
-]
-
-[[package]]
-name = "solidcraft-feature-cam"
-version = "0.59.0"
-dependencies = [
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "solidcraft-feature-cell-grid"
-version = "0.59.0"
-dependencies = [
- "cad-values",
- "serde",
- "serde_json",
- "solidcraft-geom",
- "solidcraft-kernel",
- "solidcraft-kernel-api",
- "solidcraft-math",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "solidcraft-feature-contact"
-version = "0.59.0"
-dependencies = [
- "cad-values",
- "solidcraft-kernel",
- "solidcraft-math",
-]
-
-[[package]]
-name = "solidcraft-feature-drawing"
-version = "0.59.0"
-dependencies = [
- "cad-values",
- "solidcraft-geom",
- "solidcraft-kernel-api",
- "solidcraft-math",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "solidcraft-feature-fabrication"
-version = "0.59.0"
-dependencies = [
- "cad-values",
- "serde",
- "solidcraft-feature-holes",
- "solidcraft-kernel",
- "solidcraft-kernel-api",
- "solidcraft-math",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "solidcraft-feature-forms"
-version = "0.59.0"
-dependencies = [
- "cad-values",
- "serde",
- "serde_json",
- "solidcraft-geom",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "solidcraft-feature-frames"
-version = "0.59.0"
-dependencies = [
- "cad-values",
- "serde",
- "serde_json",
- "solidcraft-kernel",
- "solidcraft-kernel-api",
- "solidcraft-math",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "solidcraft-feature-holes"
-version = "0.59.0"
-dependencies = [
- "cad-values",
- "serde",
- "serde_json",
- "solidcraft-geom",
- "solidcraft-kernel",
- "solidcraft-math",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "solidcraft-feature-mesh-fit"
-version = "0.59.0"
-dependencies = [
- "cad-values",
- "rayon",
- "serde",
- "solidcore-ops",
- "solidcore-record",
- "solidcraft-kernel",
- "solidcraft-kernel-api",
- "solidcraft-math",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "solidcraft-feature-plastic"
-version = "0.59.0"
-dependencies = [
- "cad-values",
- "solidcore-record",
- "solidcraft-feature-sheet-metal",
- "solidcraft-geom",
- "solidcraft-kernel",
- "solidcraft-math",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "solidcraft-feature-route"
-version = "0.59.0"
-dependencies = [
- "cad-geom",
- "cad-values",
- "solidcraft-math",
-]
-
-[[package]]
-name = "solidcraft-feature-shaft-spline"
-version = "0.59.0"
-dependencies = [
- "cad-geom",
- "cad-values",
- "serde",
- "serde_json",
- "solidcraft-kernel",
- "solidcraft-kernel-api",
- "solidcraft-math",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "solidcraft-feature-sheet-metal"
-version = "0.59.0"
-dependencies = [
- "cad-values",
- "serde",
- "serde_json",
- "solidcraft-kernel",
- "solidcraft-math",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "solidcraft-feature-weld"
-version = "0.59.0"
-dependencies = [
- "cad-values",
- "serde",
- "serde_json",
- "solidcraft-geom",
- "solidcraft-kernel",
- "solidcraft-math",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "solidcraft-format"
-version = "0.59.0"
-dependencies = [
- "crc32fast",
- "serde_json",
- "sha2 0.10.9",
- "zip",
-]
-
-[[package]]
-name = "solidcraft-geom"
-version = "0.59.0"
-dependencies = [
- "cad-geom",
- "cad-mesh",
- "cad-values",
- "serde",
- "serde_json",
- "solidcore-nurbs",
- "solidcore-record",
- "solidcraft-kernel-api",
- "solidcraft-kernel-services",
- "solidcraft-math",
- "thiserror 2.0.21",
- "unicode-general-category",
-]
-
-[[package]]
-name = "solidcraft-gpu"
-version = "0.59.0"
-dependencies = [
- "cad-geom",
- "image",
- "log",
- "naga",
- "pollster 0.4.0",
- "rayon",
- "robust",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "solidcraft-color",
- "solidcraft-engine",
- "solidcraft-engine-app",
- "solidcraft-geom",
- "solidcraft-io",
- "solidcraft-kernel",
- "solidcraft-kernel-api",
- "solidcraft-render",
- "solidcraft-viewport",
- "solidcraft-viewport-gpu",
- "thiserror 2.0.21",
- "wgpu",
-]
-
-[[package]]
-name = "solidcraft-icon-svg"
-version = "0.59.0"
-dependencies = [
- "tiny-skia",
-]
-
-[[package]]
-name = "solidcraft-image-orientation"
-version = "0.59.0"
-dependencies = [
- "image",
- "png",
-]
-
-[[package]]
-name = "solidcraft-io"
-version = "0.59.0"
-dependencies = [
- "cad-values",
- "cavalier_contours",
- "chardetng",
- "ciborium",
- "coset",
- "ed25519-dalek",
- "encoding_rs",
- "flate2",
- "gerber_parser",
- "gethostname",
- "gltf",
- "log",
- "pdf-writer",
- "pgp",
- "png",
- "quick-xml",
- "rand 0.8.8",
- "rustix 1.1.6",
- "ruzstd",
- "same-file",
- "serde",
- "serde_bytes",
- "serde_json",
- "sha2 0.10.9",
- "solidcraft-cadmpeg",
- "solidcraft-color",
- "solidcraft-doc",
- "solidcraft-feature-forms",
- "solidcraft-feature-holes",
- "solidcraft-feature-weld",
- "solidcraft-format",
- "solidcraft-geom",
- "solidcraft-kernel",
- "solidcraft-profile",
- "solidcraft-sketch",
- "solidcraft-testkit",
- "sysinfo",
- "tempfile",
- "thiserror 2.0.21",
- "tiny-skia",
- "trash",
- "unicode-normalization",
- "zip",
-]
-
-[[package]]
-name = "solidcraft-kernel"
-version = "0.59.0"
-dependencies = [
- "cad-geom",
- "log",
- "serde",
- "serde_json",
- "solidcraft-kernel-api",
- "solidcraft-kernel-probe",
- "solidcraft-kernel-solidcore",
-]
-
-[[package]]
-name = "solidcraft-kernel-api"
-version = "0.59.0"
-dependencies = [
- "cad-geom",
- "cad-mesh",
- "cad-refusals",
- "cad-values",
- "serde",
- "serde_json",
- "solidcore-record",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "solidcraft-kernel-probe"
-version = "0.59.0"
-dependencies = [
- "solidcraft-kernel-api",
-]
-
-[[package]]
-name = "solidcraft-kernel-services"
-version = "0.59.0"
-dependencies = [
- "cad-geom",
- "cad-mesh",
- "cad-values",
- "solidcore-ops",
- "solidcore-record",
- "solidcore-tess",
- "solidcraft-kernel-api",
- "solidcraft-math",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "solidcraft-kernel-solidcore"
-version = "0.59.0"
-dependencies = [
- "cad-geom",
- "log",
- "occt-capi",
- "proptest",
- "rayon",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "solidcore-ops",
- "solidcore-record",
- "solidcore-step",
- "solidcore-tess",
- "solidcraft-feature-forms",
- "solidcraft-geom",
- "solidcraft-kernel-api",
- "solidcraft-kernel-probe",
- "solidcraft-kernel-services",
- "solidcraft-math",
- "solidcraft-profile",
- "solidcraft-smlib",
- "spade",
- "sysinfo",
- "thiserror 2.0.21",
- "web-time",
-]
-
-[[package]]
-name = "solidcraft-look"
-version = "0.59.0"
-dependencies = [
- "egui",
- "log",
- "solidcraft-color",
- "solidcraft-theme",
- "solidcraft-ui-kit",
- "tiny-skia",
- "toml 1.1.8+spec-1.1.0",
-]
-
-[[package]]
-name = "solidcraft-math"
-version = "0.59.0"
-dependencies = [
- "cad-geom",
- "cad-values",
- "either",
- "memchr",
- "num-traits",
- "serde",
- "smallvec",
- "syn 2.0.119",
- "syn 3.0.6",
-]
-
-[[package]]
-name = "solidcraft-mcp"
-version = "0.59.0"
-dependencies = [
- "image",
- "serde_json",
- "solidcraft-control",
- "solidcraft-engine",
- "solidcraft-engine-app",
- "solidcraft-gpu",
- "solidcraft-mcp-server",
- "solidcraft-viewport",
- "solidcraft-viewport-gpu",
- "tempfile",
- "wat",
-]
-
-[[package]]
-name = "solidcraft-mcp-server"
-version = "0.59.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
-name = "solidcraft-panel-layout"
-version = "0.59.0"
-dependencies = [
- "schemars",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "solidcraft-profile"
-version = "0.59.0"
-dependencies = [
- "serde_json",
- "web-time",
-]
-
-[[package]]
-name = "solidcraft-quicklook"
-version = "0.59.0"
-dependencies = [
- "block2 0.6.2",
- "objc2 0.6.5",
- "objc2-app-kit 0.3.2",
- "objc2-core-foundation",
- "objc2-core-graphics",
- "objc2-foundation 0.3.2",
- "objc2-metal 0.3.2",
- "objc2-quartz-core 0.3.2",
- "objc2-quick-look-thumbnailing",
- "objc2-quick-look-ui",
- "solidcraft-design-preview",
-]
-
-[[package]]
-name = "solidcraft-render"
-version = "0.59.0"
-dependencies = [
- "cad-values",
- "flate2",
- "image",
- "moxcms",
- "png",
- "rayon",
- "robust",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "solidcraft-color",
- "solidcraft-geom",
- "solidcraft-image-orientation",
- "solidcraft-kernel-api",
- "solidcraft-viewport",
- "sysinfo",
- "web-time",
- "weezl",
-]
-
-[[package]]
-name = "solidcraft-sketch"
-version = "0.59.0"
-dependencies = [
- "cad-geom",
- "cad-values",
- "harfrust",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "solidcraft-geom",
- "solidcraft-kernel",
- "solidcraft-testkit",
- "thiserror 2.0.21",
- "ttf-parser",
- "unicode-bidi",
- "winreg",
-]
-
-[[package]]
-name = "solidcraft-smlib"
-version = "0.59.0"
-dependencies = [
- "flate2",
- "log",
- "serde_json",
- "solidcore",
- "solidcore-ops",
- "solidcore-record",
- "solidcraft-geom",
- "solidcraft-kernel-services",
- "solidcraft-profile",
-]
-
-[[package]]
-name = "solidcraft-space-mouse"
-version = "0.59.0"
-dependencies = [
- "serde",
-]
-
-[[package]]
-name = "solidcraft-testkit"
-version = "0.59.0"
-dependencies = [
- "rustix 1.1.6",
-]
-
-[[package]]
-name = "solidcraft-theme"
-version = "0.59.0"
-dependencies = [
- "egui",
- "serde",
- "serde_json",
- "solidcraft-color",
-]
-
-[[package]]
-name = "solidcraft-ui-egui"
-version = "0.59.0"
-dependencies = [
- "arboard",
- "cad-values",
- "craft-plugin",
- "craft-plugin-wasm",
- "dhat",
- "ed25519-dalek",
- "eframe",
- "egui",
- "egui-wgpu",
- "flate2",
- "fontdb",
- "getrandom 0.2.17",
- "image",
- "log",
- "minisign-verify",
- "nix 0.31.3",
- "pollster 0.4.0",
- "proc-macro2",
- "quote",
- "semver",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "solidcraft-bookmarks",
- "solidcraft-color",
- "solidcraft-control",
- "solidcraft-control-egui",
- "solidcraft-engine",
- "solidcraft-engine-app",
- "solidcraft-feature-cell-grid",
- "solidcraft-feature-drawing",
- "solidcraft-feature-forms",
- "solidcraft-feature-frames",
- "solidcraft-feature-weld",
- "solidcraft-gpu",
- "solidcraft-io",
- "solidcraft-kernel",
- "solidcraft-kernel-api",
- "solidcraft-look",
- "solidcraft-panel-layout",
- "solidcraft-space-mouse",
- "solidcraft-theme",
- "solidcraft-ui-intent",
- "solidcraft-ui-kit",
- "solidcraft-ui-registry",
- "solidcraft-ui-text",
- "solidcraft-ui-text-macros",
- "solidcraft-viewport",
- "solidcraft-viewport-egui",
- "solidcraft-viewport-gpu",
- "solidcraft-views",
- "solidcraft-window-gpu",
- "syn 2.0.119",
- "tiny-skia",
- "ttf-parser",
- "wat",
- "web-time",
- "winreg",
- "zip",
-]
-
-[[package]]
-name = "solidcraft-ui-intent"
-version = "0.59.0"
-dependencies = [
- "schemars",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "solidcraft-ui-kit"
-version = "0.59.0"
-dependencies = [
- "arboard",
- "egui",
- "egui-wgpu",
- "image",
- "log",
- "muda",
- "serde",
- "serde_json",
- "solidcraft-color",
- "solidcraft-icon-svg",
- "solidcraft-panel-layout",
- "solidcraft-space-mouse",
- "solidcraft-theme",
- "solidcraft-ui-intent",
- "solidcraft-ui-registry",
- "solidcraft-ui-text",
- "solidcraft-viewport-egui",
- "solidcraft-viewport-gpu",
- "solidcraft-window-gpu",
- "syn 2.0.119",
- "tiny-skia",
- "web-time",
-]
-
-[[package]]
-name = "solidcraft-ui-registry"
-version = "0.59.0"
-dependencies = [
- "egui",
-]
-
-[[package]]
-name = "solidcraft-ui-text"
-version = "0.59.0"
-dependencies = [
- "flate2",
- "log",
- "serde_json",
- "sys-locale",
- "unicode-bidi",
-]
-
-[[package]]
-name = "solidcraft-ui-text-macros"
-version = "0.59.0"
-dependencies = [
- "proc-macro2",
- "quote",
- "serde_json",
- "syn 2.0.119",
-]
-
-[[package]]
-name = "solidcraft-viewport"
-version = "0.59.0"
-dependencies = [
- "cad-geom",
- "cad-mesh",
- "cad-values",
- "image",
- "serde",
- "serde_json",
- "solidcraft-color",
-]
-
-[[package]]
-name = "solidcraft-viewport-egui"
-version = "0.59.0"
-dependencies = [
- "egui",
- "egui-wgpu",
- "log",
- "solidcraft-viewport-gpu",
- "wgpu",
-]
-
-[[package]]
-name = "solidcraft-viewport-gpu"
-version = "0.59.0"
-dependencies = [
- "cad-mesh",
- "cad-values",
- "log",
- "naga",
- "pollster 0.4.0",
- "serde",
- "serde_json",
- "solidcraft-color",
- "solidcraft-viewport",
- "thiserror 2.0.21",
- "wgpu",
-]
-
-[[package]]
-name = "solidcraft-views"
-version = "0.59.0"
-dependencies = [
- "schemars",
- "serde",
- "serde_json",
- "solidcraft-viewport",
-]
-
-[[package]]
-name = "solidcraft-web"
-version = "0.59.0"
-dependencies = [
- "eframe",
- "egui",
- "js-sys",
- "log",
- "percent-encoding",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "solidcraft-control",
- "solidcraft-engine",
- "solidcraft-engine-app",
- "solidcraft-look",
- "solidcraft-ui-egui",
- "solidcraft-ui-text",
- "solidcraft-viewport-gpu",
- "url",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "web-sys",
-]
-
-[[package]]
-name = "solidcraft-window-gpu"
-version = "0.59.0"
-dependencies = [
- "egui",
- "egui-wgpu",
- "egui-winit",
- "log",
- "pollster 0.4.0",
- "thiserror 2.0.21",
- "web-time",
- "wgpu",
- "winit",
-]
-
-[[package]]
 name = "spade"
 version = "2.15.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7903,12 +7903,12 @@ dependencies = [
  "eframe",
  "egui",
  "log",
+ "mstudio-look",
+ "mstudio-theme",
+ "mstudio-ui-intent",
+ "mstudio-ui-kit",
+ "mstudio-ui-text",
  "serde_json",
- "solidcraft-look",
- "solidcraft-theme",
- "solidcraft-ui-intent",
- "solidcraft-ui-kit",
- "solidcraft-ui-text",
  "wasm-bindgen",
  "wasm-bindgen-futures",
  "web-sys",

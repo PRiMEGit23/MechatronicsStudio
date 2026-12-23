@@ -29,8 +29,8 @@
 use std::collections::BTreeMap;
 use std::f64::consts::TAU;
 
-use solidcraft_geom::prelude::*;
-use solidcraft_kernel_api::Vec3;
+use mstudio_geom::prelude::*;
+use mstudio_kernel_api::Vec3;
 
 use crate::endstop::Bound;
 use crate::linalg::{Sym, solve_psd};

@@ -9,5 +9,5 @@ include!(concat!(env!("OUT_DIR"), "/builtin_themes.rs"));
 /// Install [`BUILTIN`] as the kit's built-in themes, once per process, before preferences are read
 /// or the first frame; later calls find them installed.
 pub fn install() {
-    solidcraft_ui_kit::theme_files::install_builtin(BUILTIN);
+    mstudio_ui_kit::theme_files::install_builtin(BUILTIN);
 }

@@ -5,7 +5,7 @@
 use solidcore_ops::eval_surface::ExactSurface;
 use solidcore_record::Vec3;
 use solidcore_record::brep::Curve2;
-use solidcraft_geom::prelude::*;
+use mstudio_geom::prelude::*;
 
 /// Four-point Gauss–Legendre nodes and weights on `[−1, 1]`.
 const GAUSS4: [(f64, f64); 4] = [

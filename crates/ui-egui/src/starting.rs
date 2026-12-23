@@ -22,7 +22,7 @@ use std::collections::VecDeque;
 use egui::{Align2, FontId, Id, Sense, Stroke, ViewportCommand, vec2};
 
 use crate::ui_kit::{Container, Surface};
-use solidcraft_theme::Tokens;
+use mstudio_theme::Tokens;
 
 /// How often the page is drawn while a step waits for its worker.
 const WAIT_FRAME: std::time::Duration = std::time::Duration::from_millis(100);
@@ -157,7 +157,7 @@ impl<T> Starting<T> {
                 painter.text(
                     c + vec2(0.0, 20.0),
                     Align2::CENTER_TOP,
-                    solidcraft_ui_text::tr_by_id(label),
+                    mstudio_ui_text::tr_by_id(label),
                     FontId::proportional(t.font_body),
                     t.text_dim,
                 );

@@ -20,7 +20,7 @@
 //! within 15% of each side from the corner (`solidcraft_geom::fill_matched::FADE_SHARE`) and
 //! is G2 along the rest of every seam.
 
-use solidcraft_geom::fill_matched::MatchedFill;
+use mstudio_geom::fill_matched::MatchedFill;
 
 use crate::body::Body;
 use crate::{KernelError, Result};

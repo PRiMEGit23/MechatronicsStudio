@@ -1,10 +1,10 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use solidcraft_derive::json;
-use solidcraft_doc::naming;
-use solidcraft_geom::cell::{Content, Format, Part, Source};
-use solidcraft_geom::title_block::{CellKind, default_block};
+use mstudio_derive::json;
+use mstudio_doc::naming;
+use mstudio_geom::cell::{Content, Format, Part, Source};
+use mstudio_geom::title_block::{CellKind, default_block};
 
 use super::*;
 use crate::drawing_scene::tests::{reopened, with_the_model};
@@ -300,7 +300,7 @@ fn each_sheet_reports_its_records_against_the_limit() {
     let sheets = reply["records"].as_array().unwrap();
     assert_eq!(sheets.len(), 2, "{reply}");
     assert_eq!((&sheets[1]["sheet"], sheets[1]["views"].as_array().map(Vec::len)), (&empty, Some(0)), "{reply}");
-    let limit = solidcraft_geom::paper::MAX_RECORDS as u64;
+    let limit = mstudio_geom::paper::MAX_RECORDS as u64;
     assert!(sheets.iter().all(|sheet| sheet["limit"] == json!(limit)), "{reply}");
     let views = sheets[0]["views"].as_array().unwrap();
     // A sheet's views come in id order, and ids are random, so the two views are compared as a set.
@@ -982,9 +982,9 @@ fn suppressed_and_rolled_back_features_are_not_applicable() {
 fn imported_and_aligned_faces_are_named_from_exact_history() {
     let mut source = Session::default();
     run(&mut source, "solid.box", json!({"length": 100, "width": 60, "height": 10, "body_name": "Plate"}));
-    let step = solidcraft_io::export(&source.model.state(), &[], solidcraft_io::Format::Step, "Plate").unwrap();
-    let imported = solidcraft_io::step_import_feature(&step, "plate.step").unwrap();
-    let mut doc = solidcraft_doc::Document::new("Imported plate");
+    let step = mstudio_io::export(&source.model.state(), &[], mstudio_io::Format::Step, "Plate").unwrap();
+    let imported = mstudio_io::step_import_feature(&step, "plate.step").unwrap();
+    let mut doc = mstudio_doc::Document::new("Imported plate");
     let import = doc.add_feature(imported.kind, None).unwrap();
     doc.feature_mut(import).unwrap().body_names = imported.body_names;
     let mut s = Session::new(doc);
@@ -1064,7 +1064,7 @@ fn hostile_saved_names_cover_nothing() {
     for name in ["", "|", "F1", "F99:top|F1:-y", "Plate:face:0|Plate:face:1", deep.as_str(), long.as_str(), wide.as_str()] {
         let mut d = (**s.drawing("test").unwrap()).clone();
         let dimension = d.dimensions.first_mut().map(Arc::make_mut).unwrap();
-        let solidcraft_doc::drawing::dimension::DimensionKind::Length { edge, .. } = &mut dimension.kind else { panic!("a length") };
+        let mstudio_doc::drawing::dimension::DimensionKind::Length { edge, .. } = &mut dimension.kind else { panic!("a length") };
         edge.name = name.to_string();
         s.doc_mut().put_drawing(Arc::new(d));
         let reply = s.execute(CHECK, &json!({})).unwrap_or_else(|e| panic!("{}: {e}", name.len()));
@@ -1107,7 +1107,7 @@ fn a_note_that_prints_nothing_is_not_outside_the_sheet() {
 /// view, and the plate's feature.
 fn drawn_apart(
     annotate: impl FnOnce(&mut Session, u64),
-    apart: impl FnOnce(&Session, &mut solidcraft_doc::drawing_view::ViewOverrides),
+    apart: impl FnOnce(&Session, &mut mstudio_doc::drawing_view::ViewOverrides),
 ) -> (Session, u64, u64) {
     let (mut s, _) = plate();
     let bolt = run(&mut s, "component.create", json!({"name": "Bolt"}))["occurrence"].as_u64().unwrap();
@@ -1132,12 +1132,12 @@ fn drawn_apart(
 
 /// [`drawn_apart`] with the view drawing Apart.
 fn exploded(annotate: impl FnOnce(&mut Session, u64)) -> (Session, u64, u64) {
-    drawn_apart(annotate, |s, set| set.exploded = Some(solidcraft_doc::drawing_view::Exploded::View(s.doc.assembly.exploded[0].id)))
+    drawn_apart(annotate, |s, set| set.exploded = Some(mstudio_doc::drawing_view::Exploded::View(s.doc.assembly.exploded[0].id)))
 }
 
 /// [`drawn_apart`] with the view in a position of its own: Turn at half a radian.
 fn posed(annotate: impl FnOnce(&mut Session, u64)) -> (Session, u64, u64) {
-    use solidcraft_doc::drawing_view::{JointPose, Pose};
+    use mstudio_doc::drawing_view::{JointPose, Pose};
     drawn_apart(annotate, |s, set| {
         let turn = s.doc.assembly.joints.iter().find(|j| j.name == "Turn").unwrap().id;
         set.pose = Some(Pose::Joints(vec![JointPose { joint: turn, values: vec![0.5] }].into()));
@@ -1237,7 +1237,7 @@ fn a_note_on_an_exploded_view_is_checked_as_any_views_and_covers_its_feature() {
 fn automatic_mark_findings_name_the_view_and_check_accepted_geometry() {
     use crate::drawing_scene::{AnnotationFailure, SheetObject};
     use cad_values::Seg2;
-    use solidcraft_geom::paper::Group;
+    use mstudio_geom::paper::Group;
 
     let (mut s, _) = plate();
     let (sheet, view) = drawn(&mut s);

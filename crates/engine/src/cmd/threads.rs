@@ -4,8 +4,8 @@
 //! sizes to give in a refusal where the service has them. Every size, drill and class is the
 //! service's: the commands keep no table of their own.
 
-use solidcraft_doc::thread_forms::{self as forms, ScrewThread, ThreadItem};
-use solidcraft_kernel::threads as kernel_threads;
+use mstudio_doc::thread_forms::{self as forms, ScrewThread, ThreadItem};
+use mstudio_kernel::threads as kernel_threads;
 
 /// The refusal of a Thread call that still names the `form` its series once had.
 pub(crate) const FORM_IS_GONE: &str =

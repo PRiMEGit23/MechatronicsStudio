@@ -6,10 +6,10 @@
 //! pieces carried back onto the panels' surfaces, edge for edge.
 
 use cad_values::{Loop2, Region2, Seg2, Vec2};
-use solidcraft_feature_sheet_metal::{Development, Zone, crossings, overlap_across, shared_edge_ways, zone_middle, zones_cross};
-use solidcraft_geom::prelude::*;
-use solidcraft_geom::{Aabb2, Ring};
-use solidcraft_kernel::BoolOp;
+use mstudio_feature_sheet_metal::{Development, Zone, crossings, overlap_across, shared_edge_ways, zone_middle, zones_cross};
+use mstudio_geom::prelude::*;
+use mstudio_geom::{Aabb2, Ring};
+use mstudio_kernel::BoolOp;
 
 use crate::sheet::FlatWork;
 use crate::sheet_surface_cuts::{holds, near_each_other, region_holds};
@@ -72,7 +72,7 @@ impl RegionOrigins {
     }
 
     /// Follow a development's own recorded parent segment or the source of a generated rip.
-    fn developed(flat: &solidcraft_feature_sheet_metal::FlatPanel, own: Option<&Self>, rips: &[Option<ConvertedEdge>], work: &mut FlatWork) -> Self {
+    fn developed(flat: &mstudio_feature_sheet_metal::FlatPanel, own: Option<&Self>, rips: &[Option<ConvertedEdge>], work: &mut FlatWork) -> Self {
         let cost = (|| {
             let mut count = 0usize;
             for lp in std::iter::once(&flat.region.outer).chain(&flat.region.holes) {
@@ -89,10 +89,10 @@ impl RegionOrigins {
                 .iter()
                 .enumerate()
                 .map(|(si, _)| match flat.origins.get(li).and_then(|l| l.get(si)) {
-                    Some(solidcraft_feature_sheet_metal::EdgeFrom::Own(k)) => {
+                    Some(mstudio_feature_sheet_metal::EdgeFrom::Own(k)) => {
                         split_sources(own.and_then(|o| o.loop_at(li)).and_then(|l| l.get(*k)).unwrap_or(&None))
                     }
-                    Some(solidcraft_feature_sheet_metal::EdgeFrom::Rip(j)) => rips.get(*j).copied().flatten().map(|e| vec![e]),
+                    Some(mstudio_feature_sheet_metal::EdgeFrom::Rip(j)) => rips.get(*j).copied().flatten().map(|e| vec![e]),
                     None => None,
                 })
                 .collect::<Vec<_>>()
@@ -184,7 +184,7 @@ impl Pieces {
 
 /// Resolve the kernel's current-input boundary indices against complete caller source sets.
 pub(crate) fn compose_regions(
-    output: Vec<solidcraft_kernel::RegionWithHistory>,
+    output: Vec<mstudio_kernel::RegionWithHistory>,
     a: &[RegionOrigins],
     b: &[RegionOrigins],
     work: &mut FlatWork,
@@ -211,9 +211,9 @@ pub(crate) fn compose_regions(
     let mut geometry = Vec::with_capacity(output.len());
     let mut origins = Vec::with_capacity(output.len());
     for out in output {
-        let mut compose = |source: &Option<Vec<solidcraft_kernel::InputBoundary>>| -> Option<Vec<ConvertedEdge>> {
+        let mut compose = |source: &Option<Vec<mstudio_kernel::InputBoundary>>| -> Option<Vec<ConvertedEdge>> {
             let source = source.as_ref().filter(|s| !s.is_empty())?;
-            let lookup = |s: &solidcraft_kernel::InputBoundary| -> Option<&Option<Vec<ConvertedEdge>>> {
+            let lookup = |s: &mstudio_kernel::InputBoundary| -> Option<&Option<Vec<ConvertedEdge>>> {
                 let input = match s.operand {
                     0 => a,
                     1 => b,
@@ -221,8 +221,8 @@ pub(crate) fn compose_regions(
                 };
                 let region = input.get(s.region)?;
                 let lp = match s.loop_kind {
-                    solidcraft_kernel::BoundaryLoop::Outer => &region.outer,
-                    solidcraft_kernel::BoundaryLoop::Hole(k) => region.holes.get(k)?,
+                    mstudio_kernel::BoundaryLoop::Outer => &region.outer,
+                    mstudio_kernel::BoundaryLoop::Hole(k) => region.holes.get(k)?,
                 };
                 lp.get(s.segment)
             };
@@ -251,8 +251,8 @@ pub(crate) fn compose_regions(
                 };
                 let region = input.get(s.region)?;
                 let lp = match s.loop_kind {
-                    solidcraft_kernel::BoundaryLoop::Outer => &region.outer,
-                    solidcraft_kernel::BoundaryLoop::Hole(k) => region.holes.get(k)?,
+                    mstudio_kernel::BoundaryLoop::Outer => &region.outer,
+                    mstudio_kernel::BoundaryLoop::Hole(k) => region.holes.get(k)?,
                 };
                 all.extend(lp.get(s.segment)?.as_ref().filter(|s| !s.is_empty())?.iter().copied());
             }
@@ -662,13 +662,13 @@ enum Meets {
 /// fold's zone runs past a slanted slit onto the sheet, a collar's tab, #11903's Fold route, what
 /// is left of it there stays with the sheet: see [`sort_zones`]).
 pub(crate) fn refuse_overlaps(
-    sheet: &solidcraft_feature_sheet_metal::Sheet,
+    sheet: &mstudio_feature_sheet_metal::Sheet,
     junctions: &[[usize; 2]],
     dev: &Development,
     pieces: &[(Piece, Region2)],
     work: &mut FlatWork,
 ) -> Result<()> {
-    use solidcraft_feature_sheet_metal::JointKind;
+    use mstudio_feature_sheet_metal::JointKind;
     use std::collections::{BTreeMap, BTreeSet};
 
     // A point of panel `q` as laid out before its trims and the flat's cuts: its outline's
@@ -676,7 +676,7 @@ pub(crate) fn refuse_overlaps(
     let inner = |q: usize| {
         let region = &dev.panels.get(q).and_then(Option::as_ref)?.region;
         let corners: Vec<[f64; 2]> = region.outer.segs.iter().map(|s| [s.start().x, s.start().y]).collect();
-        let [x, y] = solidcraft_kernel::points::centroid_and_mean_radius(&corners).ok()?.centroid;
+        let [x, y] = mstudio_kernel::points::centroid_and_mean_radius(&corners).ok()?.centroid;
         let mean = Vec2::new(x, y);
         region_holds(region, mean).then_some(mean)
     };
@@ -1115,7 +1115,7 @@ pub(crate) fn planar_boolean(
         |rs: &[Region2]| rs.iter().flat_map(|r| std::iter::once(&r.outer).chain(&r.holes)).fold(0usize, |n, l| n.saturating_add(l.segs.len()));
     let n = edges(a).saturating_add(edges(b));
     work.charge(n.saturating_mul(n).saturating_mul(16))?;
-    Ok(compose_regions(solidcraft_kernel::planar_regions_boolean_with_history(a, b, op, CLOSE)?, a_origins, b_origins, work))
+    Ok(compose_regions(mstudio_kernel::planar_regions_boolean_with_history(a, b, op, CLOSE)?, a_origins, b_origins, work))
 }
 
 /// The union of `regions` ([`planar_boolean`]), in balanced rounds: many pieces side by side do

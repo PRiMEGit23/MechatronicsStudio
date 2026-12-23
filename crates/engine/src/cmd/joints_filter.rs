@@ -9,8 +9,8 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use serde_json::Value;
-use solidcraft_doc::Document;
-use solidcraft_doc::joints::{Joint, JointKind};
+use mstudio_doc::Document;
+use mstudio_doc::joints::{Joint, JointKind};
 
 use super::occurrence_id;
 use crate::params::{bad, bool_};

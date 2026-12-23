@@ -11,11 +11,11 @@
 //! cross.
 use serde::{Deserialize, Serialize};
 use solidcore_record::{Region2, Seg2, Vec2};
-use solidcraft_geom::prelude::*;
+use mstudio_geom::prelude::*;
 
 use crate::Result;
 
-pub use solidcraft_kernel_api::DraftCorner;
+pub use mstudio_kernel_api::DraftCorner;
 
 /// Why a rule cannot close a corner.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]

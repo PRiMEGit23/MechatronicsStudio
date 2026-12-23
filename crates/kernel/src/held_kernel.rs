@@ -13,9 +13,9 @@
 
 use std::sync::Arc;
 
-use solidcraft_kernel_api::HeldKernel;
-pub use solidcraft_kernel_api::asked::{Counts, Fallback, bypassed, counts, fallback, fallbacks, register, route, with, with_fallback};
-use solidcraft_kernel_api::route::Route;
+use mstudio_kernel_api::HeldKernel;
+pub use mstudio_kernel_api::asked::{Counts, Fallback, bypassed, counts, fallback, fallbacks, register, route, with, with_fallback};
+use mstudio_kernel_api::route::Route;
 
 /// The environment variable that names the kernel a run asks first, as for the loopback and
 /// Open CASCADE builds (`SOLIDCRAFT_KERNEL=probe`, say).
@@ -114,7 +114,7 @@ pub fn install_with(compiled: Vec<Arc<dyn HeldKernel>>, kernel: Option<&str>, ro
                         "{FALLBACK_ENV}=refuse: an operation the route sends to a kernel that does not make it is refused, never answered by solidcore"
                     );
                 }
-                solidcraft_kernel_api::asked::set_fallback(f);
+                mstudio_kernel_api::asked::set_fallback(f);
             }
             Err(note) => log::warn!("{note}"),
         }
@@ -122,8 +122,8 @@ pub fn install_with(compiled: Vec<Arc<dyn HeldKernel>>, kernel: Option<&str>, ro
     // The loopback's operations, asked first as a registered kernel's are, when a measurement
     // asks for them (`loopback::operations_on`).
     #[cfg(feature = "backend-loopback")]
-    if solidcraft_kernel_solidcore::loopback::operations_on() {
-        use solidcraft_kernel_solidcore::loopback::{LoopbackKernel, NAME};
+    if mstudio_kernel_solidcore::loopback::operations_on() {
+        use mstudio_kernel_solidcore::loopback::{LoopbackKernel, NAME};
         log::info!("{KERNEL_ENV}={NAME} with its operations: the {NAME} kernel makes the bodies it takes; solidcore the rest");
         register(Arc::new(LoopbackKernel));
         return Some(NAME);
@@ -141,8 +141,8 @@ pub fn install_with(compiled: Vec<Arc<dyn HeldKernel>>, kernel: Option<&str>, ro
     // solidcore makes the bodies and the loopback imports each one a routed operation takes,
     // from its record, as another kernel would.
     #[cfg(feature = "backend-loopback")]
-    if route.kernels().contains(&solidcraft_kernel_solidcore::loopback::NAME) {
-        kernels.push(Arc::new(solidcraft_kernel_solidcore::loopback::LoopbackKernel));
+    if route.kernels().contains(&mstudio_kernel_solidcore::loopback::NAME) {
+        kernels.push(Arc::new(mstudio_kernel_solidcore::loopback::LoopbackKernel));
     }
     for note in &notes {
         log::warn!("{note}");
@@ -152,7 +152,7 @@ pub fn install_with(compiled: Vec<Arc<dyn HeldKernel>>, kernel: Option<&str>, ro
     }
     let first = route.first.as_deref().and_then(|f| kernels.iter().find(|k| k.backend().0 == f)).or(kernels.first()).map(|k| k.backend().0);
     log::info!("kernel route: {}", route.words());
-    solidcraft_kernel_api::asked::install(kernels, route);
+    mstudio_kernel_api::asked::install(kernels, route);
     first
 }
 
@@ -165,7 +165,7 @@ pub fn install_with(compiled: Vec<Arc<dyn HeldKernel>>, kernel: Option<&str>, ro
 #[cfg(feature = "solidcore")]
 pub(crate) fn ask<T>(
     what: &str,
-    ask: impl FnOnce(&dyn HeldKernel) -> Option<Result<T, solidcraft_kernel_api::BackendError>>,
+    ask: impl FnOnce(&dyn HeldKernel) -> Option<Result<T, mstudio_kernel_api::BackendError>>,
 ) -> Option<crate::Result<T>> {
     asked(what, ask, true)
 }
@@ -174,7 +174,7 @@ pub(crate) fn ask<T>(
 /// no such kernel is asked, or it refuses the bytes or fails (logged, counted). Never refused for
 /// the run's fallback policy: a miss is a cache miss, and the design replays.
 #[cfg(feature = "solidcore")]
-pub(crate) fn restore(kernel: &str, stored: &solidcraft_kernel_api::StoredBody) -> Option<Arc<dyn solidcraft_kernel_api::HeldBody>> {
+pub(crate) fn restore(kernel: &str, stored: &mstudio_kernel_api::StoredBody) -> Option<Arc<dyn mstudio_kernel_api::HeldBody>> {
     let ask = |k: &dyn HeldKernel| if k.backend().0 == kernel { k.restore(stored) } else { None };
     asked("restore a stored body", ask, false).and_then(crate::Result::ok)
 }
@@ -183,11 +183,11 @@ pub(crate) fn restore(kernel: &str, stored: &solidcraft_kernel_api::StoredBody) 
 #[cfg(feature = "solidcore")]
 fn asked<T>(
     what: &str,
-    ask: impl FnOnce(&dyn HeldKernel) -> Option<Result<T, solidcraft_kernel_api::BackendError>>,
+    ask: impl FnOnce(&dyn HeldKernel) -> Option<Result<T, mstudio_kernel_api::BackendError>>,
     may_refuse: bool,
 ) -> Option<crate::Result<T>> {
-    use solidcraft_kernel_api::asked::{Outcome, counted};
-    let kernel = solidcraft_kernel_api::asked::active_for(what)?;
+    use mstudio_kernel_api::asked::{Outcome, counted};
+    let kernel = mstudio_kernel_api::asked::active_for(what)?;
     FAILED.with(|f| f.borrow_mut().take());
     let name = kernel.backend().0;
     // The kernel's own work is not routed again: a kernel built on solidcore's operations (the
@@ -222,14 +222,14 @@ fn asked<T>(
 /// body, or a body it imported for the operation, solidcore's or another kernel's ([`operand`]).
 #[cfg(feature = "solidcore")]
 pub(crate) enum Operand<'a> {
-    Own(&'a dyn solidcraft_kernel_api::HeldBody),
-    Imported(solidcraft_kernel_solidcore::adopt::Import),
+    Own(&'a dyn mstudio_kernel_api::HeldBody),
+    Imported(mstudio_kernel_solidcore::adopt::Import),
 }
 
 #[cfg(feature = "solidcore")]
 impl Operand<'_> {
     /// The body as the kernel holds it, to ask it for the operation.
-    pub(crate) fn held(&self) -> &dyn solidcraft_kernel_api::HeldBody {
+    pub(crate) fn held(&self) -> &dyn mstudio_kernel_api::HeldBody {
         match self {
             Operand::Own(held) => *held,
             Operand::Imported(imported) => imported.held(),
@@ -246,8 +246,8 @@ impl Operand<'_> {
 /// refuses solidcore's answer ([`Fallback::Refuse`], [`crate::KernelError::Refused`]), else `None`.
 #[cfg(feature = "solidcore")]
 pub(crate) fn holds_all<'a>(bodies: &[&'a crate::Body], what: &str) -> Option<crate::Result<Vec<Operand<'a>>>> {
-    use solidcraft_kernel_api::asked::{Outcome, counted};
-    let kernel = solidcraft_kernel_api::asked::active_for(what)?;
+    use mstudio_kernel_api::asked::{Outcome, counted};
+    let kernel = mstudio_kernel_api::asked::active_for(what)?;
     let name = kernel.backend();
     let mut operands = Vec::with_capacity(bodies.len());
     for body in bodies {
@@ -287,13 +287,13 @@ pub(crate) fn holds<'a>(body: &'a crate::Body, what: &str) -> Option<crate::Resu
 /// own and the kernel imports nothing; an error (logged) when the import failed.
 #[cfg(feature = "solidcore")]
 pub(crate) fn operand<'a>(body: &'a crate::Body, kernel: &dyn HeldKernel, what: &str) -> Result<Option<Operand<'a>>, String> {
-    use solidcraft_kernel_api::asked::{Outcome, counted, import_took};
+    use mstudio_kernel_api::asked::{Outcome, counted, import_took};
     if let Some(held) = body.held_body().filter(|h| h.backend() == kernel.backend()) {
         return Ok(Some(Operand::Own(held)));
     }
     let name = kernel.backend().0;
     let started = std::time::Instant::now();
-    let (made, fresh) = solidcraft_kernel_solidcore::adopt::import(body, kernel);
+    let (made, fresh) = mstudio_kernel_solidcore::adopt::import(body, kernel);
     match &made {
         Ok(Some(_)) if fresh => {
             counted(what, name, Outcome::Imported);
@@ -327,7 +327,7 @@ pub(crate) fn reran<T>(what: &str, run: impl FnOnce() -> crate::Result<T>) -> cr
     let failed = FAILED.with(|f| f.borrow_mut().take_if(|(op, ..)| op == what));
     let made = run();
     if let (Some((op, kernel, fallback)), Err(_)) = (failed, &made) {
-        solidcraft_kernel_api::asked::refused_too(&op, kernel, &fallback);
+        mstudio_kernel_api::asked::refused_too(&op, kernel, &fallback);
     }
     made
 }
@@ -335,7 +335,7 @@ pub(crate) fn reran<T>(what: &str, run: impl FnOnce() -> crate::Result<T>) -> cr
 /// Counts one fallback to solidcore; the first of each kind is logged.
 #[cfg(feature = "solidcore")]
 fn fell_back(what: &str) {
-    if solidcraft_kernel_api::asked::fell_back(what) {
+    if mstudio_kernel_api::asked::fell_back(what) {
         log::info!("fell back to solidcore: {what}");
     }
 }
@@ -343,7 +343,7 @@ fn fell_back(what: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use solidcraft_kernel_api::BackendId;
+    use mstudio_kernel_api::BackendId;
 
     #[derive(Debug)]
     struct Named(&'static str);

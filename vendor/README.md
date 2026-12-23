@@ -89,7 +89,7 @@ SolidCraft changes to egui and eframe:
   same file, and a shorter save left the tail of a longer one behind it (#4164). A rename the
   system refuses is tried again for up to 150 ms (Windows refuses while another process has the
   file open). `lib.rs` re-exports `save_to_disk`, hidden, for SolidCraft's tests
-  (`settings_saved_at_once_from_two_windows_stay_whole` in `apps/solidcraft/src/startup.rs`).
+  (`settings_saved_at_once_from_two_windows_stay_whole` in `apps/mstudio/src/startup.rs`).
 - `crates/eframe/src/epi.rs`, `crates/eframe/src/native/run.rs`,
   `crates/eframe/src/native/winit_integration.rs`: `NativeOptions::event_loop_ready` hands the app
   the event loop's proxy before the loop starts (dropped when the options are cloned, like the other
@@ -256,7 +256,7 @@ SolidCraft changes:
   changes keep the client area's size. The two places must agree, which is why the calculation
   is here and not in the app. A window that cannot be resized (the preview of a view dragged out
   of the window) has no resize borders to keep and is winit's own, as is a maximized one. The
-  hit test itself is the app's (`apps/solidcraft/src/native_frame.rs`): nothing of it is in this
+  hit test itself is the app's (`apps/mstudio/src/native_frame.rs`): nothing of it is in this
   copy.
 - `src/platform_impl/windows/event_loop.rs`, `util.rs`, `mod.rs`, `src/platform/windows.rs`
   (`set_touchpad_wheels`): a process-wide switch, off by default, which is winit's own behaviour.

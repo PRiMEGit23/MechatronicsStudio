@@ -27,7 +27,7 @@ RUN rustup target add wasm32-unknown-unknown \
     | tar -xz -C /usr/local/bin trunk
 WORKDIR /src
 COPY . .
-WORKDIR /src/apps/solidcraft-web
+WORKDIR /src/apps/mstudio-web
 # Trunk downloads the wasm-bindgen and wasm-opt its build needs; its post-build hook writes sw.js.
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/src/target \

@@ -4,14 +4,14 @@
 
 use cad_values::{Plane, Vec3};
 use serde_json::{Value, json};
-use solidcraft_geom::prelude::*;
+use mstudio_geom::prelude::*;
 
 use super::CommandSpec;
 use crate::params::{bad, bool_, expr, str_};
 use crate::schema::{TypedContract, output_schema_for, section as contract};
 use crate::view::MAX_SECTION_PLANES;
 use crate::{Result, SectionPlane, Session};
-use solidcraft_doc::saved_sections::{MAX_SAVED_SECTIONS, SavedSection, SavedSectionPlane};
+use mstudio_doc::saved_sections::{MAX_SAVED_SECTIONS, SavedSection, SavedSectionPlane};
 const SECTION: TypedContract<contract::SectionParams> = TypedContract::new();
 const SAVE: TypedContract<contract::SectionSaveParams> = TypedContract::new();
 const SHOW: TypedContract<contract::SectionShowParams> = TypedContract::new();
@@ -202,7 +202,7 @@ fn change(s: &mut Session, p: &Value) -> Result<Value> {
     let (origin, normal, axis) = plane(s, p, cmd)?;
     let length = |key: &str| -> Result<Option<f64>> {
         match expr(p, key) {
-            Some(e) => s.doc.eval(&e, solidcraft_doc::expr::Kind::Length).map(Some).map_err(|e| bad(cmd, format!("{key}: {e}"))),
+            Some(e) => s.doc.eval(&e, mstudio_doc::expr::Kind::Length).map(Some).map_err(|e| bad(cmd, format!("{key}: {e}"))),
             None => Ok(None),
         }
     };
@@ -374,14 +374,14 @@ fn plane(s: &Session, p: &Value, cmd: &str) -> Result<(Vec3, Vec3, Option<usize>
         // as the viewport draws it. The cut and the reply are in the world.
         Some(v @ (Value::String(_) | Value::Number(_))) => {
             let r = super::features::plane_param(s, Some(v), cmd)?;
-            let solidcraft_doc::PlaneRef::Construction { feature, .. } = &r else { return Err(bad(cmd, "`plane` must be a plane")) };
+            let mstudio_doc::PlaneRef::Construction { feature, .. } = &r else { return Err(bad(cmd, "`plane` must be a plane")) };
             let st = s.world_state()?;
             let c = st
                 .construct
                 .iter()
                 .find(|c| c.feature == feature.0)
                 .ok_or_else(|| bad(cmd, format!("construction plane `{feature}` is not built (rolled back, suppressed or failed)")))?;
-            let solidcraft_doc::construct::ConstructGeom::Plane(pl) = &c.geom else {
+            let mstudio_doc::construct::ConstructGeom::Plane(pl) = &c.geom else {
                 return Err(bad(cmd, format!("construction plane `{}` is not built (rolled back, suppressed or failed)", c.name)));
             };
             (pl.origin, pl.normal(), None)

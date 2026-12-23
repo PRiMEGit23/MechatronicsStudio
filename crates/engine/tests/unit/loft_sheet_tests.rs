@@ -2,7 +2,7 @@
 //! metal (#13331).
 
 use serde_json::Value;
-use solidcraft_derive::json;
+use mstudio_derive::json;
 
 use crate::Session;
 

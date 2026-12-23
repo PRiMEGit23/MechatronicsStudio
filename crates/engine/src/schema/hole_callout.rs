@@ -9,8 +9,8 @@ use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
-use solidcraft_doc::drawing::hole_callout::{self as doc, MAX_DECIMALS};
-use solidcraft_doc::thread_forms::ThreadHand;
+use mstudio_doc::drawing::hole_callout::{self as doc, MAX_DECIMALS};
+use mstudio_doc::thread_forms::ThreadHand;
 
 /// A Hole feature, by its id.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

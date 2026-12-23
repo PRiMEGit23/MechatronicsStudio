@@ -14,11 +14,11 @@
 use std::collections::BTreeMap;
 
 use serde_json::{Map, Value, json};
-use solidcraft_doc::bom::{self, Bom, Group, ItemNumbers, MAX_ITEM, Mass, Numbering, Order, Quantity, Request, Row, Tree, Uncounted, View};
-use solidcraft_doc::metadata::{
+use mstudio_doc::bom::{self, Bom, Group, ItemNumbers, MAX_ITEM, Mass, Numbering, Order, Quantity, Request, Row, Tree, Uncounted, View};
+use mstudio_doc::metadata::{
     BOM_KEYS, BOM_QUANTITY, DESCRIPTION, FINISH, MATERIAL, MAX_KEYS, Owner, PART_NUMBER, PART_ONLY, REVISION, check_text, key_list,
 };
-use solidcraft_doc::{BomType, ComponentNameSplit};
+use mstudio_doc::{BomType, ComponentNameSplit};
 
 use super::CommandSpec;
 use crate::params::{bad, str_};
@@ -245,7 +245,7 @@ fn set(s: &mut Session, p: &Value) -> Result<Value> {
         Some(Value::Object(_)) => return Err(bad(cmd, format!("`values` can hold at most {MAX_KEYS} keys"))),
         Some(_) => return Err(bad(cmd, "`values` must be an object: {key: value, …}")),
     }
-    for k in BOM_KEYS.iter().chain([&MATERIAL, &FINISH, &solidcraft_doc::metadata::PART_NUMBER_EXPRESSION]).chain(PART_ONLY.iter()) {
+    for k in BOM_KEYS.iter().chain([&MATERIAL, &FINISH, &mstudio_doc::metadata::PART_NUMBER_EXPRESSION]).chain(PART_ONLY.iter()) {
         if let Some(v) = p.get(*k) {
             entries.push((k.to_string(), v.clone()));
         }
@@ -482,7 +482,7 @@ fn row_json(row: &Row, item: &[u32], mass: bool, numbered: bool, nested: bool) -
 /// added later goes at the end, so the others keep their places. With `mass`, `mass_g` ends each
 /// row: the row's mass in grams in the text JSON writes, empty where JSON has null.
 fn csv(list: &Bom, mass: bool) -> String {
-    let quote = solidcraft_doc::csv::quoted;
+    let quote = mstudio_doc::csv::quoted;
     let mut out = ["item", "part_number", "description", "revision", "count", "definition", "material", "quantity", "finish"].map(quote).join(",");
     if mass {
         out.push(',');
@@ -544,7 +544,7 @@ fn bom(s: &mut Session, p: &Value) -> Result<Value> {
             }
             other => return Err(bad(cmd, format!("unknown format `{other}` (csv or json)"))),
         };
-        solidcraft_io::vfs::write(path, text.as_bytes()).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
+        mstudio_io::vfs::write(path, text.as_bytes()).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
         out.insert("path".into(), json!(path));
         out.insert("format".into(), json!(format));
     }
@@ -582,7 +582,7 @@ fn save_numbers(s: &mut Session, numbers: ItemNumbers) {
 
 /// Saves the numbers a view shows, if it hasn't any saved: what placing it on a sheet does, so what
 /// is printed doesn't move. Its rows' positions are the numbers an unnumbered view shows.
-pub(super) fn keep_shown_numbers(s: &mut Session, request: &Request) -> solidcraft_doc::Result<()> {
+pub(super) fn keep_shown_numbers(s: &mut Session, request: &Request) -> mstudio_doc::Result<()> {
     if s.doc.assembly.item_numbers.iter().any(|n| n.source == request.source && n.view == request.view) {
         return Ok(());
     }

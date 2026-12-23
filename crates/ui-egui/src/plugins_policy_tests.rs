@@ -4,8 +4,8 @@
 
 use super::{apply_policy, host_limits};
 use crate::prefs::Prefs;
-use solidcraft_engine::Session;
-use solidcraft_engine::plugin::{FileGrant, Grants, HostLimits};
+use mstudio_engine::Session;
+use mstudio_engine::plugin::{FileGrant, Grants, HostLimits};
 use std::cell::Cell;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};

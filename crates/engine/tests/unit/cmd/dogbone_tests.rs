@@ -1,12 +1,12 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 use serde_json::Value;
-use solidcraft_derive::json;
+use mstudio_derive::json;
 use std::f64::consts::{FRAC_PI_2, PI};
 
 use cad_values::Vec3;
-use solidcraft_doc::dogbone::MAX_LENGTH;
-use solidcraft_doc::{FacePick, FeatureKind};
+use mstudio_doc::dogbone::MAX_LENGTH;
+use mstudio_doc::{FacePick, FeatureKind};
 
 use crate::{EngineError, Session};
 
@@ -120,7 +120,7 @@ fn a_face_pick_beside_a_round_wall_relieves_the_face_it_is_exactly_nearest() {
     let pick = {
         let st = s.model.state();
         let b = st.body("Plate").unwrap();
-        let mesh_face = |p: [f64; 3]| solidcraft_doc::appearance::nearest_face(b, Vec3::new(p[0], p[1], p[2])).unwrap().1;
+        let mesh_face = |p: [f64; 3]| mstudio_doc::appearance::nearest_face(b, Vec3::new(p[0], p[1], p[2])).unwrap().1;
         let floor = mesh_face([20.0, 25.0, 4.0]);
         [0.02, 0.05, 0.1]
             .into_iter()

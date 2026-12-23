@@ -9,7 +9,7 @@
 use crate::data::{Bend, Datum, Lap};
 use cad_values::Vec3;
 
-use solidcraft_math::prelude::*;
+use mstudio_math::prelude::*;
 
 /// How far the way into a panel must lean off the halfway plane before a mitre's cut is found by
 /// dividing by that lean: a way that runs along the plane (a half turn) cuts nothing.

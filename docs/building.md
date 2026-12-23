@@ -28,7 +28,7 @@ unaccepted artwork Open; run `cargo xtask icons` to check the collection.
 Windows builds: `cargo xwin build --release --target x86_64-pc-windows-msvc -p solidcraft`.
 
 
-In the browser: `cd apps/solidcraft-web && trunk build --release --public-url ./` (WebGPU, or
+In the browser: `cd apps/mstudio-web && trunk build --release --public-url ./` (WebGPU, or
 WebGL2 with `?webgl`; `?sample` opens the sample part).
 
 The release web build uses Cargo's `web-release` profile (root `Cargo.toml`), which builds most

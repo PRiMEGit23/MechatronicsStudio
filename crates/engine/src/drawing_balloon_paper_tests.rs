@@ -1,7 +1,7 @@
-use solidcraft_doc::drawing::dimension::ModelEdge;
-use solidcraft_geom::paper::Scene;
-use solidcraft_geom::paper::annotate::Terminator;
-use solidcraft_geom::paper::text::TextRun;
+use mstudio_doc::drawing::dimension::ModelEdge;
+use mstudio_geom::paper::Scene;
+use mstudio_geom::paper::annotate::Terminator;
+use mstudio_geom::paper::text::TextRun;
 
 use super::*;
 
@@ -47,7 +47,7 @@ fn parts(group: &Group) -> (Vec<&Item>, Vec<Vec2>, Option<Vec2>, Option<&TextRun
     (circles, line, tip, run)
 }
 
-fn circle_of(group: &Group) -> Vec<solidcraft_kernel::api::record::Seg2> {
+fn circle_of(group: &Group) -> Vec<mstudio_kernel::api::record::Seg2> {
     let (circles, ..) = parts(group);
     assert_eq!(circles.len(), 1, "one circle: {group:?}");
     let Item::Stroke { path, width_mm, .. } = circles[0] else { panic!("a circle") };

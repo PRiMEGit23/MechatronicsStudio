@@ -130,7 +130,7 @@ fn install(s: &mut Session, p: &Value) -> Result<Value> {
     }
     let (zip, source): (Vec<u8>, Option<(plugin::github::Source, String)>) = match (p.path.as_deref(), p.url.as_deref()) {
         (Some(path), None) => {
-            (solidcraft_io::vfs::read(path, MAX_ZIP_BYTES).map_err(|e| crate::EngineError::Other(format!("could not read {path}: {e}")))?, None)
+            (mstudio_io::vfs::read(path, MAX_ZIP_BYTES).map_err(|e| crate::EngineError::Other(format!("could not read {path}: {e}")))?, None)
         }
         (None, Some(_)) if !plugin::install::NETWORK_INSTALLS => return Err(plugin::install::network_install_refused().into()),
         (None, Some(url)) => {
@@ -202,7 +202,7 @@ fn install(s: &mut Session, p: &Value) -> Result<Value> {
     let installed = !p.dry_run;
     if installed {
         // The plugins folder is the app's own, but a scoped caller must have been given it.
-        solidcraft_io::vfs::check_new(&folder.to_string_lossy()).map_err(|e| crate::EngineError::Other(e.to_string()))?;
+        mstudio_io::vfs::check_new(&folder.to_string_lossy()).map_err(|e| crate::EngineError::Other(e.to_string()))?;
         #[cfg(not(target_arch = "wasm32"))]
         {
             // Only the write holds the lock: the archive was read and checked above without it.
@@ -338,7 +338,7 @@ fn mesh(s: &mut Session, p: &Value) -> Result<Value> {
     }
     let state = s.model.state();
     let body = state.body(&p.body).ok_or_else(|| bad("model.mesh", "unknown body"))?;
-    let mesh = body.body.mesh(&solidcraft_kernel::MeshTolerance::chord(p.tolerance))?;
+    let mesh = body.body.mesh(&mstudio_kernel::MeshTolerance::chord(p.tolerance))?;
     // (sharing never changes the triangle count, so a body over that limit is refused before any
     // array of its corners is built)
     if mesh.triangles.len() > MESH_MAX_TRIANGLES {
@@ -505,7 +505,7 @@ fn screen(s: &mut Session, p: &Value) -> Result<Value> {
         (Some(name), Some(point)) => {
             let world = s.world_state()?;
             let body = world.body(&name).ok_or_else(|| bad(cmd, format!("no body `{name}`")))?;
-            let index = solidcraft_doc::appearance::face_index_at(body, point.0).ok_or_else(|| bad(cmd, "no face of the body at `point`"))?;
+            let index = mstudio_doc::appearance::face_index_at(body, point.0).ok_or_else(|| bad(cmd, "no face of the body at `point`"))?;
             if body.body.is_mesh() {
                 return Err(bad(cmd, "not supported yet: a screen on a mesh body"));
             }

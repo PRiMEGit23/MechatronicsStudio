@@ -80,7 +80,7 @@ fn install_kinds_are_told_apart() {
     // "C:\Program Files Extra" is not under "C:\Program Files".
     assert_eq!(probe("windows", true, &pf, "C:\\Program Files Extra\\solidcraft.exe", &[]), InstallKind::WindowsExe);
     let portable = "C:\\Users\\me\\solidcraft-0.10.0-windows-x64-portable\\solidcraft.exe";
-    let cli = "C:\\Users\\me\\solidcraft-0.10.0-windows-x64-portable\\solidcraft-cli.exe";
+    let cli = "C:\\Users\\me\\solidcraft-0.10.0-windows-x64-portable\\mstudio-cli.exe";
     // Path::parent splits on `\` only on Windows; this test describes the layout either way.
     if cfg!(windows) {
         assert_eq!(probe("windows", true, &pf, portable, &[cli]), InstallKind::WindowsPortable);
@@ -102,7 +102,7 @@ fn install_kinds_are_told_apart() {
 fn portable_windows_layout_is_recognised() {
     let exe = PathBuf::from("/portable/solidcraft.exe");
     let get = |k: &str| (k == "ProgramFiles").then(|| "C:\\Program Files".to_string());
-    let exists = |p: &Path| p == Path::new("/portable/solidcraft-cli.exe");
+    let exists = |p: &Path| p == Path::new("/portable/mstudio-cli.exe");
     assert_eq!(
         detect(&Probe { os: "windows", release_build: true, env: &get, exe: Some(exe), exists: &exists, msi_dir: None, msi_user_dir: None }),
         InstallKind::WindowsPortable
@@ -548,7 +548,7 @@ fn an_organizations_policy_keeps_update_checks_on_whatever_the_preference_says()
 #[test]
 fn a_setting_under_policy_shows_the_organizations_value_and_cannot_be_changed() {
     use egui::accesskit::{Role, Toggled};
-    let _language = solidcraft_ui_text::scope("en");
+    let _language = mstudio_ui_text::scope("en");
     for on in [false, true] {
         let dir = scratch();
         let (feed, _) = next_release_feed(&dir.0);
@@ -958,7 +958,7 @@ fn the_update_chip_matches_the_link_chips_in_both_layouts() {
                 }
             }
             for (name, r) in &chips {
-                assert_eq!(r.height(), solidcraft_ui_kit::app_bar::PILL_HEIGHT, "{layout} {width}: {name} {r:?}");
+                assert_eq!(r.height(), mstudio_ui_kit::app_bar::PILL_HEIGHT, "{layout} {width}: {name} {r:?}");
                 for (other, o) in &chips {
                     assert!(name == other || !r.intersects(*o), "{layout} {width}: {name} {r:?} crosses {other} {o:?}");
                 }
@@ -987,7 +987,7 @@ fn the_memo_survives_with_the_preferences() {
 #[test]
 #[ignore = "Mechatronics Studio does not check for SolidCraft updates"]
 fn release_notes_read_as_markdown() {
-    let md = "## What's new\n\n**Why 0.10:** a minor\nbump.\n\n- **Surface tools.** Revolve and `solidcraft-cli mcp`\n  continued ([#925](https://x/925)).\n  - nested\n* Fix by @a in upstream PR #1064 https://example.com/x.";
+    let md = "## What's new\n\n**Why 0.10:** a minor\nbump.\n\n- **Surface tools.** Revolve and `mstudio-cli mcp`\n  continued ([#925](https://x/925)).\n  - nested\n* Fix by @a in upstream PR #1064 https://example.com/x.";
     let b = parse_markdown(md);
     assert_eq!(b.first(), Some(&Block::Heading(vec![Span::Text("What's new".into())])));
     assert_eq!(b.get(1), Some(&Block::Paragraph(vec![Span::Strong("Why 0.10:".into()), Span::Text(" a minor bump.".into())])));
@@ -998,7 +998,7 @@ fn release_notes_read_as_markdown() {
             vec![
                 Span::Strong("Surface tools.".into()),
                 Span::Text(" Revolve and ".into()),
-                Span::Code("solidcraft-cli mcp".into()),
+                Span::Code("mstudio-cli mcp".into()),
                 Span::Text(" continued (".into()),
                 Span::Link { text: "#925".into(), url: Some("https://x/925".into()) },
                 Span::Text(").".into()),
@@ -1125,7 +1125,7 @@ fn the_version_links_to_its_release_notes() {
 #[test]
 fn unavailable_preferences_show_disabled_update_controls_and_real_values() {
     use egui::accesskit::{Role, Toggled};
-    let _language = solidcraft_ui_text::scope("en");
+    let _language = mstudio_ui_text::scope("en");
     for kind in [InstallKind::Dev, InstallKind::Web, InstallKind::Flatpak("io.solidcraft.SolidCraft".into())] {
         for checked in [false, true] {
             let mut h = crate::scenario::Harness::new();
@@ -1153,7 +1153,7 @@ fn unavailable_preferences_show_disabled_update_controls_and_real_values() {
                     assert_eq!(controls[0].1.toggled(), Some(if checked { Toggled::True } else { Toggled::False }));
                 }
             }
-            let reason = solidcraft_ui_text::tr_by_id("update.check_unavailable");
+            let reason = mstudio_ui_text::tr_by_id("update.check_unavailable");
             assert_eq!(tree.nodes.iter().filter(|(_, node)| node.role() == Role::Label && node.value() == Some(reason)).count(), 1);
             let texts: Vec<_> = h
                 .shapes
@@ -1163,7 +1163,7 @@ fn unavailable_preferences_show_disabled_update_controls_and_real_values() {
             assert!(texts.contains(&reason), "{kind:?}: the unavailable reason is painted");
             assert!(h.widget("Up to date").is_none(), "unavailability is not a successful check");
             let note = match &kind {
-                InstallKind::Web => solidcraft_ui_text::tr_by_id("update.prefs_web").to_string(),
+                InstallKind::Web => mstudio_ui_text::tr_by_id("update.prefs_web").to_string(),
                 InstallKind::Flatpak(id) => tr!("update.prefs_flatpak", version = current_version(), command = &format!("flatpak update {id}")),
                 _ => tr!("update.prefs_dev", version = current_version()),
             };
@@ -1210,7 +1210,7 @@ fn general_updates_show_real_status_and_time_and_check_now_uses_the_existing_fee
             assert_eq!(controls[0].1.toggled(), Some(egui::accesskit::Toggled::False));
         }
     }
-    let checked = tr!("prefs.general.last_check", time = &solidcraft_engine::crash::utc(1_700_000_000));
+    let checked = tr!("prefs.general.last_check", time = &mstudio_engine::crash::utc(1_700_000_000));
     assert!(h.widget(&checked).is_some(), "the persisted check time is shown");
     let button = crate::scenario::rect_of("prefs:check_now").unwrap();
     h.step(&json!({"click":[button.center().x, button.center().y]})).unwrap();
@@ -1287,12 +1287,12 @@ fn the_record_matches_folders_bundles_and_windows_paths() {
     let nothing_else = |bytes: Vec<u8>| move |_: &Path| Some(bytes.clone());
     // An unpacked tarball: the record names the folder, and the launcher's own HOME is no help,
     // so the record is found beside the `apps` folder the app runs from.
-    let exe = Path::new("/home/me/.local/share/artcraft-launcher/apps/solidcraft/bin/solidcraft");
+    let exe = Path::new("/home/me/.local/share/artcraft-launcher/apps/mstudio/bin/solidcraft");
     let read = |p: &Path| {
         (p == Path::new("/home/me/.local/share/artcraft-launcher/installed.json"))
-            .then(|| record("/home/me/.local/share/artcraft-launcher/apps/solidcraft"))
+            .then(|| record("/home/me/.local/share/artcraft-launcher/apps/mstudio"))
     };
-    let home = |k: &str| (k == "HOME").then(|| "/home/me/.local/share/artcraft-launcher/apps/solidcraft/home".to_string());
+    let home = |k: &str| (k == "HOME").then(|| "/home/me/.local/share/artcraft-launcher/apps/mstudio/home".to_string());
     assert_eq!(managed_by("linux", &home, Some(exe), &InstallKind::LinuxTarball, &read).as_deref(), Some("ArtCraft Launcher"));
     // macOS: the bundle.
     let bundle = PathBuf::from("/Applications/SolidCraft.app");

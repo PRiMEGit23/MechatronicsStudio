@@ -56,7 +56,7 @@ fn only_test_code_can_stop_a_plugin_time_limit_clock() {
 
 use super::*;
 use serde_json::Value;
-use solidcraft_derive::json;
+use mstudio_derive::json;
 
 #[test]
 fn edit_form_prefill_validates_fields_and_programmatic_open_is_refused() {
@@ -223,7 +223,7 @@ fn edit_form_accepts_approximate_pick_coordinates_without_substituting_indices()
 
 #[test]
 fn deferred_forms_are_scoped_to_interactive_plugin_entries_and_rollback() {
-    let mut host = SolidCraftHost {
+    let mut host = MStudioHost {
         user_data: None,
         session: Session::default(),
         input_folders: Vec::new(),
@@ -463,7 +463,7 @@ fn panel_manifest() -> Value {
 
 #[test]
 fn layout_file_matches_inline_for_install_and_package_reads() {
-    let root = solidcraft_io::vfs::temp_dir().join(format!("sc-layout-file-equivalence-{}", std::process::id()));
+    let root = mstudio_io::vfs::temp_dir().join(format!("sc-layout-file-equivalence-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     let dir = root.join("sample");
     std::fs::create_dir_all(dir.join("layouts")).unwrap();
@@ -477,7 +477,7 @@ fn layout_file_matches_inline_for_install_and_package_reads() {
     std::fs::write(dir.join("layouts/operations.json"), &layout).unwrap();
     let expected = parse_manifest(&serde_json::to_vec(&inline).unwrap(), "sample").unwrap();
     let package = read_package(&dir.to_string_lossy()).unwrap();
-    let zip = solidcraft_io::safe_zip::write(&[
+    let zip = mstudio_io::safe_zip::write(&[
         ("plugin.json", text.as_slice()),
         ("plugin.wasm", b"\0asm"),
         ("layouts/operations.json", layout.as_slice()),
@@ -499,7 +499,7 @@ fn layout_file_matches_inline_for_install_and_package_reads() {
 
 #[test]
 fn layout_file_refuses_missing_unreadable_invalid_oversized_and_escaping_paths() {
-    let root = solidcraft_io::vfs::temp_dir().join(format!("sc-layout-file-refusals-{}", std::process::id()));
+    let root = mstudio_io::vfs::temp_dir().join(format!("sc-layout-file-refusals-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     let dir = root.join("sample");
     std::fs::create_dir_all(dir.join("layouts")).unwrap();
@@ -508,7 +508,7 @@ fn layout_file_refuses_missing_unreadable_invalid_oversized_and_escaping_paths()
     let text = serde_json::to_vec(&m).unwrap();
     let read = || parse_package_manifest(&text, "sample", &dir);
     assert!(read().unwrap_err().to_string().contains("layouts/operations.json"));
-    let missing = solidcraft_io::safe_zip::write(&[("plugin.json", text.as_slice()), ("plugin.wasm", b"\0asm")]).unwrap();
+    let missing = mstudio_io::safe_zip::write(&[("plugin.json", text.as_slice()), ("plugin.wasm", b"\0asm")]).unwrap();
     assert!(install::unpack(&missing).unwrap_err().to_string().contains("layouts/operations.json"));
     // A directory is unreadable as a layout, including when tests run as root.
     std::fs::create_dir(dir.join("layouts/operations.json")).unwrap();
@@ -523,7 +523,7 @@ fn layout_file_refuses_missing_unreadable_invalid_oversized_and_escaping_paths()
     ] {
         std::fs::write(dir.join("layouts/operations.json"), bytes).unwrap();
         assert!(read().unwrap_err().to_string().contains("layouts/operations.json"));
-        let zip = solidcraft_io::safe_zip::write(&[
+        let zip = mstudio_io::safe_zip::write(&[
             ("plugin.json", text.as_slice()),
             ("plugin.wasm", b"\0asm"),
             ("layouts/operations.json", std::fs::read(dir.join("layouts/operations.json")).unwrap().as_slice()),
@@ -536,7 +536,7 @@ fn layout_file_refuses_missing_unreadable_invalid_oversized_and_escaping_paths()
         let text = serde_json::to_vec(&m).unwrap();
         let error = parse_package_manifest(&text, "sample", &dir).unwrap_err().to_string();
         assert!(error.contains(path), "{error}");
-        let zip = solidcraft_io::safe_zip::write(&[("plugin.json", text.as_slice()), ("plugin.wasm", b"\0asm")]).unwrap();
+        let zip = mstudio_io::safe_zip::write(&[("plugin.json", text.as_slice()), ("plugin.wasm", b"\0asm")]).unwrap();
         assert!(install::unpack(&zip).unwrap_err().to_string().contains(path));
     }
     std::fs::remove_dir_all(root).unwrap();
@@ -545,7 +545,7 @@ fn layout_file_refuses_missing_unreadable_invalid_oversized_and_escaping_paths()
 #[cfg(unix)]
 #[test]
 fn layout_file_refuses_file_and_directory_links() {
-    let root = solidcraft_io::vfs::temp_dir().join(format!("sc-layout-file-links-{}", std::process::id()));
+    let root = mstudio_io::vfs::temp_dir().join(format!("sc-layout-file-links-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     let dir = root.join("sample");
     std::fs::create_dir_all(&dir).unwrap();
@@ -587,10 +587,10 @@ fn layout_file_budgets_are_separate_from_manifest_and_count_distinct_files() {
     assert!(parse(&m).is_ok(), "four 256 KiB files fit the separate 1 MiB budget");
     let package_files = |m: &Value, count: usize| {
         let mut files = vec![
-            solidcraft_io::safe_zip::File { path: "plugin.json".into(), bytes: serde_json::to_vec(m).unwrap() },
-            solidcraft_io::safe_zip::File { path: "plugin.wasm".into(), bytes: b"\0asm".to_vec() },
+            mstudio_io::safe_zip::File { path: "plugin.json".into(), bytes: serde_json::to_vec(m).unwrap() },
+            mstudio_io::safe_zip::File { path: "plugin.wasm".into(), bytes: b"\0asm".to_vec() },
         ];
-        files.extend((0..count).map(|i| solidcraft_io::safe_zip::File { path: format!("layouts/{i}.json"), bytes: bytes.clone() }));
+        files.extend((0..count).map(|i| mstudio_io::safe_zip::File { path: format!("layouts/{i}.json"), bytes: bytes.clone() }));
         files
     };
     assert!(install::from_files(package_files(&m, 4), String::new()).is_ok());
@@ -609,8 +609,8 @@ fn layout_file_budgets_are_separate_from_manifest_and_count_distinct_files() {
     assert!(craft_plugin::parse_manifest_with_layouts(&oversized, "sample", "SolidCraft", env!("CARGO_PKG_VERSION"), |_| Ok(Vec::new())).is_err());
 }
 
-fn design_host(session: Session) -> SolidCraftHost {
-    SolidCraftHost {
+fn design_host(session: Session) -> MStudioHost {
+    MStudioHost {
         user_data: None,
         session,
         input_folders: Vec::new(),
@@ -693,7 +693,7 @@ fn a_feature_that_failed_before_the_run_refuses_it_only_when_the_run_changes_it(
     assert!(matches!(&refused, Err(HostError::CommandFailed { reason, .. }) if reason.contains("`Walls`")), "{refused:?}");
 }
 
-fn panel_host() -> SolidCraftHost {
+fn panel_host() -> MStudioHost {
     let package = Package {
         requested_limits: None,
         manifest: parse_manifest(panel_manifest().to_string().as_bytes(), "sample").unwrap(),
@@ -703,7 +703,7 @@ fn panel_host() -> SolidCraftHost {
     let mut session = Session::default();
     panels::register_package(&mut session, &package).unwrap();
     session.plugin_state.ui_caller = Some("sample".into());
-    SolidCraftHost {
+    MStudioHost {
         user_data: None,
         session,
         input_folders: Vec::new(),
@@ -808,12 +808,12 @@ fn panel_outer_cancellation_restores_published_data_and_visibility() {
     let command = crate::cmd::CommandSpec::new("plugin.run", "Run Plugin", |session, _| {
         panels::set_data(Some(&mut *session), "jobs", &[ui::Datum { path: "/after".into(), value: ui::UiValue::Flag(true) }])?;
         panels::show_panel(Some(&mut *session), "jobs", false)?;
-        solidcraft_doc::progress::current().unwrap().cancel();
+        mstudio_doc::progress::current().unwrap().cancel();
         Ok(json!({}))
     })
     .icon("play");
-    let progress = std::sync::Arc::new(solidcraft_doc::progress::Progress::default());
-    let result = solidcraft_doc::progress::watch(progress, || session.execute_spec(&command, &json!({})));
+    let progress = std::sync::Arc::new(mstudio_doc::progress::Progress::default());
+    let result = mstudio_doc::progress::watch(progress, || session.execute_spec(&command, &json!({})));
     assert!(matches!(result, Err(EngineError::Cancelled(_))), "{result:?}");
     assert_eq!(session.plugin_state.panels, before, "the outer cancellation discards data and visibility published by the runtime");
     session.merge_plugin_panel_data();
@@ -854,7 +854,7 @@ fn panel_named_calls_keep_the_explicit_event_envelope_separate_from_entry_params
 }
 
 #[test]
-fn capability_refusals_are_plain_and_name_solidcraft() {
+fn capability_refusals_are_plain_and_name_mstudio() {
     let refusal = |capabilities: Value| {
         let mut m = manifest();
         m["capabilities"] = capabilities;
@@ -869,7 +869,7 @@ fn capability_refusals_are_plain_and_name_solidcraft() {
 }
 #[test]
 fn an_importer_checks_its_own_design_apart_from_the_open_one() {
-    let mut host = SolidCraftHost {
+    let mut host = MStudioHost {
         input_folders: Vec::new(),
         session: Session::default(),
         transaction: None,
@@ -885,9 +885,9 @@ fn an_importer_checks_its_own_design_apart_from_the_open_one() {
         usage: None,
         user_data: None,
     };
-    let mut made = Session::new(solidcraft_doc::Document::new("Bracket"));
+    let mut made = Session::new(mstudio_doc::Document::new("Bracket"));
     made.execute("solid.box", &json!({"length":10,"width":20,"height":5})).unwrap();
-    host.evaluate_open(&solidcraft_io::write_design(&made.doc).unwrap()).unwrap();
+    host.evaluate_open(&mstudio_io::write_design(&made.doc).unwrap()).unwrap();
     let measured = host.evaluate_run("inspect.measure", &json!({})).unwrap();
     assert_eq!(measured["bodies"].as_array().map(Vec::len), Some(1), "{measured}");
     assert!(host.evaluate_run("document.inspect", &json!({})).unwrap()["timeline"].is_array());
@@ -905,7 +905,7 @@ fn an_importer_checks_its_own_design_apart_from_the_open_one() {
 
 #[test]
 fn every_built_command_is_reachable_and_sensitive_ones_need_their_group() {
-    let host = SolidCraftHost {
+    let host = MStudioHost {
         input_folders: Vec::new(),
         session: Session::default(),
         transaction: None,
@@ -960,7 +960,7 @@ fn every_built_command_is_reachable_and_sensitive_ones_need_their_group() {
 
 #[test]
 fn plugin_log_messages_accumulate_with_levels_and_appear_in_run_result() {
-    let mut host = SolidCraftHost {
+    let mut host = MStudioHost {
         session: Session::default(),
         transaction: None,
         sketch_exits: Vec::new(),
@@ -995,7 +995,7 @@ fn plugin_log_messages_accumulate_with_levels_and_appear_in_run_result() {
 /// Both the user's grant and the package's manifest must allow the intended operation.
 #[test]
 fn file_scopes_require_separate_read_and_write_approvals() {
-    let folder = solidcraft_io::vfs::temp_dir().join("sc-readonly-grant-18793");
+    let folder = mstudio_io::vfs::temp_dir().join("sc-readonly-grant-18793");
     let approved = vec![FileGrant { name: "data".into(), folder: folder.clone(), read: true, write: false }];
     let manifest = vec![craft_plugin::FilePermission { name: "data".into(), read: true, write: false }];
     assert_eq!(approved_file_folders(&approved, &manifest, false), vec![folder.clone()]);
@@ -1037,7 +1037,7 @@ fn file_scopes_require_separate_read_and_write_approvals() {
 /// read-only command succeeds, write commands must not gain access to the same folder.
 #[test]
 fn read_only_folder_allows_step_insert_but_refuses_file_writes() {
-    let root = solidcraft_io::vfs::temp_dir().join(format!("sc-plugin-read-scope-{}", std::process::id()));
+    let root = mstudio_io::vfs::temp_dir().join(format!("sc-plugin-read-scope-{}", std::process::id()));
     let read = root.join("read");
     std::fs::create_dir_all(&read).unwrap();
     let source_path = read.join("source.step");
@@ -1046,7 +1046,7 @@ fn read_only_folder_allows_step_insert_but_refuses_file_writes() {
     source.execute("file.export_step", &json!({"path":source_path})).unwrap();
     assert!(source_path.is_file());
 
-    let mut host = SolidCraftHost {
+    let mut host = MStudioHost {
         input_folders: Vec::new(),
         session: Session::default(),
         transaction: None,
@@ -1081,11 +1081,11 @@ fn read_only_folder_allows_step_insert_but_refuses_file_writes() {
 /// A read-only grant serves only input readers; a name the command may not use is refused first.
 #[test]
 fn file_commands_name_files_in_granted_folders_by_the_grants_name() {
-    let root = solidcraft_io::vfs::temp_dir().join(format!("sc-plugin-grant-paths-{}", std::process::id()));
+    let root = mstudio_io::vfs::temp_dir().join(format!("sc-plugin-grant-paths-{}", std::process::id()));
     let (outbox, input) = (root.join("outbox"), root.join("input"));
     std::fs::create_dir_all(&outbox).unwrap();
     std::fs::create_dir_all(&input).unwrap();
-    let mut host = SolidCraftHost {
+    let mut host = MStudioHost {
         session: Session::default(),
         transaction: None,
         sketch_exits: Vec::new(),
@@ -1138,7 +1138,7 @@ fn file_commands_name_files_in_granted_folders_by_the_grants_name() {
 /// read-only grant. A design outside them is refused, and so is a plugin without `file`.
 #[test]
 fn link_commands_read_designs_in_granted_folders_by_the_grants_name() {
-    let root = solidcraft_io::vfs::temp_dir().join(format!("sc-plugin-link-grants-{}", std::process::id()));
+    let root = mstudio_io::vfs::temp_dir().join(format!("sc-plugin-link-grants-{}", std::process::id()));
     let lib = root.join("lib");
     std::fs::create_dir_all(&lib).unwrap();
     let save_box = |path: &Path, height: u32| {
@@ -1150,7 +1150,7 @@ fn link_commands_read_designs_in_granted_folders_by_the_grants_name() {
     save_box(&lib.join("other.sc"), 15);
     save_box(&lib.join("plate.sc"), 5);
     save_box(&root.join("outside.sc"), 30);
-    let mut host = SolidCraftHost {
+    let mut host = MStudioHost {
         session: Session::default(),
         transaction: None,
         sketch_exits: Vec::new(),
@@ -1200,10 +1200,10 @@ fn link_commands_read_designs_in_granted_folders_by_the_grants_name() {
 
 #[test]
 fn a_sensitive_command_is_refused_unless_granted_and_a_granted_file_command_sees_only_its_folders() {
-    let root = solidcraft_io::vfs::temp_dir().join(format!("solidcraft-plugin-groups-{}", std::process::id()));
+    let root = mstudio_io::vfs::temp_dir().join(format!("solidcraft-plugin-groups-{}", std::process::id()));
     let granted = root.join("granted");
     std::fs::create_dir_all(&granted).unwrap();
-    let mut host = SolidCraftHost {
+    let mut host = MStudioHost {
         input_folders: Vec::new(),
         session: Session::default(),
         transaction: None,
@@ -1221,7 +1221,7 @@ fn a_sensitive_command_is_refused_unless_granted_and_a_granted_file_command_sees
     };
     host.begin_transaction().unwrap();
     s_box(&mut host);
-    let save = |host: &mut SolidCraftHost, path: &std::path::Path| host.run_command("file.save_as", &json!({"path": path.to_string_lossy()}));
+    let save = |host: &mut MStudioHost, path: &std::path::Path| host.run_command("file.save_as", &json!({"path": path.to_string_lossy()}));
     let refused = save(&mut host, &granted.join("a.sc")).unwrap_err();
     assert!(matches!(&refused, HostError::PermissionDenied { permission } if permission.contains("`file` permission")), "{refused}");
     for id in ["doc.open", "plugin.list"] {
@@ -1240,7 +1240,7 @@ fn a_sensitive_command_is_refused_unless_granted_and_a_granted_file_command_sees
 fn nested_plugin_edits_save_their_current_token_without_retagging_at_acceptance() {
     let folder = crate::tests::Folder::new("nested-plugin-save-token");
     let path = folder.path("edited.sc");
-    let mut host = SolidCraftHost {
+    let mut host = MStudioHost {
         forms: Vec::new(),
         form_source: None,
         input_folders: Vec::new(),
@@ -1270,7 +1270,7 @@ fn nested_plugin_edits_save_their_current_token_without_retagging_at_acceptance(
     let edited = host.transaction.as_ref().unwrap().design_token();
     assert_ne!(edited, added, "each nested mutation receives a distinct token");
     host.run_command("file.save_as", &json!({"path": path})).unwrap();
-    let saved = solidcraft_io::read_design(&std::fs::read(&path).unwrap()).unwrap();
+    let saved = mstudio_io::read_design(&std::fs::read(&path).unwrap()).unwrap();
     assert_eq!(saved.to_json(), host.transaction.as_ref().unwrap().doc.to_json());
     assert_eq!(host.transaction.as_ref().unwrap().design_token(), edited);
     host.commit_transaction().unwrap();
@@ -1285,7 +1285,7 @@ fn nested_plugin_edits_save_their_current_token_without_retagging_at_acceptance(
 /// past a command group, nor a manifest list a command under another spelling.
 #[test]
 fn a_command_in_another_spelling_is_never_granted() {
-    let mut host = SolidCraftHost {
+    let mut host = MStudioHost {
         input_folders: Vec::new(),
         session: Session::default(),
         transaction: None,
@@ -1332,7 +1332,7 @@ fn a_command_in_another_spelling_is_never_granted() {
     let catalog = host.command_catalog();
     assert!(catalog.iter().all(|c| crate::find_command(&c.name).is_some_and(|spec| spec.id == c.name)), "the catalog lists registered ids");
 }
-fn s_box(host: &mut SolidCraftHost) {
+fn s_box(host: &mut MStudioHost) {
     host.run_command("solid.box", &json!({"length":10,"width":10,"height":10})).unwrap();
 }
 #[test]
@@ -1406,7 +1406,7 @@ mod native {
     impl Fixture {
         fn new(code: &str) -> Self {
             let root =
-                solidcraft_io::vfs::temp_dir().join(format!("solidcraft-plugin-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+                mstudio_io::vfs::temp_dir().join(format!("solidcraft-plugin-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
             let dir = root.join("sample");
             std::fs::create_dir_all(&dir).unwrap();
             std::fs::write(dir.join("plugin.json"), serde_json::to_vec(&manifest()).unwrap()).unwrap();
@@ -1421,7 +1421,7 @@ mod native {
             s.execute("plugin.run", &json!({"path":self.path(),"approval":approval,"entry":"make","params":{}}))
         }
         fn install(&self, s: &mut Session, approve: Value) -> String {
-            let bytes = solidcraft_io::safe_zip::write(&[
+            let bytes = mstudio_io::safe_zip::write(&[
                 ("plugin.json", &std::fs::read(self.0.join("sample/plugin.json")).unwrap()),
                 ("plugin.wasm", &std::fs::read(self.0.join("sample/plugin.wasm")).unwrap()),
             ])
@@ -1576,7 +1576,7 @@ mod native {
     /// A 0.41 plugin runs as before, alone and with a background shader added.
     #[test]
     fn a_commands_plugin_from_041_installs_and_runs_unchanged_beside_shaders() {
-        let root = solidcraft_io::vfs::temp_dir().join(format!("solidcraft-plugin-041-{}", std::process::id()));
+        let root = mstudio_io::vfs::temp_dir().join(format!("solidcraft-plugin-041-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let mut s = Session::default();
         s.plugin_state.plugins_dir = Some(root.join("plugins"));
@@ -1590,7 +1590,7 @@ mod native {
         with_shader["shaders"] = json!([{"id": "plain", "name": "Plain", "kind": "background", "source": "plain.wgsl"}]);
         for (id, plugin) in [("sample", manifest()), ("shaded", with_shader)] {
             let text = serde_json::to_vec(&plugin).unwrap();
-            let zip = solidcraft_io::safe_zip::write(&[("plugin.json", &text[..]), ("plugin.wasm", &wasm[..]), ("plain.wgsl", &shader[..])]).unwrap();
+            let zip = mstudio_io::safe_zip::write(&[("plugin.json", &text[..]), ("plugin.wasm", &wasm[..]), ("plain.wgsl", &shader[..])]).unwrap();
             let path = root.join(format!("{id}.zip"));
             std::fs::write(&path, zip).unwrap();
             let installed = s.execute("plugin.install", &json!({"path": path.to_string_lossy()})).unwrap();
@@ -1608,7 +1608,7 @@ mod native {
     /// theme file is missing, or is not a theme file, does not.
     #[test]
     fn a_theme_only_plugin_installs_and_a_bad_theme_file_does_not() {
-        let root = solidcraft_io::vfs::temp_dir().join(format!("solidcraft-plugin-themes-{}", std::process::id()));
+        let root = mstudio_io::vfs::temp_dir().join(format!("solidcraft-plugin-themes-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(&root).unwrap();
         let mut s = Session::default();
@@ -1620,12 +1620,12 @@ mod native {
         let packages =
             [("missing.zip", vec![("plugin.json", &text[..])]), ("bad.zip", vec![("plugin.json", &text[..]), ("night.json", not_a_theme)])];
         for (name, files) in packages {
-            let zip = solidcraft_io::safe_zip::write(&files).unwrap();
+            let zip = mstudio_io::safe_zip::write(&files).unwrap();
             let path = root.join(name);
             std::fs::write(&path, zip).unwrap();
             assert!(s.execute("plugin.install", &json!({"path": path.to_string_lossy()})).is_err(), "{name} is refused");
         }
-        let zip = solidcraft_io::safe_zip::write(&[("plugin.json", &text[..]), ("night.json", theme)]).unwrap();
+        let zip = mstudio_io::safe_zip::write(&[("plugin.json", &text[..]), ("night.json", theme)]).unwrap();
         let path = root.join("good.zip");
         std::fs::write(&path, zip).unwrap();
         let dry = s.execute("plugin.install", &json!({"path": path.to_string_lossy(), "dry_run": true})).unwrap();
@@ -1639,14 +1639,14 @@ mod native {
     /// theme list, not about the component.
     #[test]
     fn check_reports_a_missing_theme_file_under_themes() {
-        let root = solidcraft_io::vfs::temp_dir().join(format!("solidcraft-plugin-theme-check-{}", std::process::id()));
+        let root = mstudio_io::vfs::temp_dir().join(format!("solidcraft-plugin-theme-check-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(&root).unwrap();
         let mut s = Session::default();
         let plugin = json!({"id":"tints","name":"Tints","version":"1","capabilities":["themes@0.1"],"themes":[{"id":"night","source":"night.json"}]});
         let text = serde_json::to_vec(&plugin).unwrap();
         let path = root.join("tints.zip");
-        std::fs::write(&path, solidcraft_io::safe_zip::write(&[("plugin.json", &text[..])]).unwrap()).unwrap();
+        std::fs::write(&path, mstudio_io::safe_zip::write(&[("plugin.json", &text[..])]).unwrap()).unwrap();
         let reply = s.execute("plugin.check", &json!({"path": path.to_string_lossy()})).unwrap();
         assert_eq!(reply["ok"], false, "{reply}");
         let problem = &reply["problems"][0];
@@ -1927,7 +1927,7 @@ mod native {
         let inspection = s.execute("plugin.inspect", &json!({"path":f.path()})).unwrap();
         assert_eq!(inspection["within_host_limits"], false);
         assert_eq!(inspection["host_limits"]["max_memory_mib"], 128);
-        let refusal = "Sample: it asks for 200000000000 fuel, and plugins may use 100000000000. Install the plugin again and allow its fuel request, or raise Max plugin fuel in Preferences › Plugins (in solidcraft-cli, max_fuel in the --plugin-limits file).";
+        let refusal = "Sample: it asks for 200000000000 fuel, and plugins may use 100000000000. Install the plugin again and allow its fuel request, or raise Max plugin fuel in Preferences › Plugins (in mstudio-cli, max_fuel in the --plugin-limits file).";
         assert_eq!(inspection["limits_error"], refusal);
         let before = s.doc.to_json();
         let error = f.run(&mut s).unwrap_err();
@@ -2058,7 +2058,7 @@ mod native {
         let put_component = |code: &str| {
             std::fs::write(f.0.join("sample/plugin.wasm"), wat::parse_str(fixture.replace("__CODE__", code)).unwrap()).unwrap();
         };
-        let mut first = Session::new(solidcraft_doc::Document::new("First design"));
+        let mut first = Session::new(mstudio_doc::Document::new("First design"));
         first.plugin_state.user.user_settings_dir = Some(settings.clone());
         let before = first.doc.clone();
         put_component(write);
@@ -2066,7 +2066,7 @@ mod native {
         assert!(std::sync::Arc::ptr_eq(&before, &first.doc) && first.undo.is_empty());
         assert!(first.doc.plugin_data.is_empty());
         drop(first);
-        let mut second = Session::new(solidcraft_doc::Document::new("Another design"));
+        let mut second = Session::new(mstudio_doc::Document::new("Another design"));
         second.plugin_state.user.user_settings_dir = Some(settings.clone());
         put_component("i32.const 512 i32.const 5 i32.const 128 call $get i32.const 132 i32.load i32.const 1 i32.ne if unreachable end");
         f.run(&mut second).unwrap();
@@ -2111,7 +2111,7 @@ mod native {
         assert_eq!(s.doc.to_json(), saved);
         assert_eq!(s.undo.len(), undo + 1);
         drop(f);
-        let mut reopened = Session::new(solidcraft_doc::Document::from_json(&saved).unwrap());
+        let mut reopened = Session::new(mstudio_doc::Document::from_json(&saved).unwrap());
         assert_eq!(reopened.execute("inspect.measure", &json!({})).unwrap()["total"]["volume_mm3"], 72.);
     }
     /// A finished run says what it used of its budgets, so an author sees the headroom before a
@@ -2163,7 +2163,7 @@ mod native {
                 assert_eq!(std::fs::read(&secret).unwrap(), b"private contents");
                 assert_eq!(s.doc.to_json(), before);
                 assert_eq!((s.undo.len(), s.redo.len()), history);
-                assert_eq!(solidcraft_io::vfs::current_scope(), None);
+                assert_eq!(mstudio_io::vfs::current_scope(), None);
             }
         }
     }
@@ -2484,7 +2484,7 @@ mod native {
             assert_eq!(s.doc.to_json(), before, "{code}");
             assert_eq!((s.undo.len(), s.redo.len()), history, "{code}");
             assert_eq!(s.active_sketch, None);
-            assert_eq!(solidcraft_io::vfs::current_scope(), None);
+            assert_eq!(mstudio_io::vfs::current_scope(), None);
         }
     }
     #[test]
@@ -2530,7 +2530,7 @@ mod native {
         s.disabled_plugins.insert("sample".into());
         assert!(f.run(&mut s).unwrap_err().to_string().contains("disabled"));
         assert!(s.doc.features.is_empty());
-        solidcraft_io::vfs::scoped(Some(Default::default()), || {
+        mstudio_io::vfs::scoped(Some(Default::default()), || {
             assert!(s.execute("plugin.inspect", &json!({"path":f.path()})).is_err());
         });
     }
@@ -3062,8 +3062,8 @@ mod native {
         assert!(s.plugin_state.listener_data.is_empty(), "a links-only listener is not invoked when every unread source is outside its folders");
         // The session's own scope narrows the grant too: with the granted folder outside it, the
         // unread link inside that folder stays hidden.
-        let session_scope = solidcraft_io::vfs::PathScope::new(vec![outside.clone()]);
-        solidcraft_io::vfs::scoped(Some(session_scope), || design_notifications(&mut s, Some(token.clone()), false, &links));
+        let session_scope = mstudio_io::vfs::PathScope::new(vec![outside.clone()]);
+        mstudio_io::vfs::scoped(Some(session_scope), || design_notifications(&mut s, Some(token.clone()), false, &links));
         assert!(s.plugin_state.listener_data.is_empty(), "a granted folder outside the session's scope reveals nothing unread");
         #[cfg(unix)]
         {
@@ -3335,7 +3335,7 @@ mod native {
     fn design_listeners_refuse_point_cloud_work_before_it_starts() {
         let mut session = Session::default();
         session.plugin_state.listener_design = Some(Some(session.design_token()));
-        let mut host = SolidCraftHost {
+        let mut host = MStudioHost {
             forms: Vec::new(),
             form_source: None,
             input_folders: Vec::new(),
@@ -3501,16 +3501,16 @@ mod native {
                         input_folder: false,
                     },
                 );
-                let scope = solidcraft_io::vfs::PathScope::default().with_design_folder(&f.0);
+                let scope = mstudio_io::vfs::PathScope::default().with_design_folder(&f.0);
                 assert!(scope.check(&f.path()).is_ok());
                 for scope in [None, Some(scope)] {
-                    solidcraft_io::vfs::scoped(scope, || {
+                    mstudio_io::vfs::scoped(scope, || {
                         let error = f.run(&mut s).unwrap_err();
                         assert!(matches!(error.host_error(), Some(HostError::PermissionDenied { .. })), "{write} {name}: {error}");
                     });
                     assert_eq!(std::fs::read(&target).unwrap(), b"private contents");
                 }
-                let host = SolidCraftHost {
+                let host = MStudioHost {
                     input_folders: Vec::new(),
                     session: s,
                     transaction: None,
@@ -3526,7 +3526,7 @@ mod native {
                     usage: None,
                     user_data: None,
                 };
-                solidcraft_io::vfs::scoped(Some(solidcraft_io::vfs::PathScope::new([f.0.clone()])), || {
+                mstudio_io::vfs::scoped(Some(mstudio_io::vfs::PathScope::new([f.0.clone()])), || {
                     assert!(host.authorize_file_path(&target, write).is_ok(), "explicit scope grants hidden access");
                 });
             }
@@ -3621,7 +3621,7 @@ mod native {
         let error = f.run(&mut s).unwrap_err();
         assert!(matches!(error.host_error(), Some(HostError::PermissionDenied { permission }) if permission.contains("app")), "{error}");
         let bytes =
-            solidcraft_io::safe_zip::write(&[("plugin.json", &serde_json::to_vec(&m).unwrap()), ("plugin.wasm", &wat::parse_str(&source).unwrap())])
+            mstudio_io::safe_zip::write(&[("plugin.json", &serde_json::to_vec(&m).unwrap()), ("plugin.wasm", &wat::parse_str(&source).unwrap())])
                 .unwrap();
         let zip = f.0.join("package.zip");
         std::fs::write(&zip, bytes).unwrap();
@@ -3725,7 +3725,7 @@ mod native {
         let zip = |manifest: &Value, component: &[u8]| {
             let path = f.0.join("package.zip");
             let manifest = serde_json::to_vec(manifest).unwrap();
-            std::fs::write(&path, solidcraft_io::safe_zip::write(&[("plugin.json", &manifest), ("plugin.wasm", component)]).unwrap()).unwrap();
+            std::fs::write(&path, mstudio_io::safe_zip::write(&[("plugin.json", &manifest), ("plugin.wasm", component)]).unwrap()).unwrap();
             path.to_string_lossy().into_owned()
         };
         let zipped = check(&mut s, &zip(&manifest(), &component));
@@ -3904,7 +3904,7 @@ mod native {
                 let mut zipped = vec![("plugin.json", manifest.as_slice()), ("plugin.wasm", component.as_slice())];
                 zipped.extend(files.iter().copied());
                 let path = f.0.join("package.zip");
-                std::fs::write(&path, solidcraft_io::safe_zip::write(&zipped).unwrap()).unwrap();
+                std::fs::write(&path, mstudio_io::safe_zip::write(&zipped).unwrap()).unwrap();
                 let zip = s.execute("plugin.check", &json!({"path":path})).unwrap();
                 assert_eq!(zip["problems"], folder["problems"], "a folder and its zip use the same image checks");
                 actual.push(folder["problems"].clone());
@@ -3938,7 +3938,7 @@ mod native {
         let mut m = manifest();
         m["runtime"]["permissions"] = json!({"files":[{"name":"project","read":true,"write":false}]});
         let bytes =
-            solidcraft_io::safe_zip::write(&[("plugin.json", &serde_json::to_vec(&m).unwrap()), ("plugin.wasm", &file_component(false))]).unwrap();
+            mstudio_io::safe_zip::write(&[("plugin.json", &serde_json::to_vec(&m).unwrap()), ("plugin.wasm", &file_component(false))]).unwrap();
         let zip = f.0.join("package.zip");
         std::fs::write(&zip, bytes).unwrap();
         let mut s = Session::default();
@@ -4168,7 +4168,7 @@ mod native {
         s.execute("edit.undo", &json!({})).unwrap();
         assert!(s.doc.plugin_data.is_empty(), "one undo takes the data out again");
         s.execute("edit.redo", &json!({})).unwrap();
-        let saved = solidcraft_io::write_design_container(&s.doc).unwrap();
+        let saved = mstudio_io::write_design_container(&s.doc).unwrap();
         // A plain JSON design can't carry the data: saving one is refused, and nothing is written.
         let json = f.0.join("with-data.json");
         let refused = s.execute("file.save", &json!({"path": json.to_string_lossy(), "format": "json"})).unwrap_err().to_string();
@@ -4176,7 +4176,7 @@ mod native {
         assert!(!json.exists());
 
         // Opened where the plugin is not installed, the data is kept and says whose it is.
-        let mut elsewhere = Session::new(solidcraft_io::read_design(&saved).unwrap());
+        let mut elsewhere = Session::new(mstudio_io::read_design(&saved).unwrap());
         elsewhere.plugin_state.plugins_dir = Some(f.0.join("installed"));
         let listed = elsewhere.execute("storage.list", &json!({})).unwrap();
         assert_eq!(listed["plugins"][0]["status"], "missing");
@@ -4233,13 +4233,13 @@ mod native {
         let before = s.doc.to_json();
         // Cancelled from the operations panel (its watch), it stops and nothing of it lands. The
         // job's own deadline is tested in the runtime crate.
-        let progress = std::sync::Arc::new(solidcraft_doc::progress::Progress::default());
+        let progress = std::sync::Arc::new(mstudio_doc::progress::Progress::default());
         let stop = progress.clone();
         let canceller = std::thread::spawn(move || {
             std::thread::sleep(std::time::Duration::from_millis(300));
             stop.cancel();
         });
-        let failure = solidcraft_doc::progress::watch(progress, || f.run(&mut s)).unwrap_err().to_string();
+        let failure = mstudio_doc::progress::watch(progress, || f.run(&mut s)).unwrap_err().to_string();
         canceller.join().unwrap();
         assert!(failure.contains("cancelled"), "{failure}");
         assert_eq!((s.doc.to_json(), s.undo.len()), (before, 0));
@@ -4267,7 +4267,7 @@ mod native {
         let mut s = Session::default();
         s.plugin_state.plugins_dir = installed.plugin_state.plugins_dir.clone();
         assert!(s.plugin_state.packages.is_empty());
-        solidcraft_io::vfs::scoped(Some(Default::default()), || {
+        mstudio_io::vfs::scoped(Some(Default::default()), || {
             let listed = s.execute("plugin.list", &json!({})).unwrap();
             assert_eq!(listed["plugins"].as_array().unwrap().len(), 1, "{listed}");
             assert_eq!(listed["plugins"][0]["commands"], json!(["sample.make"]));
@@ -4399,11 +4399,11 @@ fn evaluated_mesh_transfer_is_bounded_and_does_not_edit_the_design() {
 
 #[test]
 fn evaluated_mesh_transfer_refuses_an_oversized_input_without_truncation() {
-    let mut doc = solidcraft_doc::Document::default();
+    let mut doc = mstudio_doc::Document::default();
     doc.add_feature(
-        solidcraft_doc::FeatureKind::MeshImport {
+        mstudio_doc::FeatureKind::MeshImport {
             file: "budget.stl".into(),
-            meshes: vec![solidcraft_doc::MeshData {
+            meshes: vec![mstudio_doc::MeshData {
                 name: "Many".into(),
                 positions: (0..8193).flat_map(|i| [i as f64, (i % 2) as f64, 0.]).collect(),
                 triangles: (0..2731).flat_map(|i| [3 * i, 3 * i + 1, 3 * i + 2]).collect(),
@@ -4435,11 +4435,11 @@ fn strip_of_unshared_triangles(triangles: u32, period: u32) -> Session {
         })
         .flatten()
         .collect();
-    let mut doc = solidcraft_doc::Document::default();
+    let mut doc = mstudio_doc::Document::default();
     doc.add_feature(
-        solidcraft_doc::FeatureKind::MeshImport {
+        mstudio_doc::FeatureKind::MeshImport {
             file: "strip.stl".into(),
-            meshes: vec![solidcraft_doc::MeshData {
+            meshes: vec![mstudio_doc::MeshData {
                 name: "Strip".into(),
                 positions: positions.into(),
                 triangles: (0..3 * triangles).collect(),
@@ -4552,7 +4552,7 @@ fn host_resource_policy_is_exact_user_state_and_never_design_data() {
 
 #[test]
 fn command_effects_are_explicit_and_independent_of_undo() {
-    let mut host = SolidCraftHost {
+    let mut host = MStudioHost {
         input_folders: Vec::new(),
         session: Session::default(),
         transaction: None,
@@ -4617,13 +4617,13 @@ fn command_effects_are_explicit_and_independent_of_undo() {
 
 #[test]
 fn granted_roots_allow_hidden_ancestors_but_exclude_hidden_descendants() {
-    let root = solidcraft_io::vfs::temp_dir().join(".settings/AppData/granted");
+    let root = mstudio_io::vfs::temp_dir().join(".settings/AppData/granted");
     let mut session = Session::default();
     session.plugin_state.file_grants = vec![
         FileGrant { name: "project".into(), folder: root.clone(), read: true, write: true },
         FileGrant { name: "hidden".into(), folder: root.join(".hidden"), read: true, write: false },
     ];
-    let host = SolidCraftHost {
+    let host = MStudioHost {
         input_folders: Vec::new(),
         session,
         transaction: None,
@@ -4639,7 +4639,7 @@ fn granted_roots_allow_hidden_ancestors_but_exclude_hidden_descendants() {
         usage: None,
         user_data: None,
     };
-    solidcraft_io::vfs::scoped(None, || {
+    mstudio_io::vfs::scoped(None, || {
         for write in [false, true] {
             assert!(host.authorize_file_path(&root.join("public.txt"), write).is_ok());
             assert!(host.authorize_file_path(&root.join(".env"), write).is_err());
@@ -4654,7 +4654,7 @@ fn granted_roots_allow_hidden_ancestors_but_exclude_hidden_descendants() {
 #[test]
 fn a_write_may_reach_a_missing_folder_exactly_when_its_nearest_existing_folder_is_in_scope() {
     // #20493: under `--allow-path`, `New/Deep/x.json` in an allowed folder needs folders that do not exist yet.
-    let root = solidcraft_io::vfs::temp_dir().join(format!("solidcraft-plugin-new-{}", std::process::id()));
+    let root = mstudio_io::vfs::temp_dir().join(format!("solidcraft-plugin-new-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     let outside = root.with_file_name(format!("solidcraft-plugin-new-outside-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&outside);
@@ -4662,7 +4662,7 @@ fn a_write_may_reach_a_missing_folder_exactly_when_its_nearest_existing_folder_i
     std::fs::create_dir_all(&outside).unwrap();
     let mut session = Session::default();
     session.plugin_state.file_grants = vec![FileGrant { name: "project".into(), folder: root.clone(), read: true, write: true }];
-    let host = SolidCraftHost {
+    let host = MStudioHost {
         session,
         transaction: None,
         sketch_exits: Vec::new(),
@@ -4678,7 +4678,7 @@ fn a_write_may_reach_a_missing_folder_exactly_when_its_nearest_existing_folder_i
         usage: None,
         user_data: None,
     };
-    solidcraft_io::vfs::scoped(Some(solidcraft_io::vfs::PathScope::new([root.clone()])), || {
+    mstudio_io::vfs::scoped(Some(mstudio_io::vfs::PathScope::new([root.clone()])), || {
         assert!(host.authorize_file_path(&root.join("New/Deep/x.json"), true).is_ok(), "two missing levels inside the scope");
         assert!(host.authorize_file_path(&root.join("New/Deep/x.json"), false).is_err(), "a read still needs the path to exist");
         assert!(host.authorize_file_path(&root.join("../elsewhere/New/x.json"), true).is_err(), "outside the scope");
@@ -4707,7 +4707,7 @@ mod importers {
     /// A session whose plugins folder holds the original importer fixture as `id`, and a folder of
     /// files to open. The fixture copies the start of the file it imports into the design.
     fn installed(name: &str, plugins: &[(&str, &[&str], bool)]) -> (Session, std::path::PathBuf) {
-        let root = solidcraft_io::vfs::temp_dir().join(format!("sc-plugin-importer-{}-{name}", std::process::id()));
+        let root = mstudio_io::vfs::temp_dir().join(format!("sc-plugin-importer-{}-{name}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let (package, version) = API.split_once('@').unwrap();
         let component = wat::parse_str(include_str!("importer_fixture.wat").replace("__PACKAGE__", package).replace("__VERSION__", version)).unwrap();
@@ -4724,9 +4724,9 @@ mod importers {
     }
     /// A small design's file bytes: what the fixture hands back as the imported design.
     fn design() -> Vec<u8> {
-        let mut made = Session::new(solidcraft_doc::Document::new("Bracket"));
+        let mut made = Session::new(mstudio_doc::Document::new("Bracket"));
         made.execute("solid.box", &json!({"length":10,"width":20,"height":5})).unwrap();
-        solidcraft_io::write_design(&made.doc).unwrap()
+        mstudio_io::write_design(&made.doc).unwrap()
     }
     fn put(root: &Path, name: &str, bytes: &[u8]) -> String {
         let path = root.join("files").join(name);
@@ -4797,7 +4797,7 @@ mod importers {
         let importer = link.importer.as_ref().unwrap();
         assert_eq!((importer.format.as_str(), importer.plugin.as_deref(), importer.version.as_deref()), ("smp.convert", Some("smp"), Some("1")));
         assert!(importer.options.is_null() && link.step_names.is_none() && !link.is_design());
-        assert_eq!(link.file_sha256, Some(solidcraft_doc::DesignLink::file_digest(&std::fs::read(&file).unwrap())));
+        assert_eq!(link.file_sha256, Some(mstudio_doc::DesignLink::file_digest(&std::fs::read(&file).unwrap())));
         let listed = s.execute("component.links", &json!({})).unwrap();
         assert_eq!(listed["links"][0]["importer"], json!({"format": "smp.convert", "plugin": "smp", "version": "1", "available": true}), "{listed}");
         assert_eq!(listed["links"][0]["changed"], false, "{listed}");
@@ -4853,9 +4853,9 @@ mod importers {
 
     /// A design's file bytes with a box of the given size: what the fixture hands back.
     fn sized_design(length: f64) -> Vec<u8> {
-        let mut made = Session::new(solidcraft_doc::Document::new("Bracket"));
+        let mut made = Session::new(mstudio_doc::Document::new("Bracket"));
         made.execute("solid.box", &json!({"length": length, "width": 20, "height": 5})).unwrap();
-        solidcraft_io::write_design(&made.doc).unwrap()
+        mstudio_io::write_design(&made.doc).unwrap()
     }
     fn total_volume(s: &mut Session) -> f64 {
         s.execute("inspect.measure", &json!({})).unwrap()["total"]["volume_mm3"].as_f64().unwrap()
@@ -5310,8 +5310,8 @@ mod importers {
             let (mut s, root) = storage_importer(&format!("user-storage-remove-{remove}"), STORE_OPTIONS, true);
             s.execute("doc.open", &json!({"path":put(&root, "bracket.smp", &design())})).unwrap();
             let settings = root.join("settings");
-            let scope = solidcraft_io::vfs::PathScope::new([root.join("plugins")]);
-            solidcraft_io::vfs::scoped(Some(scope), || {
+            let scope = mstudio_io::vfs::PathScope::new([root.join("plugins")]);
+            mstudio_io::vfs::scoped(Some(scope), || {
                 let failure = s.execute("plugin.remove", &json!({"id":"smp", "remove_user_data":true})).unwrap_err();
                 assert!(matches!(failure.host_error(), Some(HostError::PermissionDenied { .. })), "{failure}");
                 assert!(root.join("plugins/smp").is_dir());
@@ -5488,8 +5488,8 @@ mod importers {
             !import_dialog(&session, &folder, &package.approval, "convert", &file, 11, &json!({})).unwrap().hook,
             "unsupported optional hooks are ignored"
         );
-        let scope = solidcraft_io::vfs::PathScope::new(vec![root.join("plugins")]);
-        solidcraft_io::vfs::scoped(Some(scope), || {
+        let scope = mstudio_io::vfs::PathScope::new(vec![root.join("plugins")]);
+        mstudio_io::vfs::scoped(Some(scope), || {
             assert!(file_facts(&file, "smp.convert", 10).is_err(), "dialog facts obey the caller's file scope");
         });
         std::fs::remove_dir_all(root).unwrap();
@@ -5506,8 +5506,8 @@ mod importers {
         std::fs::create_dir_all(&elsewhere).unwrap();
         let outside = elsewhere.join("other.smp");
         std::fs::write(&outside, design()).unwrap();
-        let scope = solidcraft_io::vfs::PathScope::new([root.join("files")]);
-        solidcraft_io::vfs::scoped(Some(scope), || {
+        let scope = mstudio_io::vfs::PathScope::new([root.join("files")]);
+        mstudio_io::vfs::scoped(Some(scope), || {
             let listed = s.execute("plugin.list", &json!({})).unwrap();
             assert_eq!(listed["importers"][0]["id"], "smp.convert", "{listed}");
             assert_eq!(listed["plugins"].as_array().unwrap().len(), 1, "{listed}");
@@ -5586,7 +5586,7 @@ mod importers {
         let error = s.execute("doc.open", &json!({"path": put(&root, "big.smp", &design())})).unwrap_err();
         assert_eq!(
             error.to_string(),
-            "Sample Importer could not open big.smp: it asks for 2048 MiB of memory, and plugins may use 128 MiB. Install the plugin again and allow its memory request, or raise Max plugin memory (MiB) in Preferences › Plugins (in solidcraft-cli, max_memory_mib in the --plugin-limits file)."
+            "Sample Importer could not open big.smp: it asks for 2048 MiB of memory, and plugins may use 128 MiB. Install the plugin again and allow its memory request, or raise Max plugin memory (MiB) in Preferences › Plugins (in mstudio-cli, max_memory_mib in the --plugin-limits file)."
         );
         // Opening a file has no time limit (Cancel stops it), so there is no time-limit message to
         // check here: see an_importer_opening_a_file_runs_past_its_manifests_fuel_and_time_limits.
@@ -5648,7 +5648,7 @@ mod importers {
         let (package, version) = API.split_once('@').unwrap();
         let component = wat::parse_str(include_str!("importer_fixture.wat").replace("__PACKAGE__", package).replace("__VERSION__", version)).unwrap();
         let manifest = importer_manifest("smp", &["smp"], true).to_string();
-        let zip = |component: &[u8]| solidcraft_io::safe_zip::write(&[("plugin.json", manifest.as_bytes()), ("importer.wasm", component)]).unwrap();
+        let zip = |component: &[u8]| mstudio_io::safe_zip::write(&[("plugin.json", manifest.as_bytes()), ("importer.wasm", component)]).unwrap();
         let original = put(&root, "smp.zip", &zip(&component));
         put(&root, "part.bin", &design());
         let assembly = put(&root, "assembly.smp", b"S");
@@ -5698,15 +5698,15 @@ mod importers {
         let (package, version) = API.split_once('@').unwrap();
         let component = wat::parse_str(include_str!("importer_fixture.wat").replace("__PACKAGE__", package).replace("__VERSION__", version)).unwrap();
         let manifest = importer_manifest("smp", &["smp"], true).to_string();
-        let zip = solidcraft_io::safe_zip::write(&[("plugin.json", manifest.as_bytes()), ("importer.wasm", &component)]).unwrap();
+        let zip = mstudio_io::safe_zip::write(&[("plugin.json", manifest.as_bytes()), ("importer.wasm", &component)]).unwrap();
         let original = put(&root, "smp.zip", &zip);
         stored_session(&plugins).execute("plugin.install", &json!({"path": original, "approve": {"input_folder": true}})).unwrap();
         let record = plugins.join(".grants/smp.json");
         // A file scope that reaches the package but not the grant store: the record cannot be
         // deleted, so nothing is removed and the error says why.
         let mut s = stored_session(&plugins);
-        let scope = solidcraft_io::vfs::PathScope::new([plugins.join("smp")]);
-        let refused = solidcraft_io::vfs::scoped(Some(scope), || s.execute("plugin.remove", &json!({"id": "smp","remove_user_data":false})));
+        let scope = mstudio_io::vfs::PathScope::new([plugins.join("smp")]);
+        let refused = mstudio_io::vfs::scoped(Some(scope), || s.execute("plugin.remove", &json!({"id": "smp","remove_user_data":false})));
         assert!(refused.unwrap_err().to_string().contains("approvals"));
         assert!(record.is_file() && plugins.join("smp/plugin.json").is_file());
         s.execute("plugin.remove", &json!({"id": "smp","remove_user_data":false})).unwrap();
@@ -5730,7 +5730,7 @@ mod exporters {
     struct Fixture(std::path::PathBuf);
     impl Fixture {
         fn new(name: &str) -> Self {
-            let root = Self(solidcraft_io::vfs::temp_dir().join(format!("sc-plugin-exporter-{}-{name}", std::process::id())));
+            let root = Self(mstudio_io::vfs::temp_dir().join(format!("sc-plugin-exporter-{}-{name}", std::process::id())));
             let _ = std::fs::remove_dir_all(&root.0);
             root
         }
@@ -5759,7 +5759,7 @@ mod exporters {
         std::fs::write(dir.join("plugin.json"), exporter_manifest(json!(["document.inspect"])).to_string()).unwrap();
         std::fs::write(dir.join("exporter.wasm"), &component).unwrap();
         std::fs::create_dir_all(root.join("files")).unwrap();
-        let mut s = Session::new(solidcraft_doc::Document::new("Bracket"));
+        let mut s = Session::new(mstudio_doc::Document::new("Bracket"));
         s.execute("solid.box", &json!({"length":10,"width":20,"height":5})).unwrap();
         s.plugin_state.plugins_dir = Some(root.join("plugins"));
         (s, root)
@@ -5831,9 +5831,9 @@ mod exporters {
         let encoded = payload.split('"').nth(1).unwrap();
         let original: Vec<u8> = encoded.split('\\').filter(|s| !s.is_empty()).map(|s| u8::from_str_radix(s, 16).unwrap()).collect();
         assert_eq!(zip, original, "a zip target keeps the plugin's archive byte for byte");
-        let unpacked = solidcraft_io::safe_zip::read(
+        let unpacked = mstudio_io::safe_zip::read(
             &zip,
-            solidcraft_io::safe_zip::Limits { max_entries: 10_000, max_entry_bytes: 256 << 20, max_total_bytes: 256 << 20 },
+            mstudio_io::safe_zip::Limits { max_entries: 10_000, max_entry_bytes: 256 << 20, max_total_bytes: 256 << 20 },
         )
         .unwrap();
         assert_eq!(unpacked.len(), 2);
@@ -5877,7 +5877,7 @@ mod exporters {
     #[test]
     fn hostile_export_archives_return_typed_errors_and_write_nothing() {
         let (mut s, root) = installed("hostile-archives");
-        let zip = |files: &[(&str, &[u8])]| solidcraft_io::safe_zip::write(files).unwrap();
+        let zip = |files: &[(&str, &[u8])]| mstudio_io::safe_zip::write(files).unwrap();
         let mut archives = vec![b"not a zip".to_vec()];
         for path in ["../escape", "/absolute", "C:/drive", "a\\b", "nested/../../escape"] {
             archives.push(zip(&[(path, b"bad")]));
@@ -5943,7 +5943,7 @@ mod exporters {
         assert_eq!(listed["exporters"][0]["id"], "smp.copy");
         assert_eq!(listed["plugins"][0]["commands"], json!([]), "an exporter is not a command");
         // An agent's output folder grants no access to the installed package itself.
-        solidcraft_io::vfs::scoped(Some(solidcraft_io::vfs::PathScope::new([root.join("files")])), || {
+        mstudio_io::vfs::scoped(Some(mstudio_io::vfs::PathScope::new([root.join("files")])), || {
             let tools = s.execute("plugin.tools", &json!({"name":"smp.copy"})).unwrap();
             assert_eq!(tools["tools"][0]["kind"], "exporter");
             assert!(tools["tools"][0].get("approval").is_none(), "format tools use the package's stored grants");
@@ -5957,7 +5957,7 @@ mod exporters {
         assert_eq!(inspected["undo"], 1);
         inspected["undo"] = json!(0);
         // The extension picks the slot; the file holds exactly what the plugin read.
-        let reply = solidcraft_io::vfs::scoped(Some(solidcraft_io::vfs::PathScope::new([root.join("files")])), || {
+        let reply = mstudio_io::vfs::scoped(Some(mstudio_io::vfs::PathScope::new([root.join("files")])), || {
             s.execute("file.export", &json!({"path": at(&root, "bracket.smp")}))
         })
         .unwrap();
@@ -6074,7 +6074,7 @@ mod exporters {
         grants["runtime"]["permissions"] = json!({"files":[{"name":"out","write":true}]});
         assert!(parse_manifest(grants.to_string().as_bytes(), "smp").is_err());
         // The caller's file scope decides where an export may go, before any plugin code runs.
-        let outside = solidcraft_io::vfs::scoped(Some(solidcraft_io::vfs::PathScope::new([root.join("plugins")])), || {
+        let outside = mstudio_io::vfs::scoped(Some(mstudio_io::vfs::PathScope::new([root.join("plugins")])), || {
             s.execute("file.export", &json!({"path": at(&root, "y.smp")}))
         });
         assert!(outside.is_err());
@@ -6085,7 +6085,7 @@ mod exporters {
 mod install_zip {
     use super::*;
     use crate::plugin::install::{InstallError, unpack};
-    use solidcraft_io::safe_zip;
+    use mstudio_io::safe_zip;
 
     fn manifest_bytes(id: &str, capabilities: Value) -> Vec<u8> {
         let mut m = manifest();
@@ -6133,8 +6133,8 @@ mod install_zip {
         s.plugin_state.persist_stored().unwrap();
         let record = plugins.join(".grants/sample.json");
         let approval = std::fs::read(&record).unwrap();
-        let scope = solidcraft_io::vfs::PathScope::new([plugins.join("sample"), plugins.join(".grants")]);
-        solidcraft_io::vfs::scoped(Some(scope), || {
+        let scope = mstudio_io::vfs::PathScope::new([plugins.join("sample"), plugins.join(".grants")]);
+        mstudio_io::vfs::scoped(Some(scope), || {
             let error = s.execute("plugin.remove", &json!({"id":"sample", "remove_user_data":true})).unwrap_err();
             assert!(matches!(error.host_error(), Some(HostError::PermissionDenied { .. })), "{error}");
             assert!(plugins.join("sample").is_dir());
@@ -6150,7 +6150,7 @@ mod install_zip {
 
     /// A session whose plugins folder is a fresh temporary one, and the folder of the zip files.
     fn session(name: &str) -> (Session, std::path::PathBuf) {
-        let root = solidcraft_io::vfs::temp_dir().join(format!("sc-plugin-install-{}-{name}", std::process::id()));
+        let root = mstudio_io::vfs::temp_dir().join(format!("sc-plugin-install-{}-{name}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(root.join("zips")).unwrap();
         let mut s = Session::default();
@@ -7034,27 +7034,27 @@ fn background(px: ScPixel) -> vec4<f32> { return sc.top; }
         let approve = json!({"folders":[{"name":"project","path":root,"read":true,"write":true}]});
         assert!(s.execute("plugin.install", &json!([path, false, false, approve])).is_err(), "install parameters must be an object");
         assert!(!root.join("plugins").exists());
-        solidcraft_io::vfs::scoped(Some(Default::default()), || {
+        mstudio_io::vfs::scoped(Some(Default::default()), || {
             assert!(s.execute("plugin.install", &json!({"path":path,"approve":approve})).is_err());
         });
-        solidcraft_io::vfs::scoped(Some(solidcraft_io::vfs::PathScope::new([root.join("zips")])), || {
+        mstudio_io::vfs::scoped(Some(mstudio_io::vfs::PathScope::new([root.join("zips")])), || {
             assert!(s.execute("plugin.install", &json!({"path":path,"approve":approve})).is_err(), "folder approval retains caller scope");
         });
         assert!(!root.join("plugins").exists());
         s.execute("plugin.install", &json!({"path":path,"approve":approve})).unwrap();
         let hidden = root.join("plugins/sample/.private");
         std::fs::write(&hidden, "private").unwrap();
-        solidcraft_io::vfs::scoped(Some(solidcraft_io::vfs::PathScope::default().with_design_folder(&root)), || {
+        mstudio_io::vfs::scoped(Some(mstudio_io::vfs::PathScope::default().with_design_folder(&root)), || {
             assert!(s.execute("plugin.remove", &json!({"id":"sample","remove_user_data":false})).is_err());
         });
         // Replacement must not erase hidden descendants that this caller cannot remove.
         let prior_grants = s.plugin_state.grants["sample"].clone();
-        solidcraft_io::vfs::scoped(Some(solidcraft_io::vfs::PathScope::default().with_design_folder(&root)), || {
+        mstudio_io::vfs::scoped(Some(mstudio_io::vfs::PathScope::default().with_design_folder(&root)), || {
             assert!(s.execute("plugin.install", &json!({"path":path,"replace":true})).is_err());
         });
         assert_eq!(s.plugin_state.grants["sample"], prior_grants);
         assert!(hidden.exists() && s.plugin_state.grants.contains_key("sample"));
-        solidcraft_io::vfs::scoped(Some(solidcraft_io::vfs::PathScope::new([root.join("plugins")])), || {
+        mstudio_io::vfs::scoped(Some(mstudio_io::vfs::PathScope::new([root.join("plugins")])), || {
             s.execute("plugin.remove", &json!({"id":"sample","remove_user_data":false})).unwrap();
         });
         let hidden_zip = put(
@@ -7062,7 +7062,7 @@ fn background(px: ScPixel) -> vec4<f32> { return sc.top; }
             "hidden.zip",
             &zip(&[("plugin.json", &serde_json::to_vec(&manifest()).unwrap()), ("plugin.wasm", b"x"), (".private", b"new private data")]),
         );
-        solidcraft_io::vfs::scoped(Some(solidcraft_io::vfs::PathScope::default().with_design_folder(&root)), || {
+        mstudio_io::vfs::scoped(Some(mstudio_io::vfs::PathScope::default().with_design_folder(&root)), || {
             assert!(s.execute("plugin.install", &json!({"path":hidden_zip})).is_err());
         });
         assert!(!root.join("plugins/sample").exists());
@@ -7118,11 +7118,11 @@ fn background(px: ScPixel) -> vec4<f32> { return sc.top; }
     }
 }
 
-fn user_storage_host(root: &Path, id: &str) -> SolidCraftHost {
-    let mut session = Session::new(solidcraft_doc::Document::new("A different design"));
+fn user_storage_host(root: &Path, id: &str) -> MStudioHost {
+    let mut session = Session::new(mstudio_doc::Document::new("A different design"));
     session.plugin_state.user.user_settings_dir = Some(root.to_path_buf());
     session.plugin_state.user.user_storage_caller = Some(id.into());
-    SolidCraftHost {
+    MStudioHost {
         input_folders: Vec::new(),
         forms: Vec::new(),
         form_source: None,
@@ -7181,7 +7181,7 @@ fn user_storage_persists_across_sessions_and_designs_and_is_private_and_undo_fre
 
 #[test]
 fn user_storage_stale_commits_conflict_without_losing_keys_and_can_be_retried() {
-    let root = solidcraft_io::vfs::temp_dir().join(format!("solidcraft-user-storage-conflict-{}", std::process::id()));
+    let root = mstudio_io::vfs::temp_dir().join(format!("solidcraft-user-storage-conflict-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     for initial in [None, Some(BTreeMap::from([("existing".into(), json!(0))]))] {
         if let Some(data) = &initial {
@@ -7228,7 +7228,7 @@ fn user_storage_stale_commits_conflict_without_losing_keys_and_can_be_retried() 
 
 #[test]
 fn user_storage_serialises_publication_and_refuses_a_deleted_snapshot() {
-    let root = solidcraft_io::vfs::temp_dir().join(format!("solidcraft-user-storage-lock-{}", std::process::id()));
+    let root = mstudio_io::vfs::temp_dir().join(format!("solidcraft-user-storage-lock-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     user_storage::save(&root, "gears", &BTreeMap::from([("existing".into(), json!(0))])).unwrap();
     let mut host = user_storage_host(&root, "gears");
@@ -7300,7 +7300,7 @@ fn storage_commands_reach_only_the_running_plugins_data_within_its_limits() {
     let data = s.execute("storage.get", &json!({})).unwrap();
     assert_eq!(data["document"], json!({"teeth":30,"module":{"value":2},"name":"spur"}));
     assert_eq!((data["format"].clone(), data["plugin_format"].clone(), data["read_only"].clone()), (json!(3), json!(3), json!(false)));
-    let meta = solidcraft_doc::plugin_data::meta(&s.doc.plugin_data, "gears");
+    let meta = mstudio_doc::plugin_data::meta(&s.doc.plugin_data, "gears");
     assert_eq!((meta.name.as_str(), meta.plugin_version.as_str(), meta.format), ("Gears", "1.4.0", 3));
     // A plugin reads only its own data, and never changes another's.
     assert!(s.execute("storage.get", &json!({"plugin":"other-tool"})).unwrap_err().to_string().contains("only its own data"));
@@ -7373,7 +7373,7 @@ fn storage_large_main_document_reads_in_bounded_parts() {
 // Fill a quota with one shared chunk, keeping boundary tests small in memory.
 fn fill_storage_bytes(s: &mut Session, bytes: u64) {
     let chunk = 1 << 20;
-    let shared = solidcraft_doc::blob::Blob::from(vec![0; chunk]);
+    let shared = mstudio_doc::blob::Blob::from(vec![0; chunk]);
     for i in 0..bytes / chunk as u64 {
         s.doc_mut().plugin_data.insert(format!("filler/blobs/{i}"), shared.clone());
     }
@@ -7401,11 +7401,11 @@ fn storage_category_replacement_uses_final_file_and_byte_counts() {
     let mut s = Session::default();
     s.plugin_state.storage_caller = Some(storage::StorageCaller { id: "gears".into(), name: "Gears".into(), version: "1".into(), data_format: 1 });
     storage::write_blob(&mut s, "tool.bin", &[1, 2, 3], false, false).unwrap();
-    for i in 0..solidcraft_doc::plugin_data::MAX_FILES - 2 {
+    for i in 0..mstudio_doc::plugin_data::MAX_FILES - 2 {
         s.doc_mut().plugin_data.insert(format!("filler/blobs/{i}"), Default::default());
     }
     storage::write_blob(&mut s, "tool.bin", &[4], true, false).unwrap();
-    assert_eq!(s.doc.plugin_data.len(), solidcraft_doc::plugin_data::MAX_FILES);
+    assert_eq!(s.doc.plugin_data.len(), mstudio_doc::plugin_data::MAX_FILES);
     assert_eq!(storage::blob(&s.doc, "gears", "cache/tool.bin"), Some(&[4][..]));
     let before = s.doc.plugin_data.clone();
     assert!(storage::write_blob(&mut s, "new.bin", &[], false, false).is_err());
@@ -7458,7 +7458,7 @@ mod stored_grants {
     use crate::plugin::grant_store::{self, Synced};
 
     fn root(name: &str) -> PathBuf {
-        let root = solidcraft_io::vfs::temp_dir().join(format!("sc-plugin-grant-store-{}-{name}", std::process::id()));
+        let root = mstudio_io::vfs::temp_dir().join(format!("sc-plugin-grant-store-{}-{name}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(&root).unwrap();
         root
@@ -7503,7 +7503,7 @@ mod stored_grants {
         grant_store::write(&plugins, "gears", &approved(&["file"])).unwrap();
         let (mut synced, mut working) = (Synced::default(), BTreeMap::new());
         synced.refresh(&plugins, &mut working);
-        solidcraft_io::vfs::scoped(Some(solidcraft_io::vfs::PathScope::new([elsewhere.clone()])), || {
+        mstudio_io::vfs::scoped(Some(mstudio_io::vfs::PathScope::new([elsewhere.clone()])), || {
             assert!(grant_store::read_all(&plugins).is_empty());
             assert!(grant_store::write(&plugins, "bolts", &approved(&[])).is_err());
             assert!(grant_store::delete(&plugins, "gears").is_err());
@@ -7546,7 +7546,7 @@ mod stored_grants {
 
 #[test]
 fn annotated_folders_need_bound_ui_consent_or_a_current_read_approval() {
-    let root = solidcraft_io::vfs::temp_dir().join(format!("sc-entry-folders-{}", std::process::id()));
+    let root = mstudio_io::vfs::temp_dir().join(format!("sc-entry-folders-{}", std::process::id()));
     let library = root.join("library");
     let other = root.join("other");
     std::fs::create_dir_all(library.join("parts")).unwrap();
@@ -7573,7 +7573,7 @@ fn annotated_folders_need_bound_ui_consent_or_a_current_read_approval() {
     assert!(folders::for_entry(&s, &package, "make", &params, None).is_err(), "a field value grants nothing");
     let grant = FileGrant { name: "library".into(), folder: library.clone(), read: true, write: false };
     let consent = folders::DialogFolders { plugin: "sample".into(), approval: "reviewed".into(), entry: "make".into(), folders: vec![grant.clone()] };
-    let host = SolidCraftHost {
+    let host = MStudioHost {
         messages: Vec::new(),
         usage: None,
         user_data: None,
@@ -7616,14 +7616,14 @@ fn annotated_folders_need_bound_ui_consent_or_a_current_read_approval() {
     for path in [Path::new("relative"), Path::new("/missing-folder-for-plugin-test")] {
         assert!(folders::directory(path).is_err());
     }
-    let scoped = solidcraft_io::vfs::PathScope::new([root.join("other")]);
-    solidcraft_io::vfs::scoped(Some(scoped), || assert!(folders::for_entry(&s, &package, "make", &params, Some(&consent)).is_err()));
+    let scoped = mstudio_io::vfs::PathScope::new([root.join("other")]);
+    mstudio_io::vfs::scoped(Some(scoped), || assert!(folders::for_entry(&s, &package, "make", &params, Some(&consent)).is_err()));
     std::fs::remove_dir_all(root).unwrap();
 }
 
 #[test]
 fn a_settings_batch_conflict_publishes_none_of_its_records() {
-    let root = solidcraft_io::vfs::temp_dir().join(format!("sc-settings-batch-{}", std::process::id()));
+    let root = mstudio_io::vfs::temp_dir().join(format!("sc-settings-batch-{}", std::process::id()));
     // An earlier failed or interrupted run may have left records that would become the base.
     let _ = std::fs::remove_dir_all(&root);
     let mut state = AppState::default();
@@ -7641,7 +7641,7 @@ fn a_settings_batch_conflict_publishes_none_of_its_records() {
 
 #[test]
 fn a_failed_settings_save_in_a_batch_restores_the_records_already_replaced() {
-    let root = solidcraft_io::vfs::temp_dir().join(format!("sc-settings-batch-io-{}", std::process::id()));
+    let root = mstudio_io::vfs::temp_dir().join(format!("sc-settings-batch-io-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     let before = BTreeMap::from([("keep".into(), json!(1))]);
     user_storage::save(&root, "first", &before).unwrap();
@@ -7666,7 +7666,7 @@ fn a_failed_settings_save_in_a_batch_restores_the_records_already_replaced() {
 
 #[test]
 fn user_settings_are_published_only_after_the_files_and_a_failed_publication_leaves_them() {
-    let root = solidcraft_io::vfs::temp_dir().join(format!("sc-settings-after-files-{}", std::process::id()));
+    let root = mstudio_io::vfs::temp_dir().join(format!("sc-settings-after-files-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     let mut host = user_storage_host(&root, "gears");
     host.begin_transaction().unwrap();
@@ -7687,7 +7687,7 @@ fn user_settings_are_published_only_after_the_files_and_a_failed_publication_lea
 
 #[test]
 fn settings_staged_by_a_nested_import_survive_the_outer_commit() {
-    let root = solidcraft_io::vfs::temp_dir().join(format!("sc-settings-nested-{}", std::process::id()));
+    let root = mstudio_io::vfs::temp_dir().join(format!("sc-settings-nested-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     let mut host = user_storage_host(&root, "gears");
     host.session.plugin_state.user.defer_user_settings = true;
@@ -7711,7 +7711,7 @@ fn settings_staged_by_a_nested_import_survive_the_outer_commit() {
 
 #[test]
 fn a_clean_nested_settings_read_does_not_replace_the_outer_write() {
-    let root = solidcraft_io::vfs::temp_dir().join(format!("sc-settings-nested-read-{}", std::process::id()));
+    let root = mstudio_io::vfs::temp_dir().join(format!("sc-settings-nested-read-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     let mut host = user_storage_host(&root, "gears");
     host.session.plugin_state.user.defer_user_settings = true;
@@ -7728,7 +7728,7 @@ fn a_clean_nested_settings_read_does_not_replace_the_outer_write() {
 
 #[test]
 fn a_failed_batch_save_restores_a_formatted_record_so_the_batch_can_retry() {
-    let root = solidcraft_io::vfs::temp_dir().join(format!("sc-settings-formatted-{}", std::process::id()));
+    let root = mstudio_io::vfs::temp_dir().join(format!("sc-settings-formatted-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     user_storage::save(&root, "first", &BTreeMap::from([("keep".into(), json!(1))])).unwrap();
     let record = root.join("plugin-user-data").join("first.json");
@@ -7820,7 +7820,7 @@ fn a_body_a_plugin_run_hides_stays_hidden_beside_one_hidden_meanwhile() {
     }
     live.execute("browser.visibility", &json!({"items": ["Door"], "visible": false})).unwrap();
     let command = crate::cmd::CommandSpec::new("plugin.run", "Run Plugin", |session, _| {
-        let mut host = SolidCraftHost { session: session.scratch(), ..panel_host() };
+        let mut host = MStudioHost { session: session.scratch(), ..panel_host() };
         host.begin_transaction().unwrap();
         host.run_command("browser.visibility", &json!({"items": ["Master"], "visible": false})).unwrap();
         host.run_command("browser.visibility", &json!({"items": ["Door"], "visible": true})).unwrap();
@@ -7967,14 +7967,14 @@ fn importer_always_uses_current_permissions_after_the_question() {
 /// app's later reads of that link stay within them.
 #[test]
 fn a_design_a_plugin_links_keeps_the_plugins_folders_for_later_reads() {
-    let root = solidcraft_io::vfs::temp_dir().join(format!("sc-plugin-link-scope-{}", std::process::id()));
+    let root = mstudio_io::vfs::temp_dir().join(format!("sc-plugin-link-scope-{}", std::process::id()));
     let library = root.join("library");
     std::fs::create_dir_all(&library).unwrap();
     let part = library.join("bracket.solidcraft");
     let mut source = Session::default();
     source.execute("solid.box", &json!({"length":10,"width":20,"height":5})).unwrap();
     source.execute("file.save", &json!({"path":part})).unwrap();
-    let mut host = SolidCraftHost {
+    let mut host = MStudioHost {
         messages: Vec::new(),
         usage: None,
         user_data: None,
@@ -8005,7 +8005,7 @@ fn a_design_a_plugin_links_keeps_the_plugins_folders_for_later_reads() {
 /// design a plugin puts in the tab does not read its links later outside them.
 #[test]
 fn the_links_of_a_design_a_plugin_opens_keep_the_plugins_folders() {
-    let root = solidcraft_io::vfs::temp_dir().join(format!("sc-plugin-open-link-scope-{}", std::process::id()));
+    let root = mstudio_io::vfs::temp_dir().join(format!("sc-plugin-open-link-scope-{}", std::process::id()));
     let library = root.join("library");
     std::fs::create_dir_all(&library).unwrap();
     let part = library.join("plate.solidcraft");
@@ -8016,7 +8016,7 @@ fn the_links_of_a_design_a_plugin_opens_keep_the_plugins_folders() {
     let mut source = Session::default();
     source.execute("component.insert_design", &json!({"path":part})).unwrap();
     source.execute("file.save", &json!({"path":assembly})).unwrap();
-    let mut host = SolidCraftHost {
+    let mut host = MStudioHost {
         messages: Vec::new(),
         usage: None,
         user_data: None,
@@ -8062,11 +8062,11 @@ fn a_plugin_screen_face_follows_edits_reports_when_gone_and_clears() {
     let world = s.world_state().unwrap();
     let screen = s.doc.plugin_screen(&world, "arcade").unwrap().unwrap();
     let plane = screen.body.body.planar_face(screen.face).unwrap();
-    use solidcraft_geom::prelude::*;
+    use mstudio_geom::prelude::*;
     assert!(plane.normal().y < -0.99, "still the front face");
 
     let saved = serde_json::to_value(&s.doc).unwrap();
-    let reopened: solidcraft_doc::Document = serde_json::from_value(saved).unwrap();
+    let reopened: mstudio_doc::Document = serde_json::from_value(saved).unwrap();
     assert_eq!(reopened.plugin_screens, s.doc.plugin_screens, "the screen is saved with the design");
 
     s.execute("timeline.delete", &json!({"feature": feature.to_string()})).unwrap();

@@ -1,5 +1,5 @@
-use solidcraft_doc::{Document, FeatureKind, MeshData};
-use solidcraft_format::container::digest;
+use mstudio_doc::{Document, FeatureKind, MeshData};
+use mstudio_format::container::digest;
 
 use super::super::{PackageReader, PackageWriter};
 use super::*;

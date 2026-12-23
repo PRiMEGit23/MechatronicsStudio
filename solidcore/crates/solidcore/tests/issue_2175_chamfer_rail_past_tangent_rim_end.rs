@@ -155,7 +155,7 @@ fn chamfer(k: &mut Kernel) -> Result<(usize, bool), i32> {
 }
 
 /// SolidCraft's fixes: every `UpstreamFixes` field on.
-fn solidcraft_kernel() -> Kernel {
+fn mstudio_kernel() -> Kernel {
     let mut k = Kernel::new(&KernelOptions::default());
     let mut f = UpstreamFixes::default();
     for &name in UpstreamFixes::NAMES {
@@ -181,7 +181,7 @@ fn solidcraft_kernel() -> Kernel {
 /// the bottom face's tangent edge (`CalcEndCapEdges`, 41a39ec).
 #[test]
 fn chamfer_past_the_bottom_is_refused_with_the_blend_corner() {
-    let mut k = solidcraft_kernel();
+    let mut k = mstudio_kernel();
     assert_eq!(chamfer(&mut k), Err(FilletErrorType::NoRoom as i32));
 }
 
@@ -234,7 +234,7 @@ fn refusal(k: &mut Kernel) -> String {
 /// SolidCraft's, passed over.
 #[test]
 fn both_kernels_refuse_the_chamfer_at_its_smooth_end() {
-    let mut k = solidcraft_kernel();
+    let mut k = mstudio_kernel();
     assert_eq!(refusal(&mut k), ROLLS_INTO_SMOOTH_END);
     let mut k = Kernel::default();
     assert_eq!(refusal(&mut k), ROLLS_INTO_SMOOTH_END);

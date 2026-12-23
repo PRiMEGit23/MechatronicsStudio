@@ -7,7 +7,7 @@ use crate::{
     schema::{TypedContract, output_schema_for},
 };
 use serde_json::Value;
-use solidcraft_io::vfs::same_file;
+use mstudio_io::vfs::same_file;
 use std::path::Path;
 
 const TRANSFER_CONTRACT: TypedContract<FileTransferParams> = TypedContract::new();
@@ -51,7 +51,7 @@ pub(crate) fn uses_file(s: &Session, path: &str) -> bool {
     let design = s.path.as_deref();
     s.path.as_deref().is_some_and(|own| same_file(own, path))
         || s.doc.links.values().any(|link| {
-            if solidcraft_io::vfs::design_path_refusal(&link.path, design).is_some() {
+            if mstudio_io::vfs::design_path_refusal(&link.path, design).is_some() {
                 return false;
             }
             let link_path = Path::new(&link.path);
@@ -60,7 +60,7 @@ pub(crate) fn uses_file(s: &Session, path: &str) -> bool {
             } else {
                 link_path.to_path_buf()
             };
-            resolved.to_str().is_some_and(|p| solidcraft_io::vfs::design_path_refusal(p, design).is_none() && same_file(p, path))
+            resolved.to_str().is_some_and(|p| mstudio_io::vfs::design_path_refusal(p, design).is_none() && same_file(p, path))
         })
 }
 
@@ -94,7 +94,7 @@ fn designs_linking(path: &str) -> Linking {
     let mut scan_left = MAX_NEIGHBOUR_SCAN_BYTES;
     for (dir, own) in [(Some(folder), true), (folder.parent(), false)] {
         let Some(dir) = dir.and_then(Path::to_str) else { continue };
-        let files = match solidcraft_io::vfs::files_in(dir, MAX_NEIGHBOUR_FILES) {
+        let files = match mstudio_io::vfs::files_in(dir, MAX_NEIGHBOUR_FILES) {
             Ok(files) => files,
             // The folder above is read when it can be: it may be one this caller cannot list,
             // or a crowded one (a temporary folder) that holds no project.
@@ -104,10 +104,10 @@ fn designs_linking(path: &str) -> Linking {
             }
         };
         for file in files {
-            if !solidcraft_io::is_design_path(&file) || same_file(&file, path) {
+            if !mstudio_io::is_design_path(&file) || same_file(&file, path) {
                 continue;
             }
-            let links = match solidcraft_io::read_design_link_paths_file(&file, Some(&file), &mut scan_left) {
+            let links = match mstudio_io::read_design_link_paths_file(&file, Some(&file), &mut scan_left) {
                 Ok(Some(links)) => links,
                 Ok(None) => {
                     found.complete = false;
@@ -118,11 +118,11 @@ fn designs_linking(path: &str) -> Linking {
             };
             let linked = links
                 .iter()
-                .filter(|link| !link.is_empty() && solidcraft_io::vfs::design_path_refusal(link, Some(&file)).is_none())
+                .filter(|link| !link.is_empty() && mstudio_io::vfs::design_path_refusal(link, Some(&file)).is_none())
                 .find_map(|link| {
                     let target = super::design_link::absolute(&super::design_link::resolve(Some(&file), link));
                     let target = target.to_str()?;
-                    (solidcraft_io::vfs::design_path_refusal(target, Some(&file)).is_none() && same_file(target, path)).then(|| target.to_owned())
+                    (mstudio_io::vfs::design_path_refusal(target, Some(&file)).is_none() && same_file(target, path)).then(|| target.to_owned())
                 });
             if let Some(target) = linked {
                 found.designs.push((file, target));
@@ -140,7 +140,7 @@ fn broken_link_warnings(linking: Linking, path: &str) -> Vec<String> {
     let mut warnings: Vec<String> = linking
         .designs
         .into_iter()
-        .filter(|(_, target)| !solidcraft_io::vfs::exists(target))
+        .filter(|(_, target)| !mstudio_io::vfs::exists(target))
         .map(|(design, _)| {
             format!("{design} links {name} at its old place, and that link is now missing: open that design and relink it (component.relink)")
         })
@@ -157,33 +157,33 @@ fn transfer(s: &mut Session, p: &Value, moving: bool) -> Result<Value> {
     if moving {
         guard(s, path)?;
     }
-    if !solidcraft_io::is_design_path(path) || !solidcraft_io::is_design_path(destination) {
-        let extensions = solidcraft_io::DESIGN_EXTS.iter().copied().chain(["json"]).map(|ext| format!(".{ext}")).collect::<Vec<_>>().join(", ");
+    if !mstudio_io::is_design_path(path) || !mstudio_io::is_design_path(destination) {
+        let extensions = mstudio_io::DESIGN_EXTS.iter().copied().chain(["json"]).map(|ext| format!(".{ext}")).collect::<Vec<_>>().join(", ");
         return Err(bad("", format!("Keep a supported design extension ({extensions})")));
     }
-    solidcraft_io::vfs::check(destination).map_err(|e| EngineError::Other(format!("File operation failed: {e}")))?;
-    let original = solidcraft_io::vfs::read(path, solidcraft_io::MAX_DESIGN_BYTES).map_err(|e| EngineError::Other(e.to_string()))?;
+    mstudio_io::vfs::check(destination).map_err(|e| EngineError::Other(format!("File operation failed: {e}")))?;
+    let original = mstudio_io::vfs::read(path, mstudio_io::MAX_DESIGN_BYTES).map_err(|e| EngineError::Other(e.to_string()))?;
     // Validate before a filesystem mutation, and keep external component links pointing
     // to the same originals when moving a saved assembly to another folder.
     // Its drawings' sources follow the same rule as its component links.
-    let doc = solidcraft_io::read_design(&original)?;
+    let doc = mstudio_io::read_design(&original)?;
     let mut moved = std::borrow::Cow::Borrowed(&doc);
     super::design_link::filed(&mut moved, Some(path), destination);
     let paths = moved.links.values().map(|link| link.path.clone()).collect();
     let complete = super::design_link::check_written_component_cycles(destination, paths, moving.then_some(path))?;
     let contents = if let std::borrow::Cow::Owned(doc) = moved {
-        if destination.to_lowercase().ends_with(".json") { solidcraft_io::write_design(&doc)? } else { solidcraft_io::write_design_container(&doc)? }
+        if destination.to_lowercase().ends_with(".json") { mstudio_io::write_design(&doc)? } else { mstudio_io::write_design_container(&doc)? }
     } else {
         original.clone()
     };
     let linking = moving.then(|| designs_linking(path));
-    solidcraft_io::library_files::transfer(path, destination, &original, &contents, moving)
+    mstudio_io::library_files::transfer(path, destination, &original, &contents, moving)
         .map_err(|e| EngineError::Other(format!("File operation failed: {e}")))?;
     let mut warnings = if complete {
         Vec::new()
     } else {
         let name = Path::new(destination).file_name().and_then(|name| name.to_str()).unwrap_or(destination);
-        vec![solidcraft_ui_text::format_with_shared_english("document.link_check_incomplete", &[("name", name)])]
+        vec![mstudio_ui_text::format_with_shared_english("document.link_check_incomplete", &[("name", name)])]
     };
     if let Some(linking) = linking {
         warnings.extend(broken_link_warnings(linking, path));
@@ -200,10 +200,10 @@ fn move_file(s: &mut Session, p: &Value) -> Result<Value> {
 fn trash(s: &mut Session, p: &Value) -> Result<Value> {
     let path = arg(p, "path")?;
     guard(s, path)?;
-    if !solidcraft_io::is_design_path(path) {
+    if !mstudio_io::is_design_path(path) {
         return Err(bad("file.trash", "Choose a design file"));
     }
-    solidcraft_io::library_files::trash(path).map_err(|e| EngineError::Other(e.to_string()))?;
+    mstudio_io::library_files::trash(path).map_err(|e| EngineError::Other(e.to_string()))?;
     let reply = FileTrashResult { path: path.into(), trashed: true, param_warnings: Vec::new() };
     serde_json::to_value(reply).map_err(|e| EngineError::Other(e.to_string()))
 }
@@ -226,7 +226,7 @@ mod tests {
         }
         fn design(&self, name: &str) -> std::path::PathBuf {
             let path = self.0.join(name);
-            std::fs::write(&path, solidcraft_io::write_design(&solidcraft_doc::Document::new(name)).unwrap()).unwrap();
+            std::fs::write(&path, mstudio_io::write_design(&mstudio_doc::Document::new(name)).unwrap()).unwrap();
             path
         }
     }
@@ -236,7 +236,7 @@ mod tests {
         }
     }
     fn session() -> Session {
-        Session::new(solidcraft_doc::Document::new("Unsaved"))
+        Session::new(mstudio_doc::Document::new("Unsaved"))
     }
 
     #[test]
@@ -250,7 +250,7 @@ mod tests {
             assert!(s.execute("file.copy", &json!({"path":source,"destination":destination})).is_err());
             assert_eq!(std::fs::read(&source).unwrap(), before);
             std::fs::write(&source, b"newer bytes").unwrap();
-            assert!(solidcraft_io::library_files::transfer(source.to_str().unwrap(), destination.to_str().unwrap(), &before, &before, true).is_err());
+            assert!(mstudio_io::library_files::transfer(source.to_str().unwrap(), destination.to_str().unwrap(), &before, &before, true).is_err());
             assert_eq!(std::fs::read(&source).unwrap(), b"newer bytes");
             std::fs::write(&source, &before).unwrap();
         }
@@ -280,7 +280,7 @@ mod tests {
         let f = Fixture::new();
         let source = f.design("Part.sc");
         let error = session().execute("file.copy", &json!({"path":source,"destination":f.0.join("Part.txt")})).unwrap_err().to_string();
-        for extension in solidcraft_io::DESIGN_EXTS.iter().copied().chain(["json"]) {
+        for extension in mstudio_io::DESIGN_EXTS.iter().copied().chain(["json"]) {
             assert!(error.contains(&format!(".{extension}")), "{error}");
         }
     }
@@ -316,13 +316,13 @@ mod tests {
         let destination = f.0.join("Copy.sc");
         let mut original = session();
         original.execute("solid.box", &json!({"length": 1, "width": 1, "height": 1})).unwrap();
-        let source_bytes = original.design_container(solidcraft_io::DesignCompression::Fast, false, true).unwrap();
+        let source_bytes = original.design_container(mstudio_io::DesignCompression::Fast, false, true).unwrap();
         std::fs::write(&source, &source_bytes).unwrap();
         session().execute("file.copy", &json!({"path": source, "destination": destination})).unwrap();
         assert_eq!(std::fs::read(&source).unwrap(), source_bytes);
         let copied_bytes = std::fs::read(&destination).unwrap();
         assert_eq!(copied_bytes, source_bytes);
-        let mut reader = solidcraft_io::DesignContainerReader::new(std::io::Cursor::new(copied_bytes)).unwrap();
+        let mut reader = mstudio_io::DesignContainerReader::new(std::io::Cursor::new(copied_bytes)).unwrap();
         let saved = reader.geometry().unwrap();
         let copied = reader.read_document().unwrap();
         let reopened = Session::opened(copied, Some(&saved));
@@ -335,9 +335,9 @@ mod tests {
         let f = Fixture::new();
         let original = f.design("Part.solidcraft");
         let assembly = f.0.join("Assembly.solidcraft");
-        let mut doc = solidcraft_doc::Document::new("Assembly");
-        doc.links.insert(1, solidcraft_doc::DesignLink { path: "Part.solidcraft".into(), feature: 1, ..Default::default() });
-        std::fs::write(&assembly, solidcraft_io::write_design(&doc).unwrap()).unwrap();
+        let mut doc = mstudio_doc::Document::new("Assembly");
+        doc.links.insert(1, mstudio_doc::DesignLink { path: "Part.solidcraft".into(), feature: 1, ..Default::default() });
+        std::fs::write(&assembly, mstudio_io::write_design(&doc).unwrap()).unwrap();
         let mut s = session();
         s.path = Some(original.to_string_lossy().into_owned());
         assert!(s.execute("file.move", &json!({"path":original,"destination":f.0.join("Other.solidcraft")})).is_err());
@@ -352,7 +352,7 @@ mod tests {
         let mut other = session();
         other.execute("file.move", &json!({"path":assembly,"destination":moved})).unwrap();
         assert!(!assembly.exists());
-        let relocated = solidcraft_io::read_design(&std::fs::read(&moved).unwrap()).unwrap();
+        let relocated = mstudio_io::read_design(&std::fs::read(&moved).unwrap()).unwrap();
         let link = relocated.links.get(&1).unwrap();
         assert_eq!(destination.join(&link.path).canonicalize().unwrap(), original.canonicalize().unwrap());
     }
@@ -364,11 +364,11 @@ mod tests {
         let parts = f.0.join("parts");
         std::fs::create_dir(&parts).unwrap();
         let part = parts.join("Part.sc");
-        std::fs::write(&part, solidcraft_io::write_design(&solidcraft_doc::Document::new("Part")).unwrap()).unwrap();
+        std::fs::write(&part, mstudio_io::write_design(&mstudio_doc::Document::new("Part")).unwrap()).unwrap();
         let assembly = |path: &std::path::Path, link: &str| {
-            let mut doc = solidcraft_doc::Document::new("Assembly");
-            doc.links.insert(1, solidcraft_doc::DesignLink { path: link.into(), feature: 1, ..Default::default() });
-            std::fs::write(path, solidcraft_io::write_design(&doc).unwrap()).unwrap();
+            let mut doc = mstudio_doc::Document::new("Assembly");
+            doc.links.insert(1, mstudio_doc::DesignLink { path: link.into(), feature: 1, ..Default::default() });
+            std::fs::write(path, mstudio_io::write_design(&doc).unwrap()).unwrap();
         };
         // One linking design beside the part, one in the folder above, and one that links another file.
         assembly(&parts.join("Beside.sc"), "Part.sc");
@@ -406,20 +406,20 @@ mod tests {
         let mut s = session();
         s.path = Some(f.0.join("Assembly.solidcraft").to_string_lossy().into_owned());
         for (id, path) in [(1, r"\\server\share\part.sc"), (2, "//server/share/part.sc"), (3, r"\\?\UNC\server\share\p.sc"), (4, r"\\.\pipe\p.sc")] {
-            s.doc_mut().links.insert(id, solidcraft_doc::DesignLink { path: path.into(), feature: 1, ..Default::default() });
+            s.doc_mut().links.insert(id, mstudio_doc::DesignLink { path: path.into(), feature: 1, ..Default::default() });
         }
-        let calls = solidcraft_io::vfs::file_calls();
+        let calls = mstudio_io::vfs::file_calls();
         assert!(!uses_file(&s, part.to_str().unwrap()));
         // Only the open design itself and the file were resolved: two calls, none for a link.
-        assert_eq!(solidcraft_io::vfs::file_calls() - calls, 2, "a refused link path was resolved");
+        assert_eq!(mstudio_io::vfs::file_calls() - calls, 2, "a refused link path was resolved");
         // A refused file parameter is not resolved either, to compare it with the open design (#27594).
-        let calls = solidcraft_io::vfs::file_calls();
+        let calls = mstudio_io::vfs::file_calls();
         for path in [r"\\server\share\part.sc", "//server/share/part.sc", r"\\.\pipe\p.sc"] {
             assert!(!uses_file(&s, path), "{path}");
         }
-        assert_eq!(solidcraft_io::vfs::file_calls(), calls, "a refused file parameter was resolved");
+        assert_eq!(mstudio_io::vfs::file_calls(), calls, "a refused file parameter was resolved");
         // An allowed link is still compared, and still guards its file.
-        s.doc_mut().links.insert(5, solidcraft_doc::DesignLink { path: "Part.solidcraft".into(), feature: 1, ..Default::default() });
+        s.doc_mut().links.insert(5, mstudio_doc::DesignLink { path: "Part.solidcraft".into(), feature: 1, ..Default::default() });
         assert!(uses_file(&s, part.to_str().unwrap()));
     }
 
@@ -463,7 +463,7 @@ mod tests {
         let destination = f.0.join("Copied.solidcraft");
         let original = std::fs::read(&source).unwrap();
         std::fs::write(&source, b"new version").unwrap();
-        assert!(solidcraft_io::library_files::transfer(source.to_str().unwrap(), destination.to_str().unwrap(), &original, &original, true).is_err());
+        assert!(mstudio_io::library_files::transfer(source.to_str().unwrap(), destination.to_str().unwrap(), &original, &original, true).is_err());
         assert_eq!(std::fs::read(source).unwrap(), b"new version");
         assert_eq!(std::fs::read(destination).unwrap(), original);
     }

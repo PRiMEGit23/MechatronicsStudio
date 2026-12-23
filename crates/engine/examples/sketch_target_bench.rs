@@ -3,8 +3,8 @@
 mod four_bar;
 use four_bar::Result;
 use serde_json::json;
-use solidcraft_kernel::api::record::Vec2;
-use solidcraft_sketch::profiling::capture;
+use mstudio_kernel::api::record::Vec2;
+use mstudio_sketch::profiling::capture;
 use std::{io::Write, time::Instant};
 
 fn main() -> Result<()> {

@@ -172,7 +172,7 @@ fn both_chamfers_end_as_the_fork_s() {
 
 /// Chamfer 2 on SolidCraft's input 2: the fork's value on the same input.
 #[test]
-fn the_concave_arc_s_chamfer_on_solidcraft_s_input() {
+fn the_concave_arc_s_chamfer_on_mstudio_s_input() {
     let mut k = kernel();
     let mut b = read(&mut k, INPUT_2);
     chamfer(&mut k, &mut b, CONCAVE_ARC, 2.0);

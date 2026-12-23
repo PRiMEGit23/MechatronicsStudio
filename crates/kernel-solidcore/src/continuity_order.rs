@@ -9,8 +9,8 @@
 //!
 //! [`HeldKernel::continuity_levels`]: solidcraft_kernel_api::HeldKernel::continuity_levels
 
-use solidcraft_kernel_api::Shipped;
-pub use solidcraft_kernel_api::{Construction, Continuity, ContinuityLevels};
+use mstudio_kernel_api::Shipped;
+pub use mstudio_kernel_api::{Construction, Continuity, ContinuityLevels};
 
 /// The orders solidcore builds for each construction.
 ///

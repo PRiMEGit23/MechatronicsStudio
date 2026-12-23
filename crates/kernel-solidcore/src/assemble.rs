@@ -13,7 +13,7 @@
 
 use solidcore_ops::pcurve::{EdgeUse, pcurves_within};
 use solidcore_record::brep::{Brep, Curve, Curve2, Edge, Face, Frame, Loop, Natural, OrientedEdge, OrientedFace, Region, Shell, Surface, VERSION};
-use solidcraft_kernel_services::brep::form;
+use mstudio_kernel_services::brep::form;
 
 use crate::body::Body;
 use crate::history::{EdgeOrigin, FaceProv};
@@ -23,9 +23,9 @@ fn invalid(m: impl std::fmt::Display) -> KernelError {
     KernelError::Failed(format!("rebuilding the B-rep: {m}"))
 }
 
-use solidcraft_kernel_api::assembly::reverse;
+use mstudio_kernel_api::assembly::reverse;
 /// The assembly and its plain edits, kernel-api's, under the path the builders always used.
-pub use solidcraft_kernel_api::assembly::{AEdge, AFace, AUse, Assembly, AssemblyError, Finished};
+pub use mstudio_kernel_api::assembly::{AEdge, AFace, AUse, Assembly, AssemblyError, Finished};
 
 /// Finishing an assembly into a record: solidcore's (pcurves, NURBS forms, canonical order).
 pub trait Finish {

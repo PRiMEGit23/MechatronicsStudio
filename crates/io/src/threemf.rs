@@ -15,7 +15,7 @@
 //! `Metadata/model_settings.config`), and those names are used. Packages are untrusted: sizes,
 //! entry counts, model parts, mesh sizes and component nesting are capped.
 
-use solidcraft_geom::prelude::*;
+use mstudio_geom::prelude::*;
 use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write as _;
 use std::io::{Cursor, Read, Write};
@@ -37,7 +37,7 @@ const MAX_ENTRIES: usize = 10_000;
 const MAX_ELEMENTS: usize = 20_000_000;
 /// A placement can require an object definition, a component reference and a
 /// build item. Bound the model records across all parts before flattening.
-const MAX_MODEL_RECORDS: usize = 3 * solidcraft_doc::MAX_PLACEMENTS;
+const MAX_MODEL_RECORDS: usize = 3 * mstudio_doc::MAX_PLACEMENTS;
 const MAX_COMPONENT_DEPTH: usize = 16;
 const MAX_XML_DEPTH: usize = 256;
 
@@ -982,7 +982,7 @@ impl Package {
 
 /// A `displaycolor` (`#RRGGBB` or `#RRGGBBAA`, sRGB) as 0–1 fractions; its alpha isn't read.
 fn color(s: &str) -> Option<[f32; 3]> {
-    let (rgb, _) = solidcraft_color::hex::parse(s.trim())?;
+    let (rgb, _) = mstudio_color::hex::parse(s.trim())?;
     Some(rgb.map(|v| f32::from(v) / 255.0))
 }
 
@@ -2378,16 +2378,16 @@ pub(crate) mod tests {
         let merged = triangles.len();
         assert!(assert_welds_as_all_pairs(&positions, &triangles, eps) > merged, "the cube's edges must be split");
 
-        let plate = solidcraft_kernel::box_solid(Vec3::ZERO, Vec3::new(60.0, 60.0, 8.0)).unwrap();
+        let plate = mstudio_kernel::box_solid(Vec3::ZERO, Vec3::new(60.0, 60.0, 8.0)).unwrap();
         let mut body = plate;
         for i in 0..3 {
             for j in 0..3 {
                 let at = Vec3::new(10.0 + 20.0 * i as f64, 10.0 + 20.0 * j as f64, -1.0);
-                let hole = solidcraft_kernel::cylinder(at, Vec3::new(0.0, 0.0, 1.0), 3.0 + i as f64, 10.0).unwrap();
-                body = solidcraft_kernel::boolean(&body, &hole, solidcraft_kernel::BoolOp::Cut).unwrap().unwrap();
+                let hole = mstudio_kernel::cylinder(at, Vec3::new(0.0, 0.0, 1.0), 3.0 + i as f64, 10.0).unwrap();
+                body = mstudio_kernel::boolean(&body, &hole, mstudio_kernel::BoolOp::Cut).unwrap().unwrap();
             }
         }
-        let m = body.mesh(&solidcraft_kernel::MeshTolerance::chord(body.size() * 1e-5)).unwrap();
+        let m = body.mesh(&mstudio_kernel::MeshTolerance::chord(body.size() * 1e-5)).unwrap();
         assert_welds_as_all_pairs(&m.positions, &m.triangles, (body.size() * 1e-6).max(1e-7));
     }
 

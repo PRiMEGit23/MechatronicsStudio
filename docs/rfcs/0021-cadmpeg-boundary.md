@@ -145,7 +145,7 @@ Each step is one pull request and lands on its own:
 - **Face names of linked parts.** A design keeps the STEP text a FreeCAD or Rhino file was restated as, so it
   opens as before; but a linked part read again from its file (an update or relink) comes through the direct
   route, and its faces may be named differently, which breaks features that pick them. The comparison in step 4
-  covers names as well as geometry (the naming corpus, `apps/solidcraft-cli/tests/naming_corpus.rs`), and a part
+  covers names as well as geometry (the naming corpus, `apps/mstudio-cli/tests/naming_corpus.rs`), and a part
   whose names change is fixed before the switch.
 - **The validation-property check** leaves with cadmpeg's STEP route until `solidcore-step` reads those
   properties; only imports that chose "Import with cadmpeg" have it today.

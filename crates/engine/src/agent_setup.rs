@@ -40,7 +40,7 @@ pub fn is_control_url_entry(entry: &Value) -> bool {
         let Some((host, port)) = host_port.rsplit_once(':') else { return false };
         let loopback = matches!(host.to_ascii_lowercase().as_str(), "127.0.0.1" | "localhost" | "[::1]" | "0.0.0.0");
         let port = port.parse::<u16>().unwrap_or(0);
-        loopback && (port == 7878 || (27878..27878 + solidcraft_control::auth::PORT_TRIES).contains(&port))
+        loopback && (port == 7878 || (27878..27878 + mstudio_control::auth::PORT_TRIES).contains(&port))
     })
 }
 
@@ -142,10 +142,10 @@ pub fn current_exe() -> Result<String, String> {
 
 /// The first line AppRun puts under `#!/bin/sh` in the `solidcraft-cli` wrapper it writes
 /// (packaging/linux/AppRun).
-const APPIMAGE_WRAPPER_MARKER: &str = "# solidcraft-cli wrapper written by the SolidCraft AppImage";
+const APPIMAGE_WRAPPER_MARKER: &str = "# mstudio-cli wrapper written by the SolidCraft AppImage";
 
 /// What to tell the user when [`lasting_cli`] finds nothing to register.
-pub const NO_LASTING_CLI: &str = "no lasting solidcraft-cli: this AppImage has not written its launcher in ~/.local/bin (desktop \
+pub const NO_LASTING_CLI: &str = "no lasting mstudio-cli: this AppImage has not written its launcher in ~/.local/bin (desktop \
 integration is off, or another file is there), so no assistant was changed; see docs/mcp.md";
 
 /// The command to write into a client's configuration for the CLI at `cli`. An AppImage runs from
@@ -163,7 +163,7 @@ fn lasting_in(cli: &str, appdir: Option<&Path>, bin: Option<&Path>) -> Option<St
     if !appdir.is_some_and(|d| real(Path::new(cli)).starts_with(real(d))) {
         return Some(cli.to_owned());
     }
-    let wrapper = bin?.join("solidcraft-cli");
+    let wrapper = bin?.join("mstudio-cli");
     let ours = std::fs::read_to_string(&wrapper).is_ok_and(|t| t.lines().any(|l| l == APPIMAGE_WRAPPER_MARKER));
     ours.then(|| plain_path(&wrapper))
 }
@@ -314,10 +314,10 @@ enum Verdict {
 /// SolidCraft app's own executable. Older `mcp setup` runs under a package's launcher wrote the
 /// app's executable (`solidcraft.exe`), which opens the window instead of serving MCP (#29089):
 /// such an entry is ours and stale, so a later setup corrects it.
-fn is_solidcraft_cli(command: &str) -> bool {
+fn is_mstudio_cli(command: &str) -> bool {
     let name = command.rsplit(['/', '\\']).next().unwrap_or(command).to_ascii_lowercase();
     let stem = name.strip_suffix(".exe").unwrap_or(&name);
-    matches!(stem, "solidcraft-cli" | "solidcraft" | BRIDGE)
+    matches!(stem, "mstudio-cli" | "solidcraft" | BRIDGE)
 }
 
 /// The command and arguments of an entry, whether it spells them as `command` + `args` or as
@@ -342,7 +342,7 @@ fn judge(existing: Option<&Value>, exe: &str, args: &[&str]) -> Verdict {
     }
     if cmd == exe {
         Verdict::Same
-    } else if is_solidcraft_cli(&cmd) {
+    } else if is_mstudio_cli(&cmd) {
         Verdict::Stale
     } else {
         Verdict::Custom
@@ -618,7 +618,7 @@ fn edit_json(text: &mut String, shape: Shape, exe: &str, live: bool, mode: Mode)
 /// Whether the entry `name` is one setup takes out: an older entry of ours (its command is a
 /// Mechatronics Studio program), or a URL entry for the control port.
 fn obsolete(name: &str, entry: &Value) -> bool {
-    is_control_url_entry(entry) || (LEGACY.contains(&name) && command_and_args(entry).is_some_and(|(cmd, _)| is_solidcraft_cli(&cmd)))
+    is_control_url_entry(entry) || (LEGACY.contains(&name) && command_and_args(entry).is_some_and(|(cmd, _)| is_mstudio_cli(&cmd)))
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -763,7 +763,7 @@ fn write_config(path: &Path, expected: Option<&str>, text: &str) -> std::io::Res
     if read_config(path)?.as_deref() != expected {
         return Err(std::io::Error::other("configuration changed during setup; left unchanged, try again"));
     }
-    solidcraft_io::safe_write::write_atomic(path, text.as_bytes(), true)
+    mstudio_io::safe_write::write_atomic(path, text.as_bytes(), true)
 }
 
 /// Set up every detected client (or `--client NAME`; flags `--dry-run`, `--live`) for the
@@ -882,7 +882,7 @@ fn bridge_present(exe: &str) -> Result<(), String> {
     if cfg!(test) || Path::new(exe).is_file() {
         Ok(())
     } else {
-        Err(format!("{exe} not found: build or install mstudio-mcp beside solidcraft-cli; no client was changed"))
+        Err(format!("{exe} not found: build or install mstudio-mcp beside mstudio-cli; no client was changed"))
     }
 }
 
@@ -937,8 +937,8 @@ mod tests {
 
     #[test]
     fn the_bridge_is_found_beside_the_cli() {
-        assert_eq!(bridge_exe(r"C:\Pkg\solidcraft-cli.exe"), r"C:\Pkg\mstudio-mcp.exe");
-        assert_eq!(bridge_exe("/opt/m/solidcraft-cli"), "/opt/m/mstudio-mcp");
+        assert_eq!(bridge_exe(r"C:\Pkg\mstudio-cli.exe"), r"C:\Pkg\mstudio-mcp.exe");
+        assert_eq!(bridge_exe("/opt/m/mstudio-cli"), "/opt/m/mstudio-mcp");
         assert_eq!(bridge_exe(EXE), EXE);
     }
 
@@ -946,7 +946,7 @@ mod tests {
     fn old_entries_and_control_port_urls_are_taken_out_and_others_kept() {
         let src = r#"{"mcpServers": {
             "team": {"command": "python", "args": ["-m", "mstudio_team.mcp_server"]},
-            "solidcraft": {"type": "stdio", "command": "C:\\x\\solidcraft-cli.exe", "args": ["mcpclaude", "mcp"]},
+            "solidcraft": {"type": "stdio", "command": "C:\\x\\mstudio-cli.exe", "args": ["mcpclaude", "mcp"]},
             "studio-url": {"url": "http://127.0.0.1:27878"},
             "web": {"url": "https://example.com/mcp"},
             "solidcraft-live": {"command": "node", "args": ["x"]}
@@ -1040,12 +1040,12 @@ mod tests {
         let (appdir, bin) = (root.join(".mount_solidc"), root.join("bin"));
         std::fs::create_dir_all(appdir.join("usr/bin")).unwrap();
         std::fs::create_dir_all(&bin).unwrap();
-        let inside = plain_path(&appdir.join("usr/bin/solidcraft-cli"));
+        let inside = plain_path(&appdir.join("usr/bin/mstudio-cli"));
         // The file exists, as in a real mount: a missing one cannot be canonicalized.
         std::fs::write(&inside, "").unwrap();
         let lasting = |cli: &str| lasting_in(cli, Some(&appdir), Some(&bin));
         assert_eq!(lasting(&inside), None, "no wrapper: nothing to register");
-        let wrapper = bin.join("solidcraft-cli");
+        let wrapper = bin.join("mstudio-cli");
         std::fs::write(&wrapper, "#!/bin/sh\necho mine\n").unwrap();
         assert_eq!(lasting(&inside), None, "a file the user put there is not ours");
         std::fs::write(&wrapper, format!("#!/bin/sh\n{APPIMAGE_WRAPPER_MARKER}\n")).unwrap();
@@ -1080,7 +1080,7 @@ mod tests {
         assert_eq!(names(&edit_toml(&mut custom, EXE, false, Mode::Add).unwrap()), [(S, &Change::Custom)]);
         assert_eq!(custom, before);
         // An old `solidcraft` entry of ours goes.
-        let mut old = "[mcp_servers.solidcraft]\ncommand = \"/old/solidcraft-cli\"\nargs = [\"mcp\"]\n".to_owned();
+        let mut old = "[mcp_servers.solidcraft]\ncommand = \"/old/mstudio-cli\"\nargs = [\"mcp\"]\n".to_owned();
         assert_eq!(names(&edit_toml(&mut old, EXE, false, Mode::Add).unwrap()), [(S, &Change::Added), ("solidcraft", &Change::Removed)]);
         assert!(!old.contains("[mcp_servers.solidcraft]"), "{old}");
         // An empty file works too.
@@ -1091,7 +1091,7 @@ mod tests {
 
     #[test]
     fn removing_takes_out_only_our_entries_and_keeps_the_rest() {
-        let src = "{\n  \"mcpServers\": {\n    \"a\": {\"command\": \"x\"},\n    \"mechatronics-studio\": {\"command\": \"/old/mstudio-mcp\", \"args\": []},\n    \"solidcraft-live\": {\"command\": \"/old/solidcraft-cli\", \"args\": [\"mcp\", \"--connect\", \"127.0.0.1:7878\"]}\n  },\n  \"k\": 1\n}\n";
+        let src = "{\n  \"mcpServers\": {\n    \"a\": {\"command\": \"x\"},\n    \"mechatronics-studio\": {\"command\": \"/old/mstudio-mcp\", \"args\": []},\n    \"solidcraft-live\": {\"command\": \"/old/mstudio-cli\", \"args\": [\"mcp\", \"--connect\", \"127.0.0.1:7878\"]}\n  },\n  \"k\": 1\n}\n";
         let mut t = src.to_owned();
         let c = edit_json(&mut t, Shape::McpServers, EXE, true, Mode::Remove).unwrap();
         assert_eq!(names(&c), [(S, &Change::Removed), ("solidcraft-live", &Change::Removed)]);

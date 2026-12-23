@@ -258,7 +258,7 @@ fn an_inactive_pattern_placement_does_not_count() {
                 reference2: None,
                 skip: Vec::new(),
                 skip_members: Vec::new(),
-                alignment: solidcraft_sketch::PatternAlignment::Right,
+                alignment: mstudio_sketch::PatternAlignment::Right,
                 alignment2: Default::default(),
                 reversed: false,
                 reversed2: false,

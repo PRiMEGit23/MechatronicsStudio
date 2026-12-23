@@ -3,8 +3,8 @@
 use crate::services::tess::EvaluateMesh as _;
 use solidcore_record::Vec3;
 use solidcore_tess::TessPlan;
-use solidcraft_geom::Mesh;
-use solidcraft_geom::prelude::*;
+use mstudio_geom::Mesh;
+use mstudio_geom::prelude::*;
 
 use std::f64::consts::{PI, TAU};
 

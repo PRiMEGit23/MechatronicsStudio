@@ -17,12 +17,12 @@ thread_local! {
     static TRANSLATED: RefCell<Option<(crate::KernelError, ErrorCode)>> = const { RefCell::new(None) };
 }
 
-pub use solidcraft_kernel_api::ErrorCode;
+pub use mstudio_kernel_api::ErrorCode;
 
 /// The code of a failed call of the solidcore wrapper, as data to keep and send: its call, kind,
 /// routine and class copied over.
 #[must_use]
-pub fn error_code(c: solidcraft_smlib::failure::FailureCode) -> ErrorCode {
+pub fn error_code(c: mstudio_smlib::failure::FailureCode) -> ErrorCode {
     ErrorCode { call: c.call.to_owned(), kind: c.kind, operation: c.operation.to_owned(), class: c.class.name().to_owned() }
 }
 
@@ -36,7 +36,7 @@ pub fn corner_edges_not_computed(code: &ErrorCode) -> bool {
 /// Forgets the last failed call on this thread: before the work whose failure [`code_in`] is
 /// asked about.
 pub fn clear() {
-    solidcraft_smlib::failure::clear();
+    mstudio_smlib::failure::clear();
     let _ = TRANSLATED.try_with(|entry| entry.replace(None));
 }
 
@@ -44,14 +44,14 @@ pub fn clear() {
 /// failed in the kernel, the call it failed with.
 #[must_use]
 pub fn last() -> Option<ErrorCode> {
-    solidcraft_smlib::failure::last().map(|(code, _)| error_code(code))
+    mstudio_smlib::failure::last().map(|(code, _)| error_code(code))
 }
 
 /// The code of the last kernel call that failed on this thread, when `error` (an error's text,
 /// as the application words it) carries that call's error: the failure `error` was made from.
 #[must_use]
 pub fn code_in(error: &str) -> Option<ErrorCode> {
-    solidcraft_smlib::failure::code_in(error).map(error_code)
+    mstudio_smlib::failure::code_in(error).map(error_code)
 }
 
 /// The code associated with this error, including an adapter's translated refusal.
@@ -71,7 +71,7 @@ pub(crate) fn remember(error: crate::KernelError, code: Option<ErrorCode>) -> cr
 }
 
 /// Preserve the code when an adapter replaces the original kernel message.
-pub(crate) fn translated(source: solidcraft_smlib::Error, map: impl FnOnce(solidcraft_smlib::Error) -> crate::KernelError) -> crate::KernelError {
+pub(crate) fn translated(source: mstudio_smlib::Error, map: impl FnOnce(mstudio_smlib::Error) -> crate::KernelError) -> crate::KernelError {
     let code = code_in(&source.to_string());
     remember(map(source), code)
 }

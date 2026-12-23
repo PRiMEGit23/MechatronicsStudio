@@ -7,7 +7,7 @@
 use solidcore::math::det;
 
 #[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
-mod solidcraft_fixes;
+mod mstudio_fixes;
 
 mod common;
 
@@ -21,7 +21,7 @@ use solidcore_ops::{make_box, make_cylinder, session, Body, BooleanOp, CheckLeve
 /// The box 30 x 20 x 20 with its vertical edge at the origin rounded R5, joined with the r2
 /// cylinder 6 long along +x through (x0, 0, 15).
 fn operand(x0: f64) -> Result<Body, Error> {
-    session::set_thread_fixes(solidcraft_fixes::solidcraft_fix_names()).unwrap();
+    session::set_thread_fixes(mstudio_fixes::mstudio_fix_names()).unwrap();
     let b = make_box([0.0; 3], [30.0, 20.0, 20.0]).unwrap();
     let e = edge_at(&b, [0.0, 0.0, 10.0]);
     blend(&b, Blend::Round, &[e], &[5.0], &[], Corners::Filled).unwrap();

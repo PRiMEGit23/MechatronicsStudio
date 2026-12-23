@@ -40,7 +40,7 @@ pub const MAX_MESSAGES: usize = 200;
 /// The most pictures on a markup.
 pub const MAX_IMAGES: usize = 8;
 /// The largest picture, in bytes.
-pub const MAX_IMAGE: usize = solidcraft_doc::markup_image::MAX_BYTES;
+pub const MAX_IMAGE: usize = mstudio_doc::markup_image::MAX_BYTES;
 /// The most a set's pictures take together, in bytes.
 pub const MAX_ALL_IMAGES: u64 = 1 << 30;
 /// The longest name (of a person, a body, a face, an edge, a picture), in characters.
@@ -403,12 +403,12 @@ pub fn is_guid(s: &str) -> bool {
 
 /// Whether `s` is a picture's entry name: a guid and `.png` or `.jpg`.
 pub fn is_image_file(s: &str) -> bool {
-    solidcraft_doc::markup_image::valid_name(s)
+    mstudio_doc::markup_image::valid_name(s)
 }
 
 /// The kind of picture `bytes` hold by their first bytes: `png` or `jpg` (`None`: neither).
 pub fn image_kind(bytes: &[u8]) -> Option<&'static str> {
-    solidcraft_doc::markup_image::kind(bytes)
+    mstudio_doc::markup_image::kind(bytes)
 }
 
 fn check_point(p: &[f64; 3]) -> Result<(), String> {

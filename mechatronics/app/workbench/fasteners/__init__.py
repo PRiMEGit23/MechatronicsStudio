@@ -855,14 +855,14 @@ def get(key: str, size: str, length: float | None = None) -> dict:
     # not installed: build it now
     import os, subprocess, tempfile, shutil
     from pathlib import Path
-    from ..parts import library_dir, solidcraft_cli
+    from ..parts import library_dir, mstudio_cli
     p = f.make(size, L)
     out = library_dir() / "fasteners" / f"{p.id}.step"
     out.parent.mkdir(parents=True, exist_ok=True)
     if not out.exists():
-        cli = solidcraft_cli()
+        cli = mstudio_cli()
         if not cli:
-            return {"ok": False, "error": "solidcraft-cli was not found, so the fastener cannot be built"}
+            return {"ok": False, "error": "mstudio-cli was not found, so the fastener cannot be built"}
         with tempfile.TemporaryDirectory() as td:
             sp, tmp = Path(td) / "f.json", Path(td) / "f.step"
             sp.write_text(_json.dumps(p.script()))

@@ -12,16 +12,16 @@ use cad_values::Seg2;
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use solidcraft_doc::drawing::cutting_line::{ArrowSide, SectionKind};
-use solidcraft_doc::drawing::fold::Axonometry;
-use solidcraft_doc::drawing::view::{Beside, DetailBoundary, Diagonal, QuarterTurn, ViewPlace};
-use solidcraft_doc::drawing_view::{HiddenBody, MAX_JOINT_VALUES, MAX_POSE_JOINTS, Shows, TangentEdges, ViewDirection, ViewSettings};
-use solidcraft_geom::drawing_sheet::{Orientation, PaperSize, SheetSize};
-use solidcraft_geom::drawing_view::{NamedView, ProjectedSide, Scale};
-use solidcraft_geom::paper::line::LineGroup;
-use solidcraft_geom::paper::{MAX_DASH_MM, ObjectKind};
-use solidcraft_geom::section::CurveAccuracy;
-use solidcraft_render::VisualStyle;
+use mstudio_doc::drawing::cutting_line::{ArrowSide, SectionKind};
+use mstudio_doc::drawing::fold::Axonometry;
+use mstudio_doc::drawing::view::{Beside, DetailBoundary, Diagonal, QuarterTurn, ViewPlace};
+use mstudio_doc::drawing_view::{HiddenBody, MAX_JOINT_VALUES, MAX_POSE_JOINTS, Shows, TangentEdges, ViewDirection, ViewSettings};
+use mstudio_geom::drawing_sheet::{Orientation, PaperSize, SheetSize};
+use mstudio_geom::drawing_view::{NamedView, ProjectedSide, Scale};
+use mstudio_geom::paper::line::LineGroup;
+use mstudio_geom::paper::{MAX_DASH_MM, ObjectKind};
+use mstudio_geom::section::CurveAccuracy;
+use mstudio_render::VisualStyle;
 
 use crate::drawing_view::{CHORD_MM, CHORD_RANGE, Stats};
 
@@ -535,7 +535,7 @@ pub struct ViewIdParam(pub u64);
 impl<'de> Deserialize<'de> for ViewIdParam {
     fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
         match Value::deserialize(d)? {
-            Value::String(s) => solidcraft_doc::ids::decode(&s).map(ViewIdParam).ok_or_else(|| serde::de::Error::custom("must be a view's id")),
+            Value::String(s) => mstudio_doc::ids::decode(&s).map(ViewIdParam).ok_or_else(|| serde::de::Error::custom("must be a view's id")),
             _ => Err(serde::de::Error::custom("must be a view's id")),
         }
     }
@@ -1631,11 +1631,11 @@ pub enum LineSourceResult {
     Silhouette { face: usize },
 }
 
-impl From<solidcraft_kernel::hlr::Source> for LineSourceResult {
-    fn from(source: solidcraft_kernel::hlr::Source) -> Self {
+impl From<mstudio_kernel::hlr::Source> for LineSourceResult {
+    fn from(source: mstudio_kernel::hlr::Source) -> Self {
         match source {
-            solidcraft_kernel::hlr::Source::Edge { edge, tangent } => LineSourceResult::Edge { edge, tangent },
-            solidcraft_kernel::hlr::Source::Silhouette { face } => LineSourceResult::Silhouette { face },
+            mstudio_kernel::hlr::Source::Edge { edge, tangent } => LineSourceResult::Edge { edge, tangent },
+            mstudio_kernel::hlr::Source::Silhouette { face } => LineSourceResult::Silhouette { face },
         }
     }
 }
@@ -1739,7 +1739,7 @@ impl From<Stats> for LinesStatsResult {
 /// `view`, object 0), in paint order, in paper millimetres from the sheet's lower-left corner.
 #[derive(Debug, Serialize)]
 #[serde(transparent)]
-pub struct SceneResult(pub solidcraft_geom::paper::Scene);
+pub struct SceneResult(pub mstudio_geom::paper::Scene);
 
 impl JsonSchema for SceneResult {
     fn schema_name() -> Cow<'static, str> {

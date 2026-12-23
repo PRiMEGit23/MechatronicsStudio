@@ -1,6 +1,6 @@
 @echo off
 rem Start the release build with the staged bundle (target\mechatronics-stage\mechatronics).
-rem Build first: cargo build --release --locked -p solidcraft -p solidcraft-cli --bins
+rem Build first: cargo build --release --locked -p solidcraft -p mstudio-cli --bins
 title Mechatronics Studio - dev run
 set "MECHATRONICS_HOME=%~dp0target\mechatronics-stage\mechatronics"
 set "RUST_BACKTRACE=1"

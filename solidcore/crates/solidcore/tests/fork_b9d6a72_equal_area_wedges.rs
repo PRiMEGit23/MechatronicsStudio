@@ -75,7 +75,7 @@ use solidcore::topology::{EdgeId, FaceId};
 use solidcore::{Brep, Kernel};
 
 /// The kernel SolidCraft runs: every fix on.
-fn solidcraft_kernel() -> Kernel {
+fn mstudio_kernel() -> Kernel {
     let mut k = Kernel::new(&KernelOptions::default());
     let mut f = UpstreamFixes::default();
     for &name in UpstreamFixes::NAMES {
@@ -152,7 +152,7 @@ fn the_sharp_wedge_takes_off_the_circle_s_area() {
     let want = 10.0 * 9.0 * (3f64.sqrt() - PI / 3.0);
     for (name, mut k) in [
         ("gn", Kernel::default()),
-        ("solidcraft", solidcraft_kernel()),
+        ("solidcraft", mstudio_kernel()),
     ] {
         let (removed, sound) = sharp_wedge(&mut k);
         println!("{name}: sharp wedge: removed {removed:.9}, want {want:.9}");
@@ -587,7 +587,7 @@ fn graded_twisted_wedge(name: &str, k: &mut Kernel) -> Graded {
 #[test]
 #[ignore = "slow: about 3.5 min in the difftest profile, a 274-span certificate"]
 fn the_twisted_wedge_takes_off_the_circle_s_area_at_every_plane_station() {
-    let g = graded_twisted_wedge("solidcraft", &mut solidcraft_kernel());
+    let g = graded_twisted_wedge("solidcraft", &mut mstudio_kernel());
     assert!(g.sound, "{g:?}");
     assert_eq!(g.faces.len(), 1, "{g:?}");
     let (definition, gap, bound, spans) = g.faces[0];

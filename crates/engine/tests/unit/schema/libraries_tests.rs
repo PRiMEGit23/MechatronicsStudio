@@ -1,5 +1,5 @@
 use serde_json::Value;
-use solidcraft_derive::json;
+use mstudio_derive::json;
 
 use super::{LibraryApplied, LibraryApplyParams, LibraryExportParams, LibraryExported, LibraryInspectParams, LibraryInspected};
 use crate::Session;
@@ -12,7 +12,7 @@ struct File(String);
 impl File {
     fn new(name: &str) -> Self {
         let name = format!("solidcraft-library-schema-{}-{name}.json", std::process::id());
-        File(solidcraft_io::vfs::temp_dir().join(name).to_string_lossy().into_owned())
+        File(mstudio_io::vfs::temp_dir().join(name).to_string_lossy().into_owned())
     }
 }
 

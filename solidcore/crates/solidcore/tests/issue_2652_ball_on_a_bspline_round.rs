@@ -32,7 +32,7 @@
 use solidcore::math::det;
 
 #[path = "support/solidcraft_fixes.rs"]
-mod solidcraft_fixes;
+mod mstudio_fixes;
 
 use solidcore::blend::fillet_executive::api::{create_face_from_surface, fillet_edges};
 use solidcore::blend::fillet_executive::{FitKind, NoRoomReason};
@@ -61,7 +61,7 @@ use solidcore::{Brep, Kernel, SolidError};
 /// SolidCraft's fix list (`support/solidcraft_fixes.rs`).
 fn kernel() -> Kernel {
     Kernel {
-        fixes: solidcraft_fixes::solidcraft_fixes(),
+        fixes: mstudio_fixes::mstudio_fixes(),
         ..Kernel::default()
     }
 }

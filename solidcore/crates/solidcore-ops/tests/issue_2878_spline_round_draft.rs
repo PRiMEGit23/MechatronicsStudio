@@ -15,7 +15,7 @@
 use solidcore::math::det;
 
 #[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
-mod solidcraft_fixes;
+mod mstudio_fixes;
 
 mod common;
 
@@ -26,8 +26,8 @@ use solidcore_ops::{draft, fillet_variable, make_box, session, Body, CheckLevel}
 use solidcore_record::brep::Brep as Record;
 
 /// SolidCraft's fixes.
-fn solidcraft_fixes() {
-    session::set_thread_fixes(solidcraft_fixes::solidcraft_fix_names()).unwrap();
+fn mstudio_fixes() {
+    session::set_thread_fixes(mstudio_fixes::mstudio_fix_names()).unwrap();
 }
 
 fn rel(a: f64, b: f64) -> f64 {
@@ -98,7 +98,7 @@ fn end_take(t: f64, r: f64) -> f64 {
 /// against wedges of about 1279 mm^3).
 #[test]
 fn the_oracle_spline_radius_round_box_drafts_its_bottom_and_ends() {
-    solidcraft_fixes();
+    mstudio_fixes();
     let t = det::tan(2.0_f64.to_radians());
     let plain = make_box([0.0; 3], [40.0, 30.0, 20.0]).unwrap();
     draft_bottom_and_ends(&plain).unwrap();
@@ -126,7 +126,7 @@ fn the_oracle_spline_radius_round_box_drafts_its_bottom_and_ends() {
 /// less the ends' take.
 #[test]
 fn a_flat_ended_spline_radius_round_box_drafts_by_its_closed_form() {
-    solidcraft_fixes();
+    mstudio_fixes();
     let t = det::tan(2.0_f64.to_radians());
     let b = rounded(&[2.0, 2.0, 5.0, 1.5, 3.0, 3.0]);
     let before = b.volume(1e-10).unwrap();

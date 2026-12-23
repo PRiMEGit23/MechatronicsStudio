@@ -16,7 +16,7 @@
 use std::collections::HashMap;
 
 use serde_json::Value;
-use solidcraft_doc::{ModelState, ThreadInfo};
+use mstudio_doc::{ModelState, ThreadInfo};
 
 use crate::Result;
 use crate::params::bad;
@@ -112,5 +112,5 @@ fn engaged_length(screw: &ThreadInfo, hole: &ThreadInfo) -> f64 {
         return 0.0;
     }
     let axis = |t: &ThreadInfo| -> ([f64; 3], [f64; 3], (f64, f64)) { (t.axis_point.into(), t.axis.vec().into(), (t.start, t.end)) };
-    solidcraft_kernel::coaxial_overlap(axis(screw), axis(hole), AXIS_DISTANCE_TOL, AXIS_ANGLE_TOL)
+    mstudio_kernel::coaxial_overlap(axis(screw), axis(hole), AXIS_DISTANCE_TOL, AXIS_ANGLE_TOL)
 }

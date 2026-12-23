@@ -1,6 +1,6 @@
 //! One test per UI scenario file (`tests/scenarios/*.json`), so adding a scenario needs no Rust
 //! edit, the merged locale catalogs and the built-in keyboard profiles (`keyboard-profiles/*.json`).
-//! The commit and build date Help › About shows are stamped by each program (apps/solidcraft-cli/
+//! The commit and build date Help › About shows are stamped by each program (apps/mstudio-cli/
 //! build_stamp.rs) and handed to `help::set_build`, so a new commit does not rebuild this crate.
 // A build script reports to cargo on stderr; nothing else reads it (see print_stderr in Cargo.toml).
 #![allow(clippy::print_stderr)]
@@ -233,7 +233,7 @@ fn numbered_tables(
     catalogs: &std::collections::BTreeMap<String, serde_json::Map<String, serde_json::Value>>,
     out: &std::path::Path,
 ) -> Result<(), String> {
-    use solidcraft_ui_text::{bidi, numbered};
+    use mstudio_ui_text::{bidi, numbered};
     let english = catalogs.get("en").ok_or("no English catalog")?;
     // In the order of their bytes, as `msg!` counts them.
     let ids: std::collections::BTreeSet<&str> = english.keys().map(String::as_str).collect();

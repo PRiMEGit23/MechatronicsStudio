@@ -193,7 +193,7 @@ pub mod weld_joints;
 pub mod weld_passes;
 pub mod weld_plug;
 pub mod weld_process;
-pub use solidcraft_feature_weld::{weld_projection, weld_seam, weld_spot};
+pub use mstudio_feature_weld::{weld_projection, weld_seam, weld_spot};
 pub mod weld_stake;
 pub mod weld_stud;
 pub mod weld_surfacing;
@@ -357,9 +357,9 @@ pub use shaft_spline::SplineMaster;
 pub use shaft_spline::SplineNumbers;
 pub use shaft_spline::SplinePlan;
 pub use shaft_spline::SplineRefusal;
-pub use solidcraft_feature_sheet_metal as develop;
-pub use solidcraft_kernel as kernel;
-pub use solidcraft_sketch as sketch;
+pub use mstudio_feature_sheet_metal as develop;
+pub use mstudio_kernel as kernel;
+pub use mstudio_sketch as sketch;
 
 #[derive(Debug, Clone, PartialEq, thiserror::Error)]
 pub enum DocError {
@@ -372,9 +372,9 @@ pub enum DocError {
     #[error("unknown {0}")]
     Unknown(String),
     #[error(transparent)]
-    Sketch(#[from] solidcraft_sketch::SketchError),
+    Sketch(#[from] mstudio_sketch::SketchError),
     #[error(transparent)]
-    Kernel(#[from] solidcraft_kernel::KernelError),
+    Kernel(#[from] mstudio_kernel::KernelError),
     /// A stored reference (a face or edge name, a piece of a split face) no longer finds exactly
     /// what it named: the feature using it fails, and the user picks it again. `feature` is
     /// empty until the evaluation of the feature fills it in ([`DocError::in_feature`]).

@@ -3,7 +3,7 @@
 use solidcore::math::det;
 
 #[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
-mod solidcraft_fixes;
+mod mstudio_fixes;
 
 mod common;
 
@@ -1770,7 +1770,7 @@ fn corpus_case(case: &str) -> (Value, impl Fn(&str) -> Body) {
         "{}/../solidcore/tests/kernel_cases",
         env!("CARGO_MANIFEST_DIR")
     );
-    session::set_fixes(solidcraft_fixes::solidcraft_fix_names()).unwrap();
+    session::set_fixes(mstudio_fixes::mstudio_fix_names()).unwrap();
     let entry: Value = serde_json::from_str(
         &std::fs::read_to_string(format!("{corpus}/booleans/{case}.json")).unwrap(),
     )

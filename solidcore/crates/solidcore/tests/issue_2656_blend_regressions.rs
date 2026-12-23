@@ -31,7 +31,7 @@
 )] // test helpers
 
 #[path = "support/solidcraft_fixes.rs"]
-mod solidcraft_fixes;
+mod mstudio_fixes;
 
 use solidcore::blend::blend_corner::BlendCornerEvent;
 use solidcore::blend::fillet_executive::p1::{FilletLaw, FilletLawKind};
@@ -64,9 +64,9 @@ use std::f64::consts::FRAC_PI_4;
 /// other fixes (upstream #11875: `closed_smooth_pole_tangent_limit`; its
 /// `fillet_chamfer_corner` and `face_swap_uv_transposes_trims` are no longer flags).
 /// Every value here is unchanged under it.
-fn solidcraft_kernel() -> Kernel {
+fn mstudio_kernel() -> Kernel {
     Kernel {
-        fixes: solidcraft_fixes::solidcraft_fixes(),
+        fixes: mstudio_fixes::mstudio_fixes(),
         ..Kernel::default()
     }
 }
@@ -239,7 +239,7 @@ fn read_smb(k: &mut Kernel, bytes: &[u8]) -> Brep {
 /// 12 vertices. Capped (#2364): 9 faces, 47770.945948.
 #[test]
 fn ladder_012_variable_round_runs_on_into_the_upright_round() {
-    let mut k = solidcraft_kernel();
+    let mut k = mstudio_kernel();
     let mut b = boxed(&mut k, 60.0, 40.0, 20.0);
     blend(&mut k, &mut b, Kind::Round, &[[60.0, 40.0, 10.0]], 5.0).unwrap();
     variable(
@@ -277,7 +277,7 @@ fn ladder_012_variable_round_runs_on_into_the_upright_round() {
 /// 1.0e-9 off it.
 #[test]
 fn ladder_021_round_runs_on_into_the_earlier_round() {
-    let mut k = solidcraft_kernel();
+    let mut k = mstudio_kernel();
     let mut b = boxed(&mut k, 60.0, 40.0, 20.0);
     blend(&mut k, &mut b, Kind::Round, &[[30.0, 40.0, 20.0]], 5.0).unwrap();
     blend(&mut k, &mut b, Kind::Round, &[[60.0, 20.0, 20.0]], 3.0).unwrap();
@@ -302,7 +302,7 @@ fn ladder_021_round_runs_on_into_the_earlier_round() {
 /// 9 faces, 7957.723438.
 #[test]
 fn rig_1207_round_runs_on_past_the_end_arc() {
-    let mut k = solidcraft_kernel();
+    let mut k = mstudio_kernel();
     let mut b = boxed(&mut k, 20.0, 20.0, 20.0);
     blend(&mut k, &mut b, Kind::Round, &[[10.0, 20.0, 20.0]], 3.0).unwrap();
     blend(&mut k, &mut b, Kind::Round, &[[0.0, 8.5, 20.0]], 1.0).unwrap();
@@ -316,7 +316,7 @@ fn rig_1207_round_runs_on_past_the_end_arc() {
 /// line, arc, line) r1: one face more (8), the round run on into the upright round's top arc.
 #[test]
 fn rim_edge_runs_on_into_the_upright_round() {
-    let mut k = solidcraft_kernel();
+    let mut k = mstudio_kernel();
     let mut b = boxed(&mut k, 20.0, 20.0, 20.0);
     blend(&mut k, &mut b, Kind::Round, &[[20.0, 20.0, 10.0]], 5.0).unwrap();
     blend(&mut k, &mut b, Kind::Round, &[[7.5, 20.0, 20.0]], 1.0).unwrap();
@@ -331,7 +331,7 @@ fn rim_edge_runs_on_into_the_upright_round() {
 #[test]
 fn upright_runs_on_into_the_earlier_round() {
     for r in [2.0, 3.0] {
-        let mut k = solidcraft_kernel();
+        let mut k = mstudio_kernel();
         let mut b = boxed(&mut k, 60.0, 40.0, 15.0);
         blend(&mut k, &mut b, Kind::Round, &[[30.0, 0.0, 15.0]], 2.0).unwrap();
         blend(&mut k, &mut b, Kind::Round, &[[60.0, 0.0, 7.0]], r).unwrap();
@@ -353,7 +353,7 @@ fn upright_runs_on_into_the_earlier_round() {
 /// (MEASURED). Capped (#2364): 10 and 15 faces.
 #[test]
 fn second_pass_runs_on_into_the_first_without_its_faces() {
-    let mut k = solidcraft_kernel();
+    let mut k = mstudio_kernel();
     let mut b = read_smb(
         &mut k,
         include_bytes!("data/issue_2364_solidcraft_5158_plate.smb"),
@@ -364,7 +364,7 @@ fn second_pass_runs_on_into_the_first_without_its_faces() {
     assert_eq!(faces, 8, "5158");
     assert_rel(v, 1_681.903_758_348, 1e-8, "5158");
 
-    let mut k = solidcraft_kernel();
+    let mut k = mstudio_kernel();
     let mut b = read_smb(
         &mut k,
         include_bytes!("data/issue_2364_solidcraft_1080_notched_block.smb"),
@@ -387,7 +387,7 @@ fn second_pass_runs_on_into_the_first_without_its_faces() {
 /// is wanted.
 #[test]
 fn curvature_side_round_running_on_into_the_front_round_is_not_capped() {
-    let mut k = solidcraft_kernel();
+    let mut k = mstudio_kernel();
     let mut b = boxed(&mut k, 40.0, 30.0, 20.0);
     blend(&mut k, &mut b, Kind::Curvature, &[[20.0, 0.0, 20.0]], 3.0).unwrap();
     let r = blend(&mut k, &mut b, Kind::Curvature, &[[40.0, 16.5, 20.0]], 3.0);
@@ -402,8 +402,8 @@ fn curvature_side_round_running_on_into_the_front_round_is_not_capped() {
 /// about the corner cut away, which takes the whole patch (the rails end at sqrt(3^2 + 2^2)
 /// from the corner). SolidCraft's closed form 9526.705048390, 13 faces.
 #[test]
-fn outside_setback_with_solidcraft_s_calls_is_the_closed_form() {
-    let mut k = solidcraft_kernel();
+fn outside_setback_with_mstudio_s_calls_is_the_closed_form() {
+    let mut k = mstudio_kernel();
     let mut b = read_smb(
         &mut k,
         include_bytes!("data/issue_2369_g2_bar_corner_residues.smb"),
@@ -504,7 +504,7 @@ const ARC_PIECES: [([f64; 3], [f64; 3]); 2] = [
 /// each piece reaches one end of it, not the other.
 #[test]
 fn block_cylinder_is_the_closed_form() {
-    let mut k = solidcraft_kernel();
+    let mut k = mstudio_kernel();
     let mut b = block_cylinder(&mut k);
     let (_, v) = measured(&mut k, &mut b);
     assert_rel(v, 12_000.0 + 2_250.0 * std::f64::consts::PI, 1e-9, "part");
@@ -535,7 +535,7 @@ fn block_cylinder_is_the_closed_form() {
 /// run-on it was refused there (and before that, capped with #453's construction).
 #[test]
 fn block_cylinder_arc_piece_runs_on_across_the_seam() {
-    let mut k = solidcraft_kernel();
+    let mut k = mstudio_kernel();
     for &(at_pick, _) in &ARC_PIECES {
         let mut b = block_cylinder(&mut k);
         blend(&mut k, &mut b, Kind::Round, &[at_pick], 2.0).unwrap();
@@ -550,7 +550,7 @@ fn block_cylinder_arc_piece_runs_on_across_the_seam() {
 /// V = 12000 + 2250 pi + 23.378532906443 = 19091.962003483477 (the rig case's `method`).
 #[test]
 fn block_cylinder_both_pieces_round_the_half_circle() {
-    let mut k = solidcraft_kernel();
+    let mut k = mstudio_kernel();
     let mut b = block_cylinder(&mut k);
     let picks = ARC_PIECES.map(|(p, _)| p);
     blend(&mut k, &mut b, Kind::Round, &picks, 2.0).unwrap();
@@ -613,7 +613,7 @@ fn a_tangent_field_edge_at_the_smooth_vertex_keeps_the_cap() {
     use solidcore::curve::tangent_field::{TangentDirType, TangentFieldCurve};
     use solidcore::surface::surface::SurfaceKind;
     use solidcore::topology::edgeuse::p1 as eu1;
-    let mut k = solidcraft_kernel();
+    let mut k = mstudio_kernel();
     let mut b = boxed(&mut k, 20.0, 20.0, 20.0);
     blend(&mut k, &mut b, Kind::Round, &[[10.0, 20.0, 20.0]], 3.0).unwrap();
     // the r3 round's end arc on x = 0, from (0, 17, 20) to (0, 20, 17)
@@ -696,7 +696,7 @@ fn a_cancel_during_the_run_on_check_comes_back() {
     use solidcore::blend::blend_corner::end::end_at_smooth_vertex;
     use solidcore::topology::vertex;
     use solidcore::{CancelToken, SolidError};
-    let mut k = solidcraft_kernel();
+    let mut k = mstudio_kernel();
     let mut b = boxed(&mut k, 20.0, 20.0, 20.0);
     blend(&mut k, &mut b, Kind::Round, &[[10.0, 20.0, 20.0]], 3.0).unwrap();
     let v = b
@@ -745,7 +745,7 @@ fn a_cancel_during_the_run_on_check_comes_back() {
 /// closest to square to the edge. The bodies are built with the kernel's own prism and
 /// transform, as SolidCraft's extrude, box and move make them.
 mod crease_end {
-    use super::{assert_rel, blend, measured, solidcraft_kernel, volume, Kind};
+    use super::{assert_rel, blend, measured, mstudio_kernel, volume, Kind};
     use solidcore::boolean::api_brep::{boolean_difference, boolean_union};
     use solidcore::eval::Frame;
     use solidcore::math::det;
@@ -908,7 +908,7 @@ mod crease_end {
 
     /// The long piece of the side face's bottom edge rounded alone: the body's volume.
     fn rounded_block(draft: f64) -> f64 {
-        let mut k = solidcraft_kernel();
+        let mut k = mstudio_kernel();
         let mut b = block(&mut k, draft);
         assert_rel(volume(&k, &mut b), block_volume(draft), 1e-9, "the block");
         let at = [3.0, side(3.0, draft), bottom(3.0)];
@@ -984,7 +984,7 @@ mod crease_end {
     /// along the edge, `(12 - PIECE) / cos(DRAFT)`.
     #[test]
     fn a_round_ending_at_a_wall_crease_under_a_drafted_top_is_capped_through_it() {
-        let mut k = solidcraft_kernel();
+        let mut k = mstudio_kernel();
         let mut b = boss_and_arm(&mut k);
         let before = volume(&k, &mut b);
         blend(
@@ -1084,7 +1084,7 @@ mod crease_end {
     /// The round on the skewed crease's block beside a side turned `side`: the volume removed
     /// against the spandrel's prism.
     fn skewed_round_is_the_prism(side: f64) {
-        let mut k = solidcraft_kernel();
+        let mut k = mstudio_kernel();
         let mut b = skewed_crease(&mut k, side);
         let before = volume(&k, &mut b);
         blend(&mut k, &mut b, Kind::Round, &[[3.0, 0.0, 0.0]], SKEW_RADIUS)
@@ -1127,7 +1127,7 @@ fn ladder_021_volume_converges_as_its_edges_tighten() {
     let v: Vec<f64> = [4e-6, 2e-6, 1e-6]
         .iter()
         .map(|&t| {
-            let mut k = solidcraft_kernel();
+            let mut k = mstudio_kernel();
             let mut b = boxed(&mut k, 60.0, 40.0, 20.0);
             blend(&mut k, &mut b, Kind::Round, &[[30.0, 40.0, 20.0]], 5.0).unwrap();
             blend(&mut k, &mut b, Kind::Round, &[[60.0, 20.0, 20.0]], 3.0).unwrap();

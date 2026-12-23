@@ -7,11 +7,11 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::indexing_slicing)]
 
 // The adapter's own tests and examples, written against the router's name for it.
-extern crate solidcraft_kernel_solidcore as solidcraft_kernel;
+extern crate mstudio_kernel_solidcore as mstudio_kernel;
 
 use solidcore_record::{Loop2, Plane, Region2, Seg2, Vec2, Vec3};
-use solidcraft_kernel::history::{Change, FaceOrigin};
-use solidcraft_kernel::{Body, BoolOp, PointClass, boolean, box_solid, chamfer_vertices, extrude};
+use mstudio_kernel::history::{Change, FaceOrigin};
+use mstudio_kernel::{Body, BoolOp, PointClass, boolean, box_solid, chamfer_vertices, extrude};
 
 fn v(x: f64, y: f64, z: f64) -> Vec3 {
     Vec3::new(x, y, z)
@@ -163,7 +163,7 @@ fn a_concave_corner_and_a_curved_edge_are_refused() {
     let l = boolean(&b, &notch, BoolOp::Cut).unwrap().unwrap();
     assert!(chamfer_vertices(&l, &[v(5.0, 10.0, 30.0)], [1.0; 3]).is_err());
     // A cylinder's vertex is on its circles.
-    let c = solidcraft_kernel::cylinder(Vec3::ZERO, Vec3::Z, 5.0, 10.0).unwrap();
+    let c = mstudio_kernel::cylinder(Vec3::ZERO, Vec3::Z, 5.0, 10.0).unwrap();
     let rec = c.record();
     let p = rec.vertices.first().expect("a cylinder has a vertex on its circles").point;
     let err = chamfer_vertices(&c, &[v(p[0], p[1], p[2])], [1.0; 3]).expect_err("a vertex on a circle is no corner of three straight edges");

@@ -817,7 +817,7 @@ fn a_reopened_round_measurably_off_its_net_is_the_operand_on_s() {
 }
 
 /// The kernel SolidCraft runs: every fix on.
-fn solidcraft_kernel() -> Kernel {
+fn mstudio_kernel() -> Kernel {
     let mut fixes = UpstreamFixes::default();
     for &name in UpstreamFixes::NAMES {
         *fixes.flag_mut(name).unwrap() = true;
@@ -846,7 +846,7 @@ fn solidcraft_kernel() -> Kernel {
 #[test]
 fn a_round_on_a_reopened_round_lies_on_it() {
     {
-        let mut k = solidcraft_kernel();
+        let mut k = mstudio_kernel();
         let mut b = chamfered_box(&mut k);
         let rounds: Vec<(FaceId, Surface)> = reopen(&k, &mut b);
         assert_eq!(rounds.len(), 2, "the rounds");

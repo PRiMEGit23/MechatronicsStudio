@@ -4,7 +4,7 @@
 use std::f64::consts::TAU;
 
 use cad_values::Vec3;
-use solidcraft_math::prelude::*;
+use mstudio_math::prelude::*;
 
 /// An arc of a circle: about `center` at `radius`, from `start` counter-clockwise about `axis`
 /// through `angle` radians (`2π` for a whole circle).

@@ -4,10 +4,10 @@
 
 use egui::Color32;
 use quote::ToTokens;
-use solidcraft_engine::view::colors;
-use solidcraft_viewport::Rgb;
+use mstudio_engine::view::colors;
+use mstudio_viewport::Rgb;
 
-use solidcraft_theme::Tokens;
+use mstudio_theme::Tokens;
 
 fn rgb(c: Rgb) -> Color32 {
     Color32::from_rgb(c.0, c.1, c.2)
@@ -72,10 +72,10 @@ fn stroke_colours(shapes: &[egui::epaint::ClippedShape]) -> std::collections::BT
 fn every_axis_is_drawn_in_one_set_of_colours() {
     use cad_values::Vec3;
     use egui::{Pos2, Rect, vec2};
-    use solidcraft_theme::{ColorVision, set_dark, set_vision};
+    use mstudio_theme::{ColorVision, set_dark, set_vision};
     let ctx = crate::fonts::test_context();
     let rect = Rect::from_min_size(Pos2::ZERO, vec2(800.0, 600.0));
-    let cam = solidcraft_viewport::Camera::default();
+    let cam = mstudio_viewport::Camera::default();
     let proj = crate::viewport::Proj { cam, vp: cam.view_proj(4.0 / 3.0, 100.0), rect, bounds: None };
     let triad = crate::gizmo::Triad::world(Vec3::ZERO, true, true);
     for (dark, mode) in [false, true].into_iter().flat_map(|d| ColorVision::ALL.map(|m| (d, m))) {
@@ -98,7 +98,7 @@ fn every_axis_is_drawn_in_one_set_of_colours() {
         for (name, d, want) in [("x", Vec3::X, t.axis_x), ("y", Vec3::Y, t.axis_y), ("z", Vec3::Z, t.axis_z)] {
             let at = c + vec2(32.0, 0.0);
             let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
-                solidcraft_look::compass::axis_tip_scaled(ui.painter(), c, name, d.into(), at, 0.5, false, t, 1.0)
+                mstudio_look::compass::axis_tip_scaled(ui.painter(), c, name, d.into(), at, 0.5, false, t, 1.0)
             });
             out.textures_delta.clear();
             let end = out.shapes.iter().find_map(|s| match &s.shape {
@@ -390,7 +390,7 @@ fn colours_outside_the_theme_are_only_the_listed_neutral_ones() {
     for (path, name) in crate::test_support::kit_files() {
         check(&path, &name, &mut found);
     }
-    assert!(found.is_empty(), "colour literals outside solidcraft_theme::Tokens: {found:?}");
+    assert!(found.is_empty(), "colour literals outside mstudio_theme::Tokens: {found:?}");
 }
 
 /// The analysis shader takes its colours from the uniform (and so from the tokens). Only the
@@ -423,7 +423,7 @@ fn analysis_shader_colours_come_from_the_uniform() {
             "vec3<f32>(0.35)",
             "vec3<f32>(1.0)",
         ],
-        "a new colour in the analysis shader must come from `ana_c` (solidcraft_color::AnalysisColors)"
+        "a new colour in the analysis shader must come from `ana_c` (mstudio_color::AnalysisColors)"
     );
     assert_eq!(body.matches("u.ana_c[").count(), 9, "every analysis colour reads `ana_c`");
 }
@@ -469,7 +469,7 @@ fn the_logo_can_take_the_themes_accent() {
     struct Reset;
     impl Drop for Reset {
         fn drop(&mut self) {
-            solidcraft_theme::set_logo_accent(false);
+            mstudio_theme::set_logo_accent(false);
         }
     }
     let _reset = Reset;

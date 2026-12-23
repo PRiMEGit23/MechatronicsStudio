@@ -33,8 +33,8 @@
 //! to both beads (a box's corner, a tab's); a slanted one is left open. Spans and shaped ends are
 //! not built here.
 
-use solidcraft_kernel::api::{Loop2, Plane, Region2, Seg2, Vec2, Vec3};
-use solidcraft_kernel::{
+use mstudio_kernel::api::{Loop2, Plane, Region2, Seg2, Vec2, Vec3};
+use mstudio_kernel::{
     Body, BoolOp, FillFailure, FillOptions, KernelError, affine, boolean, extrude_planar_regions, fill_channel, profiles, revolve_whole, union_all,
 };
 

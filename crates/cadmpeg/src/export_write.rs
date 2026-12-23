@@ -156,7 +156,7 @@ pub(crate) fn mesh_only_rounds(ir: &CadIr) -> bool {
             }
         }
         let size = (0..3).map(|k| (hi[k] - lo[k]).powi(2)).sum::<f64>().sqrt();
-        size.is_finite() && far * f64::from(f32::EPSILON) * 0.5 > solidcraft_geom::weld_distance(size)
+        size.is_finite() && far * f64::from(f32::EPSILON) * 0.5 > mstudio_geom::weld_distance(size)
     })
 }
 

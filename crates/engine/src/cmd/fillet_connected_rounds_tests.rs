@@ -1,7 +1,7 @@
 use std::cell::Cell;
 
 use serde_json::Value;
-use solidcraft_derive::json;
+use mstudio_derive::json;
 
 use super::*;
 use crate::Session;
@@ -339,7 +339,7 @@ fn a_failures_class_reaches_the_timeline_json() {
     }
     // a kernel class reaches the reply as the code names it, never as `unclassed`
     for class in ["refusal", "defect", "port_failure"] {
-        let code = solidcraft_kernel::ErrorCode { call: "blend".into(), kind: 6, operation: "blend::op".into(), class: class.into() };
+        let code = mstudio_kernel::ErrorCode { call: "blend".into(), kind: 6, operation: "blend::op".into(), class: class.into() };
         let reply = crate::schema::inspect::ErrorCodeReply::from(&code);
         assert_eq!(json!(reply)["class"], class);
     }
@@ -470,7 +470,7 @@ fn combine_cut_with_rounded_rod_tongue_tab_certifies_and_matches_mirror() {
         (body["volume_mm3"].as_f64().unwrap(), body["faces"].as_u64().unwrap(), body["closed"].as_bool().unwrap())
     };
 
-    solidcraft_kernel::rigor::following_designs(|| {
+    mstudio_kernel::rigor::following_designs(|| {
         let (vol, faces, closed) = build_and_cut(false);
         let (mir_vol, mir_faces, mir_closed) = build_and_cut(true);
         assert!(closed, "cut result must be closed");
@@ -617,11 +617,11 @@ fn edge_points_before(s: &Session, p: &Value, cmd: &str) -> Result<EdgePicks> {
             _ => Ok(i),
         }
     };
-    let identity = |i: usize, b: &solidcraft_doc::ModelBody| PickRow {
+    let identity = |i: usize, b: &mstudio_doc::ModelBody| PickRow {
         body: i,
         name: b.name.clone(),
-        frame: solidcraft_doc::IDENTITY,
-        inverse: solidcraft_doc::IDENTITY,
+        frame: mstudio_doc::IDENTITY,
+        inverse: mstudio_doc::IDENTITY,
     };
     // Mesh bodies have no edges to pick: rounding one is refused later, saying why.
     let local: Vec<PickRow> = st.bodies.iter().enumerate().filter(|(_, b)| !b.body.is_mesh()).map(|(i, b)| identity(i, b)).collect();
@@ -635,7 +635,7 @@ fn edge_points_before(s: &Session, p: &Value, cmd: &str) -> Result<EdgePicks> {
                 .iter()
                 .filter_map(|(name, own, frame)| {
                     let body = *index.get(own.as_str())?;
-                    let inverse = solidcraft_doc::mat_inverse(frame)?;
+                    let inverse = mstudio_doc::mat_inverse(frame)?;
                     (!st.bodies.get(body)?.body.is_mesh()).then(|| PickRow { body, name: name.clone(), frame: *frame, inverse })
                 })
                 .collect()
@@ -709,7 +709,7 @@ fn edge_points_before(s: &Session, p: &Value, cmd: &str) -> Result<EdgePicks> {
             _ => (pt, local.iter().collect()),
         };
         let q_of = |r: &PickRow| {
-            let q = solidcraft_doc::apply_point(&r.inverse, w);
+            let q = mstudio_doc::apply_point(&r.inverse, w);
             (q.x.is_finite() && q.y.is_finite() && q.z.is_finite()).then_some(q)
         };
         // Only bodies whose box (grown by the reach) holds the pick: an edge lies in its body's box.
@@ -743,7 +743,7 @@ fn edge_points_before(s: &Session, p: &Value, cmd: &str) -> Result<EdgePicks> {
                     // there is nothing to blend, so nobody means the edge by the pick (#12215).
                     // Decided only for the edges near the pick: it reads the faces' normals.
                     let seam =
-                        seams.get(i).copied().unwrap_or(false) || mesh.as_ref().is_some_and(|m| m.tangent_join(i, solidcraft_geom::TANGENT_CHAIN));
+                        seams.get(i).copied().unwrap_or(false) || mesh.as_ref().is_some_and(|m| m.tangent_join(i, mstudio_geom::TANGENT_CHAIN));
                     near.push((i, d, seam, leaving(points, q)));
                     candidates.push((i, d, seam));
                 }
@@ -771,7 +771,7 @@ fn edge_points_before(s: &Session, p: &Value, cmd: &str) -> Result<EdgePicks> {
             let (d, edge) = candidates
                 .iter()
                 .filter(|(_, d)| *d <= polyline + 2.0 * chord)
-                .map(|(i, d)| (foots.get(i).map_or(*d, |(_, foot)| solidcraft_doc::apply_point(&r.frame, *foot).dist(w)), *i))
+                .map(|(i, d)| (foots.get(i).map_or(*d, |(_, foot)| mstudio_doc::apply_point(&r.frame, *foot).dist(w)), *i))
                 .fold((f64::INFINITY, None), |best, (d, i)| if d < best.0 { (d, Some(i)) } else { best });
             hits.push(RowHit { row: k, q, d, edge, edge_like, near });
         }

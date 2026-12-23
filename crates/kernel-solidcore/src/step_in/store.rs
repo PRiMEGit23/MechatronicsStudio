@@ -86,7 +86,7 @@ fn key(identity: &str, text: &str, body_index: Option<usize>, heal: bool, rigor:
 /// The import kept under `key`, `None` when there is none or it does not read back whole.
 pub(super) fn load(store: &dyn ImportStore, key: &str) -> Option<StepImport> {
     let bytes = store.read(key)?;
-    let _span = solidcraft_profile::span("import", "step.stored");
+    let _span = mstudio_profile::span("import", "step.stored");
     decode(&bytes).map_err(|e| log::info!("a kept STEP import is not used: {e}")).ok()
 }
 
@@ -313,7 +313,7 @@ fn warm_measures(bodies: &[&crate::Body]) {
 /// the native encoding of each body, of each healed part, and of each shared display's part (the
 /// model cache keeps placed copies the same way).
 fn encode_with(read: &StepImport, check: Option<(&[ImportIssue], &[HealedBody])>) -> Result<Vec<u8>> {
-    let _span = solidcraft_profile::span("import", "step.keep");
+    let _span = mstudio_profile::span("import", "step.keep");
     let mut all_bodies: Vec<&crate::Body> = read.bodies.iter().map(|b| &b.body).collect();
     if let Some((_, healed)) = check {
         all_bodies.extend(healed.iter().map(|h| &h.body));

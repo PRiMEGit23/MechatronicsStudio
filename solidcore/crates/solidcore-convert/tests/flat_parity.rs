@@ -19,7 +19,7 @@
 )] // test
 
 #[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
-mod solidcraft_fixes;
+mod mstudio_fixes;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -320,7 +320,7 @@ fn one(name: &str, record: &Record, trusted: bool, fixes: &UpstreamFixes, t: &mu
 }
 
 fn fixes() -> UpstreamFixes {
-    solidcraft_fixes::solidcraft_fixes()
+    mstudio_fixes::mstudio_fixes()
 }
 
 const LABEL: [&str; 6] = [

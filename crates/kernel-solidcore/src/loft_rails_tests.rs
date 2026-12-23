@@ -6,7 +6,7 @@
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use solidcraft_geom::prelude::*;
+use mstudio_geom::prelude::*;
 use std::f64::consts::PI;
 
 use solidcore_record::{Loop2, Plane, Seg2, Vec2, Vec3};

@@ -14,7 +14,7 @@ use cad_geom::arc_fit::biarc;
 pub use cad_geom::path::PathSpan;
 use cad_geom::vector::{EFF_ZERO_SQ, angle_between};
 use cad_values::Vec3;
-use solidcraft_math::Vec3Geom;
+use mstudio_math::Vec3Geom;
 
 /// How an anchor holds the cable.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

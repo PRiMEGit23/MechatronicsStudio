@@ -110,7 +110,7 @@ impl Body {
                 .map(|(_, e)| edge_middle(e).map(|p| [p.x, p.y, p.z]))
                 .collect::<Option<_>>()
                 .ok_or_else(|| failed("an edge of the body has no middle point"))?;
-            if keep.len() > solidcraft_smlib::MAX_POINTS {
+            if keep.len() > mstudio_smlib::MAX_POINTS {
                 return Ok(None);
             }
             let (sb, ob) = crate::native::smlib_body_ordered(&self)?;
@@ -120,13 +120,13 @@ impl Body {
                 // meets or lies on it there, such as a surface's edge on the split where it
                 // crosses a face of the solid it was joined to (#15570). The points cannot name
                 // the kept edges, so nothing is merged and the body stays as the operation made it.
-                Err(solidcraft_smlib::Error::Ambiguous { .. }) => return Ok(None),
+                Err(mstudio_smlib::Error::Ambiguous { .. }) => return Ok(None),
                 r => r.map_err(failed)?,
             };
             if r.counts().map_err(failed)?.first() == Some(&self.face_count()) {
                 return Ok(None);
             }
-            let check = r.check(solidcraft_smlib::CheckLevel::All).map_err(failed)?;
+            let check = r.check(mstudio_smlib::CheckLevel::All).map_err(failed)?;
             if !check.is_valid() {
                 return Err(failed(format!("SMLib's check refuses the result: {check}")));
             }

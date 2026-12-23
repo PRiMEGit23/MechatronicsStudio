@@ -16,7 +16,7 @@
 
 use std::sync::atomic::{AtomicU8, Ordering};
 
-pub use solidcraft_kernel_solidcore::occt_exchange::{fell_back, occt_version};
+pub use mstudio_kernel_solidcore::occt_exchange::{fell_back, occt_version};
 
 /// Which kernel a build with another kernel compiled in sends the operations that kernel takes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

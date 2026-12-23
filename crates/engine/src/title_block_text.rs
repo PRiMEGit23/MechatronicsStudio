@@ -15,16 +15,16 @@
 //!   without measuring again.
 
 use cad_values::Vec2;
-use solidcraft_doc::Document;
-use solidcraft_doc::bom::{Mass, Tree};
-use solidcraft_doc::drawing::Drawing;
-use solidcraft_doc::drawing::fields::{Component, Documented, SHEET_METAL, SheetBody, SheetMetal, Values};
-use solidcraft_geom::cell::{Content, HAlign, Part, Source, Warning, place_lines};
-use solidcraft_geom::drawing_sheet::{LabelAlign, SheetLayout};
-use solidcraft_geom::paper::text::{Font, TextRun};
-use solidcraft_geom::title_block::{CellKind, MassUnit, TextCell, TitleBlock, TitleBlockLayout};
-use solidcraft_geom::{Aabb2, EPS, Seg2Geom};
-use solidcraft_sketch::{Outcome, PaperFonts, PaperLines, SketchError, TextAlign, TextStyle};
+use mstudio_doc::Document;
+use mstudio_doc::bom::{Mass, Tree};
+use mstudio_doc::drawing::Drawing;
+use mstudio_doc::drawing::fields::{Component, Documented, SHEET_METAL, SheetBody, SheetMetal, Values};
+use mstudio_geom::cell::{Content, HAlign, Part, Source, Warning, place_lines};
+use mstudio_geom::drawing_sheet::{LabelAlign, SheetLayout};
+use mstudio_geom::paper::text::{Font, TextRun};
+use mstudio_geom::title_block::{CellKind, MassUnit, TextCell, TitleBlock, TitleBlockLayout};
+use mstudio_geom::{Aabb2, EPS, Seg2Geom};
+use mstudio_sketch::{Outcome, PaperFonts, PaperLines, SketchError, TextAlign, TextStyle};
 
 use crate::Session;
 
@@ -225,7 +225,7 @@ fn sheet_metal(design: &Session, d: &Drawing, id: u64) -> SheetMetal {
 /// A sheet metal body as a component's fields read it: its rule, thickness and K-factor; the
 /// radius its bend table's bends share; and its flat's exact extent. The bends and the flat only
 /// while the flat describes the body (`sheet.flat_pattern` refuses it otherwise).
-fn sheet_body(sheet: &solidcraft_doc::SurfaceSheet) -> SheetBody<'_> {
+fn sheet_body(sheet: &mstudio_doc::SurfaceSheet) -> SheetBody<'_> {
     let described = sheet.flat_matches_body().is_ok();
     let radii: Vec<f64> = if described { sheet.bend_infos().iter().map(|bend| bend.radius).collect() } else { Vec::new() };
     let bend_radius = radii.first().copied().filter(|first| radii.iter().all(|r| (r - first).abs() <= EPS));

@@ -3,7 +3,7 @@
 //! a component's over the physical material's look; a body with none of these keeps the colour
 //! it was imported with.
 
-use solidcraft_geom::prelude::*;
+use mstudio_geom::prelude::*;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use cad_values::Vec3;
@@ -81,9 +81,9 @@ impl Look {
     /// The name to write with this look's colour in a file (a STEP `COLOUR_RGB` name): its own,
     /// unless it is the plain [`CUSTOM`], which says nothing.
     pub fn file_name(&self) -> Option<String> {
-        (self.name != CUSTOM).then(|| self.name.clone()).and_then(|n| solidcraft_kernel::colour_name(&n))
+        (self.name != CUSTOM).then(|| self.name.clone()).and_then(|n| mstudio_kernel::colour_name(&n))
     }
-    pub fn opaque_surface(&self) -> crate::Result<Option<solidcraft_viewport::surface::OpaqueSurface>> {
+    pub fn opaque_surface(&self) -> crate::Result<Option<mstudio_viewport::surface::OpaqueSurface>> {
         if self.pbr.is_some() && self.opacity != 1.0 {
             return Err(crate::DocError::Invalid("opaque PBR requires opacity 1".into()));
         }
@@ -94,7 +94,7 @@ impl Look {
         self.color.map(|x| x as f32 / 255.0)
     }
     pub fn hex(&self) -> String {
-        solidcraft_color::hex::format(self.color)
+        mstudio_color::hex::format(self.color)
     }
 }
 
@@ -138,7 +138,7 @@ impl ImportedLook {
             return b.imported.clone();
         }
         let names = crate::naming::face_names(b);
-        let named = |f: &solidcraft_kernel::FacePaint| names.get(f.face).map(|n| crate::naming::strip_piece(n).to_string());
+        let named = |f: &mstudio_kernel::FacePaint| names.get(f.face).map(|n| crate::naming::strip_piece(n).to_string());
         let painted = b.body.paint().map_or(&[][..], |p| p.faces.as_slice());
         let faces = painted.iter().filter_map(|f| named(f).map(|n| (n, (f.color, f.opacity)))).collect();
         let face_names = painted.iter().filter_map(|f| Some((named(f)?, f.name.clone()?))).collect();
@@ -803,7 +803,7 @@ mod tests {
     /// "on" the picked point within the pick tolerance; the picked one must be the one kept.
     #[test]
     fn near_pieces_keeps_the_picked_cap_of_a_thin_body() {
-        let body = solidcraft_kernel::box_solid(Vec3::ZERO, Vec3::new(10., 10., 0.1)).unwrap();
+        let body = mstudio_kernel::box_solid(Vec3::ZERO, Vec3::new(10., 10., 0.1)).unwrap();
         let faces = body.faces(0.01).unwrap();
         let at_z = |z: f64| faces.iter().find(|f| (f.centroid.z - z).abs() < 1e-6 && f.plane_normal.is_some_and(|n| n.z.abs() > 0.99)).unwrap().index;
         let (bottom, top) = (at_z(0.), at_z(0.1));
@@ -818,7 +818,7 @@ mod tests {
     /// stem lookup did), and not those it does not touch (the cap of another profile).
     #[test]
     fn joined_adds_the_touching_pieces_only() {
-        let body = solidcraft_kernel::box_solid(Vec3::ZERO, Vec3::new(10., 10., 10.)).unwrap();
+        let body = mstudio_kernel::box_solid(Vec3::ZERO, Vec3::new(10., 10., 10.)).unwrap();
         let faces = body.faces(0.01).unwrap();
         let at = |c: Vec3| faces.iter().find(|f| f.centroid.dist(c) < 1e-6).unwrap().index;
         let (top, bottom, side) = (at(Vec3::new(5., 5., 10.)), at(Vec3::new(5., 5., 0.)), at(Vec3::new(10., 5., 5.)));
@@ -830,14 +830,14 @@ mod tests {
     }
 
     fn imported_box() -> crate::ModelBody {
-        let body = solidcraft_kernel::box_solid(Vec3::ZERO, Vec3::new(10., 10., 10.)).unwrap();
+        let body = mstudio_kernel::box_solid(Vec3::ZERO, Vec3::new(10., 10., 10.)).unwrap();
         let faces = body
             .faces(0.01)
             .unwrap()
             .iter()
-            .map(|face| solidcraft_kernel::FacePaint { face: face.index, color: [1., 0., 0.], opacity: 0.5, name: None })
+            .map(|face| mstudio_kernel::FacePaint { face: face.index, color: [1., 0., 0.], opacity: 0.5, name: None })
             .collect();
-        crate::ModelBody::new("Imported".into(), body.with_paint(Some(solidcraft_kernel::Paint { opacity: 1., faces, name: None, layer: None })), 1)
+        crate::ModelBody::new("Imported".into(), body.with_paint(Some(mstudio_kernel::Paint { opacity: 1., faces, name: None, layer: None })), 1)
     }
 
     fn check_imported_appearance_precedence(body: &crate::ModelBody) {
@@ -971,7 +971,7 @@ mod tests {
         doc.components.push(crate::Component { id: 1, name: "Part".into(), ..Default::default() });
         doc.body_components.insert("B".into(), 1);
         let mut state = crate::ModelState::default();
-        state.bodies.push(crate::ModelBody::new("B".into(), solidcraft_kernel::box_solid(Vec3::ZERO, Vec3::new(10., 10., 10.)).unwrap(), 1));
+        state.bodies.push(crate::ModelBody::new("B".into(), mstudio_kernel::box_solid(Vec3::ZERO, Vec3::new(10., 10., 10.)).unwrap(), 1));
         (doc, state)
     }
 
@@ -1101,8 +1101,8 @@ mod tests {
         assert_eq!(Look::custom([255, 0, 16], 1.0).hex(), "#ff0010");
     }
 
-    fn prism_solid(sides: usize, radius: f64, height: f64) -> solidcraft_kernel::Body {
-        use solidcraft_kernel::api::{Loop2, Plane, Region2, Vec2};
+    fn prism_solid(sides: usize, radius: f64, height: f64) -> mstudio_kernel::Body {
+        use mstudio_kernel::api::{Loop2, Plane, Region2, Vec2};
         let pts: Vec<Vec2> = (0..sides)
             .map(|i| {
                 let angle = std::f64::consts::TAU * (i as f64) / (sides as f64);
@@ -1110,7 +1110,7 @@ mod tests {
             })
             .collect();
         let region = Region2 { outer: Loop2::polygon(&pts), holes: Vec::new() };
-        solidcraft_kernel::extrude(&Plane::XY, &[region], 0.0, height).unwrap().pop().unwrap()
+        mstudio_kernel::extrude(&Plane::XY, &[region], 0.0, height).unwrap().pop().unwrap()
     }
 
     fn reference_apply_overrides(doc: &Document, b: &crate::ModelBody, out: &mut Vec<(usize, Look)>) {
@@ -1251,14 +1251,14 @@ mod tests {
 
         // Include imported paint on untouched, duplicate-untouched, duplicate-overwritten, and overridden faces.
         let imported_faces = vec![
-            solidcraft_kernel::FacePaint { face: f_untouched_imp, color: [0.2, 0.2, 0.2], opacity: 1.0, name: Some("ImpA".into()) },
-            solidcraft_kernel::FacePaint { face: f_dup_untouched_imp, color: [0.3, 0.3, 0.3], opacity: 1.0, name: Some("ImpDup1".into()) },
-            solidcraft_kernel::FacePaint { face: f_dup_overwritten_imp, color: [0.4, 0.4, 0.4], opacity: 1.0, name: Some("ImpOver1".into()) },
-            solidcraft_kernel::FacePaint { face: f_exact, color: [0.5, 0.5, 0.5], opacity: 1.0, name: Some("ImpExact".into()) },
-            solidcraft_kernel::FacePaint { face: f_dup_untouched_imp, color: [0.35, 0.35, 0.35], opacity: 1.0, name: Some("ImpDup2".into()) },
-            solidcraft_kernel::FacePaint { face: f_dup_overwritten_imp, color: [0.45, 0.45, 0.45], opacity: 1.0, name: Some("ImpOver2".into()) },
+            mstudio_kernel::FacePaint { face: f_untouched_imp, color: [0.2, 0.2, 0.2], opacity: 1.0, name: Some("ImpA".into()) },
+            mstudio_kernel::FacePaint { face: f_dup_untouched_imp, color: [0.3, 0.3, 0.3], opacity: 1.0, name: Some("ImpDup1".into()) },
+            mstudio_kernel::FacePaint { face: f_dup_overwritten_imp, color: [0.4, 0.4, 0.4], opacity: 1.0, name: Some("ImpOver1".into()) },
+            mstudio_kernel::FacePaint { face: f_exact, color: [0.5, 0.5, 0.5], opacity: 1.0, name: Some("ImpExact".into()) },
+            mstudio_kernel::FacePaint { face: f_dup_untouched_imp, color: [0.35, 0.35, 0.35], opacity: 1.0, name: Some("ImpDup2".into()) },
+            mstudio_kernel::FacePaint { face: f_dup_overwritten_imp, color: [0.45, 0.45, 0.45], opacity: 1.0, name: Some("ImpOver2".into()) },
         ];
-        let painted_solid = solid.with_paint(Some(solidcraft_kernel::Paint { opacity: 1.0, faces: imported_faces, name: None, layer: None }));
+        let painted_solid = solid.with_paint(Some(mstudio_kernel::Paint { opacity: 1.0, faces: imported_faces, name: None, layer: None }));
         let mut body = crate::ModelBody::new("TestBody".into(), painted_solid, 1);
         body.names = crate::naming::NameCell::saved(Arc::new(Names { faces: Arc::new(face_names), info }), Some(1));
 

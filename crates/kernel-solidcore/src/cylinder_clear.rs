@@ -5,7 +5,7 @@
 use solidcore_record::Vec3;
 use solidcore_record::brep::blend::BlendDefinition;
 use solidcore_record::brep::{Brep, Curve, Face, Loop, Surface};
-use solidcraft_geom::Aabb3;
+use mstudio_geom::Aabb3;
 
 use crate::Body;
 

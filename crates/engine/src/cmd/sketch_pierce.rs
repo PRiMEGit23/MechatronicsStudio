@@ -4,8 +4,8 @@
 //! solve puts it on the crossing.
 
 use serde_json::Value;
-use solidcraft_doc::FeatureKind;
-use solidcraft_sketch::ConstraintKind;
+use mstudio_doc::FeatureKind;
+use mstudio_sketch::ConstraintKind;
 
 use super::sketch::{constrain_reply, point_ref};
 use super::sketch_store;
@@ -60,7 +60,7 @@ fn c_pierce(s: &mut Session, p: &Value) -> Result<Value> {
     // The other sketch is placed into this sketch's frame.
     let component = s.doc.feature(id).map_or(0, |f| f.component);
     let frame = s.doc.component_transform(component);
-    let world = solidcraft_doc::project::pierced_curve(&s.doc, &state, (component, &frame), other_id, curve_id, &plane)
+    let world = mstudio_doc::project::pierced_curve(&s.doc, &state, (component, &frame), other_id, curve_id, &plane)
         .map_err(|e| bad(cmd, format!("the pierced curve: {e}")))?;
     let curve_id = curve_id.to_string();
     constrain_reply(s, p, cmd, |sk| {

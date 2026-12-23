@@ -19,7 +19,7 @@
 
 use crate::plan_glue::partials::{MAX_PARTIAL_ORDER, Partials, orders};
 use cad_values::Vec3;
-use solidcraft_math::prelude::*;
+use mstudio_math::prelude::*;
 
 /// Taylor coefficients in `x` up to the fourth power (index = power).
 type Series<T> = [T; MAX_PARTIAL_ORDER + 1];

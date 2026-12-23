@@ -208,7 +208,7 @@ fn a_box_edge_left_into_its_top_is_flat() {
 /// the stencils' truncation of the closed-form one. The measured difference is
 /// printed (the PR states it).
 #[test]
-fn solidcraft_s_stencils_read_the_bend_within_their_truncation() {
+fn mstudio_s_stencils_read_the_bend_within_their_truncation() {
     let mut k = Kernel::default();
     let b = create_cylinder(&mut k, Point3::ZERO, 5.0, 10.0).unwrap();
     let rim = pick(&k, &b, [0.0, 5.0, 10.0]);

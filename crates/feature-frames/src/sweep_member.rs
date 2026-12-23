@@ -10,10 +10,10 @@
 //! Not upstream. Deviations: none. No recursion; at most 1000 path pieces.
 
 use cad_values::{Plane, Region2, Seg2, Vec2, Vec3};
-use solidcraft_kernel_api::PlaneDirection;
+use mstudio_kernel_api::PlaneDirection;
 // The outward-rounded interval of the bend-clearance bound: the kernel's, until the router
 // offers the bound.
-use solidcraft_math::prelude::*;
+use mstudio_math::prelude::*;
 
 /// A validated exact segment and its terminal data, independent of display polylines: the
 /// record's piece ([`crate::frame_data::PieceData`]), made and checked here.
@@ -289,7 +289,7 @@ pub fn terminal_planes(path: &[Piece], at: Vec2, turn: f64) -> Result<[Plane; 2]
 /// # Errors
 /// [`Refusal::Profile`] when the kernel has no certified bound.
 fn section_inward(region: &Region2, at: Vec2, along: PlaneDirection) -> Result<f64, Refusal> {
-    let lo = solidcraft_kernel::region_reach_lower(region, at, along).ok_or(Refusal::Profile)?;
+    let lo = mstudio_kernel::region_reach_lower(region, at, along).ok_or(Refusal::Profile)?;
     Ok(lo.min(0.0))
 }
 

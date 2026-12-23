@@ -10,16 +10,16 @@
 //! module keeps that count ([`fell_back`]); it chooses nothing. Builds we ship register none.
 
 #[cfg(feature = "backend-loopback")]
-pub(crate) use solidcraft_kernel_api::asked::bypassed;
+pub(crate) use mstudio_kernel_api::asked::bypassed;
 #[cfg(test)]
-pub(crate) use solidcraft_kernel_api::asked::{fallbacks, with};
+pub(crate) use mstudio_kernel_api::asked::{fallbacks, with};
 
 /// Counts one fallback to solidcore, by what it was: an operation the active kernel did not
 /// take, or solidcore's own operation reading the record of a body another kernel holds
 /// ([`crate::Body`]'s op internals). The first of each kind is logged; the router's
 /// `held_kernel::fallbacks` reports all.
 pub(crate) fn fell_back(what: &str) {
-    if solidcraft_kernel_api::asked::fell_back(what) {
+    if mstudio_kernel_api::asked::fell_back(what) {
         log::info!("fell back to solidcore: {what}");
     }
 }
@@ -27,7 +27,7 @@ pub(crate) fn fell_back(what: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use solidcraft_kernel_api::{BackendId, HeldKernel};
+    use mstudio_kernel_api::{BackendId, HeldKernel};
     use std::sync::Arc;
 
     #[derive(Debug)]

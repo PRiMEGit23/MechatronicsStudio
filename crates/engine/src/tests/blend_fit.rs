@@ -5,8 +5,8 @@
 use std::f64::consts::PI;
 use std::path::Path;
 
-use solidcraft_derive::json;
-use solidcraft_kernel::api::DisplayPlan as _;
+use mstudio_derive::json;
+use mstudio_kernel::api::DisplayPlan as _;
 
 use super::{run, volume};
 use crate::Session;
@@ -172,7 +172,7 @@ fn chamfering_a_plate_and_a_hole_by_its_round_corner_too_far_names_the_largest_t
 /// error payload (without searching by retrying builds), and applying that radius builds cleanly.
 #[test]
 fn oversized_fillet_reports_smlib_fit_size_that_applies_cleanly() {
-    use solidcraft_kernel::BlendFit;
+    use mstudio_kernel::BlendFit;
 
     // 14 x 6 x 10 bar, four upright edges: SMLib reports 3 mm directly, and applying 3 mm builds
     // the full round cleanly.
@@ -243,7 +243,7 @@ fn shallow_ellipse_boss_round_builds_at_and_below_its_height() {
         let body = &state.body("Main").unwrap().body;
         assert_eq!(body.shell_count(), 1, "{radius} mm");
         assert!(body.validity().is_empty(), "{radius} mm: {:?}", body.validity());
-        let measured = solidcraft_kernel::measure_mass(body).unwrap();
+        let measured = mstudio_kernel::measure_mass(body).unwrap();
         assert_eq!(measured.measured_by, "smlib");
         // The ellipse perimeter is 16 E(sqrt(3)/2). At height z above the base, the fillet
         // adds a parallel band of width w = r - sqrt(r² - (r - z)²) and area Lw + πw².
@@ -402,7 +402,7 @@ fn a_saved_fit_keep_edge_reads_as_exact_builds_the_same_and_saves_without_fit() 
     let fillet = if last.get("type").is_some() { last } else { last.get_mut("kind").unwrap() };
     assert_eq!(fillet["type"], "fillet");
     fillet.as_object_mut().unwrap().insert("fit".into(), json!("keep_edge"));
-    let doc = solidcraft_doc::Document::from_json(&saved.to_string()).unwrap();
+    let doc = mstudio_doc::Document::from_json(&saved.to_string()).unwrap();
     let mut old = Session::new(doc);
     assert!((volume(&mut old) - after).abs() < 1e-9);
     assert!(old.model.results.iter().all(|r| r.error.is_none()));
@@ -892,7 +892,7 @@ fn crease_round_too_large_for_a_narrow_round_reduces_to_fit() {
 /// the round should be. The rim builds, the body passes the check, and every face meshes.
 #[test]
 fn a_sliver_rim_rounded_with_certify_off_meshes_every_face() {
-    solidcraft_kernel::rigor::following_designs(|| {
+    mstudio_kernel::rigor::following_designs(|| {
         let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/tests/fixtures/t4812-spline-cut-sliver-rim-round.sc");
         let mut s = Session::default();
         run(&mut s, "doc.open", json!({"path": path.to_string_lossy()}));
@@ -903,7 +903,7 @@ fn a_sliver_rim_rounded_with_certify_off_meshes_every_face() {
         assert!(body.validity().is_empty(), "{:?}", body.validity());
         // the sliver's top, its spline wall, the two first rounds and the rim's four rounds
         assert_eq!(body.face_count(), 8);
-        let plan = body.mesh_plan(&solidcraft_kernel::display_tolerance(body.size())).unwrap();
+        let plan = body.mesh_plan(&mstudio_kernel::display_tolerance(body.size())).unwrap();
         let meshed = plan.faces_with_triangles(body.face_count());
         assert!(meshed.iter().all(|&m| m), "faces left out of the mesh: {meshed:?}");
     });

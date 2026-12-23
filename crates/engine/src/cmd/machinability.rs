@@ -35,7 +35,7 @@
 use std::collections::BTreeMap;
 
 use serde_json::Value;
-use solidcraft_feature_fabrication::machinability_body as kernel;
+use mstudio_feature_fabrication::machinability_body as kernel;
 
 use super::CommandSpec;
 use crate::params::bad;
@@ -149,7 +149,7 @@ fn machinability(s: &mut Session, p: &Value) -> Result<Value> {
             names.push(n);
         }
     }
-    let mut picked: Vec<&solidcraft_doc::ModelBody> = Vec::new();
+    let mut picked: Vec<&mstudio_doc::ModelBody> = Vec::new();
     if names.is_empty() {
         picked.extend(st.bodies.iter().filter(|b| s.body_visible(&b.name) && !b.body.is_mesh() && !b.is_surface()));
         if picked.len() > MAX_BODIES {

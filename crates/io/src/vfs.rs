@@ -992,8 +992,8 @@ fn windows_font_dirs() -> Vec<std::path::PathBuf> {
 /// files), and how the worker threads an evaluation starts keep this thread's scope and the
 /// servers allowed for its action. Done once; every session and agent scope does it.
 pub fn install_checks() {
-    solidcraft_doc::sketch::set_font_file_check(|p| check_font_path(&p.to_string_lossy(), windows_font_dirs()).map_err(|e| e.to_string()));
-    solidcraft_doc::worker_scope::set_carrier(|| {
+    mstudio_doc::sketch::set_font_file_check(|p| check_font_path(&p.to_string_lossy(), windows_font_dirs()).map_err(|e| e.to_string()));
+    mstudio_doc::worker_scope::set_carrier(|| {
         let scope = current_scope();
         let hosts = current_allowed_hosts();
         std::sync::Arc::new(move |f: &mut dyn FnMut()| scoped(scope.clone(), || allowing_hosts(&hosts, &mut *f)))
@@ -1969,7 +1969,7 @@ mod tests {
     fn a_design_font_file_on_a_network_location_is_refused() {
         super::install_checks();
         let calls = super::file_calls();
-        let e = solidcraft_doc::sketch::font_data(Some(r"\\evil.example\fonts\x.ttf")).err().map(|e| e.to_string()).unwrap_or_default();
+        let e = mstudio_doc::sketch::font_data(Some(r"\\evil.example\fonts\x.ttf")).err().map(|e| e.to_string()).unwrap_or_default();
         assert!(e.contains(r"network location \\evil.example"), "{e}");
         assert_eq!(super::file_calls(), calls);
     }
@@ -1980,7 +1980,7 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn worker_threads_keep_the_callers_file_scope() {
-        use solidcraft_doc::{Document, FeatureKind, Model, PlaneRef};
+        use mstudio_doc::{Document, FeatureKind, Model, PlaneRef};
         let dir = std::env::temp_dir().join(format!("solidcraft-vfs-worker-scope-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
         let font = dir.join("Outside.ttf");

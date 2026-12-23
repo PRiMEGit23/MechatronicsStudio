@@ -66,9 +66,9 @@
 //! ends are both cut at an angle gives no section.
 
 use cad_values::{Loop2, Plane, Region2, Seg2, Vec2, Vec3};
-use solidcraft_kernel::affine;
-use solidcraft_kernel::api::UnitNormal;
-use solidcraft_kernel::{
+use mstudio_kernel::affine;
+use mstudio_kernel::api::UnitNormal;
+use mstudio_kernel::{
     Body, BoolOp, ChannelFill, FillFailure, FillNote, FillOptions, FillSide, KernelError, PlanarPiece, Straight, boolean, extrude_planar_regions,
     fill_channel, fill_margin, loft_regions, profiles, straight_direction,
 };
@@ -246,7 +246,7 @@ impl Chain {
 pub fn chain(pick: &GroovePick<'_>, part: JointPart) -> Result<Chain> {
     let faces = picked(pick, part)?;
     // each face's edges, the outer face's last
-    let edges = faces.iter().chain([&pick.outer]).map(|&f| pick.part.rim_edges(&[f])).collect::<solidcraft_kernel::Result<Vec<_>>>()?;
+    let edges = faces.iter().chain([&pick.outer]).map(|&f| pick.part.rim_edges(&[f])).collect::<mstudio_kernel::Result<Vec<_>>>()?;
     let outer_edges = edges.last().map_or(&[][..], Vec::as_slice);
     let shared = |a: &[usize], b: &[usize]| a.iter().copied().filter(|e| b.contains(e)).collect::<Vec<usize>>();
     // each picked face's picked neighbours, by position in `faces`
@@ -1629,7 +1629,7 @@ fn point(v: Vec3) -> [f64; 3] {
 
 /// The middle of edge `edge` of `part` ([`solidcraft_kernel::edge_middle`]).
 fn edge_middle(part: &Body, edge: usize) -> Result<[f64; 3]> {
-    match solidcraft_kernel::edge_middle(part, edge)? {
+    match mstudio_kernel::edge_middle(part, edge)? {
         Some(p) => Ok(point(p)),
         None => Err(GrooveRefusal::Invalid("an edge whose middle the kernel cannot find")),
     }

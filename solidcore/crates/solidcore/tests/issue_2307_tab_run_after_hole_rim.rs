@@ -177,7 +177,7 @@ fn rounded() -> f64 {
 }
 
 #[test]
-fn the_input_is_solidcraft_s_plate() {
+fn the_input_is_mstudio_s_plate() {
     let mut k = kernel();
     let mut b = body(&mut k);
     assert_eq!(b.face_list().len(), 10);

@@ -887,7 +887,7 @@ fn chart(ui: &mut egui::Ui, d: &Data) {
     if xs.len() < 2 {
         return;
     }
-    let t = solidcraft_theme::Tokens::get();
+    let t = mstudio_theme::Tokens::get();
     let names: Vec<String> = d.get("/plot/names").split('\t').map(str::to_owned).collect();
     let logx = d.get("/plot/logx") == "1";
     let ys: Vec<Vec<f64>> = (0..names.len()).map(|j| d.series(&format!("/plot/y{j}"))).collect();

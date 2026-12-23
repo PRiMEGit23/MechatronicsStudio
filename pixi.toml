@@ -32,7 +32,7 @@ platforms = ["linux-64", "linux-aarch64", "osx-64", "osx-arm64", "win-64"]
 [dependencies]
 # xtask's icon collection and scripts/ci (Python 3.11+, CONTRIBUTING "Get it running").
 python = ">=3.11,<3.14"
-# cargo xtask book, apps/solidcraft-web's trunk, the TypeScript client's bun.
+# cargo xtask book, apps/mstudio-web's trunk, the TypeScript client's bun.
 mdbook = "*"
 trunk = "*"
 bun = "*"
@@ -87,24 +87,24 @@ description = "Debug build of the desktop app (profile dev: opt-level 1, line ta
 cmd = "cargo build -p solidcraft"
 
 [tasks.build-cli]
-description = "Debug build of solidcraft-cli"
-cmd = "cargo build -p solidcraft-cli"
+description = "Debug build of mstudio-cli"
+cmd = "cargo build -p mstudio-cli"
 
 [tasks.build-ci]
 description = "Build the desktop app with the ci profile, as cargo xtask ci and CI compile it"
 cmd = "cargo build --profile ci -p solidcraft"
 
 [tasks.build-ci-cli]
-description = "Build solidcraft-cli with the ci profile (the TypeScript check's input)"
-cmd = "cargo build --profile ci -p solidcraft-cli"
+description = "Build mstudio-cli with the ci profile (the TypeScript check's input)"
+cmd = "cargo build --profile ci -p mstudio-cli"
 
 [tasks.build-release]
 description = "Production build of the desktop app (profile release: opt-level 3, thin LTO)"
 cmd = "cargo build --release -p solidcraft"
 
 [tasks.build-release-cli]
-description = "Production build of solidcraft-cli"
-cmd = "cargo build --release -p solidcraft-cli"
+description = "Production build of mstudio-cli"
+cmd = "cargo build --release -p mstudio-cli"
 
 # --- Run --------------------------------------------------------------------------------
 
@@ -121,8 +121,8 @@ description = "Run the production build with the sample part"
 cmd = "cargo run --release -p solidcraft -- --sample"
 
 [tasks.run-cli]
-description = "Run solidcraft-cli in debug; e.g. pixi run run-cli commands, or run-cli mcp"
-cmd = "cargo run -p solidcraft-cli --"
+description = "Run mstudio-cli in debug; e.g. pixi run run-cli commands, or run-cli mcp"
+cmd = "cargo run -p mstudio-cli --"
 
 # --- Test -------------------------------------------------------------------------------
 
@@ -135,7 +135,7 @@ description = "Run CI's test profile through nextest, as the test jobs do (heavy
 cmd = "cargo nextest run --locked --cargo-profile ci --profile ci"
 
 [tasks.test-package]
-description = "nextest one package with the CI profile: pixi run test-package solidcraft-sketch"
+description = "nextest one package with the CI profile: pixi run test-package mstudio-sketch"
 cmd = "cargo nextest run --locked --cargo-profile ci --profile ci -p"
 
 [tasks.fast]
@@ -220,12 +220,12 @@ cmd = "cargo xtask wasm"
 
 [tasks.web]
 description = "Serve the web app with trunk at http://127.0.0.1:8781 (release, no autoreload)"
-cwd = "apps/solidcraft-web"
+cwd = "apps/mstudio-web"
 cmd = "trunk serve --release --no-autoreload"
 
 [tasks.web-build]
 description = "Build the web app into dist/web (release, with the offline service worker)"
-cwd = "apps/solidcraft-web"
+cwd = "apps/mstudio-web"
 cmd = "trunk build --release"
 
 [tasks.web-offline-test]
@@ -269,4 +269,4 @@ cmd = "cargo xtask typescript"
 [tasks.ts-check]
 description = "Type-check and test the TypeScript client against a ci-profile CLI (Unix: needs bash)"
 depends-on = ["build-ci-cli"]
-cmd = "scripts/ci/typescript-client.sh target/ci/solidcraft-cli"
+cmd = "scripts/ci/typescript-client.sh target/ci/mstudio-cli"

@@ -1008,12 +1008,12 @@ lines then also carries `changes`:
 
 A local tool can set a joint's value and read it back, including after someone moves the joint
 in the window. This example uses the repository's hinge fixture,
-`apps/solidcraft-cli/tests/corpus/joints-hinge.solidcraft`. It has two leaves, `LeafA` (grounded)
+`apps/mstudio-cli/tests/corpus/joints-hinge.solidcraft`. It has two leaves, `LeafA` (grounded)
 and `LeafB`, joined by a revolute joint named `Hinge`. Open the fixture by its full path (the first
 request carries the connection's [token](#token)), then give the hinge limits of 0 to 90°:
 
 ```text
-{"id":1,"method":"engine.execute","params":{"command":"doc.open","params":{"path":"/path/to/solidcraft/apps/solidcraft-cli/tests/corpus/joints-hinge.solidcraft"}},"token":"…"}
+{"id":1,"method":"engine.execute","params":{"command":"doc.open","params":{"path":"/path/to/solidcraft/apps/mstudio-cli/tests/corpus/joints-hinge.solidcraft"}},"token":"…"}
 {"id":2,"method":"engine.execute","params":{"command":"joint.limits","params":{"joint":"Hinge","min":0,"max":90}}}
 ```
 

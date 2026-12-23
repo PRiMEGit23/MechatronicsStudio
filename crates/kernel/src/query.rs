@@ -2,14 +2,14 @@
 //! ready ([`Query`]) answers where its edges run, where a point lies on its faces and which way
 //! they face, how far a point is from an edge, which faces a ray meets, and its outline.
 
-use solidcraft_kernel_api::record::Vec3;
-use solidcraft_kernel_api::record::brep::Brep;
-use solidcraft_kernel_api::{OpKind, Queries};
+use mstudio_kernel_api::record::Vec3;
+use mstudio_kernel_api::record::brep::Brep;
+use mstudio_kernel_api::{OpKind, Queries};
 
-pub use solidcraft_kernel_api::query::{OutlineStretch, QueryRefused, SurfacePoint};
+pub use mstudio_kernel_api::query::{OutlineStretch, QueryRefused, SurfacePoint};
 
 use crate::{Which, which};
-use solidcraft_kernel_solidcore::backend::{QueryForm, Solidcore};
+use mstudio_kernel_solidcore::backend::{QueryForm, Solidcore};
 
 /// A record ready for exact queries, in the form of the kernel answering them. This build holds
 /// solidcore only, so the form is solidcore's, named by the adapter's spelling of it
@@ -81,7 +81,7 @@ impl<'a> Query<'a> {
     /// the record does not have).
     #[must_use]
     pub fn edge_is_line(&self, e: usize) -> bool {
-        self.record.edges.get(e).is_some_and(|x| matches!(x.curve, solidcraft_kernel_api::record::brep::Curve::Line { .. }))
+        self.record.edges.get(e).is_some_and(|x| matches!(x.curve, mstudio_kernel_api::record::brep::Curve::Line { .. }))
     }
 
     /// Points of edge `e` from its start to its end, each with its parameter, as many as keep the

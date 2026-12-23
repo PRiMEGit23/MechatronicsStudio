@@ -24,9 +24,9 @@
 //! (`solidcraft_kernel::threads::groove_width`, `groove_section`, `groove_at_major`, ...).
 
 use serde::{Deserialize, Serialize};
-use solidcraft_kernel::threads as kernel_threads;
-use solidcraft_kernel::threads::{CatalogueThread, TapDrillFrom, ThreadClass, ThreadDimensions, ThreadRefusal};
-pub use solidcraft_kernel::threads::{CustomProfile, FitRule, ThreadFamily, ThreadGroove, ThreadGroup, ThreadItem, ThreadSide};
+use mstudio_kernel::threads as kernel_threads;
+use mstudio_kernel::threads::{CatalogueThread, TapDrillFrom, ThreadClass, ThreadDimensions, ThreadRefusal};
+pub use mstudio_kernel::threads::{CustomProfile, FitRule, ThreadFamily, ThreadGroove, ThreadGroup, ThreadItem, ThreadSide};
 
 /// Which way a thread turns.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -801,7 +801,7 @@ fn show(v: f64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use solidcraft_kernel::threads::ThreadProfile;
+    use mstudio_kernel::threads::ThreadProfile;
 
     const INCH: f64 = 25.4;
 

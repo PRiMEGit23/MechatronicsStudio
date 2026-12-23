@@ -151,10 +151,10 @@ fn analytic_volume_matches_the_issue() {
 }
 
 #[test]
-fn solidcraft_flags_build_the_depths_below_the_rounds() {
+fn mstudio_flags_build_the_depths_below_the_rounds() {
     for (d, faces) in [(-6.9, 10), (-7.0, 6), (-7.5, 6), (-8.0, 6), (-9.5, 6)] {
         let k = &mut Kernel::default();
-        solidcraft_flags(k);
+        mstudio_flags(k);
         let (mut b, ex, r) = moved(k, d);
         assert!(
             r.is_ok(),
@@ -179,9 +179,9 @@ fn solidcraft_flags_build_the_depths_below_the_rounds() {
 /// (#2769), each rail's search reaches that point, not only the one whose solver's trace
 /// reach was set: it builds, as the fork's 2fc375f did.
 #[test]
-fn solidcraft_flags_build_minus_nine_as_the_fork() {
+fn mstudio_flags_build_minus_nine_as_the_fork() {
     let k = &mut Kernel::default();
-    solidcraft_flags(k);
+    mstudio_flags(k);
     let (mut b, ex, r) = moved(k, -9.0);
     assert!(r.is_ok(), "{r:?}: {:?} {}", ex.refusal(), ex.reason());
     assert_eq!(ex.refusal(), OffsetFacesRefusal::None);
@@ -244,7 +244,7 @@ fn default_kernel_builds_the_depths_below_the_floor() {
 }
 
 /// SolidCraft's `UpstreamFixes` preset.
-fn solidcraft_flags(k: &mut Kernel) {
+fn mstudio_flags(k: &mut Kernel) {
     k.fixes.fillet_chamfer_cone_on_arc = true;
     k.fixes.fillet_knife_edge_rounds = true;
     k.fixes.fillet_patch_keeps_fillet_edges = true;

@@ -91,7 +91,7 @@ pub use crate::route::shift_along;
 pub use crate::route::tear_slit;
 pub use crate::route::zone_middle;
 pub use crate::route::zones_cross;
-pub use solidcraft_kernel::query::Query;
+pub use mstudio_kernel::query::Query;
 
 /// The maths of the record's motions, bends and laps (solidcore's), as methods.
 pub mod prelude {

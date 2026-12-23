@@ -57,8 +57,8 @@ not show that those pass.
 | Sketch fuzz | `crates/engine/tests/unit/cmd/sketch_fuzz_tests.rs` | random sketches through the solver and profile finder |
 | UI scenarios | `crates/ui-egui/tests/scenarios/*.json` | the real app, headless: clicks, keys, drags, assertions |
 | Layout tests | `crates/ui-egui/tests/ui_layout.rs`, `window_widths.rs` | panels and dialogs at every window width |
-| Design-file corpus | `apps/solidcraft-cli/tests/corpus` | every saved file version still opens and evaluates the same |
-| Kill mid-save | `apps/solidcraft-cli/tests/kill_mid_save.rs` | a save killed at any moment leaves a readable file |
+| Design-file corpus | `apps/mstudio-cli/tests/corpus` | every saved file version still opens and evaluates the same |
+| Kill mid-save | `apps/mstudio-cli/tests/kill_mid_save.rs` | a save killed at any moment leaves a readable file |
 | Reference tests | `cargo xtask oracle` → [docs/oracle.md](oracle.md) | parts rebuilt from `tests/oracle/*/recipe.json`, compared with analytic or FreeCAD expected values |
 
 ## Dependency advisories
@@ -177,7 +177,7 @@ or without nextest):
     `ssi_corpus::solidcore_global_intersect_at_1e_6`
   - `solidcraft-feature-shaft-spline`: `tests::hostile::hostile_numbers_through_every_public_function_never_panic_or_hang`
 
-The **action matrix** (`apps/solidcraft-cli/tests/action_matrix.rs`) tries every ordinary action
+The **action matrix** (`apps/mstudio-cli/tests/action_matrix.rs`) tries every ordinary action
 (sketch, offset plane, press pull, hole, draft, shell, fillet, chamfer, construction geometry, move,
 mirror, pattern) on every face, edge, vertex and body of a corpus of designs and compares with a
 checked-in baseline: an action that passed there and fails now fails the test. Every run checks a

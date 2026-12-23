@@ -28,7 +28,7 @@ pub const NO_KERNEL: &str = "this build has no geometry kernel";
 /// logged.
 pub(crate) fn unanswered<T>(call: &str, answer: T) -> T {
     let what = format!("stub {call}");
-    if solidcraft_kernel_api::asked::fell_back(&what) {
+    if mstudio_kernel_api::asked::fell_back(&what) {
         log::warn!("{what}: {NO_KERNEL}, so it answers with a value no caller takes for an answer");
     }
     answer
@@ -112,7 +112,7 @@ impl Stub {
         None
     }
 
-    pub(crate) fn take_failure_code(self) -> Option<solidcraft_kernel_api::runtime::FailureCode> {
+    pub(crate) fn take_failure_code(self) -> Option<mstudio_kernel_api::runtime::FailureCode> {
         None
     }
 
@@ -154,7 +154,7 @@ mod unanswered_tests {
     /// Every answer the stub gives where it cannot refuse is counted under its call's name.
     #[test]
     fn an_unanswered_call_is_counted() {
-        let count = || solidcraft_kernel_api::asked::fallbacks().into_iter().find(|(k, _)| k == "stub test::call").map_or(0, |(_, n)| n);
+        let count = || mstudio_kernel_api::asked::fallbacks().into_iter().find(|(k, _)| k == "stub test::call").map_or(0, |(_, n)| n);
         let before = count();
         assert!(unanswered("test::call", f64::NAN).is_nan());
         assert!(!unanswered("test::call", false));

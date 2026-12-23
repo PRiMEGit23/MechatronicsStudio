@@ -35,10 +35,10 @@ use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Value, json};
-use solidcraft_doc::Expr;
-use solidcraft_geom::prelude::*;
-use solidcraft_kernel::api::record::Vec3;
-use solidcraft_sketch::PatternAlignment;
+use mstudio_doc::Expr;
+use mstudio_geom::prelude::*;
+use mstudio_kernel::api::record::Vec3;
+use mstudio_sketch::PatternAlignment;
 
 use super::check::whole;
 use super::motion::require;

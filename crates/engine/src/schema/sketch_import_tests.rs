@@ -1,6 +1,6 @@
 use serde_json::Value;
-use solidcraft_derive::json;
-use solidcraft_io::MAX_DRAWING_BYTES;
+use mstudio_derive::json;
+use mstudio_io::MAX_DRAWING_BYTES;
 
 use super::{
     AirfoilInserted, DrawingBoundsParams, DrawingBoundsResult, DrawingInserted, ExportDxfParams, ExportDxfResult, InsertAirfoilParams,
@@ -99,7 +99,7 @@ fn strict_keeps_todays_errors() {
         ("sketch.insert_airfoil", json!({"chord": 100, "path": "  "})),
         ("sketch.insert_airfoil", json!({"chord": 100, "path": 5})),
         ("sketch.insert_airfoil", json!({"chord": 100, "path": "x".repeat(4096)})),
-        ("sketch.insert_airfoil", json!({"chord": 100, "text": "x".repeat(solidcraft_io::MAX_AIRFOIL_BYTES + 1)})),
+        ("sketch.insert_airfoil", json!({"chord": 100, "text": "x".repeat(mstudio_io::MAX_AIRFOIL_BYTES + 1)})),
         ("sketch.insert_airfoil", json!({"chord": 0, "text": DAT})),
         ("sketch.insert_airfoil", json!({"chord": -5, "text": DAT})),
         ("sketch.insert_airfoil", json!({"chord": null, "text": DAT})),

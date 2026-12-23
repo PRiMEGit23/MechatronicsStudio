@@ -2,7 +2,7 @@
 //! known by hand; the repository's second font (BIZ UDPGothic, `assets/fonts/biz-udp-gothic`) stands for
 //! a real one.
 
-use solidcraft_geom::prelude::*;
+use mstudio_geom::prelude::*;
 use std::path::PathBuf;
 
 use cad_values::Vec2;

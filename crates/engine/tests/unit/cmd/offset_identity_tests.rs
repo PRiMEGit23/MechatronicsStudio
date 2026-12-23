@@ -1,8 +1,8 @@
 #![allow(clippy::unwrap_used, clippy::panic)]
 use serde_json::Value;
-use solidcraft_derive::json;
-use solidcraft_doc::{Document, FeatureKind, ProfileSel};
-use solidcraft_geom::{MeshGeom, Vec2Geom};
+use mstudio_derive::json;
+use mstudio_doc::{Document, FeatureKind, ProfileSel};
+use mstudio_geom::{MeshGeom, Vec2Geom};
 
 use crate::Session;
 
@@ -28,7 +28,7 @@ fn rounded_offset(radius: f64) -> (Session, u64, String, String) {
 fn volume(session: &Session, feature: u64) -> f64 {
     let state = session.model.state();
     let body = state.bodies.iter().find(|body| body.feature == feature).unwrap();
-    solidcraft_kernel::measure(&body.body).unwrap().volume
+    mstudio_kernel::measure(&body.body).unwrap().volume
 }
 
 fn healthy(session: &Session) {
@@ -84,7 +84,7 @@ fn legacy_offset_capture_persists_reserved_curves_without_a_transient_associatio
     let solved = state.sketch(sketch).unwrap();
     assert!(solved.sketch.offsets[0].topology.is_some(), "legacy upgrade belongs only to the evaluated copy");
     let index =
-        solidcraft_doc::profile_selection_indices(solved, &ProfileSel::Curves { loops: vec![reserved.clone()], sides: Vec::new() }).unwrap()[0];
+        mstudio_doc::profile_selection_indices(solved, &ProfileSel::Curves { loops: vec![reserved.clone()], sides: Vec::new() }).unwrap()[0];
     let extrusion = run(&mut session, "solid.extrude", json!({"sketch":sketch,"profiles":[index],"distance":2,"name":"Legacy inner"}))["feature"]
         .as_u64()
         .unwrap();
@@ -195,7 +195,7 @@ fn offsets_of_a_design_saved_before_closed_picks_joined_replay_as_saved() {
         let mut chains = Vec::new();
         for feature in saved["features"].as_array().unwrap().iter().filter(|f| f["type"] == "sketch") {
             let name = feature["name"].as_str().unwrap();
-            let mut was: solidcraft_sketch::Sketch = serde_json::from_value(feature["sketch"].clone()).unwrap();
+            let mut was: mstudio_sketch::Sketch = serde_json::from_value(feature["sketch"].clone()).unwrap();
             let mut now = state.sketch(feature["id"].as_u64().unwrap()).unwrap().sketch.clone();
             assert_eq!(now.points.len(), was.points.len(), "{name}");
             for (p, q) in now.points.iter_mut().zip(&mut was.points) {
@@ -221,8 +221,8 @@ fn offsets_of_a_design_saved_before_closed_picks_joined_replay_as_saved() {
             .bodies
             .iter()
             .flat_map(|b| {
-                let faces = solidcraft_doc::naming::face_names(b).iter().map(|n| format!("{} face {n}", b.name)).collect::<Vec<_>>();
-                let edges = solidcraft_doc::naming::edge_names(b).iter().map(|n| format!("{} edge {n}", b.name)).collect::<Vec<_>>();
+                let faces = mstudio_doc::naming::face_names(b).iter().map(|n| format!("{} face {n}", b.name)).collect::<Vec<_>>();
+                let edges = mstudio_doc::naming::edge_names(b).iter().map(|n| format!("{} edge {n}", b.name)).collect::<Vec<_>>();
                 [faces, edges].concat()
             })
             .collect();
@@ -248,7 +248,7 @@ fn offsets_of_a_design_saved_before_closed_picks_joined_replay_as_saved() {
         let ring = 400. - (20. - 2. * gap).powi(2);
         for (name, area) in [("Frame", frame), ("Cap", cap), ("Ring", ring)] {
             let body = session.model.state().bodies.iter().find(|b| b.name == name).unwrap().clone();
-            let volume = solidcraft_kernel::measure(&body.body).unwrap().volume;
+            let volume = mstudio_kernel::measure(&body.body).unwrap().volume;
             assert!((volume - 10. * area).abs() < 1e-6, "{name}: {volume}, want {}", 10. * area);
         }
     };
@@ -281,9 +281,9 @@ fn breaking_an_offset_keeps_a_mixed_list_that_picks_its_loop() {
     // index is saved by the offset's roles inside the mixed list, and breaking the offset renames
     // those curves there as it does in a list of one form.
     let (mut session, sketch, _, association) = rounded_offset(2.);
-    let inner = solidcraft_sketch::profile_at_point(
+    let inner = mstudio_sketch::profile_at_point(
         &session.model.state().sketch(sketch).unwrap().profiles,
-        solidcraft_kernel::api::record::Vec2::new(0., 0.),
+        mstudio_kernel::api::record::Vec2::new(0., 0.),
     )
     .unwrap();
     let extrusion = run(&mut session, "solid.extrude", json!({"sketch":sketch,"profiles":[inner, {"point": [38.3, 0]}],"distance":2,"name":"Mixed"}))

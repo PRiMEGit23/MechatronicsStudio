@@ -7,8 +7,8 @@ use std::cell::Cell;
 use std::thread::LocalKey;
 
 use cad_values::{Seg2, Vec2};
-use solidcraft_geom::Aabb2;
-use solidcraft_geom::prelude::*;
+use mstudio_geom::Aabb2;
+use mstudio_geom::prelude::*;
 
 use super::{MERGE_TOL, NearIndex, VertexIndex, touching_groups};
 use crate::thin_wall_regions;

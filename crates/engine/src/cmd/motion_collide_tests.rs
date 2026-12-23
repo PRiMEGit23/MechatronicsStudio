@@ -1,7 +1,7 @@
 //! Parity of `collide_set` (one tessellation per body) with the former per-pair version.
 
 use super::*;
-use solidcraft_kernel::box_solid;
+use mstudio_kernel::box_solid;
 use std::cell::Cell;
 
 thread_local! {
@@ -13,8 +13,8 @@ thread_local! {
 fn old_overlap(a: &Body, b: &Body) -> Option<f64> {
     OLD_MESHED.with(|c| c.set(c.get() + 2));
     let (ma, mb) = (
-        a.mesh(&solidcraft_kernel::MeshTolerance::chord((a.size() * 1e-3).max(1e-3))).ok()?,
-        b.mesh(&solidcraft_kernel::MeshTolerance::chord((b.size() * 1e-3).max(1e-3))).ok()?,
+        a.mesh(&mstudio_kernel::MeshTolerance::chord((a.size() * 1e-3).max(1e-3))).ok()?,
+        b.mesh(&mstudio_kernel::MeshTolerance::chord((b.size() * 1e-3).max(1e-3))).ok()?,
     );
     mesh_overlap(&ma, &mb, 1e-4 * a.size().max(b.size()).max(1.0))
 }

@@ -6,17 +6,17 @@
 #![cfg_attr(not(feature = "solidcore"), allow(unused_variables))]
 
 #[cfg(feature = "solidcore")]
-use solidcraft_kernel_api::MeshFit;
-use solidcraft_kernel_api::OpKind;
-use solidcraft_kernel_api::record::Vec3;
+use mstudio_kernel_api::MeshFit;
+use mstudio_kernel_api::OpKind;
+use mstudio_kernel_api::record::Vec3;
 
-pub use solidcraft_kernel_api::mesh_fit::{FACE_ORDER_VERSION, MeshFitError, MeshReconstruction, MeshRepair, MeshRepairReport, ReconstructionKind};
+pub use mstudio_kernel_api::mesh_fit::{FACE_ORDER_VERSION, MeshFitError, MeshReconstruction, MeshRepair, MeshRepairReport, ReconstructionKind};
 
 #[cfg(not(feature = "solidcore"))]
 use crate::stub::NO_KERNEL;
 use crate::{Which, which};
 #[cfg(feature = "solidcore")]
-use solidcraft_kernel_solidcore::backend::Solidcore;
+use mstudio_kernel_solidcore::backend::Solidcore;
 
 /// The closed source mesh `triangles` over `positions` fitted within the length `tolerance`, as
 /// the kernel that runs the call fits it: certified planes and cylinders, or its own facets where

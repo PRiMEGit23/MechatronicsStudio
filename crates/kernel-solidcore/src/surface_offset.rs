@@ -42,7 +42,7 @@ mod tests {
     use super::*;
     use crate::{box_solid, cylinder, measure, sphere};
     use solidcore_record::Vec3;
-    use solidcraft_geom::prelude::*;
+    use mstudio_geom::prelude::*;
 
     fn rel(a: f64, b: f64) -> f64 {
         (a - b).abs() / b.abs().max(1e-9)

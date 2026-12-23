@@ -20,10 +20,10 @@
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use solidcraft_kernel_api::record::brep::history::{Change, EdgeOrigin, FaceOrigin, FaceProv, Side};
-use solidcraft_kernel_api::record::brep::{Curve, Surface};
-use solidcraft_kernel_api::record::{Plane, Region2, Seg2, Vec3};
-use solidcraft_kernel_api::{
+use mstudio_kernel_api::record::brep::history::{Change, EdgeOrigin, FaceOrigin, FaceProv, Side};
+use mstudio_kernel_api::record::brep::{Curve, Surface};
+use mstudio_kernel_api::record::{Plane, Region2, Seg2, Vec3};
+use mstudio_kernel_api::{
     BackendError, BackendId, BoolOp, ClassifiedPoint, EdgeExact, Exported, ExtrudeSides, FaceExact, FaceHit, HeldBody, HeldCurve, HeldCurveKind,
     HeldEdge, HeldFace, HeldHistory, HeldKernel, HeldLoop, HeldMass, HeldMesh, HeldPlane, HeldRegion, HeldShell, HeldSplitTool, HeldSurface,
     HeldTopology, Primitive, StoredBody, UnitNormal, Validity,
@@ -285,7 +285,7 @@ impl HeldBody for ProbeBox {
         Some(Ok(std::sync::Arc::new(moved)))
     }
 
-    fn check(&self, _faces: Option<&[u64]>, _rigor: solidcraft_kernel_api::Rigor) -> Option<Result<Validity, BackendError>> {
+    fn check(&self, _faces: Option<&[u64]>, _rigor: mstudio_kernel_api::Rigor) -> Option<Result<Validity, BackendError>> {
         Some(Ok(Validity::Valid))
     }
 

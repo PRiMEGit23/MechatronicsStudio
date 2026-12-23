@@ -42,12 +42,12 @@ Dev: `.agents/skills/` (`.claude/skills` symlink; Windows: Developer Mode, `git 
 | `.agents/skills/solidcraft-crash-safety/SKILL.md` | non-test Rust, crashes |
 | `.agents/skills/solidcraft-commands/SKILL.md` | a command, a crate boundary |
 | `.agents/skills/solidcraft-layers/SKILL.md` | SolidCraft or solidcore |
-| `.agents/skills/solidcraft-kernel-rules/SKILL.md` | geometry, test expectations |
+| `.agents/skills/mstudio-kernel-rules/SKILL.md` | geometry, test expectations |
 | `.agents/skills/solidcraft-ui/SKILL.md` | a dialog, panel, camera, icon, colour |
 | `.agents/skills/solidcraft-shared-controls/SKILL.md` | selection, keys, tool options |
 | `.agents/skills/solidcraft-repro-first/SKILL.md` | behaviour, OS, graphics, updater |
 | `skills/solidcraft-sheetmetal/SKILL.md` | sheet metal |
-| `.agents/skills/solidcraft-ui-text/SKILL.md` | labels, messages, translations |
+| `.agents/skills/mstudio-ui-text/SKILL.md` | labels, messages, translations |
 | `.agents/skills/solidcraft-file-formats/SKILL.md` | design saving, import, export |
 | `.agents/skills/solidcraft-preferences/SKILL.md` | a changed default, a new option |
 | `.agents/skills/solidcraft-tests/SKILL.md` | writing or running tests |

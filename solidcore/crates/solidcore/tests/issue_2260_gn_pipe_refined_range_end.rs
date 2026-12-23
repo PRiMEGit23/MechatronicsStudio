@@ -44,7 +44,7 @@ use solidcore::topology::brep::validation::{check_brep, CheckLevel};
 use solidcore::Kernel;
 
 /// The flags SolidCraft's `fixes()` turns on at tangency-labs/solidcraft c494a18.
-const SOLIDCRAFT_C494A18: &[&str] = &[
+const MSTUDIO_C494A18: &[&str] = &[
     "edgeuse_convexity_propagates_step_off_failure",
     "fillet_chamfer_cone_on_arc",
     "fillet_exact_round_classes",
@@ -131,8 +131,8 @@ fn check_round(names: &[&str]) {
 /// SolidCraft's whole profile plus the G^n section: the round completes with the fork's
 /// volume.
 #[test]
-fn solidcraft_profile_pipe_gn_round_completes() {
-    check_round(SOLIDCRAFT_C494A18);
+fn mstudio_profile_pipe_gn_round_completes() {
+    check_round(MSTUDIO_C494A18);
 }
 
 /// The default kernel: the failure needed, together with the passed-on query statuses, the

@@ -49,10 +49,10 @@ echo "==> SolidCraft $VERSION for Linux $ARCH ($FORMATS)"
 export CARGO_PROFILE_RELEASE_DEBUG="${CARGO_PROFILE_RELEASE_DEBUG:-false}"
 if [ "$SKIP_BUILD" = 0 ]; then
   if [ -n "${CROSS_TARGET:-}" ]; then
-    (cd "$ROOT" && cargo build --release --locked -p solidcraft -p solidcraft-cli --target "$CROSS_TARGET")
+    (cd "$ROOT" && cargo build --release --locked -p solidcraft -p mstudio-cli --target "$CROSS_TARGET")
     BIN="$CARGO_TARGET_DIR/$CROSS_TARGET/release"
   else
-    (cd "$ROOT" && cargo build --release --locked -p solidcraft -p solidcraft-cli)
+    (cd "$ROOT" && cargo build --release --locked -p solidcraft -p mstudio-cli)
     BIN="$CARGO_TARGET_DIR/release"
   fi
 else
@@ -71,12 +71,12 @@ rm -rf "$WORK"
 (cd "$ROOT" && cargo xtask symbols "$BIN/solidcraft" --out "$WORK/index/SolidCraft.sym.gz")
 
 # ---- stage an FHS tree (shared by every format) -------------------------------------------------
-# One engine binary per package: solidcraft-cli is the launcher that starts solidcraft as the CLI
-# (apps/solidcraft-cli/src/bundle_stub.rs). The real CLI ships on its own for headless use, in
-# solidcraft-cli-<version>-linux-<arch>.tar.gz below.
+# One engine binary per package: mstudio-cli is the launcher that starts solidcraft as the CLI
+# (apps/mstudio-cli/src/bundle_stub.rs). The real CLI ships on its own for headless use, in
+# mstudio-cli-<version>-linux-<arch>.tar.gz below.
 install -Dm755 "$BIN/solidcraft" "$STAGE/usr/bin/solidcraft"
-install -Dm755 "$BIN/solidcraft-cli-bundle" "$STAGE/usr/bin/solidcraft-cli"
-strip "$STAGE/usr/bin/solidcraft" "$STAGE/usr/bin/solidcraft-cli" 2>/dev/null || true
+install -Dm755 "$BIN/mstudio-cli-bundle" "$STAGE/usr/bin/mstudio-cli"
+strip "$STAGE/usr/bin/solidcraft" "$STAGE/usr/bin/mstudio-cli" 2>/dev/null || true
 install -Dm644 "$WORK/index/SolidCraft.sym.gz" "$STAGE/usr/lib/solidcraft/SolidCraft.sym.gz"
 install -Dm644 "$ROOT/assets/platforms/linux/$APP_ID.desktop" "$STAGE/usr/share/applications/$APP_ID.desktop"
 # solidcraft:// links: a hidden entry of their own, so the visible one opens files as it always has.
@@ -85,7 +85,7 @@ install -Dm644 "$ROOT/assets/platforms/linux/$APP_ID.mime.xml" "$STAGE/usr/share
 mkdir -p "$STAGE/usr/share/metainfo"
 sed -e "s/@VERSION@/$VERSION/g" -e "s/@DATE@/$SOLIDCRAFT_BUILD_DATE/g" \
   "$ROOT/assets/platforms/linux/$APP_ID.metainfo.xml.in" >"$STAGE/usr/share/metainfo/$APP_ID.metainfo.xml"
-make_icons "$BIN/solidcraft-cli" "$WORK/icons"
+make_icons "$BIN/mstudio-cli" "$WORK/icons"
 mkdir -p "$STAGE/usr/share/icons"
 cp -R "$WORK/icons/hicolor" "$STAGE/usr/share/icons/"
 mkdir -p "$STAGE/usr/share/doc/solidcraft"
@@ -93,13 +93,13 @@ copy_docs "$STAGE/usr/share/doc/solidcraft"
 
 # The real CLI alone, for headless use and the Python client (packaging/python/wheels.sh): the
 # package above carries the launcher, so the CLI is published beside it, with the licence files.
-CLI_DIR="$WORK/cli/solidcraft-cli-$VERSION-linux-$ARCH"
+CLI_DIR="$WORK/cli/mstudio-cli-$VERSION-linux-$ARCH"
 mkdir -p "$CLI_DIR"
-install -m 755 "$BIN/solidcraft-cli" "$CLI_DIR/solidcraft-cli"
-strip "$CLI_DIR/solidcraft-cli" 2>/dev/null || true
+install -m 755 "$BIN/mstudio-cli" "$CLI_DIR/mstudio-cli"
+strip "$CLI_DIR/mstudio-cli" 2>/dev/null || true
 copy_docs "$CLI_DIR"
-tar -C "$WORK/cli" -czf "$DIST/solidcraft-cli-$VERSION-linux-$ARCH.tar.gz" "solidcraft-cli-$VERSION-linux-$ARCH"
-echo "wrote $DIST/solidcraft-cli-$VERSION-linux-$ARCH.tar.gz"
+tar -C "$WORK/cli" -czf "$DIST/mstudio-cli-$VERSION-linux-$ARCH.tar.gz" "mstudio-cli-$VERSION-linux-$ARCH"
+echo "wrote $DIST/mstudio-cli-$VERSION-linux-$ARCH.tar.gz"
 
 if command -v desktop-file-validate >/dev/null; then
   desktop-file-validate "$STAGE/usr/share/applications/$APP_ID.desktop" "$STAGE/usr/share/applications/$APP_ID.workshop-links.desktop"
@@ -171,6 +171,6 @@ if has appimage; then
   fi
 fi
 
-"$STAGE/usr/bin/solidcraft-cli" --version
+"$STAGE/usr/bin/mstudio-cli" --version
 echo "==> done"
 ls -lh "$DIST"

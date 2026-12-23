@@ -4,8 +4,8 @@
 
 use cad_values::{Plane, Vec2, Vec3};
 use serde::{Deserialize, Serialize};
-use solidcraft_geom::prelude::*;
-use solidcraft_image_orientation as image_orientation;
+use mstudio_geom::prelude::*;
+use mstudio_image_orientation as image_orientation;
 
 use crate::PlaneRef;
 
@@ -139,7 +139,7 @@ impl Canvas {
         let aspect = if pw == 0 { 1.0 } else { f64::from(ph) / f64::from(pw) };
         // The kernel's frame: both edges long enough and not along one line.
         let xy = |p: Vec2| [p.x, p.y];
-        let [bl, br, tr, tl] = solidcraft_kernel::affine::rect_of_aspect(xy(bl), xy(br), tl.map(xy), aspect)?.map(|[x, y]| Vec2::new(x, y));
+        let [bl, br, tr, tl] = mstudio_kernel::affine::rect_of_aspect(xy(bl), xy(br), tl.map(xy), aspect)?.map(|[x, y]| Vec2::new(x, y));
         Some(if self.flip { [br, bl, tl, tr] } else { [bl, br, tr, tl] })
     }
     /// The image file.
@@ -277,10 +277,10 @@ impl crate::Document {
             return None;
         }
         // The face is read in the canvas's plane, carried into the body's own coordinates.
-        let in_body = crate::map_plane(&solidcraft_kernel::affine::inverse(&to_canvas).ok()?, &plane)?;
+        let in_body = crate::map_plane(&mstudio_kernel::affine::inverse(&to_canvas).ok()?, &plane)?;
         let size = body.body.size();
         let (tol, sag) = ((size * 1e-6).max(1e-6), (size * 1e-4).max(1e-4));
-        let q = solidcraft_feature_sheet_metal::Query::of(&body.body);
+        let q = mstudio_feature_sheet_metal::Query::of(&body.body);
         let mut face = Vec::with_capacity(faces.len());
         for f in faces {
             let (_, out) = crate::sheet_surface_convert::planar_face(&body.body, &q, f, tol)?;
@@ -289,18 +289,18 @@ impl crate::Document {
         let on_plane = corners.map(|p| plane.to_local(p));
         let [bl, br, _, tl] = on_plane;
         let image = cad_values::Region2 { outer: cad_values::Loop2::polygon(&on_plane).ccw(), holes: Vec::new() };
-        let shown = solidcraft_kernel::planar_regions_boolean(&face, &[image], solidcraft_kernel::BoolOp::Intersect, tol).ok()?;
+        let shown = mstudio_kernel::planar_regions_boolean(&face, &[image], mstudio_kernel::BoolOp::Intersect, tol).ok()?;
         // Plane coordinates to image coordinates: the inverse of the map taking (s, t) to
         // bl + s (br - bl) + t (tl - bl).
         let frame = [[br.x - bl.x, br.y - bl.y, 0.0, 0.0], [tl.x - bl.x, tl.y - bl.y, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [bl.x, bl.y, 0.0, 1.0]];
-        let to_image = solidcraft_kernel::affine::inverse(&frame).ok()?;
+        let to_image = mstudio_kernel::affine::inverse(&frame).ok()?;
         let mut cover = Vec::new();
         for region in &shown {
             let loops: Vec<Vec<[f64; 2]>> = region.loops().map(|l| l.polyline(sag).into_iter().map(|p| [p.x, p.y]).collect()).collect();
-            let (points, fill) = solidcraft_kernel::tessellate::triangulate_planar(&loops).ok()?;
+            let (points, fill) = mstudio_kernel::tessellate::triangulate_planar(&loops).ok()?;
             let st = |i: u32| {
                 let [x, y] = *points.get(i as usize)?;
-                let [s, t, _] = solidcraft_kernel::affine::apply_point(&to_image, [x, y, 0.0]);
+                let [s, t, _] = mstudio_kernel::affine::apply_point(&to_image, [x, y, 0.0]);
                 Some([s, t])
             };
             for [i, j, k] in fill {

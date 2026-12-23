@@ -10,11 +10,11 @@
 use std::sync::Arc;
 
 use serde_json::Value;
-use solidcraft_doc::drawing::Drawing;
-use solidcraft_doc::drawing::dimension::Status;
-use solidcraft_doc::drawing::gdt::{self, Attention, Controls, DatumFeature, FeatureFrame, check_letters, choices};
-use solidcraft_doc::ids;
-use solidcraft_geom::gdt::{Characteristic, DatumReference, Feature, Standard, Zone, ZoneShape};
+use mstudio_doc::drawing::Drawing;
+use mstudio_doc::drawing::dimension::Status;
+use mstudio_doc::drawing::gdt::{self, Attention, Controls, DatumFeature, FeatureFrame, check_letters, choices};
+use mstudio_doc::ids;
+use mstudio_geom::gdt::{Characteristic, DatumReference, Feature, Standard, Zone, ZoneShape};
 
 use super::CommandSpec;
 use super::drawing_dimension::status_words;

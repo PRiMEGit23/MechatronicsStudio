@@ -12,8 +12,8 @@
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use solidcraft_doc::render_optics::OpticalMaterial;
-use solidcraft_doc::render_surface::RenderBodyTarget;
+use mstudio_doc::render_optics::OpticalMaterial;
+use mstudio_doc::render_surface::RenderBodyTarget;
 
 /// `set`'s default: no change to the setup.
 fn no_change() -> Value {

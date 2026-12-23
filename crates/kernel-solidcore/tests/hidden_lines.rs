@@ -1,15 +1,15 @@
 //! Hidden lines of bodies the kernel makes, through the production `prepare`, against closed forms.
 
 // The adapter's own tests and examples, written against the router's name for it.
-extern crate solidcraft_kernel_solidcore as solidcraft_kernel;
+extern crate mstudio_kernel_solidcore as mstudio_kernel;
 
-use solidcraft_geom::prelude::*;
+use mstudio_geom::prelude::*;
 use std::f64::consts::{FRAC_PI_3, PI};
 
 use solidcore_record::brep;
 use solidcore_record::{Seg2, Vec2, Vec3};
-use solidcraft_kernel::hlr::{Line, Options, Placement, Source, View, Visibility, hidden_lines, prepare};
-use solidcraft_kernel::*;
+use mstudio_kernel::hlr::{Line, Options, Placement, Source, View, Visibility, hidden_lines, prepare};
+use mstudio_kernel::*;
 
 const TOLERANCE: f64 = 1e-3;
 
@@ -185,7 +185,7 @@ fn a_holes_far_rim_shows_only_through_its_near_rim() {
 
 #[test]
 fn silhouettes_are_deterministic_across_thread_counts() {
-    use solidcraft_kernel::hlr::silhouettes;
+    use mstudio_kernel::hlr::silhouettes;
     let cyl = cylinder(Vec3::ZERO, Vec3::new(0., 0., 1.), 10., 20.).unwrap();
     let ball = sphere(Vec3::new(15., 0., 10.), 6.).unwrap();
     let body = boolean(&cyl, &ball, BoolOp::Union).unwrap().unwrap();

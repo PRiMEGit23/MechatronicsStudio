@@ -7,8 +7,8 @@
 use cad_values::Vec2;
 use quick_xml::Reader;
 use quick_xml::events::{BytesRef, BytesStart, Event};
-use solidcraft_geom::prelude::*;
-use solidcraft_kernel::curves::CubicStanding;
+use mstudio_geom::prelude::*;
+use mstudio_kernel::curves::CubicStanding;
 use std::collections::HashMap;
 use std::ops::Range;
 
@@ -317,7 +317,7 @@ impl Out {
         // is that line; one the kernel's curve check refuses is split exactly into pieces it keeps
         // (lines where a piece lies within the zone tolerance of its chord). Only a cubic that no
         // such split serves stays as drawn, with a warning naming it (#16190).
-        let pieces = match solidcraft_kernel::curves::cubic_pieces(p.map(|q| [q.x, q.y, 0.0])) {
+        let pieces = match mstudio_kernel::curves::cubic_pieces(p.map(|q| [q.x, q.y, 0.0])) {
             Ok(pieces) => pieces,
             Err(e) => {
                 let number = self.g.len() + 1;
@@ -1341,12 +1341,12 @@ mod tests {
                 })
                 .collect();
             let region = Region2 { outer: Loop2 { segs }, holes: Vec::new() };
-            let bodies = solidcraft_kernel::extrude(&Plane::XY, &[region], 0.0, 2.0).unwrap();
+            let bodies = mstudio_kernel::extrude(&Plane::XY, &[region], 0.0, 2.0).unwrap();
             assert_eq!(bodies.len(), 1, "{name}");
-            let measured = solidcraft_kernel::measure_mass(&bodies[0]).unwrap();
+            let measured = mstudio_kernel::measure_mass(&bodies[0]).unwrap();
             assert!((measured.volume - volume).abs() < 0.005, "{name}: {measured:?}");
-            let check = solidcraft_kernel::validity(&bodies[0]);
-            assert!(check.ok() && matches!(check.smlib, Some(solidcraft_kernel::SmlibCheck::Valid)), "{name}: {check:?}");
+            let check = mstudio_kernel::validity(&bodies[0]);
+            assert!(check.ok() && matches!(check.smlib, Some(mstudio_kernel::SmlibCheck::Valid)), "{name}: {check:?}");
         }
     }
 

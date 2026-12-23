@@ -12,9 +12,9 @@
 
 use solidcore_record::brep;
 use solidcore_record::{MAX_BEZIER_DEGREE, Plane, Region2, Vec3};
-use solidcraft_geom::bspline::{HPoint, segment};
-use solidcraft_geom::catmull_rom;
-use solidcraft_geom::prelude::*;
+use mstudio_geom::bspline::{HPoint, segment};
+use mstudio_geom::catmull_rom;
+use mstudio_geom::prelude::*;
 
 use crate::body::Body;
 use crate::{KernelError, PathSeg, Result, SweepControl};
@@ -419,7 +419,7 @@ pub fn directions_parallel(a: Vec3, b: Vec3, angle: f64) -> bool {
 
 /// A sketch segment on `plane` as the record curve that is it: kernel-api's, under the path its
 /// callers always used.
-pub use solidcraft_kernel_api::brep_values::sketch_record_curve;
+pub use mstudio_kernel_api::brep_values::sketch_record_curve;
 
 /// The B-spline (homogeneous `ctrl` on `knots`) on `[t0, t1]` as its Bézier spans, one per knot
 /// span: each the piece of the spline between two neighbouring knots ([`segment`]), exactly.
@@ -446,4 +446,4 @@ fn spline_spans(knots: &[f64], ctrl: &[HPoint], t0: f64, t1: f64) -> Result<Vec<
 
 /// A rational Bézier span in space (a [`PathSeg::Bezier`]): the kernel interface's one type,
 /// with its maths in `cad-geom`.
-pub use solidcraft_kernel_api::SpaceBezier;
+pub use mstudio_kernel_api::SpaceBezier;

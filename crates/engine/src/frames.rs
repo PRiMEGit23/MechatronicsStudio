@@ -11,8 +11,8 @@
 
 use cad_values::Vec3;
 use serde_json::{Map, Value};
-use solidcraft_doc::{Mat, apply_point, apply_vector, is_identity, map_dir_expr, map_point_expr, map_vector_expr, mat_inverse};
-use solidcraft_geom::prelude::*;
+use mstudio_doc::{Mat, apply_point, apply_vector, is_identity, map_dir_expr, map_point_expr, map_vector_expr, mat_inverse};
+use mstudio_geom::prelude::*;
 
 use crate::Session;
 
@@ -238,7 +238,7 @@ fn minus(a: &Value, b: &Value) -> Option<(Value, Option<String>)> {
         _ => None,
     };
     let a = text(a)?;
-    let Some((name, rhs)) = b.as_str().and_then(solidcraft_doc::expr::definition) else {
+    let Some((name, rhs)) = b.as_str().and_then(mstudio_doc::expr::definition) else {
         return Some((Value::String(format!("({a}) - ({})", text(b)?)), None));
     };
     Some((Value::String(format!("({a}) - ({})", rhs.trim())), Some(format!("({a}) - ({})", name.trim()))))
@@ -248,20 +248,20 @@ fn minus(a: &Value, b: &Value) -> Option<(Value, Option<String>)> {
 /// parameters its sizes defined where `Mapper::world_box` shifted it by them, so the corner
 /// follows a later change of the parameter (#22426). The box is the newest one, and a coordinate
 /// is renamed only while it is still the text the command was given.
-pub(crate) fn name_box_corner(doc: &mut solidcraft_doc::Document) {
+pub(crate) fn name_box_corner(doc: &mut mstudio_doc::Document) {
     let names = BOX_NAMES.with(|n| std::mem::take(&mut *n.borrow_mut()));
     if names.is_empty() {
         return;
     }
-    let newest = doc.features.iter().filter(|f| matches!(f.kind, solidcraft_doc::FeatureKind::Box { .. })).map(|f| f.id).max();
-    let Some(solidcraft_doc::FeatureKind::Box { corner, .. }) = newest.and_then(|id| doc.feature_mut(id)).map(|f| &mut f.kind) else {
+    let newest = doc.features.iter().filter(|f| matches!(f.kind, mstudio_doc::FeatureKind::Box { .. })).map(|f| f.id).max();
+    let Some(mstudio_doc::FeatureKind::Box { corner, .. }) = newest.and_then(|id| doc.feature_mut(id)).map(|f| &mut f.kind) else {
         return;
     };
     for (i, given, named) in names {
         if let Some(e) = corner.get_mut(i)
             && e.as_str() == given
         {
-            *e = solidcraft_doc::Expr::new(named);
+            *e = mstudio_doc::Expr::new(named);
         }
     }
 }
@@ -273,7 +273,7 @@ pub(crate) fn name_box_corner(doc: &mut solidcraft_doc::Document) {
 /// placements.
 fn frame_at(
     s: &Session,
-    world: &solidcraft_doc::ModelState,
+    world: &mstudio_doc::ModelState,
     f: &Frames,
     p: Vec3,
     body: Option<&str>,
@@ -346,7 +346,7 @@ struct Mapper<'a> {
     /// The session the body frames are read from (only when a pick needs them).
     s: &'a Session,
     /// The placed model the picks are on.
-    world: &'a solidcraft_doc::ModelState,
+    world: &'a mstudio_doc::ModelState,
     f: Frames,
     /// The frame of the command's first pick (its directions turn with it).
     first: Option<Mat>,
@@ -469,11 +469,11 @@ impl Mapper<'_> {
     }
 
     /// Coordinates such as `["w / 2", 0, 0]`, mapped without evaluating their expressions.
-    fn map_expr(&mut self, m: &Mat, v: &Value, map: fn(&Mat, &mut solidcraft_doc::PointExpr)) -> Option<Value> {
+    fn map_expr(&mut self, m: &Mat, v: &Value, map: fn(&Mat, &mut mstudio_doc::PointExpr)) -> Option<Value> {
         let a = v.as_array().filter(|a| a.len() == 3)?;
         let c = |i: usize| match a.get(i)? {
-            Value::Number(n) => n.as_f64().filter(|x| x.is_finite()).map(|x| solidcraft_doc::Expr::new(format!("{x}"))),
-            Value::String(e) => Some(solidcraft_doc::Expr::new(e.as_str())),
+            Value::Number(n) => n.as_f64().filter(|x| x.is_finite()).map(|x| mstudio_doc::Expr::new(format!("{x}"))),
+            Value::String(e) => Some(mstudio_doc::Expr::new(e.as_str())),
             _ => None,
         };
         let mut p = [c(0)?, c(1)?, c(2)?];
@@ -591,7 +591,7 @@ impl Mapper<'_> {
         let target = frame.unwrap_or(self.f.active);
         let alike = |a: &Mat, b: &Mat| a.iter().flatten().zip(b.iter().flatten()).all(|(x, y)| (x - y).abs() <= 1e-9);
         let (source, plane) = match self.s.doc.find_feature(&name) {
-            Some(f) if matches!(f.kind, solidcraft_doc::FeatureKind::ConstructionPlane { .. }) => {
+            Some(f) if matches!(f.kind, mstudio_doc::FeatureKind::ConstructionPlane { .. }) => {
                 let source =
                     if f.component == self.s.active_component { self.f.active } else { self.s.placed_document().component_transform(f.component) };
                 if alike(&source, &target) {
@@ -599,7 +599,7 @@ impl Mapper<'_> {
                 }
                 let state = self.s.model.state();
                 let found = state.construct.iter().find(|c| c.feature == f.id).and_then(|c| match &c.geom {
-                    solidcraft_doc::construct::ConstructGeom::Plane(p) => Some(*p),
+                    mstudio_doc::construct::ConstructGeom::Plane(p) => Some(*p),
                     _ => None,
                 });
                 match found {
@@ -627,9 +627,9 @@ impl Mapper<'_> {
                     // a world plane, so it is mapped into the frame of the command's bodies
                     // (for the part's own body that is the part's plane, at its local position).
                     let doc = self.s.placed_document();
-                    let datum = solidcraft_doc::construct::DatumRef::parse_key(&name);
-                    match datum.and_then(|d| solidcraft_doc::construct::resolve_datum(&doc, &d).ok()) {
-                        Some(solidcraft_doc::construct::ConstructGeom::Plane(p)) => (solidcraft_doc::IDENTITY, p),
+                    let datum = mstudio_doc::construct::DatumRef::parse_key(&name);
+                    match datum.and_then(|d| mstudio_doc::construct::resolve_datum(&doc, &d).ok()) {
+                        Some(mstudio_doc::construct::ConstructGeom::Plane(p)) => (mstudio_doc::IDENTITY, p),
                         _ => {
                             refuse(format!(
                                 "plane `{name}` cannot be mapped into the frame of a placed part; use an explicit {{origin, normal}} plane"
@@ -640,7 +640,7 @@ impl Mapper<'_> {
                 }
             },
         };
-        let local = mat_inverse(&target).and_then(|inv| solidcraft_doc::map_plane(&inv, &solidcraft_doc::map_plane(&source, &plane)?));
+        let local = mat_inverse(&target).and_then(|inv| mstudio_doc::map_plane(&inv, &mstudio_doc::map_plane(&source, &plane)?));
         let Some(local) = local else {
             refuse(format!("plane `{name}` cannot be mapped into the frame of a placed part"));
             return None;
@@ -974,7 +974,7 @@ fn grouped_thread_faces<'a>(id: &str, params: &'a Value) -> Option<&'a [Value]> 
 
 /// Normalize a grouped Thread's explicit body identities before the existing frame mapper.
 /// The records come from the command's input prefix, never from geometry or the final model.
-fn thread_body_picks(s: &Session, input: &solidcraft_doc::ModelState, faces: &[Value]) -> crate::Result<Vec<Value>> {
+fn thread_body_picks(s: &Session, input: &mstudio_doc::ModelState, faces: &[Value]) -> crate::Result<Vec<Value>> {
     let records = s.placed_document().body_frames_with_source(input);
     let mut owner = None;
     let mut normalized = Vec::with_capacity(faces.len());
@@ -1012,14 +1012,14 @@ fn thread_body_picks(s: &Session, input: &solidcraft_doc::ModelState, faces: &[V
 
 /// A face transform is expressed in the world, including its default axis. Resolve the
 /// owner there before mapping any motion. A named face stays named for the constructor.
-fn transform_face_local(s: &Session, params: &Value, prefix: Option<std::sync::Arc<solidcraft_doc::ModelState>>) -> crate::Result<Value> {
+fn transform_face_local(s: &Session, params: &Value, prefix: Option<std::sync::Arc<mstudio_doc::ModelState>>) -> crate::Result<Value> {
     let face = params.get("face").ok_or_else(|| crate::params::bad(TRANSFORM_FACE, "`face` must be a point or a face name"))?;
     let explicit =
         params.get("body").map(|v| v.as_str().ok_or_else(|| crate::params::bad(TRANSFORM_FACE, "`body` must be a body name"))).transpose()?;
     let (translate, axis, origin, _) = crate::cmd::transform_face_motion(s, params)?;
     let placed = placed(s);
     let world = match (placed, &prefix) {
-        (true, Some(input)) => std::sync::Arc::new(solidcraft_doc::world_state(&s.placed_document(), input)?),
+        (true, Some(input)) => std::sync::Arc::new(mstudio_doc::world_state(&s.placed_document(), input)?),
         (true, None) => s.world_state()?,
         (false, Some(input)) => input.clone(),
         (false, None) => s.model.state(),
@@ -1031,7 +1031,7 @@ fn transform_face_local(s: &Session, params: &Value, prefix: Option<std::sync::A
         (None, [crate::Sel::Face { body, index, point }]) => {
             let matches = match &pick {
                 crate::cmd::FaceRefForm::Point(p) => p == point,
-                crate::cmd::FaceRefForm::Name(n) => world.body(body).is_some_and(|b| solidcraft_doc::naming::face_has_name(b, *index, n)),
+                crate::cmd::FaceRefForm::Name(n) => world.body(body).is_some_and(|b| mstudio_doc::naming::face_has_name(b, *index, n)),
             };
             matches.then_some(body.as_str())
         }
@@ -1049,7 +1049,7 @@ fn transform_face_local(s: &Session, params: &Value, prefix: Option<std::sync::A
     out["axis"] = pt(axis.0);
     // Expand point objects, preserving the meaning of bare lengths before the affine
     // conversion combines them with other expressions or with a placement measured in mm.
-    let lengths = |p: solidcraft_doc::PointExpr| serde_json::json!(p.map(|e| s.doc.with_design_unit(&e, solidcraft_doc::expr::Kind::Length)));
+    let lengths = |p: mstudio_doc::PointExpr| serde_json::json!(p.map(|e| s.doc.with_design_unit(&e, mstudio_doc::expr::Kind::Length)));
     if params.get("translate").is_some() {
         out["translate"] = lengths(translate);
     }
@@ -1277,7 +1277,7 @@ fn to_local_unchecked(s: &Session, id: &str, params: &Value) -> crate::Result<Op
         None
     };
     let world = match (placed && !active_only, &thread_input) {
-        (true, Some(input)) => std::sync::Arc::new(solidcraft_doc::world_state(&s.placed_document(), input)?),
+        (true, Some(input)) => std::sync::Arc::new(mstudio_doc::world_state(&s.placed_document(), input)?),
         (true, None) => s.world_state()?,
         (false, Some(input)) => input.clone(),
         (false, None) => s.model.state(),
@@ -1382,7 +1382,7 @@ fn edited_copy_frames<'a>(s: &'a Session, params: &Value) -> Option<&'a [Mat]> {
     }
     let key = params.get("feature").and_then(|v| v.as_str().map(str::to_string).or_else(|| v.as_u64().map(|id| id.to_string())))?;
     let feature = s.doc.find_feature(&key)?;
-    let solidcraft_doc::FeatureKind::Move { bodies, copy_frames, copy: true, .. } = &feature.kind else { return None };
+    let mstudio_doc::FeatureKind::Move { bodies, copy_frames, copy: true, .. } = &feature.kind else { return None };
     let inner = params.get("params")?;
     let names = inner.get("bodies")?.as_array()?;
     (inner.get("copy").and_then(Value::as_bool) == Some(true)
@@ -1392,7 +1392,7 @@ fn edited_copy_frames<'a>(s: &'a Session, params: &Value) -> Option<&'a [Mat]> {
 }
 
 /// [`to_local`] on the placed model `world`.
-fn map_local(s: &Session, world: &solidcraft_doc::ModelState, id: &str, params: &Value) -> Option<Value> {
+fn map_local(s: &Session, world: &mstudio_doc::ModelState, id: &str, params: &Value) -> Option<Value> {
     map_local_with_input(s, world, id, params, None, None)
 }
 
@@ -1400,10 +1400,10 @@ fn map_local(s: &Session, world: &solidcraft_doc::ModelState, id: &str, params: 
 /// A copied Move keeps the source placements captured by the existing feature.
 fn map_local_with_input(
     s: &Session,
-    world: &solidcraft_doc::ModelState,
+    world: &mstudio_doc::ModelState,
     id: &str,
     params: &Value,
-    input: Option<&solidcraft_doc::ModelState>,
+    input: Option<&mstudio_doc::ModelState>,
     saved_copies: Option<&[Mat]>,
 ) -> Option<Value> {
     if id == "solid.move" && ["translate", "origin", "axis"].iter().any(|k| params.get(k).is_some_and(Value::is_object)) {
@@ -1449,15 +1449,15 @@ fn map_local_with_input(
         // component is active. Body-relative picks still use the picked body's frame.
         let mut context = s.scratch();
         context.active_component = feature.component;
-        if let solidcraft_doc::FeatureKind::Emboss { face: Some(face), .. } = &feature.kind {
+        if let mstudio_doc::FeatureKind::Emboss { face: Some(face), .. } = &feature.kind {
             context.active_occurrence_path = (!face.author_path.is_empty()).then(|| face.author_path.clone());
         }
         // Nothing to map (a surface revolve has no picks; a design with no placed component needs
         // none): an untouched explicit axis is still restored below.
         let stored_axis = match (cmd, &feature.kind) {
-            ("solid.revolve", solidcraft_doc::FeatureKind::Revolve { axis: solidcraft_doc::AxisRef::Line { origin, dir }, .. })
-            | ("surface.revolve", solidcraft_doc::FeatureKind::SurfaceRevolve { axis: solidcraft_doc::AxisRef::Line { origin, dir }, .. })
-            | ("solid.coil", solidcraft_doc::FeatureKind::Coil { axis_ref: Some(solidcraft_doc::AxisRef::Line { origin, dir }), .. }) => {
+            ("solid.revolve", mstudio_doc::FeatureKind::Revolve { axis: mstudio_doc::AxisRef::Line { origin, dir }, .. })
+            | ("surface.revolve", mstudio_doc::FeatureKind::SurfaceRevolve { axis: mstudio_doc::AxisRef::Line { origin, dir }, .. })
+            | ("solid.coil", mstudio_doc::FeatureKind::Coil { axis_ref: Some(mstudio_doc::AxisRef::Line { origin, dir }), .. }) => {
                 Some((origin, dir))
             }
             _ => None,
@@ -1501,8 +1501,8 @@ fn map_local_with_input(
             }
         }
         let points = match (&feature.kind, cmd) {
-            (solidcraft_doc::FeatureKind::Revolve { to, .. }, "solid.revolve") => [("to", *to), ("from", None), ("to2", None)],
-            (solidcraft_doc::FeatureKind::Extrude { extent, .. }, "solid.extrude") => [("to", extent.to), ("from", extent.from), ("to2", extent.to2)],
+            (mstudio_doc::FeatureKind::Revolve { to, .. }, "solid.revolve") => [("to", *to), ("from", None), ("to2", None)],
+            (mstudio_doc::FeatureKind::Extrude { extent, .. }, "solid.extrude") => [("to", extent.to), ("from", extent.from), ("to2", extent.to2)],
             _ => [("to", None), ("from", None), ("to2", None)],
         };
         for (key, point) in points {
@@ -1541,9 +1541,9 @@ fn map_local_with_input(
         // The constructor can then name local model picks and retain their exact references.
         // (Run directly, the plane goes into the active frame as a whole: `to_active_frame`.)
         let plane = crate::cmd::picked_plane(s, id, params).ok()??;
-        let mut kind = solidcraft_doc::FeatureKind::ConstructionPlane { plane };
+        let mut kind = mstudio_doc::FeatureKind::ConstructionPlane { plane };
         kind.transform_geometry(&mat_inverse(&s.active_component_frame())?);
-        let solidcraft_doc::FeatureKind::ConstructionPlane { plane } = &kind else { return None };
+        let mstudio_doc::FeatureKind::ConstructionPlane { plane } = &kind else { return None };
         let mut out = params.clone();
         for (key, reference) in crate::cmd::picked_plane_refs(plane)?.1 {
             out[key] = serde_json::to_value(reference).ok()?;
@@ -1556,9 +1556,9 @@ fn map_local_with_input(
         // once here. `timeline.redefine` runs with its picks already mapped, so nothing else would
         // put them into the feature's own frame.
         let def = crate::cmd::picked_axis(s, id, params).ok()??;
-        let mut kind = solidcraft_doc::FeatureKind::ConstructionAxis { def };
+        let mut kind = mstudio_doc::FeatureKind::ConstructionAxis { def };
         kind.transform_geometry(&mat_inverse(&s.active_component_frame())?);
-        let solidcraft_doc::FeatureKind::ConstructionAxis { def } = &kind else { return None };
+        let mstudio_doc::FeatureKind::ConstructionAxis { def } = &kind else { return None };
         let mut out = params.clone();
         for (key, reference) in crate::cmd::picked_axis_refs(def).1 {
             out[key] = serde_json::to_value(reference).ok()?;
@@ -1579,7 +1579,7 @@ fn map_local_with_input(
         let key = params.get("sketch").and_then(|value| value.as_str().map(str::to_string).or_else(|| value.as_u64().map(|id| id.to_string())))?;
         let feature = s.doc.find_feature(&key)?;
         let path = crate::cmd::author_path_for_rebind(s, feature, params, id).ok()?;
-        let frame = solidcraft_doc::EmbossFace::component_frame(&s.placed_document(), feature.component, &path).ok()?;
+        let frame = mstudio_doc::EmbossFace::component_frame(&s.placed_document(), feature.component, &path).ok()?;
         command_frames.active = frame;
         command_frames.sketch = frame;
     }
@@ -1597,7 +1597,7 @@ fn map_local_with_input(
         mat_inverse(frame)?;
         Some(*frame)
     } else {
-        saved_copies.and_then(|copies| copies.first()).map(|m| solidcraft_doc::mat_mul(&command_frames.active, m)).or_else(|| {
+        saved_copies.and_then(|copies| copies.first()).map(|m| mstudio_doc::mat_mul(&command_frames.active, m)).or_else(|| {
             (id == "solid.move")
                 .then(|| obj.get("bodies").and_then(Value::as_array)?.first()?.as_str())
                 .flatten()
@@ -1676,7 +1676,7 @@ fn map_local_with_input(
                     .map(|name| {
                         let name = name.as_str()?;
                         let frame = m.f.bodies(s).iter().find(|(world, own, _)| world == name || own == name).map(|(.., frame)| frame)?;
-                        Some(solidcraft_doc::mat_mul(&inverse, frame))
+                        Some(mstudio_doc::mat_mul(&inverse, frame))
                     })
                     .collect::<Option<Vec<_>>>()?
             }
@@ -1799,7 +1799,7 @@ fn map_local_with_input(
 }
 
 /// A placement point as saved: a plain number stays a number, an expression is its text.
-fn placement_point(p: &solidcraft_doc::PointExpr) -> Value {
+fn placement_point(p: &mstudio_doc::PointExpr) -> Value {
     Value::Array(
         p.iter()
             .map(|e| e.as_str().trim().parse::<f64>().ok().filter(|x| x.is_finite()).map_or_else(|| Value::from(e.as_str()), Value::from))
@@ -1808,8 +1808,8 @@ fn placement_point(p: &solidcraft_doc::PointExpr) -> Value {
 }
 
 /// A primitive's saved placement inputs, in its component's frame, for redefining it with `cmd`.
-fn primitive_placement(kind: &solidcraft_doc::FeatureKind, cmd: &str) -> Vec<(&'static str, Value)> {
-    use solidcraft_doc::FeatureKind as Feature;
+fn primitive_placement(kind: &mstudio_doc::FeatureKind, cmd: &str) -> Vec<(&'static str, Value)> {
+    use mstudio_doc::FeatureKind as Feature;
     let point = placement_point;
     match (kind, cmd) {
         (Feature::Box { corner, centred, .. }, "solid.box") => vec![(if *centred { "center" } else { "corner" }, point(corner))],

@@ -92,8 +92,8 @@ status and plans are in [ROADMAP.md](ROADMAP.md). See also [what people built](d
 
 ```sh
 cargo run --release -p solidcraft -- --sample      # desktop app with a sample part
-cargo run --release -p solidcraft-cli -- commands  # the command registry
-cargo run --release -p solidcraft-cli -- run examples/bracket.json --out bracket.step
+cargo run --release -p mstudio-cli -- commands  # the command registry
+cargo run --release -p mstudio-cli -- run examples/bracket.json --out bracket.step
 cargo xtask ci                                     # fmt, clippy, tests, icons, assets, layers, wasm
 ```
 
@@ -101,11 +101,11 @@ More commands, the Windows cross-build and the browser build are in [docs/buildi
 
 ## AI agents (MCP)
 
-`solidcraft-cli mcp` is a [Model Context Protocol](https://modelcontextprotocol.io) server. Headless it
+`mstudio-cli mcp` is a [Model Context Protocol](https://modelcontextprotocol.io) server. Headless it
 runs its own design session, or with `--connect` it drives the running app so you can watch.
-Claude Code: `claude mcp add solidcraft -- solidcraft-cli mcp`. If a terminal doesn't find
-`solidcraft-cli` (older Windows installers don't put it on `PATH`), give its full path (by default
-`"C:\\Program Files\\SolidCraft\\solidcraft-cli.exe"`). Tools, access rules and an example session:
+Claude Code: `claude mcp add solidcraft -- mstudio-cli mcp`. If a terminal doesn't find
+`mstudio-cli` (older Windows installers don't put it on `PATH`), give its full path (by default
+`"C:\\Program Files\\SolidCraft\\mstudio-cli.exe"`). Tools, access rules and an example session:
 [docs/mcp.md](docs/mcp.md).
 
 Agents and scripts that run Python can use the typed client on PyPI instead: `pip install solidcraft`
@@ -113,7 +113,7 @@ Agents and scripts that run Python can use the typed client on PyPI instead: `pi
 
 ## Scripts
 
-A script is a JSON list of the same commands the UI runs, executed with `solidcraft-cli run`.
+A script is a JSON list of the same commands the UI runs, executed with `mstudio-cli run`.
 Format and example: [docs/scripts.md](docs/scripts.md). Pages can also be driven through the
 [browser command API](docs/browser-api.md).
 
@@ -177,7 +177,7 @@ After reviewing the inspected package, execute:
 }
 ```
 
-For example, save that command in a JSON array and use `solidcraft-cli run commands.json`.
+For example, save that command in a JSON array and use `mstudio-cli run commands.json`.
 For the running desktop app, send it as the `command` and `params` of a standalone
 `engine.execute` request (see [control protocol](docs/control-protocol.md)). The native host runs
 it on a worker and keeps the window responsive. Stop or a design change discards the pending
@@ -215,8 +215,8 @@ For standalone CLI or headless MCP sessions, create a UTF-8 JSON file, for examp
 Pass it explicitly when starting the process:
 
 ```text
-solidcraft-cli --plugin-limits plugin-limits.json run inspect-plugin.json --results
-solidcraft-cli --plugin-limits plugin-limits.json mcp --headless --allow-path /path/to/plugins
+mstudio-cli --plugin-limits plugin-limits.json run inspect-plugin.json --results
+mstudio-cli --plugin-limits plugin-limits.json mcp --headless --allow-path /path/to/plugins
 ```
 
 Missing fields use the original host ceilings. Connected desktop sessions use the GUI's
@@ -237,8 +237,8 @@ Standalone CLI runs and headless MCP use the plugins installed for the desktop a
 given there last for the run. Add `--keep-plugin-approvals` to keep them between runs, shared
 with the desktop app, so a plugin is installed and approved once, and `--plugins-dir DIR` to use
 a separate set of plugins and approvals, for example in CI. List kept approvals with
-`solidcraft-cli --keep-plugin-approvals exec plugin.grants` and take one back with
-`solidcraft-cli --keep-plugin-approvals exec plugin.revoke '{"id":"PLUGIN_ID"}'`
+`mstudio-cli --keep-plugin-approvals exec plugin.grants` and take one back with
+`mstudio-cli --keep-plugin-approvals exec plugin.revoke '{"id":"PLUGIN_ID"}'`
 ([Headless use](docs/plugins.md#headless-use)).
 
 ### Permissions, results and saved designs

@@ -12,10 +12,10 @@
 //! Align's picks later without the drag changing.
 
 use cad_values::Vec3;
-use solidcraft_engine::Sel;
-use solidcraft_engine::doc::{Mat, apply_point, mat_inverse};
-use solidcraft_engine::snap::{SnapKind, snap_points_from};
-use solidcraft_viewport::point_snap::{SnapPoint, snap_points};
+use mstudio_engine::Sel;
+use mstudio_engine::doc::{Mat, apply_point, mat_inverse};
+use mstudio_engine::snap::{SnapKind, snap_points_from};
+use mstudio_viewport::point_snap::{SnapPoint, snap_points};
 
 use crate::SolveApp;
 use crate::viewport::Proj;
@@ -162,7 +162,7 @@ pub(crate) fn presentation(app: &SolveApp) -> Option<crate::panel_runtime::Panel
     if !bar_shown(app) {
         return None;
     }
-    let spec = solidcraft_engine::find_command("assemble.begin")?;
+    let spec = mstudio_engine::find_command("assemble.begin")?;
     Some(crate::panel_runtime::PanelPresentation {
         title: app.tr_command(spec.id, spec.label).to_owned(),
         icon: spec.icon.into(),

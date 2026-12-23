@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 
 use egui::Color32;
 use serde::{Deserialize, Serialize};
-use solidcraft_theme::{AccentRamp, Custom, Environment, Fade, PublishedTab, Surfaces, TabAccent, Tokens, set_custom, set_published};
+use mstudio_theme::{AccentRamp, Custom, Environment, Fade, PublishedTab, Surfaces, TabAccent, Tokens, set_custom, set_published};
 
 #[derive(Clone)]
 struct PreparedTheme {
@@ -204,10 +204,10 @@ pub(crate) fn scoped_file(file: &crate::theme_files::ThemeFile) -> impl Drop {
             crate::icon_svg::set_theme_palette(self.1);
         }
     }
-    let restore = Restore(solidcraft_theme::custom(), crate::icon_svg::theme_palette_state());
+    let restore = Restore(mstudio_theme::custom(), crate::icon_svg::theme_palette_state());
     let values = BTreeMap::new();
     let tokens = crate::theme_files::resolve_with(file, &values);
-    set_file_palette(Some(FilePalette { dark: solidcraft_theme::is_dark(), tokens, icons: crate::theme_files::resolve_icon_palette(file, &values) }));
+    set_file_palette(Some(FilePalette { dark: mstudio_theme::is_dark(), tokens, icons: crate::theme_files::resolve_icon_palette(file, &values) }));
     restore
 }
 
@@ -305,7 +305,7 @@ mod tests {
     use std::cell::Cell;
 
     use super::*;
-    use solidcraft_theme::{ColorVision, apply, composite, contrast_ratio, set_dark, set_viewport_background, set_viewport_dark, set_vision};
+    use mstudio_theme::{ColorVision, apply, composite, contrast_ratio, set_dark, set_viewport_background, set_viewport_dark, set_vision};
 
     fn tabs_state(base: &str, overrides: BTreeMap<String, crate::theme_files::OptionValue>) -> TabThemeState {
         let file = crate::test_support::tab_fixture(base);
@@ -465,7 +465,7 @@ mod tests {
         assert_eq!(publish().0.tokens.axis_x, before.with_vision(true, ColorVision::Tritan).axis_x);
         set_viewport_dark(Some(false));
         assert_eq!(publish().0.tokens.viewport_top, Tokens::light().viewport_top);
-        set_viewport_background(Some(solidcraft_theme::ViewBackground::flat([3, 7, 11])));
+        set_viewport_background(Some(mstudio_theme::ViewBackground::flat([3, 7, 11])));
         assert_eq!(publish().0.tokens.viewport_top, Color32::from_rgb(3, 7, 11));
         set_viewport_background(None);
         set_viewport_dark(None);
@@ -486,7 +486,7 @@ mod tests {
             let mut out = ctx.run_ui(egui::RawInput { time: Some(time), ..Default::default() }, |ui| {
                 publish_tab("SKETCH", false, false, ui.ctx());
                 let t = Tokens::get();
-                solidcraft_viewport_egui::paint_background(ui.painter(), ui.max_rect(), t.viewport_top, t.viewport_middle, t.viewport_bottom);
+                mstudio_viewport_egui::paint_background(ui.painter(), ui.max_rect(), t.viewport_top, t.viewport_middle, t.viewport_bottom);
             });
             let colors: Vec<_> = out
                 .shapes
@@ -581,7 +581,7 @@ mod tests {
             prepare(&file, Some(true));
             apply(&ctx);
             let before = ctx.global_style().visuals.clone();
-            let base_custom = solidcraft_theme::custom();
+            let base_custom = mstudio_theme::custom();
             publish("MODEL", 0.0);
             assert_eq!(ctx.global_style().visuals, before);
             publish("SKETCH", 1.0);
@@ -598,7 +598,7 @@ mod tests {
             assert_eq!(ctx.global_style().visuals, animated);
 
             assert!(!prepare(&file, Some(false)), "toggling surfaces does not change the base Custom tokens");
-            assert_eq!(solidcraft_theme::custom(), base_custom);
+            assert_eq!(mstudio_theme::custom(), base_custom);
             // Deliberately omit apply(): a full restyle would conceal stale animated fills.
             publish("SKETCH", 1.13);
             assert_eq!(ctx.global_style().visuals, before, "turning surfaces off must restore both base fills");
@@ -610,7 +610,7 @@ mod tests {
             plain.tabs.clear();
             plain.options.clear();
             assert!(!prepare(&plain, None), "a no-option theme can retain the exact same base tokens");
-            assert_eq!(solidcraft_theme::custom(), base_custom);
+            assert_eq!(mstudio_theme::custom(), base_custom);
             publish("SKETCH", 2.1);
             assert_eq!(ctx.global_style().visuals, before, "restoring a no-option theme must release the surface fills");
         }

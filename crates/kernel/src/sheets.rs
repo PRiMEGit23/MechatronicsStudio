@@ -11,12 +11,12 @@
 
 use std::sync::Arc;
 
-use solidcraft_kernel_api::record::{Plane, Seg2, Vec2, Vec3};
-use solidcraft_kernel_api::{Axis2, BackendError, HeldBody, HeldKernel, RailFit};
+use mstudio_kernel_api::record::{Plane, Seg2, Vec2, Vec3};
+use mstudio_kernel_api::{Axis2, BackendError, HeldBody, HeldKernel, RailFit};
 
 use crate::{Body, PathSeg, PointPath, Result, SweepControl};
-use solidcraft_kernel_solidcore as adapter;
-use solidcraft_kernel_solidcore::{adopt, checks};
+use mstudio_kernel_solidcore as adapter;
+use mstudio_kernel_solidcore::{adopt, checks};
 
 /// One curve of a sheet continuing another, as a caller's `one_curve` says.
 type OneCurve<'a> = &'a dyn Fn(&Seg2, &Seg2) -> bool;
@@ -29,7 +29,7 @@ fn held_sheet(
     check: impl FnOnce() -> Result<()>,
     ask: impl FnOnce(&dyn HeldKernel) -> Option<std::result::Result<Arc<dyn HeldBody>, BackendError>>,
 ) -> Option<Result<Body>> {
-    solidcraft_kernel_api::asked::active_for(what)?;
+    mstudio_kernel_api::asked::active_for(what)?;
     if let Err(e) = check() {
         return Some(Err(e));
     }
@@ -220,7 +220,7 @@ pub fn loft_sheet_with_rails(sections: &[(Plane, Vec<Seg2>)], rails: &[Vec<Vec3>
 #[cfg(all(test, feature = "backend-loopback"))]
 mod tests {
     use super::*;
-    use solidcraft_kernel_solidcore::loopback::{LoopbackKernel, NAME};
+    use mstudio_kernel_solidcore::loopback::{LoopbackKernel, NAME};
 
     /// With the loopback registered, surface bodies made from curves (a line extruded, turned,
     /// swept and lofted) are made by it, held by it, with solidcore's faces and history

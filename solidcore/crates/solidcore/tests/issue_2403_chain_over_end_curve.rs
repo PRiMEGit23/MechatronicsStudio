@@ -61,7 +61,7 @@ const RAD: f64 = 2.0;
 
 /// SolidCraft's expected.json volume of the three edges rounded R2 together, to its grid's
 /// 5e-3 (the fork's capi `scenario_three_edges_at_the_knife_edge_arc_corner`).
-const SOLIDCRAFT_VOLUME: f64 = 9524.342896;
+const MSTUDIO_VOLUME: f64 = 9524.342896;
 
 /// Every fix.
 fn kernel() -> Kernel {
@@ -284,7 +284,7 @@ fn assert_arc_corner_ball(name: &str, k: &mut Kernel, b: &mut Brep) -> f64 {
     assert_eq!(faces, 10, "{name}");
     assert!(surf <= 1e-12 && edges <= 1e-12, "{name}: {surf} {edges}");
     assert!(g1 <= 1e-9, "{name}: {g1}");
-    assert!((v - SOLIDCRAFT_VOLUME).abs() < 5e-3, "{name}: {v}");
+    assert!((v - MSTUDIO_VOLUME).abs() < 5e-3, "{name}: {v}");
     v
 }
 

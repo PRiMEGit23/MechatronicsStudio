@@ -5,15 +5,15 @@
 #![cfg_attr(not(feature = "solidcore"), allow(unused_variables))]
 
 #[cfg(feature = "solidcore")]
-use solidcraft_kernel_api::Curves;
-use solidcraft_kernel_api::OpKind;
-use solidcraft_kernel_api::curves::{RationalCurveRef, RimPiece};
-use solidcraft_kernel_api::record::brep::{Curve, Curve2};
-use solidcraft_kernel_api::record::projection::PlanarSpline;
-use solidcraft_kernel_api::record::{Plane, Seg2, Vec2};
+use mstudio_kernel_api::Curves;
+use mstudio_kernel_api::OpKind;
+use mstudio_kernel_api::curves::{RationalCurveRef, RimPiece};
+use mstudio_kernel_api::record::brep::{Curve, Curve2};
+use mstudio_kernel_api::record::projection::PlanarSpline;
+use mstudio_kernel_api::record::{Plane, Seg2, Vec2};
 
-pub use solidcraft_kernel_api::curves::{BezierChain, CurveAt, CurveOrder, CurveRefused, CurveSample, EllipseArc, RimError};
-pub use solidcraft_kernel_api::record::curve_query::{
+pub use mstudio_kernel_api::curves::{BezierChain, CurveAt, CurveOrder, CurveRefused, CurveSample, EllipseArc, RimError};
+pub use mstudio_kernel_api::record::curve_query::{
     Crossing, CubicPiece, CubicStanding, CurvePoint, CurveRayPoint, FitSplineBounds, PlanarBsplineClosest, PlanePart, PlaneSection,
 };
 
@@ -21,7 +21,7 @@ pub use solidcraft_kernel_api::record::curve_query::{
 use crate::stub::NO_KERNEL;
 use crate::{Which, which};
 #[cfg(feature = "solidcore")]
-use solidcraft_kernel_solidcore::backend::Solidcore;
+use mstudio_kernel_solidcore::backend::Solidcore;
 
 /// A certified upper bound on the gap between two complete fitted rims, each its pieces in order:
 /// a rational restriction and the interval of the rim it covers. Each flag reverses the
@@ -207,16 +207,16 @@ pub fn curve_interval(curve: &Curve, nurbs: Option<&Curve>, interval: [f64; 2]) 
 
 /// The interval of `edge` on its own curve ([`curve_interval`] of its curve, NURBS form and
 /// interval).
-pub fn edge_curve_interval(edge: &solidcraft_kernel_api::record::brep::Edge) -> Option<[f64; 2]> {
+pub fn edge_curve_interval(edge: &mstudio_kernel_api::record::brep::Edge) -> Option<[f64; 2]> {
     curve_interval(&edge.curve, edge.nurbs.as_ref(), edge.interval)
 }
 
 /// The point of `curve` at parameter `t` in its own parameter, for every kind of curve (a traced
 /// intersection curve too). `None` where `t` is not finite or the curve does not evaluate there.
-pub fn curve_point(curve: &Curve, t: f64) -> Option<solidcraft_kernel_api::record::Vec3> {
+pub fn curve_point(curve: &Curve, t: f64) -> Option<mstudio_kernel_api::record::Vec3> {
     match which(OpKind::Curves) {
         #[cfg(feature = "solidcore")]
-        Which::Solidcore => Solidcore.curve_points(curve, &[t])?.pop()?.map(solidcraft_kernel_api::record::Vec3::from),
+        Which::Solidcore => Solidcore.curve_points(curve, &[t])?.pop()?.map(mstudio_kernel_api::record::Vec3::from),
         #[cfg(not(feature = "solidcore"))]
         Which::Stub => None,
     }

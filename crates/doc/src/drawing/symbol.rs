@@ -30,12 +30,12 @@ use std::ops::RangeInclusive;
 
 use cad_values::Seg2;
 use serde::{Deserialize, Serialize};
-use solidcraft_geom::Aabb2;
-use solidcraft_geom::cell::{Content, HAlign, Part, Source, check_label};
-use solidcraft_geom::drawing_view::is_paper_coordinate;
-use solidcraft_geom::paper::line::LineKind;
-use solidcraft_geom::paper::{self, MAX_SIDE_MM};
-use solidcraft_geom::prelude::*;
+use mstudio_geom::Aabb2;
+use mstudio_geom::cell::{Content, HAlign, Part, Source, check_label};
+use mstudio_geom::drawing_view::is_paper_coordinate;
+use mstudio_geom::paper::line::LineKind;
+use mstudio_geom::paper::{self, MAX_SIDE_MM};
+use mstudio_geom::prelude::*;
 
 use super::by_id::Record;
 use super::dimension::Lookup;

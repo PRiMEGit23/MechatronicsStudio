@@ -12,10 +12,10 @@ use std::sync::{Mutex, mpsc};
 use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
-use solidcraft_engine::io::vfs::{self, PathScope};
-use solidcraft_mcp_server::{Contents, Info, ProgressReporter, Reference, ResourceError, Tools, notification};
+use mstudio_engine::io::vfs::{self, PathScope};
+use mstudio_mcp_server::{Contents, Info, ProgressReporter, Reference, ResourceError, Tools, notification};
 #[cfg(not(target_arch = "wasm32"))]
-use solidcraft_mcp_server::{Incoming, cancelled_notification, read_message, response};
+use mstudio_mcp_server::{Incoming, cancelled_notification, read_message, response};
 
 use crate::backend::{Backend, DesignState};
 #[cfg(not(target_arch = "wasm32"))]
@@ -121,7 +121,7 @@ fn is_active_document_revision_call(name: &str, args: &Value) -> bool {
         "call_command" => args.get("id").and_then(Value::as_str),
         _ => None,
     };
-    cmd.and_then(solidcraft_engine::normalize_command_id).is_some_and(|id| id == "document.revision")
+    cmd.and_then(mstudio_engine::normalize_command_id).is_some_and(|id| id == "document.revision")
 }
 
 /// Extract `(document_id, revision)` from a tool's first JSON text content block, if present.
@@ -728,7 +728,7 @@ impl Tools for Agent {
 
 /// SolidCraft's MCP server over a [`Backend`].
 pub struct Server {
-    inner: solidcraft_mcp_server::Server<Agent>,
+    inner: mstudio_mcp_server::Server<Agent>,
     #[cfg(not(target_arch = "wasm32"))]
     poll_interval: Duration,
     #[cfg(not(target_arch = "wasm32"))]
@@ -737,7 +737,7 @@ pub struct Server {
 
 impl Server {
     pub fn new(backend: Box<dyn Backend>) -> Self {
-        let info = Info { name: "solidcraft", title: "SolidCraft", version: env!("CARGO_PKG_VERSION"), max_line: solidcraft_engine::MAX_LINE };
+        let info = Info { name: "solidcraft", title: "SolidCraft", version: env!("CARGO_PKG_VERSION"), max_line: mstudio_engine::MAX_LINE };
         let agent = Agent {
             backend,
             scope: None,
@@ -755,7 +755,7 @@ impl Server {
             remote_call_succeeded: false,
         };
         Self {
-            inner: solidcraft_mcp_server::Server::new(info, agent),
+            inner: mstudio_mcp_server::Server::new(info, agent),
             #[cfg(not(target_arch = "wasm32"))]
             poll_interval: DEFAULT_POLL_INTERVAL,
             #[cfg(not(target_arch = "wasm32"))]
@@ -865,7 +865,7 @@ impl Server {
                 let reader = scope.spawn(move || -> std::io::Result<()> {
                     let _done = ReaderDoneGuard(&reader_tx);
                     let mut input = input;
-                    while let Some(incoming) = read_message(&mut input, solidcraft_engine::MAX_LINE)? {
+                    while let Some(incoming) = read_message(&mut input, mstudio_engine::MAX_LINE)? {
                         if let Incoming::Line(line) = &incoming {
                             if let Some(cancelled) = cancelled_notification(line) {
                                 let cancel_remote = flight.lock().ok().is_some_and(|mut f| f.cancel(&cancelled.request_id));
@@ -1126,17 +1126,17 @@ impl Server {
     /// Bind a loopback-only TCP listener on `addr` and serve MCP Streamable HTTP (`POST /mcp`,
     /// `GET /mcp`, `DELETE /mcp`) until `config.shutdown` is triggered.
     #[cfg(not(target_arch = "wasm32"))]
-    pub fn serve_http(&mut self, addr: std::net::SocketAddr, config: solidcraft_mcp_server::HttpConfig) -> std::io::Result<()> {
+    pub fn serve_http(&mut self, addr: std::net::SocketAddr, config: mstudio_mcp_server::HttpConfig) -> std::io::Result<()> {
         let config =
-            if config.session_id_generator.is_none() { config.with_session_id_generator(solidcraft_control::server::new_token) } else { config };
+            if config.session_id_generator.is_none() { config.with_session_id_generator(mstudio_control::server::new_token) } else { config };
         self.inner.serve_http(addr, config)
     }
     /// Serve MCP Streamable HTTP on an already-bound loopback `listener` until `config.shutdown`
     /// is triggered. Multiple local MCP clients share this warm session in strict FIFO order.
     #[cfg(not(target_arch = "wasm32"))]
-    pub fn serve_http_listener(&mut self, listener: std::net::TcpListener, config: solidcraft_mcp_server::HttpConfig) -> std::io::Result<()> {
+    pub fn serve_http_listener(&mut self, listener: std::net::TcpListener, config: mstudio_mcp_server::HttpConfig) -> std::io::Result<()> {
         let config =
-            if config.session_id_generator.is_none() { config.with_session_id_generator(solidcraft_control::server::new_token) } else { config };
+            if config.session_id_generator.is_none() { config.with_session_id_generator(mstudio_control::server::new_token) } else { config };
         self.inner.serve_http_listener(listener, config)
     }
 }

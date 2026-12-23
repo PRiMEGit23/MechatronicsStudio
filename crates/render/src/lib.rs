@@ -33,7 +33,7 @@ pub mod transmission;
 mod visual_style;
 
 /// A picture file's header and EXIF orientation, which a drawing's image reads too.
-pub use solidcraft_image_orientation as image_orientation;
+pub use mstudio_image_orientation as image_orientation;
 
 pub use apng::ApngEncoder;
 pub use apng::apng;

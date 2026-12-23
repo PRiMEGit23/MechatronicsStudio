@@ -4,7 +4,7 @@
 //! profile's centre.
 use crate::dialogs_end_plate::{mm, set_field};
 use serde_json::{Value, json};
-use solidcraft_engine::doc::{Document, expr};
+use mstudio_engine::doc::{Document, expr};
 use std::collections::BTreeMap;
 use std::f64::consts::{FRAC_1_SQRT_2, FRAC_PI_2, PI};
 
@@ -108,7 +108,7 @@ pub(crate) fn inset(p: &Plate, d: f64) -> Option<Vec<[f64; 2]>> {
 pub(crate) fn hole_size(params: &Value, face: bool, vals: &Vals) -> (f64, f64) {
     let key = plate_key(params, face);
     let bolt = num(params.get("bolt"), vals).unwrap_or(16.0);
-    let end = num(params.pointer("/plate/hole"), vals).unwrap_or_else(|| solidcraft_engine::doc::end_plate::clearance(bolt));
+    let end = num(params.pointer("/plate/hole"), vals).unwrap_or_else(|| mstudio_engine::doc::end_plate::clearance(bolt));
     let d = if key == "face_plate" { num(params.pointer("/face_plate/hole"), vals).unwrap_or(end) } else { end };
     let slot = if key == "face_plate" { params.pointer("/face_plate/slot") } else { params.get("slot") };
     ((d / 2.0).max(0.0), num(slot, vals).unwrap_or(0.0).max(0.0))
@@ -207,7 +207,7 @@ pub(crate) fn through(section: &[Vec<[f64; 2]>], a: [f64; 2], b: [f64; 2]) -> bo
 /// [`solidcraft_kernel::points::polyline_2d_closest_point`]).
 fn closest(a: [[f64; 2]; 2], b: [[f64; 2]; 2]) -> ([f64; 2], [f64; 2], f64) {
     use cad_values::{Seg2, Vec2};
-    use solidcraft_kernel::{affine, points};
+    use mstudio_kernel::{affine, points};
     let near = |p: [f64; 2], s: [[f64; 2]; 2]| points::polyline_2d_closest_point(p, &s).ok().flatten();
     let line = |[s, e]: [[f64; 2]; 2]| Seg2::Line { a: Vec2::new(s[0], s[1]), b: Vec2::new(e[0], e[1]) };
     let on = |x: [f64; 2], s: [[f64; 2]; 2]| near(x, s).is_some_and(|(d, _)| d < 1e-6);
@@ -357,7 +357,7 @@ pub fn dims(params: &Value, face: bool, section: &[Vec<[f64; 2]>], vals: &Vals, 
         // Centre to centre, set off to the side away from the section.
         let n = [-u[1], u[0]];
         let mid = [(p0[0] + q0[0]) / 2.0, (p0[1] + q0[1]) / 2.0];
-        let from_centre = |s: f64| solidcraft_kernel::planar::distance([0.0; 2], [mid[0] + s * n[0], mid[1] + s * n[1]]);
+        let from_centre = |s: f64| mstudio_kernel::planar::distance([0.0; 2], [mid[0] + s * n[0], mid[1] + s * n[1]]);
         let out_side = if from_centre(1.0) >= from_centre(-1.0) { 1.0 } else { -1.0 };
         let off = out_side * (r + 16.0 * k);
         let line = [[p0[0] + n[0] * off, p0[1] + n[1] * off], [q0[0] + n[0] * off, q0[1] + n[1] * off]];

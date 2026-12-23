@@ -51,9 +51,9 @@ pub use server::NotificationSink;
 pub use server::Server;
 pub use skill_reference::skill_file;
 pub use skill_reference::skills;
-pub use solidcraft_mcp_server::PROTOCOL_VERSION;
-pub use solidcraft_mcp_server::ProgressReporter;
-pub use solidcraft_mcp_server::SUPPORTED_VERSIONS;
+pub use mstudio_mcp_server::PROTOCOL_VERSION;
+pub use mstudio_mcp_server::ProgressReporter;
+pub use mstudio_mcp_server::SUPPORTED_VERSIONS;
 pub use tools::ASSISTANT_TOOLS;
 pub use tools::CORE_TOOLS;
 pub use tools::CallContext;
@@ -65,7 +65,7 @@ pub use tools::tool_definitions_with;
 
 use std::path::PathBuf;
 
-use solidcraft_engine::io::vfs::{self, PathScope};
+use mstudio_engine::io::vfs::{self, PathScope};
 
 /// The folders `solidcraft-cli mcp` lets its agent read, write and delete in by default: the
 /// app's own recovery folder, this server's private scratch folder (screenshots), and each
@@ -75,7 +75,7 @@ use solidcraft_engine::io::vfs::{self, PathScope};
 /// folder and anything above it never count by themselves, so `~/.ssh`, `~/.bashrc` and other
 /// dotfiles are out of reach unless a folder holding them is allowed on purpose.
 pub fn agent_scope(allowed: impl IntoIterator<Item = PathBuf>) -> PathScope {
-    agent_scope_with(solidcraft_engine::recovery::default_dir(), allowed)
+    agent_scope_with(mstudio_engine::recovery::default_dir(), allowed)
 }
 
 /// [`agent_scope`] with the recovery folder given (tests).
@@ -114,7 +114,7 @@ pub fn scratch_dir() -> Option<PathBuf> {
             std::os::unix::fs::DirBuilderExt::mode(&mut b, 0o700);
             let seed = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.subsec_nanos()).unwrap_or(0);
             (0..16u32).find_map(|i| {
-                let d = vfs::temp_dir().join(format!("solidcraft-mcp-{}-{:x}", std::process::id(), seed.wrapping_add(i)));
+                let d = vfs::temp_dir().join(format!("mstudio-mcp-{}-{:x}", std::process::id(), seed.wrapping_add(i)));
                 b.create(&d).ok().map(|()| d)
             })
         })

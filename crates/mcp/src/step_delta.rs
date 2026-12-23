@@ -68,7 +68,7 @@ pub(crate) fn wanted(a: &Map<String, Value>, default: bool) -> Result<bool, Stri
 /// Whether `command` can change geometry: every command that keeps an undo step, and any id the
 /// registry does not know (a plugin's), which is measured rather than assumed harmless.
 pub(crate) fn applies_to(command: &str) -> bool {
-    solidcraft_engine::find_command(command).is_none_or(|spec| spec.undoable)
+    mstudio_engine::find_command(command).is_none_or(|spec| spec.undoable)
 }
 
 fn xyz(v: &Value) -> Option<Xyz> {

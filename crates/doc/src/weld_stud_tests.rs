@@ -5,7 +5,7 @@
 use std::f64::consts::PI;
 
 use cad_values::Vec3;
-use solidcraft_kernel::{SmlibCheck, box_solid, cylinder, validity};
+use mstudio_kernel::{SmlibCheck, box_solid, cylinder, validity};
 
 use super::*;
 use crate::weld::WeldSettings;

@@ -45,11 +45,11 @@ use std::sync::{Arc, Mutex, OnceLock};
 
 use cad_values::{Loop2, Vec2};
 use sha2::{Digest, Sha256};
-use solidcraft_geom::paper::text::{
+use mstudio_geom::paper::text::{
     Cluster, Embed, Font, FontFlags, FontGlyph, FontMetrics, MAX_FONT_FAMILY, MAX_POSTSCRIPT_NAME, MAX_RUN_GLYPHS, MAX_RUN_TEXT_BYTES, PlacedGlyph,
     TextRun, is_postscript_char,
 };
-use solidcraft_geom::prelude::*;
+use mstudio_geom::prelude::*;
 
 use crate::fonts::fallback::{self, Han, Query};
 use crate::fonts::{
@@ -62,7 +62,7 @@ use crate::text::{LaidLine, Laying, MAX_TEXT_CHARS, Run, SLANT_DEG, TextMetrics,
 /// ([`solidcraft_geom::cell::MAX_TEXT_BYTES`], at least a byte each), so any text a sheet keeps is set.
 /// A sketch's text, which becomes sketch curves, keeps [`MAX_TEXT_CHARS`]; text on paper is held by
 /// its scene's records instead ([`solidcraft_geom::paper::MAX_RECORDS`]).
-pub const MAX_PAPER_TEXT_CHARS: usize = solidcraft_geom::cell::MAX_TEXT_BYTES;
+pub const MAX_PAPER_TEXT_CHARS: usize = mstudio_geom::cell::MAX_TEXT_BYTES;
 
 /// Most faces kept admitted at once (each holds its file's bytes); past it the table starts again.
 const MAX_ADMITTED: usize = 16;
@@ -362,7 +362,7 @@ fn flow_invalid(reason: &str) -> SketchError {
 }
 
 fn flow_fingerprint(run: &TextRun, records: &mut usize) -> Result<[u8; 32]> {
-    use solidcraft_geom::paper::MAX_RECORDS;
+    use mstudio_geom::paper::MAX_RECORDS;
     if run.glyphs.is_empty() || run.glyphs.len() > MAX_RUN_GLYPHS || run.text.len() > MAX_RUN_TEXT_BYTES || run.clusters.len() > run.glyphs.len() {
         return Err(flow_invalid("a run exceeds the paper record bounds"));
     }

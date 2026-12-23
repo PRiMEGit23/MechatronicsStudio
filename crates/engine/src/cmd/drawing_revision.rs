@@ -10,8 +10,8 @@
 use std::sync::Arc;
 
 use serde_json::Value;
-use solidcraft_doc::ids;
-use solidcraft_geom::revision::{Field, ModelVersion, RevisionRecord, RevisionRow, Tag};
+use mstudio_doc::ids;
+use mstudio_geom::revision::{Field, ModelVersion, RevisionRecord, RevisionRow, Tag};
 
 use super::CommandSpec;
 use crate::params::bad;

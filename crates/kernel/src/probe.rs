@@ -5,17 +5,17 @@
 // The stub build answers without reading the arguments.
 #![cfg_attr(not(feature = "solidcore"), allow(unused_variables))]
 
-use solidcraft_kernel_api::OpKind;
+use mstudio_kernel_api::OpKind;
 #[cfg(feature = "solidcore")]
-use solidcraft_kernel_api::Probes;
-use solidcraft_kernel_api::record::brep::Surface;
+use mstudio_kernel_api::Probes;
+use mstudio_kernel_api::record::brep::Surface;
 
-pub use solidcraft_kernel_api::probe::{BodyProbe, PointMaterial, ProbeHit, SplineNet};
+pub use mstudio_kernel_api::probe::{BodyProbe, PointMaterial, ProbeHit, SplineNet};
 
 use crate::Result;
 use crate::{Which, which};
 #[cfg(feature = "solidcore")]
-use solidcraft_kernel_solidcore::backend::Solidcore;
+use mstudio_kernel_solidcore::backend::Solidcore;
 
 /// A surface made ready for evaluation ([`surface_eval`]), in the form of the kernel answering
 /// queries (solidcore's: this build holds that kernel only).

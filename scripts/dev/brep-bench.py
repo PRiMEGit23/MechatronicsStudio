@@ -9,7 +9,7 @@ of the kernel layer's comparison table (docs/design/kernel-layer.md section 8, "
 table"; section 12 step 13).
 
 The bench's own SolidCraft runner (BENCH/kernels/solidcraft) builds each case through the
-`solidcraft-kernel` crate (and, for some cases, through solidcore-ops beneath it) and writes the
+`mstudio-kernel` crate (and, for some cases, through solidcore-ops beneath it) and writes the
 solid as STEP with solidcore's writer; the bench measures the file against its closed-form
 answers. The runner pins a SolidCraft release; this script copies the bench to
 target/brep-bench/KERNEL/, points the runner's SolidCraft dependencies at this checkout (with
@@ -44,8 +44,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 
 # The runner's SolidCraft dependencies, by this workspace's path for each.
 PATHS = {
-    "solidcraft-kernel": "crates/kernel",
-    "solidcraft-geom": "crates/geom",
+    "mstudio-kernel": "crates/kernel",
+    "mstudio-geom": "crates/geom",
     "solidcore": "solidcore/crates/solidcore",
     "solidcore-record": "solidcore/crates/solidcore-record",
     "solidcore-ops": "solidcore/crates/solidcore-ops",
@@ -71,7 +71,7 @@ def rewrite_manifest(path, kernel):
     """The runner's Cargo.toml with its SolidCraft dependencies on this checkout."""
     text = open(path, encoding="utf-8").read()
     for name, rel in PATHS.items():
-        features = FEATURES[kernel] if name == "solidcraft-kernel" else []
+        features = FEATURES[kernel] if name == "mstudio-kernel" else []
         dep = f'{name} = {{ path = "{os.path.join(ROOT, rel)}"'
         dep += f", features = {json.dumps(features)} }}" if features else " }"
         text, n = re.subn(rf"^{re.escape(name)}\s*=\s*\{{[^}}\n]*\}}", dep, text, flags=re.M)

@@ -7,8 +7,8 @@
 //! of the view. An orthographic view has that scale everywhere; in a perspective view nearer
 //! things look larger, so the label says where the scale holds.
 use egui::{Rect, Stroke, pos2, vec2};
-use solidcraft_theme::Tokens;
-use solidcraft_viewport::Camera;
+use mstudio_theme::Tokens;
+use mstudio_viewport::Camera;
 
 use crate::SolveApp;
 use crate::prefs::unit_scale;

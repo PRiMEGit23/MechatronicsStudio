@@ -48,7 +48,7 @@ $Stage = Join-Path $Out 'stage'
 New-Item -ItemType Directory -Force -Path $Stage | Out-Null
 # Stand-ins: any PE file will do for the installer; the wizard's Launch box is left unticked.
 Copy-Item "$env:SystemRoot\System32\where.exe" (Join-Path $Stage 'solidcraft.exe')
-Copy-Item "$env:SystemRoot\System32\where.exe" (Join-Path $Stage 'solidcraft-cli.exe')
+Copy-Item "$env:SystemRoot\System32\where.exe" (Join-Path $Stage 'mstudio-cli.exe')
 foreach ($f in 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE', 'THIRD-PARTY-LICENSES.txt') { Copy-Item (Join-Path $Root $f) $Stage }
 New-Item -ItemType Directory -Force -Path (Join-Path $Stage 'icons') | Out-Null
 foreach ($kind in 'part', 'assembly', 'drawing', 'drawing-template') {
@@ -176,7 +176,7 @@ function Get-Command-Value([string] $Key) {
 }
 function Assert-Machine([string] $Version) {
   Check (Test-Path "$MachineDir\solidcraft.exe") "all users: $MachineDir\solidcraft.exe"
-  Check (Test-Path "$MachineDir\solidcraft-cli.exe") 'all users: solidcraft-cli.exe'
+  Check (Test-Path "$MachineDir\mstudio-cli.exe") 'all users: mstudio-cli.exe'
   Check (Test-Path $MachineMenu) 'all users: Start menu shortcut in ProgramData'
   Check ((Get-Command-Value 'HKLM:\Software\Classes\solidcraft\shell\open\command') -like '*--open-url*') 'all users: solidcraft:// under HKLM\Software\Classes'
   Check ((Get-Command-Value 'HKLM:\Software\Classes\.sc') -eq 'Solidcraft.Design') 'all users: .sc under HKLM\Software\Classes'
@@ -198,7 +198,7 @@ function Assert-NoMachine {
 }
 function Assert-User([string] $Version) {
   Check (Test-Path "$UserDir\solidcraft.exe") "just for me: $UserDir\solidcraft.exe"
-  Check (Test-Path "$UserDir\solidcraft-cli.exe") 'just for me: solidcraft-cli.exe'
+  Check (Test-Path "$UserDir\mstudio-cli.exe") 'just for me: mstudio-cli.exe'
   Check (Test-Path $UserMenu) "just for me: Start menu shortcut in the user's profile"
   Check ((Get-Command-Value 'HKCU:\Software\Classes\solidcraft\shell\open\command') -like '*--open-url*') 'just for me: solidcraft:// under HKCU\Software\Classes'
   Check ((Get-Command-Value 'HKCU:\Software\Classes\.sc') -eq 'Solidcraft.Design') 'just for me: .sc under HKCU\Software\Classes'

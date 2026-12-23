@@ -3,8 +3,8 @@
 //! degenerate is left behind).
 
 use serde_json::Value;
-use solidcraft_derive::json;
-use solidcraft_geom::prelude::*;
+use mstudio_derive::json;
+use mstudio_geom::prelude::*;
 
 use crate::Session;
 

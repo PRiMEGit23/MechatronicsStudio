@@ -11,13 +11,13 @@ pub struct Boundary {
     pub holes: Vec<Vec<String>>,
 }
 
-impl From<solidcraft_doc::WholeProfileBoundary> for Boundary {
-    fn from(value: solidcraft_doc::WholeProfileBoundary) -> Self {
+impl From<mstudio_doc::WholeProfileBoundary> for Boundary {
+    fn from(value: mstudio_doc::WholeProfileBoundary) -> Self {
         Self { outer: value.outer, holes: value.holes }
     }
 }
 
-impl From<Boundary> for solidcraft_doc::WholeProfileBoundary {
+impl From<Boundary> for mstudio_doc::WholeProfileBoundary {
     fn from(value: Boundary) -> Self {
         Self { outer: value.outer, holes: value.holes }
     }

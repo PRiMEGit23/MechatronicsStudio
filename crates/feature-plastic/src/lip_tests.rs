@@ -3,8 +3,8 @@
 use std::f64::consts::PI;
 
 use cad_values::{Loop2, Plane, Region2, Seg2, Vec2, Vec3};
-use solidcraft_kernel::*;
-use solidcraft_math::prelude::*;
+use mstudio_kernel::*;
+use mstudio_math::prelude::*;
 
 use crate::lip::{raise_band, rim_band};
 
@@ -47,7 +47,7 @@ fn raise_band_outside_a_round_rim_keeps_its_wall_form_under_its_edges() {
         let sh = shell(&b, &[Vec3::new(0.0, 0.0, 20.0)], 4.0).unwrap();
         let v0 = measure(&sh).unwrap().volume;
         let lip = crate::lip::raise_band(&sh, Vec3::new(r - 2.0, 0.0, 20.0), 2.0, 4.0, true).unwrap();
-        let rec = solidcraft_kernel::native::brep_record(&lip).unwrap();
+        let rec = mstudio_kernel::native::brep_record(&lip).unwrap();
         for (fi, f) in rec.faces.iter().enumerate() {
             for l in &f.loops {
                 let Loop::Edges { edges } = l else { continue };

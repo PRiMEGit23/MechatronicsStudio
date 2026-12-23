@@ -255,7 +255,7 @@ const MAX_MESH_TRIANGLES: usize = 2_000_000;
 /// SMLib's own, as a STEP import's are. Readers outside the kernel (cadmpeg's neutral model, in
 /// `solidcraft-io`) pass this, so only the kernel uses SMLib.
 pub fn import_trims() -> &'static (dyn solidcore_ops::pcurve::Trims + Sync) {
-    &solidcraft_smlib::pcurves::SmlibImportTrims
+    &mstudio_smlib::pcurves::SmlibImportTrims
 }
 
 /// The bodies an import kept as records makes, with its tree and warnings: what a STEP import
@@ -267,7 +267,7 @@ pub fn records_import(records: &ImportRecords) -> Result<StepImport> {
 /// [`records_import`] with at most `workers` threads preparing independent original bodies and
 /// placements in parallel while assembling the import in exact file order.
 pub(crate) fn records_import_with_workers(records: &ImportRecords, workers: usize) -> Result<StepImport> {
-    let _span = solidcraft_profile::span("import", "records.import");
+    let _span = mstudio_profile::span("import", "records.import");
     if records.bodies.len() > super::MAX_BODIES {
         return Err(KernelError::Invalid(format!("an import of {} bodies (at most {})", records.bodies.len(), super::MAX_BODIES)));
     }
@@ -565,7 +565,7 @@ pub fn records_import_shared_with_workers(records: &ImportRecords, workers: usiz
 /// The records' streaming digest (hash, byte length, SHA-256) is populated eagerly without
 /// allocating a full serialised JSON string.
 pub fn records_from_bodies(root_name: &str, bodies: &[NativeRecordBody<'_>]) -> Result<(SharedRecords, Arc<StepImport>)> {
-    let _span = solidcraft_profile::span("import", "records.from_bodies");
+    let _span = mstudio_profile::span("import", "records.from_bodies");
     if bodies.len() > super::MAX_BODIES {
         return Err(KernelError::Invalid(format!("an import of {} bodies (at most {})", bodies.len(), super::MAX_BODIES)));
     }

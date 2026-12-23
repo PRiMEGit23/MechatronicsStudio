@@ -84,7 +84,7 @@ const PI: f64 = core::f64::consts::PI;
 /// Every fix SolidCraft turns on: all of them. The fork's profile at
 /// cd47efd, but for WR-710's refusal (not the fork's: it refuses the rounds together where
 /// no Mixed corner takes the corner), which solidcore always makes.
-fn solidcraft_kernel() -> Kernel {
+fn mstudio_kernel() -> Kernel {
     let mut k = Kernel::default();
     let mut f = UpstreamFixes::default();
     for &name in UpstreamFixes::NAMES {
@@ -500,7 +500,7 @@ fn tangent_end_cases(known_failing: bool) -> Vec<String> {
         .iter()
         .filter(|c| c.at_cd47efd.fails_here() == known_failing)
     {
-        let mut k = solidcraft_kernel();
+        let mut k = mstudio_kernel();
         let out = (c.run)(&mut k);
         let failed = !out.failed.is_empty();
         if failed != known_failing {

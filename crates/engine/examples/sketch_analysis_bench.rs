@@ -3,9 +3,9 @@
 use std::{error::Error, io::Write, path::PathBuf, sync::Arc, time::Instant};
 
 use serde_json::{Value, json};
-use solidcraft_engine::Session;
-use solidcraft_kernel::api::record::Vec2;
-use solidcraft_sketch::{ConstraintKind, Sketch, profiling::capture};
+use mstudio_engine::Session;
+use mstudio_kernel::api::record::Vec2;
+use mstudio_sketch::{ConstraintKind, Sketch, profiling::capture};
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
@@ -55,7 +55,7 @@ fn percentile(samples: &[u64], percent: usize) -> u64 {
 }
 
 fn main() -> Result<()> {
-    solidcraft_engine_app::install();
+    mstudio_engine_app::install();
     let mut size = 10usize;
     let mut repeats = 10usize;
     let mut warmup = 2usize;

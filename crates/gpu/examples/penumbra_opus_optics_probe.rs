@@ -3,20 +3,20 @@
 //! mesh per job. Check exact saved shadow semantics before running a distinct
 //! physical transport control without the legacy straight-shadow proxy.
 use serde_json::{Value, json};
-use solidcraft_engine::{Session, product_scene};
-use solidcraft_geom::MeshGeom;
-use solidcraft_gpu::wavefront;
-use solidcraft_kernel_api::Vec3;
-use solidcraft_render::{
+use mstudio_engine::{Session, product_scene};
+use mstudio_geom::MeshGeom;
+use mstudio_gpu::wavefront;
+use mstudio_kernel_api::Vec3;
+use mstudio_render::{
     ProductScene,
     job::{CancelToken, ImageRequest, JobId, JobOptions, Phase},
     transmission::Transmission,
 };
-use solidcraft_viewport::surface::OpaqueSurface;
+use mstudio_viewport::surface::OpaqueSurface;
 use std::{error::Error, fs, path::Path, time::Duration};
 
 fn main() -> Result<(), Box<dyn Error>> {
-    solidcraft_engine_app::install();
+    mstudio_engine_app::install();
     let a: Vec<_> = std::env::args_os().collect();
     if a.len() != 4 {
         return Err("usage: penumbra_opus_optics_probe RECOVERED_FINE DESIGN_SETUP_JSON NEW_OUTPUT_DIR".into());
@@ -27,7 +27,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     if bytes.len() > 64 * 1024 * 1024 {
         return Err("unexpected input size".into());
     }
-    let mut scene = Session::new(solidcraft_io::read_design(&bytes)?);
+    let mut scene = Session::new(mstudio_io::read_design(&bytes)?);
     let inv = scene.execute("render.scene", &json!({}))?;
     let original_design = scene.doc.to_json();
     let mesh = product_scene::extract(&scene)?;

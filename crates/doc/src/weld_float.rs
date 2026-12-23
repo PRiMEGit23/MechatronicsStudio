@@ -37,8 +37,8 @@
 //! corners' overlap, add one if such a path turns up.
 
 use cad_values::{Loop2, Plane, Region2, Seg2, Vec2, Vec3};
-use solidcraft_geom::prelude::*;
-use solidcraft_kernel::{
+use mstudio_geom::prelude::*;
+use mstudio_kernel::{
     Body, BoolOp, ChannelFill, FillFailure, FillOptions, KernelError, PathSeg, affine, extrude_planar_regions, fill_channel, planar_regions_boolean,
     profiles, revolve_whole, union_all,
 };

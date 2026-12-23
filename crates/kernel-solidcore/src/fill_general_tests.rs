@@ -7,7 +7,7 @@ use solidcore_ops::eval_curve::ExactCurve;
 use solidcore_ops::eval_surface::ExactSurface;
 use solidcore_record::brep::{self as b};
 use solidcore_record::{Loop2, Plane, Region2, Vec2, Vec3};
-use solidcraft_geom::prelude::*;
+use mstudio_geom::prelude::*;
 
 use super::{PATCH_ANGLE_TOL_DEG, PatchReport, PatchSpec, face_tolerance, patch_edges_report};
 use crate::body::Body;
@@ -381,7 +381,7 @@ fn per_edge_continuity_and_hostile_specs() {
 /// `H₄` along the direction across the seam (`solidcraft_geom::linkage`), read off the two
 /// faces' own surfaces: the normal curvature, its rate of change and that rate's.
 fn seam_jumps(open: &Body, fill: &Body) -> Vec<[f64; 4]> {
-    use solidcraft_geom::linkage::surface_jet;
+    use mstudio_geom::linkage::surface_jet;
     let (ro, rf) = (open.record(), fill.record());
     let normal = |s: &ExactSurface, uv: [f64; 2]| {
         let (_, su, sv) = s.derivs(uv[0], uv[1]).unwrap();
@@ -510,9 +510,9 @@ mod linkage {
     use solidcore_ops::eval_surface::ExactSurface;
     use solidcore_record::Vec3;
     use solidcore_record::brep::{Frame, Surface};
-    use solidcraft_geom::linkage::surface_jet;
-    use solidcraft_geom::prelude::*;
-    use solidcraft_kernel_services::brep::form;
+    use mstudio_geom::linkage::surface_jet;
+    use mstudio_geom::prelude::*;
+    use mstudio_kernel_services::brep::form;
 
     fn frame() -> Frame {
         Frame { origin: [1.0, -2.0, 0.5], x_axis: [1.0, 0.0, 0.0], y_axis: [0.0, 1.0, 0.0] }

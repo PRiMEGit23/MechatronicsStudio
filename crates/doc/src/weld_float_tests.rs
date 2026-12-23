@@ -13,7 +13,7 @@
 use std::f64::consts::{FRAC_PI_2, PI};
 
 use cad_values::{Plane, Seg2, Vec2, Vec3};
-use solidcraft_kernel::{Contour, PathSeg, SmlibCheck, transform, validity};
+use mstudio_kernel::{Contour, PathSeg, SmlibCheck, transform, validity};
 
 use super::*;
 use crate::weld_spot::{SpotLook, SpotWeld, spot_weld};

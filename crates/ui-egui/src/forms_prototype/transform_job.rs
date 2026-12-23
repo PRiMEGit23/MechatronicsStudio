@@ -1,7 +1,7 @@
 //! Coalesced Move, Rotate and Scale for Form edits that need background fitting.
 use super::*;
-use solidcraft_engine::forms_prototype::FormTransformJob;
-use solidcraft_engine::forms_prototype::PreparedFormTransform;
+use mstudio_engine::forms_prototype::FormTransformJob;
+use mstudio_engine::forms_prototype::PreparedFormTransform;
 #[cfg(not(target_arch = "wasm32"))]
 use std::sync::mpsc::{Receiver, TryRecvError};
 
@@ -481,7 +481,7 @@ mod tests {
         assert!(abandoned.done.send(Err("discarded computation".into())).is_err());
         let mut pending = browser_transform::Pending::submit(target(&app), &host, &ctx).unwrap();
         let work = host.0.borrow_mut().take().unwrap();
-        let reply = solidcraft_engine::forms_prototype::BrowserTransform::run(&work.request).unwrap();
+        let reply = mstudio_engine::forms_prototype::BrowserTransform::run(&work.request).unwrap();
         work.done.send(Ok(reply)).unwrap();
         let prepared = pending.poll(true).unwrap().unwrap();
         assert_eq!(app.session.forms_prototype.as_ref().unwrap().definition(), before);

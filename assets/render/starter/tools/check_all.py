@@ -113,7 +113,7 @@ def stages(authoring_only: bool, independent_decode: bool) -> list[tuple[str, li
     ]
     if not authoring_only:
         cargo = ["cargo"]
-        native = ["--locked", "--profile", "ci", "-p", "solidcraft-render"]
+        native = ["--locked", "--profile", "ci", "-p", "mstudio-render"]
         commands += [
             ("format", cargo + ["fmt", "--all", "--", "--check"]),
             ("attribution", cargo + ["xtask", "assets"]),

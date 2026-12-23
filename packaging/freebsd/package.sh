@@ -42,7 +42,7 @@ export CARGO_PROFILE_RELEASE_DEBUG="${CARGO_PROFILE_RELEASE_DEBUG:-false}"
 # The release VM has 12 GB; full parallelism on the biggest crates runs it out of memory.
 export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-4}"
 if [ "$SKIP_BUILD" = 0 ]; then
-  (cd "$ROOT" && cargo build --release --locked -p solidcraft -p solidcraft-cli)
+  (cd "$ROOT" && cargo build --release --locked -p solidcraft -p mstudio-cli)
 fi
 WORK="$CARGO_TARGET_DIR/freebsd-package"
 STAGE="$WORK/$BASENAME"
@@ -53,10 +53,10 @@ rm -rf "$WORK"
 mkdir -p "$STAGE/bin" "$STAGE/share/applications" "$STAGE/share/mime/packages" \
   "$STAGE/share/metainfo" "$STAGE/share/icons" "$STAGE/share/doc/solidcraft" "$STAGE/share/solidcraft"
 install -m 755 "$BIN/solidcraft" "$STAGE/bin/solidcraft"
-# One engine binary per package: solidcraft-cli is the launcher that starts bin/solidcraft as the
-# CLI (apps/solidcraft-cli/src/bundle_stub.rs). The real CLI ships in the CLI archive below.
-install -m 755 "$BIN/solidcraft-cli-bundle" "$STAGE/bin/solidcraft-cli"
-strip "$STAGE/bin/solidcraft" "$STAGE/bin/solidcraft-cli" 2>/dev/null || true
+# One engine binary per package: mstudio-cli is the launcher that starts bin/solidcraft as the
+# CLI (apps/mstudio-cli/src/bundle_stub.rs). The real CLI ships in the CLI archive below.
+install -m 755 "$BIN/mstudio-cli-bundle" "$STAGE/bin/mstudio-cli"
+strip "$STAGE/bin/solidcraft" "$STAGE/bin/mstudio-cli" 2>/dev/null || true
 # The crash symbol index: the app ships stripped, so its frame names live here
 # (docs/crash-reports.md). Written from the unstripped binary; strip does not move addresses.
 (cd "$ROOT" && cargo xtask symbols "$BIN/solidcraft" --out "$WORK/index/SolidCraft.sym.gz")
@@ -67,20 +67,20 @@ install -m 644 "$LINUX/$APP_ID.workshop-links.desktop" "$STAGE/share/application
 install -m 644 "$LINUX/$APP_ID.mime.xml" "$STAGE/share/mime/packages/$APP_ID.xml"
 sed -e "s/@VERSION@/$VERSION/g" -e "s/@DATE@/$SOLIDCRAFT_BUILD_DATE/g" \
   "$LINUX/$APP_ID.metainfo.xml.in" >"$STAGE/share/metainfo/$APP_ID.metainfo.xml"
-make_icons "$BIN/solidcraft-cli" "$WORK/icons"
+make_icons "$BIN/mstudio-cli" "$WORK/icons"
 cp -R "$WORK/icons/hicolor" "$STAGE/share/icons/"
 copy_docs "$STAGE/share/doc/solidcraft"
 
 # The real CLI alone, for headless use and the Python client (packaging/python/wheels.sh).
-CLI_DIR="$WORK/cli/solidcraft-cli-$VERSION-freebsd-$ARCH"
+CLI_DIR="$WORK/cli/mstudio-cli-$VERSION-freebsd-$ARCH"
 mkdir -p "$CLI_DIR"
-install -m 755 "$BIN/solidcraft-cli" "$CLI_DIR/solidcraft-cli"
-strip "$CLI_DIR/solidcraft-cli" 2>/dev/null || true
+install -m 755 "$BIN/mstudio-cli" "$CLI_DIR/mstudio-cli"
+strip "$CLI_DIR/mstudio-cli" 2>/dev/null || true
 copy_docs "$CLI_DIR"
-tar -C "$WORK/cli" -czf "$DIST/solidcraft-cli-$VERSION-freebsd-$ARCH.tar.gz" "solidcraft-cli-$VERSION-freebsd-$ARCH"
-echo "wrote $DIST/solidcraft-cli-$VERSION-freebsd-$ARCH.tar.gz"
+tar -C "$WORK/cli" -czf "$DIST/mstudio-cli-$VERSION-freebsd-$ARCH.tar.gz" "mstudio-cli-$VERSION-freebsd-$ARCH"
+echo "wrote $DIST/mstudio-cli-$VERSION-freebsd-$ARCH.tar.gz"
 
-for f in bin/solidcraft bin/solidcraft-cli share/solidcraft/SolidCraft.sym.gz "share/applications/$APP_ID.desktop" "share/applications/$APP_ID.workshop-links.desktop" \
+for f in bin/solidcraft bin/mstudio-cli share/solidcraft/SolidCraft.sym.gz "share/applications/$APP_ID.desktop" "share/applications/$APP_ID.workshop-links.desktop" \
   "share/icons/hicolor/256x256/apps/$APP_ID.png" "share/icons/hicolor/256x256/mimetypes/$APP_ID.part.png" share/doc/solidcraft/LICENSE-MIT \
   share/doc/solidcraft/LICENSE-APACHE share/doc/solidcraft/THIRD-PARTY-LICENSES.txt; do
   if [ ! -e "$STAGE/$f" ]; then echo "error: $f is missing from the package" >&2; exit 1; fi
@@ -88,5 +88,5 @@ done
 
 tar -C "$WORK" -czf "$DIST/$BASENAME.tar.gz" "$BASENAME"
 echo "wrote $DIST/$BASENAME.tar.gz"
-"$STAGE/bin/solidcraft-cli" --version
+"$STAGE/bin/mstudio-cli" --version
 echo "==> done"

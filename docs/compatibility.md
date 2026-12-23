@@ -25,9 +25,9 @@ uses those, never its own string.
 | Path in | Where |
 |---|---|
 | Extension → design format | `crates/io/src/lib.rs` (`DESIGN_EXTS`, `is_design_ext`, `is_design_path`, format detection) |
-| Open dialog filters (desktop and browser) | `crates/io/src/formats.rs` (the design row lists every entry of `DESIGN_EXTS`), shown by `apps/solidcraft/src/main.rs` (`services`) |
+| Open dialog filters (desktop and browser) | `crates/io/src/formats.rs` (the design row lists every entry of `DESIGN_EXTS`), shown by `apps/mstudio/src/main.rs` (`services`) |
 | Drag-drop, recent files, `doc.open`, MCP `open`, CLI `eval`/`run`, Insert/Link/Relink design | go through the same format detection in `solidcraft_io` (`is_design_container_path` for links) |
-| Browser file picker | `apps/solidcraft-web/src/disk.rs` (`open_options`, `opens_design`) |
+| Browser file picker | `apps/mstudio-web/src/disk.rs` (`open_options`, `opens_design`) |
 | Windows | `assets/platforms/windows/solidcraft.wxs`: `.sc` is the design ProgId's extension; `.solidcraft` points at the same ProgId and is in `SupportedTypes` |
 | macOS | `assets/platforms/macos/Info.plist.in`: `sc` and `solidcraft` in the design document type and its `io.tangencylabs.solidcraft.design` UTI |
 | Linux / FreeBSD / Flatpak / Snap | `assets/platforms/linux/io.tangencylabs.solidcraft.mime.xml`: `*.sc` and `*.solidcraft` globs under `application/x-solidcraft`; the `.desktop` file names that type |
@@ -41,7 +41,7 @@ open through the same detection. Autosaves and crash reports that earlier releas
 (`<id>.solidcraft`, `design.solidcraft`) are still listed and recovered
 (`solidcraft_engine::recovery`, `solidcraft_engine::crash::read`), and the browser app still
 recovers `recovery.solidcraft` from its storage. The designs in
-`apps/solidcraft-cli/tests/corpus` keep their `.solidcraft` names on purpose: they are files saved
+`apps/mstudio-cli/tests/corpus` keep their `.solidcraft` names on purpose: they are files saved
 by earlier releases. Tests: `crates/io` (`Format::from_name`, `is_design_path`, the import filter
 groups), `saving_an_opened_legacy_design_keeps_its_name` (engine),
 `autosave_from_a_legacy_folder_is_listed_and_loads`, `autosaves_are_written_as_sc` and

@@ -62,7 +62,7 @@ pub fn restate_as_step(name: &str, bytes: &[u8], max_bytes: u64) -> Result<(Stri
 pub(crate) fn name_unnamed_products(step: String, file: &str) -> String {
     const PLACEHOLDER: &str = "'cadmpeg_model'";
     let stem = std::path::Path::new(file).file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
-    if stem.trim().is_empty() || !step.contains(PLACEHOLDER) { step } else { step.replace(PLACEHOLDER, &solidcraft_kernel::step_string(&stem)) }
+    if stem.trim().is_empty() || !step.contains(PLACEHOLDER) { step } else { step.replace(PLACEHOLDER, &mstudio_kernel::step_string(&stem)) }
 }
 
 /// Restate in `ir` the surfaces of extrusion and of revolution cadmpeg's FreeCAD reader keeps
@@ -98,7 +98,7 @@ fn restate_swept_surfaces(ir: &mut CadIr) {
 /// A STEP file (`name`) read by cadmpeg's STEP decoder into records written by `system`, as the
 /// files [`crate::import`] reads are, its colours kept, with what cadmpeg could not bring over.
 /// The caller normalises the header and names the program from it.
-pub fn step_records(name: &str, bytes: &[u8], system: &str, max_bytes: u64) -> Result<(solidcraft_kernel::ImportRecords, Vec<String>), String> {
+pub fn step_records(name: &str, bytes: &[u8], system: &str, max_bytes: u64) -> Result<(mstudio_kernel::ImportRecords, Vec<String>), String> {
     let ext = name.rsplit_once('.').map(|(_, e)| e.to_ascii_lowercase()).unwrap_or_default();
     let (codec, decoded) = decode(name, &ext, bytes, &["step"], max_bytes)?;
     let (ir, report, _) = decoded.into_parts();
@@ -110,7 +110,7 @@ pub fn step_records(name: &str, bytes: &[u8], system: &str, max_bytes: u64) -> R
 /// `model` written as a STEP AP242 file by cadmpeg's STEP writer, as [`crate::export`] writes the
 /// other formats.
 pub fn export_step(model: &crate::ExportModel, options: &crate::ExportOptions) -> Result<crate::Exported, crate::ExchangeError> {
-    solidcraft_kernel::guard("cadmpeg STEP export", || Ok(crate::export_write::write(model, crate::export_write::Target::Step, options)))
+    mstudio_kernel::guard("cadmpeg STEP export", || Ok(crate::export_write::write(model, crate::export_write::Target::Step, options)))
         .unwrap_or_else(|e| Err(crate::ExchangeError::Internal(e.to_string())))
 }
 

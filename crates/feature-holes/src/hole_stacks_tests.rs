@@ -2,7 +2,7 @@
 //! Every expected value is derived by hand from the fixture's geometry.
 
 use cad_values::Vec3;
-use solidcraft_kernel::api::record::brep::{Brep, Curve, Curve2, Edge, Face, Frame, Loop, OrientedEdge, OrientedFace, Shell, Surface};
+use mstudio_kernel::api::record::brep::{Brep, Curve, Curve2, Edge, Face, Frame, Loop, OrientedEdge, OrientedFace, Shell, Surface};
 
 use super::{Bore, Options, Slot, bores, stacks};
 
@@ -685,7 +685,7 @@ fn too_many_nearly_coaxial_holes_refuse() {
 /// counts of the comparisons the indexes save.
 mod parity {
     use cad_values::Vec3;
-    use solidcraft_math::prelude::*;
+    use mstudio_math::prelude::*;
 
     use super::super::{
         COAXIAL, MAX_CROSSES, NEAR, Wall, pair_walls, probe,

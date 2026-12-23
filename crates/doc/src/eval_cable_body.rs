@@ -12,8 +12,8 @@
 
 use super::*;
 use crate::routes::{CableRoute, RouteAnchor};
-use solidcraft_feature_route::shape::{Hold, ShapeAnchor, ShapeError, ShapeOptions, shape};
-use solidcraft_feature_route::{LaidError, RoundedOutcome, Unrounded, laid_arcs};
+use mstudio_feature_route::shape::{Hold, ShapeAnchor, ShapeError, ShapeOptions, shape};
+use mstudio_feature_route::{LaidError, RoundedOutcome, Unrounded, laid_arcs};
 
 /// How far the cable turns between two points the swept arcs pass through, radians. Exact arcs
 /// sweep to tori, which hold for any bend wider than the cable's radius; a spline's swept control

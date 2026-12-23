@@ -6,9 +6,9 @@ use std::sync::Arc;
 
 use cad_values::Vec3;
 use serde_json::json;
-use solidcraft_engine::Sel;
-use solidcraft_engine::doc::FeatureKind;
-use solidcraft_engine::geom::PlaneGeom as _;
+use mstudio_engine::Sel;
+use mstudio_engine::doc::FeatureKind;
+use mstudio_engine::geom::PlaneGeom as _;
 
 use crate::dialogs::Kind;
 use crate::scenario::Harness;

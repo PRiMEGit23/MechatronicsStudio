@@ -625,7 +625,7 @@ mod tests {
     /// the error goes to the caller. A restricted one gets its token.
     #[test]
     fn a_token_file_that_could_not_be_restricted_is_removed() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-control-restrict-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-control-restrict-{}", std::process::id()));
         let path = dir.join("7879.token");
         let e = write_token_file_with(&path, "secret-token", |p| {
             assert_eq!(std::fs::read(p).unwrap(), b"", "restricted before the token goes in");
@@ -685,7 +685,7 @@ mod tests {
     /// A one-line token file (and one with no process file) still reads.
     #[test]
     fn a_token_file_reads_with_and_without_its_process_file() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-control-read-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-control-read-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("7879.token");
         std::fs::write(&path, "legacy-token\n").unwrap();
@@ -753,7 +753,7 @@ mod tests {
     #[test]
     fn the_token_file_is_private_to_the_user() {
         use std::os::unix::fs::PermissionsExt;
-        let dir = std::env::temp_dir().join(format!("solidcraft-control-auth-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-control-auth-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let path = dir.join("control/7878.token");
         std::fs::create_dir_all(dir.join("control")).unwrap();
@@ -776,7 +776,7 @@ mod tests {
     /// and discovery files; the last one takes them all away, `current.pid` too.
     #[test]
     fn a_closing_launch_leaves_another_launchs_files() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-control-two-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-control-two-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let (file, current) = (dir.join("27878.token"), dir.join("current.port"));
         let (first, second) = ("a".repeat(64), "b".repeat(64));
@@ -830,7 +830,7 @@ mod tests {
 
         assert_eq!(TEST.write_current_port(27878).unwrap_err().kind(), ErrorKind::NotFound);
 
-        let dir = std::env::temp_dir().join(format!("solidcraft-control-port-rt-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-control-port-rt-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         TEST_DIR.with(|d| *d.borrow_mut() = Some(dir.clone()));
         let _guard = DirGuard(dir.clone());
@@ -905,7 +905,7 @@ mod tests {
             }
         }
 
-        let dir = std::env::temp_dir().join(format!("solidcraft-control-custom-port-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-control-custom-port-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         CUSTOM_DIR.with(|d| *d.borrow_mut() = Some(dir.as_os_str().to_os_string()));
         let _guard = CustomDirGuard(dir.clone());
@@ -945,7 +945,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn write_port_file_replaces_symlink_without_following_it() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-control-port-symlink-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-control-port-symlink-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let target = dir.join("outside.txt");

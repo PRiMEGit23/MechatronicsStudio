@@ -15,10 +15,10 @@
 
 use cad_values::{Plane, Vec2, Vec3};
 use serde::{Deserialize, Serialize};
-use solidcraft_geom::cell::Projection;
-use solidcraft_geom::prelude::*;
-use solidcraft_geom::section::validate_plane;
-use solidcraft_kernel::affine;
+use mstudio_geom::cell::Projection;
+use mstudio_geom::prelude::*;
+use mstudio_geom::section::validate_plane;
+use mstudio_kernel::affine;
 
 use crate::{DocError, Result};
 

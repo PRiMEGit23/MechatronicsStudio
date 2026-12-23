@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- Template: packaging/macos/package.sh substitutes @VERSION@ and @SHORT_VERSION@ as in
-     Info.plist.in. Finder icons from the picture a desktop save keeps in a design (apps/solidcraft-quicklook/src/thumbnail.rs). -->
+     Info.plist.in. Finder icons from the picture a desktop save keeps in a design (apps/mstudio-quicklook/src/thumbnail.rs). -->
 <plist version="1.0">
 <dict>
   <key>CFBundleDevelopmentRegion</key>

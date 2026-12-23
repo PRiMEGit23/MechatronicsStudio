@@ -51,7 +51,7 @@ struct Args {
     report_dir: Option<PathBuf>,
     no_report: bool,
     ssi_corpus: bool,
-    solidcraft_cases: bool,
+    mstudio_cases: bool,
     step_corpus: bool,
     constructor: bool,
     tol: Option<String>,
@@ -90,7 +90,7 @@ fn parse_args() -> Result<Args, String> {
             "--report-dir" => a.report_dir = Some(PathBuf::from(val("--report-dir")?)),
             "--no-report" => a.no_report = true,
             "--ssi-corpus" => a.ssi_corpus = true,
-            "--solidcraft-cases" => a.solidcraft_cases = true,
+            "--solidcraft-cases" => a.mstudio_cases = true,
             "--step-corpus" => a.step_corpus = true,
             "--constructor" => a.constructor = true,
             "--tol" => a.tol = Some(val("--tol")?),
@@ -111,7 +111,7 @@ fn parse_args() -> Result<Args, String> {
             "--dump-smb" => a.dump_smb = Some(PathBuf::from(val("--dump-smb")?)),
             "-h" | "--help" => return Err(String::new()),
             other
-                if (a.ssi_corpus || a.solidcraft_cases || a.step_corpus)
+                if (a.ssi_corpus || a.mstudio_cases || a.step_corpus)
                     && !other.starts_with('-')
                     && a.glob.is_none() =>
             {
@@ -167,13 +167,13 @@ fn main() -> ExitCode {
         return goldens::step::run_corpus(&root, &opts);
     }
 
-    if args.solidcraft_cases {
-        let opts = goldens::solidcraft::CasesOptions {
+    if args.mstudio_cases {
+        let opts = goldens::mstudio::CasesOptions {
             glob: args.glob.clone(),
             report_dir: args.report_dir.clone(),
             no_report: args.no_report,
         };
-        return goldens::solidcraft::run_cases(&root, &opts);
+        return goldens::mstudio::run_cases(&root, &opts);
     }
 
     if args.ssi_corpus {

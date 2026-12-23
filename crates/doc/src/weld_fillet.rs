@@ -36,10 +36,10 @@
 //!   4.5.2.9's maximum ([`AWS_EDGE`]). The plates are read on the exact faces at each joint
 //!   ([`plate`]).
 
-use solidcraft_kernel::api::Vec3;
-pub use solidcraft_kernel::bead::End;
-use solidcraft_kernel::bead::{self, Meet, Placed, Run, Size};
-use solidcraft_kernel::{Body, KernelError, affine, profiles};
+use mstudio_kernel::api::Vec3;
+pub use mstudio_kernel::bead::End;
+use mstudio_kernel::bead::{self, Meet, Placed, Run, Size};
+use mstudio_kernel::{Body, KernelError, affine, profiles};
 
 use crate::weld_tolerance::{FILLET_CORNER_DEGREES, FILLET_T_DEGREES, Family, Level};
 
@@ -398,7 +398,7 @@ fn row_spans(row: Row, length: f64, joint: usize, notices: &mut Vec<FilletNotice
 /// The exact length of record edge `edge` of `part`, along its own curve.
 fn edge_length(part: &Body, edge: usize) -> Result<f64> {
     let e = part.edge_exact(edge).ok_or(FilletRefusal::Invalid("the joint's edge is not in the part"))?;
-    solidcraft_kernel::curves::arc_length(e.parameters(), Some(e.interval))
+    mstudio_kernel::curves::arc_length(e.parameters(), Some(e.interval))
         .ok()
         .filter(|l| positive(*l))
         .ok_or(FilletRefusal::Invalid("the joint's edge has no length to lay intermittent lengths along"))
@@ -480,7 +480,7 @@ fn angle_notices(weld: &FilletWeld, size: Size, sagitta: f64, angles: &[JointAng
 /// on its exact curve ([`solidcraft_kernel::edge_middle`]).
 fn run_is_tee(part: &Body, run: &Run) -> bool {
     let Some(faces) = run.faces else { return false };
-    let Ok(Some(p)) = solidcraft_kernel::edge_middle(part, run.edge) else { return false };
+    let Ok(Some(p)) = mstudio_kernel::edge_middle(part, run.edge) else { return false };
     is_tee(&[part], [0, 0], faces, p)
 }
 
@@ -499,7 +499,7 @@ struct JointSides<'a> {
 /// exact curve and its corner's faces. `None` where a read fails.
 fn run_sides<'a>(part: &'a Body, run: &Run) -> Option<(Vec3, [(&'a Body, usize); 2])> {
     let [f, g] = run.faces?;
-    let at = solidcraft_kernel::edge_middle(part, run.edge).ok().flatten()?;
+    let at = mstudio_kernel::edge_middle(part, run.edge).ok().flatten()?;
     Some((at, [(part, f), (part, g)]))
 }
 
@@ -841,15 +841,15 @@ fn convexity_limit(family: Family, level: Level, width: f64) -> (f64, &'static s
 #[cfg(test)]
 mod tests {
     use super::*;
-    use solidcraft_kernel::api::Vec3;
-    use solidcraft_kernel::{BoolOp, box_solid};
+    use mstudio_kernel::api::Vec3;
+    use mstudio_kernel::{BoolOp, box_solid};
 
     /// A web 10 thick and 50 high standing on a base plate 100 wide and 10 thick, 100 long along
     /// y: inside corners along y at x = 45 and x = 55, z = 10.
     fn tee() -> Body {
         let base = box_solid(Vec3::new(0.0, 0.0, 0.0), Vec3::new(100.0, 100.0, 10.0)).unwrap();
         let web = box_solid(Vec3::new(45.0, 0.0, 10.0), Vec3::new(55.0, 100.0, 60.0)).unwrap();
-        solidcraft_kernel::boolean(&base, &web, BoolOp::Union).unwrap().unwrap()
+        mstudio_kernel::boolean(&base, &web, BoolOp::Union).unwrap().unwrap()
     }
 
     fn weld<'a>(part: &'a Body, picks: Vec<FilletPick>, size: FilletSize, face: FilletFace) -> FilletWeld<'a> {
@@ -1080,7 +1080,7 @@ mod tests {
     /// (area 18) round its centroid's circle at radius 17, to the fitted face's deviation.
     #[test]
     fn a_fillet_weld_round_a_rod_on_a_plate_follows_its_foot() {
-        let rod = solidcraft_kernel::cylinder(Vec3::new(50.0, 50.0, 10.0), Vec3::new(0.0, 0.0, 1.0), 15.0, 50.0).unwrap();
+        let rod = mstudio_kernel::cylinder(Vec3::new(50.0, 50.0, 10.0), Vec3::new(0.0, 0.0, 1.0), 15.0, 50.0).unwrap();
         let plate = box_solid(Vec3::new(0.0, 0.0, 0.0), Vec3::new(100.0, 100.0, 10.0)).unwrap();
         let before = (rod.record().clone(), plate.record().clone());
         let mut w = weld(&rod, vec![FilletPick::Faces([[65.0, 50.0, 35.0], [30.0, 50.0, 10.0]])], FilletSize::Legs([6.0, 6.0]), FilletFace::Flat);
@@ -1119,15 +1119,15 @@ mod tests {
     fn leaning_at(lean: f64, base: [f64; 2]) -> (Body, Body) {
         let slab = box_solid(Vec3::new(-4.0, -20.0, -30.0), Vec3::new(4.0, 20.0, 150.0)).unwrap();
         // turned about y until its axis, straight up, leans to the left (-x), `lean` above the base
-        let about_y = |a: f64| solidcraft_kernel::affine::rotation([0.0; 3], [0.0, 1.0, 0.0], a).unwrap();
+        let about_y = |a: f64| mstudio_kernel::affine::rotation([0.0; 3], [0.0, 1.0, 0.0], a).unwrap();
         let mut turn = (90.0 - lean).to_radians();
-        if solidcraft_kernel::affine::apply_point(&about_y(turn), [0.0, 0.0, 1.0])[0] > 0.0 {
+        if mstudio_kernel::affine::apply_point(&about_y(turn), [0.0, 0.0, 1.0])[0] > 0.0 {
             turn = -turn;
         }
         let zero = Vec3::new(0.0, 0.0, 0.0);
-        let leant = solidcraft_kernel::transform(&slab, zero, zero, Vec3::new(0.0, 1.0, 0.0), turn).unwrap();
+        let leant = mstudio_kernel::transform(&slab, zero, zero, Vec3::new(0.0, 1.0, 0.0), turn).unwrap();
         let keep = box_solid(Vec3::new(-150.0, -30.0, 0.0), Vec3::new(150.0, 30.0, 40.0)).unwrap();
-        let plate = solidcraft_kernel::boolean(&leant, &keep, BoolOp::Intersect).unwrap().unwrap();
+        let plate = mstudio_kernel::boolean(&leant, &keep, BoolOp::Intersect).unwrap().unwrap();
         let base = box_solid(Vec3::new(base[0], -20.0, -8.0), Vec3::new(base[1], 20.0, 0.0)).unwrap();
         (plate, base)
     }
@@ -1188,7 +1188,7 @@ mod tests {
     #[test]
     fn fillet_welds_at_20_and_160_degrees_on_one_part_build_with_the_angle_notice() {
         let (plate, base) = leaning();
-        let part = solidcraft_kernel::boolean(&plate, &base, BoolOp::Union).unwrap().unwrap();
+        let part = mstudio_kernel::boolean(&plate, &base, BoolOp::Union).unwrap().unwrap();
         for (degrees, foot, _, _) in leaning_joints() {
             let got = fillet_weld(&weld(&part, vec![FilletPick::Edge(foot)], FilletSize::Legs([6.0, 6.0]), FilletFace::Flat))
                 .unwrap_or_else(|e| panic!("{degrees}°: {e}"));
@@ -1334,7 +1334,7 @@ mod tests {
     fn tee_of(web: f64, base: f64) -> (Body, FilletPick) {
         let b = box_solid(Vec3::new(0.0, 0.0, 0.0), Vec3::new(100.0, 100.0, base)).unwrap();
         let w = box_solid(Vec3::new(50.0 - web / 2.0, 0.0, base), Vec3::new(50.0 + web / 2.0, 100.0, base + 40.0)).unwrap();
-        let part = solidcraft_kernel::boolean(&b, &w, BoolOp::Union).unwrap().unwrap();
+        let part = mstudio_kernel::boolean(&b, &w, BoolOp::Union).unwrap().unwrap();
         (part, FilletPick::Edge([50.0 - web / 2.0, 50.0, base]))
     }
 

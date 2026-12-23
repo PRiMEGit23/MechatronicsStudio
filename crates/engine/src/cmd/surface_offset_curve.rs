@@ -4,7 +4,7 @@
 //! (`solidcraft_kernel::offset_on_face`), reached through the link's resolution in the document.
 
 use serde_json::Value;
-use solidcraft_sketch::{LinkKind, LinkSource};
+use mstudio_sketch::{LinkKind, LinkSource};
 
 use super::sketch_project::{one_link, source};
 use super::{CommandSpec, in_sketch};
@@ -47,7 +47,7 @@ fn offset_curve(s: &mut Session, p: &Value) -> Result<Value> {
         Some(id) => s.model.state_before(id),
         None => s.model.state(),
     };
-    let (_, _, report) = solidcraft_doc::project::face_offset(&st, &src).map_err(|e| bad(cmd, e.to_string()))?;
+    let (_, _, report) = mstudio_doc::project::face_offset(&st, &src).map_err(|e| bad(cmd, e.to_string()))?;
     let made = one_link(s, cmd, LinkKind::Include, src)?;
     serde_json::to_value(OffsetCurveResult { made, deviation: report.deviation, clipped: report.clipped, created: None, param_warnings: Vec::new() })
         .map_err(|e| bad(cmd, e.to_string()))

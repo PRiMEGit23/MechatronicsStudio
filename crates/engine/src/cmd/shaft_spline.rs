@@ -13,11 +13,11 @@ use std::collections::HashMap;
 
 use cad_values::Vec3;
 use serde_json::Value;
-use solidcraft_doc::expr::{Kind, is_bare_number};
-use solidcraft_doc::shaft_spline::{
+use mstudio_doc::expr::{Kind, is_bare_number};
+use mstudio_doc::shaft_spline::{
     MasterArc, SplineCorner, SplineForm, SplineMake, SplineMaster as MasterKind, SplineNumbers, SplinePlan, ToothOutline, outline_points, plan,
 };
-use solidcraft_doc::{Expr, FacePick, FeatureKind};
+use mstudio_doc::{Expr, FacePick, FeatureKind};
 
 use super::CommandSpec;
 use super::features::add_feature;
@@ -30,7 +30,7 @@ use crate::{EngineError, Result, Session};
 
 /// Why the numbers make nothing: the parameter the refusal names, when it names one, and the words. The doc
 /// crate's type, which the rebuild gives too.
-pub use solidcraft_doc::shaft_spline::SplineRefusal;
+pub use mstudio_doc::shaft_spline::SplineRefusal;
 
 const CMD: &str = "shaft_spline.insert";
 const CONTRACT: TypedContract<ShaftSplineParams> = TypedContract::new();
@@ -406,8 +406,8 @@ fn add_spline(s: &mut Session, p: &Value) -> Result<Value> {
     };
     let mut known = true;
     if let Some(at) = shaft {
-        match solidcraft_doc::shaft_radius_at(&s.model.state(), at) {
-            Some(radius) => asked.numbers = solidcraft_doc::shaft_spline::fit_to_shaft_within(&asked.numbers, radius),
+        match mstudio_doc::shaft_radius_at(&s.model.state(), at) {
+            Some(radius) => asked.numbers = mstudio_doc::shaft_spline::fit_to_shaft_within(&asked.numbers, radius),
             None => known = !fitting,
         }
     }
@@ -420,8 +420,8 @@ fn add_spline(s: &mut Session, p: &Value) -> Result<Value> {
     let (shaft_start, bore_start) = {
         let state = s.model.state();
         (
-            shaft_start.or_else(|| shaft.and_then(|at| solidcraft_doc::spline_start_at(&state, at, false))),
-            bore_start.or_else(|| bore.and_then(|at| solidcraft_doc::spline_start_at(&state, at, true))),
+            shaft_start.or_else(|| shaft.and_then(|at| mstudio_doc::spline_start_at(&state, at, false))),
+            bore_start.or_else(|| bore.and_then(|at| mstudio_doc::spline_start_at(&state, at, true))),
         )
     };
     let mut take = |key: &str| exprs.remove(key);

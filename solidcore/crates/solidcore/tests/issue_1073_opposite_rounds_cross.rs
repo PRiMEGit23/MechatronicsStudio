@@ -9,7 +9,7 @@
 #![allow(clippy::unwrap_used, clippy::indexing_slicing, clippy::panic)] // test helpers
 
 #[path = "support/solidcraft_fixes.rs"]
-mod solidcraft_fixes;
+mod mstudio_fixes;
 
 use solidcore::blend::fillet_executive::api::{
     fillet_edges, fillet_edges_per_edge, variable_radius_fillet,
@@ -30,7 +30,7 @@ fn kernel(fixed: bool) -> Kernel {
     if !fixed {
         return Kernel::default();
     }
-    let f = solidcraft_fixes::solidcraft_fixes();
+    let f = mstudio_fixes::mstudio_fixes();
     Kernel {
         fixes: f,
         ..Kernel::default()

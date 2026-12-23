@@ -42,7 +42,7 @@
 #[path = "support/offset_fixture.rs"]
 mod offset_fixture;
 #[path = "support/solidcraft_fixes.rs"]
-mod solidcraft_fixes;
+mod mstudio_fixes;
 
 use offset_fixture::{planar_faces_at, volume, Notifications};
 use solidcore::curve::curve::p2::{Curve, CurveKind};
@@ -57,7 +57,7 @@ use solidcore::topology::brep::validation::{check_brep, CheckLevel};
 use solidcore::topology::database_io::FileType;
 use solidcore::topology::topology::NotifyRecords;
 use solidcore::{Brep, Kernel};
-use solidcraft_fixes::solidcraft_fixes;
+use mstudio_fixes::mstudio_fixes;
 
 /// `SmBrep::ReadFromFile` of the rig's operand.
 fn operand(k: &mut Kernel) -> Brep {
@@ -161,8 +161,8 @@ fn check_validated(fixes: &UpstreamFixes, want: Option<f64>, validate: bool) -> 
 /// debug builds, as below.
 #[test]
 #[ignore = "slow in debug builds (two 38 000-sample curve offsets)"]
-fn issue_1476_swept_bar_shells_with_solidcraft_fixes_validates() {
-    assert_eq!(check_validated(&solidcraft_fixes(), None, true), 16);
+fn issue_1476_swept_bar_shells_with_mstudio_fixes_validates() {
+    assert_eq!(check_validated(&mstudio_fixes(), None, true), 16);
 }
 
 /// About 6 s at opt-level 3 but over 4 min in a debug build (the two 38 000-sample
@@ -180,8 +180,8 @@ fn issue_1476_swept_bar_shells_with_solidcraft_fixes_validates() {
 /// lines). The fork (tangency-labs/smlib 68fb9162) gives V = 1299.4823.
 #[test]
 #[ignore = "slow in debug builds (two 38 000-sample curve offsets)"]
-fn issue_1476_swept_bar_shells_with_solidcraft_fixes() {
-    assert_eq!(check(&solidcraft_fixes(), Some(1299.4830955384534)), 16);
+fn issue_1476_swept_bar_shells_with_mstudio_fixes() {
+    assert_eq!(check(&mstudio_fixes(), Some(1299.4830955384534)), 16);
 }
 
 /// The default kernel, which keeps an inset's cavity regions (WR-667). The merge leaves one

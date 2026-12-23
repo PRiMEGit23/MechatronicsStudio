@@ -32,11 +32,11 @@
 //! (`laid`, `wall_frame`); `emboss_tests.rs` holds it to what the build makes.
 
 use cad_values::{Plane, Region2, Vec2, Vec3};
-use solidcraft_engine::Sel;
-use solidcraft_engine::doc::expr::Kind as ValueKind;
-use solidcraft_engine::doc::{FeatureKind, ProfileSel, SolvedSketch};
-use solidcraft_engine::geom::prelude::*;
-use solidcraft_engine::kernel::{self, FaceSurface};
+use mstudio_engine::Sel;
+use mstudio_engine::doc::expr::Kind as ValueKind;
+use mstudio_engine::doc::{FeatureKind, ProfileSel, SolvedSketch};
+use mstudio_engine::geom::prelude::*;
+use mstudio_engine::kernel::{self, FaceSurface};
 
 use super::{Place, PlaceSource, Spec, Turn, angle_of, dir_at, one, stepped};
 use crate::SolveApp;
@@ -230,7 +230,7 @@ fn picked(app: &SolveApp, d: &Dialog) -> Option<Picked> {
     };
     let shift = Vec2::new(read(app, offset_x, ValueKind::Length), read(app, offset_y, ValueKind::Length));
     Some(Picked {
-        middle: solidcraft_engine::doc::emboss_middle(&regions) + shift,
+        middle: mstudio_engine::doc::emboss_middle(&regions) + shift,
         plane,
         regions,
         shift,
@@ -252,7 +252,7 @@ thread_local! {
 fn every_profile(drawn: &std::sync::Arc<SolvedSketch>) -> Option<Vec<Region2>> {
     EVERY.with_borrow_mut(|kept| {
         if !kept.as_ref().is_some_and(|(of, _)| std::sync::Arc::ptr_eq(of, drawn)) {
-            *kept = Some((drawn.clone(), solidcraft_engine::doc::select_profiles(drawn, &ProfileSel::All).ok()?));
+            *kept = Some((drawn.clone(), mstudio_engine::doc::select_profiles(drawn, &ProfileSel::All).ok()?));
         }
         kept.as_ref().map(|(_, regions)| regions.clone())
     })
@@ -301,13 +301,13 @@ fn move_to(app: &SolveApp, d: &mut Dialog, hits: &[Hit], _: usize) -> bool {
 /// The box round the profiles where it is built: each corner on the model as the marker is.
 fn footprint(app: &SolveApp, d: &Dialog, _: Vec3, _: Vec3) -> Vec<Vec3> {
     let Some(p) = picked(app, d) else { return Vec::new() };
-    let Ok(corners) = solidcraft_engine::doc::emboss_box(&p.regions, p.shift, p.angle) else { return Vec::new() };
+    let Ok(corners) = mstudio_engine::doc::emboss_box(&p.regions, p.shift, p.angle) else { return Vec::new() };
     corners.iter().map(|c| p.land(*c).map(|(on, _)| on)).collect::<Option<Vec<Vec3>>>().unwrap_or_default()
 }
 
 /// Picked profiles can always be turned: half the width of the box round them.
 fn reach(app: &SolveApp, d: &Dialog) -> Option<f64> {
-    let (lo, hi) = solidcraft_engine::doc::frame::profile_bounds(&picked(app, d)?.regions)?;
+    let (lo, hi) = mstudio_engine::doc::frame::profile_bounds(&picked(app, d)?.regions)?;
     Some((hi.x - lo.x) * 0.5)
 }
 

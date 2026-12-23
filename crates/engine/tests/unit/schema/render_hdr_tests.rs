@@ -1,5 +1,5 @@
 use serde_json::Value;
-use solidcraft_derive::json;
+use mstudio_derive::json;
 
 use super::{HdrCaptureParams, HdrCaptured, HdrInspectParams, HdrInspected};
 use crate::Session;

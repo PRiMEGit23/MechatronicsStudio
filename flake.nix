@@ -121,13 +121,13 @@
             "-p"
             "solidcraft"
             "-p"
-            "solidcraft-cli"
+            "mstudio-cli"
           ];
           cargoInstallFlags = [
             "-p"
             "solidcraft"
             "-p"
-            "solidcraft-cli"
+            "mstudio-cli"
           ];
           # `cargo xtask ci` is the test gate (it wants a wasm target and a GPU); the sandbox has
           # neither.
@@ -191,7 +191,7 @@
       in {
         default = desktop;
         solidcraft = desktop;
-        cli = { type = "app"; program = "${package}/bin/solidcraft-cli"; };
+        cli = { type = "app"; program = "${package}/bin/mstudio-cli"; };
       });
     };
 }

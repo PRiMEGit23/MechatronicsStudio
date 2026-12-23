@@ -1,8 +1,8 @@
 //! Overhang measurements from a body's trimmed CAD surfaces.
 
-use solidcraft_kernel::{Body, FaceSurface, KernelError, Result, face_surface};
-use solidcraft_kernel_api::TrimmedFace;
-use solidcraft_math::{Vec3, Vec3Geom};
+use mstudio_kernel::{Body, FaceSurface, KernelError, Result, face_surface};
+use mstudio_kernel_api::TrimmedFace;
+use mstudio_math::{Vec3, Vec3Geom};
 
 /// The contact band, in mm, used when excluding the build plate.
 const PLATE_TOLERANCE_MM: f64 = 1e-4;
@@ -295,8 +295,8 @@ fn refine_panel(f: &mut impl FnMut(f64) -> Option<f64>, left: (f64, f64), middle
 
 #[cfg(test)]
 mod tests {
-    use solidcraft_kernel::{BoolOp, boolean, box_solid, cylinder, extrude, fillet, transform_matrix};
-    use solidcraft_math::{Loop2, Plane, Region2, Seg2, Vec2, Vec2Geom};
+    use mstudio_kernel::{BoolOp, boolean, box_solid, cylinder, extrude, fillet, transform_matrix};
+    use mstudio_math::{Loop2, Plane, Region2, Seg2, Vec2, Vec2Geom};
 
     use super::*;
 

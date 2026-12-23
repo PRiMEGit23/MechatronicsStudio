@@ -3,8 +3,8 @@
 use super::{Group, Page};
 use crate::{disabled, state};
 use egui::vec2;
-use solidcraft_theme::Tokens;
-use solidcraft_ui_kit as ui_kit;
+use mstudio_theme::Tokens;
+use mstudio_ui_kit as ui_kit;
 
 pub const BUTTON: Page = Page {
     id: "button",

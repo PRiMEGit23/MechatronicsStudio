@@ -1,7 +1,7 @@
 use cad_values::{Plane, Vec2, Vec3};
-use solidcraft_geom::Vec3Geom;
-use solidcraft_kernel::measure;
-use solidcraft_sketch::{ConstraintKind, Sketch};
+use mstudio_geom::Vec3Geom;
+use mstudio_kernel::measure;
+use mstudio_sketch::{ConstraintKind, Sketch};
 
 use crate::*;
 #[cfg(test)]
@@ -13,10 +13,10 @@ mod weld_tests {
             number: 1,
             label: None,
             settings: crate::weld::WeldSettings::default(),
-            symbol: Some(solidcraft_feature_weld::symbol_drawing::Weld {
-                arrow_side: Some(solidcraft_feature_weld::symbol_drawing::WeldSide {
-                    kind: solidcraft_feature_weld::symbol_drawing::Kind::Fillet,
-                    size: Some(solidcraft_feature_weld::symbol_drawing::Size::Throat(3.)),
+            symbol: Some(mstudio_feature_weld::symbol_drawing::Weld {
+                arrow_side: Some(mstudio_feature_weld::symbol_drawing::WeldSide {
+                    kind: mstudio_feature_weld::symbol_drawing::Kind::Fillet,
+                    size: Some(mstudio_feature_weld::symbol_drawing::Size::Throat(3.)),
                     length_mm: None,
                     intermittent: None,
                     contour: None,
@@ -62,9 +62,9 @@ mod weld_tests {
         let symbol = weld.symbol.as_mut().unwrap();
         symbol.tail = Some("135".into());
         let side = symbol.arrow_side.as_mut().unwrap();
-        side.kind = solidcraft_feature_weld::symbol_drawing::Kind::SingleVButt;
+        side.kind = mstudio_feature_weld::symbol_drawing::Kind::SingleVButt;
         side.size = None;
-        side.contour = Some(solidcraft_feature_weld::symbol_drawing::Contour::Flush);
+        side.contour = Some(mstudio_feature_weld::symbol_drawing::Contour::Flush);
         let mut doc = Document::new("Butt");
         doc.welds.push(weld);
         let back = crate::format::read(&serde_json::to_string(&doc).unwrap()).unwrap();
@@ -960,7 +960,7 @@ fn a_saved_model_with_a_long_warning_is_adopted() {
 /// (the point still on it, seen square to it) gives no warning.
 #[test]
 fn a_sketch_whose_face_point_is_on_no_face_warns() {
-    use solidcraft_geom::prelude::*;
+    use mstudio_geom::prelude::*;
 
     // The plate is 40 x 30 mm, 20 mm tall: its top face is at z = 20.
     let sketch_on = |picked_z: f64, at: Vec3| {
@@ -997,7 +997,7 @@ fn a_sketch_whose_face_point_is_on_no_face_warns() {
 /// before format 14 still ask for the face to be picked again.
 #[test]
 fn a_sketch_on_a_face_saved_by_a_guessed_name_stays_on_the_same_plane() {
-    use solidcraft_geom::prelude::*;
+    use mstudio_geom::prelude::*;
 
     // The plate is 40 x 30 mm, 20 mm tall: its top face is at z = 20.
     let sketch_on = |picked_z: f64, at: Vec3, name: &str| {
@@ -1905,7 +1905,7 @@ fn a_round_is_not_kept_without_the_note_of_a_body_added_by_its_pick() {
 fn block_with_a_refused_join() -> Document {
     let mut doc = Document::new("refused join");
     boxed(&mut doc, 0, "Before", -60.0, &["Before"]);
-    let step: std::sync::Arc<str> = solidcraft_kernel::STEP_BLOCK_EDGE_OFF_ITS_FACE.into();
+    let step: std::sync::Arc<str> = mstudio_kernel::STEP_BLOCK_EDGE_OFF_ITS_FACE.into();
     let kind = FeatureKind::Import { file: "block.step".into(), step, components: Vec::new(), skip: Vec::new(), records: None, body_index: None };
     let block = doc.add_feature(kind, Some("Block")).unwrap();
     doc.feature_mut(block).unwrap().body_names = vec!["Block".into()];
@@ -2339,7 +2339,7 @@ fn a_construction_plane_edit_recomputes_only_its_users() {
 /// motion and a cold rebuild, while the plane's defining dimensions remain live.
 #[test]
 fn a_captured_foreign_plane_moves_with_its_part_and_follows_source_dimensions() {
-    use solidcraft_geom::PlaneGeom;
+    use mstudio_geom::PlaneGeom;
     let mut doc = Document::new("plane reference");
     let source = doc.add_component(Some("Skeleton"), 0).unwrap();
     let part = doc.add_component(Some("Knob"), 0).unwrap();
@@ -2655,7 +2655,7 @@ fn parameters_named_after_units_are_renamed_as_an_older_build_read_them() {
     let mut sketch = Sketch::new();
     let (x, y) = (Some("t".to_string()), "2 mm * t".to_string());
     let (start, end) = ("0".to_string(), "1".to_string());
-    sketch.equations.push(solidcraft_sketch::EquationCurve {
+    sketch.equations.push(mstudio_sketch::EquationCurve {
         curve: "c1".into(),
         x,
         y,
@@ -3028,7 +3028,7 @@ fn input_sketches_cover_points_and_patches() {
 
 #[test]
 fn timeline_clones_share_meshes_even_when_cloned_before_tessellation() {
-    let body = solidcraft_kernel::box_solid(Vec3::ZERO, Vec3::new(10., 10., 10.)).unwrap();
+    let body = mstudio_kernel::box_solid(Vec3::ZERO, Vec3::new(10., 10., 10.)).unwrap();
     let a = crate::eval::ModelBody::new("box".into(), body, 1);
     let b = a.clone();
     assert!(std::sync::Arc::ptr_eq(&a.mesh(), &b.mesh()));
@@ -3161,7 +3161,7 @@ fn self_referencing_construction_planes_are_errors() {
 fn a_midplane_parallel_to_a_world_plane_takes_that_world_planes_frame() {
     // A box with a top face at z = 20 and a bottom face at z = 0, both picked away from the
     // world origin.
-    let body = solidcraft_kernel::box_solid(Vec3::ZERO, Vec3::new(40., 30., 20.)).unwrap();
+    let body = mstudio_kernel::box_solid(Vec3::ZERO, Vec3::new(40., 30., 20.)).unwrap();
     let mut st = ModelState::default();
     st.bodies.push(ModelBody::new("Box".into(), body, 1));
     let faces = st.bodies[0].body.faces(0.01).unwrap();
@@ -3197,7 +3197,7 @@ fn a_midplane_parallel_to_a_world_plane_takes_that_world_planes_frame() {
 /// world origin.
 #[test]
 fn a_midplane_between_slightly_tilted_parallel_planes_keeps_its_tilt_and_origin() {
-    use solidcraft_geom::PlaneGeom;
+    use mstudio_geom::PlaneGeom;
 
     let st = ModelState::default();
     for tilt in [1e-6, 1e-4, 1e-3, 1.04e-3, 1e-2] {
@@ -3221,7 +3221,7 @@ fn a_midplane_between_slightly_tilted_parallel_planes_keeps_its_tilt_and_origin(
             .unwrap();
         let vals = doc.param_values().0;
         let built = doc.resolve_plane_in(&vals, &PlaneRef::Construction { feature: mid.into(), placement: None }, 0, 0, Some(&st)).unwrap();
-        let expected = solidcraft_kernel::datum::midplane(&pa, &pb).unwrap();
+        let expected = mstudio_kernel::datum::midplane(&pa, &pb).unwrap();
         assert!(built.normal().dist(n) < 1e-12, "tilt={tilt}: expected normal {n:?}, got {:?} (origin {:?})", built.normal(), built.origin);
         assert!(built.origin.dist(expected.origin) < 1e-9, "tilt={tilt}: expected origin {:?}, got {:?}", expected.origin, built.origin);
         // Must sit halfway between A and B along the tilted normal.
@@ -4100,7 +4100,7 @@ fn a_sketch_too_large_to_search_whole_says_profiles_may_be_missing() {
     let c = sk.add_point(Vec2::ZERO, None).unwrap();
     for k in 0..5 {
         let m = sk.add_point(Vec2::new(1e5 - k as f64 * 1e3, 0.0), None).unwrap();
-        sk.add_curve(solidcraft_sketch::CurveKind::Ellipse { c, m, r: 6e4 - k as f64 * 1e3 }, None).unwrap();
+        sk.add_curve(mstudio_sketch::CurveKind::Ellipse { c, m, r: 6e4 - k as f64 * 1e3 }, None).unwrap();
     }
     let large = doc.add_feature(FeatureKind::Sketch { plane: PlaneRef::Origin { name: "XY".into() }, sketch: sk }, None).unwrap();
     let (plate, plate_sketch) = plate_doc();
@@ -4339,7 +4339,7 @@ fn an_extruded_ellipse_or_spline_is_one_wall_named_by_its_curve() {
             let (a, b) = (sk.add_point(Vec2::new(30., 20.), None).unwrap(), sk.add_point(Vec2::new(0., 20.), None).unwrap());
             let curve = sk
                 .add_curve(
-                    solidcraft_sketch::CurveKind::Spline {
+                    mstudio_sketch::CurveKind::Spline {
                         pts: pts.clone(),
                         control: false,
                         degree: 3,
@@ -4356,7 +4356,7 @@ fn an_extruded_ellipse_or_spline_is_one_wall_named_by_its_curve() {
             curve
         } else {
             let m = sk.add_point(Vec2::new(10., 0.), None).unwrap();
-            sk.add_curve(solidcraft_sketch::CurveKind::Ellipse { c: 0, m, r: 5. }, None).unwrap()
+            sk.add_curve(mstudio_sketch::CurveKind::Ellipse { c: 0, m, r: 5. }, None).unwrap()
         };
         let id = sk.curves[curve].id.clone();
         let mut doc = Document::new("one wall");
@@ -4396,7 +4396,7 @@ fn a_revolved_spline_is_one_face_named_by_its_curve() {
         let (top, bottom) = (sk.add_point(Vec2::new(0., 30.), None).unwrap(), sk.add_point(Vec2::new(0., 0.), None).unwrap());
         let curve = sk
             .add_curve(
-                solidcraft_sketch::CurveKind::Spline {
+                mstudio_sketch::CurveKind::Spline {
                     pts: pts.clone(),
                     control: false,
                     degree: 3,
@@ -4489,7 +4489,7 @@ fn a_sketch_on_the_construction_plane_of_another_component_lies_on_it() {
     let solved = state.sketch(id).unwrap();
     // The sketch is kept in its own component's frame; placed, it lies on the plane where the
     // owner puts it (the owner is not moved): the same origin, axes, normal and line end.
-    use solidcraft_geom::prelude::*;
+    use mstudio_geom::prelude::*;
     let want = Plane::named("XZ").unwrap().offset(60.0);
     let m = doc.component_transform(sketcher);
     let close = |a: Vec3, b: Vec3, what: &str| assert!((a - b).len() < 1e-6, "{what}: {a:?} instead of {b:?}");
@@ -4570,9 +4570,9 @@ fn an_extrude_to_the_construction_point_of_another_component_ends_level_with_it(
 /// Freeze the persisted v6 face-role encoding independently of display-mesh fields and serde layout.
 #[test]
 fn reconstructed_mesh_roles_keep_the_versioned_binary_identity() {
-    let body = solidcraft_kernel::box_solid(Vec3::ZERO, Vec3::new(1., 1., 1.)).unwrap();
+    let body = mstudio_kernel::box_solid(Vec3::ZERO, Vec3::new(1., 1., 1.)).unwrap();
     let positions = [Vec3::new(0., -0., 0.), Vec3::X, Vec3::Y];
-    use solidcraft_feature_mesh_fit::ops::mesh::ReconstructionKind::{Analytic, Faceted};
+    use mstudio_feature_mesh_fit::ops::mesh::ReconstructionKind::{Analytic, Faceted};
     for (kind, digest) in [
         (Analytic, "2b85ddcdb826582a9d392dd981499209eb69c06ae3f6ebacaca0c02a4e29a278"),
         (Faceted, "3cbe2d7ca4e75f8b65845f9d84844cfe94e5236c8235692f6badf053aa649856"),
@@ -4590,8 +4590,8 @@ fn reconstructed_mesh_roles_keep_the_versioned_binary_identity() {
 /// Old conversion metadata is readable, but every saved design replays the same converter.
 #[test]
 fn saved_mesh_conversion_modes_replay_the_current_converter() {
-    let body = solidcraft_kernel::box_solid(Vec3::ZERO, Vec3::new(10., 20., 30.)).unwrap();
-    let mesh = body.mesh(&solidcraft_kernel::MeshTolerance::chord(0.01)).unwrap();
+    let body = mstudio_kernel::box_solid(Vec3::ZERO, Vec3::new(10., 20., 30.)).unwrap();
+    let mesh = body.mesh(&mstudio_kernel::MeshTolerance::chord(0.01)).unwrap();
     let mut doc = Document::new("saved conversion");
     doc.add_feature(
         FeatureKind::MeshImport {
@@ -4648,7 +4648,7 @@ fn saved_mesh_conversion_modes_replay_the_current_converter() {
 /// A saved conversion uses the current analytic geometry; an obsolete wall attachment reports a normal broken reference.
 #[test]
 fn saved_partial_arc_conversion_rebuilds_and_reports_obsolete_wall_references() {
-    use solidcraft_geom::prelude::*;
+    use mstudio_geom::prelude::*;
     let root3 = 3f64.sqrt();
     let outline = [
         Vec2::new(-4., -3.),
@@ -4663,14 +4663,14 @@ fn saved_partial_arc_conversion_rebuilds_and_reports_obsolete_wall_references() 
         Vec2::new(-2., 3.),
         Vec2::new(-4., 3.),
     ];
-    let source = solidcraft_kernel::extrude_planar_regions(
+    let source = mstudio_kernel::extrude_planar_regions(
         &cad_values::Plane::XY,
         &[cad_values::Region2 { outer: cad_values::Loop2::polygon(&outline), holes: vec![] }],
         0.,
         5.,
     )
     .unwrap();
-    let mesh = source.mesh(&solidcraft_kernel::MeshTolerance::chord(0.01)).unwrap();
+    let mesh = source.mesh(&mstudio_kernel::MeshTolerance::chord(0.01)).unwrap();
     let mut doc = Document::new("legacy polygon notch");
     doc.add_feature(
         FeatureKind::MeshImport {
@@ -4710,11 +4710,11 @@ fn saved_partial_arc_conversion_rebuilds_and_reports_obsolete_wall_references() 
         .enumerate()
         .find_map(|(i, spot)| {
             let spot = spot?;
-            let solidcraft_kernel::FaceSurface::Plane { normal, .. } = spot.surface? else { return None };
+            let mstudio_kernel::FaceSurface::Plane { normal, .. } = spot.surface? else { return None };
             (normal.z.abs() < 1e-8 && spot.point.x.abs() < 1.99 && spot.point.y > 0.9 && spot.point.y < 2.99).then_some((i, spot))
         })
         .unwrap();
-    let solidcraft_kernel::FaceSurface::Plane { normal, .. } = spot.surface.unwrap() else { panic!("planar wall") };
+    let mstudio_kernel::FaceSurface::Plane { normal, .. } = spot.surface.unwrap() else { panic!("planar wall") };
     let plane = cad_values::Plane::from_normal(spot.point, normal.vec()).unwrap();
     let sketch = doc
         .add_feature(
@@ -4913,7 +4913,7 @@ fn identity_catalogue(doc: &Document, model: &Model, id: u64) -> PatternCatalogu
 }
 
 fn copy_opening_is_solid(model: &Model, x: f64, y: f64) -> bool {
-    model.state().bodies.iter().any(|body| body.body.classify_point(Vec3::new(x, y, 2.5)).unwrap() == solidcraft_kernel::PointClass::Inside)
+    model.state().bodies.iter().any(|body| body.body.classify_point(Vec3::new(x, y, 2.5)).unwrap() == mstudio_kernel::PointClass::Inside)
 }
 
 #[test]
@@ -5092,7 +5092,7 @@ fn sweep_profile_exclusions_do_not_become_singletons_when_an_earlier_profile_is_
         .unwrap();
     let copied_centre = centre + Vec3::new(20.0, 0.0, 0.0);
     let material_at_copy = |model: &Model| {
-        model.state().bodies.iter().any(|body| body.body.classify_point(copied_centre).unwrap() == solidcraft_kernel::PointClass::Inside)
+        model.state().bodies.iter().any(|body| body.body.classify_point(copied_centre).unwrap() == mstudio_kernel::PointClass::Inside)
     };
     assert!(material_at_copy(&model));
     if let FeatureKind::Pattern { pattern: PatternKind::Rectangular { skip_members, .. }, .. } = &mut doc.feature_mut(pattern_id).unwrap().kind {
@@ -5222,7 +5222,7 @@ fn a_closed_control_spline_design_saves_and_reopens_unchanged() {
         .iter()
         .map(|&(x, y)| sk.add_point(Vec2::new(x, y), None).unwrap())
         .collect();
-    sk.add_curve(solidcraft_sketch::CurveKind::Spline { pts, control: true, degree: 3, periodic: true, nurbs: None, handles: Vec::new() }, None)
+    sk.add_curve(mstudio_sketch::CurveKind::Spline { pts, control: true, degree: 3, periodic: true, nurbs: None, handles: Vec::new() }, None)
         .unwrap();
     let mut doc = Document::new("closed control");
     doc.add_feature(FeatureKind::Sketch { plane: PlaneRef::Origin { name: "XY".into() }, sketch: sk }, None).unwrap();
@@ -5930,7 +5930,7 @@ fn capture_position_invalidates_construction_axis_point_move_rotate_about_and_sk
     let cyl_face_name = crate::naming::face_names(cyl_body)
         .iter()
         .enumerate()
-        .find(|(fi, _)| matches!(solidcraft_kernel::face_surface(&cyl_body.body, *fi), Some(solidcraft_kernel::FaceSurface::Cylinder { .. })))
+        .find(|(fi, _)| matches!(mstudio_kernel::face_surface(&cyl_body.body, *fi), Some(mstudio_kernel::FaceSurface::Cylinder { .. })))
         .map(|(_, n)| n.clone())
         .expect("cylinder face name");
 
@@ -6015,15 +6015,15 @@ fn capture_position_invalidates_construction_axis_point_move_rotate_about_and_sk
     let p1 = sk.add_point(Vec2::new(10.0, 0.0), None).unwrap();
     sk.add_line_pts(p0, p1, None).unwrap();
     sk.add_link(
-        solidcraft_sketch::LinkKind::Project,
-        solidcraft_sketch::LinkSource::Plane { name: "PlaneA".into() },
-        &[solidcraft_sketch::LinkGeom::Line(Vec2::new(13.0, -5.0), Vec2::new(13.0, 5.0))],
+        mstudio_sketch::LinkKind::Project,
+        mstudio_sketch::LinkSource::Plane { name: "PlaneA".into() },
+        &[mstudio_sketch::LinkGeom::Line(Vec2::new(13.0, -5.0), Vec2::new(13.0, 5.0))],
     )
     .unwrap();
     sk.add_link(
-        solidcraft_sketch::LinkKind::Project,
-        solidcraft_sketch::LinkSource::Axis { name: "AxisA".into() },
-        &[solidcraft_sketch::LinkGeom::Line(Vec2::new(10.0, -5.0), Vec2::new(10.0, 5.0))],
+        mstudio_sketch::LinkKind::Project,
+        mstudio_sketch::LinkSource::Axis { name: "AxisA".into() },
+        &[mstudio_sketch::LinkGeom::Line(Vec2::new(10.0, -5.0), Vec2::new(10.0, 5.0))],
     )
     .unwrap();
     let sk_links = doc.add_feature(FeatureKind::Sketch { plane: PlaneRef::Origin { name: "XY".into() }, sketch: sk }, Some("SkLinks")).unwrap();
@@ -6065,8 +6065,8 @@ fn capture_position_invalidates_construction_axis_point_move_rotate_about_and_sk
         cold.state().construct.iter().find(|c| c.feature == pt_foreign).map(|c| &c.geom),
         "ConstructionPoint in root referencing foreign point must invalidate"
     );
-    let cached_bounds = solidcraft_geom::MeshGeom::bounds(&*cached.state().body("BodyB").unwrap().mesh());
-    let cold_bounds = solidcraft_geom::MeshGeom::bounds(&*cold.state().body("BodyB").unwrap().mesh());
+    let cached_bounds = mstudio_geom::MeshGeom::bounds(&*cached.state().body("BodyB").unwrap().mesh());
+    let cold_bounds = mstudio_geom::MeshGeom::bounds(&*cold.state().body("BodyB").unwrap().mesh());
     assert!(
         cached_bounds.min.dist(cold_bounds.min) < 1e-6 && cached_bounds.max.dist(cold_bounds.max) < 1e-6,
         "Move rotate_about must invalidate: cached={cached_bounds:?} cold={cold_bounds:?}"
@@ -6077,7 +6077,7 @@ fn capture_position_invalidates_construction_axis_point_move_rotate_about_and_sk
     let cold_sk = cold_st.sketch(sk_links).unwrap();
     assert_eq!(cached_sk.sketch.curves.len(), cold_sk.sketch.curves.len());
     for (cp, qp) in cached_sk.sketch.points.iter().zip(&cold_sk.sketch.points) {
-        assert!(solidcraft_geom::Vec2Geom::dist(cp.pos, qp.pos) < 1e-9, "linked sketch point mismatch: {:?} vs {:?}", cp.pos, qp.pos);
+        assert!(mstudio_geom::Vec2Geom::dist(cp.pos, qp.pos) < 1e-9, "linked sketch point mismatch: {:?} vs {:?}", cp.pos, qp.pos);
     }
     let _ = cap_id;
 }
@@ -6150,9 +6150,9 @@ fn capture_position_is_current_saved_adopt_and_adopt_solved_sketches() {
     let p1 = sk.add_point(Vec2::new(10.0, 0.0), None).unwrap();
     sk.add_line_pts(p0, p1, None).unwrap();
     sk.add_link(
-        solidcraft_sketch::LinkKind::Project,
-        solidcraft_sketch::LinkSource::Plane { name: "PlaneA".into() },
-        &[solidcraft_sketch::LinkGeom::Line(Vec2::new(30.0, -5.0), Vec2::new(30.0, 5.0))],
+        mstudio_sketch::LinkKind::Project,
+        mstudio_sketch::LinkSource::Plane { name: "PlaneA".into() },
+        &[mstudio_sketch::LinkGeom::Line(Vec2::new(30.0, -5.0), Vec2::new(30.0, 5.0))],
     )
     .unwrap();
     let sk_id = doc.add_feature(FeatureKind::Sketch { plane: PlaneRef::Origin { name: "XY".into() }, sketch: sk }, Some("SkB")).unwrap();
@@ -6345,15 +6345,15 @@ fn capture_position_moved_component_sketch_same_and_foreign_axis_links_match_col
     )
     .unwrap();
 
-    let make_sketch = |doc: &mut Document, link_source: solidcraft_sketch::LinkSource, name: &str| {
+    let make_sketch = |doc: &mut Document, link_source: mstudio_sketch::LinkSource, name: &str| {
         let mut sk = Sketch::new();
         let p0 = sk.add_point(Vec2::new(0.0, 0.0), None).unwrap();
         let p1 = sk.add_point(Vec2::new(10.0, 0.0), None).unwrap();
         sk.add_line_pts(p0, p1, None).unwrap();
         sk.add_link(
-            solidcraft_sketch::LinkKind::Project,
+            mstudio_sketch::LinkKind::Project,
             link_source,
-            &[solidcraft_sketch::LinkGeom::Line(Vec2::new(0.0, -5.0), Vec2::new(0.0, 5.0))],
+            &[mstudio_sketch::LinkGeom::Line(Vec2::new(0.0, -5.0), Vec2::new(0.0, 5.0))],
         )
         .unwrap();
         let id = doc.add_feature(FeatureKind::Sketch { plane: PlaneRef::Origin { name: "XY".into() }, sketch: sk }, Some(name)).unwrap();
@@ -6361,9 +6361,9 @@ fn capture_position_moved_component_sketch_same_and_foreign_axis_links_match_col
         id
     };
 
-    let sk_same_axis = make_sketch(&mut doc, solidcraft_sketch::LinkSource::Axis { name: "AxB".into() }, "SkSameAxis");
-    let sk_same_datum = make_sketch(&mut doc, solidcraft_sketch::LinkSource::Axis { name: format!("o:{occ_b}/origin/Y") }, "SkSameDatum");
-    let sk_foreign_datum = make_sketch(&mut doc, solidcraft_sketch::LinkSource::Axis { name: format!("o:{occ_a}/origin/Y") }, "SkForeignDatum");
+    let sk_same_axis = make_sketch(&mut doc, mstudio_sketch::LinkSource::Axis { name: "AxB".into() }, "SkSameAxis");
+    let sk_same_datum = make_sketch(&mut doc, mstudio_sketch::LinkSource::Axis { name: format!("o:{occ_b}/origin/Y") }, "SkSameDatum");
+    let sk_foreign_datum = make_sketch(&mut doc, mstudio_sketch::LinkSource::Axis { name: format!("o:{occ_a}/origin/Y") }, "SkForeignDatum");
 
     let mut cached = Model::new();
     cached.evaluate(&doc);
@@ -6391,7 +6391,7 @@ fn capture_position_moved_component_sketch_same_and_foreign_axis_links_match_col
             assert_eq!(cs.sketch.points.len(), fs.sketch.points.len(), "point count mismatch on {sk_id}");
             for (cp, fp) in cs.sketch.points.iter().zip(&fs.sketch.points) {
                 assert!(
-                    solidcraft_geom::Vec2Geom::dist(cp.pos, fp.pos) < 1e-9,
+                    mstudio_geom::Vec2Geom::dist(cp.pos, fp.pos) < 1e-9,
                     "cache mismatch on sketch {sk_id} ({dx}, {bx}, {by}): cached={:?} cold={:?}",
                     cp.pos,
                     fp.pos
@@ -6651,7 +6651,7 @@ fn capture_position_20644_isolation_for_to_object_mirror_pattern_plane_and_joint
         .add_feature(
             FeatureKind::ConstructionPlane {
                 plane: PlaneRef::Face {
-                    plane: <Plane as solidcraft_geom::PlaneGeom>::new(Vec3::new(25.0, 5.0, 10.0), Vec3::X, Vec3::Y).unwrap(),
+                    plane: <Plane as mstudio_geom::PlaneGeom>::new(Vec3::new(25.0, 5.0, 10.0), Vec3::X, Vec3::Y).unwrap(),
                     at: Vec3::new(25.0, 5.0, 10.0),
                     name: None,
                     anchor: None,
@@ -6735,7 +6735,7 @@ fn capture_position_20644_isolation_for_to_object_mirror_pattern_plane_and_joint
         .add_feature(
             FeatureKind::ConstructionPlane {
                 plane: PlaneRef::Face {
-                    plane: <Plane as solidcraft_geom::PlaneGeom>::new(Vec3::new(5.0, 45.0, 10.0), Vec3::X, Vec3::Y).unwrap(),
+                    plane: <Plane as mstudio_geom::PlaneGeom>::new(Vec3::new(5.0, 45.0, 10.0), Vec3::X, Vec3::Y).unwrap(),
                     at: Vec3::new(5.0, 45.0, 10.0),
                     name: None,
                     anchor: None,
@@ -6758,11 +6758,11 @@ fn capture_position_20644_isolation_for_to_object_mirror_pattern_plane_and_joint
     assert!(model.results.iter().all(|r| r.error.is_none()), "{:?}", model.results);
 
     // Pre-capture ToObject stayed at x=[10..20] (volume 360), Mirror stayed at [-30..-20], Pattern stayed at [20..30], PlanePre stayed at z=10, PlaneJPre stayed at z=10.
-    let to_vol = solidcraft_kernel::measure(&model.state().body("BodyTo").unwrap().body).unwrap().volume;
+    let to_vol = mstudio_kernel::measure(&model.state().body("BodyTo").unwrap().body).unwrap().volume;
     assert!((to_vol - 360.0).abs() < 1e-4, "ToObject leaked post-capture pose: {to_vol}");
-    let mir_bounds = solidcraft_kernel::measure(&model.state().body("MirroredPre").unwrap().body).unwrap().bbox;
+    let mir_bounds = mstudio_kernel::measure(&model.state().body("MirroredPre").unwrap().body).unwrap().bbox;
     assert!((mir_bounds.min.x + 30.0).abs() < 1e-4 && (mir_bounds.max.x + 20.0).abs() < 1e-4, "{mir_bounds:?}");
-    let pat_bounds = solidcraft_kernel::measure(&model.state().body("PatPre1").unwrap().body).unwrap().bbox;
+    let pat_bounds = mstudio_kernel::measure(&model.state().body("PatPre1").unwrap().body).unwrap().bbox;
     assert!((pat_bounds.min.x - 20.0).abs() < 1e-4 && (pat_bounds.min.y - 20.0).abs() < 1e-4, "{pat_bounds:?}");
     let plane_z = model
         .state()
@@ -6899,7 +6899,7 @@ fn extrude_start_offset_caps_are_named_consistently_across_rotations() {
         let point_ids: Vec<usize> = rotated.iter().map(|&[x, y]| sk.add_point(Vec2::new(x, y), None).unwrap()).collect();
         for i in 0..12 {
             let next = (i + 1) % 12;
-            sk.add_curve(solidcraft_sketch::CurveKind::Line { a: point_ids[i], b: point_ids[next] }, None).unwrap();
+            sk.add_curve(mstudio_sketch::CurveKind::Line { a: point_ids[i], b: point_ids[next] }, None).unwrap();
         }
         let mut doc = Document::new("start offset test");
         let sketch_id = doc.add_feature(FeatureKind::Sketch { plane: PlaneRef::Origin { name: "XY".into() }, sketch: sk }, None).unwrap();
@@ -7066,7 +7066,7 @@ fn a_base_flange_hole_and_slot_walls_are_named_after_sketch_curves() {
 /// SHA-256 payload digest as [`crate::config::payload_digest`] on [`solidcraft_kernel::records_text`].
 #[test]
 fn shared_records_in_feature_import_wire_format_digest_and_ptr_eq() {
-    let body = solidcraft_kernel::RecordBody {
+    let body = mstudio_kernel::RecordBody {
         name: "Tri".into(),
         path: vec!["Root".into(), "Tri".into()],
         instance: Some("Tri:1".into()),
@@ -7076,7 +7076,7 @@ fn shared_records_in_feature_import_wire_format_digest_and_ptr_eq() {
         placement: None,
         brep: None,
         face_origin: Vec::new(),
-        mesh: Some(solidcraft_kernel::RecordMesh {
+        mesh: Some(mstudio_kernel::RecordMesh {
             positions: vec![[0.0, 0.0, 0.0], [10.0, 0.0, 0.0], [0.0, 10.0, 0.0]],
             triangles: vec![[0, 1, 2]],
         }),
@@ -7084,11 +7084,11 @@ fn shared_records_in_feature_import_wire_format_digest_and_ptr_eq() {
         sheet: false,
         unchecked_faces: Vec::new(),
     };
-    let raw = solidcraft_kernel::ImportRecords::new(vec![body.clone()], Vec::new(), vec!["note".into()], "FreeCAD".into());
+    let raw = mstudio_kernel::ImportRecords::new(vec![body.clone()], Vec::new(), vec!["note".into()], "FreeCAD".into());
     let shared = SharedRecords::new(raw.clone());
 
     // Streaming SHA-256 matches `config::payload_digest(&records_text(&raw))` bit-for-bit.
-    let text = solidcraft_kernel::records_text(&raw).unwrap();
+    let text = mstudio_kernel::records_text(&raw).unwrap();
     assert_eq!(shared.digest().unwrap().sha256, crate::config::payload_digest(&text));
 
     // Wire format inside `FeatureKind::Import` is identical to raw `ImportRecords` JSON.
@@ -7108,8 +7108,8 @@ fn shared_records_in_feature_import_wire_format_digest_and_ptr_eq() {
     // `Document` equality short-circuits via `SharedRecords` `Arc::ptr_eq`, even with NaN data.
     let mut nan_body = body;
     nan_body.mesh =
-        Some(solidcraft_kernel::RecordMesh { positions: vec![[f64::NAN, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]], triangles: vec![[0, 1, 2]] });
-    let nan_raw = solidcraft_kernel::ImportRecords::new(vec![nan_body], Vec::new(), Vec::new(), String::new());
+        Some(mstudio_kernel::RecordMesh { positions: vec![[f64::NAN, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]], triangles: vec![[0, 1, 2]] });
+    let nan_raw = mstudio_kernel::ImportRecords::new(vec![nan_body], Vec::new(), Vec::new(), String::new());
     let mut doc = Document::new("NaN records");
     doc.add_feature(
         FeatureKind::Import {
@@ -7174,11 +7174,11 @@ fn painted_with_faces_matches_per_body_appearance_resolution() {
     let name3 = state.bodies[3].name.clone();
 
     // Give body 3 imported colour + face paint so both authored and imported paths are exercised.
-    let imported_paint = solidcraft_kernel::Paint {
+    let imported_paint = mstudio_kernel::Paint {
         opacity: 0.65,
         faces: vec![
-            solidcraft_kernel::FacePaint { face: 0, color: [0.1, 0.2, 0.3], opacity: 0.9, name: Some("ImpFace0".into()) },
-            solidcraft_kernel::FacePaint { face: 1, color: [0.4, 0.5, 0.6], opacity: 0.8, name: None },
+            mstudio_kernel::FacePaint { face: 0, color: [0.1, 0.2, 0.3], opacity: 0.9, name: Some("ImpFace0".into()) },
+            mstudio_kernel::FacePaint { face: 1, color: [0.4, 0.5, 0.6], opacity: 0.8, name: None },
         ],
         name: Some("ImpBody".into()),
         layer: None,
@@ -7247,15 +7247,15 @@ fn painted_with_faces_matches_per_body_appearance_resolution() {
         for (orig, got) in state.bodies.iter().zip(&out.bodies) {
             let expected_color = doc.body_color(orig);
             let expected_face_colors = if authored { doc.face_colors(orig) } else { doc.imported_face_colors(orig) };
-            let expected_faces: Vec<solidcraft_kernel::FacePaint> = expected_face_colors
+            let expected_faces: Vec<mstudio_kernel::FacePaint> = expected_face_colors
                 .into_iter()
-                .map(|(face, l)| solidcraft_kernel::FacePaint { face, color: l.rgb(), opacity: l.opacity as f32, name: l.file_name() })
+                .map(|(face, l)| mstudio_kernel::FacePaint { face, color: l.rgb(), opacity: l.opacity as f32, name: l.file_name() })
                 .collect();
             let expected_opacity = doc.model_body_opacity(orig) as f32;
             let expected_name = expected_color.and_then(|_| doc.model_display_look(orig)).and_then(|l| l.file_name());
             let expected_layer = doc.model_body_folder(orig);
             let expected_paint =
-                solidcraft_kernel::Paint { opacity: expected_opacity, faces: expected_faces, name: expected_name, layer: expected_layer };
+                mstudio_kernel::Paint { opacity: expected_opacity, faces: expected_faces, name: expected_name, layer: expected_layer };
             assert_eq!(got.body.color(), expected_color, "body {} (authored={authored})", orig.name);
             assert_eq!(got.body.paint(), Some(&expected_paint), "body {} paint (authored={authored})", orig.name);
         }
@@ -7285,11 +7285,11 @@ fn driven_dimension_parameter_drives_downstream_feature_and_recomputes_on_geomet
     let cid = {
         let sk = doc.sketch_mut(s).unwrap();
         let p0 = match sk.curves[0].kind {
-            solidcraft_sketch::CurveKind::Line { a, .. } => a,
+            mstudio_sketch::CurveKind::Line { a, .. } => a,
             _ => panic!("expected first rectangle side to be a line"),
         };
         let p2 = match sk.curves[1].kind {
-            solidcraft_sketch::CurveKind::Line { b, .. } => b,
+            mstudio_sketch::CurveKind::Line { b, .. } => b,
             _ => panic!("expected second rectangle side to be a line"),
         };
         let cid = sk.add_constraint(ConstraintKind::Distance { p: p0, q: p2, value: 50.0 }, None).unwrap();
@@ -7368,11 +7368,11 @@ fn driven_dimension_parameter_rejects_self_and_forward_references_and_edits() {
     let cid = {
         let sk = doc.sketch_mut(s1).unwrap();
         let p0 = match sk.curves[0].kind {
-            solidcraft_sketch::CurveKind::Line { a, .. } => a,
+            mstudio_sketch::CurveKind::Line { a, .. } => a,
             _ => panic!("expected line"),
         };
         let p2 = match sk.curves[1].kind {
-            solidcraft_sketch::CurveKind::Line { b, .. } => b,
+            mstudio_sketch::CurveKind::Line { b, .. } => b,
             _ => panic!("expected line"),
         };
         let cid = sk.add_constraint(ConstraintKind::Distance { p: p0, q: p2, value: 50.0 }, None).unwrap();
@@ -7478,7 +7478,7 @@ fn a_dimension_whose_expression_fails_as_its_sketch_settles_reports_it() {
     let (cid, slot) = {
         let sk = doc.sketch_mut(s).unwrap();
         let (p0, p2) = match (&sk.curves[0].kind, &sk.curves[1].kind) {
-            (solidcraft_sketch::CurveKind::Line { a, .. }, solidcraft_sketch::CurveKind::Line { b, .. }) => (*a, *b),
+            (mstudio_sketch::CurveKind::Line { a, .. }, mstudio_sketch::CurveKind::Line { b, .. }) => (*a, *b),
             _ => panic!("expected the rectangle's lines"),
         };
         let cid = sk.add_constraint(ConstraintKind::Distance { p: p0, q: p2, value: 50.0 }, None).unwrap();
@@ -7562,7 +7562,7 @@ fn driven_dimension_parameter_drives_another_dimension_of_its_own_sketch() {
     let (cid, slot) = {
         let sk = doc.sketch_mut(s).unwrap();
         let (p0, p2) = match (&sk.curves[0].kind, &sk.curves[1].kind) {
-            (solidcraft_sketch::CurveKind::Line { a, .. }, solidcraft_sketch::CurveKind::Line { b, .. }) => (*a, *b),
+            (mstudio_sketch::CurveKind::Line { a, .. }, mstudio_sketch::CurveKind::Line { b, .. }) => (*a, *b),
             _ => panic!("expected the rectangle's lines"),
         };
         let cid = sk.add_constraint(ConstraintKind::Distance { p: p0, q: p2, value: 50.0 }, None).unwrap();
@@ -7747,7 +7747,7 @@ fn box_vertices(doc: &Document) -> Vec<[f64; 3]> {
     assert!(model.results.iter().all(|r| r.error.is_none()), "{:?}", model.results);
     let state = model.state();
     let body = state.bodies.first().expect("a body");
-    let record = solidcraft_kernel::brep_record(&body.body).expect("a B-rep record");
+    let record = mstudio_kernel::brep_record(&body.body).expect("a B-rep record");
     let mut v: Vec<[f64; 3]> = record.vertices.iter().map(|v| v.point).collect();
     v.sort_by(|a, b| a.partial_cmp(b).unwrap());
     v
@@ -7951,7 +7951,7 @@ fn default_feature_kind_covers_unique_prefixes_and_message_ids() {
             assert!(fb.contains('.'), "fallback id for {prefix} must be a catalog message key, got {fb:?}");
         }
     }
-    let sketch = FeatureKind::Sketch { plane: PlaneRef::Origin { name: "XY".into() }, sketch: solidcraft_sketch::Sketch::new() };
+    let sketch = FeatureKind::Sketch { plane: PlaneRef::Origin { name: "XY".into() }, sketch: mstudio_sketch::Sketch::new() };
     assert_eq!(sketch.base_name(), "Sketch");
     assert_eq!(sketch.base_name_id(), "browser.sketch_name");
     let groove = FeatureKind::Lip {
@@ -7986,7 +7986,7 @@ fn pruning_model_params_keeps_those_the_words_of_a_sketch_text_use() {
         built: true,
     });
     let source = serde_json::json!({"type": "text", "text": "", "at": [0.0, 0.0], "height": 5.0, "exprs": {"text": "'Size ' + number(in_words)", "height": "in_height"}});
-    let link: solidcraft_sketch::Link = serde_json::from_value(serde_json::json!({"id": "j0", "kind": "text", "source": source})).unwrap();
+    let link: mstudio_sketch::Link = serde_json::from_value(serde_json::json!({"id": "j0", "kind": "text", "source": source})).unwrap();
     let mut sketch = Sketch::new();
     sketch.links.push(link);
     doc.add_feature(FeatureKind::Sketch { plane: PlaneRef::Origin { name: "XY".into() }, sketch }, None).unwrap();

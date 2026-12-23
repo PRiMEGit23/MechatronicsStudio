@@ -38,7 +38,7 @@ in the Workshop's `docs/link-scheme.md`; the app's parser is `crates/ui-egui/src
      and scripts is refused whole.
 
 If SolidCraft is already running, a link opened from the browser goes to that window
-(`apps/solidcraft/src/single_instance.rs`) instead of starting a second copy.
+(`apps/mstudio/src/single_instance.rs`) instead of starting a second copy.
 
 ## Where the scheme is registered
 

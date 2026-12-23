@@ -53,7 +53,7 @@ export MACOSX_DEPLOYMENT_TARGET=11.0
 build() {
   local args=()
   for t in "$@"; do args+=(--target "$t"); done
-  (cd "$ROOT" && cargo build --release --locked -p solidcraft -p solidcraft-cli -p solidcraft-quicklook --features solidcraft/mas "${args[@]}")
+  (cd "$ROOT" && cargo build --release --locked -p solidcraft -p mstudio-cli -p mstudio-quicklook --features solidcraft/mas "${args[@]}")
 }
 if [ -n "$BUILD_ONLY" ]; then
   if [ "$SKIP_BUILD" = 1 ] || [ "$ADHOC" = 1 ] || [ "$UPLOAD" = 1 ]; then
@@ -95,7 +95,7 @@ if [ "$SKIP_BUILD" = 0 ]; then build "${TARGETS[@]}"; fi
 rm -rf "$WORK"
 mkdir -p "$WORK/bin" "$DIST"
 EXTENSIONS=(thumbnail preview)
-for bin in solidcraft solidcraft-cli-bundle solidcraft-thumbnail-extension solidcraft-preview-extension; do
+for bin in solidcraft mstudio-cli-bundle mstudio-thumbnail-extension mstudio-preview-extension; do
   inputs=()
   for t in "${TARGETS[@]}"; do inputs+=("$CARGO_TARGET_DIR/$t/release/$bin"); done
   # lipo skips a missing input without an error, which would ship a one-architecture app.
@@ -108,7 +108,7 @@ strip "$WORK/bin/solidcraft"
 echo "==> assembling $APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/Licenses"
 cp "$WORK/bin/solidcraft" "$APP/Contents/MacOS/SolidCraft"
-cp "$WORK/bin/solidcraft-cli-bundle" "$APP/Contents/MacOS/solidcraft-cli"
+cp "$WORK/bin/mstudio-cli-bundle" "$APP/Contents/MacOS/mstudio-cli"
 cp "$ROOT/assets/icons/app/macos/exports/Assets.car" "$APP/Contents/Resources/Assets.car"
 cp "$ROOT/assets/icons/app/macos/exports/icon.icns" "$APP/Contents/Resources/SolidCraft.icns"
 # The file types' document icons (CFBundleTypeIconFile and UTTypeIconFile in Info.plist).
@@ -165,7 +165,7 @@ embed_profile() {
 }
 
 # Nested code first: the bundle signature refuses an unsigned helper.
-sign "$APP/Contents/MacOS/solidcraft-cli" "$SCRIPT_DIR/mas-helper-entitlements.plist" "$MACOS_BUNDLE_ID.cli"
+sign "$APP/Contents/MacOS/mstudio-cli" "$SCRIPT_DIR/mas-helper-entitlements.plist" "$MACOS_BUNDLE_ID.cli"
 for ext in "${EXTENSIONS[@]}"; do
   name="$(tr '[:lower:]' '[:upper:]' <<<"${ext:0:1}")${ext:1}"
   appex="$APP/Contents/PlugIns/SolidCraft$name.appex"
@@ -178,7 +178,7 @@ entitlements_for "$MACOS_BUNDLE_ID" "$SCRIPT_DIR/mas-entitlements.plist" "$WORK/
 sign "$APP" "$WORK/app.entitlements"
 codesign --verify --strict --deep --verbose=2 "$APP"
 # Every executable must carry the sandbox, or App Store Connect refuses the build.
-for code in "$APP" "$APP/Contents/MacOS/solidcraft-cli" "$APP"/Contents/PlugIns/*.appex; do
+for code in "$APP" "$APP/Contents/MacOS/mstudio-cli" "$APP"/Contents/PlugIns/*.appex; do
   info="$(codesign --display --entitlements - --xml "$code" 2>/dev/null)"
   grep -q 'com.apple.security.app-sandbox' <<<"$info" || { echo "$code is not sandboxed" >&2; exit 1; }
 done

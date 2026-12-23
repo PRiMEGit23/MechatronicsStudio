@@ -20,12 +20,12 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use serde_json::Value;
-use solidcraft_doc::persistent_name::FaceName;
-use solidcraft_doc::{Document, FeatureKind, ModelBody};
-use solidcraft_feature_holes::hole_stacks_data::Options;
-use solidcraft_geom::prelude::*;
-use solidcraft_kernel::api::record::Vec3;
-use solidcraft_kernel::{Body, FaceSurface, Members, PointClass, affine};
+use mstudio_doc::persistent_name::FaceName;
+use mstudio_doc::{Document, FeatureKind, ModelBody};
+use mstudio_feature_holes::hole_stacks_data::Options;
+use mstudio_geom::prelude::*;
+use mstudio_kernel::api::record::Vec3;
+use mstudio_kernel::{Body, FaceSurface, Members, PointClass, affine};
 
 use super::CommandSpec;
 use crate::params::{bad, num, str_};
@@ -104,7 +104,7 @@ impl BodyFaces {
     fn of(body: &Body) -> Self {
         let mut out = BodyFaces { cones: Vec::new(), planes: Vec::new() };
         for face in 0..body.face_count() {
-            match solidcraft_kernel::face_surface(body, face) {
+            match mstudio_kernel::face_surface(body, face) {
                 Some(FaceSurface::Cone { apex, axis, half_angle }) => out.cones.push(ConeFace { face, apex, axis: axis.vec(), half: half_angle }),
                 Some(FaceSurface::Plane { normal, point }) => out.planes.push(PlaneFace { face, normal: normal.vec(), point }),
                 _ => {}
@@ -136,7 +136,7 @@ fn cosine(a: Vec3, b: Vec3) -> f64 {
 
 /// How far `p` lies from the line through `origin` along the unit `dir`.
 fn off_line(origin: Vec3, dir: Vec3, p: Vec3) -> f64 {
-    solidcraft_kernel::distance_to_line(arr(origin), arr(dir), arr(p))
+    mstudio_kernel::distance_to_line(arr(origin), arr(dir), arr(p))
 }
 
 /// Millimetres to a nanometre, with no negative zero: readable output, far finer than any fit.
@@ -226,7 +226,7 @@ fn holes(s: &mut Session, p: &Value) -> Result<Value> {
 /// The holes of one body, in coordinate order; the reason when the kernel can't read it.
 fn body_holes(doc: &Document, b: &ModelBody, tolerance: f64) -> std::result::Result<Vec<Found>, String> {
     let options = Options { touching: 0.05, axis_tolerance: 0.1, slots: false, diameters: Vec::new() };
-    let read = solidcraft_feature_holes::hole_stacks_route::hole_stacks(&[b.body.record()], &options).map_err(|e| e.to_string())?;
+    let read = mstudio_feature_holes::hole_stacks_route::hole_stacks(&[b.body.record()], &options).map_err(|e| e.to_string())?;
     // One body makes no stack: every bore is a lone one.
     let bores: Vec<Bore> = read.lone.iter().map(|l| Bore { at: l.at, axis: l.axis, d: l.d, depth: l.depth }).collect();
     if bores.is_empty() {
@@ -461,7 +461,7 @@ fn end_probes(faces: &BodyFaces, end: Vec3, out: Vec3, radius: f64) -> Option<[V
         cosine(c.axis, out).abs() >= PARALLEL
             && off_line(end, out, c.apex) <= COAXIAL_MM
             && apex_out > 0.0
-            && (solidcraft_kernel::cone_radius(apex_out, c.half) - radius).abs() <= 0.02 * radius + 1e-6
+            && (mstudio_kernel::cone_radius(apex_out, c.half) - radius).abs() <= 0.02 * radius + 1e-6
     });
     if drill_point {
         return None;
@@ -534,7 +534,7 @@ fn countersink_at(b: &ModelBody, faces: &BodyFaces, entry: Vec3, into: Vec3, rad
         if apex_in <= 0.0 || !(slope > 1e-6) {
             continue;
         }
-        let wide = solidcraft_kernel::cone_radius(apex_in, c.half);
+        let wide = mstudio_kernel::cone_radius(apex_in, c.half);
         if wide <= radius * (1.0 + WIDER) {
             continue;
         }
@@ -553,7 +553,7 @@ fn countersink_at(b: &ModelBody, faces: &BodyFaces, entry: Vec3, into: Vec3, rad
 fn host_deviation(b: &ModelBody, faces: &BodyFaces, entry: Vec3, into: Vec3, radius: f64) -> Option<f64> {
     let reach = radius * 1.001 + 1e-6;
     let exact = |p: &PlaneFace| {
-        solidcraft_kernel::point_closest(entry, &b.body, Members::Faces(&[p.face])).ok().flatten().map_or(f64::INFINITY, |d| d.distance)
+        mstudio_kernel::point_closest(entry, &b.body, Members::Faces(&[p.face])).ok().flatten().map_or(f64::INFINITY, |d| d.distance)
     };
     // The face must be the hole's own: its plane within the radius, and the face itself (trimmed)
     // not far from the entry, so a plane that merely passes by does not count.
@@ -565,7 +565,7 @@ fn host_deviation(b: &ModelBody, faces: &BodyFaces, entry: Vec3, into: Vec3, rad
         .filter(|(_, d)| *d <= reach * 2.0)
         .min_by(|(_, a), (_, c)| a.total_cmp(c))?;
     let inward = -face.normal;
-    Some(solidcraft_kernel::angle_between_deg(arr(into), arr(inward)))
+    Some(mstudio_kernel::angle_between_deg(arr(into), arr(inward)))
 }
 
 /// The feature the narrowest bore's wall traces to by its face name, and its thread when that is
@@ -573,7 +573,7 @@ fn host_deviation(b: &ModelBody, faces: &BodyFaces, entry: Vec3, into: Vec3, rad
 fn source_of(doc: &Document, b: &ModelBody, bore: &Bore, names: &mut Option<Arc<Vec<String>>>) -> Option<(SourceFeature, Option<HoleThread>)> {
     let probe = bore.at + bore.axis * (bore.depth * 0.5) + bore.axis.any_perp() * (bore.d * 0.5);
     let (_, face) = b.body.face_and_dist_at(probe, ON_FACE_MM)?;
-    let names = names.get_or_insert_with(|| solidcraft_doc::naming::face_names(b));
+    let names = names.get_or_insert_with(|| mstudio_doc::naming::face_names(b));
     let name = FaceName::parse(names.get(face)?).ok()?;
     let id = name.made_by().or_else(|| name.feature())?.0;
     let feature = doc.feature(id)?;
@@ -581,9 +581,9 @@ fn source_of(doc: &Document, b: &ModelBody, bore: &Bore, names: &mut Option<Arc<
         FeatureKind::Hole { thread: Some(designation), hand, thread_class, modeled, .. } => Some(HoleThread {
             designation: designation.clone(),
             hand: match hand {
-                solidcraft_doc::thread_forms::ThreadHand::Right => "right",
-                solidcraft_doc::thread_forms::ThreadHand::Left => "left",
-                solidcraft_doc::thread_forms::ThreadHand::Both => "both",
+                mstudio_doc::thread_forms::ThreadHand::Right => "right",
+                mstudio_doc::thread_forms::ThreadHand::Left => "left",
+                mstudio_doc::thread_forms::ThreadHand::Both => "both",
             }
             .into(),
             class: thread_class.clone(),

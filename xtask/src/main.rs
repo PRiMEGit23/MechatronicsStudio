@@ -83,13 +83,13 @@ commands:
   plugin-examples [--run]
                   check that the plugin guide's examples (docs/book/plugin-examples) match the guide
                   and build them for wasm32-unknown-unknown; --run also wraps each as a component
-                  and runs solidcraft-cli plugin test --require-cases on its package
+                  and runs mstudio-cli plugin test --require-cases on its package
   plugin-ui       write crates/ui-kit/plugin-ui/ (the plugin UI schema, author types, panel! macro
                   and reference page) from the UI kit's plugin controls
   features        list SolidCraft's commands by area in docs/features.md (from the registry)
   python          the Python client's generated bindings in python/src/solidcraft/_generated/ [--cli PATH] [--out DIR]
   typescript      the TypeScript client's generated bindings in typescript/src/generated/ [--cli PATH] [--out DIR]
-  i18n [--check | --add-missing] [--no-registry | --cli <solidcraft-cli>]
+  i18n [--check | --add-missing] [--no-registry | --cli <mstudio-cli>]
                   report how complete the message catalogs in assets/locales are:
                   which messages a locale has not translated and which command labels the English
                   catalog cannot translate (so they stay English everywhere). --check fails when
@@ -97,19 +97,19 @@ commands:
                   en.json under cmd.<command id> so only the translations are left to do
   oracle [--cli BIN]
                   replay the reference tests (tests/oracle/*/recipe.json), compare with each
-                  case's expected.json and write docs/oracle.md (--cli: a solidcraft-cli
+                  case's expected.json and write docs/oracle.md (--cli: a mstudio-cli
                   already built, instead of cargo run --release)
   kernel-cases [--area AREA] [--cli BIN] [--timeout S] [--jobs N] [--out DIR] [--known-failing FILE] [--validation MODE] [--coverage] [--export DIR] [--base-cli BIN [--accepted-base FILE]] [--base-results FILE [--versions-only]] [--kernel NAME [--strict]]
                   the kernel regression rig: run every case in tests/kernel-cases/<area>/<id>/ on
                   solidcore (one process each, killed after --timeout, default 180 s), grade it against
                   the case's own answer and write docs/kernel-cases.md; DIR (default
                   target/kernel-cases) gets results.json and dumps/<area>-<case>/, the inputs of
-                  each failing kernel call (--cli: a solidcraft-cli already built);
+                  each failing kernel call (--cli: a mstudio-cli already built);
                   --known-failing FILE: a regression gate instead of the report: fails on a case
                   that fails and FILE does not list, and on a listed case that passes
                   (tests/kernel-cases/<area>/KNOWN_FAILING, CI's Kernel rig workflow)
                   --validation MODE: when the kernel's full check runs on the cases' features:
-                  each_step, each_feature (the default) or off (solidcraft-cli kernel-cases
+                  each_step, each_feature (the default) or off (mstudio-cli kernel-cases
                   --validation=MODE); with --ladder too
                   --ladder [--record REASON | --gate]: the complexity ladder instead
                   (tests/kernel-cases/ladder/ladder.json, tiers in order), graded and compared
@@ -208,7 +208,7 @@ commands:
                   that exist, that the router table lists exactly the skills there are, and that
                   AGENTS.md and new skills stay short
   kernel-stub     the acceptance test of docs/design/kernel-layer.md §3: lists every edge from the
-                  app's composition roots (solidcraft, solidcraft-cli) into solidcore's side (a
+                  app's composition roots (solidcraft, mstudio-cli) into solidcore's side (a
                   solidcore crate but cad-values and, until its schema moves, solidcore-record;
                   solidcore's adapter crates), each with its chain; with none left, cargo check of
                   the roots' `--no-default-features --features kernel-stub` build. Fails until
@@ -239,7 +239,7 @@ commands:
                   (tr(id), app.tr(id) with a literal): fails on a file with more string-key calls than at
                   the base (as app-geometry picks it); a branch started before #20255 is warned.
                   --add-imports instead puts back, in the files changed since the base, the
-                  `use solidcraft_ui_text::tr` (and `format as trf`) lines #20255 removed
+                  `use mstudio_ui_text::tr` (and `format as trf`) lines #20255 removed
   test [CARGO ARGS] [-- TEST ARGS]
                   build the tests with the ci profile, then run every test binary at once
                   (and the doc tests alongside); SOLIDCRAFT_TEST_JOBS=N bounds concurrent test
@@ -249,7 +249,7 @@ commands:
   wasm            cargo check every library crate and the web app for wasm32-unknown-unknown
   web-offline [DIR]
                   write the web build's service worker (sw.js: offline use, updates); run by
-                  Trunk after release builds of apps/solidcraft-web, or on a built site in DIR
+                  Trunk after release builds of apps/mstudio-web, or on a built site in DIR
   web-size [--site DIR] [--budget FILE]
                   the web build's wasm files (default: dist/web): raw, gzip and code-section sizes,
                   code by crate when a name section is left, against xtask/web-size-budget.toml;
@@ -385,7 +385,7 @@ fn cmd_perf_big(rest: &[&str]) -> Result<(), String> {
             "--profile",
             "profiling",
             "-p",
-            "solidcraft-ui-egui",
+            "mstudio-ui-egui",
             "--lib",
             "perf_big_tests::perf_big",
             "--",
@@ -424,9 +424,9 @@ fn root_from(runtime: Option<OsString>, compiled: &Path) -> PathBuf {
 /// when `SOLIDCRAFT_WRITE_PLUGIN_UI` is set, so the generator and the check are one piece of code.
 fn cmd_plugin_ui() -> Result<(), String> {
     let mut c = cargo();
-    c.args(["test", "-p", "solidcraft-ui-kit", "--lib", "plugin_ui::tests::generated_plugin_ui_files_are_current", "--", "--exact"])
+    c.args(["test", "-p", "mstudio-ui-kit", "--lib", "plugin_ui::tests::generated_plugin_ui_files_are_current", "--", "--exact"])
         .env("SOLIDCRAFT_WRITE_PLUGIN_UI", "1");
-    run(c, "cargo test -p solidcraft-ui-kit (writes crates/ui-kit/plugin-ui)")
+    run(c, "cargo test -p mstudio-ui-kit (writes crates/ui-kit/plugin-ui)")
 }
 
 pub fn cargo() -> Command {
@@ -462,7 +462,7 @@ pub fn metadata() -> Result<serde_json::Value, String> {
     serde_json::from_slice(&out.stdout).map_err(|e| format!("cargo metadata: bad JSON: {e}"))
 }
 
-/// The full action matrix (apps/solidcraft-cli/tests/action_matrix.rs), with the ci profile.
+/// The full action matrix (apps/mstudio-cli/tests/action_matrix.rs), with the ci profile.
 fn cmd_action_matrix(bless: bool, results: Option<&str>, from: Option<&str>) -> Result<(), String> {
     let mut c = cargo();
     c.args([
@@ -470,7 +470,7 @@ fn cmd_action_matrix(bless: bool, results: Option<&str>, from: Option<&str>) -> 
         "--profile",
         "ci",
         "-p",
-        "solidcraft-cli",
+        "mstudio-cli",
         "--test",
         "action_matrix",
         "action_matrix_all",
@@ -490,7 +490,7 @@ fn cmd_action_matrix(bless: bool, results: Option<&str>, from: Option<&str>) -> 
         let p = std::path::absolute(d).map_err(|e| format!("{d}: {e}"))?;
         c.env("ACTION_MATRIX_MERGE", p);
     }
-    run(c, "cargo test --profile ci -p solidcraft-cli --test action_matrix action_matrix_all")
+    run(c, "cargo test --profile ci -p mstudio-cli --test action_matrix action_matrix_all")
 }
 
 /// `cargo xtask layers [--base REF]`; `base` is the ref the kernel-coupling ratchet judges against.
@@ -685,7 +685,7 @@ fn cmd_oracle(cli: Option<&str>) -> Result<(), String> {
         }
         None => {
             let mut c = cargo();
-            c.args(["run", "-q", "--release", "-p", "solidcraft-cli", "--"]);
+            c.args(["run", "-q", "--release", "-p", "mstudio-cli", "--"]);
             c
         }
     };
@@ -693,7 +693,7 @@ fn cmd_oracle(cli: Option<&str>) -> Result<(), String> {
     for c in &cases {
         cmd.arg(c.strip_prefix(root()).unwrap_or(c));
     }
-    let out = cmd.output().map_err(|e| format!("solidcraft-cli: {e}"))?;
+    let out = cmd.output().map_err(|e| format!("mstudio-cli: {e}"))?;
     let results: serde_json::Value =
         serde_json::from_slice(&out.stdout).map_err(|e| format!("oracle JSON: {e}\n{}", String::from_utf8_lossy(&out.stderr)))?;
     let list = results.as_array().cloned().unwrap_or_default();
@@ -798,7 +798,7 @@ fn wasm_check() -> Result<(Command, usize), String> {
         .filter(|c| matches!(layers::classify(&c.name), Some(layers::Class::Layer(_) | layers::Class::Shared)))
         .map(|c| c.name.clone())
         .collect();
-    set.push("solidcraft-web".into());
+    set.push("mstudio-web".into());
     set.push("ui-kit-gallery".into());
     let mut c = cargo();
     c.args(["check", "--target", "wasm32-unknown-unknown", "--profile", "ci"]);

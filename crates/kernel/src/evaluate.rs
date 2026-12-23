@@ -5,18 +5,18 @@
 // The stub build answers without reading the arguments.
 #![cfg_attr(not(feature = "solidcore"), allow(unused_variables))]
 
-use solidcraft_kernel_api::OpKind;
+use mstudio_kernel_api::OpKind;
 #[cfg(feature = "solidcore")]
-use solidcraft_kernel_api::Queries;
-pub use solidcraft_kernel_api::query::QueryRefused;
-use solidcraft_kernel_api::record::Vec3;
-use solidcraft_kernel_api::record::brep::Surface;
+use mstudio_kernel_api::Queries;
+pub use mstudio_kernel_api::query::QueryRefused;
+use mstudio_kernel_api::record::Vec3;
+use mstudio_kernel_api::record::brep::Surface;
 
 #[cfg(not(feature = "solidcore"))]
 use crate::stub::NO_KERNEL;
 use crate::{Which, which};
 #[cfg(feature = "solidcore")]
-use solidcraft_kernel_solidcore::backend::Solidcore;
+use mstudio_kernel_solidcore::backend::Solidcore;
 
 /// The point of `surface` at the parameters `uv`; `None` where it has none there (see
 /// [`solidcraft_kernel_api::Queries::surface_at`]).

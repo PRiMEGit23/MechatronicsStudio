@@ -9,7 +9,7 @@
 # and main's own drift never does. This file is only the baseline for a tree with no git history,
 # a snapshot of main that is not kept current: `--kernel-coupling-shrink` lowers its lines and
 # `--kernel-coupling-print` prints today's.
-dep apps/solidcraft-cli solidcore-record
+dep apps/mstudio-cli solidcore-record
 dep crates/doc solidcore-record
 dep crates/exchange solidcore-record
 dep crates/geom solidcore-record
@@ -21,7 +21,7 @@ dep crates/viewport solidcore-record
 dep crates/viewport solidcore-tess
 dep crates/viewport-gpu solidcore-record
 dep crates/viewport-gpu solidcore-tess
-refs apps/solidcraft-cli 20
+refs apps/mstudio-cli 20
 refs crates/doc 837
 refs crates/exchange 15
 refs crates/geom 223

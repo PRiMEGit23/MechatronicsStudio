@@ -12,7 +12,7 @@
 use solidcore::math::det;
 
 #[path = "support/solidcraft_fixes.rs"]
-mod solidcraft_fixes;
+mod mstudio_fixes;
 
 use solidcore::boolean::api_brep::boolean_intersection;
 use solidcore::curve::curve::Curve;
@@ -61,7 +61,7 @@ fn wedge(k: &mut Kernel) -> Brep {
 
 #[test]
 fn a_short_arc_extends_along_long_rulings_on_its_cylinder() {
-    let f = solidcraft_fixes::solidcraft_fixes();
+    let f = mstudio_fixes::mstudio_fixes();
     let mut k = Kernel {
         fixes: f,
         ..Kernel::default()

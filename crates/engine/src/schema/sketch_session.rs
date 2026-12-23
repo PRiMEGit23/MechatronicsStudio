@@ -1295,11 +1295,11 @@ pub enum SolveOutcome {
     Failed,
 }
 
-impl From<solidcraft_sketch::SolveStatus> for SolveOutcome {
-    fn from(status: solidcraft_sketch::SolveStatus) -> Self {
+impl From<mstudio_sketch::SolveStatus> for SolveOutcome {
+    fn from(status: mstudio_sketch::SolveStatus) -> Self {
         match status {
-            solidcraft_sketch::SolveStatus::Solved => SolveOutcome::Solved,
-            solidcraft_sketch::SolveStatus::Failed => SolveOutcome::Failed,
+            mstudio_sketch::SolveStatus::Solved => SolveOutcome::Solved,
+            mstudio_sketch::SolveStatus::Failed => SolveOutcome::Failed,
         }
     }
 }

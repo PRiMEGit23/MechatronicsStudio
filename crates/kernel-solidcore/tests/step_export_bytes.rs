@@ -18,10 +18,10 @@
 //! `STEP_EXPORT_BYTES_PRINT=1` prints the table instead of checking it.
 
 // The adapter's own tests and examples, written against the router's name for it.
-extern crate solidcraft_kernel_solidcore as solidcraft_kernel;
+extern crate mstudio_kernel_solidcore as mstudio_kernel;
 
 use solidcore_record::Vec3;
-use solidcraft_kernel::{ExportBody, ExportProduct, StepHeader, box_solid, cylinder, measure, step_export_bodies, step_export_products, step_import};
+use mstudio_kernel::{ExportBody, ExportProduct, StepHeader, box_solid, cylinder, measure, step_export_bodies, step_export_products, step_import};
 
 /// FNV-1a, 64 bits: a stable digest of the written text.
 fn digest(text: &str) -> String {
@@ -262,7 +262,7 @@ const DIGESTS: &[(&str, &str)] = &[
 ];
 
 /// Each body's (face count, volume) as read.
-fn measures(bodies: &[solidcraft_kernel::ImportedBody]) -> Vec<(usize, f64)> {
+fn measures(bodies: &[mstudio_kernel::ImportedBody]) -> Vec<(usize, f64)> {
     bodies
         .iter()
         .map(|b| {
@@ -291,8 +291,8 @@ fn round_trip(name: &str, first: &[(usize, f64)], text: &str) -> Result<(), Stri
 }
 
 #[cfg(all(target_os = "windows", target_env = "msvc", target_arch = "x86_64"))]
-fn fixed_input_digest(name: &str, live: &[solidcraft_kernel::ImportedBody], header: &StepHeader) -> Option<String> {
-    use solidcraft_kernel::{decode_native_body, encode_native_body};
+fn fixed_input_digest(name: &str, live: &[mstudio_kernel::ImportedBody], header: &StepHeader) -> Option<String> {
+    use mstudio_kernel::{decode_native_body, encode_native_body};
 
     // Inputs captured from the unchanged Linux test at 6ff467866. The existing
     // DIGESTS identify the writer's output for these exact records.

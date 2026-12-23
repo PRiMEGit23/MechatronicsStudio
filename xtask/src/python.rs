@@ -87,18 +87,18 @@ pub fn run(root: &Path, args: &[&str]) -> Result<(), String> {
 /// Builds `solidcraft-cli` with the `ci` profile, as the fast gate does, and returns its path.
 pub(crate) fn build_cli(root: &Path) -> Result<PathBuf, String> {
     let mut build = crate::cargo();
-    build.args(["build", "-q", "--profile", "ci", "-p", "solidcraft-cli"]);
-    crate::run(build, "cargo build --profile ci -p solidcraft-cli")?;
+    build.args(["build", "-q", "--profile", "ci", "-p", "mstudio-cli"]);
+    crate::run(build, "cargo build --profile ci -p mstudio-cli")?;
     let target = std::env::var_os("CARGO_TARGET_DIR").map(PathBuf::from).unwrap_or_else(|| root.join("target"));
-    Ok(target.join("ci").join(if cfg!(windows) { "solidcraft-cli.exe" } else { "solidcraft-cli" }))
+    Ok(target.join("ci").join(if cfg!(windows) { "mstudio-cli.exe" } else { "mstudio-cli" }))
 }
 
 pub(crate) fn cli_json(cli: &Path, args: &[&str]) -> Result<Value, String> {
     let out = Command::new(cli).args(args).output().map_err(|e| format!("python: {}: {e}", cli.display()))?;
     if !out.status.success() {
-        return Err(format!("python: solidcraft-cli {} failed:\n{}", args.join(" "), String::from_utf8_lossy(&out.stderr)));
+        return Err(format!("python: mstudio-cli {} failed:\n{}", args.join(" "), String::from_utf8_lossy(&out.stderr)));
     }
-    serde_json::from_slice(&out.stdout).map_err(|e| format!("python: solidcraft-cli {}: {e}", args.join(" ")))
+    serde_json::from_slice(&out.stdout).map_err(|e| format!("python: mstudio-cli {}: {e}", args.join(" ")))
 }
 
 /// The server's version and its `tools/list`, from a headless MCP server.
@@ -579,9 +579,9 @@ fn wheel(root: &Path, args: &[&str]) -> Result<(), String> {
     }
     let binary = match (&cli, platform.as_str()) {
         (Some(_), "any") => return Err("python wheel: a wheel for any platform carries no binary; leave out --cli".into()),
-        (None, p) if p != "any" => return Err(format!("python wheel: a {p} wheel needs --cli, the release's solidcraft-cli for it")),
+        (None, p) if p != "any" => return Err(format!("python wheel: a {p} wheel needs --cli, the release's mstudio-cli for it")),
         (Some(path), _) => {
-            let name = if platform.starts_with("win") { "solidcraft-cli.exe" } else { "solidcraft-cli" };
+            let name = if platform.starts_with("win") { "mstudio-cli.exe" } else { "mstudio-cli" };
             Some((name, std::fs::read(path).map_err(|e| format!("python wheel: {}: {e}", path.display()))?))
         }
         (None, _) => None,

@@ -5,8 +5,8 @@ use crate::services::brep::{eval, form};
 use solidcore_ops::{label, pcurve, record_check as check};
 use solidcore_record::Vec3;
 use solidcore_record::brep::*;
-use solidcraft_geom::prelude::*;
-use solidcraft_kernel_api::Projections as _;
+use mstudio_geom::prelude::*;
+use mstudio_kernel_api::Projections as _;
 use std::f64::consts::{FRAC_PI_2, TAU};
 
 fn segment(a: f64, b: f64) -> Curve2 {
@@ -1499,9 +1499,9 @@ fn many_whole_edges_of_a_big_net_pay_for_the_merge_from_one_budget() {
 mod segments {
     use solidcore_record::Vec3;
     use solidcore_record::brep::Curve;
-    use solidcraft_geom::bspline::{self, HPoint};
-    use solidcraft_geom::prelude::*;
-    use solidcraft_kernel_services::brep::eval::CurveEval;
+    use mstudio_geom::bspline::{self, HPoint};
+    use mstudio_geom::prelude::*;
+    use mstudio_kernel_services::brep::eval::CurveEval;
 
     /// A small deterministic generator for test data.
     struct Lcg(u64);
@@ -1591,9 +1591,9 @@ mod differential {
     use solidcore_ops::eval_surface::{self as ops, ExactSurface};
     use solidcore_record::Vec3;
     use solidcore_record::brep::{Curve, Frame, Surface};
-    use solidcraft_geom::prelude::*;
-    use solidcraft_kernel_services::brep::eval as svc;
-    use solidcraft_kernel_services::brep::normal_section as svc_section;
+    use mstudio_geom::prelude::*;
+    use mstudio_kernel_services::brep::eval as svc;
+    use mstudio_kernel_services::brep::normal_section as svc_section;
     use std::collections::BTreeMap;
 
     struct Rng(u64);

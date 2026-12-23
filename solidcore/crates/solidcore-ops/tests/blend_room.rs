@@ -11,7 +11,7 @@
 
 mod common;
 #[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
-mod solidcraft_fixes;
+mod mstudio_fixes;
 
 use solidcore::curve::curve::Curve;
 use solidcore::math::det;
@@ -294,7 +294,7 @@ fn a_round_whose_end_rail_stops_short_of_its_face_cuts_the_rising_round() {
     };
     for rig in [false, true] {
         if rig {
-            session::set_thread_fixes(solidcraft_fixes::solidcraft_fix_names()).unwrap();
+            session::set_thread_fixes(mstudio_fixes::mstudio_fix_names()).unwrap();
         } else {
             session::set_thread_fixes([]).unwrap();
         }

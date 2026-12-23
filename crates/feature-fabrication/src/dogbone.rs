@@ -27,9 +27,9 @@
 //! not finite or out of range; nothing here panics on input.
 
 use crate::{Refused, Result};
-use solidcraft_kernel::api::record::brep::Surface;
-use solidcraft_math::prelude::*;
-use solidcraft_math::{UNIT_ZERO_SQ, Vec3};
+use mstudio_kernel::api::record::brep::Surface;
+use mstudio_math::prelude::*;
+use mstudio_math::{UNIT_ZERO_SQ, Vec3};
 
 const OP: &str = "dogbone";
 

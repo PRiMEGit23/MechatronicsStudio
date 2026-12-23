@@ -8,10 +8,10 @@
 
 use cad_values::Vec3;
 use serde_json::Value;
-use solidcraft_doc::joints::AxisRef;
-use solidcraft_doc::{IDENTITY, Mat, mat_inverse, mat_mul};
-use solidcraft_feature_mesh_fit::ops::scan_align::{DEFAULT_TOL, DirectionInput, Frame3D, PlaneInput, compose_column_major, solve_alignment};
-use solidcraft_geom::PlaneGeom;
+use mstudio_doc::joints::AxisRef;
+use mstudio_doc::{IDENTITY, Mat, mat_inverse, mat_mul};
+use mstudio_feature_mesh_fit::ops::scan_align::{DEFAULT_TOL, DirectionInput, Frame3D, PlaneInput, compose_column_major, solve_alignment};
+use mstudio_geom::PlaneGeom;
 
 use super::CommandSpec;
 use crate::params::{bad, direction3, vec3};
@@ -96,7 +96,7 @@ fn resolve_plane(s: &Session, v: &Value, cmd: &str) -> Result<ResolvedPlane> {
                 .filter(|q| q.x.is_finite() && q.y.is_finite() && q.z.is_finite())
                 .ok_or_else(|| bad(cmd, "`plane.face` must be [x, y, z]"))?;
             let world = s.world_state()?;
-            let pl = solidcraft_doc::construct::planar_face_plane(&world, fp)
+            let pl = mstudio_doc::construct::planar_face_plane(&world, fp)
                 .map_err(|e| bad(cmd, format!("`plane.face` must lie on a planar face: {e}")))?;
             return Ok(ResolvedPlane::Explicit { origin: to_arr(pl.origin), normal: to_arr(pl.normal()) });
         }
@@ -139,10 +139,10 @@ fn resolve_direction(s: &Session, v: &Value, cmd: &str) -> Result<DirectionInput
         }
         // A construction axis as other commands find it: by its id (a dialog's pick, #28984) or its
         // name, kept by its own name.
-        let named = s.doc.find_feature(trimmed).filter(|f| matches!(f.kind, solidcraft_doc::FeatureKind::ConstructionAxis { .. }));
+        let named = s.doc.find_feature(trimmed).filter(|f| matches!(f.kind, mstudio_doc::FeatureKind::ConstructionAxis { .. }));
         let trimmed = named.map_or(trimmed, |f| f.name.as_str());
         let world = s.world_state()?;
-        let (_, dir) = solidcraft_doc::joints::resolve_axis_ref(&s.placed_document(), &world, 0, &AxisRef::construction(trimmed))
+        let (_, dir) = mstudio_doc::joints::resolve_axis_ref(&s.placed_document(), &world, 0, &AxisRef::construction(trimmed))
             .map_err(|e| bad(cmd, format!("unknown direction axis `{trimmed}`: {e}")))?;
         return Ok(DirectionInput::Vector(to_arr(dir)));
     }
@@ -164,11 +164,11 @@ fn resolve_direction(s: &Session, v: &Value, cmd: &str) -> Result<DirectionInput
                 .ok_or_else(|| bad(cmd, "`direction.edge` must be finite [x, y, z]"))?;
             let (vals, _) = s.doc.param_values();
             let world = s.world_state()?;
-            let d = solidcraft_doc::construct::straight_direction(
+            let d = mstudio_doc::construct::straight_direction(
                 &s.placed_document(),
                 &vals,
                 &world,
-                &solidcraft_doc::construct::GeoRef::Edge { at: ep, name: None },
+                &mstudio_doc::construct::GeoRef::Edge { at: ep, name: None },
             )
             .map_err(|e| bad(cmd, format!("`direction.edge` must lie on a straight edge: {e}")))?;
             return Ok(DirectionInput::Vector(to_arr(d)));
@@ -190,7 +190,7 @@ fn resolve_target_frame(s: &Session, v: Option<&Value>, tol: f64, cmd: &str) -> 
         let (vals, _) = s.doc.param_values();
         let world = s.world_state()?;
         let pl = s.placed_document().resolve_plane_in(&vals, &pl_ref, 0, 0, Some(&*world)).map_err(|e| bad(cmd, e.to_string()))?;
-        let (frame, _) = solidcraft_feature_mesh_fit::ops::scan_align::build_frame(
+        let (frame, _) = mstudio_feature_mesh_fit::ops::scan_align::build_frame(
             to_arr(pl.origin),
             to_arr(pl.normal()),
             to_arr(pl.x),
@@ -214,7 +214,7 @@ fn resolve_target_frame(s: &Session, v: Option<&Value>, tol: f64, cmd: &str) -> 
             .and_then(direction3)
             .filter(|q| q.x.is_finite() && q.y.is_finite() && q.z.is_finite())
             .ok_or_else(|| bad(cmd, "`target.z_axis` must be finite [x, y, z]"))?;
-        let (frame, _) = solidcraft_feature_mesh_fit::ops::scan_align::build_frame(origin, to_arr(z_axis), to_arr(x_axis), origin, false, false, tol)
+        let (frame, _) = mstudio_feature_mesh_fit::ops::scan_align::build_frame(origin, to_arr(z_axis), to_arr(x_axis), origin, false, false, tol)
             .map_err(|e| bad(cmd, format!("invalid target frame: {e}")))?;
         return Ok(frame);
     }
@@ -242,7 +242,7 @@ fn matrix_rows_4x4(m: &Mat) -> Vec<f64> {
 /// Reject selections where one target occurrence owns a component subtree containing the terminal
 /// occurrence id of another target path (for example `[A]` and `[B, c]` where `A` and `B` share a
 /// component defining child `c`). Updating both `A` and `c` would double-transform `A`'s copy of `c`.
-fn reject_shared_definition_overlap(doc: &solidcraft_doc::Document, paths: &[Vec<u64>], cmd: &str) -> Result<()> {
+fn reject_shared_definition_overlap(doc: &mstudio_doc::Document, paths: &[Vec<u64>], cmd: &str) -> Result<()> {
     use std::collections::{HashMap, HashSet};
     let terminals: Vec<u64> = paths.iter().filter_map(|p| p.last().copied()).collect();
     // An overlap needs two terminals; skip the index for a single target.
@@ -511,8 +511,8 @@ mod overlap_tests;
 mod tests {
     use cad_values::Vec3;
     use serde_json::{Value, json};
-    use solidcraft_doc::point_cloud::{ColorBy, Colors, Complex, PointCloud, Points};
-    use solidcraft_geom::prelude::*;
+    use mstudio_doc::point_cloud::{ColorBy, Colors, Complex, PointCloud, Points};
+    use mstudio_geom::prelude::*;
 
     use crate::Session;
 
@@ -550,7 +550,7 @@ mod tests {
             source_points: pts.len() as u64,
             units: "mm".into(),
             up: Default::default(),
-            transform: solidcraft_doc::IDENTITY,
+            transform: mstudio_doc::IDENTITY,
             point_size: 2.0,
             color_by: ColorBy::File,
             color: None,
@@ -780,13 +780,13 @@ mod tests {
 
         // Check world placement applied cleanly: (20,30,15) moved to (0,0,0).
         let world_t = s.occurrence_placement(&[occ]).unwrap().world;
-        let corner = solidcraft_doc::apply_point(&world_t, Vec3::new(0.0, 0.0, 10.0));
+        let corner = mstudio_doc::apply_point(&world_t, Vec3::new(0.0, 0.0, 10.0));
         assert!(corner.dist(Vec3::ZERO) < 1e-6, "aligned corner landed at {corner:?}");
 
         // Undo returns to translated position in one step.
         run(&mut s, "edit.undo", json!({}));
         let back_t = s.occurrence_placement(&[occ]).unwrap().world;
-        let back_corner = solidcraft_doc::apply_point(&back_t, Vec3::new(0.0, 0.0, 10.0));
+        let back_corner = mstudio_doc::apply_point(&back_t, Vec3::new(0.0, 0.0, 10.0));
         assert!(back_corner.dist(Vec3::new(20.0, 30.0, 15.0)) < 1e-6, "got {back_corner:?}");
 
         // Nested occurrence under a rotated+translated parent subassembly respects parent_world.
@@ -801,10 +801,10 @@ mod tests {
         run(&mut s, "occurrence.move", json!({"occurrence": sub_occ, "translate": [100, -40, 25], "axis": [0, 0, 1], "angle": "90 deg"}));
         let child_before = s.occurrence_placement(&[sub_occ, child_occ]).unwrap().world;
         // Verify the parent subassembly was actually rotated 90 deg about Z (local +X maps to world +Y).
-        let x_dir_world = solidcraft_doc::apply_vector(&child_before, Vec3::X);
+        let x_dir_world = mstudio_doc::apply_vector(&child_before, Vec3::X);
         assert!(x_dir_world.dist(Vec3::Y) < 1e-6, "parent should be rotated 90 deg about Z, got {x_dir_world:?}");
         let wp = |v: Vec3| {
-            let q = solidcraft_doc::apply_point(&child_before, v);
+            let q = mstudio_doc::apply_point(&child_before, v);
             json!([q.x, q.y, q.z])
         };
         run(
@@ -818,8 +818,8 @@ mod tests {
             }),
         );
         let child_after = s.occurrence_placement(&[sub_occ, child_occ]).unwrap().world;
-        let c0 = solidcraft_doc::apply_point(&child_after, Vec3::new(0.0, 0.0, 10.0));
-        let cx = solidcraft_doc::apply_point(&child_after, Vec3::new(10.0, 0.0, 10.0));
+        let c0 = mstudio_doc::apply_point(&child_after, Vec3::new(0.0, 0.0, 10.0));
+        let cx = mstudio_doc::apply_point(&child_after, Vec3::new(10.0, 0.0, 10.0));
         assert!(c0.dist(Vec3::ZERO) < 1e-5, "nested origin landed at {c0:?}");
         assert!(cx.dist(Vec3::new(10.0, 0.0, 0.0)) < 1e-5, "nested +X landed at {cx:?}");
 
@@ -929,8 +929,8 @@ mod tests {
         assert!(expected_p1.y.abs() < 1e-4 && expected_p1.z.abs() < 1e-4 && expected_p1.x > 30.0);
 
         // Save and reopen container design: aligned placement is preserved verbatim.
-        let container = solidcraft_io::write_design_container(&s.doc).unwrap();
-        let reopened = solidcraft_io::read_design(&container).unwrap();
+        let container = mstudio_io::write_design_container(&s.doc).unwrap();
+        let reopened = mstudio_io::read_design(&container).unwrap();
         assert_eq!(reopened.point_clouds[0].transform, expected_transform);
         assert!(reopened.point_clouds[0].world_point(0).unwrap().dist(expected_p0) < 1e-6);
 

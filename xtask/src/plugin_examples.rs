@@ -70,8 +70,8 @@ pub fn run(root: &Path, run_tests: bool) -> Result<(), String> {
             let installed = package.join(module_file(&package)?);
             with_component(&installed, &component, || {
                 let mut c = crate::cargo();
-                c.args(["run", "--profile", "ci", "-p", "solidcraft-cli", "--", "plugin", "test", "--require-cases"]).arg(&package);
-                crate::run(c, &format!("solidcraft-cli plugin test {}", package.display()))
+                c.args(["run", "--profile", "ci", "-p", "mstudio-cli", "--", "plugin", "test", "--require-cases"]).arg(&package);
+                crate::run(c, &format!("mstudio-cli plugin test {}", package.display()))
             })?;
         }
     }

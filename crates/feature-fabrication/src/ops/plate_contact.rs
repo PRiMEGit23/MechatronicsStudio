@@ -8,16 +8,16 @@ pub use crate::plate_contact::{Contact, PairSkip, Plane};
 use crate::tab_slot as ts;
 pub use crate::tab_slot::{Layout, SlotRelief, SlotSkip, StretchSkip, TabSkip, stretch_seed};
 use crate::{Refused, Result};
-use solidcraft_kernel::ops::{BoolOp, union_all};
-use solidcraft_kernel::{Body, boolean};
-pub use solidcraft_math::Vec3;
-use solidcraft_math::prelude::*;
-use solidcraft_math::{Loop2, Region2, Vec2};
+use mstudio_kernel::ops::{BoolOp, union_all};
+use mstudio_kernel::{Body, boolean};
+pub use mstudio_math::Vec3;
+use mstudio_math::prelude::*;
+use mstudio_math::{Loop2, Region2, Vec2};
 
 const OP: &str = "plate_contact";
 
 /// The router's error `e` as this module's.
-fn kernel(e: solidcraft_kernel::KernelError) -> Refused {
+fn kernel(e: mstudio_kernel::KernelError) -> Refused {
     Refused::from_kernel(OP, e)
 }
 
@@ -533,7 +533,7 @@ pub use crate::plate_contact::{slot_prism, tab_prism};
 /// (whose x is the same and whose y is turned).
 #[allow(clippy::float_arithmetic, reason = "a reflection: negation only, exact")]
 fn flip_y(r: &Region2) -> Region2 {
-    use solidcraft_math::Seg2;
+    use mstudio_math::Seg2;
     let pt = |q: Vec2| Vec2::new(q.x, -q.y);
     let flip = |l: &Loop2| {
         Loop2 {
@@ -804,11 +804,11 @@ pub fn check_tool_faces(per_plate: &[usize], max: usize, slow: usize) -> Option<
 mod tests {
     use super::*;
     use crate::tab_slot::{SlotSkip, check_slot, slot_outline};
-    use solidcraft_kernel::KernelError;
+    use mstudio_kernel::KernelError;
 
     /// The box of side lengths `size` from `origin`.
     fn make_box(origin: [f64; 3], size: [f64; 3]) -> std::result::Result<Body, KernelError> {
-        solidcraft_kernel::box_solid(Vec3::from(origin), Vec3::new(origin[0] + size[0], origin[1] + size[1], origin[2] + size[2]))
+        mstudio_kernel::box_solid(Vec3::from(origin), Vec3::new(origin[0] + size[0], origin[1] + size[1], origin[2] + size[2]))
     }
 
     /// A body's volume and centroid.
@@ -819,7 +819,7 @@ mod tests {
     }
 
     fn mass(b: &Body) -> Mass {
-        let m = solidcraft_kernel::measure_mass(b).unwrap();
+        let m = mstudio_kernel::measure_mass(b).unwrap();
         Mass { volume: m.volume, centroid: m.centroid.into() }
     }
 

@@ -69,8 +69,8 @@ macro_rules! sketch_preferences {
             manipulator_free_alt: bool = true, PAGE_SKETCH;
             /// The most points or curves one sketch holds (#10874): from the default (20000), which
             /// sketches have always had, up to 200000, so a dense SVG or DXF drawing fits in one sketch.
-            max_sketch_points: usize = solidcraft_engine::sketch::limits::DEFAULT_POINTS, PAGE_SKETCH,
-                accept(solidcraft_engine::sketch::limits::DEFAULT_POINTS..=solidcraft_engine::sketch::limits::CEILING_POINTS);
+            max_sketch_points: usize = mstudio_engine::sketch::limits::DEFAULT_POINTS, PAGE_SKETCH,
+                accept(mstudio_engine::sketch::limits::DEFAULT_POINTS..=mstudio_engine::sketch::limits::CEILING_POINTS);
             /// Prefer movable sketch points on exact selection ties; off keeps point insertion order.
             prefer_free_sketch_points: bool = true, PAGE_SKETCH;
             /// Open Project's options before picking; off restores its previous direct-pick workflow.

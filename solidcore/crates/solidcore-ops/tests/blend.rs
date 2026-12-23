@@ -11,7 +11,7 @@
 use solidcore::math::det;
 
 #[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
-mod solidcraft_fixes;
+mod mstudio_fixes;
 
 mod common;
 
@@ -6122,7 +6122,7 @@ fn collinear_edges_share_a_run_out_only_as_one_prism() {
 /// The kernel rig's fix set (SolidCraft's preset, `solidcraft_fixes.rs`), as the rig runs its
 /// entries.
 fn rig_fixes() {
-    solidcore_ops::session::set_thread_fixes(solidcraft_fixes::solidcraft_fix_names()).unwrap();
+    solidcore_ops::session::set_thread_fixes(mstudio_fixes::mstudio_fix_names()).unwrap();
 }
 
 /// The ledge of the kernel case `10876-fillet-ledge-convex-and-concave-edges-at-bore-r0-5`:
@@ -8937,7 +8937,7 @@ fn issue_13911_rails(
 #[test]
 fn the_inner_top_outline_of_13911_chamfers_and_rounds_at_every_size() {
     // SolidCraft's fix set: every flag on
-    solidcore_ops::session::set_thread_fixes(solidcraft_fixes::solidcraft_fix_names()).unwrap();
+    solidcore_ops::session::set_thread_fixes(mstudio_fixes::mstudio_fix_names()).unwrap();
     let (input, _) = issue_13911_body();
     let before = input.check(CheckLevel::All).unwrap();
     let known = before.to_string();
@@ -10786,7 +10786,7 @@ fn a_hex_rim_rounded_at_its_corner_rounds_radius_closes_on_six_spheres() {
 /// order of the edges.
 #[test]
 fn a_full_round_whose_rails_meet_along_part_of_one_of_them() {
-    solidcore_ops::session::set_thread_fixes(solidcraft_fixes::solidcraft_fix_names()).unwrap();
+    solidcore_ops::session::set_thread_fixes(mstudio_fixes::mstudio_fix_names()).unwrap();
     // (plates' corners in x, volume before rounding, top edge's length)
     let parts: [(&[f64], f64, f64); 2] = [(&[-1.0], 1200.0, 51.0), (&[-1.0, 50.0], 1400.0, 52.0)];
     for (plates, volume, top) in parts {
@@ -10843,7 +10843,7 @@ fn box_edges(b: &Body, size: [f64; 3]) -> Vec<usize> {
 /// axis and in any order of the edges. Just under the full round, r 2.99 builds as before.
 #[test]
 fn a_plate_s_twelve_edges_at_half_its_thickness_are_a_full_round() {
-    solidcore_ops::session::set_thread_fixes(solidcraft_fixes::solidcraft_fix_names()).unwrap();
+    solidcore_ops::session::set_thread_fixes(mstudio_fixes::mstudio_fix_names()).unwrap();
     // (size, radius, the thickness's axis)
     let plates: [([f64; 3], f64, usize); 4] = [
         ([40.0, 30.0, 6.0], 3.0, 2),
@@ -10903,7 +10903,7 @@ fn a_plate_s_twelve_edges_at_half_its_thickness_are_a_full_round() {
 #[test]
 fn a_plate_with_corners_that_are_not_square_at_half_its_thickness_is_a_full_round() {
     type Plate = (&'static str, Vec<(f64, f64)>, f64);
-    solidcore_ops::session::set_thread_fixes(solidcraft_fixes::solidcraft_fix_names()).unwrap();
+    solidcore_ops::session::set_thread_fixes(mstudio_fixes::mstudio_fix_names()).unwrap();
     let hexagon: Vec<(f64, f64)> = (0..6)
         .map(|i| {
             let a = f64::from(i) * PI / 3.0;
@@ -11014,7 +11014,7 @@ fn a_plate_with_corners_that_are_not_square_at_half_its_thickness_is_a_full_roun
 /// are not square to the top and bottom, swept turns).
 #[test]
 fn what_is_not_a_plate_s_full_round_stays_refused() {
-    solidcore_ops::session::set_thread_fixes(solidcraft_fixes::solidcraft_fix_names()).unwrap();
+    solidcore_ops::session::set_thread_fixes(mstudio_fixes::mstudio_fix_names()).unwrap();
     let plate = [40.0, 30.0, 6.0];
     let all = |size: [f64; 3]| {
         let b = make_box([0.0; 3], size).unwrap();
@@ -13558,7 +13558,7 @@ fn a_boss_round_touching_the_pocket_floor_round_builds_on_every_side() {
 #[test]
 fn a_full_rounds_rail_touched_at_a_point_by_a_third_round_builds() {
     use solidcore_ops::{boolean::boolean, BooleanOp};
-    solidcore_ops::session::set_thread_fixes(solidcraft_fixes::solidcraft_fix_names()).unwrap();
+    solidcore_ops::session::set_thread_fixes(mstudio_fixes::mstudio_fix_names()).unwrap();
     // a quarter turn about z, `q` times
     let turn = |q: usize, p: [f64; 3]| -> [f64; 3] {
         let (mut x, mut y) = (p[0], p[1]);
@@ -18961,7 +18961,7 @@ fn chamfer_at_pole_volume(r: f64, d: f64, end: f64) -> f64 {
 /// to 136.398 degrees, a lip out to radius 7 from there to the axis, turned 30 degrees.
 #[test]
 fn chamfer_ends_at_a_pole_of_a_narrow_sphere_slice() {
-    solidcore_ops::session::set_thread_fixes(solidcraft_fixes::solidcraft_fix_names()).unwrap();
+    solidcore_ops::session::set_thread_fixes(mstudio_fixes::mstudio_fix_names()).unwrap();
     let end = 136.398_f64.to_radians();
     let turn = 30_f64.to_radians();
     let (c, s) = (end.cos(), end.sin());

@@ -285,7 +285,7 @@ fn leave_unread(value: &mut Value) {
     let Some(path) = keys.get("path").and_then(Value::as_str).filter(|path| crate::cmd::usable_path(path)) else {
         return;
     };
-    if !solidcraft_io::is_step_path(path) {
+    if !mstudio_io::is_step_path(path) {
         // A file of another kind is refused before any other key is read.
         for key in [
             "name",

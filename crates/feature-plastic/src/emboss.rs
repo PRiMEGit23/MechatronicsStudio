@@ -26,14 +26,14 @@ mod wall;
 use cad_values::{Loop2, Plane, Region2, Seg2, Vec2, Vec3};
 use solidcore_record::brep::history::Change;
 use solidcore_record::brep::{Brep, Curve, Curve2, Frame, Surface};
-use solidcraft_kernel::Body;
-use solidcraft_kernel::api::forms as form;
-use solidcraft_kernel::api::topology::TopoLoop;
-use solidcraft_kernel::assemble::{AFace, AUse, Assembly, AssemblyError};
-use solidcraft_kernel::offset::Surf;
-use solidcraft_kernel::{KernelError, Result, guard};
-use solidcraft_math::numbered::{NumberedLoop, NumberedRegion};
-use solidcraft_math::prelude::*;
+use mstudio_kernel::Body;
+use mstudio_kernel::api::forms as form;
+use mstudio_kernel::api::topology::TopoLoop;
+use mstudio_kernel::assemble::{AFace, AUse, Assembly, AssemblyError};
+use mstudio_kernel::offset::Surf;
+use mstudio_kernel::{KernelError, Result, guard};
+use mstudio_math::numbered::{NumberedLoop, NumberedRegion};
+use mstudio_math::prelude::*;
 
 fn fail(s: &str) -> KernelError {
     KernelError::Invalid(format!("cylinder emboss: {s}"))
@@ -88,7 +88,7 @@ fn wall_angles(body: &Body, face: usize, o: Vec3, axis: Vec3, radial: Vec3, tang
         // turn, from the seam, for a wall in one piece). The ends are measured: `interval` is on
         // the circle's NURBS form where it has one, whose parameter is not the angle.
         let point = |t: f64| curve_point(&e.curve, t).ok().flatten();
-        let [t0, t1] = solidcraft_kernel::curves::curve_interval(&e.curve, e.form.as_ref(), e.interval)?;
+        let [t0, t1] = mstudio_kernel::curves::curve_interval(&e.curve, e.form.as_ref(), e.interval)?;
         let (p0, p1) = (point(t0)?, point(t1)?);
         let am = angle(point(0.5 * (t0 + t1))?, o, axis, radial, tangent);
         if p0.dist(p1) <= 1e-9 * (1.0 + p0.len()) {
@@ -107,12 +107,12 @@ fn wall_angles(body: &Body, face: usize, o: Vec3, axis: Vec3, radial: Vec3, tang
 /// The body's record, for the queries below (a mesh body has none).
 /// The point of `curve` at the parameter `t`, from the kernel ([`solidcraft_kernel::curves::curve_at`]):
 /// `None` where it has none there, refused where the kernel cannot evaluate the curve.
-fn curve_point(curve: &Curve, t: f64) -> std::result::Result<Option<Vec3>, solidcraft_kernel::curves::CurveRefused> {
-    Ok(solidcraft_kernel::curves::curve_at(curve, t, solidcraft_kernel::curves::CurveOrder::Point)?.map(|a| a.point()))
+fn curve_point(curve: &Curve, t: f64) -> std::result::Result<Option<Vec3>, mstudio_kernel::curves::CurveRefused> {
+    Ok(mstudio_kernel::curves::curve_at(curve, t, mstudio_kernel::curves::CurveOrder::Point)?.map(|a| a.point()))
 }
 
 fn record(body: &Body) -> Result<Brep> {
-    solidcraft_kernel::brep_record(body)
+    mstudio_kernel::brep_record(body)
 }
 
 /// How many faces `body` has, read from its kernel rather than its record. A mesh body is
@@ -128,7 +128,7 @@ fn brep_face_count(body: &Body) -> Result<usize> {
 /// exact surface and side ([`Body::face_exact`], [`Body::face_sense`]): what [`solidcraft_kernel::offset::surf_of`] reads
 /// from the record, without the record.
 pub(crate) fn face_surf(body: &Body, face: usize) -> Option<Surf> {
-    solidcraft_kernel::api::brep_values::surf_from(&body.face_exact(face)?.surface, body.face_sense(face)?)
+    mstudio_kernel::api::brep_values::surf_from(&body.face_exact(face)?.surface, body.face_sense(face)?)
 }
 
 /// Certify a tessellated pick and project it onto the cylinder used by emboss.
@@ -205,7 +205,7 @@ pub fn emboss_project_pieces(body: &Body, face: usize, at: Vec3, plane: &Plane, 
         // Profiles that share an edge are one profile (a cut or a join of touching prisms would
         // meet along coincident faces).
         let tol = (body.size() * 1e-7).max(1e-7);
-        let numbered: Vec<NumberedRegion> = solidcraft_math::numbered::number_regions(regions).iter().map(NumberedRegion::oriented).collect();
+        let numbered: Vec<NumberedRegion> = mstudio_math::numbered::number_regions(regions).iter().map(NumberedRegion::oriented).collect();
         let (joined, touched) = join_touching(numbered, tol)?;
         let merged: Vec<Region2>;
         let regions = if touched {
@@ -246,9 +246,9 @@ pub fn emboss_project_pieces(body: &Body, face: usize, at: Vec3, plane: &Plane, 
             };
             let base = o + a * z_lo;
             let length = z_hi - z_lo;
-            let outer = solidcraft_kernel::cylinder(base, a, r_out, length)?;
+            let outer = mstudio_kernel::cylinder(base, a, r_out, length)?;
             let slab = if r_in > 1e-6 {
-                solidcraft_kernel::boolean(&outer, &solidcraft_kernel::cylinder(base, a, r_in, length)?, solidcraft_kernel::BoolOp::Cut)?
+                mstudio_kernel::boolean(&outer, &mstudio_kernel::cylinder(base, a, r_in, length)?, mstudio_kernel::BoolOp::Cut)?
                     .ok_or_else(|| refuse("slab"))?
             } else {
                 outer
@@ -300,15 +300,15 @@ pub fn emboss_project_pieces(body: &Body, face: usize, at: Vec3, plane: &Plane, 
                 let (x, y) = if along_axis { (a * kx.signum(), tangent) } else { (tangent, a * ky.signum()) };
                 // The region keeps its sketch coordinates: the frame's origin sits so its centroid lands on the wall.
                 let Some(local) = Plane::new(at_c - x * c.x - y * c.y, x, y) else { continue };
-                prisms.extend(solidcraft_kernel::extrude(&local, std::slice::from_ref(reg), -pad, pad)?);
+                prisms.extend(mstudio_kernel::extrude(&local, std::slice::from_ref(reg), -pad, pad)?);
             }
             slab
         } else {
-            let sheet = solidcraft_kernel::surfaces::offset_faces(body, &[face], lo, (body.size() * 1e-7).max(1e-7))?;
-            let slab = solidcraft_kernel::thicken(&sheet, hi - lo, false)?;
+            let sheet = mstudio_kernel::surfaces::offset_faces(body, &[face], lo, (body.size() * 1e-7).max(1e-7))?;
+            let slab = mstudio_kernel::thicken(&sheet, hi - lo, false)?;
             let (h0, h1) = span(slab.exact_bounds()?, plane.origin, plane.normal());
             let (start, end) = (h0 - d - 1.0, h1 + d + 1.0);
-            prisms = solidcraft_kernel::extrude(plane, regions, start, end)?;
+            prisms = mstudio_kernel::extrude(plane, regions, start, end)?;
             prism_heights = Some((start, end));
             slab
         };
@@ -316,14 +316,14 @@ pub fn emboss_project_pieces(body: &Body, face: usize, at: Vec3, plane: &Plane, 
         let mut pieces = Vec::new();
         let mut missed = Vec::new();
         for (i, prism) in prisms.iter().enumerate() {
-            let Some(mut piece) = solidcraft_kernel::boolean(prism, &slab, solidcraft_kernel::BoolOp::Intersect)? else {
+            let Some(mut piece) = mstudio_kernel::boolean(prism, &slab, mstudio_kernel::BoolOp::Intersect)? else {
                 missed.push((i + 1).to_string());
                 continue;
             };
             if let Some((start, end)) = prism_heights {
                 // Keep the original intersection whenever cutting the whole slab leaves
                 // exactly two parts, including when the intersection has several patches.
-                let whole_slab_fits = solidcraft_kernel::boolean(prism, &slab, solidcraft_kernel::BoolOp::Cut)
+                let whole_slab_fits = mstudio_kernel::boolean(prism, &slab, mstudio_kernel::BoolOp::Cut)
                     .map(|rest| rest.is_some_and(|rest| rest.lumps().is_ok_and(|parts| parts.len() == 2)));
                 if !matches!(whole_slab_fits, Ok(true)) {
                     // A face can cross the prism on both sides of a closed body. When the
@@ -370,11 +370,11 @@ fn nearest_projected_patch(body: &Body, face: usize, at: Vec3, patches: Vec<Body
     if patches.len() < 2 {
         return Ok(None);
     }
-    let Some(pick) = solidcraft_kernel::point_closest(at, body, solidcraft_kernel::Members::Faces(&[face]))? else { return Ok(None) };
+    let Some(pick) = mstudio_kernel::point_closest(at, body, mstudio_kernel::Members::Faces(&[face]))? else { return Ok(None) };
     let mut ranked = Vec::with_capacity(patches.len());
     for patch in patches {
         let faces: Vec<_> = (0..patch.face_count()).collect();
-        let Some(hit) = solidcraft_kernel::point_closest(pick.to, &patch, solidcraft_kernel::Members::Faces(&faces))? else { return Ok(None) };
+        let Some(hit) = mstudio_kernel::point_closest(pick.to, &patch, mstudio_kernel::Members::Faces(&faces))? else { return Ok(None) };
         ranked.push((hit.distance, patch));
     }
     ranked.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -385,14 +385,14 @@ fn nearest_projected_patch(body: &Body, face: usize, at: Vec3, patches: Vec<Body
 
 /// Does cutting the prism with just this patch leave one part against each original cap?
 fn patch_separates_ends(prism: &Body, patch: &Body, plane: &Plane, start: f64, end: f64) -> Result<bool> {
-    let Some(rest) = solidcraft_kernel::boolean(prism, patch, solidcraft_kernel::BoolOp::Cut)? else { return Ok(false) };
+    let Some(rest) = mstudio_kernel::boolean(prism, patch, mstudio_kernel::BoolOp::Cut)? else { return Ok(false) };
     let parts = rest.lumps()?;
-    let has_cap = |part, h| solidcraft_kernel::splitface::has_cap_at(part, plane, h, end - start);
+    let has_cap = |part, h| mstudio_kernel::splitface::has_cap_at(part, plane, h, end - start);
     Ok(matches!(parts.as_slice(), [a, b] if (has_cap(a, start) && has_cap(b, end)) || (has_cap(b, start) && has_cap(a, end))))
 }
 
 /// The heights of a box's corners above `o` along `dir`: lowest and highest.
-fn span(b: solidcraft_geom::Aabb3, o: Vec3, dir: Vec3) -> (f64, f64) {
+fn span(b: mstudio_geom::Aabb3, o: Vec3, dir: Vec3) -> (f64, f64) {
     let corners =
         [b.min.x, b.max.x].into_iter().flat_map(|x| [b.min.y, b.max.y].into_iter().flat_map(move |y| [b.min.z, b.max.z].map(|z| Vec3::new(x, y, z))));
     corners.map(|p| (p - o).dot(dir)).fold((f64::INFINITY, f64::NEG_INFINITY), |(l, h), x| (l.min(x), h.max(x)))
@@ -404,15 +404,15 @@ fn apply_pieces(body: &Body, pieces: Vec<Body>, depth: f64) -> Result<Body> {
     if pieces.is_empty() {
         return Err(refuse("the profile does not meet the selected face"));
     }
-    let op = if depth > 0.0 { solidcraft_kernel::BoolOp::Union } else { solidcraft_kernel::BoolOp::Cut };
-    if let Ok(Some(tool)) = solidcraft_kernel::ops::join_pieces(pieces.clone())
-        && let Ok(Some(result)) = solidcraft_kernel::boolean(body, &tool, op)
+    let op = if depth > 0.0 { mstudio_kernel::BoolOp::Union } else { mstudio_kernel::BoolOp::Cut };
+    if let Ok(Some(tool)) = mstudio_kernel::ops::join_pieces(pieces.clone())
+        && let Ok(Some(result)) = mstudio_kernel::boolean(body, &tool, op)
     {
         return Ok(result);
     }
     let mut current = body.clone();
     for piece in &pieces {
-        current = solidcraft_kernel::boolean(&current, piece, op)
+        current = mstudio_kernel::boolean(&current, piece, op)
             .map_err(|e| KernelError::Failed(format!("emboss: a profile could not be applied to the face: {e}")))?
             .ok_or_else(|| refuse("a profile would leave nothing of the body"))?;
     }
@@ -763,7 +763,7 @@ fn emboss_impl(body: &Body, anchor: Option<Vec3>, plane: &Plane, regions: &[Regi
             unoriented.push(region);
         }
         // A loop of one closed curve (a circle) is split in two, so each wall has two corners.
-        let oriented: Vec<NumberedRegion> = solidcraft_math::numbered::number_regions(&unoriented).iter().map(NumberedRegion::oriented).collect();
+        let oriented: Vec<NumberedRegion> = mstudio_math::numbered::number_regions(&unoriented).iter().map(NumberedRegion::oriented).collect();
         // Profiles that share an edge are one profile.
         let numbered: Vec<NumberedRegion> = join_touching(oriented, tol)?.0.iter().map(|r| r.map_loops(split_single)).collect();
         let mapped: Vec<Region2> = numbered.iter().map(NumberedRegion::region).collect();
@@ -846,13 +846,13 @@ fn emboss_impl(body: &Body, anchor: Option<Vec3>, plane: &Plane, regions: &[Regi
             let rebuilt = chain::Chain::new(&wall, reached, rr, depth).build(&mut asm, &selected, fi, &numbered, body, touch)?;
             let mut history: Vec<_> = (0..rec.faces.len())
                 .filter(|i| !rebuilt.removed.contains(i))
-                .map(|i| solidcraft_kernel::api::history::from_face(0, i, Change::Kept))
+                .map(|i| mstudio_kernel::api::history::from_face(0, i, Change::Kept))
                 .collect();
             for (f, h) in rebuilt.faces {
                 asm.face(f);
                 history.push(h);
             }
-            let result = solidcraft_kernel::assemble::body_with_history(&asm, body, history)?;
+            let result = mstudio_kernel::assemble::body_with_history(&asm, body, history)?;
             if !result.validity().is_empty() {
                 return Err(fail("rebuilt cylinder is not a closed manifold"));
             }
@@ -884,7 +884,7 @@ fn emboss_impl(body: &Body, anchor: Option<Vec3>, plane: &Plane, regions: &[Regi
                 let lp = &numbered_loop.lp;
                 let (base, top, walls) = wall.wrapped_loop(&mut asm, lp, rr, selected.shell)?;
                 // One wall per segment, in order.
-                added_history.extend((0..walls.len()).map(|j| solidcraft_kernel::api::history::profile(numbered_loop.numbers(j))));
+                added_history.extend((0..walls.len()).map(|j| mstudio_kernel::api::history::profile(numbered_loop.numbers(j))));
                 let hole = reversed(&base);
                 footprint.push(hole.clone());
                 if li == 0 {
@@ -906,7 +906,7 @@ fn emboss_impl(body: &Body, anchor: Option<Vec3>, plane: &Plane, regions: &[Regi
                 (None, None)
             };
             added.push(AFace { surface: wall.cylinder(rr), nurbs, natural_out: cap_out, loops: cap, shell: selected.shell, domain });
-            added_history.push(solidcraft_kernel::api::history::cap(true));
+            added_history.push(mstudio_kernel::api::history::cap(true));
             swept_pieces.push((footprint, start..added.len()));
         }
         // The sector over every profile met the body: each profile's own solid, exactly as raised
@@ -936,8 +936,8 @@ fn emboss_impl(body: &Body, anchor: Option<Vec3>, plane: &Plane, regions: &[Regi
         // gathered: the other faces kept, the wall's pieces left around the footprints (split
         // when the profile's holes leave more than one), then the faces added.
         let pieces = if base_patches.len() > 1 { Change::Split } else { Change::Modified };
-        let mut history: Vec<_> = solidcraft_kernel::api::history::kept_except(rec.faces.len(), fi).collect();
-        history.extend(std::iter::repeat_n(solidcraft_kernel::api::history::from_face(0, fi, pieces), base_patches.len()));
+        let mut history: Vec<_> = mstudio_kernel::api::history::kept_except(rec.faces.len(), fi).collect();
+        history.extend(std::iter::repeat_n(mstudio_kernel::api::history::from_face(0, fi, pieces), base_patches.len()));
         history.extend(added_history);
         for (k, loops) in base_patches.into_iter().enumerate() {
             // The face's own parameter box only where it keeps its outer loop.
@@ -954,7 +954,7 @@ fn emboss_impl(body: &Body, anchor: Option<Vec3>, plane: &Plane, regions: &[Regi
         for f in added {
             asm.face(f);
         }
-        let result = solidcraft_kernel::assemble::body_with_history(&asm, body, history)?;
+        let result = mstudio_kernel::assemble::body_with_history(&asm, body, history)?;
         if !result.validity().is_empty() {
             return Err(fail("rebuilt cylinder is not a closed manifold"));
         }
@@ -1066,7 +1066,7 @@ fn turned_clear(
     }
     let centre = 0.5 * (xlo + xhi) / r;
     // A turn about `radial × tangent` carries angles from `radial` towards `tangent`.
-    let turned = solidcraft_kernel::transform(body, Vec3::ZERO, o, radial.cross(tangent), centre - 0.5 * (alo + ahi))?;
+    let turned = mstudio_kernel::transform(body, Vec3::ZERO, o, radial.cross(tangent), centre - 0.5 * (alo + ahi))?;
     let size = body.size();
     let same = |f: usize| match (surfaces.get(f).copied().flatten(), face_surf(&turned, f)) {
         (Some(Surf::Plane { n, d }), Some(Surf::Plane { n: m, d: e })) => (n - m).len() * size + (d - e).abs() <= tol,
@@ -1266,7 +1266,7 @@ fn wall_outline(
                     }
                     curve_point(&e.curve, 0.0).map_err(|_| "edge curve".to_string())?;
                     let ev = |t: f64| curve_point(&e.curve, t).ok().flatten();
-                    let [t0, t1] = solidcraft_kernel::curves::curve_interval(&e.curve, e.form.as_ref(), e.interval).ok_or("edge interval")?;
+                    let [t0, t1] = mstudio_kernel::curves::curve_interval(&e.curve, e.form.as_ref(), e.interval).ok_or("edge interval")?;
                     let n = 16;
                     let mut sum = 0.0;
                     let mut prev = angle(ev(t0).ok_or("edge point")?, o, axis, radial, tangent);
@@ -1398,7 +1398,7 @@ fn wall_sector(o: Vec3, axis: Vec3, radial: Vec3, tangent: Vec3, r: f64, rr: f64
     let plane = Plane::new(o + axis * lo.y, radial, tangent).ok_or_else(|| fail("sector frame"))?;
     let h = hi.y - lo.y;
     let (a, b) = if plane.normal().dot(axis) > 0.0 { (0.0, h) } else { (-h, 0.0) };
-    solidcraft_kernel::extrude(&plane, &[Region2 { outer: ring, holes: vec![] }], a, b)?.into_iter().next().ok_or_else(|| fail("sector"))
+    mstudio_kernel::extrude(&plane, &[Region2 { outer: ring, holes: vec![] }], a, b)?.into_iter().next().ok_or_else(|| fail("sector"))
 }
 
 /// On a partial wall the rest of the body is anything: raised material must not run into it and
@@ -1407,9 +1407,9 @@ fn wall_sector(o: Vec3, axis: Vec3, radial: Vec3, tangent: Vec3, r: f64, rr: f64
 /// booleans; touching along the wall is neither.
 fn meets(body: &Body, solid: &Body, raised: bool) -> Result<bool> {
     Ok(if raised {
-        solidcraft_kernel::boolean(body, solid, solidcraft_kernel::BoolOp::Intersect)?.is_some()
+        mstudio_kernel::boolean(body, solid, mstudio_kernel::BoolOp::Intersect)?.is_some()
     } else {
-        solidcraft_kernel::boolean(solid, body, solidcraft_kernel::BoolOp::Cut)?.is_some()
+        mstudio_kernel::boolean(solid, body, mstudio_kernel::BoolOp::Cut)?.is_some()
     })
 }
 
@@ -1448,7 +1448,7 @@ fn swept(asm: &Assembly, selected: &AFace, footprint: Vec<Vec<AUse>>, faces: &[A
             f.loops = f.loops.iter().map(|l| reversed(l)).collect();
         }
     }
-    let solid = solidcraft_kernel::assemble::body(&a)?;
+    let solid = mstudio_kernel::assemble::body(&a)?;
     if !solid.validity().is_empty() {
         return Err(fail("a profile's solid is not closed"));
     }
@@ -1539,7 +1539,7 @@ impl OnForm {
         if breaks.windows(2).any(|w| ((w[1] - w[0]) - k).abs() > 1e-9 * k.abs().max(1.0)) {
             return None;
         }
-        let point = |uv: [f64; 2]| solidcraft_kernel::evaluate::surface_at(nurbs, uv).ok().flatten();
+        let point = |uv: [f64; 2]| mstudio_kernel::evaluate::surface_at(nurbs, uv).ok().flatten();
         let mid = 0.5 * (v_lo + v_hi);
         let (fo, fx, fy) = (Vec3::from(frame.origin), Vec3::from(frame.x_axis), Vec3::from(frame.y_axis));
         let angle = |p: Vec3| (p - fo).dot(fy).atan2((p - fo).dot(fx));
@@ -1825,7 +1825,7 @@ impl Wrap {
         {
             u -= ((u - u0) / (4.0 * on.k)).floor() * 4.0 * on.k;
         }
-        let hit = solidcraft_kernel::evaluate::surface_at(nurbs, [u, v]).map_err(|_| refuse())?.ok_or_else(refuse)?;
+        let hit = mstudio_kernel::evaluate::surface_at(nurbs, [u, v]).map_err(|_| refuse())?.ok_or_else(refuse)?;
         if hit.dist(self.at(c, self.r)) > self.fit {
             return Err(refuse());
         }
@@ -2269,7 +2269,7 @@ fn face_axial_bounds(body: &Body, face: usize, o: Vec3, axis: Vec3) -> Result<Op
                 let (x, y) = (Vec3::from(frame.x_axis), Vec3::from(frame.y_axis));
                 let (a, b) = (radii[0] * x.dot(axis), radii[1] * y.dot(axis));
                 let z = height(Vec3::from(frame.origin));
-                let Some([u0, u1]) = solidcraft_kernel::curves::curve_interval(&edge.curve, edge.form.as_ref(), edge.interval) else {
+                let Some([u0, u1]) = mstudio_kernel::curves::curve_interval(&edge.curve, edge.form.as_ref(), edge.interval) else {
                     return Ok(None);
                 };
                 let [_, _, zl, zh] = wall::wave_bounds(u0, u1, 1.0, z, a, b);
@@ -2345,7 +2345,7 @@ fn profile_interval_overlaps(plane: &Plane, regions: &[Region2], o: Vec3, axis: 
 /// dropped and what is left chained into outlines and holes. Regions that share nothing are
 /// returned as they are. Every piece keeps the profile segments it ran over.
 fn join_touching(regions: Vec<NumberedRegion>, tol: f64) -> Result<(Vec<NumberedRegion>, bool)> {
-    use solidcraft_math::numbered::NumberedLoop as NL;
+    use mstudio_math::numbered::NumberedLoop as NL;
     let mut pieces: Vec<(Seg2, Vec<usize>)> = Vec::new();
     for lp in regions.iter().flat_map(NumberedRegion::loops) {
         pieces.extend(lp.lp.segs.iter().copied().zip(lp.from.iter().cloned()));
@@ -2413,7 +2413,7 @@ fn join_touching(regions: Vec<NumberedRegion>, tol: f64) -> Result<(Vec<Numbered
                 return Err(fail("touching profiles are too detailed"));
             }
         }
-        loops.push(lp.merged_lines(solidcraft_math::numbered::continues_straight));
+        loops.push(lp.merged_lines(mstudio_math::numbered::continues_straight));
     }
     let (outers, holes): (Vec<NL>, Vec<NL>) = loops.into_iter().partition(|l| l.lp.signed_area() > 0.0);
     let mut joined: Vec<NumberedRegion> = outers.into_iter().map(|outer| NumberedRegion { outer, holes: Vec::new() }).collect();
@@ -2534,8 +2534,8 @@ fn validate_profiles(regions: &[Region2], tol: f64) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use solidcraft_geom::prelude::*;
-    use solidcraft_kernel::offset::surf_of;
+    use mstudio_geom::prelude::*;
+    use mstudio_kernel::offset::surf_of;
     fn profile() -> Region2 {
         Region2 { outer: Loop2::polygon(&[Vec2::new(-2., 5.), Vec2::new(2., 5.), Vec2::new(2., 10.), Vec2::new(-2., 10.)]), holes: vec![] }
     }
@@ -2543,11 +2543,11 @@ mod tests {
         Plane::new(Vec3::Y * 10., -Vec3::X, Vec3::Z).unwrap()
     }
     fn volume(b: &Body) -> f64 {
-        solidcraft_kernel::measure(b).unwrap().volume
+        mstudio_kernel::measure(b).unwrap().volume
     }
     /// A slab with one end round: a half cylinder of radius 10 about z, from y = 10 round by
     /// x = -10 to y = -10, carried on by the planes y = ±10 out to x = `length`, 20 tall.
-    pub(super) fn round_ended(length: f64) -> solidcraft_kernel::Body {
+    pub(super) fn round_ended(length: f64) -> mstudio_kernel::Body {
         let half = std::f64::consts::FRAC_PI_2;
         let outline = Loop2 {
             segs: vec![
@@ -2557,7 +2557,7 @@ mod tests {
                 Seg2::Arc { center: Vec2::ZERO, radius: 10., start: half, sweep: std::f64::consts::PI },
             ],
         };
-        solidcraft_kernel::extrude(&Plane::XY, &[Region2 { outer: outline, holes: vec![] }], 0., 20.).unwrap().remove(0)
+        mstudio_kernel::extrude(&Plane::XY, &[Region2 { outer: outline, holes: vec![] }], 0., 20.).unwrap().remove(0)
     }
 
     /// A sketch tangent to [`round_ended`]'s wall at x = -10, its x running towards -y.
@@ -2590,7 +2590,7 @@ mod tests {
                 holes: vec![],
             };
             let numbered: Vec<NumberedRegion> =
-                solidcraft_math::numbered::number_regions(&[below, above]).iter().map(NumberedRegion::oriented).collect();
+                mstudio_math::numbered::number_regions(&[below, above]).iter().map(NumberedRegion::oriented).collect();
             let (joined, touched) = join_touching(numbered, 1e-7).unwrap();
             assert!(touched, "{curve:?}");
             assert_eq!(joined.len(), 1, "{curve:?}");
@@ -2701,7 +2701,7 @@ mod tests {
         // The bottom edges chamfered: the planes' lower edges are straight splines, and the wrap
         // still carries on across the seam.
         let body = round_ended(15.);
-        let chamfered = solidcraft_kernel::chamfer(&body, &[Vec3::new(-10., 0., 0.), Vec3::new(7.5, 10., 0.), Vec3::new(7.5, -10., 0.)], 1.).unwrap();
+        let chamfered = mstudio_kernel::chamfer(&body, &[Vec3::new(-10., 0., 0.), Vec3::new(7.5, 10., 0.), Vec3::new(7.5, -10., 0.)], 1.).unwrap();
         let before = volume(&chamfered);
         let result = emboss_cylinder(&chamfered, &on_round_end(), &[rect(12., 20.)], 0.5).unwrap();
         let rr: f64 = 10.5;
@@ -2724,7 +2724,7 @@ mod tests {
                 Seg2::Line { a: b0, b: a0 },
             ],
         };
-        let long = solidcraft_kernel::extrude(&Plane::XY, &[Region2 { outer: outline, holes: vec![] }], 0., 20.).unwrap().remove(0);
+        let long = mstudio_kernel::extrude(&Plane::XY, &[Region2 { outer: outline, holes: vec![] }], 0., 20.).unwrap().remove(0);
         let before = volume(&long);
         let seam = 10. * third;
         let slanted =
@@ -2738,18 +2738,18 @@ mod tests {
     }
     #[test]
     fn inference_uses_finite_wall_footprint_and_an_interior_profile_anchor() {
-        let near = solidcraft_kernel::cylinder(Vec3::ZERO, Vec3::Z, 10., 20.).unwrap();
-        let far = solidcraft_kernel::cylinder(Vec3::Z * 100., Vec3::Z, 10., 20.).unwrap();
-        let other = solidcraft_kernel::cylinder(Vec3::Z * 120., Vec3::Z, 8., 10.).unwrap();
-        let unsupported = solidcraft_kernel::ops::join_pieces(vec![far.clone(), other]).unwrap().unwrap();
+        let near = mstudio_kernel::cylinder(Vec3::ZERO, Vec3::Z, 10., 20.).unwrap();
+        let far = mstudio_kernel::cylinder(Vec3::Z * 100., Vec3::Z, 10., 20.).unwrap();
+        let other = mstudio_kernel::cylinder(Vec3::Z * 120., Vec3::Z, 8., 10.).unwrap();
+        let unsupported = mstudio_kernel::ops::join_pieces(vec![far.clone(), other]).unwrap().unwrap();
         let regions = [profile()];
         for body in [&far, &unsupported] {
             assert!(infer_cylinder_emboss(body, &plane(), &regions, 1.).unwrap().is_none());
         }
         for x in [20., 80.] {
-            let base = solidcraft_kernel::cylinder(Vec3::X * x, Vec3::Z, 10., 20.).unwrap();
-            let step = solidcraft_kernel::cylinder(Vec3::X * x + Vec3::Z * 20., Vec3::Z, 8., 10.).unwrap();
-            let remote = solidcraft_kernel::ops::join_pieces(vec![base, step]).unwrap().unwrap();
+            let base = mstudio_kernel::cylinder(Vec3::X * x, Vec3::Z, 10., 20.).unwrap();
+            let step = mstudio_kernel::cylinder(Vec3::X * x + Vec3::Z * 20., Vec3::Z, 8., 10.).unwrap();
+            let remote = mstudio_kernel::ops::join_pieces(vec![base, step]).unwrap().unwrap();
             let inferred = infer_cylinder_emboss(&remote, &plane(), &regions, 1.);
             if x == 20. {
                 // The offset puts this footprint about two radians round the base wall, which is
@@ -2768,30 +2768,30 @@ mod tests {
             Region2 { outer: Loop2::polygon(&[Vec2::new(-5., 5.), Vec2::new(-1., 5.), Vec2::new(-1., 10.), Vec2::new(-5., 10.)]), holes: vec![] };
         let (_, other_anchor) = infer_cylinder_emboss(&near, &shifted, std::slice::from_ref(&shifted_profile), 1.).unwrap().unwrap();
         assert!(other_anchor.dist(anchor) < 1e-10);
-        let before = near.mesh(&solidcraft_kernel::MeshTolerance::chord(1e-4)).unwrap().measure().volume;
+        let before = near.mesh(&mstudio_kernel::MeshTolerance::chord(1e-4)).unwrap().measure().volume;
         let result = emboss_cylinder_at(&near, other_anchor, &shifted, &[shifted_profile], 1.).unwrap();
-        assert!((result.mesh(&solidcraft_kernel::MeshTolerance::chord(1e-4)).unwrap().measure().volume - before - 21.).abs() < 0.02);
+        assert!((result.mesh(&mstudio_kernel::MeshTolerance::chord(1e-4)).unwrap().measure().volume - before - 21.).abs() < 0.02);
         assert!(infer_cylinder_emboss(&near, &plane(), &regions, -10.).is_err());
         let inward = Plane::new(Vec3::Y * 10., Vec3::X, Vec3::Z).unwrap();
         assert!(infer_cylinder_emboss(&near, &inward, &regions, 1.).unwrap_err().to_string().contains("outwards"));
     }
     #[test]
     fn wrapped_nested_island_uses_its_enclosing_hole_patch() {
-        let body = solidcraft_kernel::cylinder(Vec3::ZERO, Vec3::Z, 10., 20.).unwrap();
+        let body = mstudio_kernel::cylinder(Vec3::ZERO, Vec3::Z, 10., 20.).unwrap();
         let mut ring = profile();
         ring.holes.push(Loop2::polygon(&[Vec2::new(-1., 6.), Vec2::new(1., 6.), Vec2::new(1., 9.), Vec2::new(-1., 9.)]));
         let island =
             Region2 { outer: Loop2::polygon(&[Vec2::new(-0.5, 6.5), Vec2::new(0.5, 6.5), Vec2::new(0.5, 8.5), Vec2::new(-0.5, 8.5)]), holes: vec![] };
-        let before = body.mesh(&solidcraft_kernel::MeshTolerance::chord(1e-4)).unwrap().measure().volume;
+        let before = body.mesh(&mstudio_kernel::MeshTolerance::chord(1e-4)).unwrap().measure().volume;
         for depth in [1., -1.] {
             for regions in [vec![ring.clone(), island.clone()], vec![island.clone(), ring.clone()]] {
                 let result = emboss_cylinder(&body, &plane(), &regions, depth).unwrap();
                 assert_eq!(result.shell_count(), 1);
                 assert!(result.validity().is_empty());
-                let after = result.mesh(&solidcraft_kernel::MeshTolerance::chord(1e-4)).unwrap().measure().volume;
+                let after = result.mesh(&mstudio_kernel::MeshTolerance::chord(1e-4)).unwrap().measure().volume;
                 let expected = 16. * (depth + depth * depth / 20.);
                 assert!((after - before - expected).abs() < 0.02, "{} vs {expected}", after - before);
-                let mesh = result.mesh(&solidcraft_kernel::MeshTolerance::chord(0.001)).unwrap();
+                let mesh = result.mesh(&mstudio_kernel::MeshTolerance::chord(0.001)).unwrap();
                 for (s, raised) in [(0., true), (0.75, false), (1.5, true)] {
                     let radial = -Vec3::X * (s / 10.0_f64).sin() + Vec3::Y * (s / 10.0_f64).cos();
                     let radius = if depth > 0. { 10.5 } else { 9.5 };
@@ -2803,16 +2803,16 @@ mod tests {
 
     #[test]
     fn exact_wrapped_rectangle_is_connected_and_has_radial_depth() {
-        let body = solidcraft_kernel::cylinder(Vec3::ZERO, Vec3::Z, 10., 20.).unwrap();
+        let body = mstudio_kernel::cylinder(Vec3::ZERO, Vec3::Z, 10., 20.).unwrap();
         for depth in [1., -1.] {
             let result = emboss_cylinder(&body, &plane(), &[profile()], depth).unwrap();
             assert_eq!(result.shell_count(), 1);
             assert!(result.validity().is_empty());
-            let before = body.mesh(&solidcraft_kernel::MeshTolerance::chord(1e-4)).unwrap().measure().volume;
-            let after = result.mesh(&solidcraft_kernel::MeshTolerance::chord(1e-4)).unwrap().measure().volume;
+            let before = body.mesh(&mstudio_kernel::MeshTolerance::chord(1e-4)).unwrap().measure().volume;
+            let after = result.mesh(&mstudio_kernel::MeshTolerance::chord(1e-4)).unwrap().measure().volume;
             let expected = if depth > 0. { 21. } else { -19. };
             assert!((after - before - expected).abs() < 0.02, "{} vs {expected}", after - before);
-            let mesh = result.mesh(&solidcraft_kernel::MeshTolerance::chord(0.001)).unwrap();
+            let mesh = result.mesh(&mstudio_kernel::MeshTolerance::chord(0.001)).unwrap();
             for s in [-1.5, 0., 1.5] {
                 let radial = -Vec3::X * (s / 10.0_f64).sin() + Vec3::Y * (s / 10.0_f64).cos();
                 assert_eq!(mesh.contains(radial * (if depth > 0. { 10.5 } else { 9.5 }) + Vec3::Z * 7.5), depth > 0.);
@@ -2826,7 +2826,7 @@ mod tests {
         let axis = Vec3::X;
         let radial = Vec3::Y;
         let tangent = Vec3::Z;
-        let body = solidcraft_kernel::cylinder(origin, axis, 10.0, 20.0).unwrap();
+        let body = mstudio_kernel::cylinder(origin, axis, 10.0, 20.0).unwrap();
         let plane = Plane::new(origin + radial * 10.0, tangent, axis).unwrap();
         let mut holed = profile();
         holed.holes.push(Loop2::polygon(&[Vec2::new(-1., 6.), Vec2::new(1., 6.), Vec2::new(1., 9.), Vec2::new(-1., 9.)]));
@@ -2845,43 +2845,43 @@ mod tests {
             for depth in [1., -1.] {
                 let result = emboss_cylinder_at(&body, origin + radial * 10.0 + axis * 7.5, &plane, std::slice::from_ref(&profile), depth).unwrap();
                 assert_eq!(result.shell_count(), 1);
-                let before = body.mesh(&solidcraft_kernel::MeshTolerance::chord(1e-4)).unwrap().measure().volume;
-                let after = result.mesh(&solidcraft_kernel::MeshTolerance::chord(1e-4)).unwrap().measure().volume;
+                let before = body.mesh(&mstudio_kernel::MeshTolerance::chord(1e-4)).unwrap().measure().volume;
+                let after = result.mesh(&mstudio_kernel::MeshTolerance::chord(1e-4)).unwrap().measure().volume;
                 let want = profile.area().abs() * (depth + depth * depth / 20.0);
                 assert!((after - before - want).abs() < 0.02, "{} vs {want}", after - before);
                 let point = |s: f64, z: f64, r: f64| origin + axis * z + (radial * (s / 10.0).cos() + tangent * (s / 10.0).sin()) * r;
-                let mesh = result.mesh(&solidcraft_kernel::MeshTolerance::chord(0.001)).unwrap();
+                let mesh = result.mesh(&mstudio_kernel::MeshTolerance::chord(0.001)).unwrap();
                 for (s, z) in [(-1.5, 7.5), (1.5, 7.5), (0.5, 6.5)] {
                     let material = profile.contains(Vec2::new(s, z));
                     assert_eq!(mesh.contains(point(s, z, if depth > 0. { 10.5 } else { 9.5 })), if depth > 0. { material } else { !material });
                 }
-                let imported = solidcraft_kernel::step_import(&solidcraft_kernel::step_export(&[&result], "wrapped cylinder").unwrap()).unwrap();
+                let imported = mstudio_kernel::step_import(&mstudio_kernel::step_export(&[&result], "wrapped cylinder").unwrap()).unwrap();
                 assert!(imported.warnings.is_empty(), "{:?}", imported.warnings);
                 assert_eq!(imported.bodies.len(), 1);
                 let round = imported.bodies.first().unwrap();
                 assert!(round.body.validity().is_empty());
-                let roundmesh = round.body.mesh(&solidcraft_kernel::MeshTolerance::chord(0.001)).unwrap();
+                let roundmesh = round.body.mesh(&mstudio_kernel::MeshTolerance::chord(0.001)).unwrap();
                 assert_eq!(roundmesh.contains(point(-1.5, 7.5, if depth > 0. { 10.5 } else { 9.5 })), depth > 0.);
-                let cut = solidcraft_kernel::boolean(
+                let cut = mstudio_kernel::boolean(
                     &round.body,
-                    &solidcraft_kernel::box_solid(origin + Vec3::new(5., -20., -20.), origin + Vec3::new(10., 20., 20.)).unwrap(),
-                    solidcraft_kernel::BoolOp::Cut,
+                    &mstudio_kernel::box_solid(origin + Vec3::new(5., -20., -20.), origin + Vec3::new(10., 20., 20.)).unwrap(),
+                    mstudio_kernel::BoolOp::Cut,
                 )
                 .unwrap()
                 .unwrap();
-                assert!(!cut.mesh(&solidcraft_kernel::MeshTolerance::chord(0.01)).unwrap().contains(point(-1.5, 7.5, 9.0)));
+                assert!(!cut.mesh(&mstudio_kernel::MeshTolerance::chord(0.01)).unwrap().contains(point(-1.5, 7.5, 9.0)));
             }
         }
     }
 
     #[test]
     fn sleeve_depth_and_hostile_profiles_refuse_changes_atomically() {
-        let outer = solidcraft_kernel::cylinder(Vec3::ZERO, Vec3::Z, 10., 20.).unwrap();
-        let inner = solidcraft_kernel::cylinder(-Vec3::Z, Vec3::Z, 8., 22.).unwrap();
-        let sleeve = solidcraft_kernel::boolean(&outer, &inner, solidcraft_kernel::BoolOp::Cut).unwrap().unwrap();
+        let outer = mstudio_kernel::cylinder(Vec3::ZERO, Vec3::Z, 10., 20.).unwrap();
+        let inner = mstudio_kernel::cylinder(-Vec3::Z, Vec3::Z, 8., 22.).unwrap();
+        let sleeve = mstudio_kernel::boolean(&outer, &inner, mstudio_kernel::BoolOp::Cut).unwrap().unwrap();
         let good = emboss_cylinder(&sleeve, &plane(), &[profile()], -1.).unwrap();
         assert_eq!(good.shell_count(), 1);
-        let before = solidcraft_kernel::step_export(&[&sleeve], "unchanged").unwrap();
+        let before = mstudio_kernel::step_export(&[&sleeve], "unchanged").unwrap();
         let mut cap = profile();
         cap.outer = Loop2::polygon(&[Vec2::new(-2., 19.), Vec2::new(2., 19.), Vec2::new(2., 21.), Vec2::new(-2., 21.)]);
         // A circle wraps (#5358); a profile crossing itself does not.
@@ -2896,7 +2896,7 @@ mod tests {
         assert!(emboss_cylinder_at(&sleeve, -Vec3::Y * 10. + Vec3::Z * 7.5, &plane(), &[profile()], 1.).is_ok());
         assert!(emboss_cylinder_at(&sleeve, -Vec3::Y * 8. + Vec3::Z * 7.5, &plane(), &[profile()], 1.).is_err());
         assert!(emboss_cylinder_at(&sleeve, -Vec3::Y * 10. + Vec3::Z * 20., &plane(), &[profile()], 1.).is_err());
-        assert_eq!(solidcraft_kernel::step_export(&[&sleeve], "unchanged").unwrap(), before);
+        assert_eq!(mstudio_kernel::step_export(&[&sleeve], "unchanged").unwrap(), before);
     }
 
     /// Where a complete cylinder's wall face has its seam is a detail of how the body was built:
@@ -2923,7 +2923,7 @@ mod tests {
         let mut crossed = 0;
         // The wall's radius, the bore if any, and the height of the sketch plane touching that wall.
         for (r, bore, height) in [(87., None, 0.), (60., Some(60.), -27.)] {
-            let body = solidcraft_kernel::extrude(&xz, &[ring(bore)], -102.5, 102.5).unwrap().remove(0);
+            let body = mstudio_kernel::extrude(&xz, &[ring(bore)], -102.5, 102.5).unwrap().remove(0);
             let before = volume(&body);
             let (base_faces, base_edges, base_vertices) = (body.face_count(), body.edge_count(), body.vertex_count());
             let sketch = Plane::new(Vec3::Z * height, Vec3::X, Vec3::Y).unwrap();
@@ -2954,7 +2954,7 @@ mod tests {
                     assert!((got - want).abs() < 4e-7 * before, "{case}: {got} vs {want}");
                     // Material where each outline is (raised) or is not (sunk), half way to `rr`,
                     // and the other way past the outlines' ends and between the two.
-                    let mesh = result.mesh(&solidcraft_kernel::MeshTolerance::chord(0.01)).unwrap();
+                    let mesh = result.mesh(&mstudio_kernel::MeshTolerance::chord(0.01)).unwrap();
                     let rho = 0.5 * (r + rr);
                     let raised = depth > 0.;
                     for g in &regions {
@@ -2988,10 +2988,10 @@ mod tests {
     fn the_face_reads_give_the_surfaces_the_record_gives() {
         // Planes, a bore (concave cylinder) and an outer wall (convex cylinder): the body's own
         // face reads give each face the surface and side its record gives, face for face.
-        let block = solidcraft_kernel::box_solid(Vec3::ZERO, Vec3::new(40., 40., 40.)).unwrap();
-        let tool = solidcraft_kernel::cylinder(Vec3::new(20., 0., 40.), Vec3::Y, 15., 40.).unwrap();
-        let trough = solidcraft_kernel::boolean(&block, &tool, solidcraft_kernel::BoolOp::Cut).unwrap().unwrap();
-        let rod = solidcraft_kernel::cylinder(Vec3::ZERO, Vec3::Z, 20., 40.).unwrap();
+        let block = mstudio_kernel::box_solid(Vec3::ZERO, Vec3::new(40., 40., 40.)).unwrap();
+        let tool = mstudio_kernel::cylinder(Vec3::new(20., 0., 40.), Vec3::Y, 15., 40.).unwrap();
+        let trough = mstudio_kernel::boolean(&block, &tool, mstudio_kernel::BoolOp::Cut).unwrap().unwrap();
+        let rod = mstudio_kernel::cylinder(Vec3::ZERO, Vec3::Z, 20., 40.).unwrap();
         for body in [&block, &trough, &rod] {
             let rec = record(body).unwrap();
             assert_eq!(brep_face_count(body).unwrap(), rec.faces.len());
@@ -3009,7 +3009,7 @@ mod tests {
 
     #[test]
     fn projected_emboss_on_a_plane_adds_and_removes_the_prism() {
-        let block = solidcraft_kernel::box_solid(Vec3::ZERO, Vec3::new(40., 40., 20.)).unwrap();
+        let block = mstudio_kernel::box_solid(Vec3::ZERO, Vec3::new(40., 40., 20.)).unwrap();
         let top = face_where(&block, |s| matches!(s, Surf::Plane { n, .. } if n.z > 0.5));
         let at = emboss_anchor(&block, top, Vec3::new(20., 20., 20.0005)).unwrap();
         assert!((at.z - 20.).abs() < 1e-12);
@@ -3034,13 +3034,13 @@ mod tests {
     #[test]
     fn projected_emboss_on_concave_and_convex_cylinders() {
         // A trough: a box with a cylinder cut along y from its top.
-        let block = solidcraft_kernel::box_solid(Vec3::ZERO, Vec3::new(40., 40., 40.)).unwrap();
-        let tool = solidcraft_kernel::cylinder(Vec3::new(20., 0., 40.), Vec3::Y, 15., 40.).unwrap();
-        let trough = solidcraft_kernel::boolean(&block, &tool, solidcraft_kernel::BoolOp::Cut).unwrap().unwrap();
+        let block = mstudio_kernel::box_solid(Vec3::ZERO, Vec3::new(40., 40., 40.)).unwrap();
+        let tool = mstudio_kernel::cylinder(Vec3::new(20., 0., 40.), Vec3::Y, 15., 40.).unwrap();
+        let trough = mstudio_kernel::boolean(&block, &tool, mstudio_kernel::BoolOp::Cut).unwrap().unwrap();
         let inner = face_where(&trough, |s| matches!(s, Surf::Cylinder { convex: false, .. }));
         let at = emboss_anchor(&trough, inner, Vec3::new(20., 20., 25.)).unwrap();
         let sketch = Plane::new(Vec3::new(20., 20., 45.), Vec3::X, Vec3::Y).unwrap();
-        let cyl = solidcraft_kernel::cylinder(Vec3::ZERO, Vec3::Z, 20., 40.).unwrap();
+        let cyl = mstudio_kernel::cylinder(Vec3::ZERO, Vec3::Z, 20., 40.).unwrap();
         let wall = face_where(&cyl, |s| matches!(s, Surf::Cylinder { convex: true, .. }));
         let side = Plane::new(Vec3::new(25., 0., 20.), -Vec3::Y, Vec3::Z).unwrap();
         for (body, face, at, sketch) in [(&trough, inner, at, &sketch), (&cyl, wall, Vec3::new(20., 0., 20.), &side)] {
@@ -3065,9 +3065,9 @@ mod tests {
     #[test]
     fn projected_cylinder_emboss_stays_on_the_selected_wall_and_within_reach() {
         // A stepped shaft: radius 10 up to z 10, radius 15 above it.
-        let lower = solidcraft_kernel::cylinder(Vec3::ZERO, Vec3::Z, 10., 10.).unwrap();
-        let upper = solidcraft_kernel::cylinder(Vec3::new(0., 0., 10.), Vec3::Z, 15., 10.).unwrap();
-        let shaft = solidcraft_kernel::boolean(&lower, &upper, solidcraft_kernel::BoolOp::Union).unwrap().unwrap();
+        let lower = mstudio_kernel::cylinder(Vec3::ZERO, Vec3::Z, 10., 10.).unwrap();
+        let upper = mstudio_kernel::cylinder(Vec3::new(0., 0., 10.), Vec3::Z, 15., 10.).unwrap();
+        let shaft = mstudio_kernel::boolean(&lower, &upper, mstudio_kernel::BoolOp::Union).unwrap().unwrap();
         let wall = face_where(&shaft, |s| matches!(s, Surf::Cylinder { r, convex: true, .. } if (r - 10.).abs() < 1e-9));
         let sketch = Plane::new(Vec3::new(10., 0., 0.), Vec3::Y, Vec3::Z).unwrap();
         let at = Vec3::new(10., 0., 5.);
@@ -3089,7 +3089,7 @@ mod tests {
         // Flush with the step (z 6..10) still fits.
         assert!(emboss_project_face(&shaft, wall, at, &sketch, &[square_at(8.)], -1.).is_ok());
         // A depth the prisms cannot reach is refused, not cut short.
-        let cyl = solidcraft_kernel::cylinder(Vec3::ZERO, Vec3::Z, 10., 40.).unwrap();
+        let cyl = mstudio_kernel::cylinder(Vec3::ZERO, Vec3::Z, 10., 40.).unwrap();
         let side = face_where(&cyl, |s| matches!(s, Surf::Cylinder { convex: true, .. }));
         let e = emboss_project_face(&cyl, side, at, &sketch, &[square_at(5.)], 20.).unwrap_err();
         assert!(e.to_string().contains("radius"), "{e}");
@@ -3099,14 +3099,14 @@ mod tests {
     /// (#16683): exact counts, the annular sector's volume, and the depths that refuse.
     #[test]
     fn a_bore_is_embossed_and_debossed_to_exact_geometry() {
-        let outer = solidcraft_kernel::cylinder(Vec3::ZERO, Vec3::Z, 10., 20.).unwrap();
-        let hole = solidcraft_kernel::cylinder(-Vec3::Z, Vec3::Z, 8., 22.).unwrap();
-        let tube = solidcraft_kernel::boolean(&outer, &hole, solidcraft_kernel::BoolOp::Cut).unwrap().unwrap();
+        let outer = mstudio_kernel::cylinder(Vec3::ZERO, Vec3::Z, 10., 20.).unwrap();
+        let hole = mstudio_kernel::cylinder(-Vec3::Z, Vec3::Z, 8., 22.).unwrap();
+        let tube = mstudio_kernel::boolean(&outer, &hole, mstudio_kernel::BoolOp::Cut).unwrap().unwrap();
         // Tangent to the bore at +Y, with x running towards -X: an asymmetric rectangle.
         let bore = Plane::new(Vec3::Y * 8., -Vec3::X, Vec3::Z).unwrap();
         let rect =
             Region2 { outer: Loop2::polygon(&[Vec2::new(-1., 5.), Vec2::new(3., 5.), Vec2::new(3., 10.), Vec2::new(-1., 10.)]), holes: vec![] };
-        let volume = |b: &Body| b.mesh(&solidcraft_kernel::MeshTolerance::chord(1e-4)).unwrap().measure().volume;
+        let volume = |b: &Body| b.mesh(&mstudio_kernel::MeshTolerance::chord(1e-4)).unwrap().measure().volume;
         let before = volume(&tube);
         let (faces, edges, vertices) = (tube.face_count(), tube.edge_count(), tube.vertex_count());
         // Wrapped at the bore's radius 8: the width 4 is the angle 0.5, the height 5.
@@ -3122,7 +3122,7 @@ mod tests {
             let change = volume(&result) - before;
             let want = if depth < 0. { -sector(rr) } else { sector(rr) };
             assert!((change - want).abs() < 0.02, "{change} vs {want}");
-            let mesh = result.mesh(&solidcraft_kernel::MeshTolerance::chord(0.001)).unwrap();
+            let mesh = result.mesh(&mstudio_kernel::MeshTolerance::chord(0.001)).unwrap();
             let point = |x: f64, z: f64, r: f64| -Vec3::X * r * (x / 8.).sin() + Vec3::Y * r * (x / 8.).cos() + Vec3::Z * z;
             for (x, inside) in [(2.5, true), (-0.5, true), (-2., false), (4., false)] {
                 // Half way up the slot or boss, between the bore and its new surface.
@@ -3148,7 +3148,7 @@ mod tests {
     /// points pass the top endcap while the curve stays short of it is clear of the endcap.
     #[test]
     fn long_slants_and_curves_near_an_endcap_wrap() {
-        let thin = solidcraft_kernel::cylinder(Vec3::ZERO, Vec3::Z, 1., 200.).unwrap();
+        let thin = mstudio_kernel::cylinder(Vec3::ZERO, Vec3::Z, 1., 200.).unwrap();
         let on_thin = Plane::new(Vec3::Y, -Vec3::X, Vec3::Z).unwrap();
         let slant = Loop2::polygon(&[Vec2::new(-0.25, 1.), Vec2::new(0.25, 1.), Vec2::new(0.45, 199.), Vec2::new(-0.05, 199.)]);
         // Endpoints at height 18, controls at 20: the curve peaks at 19.5 on a wall 20 high.
@@ -3158,7 +3158,7 @@ mod tests {
                 Seg2::Cubic { p0: Vec2::new(-2., 18.), p1: Vec2::new(-1., 20.), p2: Vec2::new(1., 20.), p3: Vec2::new(2., 18.) },
             ],
         };
-        let outside = solidcraft_kernel::cylinder(Vec3::ZERO, Vec3::Z, 10., 20.).unwrap();
+        let outside = mstudio_kernel::cylinder(Vec3::ZERO, Vec3::Z, 10., 20.).unwrap();
         for (body, sketch, outer, r) in [(&thin, on_thin, slant, 1.), (&outside, plane(), dome, 10.)] {
             let region = Region2 { outer, holes: vec![] };
             let before = volume(body);
@@ -3223,10 +3223,10 @@ mod tests {
             Region2 { outer: lens, holes: vec![] },
             Region2 { outer: blob, holes: vec![] },
         ];
-        let outside = solidcraft_kernel::cylinder(Vec3::ZERO, Vec3::Z, 10., 20.).unwrap();
-        let hole = solidcraft_kernel::cylinder(-Vec3::Z, Vec3::Z, 8., 22.).unwrap();
+        let outside = mstudio_kernel::cylinder(Vec3::ZERO, Vec3::Z, 10., 20.).unwrap();
+        let hole = mstudio_kernel::cylinder(-Vec3::Z, Vec3::Z, 8., 22.).unwrap();
         let tube =
-            solidcraft_kernel::boolean(&solidcraft_kernel::cylinder(Vec3::ZERO, Vec3::Z, 12., 20.).unwrap(), &hole, solidcraft_kernel::BoolOp::Cut)
+            mstudio_kernel::boolean(&mstudio_kernel::cylinder(Vec3::ZERO, Vec3::Z, 12., 20.).unwrap(), &hole, mstudio_kernel::BoolOp::Cut)
                 .unwrap()
                 .unwrap();
         let bore = Plane::new(Vec3::Y * 8., -Vec3::X, Vec3::Z).unwrap();
@@ -3245,7 +3245,7 @@ mod tests {
                     let rec = record(&result).unwrap();
                     let fit = rec.tolerance * 0.25;
                     for e in rec.edges.iter().filter(|e| matches!(e.curve, Curve::Spline { .. })) {
-                        let c = solidcraft_kernel::services::brep::eval::CurveEval::new(&e.curve).unwrap();
+                        let c = mstudio_kernel::services::brep::eval::CurveEval::new(&e.curve).unwrap();
                         let off = (0..=200)
                             .map(|i| c.point(i as f64 / 200.).unwrap())
                             .map(|p| ((p.x.hypot(p.y) - r).abs()).min((p.x.hypot(p.y) - rr).abs()))
@@ -3268,7 +3268,7 @@ mod tests {
     /// circles that overlap are refused.
     #[test]
     fn wrapped_curves_are_checked_as_curves_not_chords() {
-        let body = solidcraft_kernel::cylinder(Vec3::ZERO, Vec3::Z, 10., 20.).unwrap();
+        let body = mstudio_kernel::cylinder(Vec3::ZERO, Vec3::Z, 10., 20.).unwrap();
         let apart = [
             Region2 { outer: Loop2::circle(Vec2::new(-2., 8.), 1.5), holes: vec![] },
             Region2 { outer: Loop2::circle(Vec2::new(2., 8.), 1.5), holes: vec![] },
@@ -3288,19 +3288,19 @@ mod tests {
     fn a_fitted_wrap_takes_a_boolean_after_it() {
         let circle = Region2 { outer: Loop2::circle(Vec2::new(0., 10.), 2.5), holes: vec![] };
         for r in [4., 10., 100.] {
-            let body = solidcraft_kernel::cylinder(Vec3::ZERO, Vec3::Z, r, 20.).unwrap();
+            let body = mstudio_kernel::cylinder(Vec3::ZERO, Vec3::Z, r, 20.).unwrap();
             let sketch = Plane::new(Vec3::Y * r, -Vec3::X, Vec3::Z).unwrap();
             for depth in [0.2, 2., -0.2, -2.] {
                 let wrapped = emboss_cylinder(&body, &sketch, std::slice::from_ref(&circle), depth).unwrap();
                 let v = volume(&wrapped);
-                let top = solidcraft_kernel::box_solid(Vec3::new(-2. * r, -2. * r, 10.), Vec3::new(2. * r, 2. * r, 30.)).unwrap();
-                let cut = solidcraft_kernel::boolean(&wrapped, &top, solidcraft_kernel::BoolOp::Cut).unwrap().unwrap();
+                let top = mstudio_kernel::box_solid(Vec3::new(-2. * r, -2. * r, 10.), Vec3::new(2. * r, 2. * r, 30.)).unwrap();
+                let cut = mstudio_kernel::boolean(&wrapped, &top, mstudio_kernel::BoolOp::Cut).unwrap().unwrap();
                 assert_eq!(cut.shell_count(), 1);
                 assert!(cut.validity().is_empty());
                 let want = 0.5 * v;
                 assert!((volume(&cut) - want).abs() < 1e-6 * v, "{r} {depth}: {} vs {want}", volume(&cut));
-                let pin = solidcraft_kernel::cylinder(Vec3::new(0., 0., 10.), Vec3::Y, 1., r + 4.).unwrap();
-                let joined = solidcraft_kernel::boolean(&wrapped, &pin, solidcraft_kernel::BoolOp::Union).unwrap().unwrap();
+                let pin = mstudio_kernel::cylinder(Vec3::new(0., 0., 10.), Vec3::Y, 1., r + 4.).unwrap();
+                let joined = mstudio_kernel::boolean(&wrapped, &pin, mstudio_kernel::BoolOp::Union).unwrap().unwrap();
                 assert_eq!(joined.shell_count(), 1, "{r} {depth}");
                 assert!(joined.validity().is_empty(), "{r} {depth}");
             }
@@ -3314,22 +3314,22 @@ mod tests {
     /// two walls of one radius.
     #[test]
     fn a_wall_face_of_any_body_is_wrapped() {
-        let tube = solidcraft_kernel::boolean(
-            &solidcraft_kernel::cylinder(Vec3::ZERO, Vec3::Z, 10., 20.).unwrap(),
-            &solidcraft_kernel::cylinder(-Vec3::Z, Vec3::Z, 8., 22.).unwrap(),
-            solidcraft_kernel::BoolOp::Cut,
+        let tube = mstudio_kernel::boolean(
+            &mstudio_kernel::cylinder(Vec3::ZERO, Vec3::Z, 10., 20.).unwrap(),
+            &mstudio_kernel::cylinder(-Vec3::Z, Vec3::Z, 8., 22.).unwrap(),
+            mstudio_kernel::BoolOp::Cut,
         )
         .unwrap()
         .unwrap();
-        let half = solidcraft_kernel::boolean(
+        let half = mstudio_kernel::boolean(
             &tube,
-            &solidcraft_kernel::box_solid(Vec3::new(-20., -20., -1.), Vec3::new(20., 0., 21.)).unwrap(),
-            solidcraft_kernel::BoolOp::Cut,
+            &mstudio_kernel::box_solid(Vec3::new(-20., -20., -1.), Vec3::new(20., 0., 21.)).unwrap(),
+            mstudio_kernel::BoolOp::Cut,
         )
         .unwrap()
         .unwrap();
-        let block = solidcraft_kernel::box_solid(Vec3::new(-10., -10., 0.), Vec3::new(10., 10., 20.)).unwrap();
-        let rounded = solidcraft_kernel::fillet(&block, &[Vec3::new(10., 10., 10.)], 5.).unwrap();
+        let block = mstudio_kernel::box_solid(Vec3::new(-10., -10., 0.), Vec3::new(10., 10., 20.)).unwrap();
+        let rounded = mstudio_kernel::fillet(&block, &[Vec3::new(10., 10., 10.)], 5.).unwrap();
         let diagonal = Vec3::new(1., 1., 0.).normalized().unwrap();
         let on_corner = Plane::new(Vec3::new(5., 5., 0.) + diagonal * 5., Vec3::new(-1., 1., 0.).normalized().unwrap(), Vec3::Z).unwrap();
         let section = Region2 {
@@ -3344,7 +3344,7 @@ mod tests {
             holes: vec![],
         };
         let side = Plane::new(Vec3::ZERO, Vec3::X, Vec3::Z).unwrap();
-        let flanged = solidcraft_kernel::revolve(&side, &[section], Vec2::ZERO, Vec2::new(0., 1.), std::f64::consts::TAU).unwrap().remove(0);
+        let flanged = mstudio_kernel::revolve(&side, &[section], Vec2::ZERO, Vec2::new(0., 1.), std::f64::consts::TAU).unwrap().remove(0);
         let circle = Region2 { outer: Loop2::circle(Vec2::new(0., 7.5), 2.), holes: vec![] };
         // A sector of a tube from 60° to 180°, extruded from its section: its wall's form is the
         // section arc's own, two arcs of 60° from where it starts, not its frame's quarter grid.
@@ -3358,7 +3358,7 @@ mod tests {
                 Seg2::Line { a: at(8., t0), b: at(10., t0) },
             ],
         };
-        let sector = solidcraft_kernel::extrude(&Plane::XY, &[Region2 { outer: ring, holes: vec![] }], 0., 20.).unwrap().remove(0);
+        let sector = mstudio_kernel::extrude(&Plane::XY, &[Region2 { outer: ring, holes: vec![] }], 0., 20.).unwrap().remove(0);
         let rec = sector.record();
         let wall = rec.faces.iter().position(|f| matches!(f.surface, Surface::Cylinder { radius, .. } if (radius - 10.).abs() < 1e-9)).unwrap();
         let Surface::Cylinder { frame, .. } = &rec.faces[wall].surface else { panic!("a cylinder") };
@@ -3402,17 +3402,17 @@ mod tests {
             Region2 { outer: Loop2::polygon(&[Vec2::new(-2., 15.), Vec2::new(2., 15.), Vec2::new(2., 21.), Vec2::new(-2., 21.)]), holes: vec![] };
         assert!(emboss_cylinder(&flanged, &plane(), &[tall], 1.).is_err());
         // A cup with a post in it: its bore can be raised towards the post, not into it.
-        let cup = solidcraft_kernel::boolean(
-            &solidcraft_kernel::cylinder(Vec3::ZERO, Vec3::Z, 20., 20.).unwrap(),
-            &solidcraft_kernel::cylinder(Vec3::Z * 5., Vec3::Z, 12., 16.).unwrap(),
-            solidcraft_kernel::BoolOp::Cut,
+        let cup = mstudio_kernel::boolean(
+            &mstudio_kernel::cylinder(Vec3::ZERO, Vec3::Z, 20., 20.).unwrap(),
+            &mstudio_kernel::cylinder(Vec3::Z * 5., Vec3::Z, 12., 16.).unwrap(),
+            mstudio_kernel::BoolOp::Cut,
         )
         .unwrap()
         .unwrap();
-        let cup = solidcraft_kernel::boolean(
+        let cup = mstudio_kernel::boolean(
             &cup,
-            &solidcraft_kernel::cylinder(Vec3::Z * 4., Vec3::Z, 10., 16.).unwrap(),
-            solidcraft_kernel::BoolOp::Union,
+            &mstudio_kernel::cylinder(Vec3::Z * 4., Vec3::Z, 10., 16.).unwrap(),
+            mstudio_kernel::BoolOp::Union,
         )
         .unwrap()
         .unwrap();
@@ -3430,17 +3430,17 @@ mod tests {
         let sides = [rect(-6., -3., 10., 15.), rect(3., 6., 10., 15.)];
         // A pin standing in a cup's bore near its wall: text raised either side of it, clear of
         // it though the box round both profiles holds it, is kept; text over it is refused.
-        let pinned = solidcraft_kernel::boolean(
-            &solidcraft_kernel::cylinder(Vec3::ZERO, Vec3::Z, 20., 20.).unwrap(),
-            &solidcraft_kernel::cylinder(Vec3::Z * 5., Vec3::Z, 12., 16.).unwrap(),
-            solidcraft_kernel::BoolOp::Cut,
+        let pinned = mstudio_kernel::boolean(
+            &mstudio_kernel::cylinder(Vec3::ZERO, Vec3::Z, 20., 20.).unwrap(),
+            &mstudio_kernel::cylinder(Vec3::Z * 5., Vec3::Z, 12., 16.).unwrap(),
+            mstudio_kernel::BoolOp::Cut,
         )
         .unwrap()
         .unwrap();
-        let pinned = solidcraft_kernel::boolean(
+        let pinned = mstudio_kernel::boolean(
             &pinned,
-            &solidcraft_kernel::cylinder(Vec3::new(0., 10.5, 4.), Vec3::Z, 1., 16.).unwrap(),
-            solidcraft_kernel::BoolOp::Union,
+            &mstudio_kernel::cylinder(Vec3::new(0., 10.5, 4.), Vec3::Z, 1., 16.).unwrap(),
+            mstudio_kernel::BoolOp::Union,
         )
         .unwrap()
         .unwrap();
@@ -3463,17 +3463,17 @@ mod tests {
                 Seg2::Line { a: at(10.02, t0), b: at(10.03, t0) },
             ],
         };
-        let film = solidcraft_kernel::extrude(&Plane::XY, &[Region2 { outer: film, holes: vec![] }], 5., 10.).unwrap().remove(0);
-        let filmed = solidcraft_kernel::boolean(&half, &film, solidcraft_kernel::BoolOp::Union).unwrap().unwrap();
+        let film = mstudio_kernel::extrude(&Plane::XY, &[Region2 { outer: film, holes: vec![] }], 5., 10.).unwrap().remove(0);
+        let filmed = mstudio_kernel::boolean(&half, &film, mstudio_kernel::BoolOp::Union).unwrap().unwrap();
         assert!(emboss_cylinder(&half, &plane(), &[profile()], 5.).is_ok());
         let e = emboss_cylinder(&filmed, &plane(), &[profile()], 5.).unwrap_err();
         assert!(e.to_string().contains("runs into"), "{e}");
         // A slot from the bore into the half tube's wall, short of its outside: text sunk either
         // side of it is kept; text over it breaks into it.
-        let slotted_bore = solidcraft_kernel::boolean(
+        let slotted_bore = mstudio_kernel::boolean(
             &half,
-            &solidcraft_kernel::box_solid(Vec3::new(-0.5, 0., 4.), Vec3::new(0.5, 9.5, 16.)).unwrap(),
-            solidcraft_kernel::BoolOp::Cut,
+            &mstudio_kernel::box_solid(Vec3::new(-0.5, 0., 4.), Vec3::new(0.5, 9.5, 16.)).unwrap(),
+            mstudio_kernel::BoolOp::Cut,
         )
         .unwrap()
         .unwrap();
@@ -3486,15 +3486,15 @@ mod tests {
         let e = emboss_cylinder(&slotted_bore, &plane(), &[rect(-1., 1., 5., 10.)], -1.).unwrap_err();
         assert!(e.to_string().contains("breaks through"), "{e}");
         // Two walls of radius 10 either side of a groove: the pick chooses.
-        let ring = solidcraft_kernel::boolean(
-            &solidcraft_kernel::cylinder(Vec3::Z * 14., Vec3::Z, 11., 2.).unwrap(),
-            &solidcraft_kernel::cylinder(Vec3::Z * 13., Vec3::Z, 8., 4.).unwrap(),
-            solidcraft_kernel::BoolOp::Cut,
+        let ring = mstudio_kernel::boolean(
+            &mstudio_kernel::cylinder(Vec3::Z * 14., Vec3::Z, 11., 2.).unwrap(),
+            &mstudio_kernel::cylinder(Vec3::Z * 13., Vec3::Z, 8., 4.).unwrap(),
+            mstudio_kernel::BoolOp::Cut,
         )
         .unwrap()
         .unwrap();
         let grooved =
-            solidcraft_kernel::boolean(&solidcraft_kernel::cylinder(Vec3::ZERO, Vec3::Z, 10., 30.).unwrap(), &ring, solidcraft_kernel::BoolOp::Cut)
+            mstudio_kernel::boolean(&mstudio_kernel::cylinder(Vec3::ZERO, Vec3::Z, 10., 30.).unwrap(), &ring, mstudio_kernel::BoolOp::Cut)
                 .unwrap()
                 .unwrap();
         // The profile reaches only the lower wall, so it needs no pick; one reaching both does.
@@ -3509,15 +3509,15 @@ mod tests {
         assert!(emboss_cylinder_at(&grooved, Vec3::Y * 10. + Vec3::Z * 20., &plane(), &[profile()], 1.).is_err());
         // A wall split by two shallow slots into two faces of one cylinder and height: a pick on
         // the other face does not name the face the sketch touches.
-        let slot = |lo: Vec3, hi: Vec3| solidcraft_kernel::box_solid(lo, hi).unwrap();
-        let slotted = solidcraft_kernel::boolean(
-            &solidcraft_kernel::cylinder(Vec3::ZERO, Vec3::Z, 10., 20.).unwrap(),
+        let slot = |lo: Vec3, hi: Vec3| mstudio_kernel::box_solid(lo, hi).unwrap();
+        let slotted = mstudio_kernel::boolean(
+            &mstudio_kernel::cylinder(Vec3::ZERO, Vec3::Z, 10., 20.).unwrap(),
             &slot(Vec3::new(-1., -20., -1.), Vec3::new(1., -8., 21.)),
-            solidcraft_kernel::BoolOp::Cut,
+            mstudio_kernel::BoolOp::Cut,
         )
         .unwrap()
         .unwrap();
-        let slotted = solidcraft_kernel::boolean(&slotted, &slot(Vec3::new(8., -1., -1.), Vec3::new(20., 1., 21.)), solidcraft_kernel::BoolOp::Cut)
+        let slotted = mstudio_kernel::boolean(&slotted, &slot(Vec3::new(8., -1., -1.), Vec3::new(20., 1., 21.)), mstudio_kernel::BoolOp::Cut)
             .unwrap()
             .unwrap();
         assert_eq!(slotted.shell_count(), 1);

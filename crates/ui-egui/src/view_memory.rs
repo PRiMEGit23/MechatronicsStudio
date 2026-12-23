@@ -10,7 +10,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use serde_json::{Value, json};
 
-use solidcraft_views::{ViewKind, ViewSet};
+use mstudio_views::{ViewKind, ViewSet};
 
 /// The file in the data folder.
 const FILE: &str = "view-memory.json";
@@ -36,7 +36,7 @@ pub enum Store {
 impl Store {
     fn folder(&self) -> Option<PathBuf> {
         match self {
-            Store::DataFolder => solidcraft_engine::recovery::data_dir(),
+            Store::DataFolder => mstudio_engine::recovery::data_dir(),
             #[cfg(test)]
             Store::Folder(dir) => Some(dir.clone()),
             Store::Host(_) => None,
@@ -163,7 +163,7 @@ pub fn remember(dir: &Path, path: &str, views: Value) -> std::io::Result<()> {
     let _lock = lock_memory(dir)?;
     let mut entries = read(dir);
     put(&mut entries, path, views);
-    solidcraft_engine::io::safe_write::write_atomic(&dir.join(FILE), to_text(&entries).as_bytes(), false)
+    mstudio_engine::io::safe_write::write_atomic(&dir.join(FILE), to_text(&entries).as_bytes(), false)
 }
 
 /// Keep the entire read-modify-write transaction exclusive across application processes.

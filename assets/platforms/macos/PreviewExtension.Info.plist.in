@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- Template: packaging/macos/package.sh substitutes @VERSION@ and @SHORT_VERSION@ as in
-     Info.plist.in. Quick Look previews: a design's model in 3D, or its picture (apps/solidcraft-quicklook/src/preview.rs). -->
+     Info.plist.in. Quick Look previews: a design's model in 3D, or its picture (apps/mstudio-quicklook/src/preview.rs). -->
 <plist version="1.0">
 <dict>
   <key>CFBundleDevelopmentRegion</key>

@@ -12,7 +12,7 @@
 /// #16735's leak checks on a body read into the kernel: test code measuring geometry, which
 /// this crate itself does not (docs/layers.md §4).
 #[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
-mod solidcraft_fixes;
+mod mstudio_fixes;
 
 #[path = "../../solidcore/tests/support/volume_leak.rs"]
 #[allow(clippy::disallowed_methods)]
@@ -225,7 +225,7 @@ fn rounded_plate_volume(r: f64, h: f64) -> f64 {
 /// at each radius (`rounded_plate_volume`; MEASURED within 1e-15 of it).
 #[test]
 fn a_plate_s_whole_top_rounded_past_its_thickness_is_trimmed_at_its_bottom() {
-    session::set_thread_fixes(solidcraft_fixes::solidcraft_fix_names()).unwrap();
+    session::set_thread_fixes(mstudio_fixes::mstudio_fix_names()).unwrap();
     let h = 1.1;
     for r in [1.0, 1.1, 1.3, 2.0] {
         let (b, edges) = rounded_plate(h);
@@ -247,7 +247,7 @@ fn a_plate_s_whole_top_rounded_past_its_thickness_is_trimmed_at_its_bottom() {
 #[test]
 fn a_plate_s_side_alone_rounded_past_its_thickness_is_refused_naming_its_thickness() {
     use solidcore_ops::{Error, FitKind};
-    session::set_thread_fixes(solidcraft_fixes::solidcraft_fix_names()).unwrap();
+    session::set_thread_fixes(mstudio_fixes::mstudio_fix_names()).unwrap();
     let h = 1.1;
     let (b, edges) = rounded_plate(h);
     let front = edges[0];
@@ -275,7 +275,7 @@ fn a_plate_s_side_alone_rounded_past_its_thickness_is_refused_naming_its_thickne
 #[test]
 fn a_plate_s_corner_arc_alone_reports_the_radius_that_fits() {
     use solidcore_ops::{Error, FitKind, RoomReason};
-    session::set_thread_fixes(solidcraft_fixes::solidcraft_fix_names()).unwrap();
+    session::set_thread_fixes(mstudio_fixes::mstudio_fix_names()).unwrap();
     let h = 1.1;
     let (b, edges) = rounded_plate(h);
     let arc = edges[4];
@@ -302,7 +302,7 @@ fn a_bore_near_the_corner_blocks_the_wall_height_certificate() {
     use solidcore_ops::boolean::boolean;
     use solidcore_ops::{make_cylinder, BooleanOp, Error, FitKind};
 
-    session::set_thread_fixes(solidcraft_fixes::solidcraft_fix_names()).unwrap();
+    session::set_thread_fixes(mstudio_fixes::mstudio_fix_names()).unwrap();
     let (plate, _) = rounded_plate(1.1);
     let diagonal = std::f64::consts::FRAC_1_SQRT_2;
     let z = 7.4 * diagonal;
@@ -342,7 +342,7 @@ fn a_bore_near_the_corner_blocks_the_wall_height_certificate() {
 fn the_fuzz_round_near_a_focal_distance_builds_within_its_budget() {
     use solidcore_ops::blend::{blend_ordered, BlendOptions};
     use std::io::Read;
-    session::set_thread_fixes(solidcraft_fixes::solidcraft_fix_names()).unwrap();
+    session::set_thread_fixes(mstudio_fixes::mstudio_fix_names()).unwrap();
     let gz: &[u8] = include_bytes!("data/atomic_seed2_b27.bodies.json.gz");
     let mut text = String::new();
     flate2::read::GzDecoder::new(gz)

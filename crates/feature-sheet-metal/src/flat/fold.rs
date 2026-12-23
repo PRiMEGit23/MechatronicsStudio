@@ -16,8 +16,8 @@ use std::collections::VecDeque;
 use super::chart::Flatten;
 use super::{Anchor, Bend, Development, JointKind, JointRefusal, Mismatch, Refusal, Rigid2, Rigid3, Sheet, Surface};
 use cad_values::{Seg2, Vec2, Vec3};
-use solidcraft_kernel::{affine, points};
-use solidcraft_math::prelude::*;
+use mstudio_kernel::{affine, points};
+use mstudio_math::prelude::*;
 
 /// How far apart (mm) two points of a zone may lie along the joint and still be straight across
 /// the bend from each other.
@@ -463,7 +463,7 @@ mod tests {
     use super::{embed, metric, tangent};
     use crate::flat::Surface;
     use cad_values::Vec2;
-    use solidcraft_math::prelude::*;
+    use mstudio_math::prelude::*;
 
     /// A surface's first fundamental form is its closed form, and its own points bear it out: a
     /// parameter line along `u` runs √E per unit, the two ways are square (F = 0), and a line

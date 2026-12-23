@@ -2,7 +2,7 @@
 use crate::icons;
 use egui::{Rect, Response, Sense, Ui, pos2, vec2};
 use serde::{Deserialize, Serialize};
-use solidcraft_theme::Tokens;
+use mstudio_theme::Tokens;
 
 pub const NAV_BORDER: f32 = 1.0;
 pub const NAV_PADDING: f32 = 3.0;
@@ -153,12 +153,12 @@ pub fn navigation_ink(t: &Tokens, fill: NavigationFill) -> egui::Color32 {
         // The ink that reads better on the primary fill: white on blue, dark on the fork's amber.
         let on = t.form_primary_fill;
         let (accent_ink, dark_ink) = (t.on_accent, t.tab_on_fill_dark);
-        return if solidcraft_theme::contrast_ratio(accent_ink, on) >= solidcraft_theme::contrast_ratio(dark_ink, on) { accent_ink } else { dark_ink };
+        return if mstudio_theme::contrast_ratio(accent_ink, on) >= mstudio_theme::contrast_ratio(dark_ink, on) { accent_ink } else { dark_ink };
     }
     if fill != NavigationFill::Active {
         return t.form_ink;
     }
-    if solidcraft_theme::contrast_ratio(t.form_primary, t.selected_bg) >= NAV_ACTIVE_MIN_CONTRAST { t.form_primary } else { t.selected_ink }
+    if mstudio_theme::contrast_ratio(t.form_primary, t.selected_bg) >= NAV_ACTIVE_MIN_CONTRAST { t.form_primary } else { t.selected_ink }
 }
 
 /// WCAG small-text contrast for an active slot's label on its selected fill.

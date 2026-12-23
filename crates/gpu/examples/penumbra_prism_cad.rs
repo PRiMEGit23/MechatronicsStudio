@@ -1,8 +1,8 @@
 //! Real SolidCraft sketch/extrusion and matched central-ray prism scenes.
 use serde_json::{Value, json};
-use solidcraft_engine::Session;
-use solidcraft_gpu::wavefront;
-use solidcraft_render::job::{CpuHost, JobId, Phase};
+use mstudio_engine::Session;
+use mstudio_gpu::wavefront;
+use mstudio_render::job::{CpuHost, JobId, Phase};
 use std::{error::Error, fs, path::Path, time::Duration};
 
 fn capture(s: &mut Session, params: &Value, out: &Path, name: &str) -> Result<(), Box<dyn Error>> {
@@ -23,7 +23,7 @@ fn capture(s: &mut Session, params: &Value, out: &Path, name: &str) -> Result<()
     Ok(())
 }
 fn main() -> Result<(), Box<dyn Error>> {
-    solidcraft_engine_app::install();
+    mstudio_engine_app::install();
     let output = std::env::args_os().nth(1).ok_or("usage: penumbra_prism_cad NEW_OUTPUT_DIR")?;
     fs::create_dir(&output)?;
     let out = fs::canonicalize(output)?;
@@ -54,7 +54,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     capture(&mut scene, &params, &out, "prism-neutral")?;
     params["raytrace"]["dielectrics"][0]["model"] = json!({"dispersion":{"abbe_number":25.0}});
     capture(&mut scene, &params, &out, "prism-dispersive")?;
-    fs::write(out.join("design.solidcraft"), solidcraft_io::write_design_container(&scene.doc)?)?;
+    fs::write(out.join("design.solidcraft"), mstudio_io::write_design_container(&scene.doc)?)?;
     fs::write(out.join("parameters.json"), serde_json::to_vec_pretty(&params)?)?;
     Ok(())
 }

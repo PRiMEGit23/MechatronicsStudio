@@ -31,8 +31,8 @@ use solidcore::topology::brep::{p1, p3};
 use solidcore::topology::Brep;
 use solidcore::{Kernel, Result};
 
-fn kernel(solidcraft: bool) -> Kernel {
-    let fixes = if solidcraft {
+fn kernel(mstudio: bool) -> Kernel {
+    let fixes = if mstudio {
         UpstreamFixes::all()
     } else {
         UpstreamFixes::default()
@@ -85,13 +85,13 @@ fn assert_outside_is_infinite(k: &Kernel, b: &Brep, faces: usize, cylinder: bool
 /// ([`assert_outside_is_infinite`], and the exact `volume`) and returns the searches for
 /// the infinite region its making ran.
 fn searches(
-    solidcraft: bool,
+    mstudio: bool,
     make: impl Fn(&mut Kernel) -> Result<Brep>,
     faces: usize,
     cylinder: bool,
     volume: f64,
 ) -> u64 {
-    let mut k = kernel(solidcraft);
+    let mut k = kernel(mstudio);
     k.work_counters.reset();
     let mut b = make(&mut k).unwrap();
     let n = k.work_counters.infinite_region_searches();
@@ -109,18 +109,18 @@ fn searches(
 /// from the solid's own outside. With a ray fired there too, there were two.
 #[test]
 fn a_box_or_a_cylinder_made_alone_searches_for_its_infinite_region_once() {
-    for solidcraft in [true, false] {
+    for mstudio in [true, false] {
         let p = Point3::new(10.0, 20.0, -1.0);
         let counts = (
             searches(
-                solidcraft,
+                mstudio,
                 |k| create_box(k, p, 8.0, 14.0, 3.0),
                 6,
                 false,
                 336.0,
             ),
             searches(
-                solidcraft,
+                mstudio,
                 |k| create_cylinder(k, p, 4.0, 14.0),
                 3,
                 true,
@@ -137,10 +137,10 @@ fn a_box_or_a_cylinder_made_alone_searches_for_its_infinite_region_once() {
 /// stitch's end, and its outside is still the infinite region.
 #[test]
 fn a_thin_or_far_cylinder_searches_at_each_closure() {
-    for solidcraft in [true, false] {
+    for mstudio in [true, false] {
         let cylinder = |at: Point3, height: f64| {
             searches(
-                solidcraft,
+                mstudio,
                 |k| create_cylinder(k, at, 4.0, height),
                 3,
                 true,
@@ -199,8 +199,8 @@ fn a_box_added_to_a_b_rep_that_holds_another_searches_at_its_closure() {
 /// without, and its infinite region is the one outside it.
 #[test]
 fn a_box_far_larger_than_its_tolerance_serves_searches_at_each_closure() {
-    for solidcraft in [true, false] {
-        let mut k = kernel(solidcraft);
+    for mstudio in [true, false] {
+        let mut k = kernel(mstudio);
         let mut b = p3::new_brep(&mut k, 1e-8, -1.0).unwrap();
         assert!((b.tolerance() - 1e-9).abs() < 1e-24);
         let frame = Axis2Placement::from_stored(Point3::ZERO, Vec3::Z, Vec3::Y);

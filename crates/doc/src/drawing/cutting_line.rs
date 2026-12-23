@@ -12,11 +12,11 @@
 
 use cad_values::{Loop2, Plane, Region2, Seg2, Vec2};
 use serde::{Deserialize, Serialize};
-use solidcraft_geom::Aabb2;
-use solidcraft_geom::cell::Projection;
-use solidcraft_geom::drawing_view::ProjectedSide;
-use solidcraft_geom::prelude::*;
-use solidcraft_geom::section::validate_plane;
+use mstudio_geom::Aabb2;
+use mstudio_geom::cell::Projection;
+use mstudio_geom::drawing_view::ProjectedSide;
+use mstudio_geom::prelude::*;
+use mstudio_geom::section::validate_plane;
 
 use super::require;
 use crate::{DocError, Result};
@@ -226,7 +226,7 @@ impl CuttingLine {
     /// is refused, in those words.
     pub fn closed_within(&self, tol: f64) -> Result<CuttingLine> {
         let points: Vec<[f64; 2]> = self.points.iter().map(|p| [p.x, p.y]).collect();
-        let closed = solidcraft_feature_drawing::ops::section_reach::close_short_segments(&points, tol);
+        let closed = mstudio_feature_drawing::ops::section_reach::close_short_segments(&points, tol);
         if closed == points {
             return Ok(self.clone());
         }

@@ -16,7 +16,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from ..parts import solidcraft_cli
+from ..parts import mstudio_cli
 from ..parts.export_tree import build_one, clean, prune, script_hash
 from . import catalog, families
 
@@ -27,9 +27,9 @@ def main() -> int:
     ap.add_argument("--cli")
     ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     a = ap.parse_args()
-    cli = a.cli or solidcraft_cli()
+    cli = a.cli or mstudio_cli()
     if not cli:
-        print("solidcraft-cli not found", file=sys.stderr)
+        print("mstudio-cli not found", file=sys.stderr)
         return 2
     dest = Path(a.dest)
     dest.mkdir(parents=True, exist_ok=True)

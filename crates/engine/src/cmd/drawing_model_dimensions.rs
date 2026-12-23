@@ -14,13 +14,13 @@ use std::sync::Arc;
 
 use cad_values::{Plane, Vec2, Vec3};
 use serde_json::Value;
-use solidcraft_doc::drawing::Drawing;
-use solidcraft_doc::drawing::coverage::{is_cap, made_by};
-use solidcraft_doc::drawing::dimension::{CornerPick, Dimension, DimensionKind, EdgePick, ModelDimension, ModelFace, Status};
-use solidcraft_doc::drawing::measure::{LinearDirection, Reading};
-use solidcraft_doc::{Feature, FeatureKind, ModelState, SolvedSketch, ids, naming};
-use solidcraft_geom::prelude::*;
-use solidcraft_sketch::{Constraint, ConstraintKind, CurveKind};
+use mstudio_doc::drawing::Drawing;
+use mstudio_doc::drawing::coverage::{is_cap, made_by};
+use mstudio_doc::drawing::dimension::{CornerPick, Dimension, DimensionKind, EdgePick, ModelDimension, ModelFace, Status};
+use mstudio_doc::drawing::measure::{LinearDirection, Reading};
+use mstudio_doc::{Feature, FeatureKind, ModelState, SolvedSketch, ids, naming};
+use mstudio_geom::prelude::*;
+use mstudio_sketch::{Constraint, ConstraintKind, CurveKind};
 
 use super::CommandSpec;
 use super::drawing_dimension::{NewDimension, Refused, placed};
@@ -237,7 +237,7 @@ fn candidates(s: &Session, request: &FromModelParams, basis: &Plane) -> Result<V
                 .kind
                 .inputs()
                 .into_iter()
-                .filter(|(_, _, kind)| matches!(kind, solidcraft_doc::expr::Kind::Length | solidcraft_doc::expr::Kind::Angle));
+                .filter(|(_, _, kind)| matches!(kind, mstudio_doc::expr::Kind::Length | mstudio_doc::expr::Kind::Angle));
             for (label, _, _) in lengths {
                 let from = ModelSource { kind: SourceKind::Feature, sketch: None, constraint: None, feature: Some(f.id), param: Some(label.into()) };
                 let plan = match &f.kind {
@@ -425,7 +425,7 @@ enum Round {
 /// A hole's or a cylinder's falls back on the diameter between the silhouettes of a cylindrical
 /// face of that radius it made, for a view that sees the edge edge-on (#29388).
 fn round_size(s: &Session, state: &ModelState, f: &Feature, label: &str, round: Round) -> std::result::Result<Measure, (SkipReason, String)> {
-    use solidcraft_kernel::api::record::brep::{Curve, Surface};
+    use mstudio_kernel::api::record::brep::{Curve, Surface};
     let expected = s.doc.length_input(f.id, label).ok_or((SkipReason::NotFound, format!("its {label} doesn't evaluate")))?;
     let diameter = round == Round::Hole;
     let radius = if diameter { expected / 2.0 } else { expected };

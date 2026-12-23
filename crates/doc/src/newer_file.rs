@@ -27,12 +27,12 @@ use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
-use solidcraft_format::newer::{leave_out_unreadable, looks_default, read_around, short};
+use mstudio_format::newer::{leave_out_unreadable, looks_default, read_around, short};
 
 use crate::format::{self, DESIGN, Newer};
 use crate::{DocError, Document, Result};
 
-pub use solidcraft_format::newer::NewerFile;
+pub use mstudio_format::newer::NewerFile;
 
 /// The app, as a newer file's notice names it.
 const APP: &str = "SolidCraft";

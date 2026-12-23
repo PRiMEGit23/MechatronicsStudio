@@ -5,7 +5,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::float_cmp)]
 
 use cad_values::{Plane, Vec2, Vec3};
-use solidcraft_feature_frames::ops::frame_trim::{Cut, End, Member, Refusal, Side, Target, TrimRefusal, axis, extent, trim};
+use mstudio_feature_frames::ops::frame_trim::{Cut, End, Member, Refusal, Side, Target, TrimRefusal, axis, extent, trim};
 
 /// A 45 × 45 bar centred on the line from `a` to `b` along +x, its section in y and z.
 fn rail(a: f64, b: f64) -> Member {
@@ -76,7 +76,7 @@ fn the_kernels_refusal_names_the_target_it_is_about() {
 
 #[test]
 fn a_members_data_makes_it_again_and_other_data_is_refused() {
-    use solidcraft_feature_frames::ops::frame_trim::MemberData;
+    use mstudio_feature_frames::ops::frame_trim::MemberData;
     for m in [rail(100.0, 300.0), post()] {
         let data = m.data();
         let again = Member::from_data(&data).unwrap();

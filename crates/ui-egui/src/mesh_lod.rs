@@ -9,9 +9,9 @@
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::{Arc, Mutex};
 
-use solidcraft_engine::doc::ModelBody;
-use solidcraft_engine::geom::{Mesh, simplify};
-use solidcraft_engine::kernel::Body;
+use mstudio_engine::doc::ModelBody;
+use mstudio_engine::geom::{Mesh, simplify};
+use mstudio_engine::kernel::Body;
 
 use crate::gpu::SharedTris;
 

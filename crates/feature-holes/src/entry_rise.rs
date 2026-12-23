@@ -7,9 +7,9 @@
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 
 use cad_values::Vec3;
-use solidcraft_kernel::api::record::brep::{MAX_SPLINE_DEGREE, Surface};
-use solidcraft_kernel::probe::{self, BodyProbe, SurfaceEval};
-use solidcraft_math::prelude::*;
+use mstudio_kernel::api::record::brep::{MAX_SPLINE_DEGREE, Surface};
+use mstudio_kernel::probe::{self, BodyProbe, SurfaceEval};
+use mstudio_math::prelude::*;
 
 /// An analytic face surface in plain data for entry-rise queries.
 #[derive(Clone, Copy, Debug, PartialEq)]

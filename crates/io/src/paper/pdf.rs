@@ -47,12 +47,12 @@ use cad_values::{Seg2, Vec2};
 use flate2::Compression;
 use flate2::write::ZlibEncoder;
 use pdf_writer::{Date, Filter, Name, Pdf, Rect, Ref, TextStr};
-use solidcraft_geom::Aabb2;
-use solidcraft_geom::paper::{
+use mstudio_geom::Aabb2;
+use mstudio_geom::paper::{
     Clip, Grid, GridDashes, GridGroup, GridItem, GridPath, GridPoint, GridReport, Group, Item, ObjectKind, Picture, Pictures, Piece, Prepared,
 };
-use solidcraft_geom::pixel_grid::{GridWindow, PixelGrid};
-use solidcraft_geom::prelude::*;
+use mstudio_geom::pixel_grid::{GridWindow, PixelGrid};
+use mstudio_geom::prelude::*;
 
 use self::text::{PageFonts, RunText, TextBook};
 use super::TEN_NANOMETRES;
@@ -76,7 +76,7 @@ const PT_PER_MM: f64 = 72.0 / 25.4;
 /// The smallest page side, in points (Annex C).
 const MIN_PAGE_PT: f64 = 3.0;
 /// The most pages a sheet PDF may have: a drawing's sheets.
-const MAX_PAGES: usize = solidcraft_doc::drawing::MAX_SHEETS;
+const MAX_PAGES: usize = mstudio_doc::drawing::MAX_SHEETS;
 /// The most characters a title may have.
 const MAX_TITLE_CHARS: usize = 1000;
 /// The last second a PDF date can hold: 9999-12-31 23:59:59 UTC.

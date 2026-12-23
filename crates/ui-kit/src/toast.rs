@@ -8,7 +8,7 @@
 use crate::BackingTooltipExt as _;
 use crate::{Container, Surface};
 use egui::{Pos2, Rect, Sense, Stroke, pos2, vec2};
-use solidcraft_theme::Tokens;
+use mstudio_theme::Tokens;
 
 /// Every toast's width in the corner column: room for three buttons on one row; longer text wraps.
 pub const WIDTH: f32 = 360.0;
@@ -203,7 +203,7 @@ fn close_button(ui: &egui::Ui, rect: Rect, id: egui::Id, left: Option<f32>) -> e
     }
     let ink = if lit && ui.is_enabled() { t.text } else { t.text_dim };
     crate::icons::paint_ink(painter, Rect::from_center_size(centre, vec2(t.space_10, t.space_10)), "close", ink);
-    let label = solidcraft_ui_text::tr_by_id("ui.close");
+    let label = mstudio_ui_text::tr_by_id("ui.close");
     response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), label));
     if response.hovered() && ui.is_enabled() {
         ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
@@ -346,7 +346,7 @@ pub fn show(ui: &egui::Ui, free: Rect, place: Place, text: String, lead: Lead, a
         }
         let left = extras.countdown.map(|(left, _)| left);
         closed = close_button(&close_ui, at, egui::Id::unique(("sc_toast_close", handle)), left).clicked();
-        solidcraft_ui_registry::publish_handle(handle, centre);
+        mstudio_ui_registry::publish_handle(handle, centre);
         close = Some(at);
         // A frame each time the ring's end moves about a point, not one per display refresh.
         if let Some((_, lifetime)) = extras.countdown {
@@ -407,7 +407,7 @@ struct InlineNoticeLayout {
 
 fn layout_inline_notice(ui: &egui::Ui, text: &str, action: &str, max_width: f32) -> InlineNoticeLayout {
     let t = Tokens::get();
-    let link_ink = solidcraft_theme::TabAccent::for_ramp(&t, solidcraft_theme::AccentRamp::Main).ink;
+    let link_ink = mstudio_theme::TabAccent::for_ramp(&t, mstudio_theme::AccentRamp::Main).ink;
     let painter = ui.painter();
     let action_text = painter.layout_no_wrap(action.to_owned(), crate::type_face::semibold(t.font_body), link_ink);
     let action_width = (action_text.size().x + t.space_12).min(max_width - t.space_24);
@@ -435,7 +435,7 @@ pub fn inline_notice(ui: &egui::Ui, free: Rect, id: egui::Id, text: &str, action
         return None;
     }
     let t = Tokens::get();
-    let link_ink = solidcraft_theme::TabAccent::for_ramp(&t, solidcraft_theme::AccentRamp::Main).ink;
+    let link_ink = mstudio_theme::TabAccent::for_ramp(&t, mstudio_theme::AccentRamp::Main).ink;
     let painter = ui.painter().with_clip_rect(free);
     let InlineNoticeLayout { message, action: action_text, action_width, size } = layout_inline_notice(ui, text, action, free.width());
     let rect = Rect::from_center_size(pos2(free.center().x, free.bottom() - size.y / 2.0), size);

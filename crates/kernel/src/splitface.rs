@@ -3,10 +3,10 @@
 //! check runs on the kernel [`crate::which`] names for queries; solidcore's stays the one
 //! implementation, and the stub build keeps its stand-in (`stub::body::splitface`).
 
-pub use solidcraft_kernel_solidcore::splitface::*;
+pub use mstudio_kernel_solidcore::splitface::*;
 
-use solidcraft_kernel_api::OpKind;
-use solidcraft_kernel_api::record::Plane;
+use mstudio_kernel_api::OpKind;
+use mstudio_kernel_api::record::Plane;
 
 use crate::{Body, Which, which};
 
@@ -15,6 +15,6 @@ use crate::{Body, Which, which};
 #[must_use]
 pub fn has_cap_at(body: &Body, plane: &Plane, height: f64, span: f64) -> bool {
     match which(OpKind::Query) {
-        Which::Solidcore => solidcraft_kernel_solidcore::splitface::has_cap_at(body, plane, height, span),
+        Which::Solidcore => mstudio_kernel_solidcore::splitface::has_cap_at(body, plane, height, span),
     }
 }

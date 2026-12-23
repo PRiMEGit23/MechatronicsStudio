@@ -4,9 +4,9 @@
 //! it was and `offset` from it. Both bends take their zones from the panels' own material, so the
 //! flat keeps its size.
 
-use solidcraft_feature_sheet_metal::JointKind;
-use solidcraft_geom::prelude::*;
-use solidcraft_kernel::api::{Vec2, Vec3};
+use mstudio_feature_sheet_metal::JointKind;
+use mstudio_geom::prelude::*;
+use mstudio_kernel::api::{Vec2, Vec3};
 
 use crate::{DocError, FoldSide, Result, SurfaceSheet};
 

@@ -5,13 +5,13 @@
 //! profile's inside, and a sketch plane's normal and points
 //! as a sketch solver holds them.
 
-use solidcraft_kernel_api::record::{Loop2, Plane, Vec2, Vec3};
-use solidcraft_kernel_api::{OpKind, Planar};
+use mstudio_kernel_api::record::{Loop2, Plane, Vec2, Vec3};
+use mstudio_kernel_api::{OpKind, Planar};
 
-pub use solidcraft_kernel_api::planar::PlanarRefused;
+pub use mstudio_kernel_api::planar::PlanarRefused;
 
 use crate::{Which, which};
-use solidcraft_kernel_solidcore::backend::Solidcore;
+use mstudio_kernel_solidcore::backend::Solidcore;
 
 /// The unit direction from `from` to `to`; `None` where they coincide or are not finite.
 #[must_use]

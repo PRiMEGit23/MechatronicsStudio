@@ -208,7 +208,7 @@ mod tests {
     }
 
     #[test]
-    fn solidcraft_file_context() {
+    fn mstudio_file_context() {
         // SolidCraft's topology test file: mm, rad, sr and an uncertainty of 1e-7 mm.
         let c = ctx(
             &format!(
