@@ -2273,7 +2273,7 @@ fn edited_as_opened(seed: u64, steps: usize, before: usize, running: bool) -> us
 #[test]
 fn any_edits_leave_the_model_of_the_design_opened_afresh() {
     let env = |name: &str, or: u64| std::env::var(name).ok().and_then(|v| v.parse().ok()).unwrap_or(or);
-    let (from, seeds, steps) = (env("SOLIDCRAFT_EDIT_SEED", 1), env("SOLIDCRAFT_EDIT_SEEDS", 8), env("SOLIDCRAFT_EDIT_STEPS", 25));
+    let (from, seeds, steps) = (env("MSTUDIO_EDIT_SEED", 1), env("MSTUDIO_EDIT_SEEDS", 8), env("MSTUDIO_EDIT_STEPS", 25));
     let done: usize = (from..from + seeds).map(|seed| edited_as_opened(seed, steps as usize, 0, false)).sum();
     eprintln!("{done} edits compared");
 }
@@ -2282,7 +2282,7 @@ fn any_edits_leave_the_model_of_the_design_opened_afresh() {
 #[test]
 fn any_edits_with_checks_left_running_leave_the_model_of_the_design_opened_afresh() {
     let env = |name: &str, or: u64| std::env::var(name).ok().and_then(|v| v.parse().ok()).unwrap_or(or);
-    let (from, seeds, steps) = (env("SOLIDCRAFT_EDIT_SEED", 1), env("SOLIDCRAFT_EDIT_SEEDS", 4), env("SOLIDCRAFT_EDIT_STEPS", 20));
+    let (from, seeds, steps) = (env("MSTUDIO_EDIT_SEED", 1), env("MSTUDIO_EDIT_SEEDS", 4), env("MSTUDIO_EDIT_STEPS", 20));
     let done: usize = (from..from + seeds).map(|seed| edited_as_opened(seed, steps as usize, 0, true)).sum();
     eprintln!("{done} edits compared");
 }
@@ -2291,7 +2291,7 @@ fn any_edits_with_checks_left_running_leave_the_model_of_the_design_opened_afres
 #[test]
 fn any_edits_about_the_naming_limit_leave_the_model_of_the_design_opened_afresh() {
     let env = |name: &str, or: u64| std::env::var(name).ok().and_then(|v| v.parse().ok()).unwrap_or(or);
-    let (from, seeds, steps) = (env("SOLIDCRAFT_EDIT_SEED", 1), env("SOLIDCRAFT_EDIT_SEEDS", 3), env("SOLIDCRAFT_EDIT_STEPS", 15));
+    let (from, seeds, steps) = (env("MSTUDIO_EDIT_SEED", 1), env("MSTUDIO_EDIT_SEEDS", 3), env("MSTUDIO_EDIT_STEPS", 15));
     let done: usize = (from..from + seeds).map(|seed| edited_as_opened(seed, steps as usize, 397, false)).sum();
     eprintln!("{done} edits compared");
 }

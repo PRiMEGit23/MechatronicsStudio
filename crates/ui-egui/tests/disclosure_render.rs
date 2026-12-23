@@ -75,7 +75,7 @@ fn trim_cutting_sheet_and_missing_inputs_render_at_full_and_small_sizes() {
     use mstudio_engine::Sel;
     use mstudio_ui_egui::dialogs;
 
-    let dir = std::env::var_os("SOLIDCRAFT_SCENARIO_SHOTS")
+    let dir = std::env::var_os("MSTUDIO_SCENARIO_SHOTS")
         .map(std::path::PathBuf::from)
         .unwrap_or_else(|| std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../target/trim-review"));
     std::fs::create_dir_all(&dir).unwrap();

@@ -29,8 +29,8 @@ export XDG_CONFIG_HOME="$work/config" XDG_DATA_HOME="$work/data" XDG_CACHE_HOME=
 mkdir -p "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME"
 unset WGPU_BACKEND WGPU_BACKENDS
 # The control channel's token (docs/control-protocol.md), set here so this client knows it.
-SOLIDCRAFT_CONTROL_TOKEN=$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')
-export SOLIDCRAFT_CONTROL_TOKEN
+MSTUDIO_CONTROL_TOKEN=$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')
+export MSTUDIO_CONTROL_TOKEN
 solidcraft --control 18837 >"$work/app.log" 2>&1 &
 app=$!
 cleanup() {
@@ -48,7 +48,7 @@ for ((attempt=0; attempt<300; attempt++)); do
 done
 test "$ready" = 1
 # The control port opens before the first frame, so ui.inspect has no viewport yet; poll until it does.
-inspect="{\"id\":1,\"method\":\"ui.inspect\",\"params\":{},\"token\":\"$SOLIDCRAFT_CONTROL_TOKEN\"}"
+inspect="{\"id\":1,\"method\":\"ui.inspect\",\"params\":{},\"token\":\"$MSTUDIO_CONTROL_TOKEN\"}"
 deadline=$((SECONDS + 60))
 until printf '%s\n' "$inspect" >&3 && IFS= read -r -t 30 reply <&3 && [[ "$reply" =~ \"viewport\":\ *\[ ]]; do
   if ! kill -0 "$app" 2>/dev/null || ((SECONDS >= deadline)); then
@@ -180,8 +180,8 @@ def probe(gl_saved_four=False):
     shell = SANDBOX_PROBE
     if gl_saved_four:
         shell = shell.replace('solidcraft --control',
-                              'mkdir -p "$XDG_DATA_HOME/solidcraft"\n'
-                              'printf \'{"msaa":4}\' >"$XDG_DATA_HOME/solidcraft/graphics.json"\n'
+                              'mkdir -p "$XDG_DATA_HOME/mechatronics-studio"\n'
+                              'printf \'{"msaa":4}\' >"$XDG_DATA_HOME/mechatronics-studio/graphics.json"\n'
                               'export WGPU_BACKEND=gl\nsolidcraft --control')
     result = subprocess.run(["flatpak", "run", "--user", "--command=bash", APP_ID, "-c", shell],
                             text=True, capture_output=True, timeout=125)
@@ -215,7 +215,7 @@ def run_backend(backend):
         env.pop("WAYLAND_DISPLAY", None)
         env.pop("WAYLAND_SOCKET", None)
         env.pop("DISPLAY", None)
-        env.pop("SOLIDCRAFT_WAYLAND", None)
+        env.pop("MSTUDIO_WAYLAND", None)
         command = ["dbus-run-session", "--"]
         compositor = None
         with (Path(temporary) / "weston.log").open("wb") as log:

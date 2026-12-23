@@ -94,7 +94,7 @@ fn mcp_render_gpu_bridges_to_auto_discovered_running_app_with_note() {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let port = listener.local_addr().unwrap().port();
     std::fs::write(dir.0.join("current.port"), format!("{port}\n")).unwrap();
-    let output = cli().args(["mcp", "--render-gpu"]).env("SOLIDCRAFT_CONTROL_DIR", &dir.0).stdin(Stdio::null()).output().unwrap();
+    let output = cli().args(["mcp", "--render-gpu"]).env("MSTUDIO_CONTROL_DIR", &dir.0).stdin(Stdio::null()).output().unwrap();
     drop(listener);
     assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
     let stderr = String::from_utf8_lossy(&output.stderr);
@@ -117,7 +117,7 @@ fn snapshot_accepts_param_and_params_file_overrides() {
     let snap = |out: &str, extra: &[&str]| {
         let path = dir.0.join(out);
         let output = cli()
-            .env("SOLIDCRAFT_GPU", "cpu")
+            .env("MSTUDIO_GPU", "cpu")
             .arg("snapshot")
             .arg(&design)
             .arg("--out")
@@ -152,7 +152,7 @@ fn snapshot_accepts_param_and_params_file_overrides() {
         (&["--param", "width"][..], "--param wants NAME=EXPR"),
         (&["--params-file", params_file.to_str().unwrap(), "--params-file", params_file.to_str().unwrap()][..], "more than once"),
     ] {
-        let output = cli().env("SOLIDCRAFT_GPU", "cpu").arg("snapshot").arg(&design).arg("--out").arg(&never).args(extra).output().unwrap();
+        let output = cli().env("MSTUDIO_GPU", "cpu").arg("snapshot").arg(&design).arg("--out").arg(&never).args(extra).output().unwrap();
         assert_eq!(output.status.code(), Some(1), "{extra:?}");
         let stderr = String::from_utf8_lossy(&output.stderr);
         assert!(stderr.contains(expected), "{extra:?}: {stderr}");
@@ -186,7 +186,7 @@ fn a_script_named_as_a_design_runs_none_of_its_commands() {
         std::fs::write(&design, &script).unwrap();
         let thumb = received.join("thumb.png");
         let snapshot = cli()
-            .env("SOLIDCRAFT_GPU", "cpu")
+            .env("MSTUDIO_GPU", "cpu")
             .arg("snapshot")
             .arg(&design)
             .arg("--out")
@@ -207,7 +207,7 @@ fn a_script_named_as_a_design_runs_none_of_its_commands() {
             vec!["run".into(), "--script-relative".into(), design.clone().into_os_string()],
             vec!["render".into(), design.clone().into_os_string(), "--out".into(), thumb.clone().into_os_string()],
         ] {
-            let output = cli().env("SOLIDCRAFT_GPU", "cpu").args(&args).output().unwrap();
+            let output = cli().env("MSTUDIO_GPU", "cpu").args(&args).output().unwrap();
             assert!(!output.status.success(), "{args:?} ran a script named {name}");
         }
         assert!(!saved.exists() && !thumb.exists(), "{name}: wrote an output");

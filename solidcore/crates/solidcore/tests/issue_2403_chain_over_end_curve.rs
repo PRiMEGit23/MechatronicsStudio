@@ -272,7 +272,7 @@ fn assert_arc_corner_ball(name: &str, k: &mut Kernel, b: &mut Brep) -> f64 {
     let (surf, edges, g1) = corner_face(k, b, c, &contacts);
     let faces = get_faces(b).unwrap().len();
     eprintln!(
-        "{name}: volume {v:.9} (SolidCraft {SOLIDCRAFT_VOLUME}); {faces} faces; corner face off \
+        "{name}: volume {v:.9} (SolidCraft {MSTUDIO_VOLUME}); {faces} faces; corner face off \
          its ball {surf:.3e}, edges {edges:.3e}, G1 {g1:.3e}; check {lines:?}"
     );
     assert!(lines.is_empty(), "{name}: {lines:?}");

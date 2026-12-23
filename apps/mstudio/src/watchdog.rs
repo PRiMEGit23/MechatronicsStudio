@@ -30,8 +30,8 @@
 //! abort after a lost graphics device) says so first ([`leaving`]), so a crash while it closes
 //! starts nothing again.
 //!
-//! Off with `SOLIDCRAFT_WATCHDOG=0`, and when the control channel is asked for on the command line
-//! or in the environment (scripts and agents see a crash as it is); `SOLIDCRAFT_WATCHDOG=1`
+//! Off with `MSTUDIO_WATCHDOG=0`, and when the control channel is asked for on the command line
+//! or in the environment (scripts and agents see a crash as it is); `MSTUDIO_WATCHDOG=1`
 //! supervises those too.
 
 use std::ffi::OsString;
@@ -42,14 +42,14 @@ use serde::{Deserialize, Serialize};
 use mstudio_engine::recovery::Run;
 
 /// The token file a watchdog made for this start ([`claim`]).
-pub const CHILD_ENV: &str = "SOLIDCRAFT_WATCHDOG_CHILD";
+pub const CHILD_ENV: &str = "MSTUDIO_WATCHDOG_CHILD";
 /// `0`: no watchdog; `1`: a watchdog even with the control channel.
-pub const MODE_ENV: &str = "SOLIDCRAFT_WATCHDOG";
+pub const MODE_ENV: &str = "MSTUDIO_WATCHDOG";
 /// The macOS helper's argument ([`helper`]).
 pub const WATCH_ARG: &str = "--crash-watch";
 /// What the macOS helper watches ([`Watch`]), as JSON.
 #[cfg(any(target_os = "macos", test))]
-const WATCH_ENV: &str = "SOLIDCRAFT_CRASH_WATCH";
+const WATCH_ENV: &str = "MSTUDIO_CRASH_WATCH";
 /// Crashes this close together count as repeats (seconds).
 pub const WINDOW_SECS: u64 = 600;
 /// Crashes within [`WINDOW_SECS`] after which the watchdog stops starting the app again.
@@ -166,7 +166,7 @@ fn now_secs() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs())
 }
 
-/// Whether this launch should be watched: not with `SOLIDCRAFT_WATCHDOG=0`, nor for a launch
+/// Whether this launch should be watched: not with `MSTUDIO_WATCHDOG=0`, nor for a launch
 /// that only prints something or is a helper, nor with the control channel unless `1` asks.
 pub fn wanted(args: &[OsString], mode: Option<&str>, control_env: bool) -> bool {
     let info = args.iter().any(|a| matches!(a.to_str(), Some("--version" | "-V" | "--help" | "-h" | "--crash-log" | "--gpu-probe" | WATCH_ARG)));
@@ -668,10 +668,10 @@ pub fn note(restart: &Restart, behind: Option<usize>, dead: Option<&mstudio_engi
 mod tests {
     use super::*;
 
-    /// What the fake app does, from `SOLIDCRAFT_WATCHDOG_TEST`.
-    const TEST_ENV: &str = "SOLIDCRAFT_WATCHDOG_TEST";
+    /// What the fake app does, from `MSTUDIO_WATCHDOG_TEST`.
+    const TEST_ENV: &str = "MSTUDIO_WATCHDOG_TEST";
     /// The folder the fake app works in.
-    const TEST_DIR: &str = "SOLIDCRAFT_WATCHDOG_TEST_DIR";
+    const TEST_DIR: &str = "MSTUDIO_WATCHDOG_TEST_DIR";
 
     fn args() -> Vec<OsString> {
         ["--exact", "watchdog::tests::fake_app", "--nocapture", "--test-threads=1"].into_iter().map(OsString::from).collect()
@@ -770,7 +770,7 @@ mod tests {
         let mut starts = 0;
         let crashes = dir.join("crashes");
         let env =
-            [(TEST_ENV, OsString::from(mode)), (TEST_DIR, dir.clone().into_os_string()), ("SOLIDCRAFT_CRASH_DIR", crashes.clone().into_os_string())];
+            [(TEST_ENV, OsString::from(mode)), (TEST_DIR, dir.clone().into_os_string()), ("MSTUDIO_CRASH_DIR", crashes.clone().into_os_string())];
         let code = run(&exe, &args(), &env, Some(&crashes), stop, |_| starts += 1);
         let log = std::fs::read_to_string(dir.join("out.txt")).unwrap_or_default().lines().map(str::to_string).collect();
         (code, log, starts)

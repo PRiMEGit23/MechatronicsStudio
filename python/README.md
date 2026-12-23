@@ -36,9 +36,9 @@ SolidCraft of the same minor version or newer is used instead, with no second co
 runs the app as the CLI, `SolidCraft --cli`). The places it looks: `/Applications` and `~/Applications` on macOS;
 `/usr/bin`, `/usr/local/bin`, `/snap/bin/mstudio.cli`, `~/.local/bin` (the AppImage's
 wrapper) and `~/.nix-profile/bin` on Linux and FreeBSD; `Program Files\SolidCraft` and
-`%LocalAppData%\Programs\SolidCraft` on Windows. `SOLIDCRAFT_CLI` overrides all of them.
+`%LocalAppData%\Programs\SolidCraft` on Windows. `MSTUDIO_CLI` overrides all of them.
 Offline: `solidcraft install-cli --from <archive>` puts a
-downloaded archive in the cache; `SOLIDCRAFT_NO_DOWNLOAD=1` turns the download off.
+downloaded archive in the cache; `MSTUDIO_NO_DOWNLOAD=1` turns the download off.
 `solidcraft install-cli` also copies the CLI to `~/.local/bin` (it never edits `PATH`).
 
 The generated bindings come from `cargo xtask python` and are not committed.

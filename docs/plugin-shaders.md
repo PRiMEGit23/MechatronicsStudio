@@ -263,7 +263,7 @@ the view and leaves a trail that fades.
 
 - `plugin.install {"path": "dusk.zip", "dry_run": true}` checks the package and compiles the
   shader without installing it; a refusal names the line.
-- A test copy of SolidCraft started with `SOLIDCRAFT_SETTINGS_DIR` and `SOLIDCRAFT_RECOVERY_DIR`
+- A test copy of SolidCraft started with `MSTUDIO_SETTINGS_DIR` and `MSTUDIO_RECOVERY_DIR`
   set to scratch folders tries a background without touching your own preferences.
 - `wgsl-analyzer` or `naga` on the command line catch most mistakes before you zip; they will not
   know `ScPixel` and `sc` unless you paste the declarations from

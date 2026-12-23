@@ -568,7 +568,7 @@ fn pdf_layers_cover_all_five_kinds_and_preserve_paint_and_styles() {
     assert_eq!(styles, [("w", &[0.35][..]), ("w", &[0.7][..]), ("d", &[3.3, 2.7, 5.65][..]), ("w", &[0.35][..]), ("d", &[0.0][..])]); // [4, 2] under 0.7 mm round caps.
     assert!(check_number_grid(&stream).is_ok());
     // A reviewer may retain these exact asserted bytes for independent PDF readers.
-    if let Some(path) = std::env::var_os("SOLIDCRAFT_PDF_LAYER_REVIEW_OUTPUT") {
+    if let Some(path) = std::env::var_os("MSTUDIO_PDF_LAYER_REVIEW_OUTPUT") {
         let written = std::fs::write(&path, &bytes);
         assert!(written.is_ok(), "could not write the asserted layer fixture to {path:?}: {written:?}");
     }
@@ -692,7 +692,7 @@ fn flat_pdf_omits_optional_content_and_preserves_vector_paint() {
         assert_eq!(flat_value, layered_value, "{key}");
     }
     // Optional independent-reader fixture, after all ordinary acceptance assertions.
-    if let Some(path) = std::env::var_os("SOLIDCRAFT_PDF_FLAT_REVIEW_OUTPUT") {
+    if let Some(path) = std::env::var_os("MSTUDIO_PDF_FLAT_REVIEW_OUTPUT") {
         let written = std::fs::write(&path, &flat);
         assert!(written.is_ok(), "could not write the asserted flat fixture to {path:?}: {written:?}");
         let layered_path = std::path::PathBuf::from(&path).with_extension("layered.pdf");
@@ -798,7 +798,7 @@ fn adjacent_pdf_groups_share_one_run_without_reordering_noncontiguous_layers() {
     let starts: Vec<_> = operators.iter().filter(|(op, _)| op == "m").map(|(_, n)| (n[0], n[1])).collect();
     assert_eq!(starts, [(10.0, 10.0), (10.0, 20.0), (10.0, 30.0), (10.0, 40.0)]);
     assert_eq!(operators.iter().filter(|(op, _)| op == "S").count(), 4);
-    if let Some(path) = std::env::var_os("SOLIDCRAFT_PDF_COALESCING_REVIEW_OUTPUT") {
+    if let Some(path) = std::env::var_os("MSTUDIO_PDF_COALESCING_REVIEW_OUTPUT") {
         let flat = pdf(&sheet, &PdfOptions { layers: false, ..NONE.clone() });
         let written = std::fs::write(&path, &bytes);
         assert!(written.is_ok(), "could not write the asserted coalescing fixture to {path:?}: {written:?}");

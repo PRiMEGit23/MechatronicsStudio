@@ -149,7 +149,7 @@ Another kind of backend slots in the same way without reshaping the panel.
 On the first Connect the app starts **an endpoint of the chat's own**
 (`control_server::listen_agent`): a free loopback port with a fresh random token, written to the
 per-user token file where `solidcraft-cli mcp --connect` finds it. The token never passes
-through the agent, `SOLIDCRAFT_CONTROL_TOKEN` is removed from the agent's environment, and
+through the agent, `MSTUDIO_CONTROL_TOKEN` is removed from the agent's environment, and
 `--allow-any-path` is never passed, so the MCP server keeps its #205 folder limits (a request
 that names no folders is confined to the chat's working folder).
 

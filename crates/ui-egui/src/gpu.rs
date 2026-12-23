@@ -341,7 +341,7 @@ mod test_support {
         pub(crate) fn new(app: &mut crate::SolveApp, size: [u32; 2]) -> Option<Self> {
             use super::*;
             let Some((_, device, queue)) = offscreen_device() else {
-                assert!(std::env::var_os("SOLIDCRAFT_REQUIRE_GPU").is_none(), "GPU adapter required for egui fixture");
+                assert!(std::env::var_os("MSTUDIO_REQUIRE_GPU").is_none(), "GPU adapter required for egui fixture");
                 eprintln!("skipped egui fixture: no admitted adapter/device");
                 return None;
             };
@@ -512,7 +512,7 @@ mod test_support {
                 }));
                 true
             }
-            Err(e @ mstudio_viewport_gpu::GpuError::NoAdapter(_)) if std::env::var_os("SOLIDCRAFT_REQUIRE_GPU").is_none() => {
+            Err(e @ mstudio_viewport_gpu::GpuError::NoAdapter(_)) if std::env::var_os("MSTUDIO_REQUIRE_GPU").is_none() => {
                 eprintln!("skipping: {e}");
                 false
             }
@@ -546,7 +546,7 @@ fn offscreen_starting() -> std::sync::MutexGuard<'static, ()> {
     STARTING.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
-/// The adapter an offscreen test opens under `policy` (`SOLIDCRAFT_GPU`, #9040), on
+/// The adapter an offscreen test opens under `policy` (`MSTUDIO_GPU`, #9040), on
 /// [`offscreen_backends`]; call it holding [`offscreen_starting`]. Under `auto` (the variable
 /// unset) wgpu's default adapter, as before; under `hardware` or `software` the one
 /// `solidcraft_viewport_gpu::select` picks for headless pictures of that tier, so `software` keeps the
@@ -591,7 +591,7 @@ pub(crate) fn offscreen_device() -> Option<(wgpu::Adapter, wgpu::Device, wgpu::Q
     shared.clone()
 }
 
-/// A device of its own for an offscreen test (`None` without a GPU adapter the `SOLIDCRAFT_GPU`
+/// A device of its own for an offscreen test (`None` without a GPU adapter the `MSTUDIO_GPU`
 /// policy admits, or when the variable names no policy: [`solidcraft_gpu::env`]), on [`offscreen_backends`]. One test at a
 /// time starts its instance, adapter and device ([`offscreen_starting`]).
 #[cfg(all(test, not(target_arch = "wasm32")))]
@@ -1360,7 +1360,7 @@ mod tests {
         fn new(srgb: bool, policy: crate::blur::FixturePolicy) -> Option<Self> {
             use super::*;
             let Some((adapter, device, queue)) = offscreen_device() else {
-                assert!(std::env::var_os("SOLIDCRAFT_REQUIRE_GPU").is_none(), "GPU adapter required for blur fixture");
+                assert!(std::env::var_os("MSTUDIO_REQUIRE_GPU").is_none(), "GPU adapter required for blur fixture");
                 eprintln!("skipped blur fixture: no admitted adapter/device");
                 return None;
             };
@@ -1451,8 +1451,8 @@ mod tests {
         }
 
         fn evidence(&self, name: &str) {
-            let directory = std::env::var_os("SOLIDCRAFT_BLUR_EVIDENCE");
-            let goldens = std::env::var_os("SOLIDCRAFT_BLUR_GOLDENS");
+            let directory = std::env::var_os("MSTUDIO_BLUR_EVIDENCE");
+            let goldens = std::env::var_os("MSTUDIO_BLUR_GOLDENS");
             if directory.is_none() && goldens.is_none() {
                 return;
             }
@@ -2029,7 +2029,7 @@ mod tests {
             assert!(chosen.contains(used), "the offscreen device runs on {used:?}, not on {chosen:?}");
         }
     }
-    /// `SOLIDCRAFT_GPU` picks the offscreen tests' adapter as it picks headless pictures' (#9040):
+    /// `MSTUDIO_GPU` picks the offscreen tests' adapter as it picks headless pictures' (#9040):
     /// `software` never a hardware GPU (it did, and the tests crashed one), `hardware` never a
     /// software rasterizer, `cpu` none. A tier without an adapter here is skipped. Only adapters
     /// are picked: no device is opened.

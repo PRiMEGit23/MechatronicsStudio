@@ -946,8 +946,8 @@ jobs:
       # Pictures (snapshots, screenshots, ui.render, the viewport's offscreen tests) are drawn on
       # the GPU. The runner has none: Mesa's lavapipe (software Vulkan) draws them, and a test that
       # would skip for want of an adapter fails instead.
-      SOLIDCRAFT_GPU: software
-      SOLIDCRAFT_REQUIRE_GPU: "1"
+      MSTUDIO_GPU: software
+      MSTUDIO_REQUIRE_GPU: "1"
       # The same for the shared viewport crate's own GPU tests, which read no SolidCraft variable.
       VIEWPORT_TEST_GPU: software
       VIEWPORT_TEST_REQUIRE_GPU: "1"
@@ -1170,8 +1170,8 @@ jobs:
         shard: [1, 2, 3, 4]
     env:
       # As in Native Linux tests: lavapipe draws, and a test without an adapter fails.
-      SOLIDCRAFT_GPU: software
-      SOLIDCRAFT_REQUIRE_GPU: "1"
+      MSTUDIO_GPU: software
+      MSTUDIO_REQUIRE_GPU: "1"
       # The same for the shared viewport crate's own GPU tests, which read no SolidCraft variable.
       VIEWPORT_TEST_GPU: software
       VIEWPORT_TEST_REQUIRE_GPU: "1"
@@ -1537,8 +1537,8 @@ jobs:
       WGPU_BACKEND: dx12
       WGPU_DX12_COMPILER: fxc
       # WARP is a software (Cpu) adapter.
-      SOLIDCRAFT_GPU: software
-      SOLIDCRAFT_REQUIRE_GPU: "1"
+      MSTUDIO_GPU: software
+      MSTUDIO_REQUIRE_GPU: "1"
       # The same for the shared viewport crate's own GPU tests, which read no SolidCraft variable.
       VIEWPORT_TEST_GPU: software
       VIEWPORT_TEST_REQUIRE_GPU: "1"

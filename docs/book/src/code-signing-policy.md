@@ -33,7 +33,7 @@ of which you can turn off:
   version, operating system and architecture, the minutes you used the app, and for each tool and
   operation how often it was used or failed and how long it took, as counts. Never your designs,
   file names, parameters, error messages or anything you type. Turn them off in
-  **Preferences › Privacy**, with `DO_NOT_TRACK=1` or `SOLIDCRAFT_NO_TELEMETRY=1`, or by your
+  **Preferences › Privacy**, with `DO_NOT_TRACK=1` or `MSTUDIO_NO_TELEMETRY=1`, or by your
   organization's policy `UsageStatistics`
   ([Managing SolidCraft in an organization](guide/managed-deployment.md)). The full list of what
   is sent is in Privacy (upstream docs/privacy.md).

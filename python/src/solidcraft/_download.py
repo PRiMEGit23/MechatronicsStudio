@@ -1,15 +1,15 @@
 """The ``mstudio-cli`` of this package's own release, downloaded once and kept in the user cache.
 
-The package carries no binary. When neither ``$SOLIDCRAFT_CLI`` nor a recent enough ``mstudio-cli``
+The package carries no binary. When neither ``$MSTUDIO_CLI`` nor a recent enough ``mstudio-cli``
 on ``PATH`` is there, the client fetches this platform's CLI archive from the GitHub release of its
 exact version, checks it against that release's ``SHA256SUMS.txt`` (a mismatch is refused and
 nothing is run), and keeps the binary under the user cache folder for the next run:
 
-    Linux, FreeBSD   $XDG_CACHE_HOME/solidcraft/cli/<version>/  (~/.cache/...)
-    macOS            ~/Library/Caches/solidcraft/cli/<version>/
-    Windows          %LOCALAPPDATA%\\solidcraft\\cli\\<version>\\
+    Linux, FreeBSD   $XDG_CACHE_HOME/mechatronics-studio/cli/<version>/  (~/.cache/...)
+    macOS            ~/Library/Caches/mstudio/cli/<version>/
+    Windows          %LOCALAPPDATA%\\mstudio\\cli\\<version>\\
 
-``SOLIDCRAFT_NO_DOWNLOAD=1`` turns the download off. ``SOLIDCRAFT_DOWNLOAD_URL`` names another
+``MSTUDIO_NO_DOWNLOAD=1`` turns the download off. ``MSTUDIO_DOWNLOAD_URL`` names another
 folder holding the release's files (a mirror, or ``file://`` for tests and offline installs).
 Standard library only.
 """
@@ -31,7 +31,7 @@ from pathlib import Path
 
 REPO = "tangency-labs/solidcraft"
 EXE = "mstudio-cli.exe" if os.name == "nt" else "mstudio-cli"
-HINT = "install SolidCraft from mechstudio.invalid or set SOLIDCRAFT_CLI to the path of mstudio-cli"
+HINT = "install SolidCraft from mechstudio.invalid or set MSTUDIO_CLI to the path of mstudio-cli"
 
 
 class DownloadError(RuntimeError):
@@ -51,7 +51,7 @@ def package_version() -> str:
 
 
 def disabled() -> bool:
-    return os.environ.get("SOLIDCRAFT_NO_DOWNLOAD", "").strip().lower() in ("1", "true", "yes")
+    return os.environ.get("MSTUDIO_NO_DOWNLOAD", "").strip().lower() in ("1", "true", "yes")
 
 
 def asset_names(version: str) -> list[str]:
@@ -100,7 +100,7 @@ def cached(version: str) -> str | None:
 
 
 def release_url(version: str) -> str:
-    override = os.environ.get("SOLIDCRAFT_DOWNLOAD_URL", "").strip()
+    override = os.environ.get("MSTUDIO_DOWNLOAD_URL", "").strip()
     return override.rstrip("/") if override else f"https://github.com/{REPO}/releases/download/v{version}"
 
 

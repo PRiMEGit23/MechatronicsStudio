@@ -184,7 +184,7 @@ function Assert-Machine([string] $Version) {
     Check ((Get-Command-Value "HKLM:\Software\Classes\$($type[0])") -eq $type[1]) "all users: $($type[0]) under HKLM\Software\Classes"
     Check ((Get-Command-Value "HKLM:\Software\Classes\$($type[1])\DefaultIcon") -like "*\icons\$($type[2]).ico*") "all users: $($type[1]) shows its own icon"
   }
-  Check ((Get-ItemProperty 'HKLM:\Software\SolidCraft' -ErrorAction SilentlyContinue).InstallDir.TrimEnd('\') -ieq $MachineDir) 'all users: HKLM\Software\SolidCraft InstallDir'
+  Check ((Get-ItemProperty 'HKLM:\Software\MechatronicsStudio' -ErrorAction SilentlyContinue).InstallDir.TrimEnd('\') -ieq $MachineDir) 'all users: HKLM\Software\MechatronicsStudio InstallDir'
   Check ((Get-PathEntries 'Machine' $MachineDir) -eq 1) 'all users: install folder once on the system PATH'
   $v = Get-Installed 4
   Check ($v.Count -eq 1 -and $v[0] -eq $Version) "all users: one installed product, version $Version (found $($v -join ', '))"
@@ -192,7 +192,7 @@ function Assert-Machine([string] $Version) {
 function Assert-NoMachine {
   Check (-not (Test-Path "$MachineDir\mstudio.exe")) 'no all-users files'
   Check (-not (Test-Path 'HKLM:\Software\Classes\solidcraft')) 'no solidcraft:// under HKLM'
-  Check (-not (Test-Path 'HKLM:\Software\SolidCraft')) 'no HKLM\Software\SolidCraft'
+  Check (-not (Test-Path 'HKLM:\Software\MechatronicsStudio')) 'no HKLM\Software\MechatronicsStudio'
   Check ((Get-PathEntries 'Machine' $MachineDir) -eq 0) 'not on the system PATH'
   Check ((Get-Installed 4).Count -eq 0) 'no all-users product'
 }
@@ -206,7 +206,7 @@ function Assert-User([string] $Version) {
     Check ((Get-Command-Value "HKCU:\Software\Classes\$($type[0])") -eq $type[1]) "just for me: $($type[0]) under HKCU\Software\Classes"
     Check ((Get-Command-Value "HKCU:\Software\Classes\$($type[1])\DefaultIcon") -like "*\icons\$($type[2]).ico*") "just for me: $($type[1]) shows its own icon"
   }
-  Check ((Get-ItemProperty 'HKCU:\Software\SolidCraft' -ErrorAction SilentlyContinue).InstallDir.TrimEnd('\') -ieq $UserDir) 'just for me: HKCU\Software\SolidCraft InstallDir'
+  Check ((Get-ItemProperty 'HKCU:\Software\MechatronicsStudio' -ErrorAction SilentlyContinue).InstallDir.TrimEnd('\') -ieq $UserDir) 'just for me: HKCU\Software\MechatronicsStudio InstallDir'
   Check ((Get-Command-Value 'HKCU:\Software\Microsoft\Windows\CurrentVersion\App Paths\mstudio.exe') -like "$UserDir*") 'just for me: App Paths under HKCU'
   Check ((Get-PathEntries 'User' $UserDir) -eq 1) "just for me: install folder once on the user's PATH"
   $v = Get-Installed 2
@@ -219,7 +219,7 @@ function Assert-NoUser {
   Check (-not (Test-Path 'HKCU:\Software\Classes\Solidcraft.Design')) 'no Solidcraft.Design under HKCU'
   Check (-not (Test-Path 'HKCU:\Software\Classes\.scprt')) 'no .scprt under HKCU'
   Check (-not (Test-Path $UserMenu)) "no Start menu shortcut in the user's profile"
-  Check (-not (Test-Path 'HKCU:\Software\SolidCraft')) 'no HKCU\Software\SolidCraft'
+  Check (-not (Test-Path 'HKCU:\Software\MechatronicsStudio')) 'no HKCU\Software\MechatronicsStudio'
   Check ((Get-PathEntries 'User' $UserDir) -eq 0) "not on the user's PATH"
   Check ((Get-Installed 2).Count -eq 0) 'no per-user product'
 }

@@ -27,7 +27,7 @@ macro_rules! assistant_preferences {
             /// only when a message is sent or Connect is pressed, and the panel opens when asked for.
             agent_connect_at_start: bool = false, PAGE_ASSISTANT;
             /// Let AI agents connect: the localhost control channel (MCP) listens on
-            /// `agent_control_port`, unless `--control`/`SOLIDCRAFT_CONTROL_PORT` name one for the run.
+            /// `agent_control_port`, unless `--control`/`MSTUDIO_CONTROL_PORT` name one for the run.
             /// Turning it on or off, or changing the port, takes effect at once ([`crate::control_switch`]).
             /// Off until the user turns it on, so a new install listens on no port.
             agent_control: bool = false, PAGE_ASSISTANT;

@@ -916,8 +916,8 @@ fn openusd_exports_pass_openusd_validators() {
         run(&mut s, "file.export", p);
         files.push(path);
     }
-    // `SOLIDCRAFT_USD_PYTHON` names a Python that has the bindings: then nothing may skip.
-    let required = std::env::var("SOLIDCRAFT_USD_PYTHON").ok();
+    // `MSTUDIO_USD_PYTHON` names a Python that has the bindings: then nothing may skip.
+    let required = std::env::var("MSTUDIO_USD_PYTHON").ok();
     let python = required.clone().unwrap_or_else(|| "python3".into());
     let script = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../scripts/usd-validate.py");
     let out = std::process::Command::new(&python).arg(&script).args(["--ignore", "MissingShaderIdInRegistry"]).args(&files).output();

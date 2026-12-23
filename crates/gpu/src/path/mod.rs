@@ -113,7 +113,7 @@ fn checked_creation<T>(device: &wgpu::Device, create: impl FnOnce() -> Result<T>
 }
 
 /// Open and validate a native device before advertising the executor. Failure leaves the
-/// caller's CPU host usable. Respects SOLIDCRAFT_GPU, including the software adapter policy.
+/// caller's CPU host usable. Respects MSTUDIO_GPU, including the software adapter policy.
 pub fn host() -> Result<ImageHost> {
     let (adapter, device, queue) = open_headless()?;
     log::info!("gpu-path adapter: {} ({:?})", adapter.get_info().name, adapter.get_info().device_type);
@@ -122,7 +122,7 @@ pub fn host() -> Result<ImageHost> {
 
 /// Open an independent job device on the viewport's selected adapter. In particular,
 /// software fallback and safe mode must not rediscover a failing hardware driver.
-/// An explicit incompatible SOLIDCRAFT_GPU policy leaves this executor unavailable.
+/// An explicit incompatible MSTUDIO_GPU policy leaves this executor unavailable.
 /// The path tracer runs on Vulkan, or Metal on macOS. On Windows it must keep the viewport's
 /// backend: opening Vulkan drivers that startup avoided can crash inside native driver code.
 /// Elsewhere a viewport on another backend is reopened on the same GPU through one of them.
@@ -140,7 +140,7 @@ pub fn host_on_adapter(adapter: &wgpu::Adapter) -> Result<ImageHost> {
         return Err(gpu(format!("{VULKAN_ONLY}; the viewport uses {:?}", info.backend)));
     }
     if !policy.admits(mstudio_viewport_gpu::select::tier_of(info.device_type)) {
-        return Err(gpu(format!("viewport adapter does not satisfy SOLIDCRAFT_GPU={}", policy.name())));
+        return Err(gpu(format!("viewport adapter does not satisfy MSTUDIO_GPU={}", policy.name())));
     }
     if !matches!(info.backend, wgpu::Backend::Vulkan | wgpu::Backend::Metal) {
         let (picked, _) = mstudio_viewport_gpu::select::pick_path(policy, |i| i.vendor == info.vendor && i.device == info.device)
@@ -195,7 +195,7 @@ fn open_device(adapter: &wgpu::Adapter) -> Result<(wgpu::Device, wgpu::Queue)> {
 fn open_headless() -> Result<(wgpu::Adapter, wgpu::Device, wgpu::Queue)> {
     let policy = crate::env::policy().map_err(gpu)?;
     let (adapter, _) = mstudio_viewport_gpu::select::pick_path(policy, |_| true)
-        .ok_or_else(|| gpu(format!("{VULKAN_ONLY}; no Vulkan or Metal adapter satisfies SOLIDCRAFT_GPU={}", policy.name())))?;
+        .ok_or_else(|| gpu(format!("{VULKAN_ONLY}; no Vulkan or Metal adapter satisfies MSTUDIO_GPU={}", policy.name())))?;
     let (device, queue) = open_device(&adapter)?;
     Ok((adapter, device, queue))
 }

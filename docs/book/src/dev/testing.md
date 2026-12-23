@@ -3,7 +3,7 @@
 `cargo xtask ci` runs everything a pull request must pass: fmt, `xtask assets`,
 `xtask licences --check`, `xtask layers`, clippy with `-D warnings`, the tests with the `ci`
 profile and the wasm build check. Like a pull request, it leaves the heavy tests and the action
-matrix sample to the merge queue (`SOLIDCRAFT_TEST_HEAVY=1` runs them), and it builds each
+matrix sample to the merge queue (`MSTUDIO_TEST_HEAVY=1` runs them), and it builds each
 shared crate on its own only when the change can affect it, without running its tests there
 (the workspace's test run runs them; `cargo xtask shared` runs them on their own).
 
@@ -114,19 +114,19 @@ debug build, say so in the PR.
 Run `cargo xtask test` to build with this profile and run the test binaries concurrently,
 with doc tests alongside. Arguments after `--` go to each test binary, for example
 `cargo xtask test -- shell`. To run the test binaries sequentially instead, use
-`cargo test --workspace --profile ci`. On a loaded machine set `SOLIDCRAFT_TEST_JOBS=N` to
+`cargo test --workspace --profile ci`. On a loaded machine set `MSTUDIO_TEST_JOBS=N` to
 bound how many test binaries and side commands run at once; each binary then gets
 `RUST_TEST_THREADS` and `ACTION_MATRIX_JOBS` of `max(1, cpus / N)` so the binaries in flight
 share the machine instead of each defaulting to one worker per CPU. Setting
 `RUST_TEST_THREADS` or `ACTION_MATRIX_JOBS` yourself overrides that split, and leaving
-`SOLIDCRAFT_TEST_JOBS` unset keeps the original all-at-once behaviour.
+`MSTUDIO_TEST_JOBS` unset keeps the original all-at-once behaviour.
 
 ## Test-level scheduling for full local CI
 
 With [cargo-nextest](https://nexte.st/docs/installation/pre-built-binaries/) installed,
 `cargo xtask ci` builds the workspace tests once, then runs each test in a process of its own
 with the `local-ci` nextest profile, which inherits `ci`: the default filter leaves out the heavy
-tests, `-E` the action matrix sample, and the longest tests start first. `SOLIDCRAFT_TEST_HEAVY=1`
+tests, `-E` the action matrix sample, and the longest tests start first. `MSTUDIO_TEST_HEAVY=1`
 runs both too (the action matrix then starts first, with its CPU slots reserved). It does not
 stop after a test failure and does not retry failures, and grades the results against
 `tests/KNOWN_FAILING_TESTS` as CI does. Tests marked `#[ignore]` remain ignored.
@@ -138,7 +138,7 @@ the web-offline gate still follows a successful native/Wasm/doc run.
 
 The runner keeps Cargo and binary metadata under `target/xtask-nextest/` and reuses it for the
 native run, freeing Cargo to run the side gates. Nextest prints each test's result and duration
-as it finishes. Without nextest, or with `SOLIDCRAFT_TEST_RUNNER=libtest`, `cargo xtask ci` runs
+as it finishes. Without nextest, or with `MSTUDIO_TEST_RUNNER=libtest`, `cargo xtask ci` runs
 each test binary with libtest as `cargo xtask test` does, heavy tests included;
 `cargo xtask test` and its Cargo/libtest argument forwarding are unchanged. Unknown runner names
 fail explicitly.
@@ -149,7 +149,7 @@ On GitHub, one job builds the tests into a [cargo-nextest](https://nexte.st/) ar
 jobs run a quarter of the tests each (two halves on a pull request; `--partition slice:N/4`,
 settings in `.config/nextest.toml`), the slowest tests first; doc tests run in their own job.
 Pull requests skip a few heavy tests (each takes one to twelve minutes); they run on every push to
-`main`, nightly, and in `cargo xtask test` (and in `cargo xtask ci` with `SOLIDCRAFT_TEST_HEAVY=1`,
+`main`, nightly, and in `cargo xtask test` (and in `cargo xtask ci` with `MSTUDIO_TEST_HEAVY=1`,
 or without nextest):
 
 - `solidcraft-engine`: `tests::hostile_params_never_panic`, everything in `tests::robustness`,

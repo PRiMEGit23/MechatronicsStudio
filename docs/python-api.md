@@ -66,7 +66,7 @@ arguments it prints the CLI's help. An MCP client takes it as command `uvx`, arg
 The package carries no binary. The client (the `solidcraft` command and `sc.session()` alike) runs,
 in this order:
 
-1. `SOLIDCRAFT_CLI`, when it is set;
+1. `MSTUDIO_CLI`, when it is set;
 2. the `solidcraft-cli` it downloaded earlier for its own version;
 3. a `solidcraft-cli` on `PATH` (an installed SolidCraft), when it is the same minor version or newer;
 4. the installed app's `solidcraft-cli`, the launcher that runs the app itself as the CLI
@@ -79,15 +79,15 @@ in this order:
    the GitHub release `v<version>` (about 100 MB), checked
    against that release's `SHA256SUMS.txt` before anything runs (a mismatch is refused and
    deleted). It prints one line to stderr while it does, and keeps the binary in the user cache:
-   `~/.cache/solidcraft/cli/<version>/` (or `$XDG_CACHE_HOME`), `~/Library/Caches/solidcraft/cli/<version>/`
-   on macOS, `%LOCALAPPDATA%\solidcraft\cli\<version>\` on Windows.
+   `~/.cache/mechatronics-studio/cli/<version>/` (or `$XDG_CACHE_HOME`), `~/Library/Caches/mstudio/cli/<version>/`
+   on macOS, `%LOCALAPPDATA%\mstudio\cli\<version>\` on Windows.
 
 There are archives for Linux x86_64 and aarch64 (glibc), macOS Apple silicon and Intel
-(notarized as released), Windows x64, x86 and arm64, and FreeBSD x86_64. `SOLIDCRAFT_NO_DOWNLOAD=1` turns the download off;
-with nothing else found, the command says what to do instead. `SOLIDCRAFT_DOWNLOAD_URL` names
+(notarized as released), Windows x64, x86 and arm64, and FreeBSD x86_64. `MSTUDIO_NO_DOWNLOAD=1` turns the download off;
+with nothing else found, the command says what to do instead. `MSTUDIO_DOWNLOAD_URL` names
 another folder holding the release's files (a mirror, or `file://`).
 
-**Offline or behind a proxy:** set `SOLIDCRAFT_CLI` to an installed `solidcraft-cli`, or download the
+**Offline or behind a proxy:** set `MSTUDIO_CLI` to an installed `solidcraft-cli`, or download the
 archive (`solidcraft-cli-<version>-<platform>.tar.gz` or `.zip`, with `SHA256SUMS.txt` beside it to
 have it checked) and run `solidcraft install-cli --from <file>`: it puts the CLI in the cache, so
 later runs need no network.
@@ -257,7 +257,7 @@ At 0.51.0 this gives 898 commands and 27 tools.
 
 ### Tests
 
-- `python/tests/`: seven pytest tests against a real headless SolidCraft (`SOLIDCRAFT_CLI` names the
+- `python/tests/`: seven pytest tests against a real headless SolidCraft (`MSTUDIO_CLI` names the
   build):
   - every MCP tool in `tools/list` has a method, so a tool added without regenerating fails here;
   - a volume matching its closed form exactly;
@@ -289,7 +289,7 @@ Windows. Its `python` job ([releasing.md](releasing.md#python-packages)) makes:
   nightly. The bindings keep the release's own version (`RELEASE` in `_generated`), which names the
   tag to download from; a nightly's CLI says only `0.52.0`, so `wheels.sh` passes the nightly's full
   version with `cargo xtask python --release`.
-- **Checks:** the release job installs the wheel into a clean environment with no `SOLIDCRAFT_CLI`
+- **Checks:** the release job installs the wheel into a clean environment with no `MSTUDIO_CLI`
   and nothing on `PATH`, lets it download the Linux x86_64 archive from a `file://` copy of the
   release's files, checks that the cached binary is the released one, and runs the client's tests
   against it. `python/tests/test_download.py` covers a match, a mismatch, an offline server, the

@@ -451,7 +451,7 @@ pub(super) fn import_cache() -> Option<mstudio_io::ImportCache> {
 /// import cache ([`import_cache`], [`solidcraft_io::ImportCache::step_store`]): a design that holds
 /// a STEP file then opens without reading it again while its bytes, the import's settings, the
 /// kernel and the evaluation source are the same, even when the file kept no model cache. For the
-/// app and the CLI at start, after the kernel is chosen; `SOLIDCRAFT_NO_MODEL_CACHE` keeps none.
+/// app and the CLI at start, after the kernel is chosen; `MSTUDIO_NO_MODEL_CACHE` keeps none.
 pub fn use_step_import_store() {
     let store = import_cache().filter(|_| mstudio_geom::env::var_os("NO_MODEL_CACHE").is_none()).and_then(|cache| cache.step_store());
     mstudio_kernel::set_import_store(store);
@@ -2607,7 +2607,7 @@ fn open(s: &mut Session, p: &Value) -> Result<Value> {
 /// next: the cache's format and producer, the kernel's name, the document. A feature that failed
 /// in that build is tried again by that rebuild. A design with an imported file too: this
 /// version's reader may number its bodies otherwise (#13382), which the rebuild settles before it
-/// evaluates, as an open that rebuilds first does. `SOLIDCRAFT_NO_MODEL_CACHE` takes none.
+/// evaluates, as an open that rebuilds first does. `MSTUDIO_NO_MODEL_CACHE` takes none.
 pub(super) fn stale_model_taken() -> bool {
     mstudio_geom::env::var_os("NO_MODEL_CACHE").is_none()
 }
@@ -2631,7 +2631,7 @@ const OPENED_DESIGNS: &str = "opened-designs";
 /// disposable application data) the first time an open rebuilds the design, so every later open
 /// of the same design in this build takes it instead of rebuilding again. The design file is
 /// never written and the design is not changed: a save writes the model cache into the file as
-/// it always has. `SOLIDCRAFT_NO_MODEL_CACHE` keeps and takes none.
+/// it always has. `MSTUDIO_NO_MODEL_CACHE` keeps and takes none.
 pub(super) struct OpenedEvaluation {
     cache: mstudio_io::ImportCache,
     key: String,
@@ -9205,7 +9205,7 @@ Shape { geometry Box { size 2 2 2 } }",
     #[ignore = "manual native cache save benchmark; generate issue303-step.json first"]
     fn benchmark_native_cache_save() {
         let target = std::env::var_os("CARGO_TARGET_DIR").map(std::path::PathBuf::from).unwrap_or_else(|| std::path::PathBuf::from("target"));
-        let input = std::env::var_os("SOLIDCRAFT_BENCH_FILE").map(std::path::PathBuf::from).unwrap_or_else(|| target.join("issue303-step.json"));
+        let input = std::env::var_os("MSTUDIO_BENCH_FILE").map(std::path::PathBuf::from).unwrap_or_else(|| target.join("issue303-step.json"));
         let mut session = Session::new(mstudio_io::read_design(&std::fs::read(input).unwrap()).unwrap());
         for body in &session.world_state().unwrap().bodies {
             body.mesh();
@@ -9234,7 +9234,7 @@ Shape { geometry Box { size 2 2 2 } }",
     #[ignore = "manual fresh-process opening benchmark; one encoding per process"]
     fn benchmark_native_cache_open() {
         let target = std::env::var_os("CARGO_TARGET_DIR").map(std::path::PathBuf::from).unwrap_or_else(|| std::path::PathBuf::from("target"));
-        let mode = std::env::var("SOLIDCRAFT_BENCH_ENCODING").unwrap_or_else(|_| "2".into());
+        let mode = std::env::var("MSTUDIO_BENCH_ENCODING").unwrap_or_else(|_| "2".into());
         let path = target.join(format!("issue303-native-{mode}.solidcraft"));
         let display = std::sync::Arc::new(std::sync::Mutex::new(None));
         let notify = display.clone();

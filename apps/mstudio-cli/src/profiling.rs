@@ -1,5 +1,5 @@
 //! `--profile` and `--profile-out FILE` for `run`, `eval` and `bench-open` (and
-//! `SOLIDCRAFT_PROFILE=1` for any command): record where the time goes, the kernel's calls to the
+//! `MSTUDIO_PROFILE=1` for any command): record where the time goes, the kernel's calls to the
 //! commands, print the table to stderr when the command ends (stdout stays the command's JSON)
 //! and write the spans as a Chrome trace for chrome://tracing or Perfetto.
 
@@ -15,7 +15,7 @@ const TOP: usize = 30;
 static ASKED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// Whether this command records a profile it was asked for (`--profile`, `--profile-out`,
-/// `SOLIDCRAFT_PROFILE`), from [`start`] until [`Profiling::finish`].
+/// `MSTUDIO_PROFILE`), from [`start`] until [`Profiling::finish`].
 pub fn asked() -> bool {
     ASKED.load(std::sync::atomic::Ordering::Relaxed)
 }
@@ -39,7 +39,7 @@ pub struct Profiling {
     trace: Option<String>,
 }
 
-/// Start recording when `args` (after the command) ask for it, or `SOLIDCRAFT_PROFILE` does.
+/// Start recording when `args` (after the command) ask for it, or `MSTUDIO_PROFILE` does.
 pub fn start(args: &[String]) -> Result<Option<Profiling>, String> {
     let trace = match args.iter().position(|a| a == "--profile-out") {
         Some(i) => match args.get(i + 1) {

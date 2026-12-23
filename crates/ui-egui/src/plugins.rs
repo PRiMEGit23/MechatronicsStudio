@@ -1341,7 +1341,7 @@ mod tests {
     }
 
     fn capture_page_sized(app: &mut SolveApp, dir: &Path, name: &str, size: egui::Vec2) {
-        let Ok(output_dir) = std::env::var("SOLIDCRAFT_PLUGINS_EVIDENCE") else { return };
+        let Ok(output_dir) = std::env::var("MSTUDIO_PLUGINS_EVIDENCE") else { return };
         let ctx = crate::fonts::test_context();
         let mut textures = std::collections::HashMap::new();
         for frame in 0..6 {

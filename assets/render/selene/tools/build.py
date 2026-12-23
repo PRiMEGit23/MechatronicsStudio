@@ -70,7 +70,7 @@ def health(inventory: dict) -> None:
 
 def execute(cli: Path, arguments: list[str], log: Path, timeout: float) -> None:
     env = os.environ.copy()
-    env.update(RAYON_NUM_THREADS="2", MALLOC_ARENA_MAX="1", SOLIDCRAFT_GPU="cpu",
+    env.update(RAYON_NUM_THREADS="2", MALLOC_ARENA_MAX="1", MSTUDIO_GPU="cpu",
                MALLOC_MMAP_THRESHOLD_="65536", MALLOC_TRIM_THRESHOLD_="65536")
     started = time.monotonic()
     with log.open("wb") as stream:

@@ -2852,22 +2852,22 @@ fn budget_from_env(var: &str, default: usize) -> usize {
     std::env::var(var).ok().and_then(|v| v.trim().parse::<usize>().ok()).filter(|mb| *mb > 0).map_or(default, |mb| mb.saturating_mul(1 << 20))
 }
 
-/// [`CHANGE_BYTES`], or `SOLIDCRAFT_CHANGE_CACHE_MB`.
+/// [`CHANGE_BYTES`], or `MSTUDIO_CHANGE_CACHE_MB`.
 fn change_bytes() -> usize {
-    budget_from_env("SOLIDCRAFT_CHANGE_CACHE_MB", CHANGE_BYTES)
+    budget_from_env("MSTUDIO_CHANGE_CACHE_MB", CHANGE_BYTES)
 }
 
-/// [`KEPT_BYTES`], or `SOLIDCRAFT_KEPT_RESULTS_MB`.
+/// [`KEPT_BYTES`], or `MSTUDIO_KEPT_RESULTS_MB`.
 fn kept_bytes() -> usize {
     static BYTES: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
-    *BYTES.get_or_init(|| budget_from_env("SOLIDCRAFT_KEPT_RESULTS_MB", KEPT_BYTES))
+    *BYTES.get_or_init(|| budget_from_env("MSTUDIO_KEPT_RESULTS_MB", KEPT_BYTES))
 }
 
-/// [`STEP_EVALUATION_BYTES`], or `SOLIDCRAFT_STEP_EVALUATIONS_MB` (whole MiB; `0` keeps none).
+/// [`STEP_EVALUATION_BYTES`], or `MSTUDIO_STEP_EVALUATIONS_MB` (whole MiB; `0` keeps none).
 pub fn step_evaluation_bytes() -> usize {
     static BYTES: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
     *BYTES.get_or_init(|| {
-        std::env::var("SOLIDCRAFT_STEP_EVALUATIONS_MB")
+        std::env::var("MSTUDIO_STEP_EVALUATIONS_MB")
             .ok()
             .and_then(|v| v.trim().parse::<usize>().ok())
             .map_or(STEP_EVALUATION_BYTES, |mb| mb.saturating_mul(1 << 20))

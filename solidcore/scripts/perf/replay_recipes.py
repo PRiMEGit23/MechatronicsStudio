@@ -377,7 +377,7 @@ def run(config, output):
     output.mkdir(parents=True, exist_ok=False)
     private = output / "private"
     private.mkdir(mode=0o700)
-    environment = {k: v for k, v in os.environ.items() if not k.startswith(("SOLIDCRAFT_", "SOLVECRAFT_"))}
+    environment = {k: v for k, v in os.environ.items() if not k.startswith(("MSTUDIO_", "SOLVECRAFT_"))}
     environment["RAYON_NUM_THREADS"] = str(manifest["threads"])
     variants = [v["id"] for v in manifest["variants"]]
     environments = {}

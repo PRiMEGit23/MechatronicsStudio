@@ -114,7 +114,7 @@ check something, it says "we believe" or is left out.
 | Start-up probe child process | `apps/mstudio/src/gpu_probe.rs` | in progress |
 | Software after one failed start | `startup::SafeGraphics`, `startup::begin` | on main |
 | Crash recording before graphics | `solidcraft_engine::crash`, `native_crash` | on main |
-| Our own window runner as the default | `apps/mstudio/src/own_runner.rs`, `crates/window-gpu` | on main (R5; `SOLIDCRAFT_WINDOW_RUNNER=eframe` runs eframe's) |
+| Our own window runner as the default | `apps/mstudio/src/own_runner.rs`, `crates/window-gpu` | on main (R5; `MSTUDIO_WINDOW_RUNNER=eframe` runs eframe's) |
 | Device recovery on our runner | `crates/window-gpu` | planned |
 | Watchdog restart after a hard crash | | in progress |
 | Targeted fixes behind detection | `crates/viewport-gpu` (`window_device_request`) | on main (#23466) |
@@ -165,7 +165,7 @@ wrong colour, this launch opens on the software renderer and says why over the v
 - The result is kept (`gpu-probe.json` beside `graphics.json`) for this app version and these
   drivers, so later launches don't wait. An app or driver update, a failed launch, a lost device or
   a different adapter in the window tests again.
-- `SOLIDCRAFT_GPU_PROBE=off` skips it, `=always` runs it every launch.
+- `MSTUDIO_GPU_PROBE=off` skips it, `=always` runs it every launch.
 - A probe that can't run at all (no program to start) is not a failure.
 
 ### 3.4 Software after one failed start
@@ -292,7 +292,7 @@ is cheaper and good enough.
 ### 5.2 R5: our runner as the default (on main)
 
 Our own runner runs the window by default (owner, 2026-11-28). eframe's still runs it when
-`SOLIDCRAFT_WINDOW_RUNNER=eframe` is set, and in safe graphics mode (asked for, or after a failed
+`MSTUDIO_WINDOW_RUNNER=eframe` is set, and in safe graphics mode (asked for, or after a failed
 start), so a start our runner can't make still has a way in (`own_runner::chosen`); the software
 renderer's retry after a failed window runs eframe's too.
 

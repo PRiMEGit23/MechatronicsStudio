@@ -518,9 +518,9 @@ fn batch(app: &mut SolveApp, q: params::Batch) -> Outcome {
 }
 
 /// Whether a batch's runs of `timeline.edit` steps evaluate the design once
-/// (`Session::set_defer_edit_refreshes`); `SOLIDCRAFT_BATCH_DEFER_EDITS=0` turns it off.
+/// (`Session::set_defer_edit_refreshes`); `MSTUDIO_BATCH_DEFER_EDITS=0` turns it off.
 fn defer_edit_runs() -> bool {
-    std::env::var("SOLIDCRAFT_BATCH_DEFER_EDITS").map_or(true, |v| v.trim() != "0")
+    std::env::var("MSTUDIO_BATCH_DEFER_EDITS").map_or(true, |v| v.trim() != "0")
 }
 
 /// Whether step `i` is a `timeline.edit` the next step of which is one too: it leaves the design
@@ -994,7 +994,7 @@ fn as_agent_request(app: &mut SolveApp, req: &ControlRequest, run: impl FnOnce(&
     // What a request does is an agent's action in usage statistics (`usage_stats`).
     #[cfg(feature = "usage-stats")]
     let _source = mstudio_engine::usage::from(mstudio_engine::usage::Source::Agent);
-    // Opted in (`SOLIDCRAFT_AGENT_BACKGROUND_CHECKS=1`), an agent's request runs as the
+    // Opted in (`MSTUDIO_AGENT_BACKGROUND_CHECKS=1`), an agent's request runs as the
     // window's own commands do: it settles the checks that have ended and does not wait for the
     // rest, so it can answer before the SMLib checks of its last features end (a check that then
     // refuses a feature fails it as it does for a command from the window).
@@ -1023,10 +1023,10 @@ fn as_agent_request(app: &mut SolveApp, req: &ControlRequest, run: impl FnOnce(&
 }
 
 /// Whether agents' requests leave feature checks running as the window's commands do
-/// (`SOLIDCRAFT_AGENT_BACKGROUND_CHECKS=1`): off by default, so a reply has every feature checked.
+/// (`MSTUDIO_AGENT_BACKGROUND_CHECKS=1`): off by default, so a reply has every feature checked.
 pub(crate) fn agent_background_checks() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| env_switch_on(std::env::var("SOLIDCRAFT_AGENT_BACKGROUND_CHECKS").ok().as_deref()))
+    *ON.get_or_init(|| env_switch_on(std::env::var("MSTUDIO_AGENT_BACKGROUND_CHECKS").ok().as_deref()))
 }
 
 /// An environment switch is on when set to `1`, `true`, `yes` or `on` (in any case).
@@ -5611,7 +5611,7 @@ pub(crate) mod tests {
         assert!(restored.is_ok(), "outer checkpoint must not be evicted: {restored:?}");
     }
 
-    /// `SOLIDCRAFT_AGENT_BACKGROUND_CHECKS` is off unless set to a yes.
+    /// `MSTUDIO_AGENT_BACKGROUND_CHECKS` is off unless set to a yes.
     #[test]
     fn agent_background_checks_are_opt_in() {
         for v in [None, Some(""), Some("0"), Some("no"), Some("off")] {

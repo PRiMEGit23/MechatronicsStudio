@@ -1683,7 +1683,7 @@ pub fn set_runs_cli() {
 }
 
 /// The program and its leading arguments that run the CLI for the agent chat's MCP bridge:
-/// `SOLIDCRAFT_CLI` when set, else this app's own executable with `--cli` (it is the CLI; no file
+/// `MSTUDIO_CLI` when set, else this app's own executable with `--cli` (it is the CLI; no file
 /// beside it to find or lose), else a `solidcraft-cli` found by [`find_cli`] (a host that is not
 /// the app, such as tests).
 #[cfg(not(target_arch = "wasm32"))]
@@ -1699,7 +1699,7 @@ pub(crate) fn bridge_cli() -> Option<(std::path::PathBuf, Vec<String>)> {
     find_cli().map(|p| (p, Vec::new()))
 }
 
-/// `SOLIDCRAFT_CLI`, when it names a file.
+/// `MSTUDIO_CLI`, when it names a file.
 #[cfg(not(target_arch = "wasm32"))]
 fn cli_override() -> Option<std::path::PathBuf> {
     mstudio_engine::geom::env::var("CLI").map(std::path::PathBuf::from).filter(|p| p.is_file())

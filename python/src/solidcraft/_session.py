@@ -200,12 +200,12 @@ def connect(address: str, token: str | None = None, report: bool = False, cli: s
 
 def session(report: bool | None = None) -> Session:
     """The session daemon's design when one runs (``solidcraft-session serve``), else a headless
-    one. ``report`` (default: ``$SOLIDCRAFT_REPORT``, on with a daemon) prints what changed when
+    one. ``report`` (default: ``$MSTUDIO_REPORT``, on with a daemon) prints what changed when
     the script ends."""
     from ._daemon import Remote, daemon_running
 
     if report is None:
-        env = os.environ.get("SOLIDCRAFT_REPORT")
+        env = os.environ.get("MSTUDIO_REPORT")
         report = env.strip().lower() in ("1", "true", "yes", "on") if env is not None else None
     if daemon_running():
         s = Session(Remote(), report=True if report is None else report, owns=False)

@@ -443,7 +443,7 @@ ui_kit::empty_box(ui, "none", "No crash reports.");
     donts: &["Don't let a long list grow the dialog: give `report_list` a height."],
     demo: |ui, _| {
         state(ui, "Crash report cards", |ui| {
-            ui_kit::path_chip(ui, "~/.local/share/solidcraft/reports", |ui| {
+            ui_kit::path_chip(ui, "~/.local/share/mechatronics-studio/reports", |ui| {
                 ui_kit::button(ui, "Copy path", ui_kit::Button::Small);
             });
             ui.spacing_mut().item_spacing.y = Tokens::get().space_8;

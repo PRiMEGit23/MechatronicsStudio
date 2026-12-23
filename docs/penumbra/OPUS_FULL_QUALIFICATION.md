@@ -818,8 +818,8 @@ Staged mesh payloads and private stable targets are not part of this PR.
 
 ```sh
 python3 tools/penumbra/audit_opus_contract.py INVENTORY.json SAVED_SHOT.json --full-opus
-SOLIDCRAFT_GPU=hardware cargo run -p solidcraft-gpu --example penumbra_opus_punctual_lighting -- SAVED_SHOT.json ./opus-light-radeon all
-SOLIDCRAFT_GPU=software cargo run -p solidcraft-gpu --example penumbra_opus_punctual_lighting -- SAVED_SHOT.json ./opus-light-software quick
+MSTUDIO_GPU=hardware cargo run -p solidcraft-gpu --example penumbra_opus_punctual_lighting -- SAVED_SHOT.json ./opus-light-radeon all
+MSTUDIO_GPU=software cargo run -p solidcraft-gpu --example penumbra_opus_punctual_lighting -- SAVED_SHOT.json ./opus-light-software quick
 python3 tools/penumbra/checks/check_opus_punctual.py ./opus-light-radeon ./opus-light-software
 ```
 

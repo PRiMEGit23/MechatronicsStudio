@@ -1248,7 +1248,7 @@ fn swatch_dialog_dropdown_and_filtered_grid_render_and_send_const_values() {
             assert_eq!(image.dimensions(), (1280, 720));
             image.save(output_dir.join(name)).unwrap();
             if name == "grid-filtered.png"
-                && let Some(path) = std::env::var_os("SOLIDCRAFT_PLUGIN_DIALOG_EVIDENCE")
+                && let Some(path) = std::env::var_os("MSTUDIO_PLUGIN_DIALOG_EVIDENCE")
             {
                 image.save(path).unwrap();
             }
@@ -4429,7 +4429,7 @@ mod native {
                 })
                 .count()
         };
-        if let Some(path) = std::env::var_os("SOLIDCRAFT_PLUGIN_PREVIEW_SHOT") {
+        if let Some(path) = std::env::var_os("MSTUDIO_PLUGIN_PREVIEW_SHOT") {
             const SIZE: u32 = 512;
             h.app.cam.target = cad_values::Vec3::new(105.0, 5.0, 5.0);
             h.app.cam.distance = 35.0;

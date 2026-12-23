@@ -2,15 +2,15 @@
 //!
 //! Usage: `solidcraft [--control <port>] [--sample] [--crash-log] [--safe-mode] [--read-only] [design.sc | part.step]`
 //!
-//! `--safe-mode` (or `SOLIDCRAFT_SAFE_MODE=1`) starts with default settings, no recovery offer and
+//! `--safe-mode` (or `MSTUDIO_SAFE_MODE=1`) starts with default settings, no recovery offer and
 //! the software renderer; see `startup` and docs/book/src/guide/troubleshooting.md.
 //!
 //! A `.step`/`.stp` file opens as a new design holding the file's bodies (an Import feature); a
 //! `.3mf`/`.stl`/`.obj`/`.glb`/`.gltf` or OpenUSD (`.usd`/`.usda`/`.usdc`/`.usdz`) file as a new
 //! design holding mesh bodies.
 //!
-//! `SOLIDCRAFT_SETTINGS_DIR` selects an explicit absolute settings directory without legacy adoption.
-//! `--control <port>` (or `SOLIDCRAFT_CONTROL_PORT`) starts a localhost JSON-lines control
+//! `MSTUDIO_SETTINGS_DIR` selects an explicit absolute settings directory without legacy adoption.
+//! `--control <port>` (or `MSTUDIO_CONTROL_PORT`) starts a localhost JSON-lines control
 //! server: `{"id":1,"method":"engine.execute","params":{"command":"solid.box","params":{…}}}`.
 //! Without them the channel still opens, on the default port, unless Preferences turns it off.
 //! See `solidcraft_ui_egui::control` and docs/control-protocol.md.
@@ -90,7 +90,7 @@ fn fit_window_to_work_area(ctx: &egui::Context, window: &dyn raw_window_handle::
     }
 }
 
-/// `SOLIDCRAFT_PROFILE_STARTUP=1` prints the time since launch at each startup step.
+/// `MSTUDIO_PROFILE_STARTUP=1` prints the time since launch at each startup step.
 fn mark(step: &str) {
     static START: std::sync::OnceLock<(std::time::Instant, bool)> = std::sync::OnceLock::new();
     let (start, on) = START.get_or_init(|| (std::time::Instant::now(), mstudio_engine::geom::env::var_os("PROFILE_STARTUP").is_some()));
@@ -1654,7 +1654,7 @@ impl mstudio_ui_egui::agent_chat::backend::Secrets for Keychain {
 
 /// The per-user settings folder: eframe's storage (`app.ron`) and the anti-aliasing preference.
 fn settings_dir() -> Result<Option<std::path::PathBuf>, String> {
-    let selected = std::env::var_os("SOLIDCRAFT_SETTINGS_DIR");
+    let selected = std::env::var_os("MSTUDIO_SETTINGS_DIR");
     startup::settings_directory(selected.as_deref(), eframe::storage_dir("MechatronicsStudio"))
 }
 
@@ -1777,7 +1777,7 @@ fn app_titlebar_wanted() -> bool {
     titlebar_choice(mstudio_engine::geom::env::var("TITLEBAR").as_deref(), setting.as_deref())
 }
 
-/// Linux: whether the application bar is the title bar. `SOLIDCRAFT_TITLEBAR` (else
+/// Linux: whether the application bar is the title bar. `MSTUDIO_TITLEBAR` (else
 /// `graphics.json`'s `titlebar`) set to `system` gives the window the desktop's own title bar and
 /// buttons; `app` (or anything else, or nothing) keeps the application bar as the title bar.
 fn titlebar_choice(env: Option<&str>, setting: Option<&str>) -> bool {
@@ -1856,6 +1856,11 @@ fn main() -> eframe::Result {
     }
     // The agent chat starts this executable with `--cli` as its agent's MCP server.
     mstudio_ui_egui::agent_chat::set_runs_cli();
+    // Data folders and registry keys from before the rename move to the new names, before
+    // anything reads or writes them (once: the old ones are gone afterwards).
+    for problem in mstudio_engine::io::legacy_import::migrate_on_start() {
+        mstudio_engine::note!("Mechatronics Studio: {problem}");
+    }
     // macOS: the helper that starts the app again after a crash; it never shows anything.
     #[cfg(target_os = "macos")]
     if std::env::args_os().nth(1).is_some_and(|a| a == watchdog::WATCH_ARG) {
@@ -1875,7 +1880,7 @@ fn main() -> eframe::Result {
     // Each design's work runs with its own "Certify geometry" (tests and the rig, which never
     // ask, always certify).
     mstudio_engine::kernel::rigor::follow_designs();
-    // The kernel SOLIDCRAFT_KERNEL names, of those this build has (none in shipped builds).
+    // The kernel MSTUDIO_KERNEL names, of those this build has (none in shipped builds).
     mstudio_cli::install_kernel();
     // Designs that hold STEP files open from the converted imports this build kept.
     mstudio_engine::use_step_import_store();
@@ -1895,13 +1900,13 @@ fn main() -> eframe::Result {
     if let Err(e) = startup::relaunch_with_version_compat() {
         log::warn!("startup: OCLP check failed (continuing normally): {e}");
     }
-    // SOLIDCRAFT_PROFILE=1: the profiler records from the start (diagnostics.profile reads it).
+    // MSTUDIO_PROFILE=1: the profiler records from the start (diagnostics.profile reads it).
     mstudio_engine::timing::profile_from_env();
     // Validate before legacy adoption, crash markers or any user preference read.
     let settings = settings_dir().map_err(|error| eframe::Error::AppCreation(error.into()))?;
     // The Mac App Store build reopens files through bookmarks kept here; elsewhere a no-op.
     mstudio_bookmarks::init(settings.as_ref().map(|d| d.join("bookmarks")));
-    if std::env::var_os("SOLIDCRAFT_SETTINGS_DIR").is_none() {
+    if std::env::var_os("MSTUDIO_SETTINGS_DIR").is_none() {
         adopt_legacy_settings();
     }
     let mut safe_mode = startup::env_on(std::env::var(startup::SAFE_MODE_ENV).ok().as_deref());
@@ -2067,7 +2072,7 @@ fn main() -> eframe::Result {
         safe_mode = true;
         notes.push(format!("The last {failed_starts} launches stopped before the window opened, so this one is in safe mode."));
     }
-    // The software renderer: safe mode, SOLIDCRAFT_RENDERER, or the `cpu` backend in Graphics,
+    // The software renderer: safe mode, MSTUDIO_RENDERER, or the `cpu` backend in Graphics,
     // which no pending Preferences choice then overrides.
     let mut cpu_renderer = safe_mode
         || startup::cpu_renderer_env(std::env::var(startup::RENDERER_ENV).ok().as_deref())
@@ -2330,7 +2335,7 @@ fn main() -> eframe::Result {
     let mut options = options;
     #[cfg(all(unix, not(target_os = "macos")))]
     let x11 = {
-        // SOLIDCRAFT_WAYLAND wins over Preferences › Graphics › Window system (#3083).
+        // MSTUDIO_WAYLAND wins over Preferences › Graphics › Window system (#3083).
         let environment = mstudio_engine::geom::env::var("WAYLAND");
         let preference = window_system_preference();
         let wayland_override = environment.as_deref().or(window_system_override(preference.as_deref()));
@@ -2873,7 +2878,7 @@ fn software_wgpu_options() -> eframe::egui_wgpu::WgpuConfiguration {
 /// - `preference` (`graphics.json`'s `backend`, Preferences › Graphics › Graphics API: `dx12`,
 ///   `vulkan`, `gl` or a comma list) starts those backends, unless `WGPU_BACKEND` names others;
 ///   Preferences' adapter (or `WGPU_ADAPTER_NAME`) is taken when it is there.
-/// - `cpu`, the software renderer (safe mode, `SOLIDCRAFT_RENDERER=cpu`, the `cpu` backend, or the
+/// - `cpu`, the software renderer (safe mode, `MSTUDIO_RENDERER=cpu`, the `cpu` backend, or the
 ///   launch after one that failed): wgpu's fallback adapter (WARP, lavapipe, llvmpipe). On
 ///   Windows it starts D3D12 alone, WARP's API, so no other graphics driver is loaded beside it:
 ///   a driver that crashes the process can't stop the window from opening.
@@ -3000,7 +3005,7 @@ fn window_system_preference() -> Option<String> {
     graphics().and_then(|v| v.get("window_system").and_then(serde_json::Value::as_str).map(str::to_string))
 }
 
-/// The window system preference as the `SOLIDCRAFT_WAYLAND` value it stands for: `wayland` is
+/// The window system preference as the `MSTUDIO_WAYLAND` value it stands for: `wayland` is
 /// `1`, `x11` is `0`, and `auto` (or anything else) leaves the choice to [`prefer_x11`].
 #[cfg(all(unix, not(target_os = "macos")))]
 fn window_system_override(preference: Option<&str>) -> Option<&'static str> {
@@ -3016,8 +3021,8 @@ fn window_system_override(preference: Option<&str>) -> Option<&'static str> {
 /// XWayland when it's there. Except on compositors where XWayland is a worse default: niri
 /// (xwayland-satellite breaks maximize/restore) and Hyprland (fractional scale with
 /// `force_zero_scaling` plus `GDK_SCALE` makes the UI ~2.5× oversized, #10480). Those stay on
-/// native Wayland and give up file drops. `SOLIDCRAFT_WAYLAND=1` keeps native Wayland,
-/// `SOLIDCRAFT_WAYLAND=0` forces XWayland.
+/// native Wayland and give up file drops. `MSTUDIO_WAYLAND=1` keeps native Wayland,
+/// `MSTUDIO_WAYLAND=0` forces XWayland.
 #[cfg(all(unix, not(target_os = "macos")))]
 fn prefer_x11(display: bool, wayland_display: bool, desktop: Option<&str>, wayland_override: Option<&str>) -> bool {
     match wayland_override.map(str::trim) {
@@ -3098,7 +3103,7 @@ mod backend_tests {
         // Without a Wayland socket (nested X session) still uses X11.
         assert!(prefer_x11(true, false, Some("niri"), None));
         assert!(prefer_x11(true, false, Some("Hyprland"), None));
-        // SOLIDCRAFT_WAYLAND: anything but 0 keeps Wayland, 0 forces XWayland (when present).
+        // MSTUDIO_WAYLAND: anything but 0 keeps Wayland, 0 forces XWayland (when present).
         assert!(!prefer_x11(true, true, Some("GNOME"), Some("1")));
         assert!(!prefer_x11(true, true, Some("GNOME"), Some("")));
         assert!(prefer_x11(true, true, Some("niri"), Some("0")));
@@ -3151,7 +3156,7 @@ mod backend_tests {
         // graphics.json's `titlebar`.
         assert!(!titlebar_choice(None, Some("system")));
         assert!(titlebar_choice(None, Some("app")));
-        // SOLIDCRAFT_TITLEBAR wins over the file; empty counts as unset; case and spaces don't matter.
+        // MSTUDIO_TITLEBAR wins over the file; empty counts as unset; case and spaces don't matter.
         assert!(!titlebar_choice(Some(" System "), Some("app")));
         assert!(titlebar_choice(Some("app"), Some("system")));
         assert!(!titlebar_choice(Some(""), Some("system")));
@@ -3276,7 +3281,7 @@ mod prefs_writer_tests {
         call(&mut b, "agent_cursor", json!({"show": true, "speed": "instant", "follow_camera": true}), false);
         assert!(b.0.app.ui.agent_cursor.show && b.0.app.ui.agent_cursor.follow_camera);
         assert_eq!(b.0.call("ui.agent_cursor", json!({}))["result"]["speed"], "instant");
-        if let Ok(dir) = std::env::var("SOLIDCRAFT_APP_TOOLS_EVIDENCE") {
+        if let Ok(dir) = std::env::var("MSTUDIO_APP_TOOLS_EVIDENCE") {
             // Real egui UI paint, not a native-window or geometry-rendering claim.
             let ctx = egui::Context::default();
             mstudio_ui_egui::fonts::setup_bundled_fonts(&ctx);

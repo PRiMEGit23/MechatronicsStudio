@@ -204,11 +204,11 @@ fn faces_and_edges_keep_the_body_order() {
 
 /// Side-by-side wireframes, the body's mesh at the chord alone (left) and the plan at the
 /// display angle (right):
-/// `SOLIDCRAFT_TESS_SVG=<dir> cargo test -p solidcraft-kernel render_wireframes -- --ignored`.
+/// `MSTUDIO_TESS_SVG=<dir> cargo test -p solidcraft-kernel render_wireframes -- --ignored`.
 #[test]
 #[ignore]
 fn render_wireframes() {
-    let Ok(dir) = std::env::var("SOLIDCRAFT_TESS_SVG") else { return };
+    let Ok(dir) = std::env::var("MSTUDIO_TESS_SVG") else { return };
     let tol = 0.02;
     let bx = ok(crate::box_solid(Vec3::ZERO, Vec3::new(10.0, 10.0, 4.0)));
     let pin = ok(crate::cylinder(Vec3::new(5.0, 5.0, -1.0), Vec3::Z, 2.0, 6.0));

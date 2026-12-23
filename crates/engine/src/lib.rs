@@ -2162,7 +2162,7 @@ impl Session {
     /// A session on `doc` whose evaluation is the model its file kept (`saved`), when that is
     /// `doc`'s evaluation ([`Model::adopt`]); otherwise the timeline is evaluated.
     /// Use [`Self::opened_at`] when the document's file location is known.
-    /// `SOLIDCRAFT_NO_MODEL_CACHE` set always evaluates.
+    /// `MSTUDIO_NO_MODEL_CACHE` set always evaluates.
     pub fn opened(doc: Document, saved: Option<&mstudio_doc::SavedModel>) -> Self {
         Self::opened_validating(doc, saved, mstudio_kernel::Validation::default())
     }
@@ -2229,7 +2229,7 @@ impl Session {
     /// to edit ([`solidcraft_doc::Model::adopt_from_another_build`]): nothing is evaluated. The
     /// window rebuilds it beside itself later ([`Session::settle_recheck`]). Gives `doc` back
     /// when the model cannot be taken (other features, another check mode or heal preference,
-    /// or `SOLIDCRAFT_NO_MODEL_CACHE`).
+    /// or `MSTUDIO_NO_MODEL_CACHE`).
     pub(crate) fn opened_from_another_build(
         mut doc: Document,
         saved: &mstudio_doc::SavedModel,

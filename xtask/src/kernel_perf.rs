@@ -1027,7 +1027,7 @@ pub(crate) fn reproduce(case: &str) -> String {
     };
     format!(
         "cargo xtask perf {scope}      # the gate, as CI ran it\n\
-         SOLIDCRAFT_PROFILE=1 target/profiling/mstudio-cli kernel-cases tests/kernel-cases/{case}      # where its time goes (and target/perf-base/target/profiling/ for main's)"
+         MSTUDIO_PROFILE=1 target/profiling/mstudio-cli kernel-cases tests/kernel-cases/{case}      # where its time goes (and target/perf-base/target/profiling/ for main's)"
     )
 }
 

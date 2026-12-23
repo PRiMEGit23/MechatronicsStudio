@@ -123,7 +123,7 @@
     "prefs.privacy.delete": "Ezabatu nire datuak",
     "prefs.privacy.delete_done": "Zure erabilera-estatistikak zerbitzaritik ezabatu dira.",
     "prefs.privacy.delete_requested": "Ezabatzea eskatu da. Instalazio-ID berria: {id}",
-    "prefs.privacy.env_off": "DO_NOT_TRACK edo SOLIDCRAFT_NO_TELEMETRY aldagaiek desaktibatua",
+    "prefs.privacy.env_off": "DO_NOT_TRACK edo MSTUDIO_NO_TELEMETRY aldagaiek desaktibatua",
     "prefs.privacy.hide": "Ezkutatu bidaltzen dena",
     "prefs.privacy.install_id": "Instalazio-IDa:",
     "prefs.privacy.no_id": "oraindik bat ere ez",

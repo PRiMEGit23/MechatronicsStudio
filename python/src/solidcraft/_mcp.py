@@ -68,13 +68,13 @@ def installed_app_clis() -> list[str]:
 
 
 def locate_cli() -> tuple[str, str]:
-    """``(path, where it came from)`` of the ``mstudio-cli`` to run: ``$SOLIDCRAFT_CLI``, one
+    """``(path, where it came from)`` of the ``mstudio-cli`` to run: ``$MSTUDIO_CLI``, one
     bundled in the package, the one downloaded earlier for this version, one on ``PATH`` of the same
     minor version or newer, then the installed SolidCraft app's of the same minor version or newer
     (``installed_app_clis``), then a download of this version's own (``_download``)."""
-    env = os.environ.get("SOLIDCRAFT_CLI")
+    env = os.environ.get("MSTUDIO_CLI")
     if env:
-        return env, "SOLIDCRAFT_CLI"
+        return env, "MSTUDIO_CLI"
     bundled = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bin", _download.EXE)
     if os.path.isfile(bundled):
         return bundled, "bundled in this package"
@@ -98,7 +98,7 @@ def locate_cli() -> tuple[str, str]:
         raise SolidCraftError(f"mstudio-cli not found; {skipped + '; ' if skipped else ''}{_download.HINT}")
     if _download.disabled():
         raise SolidCraftError(
-            f"mstudio-cli not found and SOLIDCRAFT_NO_DOWNLOAD is set; {skipped + '; ' if skipped else ''}{_download.HINT}"
+            f"mstudio-cli not found and MSTUDIO_NO_DOWNLOAD is set; {skipped + '; ' if skipped else ''}{_download.HINT}"
         )
     try:
         return _download.download(version), "downloaded for this version"
@@ -161,7 +161,7 @@ class Client:
         if "structuredContent" not in r and not r.get("isError"):
             raise SolidCraftError(
                 f"mstudio-cli {self.server_version} sends no structured results (`mcp --structured` needs a newer SolidCraft); "
-                "set SOLIDCRAFT_CLI to a newer mstudio-cli"
+                "set MSTUDIO_CLI to a newer mstudio-cli"
             )
         data = r.get("structuredContent") or {}
         result = data.get("result")

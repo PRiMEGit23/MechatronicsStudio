@@ -62,7 +62,7 @@ This is how the code on main behaves; the RFC builds on it.
 - **Launch:** a program is started with `std::process::Command` and a list of arguments, with no shell, and its input and output closed. A slicer that must be started first can be waited for until it is ready (up to ten seconds). The program is then left running; the exit status is not read.
 - **Which programs:** only the slicers SolidCraft detects (desktop entries, app bundles, program folders, `PATH`) and programs the user added under Custom… in the send window. Scripts and the control channel can start only those; any other path is refused, and an agent's request asks first and names the program.
 - **A user-added program** is kept in an unpaged setting (`custom_slicers`), must be an existing executable or app bundle, and gets the file path as its last argument. There is no argument template.
-- **The file:** 3MF (default), STL or 3MF with face tags: meshes only. By default it is written into a per-user folder (`~/.cache/solidcraft/slicer` on Linux, the matching cache folder on macOS and Windows), readable only by the user, under a name that stays the same for the same design, so a second send replaces it. Files older than seven days are removed at start.
+- **The file:** 3MF (default), STL or 3MF with face tags: meshes only. By default it is written into a per-user folder (`~/.cache/mechatronics-studio/slicer` on Linux, the matching cache folder on macOS and Windows), readable only by the user, under a name that stays the same for the same design, so a second send replaces it. Files older than seven days are removed at start.
 - **A folder of the user's choice:** `copy_to` (and "Keep in a folder" in the window) saves `<design name>-v1.3mf`, `-v2.3mf`, … and never overwrites; `copy_overwrite` keeps one file instead (#18311).
 - **Web:** disabled, "can't be started from the browser". The one exception is the EasyPrint row, which uploads after the user agrees.
 - **Plugins:** there is no permission that starts a program or opens a link. `net` is reserved and refused at install. A plugin gets command groups, folder grants (`grant:<name>/<path>`), `clock` and `input_folder`. RFC 0017 says an installable is sandboxed WebAssembly or data, with "no native executables, no separate processes".
@@ -243,7 +243,7 @@ A toast that says "started" is the least that can be said. An upload app can kno
 - **No new inbound listener by default.** SolidCraft does not open a port or a pipe for this.
 - **A report is only a message.** It can set a short status line (`ok`, `failed`, `info`), a message of at most 200 characters and one `https` link, for that one send. It cannot run a command, open or change a design, read anything, or change a setting.
 - **One use, one send.** For each send, SolidCraft makes a random token (128 bits or more) and a send id, valid for one report and for ten minutes. A second report, a late one or one with another token is ignored.
-- **The token reaches the app by environment variable** (`SOLIDCRAFT_REPLY_TOKEN`, `SOLIDCRAFT_SEND_ID`, and the address in option A below), not on the command line, so other users' programs can't read it from the process list.
+- **The token reaches the app by environment variable** (`MSTUDIO_REPLY_TOKEN`, `MSTUDIO_SEND_ID`, and the address in option A below), not on the command line, so other users' programs can't read it from the process list.
 - **Shown as text.** The message is plain text. The link is shown as its host name and opened only if the user clicks it, after one more click that shows where it goes. A report can never open a link by itself.
 
 ### 9.2 The two ways back
@@ -274,7 +274,7 @@ The upload app is separate software that someone writes. This is the shape that 
 - **Authentication stays in the app.** SolidCraft never holds the site's password, key or token, never passes one to a plugin and never stores one in a design. A plugin never sees any of it.
 - **Conflicts and versions.** The `-vN` number is a local counter, not an identity on the site. The app keeps its own record, keyed by the design (its name, and the `.sc` file's own stable identifier if it has one), and decides whether a new file is a new version of the same item or a new item, and what to do when the site has a newer one. It asks the user rather than overwriting on the site.
 - **What it may read of a `.sc` file.** The `.sc` file is a SolidCraft design, and its internals can change between releases. The app should treat it as an opaque file to upload, and take the name from the argument (`{name}`) rather than opening it. Anything more, such as a thumbnail or the design's name and version, should come from a small, documented, read-only part of the format that we add, if needed, as one new file under `crates/doc/src/format/pending/` as every format change is. This RFC does not add it.
-- **Reporting.** If it supports section 9, it reads `SOLIDCRAFT_REPLY_TOKEN` and `SOLIDCRAFT_SEND_ID`, and makes one call.
+- **Reporting.** If it supports section 9, it reads `MSTUDIO_REPLY_TOKEN` and `MSTUDIO_SEND_ID`, and makes one call.
 - **Licence.** Separate software is the author's own and may have any licence; SolidCraft's rules about GPL code apply to code in this repository only.
 
 ## 11. The web app

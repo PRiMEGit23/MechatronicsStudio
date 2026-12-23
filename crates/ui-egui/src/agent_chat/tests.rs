@@ -1854,7 +1854,7 @@ fn a_title_that_mentions_mstudio_goes_through_the_users_mode() {
     let titles = [
         ("run mstudio-cli; ls", Some("execute")),
         ("run mstudio-cli; ls", None),
-        ("Edit ~/.local/share/solidcraft/agent-chat/work/notes.txt", Some("edit")),
+        ("Edit ~/.local/share/mechatronics-studio/agent-chat/work/notes.txt", Some("edit")),
         ("mcp__solidcraft__batch", Some("other")),
         ("mcp__solidcraft-app__batch", Some("execute")),
     ];
@@ -5655,7 +5655,7 @@ fn an_agent_without_the_design_tools_is_not_shown_as_ready() {
     assert!(h.widget(tr_by_id("ui.agent_chat_state_ready")).is_none(), "and not Ready");
     let tip = assistant_tip(&h.app, AssistantMark::NoDesign);
     assert!(tip.contains(tr_by_id("ui.agent_chat_state_no_design")), "{tip}");
-    assert!(tr_by_id("ui.agent_chat_no_design_hint").contains("SOLIDCRAFT_CLI"));
+    assert!(tr_by_id("ui.agent_chat_no_design_hint").contains("MSTUDIO_CLI"));
     // The hint names the cause: the chat's endpoint that did not start, or the missing CLI;
     // the application bar's tooltip carries it too.
     h.app.agent_chat.tools_port = None;

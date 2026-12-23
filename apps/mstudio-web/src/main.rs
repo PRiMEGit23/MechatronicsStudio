@@ -1902,8 +1902,8 @@ fn main() {
     // The command families that live in crates of their own, before the first command lookup.
     mstudio_engine_app::install();
     // The commit and build date, stamped by this crate's build script, not the library crates'.
-    mstudio_engine::io::set_source_commit(env!("SOLIDCRAFT_COMMIT"));
-    mstudio_ui_egui::help::set_build(env!("SOLIDCRAFT_SHORT_COMMIT"), env!("SOLIDCRAFT_BUILD_DATE"));
+    mstudio_engine::io::set_source_commit(env!("MSTUDIO_COMMIT"));
+    mstudio_ui_egui::help::set_build(env!("MSTUDIO_SHORT_COMMIT"), env!("MSTUDIO_BUILD_DATE"));
     // The kernel's fix set, named to solidcore-ops before any call runs on it.
     mstudio_engine::kernel::start();
     // Each design's work runs with its own "Certify geometry" (tests and the rig, which never

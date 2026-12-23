@@ -2,7 +2,7 @@
 //! design or one the script applies itself, and without the ground grid and the origin's axes
 //! when asked (the grid lies on Z 0 and cuts through a part that straddles it). Pictures are drawn
 //! on the GPU and compared with a tolerance; without a GPU adapter the tests that draw are skipped
-//! with the reason printed (`SOLIDCRAFT_REQUIRE_GPU=1` makes that a failure).
+//! with the reason printed (`MSTUDIO_REQUIRE_GPU=1` makes that a failure).
 // Test helpers outside #[test] functions print what they skip or measure; clippy.toml
 // `allow-print-in-tests` covers only #[test] functions and #[cfg(test)] code.
 #![allow(clippy::print_stderr)]
@@ -26,7 +26,7 @@ fn gpu() -> bool {
             }));
             true
         }
-        Err(e @ mstudio_viewport_gpu::GpuError::NoAdapter(_)) if std::env::var_os("SOLIDCRAFT_REQUIRE_GPU").is_none() => {
+        Err(e @ mstudio_viewport_gpu::GpuError::NoAdapter(_)) if std::env::var_os("MSTUDIO_REQUIRE_GPU").is_none() => {
             eprintln!("skipping: {e}");
             false
         }
@@ -308,10 +308,10 @@ fn a_snapshot_shows_the_part_where_the_camera_puts_it() {
     }
 }
 
-/// `snapshot` under a `SOLIDCRAFT_GPU` policy: its reply and stderr.
+/// `snapshot` under a `MSTUDIO_GPU` policy: its reply and stderr.
 fn snapshot_under(dir: &Scratch, script: &Path, out: &str, policy: &str) -> Output {
     Command::new(env!("CARGO_BIN_EXE_mstudio-cli"))
-        .env("SOLIDCRAFT_GPU", policy)
+        .env("MSTUDIO_GPU", policy)
         .arg("snapshot")
         .arg(script)
         .arg("--out")
@@ -321,7 +321,7 @@ fn snapshot_under(dir: &Scratch, script: &Path, out: &str, policy: &str) -> Outp
         .unwrap()
 }
 
-/// The last tier: `SOLIDCRAFT_GPU=cpu` draws with the CPU rasterizer whatever adapters there are,
+/// The last tier: `MSTUDIO_GPU=cpu` draws with the CPU rasterizer whatever adapters there are,
 /// says so (`renderer: cpu` and a warning that overlays are not drawn), and the picture is the
 /// rasterizer's own.
 #[test]
@@ -349,11 +349,11 @@ fn side_camera() -> Value {
     json!({"target": [40, 0, 0], "yaw": 0.0, "pitch": 0.0, "distance": 160})
 }
 
-/// `snapshot` by [`side_camera`] without grid and axes under a `SOLIDCRAFT_GPU` policy; `first`
+/// `snapshot` by [`side_camera`] without grid and axes under a `MSTUDIO_GPU` policy; `first`
 /// goes before the script. → the PNG.
 fn side_under(dir: &Scratch, script: &Path, out: &str, policy: &str, first: &[&str]) -> Vec<u8> {
     let output = Command::new(env!("CARGO_BIN_EXE_mstudio-cli"))
-        .env("SOLIDCRAFT_GPU", policy)
+        .env("MSTUDIO_GPU", policy)
         .arg("snapshot")
         .args(first)
         .arg(script)

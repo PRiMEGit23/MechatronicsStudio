@@ -5,7 +5,7 @@ Each task is built here with the package, and its expected bodies are what Solid
 Where a closed form exists, the build is checked against it first, so a wrong reference build
 stops this script instead of becoming the answer. Written before any model run; never tuned on.
 
-    SOLIDCRAFT_CLI=... python bench/make_numeric.py
+    MSTUDIO_CLI=... python bench/make_numeric.py
 """
 
 from __future__ import annotations

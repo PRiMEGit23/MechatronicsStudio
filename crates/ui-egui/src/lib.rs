@@ -6429,7 +6429,7 @@ impl SolveApp {
     /// left running, on the window thread (`control::handle` reads and answers with every
     /// feature checked): in the desktop app (which works off the window thread,
     /// [`SolveApp::apply_off_thread`]), unless agents leave the checks running
-    /// (`SOLIDCRAFT_AGENT_BACKGROUND_CHECKS=1`), it waits held instead (`control_held`), and runs
+    /// (`MSTUDIO_AGENT_BACKGROUND_CHECKS=1`), it waits held instead (`control_held`), and runs
     /// on the frame that settles them (`timeline::tick_feature_checks`), with the same answer
     /// (#29136). Headless use and tests wait in `control::handle`, as before.
     fn control_checks_wait(&self) -> bool {

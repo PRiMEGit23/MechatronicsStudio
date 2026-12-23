@@ -91,7 +91,7 @@ SolidCraft compares the answer with its own version on your computer.
   `UpdateCheckInterval`, 1 to 168 ([Managed deployment](managed-deployment.md)). The check at
   start stays. SolidCraft 0.54 or later.
 - Turning off **Check for updates automatically** stops the checks; only **Check now** asks.
-- Setting the environment variable `SOLIDCRAFT_UPDATE_CHECK=0` turns all checks off, for
+- Setting the environment variable `MSTUDIO_UPDATE_CHECK=0` turns all checks off, for
   example on managed machines.
 - On Windows an organization can turn the checks off, or keep them on, for everyone with a
   policy: see [Managing SolidCraft in an organization](managed-deployment.md).
@@ -113,7 +113,7 @@ saved version opens instead, and the download continues for the next reload.
 When a launcher such as the ArtCraft Launcher installed SolidCraft, it also updates it. SolidCraft
 notices this in two ways:
 
-- the environment variable `SOLIDCRAFT_MANAGED_BY` is set; its value is the launcher's name, for
+- the environment variable `MSTUDIO_MANAGED_BY` is set; its value is the launcher's name, for
   example `ArtCraft Launcher`, and
 - the ArtCraft Launcher's `installed.json` (in its per-user data folder, read-only) lists this
   SolidCraft: its recorded path is this executable, this AppImage or `.app`, or the folder this
@@ -123,7 +123,7 @@ SolidCraft then still checks for a newer release, and the pill and **Check now**
 the window says **Update available: update SolidCraft in ArtCraft Launcher** and offers only
 **Skip this version** and **Remind me later**. There is no **Update now**, **Download** or
 AppImage replacement, so the launcher's record of what is installed stays right. Without the
-variable or a record, nothing changes. Setting `SOLIDCRAFT_UPDATE_CHECK=0` still turns the checks
+variable or a record, nothing changes. Setting `MSTUDIO_UPDATE_CHECK=0` still turns the checks
 off.
 
 ## Which file Download gets

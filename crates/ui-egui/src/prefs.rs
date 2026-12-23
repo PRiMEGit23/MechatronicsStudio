@@ -1784,7 +1784,7 @@ pub struct PrefsWindow {
     /// The up axis preference the view follows now (applied when it changes, and at startup).
     applied_up: Option<String>,
     /// The Profile operations preference the profiler last followed: applied when it changes,
-    /// so `diagnostics.profile` (an agent) and SOLIDCRAFT_PROFILE can switch it in between.
+    /// so `diagnostics.profile` (an agent) and MSTUDIO_PROFILE can switch it in between.
     applied_profile: Option<bool>,
     /// The display quality this window's frame set up its views with ([`apply`]), so a result
     /// waiting for it is adopted by what this window set, not by what the process-wide level
@@ -2437,7 +2437,7 @@ pub fn apply(app: &mut SolveApp, ctx: &egui::Context) {
     app.session.set_validation(app.preferences.validation);
     crate::print_face_ui::sync(&mut app.session, &app.preferences);
     // The profiler records while the preference is on (switched when it changes; at start-up only
-    // when on, so SOLIDCRAFT_PROFILE=1 is not undone by the default).
+    // when on, so MSTUDIO_PROFILE=1 is not undone by the default).
     let profile = app.preferences.profile_operations;
     if app.prefs_window.applied_profile != Some(profile) {
         if profile || app.prefs_window.applied_profile.is_some() {
@@ -14202,7 +14202,7 @@ mod tests {
             assert!(crate::test_support::text_shapes(&output).any(|text| text.galley.text().contains(label)), "missing binding label: {label}");
         }
         assert_ne!(nav_preset("creo").translated_help(), nav_preset("creo").help);
-        if let Ok(dir) = std::env::var("SOLIDCRAFT_CREO_EVIDENCE") {
+        if let Ok(dir) = std::env::var("MSTUDIO_CREO_EVIDENCE") {
             std::fs::create_dir_all(&dir).unwrap();
             crate::ui_kit::test_raster(&ctx, output.shapes, output.pixels_per_point, screen, &textures)
                 .save(std::path::Path::new(&dir).join("creo-navigation-de.png"))

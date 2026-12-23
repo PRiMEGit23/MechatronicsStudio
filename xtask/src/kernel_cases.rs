@@ -57,7 +57,7 @@ pub(crate) struct Options {
     pub(crate) ladder: bool,
     /// This tree's list of accepted slowdowns (`tests/kernel-cases/SLOWDOWNS_ACCEPTED`).
     pub(crate) accepted: PathBuf,
-    /// `--kernel NAME`: every case runs with `SOLIDCRAFT_KERNEL=NAME` (a CLI built with that
+    /// `--kernel NAME`: every case runs with `MSTUDIO_KERNEL=NAME` (a CLI built with that
     /// kernel, `--cli`), its results in their own folder, and no report written
     /// (`docs/design/kernel-layer.md` §8, "One comparison table").
     pub(crate) kernel: Option<String>,
@@ -85,7 +85,7 @@ pub(crate) fn options(rest: &[&str], out: &str) -> Result<Options, String> {
     let jobs = arg("--jobs").map(|j| j.parse::<usize>().map_err(|e| format!("--jobs: {e}"))).transpose()?.unwrap_or(4).clamp(1, 32);
     let kernel = arg("--kernel").map(|k| k.trim().to_string()).filter(|k| !k.is_empty() && !k.starts_with("--"));
     if rest.contains(&"--kernel") && kernel.is_none() {
-        return Err("--kernel needs a kernel's name (SOLIDCRAFT_KERNEL's: loopback, probe, …)".into());
+        return Err("--kernel needs a kernel's name (MSTUDIO_KERNEL's: loopback, probe, …)".into());
     }
     if kernel.is_some() && arg("--cli").is_none() {
         return Err("--kernel needs --cli: a mstudio-cli built with that kernel (the loopback's or the probe's feature)".into());
@@ -274,7 +274,7 @@ fn run_case(o: &Options, case: &Path) -> Value {
     dumps.push(o.out.join("dumps"));
     cmd.current_dir(root()).args(["kernel-cases", "--json"]).arg(dumps);
     if let Some(k) = &o.kernel {
-        cmd.env("SOLIDCRAFT_KERNEL", k);
+        cmd.env("MSTUDIO_KERNEL", k);
     }
     if let Some(v) = &o.validation {
         cmd.arg(format!("--validation={v}"));

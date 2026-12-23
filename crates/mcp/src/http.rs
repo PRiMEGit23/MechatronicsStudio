@@ -14,7 +14,7 @@ pub use mstudio_mcp_server::http::{
 };
 
 /// Environment variable providing an explicit Bearer token for `solidcraft-cli mcp --http`.
-pub const TOKEN_ENV: &str = "SOLIDCRAFT_MCP_TOKEN";
+pub const TOKEN_ENV: &str = "MSTUDIO_MCP_TOKEN";
 
 /// Minimum length accepted for an externally supplied MCP HTTP bearer token.
 pub const MIN_TOKEN_LEN: usize = 16;
@@ -44,7 +44,7 @@ fn validate_token(token: &str, source: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// Resolve the bearer token from `--http-token-file`, else `env_token` (`SOLIDCRAFT_MCP_TOKEN`),
+/// Resolve the bearer token from `--http-token-file`, else `env_token` (`MSTUDIO_MCP_TOKEN`),
 /// else a fresh 32-byte random hex token from OS entropy.
 pub fn resolve_token(token_file: Option<&Path>, env_token: Option<&str>) -> Result<(String, TokenSource), String> {
     if let Some(path) = token_file {

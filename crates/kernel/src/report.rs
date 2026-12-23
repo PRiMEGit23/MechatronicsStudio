@@ -4,7 +4,7 @@
 //! with the kernel the composition root registered ([`kernel_route`], [`route_spelling`]).
 
 /// The selected geometry backend for this process, including the opt-in measurement backend and
-/// the loopback (`SOLIDCRAFT_KERNEL=loopback`): its bodies are stored in its own form, so the
+/// the loopback (`MSTUDIO_KERNEL=loopback`): its bodies are stored in its own form, so the
 /// caches it writes are its own, never solidcore's.
 pub fn active_backend() -> &'static str {
     #[cfg(feature = "backend-occt")]

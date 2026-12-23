@@ -5,8 +5,8 @@ the network by itself, and how to turn each one off.
 
 | What | When | Off switch |
 |---|---|---|
-| [Update check](book/src/guide/updates.md) | At start and once a day | Preferences › General › Updates, `SOLIDCRAFT_UPDATE_CHECK=0`, policy `CheckForUpdates` |
-| Anonymous usage statistics (below) | At most once a day | Preferences › Privacy, `DO_NOT_TRACK=1`, `SOLIDCRAFT_NO_TELEMETRY=1`, policy `UsageStatistics` |
+| [Update check](book/src/guide/updates.md) | At start and once a day | Preferences › General › Updates, `MSTUDIO_UPDATE_CHECK=0`, policy `CheckForUpdates` |
+| Anonymous usage statistics (below) | At most once a day | Preferences › Privacy, `DO_NOT_TRACK=1`, `MSTUDIO_NO_TELEMETRY=1`, policy `UsageStatistics` |
 
 Everything else that reaches the network does so only when you ask: sending a
 [problem report](problem-reports.md), the Assistant with an online model, opening a design link.
@@ -116,7 +116,7 @@ starts a new ID without asking the server to delete anything.
 ### Turning it off
 
 - **Preferences › Privacy › Share anonymous usage statistics** (**Settings** on the notice opens it). Switching it on there counts as OK.
-- The environment: `DO_NOT_TRACK=1` or `SOLIDCRAFT_NO_TELEMETRY=1` (any value but empty, `0` or
+- The environment: `DO_NOT_TRACK=1` or `MSTUDIO_NO_TELEMETRY=1` (any value but empty, `0` or
   `false`). Preferences then says it is turned off by the environment, and no notice is shown.
 - Your organization's policy `UsageStatistics` = `0`
   ([Managing SolidCraft in an organization](book/src/guide/managed-deployment.md)): the Windows

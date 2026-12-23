@@ -55,9 +55,9 @@ command that was running and didn't finish.
   known to be outside the graphics). A third starts normally instead: the Recover unsaved design?
   window offers the designs and Crash Reports opens. After that it stops. A restart that crashes
   before its designs are back hands them on to the next one.
-- `SOLIDCRAFT_WATCHDOG=0` turns this off. A launch with the control channel (`--control` or
-  `SOLIDCRAFT_CONTROL_PORT`) runs without it, so scripts and agents see the crash;
-  `SOLIDCRAFT_WATCHDOG=1` keeps it on there too.
+- `MSTUDIO_WATCHDOG=0` turns this off. A launch with the control channel (`--control` or
+  `MSTUDIO_CONTROL_PORT`) runs without it, so scripts and agents see the crash;
+  `MSTUDIO_WATCHDOG=1` keeps it on there too.
 - An unclean-exit report includes the process exit code or signal when available. Windows and
   Linux get it from the watchdog. On macOS the report can include a signal recorded by the
   native crash handler. The report text shows the value, and `report.json` stores it in
@@ -69,15 +69,15 @@ command that was running and didn't finish.
 
 | System | Folder |
 |---|---|
-| Linux | `~/.local/share/solidcraft/crashes` (or `$XDG_DATA_HOME/solidcraft/crashes`) |
-| Windows | `%LOCALAPPDATA%\SolidCraft\crashes` |
-| macOS | `~/Library/Application Support/SolidCraft/crashes` |
+| Linux | `~/.local/share/mechatronics-studio/crashes` (or `$XDG_DATA_HOME/mechatronics-studio/crashes`) |
+| Windows | `%LOCALAPPDATA%\MechatronicsStudio\crashes` |
+| macOS | `~/Library/Application Support/MechatronicsStudio/crashes` |
 
 An organization can turn crash reports off with the `AllowCrashReports` policy
 ([managed deployment](book/src/guide/managed-deployment.md)): SolidCraft then writes none, and
 reports written before stay in the folder until deleted.
 
-`SOLIDCRAFT_CRASH_DIR` overrides the folder. `solidcraft --crash-log` and
+`MSTUDIO_CRASH_DIR` overrides the folder. `solidcraft --crash-log` and
 `solidcraft-cli crashes dir` print it.
 
 ## For agents
@@ -96,7 +96,7 @@ commands, and reports whether the same internal error happens again (same place 
 Without the CLI, run `solidcraft-cli run <report>/replay.json --in <report>/design.sc`.
 A fixed crash turns into a regression test with the same two files.
 
-**Check that reporting works:** with `SOLIDCRAFT_CRASH_TEST=1` set for the app, the command
+**Check that reporting works:** with `MSTUDIO_CRASH_TEST=1` set for the app, the command
 `diagnostics.crash_test` has these modes:
 - `panic`: an internal error in a command
 - `kernel`: an internal error inside the geometry kernel

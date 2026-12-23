@@ -424,7 +424,7 @@ fn first_candidate(candidates: fallback::Candidates) -> Option<Vec<u8>> {
     fallback::candidate_files(candidates).find_map(|path| try_read_font(std::path::Path::new(path)))
 }
 
-/// Find a CJK fallback font on the local system or in SOLIDCRAFT_FONT_DIRS / CRAFT_FONTS_DIR.
+/// Find a CJK fallback font on the local system or in MSTUDIO_FONT_DIRS / CRAFT_FONTS_DIR.
 #[cfg(not(target_arch = "wasm32"))]
 fn find_system_cjk_font() -> Option<Vec<u8>> {
     // 1. Check the font folders the user named.
@@ -726,7 +726,7 @@ fn draws_arabic(bytes: &[u8]) -> bool {
     covers(bytes, 'ب')
 }
 
-/// The first Arabic font in `CRAFT_FONTS_DIR`, `SOLIDCRAFT_FONT_DIRS`, the fixed candidate paths,
+/// The first Arabic font in `CRAFT_FONTS_DIR`, `MSTUDIO_FONT_DIRS`, the fixed candidate paths,
 /// or a scan of [`system_font_dirs`] that draws Arabic (#12670).
 #[cfg(not(target_arch = "wasm32"))]
 fn arabic_font() -> Option<Vec<u8>> {
@@ -751,7 +751,7 @@ fn draws_hebrew(bytes: &[u8]) -> bool {
     covers(bytes, 'א')
 }
 
-/// The first Hebrew font in `CRAFT_FONTS_DIR`, `SOLIDCRAFT_FONT_DIRS`, the fixed candidate paths,
+/// The first Hebrew font in `CRAFT_FONTS_DIR`, `MSTUDIO_FONT_DIRS`, the fixed candidate paths,
 /// or a scan of [`system_font_dirs`] that draws Hebrew (#12670).
 #[cfg(not(target_arch = "wasm32"))]
 fn hebrew_font() -> Option<Vec<u8>> {

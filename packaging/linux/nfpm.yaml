@@ -10,7 +10,7 @@ version_schema: semver
 release: 1
 section: graphics
 priority: optional
-maintainer: ${SOLIDCRAFT_MAINTAINER}
+maintainer: ${MSTUDIO_MAINTAINER}
 vendor: SolidCraft contributors
 homepage: https://docs.mechstudio.invalid/
 license: MIT OR Apache-2.0

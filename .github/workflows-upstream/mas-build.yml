@@ -78,8 +78,8 @@ jobs:
         run: |
           . packaging/env.sh
           {
-            echo "SOLIDCRAFT_VERSION=$VERSION"
-            echo "SOLIDCRAFT_BUILD_DATE=$(date -u +%F)"
+            echo "MSTUDIO_VERSION=$VERSION"
+            echo "MSTUDIO_BUILD_DATE=$(date -u +%F)"
           } >>"$GITHUB_ENV"
       - name: Build
         run: packaging/macos/mas.sh --build-only ${{ matrix.target }}
@@ -115,8 +115,8 @@ jobs:
         run: |
           . packaging/env.sh
           {
-            echo "SOLIDCRAFT_VERSION=$VERSION"
-            echo "SOLIDCRAFT_BUILD_DATE=$(date -u +%F)"
+            echo "MSTUDIO_VERSION=$VERSION"
+            echo "MSTUDIO_BUILD_DATE=$(date -u +%F)"
             echo "MAS_BUILD_NUMBER=$GITHUB_RUN_NUMBER"
           } >>"$GITHUB_ENV"
       - name: Set up the store certificates, API key and provisioning profiles

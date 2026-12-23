@@ -527,7 +527,7 @@ mod tests {
         let report = json!({
             "backtrace": [
                 "at C:\\Windows\\System32\\ntdll.dll+0x1234",
-                "at C:\\Users\\ada\\AppData\\Local\\solidcraft\\driver.dll+0x20",
+                "at C:\\Users\\ada\\AppData\\Local\\mstudio\\driver.dll+0x20",
                 "at C:\\Program Files\\SolidCraft\\mstudio.exe+0x10",
                 "driver.dll+0x1234",
                 "at C:\\Users\\ada\\Private Alpha Beta Gamma Delta Epsilon Zeta Eta\\driver.dll+0x20 (address 0x120)"

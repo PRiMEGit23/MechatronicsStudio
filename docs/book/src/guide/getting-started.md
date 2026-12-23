@@ -109,8 +109,8 @@ The first time you open the AppImage it adds a menu entry and icons under `~/.lo
 right name and icon. It adds nothing if [appimaged](https://github.com/probonopd/go-appimage)
 already made an entry for the file, or if a launcher such as Gear Lever or AppImageLauncher
 started it (and removes the entry SolidCraft added before). To
-turn it off for good, create an empty file `~/.local/share/solidcraft/no-desktop-integration`, or
-start the AppImage with `SOLIDCRAFT_NO_DESKTOP_INTEGRATION=1`.
+turn it off for good, create an empty file `~/.local/share/mechatronics-studio/no-desktop-integration`, or
+start the AppImage with `MSTUDIO_NO_DESKTOP_INTEGRATION=1`.
 
 If the AppImage doesn't start and prints a FUSE message followed by `execv error: No such file
 or directory`, AppImageLauncher 2.x is intercepting it: it can't start AppImages built on the
@@ -277,7 +277,7 @@ docker run -d --name solidcraft -p 8080:8080 --restart unless-stopped ghcr.io/ta
 
 Or with Docker Compose, using
 `packaging/docker/compose.yaml`
-(`SOLIDCRAFT_PORT` picks another port):
+(`MSTUDIO_PORT` picks another port):
 
 ```sh
 docker compose -f packaging/docker/compose.yaml up -d      # start
@@ -389,7 +389,7 @@ A script is a list of commands:
 
 ![The bracket example, rendered by solidcraft-cli snapshot](../generated/bracket.png)
 
-`snapshot` looks at the model from the iso view. `--view NAME` takes another standard view (`front`, `back`, `top`, `bottom`, `left`, `right`) or the name of a view saved in the design with `view.save`. `--camera JSON` takes any camera, as the MCP `screenshot` tool does (its conventions are in [the MCP page](mcp.md#camera-and-close-up-recipe)). A script that applies a view itself with `view.apply` sets the camera too. The ground grid lies on Z 0, so it cuts through a part that straddles it: `--no-grid` leaves it out of the picture, and `--no-axes` the origin's axes. `--transparent` saves the picture on a transparent background instead of the gradient. Where nothing is drawn the picture is fully transparent; the model is fully opaque, and its anti-aliased edges and see-through bodies are partly transparent. The picture is drawn twice to recover the alpha, so it takes about twice as long. The grid and the axes stay unless `--no-grid` and `--no-axes` leave them out. The picture is drawn on the GPU with the viewport's own pipelines, so it shows what the window would (a surface analysis such as `inspect.zebra` included); a machine without a GPU uses a software one (Mesa's lavapipe on Linux, WARP on Windows), and with neither (a Mac without usable Metal, a Linux box without Mesa's Vulkan) the CPU rasterizer draws it, without surface analysis colours, and the reply's `renderer` says `cpu` with a warning. `SOLIDCRAFT_GPU=auto|hardware|software|cpu` chooses (`hardware` and `software` fail rather than fall to the CPU), and `solidcraft-cli gpu` lists the adapters and the tier a snapshot would use.
+`snapshot` looks at the model from the iso view. `--view NAME` takes another standard view (`front`, `back`, `top`, `bottom`, `left`, `right`) or the name of a view saved in the design with `view.save`. `--camera JSON` takes any camera, as the MCP `screenshot` tool does (its conventions are in [the MCP page](mcp.md#camera-and-close-up-recipe)). A script that applies a view itself with `view.apply` sets the camera too. The ground grid lies on Z 0, so it cuts through a part that straddles it: `--no-grid` leaves it out of the picture, and `--no-axes` the origin's axes. `--transparent` saves the picture on a transparent background instead of the gradient. Where nothing is drawn the picture is fully transparent; the model is fully opaque, and its anti-aliased edges and see-through bodies are partly transparent. The picture is drawn twice to recover the alpha, so it takes about twice as long. The grid and the axes stay unless `--no-grid` and `--no-axes` leave them out. The picture is drawn on the GPU with the viewport's own pipelines, so it shows what the window would (a surface analysis such as `inspect.zebra` included); a machine without a GPU uses a software one (Mesa's lavapipe on Linux, WARP on Windows), and with neither (a Mac without usable Metal, a Linux box without Mesa's Vulkan) the CPU rasterizer draws it, without surface analysis colours, and the reply's `renderer` says `cpu` with a warning. `MSTUDIO_GPU=auto|hardware|software|cpu` chooses (`hardware` and `software` fail rather than fall to the CPU), and `solidcraft-cli gpu` lists the adapters and the tier a snapshot would use.
 
 ```sh
 solidcraft-cli snapshot part.sc --out photo.png --view Photo
@@ -534,7 +534,7 @@ and Z is up.
 ## Name and compatibility
 
 SolidCraft was renamed from an earlier working name, and that name is gone: the `solidcraft`
-and `solidcraft-cli` programs, `.sc` designs, `SOLIDCRAFT_*` environment variables, settings
+and `solidcraft-cli` programs, `.sc` designs, `MSTUDIO_*` environment variables, settings
 folders and the `solidcraft` MCP server all use the current name. Designs saved by earlier
 builds still open, whatever their file extension. Every compatibility shim is listed in the
 compatibility notes (upstream docs/compatibility.md).

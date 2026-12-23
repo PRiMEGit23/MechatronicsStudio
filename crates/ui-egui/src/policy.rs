@@ -200,7 +200,7 @@ pub const SYSTEM_FILE: &str = "/etc/solidcraft/policy.json";
 /// A policy file for tests and screenshots: a JSON object of the same value names, with the
 /// recommended ones in a `Recommended` object. A value the registry sets wins, so the variable
 /// cannot loosen an administrator's policy.
-pub const FILE_ENV: &str = "SOLIDCRAFT_POLICY_FILE";
+pub const FILE_ENV: &str = "MSTUDIO_POLICY_FILE";
 
 /// A policy file is a few lines.
 #[cfg(not(target_arch = "wasm32"))]

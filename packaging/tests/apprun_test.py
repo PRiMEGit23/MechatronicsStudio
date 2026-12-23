@@ -93,7 +93,7 @@ class AppRunCli(unittest.TestCase):
         self.assertTrue((apps / "ai.storyteller.other.desktop").is_file())
 
     def test_opt_out_installs_nothing(self):
-        self.run_apprun(SOLIDCRAFT_NO_DESKTOP_INTEGRATION="1")
+        self.run_apprun(MSTUDIO_NO_DESKTOP_INTEGRATION="1")
         self.assertFalse(self.wrapper.exists())
 
     def test_desktop_entry_icon_is_an_absolute_png_path(self):

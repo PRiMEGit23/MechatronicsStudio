@@ -2831,7 +2831,7 @@ fn material_widgets_board_in_both_themes() {
         }
         let image = image.unwrap();
         assert!(image.pixels().any(|p| p.0[3] != 0));
-        if let Some(dir) = std::env::var_os("SOLIDCRAFT_MATERIAL_WIDGET_EVIDENCE") {
+        if let Some(dir) = std::env::var_os("MSTUDIO_MATERIAL_WIDGET_EVIDENCE") {
             std::fs::create_dir_all(&dir).unwrap();
             image.save(std::path::Path::new(&dir).join(if dark { "material-widgets-dark.png" } else { "material-widgets-light.png" })).unwrap();
         }
@@ -3020,7 +3020,7 @@ fn help_icon_opens_its_text_on_a_click_or_a_key() {
 }
 
 /// Light and dark boards of the shared Preferences widgets and of every figure, rendered on the CPU.
-/// Set `SOLIDCRAFT_PREFERENCE_WIDGET_EVIDENCE` to a directory to keep the PNGs.
+/// Set `MSTUDIO_PREFERENCE_WIDGET_EVIDENCE` to a directory to keep the PNGs.
 #[test]
 fn preference_widgets_and_figures_board_in_both_themes() {
     use super::test_support::{raster, textures_update};
@@ -3059,7 +3059,7 @@ fn preference_widgets_and_figures_board_in_both_themes() {
                 }
                 let image = image.unwrap();
                 assert!(image.pixels().any(|p| p.0[3] != 0));
-                if let Some(dir) = std::env::var_os("SOLIDCRAFT_PREFERENCE_WIDGET_EVIDENCE") {
+                if let Some(dir) = std::env::var_os("MSTUDIO_PREFERENCE_WIDGET_EVIDENCE") {
                     std::fs::create_dir_all(&dir).unwrap();
                     let suffix = if scale > 1.0 { "@2x" } else { "" };
                     image
@@ -3201,7 +3201,7 @@ fn shortcuts_bare_actions_never_paint_a_background_or_border() {
 
 /// Side-by-side regular vs compact `Grid` boards (text, editors, choice dropdowns, checks, add row)
 /// in both themes and at 100 % and 200 % UI scale, rendered on the CPU.
-/// Set `SOLIDCRAFT_COMPACT_TABLE_EVIDENCE` to a directory to keep the PNGs.
+/// Set `MSTUDIO_COMPACT_TABLE_EVIDENCE` to a directory to keep the PNGs.
 #[test]
 fn compact_table_comparison_board_in_both_themes() {
     use super::test_support::{raster, textures_update};
@@ -3273,7 +3273,7 @@ fn compact_table_comparison_board_in_both_themes() {
             }
             let image = image.unwrap();
             assert!(image.pixels().any(|p| p.0[3] != 0));
-            if let Some(dir) = std::env::var_os("SOLIDCRAFT_COMPACT_TABLE_EVIDENCE") {
+            if let Some(dir) = std::env::var_os("MSTUDIO_COMPACT_TABLE_EVIDENCE") {
                 std::fs::create_dir_all(&dir).unwrap();
                 let suffix = if scale > 1.0 { "@2x" } else { "" };
                 image.save(std::path::Path::new(&dir).join(format!("compact-table-{}{suffix}.png", if dark { "dark" } else { "light" }))).unwrap();

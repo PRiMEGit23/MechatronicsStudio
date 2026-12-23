@@ -357,8 +357,8 @@ solidcraft-cli --keep-plugin-approvals run import.json                          
 ```
 
 - **Where they are kept.** Installed plugins are in the per-user plugins folder (`plugins` in
-  SolidCraft's data folder: `%LOCALAPPDATA%\SolidCraft`, `~/Library/Application Support/SolidCraft`, or
-  on Linux `$XDG_DATA_HOME/solidcraft`, which is `~/.local/share/solidcraft` when `XDG_DATA_HOME` is
+  SolidCraft's data folder: `%LOCALAPPDATA%\MechatronicsStudio`, `~/Library/Application Support/MechatronicsStudio`, or
+  on Linux `$XDG_DATA_HOME/mechatronics-studio`, which is `~/.local/share/mechatronics-studio` when `XDG_DATA_HOME` is
   not set), and their approvals in its hidden `.grants` folder, one `<plugin id>.json` record per
   plugin. `--plugins-dir DIR` points a run at another folder: a CI job or a script can keep its own
   plugins, and with `--keep-plugin-approvals` its own approvals, there, apart from the user's. With
@@ -1741,7 +1741,7 @@ plugin and importer.
   test cases, `tests/*.json`, through `plugin.run`, `file.import` and `file.export` with the
   app's limits. An exporter writes into the scratch folder. A
   case uses its own temporary user-settings folder, removed after the run. Cases never read or
-  write the native settings folder or the folder named by `SOLIDCRAFT_SETTINGS_DIR`. A
+  write the native settings folder or the folder named by `MSTUDIO_SETTINGS_DIR`. A
   folder's cases are in its `tests/` folder; a `.zip`'s are the `tests/` folder it holds, so a
   `.zip` made without one has none. A case names the entry, its parameters or file, the grants
   (default: everything the manifest asks for, stored in the scratch folder's grant store as an
@@ -1866,8 +1866,8 @@ values always take precedence. Automated imports therefore do not depend on earl
   responses use `ok` and `error`; MCP tool responses use `isError` and text content.
 - **Compiled plugins are kept.** A plugin compiles once per version: SolidCraft keeps the compiled
   code with Wasmtime's compilation cache in the `plugin-compile` folder of its per-user cache folder
-  (`%LOCALAPPDATA%\SolidCraft\plugin-compile`, `~/Library/Caches/SolidCraft/plugin-compile`, or
-  `~/.cache/solidcraft/plugin-compile`), never in the plugin's or a design's folder. It is safe to
+  (`%LOCALAPPDATA%\MechatronicsStudio\plugin-compile`, `~/Library/Caches/MechatronicsStudio/plugin-compile`, or
+  `~/.cache/mechatronics-studio/plugin-compile`), never in the plugin's or a design's folder. It is safe to
   delete: the next session compiles again. A changed plugin, SolidCraft version or setting gets its own
   entry; a damaged entry is compiled again, and a folder that can't be written only means compiling
   each session. The folder holds machine code SolidCraft runs, so it is as trusted as the app itself.
@@ -2026,9 +2026,9 @@ writes, but its successful run leaves the design unchanged.
 SolidCraft saves one `plugin-user-data/<plugin-id>.json` file in the user's settings folder,
 using an atomic replacement. It never embeds these settings in a design or shares them with
 another plugin. Desktop, scripts, MCP and CLI plugin calls use the same folder:
-`$XDG_DATA_HOME/solidcraft` (default `~/.local/share/solidcraft`) on Linux,
-`~/Library/Application Support/SolidCraft` on macOS, and `%APPDATA%/SolidCraft/data` on Windows.
-`SOLIDCRAFT_SETTINGS_DIR` selects an isolated settings folder for desktop and headless runs;
+`$XDG_DATA_HOME/mechatronics-studio` (default `~/.local/share/mechatronics-studio`) on Linux,
+`~/Library/Application Support/MechatronicsStudio` on macOS, and `%APPDATA%/MechatronicsStudio/data` on Windows.
+`MSTUDIO_SETTINGS_DIR` selects an isolated settings folder for desktop and headless runs;
 `--plugins-dir` changes installed packages, not the settings folder.
 `plugin test` gives each case a temporary settings folder and removes it after the run.
 

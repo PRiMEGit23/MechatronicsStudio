@@ -45,11 +45,11 @@ mod tests {
 
     use signal_hook::consts::SIGTERM;
 
-    const CHILD: &str = "SOLIDCRAFT_SYSTEM_QUIT_CHILD";
-    const SIGNALS: &str = "SOLIDCRAFT_SYSTEM_QUIT_SIGNALS";
+    const CHILD: &str = "MSTUDIO_SYSTEM_QUIT_CHILD";
+    const SIGNALS: &str = "MSTUDIO_SYSTEM_QUIT_SIGNALS";
 
     /// The child half: crash reporting and the handler as the app installs them, then the number
-    /// of SIGTERMs `SOLIDCRAFT_SYSTEM_QUIT_SIGNALS` says. After the first, it ends the session as
+    /// of SIGTERMs `MSTUDIO_SYSTEM_QUIT_SIGNALS` says. After the first, it ends the session as
     /// the app's `on_exit` does once the window has closed.
     #[test]
     fn child() {

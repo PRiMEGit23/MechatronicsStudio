@@ -77,17 +77,17 @@ class App:
     def __init__(self, exe, display, start, work):
         self.port = free_port()
         self.token = secrets.token_hex(32)
-        os.environ["SOLIDCRAFT_CONTROL_TOKEN"] = self.token
+        os.environ["MSTUDIO_CONTROL_TOKEN"] = self.token
         settings = Path(work) / "settings"
         settings.mkdir(parents=True, exist_ok=True)
         env = dict(
             os.environ,
             DISPLAY=display,
-            SOLIDCRAFT_SETTINGS_DIR=str(settings),
+            MSTUDIO_SETTINGS_DIR=str(settings),
             XDG_DATA_HOME=str(Path(work) / "data"),
             XDG_CONFIG_HOME=str(Path(work) / "config"),
             XDG_CACHE_HOME=str(Path(work) / "cache"),
-            SOLIDCRAFT_RENDERER="cpu",
+            MSTUDIO_RENDERER="cpu",
             LANG="en_US.UTF-8",
         )
         argv = [exe, "--control", str(self.port)] + (["--sample"] if start == "sample" else [])

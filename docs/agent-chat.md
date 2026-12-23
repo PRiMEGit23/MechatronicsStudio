@@ -526,7 +526,7 @@ Whatever you typed before signing in is sent once the agent is ready.
 The agent reaches the open design only through SolidCraft's own tools (the
 [MCP server](mcp.md)), which SolidCraft hands it when the chat starts. SolidCraft starts that
 server from its own program: the app is also the command-line tool (`solidcraft --cli mcp
---connect …`, bridged to the open window), so the chat needs no other file. `SOLIDCRAFT_CLI`, when
+--connect …`, bridged to the open window), so the chat needs no other file. `MSTUDIO_CLI`, when
 it names a `solidcraft-cli`, is started instead. That server is named
 `solidcraft-app`, so an MCP server you set up yourself under the name `solidcraft` (as in
 [client configuration](mcp.md#client-configuration)) doesn't take its place. Claude Code gets no
@@ -726,7 +726,7 @@ through the agent.
   ships that file (see [the CLI in each package](mcp.md#the-cli-in-each-package)), so the message
   meant a build from source (`cargo run -p solidcraft` builds no `solidcraft-cli`) or an app copied
   out of its folder without it. Update SolidCraft, keep `solidcraft-cli` beside the app, or set
-  `SOLIDCRAFT_CLI` to the path of a `solidcraft-cli`, then connect again.
+  `MSTUDIO_CLI` to the path of a `solidcraft-cli`, then connect again.
 - **A turn looks stalled.** Check the panel for a pending **Allow / Deny** approval card (unanswered approvals time out after four minutes). Press **Stop** (or **Esc** in the input) to cancel; an ACP agent that does not finish cancelling within five seconds is disconnected in the background while keeping completed changes undoable.
 - **You also need the agent's shell, git, or workspace file tools.** The in-app Assistant intentionally withholds file-system and terminal capabilities and isolates Claude Code to `solidcraft-app`. To let a coding agent combine CAD edits with repository files or scripts, connect it externally through the [MCP server](mcp.md).
 
@@ -764,7 +764,7 @@ sends the prompt once, and waits for the turn to end. It runs only the setup the
 (the box some tasks start from) and does none of the modelling itself. When it finishes it stops
 the agent and puts your permission setting back.
 
-- The control token comes from `--token`, `SOLIDCRAFT_CONTROL_TOKEN`, or the app's
+- The control token comes from `--token`, `MSTUDIO_CONTROL_TOKEN`, or the app's
   [token file](control-protocol.md#token), in that order.
 - `--tasks 1,2,5` runs only those tasks, `--repeat N` runs the test N times, and `--timeout-s`
   (default 300) is each turn's deadline; a turn that runs past it is stopped and fails as "timeout".

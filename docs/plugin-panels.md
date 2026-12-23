@@ -207,7 +207,7 @@ restarts. Nothing is drawn halfway.
 
 - `plugin.install {"path": "frost.zip", "dry_run": true}` checks the package and compiles the
   shader without installing it; a refusal names the line.
-- A test copy of SolidCraft started with `SOLIDCRAFT_SETTINGS_DIR` and `SOLIDCRAFT_RECOVERY_DIR`
+- A test copy of SolidCraft started with `MSTUDIO_SETTINGS_DIR` and `MSTUDIO_RECOVERY_DIR`
   set to scratch folders tries a panel shader without touching your own preferences.
 - `naga` or `wgsl-analyzer` catch most mistakes before you zip, if you paste the declarations from
   [`crates/craft-plugin/src/shader.rs`](../crates/craft-plugin/src/shader.rs) (`PANEL_PRELUDE`)

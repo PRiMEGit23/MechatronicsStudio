@@ -113,7 +113,7 @@ pub struct CrashReportsCleared {
     pub param_warnings: Vec<String>,
 }
 
-/// Check that crash reports work, by crashing on purpose. Only when the SOLIDCRAFT_CRASH_TEST
+/// Check that crash reports work, by crashing on purpose. Only when the MSTUDIO_CRASH_TEST
 /// environment variable is set.
 #[derive(Debug, Deserialize, JsonSchema)]
 #[schemars(deny_unknown_fields)]

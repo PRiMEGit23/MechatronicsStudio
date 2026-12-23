@@ -504,7 +504,7 @@ pub fn sha256_file(path: &Path) -> Result<String, String> {
 
 /// Locate an already-built `solidcraft-cli` binary without triggering a build.
 pub fn find_prebuilt_cli(root: &Path) -> Option<PathBuf> {
-    if let Ok(env_path) = std::env::var("SOLIDCRAFT_CLI") {
+    if let Ok(env_path) = std::env::var("MSTUDIO_CLI") {
         let p = PathBuf::from(env_path);
         if p.is_file() {
             return Some(p);

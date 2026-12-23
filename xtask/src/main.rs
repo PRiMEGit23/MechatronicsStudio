@@ -133,7 +133,7 @@ commands:
                   --base-results FILE --versions-only: the result-number check alone, against main's
                   recorded results.json (pull requests and merge groups): a feature whose bodies
                   differ from main's with the same inputs and result numbers fails; no time compared
-                  --kernel NAME: every case runs with SOLIDCRAFT_KERNEL=NAME (--cli: a build with
+                  --kernel NAME: every case runs with MSTUDIO_KERNEL=NAME (--cli: a build with
                   that kernel, the loopback's or the probe's feature), results in DIR (default
                   target/kernel-cases-NAME) with each case's kernel and fallbacks to solidcore, and
                   no report; --strict: a case that passes with any fallback is `fallback` instead
@@ -242,7 +242,7 @@ commands:
                   `use mstudio_ui_text::tr` (and `format as trf`) lines #20255 removed
   test [CARGO ARGS] [-- TEST ARGS]
                   build the tests with the ci profile, then run every test binary at once
-                  (and the doc tests alongside); SOLIDCRAFT_TEST_JOBS=N bounds concurrent test
+                  (and the doc tests alongside); MSTUDIO_TEST_JOBS=N bounds concurrent test
                   and side commands for test/ci and splits each binary's test threads and action
                   matrix workers across the binaries in flight; explicit RUST_TEST_THREADS and
                   ACTION_MATRIX_JOBS overrides still win
@@ -259,7 +259,7 @@ commands:
                   the big-design benchmark: a generated robot of about 2,500 bodies opened in
                   the headless app, each common interaction timed frame by frame (stalls over
                   50 ms counted), with nothing active, a component active and one isolated;
-                  a table on stdout (crates/ui-egui/src/perf_big_tests.rs; SOLIDCRAFT_PERF_BIG_SCALE,
+                  a table on stdout (crates/ui-egui/src/perf_big_tests.rs; MSTUDIO_PERF_BIG_SCALE,
                   _ONLY and _JSON). Not part of ci
   web-api-test [--site DIR] [--smoke]  Test the real browser build (default: dist/web); --smoke checks startup, frames and opening a design
   web-offline-test [--site DIR]
@@ -421,11 +421,11 @@ fn root_from(runtime: Option<OsString>, compiled: &Path) -> PathBuf {
 }
 
 /// The plugin UI files come from the kit's `plugin_ui::CONTROLS`; its staleness test writes them
-/// when `SOLIDCRAFT_WRITE_PLUGIN_UI` is set, so the generator and the check are one piece of code.
+/// when `MSTUDIO_WRITE_PLUGIN_UI` is set, so the generator and the check are one piece of code.
 fn cmd_plugin_ui() -> Result<(), String> {
     let mut c = cargo();
     c.args(["test", "-p", "mstudio-ui-kit", "--lib", "plugin_ui::tests::generated_plugin_ui_files_are_current", "--", "--exact"])
-        .env("SOLIDCRAFT_WRITE_PLUGIN_UI", "1");
+        .env("MSTUDIO_WRITE_PLUGIN_UI", "1");
     run(c, "cargo test -p mstudio-ui-kit (writes crates/ui-kit/plugin-ui)")
 }
 

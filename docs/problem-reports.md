@@ -97,5 +97,5 @@ Every path the app uses is in `crates/ui-egui/src/tickets/api.rs`: report drafts
 draft's upload token (`POST /api/uploads` with the file's size and SHA-256, `PUT
 /api/uploads/:id/parts/:n` in the parts the server asks for, `GET /api/uploads/:id` to resume,
 `POST /api/uploads/:id/complete`). The draft and its page must be on the ticket server itself
-(host compared exactly). `SOLIDCRAFT_TICKETS_URL` points a desktop build at a test server
+(host compared exactly). `MSTUDIO_TICKETS_URL` points a desktop build at a test server
 (`https://`, or `http://` to 127.0.0.1 or localhost).

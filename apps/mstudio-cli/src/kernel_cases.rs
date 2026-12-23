@@ -10,14 +10,14 @@ use mstudio_engine::geom::prelude::*;
 use crate::oracle::{ABS_FRAC, Checks, REL_TOL, totals, v3};
 use crate::{read_json, recipe};
 
-/// The kernel the cases run on: the one `SOLIDCRAFT_KERNEL` names (`cargo xtask kernel-cases
+/// The kernel the cases run on: the one `MSTUDIO_KERNEL` names (`cargo xtask kernel-cases
 /// --kernel NAME`), else solidcore.
 fn kernel() -> String {
     let asked = std::env::var(mstudio_engine::kernel::held_kernel::KERNEL_ENV).ok();
     asked.map(|k| k.trim().to_string()).filter(|k| !k.is_empty()).unwrap_or_else(|| "solidcore".into())
 }
 
-/// An error when `SOLIDCRAFT_KERNEL` names a kernel this build has none of: the cases would run
+/// An error when `MSTUDIO_KERNEL` names a kernel this build has none of: the cases would run
 /// on solidcore under that kernel's name. The router's own this build has (solidcore always, the
 /// loopback and Open CASCADE with their features: `held_kernel::built_in`) and the kernels this
 /// binary is built with ([`crate::compiled_kernels`]) are known.
@@ -26,7 +26,7 @@ fn kernel_known() -> Result<(), String> {
     if mstudio_engine::kernel::held_kernel::built_in(&name) || crate::compiled_kernels().iter().any(|k| k.backend().0 == name) {
         return Ok(());
     }
-    Err(format!("kernel-cases: SOLIDCRAFT_KERNEL={name}: this build has no such kernel, so the cases would run on solidcore"))
+    Err(format!("kernel-cases: MSTUDIO_KERNEL={name}: this build has no such kernel, so the cases would run on solidcore"))
 }
 
 /// How many cases a chain of `base` recipes may go through (a ladder case builds on the one

@@ -284,7 +284,7 @@ fn test_user_settings_are_isolated_from_the_user_and_other_cases() {
             std::fs::write(module, wat::parse_str(fixture.replace("__CODE__", &code)).unwrap()).unwrap();
             let output = Command::new(env!("CARGO_BIN_EXE_mstudio-cli"))
                 .args(["plugin", "test", &path, "--json"])
-                .env("SOLIDCRAFT_SETTINGS_DIR", &settings)
+                .env("MSTUDIO_SETTINGS_DIR", &settings)
                 .output()
                 .unwrap();
             assert!(output.status.success(), "{}\n{}{}", output.status, text(&output.stdout), text(&output.stderr));

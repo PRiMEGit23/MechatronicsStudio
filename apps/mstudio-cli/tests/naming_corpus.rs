@@ -362,7 +362,7 @@ fn dump_lines(name: &str, got: &Result<(Build, Build), String>) -> Vec<String> {
 
 /// With `NAMING_CORPUS_DUMP=<file>`, every design's first build written to that file
 /// ([`dump_lines`]), one per line in the corpus's order. Two runs (say on solidcore and with
-/// `SOLIDCRAFT_KERNEL=loopback`) compare with `diff`, or in one run with `NAMING_CORPUS_KERNEL`.
+/// `MSTUDIO_KERNEL=loopback`) compare with `diff`, or in one run with `NAMING_CORPUS_KERNEL`.
 /// An error that says where the dump could not be written.
 fn dump(results: &[(String, Result<(Build, Build), String>)]) -> Result<(), String> {
     let Some(path) = std::env::var_os("NAMING_CORPUS_DUMP") else { return Ok(()) };
@@ -425,7 +425,7 @@ fn compare(ours: &[String], other: &[String]) -> (Compared, Vec<String>) {
     (how, apart)
 }
 
-/// With `NAMING_CORPUS_KERNEL=<name>`: the corpus built again with `SOLIDCRAFT_KERNEL=<name>` (a
+/// With `NAMING_CORPUS_KERNEL=<name>`: the corpus built again with `MSTUDIO_KERNEL=<name>` (a
 /// run of this test in a child process, so nothing a build caches crosses between the kernels),
 /// and each design's first build there compared with solidcore's here ([`compare`]). The report:
 /// a count of each outcome, then every design that is not identical with its differences.
@@ -436,7 +436,7 @@ fn kernel_report(results: &[(String, Result<(Build, Build), String>)]) -> Option
     let kernel = std::env::var("NAMING_CORPUS_KERNEL").ok().filter(|k| !k.trim().is_empty())?;
     let kernel = kernel.trim();
     // `NAMING_CORPUS_KERNEL_ROUTE=fillet=<name>`: only the operations the route names on the
-    // kernel (`SOLIDCRAFT_KERNEL_ROUTE`), every other one on solidcore; several routes apart
+    // kernel (`MSTUDIO_KERNEL_ROUTE`), every other one on solidcore; several routes apart
     // (`fillet=<name>;boolean=<name>`) are a run each, all against this one solidcore build.
     let routes: Vec<Option<String>> = match std::env::var("NAMING_CORPUS_KERNEL_ROUTE") {
         Ok(spec) if !spec.trim().is_empty() => spec.split(';').map(str::trim).filter(|r| !r.is_empty()).map(|r| Some(r.to_owned())).collect(),
@@ -492,8 +492,8 @@ fn kernel_run(results: &[(String, Result<(Build, Build), String>)], kernel: &str
     // With a route, solidcore makes every body the route does not send to the kernel, and the
     // kernel takes only the operations the route names (importing their operands).
     match route {
-        Some(route) => child.env_remove("SOLIDCRAFT_KERNEL").env("SOLIDCRAFT_KERNEL_ROUTE", route),
-        None => child.env("SOLIDCRAFT_KERNEL", kernel),
+        Some(route) => child.env_remove("MSTUDIO_KERNEL").env("MSTUDIO_KERNEL_ROUTE", route),
+        None => child.env("MSTUDIO_KERNEL", kernel),
     };
     let run = child.output().map_err(|e| format!("NAMING_CORPUS_KERNEL: the run on {on} did not start: {e}"))?;
     let text = std::fs::read_to_string(&other_dump)
@@ -527,7 +527,7 @@ fn kernel_run(results: &[(String, Result<(Build, Build), String>)], kernel: &str
     Ok((report, results.len() - counts.get(&Compared::Identical).copied().unwrap_or(0)))
 }
 
-/// When another kernel held bodies in this run (`SOLIDCRAFT_KERNEL=loopback`, say), where their
+/// When another kernel held bodies in this run (`MSTUDIO_KERNEL=loopback`, say), where their
 /// records were still read: the lines that make the record of a held body, most first. `None`
 /// when no record of a held body was read.
 fn record_reads_report() -> Option<String> {
@@ -629,13 +629,13 @@ const HEAVIEST: [&str; 23] = [
 #[test]
 fn corpus_designs_name_alike_every_build_and_fail_where_a_reference_is_gone() {
     // Comparing with another kernel (`NAMING_CORPUS_KERNEL`), this run is the reference: solidcore.
-    let asked = std::env::var("SOLIDCRAFT_KERNEL").unwrap_or_default();
+    let asked = std::env::var("MSTUDIO_KERNEL").unwrap_or_default();
     assert!(
         std::env::var_os("NAMING_CORPUS_KERNEL").is_none() || ["", "solidcore"].contains(&asked.trim()),
-        "NAMING_CORPUS_KERNEL compares with solidcore: unset SOLIDCRAFT_KERNEL (it is `{asked}`)"
+        "NAMING_CORPUS_KERNEL compares with solidcore: unset MSTUDIO_KERNEL (it is `{asked}`)"
     );
-    // The kernel `SOLIDCRAFT_KERNEL` names, as the CLI registers it (none by default, and none for
-    // the loopback, which the router handles itself, unless `SOLIDCRAFT_LOOPBACK_OPERATIONS=1`
+    // The kernel `MSTUDIO_KERNEL` names, as the CLI registers it (none by default, and none for
+    // the loopback, which the router handles itself, unless `MSTUDIO_LOOPBACK_OPERATIONS=1`
     // registers its operations).
     let registered = mstudio_cli::install_kernel();
     let designs = designs();

@@ -75,7 +75,7 @@ struct Command {
 }
 
 /// `run`'s lines in the usage.
-const USAGE_RUN: &str = "  mstudio-cli run <script.json|-|design.sc|part.step> [--in design.sc|part.step] [--out FILE]... [--save FILE] [--quiet] [--results] [--timings] [--profile] [--profile-out trace.json] [--json-out FILE] [--allow-errors] [--validation each_step|each_feature|off]\n                     [--param-check off|warn|strict] [--quality standard|fine|finest | --chord MM] [--script-relative]\n                     [--param NAME=EXPR]... [--params-file FILE.json]\n  mstudio-cli run --in <design.sc|part.step> [--out FILE]...\n      (a timeline feature that fails fails the run and nothing is written; --allow-errors writes anyway)\n      (a body the kernel cannot measure is left out of the totals, so they are not the whole part: the run names it\n       on stderr and fails, as a failed feature does; --allow-errors exits 0 anyway)\n      (a step of the script that fails stops the run, with --allow-errors too: nothing is written, and --results\n       gives {results: those of the steps before it, error: {step, command, error}}, to --json-out FILE as well)\n      (-: read the command script or recipe as JSON from stdin)\n      (--quality: how closely an STL, OBJ or 3MF --out follows curved faces, as file.export's quality: a chord of\n       2e-4, 5e-5 or 1e-5 of each body's size, never under 1 µm, default standard)\n      (--chord MM: instead of --quality, one chord tolerance in mm (0.001 to 1000) for every body in a mesh --out;\n       refused with --quality)\n      (--validation: when SMLib's full check runs on the features computed (diagnostics.validation), default each_feature)\n      (--param-check checks each step against its command's contract: warn reports on stderr, strict stops the run)\n      (--param NAME=EXPR sets an existing parameter as parameters.change does, before the script's own commands run and without\n       touching the file; repeat it to set several, applied in the order given. --params-file FILE.json holds {\"NAME\": \"EXPR\", ...},\n       applied before any --param. The first step that sets a parameter the script adds itself (parameters.add) takes the value\n       given instead, so a script can be a template; its later parameters.change steps still apply. A script given as --in is\n       refused. An unknown name, a missing `=` or a bad expression fails the run. Also taken by eval and snapshot)\n      (--script-relative runs command file paths from the positional script's folder; command-line file paths\n       stay relative to the caller's folder, which remains the default for scripts without this option)\n      (--timings prints {timings: [{index, command, ms}], total_ms} for a script, with --results its results too;\n       --profile adds each command's profile: {boolean_ms, tessellate_ms, other_ms}, the kernel's share)\n      (--profile also records where the time goes, SMLib's calls, kernel operations, features, commands and import stages,\n       and prints the table to stderr: count, total, self time and longest per span; --profile-out FILE writes the spans\n       as a Chrome trace for chrome://tracing or ui.perfetto.dev; SOLIDCRAFT_PROFILE=1 does the same for any command)\n";
+const USAGE_RUN: &str = "  mstudio-cli run <script.json|-|design.sc|part.step> [--in design.sc|part.step] [--out FILE]... [--save FILE] [--quiet] [--results] [--timings] [--profile] [--profile-out trace.json] [--json-out FILE] [--allow-errors] [--validation each_step|each_feature|off]\n                     [--param-check off|warn|strict] [--quality standard|fine|finest | --chord MM] [--script-relative]\n                     [--param NAME=EXPR]... [--params-file FILE.json]\n  mstudio-cli run --in <design.sc|part.step> [--out FILE]...\n      (a timeline feature that fails fails the run and nothing is written; --allow-errors writes anyway)\n      (a body the kernel cannot measure is left out of the totals, so they are not the whole part: the run names it\n       on stderr and fails, as a failed feature does; --allow-errors exits 0 anyway)\n      (a step of the script that fails stops the run, with --allow-errors too: nothing is written, and --results\n       gives {results: those of the steps before it, error: {step, command, error}}, to --json-out FILE as well)\n      (-: read the command script or recipe as JSON from stdin)\n      (--quality: how closely an STL, OBJ or 3MF --out follows curved faces, as file.export's quality: a chord of\n       2e-4, 5e-5 or 1e-5 of each body's size, never under 1 µm, default standard)\n      (--chord MM: instead of --quality, one chord tolerance in mm (0.001 to 1000) for every body in a mesh --out;\n       refused with --quality)\n      (--validation: when SMLib's full check runs on the features computed (diagnostics.validation), default each_feature)\n      (--param-check checks each step against its command's contract: warn reports on stderr, strict stops the run)\n      (--param NAME=EXPR sets an existing parameter as parameters.change does, before the script's own commands run and without\n       touching the file; repeat it to set several, applied in the order given. --params-file FILE.json holds {\"NAME\": \"EXPR\", ...},\n       applied before any --param. The first step that sets a parameter the script adds itself (parameters.add) takes the value\n       given instead, so a script can be a template; its later parameters.change steps still apply. A script given as --in is\n       refused. An unknown name, a missing `=` or a bad expression fails the run. Also taken by eval and snapshot)\n      (--script-relative runs command file paths from the positional script's folder; command-line file paths\n       stay relative to the caller's folder, which remains the default for scripts without this option)\n      (--timings prints {timings: [{index, command, ms}], total_ms} for a script, with --results its results too;\n       --profile adds each command's profile: {boolean_ms, tessellate_ms, other_ms}, the kernel's share)\n      (--profile also records where the time goes, SMLib's calls, kernel operations, features, commands and import stages,\n       and prints the table to stderr: count, total, self time and longest per span; --profile-out FILE writes the spans\n       as a Chrome trace for chrome://tracing or ui.perfetto.dev; MSTUDIO_PROFILE=1 does the same for any command)\n";
 /// `eval`'s lines in the usage.
 const USAGE_SKILL: &str = "  mstudio-cli skill [NAME [FILE]]\n      (the guides for AI agents that ship in this build, the ones the MCP server's skill_reference serves. An agent that\n       writes command scripts for run reads the solidcraft-modeling guide and its reference.md before its first command.\n       Alone: each guide, when to use it and its files. NAME prints that guide's SKILL.md; FILE names another of its\n       files, such as reference.md)\n";
 
@@ -112,7 +112,7 @@ const USAGE_KERNEL_CASES: &str = "  mstudio-cli kernel-cases <case-dir>... [--js
 const USAGE_FUZZ: &str =
     "  mstudio-cli fuzz [--from N] [--count N] [--jobs J] [--timeout S] [--steps N] [--minimise] [--out DIR] [--report FILE]\n";
 /// `mcp`'s lines in the usage.
-const USAGE_MCP: &str = "  mstudio-cli mcp [--headless] [--in design.sc|script.json] [--connect 127.0.0.1:PORT [--token T]] [--allow-path DIR]... [--allow-any-path] [--require-allow-path]\n                     [--param-check off|warn|strict] [--render-gpu] [--compact] [--structured] [--all-tools] [--step-mode]\n                     [--http 127.0.0.1:PORT [--http-token-file FILE] [--http-info-file FILE]]\n      (--http ADDR: serve MCP Streamable HTTP on a loopback address (127.0.0.1:PORT, 127.0.0.1:0, or [::1]:PORT;\n       non-loopback addresses are refused) so multiple local clients share one warm session; requires Authorization:\n       Bearer <token> supplied via --http-token-file / SOLIDCRAFT_MCP_TOKEN, or generated from OS entropy and\n       written to --http-info-file FILE as {\"url\", \"token\", \"pid\"} (0600 on Unix; on Windows place it in a\n       user-private directory); generated tokens are never printed to stderr)\n      (--compact, SOLIDCRAFT_MCP_COMPACT=1 or the app's Preferences › AI (with --connect): compact tool output for\n       agents: inspect_design summarises sketches and takes `sketches` by name and a `bodies` filter, and tool JSON\n       is not pretty-printed; off by default)\n      (--structured: every tool result also carries its reply as data, structuredContent {result, notes?}, for\n       programs that call the tools, such as a Python client; chat clients leave it off; off by default)\n      (tools/list gives the core tools: find_commands and call_command, which reach every command, with batch, measure,\n       inspect_design, body_topology, screenshot, skill_reference and pending (plus the six assistant_* tools when connected to the\n       desktop app for external clients); every other tool still answers by name. --all-tools or\n       SOLIDCRAFT_MCP_ALL_TOOLS=1 lists them all)\n      (--step-mode or SOLIDCRAFT_MCP_STEP_MODE=1: execute, call_command and batch add `delta`, what each command did\n       to the design, unless a call says delta: false; for local models, where checking every step costs time, not\n       tokens; off by default)\n  mstudio-cli mcp setup [--dry-run] [--client opencode|claude-desktop|claude-code|cursor] [--live]\n      (adds a `solidcraft` server, with this program's path, to each installed AI client; --live adds `solidcraft-live` for the running app; alias: mcp install)\n";
+const USAGE_MCP: &str = "  mstudio-cli mcp [--headless] [--in design.sc|script.json] [--connect 127.0.0.1:PORT [--token T]] [--allow-path DIR]... [--allow-any-path] [--require-allow-path]\n                     [--param-check off|warn|strict] [--render-gpu] [--compact] [--structured] [--all-tools] [--step-mode]\n                     [--http 127.0.0.1:PORT [--http-token-file FILE] [--http-info-file FILE]]\n      (--http ADDR: serve MCP Streamable HTTP on a loopback address (127.0.0.1:PORT, 127.0.0.1:0, or [::1]:PORT;\n       non-loopback addresses are refused) so multiple local clients share one warm session; requires Authorization:\n       Bearer <token> supplied via --http-token-file / MSTUDIO_MCP_TOKEN, or generated from OS entropy and\n       written to --http-info-file FILE as {\"url\", \"token\", \"pid\"} (0600 on Unix; on Windows place it in a\n       user-private directory); generated tokens are never printed to stderr)\n      (--compact, MSTUDIO_MCP_COMPACT=1 or the app's Preferences › AI (with --connect): compact tool output for\n       agents: inspect_design summarises sketches and takes `sketches` by name and a `bodies` filter, and tool JSON\n       is not pretty-printed; off by default)\n      (--structured: every tool result also carries its reply as data, structuredContent {result, notes?}, for\n       programs that call the tools, such as a Python client; chat clients leave it off; off by default)\n      (tools/list gives the core tools: find_commands and call_command, which reach every command, with batch, measure,\n       inspect_design, body_topology, screenshot, skill_reference and pending (plus the six assistant_* tools when connected to the\n       desktop app for external clients); every other tool still answers by name. --all-tools or\n       MSTUDIO_MCP_ALL_TOOLS=1 lists them all)\n      (--step-mode or MSTUDIO_MCP_STEP_MODE=1: execute, call_command and batch add `delta`, what each command did\n       to the design, unless a call says delta: false; for local models, where checking every step costs time, not\n       tokens; off by default)\n  mstudio-cli mcp setup [--dry-run] [--client opencode|claude-desktop|claude-code|cursor] [--live]\n      (adds a `solidcraft` server, with this program's path, to each installed AI client; --live adds `solidcraft-live` for the running app; alias: mcp install)\n";
 /// The plugin operations' lines in the usage. The macro holds one text for each operation, so
 /// `plugin --help` prints both and an operation's own `--help` prints its own lines alone
 /// (#19237): what the operation does, its arguments and its exit codes.
@@ -139,7 +139,7 @@ const USAGE_CRASHES: &str = "  mstudio-cli crashes [list [--json] | show <id> | 
 /// `licences`'s lines in the usage.
 const USAGE_LICENCES: &str = "  mstudio-cli licences\n";
 /// `gpu`'s lines in the usage.
-const USAGE_GPU: &str = "  mstudio-cli gpu [--policy auto|hardware|software|cpu]\n      (the GPU adapters a headless render can open, best first, the one the policy picks and the tier it\n       lands on: gpu, gpu-software, or the CPU rasterizer (auto with no adapter, or cpu); the policy defaults\n       to SOLIDCRAFT_GPU, else auto; exits with an error when hardware or software finds no such adapter)\n";
+const USAGE_GPU: &str = "  mstudio-cli gpu [--policy auto|hardware|software|cpu]\n      (the GPU adapters a headless render can open, best first, the one the policy picks and the tier it\n       lands on: gpu, gpu-software, or the CPU rasterizer (auto with no adapter, or cpu); the policy defaults\n       to MSTUDIO_GPU, else auto; exits with an error when hardware or software finds no such adapter)\n";
 /// `icon`'s lines in the usage.
 const USAGE_ICON: &str = "  mstudio-cli icon --out icon.png [--size 256] | --out icon.ico\n";
 /// `fuzz-one`'s lines in the usage: a seed and the flags of one fuzz run.
@@ -232,7 +232,7 @@ fn is_cli_name(program: &std::ffi::OsStr) -> bool {
 }
 
 /// Runs the command this process's arguments name, as `solidcraft-cli` does.
-/// The kernels besides solidcore this binary is built with, for `SOLIDCRAFT_KERNEL` to choose
+/// The kernels besides solidcore this binary is built with, for `MSTUDIO_KERNEL` to choose
 /// from: the composition root's list (`docs/design/kernel-layer.md` §3, "Only the composition root
 /// names a kernel"), for the window and the CLI alike. None in the builds we ship; the probe
 /// kernel with the `kernel-probe` feature, for testing the seam.
@@ -245,7 +245,7 @@ pub fn compiled_kernels() -> Vec<std::sync::Arc<dyn mstudio_engine::kernel::api:
     probe.into_iter().collect()
 }
 
-/// Registers the kernel `SOLIDCRAFT_KERNEL` names, of [`compiled_kernels`]: the one place a
+/// Registers the kernel `MSTUDIO_KERNEL` names, of [`compiled_kernels`]: the one place a
 /// binary picks its kernel. Called once at start by the window and the CLI.
 pub fn install_kernel() -> Option<&'static str> {
     mstudio_engine::kernel::held_kernel::install(compiled_kernels())
@@ -254,7 +254,7 @@ pub fn install_kernel() -> Option<&'static str> {
 /// The CLI's leading `--kernel NAME`, `--kernel-route SPEC` and `--kernel-fallback
 /// solidcore|refuse` (before the command), taken out of `args`: the kernel asked first, the
 /// route and what happens to an operation the routed kernel does not make, over
-/// `SOLIDCRAFT_KERNEL`, `SOLIDCRAFT_KERNEL_ROUTE` and `SOLIDCRAFT_KERNEL_FALLBACK`
+/// `MSTUDIO_KERNEL`, `MSTUDIO_KERNEL_ROUTE` and `MSTUDIO_KERNEL_FALLBACK`
 /// (`docs/design/kernel-layer.md` §8). A command's own `--kernel` (the rig's) comes after the
 /// command and is left alone.
 fn kernel_flags(args: &mut Vec<String>) -> Result<KernelFlags, String> {
@@ -308,11 +308,11 @@ fn report_kernel(kernel: &str) {
 }
 
 /// The commit this program was built from, `"unknown"` without Git (build_stamp.rs).
-pub const COMMIT: &str = env!("SOLIDCRAFT_COMMIT");
+pub const COMMIT: &str = env!("MSTUDIO_COMMIT");
 /// The short commit, with `+` when the tree had uncommitted changes (build_stamp.rs).
-pub const SHORT_COMMIT: &str = env!("SOLIDCRAFT_SHORT_COMMIT");
+pub const SHORT_COMMIT: &str = env!("MSTUDIO_SHORT_COMMIT");
 /// The UTC build date, `YYYY-MM-DD` (build_stamp.rs).
-pub const BUILD_DATE: &str = env!("SOLIDCRAFT_BUILD_DATE");
+pub const BUILD_DATE: &str = env!("MSTUDIO_BUILD_DATE");
 
 pub fn run() -> ExitCode {
     // The command families that live in crates of their own, before the first command lookup.
@@ -350,7 +350,7 @@ pub fn run() -> ExitCode {
     if args.first().map(String::as_str) != Some("kernel-cases") {
         mstudio_engine::use_step_import_store();
     }
-    // `--profile` / `--profile-out` (run, eval, bench-open) or SOLIDCRAFT_PROFILE (any command):
+    // `--profile` / `--profile-out` (run, eval, bench-open) or MSTUDIO_PROFILE (any command):
     // record from here, and print the table when the command ends.
     let profiling = match args.first().map(String::as_str) {
         Some("run" | "eval" | "inspect" | "bench-open") => profiling::start(&args[1..]),
@@ -380,7 +380,7 @@ pub fn run() -> ExitCode {
     // The command, wrapped in solidcore-ops' per-call kernel profiler when a kernel profile
     // file is named (feature `solidcore-profile`).
     #[cfg(feature = "solidcore-profile")]
-    let (r, ops_call_profiles) = if std::env::var_os("SOLIDCRAFT_KERNEL_PROFILE").is_some() {
+    let (r, ops_call_profiles) = if std::env::var_os("MSTUDIO_KERNEL_PROFILE").is_some() {
         let (r, profiles) = mstudio_engine::kernel::profiled(|| run_command(&args));
         (r, Some(profiles))
     } else {
@@ -399,7 +399,7 @@ pub fn run() -> ExitCode {
     // Solidcore's own profiler too (feature `solidcore-profile`), when a file is named: the
     // kernel's scopes and counted work of this run, as JSON Lines, failing runs included.
     #[cfg(feature = "solidcore-profile")]
-    if let Ok(path) = std::env::var("SOLIDCRAFT_KERNEL_PROFILE") {
+    if let Ok(path) = std::env::var("MSTUDIO_KERNEL_PROFILE") {
         match std::fs::File::create(&path) {
             Ok(mut file) => {
                 use std::io::Write as _;
@@ -413,7 +413,7 @@ pub fn run() -> ExitCode {
                 }
             }
             Err(e) => {
-                mstudio_engine::note!("warning: SOLIDCRAFT_KERNEL_PROFILE {path}: not written: {e}");
+                mstudio_engine::note!("warning: MSTUDIO_KERNEL_PROFILE {path}: not written: {e}");
             }
         }
     }
@@ -799,7 +799,7 @@ fn read_session(
         // cache the signature does not cover (as `doc.open`). Read from the bytes already read, so
         // the model and that decision come from one file.
         let (doc, saved) = mstudio_engine::io::read_design_with_model(&bytes).map_err(|e| format!("{path}: {e}"))?;
-        // `--profile` (or SOLIDCRAFT_PROFILE) records the evaluation, as before the model was taken.
+        // `--profile` (or MSTUDIO_PROFILE) records the evaluation, as before the model was taken.
         // Asked of this command, not read off the process-wide profiler, which a kernel case
         // running beside it switches on too.
         let saved = if profiling::asked() { None } else { saved };
@@ -1855,7 +1855,7 @@ fn cmd_gpu(args: &[String]) -> Result<(), String> {
 }
 
 /// Draw this process's pictures (snapshots, MCP screenshots, saved thumbnails) on the GPU with the
-/// viewport's pipelines: the headless device the `SOLIDCRAFT_GPU` policy picks, opened on the first
+/// viewport's pipelines: the headless device the `MSTUDIO_GPU` policy picks, opened on the first
 /// picture; under `auto` with no qualifying adapter (or `cpu`), the CPU rasterizer, and the
 /// picture says so. Under `hardware` or `software` with no such adapter a picture fails with an
 /// error that names the policy.
@@ -2232,7 +2232,7 @@ fn cmd_mcp(args: &[String]) -> Result<(), String> {
             if let Err(e) = remote.try_connect() {
                 mstudio_engine::note!(
                     "solidcraft mcp: no SolidCraft app at {addr} yet ({e}); start it with `solidcraft --control {port}` \
-                     (or SOLIDCRAFT_CONTROL_PORT={port}), tool calls connect once it runs"
+                     (or MSTUDIO_CONTROL_PORT={port}), tool calls connect once it runs"
                 );
             }
             Box::new(remote)
@@ -2448,7 +2448,7 @@ pub(crate) fn cmd_bench_open(args: &[String]) -> Result<(), String> {
     let t = std::time::Instant::now();
     let s = Session::opened_at(doc, saved.as_ref(), (!step).then_some(path.as_str()));
     drop(read);
-    // Taken from the file: nothing evaluated (SOLIDCRAFT_NO_MODEL_CACHE evaluates anyway), or
+    // Taken from the file: nothing evaluated (MSTUDIO_NO_MODEL_CACHE evaluates anyway), or
     // only the features whose state a thinned file left out.
     let adopted = saved.is_some() && s.model.last_recomputed == 0;
     println!("{}", json!({"step": "evaluate", "ms": t.elapsed().as_secs_f64() * 1000.0, "adopted": adopted, "recomputed": s.model.last_recomputed}));

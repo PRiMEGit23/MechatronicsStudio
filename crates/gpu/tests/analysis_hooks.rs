@@ -2,7 +2,7 @@
 //! pipelines: the zebra's bars along a direction of the caller's (+Z stands them upright, as the
 //! picture always was; +X lays them down, turning the stripes a quarter turn) and its white
 //! share; and a mesh coloured by its vertices' values. Skipped, with the reason printed, on a
-//! machine without a GPU adapter (`SOLIDCRAFT_REQUIRE_GPU=1` makes that a failure).
+//! machine without a GPU adapter (`MSTUDIO_REQUIRE_GPU=1` makes that a failure).
 // Test helpers outside #[test] functions print what they skip or measure; clippy.toml
 // `allow-print-in-tests` covers only #[test] functions and #[cfg(test)] code.
 #![allow(clippy::print_stderr)]
@@ -18,7 +18,7 @@ use std::sync::Arc;
 fn capturer() -> Option<&'static Capturer> {
     match capture::shared(mstudio_gpu::env::policy().unwrap_or_else(|e| panic!("{e}"))) {
         Ok(c) => Some(c),
-        Err(e @ GpuError::NoAdapter(_)) if std::env::var_os("SOLIDCRAFT_REQUIRE_GPU").is_none() => {
+        Err(e @ GpuError::NoAdapter(_)) if std::env::var_os("MSTUDIO_REQUIRE_GPU").is_none() => {
             eprintln!("skipping: {e}");
             None
         }

@@ -46,7 +46,7 @@ pub(crate) struct Meshing {
     framed: Option<crate::Camera>,
     /// Draw the design's Home picture when all is meshed.
     remember: Option<String>,
-    /// When it started, and whether the first bodies have been shown (`SOLIDCRAFT_PROFILE_OPEN`).
+    /// When it started, and whether the first bodies have been shown (`MSTUDIO_PROFILE_OPEN`).
     began: Option<f64>,
     first_shown: bool,
     /// The parts placed more than once, made ahead for the scenes that draw them as instances.

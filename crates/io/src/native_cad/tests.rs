@@ -233,7 +233,7 @@ fn decoding_is_capped() {
 #[test]
 fn a_raised_limit_raises_the_decode_caps() {
     const TEST: &str = "native_cad::tests::a_raised_limit_raises_the_decode_caps";
-    const CHILD: &str = "SOLIDCRAFT_IO_RAISED_LIMIT_CHILD";
+    const CHILD: &str = "MSTUDIO_IO_RAISED_LIMIT_CHILD";
     // The limit is process-wide, so it is raised in a child process of its own.
     if std::env::var_os(CHILD).is_none() {
         let output = std::process::Command::new(std::env::current_exe().unwrap())

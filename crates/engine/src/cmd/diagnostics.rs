@@ -88,7 +88,7 @@ pub static COMMANDS: &[CommandSpec] = &[
              self_ms, share}], rows: [{category, name, count, total_ms, self_ms, max_ms}], rows_total, trace?}, the rows the most \
              self time first. Categories: solidcore (the kernel's calls), kernel, feature (one per feature \
              computed, by its type), doc, command, import (STEP/IGES stages), io. Self time is a span's time less the spans \
-             inside it; total counts its outermost run only. Recording also starts with SOLIDCRAFT_PROFILE=1, the CLI's \
+             inside it; total counts its outermost run only. Recording also starts with MSTUDIO_PROFILE=1, the CLI's \
              --profile and the app's preference; off, it costs nothing measurable. Read-only",
         ),
     CommandSpec::new("diagnostics.validation", "Validation", crate::checked!("diagnostics.validation", validation))
@@ -116,7 +116,7 @@ pub static COMMANDS: &[CommandSpec] = &[
             "mode: panic | kernel | worker | worker_raw | abort. Checks that crash reports work: panic = an internal error in this \
              command (caught; the design is unchanged), kernel = one inside the geometry kernel (caught), worker / worker_raw = \
              one on a Rayon worker, caught inside / outside the kernel's guard, abort = the app ends at once (reported at the \
-             next start). Only when the SOLIDCRAFT_CRASH_TEST environment variable is set",
+             next start). Only when the MSTUDIO_CRASH_TEST environment variable is set",
         ),
 ];
 
@@ -155,11 +155,11 @@ fn clear(_: &mut Session, p: &Value) -> Result<Value> {
 }
 
 fn crash_test_enabled(_: &Session) -> std::result::Result<(), String> {
-    if mstudio_geom::env::var_os("CRASH_TEST").is_some() { Ok(()) } else { Err("set SOLIDCRAFT_CRASH_TEST to use the crash test".into()) }
+    if mstudio_geom::env::var_os("CRASH_TEST").is_some() { Ok(()) } else { Err("set MSTUDIO_CRASH_TEST to use the crash test".into()) }
 }
 
 /// `diagnostics.crash_test`: the one deliberate panic. It proves the crash reports work, and runs
-/// only when asked for with SOLIDCRAFT_CRASH_TEST. `mode` picks where the internal error happens
+/// only when asked for with MSTUDIO_CRASH_TEST. `mode` picks where the internal error happens
 /// ([`CrashTestMode`](crate::schema::diagnostics::CrashTestMode)); every mode but `abort` ends
 /// in a caught error.
 #[allow(clippy::panic)]

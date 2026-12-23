@@ -85,7 +85,7 @@ OpenGL rendering uses 1x anti-aliasing to avoid the multisampled black-frame fai
 Vulkan and other backends keep the requested sample count; saved preferences are preserved.
 For older builds, including 0.3.0, set Anti-aliasing to 1x and restart when using OpenGL.
 If that window cannot show the settings dialog, edit only the `msaa` field to `1` in
-`~/.local/share/solidcraft/graphics.json`; preserve any other settings.
+`~/.local/share/mechatronics-studio/graphics.json`; preserve any other settings.
 
 ## Wayland, XWayland, niri and Hyprland
 
@@ -110,8 +110,8 @@ Rocky Linux 10) at any scale, 200 % included; see
 On Hyprland under XWayland you can also set `WINIT_X11_SCALE_FACTOR` to the compositor
 scale (for example `1.6`) if you keep Window system on X11.
 
-The environment overrides the preference: `SOLIDCRAFT_WAYLAND=1` (always native Wayland) or
-`SOLIDCRAFT_WAYLAND=0` (XWayland whenever an X display is available).
+The environment overrides the preference: `MSTUDIO_WAYLAND=1` (always native Wayland) or
+`MSTUDIO_WAYLAND=0` (XWayland whenever an X display is available).
 
 ## Development shells
 

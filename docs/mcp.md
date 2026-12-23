@@ -35,7 +35,7 @@ drive SolidCraft:
 With [uv](https://docs.astral.sh/uv/) there is nothing to install first: `uvx solidcraft mcp` runs
 the MCP server over stdio from the `solidcraft` package on PyPI, whose wheel carries
 `solidcraft-cli` on Linux (x86_64, aarch64), macOS and Windows (elsewhere the package finds an
-installed `solidcraft-cli` on `PATH` or through `SOLIDCRAFT_CLI`) (`pip install solidcraft` installs the same `solidcraft`
+installed `solidcraft-cli` on `PATH` or through `MSTUDIO_CLI`) (`pip install solidcraft` installs the same `solidcraft`
 command). Any MCP client takes it as command `uvx`, args `["solidcraft", "mcp"]`:
 
 ```json
@@ -67,7 +67,7 @@ solidcraft-cli mcp --connect 127.0.0.1:7878
 
 # Local Streamable HTTP server: multiple local clients share one warm headless session
 # (for example a large .sc assembly kept hot in RAM, optionally with --render-gpu).
-solidcraft-cli mcp --http 127.0.0.1:8765 --http-info-file ~/.cache/solidcraft-mcp.json --in assembly.sc --render-gpu
+solidcraft-cli mcp --http 127.0.0.1:8765 --http-info-file ~/.cache/mechatronics-studio-mcp.json --in assembly.sc --render-gpu
 ```
 
 ### Streamable HTTP (`--http`)
@@ -79,16 +79,16 @@ persistent warm SolidCraft session in RAM without reloading a large `.sc` assemb
 ```sh
 # Fixed loopback port + generated bearer token written to an info file
 # (stderr logs the ready URL and info-file path; generated tokens are never printed to stderr).
-solidcraft-cli mcp --http 127.0.0.1:8765 --http-info-file ~/.cache/solidcraft-mcp.json --in assembly.sc --render-gpu
+solidcraft-cli mcp --http 127.0.0.1:8765 --http-info-file ~/.cache/mechatronics-studio-mcp.json --in assembly.sc --render-gpu
 
 # Ephemeral loopback port + connection metadata file:
 # writes {"url": "http://127.0.0.1:<port>/mcp", "token": "...", "pid": ...}.
-solidcraft-cli mcp --http 127.0.0.1:0 --http-info-file ~/.cache/solidcraft-mcp.json --in assembly.sc
+solidcraft-cli mcp --http 127.0.0.1:0 --http-info-file ~/.cache/mechatronics-studio-mcp.json --in assembly.sc
 
 # Explicit bearer token from a file or environment variable (no --http-info-file required;
 # preferred over command-line arguments).
-solidcraft-cli mcp --http 127.0.0.1:8765 --http-token-file ~/.config/solidcraft/mcp.token --in assembly.sc
-SOLIDCRAFT_MCP_TOKEN="..." solidcraft-cli mcp --http 127.0.0.1:8765 --in assembly.sc
+solidcraft-cli mcp --http 127.0.0.1:8765 --http-token-file ~/.config/mstudio/mcp.token --in assembly.sc
+MSTUDIO_MCP_TOKEN="..." solidcraft-cli mcp --http 127.0.0.1:8765 --in assembly.sc
 ```
 
 Security model:
@@ -98,7 +98,7 @@ Security model:
   LAN IPs) are refused at startup.
 - **Mandatory Bearer authentication:** every HTTP request must carry `Authorization: Bearer <token>`
   (verified in constant time; missing or wrong tokens receive `401 Unauthorized`). Pass
-  `--http-token-file` or `SOLIDCRAFT_MCP_TOKEN` to supply a token explicitly; otherwise the server
+  `--http-token-file` or `MSTUDIO_MCP_TOKEN` to supply a token explicitly; otherwise the server
   generates a random 32-byte hex token from OS entropy and requires `--http-info-file` to write
   `url`, `token` and `pid`. Generated tokens are never printed to stderr (MCP clients often record a
   server's stderr in log files); stderr prints only the ready URL and the info-file path. On Unix
@@ -220,11 +220,11 @@ off for a new install; the setting and its port take effect at once. It is reach
 computer only, and every connection must show the token made fresh for that launch, readable only
 by your user account ([control-protocol.md](control-protocol.md#token)). The app writes the port to
 `control/current.port` in the same folder as its token file; `solidcraft-cli mcp` with no
-arguments reads it. `--control PORT` and `SOLIDCRAFT_CONTROL_PORT` still choose the port and apply
+arguments reads it. `--control PORT` and `MSTUDIO_CONTROL_PORT` still choose the port and apply
 even when the setting is off. With the setting off and no flag, the app listens on nothing.
 
 Bridged, the server finds the app's control token in the token file the app wrote for that port
-([control-protocol.md](control-protocol.md#token)); `--token T` or `SOLIDCRAFT_CONTROL_TOKEN` give
+([control-protocol.md](control-protocol.md#token)); `--token T` or `MSTUDIO_CONTROL_TOKEN` give
 it explicitly when the app runs in a sandbox whose data folder the server can't see (prefer the
 variable: command-line arguments are visible to other users in the process list).
 
@@ -365,7 +365,7 @@ behaves as described below. Any one of these turns it on:
   keeps the answer for the session, so the tools it listed keep their shape: a change applies to
   agent sessions started after it. An app that is not running yet is asked again on the next call.
 - `solidcraft-cli mcp --compact`.
-- The environment variable `SOLIDCRAFT_MCP_COMPACT=1` (`true`, `yes` and `on` work too; `0`,
+- The environment variable `MSTUDIO_MCP_COMPACT=1` (`true`, `yes` and `on` work too; `0`,
   `false`, `no`, `off` or empty leave it off; any other value is an error at start-up).
 
 The command line can only turn it on: with the preference on, a server started without
@@ -382,7 +382,7 @@ The command line can only turn it on: with the preference on, a server started w
 
 ```sh
 solidcraft-cli mcp --connect 127.0.0.1:7878 --compact
-SOLIDCRAFT_MCP_COMPACT=1 solidcraft-cli mcp --connect 127.0.0.1:7878
+MSTUDIO_MCP_COMPACT=1 solidcraft-cli mcp --connect 127.0.0.1:7878
 ```
 
 ### Core tools
@@ -396,7 +396,7 @@ tool: with it left out, agents that also had another server listing a `screensho
 called that one instead. A `find_commands` search for a picture (`screenshot`, `image`, `render`,
 `picture`...) also names it in its reply's `screenshot`.
 Every other tool (`execute`, `list_commands`, `save`, `export`, ...) still answers
-when a client calls it by name, and `--all-tools` (or `SOLIDCRAFT_MCP_ALL_TOOLS=1`) lists them all,
+when a client calls it by name, and `--all-tools` (or `MSTUDIO_MCP_ALL_TOOLS=1`) lists them all,
 with the instructions that speak of them. An agent pays for the tool list and the instructions on
 every request, and most of the tools it never calls. Measured with Claude Sonnet 5.5 in Claude Code,
 the core listing and its instructions cost about 6,800 tokens against 18,900 for the full one.
@@ -421,7 +421,7 @@ solidcraft-cli mcp --all-tools
 
 ### Step mode
 
-`--step-mode` (or `SOLIDCRAFT_MCP_STEP_MODE=1`) makes `delta` the default on `execute`,
+`--step-mode` (or `MSTUDIO_MCP_STEP_MODE=1`) makes `delta` the default on `execute`,
 `call_command` and `batch`: every command that keeps an undo step comes back with what it did to
 the design (see **`delta`** under [Tools](#tools)), and a batch gives one per step. A call still
 turns it off with `delta: false`. It is for local models and the in-app assistant, where checking
@@ -570,12 +570,12 @@ hold the standalone CLI with no app, for servers and CI.
 Who starts what:
 
 - **The in-app agent chat** starts the app's own program with `--cli` as its agent's MCP server, so
-  it never looks for a `solidcraft-cli` file. `SOLIDCRAFT_CLI` overrides it.
+  it never looks for a `solidcraft-cli` file. `MSTUDIO_CLI` overrides it.
 - **Help > Connect AI assistants…** and `solidcraft-cli mcp setup` write the `solidcraft-cli`
   launcher's full path into each assistant's settings, since an assistant starts it later, without
   the window (from the AppImage, the `~/.local/bin` wrapper, as the AppImage's own folder goes away
   when it closes).
-- **The Python client** (`uvx solidcraft`) takes `SOLIDCRAFT_CLI`, then its own download, then a
+- **The Python client** (`uvx solidcraft`) takes `MSTUDIO_CLI`, then its own download, then a
   `solidcraft-cli` on `PATH` or the installed app's launcher of the same minor version or newer,
   and downloads the CLI only without one (see [Python API](python-api.md)).
 
@@ -621,7 +621,7 @@ SolidCraft also does this by itself: when the app starts it adds the `solidcraft
 installed client (and refreshes its path after an update), and says once which clients it
 connected. It never touches an entry you changed. **Settings > Assistant > Make SolidCraft
 available to AI apps on this computer** turns it off, which removes the entries it added. Runs
-with `--control` or `SOLIDCRAFT_CONTROL_PORT` (automation) leave your clients alone.
+with `--control` or `MSTUDIO_CONTROL_PORT` (automation) leave your clients alone.
 
 To configure a client by hand instead, these are the entries. OpenCode (`opencode.json`):
 
@@ -683,7 +683,7 @@ export; it must already exist.
 
 Start the app with its control channel for `solidcraft-live`, from PowerShell:
 `& "C:\Program Files\SolidCraft\mstudio.exe" --control 7878`, or once for every launch:
-`setx SOLIDCRAFT_CONTROL_PORT 7878`.
+`setx MSTUDIO_CONTROL_PORT 7878`.
 
 Open `claude_desktop_config.json` with Claude Desktop's **Settings > Developer > Edit Config**
 rather than by its path: the Microsoft Store (MSIX) build of Claude Desktop can keep its data in

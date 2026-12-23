@@ -4092,7 +4092,7 @@ mod tests {
         big.resize(payload::MAX_IMAGE_BYTES + 1, 0);
         ticket::attach_image(&mut app, &file("huge.png", &big));
         let _ = std::fs::remove_dir_all(&dir);
-        if let Ok(path) = std::env::var("SOLIDCRAFT_REPORT_IMAGE_EVIDENCE") {
+        if let Ok(path) = std::env::var("MSTUDIO_REPORT_IMAGE_EVIDENCE") {
             let ctx = crate::fonts::test_context();
             let bounds = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1100.0, 1400.0));
             let mut textures = Default::default();

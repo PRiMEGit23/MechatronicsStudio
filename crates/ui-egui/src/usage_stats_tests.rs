@@ -148,8 +148,8 @@ fn the_environment_turns_usage_statistics_off() {
     let env = |pairs: &'static [(&'static str, &'static str)]| move |name: &str| pairs.iter().find(|(n, _)| *n == name).map(|(_, v)| v.to_string());
     assert!(!env_off(env(&[])));
     assert!(env_off(env(&[("DO_NOT_TRACK", "1")])));
-    assert!(env_off(env(&[("SOLIDCRAFT_NO_TELEMETRY", "1")])));
-    assert!(env_off(env(&[("SOLIDCRAFT_NO_TELEMETRY", "yes")])));
+    assert!(env_off(env(&[("MSTUDIO_NO_TELEMETRY", "1")])));
+    assert!(env_off(env(&[("MSTUDIO_NO_TELEMETRY", "yes")])));
     assert!(!env_off(env(&[("DO_NOT_TRACK", "0")])));
     assert!(!env_off(env(&[("DO_NOT_TRACK", "")])));
     assert!(!env_off(env(&[("DO_NOT_TRACK", "false")])));

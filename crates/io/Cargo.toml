@@ -93,6 +93,10 @@ same-file = "1.0.6"
 # MIT-licensed process lookup, safe API.
 sysinfo = { workspace = true }
 
+# Old registry keys moved to the new ones on first start (src/legacy_import/registry.rs).
+[target.'cfg(windows)'.dependencies]
+winreg = "0.56"
+
 [target.'cfg(any(target_os = "macos", target_os = "windows"))'.dependencies]
 trash = "5.2.9"
 

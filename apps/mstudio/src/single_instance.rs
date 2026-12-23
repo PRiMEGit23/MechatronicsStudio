@@ -86,7 +86,7 @@ pub struct Endpoint {
 
 impl Endpoint {
     /// The endpoint of the instance that uses `settings`: two instances with different settings
-    /// folders (`SOLIDCRAFT_SETTINGS_DIR`) are separate apps. `None` where a socket path would be
+    /// folders (`MSTUDIO_SETTINGS_DIR`) are separate apps. `None` where a socket path would be
     /// too long for the system.
     pub fn in_settings(settings: &Path) -> Option<Self> {
         let socket = settings.join("open.sock");

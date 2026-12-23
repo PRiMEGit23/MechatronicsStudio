@@ -65,16 +65,16 @@ class Mcp:
 
 
 def control_token(port):
-    """The app's control token: SOLIDCRAFT_CONTROL_TOKEN, else the token file the app wrote for
+    """The app's control token: MSTUDIO_CONTROL_TOKEN, else the token file the app wrote for
     this port (docs/control-protocol.md)."""
-    if os.environ.get("SOLIDCRAFT_CONTROL_TOKEN"):
-        return os.environ["SOLIDCRAFT_CONTROL_TOKEN"].strip()
-    if os.environ.get("SOLIDCRAFT_CONTROL_DIR"):
-        folder = Path(os.environ["SOLIDCRAFT_CONTROL_DIR"])
+    if os.environ.get("MSTUDIO_CONTROL_TOKEN"):
+        return os.environ["MSTUDIO_CONTROL_TOKEN"].strip()
+    if os.environ.get("MSTUDIO_CONTROL_DIR"):
+        folder = Path(os.environ["MSTUDIO_CONTROL_DIR"])
     elif sys.platform == "win32":
         folder = Path(os.environ["LOCALAPPDATA"]) / "SolidCraft" / "control"
     elif sys.platform == "darwin":
-        folder = Path.home() / "Library/Application Support/SolidCraft/control"
+        folder = Path.home() / "Library/Application Support/MechatronicsStudio/control"
     else:
         data = os.environ.get("XDG_DATA_HOME") or str(Path.home() / ".local/share")
         folder = Path(data) / "solidcraft" / "control"

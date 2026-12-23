@@ -5,7 +5,7 @@
 //! - **Compiled in** with the `enabled` feature, which every app turns on by default (its own
 //!   `profile` feature), so a release can be profiled; a build without it records nothing and
 //!   every call here is an empty inline function.
-//! - **Off at run time** until [`set_enabled`] (`SOLIDCRAFT_PROFILE=1`, the CLI's `--profile`, the
+//! - **Off at run time** until [`set_enabled`] (`MSTUDIO_PROFILE=1`, the CLI's `--profile`, the
 //!   app's preference, the `diagnostics.profile` command). Off, a span costs one relaxed atomic
 //!   load.
 //! - **Two outputs:** an aggregate per span name ([`report`]: count, total, self time, longest),

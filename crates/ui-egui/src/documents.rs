@@ -6676,7 +6676,7 @@ mod tests {
         let previews = &h.app.docs.group.as_ref().unwrap().previews;
         assert_eq!(previews.len(), 3, "a picture for each row");
         assert!(previews.iter().all(|(_, made)| made.is_some()), "each design draws");
-        if let Ok(dir) = std::env::var("SOLIDCRAFT_SAVE_MANY_EVIDENCE") {
+        if let Ok(dir) = std::env::var("MSTUDIO_SAVE_MANY_EVIDENCE") {
             let bounds = crate::scenario::rect_of("dialog:window").unwrap().expand(Tokens::get().space_24);
             let image = ui_kit::raster_test_shapes(&h.ctx, output.shapes, output.pixels_per_point, bounds, &textures);
             std::fs::create_dir_all(&dir).unwrap();

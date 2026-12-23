@@ -81,7 +81,7 @@ export class McpClient {
       isError?: boolean;
     };
     if (!r.structuredContent && !r.isError)
-      throw new SolidCraftError(`mstudio-cli ${this.serverVersion} sends no structured results; set SOLIDCRAFT_CLI to a newer mstudio-cli`);
+      throw new SolidCraftError(`mstudio-cli ${this.serverVersion} sends no structured results; set MSTUDIO_CLI to a newer mstudio-cli`);
     const result = r.structuredContent?.result;
     if (r.isError) throw new SolidCraftError(`${name}: ${typeof result === "string" ? result : JSON.stringify(result)}`);
     return result;

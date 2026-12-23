@@ -44,11 +44,11 @@ pub fn run(rest: &[&str]) -> Result<(), String> {
     let report = report.unwrap_or_else(|| crate::root().join(format!("target/naming-corpus-{kernel}.txt")));
     let mut c = crate::cargo();
     c.args(["test", "--profile", "ci", "-p", "mstudio-cli", "--test", "naming_corpus", "--features", feature, "--", "--nocapture"])
-        .env_remove("SOLIDCRAFT_KERNEL")
+        .env_remove("MSTUDIO_KERNEL")
         .env("NAMING_CORPUS_KERNEL", kernel)
         .env("NAMING_CORPUS_KERNEL_REPORT", &report);
     if operations {
-        c.env("SOLIDCRAFT_LOOPBACK_OPERATIONS", "1");
+        c.env("MSTUDIO_LOOPBACK_OPERATIONS", "1");
     }
     if strict {
         c.env("NAMING_CORPUS_KERNEL_STRICT", "1");

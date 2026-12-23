@@ -13,7 +13,7 @@ fn build() -> Build {
 }
 
 /// The child half of the process tests: does nothing unless a parent asks, then installs the
-/// hook and crashes the way `SOLIDCRAFT_CRASH_CHILD` says.
+/// hook and crashes the way `MSTUDIO_CRASH_CHILD` says.
 #[test]
 fn child() {
     let (Some(dir), Some(mode)) = (mstudio_geom::env::var_os("CRASH_CHILD_DIR"), mstudio_geom::env::var("CRASH_CHILD")) else {
@@ -369,9 +369,9 @@ fn child() {
 fn run_child(dir: &Path, mode: &str) -> (String, bool) {
     let out = std::process::Command::new(std::env::current_exe().unwrap())
         .args(["--exact", "crash::tests::child", "--test-threads=1", "--nocapture"])
-        .env("SOLIDCRAFT_CRASH_CHILD_DIR", dir)
-        .env("SOLIDCRAFT_CRASH_CHILD", mode)
-        .env("SOLIDCRAFT_CRASH_TEST", "1")
+        .env("MSTUDIO_CRASH_CHILD_DIR", dir)
+        .env("MSTUDIO_CRASH_CHILD", mode)
+        .env("MSTUDIO_CRASH_TEST", "1")
         .env("RUST_BACKTRACE", "0")
         .output()
         .unwrap();

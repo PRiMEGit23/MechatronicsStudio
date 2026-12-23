@@ -68,15 +68,15 @@ save. The container marker `solvecraft-container/1` of the #303 draft is accepte
 ## 3. Environment variables and folders
 
 Every runtime variable is read through one helper, `solidcraft_geom::env` (`var`, `var_os`):
-`SOLIDCRAFT_<NAME>` only. The shell entry points read `SOLIDCRAFT_*` only too
+`MSTUDIO_<NAME>` only. The shell entry points read `MSTUDIO_*` only too
 (`packaging/linux/AppRun`, `packaging/env.sh`).
 
 Settings and recovery use the SolidCraft name:
 
 | | Linux | macOS | Windows |
 |---|---|---|---|
-| Preferences, graphics settings | `~/.local/share/solidcraft` | `~/Library/Application Support/SolidCraft` | `%APPDATA%\SolidCraft\data` |
-| Recovery (autosave) | `…/solidcraft/recovery` | `…/SolidCraft/recovery` | `%LOCALAPPDATA%\SolidCraft\recovery` |
+| Preferences, graphics settings | `~/.local/share/mechatronics-studio` | `~/Library/Application Support/MechatronicsStudio` | `%APPDATA%\MechatronicsStudio\data` |
+| Recovery (autosave) | `…/mechatronics-studio/recovery` | `…/MechatronicsStudio/recovery` | `%LOCALAPPDATA%\MechatronicsStudio\recovery` |
 
 Folders of releases before the rename are not read or copied. In the Flatpak sandbox these folders
 live under `~/.var/app/<app id>/data`; for data kept under the app IDs of earlier releases, see

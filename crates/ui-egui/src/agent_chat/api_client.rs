@@ -963,7 +963,7 @@ impl ApiBackend {
         let mcp = match &ctx.bridge {
             Some(b) => {
                 let argv: Vec<String> = std::iter::once(b.cli.to_string_lossy().into_owned()).chain(b.mcp_args()).collect();
-                Some(AgentProcess::spawn(&argv, &ctx.cwd, &["SOLIDCRAFT_CONTROL_TOKEN"], || {})?)
+                Some(AgentProcess::spawn(&argv, &ctx.cwd, &["MSTUDIO_CONTROL_TOKEN"], || {})?)
             }
             None => None,
         };

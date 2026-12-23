@@ -4337,6 +4337,7 @@ dependencies = [
  "tiny-skia",
  "trash",
  "unicode-normalization",
+ "winreg",
  "zip",
 ]
 

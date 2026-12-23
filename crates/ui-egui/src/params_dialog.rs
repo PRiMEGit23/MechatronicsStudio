@@ -4597,7 +4597,7 @@ mod tests {
     #[test]
     fn expanded_comment_opens_explicitly_wraps_and_saves_on_click_away() {
         let evidence = |h: &mut crate::scenario::Harness, name: &str| {
-            let Some(directory) = std::env::var_os("SOLIDCRAFT_COMMENT_EVIDENCE") else { return };
+            let Some(directory) = std::env::var_os("MSTUDIO_COMMENT_EVIDENCE") else { return };
             let directory = std::path::PathBuf::from(directory);
             std::fs::create_dir_all(&directory).unwrap();
             crate::icons::clear_texture_cache(&h.ctx);

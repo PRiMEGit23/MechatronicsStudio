@@ -103,7 +103,7 @@ In Preferences the setting shows as set by the organization. The person's own ch
 
 Enabled: the channel is on, and people cannot turn it off.
 
-Disabled: SolidCraft opens no port for agents, not even one named on the command line (--control) or in SOLIDCRAFT_CONTROL_PORT.
+Disabled: SolidCraft opens no port for agents, not even one named on the command line (--control) or in MSTUDIO_CONTROL_PORT.
 
 Not configured: each person chooses in Preferences.
 

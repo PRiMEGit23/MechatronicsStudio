@@ -4038,7 +4038,7 @@ mod tests {
 
     #[test]
     fn empty_discovery_explains_the_sandbox() {
-        const CHILD: &str = "SOLIDCRAFT_TEST_SANDBOX_MESSAGE";
+        const CHILD: &str = "MSTUDIO_TEST_SANDBOX_MESSAGE";
         if let Ok(case) = std::env::var(CHILD) {
             let mut app = SolveApp::new(mstudio_engine::Session::default(), crate::Services::default());
             app.agent_chat.detection = Some(discover::Detection::default());

@@ -131,8 +131,8 @@ types are future work.
 ### Install and inspect
 
 A package is a folder named after its id, containing `plugin.json` and a `.wasm` component.
-Preferences > Plugins lists packages under the per-user data folder: `%LOCALAPPDATA%/SolidCraft/plugins`
-on Windows, `~/Library/Application Support/SolidCraft/plugins` on macOS, and
+Preferences > Plugins lists packages under the per-user data folder: `%LOCALAPPDATA%/MechatronicsStudio/plugins`
+on Windows, `~/Library/Application Support/MechatronicsStudio/plugins` on macOS, and
 `${XDG_DATA_HOME:-~/.local/share}/solidcraft/plugins` on Linux. **Show in folder** opens this location.
 You can also inspect and explicitly run a package in another folder. Nothing is downloaded by the host.
 

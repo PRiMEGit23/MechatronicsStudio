@@ -4,7 +4,7 @@
 //! appears in the application bar beside Report a bug; it opens a small window with the version,
 //! the release notes and Download, Skip this version and Remind me later.
 //!
-//! A launcher (ArtCraft Launcher) can manage this copy: `SOLIDCRAFT_MANAGED_BY=<its name>`, or its
+//! A launcher (ArtCraft Launcher) can manage this copy: `MSTUDIO_MANAGED_BY=<its name>`, or its
 //! `installed.json` records this installation. The checks run as before, but the window only says
 //! to update SolidCraft in that launcher: no Update now, no AppImage replacement, no Download.
 //!
@@ -118,16 +118,16 @@ pub fn is_newer(latest: &str, current: &str) -> bool {
     latest.pre.is_empty() && latest > comparable(&current)
 }
 
-/// This build's version: the release workflow's `SOLIDCRAFT_VERSION` (with any nightly suffix)
+/// This build's version: the release workflow's `MSTUDIO_VERSION` (with any nightly suffix)
 /// when it built this binary, else the crate version.
 pub fn current_version() -> &'static str {
-    option_env!("SOLIDCRAFT_VERSION").filter(|v| !v.is_empty()).unwrap_or(env!("CARGO_PKG_VERSION"))
+    option_env!("MSTUDIO_VERSION").filter(|v| !v.is_empty()).unwrap_or(env!("CARGO_PKG_VERSION"))
 }
 
-/// The release workflow built this binary (`SOLIDCRAFT_VERSION` is set there). Anything else is a
+/// The release workflow built this binary (`MSTUDIO_VERSION` is set there). Anything else is a
 /// development build, which never checks for updates.
 pub fn release_build() -> bool {
-    option_env!("SOLIDCRAFT_VERSION").is_some_and(|v| !v.is_empty() && !is_test_version(v)) && !cfg!(debug_assertions)
+    option_env!("MSTUDIO_VERSION").is_some_and(|v| !v.is_empty() && !is_test_version(v)) && !cfg!(debug_assertions)
 }
 
 /// A one-off test build (`0.43.0-test+abc1234`, from test-build.yml): it is not a release, so it
@@ -183,10 +183,10 @@ pub struct Probe<'a> {
     /// The running executable.
     pub exe: Option<PathBuf>,
     pub exists: &'a dyn Fn(&Path) -> bool,
-    /// Where the Windows installer put SolidCraft (`HKLM\Software\SolidCraft`, `InstallDir`): a
+    /// Where the Windows installer put SolidCraft (`HKLM\Software\MechatronicsStudio`, `InstallDir`): a
     /// folder chosen in its wizard can be anywhere, not only under Program Files (#1870).
     pub msi_dir: Option<PathBuf>,
-    /// The same record for a "just for me" install (`HKCU\Software\SolidCraft`, `InstallDir`).
+    /// The same record for a "just for me" install (`HKCU\Software\MechatronicsStudio`, `InstallDir`).
     pub msi_user_dir: Option<PathBuf>,
 }
 
@@ -296,7 +296,7 @@ pub fn this_install() -> InstallKind {
 #[cfg(windows)]
 fn msi_install_dir(machine: bool) -> Option<PathBuf> {
     let hive = if machine { winreg::enums::HKEY_LOCAL_MACHINE } else { winreg::enums::HKEY_CURRENT_USER };
-    let key = winreg::RegKey::predef(hive).open_subkey(r"Software\SolidCraft").ok()?;
+    let key = winreg::RegKey::predef(hive).open_subkey(r"Software\MechatronicsStudio").ok()?;
     key.get_value::<String, _>("InstallDir").ok().map(PathBuf::from)
 }
 
@@ -309,7 +309,7 @@ fn msi_install_dir(_machine: bool) -> Option<PathBuf> {
 
 /// Set by a launcher that installed and updates this copy; the value is its display name
 /// ("ArtCraft Launcher"). The window then points to it instead of replacing files itself.
-pub const MANAGED_ENV: &str = "SOLIDCRAFT_MANAGED_BY";
+pub const MANAGED_ENV: &str = "MSTUDIO_MANAGED_BY";
 
 /// The ArtCraft Launcher's name, shown when its install record (not the variable) says it manages this copy.
 const LAUNCHER_NAME: &str = "ArtCraft Launcher";
@@ -700,7 +700,7 @@ pub enum Status {
 pub struct Updater {
     /// The installation, looked up at the first frame.
     pub kind: Option<InstallKind>,
-    /// What manages this copy (`SOLIDCRAFT_MANAGED_BY`, or a launcher's record), looked up with
+    /// What manages this copy (`MSTUDIO_MANAGED_BY`, or a launcher's record), looked up with
     /// the installation: Some(None) is "nothing does".
     pub managed: Option<Option<String>>,
     pub status: Status,
@@ -713,11 +713,11 @@ pub struct Updater {
     started: bool,
     /// An automatic check has started since launch (until then one is due at once).
     launch_checked: bool,
-    /// `SOLIDCRAFT_UPDATE_CHECK=0`: no checks at all.
+    /// `MSTUDIO_UPDATE_CHECK=0`: no checks at all.
     off: bool,
     /// When Check now was last pressed (Unix seconds).
     last_manual: f64,
-    /// A release given by `SOLIDCRAFT_UPDATE_FEED` (a file), for tests and screenshots.
+    /// A release given by `MSTUDIO_UPDATE_FEED` (a file), for tests and screenshots.
     feed: Option<PathBuf>,
     /// The one-click update in progress (`install`).
     job: Option<(Receiver<Result<install::Outcome, String>>, Arc<install::Progress>)>,
@@ -777,11 +777,11 @@ pub fn tick(app: &mut SolveApp, ctx: &egui::Context) {
         #[cfg(not(target_arch = "wasm32"))]
         {
             install::clean_up_after_update(std::env::current_exe().ok().as_deref());
-            if std::env::var("SOLIDCRAFT_UPDATE_CHECK").is_ok_and(|v| v == "0") {
+            if std::env::var("MSTUDIO_UPDATE_CHECK").is_ok_and(|v| v == "0") {
                 app.updater.off = true;
                 return;
             }
-            app.updater.feed = std::env::var_os("SOLIDCRAFT_UPDATE_FEED").map(PathBuf::from);
+            app.updater.feed = std::env::var_os("MSTUDIO_UPDATE_FEED").map(PathBuf::from);
         }
     }
     poll(app);

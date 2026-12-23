@@ -421,7 +421,7 @@ fn scratch() -> Scratch {
     Scratch(dir)
 }
 
-/// A release one minor version past this build, as the `SOLIDCRAFT_UPDATE_FEED` file gives it.
+/// A release one minor version past this build, as the `MSTUDIO_UPDATE_FEED` file gives it.
 fn next_release_feed(dir: &Path) -> (PathBuf, String) {
     let mut v = parse_version(current_version()).unwrap();
     v = semver::Version::new(v.major, v.minor + 1, 0);

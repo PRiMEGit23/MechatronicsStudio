@@ -18,10 +18,10 @@ $cases = @(
     @{ Name = 'safe mode'; Graphics = '{"msaa":8,"backend":"vulkan"}'; Env = @{}; Args = @('--safe-mode'); Expect = 'graphics: Dx12' },
     # The graphics start-up test's child crashes, or hangs past its limit: the app still opens, on
     # the software renderer, and no crash report is written for the child.
-    @{ Name = 'start-up test crashes'; Graphics = $null; Env = @{ SOLIDCRAFT_GPU_PROBE = 'always'; SOLIDCRAFT_GPU_PROBE_FAKE = 'crash' }; Args = @(); Expect = 'start-up test failed' },
-    @{ Name = 'start-up test hangs'; Graphics = $null; Env = @{ SOLIDCRAFT_GPU_PROBE = 'always'; SOLIDCRAFT_GPU_PROBE_FAKE = 'hang'; SOLIDCRAFT_GPU_PROBE_TIMEOUT_MS = '2000' }; Args = @(); Expect = 'start-up test failed' },
+    @{ Name = 'start-up test crashes'; Graphics = $null; Env = @{ MSTUDIO_GPU_PROBE = 'always'; MSTUDIO_GPU_PROBE_FAKE = 'crash' }; Args = @(); Expect = 'start-up test failed' },
+    @{ Name = 'start-up test hangs'; Graphics = $null; Env = @{ MSTUDIO_GPU_PROBE = 'always'; MSTUDIO_GPU_PROBE_FAKE = 'hang'; MSTUDIO_GPU_PROBE_TIMEOUT_MS = '2000' }; Args = @(); Expect = 'start-up test failed' },
     # eframe's window runner, the escape hatch from our own (the default, which the cases above run).
-    @{ Name = 'eframe window runner'; Graphics = $null; Env = @{ SOLIDCRAFT_WINDOW_RUNNER = 'eframe' }; Args = @(); Expect = 'SolidCraft graphics: ' },
+    @{ Name = 'eframe window runner'; Graphics = $null; Env = @{ MSTUDIO_WINDOW_RUNNER = 'eframe' }; Args = @(); Expect = 'SolidCraft graphics: ' },
     # The device lost three times on our own runner (the default): each time a new one draws, the
     # design is unchanged, and the session ends on the software renderer (WARP here).
     @{ Name = 'device lost three times'; Graphics = $null; Env = @{}; Args = @(); Expect = 'making a new one'; Lose = 3 }
@@ -50,8 +50,8 @@ foreach ($case in $cases) {
     $psi.RedirectStandardError = $true
     $psi.RedirectStandardOutput = $true
     $psi.Environment['LOCALAPPDATA'] = $local
-    $psi.Environment['SOLIDCRAFT_CRASH_DIR'] = $crashes
-    $psi.Environment['SOLIDCRAFT_CONTROL_TOKEN'] = $token
+    $psi.Environment['MSTUDIO_CRASH_DIR'] = $crashes
+    $psi.Environment['MSTUDIO_CONTROL_TOKEN'] = $token
     $psi.Environment.Remove('WGPU_BACKEND') | Out-Null
     $psi.Environment.Remove('WGPU_DX12_COMPILER') | Out-Null
     foreach ($k in $case.Env.Keys) { $psi.Environment[$k] = $case.Env[$k] }
@@ -152,7 +152,7 @@ foreach ($case in $cases) {
 
 # The watchdog (apps/mstudio/src/watchdog.rs): a crash starts the app again by itself, and a
 # quit after that ends the watchdog with exit code 0. The control channel normally turns the
-# watchdog off; SOLIDCRAFT_WATCHDOG=1 keeps it on, and the crash test aborts the app on purpose.
+# watchdog off; MSTUDIO_WATCHDOG=1 keeps it on, and the crash test aborts the app on purpose.
 function Connect-Control([int]$Port, [System.Diagnostics.Process]$Watchdog) {
     $deadline = (Get-Date).AddSeconds(180)
     while ((Get-Date) -lt $deadline -and -not $Watchdog.HasExited) {
@@ -183,10 +183,10 @@ $psi.UseShellExecute = $false
 $psi.RedirectStandardError = $true
 $psi.RedirectStandardOutput = $true
 $psi.Environment['LOCALAPPDATA'] = $local
-$psi.Environment['SOLIDCRAFT_CRASH_DIR'] = $crashes
-$psi.Environment['SOLIDCRAFT_CONTROL_TOKEN'] = $token
-$psi.Environment['SOLIDCRAFT_WATCHDOG'] = '1'
-$psi.Environment['SOLIDCRAFT_CRASH_TEST'] = '1'
+$psi.Environment['MSTUDIO_CRASH_DIR'] = $crashes
+$psi.Environment['MSTUDIO_CONTROL_TOKEN'] = $token
+$psi.Environment['MSTUDIO_WATCHDOG'] = '1'
+$psi.Environment['MSTUDIO_CRASH_TEST'] = '1'
 $psi.Environment.Remove('WGPU_BACKEND') | Out-Null
 Write-Host "=== $name"
 $p = [System.Diagnostics.Process]::Start($psi)

@@ -24,8 +24,8 @@ fn mcp_connect_serves_before_the_app_runs_and_reaches_it_once_it_does() {
     std::fs::create_dir_all(&control_dir).unwrap();
     let mut child = Command::new(env!("CARGO_BIN_EXE_mstudio-cli"))
         .args(["mcp", "--connect", &addr, "--allow-any-path"])
-        .env("SOLIDCRAFT_CONTROL_DIR", &control_dir)
-        .env_remove("SOLIDCRAFT_CONTROL_TOKEN")
+        .env("MSTUDIO_CONTROL_DIR", &control_dir)
+        .env_remove("MSTUDIO_CONTROL_TOKEN")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
@@ -139,8 +139,8 @@ fn mcp_without_arguments_finds_the_running_app() {
     });
     let mut child = Command::new(env!("CARGO_BIN_EXE_mstudio-cli"))
         .args(["mcp", "--allow-any-path"])
-        .env("SOLIDCRAFT_CONTROL_DIR", &control_dir)
-        .env_remove("SOLIDCRAFT_CONTROL_TOKEN")
+        .env("MSTUDIO_CONTROL_DIR", &control_dir)
+        .env_remove("MSTUDIO_CONTROL_TOKEN")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -165,7 +165,7 @@ fn mcp_without_arguments_finds_the_running_app() {
     std::fs::write(control_dir.join("current.port"), format!("{dead}\n")).unwrap();
     let out = Command::new(env!("CARGO_BIN_EXE_mstudio-cli"))
         .args(["mcp", "--allow-any-path"])
-        .env("SOLIDCRAFT_CONTROL_DIR", &control_dir)
+        .env("MSTUDIO_CONTROL_DIR", &control_dir)
         .stdin(Stdio::null())
         .output()
         .unwrap();
@@ -325,7 +325,7 @@ mod scratch_cleanup {
             .env("TMPDIR", &dir)
             .env("TMP", &dir)
             .env("TEMP", &dir)
-            .env("SOLIDCRAFT_RECOVERY_DIR", dir.join("recovery"))
+            .env("MSTUDIO_RECOVERY_DIR", dir.join("recovery"))
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());

@@ -27,7 +27,7 @@ solidcore = ["mstudio-engine/solidcore", "mstudio-engine-app/solidcore"]
 usage-stats = ["mstudio-ui-egui/usage-stats"]
 bundled-render-library = ["mstudio-engine/bundled-render-library"]
 # The profiler, compiled in so any build can say where its time goes (the Profile operations
-# preference, SOLIDCRAFT_PROFILE=1, diagnostics.profile); it records nothing until asked.
+# preference, MSTUDIO_PROFILE=1, diagnostics.profile); it records nothing until asked.
 profile = ["mstudio-engine/profile"]
 # Convert Mesh's Standard method and its Repair option, which still need solidcore (#25258's
 # mesh-fit port is not done); left out of the kernel stub build.

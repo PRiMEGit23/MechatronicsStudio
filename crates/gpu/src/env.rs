@@ -1,9 +1,9 @@
 //! SolidCraft's environment for its GPU work. The app reads these variables and passes what they
 //! say to the viewport's GPU code, which reads no environment of an app's:
 //!
-//! - `SOLIDCRAFT_GPU` (`auto`, `hardware`, `software`, `cpu`): the [`Policy`] that picks the
+//! - `MSTUDIO_GPU` (`auto`, `hardware`, `software`, `cpu`): the [`Policy`] that picks the
 //!   adapter headless pictures, the CLI and the path tracer draw with; `auto` when unset.
-//! - `SOLIDCRAFT_CPU_TESS`: set, bodies are built on the CPU on any device (the `force_cpu` of
+//! - `MSTUDIO_CPU_TESS`: set, bodies are built on the CPU on any device (the `force_cpu` of
 //!   [`solidcraft_viewport_gpu::view::tessellation`]).
 //!
 //! `WGPU_BACKEND` and `WGPU_DX12_COMPILER` are wgpu's own and are read where wgpu reads them.
@@ -13,12 +13,12 @@ use mstudio_viewport_gpu::select::Policy;
 use mstudio_viewport_gpu::{GpuError, TessGpu};
 
 /// The variable naming the adapter policy.
-pub const POLICY: &str = "SOLIDCRAFT_GPU";
+pub const POLICY: &str = "MSTUDIO_GPU";
 /// The variable that builds bodies on the CPU on any device.
-pub const CPU_TESS: &str = "SOLIDCRAFT_CPU_TESS";
+pub const CPU_TESS: &str = "MSTUDIO_CPU_TESS";
 
 /// What to tell someone whose machine has no adapter under the policy.
-const NO_ADAPTER_HINT: &str = "set SOLIDCRAFT_GPU to choose another policy; `mstudio-cli gpu` lists the adapters this machine offers";
+const NO_ADAPTER_HINT: &str = "set MSTUDIO_GPU to choose another policy; `mstudio-cli gpu` lists the adapters this machine offers";
 
 /// The policy `value` (the variable's value, `None` when unset) names: [`Policy::Auto`] when unset,
 /// an error naming the variable when it names none.
@@ -29,7 +29,7 @@ pub fn policy_from(value: Option<&str>) -> Result<Policy, String> {
     }
 }
 
-/// The policy `SOLIDCRAFT_GPU` names ([`policy_from`]).
+/// The policy `MSTUDIO_GPU` names ([`policy_from`]).
 pub fn policy() -> Result<Policy, String> {
     policy_from(std::env::var(POLICY).ok().as_deref())
 }
@@ -40,7 +40,7 @@ pub fn force_cpu_from(value: Option<&std::ffi::OsStr>) -> bool {
     value.is_some()
 }
 
-/// Whether `SOLIDCRAFT_CPU_TESS` asks for bodies built on the CPU ([`force_cpu_from`]).
+/// Whether `MSTUDIO_CPU_TESS` asks for bodies built on the CPU ([`force_cpu_from`]).
 pub fn force_cpu_tessellation() -> bool {
     force_cpu_from(std::env::var_os(CPU_TESS).as_deref())
 }
@@ -53,7 +53,7 @@ pub fn explain(e: &GpuError) -> String {
     }
 }
 
-/// What draws this process's headless pictures under `SOLIDCRAFT_GPU` ([`solidcraft_viewport_gpu::capture::headless`]).
+/// What draws this process's headless pictures under `MSTUDIO_GPU` ([`solidcraft_viewport_gpu::capture::headless`]).
 pub fn headless() -> Result<Headless, String> {
     mstudio_viewport_gpu::capture::headless(policy()?).map_err(explain)
 }
@@ -68,7 +68,7 @@ pub fn headless_rgba(
     headless()?.rgba(scene, cam, width, height)
 }
 
-/// Start a multi-frame GPU capture sequence under `SOLIDCRAFT_GPU`, or `Ok(None)` for CPU.
+/// Start a multi-frame GPU capture sequence under `MSTUDIO_GPU`, or `Ok(None)` for CPU.
 pub fn headless_sequence(
     scene: &mstudio_viewport::Scene,
     width: u32,
@@ -77,7 +77,7 @@ pub fn headless_sequence(
     headless()?.begin_sequence(scene, width, height)
 }
 
-/// A tessellation device of its own under `SOLIDCRAFT_GPU` ([`TessGpu::headless`]).
+/// A tessellation device of its own under `MSTUDIO_GPU` ([`TessGpu::headless`]).
 pub fn headless_tessellation() -> Result<TessGpu, String> {
     TessGpu::headless(policy()?).map_err(|e| explain(&e))
 }
@@ -94,7 +94,7 @@ mod tests {
             assert_eq!(policy_from(Some(v)), Ok(p), "{v}");
         }
         let e = policy_from(Some("fast")).unwrap_err();
-        assert!(e.contains("SOLIDCRAFT_GPU") && e.contains("`fast`"), "{e}");
+        assert!(e.contains("MSTUDIO_GPU") && e.contains("`fast`"), "{e}");
     }
 
     /// Any value of the app's CPU-tessellation variable builds bodies on the CPU; unset, none.
@@ -110,7 +110,7 @@ mod tests {
     fn a_missing_adapter_is_explained_with_the_apps_variable() {
         let e = explain(&GpuError::NoAdapter("hardware"));
         assert!(
-            e.starts_with(&GpuError::NoAdapter("hardware").to_string()) && e.contains("SOLIDCRAFT_GPU") && e.contains("mstudio-cli gpu"),
+            e.starts_with(&GpuError::NoAdapter("hardware").to_string()) && e.contains("MSTUDIO_GPU") && e.contains("mstudio-cli gpu"),
             "{e}"
         );
         assert_eq!(explain(&GpuError::DeviceLost), GpuError::DeviceLost.to_string());

@@ -1017,7 +1017,7 @@ mod checkbox_in_use {
     #[test]
     fn actual_config_appearance_preferences_and_menu_boxes_and_ticks_match_at_1x_2x() {
         let previous = mstudio_theme::is_dark();
-        let evidence = std::env::var_os("SOLIDCRAFT_CHECKBOX_EVIDENCE").map(std::path::PathBuf::from);
+        let evidence = std::env::var_os("MSTUDIO_CHECKBOX_EVIDENCE").map(std::path::PathBuf::from);
         for dark in [false, true] {
             mstudio_theme::set_dark(dark);
             for ppp in [1.0, 2.0] {

@@ -16,7 +16,7 @@
   The MSI and the portable zip hold one engine: their mstudio-cli.exe is a small launcher that
   starts `mstudio.exe --cli` (apps/mstudio-cli/src/bundle_stub.rs), as on macOS and Linux.
   mstudio.exe delay-loads opengl32.dll, so that also runs on Server Core, which has none.
-  The icon comes from $env:SOLIDCRAFT_ICONS (solidcraft.ico, made by `mstudio-cli icon`), or
+  The icon comes from $env:MSTUDIO_ICONS (solidcraft.ico, made by `mstudio-cli icon`), or
   is drawn by the CLI just built when this machine can run it.
 
   Signing happens outside this script (the release workflow sends files to SignPath), so the work
@@ -55,7 +55,7 @@ function Invoke-Native([string] $What, [scriptblock] $Block) {
 }
 
 # The version lives in one place: [workspace.package] version in the root Cargo.toml.
-$Version = $env:SOLIDCRAFT_VERSION
+$Version = $env:MSTUDIO_VERSION
 if (-not $Version) {
   $inPkg = $false
   foreach ($line in Get-Content (Join-Path $Root 'Cargo.toml')) {
@@ -161,7 +161,7 @@ if ($Phase -eq 'stage') {
   exit 0
 }
 
-$Icon = if ($env:SOLIDCRAFT_ICONS) { Join-Path $env:SOLIDCRAFT_ICONS 'solidcraft.ico' } else { Join-Path $Root 'assets/icons/app/windows/exports/solidcraft.ico' }
+$Icon = if ($env:MSTUDIO_ICONS) { Join-Path $env:MSTUDIO_ICONS 'solidcraft.ico' } else { Join-Path $Root 'assets/icons/app/windows/exports/solidcraft.ico' }
 if (-not (Test-Path $Icon)) { throw "Missing package icon: $Icon" }
 
 # ---- MSI ---------------------------------------------------------------------------------------

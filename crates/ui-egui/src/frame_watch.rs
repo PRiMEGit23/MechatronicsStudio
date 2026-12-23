@@ -1,5 +1,5 @@
 //! How long the window thread spends on each frame, by what the app is doing (#3053): the window
-//! must stay responsive through every phase of opening a design. `SOLIDCRAFT_PROFILE_FRAMES=1`
+//! must stay responsive through every phase of opening a design. `MSTUDIO_PROFILE_FRAMES=1`
 //! logs every frame slower than [`SLOW_MS`] with its phase; tests read [`Watch::slowest`].
 //!
 //! A frame that does not end is written down while it runs (#29140): once the crash journal is

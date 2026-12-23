@@ -17,14 +17,14 @@ pub fn settings_dir() -> Option<PathBuf> {
     if cfg!(target_arch = "wasm32") {
         return None;
     }
-    if let Some(path) = std::env::var_os("SOLIDCRAFT_SETTINGS_DIR") {
+    if let Some(path) = std::env::var_os("MSTUDIO_SETTINGS_DIR") {
         let path = PathBuf::from(path);
         return path.is_absolute().then_some(path);
     }
     if cfg!(windows) {
         std::env::var_os("APPDATA").map(|p| PathBuf::from(p).join("SolidCraft/data"))
     } else if cfg!(target_os = "macos") {
-        std::env::home_dir().map(|p| p.join("Library/Application Support/SolidCraft"))
+        std::env::home_dir().map(|p| p.join("Library/Application Support/MechatronicsStudio"))
     } else {
         std::env::var_os("XDG_DATA_HOME")
             .map(PathBuf::from)

@@ -6,13 +6,13 @@
 //!   being dropped silently or stopping the start.
 //! - **Launches that die before the window is up**: a marker file counts them; after two in a
 //!   row the next launch starts in safe mode by itself.
-//! - **Safe mode** (`--safe-mode` or `SOLIDCRAFT_SAFE_MODE=1`): default settings (the saved ones
+//! - **Safe mode** (`--safe-mode` or `MSTUDIO_SAFE_MODE=1`): default settings (the saved ones
 //!   are left untouched), no recovery offer, the software renderer and CPU meshing.
 //! - **Safe graphics mode** (`SafeGraphics`): after a launch that failed to come up or lost its
 //!   graphics device, or when Preferences asks for it, the next launch runs on the software
 //!   renderer (wgpu's fallback adapter), with no anti-aliasing and no optional effects.
 //! - **A renderer that cannot start**: the launch starts once more on the software renderer
-//!   (`SOLIDCRAFT_RENDERER=cpu`). An explicit `WGPU_BACKEND` fails cleanly without switching.
+//!   (`MSTUDIO_RENDERER=cpu`). An explicit `WGPU_BACKEND` fails cleanly without switching.
 //!   When that fails too, a message box shows the error.
 //! - Otherwise the window's graphics are eframe's and wgpu's own: wgpu picks the backend and the
 //!   adapter, unless Preferences › Graphics or `WGPU_BACKEND` names the API.
@@ -20,9 +20,9 @@
 use std::path::{Path, PathBuf};
 
 /// The environment variable that starts safe mode (any value but `0` or empty).
-pub const SAFE_MODE_ENV: &str = "SOLIDCRAFT_SAFE_MODE";
-/// `SOLIDCRAFT_RENDERER=cpu` picks the software renderer (WARP, lavapipe, llvmpipe).
-pub const RENDERER_ENV: &str = "SOLIDCRAFT_RENDERER";
+pub const SAFE_MODE_ENV: &str = "MSTUDIO_SAFE_MODE";
+/// `MSTUDIO_RENDERER=cpu` picks the software renderer (WARP, lavapipe, llvmpipe).
+pub const RENDERER_ENV: &str = "MSTUDIO_RENDERER";
 /// Consecutive launches that died before the window was up, after which safe mode starts.
 pub const FAILED_STARTS_FOR_SAFE_MODE: u32 = 2;
 const MARKER: &str = "starting";
@@ -36,10 +36,10 @@ pub fn settings_directory(override_path: Option<&std::ffi::OsStr>, default: Opti
         Some(raw) => {
             let path = PathBuf::from(raw);
             if raw.is_empty() || !path.is_absolute() {
-                return Err("SOLIDCRAFT_SETTINGS_DIR must be a nonempty absolute directory path".into());
+                return Err("MSTUDIO_SETTINGS_DIR must be a nonempty absolute directory path".into());
             }
             if path.exists() && !path.is_dir() {
-                return Err("SOLIDCRAFT_SETTINGS_DIR names a file, not a directory".into());
+                return Err("MSTUDIO_SETTINGS_DIR names a file, not a directory".into());
             }
             Ok(Some(path))
         }
@@ -51,7 +51,7 @@ pub fn env_on(v: Option<&str>) -> bool {
     v.map(str::trim).is_some_and(|v| !v.is_empty() && v != "0" && !v.eq_ignore_ascii_case("false"))
 }
 
-/// Whether `SOLIDCRAFT_RENDERER` asks for the software renderer.
+/// Whether `MSTUDIO_RENDERER` asks for the software renderer.
 pub fn cpu_renderer_env(v: Option<&str>) -> bool {
     v.map(str::trim).is_some_and(|v| v.eq_ignore_ascii_case("cpu") || v.eq_ignore_ascii_case("software"))
 }
@@ -592,7 +592,7 @@ pub const WGPU_BACKEND_ENV: &str = "WGPU_BACKEND";
 /// Set on the launch that replaces one the app closed itself (a lost device, a hung GPU) when
 /// that one couldn't keep every design's unsaved changes for recovery: each such design and why
 /// (`recovery_ui::close`). The notice then says so, instead of "kept for recovery" (#3321).
-pub const UNKEPT_ENV: &str = "SOLIDCRAFT_UNKEPT_CHANGES";
+pub const UNKEPT_ENV: &str = "MSTUDIO_UNKEPT_CHANGES";
 
 /// The longest list of designs [`UNKEPT_ENV`] passes on and a notice shows, in characters.
 const UNKEPT_CHARS: usize = 1000;
@@ -614,9 +614,9 @@ pub fn unsaved_clause(unkept: Option<&str>, kept: &str) -> String {
 }
 
 /// Internal, process-local retry choice; never written to the graphics preference.
-pub const RETRY_BACKEND_ENV: &str = "SOLIDCRAFT_STARTUP_BACKEND";
+pub const RETRY_BACKEND_ENV: &str = "MSTUDIO_STARTUP_BACKEND";
 /// Why this launch is using a fallback, carried to the new process for status and Preferences.
-pub const FALLBACK_NOTE_ENV: &str = "SOLIDCRAFT_GRAPHICS_FALLBACK";
+pub const FALLBACK_NOTE_ENV: &str = "MSTUDIO_GRAPHICS_FALLBACK";
 
 /// Keep driver diagnostics on one bounded line: the window could not open (`error`), so the
 /// launch starts once more on the software renderer.
@@ -1100,7 +1100,7 @@ mod tests {
             assert_eq!(changes.get(OsStr::new(variable)), Some(&None), "{variable}");
         }
         assert!(!changes.contains_key(OsStr::new(crate::startup::WGPU_BACKEND_ENV)));
-        assert!(!changes.contains_key(OsStr::new("SOLIDCRAFT_SETTINGS_DIR")));
+        assert!(!changes.contains_key(OsStr::new("MSTUDIO_SETTINGS_DIR")));
         assert!(!changes.contains_key(OsStr::new("WGPU_ADAPTER_NAME")));
     }
 

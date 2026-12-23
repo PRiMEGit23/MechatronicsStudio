@@ -92,17 +92,17 @@ from the program.
 
 ## Finding solidcraft-cli
 
-As the Python client: `$SOLIDCRAFT_CLI`, the CLI downloaded earlier for this package's version (in
+As the Python client: `$MSTUDIO_CLI`, the CLI downloaded earlier for this package's version (in
 the same user cache folder the Python client uses), a `solidcraft-cli` on `PATH` of the same minor
 version or newer, then a download of this version's own from the GitHub release, checked against
-its `SHA256SUMS.txt`. `SOLIDCRAFT_NO_DOWNLOAD=1` turns the download off.
+its `SHA256SUMS.txt`. `MSTUDIO_NO_DOWNLOAD=1` turns the download off.
 
 ## Tests
 
 ```sh
 cargo xtask typescript --cli path/to/solidcraft-cli
 cd typescript && bun install && bun run typecheck
-SOLIDCRAFT_CLI=path/to/solidcraft-cli bun test
+MSTUDIO_CLI=path/to/solidcraft-cli bun test
 ```
 
 The tests build every example in `examples/`, check its volume against the value worked out by

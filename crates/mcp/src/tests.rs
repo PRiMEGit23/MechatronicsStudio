@@ -339,7 +339,7 @@ fn renders() -> bool {
             }));
             true
         }
-        Err(e @ mstudio_viewport_gpu::GpuError::NoAdapter(_)) if std::env::var_os("SOLIDCRAFT_REQUIRE_GPU").is_none() => {
+        Err(e @ mstudio_viewport_gpu::GpuError::NoAdapter(_)) if std::env::var_os("MSTUDIO_REQUIRE_GPU").is_none() => {
             eprintln!("screenshots left out: {e}");
             false
         }
@@ -624,7 +624,7 @@ fn handshake_and_tools_list() {
         assert!(!text.contains("    "), "a run of spaces in {text:?}");
     }
     // Headless pictures are drawn on a GPU, by the CPU rasterizer only where no GPU driver can draw
-    // them or SOLIDCRAFT_GPU=cpu (#1555), and the reply names what drew them: the description says
+    // them or MSTUDIO_GPU=cpu (#1555), and the reply names what drew them: the description says
     // so, not that each is a CPU render.
     let screenshot = tools["result"]["tools"].as_array().unwrap().iter().find(|t| t["name"] == "screenshot").unwrap();
     let described = screenshot["description"].as_str().unwrap();
@@ -3064,7 +3064,7 @@ fn short_spelling(path: &std::path::Path) -> Option<std::path::PathBuf> {
 /// `NAME~1.XYZ` when its name is long). The server's own folders are spelled with long names
 /// there, so `screenshot` without a `path` (the scratch folder) and `doc.recovery_list` (the
 /// recovery folder) work; on such a machine both were refused as short names. Run in a child
-/// process whose `TMP`, `TEMP` and `SOLIDCRAFT_RECOVERY_DIR` are short spellings.
+/// process whose `TMP`, `TEMP` and `MSTUDIO_RECOVERY_DIR` are short spellings.
 #[cfg(windows)]
 #[test]
 fn the_servers_own_folders_work_when_the_temporary_folder_has_a_short_name() {
@@ -3082,8 +3082,8 @@ fn the_servers_own_folders_work_when_the_temporary_folder_has_a_short_name() {
         .args(["--exact", "tests::short_names_child", "--test-threads=1", "--nocapture"])
         .env("TMP", &short_temp)
         .env("TEMP", &short_temp)
-        .env("SOLIDCRAFT_RECOVERY_DIR", &short_recovery)
-        .env("SOLIDCRAFT_MCP_SHORT_NAMES_CHILD", "1")
+        .env("MSTUDIO_RECOVERY_DIR", &short_recovery)
+        .env("MSTUDIO_MCP_SHORT_NAMES_CHILD", "1")
         .output()
         .unwrap();
     let text = format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
@@ -3095,7 +3095,7 @@ fn the_servers_own_folders_work_when_the_temporary_folder_has_a_short_name() {
 #[cfg(windows)]
 #[test]
 fn short_names_child() {
-    if std::env::var_os("SOLIDCRAFT_MCP_SHORT_NAMES_CHILD").is_none() {
+    if std::env::var_os("MSTUDIO_MCP_SHORT_NAMES_CHILD").is_none() {
         return;
     }
     use mstudio_engine::io::vfs::windows_refusal;

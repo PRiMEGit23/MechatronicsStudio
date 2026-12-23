@@ -356,7 +356,7 @@ pub fn wsl_path(path: &std::path::Path) -> std::path::PathBuf {
 }
 
 /// Pass the app's effective token folder directly to its MCP child. XDG_DATA_HOME is also
-/// forwarded for other SolidCraft data lookups, but SOLIDCRAFT_CONTROL_DIR takes precedence in
+/// forwarded for other SolidCraft data lookups, but MSTUDIO_CONTROL_DIR takes precedence in
 /// control_auth and therefore keeps authentication aligned with the exact token_path for this port.
 fn bridge_env(xdg_data_home: Option<std::ffi::OsString>, control_dir: Option<std::path::PathBuf>) -> Value {
     let mut env = Vec::with_capacity(2);
@@ -364,7 +364,7 @@ fn bridge_env(xdg_data_home: Option<std::ffi::OsString>, control_dir: Option<std
         env.push(json!({"name": "XDG_DATA_HOME", "value": value}));
     }
     if let Some(value) = control_dir.as_deref().and_then(|value| value.to_str()) {
-        env.push(json!({"name": "SOLIDCRAFT_CONTROL_DIR", "value": value}));
+        env.push(json!({"name": "MSTUDIO_CONTROL_DIR", "value": value}));
     }
     Value::Array(env)
 }
@@ -1084,7 +1084,7 @@ mod tests {
             "SolidCraft",
             "run mstudio-cli; ls",
             "mstudio-cli --version",
-            "Edit ~/.local/share/solidcraft/agent-chat/work/notes.txt",
+            "Edit ~/.local/share/mechatronics-studio/agent-chat/work/notes.txt",
             // A user's own MCP server (docs/mcp.md), which SolidCraft's gate doesn't see.
             "mcp__solidcraft__batch",
             "mcp__solidcraft-live__batch",
@@ -1124,7 +1124,7 @@ mod tests {
         assert!(s.get("allow-any-path").is_none(), "{s}");
         // The env carries folders only, never a token or a token file.
         for e in s["env"].as_array().into_iter().flatten() {
-            assert!(matches!(e["name"].as_str(), Some("XDG_DATA_HOME" | "SOLIDCRAFT_CONTROL_DIR")), "{e}");
+            assert!(matches!(e["name"].as_str(), Some("XDG_DATA_HOME" | "MSTUDIO_CONTROL_DIR")), "{e}");
             assert!(!e["value"].as_str().unwrap_or_default().ends_with(".token"), "{e}");
         }
         let text = p.to_string();
@@ -1229,7 +1229,7 @@ mod tests {
         assert!(!runs_in_wsl(&[]));
 
         let wsl = |p: &str| wsl_path(std::path::Path::new(p)).to_string_lossy().into_owned();
-        assert_eq!(wsl(r"C:\Users\u\AppData\Local\SolidCraft\agent-chat\work"), "/mnt/c/Users/u/AppData/Local/SolidCraft/agent-chat/work");
+        assert_eq!(wsl(r"C:\Users\u\AppData\Local\MechatronicsStudio\agent-chat\work"), "/mnt/c/Users/u/AppData/Local/MechatronicsStudio/agent-chat/work");
         assert_eq!(wsl(r"\\?\D:\Program Files\SolidCraft\mstudio-cli.exe"), "/mnt/d/Program Files/SolidCraft/mstudio-cli.exe");
         assert_eq!(wsl("E:/designs"), "/mnt/e/designs");
         assert_eq!(wsl("C:"), "/mnt/c/");
@@ -1271,7 +1271,7 @@ mod tests {
             env,
             json!([
                 {"name": "XDG_DATA_HOME", "value": "/flatpak/data"},
-                {"name": "SOLIDCRAFT_CONTROL_DIR", "value": "/flatpak/data/solidcraft/control"},
+                {"name": "MSTUDIO_CONTROL_DIR", "value": "/flatpak/data/solidcraft/control"},
             ])
         );
         assert_eq!(bridge_env(None, None), json!([]));
@@ -1287,7 +1287,7 @@ mod tests {
 
         assert_eq!(
             bridge_env(Some(invalid.clone()), Some("/valid/control".into())),
-            json!([{"name": "SOLIDCRAFT_CONTROL_DIR", "value": "/valid/control"}])
+            json!([{"name": "MSTUDIO_CONTROL_DIR", "value": "/valid/control"}])
         );
 
         assert_eq!(bridge_env(Some("/valid/data".into()), Some(invalid.into())), json!([{"name": "XDG_DATA_HOME", "value": "/valid/data"}]));

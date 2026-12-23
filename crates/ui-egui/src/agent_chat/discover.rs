@@ -587,7 +587,7 @@ mod tests {
         use super::super::process::{AgentProcess, FromAgent};
         use std::os::unix::fs::PermissionsExt;
 
-        const CHILD: &str = "SOLIDCRAFT_NODE_COMPAT_TEST";
+        const CHILD: &str = "MSTUDIO_NODE_COMPAT_TEST";
         const BROKEN_NODE: &str = "#!/bin/sh\nif [ \"$1\" = \"--version\" ]; then echo v18.19.1; else echo \"SyntaxError: Unexpected token 'with'\" >&2; echo 'Node.js v18.19.1' >&2; exit 1; fi\n";
         if let Some(root) = std::env::var_os(CHILD) {
             let root = PathBuf::from(root);
@@ -1034,7 +1034,7 @@ mod tests {
         use super::super::process::{AgentProcess, FromAgent};
         use std::os::unix::fs::PermissionsExt;
 
-        const CHILD: &str = "SOLIDCRAFT_AGENT_PATH_TEST";
+        const CHILD: &str = "MSTUDIO_AGENT_PATH_TEST";
         if let Some(root) = std::env::var_os(CHILD) {
             let root = PathBuf::from(root);
             let agent = find_in("solidcraft-test-agent", &search_dirs()).unwrap();

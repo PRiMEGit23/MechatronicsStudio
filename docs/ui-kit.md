@@ -894,7 +894,7 @@ The menu gallery includes normal, hovered, open, disabled, checked/unchecked,
 swatch and danger rows, a submenu and rename. Radial geometry tests measure the
 actual side endpoints at both radii and sample all four rounded corners. Optional
 CPU-rendered menu evidence can be produced without a window with
-`SOLIDCRAFT_MENU_EVIDENCE=/tmp/menus cargo test -p solidcraft-ui-egui --lib menu_board_in_both_themes`.
+`MSTUDIO_MENU_EVIDENCE=/tmp/menus cargo test -p solidcraft-ui-egui --lib menu_board_in_both_themes`.
 Desktop interaction and visual acceptance still require a reviewer capture.
 
 Command search uses the ribbon field itself (`sc_sbox_text`); `ribbon:search`,
@@ -910,7 +910,7 @@ rule. Ranking, command mode and keyboard routing remain with the caller.
 
 Generate CPU-rendered evidence of all five search states and the actual ribbon's
 closed/opening/open/closing transition in both themes with
-`SOLIDCRAFT_SEARCH_EVIDENCE=/tmp/search cargo test -p solidcraft-ui-egui --lib command_search`.
+`MSTUDIO_SEARCH_EVIDENCE=/tmp/search cargo test -p solidcraft-ui-egui --lib command_search`.
 
 ### Compact workspace composition
 
@@ -1007,7 +1007,7 @@ neutral `file_image_tint`; icon and text colours do not change their pixels.
 Spacing, dimensions, fonts and radii come from `theme::Tokens`.
 
 Gallery and geometry tests cover these components. To capture the actual File
-view using public temporary fixtures, set `SOLIDCRAFT_FILE_EVIDENCE` to an output
+view using public temporary fixtures, set `MSTUDIO_FILE_EVIDENCE` to an output
 directory and run `file_view_application_evidence_in_both_themes_and_widths` with
 `--ignored`. It produces desktop and 420 pt narrow PNGs in both themes.
 
@@ -1132,7 +1132,7 @@ Gallery entries show all five sphere finishes, a mixed filled/empty look chain
 with Body active, and an empty chain with Face active in both themes.
 
 For CPU-rendered review images, run
-`SOLIDCRAFT_MATERIAL_WIDGET_EVIDENCE=/tmp/material-widgets cargo test -p solidcraft-ui-egui ui_kit::gallery::material_widgets_board_in_both_themes`.
+`MSTUDIO_MATERIAL_WIDGET_EVIDENCE=/tmp/material-widgets cargo test -p solidcraft-ui-egui ui_kit::gallery::material_widgets_board_in_both_themes`.
 
 `catalog_scope` supplies compact catalog metrics to the shared search field, segments,
 icon segments and category chips. `catalog_footer` draws the quiet information hint.
@@ -1242,7 +1242,7 @@ The Orientation figures and the visual-style icon are not repeated here: the app
 
 New pieces and figures each have an entry in `gallery::ELEMENTS` (`picture_card`, `toggle_tile`,
 `preset_card`, `help_icon`, `theme_browser`, `preference_theme_thumbnails`, `preference_figures`), checked
-in both themes. `SOLIDCRAFT_PREFERENCE_WIDGET_EVIDENCE=<dir>` keeps the CPU-rendered boards
+in both themes. `MSTUDIO_PREFERENCE_WIDGET_EVIDENCE=<dir>` keeps the CPU-rendered boards
 (`preferences-widgets-*.png`, `preferences-figures-*.png`) from
 `preference_widgets_and_figures_board_in_both_themes`.
 

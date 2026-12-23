@@ -292,7 +292,7 @@ in the PR. `cargo xtask test` builds the tests with it and then runs every test 
 (`cargo test` runs them one after another); arguments after `--` go to each binary, e.g.
 `cargo xtask test -- shell`. Builds and tests use all your cores by default; nothing in the
 repo limits them. Only if you want fewer (say, to keep a shared machine usable), set
-`SOLIDCRAFT_TEST_JOBS` to a positive integer: it bounds how many top-level test/side commands
+`MSTUDIO_TEST_JOBS` to a positive integer: it bounds how many top-level test/side commands
 `cargo xtask test` and `cargo xtask ci` run at once, and the sequential wasm/doc worker
 consumes one of those slots. Every binary and side check still runs after failures.
 Without the variable the existing concurrency is unchanged. With it set, each test binary

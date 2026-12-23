@@ -5469,7 +5469,7 @@ mod header_report_tests {
     /// the perf-big robot holds the window, main's path (`file.export` run on the window: the whole
     /// export) against this one (the longest frame from the menu's pick until the file is said),
     /// alternated, with the time until the file is said. Both files are compared byte for byte.
-    /// `SOLIDCRAFT_EXPORT_BENCH_SCALE` (1.0: about 2,160 bodies) and `SOLIDCRAFT_EXPORT_BENCH_ROUNDS` (3).
+    /// `MSTUDIO_EXPORT_BENCH_SCALE` (1.0: about 2,160 bodies) and `MSTUDIO_EXPORT_BENCH_ROUNDS` (3).
     #[test]
     #[ignore = "a benchmark: the window held by File › Export STEP, main against head"]
     fn bench_file_menu_export_holds_the_window() {
@@ -6054,7 +6054,7 @@ mod dropdown_tests {
                 output = Some(drawn);
             }
             let output = output.unwrap();
-            if let Ok(dir) = std::env::var("SOLIDCRAFT_CONSTRUCT_EVIDENCE") {
+            if let Ok(dir) = std::env::var("MSTUDIO_CONSTRUCT_EVIDENCE") {
                 let bounds = crate::scenario::rect_of("toolbar_dropdown").unwrap().expand(8.);
                 let image = crate::ui_kit::test_raster(&h.ctx, output.shapes.clone(), output.pixels_per_point, bounds, &textures);
                 std::fs::create_dir_all(&dir).unwrap();
@@ -7024,7 +7024,7 @@ mod app_bar_tests {
             h.call("ui.prefs", json!({"theme": theme}));
             h.frames(3);
             let t = Tokens::get();
-            if let Some(dir) = std::env::var_os("SOLIDCRAFT_UPDATE_CHIP_EVIDENCE") {
+            if let Some(dir) = std::env::var_os("MSTUDIO_UPDATE_CHIP_EVIDENCE") {
                 h.app.home.open = false;
                 h.app.custom_titlebar = true;
                 h.app.updater.kind = Some(crate::update::InstallKind::WindowsExe);
@@ -7087,7 +7087,7 @@ mod app_bar_tests {
                             let glyph_x = if labeled { chip.left() + CONTENT_PADDING + app_bar::PILL_ICON_SIZE / 2.0 } else { chip.center().x };
                             let glyph =
                                 Rect::from_center_size(pos2(glyph_x, chip.center().y), vec2(app_bar::PILL_ICON_SIZE, app_bar::PILL_ICON_SIZE));
-                            if let Some(dir) = std::env::var_os("SOLIDCRAFT_UPDATE_CHIP_EVIDENCE") {
+                            if let Some(dir) = std::env::var_os("MSTUDIO_UPDATE_CHIP_EVIDENCE") {
                                 std::fs::create_dir_all(&dir).unwrap();
                                 image.save(std::path::Path::new(&dir).join(format!("{theme}-{state}-{labeled}.png"))).unwrap();
                             }
@@ -8002,7 +8002,7 @@ mod app_bar_tests {
         h.frames(2);
         assert!(h.app.plugin_menu.dialogs.is_empty() && h.app.home.open);
         h.app.home.open = false;
-        if let Ok(dir) = std::env::var("SOLIDCRAFT_PLUGINS_EVIDENCE") {
+        if let Ok(dir) = std::env::var("MSTUDIO_PLUGINS_EVIDENCE") {
             let dir = std::path::PathBuf::from(dir);
             let dir = if dir.is_absolute() { dir } else { std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").join(dir) };
             h.ctx = egui::Context::default();

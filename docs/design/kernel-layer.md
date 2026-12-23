@@ -97,7 +97,7 @@ Decisions the owner has made. The rest of this document follows them; the open q
 |---|---|
 | 2026-11-24 | **The abstraction is SolidCraft's, not solidcore's.** `solidcore-ops` stays solidcore's own app-agnostic API, and the trait and the router live in SolidCraft (§1). |
 | 2026-11-24 | **SolidCraft uses `solidcore-ops` fully, and only through the solidcore adapter.** In the end state the adapter is the only SolidCraft code that depends on solidcore crates, and `cargo xtask layers` enforces it (§10). |
-| 2026-11-24 | **Kernels are chosen at compile time, by build features.** Features decide which backends are compiled in. solidcore is always compiled in; every other backend is off by default. The launch-time switch (`SOLIDCRAFT_KERNEL`, `SOLIDCRAFT_KERNEL_ROUTE`, `--kernel`) picks only among the backends compiled in (§8). **Hot swap is not in v1:** changing kernels takes a restart (§11). |
+| 2026-11-24 | **Kernels are chosen at compile time, by build features.** Features decide which backends are compiled in. solidcore is always compiled in; every other backend is off by default. The launch-time switch (`MSTUDIO_KERNEL`, `MSTUDIO_KERNEL_ROUTE`, `--kernel`) picks only among the backends compiled in (§8). **Hot swap is not in v1:** changing kernels takes a restart (§11). |
 | 2026-11-24 | **solidcore is the default backend,** and the default path stays byte-identical (§4). |
 | 2026-11-24 | **Build it: phase 1 only.** Phase 1 is the seam: the `crates/kernel-api` trait, `crates/kernel` as the router, the solidcore adapter, and SolidCraft moved to call the kernel only through it, with a check that fails on new direct uses of solidcore outside the adapter. No second kernel (§12). |
 | 2026-11-24 | **We write and maintain the solidcore adapter, and only it.** It adapts `solidcore-ops`, solidcore's own API, and lives in SolidCraft. Anyone else writes and maintains their own kernel's adapter to our interface; it must pass our naming gate and an accuracy gate (tolerance equal to or tighter than solidcore's) and appear in the support matrix (§8). |
@@ -299,7 +299,7 @@ pub trait Backend: Sized + Send + Sync + 'static {
     /// The backend's own body: built from a record, cached on `Body` (§3), shared by clones.
     type Form: Send + Sync + 'static;
 
-    /// The stable name `SOLIDCRAFT_KERNEL`, route files and design files use.
+    /// The stable name `MSTUDIO_KERNEL`, route files and design files use.
     const ID: BackendId;
     /// What cache keys and design files record: the kernel's version and a digest of its
     /// sources, so a different build of the same kernel is told apart.
@@ -853,7 +853,7 @@ That holds by construction and is checked on every pull request.
 - **No solidcore operation changes** in this series. The router's solidcore arm is the existing
   call.
 - **A solidcore-only build has one backend.** The router's `match` has one arm and folds away,
-  and the `SOLIDCRAFT_KERNEL` read isn't compiled in (§9).
+  and the `MSTUDIO_KERNEL` read isn't compiled in (§9).
 - **`Body`'s layout doesn't change** in a solidcore-only build. Its `foreign` slot is cfg-gated.
 - **Nothing new is stored on the all-solidcore route.** Cache keys and `ErrorCode` stay as they
   are, and design files carry no `kernel` field when the route is all-solidcore (§5).
@@ -863,7 +863,7 @@ That holds by construction and is checked on every pull request.
 - **The naming corpus**
   (`cargo test --profile ci -p solidcraft-cli --test naming_corpus`) is identical twice:
   - on the default build;
-  - on a build with an alternative backend compiled in but `SOLIDCRAFT_KERNEL` unset, which
+  - on a build with an alternative backend compiled in but `MSTUDIO_KERNEL` unset, which
     proves that compiling a backend in changes nothing.
 - **The app's tests** for every crate the pull request touches pass, and NLT (Native Linux
   tests) shows no REGRESSION lines.
@@ -1156,8 +1156,8 @@ waited would show. This design fits that unchanged:
 | Level | How | Default | When |
 |---|---|---|---|
 | Build | Cargo features on `solidcraft-kernel`: `backend-solidcore` (always on), one `backend-<name>` per other kernel whose authors bring an adapter, and `backend-loopback` (tests only). The apps forward them. | solidcore only | phase 1 has the solidcore feature only |
-| Run, whole session | `SOLIDCRAFT_KERNEL=<name>` or `solidcraft-cli --kernel <name>`: every routable `OpKind` the named backend supports goes to it; the rest stay on solidcore | unset (solidcore) | **later**, not phase 1 |
-| Run, per operation | `SOLIDCRAFT_KERNEL_ROUTE=fillet=<name>,boolean=solidcore`, or `--kernel-route route.toml`; this wins over `SOLIDCRAFT_KERNEL` | none | **later**, not phase 1 |
+| Run, whole session | `MSTUDIO_KERNEL=<name>` or `solidcraft-cli --kernel <name>`: every routable `OpKind` the named backend supports goes to it; the rest stay on solidcore | unset (solidcore) | **later**, not phase 1 |
+| Run, per operation | `MSTUDIO_KERNEL_ROUTE=fillet=<name>,boolean=solidcore`, or `--kernel-route route.toml`; this wins over `MSTUDIO_KERNEL` | none | **later**, not phase 1 |
 | Shipped route | `crates/kernel/route.toml`, compiled in: the per-operation choices measurement supports | all solidcore | **later**; changes are the owner's (§13) |
 | Per design | the design's recorded route (§5), offered when the design opens on a build that has those backends | follow the running route | **future** |
 | Preferences | a kernel choice in Preferences, among the compiled backends | solidcore | **future**, a UX decision |
@@ -1532,7 +1532,7 @@ kernel-neutral crate (§3), and its body types (`brep::*`, `history::*`) are rea
 
 | | v1 | Future |
 |---|---|---|
-| How | change `SOLIDCRAFT_KERNEL`/`SOLIDCRAFT_KERNEL_ROUTE`, or the CLI flag, and **restart** (owner decision: no hot swap in v1) | a Preferences or per-design choice, applied without restarting (hot swap, not v1) |
+| How | change `MSTUDIO_KERNEL`/`MSTUDIO_KERNEL_ROUTE`, or the CLI flag, and **restart** (owner decision: no hot swap in v1) | a Preferences or per-design choice, applied without restarting (hot swap, not v1) |
 | What's required | nothing beyond §5: on reopening, the design replays under the new route and shows the kernel differences report | the route becomes a session value instead of a `OnceLock`; the evaluation cache is dropped (its key changes); a **full replay** from the first feature runs under the new route; names are compared and the report is shown; selection is re-resolved by name, as after any rebuild |
 | Undo | not involved | the switch is a session setting, not a document change. It adds no undo step and doesn't mark the design modified. Saving records the new route (§5). |
 | Bodies in memory | discarded by the restart | discarded. A body's cached forms are per backend, so nothing needs invalidating beyond the evaluation cache; the replay makes new bodies |
@@ -1656,7 +1656,7 @@ The owner approved them on 2026-11-26. Each step follows the rules at the top of
 13. **Measurement.** `--kernel` and strict mode on the rig, `NAMING_CORPUS_KERNEL`,
     `xtask kernel-compare`, and the brep-bench runner. The loopback table is the first table, and
     every row in it equals solidcore's.
-14. **Run-time selection.** `SOLIDCRAFT_KERNEL`, `SOLIDCRAFT_KERNEL_ROUTE`, the route file, the
+14. **Run-time selection.** `MSTUDIO_KERNEL`, `MSTUDIO_KERNEL_ROUTE`, the route file, the
     fallback policy, and the route in the cache key. The shipped route stays all-solidcore.
 15. **Designs record their kernel.** The `kernel` field (one pending format file), the name
     digests, the replay comparison and the kernel differences report (§5).

@@ -161,7 +161,7 @@ pub fn start(listen_on: auth::Listen, ctx: egui::Context, wake: Wake) -> Result<
     // Every connection must show the token before anything runs (docs/control-protocol.md).
     // The token lasts across launches (control.json), so a bridge started earlier keeps working;
     // a launch with its own token or token folder (tests, scripts) leaves control.json alone.
-    let lasting = APP.env_token().is_none() && std::env::var_os("SOLIDCRAFT_CONTROL_DIR").is_none();
+    let lasting = APP.env_token().is_none() && std::env::var_os("MSTUDIO_CONTROL_DIR").is_none();
     let Some(token) = APP.env_token().or_else(mstudio_engine::control_auth::lasting_token) else {
         mstudio_engine::note!("solidcraft: control server not started: no random token available");
         return Err(StartError::Failed("no random token available".into()));
@@ -217,7 +217,7 @@ pub fn start(listen_on: auth::Listen, ctx: egui::Context, wake: Wake) -> Result<
 }
 
 /// The agent chat's own endpoint for its agent's MCP server (docs/agent-chat.md): a free loopback
-/// port with a fresh token of its own (never `SOLIDCRAFT_CONTROL_TOKEN`), written to the usual
+/// port with a fresh token of its own (never `MSTUDIO_CONTROL_TOKEN`), written to the usual
 /// token file, where the MCP server finds it, so the token never passes through the agent. Its
 /// requests go to `tx`, where the chat's gate reads them; one may wait long for the user's Allow.
 pub fn listen_agent(tx: Sender<ControlRequest>, ctx: egui::Context, wake: &Wake) -> Option<u16> {
@@ -257,13 +257,13 @@ fn listen_on_listener(
             }
             Err(e) => mstudio_engine::note!(
                 "solidcraft: control server listening on 127.0.0.1:{port}, but its token file {} could not be written ({e}); \
-                 clients need SOLIDCRAFT_CONTROL_TOKEN",
+                 clients need MSTUDIO_CONTROL_TOKEN",
                 path.display()
             ),
         },
         None => {
             mstudio_engine::note!(
-                "solidcraft: control server listening on 127.0.0.1:{port}; no data folder for its token, clients need SOLIDCRAFT_CONTROL_TOKEN"
+                "solidcraft: control server listening on 127.0.0.1:{port}; no data folder for its token, clients need MSTUDIO_CONTROL_TOKEN"
             )
         }
     }

@@ -85,20 +85,20 @@
          UpgradeCode) removes the old folder and installs into Program Files\SolidCraft
          (docs/compatibility.md). -->
     <Property Id="SOLIDCRAFTMACHINEDIR">
-      <RegistrySearch Id="PreviousInstallFolder" Root="HKLM" Key="Software\SolidCraft" Name="InstallDir" Type="raw" />
+      <RegistrySearch Id="PreviousInstallFolder" Root="HKLM" Key="Software\MechatronicsStudio" Name="InstallDir" Type="raw" />
     </Property>
     <Property Id="SOLIDCRAFTUSERDIR">
-      <RegistrySearch Id="PreviousUserInstallFolder" Root="HKCU" Key="Software\SolidCraft" Name="InstallDir" Type="raw" />
+      <RegistrySearch Id="PreviousUserInstallFolder" Root="HKCU" Key="Software\MechatronicsStudio" Name="InstallDir" Type="raw" />
     </Property>
     <Property Id="SOLIDCRAFTUSERVERSION">
-      <RegistrySearch Id="PreviousUserVersion" Root="HKCU" Key="Software\SolidCraft" Name="SortableVersion" Type="raw" />
+      <RegistrySearch Id="PreviousUserVersion" Root="HKCU" Key="Software\MechatronicsStudio" Name="SortableVersion" Type="raw" />
     </Property>
     <Property Id="SOLIDCRAFTUSERPRODUCT">
-      <RegistrySearch Id="PreviousUserProductCode" Root="HKCU" Key="Software\SolidCraft" Name="ProductCode" Type="raw" />
+      <RegistrySearch Id="PreviousUserProductCode" Root="HKCU" Key="Software\MechatronicsStudio" Name="ProductCode" Type="raw" />
     </Property>
     <!-- The program itself in that folder: a record alone (a folder deleted by hand) is no install. -->
     <Property Id="SOLIDCRAFTUSEREXE">
-      <RegistrySearch Id="PreviousUserInstallExe" Root="HKCU" Key="Software\SolidCraft" Name="InstallDir" Type="directory">
+      <RegistrySearch Id="PreviousUserInstallExe" Root="HKCU" Key="Software\MechatronicsStudio" Name="InstallDir" Type="directory">
         <FileSearch Id="PreviousUserInstallExeFile" Name="mstudio.exe" />
       </RegistrySearch>
     </Property>
@@ -269,8 +269,8 @@
         <!-- The same goes for the Start menu shortcut (part of SolidcraftApp): removed with the
              per-user install, from the user's own Start menu only. -->
         <!-- Which version is installed, for the wizard's per-user update (SetPerUserUpgradeProduct). -->
-        <RegistryValue Root="HKMU" Key="Software\SolidCraft" Name="ProductCode" Value="[ProductCode]" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\SolidCraft" Name="SortableVersion" Value="$(var.SortableVersion)" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\MechatronicsStudio" Name="ProductCode" Value="[ProductCode]" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\MechatronicsStudio" Name="SortableVersion" Value="$(var.SortableVersion)" Type="string" />
         <RemoveFile Id="RemoveUserStartMenuShortcut" Directory="ProgramMenuFolder" Name="SolidCraft.lnk" On="uninstall" />
       </Component>
 
@@ -289,11 +289,11 @@
            removed again on uninstall. The system PATH for all users, the user's own PATH just for
            me (writing the system one needs an administrator). -->
       <Component Id="SolidcraftPathMachine" Guid="6F0F3B0E-2D8B-4C47-9C3E-8B1B6E0B6A11" Condition="NOT $(var.PerUser)">
-        <RegistryValue Root="HKMU" Key="Software\SolidCraft" Name="CliOnPath" Value="system" Type="string" KeyPath="yes" />
+        <RegistryValue Root="HKMU" Key="Software\MechatronicsStudio" Name="CliOnPath" Value="system" Type="string" KeyPath="yes" />
         <Environment Id="SolidcraftPath" Name="PATH" Value="[INSTALLFOLDER]" Action="set" Part="last" System="yes" Permanent="no" />
       </Component>
       <Component Id="SolidcraftPathUser" Guid="0C5B8E43-7A1D-4F06-B2E9-3D5A9C4F7E28" Condition="$(var.PerUser)">
-        <RegistryValue Root="HKMU" Key="Software\SolidCraft" Name="CliOnPath" Value="user" Type="string" KeyPath="yes" />
+        <RegistryValue Root="HKMU" Key="Software\MechatronicsStudio" Name="CliOnPath" Value="user" Type="string" KeyPath="yes" />
         <Environment Id="SolidcraftUserPath" Name="PATH" Value="[INSTALLFOLDER]" Action="set" Part="last" System="no" Permanent="no" />
       </Component>
       <!-- Several unversioned files: an explicit GUID (WIX0367). -->

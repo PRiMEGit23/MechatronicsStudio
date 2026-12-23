@@ -4335,13 +4335,13 @@ fn step_conformance_parts() {
     }
 }
 
-/// Every solid of every STEP file in `SOLIDCRAFT_STEP_CORPUS` (the tangency-labs/models files)
+/// Every solid of every STEP file in `MSTUDIO_STEP_CORPUS` (the tangency-labs/models files)
 /// read into schema 4: solids read and refused (by reason), faces, edges, time. Run with
 /// `--ignored --nocapture`.
 #[test]
-#[ignore = "needs SOLIDCRAFT_STEP_CORPUS"]
+#[ignore = "needs MSTUDIO_STEP_CORPUS"]
 fn corpus_solids_read_into_schema_4() {
-    let Ok(dir) = std::env::var("SOLIDCRAFT_STEP_CORPUS") else { return };
+    let Ok(dir) = std::env::var("MSTUDIO_STEP_CORPUS") else { return };
     let mut paths: Vec<_> = std::fs::read_dir(&dir).into_iter().flatten().flatten().map(|e| e.path()).collect();
     paths.sort();
     for path in paths.iter().filter(|p| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("step") || e.eq_ignore_ascii_case("stp"))) {

@@ -747,7 +747,7 @@ fn snapshot_runs_its_script_on_the_in_design() {
             assert_ne!(alone, on_base, "the script ran on the --in design");
             assert_ne!(base_only, on_base);
         }
-        Err(e @ mstudio_viewport_gpu::GpuError::NoAdapter(_)) if std::env::var_os("SOLIDCRAFT_REQUIRE_GPU").is_none() => {
+        Err(e @ mstudio_viewport_gpu::GpuError::NoAdapter(_)) if std::env::var_os("MSTUDIO_REQUIRE_GPU").is_none() => {
             eprintln!("pictures left out: {e}")
         }
         Err(e) => panic!("{e}"),
@@ -915,7 +915,7 @@ fn render_uses_typed_cpu_setups_from_scripts_and_saved_designs() {
                 .arg(&script)
                 .args(["--setup", "Portable setup", "--out"])
                 .arg(&image)
-                .env("SOLIDCRAFT_GPU", "must-not-be-read-for-cpu")
+                .env("MSTUDIO_GPU", "must-not-be-read-for-cpu")
                 .output()
                 .unwrap(),
         );
@@ -938,7 +938,7 @@ fn render_uses_typed_cpu_setups_from_scripts_and_saved_designs() {
                 .args(["--setup", "Portable setup", "--out"])
                 .arg(&overridden)
                 .args(["--width", "12", "--height", "8", "--exposure", "1.25", "--legacy-memory-admission"])
-                .env("SOLIDCRAFT_GPU", "must-not-be-read-for-cpu")
+                .env("MSTUDIO_GPU", "must-not-be-read-for-cpu")
                 .output()
                 .unwrap(),
         );
@@ -966,7 +966,7 @@ fn render_preserves_typed_raster_and_legacy_runtime_controls() {
             .arg(&script)
             .args(["--setup", "Portable setup", "--out"])
             .arg(&out)
-            .env("SOLIDCRAFT_GPU", "must-not-be-read-for-raster");
+            .env("MSTUDIO_GPU", "must-not-be-read-for-raster");
         if job.is_null() {
             command.arg("--transparent");
         }
@@ -1001,7 +1001,7 @@ fn typed_render_rejects_explicit_runtime_flags_before_gpu_or_option_file_reads()
             .arg(&out)
             .arg("--overwrite")
             .args(flags)
-            .env("SOLIDCRAFT_GPU", "must-not-be-read-for-conflicts")
+            .env("MSTUDIO_GPU", "must-not-be-read-for-conflicts")
             .output()
             .unwrap();
         assert_eq!(output.status.code(), Some(1));
@@ -1028,14 +1028,14 @@ fn typed_gpu_render_selects_its_host_without_a_progressive_runtime_flag() {
             .args(["--setup", "Portable setup", "--out"])
             .arg(&out)
             .arg("--legacy-memory-admission")
-            .env("SOLIDCRAFT_GPU", "not-a-gpu-policy");
+            .env("MSTUDIO_GPU", "not-a-gpu-policy");
         if job.is_null() {
             command.arg("--progressive");
         }
         let output = command.output().unwrap();
         assert_eq!(output.status.code(), Some(1));
         let error = String::from_utf8_lossy(&output.stderr);
-        assert!(error.contains("SOLIDCRAFT_GPU must be auto, hardware, software or cpu"), "{error}");
+        assert!(error.contains("MSTUDIO_GPU must be auto, hardware, software or cpu"), "{error}");
         assert!(!out.exists());
     }
 }
@@ -1058,7 +1058,7 @@ fn render_setup_overrides_obey_shared_validation_before_host_initialization() {
             .args(["--setup", "Portable setup", "--out"])
             .arg(&out)
             .args(flags)
-            .env("SOLIDCRAFT_GPU", "must-not-be-read-for-invalid-settings")
+            .env("MSTUDIO_GPU", "must-not-be-read-for-invalid-settings")
             .output()
             .unwrap();
         assert_eq!(output.status.code(), Some(1));

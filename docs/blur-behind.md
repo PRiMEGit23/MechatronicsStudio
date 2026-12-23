@@ -315,7 +315,7 @@ from the matching local crates.io index entry; dependency versions are unchanged
 The full vendored egui copy and its path patch were removed; the egui-wgpu patch
 and licences remain. PR6 additionally lists the already-locked winreg dependency
 for the desktop app; dependency versions are unchanged. No cargo execution was
-used. Set `SOLIDCRAFT_REQUIRE_GPU=1` to require an adapter
+used. Set `MSTUDIO_REQUIRE_GPU=1` to require an adapter
 (hardware or software); a missing adapter/device fails every blur fixture consumer.
 The explicit `cfg(test)` rendering fixture runs all positive compositor, cache,
 pixel and suspension assertions on CI software adapters independently of production
@@ -336,12 +336,12 @@ To export fixed-scene 8/18/40 and zero light/dark images, counters, and warmed
 UI/encode/GPU-completion benchmark samples:
 
 ```powershell
-$env:SOLIDCRAFT_REQUIRE_GPU = '1'
-$env:SOLIDCRAFT_BLUR_EVIDENCE = Join-Path $env:TEMP 'mstudio-9809-blur-review'
+$env:MSTUDIO_REQUIRE_GPU = '1'
+$env:MSTUDIO_BLUR_EVIDENCE = Join-Path $env:TEMP 'mstudio-9809-blur-review'
 cargo test --locked --profile ci -p solidcraft-ui-egui --lib blur_ -- --nocapture
 ```
 
-`SOLIDCRAFT_BLUR_GOLDENS` can name a separate reviewed PNG directory for decoded
+`MSTUDIO_BLUR_GOLDENS` can name a separate reviewed PNG directory for decoded
 RGBA equality. No expected pixels were invented or automatically blessed here.
 The fixed fixture tests both target encodings, exact tier pass counts per run, on/off pixel
 restoration, hostile sizes/radii, suspension/resource release, host-slot ordering,
@@ -499,7 +499,7 @@ cargo test --locked --profile ci -p solidcraft-ui-egui --test scenarios prefs_th
 
 The zero GPU fixture uses `FixturePolicy::Production`, a declared zero option and
 no harness radius override. It follows the same adapter-availability gate:
-`SOLIDCRAFT_REQUIRE_GPU=1` requires any adapter, including software, and a missing
+`MSTUDIO_REQUIRE_GPU=1` requires any adapter, including software, and a missing
 adapter/device fails. `blur_production_policy_rejects_software_adapter` separately
 checks production CPU fallback; positive shader tests select `FixturePolicy::Rendering`.
 The PR5 fixture policy and PR6 integration have been reconciled in source only.

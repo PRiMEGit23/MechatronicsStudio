@@ -46,6 +46,6 @@ solidcore-profile = ["solidcore", "mstudio-kernel-solidcore/solidcore-profile"]
 # (docs/kernel-support.md). Off by default; no build we ship, no release and no CI job turns it on.
 backend-occt = ["solidcore", "mstudio-kernel-solidcore/backend-occt"]
 # solidcore held as if it were another kernel, for measurement only (docs/design/kernel-layer.md
-# §12): with SOLIDCRAFT_KERNEL=loopback every solid body solidcore makes is held behind the
+# §12): with MSTUDIO_KERNEL=loopback every solid body solidcore makes is held behind the
 # held-body handle. Off by default; no build we ship turns it on.
 backend-loopback = ["solidcore", "mstudio-kernel-solidcore/backend-loopback"]

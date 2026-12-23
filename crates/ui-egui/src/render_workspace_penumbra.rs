@@ -9,11 +9,11 @@ fn opt_in(flag: &str) -> bool {
 }
 
 pub(super) fn enabled() -> bool {
-    opt_in("SOLIDCRAFT_EXPERIMENTAL_PENUMBRA")
+    opt_in("MSTUDIO_EXPERIMENTAL_PENUMBRA")
 }
 
 fn make_host() -> Result<mstudio_engine::render::job::ImageHost, String> {
-    let host = if opt_in("SOLIDCRAFT_EXPERIMENTAL_PENUMBRA_TILED_FINAL") {
+    let host = if opt_in("MSTUDIO_EXPERIMENTAL_PENUMBRA_TILED_FINAL") {
         mstudio_gpu::wavefront::tiled_final_host()
     } else {
         mstudio_gpu::wavefront::automatic_host()
@@ -38,7 +38,7 @@ fn request(app: &SolveApp, manual: bool) -> Result<Value, String> {
     // camera, lighting, bindings and job options. Other launches retain the
     // existing transient draft path rather than silently discarding edits.
     use mstudio_engine::doc::render_settings::RenderJob;
-    if std::env::var_os("SOLIDCRAFT_EXPERIMENTAL_PENUMBRA_SAVED_SHOT").as_deref() == Some(std::ffi::OsStr::new("1"))
+    if std::env::var_os("MSTUDIO_EXPERIMENTAL_PENUMBRA_SAVED_SHOT").as_deref() == Some(std::ffi::OsStr::new("1"))
         && !manual
         && !v.dirty
         && v.clean_persisted

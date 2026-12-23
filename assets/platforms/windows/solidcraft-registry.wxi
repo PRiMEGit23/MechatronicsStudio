@@ -42,5 +42,5 @@
   <RegistryValue Root="HKMU" Key="Software\Classes\Applications\mstudio.exe\SupportedTypes" Name=".3mf" Value="" Type="string" />
   <RegistryValue Root="HKMU" Key="Software\Classes\Applications\mstudio.exe\SupportedTypes" Name=".stl" Value="" Type="string" />
   <RegistryValue Root="HKMU" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\mstudio.exe" Value="[#SolidcraftExe]" Type="string" />
-  <RegistryValue Root="HKMU" Key="Software\SolidCraft" Name="InstallDir" Value="[INSTALLFOLDER]" Type="string" KeyPath="yes" />
+  <RegistryValue Root="HKMU" Key="Software\MechatronicsStudio" Name="InstallDir" Value="[INSTALLFOLDER]" Type="string" KeyPath="yes" />
 </Include>

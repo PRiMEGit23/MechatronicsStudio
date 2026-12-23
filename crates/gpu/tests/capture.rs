@@ -2,7 +2,7 @@
 //! silhouettes, the section and its cap, surface analysis) and that bad requests are errors.
 //! GPU output differs a little between drivers, so the checks count pixels of a kind rather than
 //! compare bytes. Skipped, with the reason printed, on a machine without a GPU adapter
-//! (`SOLIDCRAFT_REQUIRE_GPU=1` makes that a failure).
+//! (`MSTUDIO_REQUIRE_GPU=1` makes that a failure).
 // Test helpers outside #[test] functions print what they skip or measure; clippy.toml
 // `allow-print-in-tests` covers only #[test] functions and #[cfg(test)] code.
 #![allow(clippy::print_stderr)]
@@ -21,7 +21,7 @@ fn capturer() -> Option<&'static Capturer> {
             eprintln!("GPU: {} ({}x MSAA)", c.adapter_name(), c.samples());
             Some(c)
         }
-        Err(e @ GpuError::NoAdapter(_)) if std::env::var_os("SOLIDCRAFT_REQUIRE_GPU").is_none() => {
+        Err(e @ GpuError::NoAdapter(_)) if std::env::var_os("MSTUDIO_REQUIRE_GPU").is_none() => {
             eprintln!("skipping: {e}");
             None
         }
@@ -57,7 +57,7 @@ fn opengl_viewport_pipelines_render_a_model() {
     let adapter = match pollster::block_on(instance.request_adapter(&Default::default())) {
         Ok(adapter) => adapter,
         Err(e) => {
-            let required = std::env::var_os("SOLIDCRAFT_REQUIRE_GPU").is_some() && wgpu::Backends::from_env() == Some(wgpu::Backends::GL);
+            let required = std::env::var_os("MSTUDIO_REQUIRE_GPU").is_some() && wgpu::Backends::from_env() == Some(wgpu::Backends::GL);
             assert!(!required, "OpenGL is required here: {e}");
             eprintln!("skipping the OpenGL regression: {e}");
             return;
@@ -774,7 +774,7 @@ fn pictures_read_back_while_another_thread_uses_the_device() {
     use std::sync::atomic::{AtomicBool, Ordering};
     let policy = mstudio_gpu::env::policy().unwrap();
     let Some((adapter, _)) = mstudio_viewport_gpu::select::pick(policy) else {
-        assert!(std::env::var_os("SOLIDCRAFT_REQUIRE_GPU").is_none(), "no GPU adapter under the {} policy", policy.name());
+        assert!(std::env::var_os("MSTUDIO_REQUIRE_GPU").is_none(), "no GPU adapter under the {} policy", policy.name());
         eprintln!("skipping: no GPU adapter under the {} policy", policy.name());
         return;
     };

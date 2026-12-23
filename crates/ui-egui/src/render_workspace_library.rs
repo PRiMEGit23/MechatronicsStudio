@@ -2511,7 +2511,7 @@ mod studio_browser_tests {
         h.step(&json!({"click":{"handle":format!("render:library:{}", appearance_id(blue))}})).unwrap();
         assert_eq!(h.app.session.doc.appearances.bodies.get("Sample").unwrap().name, "ABS - Blue");
         assert_eq!(h.app.session.undo.len(), undo + 1);
-        if let Some(dir) = std::env::var_os("SOLIDCRAFT_LIBRARY_EVIDENCE") {
+        if let Some(dir) = std::env::var_os("MSTUDIO_LIBRARY_EVIDENCE") {
             std::fs::create_dir_all(&dir).unwrap();
             h.app.run("appearance.assign", json!({"bodies":["Sample"],"appearance":"Aluminum - Anodized Blue"})).unwrap();
             h.app.run("select.set", json!({"items":[mstudio_engine::Sel::Body {name:"Sample".into()}]})).unwrap();
@@ -2565,7 +2565,7 @@ mod studio_browser_tests {
                 )
                 .to_image();
                 card_image.save(std::path::Path::new(&dir).join(if dark { "card-dark.png" } else { "card-light.png" })).unwrap();
-                if let Some(reference) = std::env::var_os("SOLIDCRAFT_LIBRARY_REFERENCE") {
+                if let Some(reference) = std::env::var_os("MSTUDIO_LIBRARY_REFERENCE") {
                     let reference = image::open(reference).unwrap().to_rgba8();
                     let reference = image::imageops::crop_imm(&reference, 8, 487, 266, 356).to_image();
                     let mut pair = image::RgbaImage::new(reference.width() + card_image.width(), card_image.height().max(reference.height()));

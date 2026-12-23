@@ -1,11 +1,11 @@
 //! SolidCraft's control channel identity for the shared token files (`solidcraft_control::auth`):
-//! its name, data folder, `SOLIDCRAFT_` environment and default port (docs/control-protocol.md).
+//! its name, data folder, `MSTUDIO_` environment and default port (docs/control-protocol.md).
 
 use mstudio_control::auth::App;
 use std::path::PathBuf;
 
-/// SolidCraft's control channel: token files in `<data folder>/control` (`SOLIDCRAFT_CONTROL_DIR`
-/// replaces it), `SOLIDCRAFT_CONTROL_TOKEN`, and 27878 first when the launch names no port.
+/// SolidCraft's control channel: token files in `<data folder>/control` (`MSTUDIO_CONTROL_DIR`
+/// replaces it), `MSTUDIO_CONTROL_TOKEN`, and 27878 first when the launch names no port.
 pub const APP: App =
     App { name: "SolidCraft", data_dir: crate::recovery::data_dir, env: mstudio_geom::env::var_os, utc: crate::crash::utc, default_port: 27878 };
 

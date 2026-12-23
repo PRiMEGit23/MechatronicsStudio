@@ -1,4 +1,4 @@
-"""The client against a real headless SolidCraft (`SOLIDCRAFT_CLI`, or `mstudio-cli` on PATH)."""
+"""The client against a real headless SolidCraft (`MSTUDIO_CLI`, or `mstudio-cli` on PATH)."""
 
 from __future__ import annotations
 
@@ -74,7 +74,7 @@ def test_find_lists_ids_with_their_parameters():
 
 
 def test_the_daemon_keeps_one_design_across_scripts(tmp_path: Path):
-    env = {**os.environ, "SOLIDCRAFT_SESSION": str(tmp_path / "session.json"), "SOLIDCRAFT_REPORT": "1"}
+    env = {**os.environ, "MSTUDIO_SESSION": str(tmp_path / "session.json"), "MSTUDIO_REPORT": "1"}
     serve = subprocess.Popen([sys.executable, "-m", "solidcraft", "serve", "--allow-path", str(tmp_path)], env=env, cwd=tmp_path)
     try:
         for _ in range(200):

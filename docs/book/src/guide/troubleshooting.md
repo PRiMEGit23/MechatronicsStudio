@@ -19,8 +19,8 @@ the next normal start offers what it kept.
 - macOS: `open -a SolidCraft --args --safe-mode`
 - Linux: `solidcraft --safe-mode` (Flatpak: `flatpak run io.tangencylabs.solidcraft --safe-mode`)
 
-Setting `SOLIDCRAFT_SAFE_MODE=1` does the same. From 0.10.2, if two launches in a row stop
-before the window opens, the next one starts in safe mode by itself. `SOLIDCRAFT_RENDERER=cpu`
+Setting `MSTUDIO_SAFE_MODE=1` does the same. From 0.10.2, if two launches in a row stop
+before the window opens, the next one starts in safe mode by itself. `MSTUDIO_RENDERER=cpu`
 uses only the software renderer and keeps your settings.
 
 ## Safe graphics mode
@@ -45,14 +45,14 @@ SolidCraft now runs its window on its own window runner, which keeps pop-out win
 Safe graphics mode, and the software renderer it falls back to, use the earlier runner. If
 the window misbehaves in a way it didn't before (a key or text input that no longer works, a
 pop-out window, the title bar, the window's size or place), start SolidCraft with
-`SOLIDCRAFT_WINDOW_RUNNER=eframe` to run the earlier runner, and please report what you saw:
+`MSTUDIO_WINDOW_RUNNER=eframe` to run the earlier runner, and please report what you saw:
 
 ```sh
-SOLIDCRAFT_WINDOW_RUNNER=eframe solidcraft
+MSTUDIO_WINDOW_RUNNER=eframe solidcraft
 ```
 
 On Windows, run it once from PowerShell in a PowerShell of its own, so the setting doesn't stay for
-later launches: `powershell -NoProfile -Command '$env:SOLIDCRAFT_WINDOW_RUNNER="eframe"; & "C:\Program Files\SolidCraft\mstudio.exe"'`.
+later launches: `powershell -NoProfile -Command '$env:MSTUDIO_WINDOW_RUNNER="eframe"; & "C:\Program Files\SolidCraft\mstudio.exe"'`.
 
 ## "Using software rendering because the graphics driver failed a start-up test"
 
@@ -67,8 +67,8 @@ The result is kept (in `gpu-probe.json` beside your settings) until SolidCraft o
 driver is updated, or a launch fails, so later launches don't wait for the test. The test uses
 your chosen graphics API. It doesn't run when there is nothing to test or it can't test what the
 window gets: in safe mode, with the software renderer chosen, with OpenGL chosen on Linux, and
-when `WGPU_BACKEND` names the API (that API is used as it is). `SOLIDCRAFT_GPU_PROBE=off` skips
-it and `SOLIDCRAFT_GPU_PROBE=always` runs it every launch.
+when `WGPU_BACKEND` names the API (that API is used as it is). `MSTUDIO_GPU_PROBE=off` skips
+it and `MSTUDIO_GPU_PROBE=always` runs it every launch.
 
 ## A design won't open or hangs while opening
 
@@ -98,9 +98,9 @@ with a bug report.
 
 | System | Settings (`app.ron`, `graphics.json`) | Data (`recovery`, `crashes`, `control`, thumbnails) |
 |---|---|---|
-| Windows | `%APPDATA%\SolidCraft` | `%LOCALAPPDATA%\SolidCraft` |
-| macOS | `~/Library/Application Support/SolidCraft` | (the same folder) |
-| Linux | `~/.local/share/solidcraft` | (the same folder); thumbnails in `$XDG_CACHE_HOME/SolidCraft` or `/tmp/SolidCraft` |
+| Windows | `%APPDATA%\MechatronicsStudio` | `%LOCALAPPDATA%\MechatronicsStudio` |
+| macOS | `~/Library/Application Support/MechatronicsStudio` | (the same folder) |
+| Linux | `~/.local/share/mechatronics-studio` | (the same folder); thumbnails in `$XDG_CACHE_HOME/mechatronics-studio` or `/tmp/MechatronicsStudio` |
 | Linux (Flatpak) | `~/.var/app/io.tangencylabs.solidcraft/data/solidcraft` | (the same folder) |
 
 On Windows, paste `%APPDATA%` or `%LOCALAPPDATA%` into the Explorer address bar to open the
@@ -145,7 +145,7 @@ Things to try:
 Some graphics drivers hang on the shader SolidCraft uses to build bodies on the GPU, and the
 system then resets the GPU. SolidCraft already builds bodies on the CPU on the AMD FirePro
 D300/D500/D700 (Mac Pro 2013). On another GPU that does this, start SolidCraft with
-`SOLIDCRAFT_CPU_TESS=1` set to build bodies on the CPU, and open an issue with the GPU's name.
+`MSTUDIO_CPU_TESS=1` set to build bodies on the CPU, and open an issue with the GPU's name.
 
 ## The interface looks blurry on Linux with display scaling
 
@@ -160,11 +160,11 @@ XWayland UI can instead look ~2.5× oversized relative to the desktop (#10480).
 
 Run SolidCraft on native Wayland instead: Preferences › Graphics › **Window system** ›
 Wayland, which applies at the next start (Automatic already picks Wayland on niri and Hyprland).
-Versions without that setting (0.21.0 and earlier) take `SOLIDCRAFT_WAYLAND=1` in the
+Versions without that setting (0.21.0 and earlier) take `MSTUDIO_WAYLAND=1` in the
 environment:
 
 ```
-SOLIDCRAFT_WAYLAND=1 solidcraft
+MSTUDIO_WAYLAND=1 solidcraft
 ```
 
 On native Wayland, dropping files onto the window doesn't work; use File > Open or pass the file

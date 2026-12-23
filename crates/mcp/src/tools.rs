@@ -380,7 +380,7 @@ pub fn tool_definitions_with(opts: Options) -> Vec<Value> {
              the user. Call it with no arguments whenever an image, render, preview or screenshot of the part is wanted; it needs \
              no window. Headless: the whole model fitted to a 960 x 600 picture from the iso view, drawn on a GPU \
              with the viewport's pipelines (a software GPU driver where there is no GPU), or by the CPU rasterizer, without \
-             analysis colours, where no GPU driver can draw it or SOLIDCRAFT_GPU=cpu. \
+             analysis colours, where no GPU driver can draw it or MSTUDIO_GPU=cpu. \
              Connected to the app: a screenshot of the window (source \"window\", the default) or a render of the model \
              with the app's camera (source \"model\"). Both show an active section (inspect.section) with its cut face \
              capped. A model render's reply names what drew it in `renderer` (`gpu`, `gpu-software` or `cpu`, with a \

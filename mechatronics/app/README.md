@@ -148,4 +148,4 @@ python tests/ui_studio.py        # drives the studio window in headless Chrome t
 - Compliance standards are referenced, not certified. Bring-up steps are instructions; nothing is
   claimed as tested on hardware.
 - External engineering programs run in the agent's sidecar, because SolidCraft plugins are
-  sandboxed WebAssembly (see `docs/SOLIDCRAFT_INTEGRATION.md` for deeper-integration paths).
+  sandboxed WebAssembly (see `docs/MSTUDIO_INTEGRATION.md` for deeper-integration paths).

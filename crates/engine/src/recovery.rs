@@ -19,7 +19,7 @@ use mstudio_doc::{Document, drawing};
 use crate::forms_prototype::draft::{self, Draft};
 use crate::{EngineError, Result, Session};
 
-/// The recovery folder: `SOLIDCRAFT_RECOVERY_DIR`, else the platform's per-user data folder.
+/// The recovery folder: `MSTUDIO_RECOVERY_DIR`, else the platform's per-user data folder.
 /// Spelled with long names (`vfs::long_names`): an agent's commands reach it by this path, and
 /// short (8.3) names are refused there.
 pub fn default_dir() -> Option<PathBuf> {
@@ -51,9 +51,9 @@ pub fn default_dir() -> Option<PathBuf> {
 }
 
 /// SolidCraft's per-user data folder (the recovery folder's parent unless
-/// `SOLIDCRAFT_RECOVERY_DIR` moves that): `%LOCALAPPDATA%\SolidCraft`,
-/// `~/Library/Application Support/SolidCraft`, or `$XDG_DATA_HOME/solidcraft`
-/// (`~/.local/share/solidcraft`).
+/// `MSTUDIO_RECOVERY_DIR` moves that): `%LOCALAPPDATA%\MechatronicsStudio`,
+/// `~/Library/Application Support/MechatronicsStudio`, or `$XDG_DATA_HOME/mechatronics-studio`
+/// (`~/.local/share/mechatronics-studio`).
 pub fn data_dir() -> Option<PathBuf> {
     let env = |k: &str| std::env::var_os(k).filter(|d| !d.is_empty()).map(PathBuf::from);
     if cfg!(windows) {
@@ -66,8 +66,8 @@ pub fn data_dir() -> Option<PathBuf> {
 }
 
 /// SolidCraft's per-user cache folder, for files it can make again (Home's pictures, files sent to
-/// a slicer): `%LOCALAPPDATA%\SolidCraft`, `~/Library/Caches/SolidCraft`, or
-/// `$XDG_CACHE_HOME/solidcraft` (`~/.cache/solidcraft`). Unlike the system's temporary folder, it
+/// a slicer): `%LOCALAPPDATA%\MechatronicsStudio`, `~/Library/Caches/MechatronicsStudio`, or
+/// `$XDG_CACHE_HOME/mechatronics-studio` (`~/.cache/mechatronics-studio`). Unlike the system's temporary folder, it
 /// is still there after a restart.
 pub fn cache_dir() -> Option<PathBuf> {
     let env = |k: &str| std::env::var_os(k).filter(|d| !d.is_empty()).map(PathBuf::from);
@@ -83,7 +83,7 @@ pub fn cache_dir() -> Option<PathBuf> {
 /// The recovery folder under the per-user data `root`. Windows and macOS name the app's folder
 /// in title case, other systems in lower case.
 fn dir_under(root: &Path, title_case: bool) -> PathBuf {
-    root.join(if title_case { "SolidCraft" } else { "solidcraft" }).join("recovery")
+    root.join(if title_case { "MechatronicsStudio" } else { "mechatronics-studio" }).join("recovery")
 }
 
 /// What an entry's `<id>.json` holds.
@@ -158,7 +158,7 @@ fn lock_is_available(lock: File) -> bool {
 /// Whether `p` is an unheld SolidCraft-owned recovery lock file with no matching `.json` entry.
 ///
 /// Unrecognized `.lock` files (foreign names, unrecognized bytes, or symlinks) are left untouched
-/// so pointing `SOLIDCRAFT_RECOVERY_DIR` at a shared folder never deletes another tool's locks
+/// so pointing `MSTUDIO_RECOVERY_DIR` at a shared folder never deletes another tool's locks
 /// (#25571).
 fn is_stale_owned_lock(p: &Path) -> bool {
     if p.extension().and_then(|x| x.to_str()) != Some("lock") {
@@ -905,8 +905,8 @@ mod tests {
 
     #[test]
     fn recovery_dirs_are_named_per_platform() {
-        assert_eq!(super::dir_under(Path::new("/data"), false), Path::new("/data/solidcraft/recovery"));
-        assert_eq!(super::dir_under(Path::new("/data"), true), Path::new("/data/SolidCraft/recovery"));
+        assert_eq!(super::dir_under(Path::new("/data"), false), Path::new("/data/mechatronics-studio/recovery"));
+        assert_eq!(super::dir_under(Path::new("/data"), true), Path::new("/data/MechatronicsStudio/recovery"));
     }
 
     use super::*;
@@ -1640,14 +1640,14 @@ mod tests {
 
     /// Wall time of a recovery copy of a design holding a large import, alternated in one process:
     /// with the copy it replaces to copy the STEP from (this change), and without it (every copy
-    /// before). `SOLIDCRAFT_BENCH_STEP=<file.step> cargo test --profile profiling -p solidcraft-engine
+    /// before). `MSTUDIO_BENCH_STEP=<file.step> cargo test --profile profiling -p solidcraft-engine
     /// --lib recovery::tests::bench_recovery_copy_of_a_large_import -- --ignored --nocapture`
     #[test]
     #[ignore]
     fn bench_recovery_copy_of_a_large_import() {
         use sha2::{Digest, Sha256};
-        let Some(step) = std::env::var_os("SOLIDCRAFT_BENCH_STEP") else {
-            println!("RECOVERY_COPY skipped: SOLIDCRAFT_BENCH_STEP is not set");
+        let Some(step) = std::env::var_os("MSTUDIO_BENCH_STEP") else {
+            println!("RECOVERY_COPY skipped: MSTUDIO_BENCH_STEP is not set");
             return;
         };
         let step = fs::read_to_string(step).unwrap();

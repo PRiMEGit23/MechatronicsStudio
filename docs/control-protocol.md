@@ -461,7 +461,7 @@ evidence description, and clear the fixture before checking real capabilities.
 
 | Launch | What listens |
 |---|---|
-| `solidcraft --control PORT`, or `SOLIDCRAFT_CONTROL_PORT=PORT` | exactly `127.0.0.1:PORT` (the flag wins over the variable), whatever the setting |
+| `solidcraft --control PORT`, or `MSTUDIO_CONTROL_PORT=PORT` | exactly `127.0.0.1:PORT` (the flag wins over the variable), whatever the setting |
 | neither, and Preferences > Assistant > Agents through MCP > "Let AI agents connect" on (the default) | the setting's port: the default **27878**, or the next free one up to 27893 when it is taken (a second window, another program); any other port exactly, or nothing when it is taken (the panel says so) |
 | neither, and the setting off | nothing |
 
@@ -496,15 +496,15 @@ launch and writes it, as one line of hex, to a file only the user can read:
 
 | System | Token file |
 |---|---|
-| Linux | `$XDG_DATA_HOME/solidcraft/control/PORT.token` (`~/.local/share/solidcraft/control/PORT.token`) |
-| macOS | `~/Library/Application Support/SolidCraft/control/PORT.token` |
-| Windows | `%LOCALAPPDATA%\SolidCraft\control\PORT.token` |
+| Linux | `$XDG_DATA_HOME/mechatronics-studio/control/PORT.token` (`~/.local/share/mechatronics-studio/control/PORT.token`) |
+| macOS | `~/Library/Application Support/MechatronicsStudio/control/PORT.token` |
+| Windows | `%LOCALAPPDATA%\MechatronicsStudio\control\PORT.token` |
 
 On Unix the folder is `0700` and the file `0600`; on Windows the file's inherited permissions are
-replaced by a single entry for the user. `SOLIDCRAFT_CONTROL_DIR` moves the folder. If Windows
+replaced by a single entry for the user. `MSTUDIO_CONTROL_DIR` moves the folder. If Windows
 doesn't finish restricting the file within five seconds, the default folder (private to the user)
 keeps it, but a custom folder gets no token file, and clients then need
-`SOLIDCRAFT_CONTROL_TOKEN`. The file is
+`MSTUDIO_CONTROL_TOKEN`. The file is
 removed when the app exits, unless another launch has written its own token there since, and the
 next launch writes a new token. The token file's path is
 printed to stderr at start-up. Beside it, `<port>.pid` holds the app's process id (and, on Linux,
@@ -515,7 +515,7 @@ When the app refuses it, `solidcraft-cli mcp` names the token file it read and w
 written, and says the file is stale when the process in `<port>.pid` has exited. Delete the file
 or restart SolidCraft. On Windows, an app or client started from inside an MSIX-packaged app (and
 the tools it launches) has its AppData redirected: it writes and reads
-`%LOCALAPPDATA%\Packages\<package>\LocalCache\Local\SolidCraft\control\` before the folder above.
+`%LOCALAPPDATA%\Packages\<package>\LocalCache\Local\MechatronicsStudio\control\` before the folder above.
 
 The first request on a connection must carry the token as a top-level `"token"` member
 (`{"id": 1, "method": "ui.inspect", "params": {}, "token": "…"}`); later requests on the same
@@ -526,14 +526,14 @@ within five seconds is closed without a reply, and blank lines don't extend the 
 when you have something to send; once authenticated, a connection may stay idle.
 
 `solidcraft-cli mcp --connect 127.0.0.1:PORT` reads the token file for that port by itself
-(`--token T` or `SOLIDCRAFT_CONTROL_TOKEN` give one explicitly). For a test harness, or a
+(`--token T` or `MSTUDIO_CONTROL_TOKEN` give one explicitly). For a test harness, or a
 sandboxed package whose data folder the client can't see, start the app with
-`SOLIDCRAFT_CONTROL_TOKEN` set to at least 32 hex characters (for example
+`MSTUDIO_CONTROL_TOKEN` set to at least 32 hex characters (for example
 `openssl rand -hex 32`) and the app uses that token instead of making one; the file is still
 written. A one-line client in Python:
 
 ```python
-token = (Path.home() / ".local/share/solidcraft/control/7878.token").read_text().strip()
+token = (Path.home() / ".local/share/mechatronics-studio/control/7878.token").read_text().strip()
 sock.sendall((json.dumps({"id": 1, "method": "ui.inspect", "params": {}, "token": token}) + "\n").encode())
 ```
 
@@ -1502,7 +1502,7 @@ One setting per line, sorted by name. A change that adds a setting adds its own 
 - `remember_stand_up` (default true: reuse the stand-up or Leave it answer per SHA-256 of the original file bytes, at most 500 answers with oldest-first eviction; false restores asking on every open)
 - `remember_toolbar_tab` (default true: each design tab comes back on the toolbar tab it showed when it was left, with its contextual tab and the tab a sketch returns to, also when `keep_work_on_tab_switch` is off; a new design starts on MODEL, and a tab no longer shown falls back as usual; false: a switch shows MODEL unless `keep_work_on_tab_switch` keeps the tab, as before)
 - `render_legacy_memory_admission` (Graphics, default false): Use previous render memory checks. True skips native available-RAM/cgroup fit refusals for future CPU/GPU admissions; shared/host software limits, device limits, checked allocation and all held reservations remain enforced. It is a machine preference, not saved image quality. The CLI equivalent is `solidcraft-cli render --legacy-memory-admission`.
-- `reuse_imports` (default true: reopen unchanged STEP and IGES files using the local saved-model cache; false imports each time). `doc.open {reuse_import: false}` bypasses reading and writing this cache for one open; its reply includes `import_reused` and `content_sha256`. `file.import_cache_clear {}` removes cached imports and returns `{removed}`, keeping stand-up answers. `SOLIDCRAFT_IMPORT_CACHE_DIR` overrides the default `imports` folder under SolidCraft's per-user data folder; `SOLIDCRAFT_NO_MODEL_CACHE` also bypasses import reuse.
+- `reuse_imports` (default true: reopen unchanged STEP and IGES files using the local saved-model cache; false imports each time). `doc.open {reuse_import: false}` bypasses reading and writing this cache for one open; its reply includes `import_reused` and `content_sha256`. `file.import_cache_clear {}` removes cached imports and returns `{removed}`, keeping stand-up answers. `MSTUDIO_IMPORT_CACHE_DIR` overrides the default `imports` folder under SolidCraft's per-user data folder; `MSTUDIO_NO_MODEL_CACHE` also bypasses import reuse.
 - `ribbon_menus_follow_hover` (default false). Click a ribbon panel label to open its menu. Hover another panel label to switch, or move outside the ribbon and open menu to close it.
 - `ribbon_reveal` (default false: hovering a result in Search commands switches the ribbon to the command's tab and marks its button, or opens the panel drop-down that holds it on its row, handle `ribbon:reveal`; leaving the results goes back to the tab before; a command started from the search blinks there, and a running command from a drop-down marks its panel label, `ribbon:running_section:<TAB>:<SECTION>`, #7287)
 - `legacy_surface_toolbar` (Layout, default false): restore the Surface tab's Convert section with Thicken and Convert Mesh. Off puts Thicken in Create and mesh commands in Mesh.
@@ -1566,7 +1566,7 @@ One setting per line, sorted by name. A change that adds a setting adds its own 
 - `view_confirm_corner` (default false: while a dialog or a sketch is open, a check and a cross at the view's top right, handles `view:confirm:ok` and `view:confirm:cancel`, do what the dialog's OK and Cancel do, or Finish Sketch and Cancel Sketch; the axis view or cube moves down below them, #6709)
 - `viewport_theme` (`theme` (default: the theme's own), `light`, `dark`: the 3D view in the Light or Dark theme's colours whatever the window uses, #4146)
 - `wheel_zoom_speed` (0.25 to 4, default 1: how far each wheel step zooms; the 3D mouse keeps its own speed)
-- `window_system` (Linux: `auto` (default: XWayland whenever there is an X display, native Wayland on niri and Hyprland), `wayland`, `x11`; saved in `graphics.json`, applies at the next start; `SOLIDCRAFT_WAYLAND` overrides it)
+- `window_system` (Linux: `auto` (default: XWayland whenever there is an X display, native Wayland on niri and Hyprland), `wayland`, `x11`; saved in `graphics.json`, applies at the next start; `MSTUDIO_WAYLAND` overrides it)
 - `windows_smooth_window_drag` (Windows only, default false: true draws nothing while the window is dragged by its title bar, so the window follows the pointer smoothly; animations and progress pause and the picture catches up when the drag ends; false keeps drawing during the drag, every move step rendering a frame, as the window moved before; applies at once; on other systems it is not listed and setting it is an error)
 - `zoom_reverse`
 - `zoom_stop_at_model` (default false: the 3D mouse and navigation bridge stop zoom at the surface in the middle of the view; drag-zoom holds its press point; independent of `zoom_to_cursor`)

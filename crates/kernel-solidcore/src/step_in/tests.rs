@@ -7238,7 +7238,7 @@ fn hair_step_with_a_lifted_corner() -> Body {
 #[test]
 fn the_heal_of_an_imported_part_reuses_the_imports_check_of_it() {
     const TEST: &str = "step_in::tests::the_heal_of_an_imported_part_reuses_the_imports_check_of_it";
-    const CHILD: &str = "SOLIDCRAFT_KERNEL_HEAL_REUSE_CHILD";
+    const CHILD: &str = "MSTUDIO_KERNEL_HEAL_REUSE_CHILD";
     if std::env::var_os("NEXTEST_EXECUTION_MODE").is_none() && std::env::var_os(CHILD).is_none() {
         let output = std::process::Command::new(std::env::current_exe().unwrap())
             .args(["--exact", TEST, "--nocapture", "--test-threads=1"])

@@ -6423,14 +6423,14 @@ fn mixed_scene(o: &Options) -> (Vec<Prepared>, Vec<Placement>) {
 /// Timing (`cargo test --release -p solidcore --lib hlr_timing -- --ignored --nocapture`).
 /// Each scene is drawn on one thread, two workers and one worker per core, in a rotated order
 /// over three rounds; the first round's drawings must not depend on the thread count (compared
-/// outside the timed part). Scenes: 100 placements (`SOLIDCRAFT_BENCH_HLR=N` for N) of four
+/// outside the timed part). Scenes: 100 placements (`MSTUDIO_BENCH_HLR=N` for N) of four
 /// bodies each turned differently; the same grid at one turn sharing four definitions, against
 /// one definition prepared per placement; and sixteen thin bars seen from above, crossing 8x8.
 /// The first of the four phases is grouping, silhouette tracing, tracks and screen sampling.
 #[test]
 #[ignore = "a timing run, not a check"]
 fn hlr_timing() {
-    let n = std::env::var("SOLIDCRAFT_BENCH_HLR")
+    let n = std::env::var("MSTUDIO_BENCH_HLR")
         .ok()
         .and_then(|s| s.parse().ok())
         .unwrap_or(100);

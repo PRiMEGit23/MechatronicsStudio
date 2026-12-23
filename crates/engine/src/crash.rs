@@ -182,7 +182,7 @@ pub fn enabled() -> bool {
     STATE.get().is_some()
 }
 
-/// The crash folder, next to the recovery folder. `SOLIDCRAFT_CRASH_DIR` overrides it.
+/// The crash folder, next to the recovery folder. `MSTUDIO_CRASH_DIR` overrides it.
 pub fn default_dir() -> Option<PathBuf> {
     if let Some(s) = STATE.get() {
         return Some(s.dir.clone());

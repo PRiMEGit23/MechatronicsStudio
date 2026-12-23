@@ -14,8 +14,8 @@ This is one native, runnable block for five editable starter finishes. It applie
 
 ```sh
 python3 tools/penumbra/generate_finish_assets.py ./finish-assets --pitch-mm 0.20
-SOLIDCRAFT_GPU=hardware cargo run -p solidcraft-gpu --example penumbra_material_library -- demo ./finish-assets ./library-radeon all
-SOLIDCRAFT_GPU=software cargo run -p solidcraft-gpu --example penumbra_material_library -- demo ./finish-assets ./library-software quick
+MSTUDIO_GPU=hardware cargo run -p solidcraft-gpu --example penumbra_material_library -- demo ./finish-assets ./library-radeon all
+MSTUDIO_GPU=software cargo run -p solidcraft-gpu --example penumbra_material_library -- demo ./finish-assets ./library-software quick
 python3 tools/penumbra/checks/check_material_library.py ./library-radeon ./library-software
 ```
 

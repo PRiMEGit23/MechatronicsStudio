@@ -21,10 +21,10 @@ usage-stats = ["mstudio-ui-egui/usage-stats"]
 mas = ["mstudio-ui-egui/mas", "mstudio-bookmarks/mas"]
 bundled-render-library = ["mstudio-engine/bundled-render-library"]
 raytrace-cpu = ["mstudio-engine/raytrace-cpu"]
-# The probe kernel compiled in (SOLIDCRAFT_KERNEL=probe): for testing the kernel layer's seam only.
+# The probe kernel compiled in (MSTUDIO_KERNEL=probe): for testing the kernel layer's seam only.
 kernel-probe = ["mstudio-cli/kernel-probe"]
 # The profiler, compiled in so any build can say where its time goes (the Profile operations
-# preference, SOLIDCRAFT_PROFILE=1, diagnostics.profile); it records nothing until asked.
+# preference, MSTUDIO_PROFILE=1, diagnostics.profile); it records nothing until asked.
 profile = ["mstudio-engine/profile"]
 # Convert Mesh's Standard method and its Repair option, which still need solidcore (#25258's
 # mesh-fit port is not done); left out of the kernel stub build.

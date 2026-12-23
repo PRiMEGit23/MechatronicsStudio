@@ -527,7 +527,7 @@ fn the_store_build_refuses_workshop_plugin_installs() {
 }
 
 /// The question as it draws: what it shows, and pictures for review with
-/// `SOLIDCRAFT_WORKSHOP_EVIDENCE=<folder>`.
+/// `MSTUDIO_WORKSHOP_EVIDENCE=<folder>`.
 #[test]
 fn the_question_draws_its_rows_and_buttons() {
     let index = signed(&index_json(&test_key().0));
@@ -558,7 +558,7 @@ fn the_question_draws_its_rows_and_buttons() {
                     if name == "plugin" {
                         assert!(text.contains("commands:sketch") && text.contains("Install"), "{text}");
                     }
-                    if let Ok(directory) = std::env::var("SOLIDCRAFT_WORKSHOP_EVIDENCE") {
+                    if let Ok(directory) = std::env::var("MSTUDIO_WORKSHOP_EVIDENCE") {
                         let image = crate::ui_kit::test_raster(&ctx, output.shapes, output.pixels_per_point, bounds, &textures);
                         std::fs::create_dir_all(&directory).unwrap();
                         image.save(Path::new(&directory).join(std::format!("workshop-{name}-{}x{}.png", size.x, size.y))).unwrap();

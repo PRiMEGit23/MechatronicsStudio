@@ -125,7 +125,7 @@ def search(q: str = "", category: str = "", limit: int = 200) -> list[dict]:
 
 # ------------------------------------------------------------------------------------- building
 def mstudio_cli() -> str | None:
-    cands = [os.environ.get("SOLIDCRAFT_CLI")]
+    cands = [os.environ.get("MSTUDIO_CLI")]
     here = Path(__file__).resolve()
     for up in list(here.parents)[:6]:                     # Mechatronics Studio: <install>/mechatronics/app/workbench/parts
         for n in ("mstudio-cli-full.exe", "mstudio-cli.exe", "mstudio-cli"):

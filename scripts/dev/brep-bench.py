@@ -14,7 +14,7 @@ solid as STEP with solidcore's writer; the bench measures the file against its c
 answers. The runner pins a SolidCraft release; this script copies the bench to
 target/brep-bench/KERNEL/, points the runner's SolidCraft dependencies at this checkout (with
 `backend-loopback` on for the loopback), builds it without LTO, and runs the bench's harness on
-it with SOLIDCRAFT_KERNEL=KERNEL, so every case built through the kernel crate goes through the
+it with MSTUDIO_KERNEL=KERNEL, so every case built through the kernel crate goes through the
 router and the kernel it asks first, conversions included. Results:
 target/brep-bench/KERNEL/results/solidcraft.json, as the bench writes them.
 
@@ -23,7 +23,7 @@ KERNEL is. Compare two runs case by case (`--compare A.json B.json`) to see what
 changed.
 
 --loopback-operations (loopback only) also registers the loopback's operations as the kernel the
-router asks first (SOLIDCRAFT_LOOPBACK_OPERATIONS=1), so the cases take a registered kernel's
+router asks first (MSTUDIO_LOOPBACK_OPERATIONS=1), so the cases take a registered kernel's
 whole path, as the naming corpus's `cargo xtask naming-corpus --loopback-operations` does.
 
 --check only checks that the runner builds against this checkout.
@@ -136,13 +136,13 @@ def build(runner, out):
 
 
 def run(out, kernel, case, timeout, operations):
-    env = dict(os.environ, SOLIDCRAFT_KERNEL=kernel)
+    env = dict(os.environ, MSTUDIO_KERNEL=kernel)
     if operations:
-        env["SOLIDCRAFT_LOOPBACK_OPERATIONS"] = "1"
+        env["MSTUDIO_LOOPBACK_OPERATIONS"] = "1"
     cmd = [sys.executable, "-I", os.path.join("harness", "run.py"), "--kernel", "solidcraft", "--timeout", str(timeout)]
     if case:
         cmd += ["--case", case]
-    print(f"brep-bench: SOLIDCRAFT_KERNEL={kernel}", " ".join(cmd), flush=True)
+    print(f"brep-bench: MSTUDIO_KERNEL={kernel}", " ".join(cmd), flush=True)
     return subprocess.run(cmd, cwd=out, env=env).returncode
 
 

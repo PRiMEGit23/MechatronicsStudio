@@ -758,14 +758,14 @@ mod tests {
     }
 
     /// The child half: install crash reporting and the handler, then crash the way
-    /// `SOLIDCRAFT_NATIVE_CRASH_FAULT` says.
+    /// `MSTUDIO_NATIVE_CRASH_FAULT` says.
     #[test]
     fn child() {
-        let Some(dir) = std::env::var_os("SOLIDCRAFT_NATIVE_CRASH_CHILD") else { return };
+        let Some(dir) = std::env::var_os("MSTUDIO_NATIVE_CRASH_CHILD") else { return };
         let build = mstudio_engine::crash::Build { version: "9.9.9", commit: "abc1234", built: "2026-10-25" };
         let fresh = mstudio_engine::crash::install(PathBuf::from(dir), build);
         println!("FRESH {}", serde_json::to_string(&fresh).unwrap_or_default());
-        let Some(fault) = std::env::var_os("SOLIDCRAFT_NATIVE_CRASH_FAULT") else {
+        let Some(fault) = std::env::var_os("MSTUDIO_NATIVE_CRASH_FAULT") else {
             mstudio_engine::crash::end_session();
             return;
         };
@@ -800,9 +800,9 @@ mod tests {
 
     fn run(dir: &Path, fault: Option<&str>) -> std::process::Output {
         let mut c = std::process::Command::new(std::env::current_exe().unwrap());
-        c.args(["--exact", "native_crash_macos::tests::child", "--test-threads=1", "--nocapture"]).env("SOLIDCRAFT_NATIVE_CRASH_CHILD", dir);
+        c.args(["--exact", "native_crash_macos::tests::child", "--test-threads=1", "--nocapture"]).env("MSTUDIO_NATIVE_CRASH_CHILD", dir);
         if let Some(f) = fault {
-            c.env("SOLIDCRAFT_NATIVE_CRASH_FAULT", f);
+            c.env("MSTUDIO_NATIVE_CRASH_FAULT", f);
         }
         c.output().unwrap()
     }
