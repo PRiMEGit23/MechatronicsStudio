@@ -3,7 +3,7 @@
 # D3D12 alone on Windows (no Vulkan or OpenGL driver is loaded), so the default cases run on WARP
 # like the D3D12 ones. The cases run on our own window runner (the default) unless they name eframe's.
 #
-# Usage: tools/windows-startup-smoke.ps1 -Exe target\ci\solidcraft.exe
+# Usage: tools/windows-startup-smoke.ps1 -Exe target\ci\mstudio.exe
 param([Parameter(Mandatory = $true)][string]$Exe)
 $ErrorActionPreference = 'Stop'
 
@@ -123,7 +123,7 @@ foreach ($case in $cases) {
         # The whole tree: an app that started a successor (a restart after a lost device) leaves it
         # holding the output pipes, which would keep the reads below waiting for ever.
         if (-not $p.HasExited) { $p.Kill($true); $p.WaitForExit() }
-        foreach ($left in @(Get-CimInstance Win32_Process -Filter "Name = 'solidcraft.exe'" -ErrorAction SilentlyContinue)) {
+        foreach ($left in @(Get-CimInstance Win32_Process -Filter "Name = 'mstudio.exe'" -ErrorAction SilentlyContinue)) {
             Stop-Process -Id $left.ProcessId -Force -ErrorAction SilentlyContinue
             if ($ok) { $ok = $false; $why = 'a second app process was still running' }
         }

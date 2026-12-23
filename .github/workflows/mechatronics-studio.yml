@@ -42,7 +42,7 @@ jobs:
           $bin = "target/$env:TARGET/release"
           $stage = "target/mechatronics-stage"
           New-Item -ItemType Directory -Force $stage | Out-Null
-          Copy-Item "$bin/solidcraft.exe" $stage
+          Copy-Item "$bin/mstudio.exe" $stage
           Copy-Item "$bin/mstudio-cli-bundle.exe" "$stage/mstudio-cli.exe"
           Copy-Item "$bin/mstudio-cli.exe" "$stage/mstudio-cli-full.exe"
           foreach ($f in 'LICENSE-MIT','LICENSE-APACHE','NOTICE','THIRD-PARTY-LICENSES.txt') { Copy-Item $f $stage }

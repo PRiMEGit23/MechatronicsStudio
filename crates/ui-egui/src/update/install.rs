@@ -13,10 +13,10 @@
 //! - Windows installer: the `.msi` uses `msiexec /i … /passive REBOOT=ReallySuppress`
 //!   as SolidCraft exits, preventing an unattended system restart (#18774). A "just for me"
 //!   install adds `ALLUSERS=2 MSIINSTALLPERUSER=1`, so the update stays in the user's own context.
-//! - Windows portable `.zip` / standalone `.exe`: the running `solidcraft.exe` is renamed to
-//!   `solidcraft.exe.old` (Windows allows renaming a running executable), the new one takes its
+//! - Windows portable `.zip` / standalone `.exe`: the running `mstudio.exe` is renamed to
+//!   `mstudio.exe.old` (Windows allows renaming a running executable), the new one takes its
 //!   name, and SolidCraft offers a restart; the `.old` file is deleted at the next start. A
-//!   standalone `.exe` takes the new `solidcraft.exe` out of the portable zip (a smaller
+//!   standalone `.exe` takes the new `mstudio.exe` out of the portable zip (a smaller
 //!   download), or the release's raw `.exe` when it has no zip; its CLI is not added beside it.
 //! - macOS: the `.dmg` is verified and held until the user chooses Quit and update. The
 //!   disk image opens after SolidCraft exits, then the user drags the app to Applications.
@@ -59,7 +59,7 @@ pub enum Method {
     /// Swap the running executable (at this path) for the portable zip's one.
     PortableZip(PathBuf),
     /// Swap the running executable (at this path) for the downloaded `.exe`, or for the
-    /// `solidcraft.exe` in the downloaded portable zip.
+    /// `mstudio.exe` in the downloaded portable zip.
     Exe(PathBuf),
     /// Open the downloaded disk image.
     Dmg,
@@ -142,7 +142,7 @@ pub fn open_dmg_after_exit(dmg: &Path, parent_pid: u32) -> (PathBuf, Vec<String>
         vec![
             "-c".into(),
             "while kill -0 \"$1\" 2>/dev/null; do sleep 0.2; done; exec /usr/bin/open \"$2\"".into(),
-            "solidcraft-dmg-update".into(),
+            "mstudio-dmg-update".into(),
             parent_pid.to_string(),
             dmg.to_string_lossy().to_string(),
         ],
@@ -315,13 +315,13 @@ pub fn run(
 }
 
 /// Where an AppImage called `path` goes once it holds `version`: if its name is a release name
-/// (`solidcraft-<version>-linux-<arch>.AppImage`), the new release's name
+/// (`mstudio-<version>-linux-<arch>.AppImage`), the new release's name
 /// in the same folder; any other name (renamed by the user, or without a version) is kept.
 pub fn release_named(path: &Path, version: &str, arch: &str) -> PathBuf {
     let name = path.file_name().map(|n| n.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
-    let rest = name.strip_prefix("solidcraft-");
+    let rest = name.strip_prefix("mstudio-");
     if rest.is_some_and(|r| r.starts_with(|c: char| c.is_ascii_digit()) && r.contains("-linux-") && r.ends_with(".appimage")) {
-        path.with_file_name(format!("solidcraft-{}-linux-{arch}.AppImage", version.trim_start_matches('v')))
+        path.with_file_name(format!("mstudio-{}-linux-{arch}.AppImage", version.trim_start_matches('v')))
     } else {
         path.to_path_buf()
     }
@@ -337,8 +337,8 @@ pub fn apply(method: &Method, package: &Path) -> Result<Outcome, String> {
         }
         Method::Exe(exe) if is_zip(package) => {
             let new = sibling(exe, ".new")?;
-            if !unzip_one(package, "solidcraft.exe", &new)? {
-                return Err("the portable zip has no solidcraft.exe".into());
+            if !unzip_one(package, "mstudio.exe", &new)? {
+                return Err("the portable zip has no mstudio.exe".into());
             }
             let _ = std::fs::remove_file(package);
             swap(exe, &new).inspect_err(|_| {
@@ -352,7 +352,7 @@ pub fn apply(method: &Method, package: &Path) -> Result<Outcome, String> {
         }
         Method::PortableZip(exe) => {
             let dir = exe.parent().ok_or_else(|| format!("{} has no folder", exe.display()))?;
-            let name = exe.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| "solidcraft.exe".into());
+            let name = exe.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| "mstudio.exe".into());
             let files = [name.as_str(), "mstudio-cli.exe"];
             let mut extracted = Vec::new();
             for file in files {
@@ -376,7 +376,7 @@ pub fn apply(method: &Method, package: &Path) -> Result<Outcome, String> {
             Ok(Outcome::Restart(exe.clone()))
         }
         // /passive is non-interactive. Without REBOOT=ReallySuppress, Windows Installer may
-        // restart the user's computer to replace a still-running solidcraft-cli.exe (#18774).
+        // restart the user's computer to replace a still-running mstudio-cli.exe (#18774).
         // Windows Installer finds the installed version only in its own context, so a per-user
         // install is updated per-user; without the two properties the MSI defaults to all users.
         Method::Msi { per_user } => {
@@ -462,7 +462,7 @@ fn make_executable(_: &Path) -> Result<(), String> {
     Ok(())
 }
 
-/// At start: delete the executable a previous update moved aside (`solidcraft.exe.old`).
+/// At start: delete the executable a previous update moved aside (`mstudio.exe.old`).
 pub fn clean_up_after_update(exe: Option<&Path>) {
     for file in [exe.map(Path::to_path_buf), exe.and_then(|e| e.parent()).map(|d| d.join("mstudio-cli.exe"))].into_iter().flatten() {
         if let Ok(old) = sibling(&file, ".old")

@@ -3956,7 +3956,7 @@ fn extrude_a_body_face() {
 /// solid features.
 #[test]
 fn threemf_export_open_insert() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-3mf-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-3mf-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let mut s = Session::default();
     run(&mut s, "solid.box", json!({"length": 40, "width": 30, "height": 20}));
@@ -4850,7 +4850,7 @@ fn bent_strip_with_micrometre_cuts_passes_the_check_after_a_step_round_trip() {
     assert_eq!(st.bodies.len(), 1);
     let source = &st.bodies[0].body;
     assert_eq!(mstudio_kernel::failing_check(source).unwrap(), None, "the body as built");
-    let p = std::env::temp_dir().join(format!("solidcraft-22579-{}.step", std::process::id()));
+    let p = std::env::temp_dir().join(format!("mstudio-22579-{}.step", std::process::id()));
     run(&mut s, "file.export", json!({"path": p.to_string_lossy()}));
     let text = std::fs::read_to_string(&p).unwrap();
     let _ = std::fs::remove_file(&p);
@@ -7330,7 +7330,7 @@ fn extrude_from_a_slanted_face_starts_on_the_face() {
     let names =
         legacy["features"].as_array_mut().and_then(|f| f.last_mut()).and_then(Value::as_object_mut).and_then(|post| post.remove("face_names"));
     assert!(names.is_some(), "the post had stored face names");
-    let dir = std::env::temp_dir().join(format!("solidcraft-17639-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-17639-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let design = dir.join("post.solidcraft");
     std::fs::write(&design, legacy.to_string()).unwrap();
@@ -10247,7 +10247,7 @@ fn a_design_saved_before_format_14_with_fewer_body_names_opens_and_names_every_b
     legacy["format"] = json!("solidcraft/13");
     let extrude = legacy["features"].as_array_mut().unwrap().iter_mut().find(|f| f["type"] == "extrude").unwrap();
     extrude["body_names"] = json!(["Ribs"]);
-    let dir = std::env::temp_dir().join(format!("solidcraft-373-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-373-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let design = dir.join("ribs.solidcraft");
     std::fs::write(&design, legacy.to_string()).unwrap();

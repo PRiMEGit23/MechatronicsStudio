@@ -44,7 +44,7 @@
     <SummaryInformation Description="SolidCraft parametric 3D CAD" Manufacturer="SolidCraft contributors" />
     <!-- Same-version upgrades let successive pre-releases of one X.Y.Z replace each other.
          The new version is installed first and the old one removed afterwards
-         (afterInstallExecute), so solidcraft.exe and the Start menu shortcut stay at their path
+         (afterInstallExecute), so mstudio.exe and the Start menu shortcut stay at their path
          through an update: removing them first made Windows drop a Start menu or taskbar pin on
          every update (#9366). This relies on the component rules: a component keeps its GUID and
          its files keep their names and folder; a file that moves or is renamed gets a new
@@ -54,7 +54,7 @@
     <MajorUpgrade AllowSameVersionUpgrades="yes" Schedule="afterInstallExecute"
         DowngradeErrorMessage="A newer version of SolidCraft is already installed." />
     <!-- With the old files still in place during the install, the default rules ("o": replace
-         only an older file version) would keep the old solidcraft.exe of a pre-release or nightly
+         only an older file version) would keep the old mstudio.exe of a pre-release or nightly
          of the same X.Y.Z, whose file version is the same. "a" replaces every file; all of them
          are SolidCraft's own. -->
     <Property Id="REINSTALLMODE" Value="amus" />
@@ -99,7 +99,7 @@
     <!-- The program itself in that folder: a record alone (a folder deleted by hand) is no install. -->
     <Property Id="SOLIDCRAFTUSEREXE">
       <RegistrySearch Id="PreviousUserInstallExe" Root="HKCU" Key="Software\SolidCraft" Name="InstallDir" Type="directory">
-        <FileSearch Id="PreviousUserInstallExeFile" Name="solidcraft.exe" />
+        <FileSearch Id="PreviousUserInstallExeFile" Name="mstudio.exe" />
       </RegistrySearch>
     </Property>
     <!-- After the wizard's own scope actions below (InstallUISequence), before costing. -->
@@ -208,7 +208,7 @@
       <!-- A new GUID with the rename: the key file changed name. The UpgradeCode above is
            unchanged, so this MSI major-upgrades a pre-rename install. -->
       <Component Id="SolidcraftApp" Guid="A379D509-D776-4B34-A3A4-71FBF5724971">
-        <File Id="SolidcraftExe" Source="$(var.BinDir)\solidcraft.exe" KeyPath="yes">
+        <File Id="SolidcraftExe" Source="$(var.BinDir)\mstudio.exe" KeyPath="yes">
           <!-- The shortcut is "SolidCraft.lnk" again. Releases 0.30.1 and earlier advertised their
                shortcut, and an advertised shortcut is removed with its feature, by file name: when
                the old product is removed after this one is installed (afterInstallExecute), its
@@ -283,7 +283,7 @@
       </Component>
 
       <Component Id="SolidcraftCli">
-        <File Id="SolidcraftCliExe" Source="$(var.BinDir)\solidcraft-cli.exe" KeyPath="yes" />
+        <File Id="SolidcraftCliExe" Source="$(var.BinDir)\mstudio-cli.exe" KeyPath="yes" />
       </Component>
       <!-- The install folder on the PATH, so MCP clients and shells find `solidcraft-cli` by name;
            removed again on uninstall. The system PATH for all users, the user's own PATH just for

@@ -967,7 +967,7 @@ fn base_tree(perf_base: &Path, rev: &str) -> Result<PathBuf, String> {
 
 /// The CLI a build just made in `release` (a `target/profiling` folder). Cargo links the binary it
 /// built in `deps/` to `solidcraft-cli` beside it, and on Windows that link fails without an error
-/// while a process runs the old one (an MCP server, an app): `solidcraft-cli.exe` is then the old
+/// while a process runs the old one (an MCP server, an app): `mstudio-cli.exe` is then the old
 /// build. The newer of the two is the one just built, so the gate never compares a stale CLI.
 fn fresh_exe(release: &Path) -> String {
     let suffix = std::env::consts::EXE_SUFFIX;

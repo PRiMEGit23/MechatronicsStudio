@@ -308,14 +308,14 @@ mod tests {
     #[test]
     fn a_restart_from_an_appimage_starts_the_appimage() {
         use std::path::{Path, PathBuf};
-        let mounted = PathBuf::from("/tmp/.mount_SolidCxyz/usr/bin/solidcraft");
-        let image = Path::new("/home/u/SolidCraft.AppImage");
+        let mounted = PathBuf::from("/tmp/.mount_SolidCxyz/usr/bin/mstudio");
+        let image = Path::new("/home/u/MStudio.AppImage");
         let pick = |exe: &PathBuf, appimage, appdir| super::executable(exe.clone(), appimage, appdir, |p: &Path| p == image);
-        assert_eq!(pick(&mounted, Some("/home/u/SolidCraft.AppImage"), Some("/tmp/.mount_SolidCxyz")), image);
+        assert_eq!(pick(&mounted, Some("/home/u/MStudio.AppImage"), Some("/tmp/.mount_SolidCxyz")), image);
         assert_eq!(pick(&mounted, Some("/home/u/Gone.AppImage"), Some("/tmp/.mount_SolidCxyz")), mounted, "no such file");
         assert_eq!(pick(&mounted, None, Some("/tmp/.mount_SolidCxyz")), mounted);
-        let installed = PathBuf::from("/usr/bin/solidcraft");
-        assert_eq!(pick(&installed, Some("/home/u/SolidCraft.AppImage"), Some("/tmp/.mount_Other")), installed, "not inside that AppImage");
-        assert_eq!(pick(&installed, Some("/home/u/SolidCraft.AppImage"), None), installed);
+        let installed = PathBuf::from("/usr/bin/mstudio");
+        assert_eq!(pick(&installed, Some("/home/u/MStudio.AppImage"), Some("/tmp/.mount_Other")), installed, "not inside that AppImage");
+        assert_eq!(pick(&installed, Some("/home/u/MStudio.AppImage"), None), installed);
     }
 }

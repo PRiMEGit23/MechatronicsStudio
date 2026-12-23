@@ -346,7 +346,7 @@ fn quoted_path(text: &str) -> Option<(&str, &str)> {
     None
 }
 
-/// The next word still belongs to the path (`Files\SolidCraft\solidcraft.exe+0x10`).
+/// The next word still belongs to the path (`Files\SolidCraft\mstudio.exe+0x10`).
 fn extend_path<'a>(token: &str, after: &'a str) -> Option<(String, &'a str)> {
     if path_finished(token) {
         return None;
@@ -528,7 +528,7 @@ mod tests {
             "backtrace": [
                 "at C:\\Windows\\System32\\ntdll.dll+0x1234",
                 "at C:\\Users\\ada\\AppData\\Local\\solidcraft\\driver.dll+0x20",
-                "at C:\\Program Files\\SolidCraft\\solidcraft.exe+0x10",
+                "at C:\\Program Files\\SolidCraft\\mstudio.exe+0x10",
                 "driver.dll+0x1234",
                 "at C:\\Users\\ada\\Private Alpha Beta Gamma Delta Epsilon Zeta Eta\\driver.dll+0x20 (address 0x120)"
             ]
@@ -536,7 +536,7 @@ mod tests {
         let shared = for_draft(&report);
         assert_eq!(shared.backtrace[0], "at ntdll.dll (system)+0x1234");
         assert_eq!(shared.backtrace[1], "at driver.dll (user folder)+0x20");
-        assert_eq!(shared.backtrace[2], "at solidcraft.exe (app folder)+0x10");
+        assert_eq!(shared.backtrace[2], "at mstudio.exe (app folder)+0x10");
         assert_eq!(shared.backtrace[3], "driver.dll+0x1234");
         assert_eq!(shared.backtrace[4], "at driver.dll (user folder)+0x20 (address 0x120)");
         assert!(!shared.backtrace.join(" ").contains("ada"));

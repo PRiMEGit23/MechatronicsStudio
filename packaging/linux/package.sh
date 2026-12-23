@@ -68,16 +68,16 @@ rm -rf "$WORK"
 
 # The crash symbol index: the app ships stripped, so its frame names live here
 # (docs/crash-reports.md). Written from the unstripped binary; strip does not move addresses.
-(cd "$ROOT" && cargo xtask symbols "$BIN/solidcraft" --out "$WORK/index/SolidCraft.sym.gz")
+(cd "$ROOT" && cargo xtask symbols "$BIN/solidcraft" --out "$WORK/index/MStudio.sym.gz")
 
 # ---- stage an FHS tree (shared by every format) -------------------------------------------------
 # One engine binary per package: mstudio-cli is the launcher that starts solidcraft as the CLI
 # (apps/mstudio-cli/src/bundle_stub.rs). The real CLI ships on its own for headless use, in
 # mstudio-cli-<version>-linux-<arch>.tar.gz below.
-install -Dm755 "$BIN/solidcraft" "$STAGE/usr/bin/solidcraft"
+install -Dm755 "$BIN/solidcraft" "$STAGE/usr/bin/mstudio"
 install -Dm755 "$BIN/mstudio-cli-bundle" "$STAGE/usr/bin/mstudio-cli"
-strip "$STAGE/usr/bin/solidcraft" "$STAGE/usr/bin/mstudio-cli" 2>/dev/null || true
-install -Dm644 "$WORK/index/SolidCraft.sym.gz" "$STAGE/usr/lib/solidcraft/SolidCraft.sym.gz"
+strip "$STAGE/usr/bin/mstudio" "$STAGE/usr/bin/mstudio-cli" 2>/dev/null || true
+install -Dm644 "$WORK/index/MStudio.sym.gz" "$STAGE/usr/lib/solidcraft/MStudio.sym.gz"
 install -Dm644 "$ROOT/assets/platforms/linux/$APP_ID.desktop" "$STAGE/usr/share/applications/$APP_ID.desktop"
 # solidcraft:// links: a hidden entry of their own, so the visible one opens files as it always has.
 install -Dm644 "$ROOT/assets/platforms/linux/$APP_ID.workshop-links.desktop" "$STAGE/usr/share/applications/$APP_ID.workshop-links.desktop"

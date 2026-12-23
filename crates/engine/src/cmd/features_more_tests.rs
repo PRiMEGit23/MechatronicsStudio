@@ -5086,7 +5086,7 @@ fn placements_moved_alone_refuse_carry() {
 /// imported component: the move goes to the placement of the whole import, once.
 #[test]
 fn an_imported_assembly_with_a_repeated_part_moves_as_one() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-4768-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-4768-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("rep.step").to_string_lossy().to_string();
     let mut src = Session::default();
@@ -5115,7 +5115,7 @@ fn an_imported_assembly_with_a_repeated_part_moves_as_one() {
 fn an_import_saved_by_an_older_step_reader_opens_with_its_bodies_in_place() {
     use mstudio_doc::FeatureKind;
     use mstudio_doc::kernel::StepNode;
-    let dir = std::env::temp_dir().join(format!("solidcraft-13382-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-13382-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("parts.step").to_string_lossy().to_string();
     let mut src = Session::default();
@@ -5177,7 +5177,7 @@ fn an_import_saved_by_an_older_step_reader_opens_with_its_bodies_in_place() {
 fn a_solid_left_out_on_opening_keeps_its_name_and_gives_it_to_no_other_body() {
     use mstudio_doc::FeatureKind;
     use mstudio_doc::kernel::StepNode;
-    let dir = std::env::temp_dir().join(format!("solidcraft-16857-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-16857-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("abc.step").to_string_lossy().to_string();
     let mut src = Session::default();
@@ -5481,7 +5481,7 @@ fn a_surface_thickened_past_its_bends_radius_is_refused_naming_the_radius() {
 /// radius 3, through STL and Convert Mesh, joined 5 up from its top face.
 #[test]
 fn a_converted_meshs_face_extrudes_on_a_fixed_plane_when_asked() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-6612-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-6612-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let stl = dir.join("Block.stl");
@@ -5518,7 +5518,7 @@ fn a_converted_meshs_face_extrudes_on_a_fixed_plane_when_asked() {
 /// does, and stores it as the target.
 #[test]
 fn a_converted_meshs_face_revolved_on_a_fixed_plane_joins_that_body() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-6612-revolve-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-6612-revolve-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let stl = dir.join("Block.stl");

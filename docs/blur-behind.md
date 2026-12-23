@@ -337,7 +337,7 @@ UI/encode/GPU-completion benchmark samples:
 
 ```powershell
 $env:SOLIDCRAFT_REQUIRE_GPU = '1'
-$env:SOLIDCRAFT_BLUR_EVIDENCE = Join-Path $env:TEMP 'solidcraft-9809-blur-review'
+$env:SOLIDCRAFT_BLUR_EVIDENCE = Join-Path $env:TEMP 'mstudio-9809-blur-review'
 cargo test --locked --profile ci -p solidcraft-ui-egui --lib blur_ -- --nocapture
 ```
 
@@ -355,9 +355,9 @@ written token file (`$blurTokenPath` below). Port 38876 is the user review app a
 must not be contacted or relaunched; blur validation uses explicit port 38877:
 
 ```powershell
-.\target\ci\solidcraft.exe --sample --control 38877
+.\target\ci\mstudio.exe --sample --control 38877
 # In a second shell; always choose a NEW output directory:
-.\scripts\blur-evidence.ps1 -Port 38877 -TokenPath $blurTokenPath -OutputDirectory "$env:TEMP\solidcraft-9809-window-review"
+.\scripts\blur-evidence.ps1 -Port 38877 -TokenPath $blurTokenPath -OutputDirectory "$env:TEMP\mstudio-9809-window-review"
 ```
 
 The collector saves ordinary zero UI/model captures before applying a tint,
@@ -368,13 +368,13 @@ waits for GPU completion, only in test code. For before/after zero CPU timing,
 connect the collector to the manager's separately running main baseline with
 `-Baseline -Port <baseline-port> -OutputDirectory <another-new-directory>`.
 It never launches/builds the baseline or overwrites existing evidence. Baseline
-artifacts under TEMP/solidcraft-8876-evidence and its checkout were not modified.
+artifacts under TEMP/mstudio-8876-evidence and its checkout were not modified.
 Compare decoded images, not PNG file bytes. If ffmpeg is available, its RGBA
 framemd5 output provides pixel hashes and dimensions without Pillow:
 
 ```powershell
-$mainPng = "$env:TEMP\solidcraft-8876-evidence\blur-main-zero-ui.png"
-$branchPng = "$env:TEMP\solidcraft-9809-window-review\zero-ui.png"
+$mainPng = "$env:TEMP\mstudio-8876-evidence\blur-main-zero-ui.png"
+$branchPng = "$env:TEMP\mstudio-9809-window-review\zero-ui.png"
 $mainDecoded = (& ffmpeg -v error -i $mainPng -frames:v 1 -pix_fmt rgba -f framemd5 -) -join "`n"
 if ($LASTEXITCODE -ne 0) { throw 'Baseline decode failed' }
 $branchDecoded = (& ffmpeg -v error -i $branchPng -frames:v 1 -pix_fmt rgba -f framemd5 -) -join "`n"

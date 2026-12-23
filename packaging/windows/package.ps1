@@ -5,7 +5,7 @@
 .DESCRIPTION
   Produces, in $env:DIST (default: dist/release):
     solidcraft-<version>-windows-<arch>.msi            installer (WiX v5): all users, or just for me
-    solidcraft-<version>-windows-<arch>-portable.zip   solidcraft.exe + mstudio-cli.exe + licences
+    solidcraft-<version>-windows-<arch>-portable.zip   mstudio.exe + mstudio-cli.exe + licences
     mstudio-cli-<version>-windows-<arch>.zip        the real CLI alone (the CLI-only download the
                                                        Python client fetches)
     solidcraft-<version>-windows-policy-templates.zip  solidcraft.admx + en-US/solidcraft.adml for
@@ -14,8 +14,8 @@
 
   The binaries link the C runtime statically (+crt-static), so nothing else needs installing.
   The MSI and the portable zip hold one engine: their mstudio-cli.exe is a small launcher that
-  starts `solidcraft.exe --cli` (apps/mstudio-cli/src/bundle_stub.rs), as on macOS and Linux.
-  solidcraft.exe delay-loads opengl32.dll, so that also runs on Server Core, which has none.
+  starts `mstudio.exe --cli` (apps/mstudio-cli/src/bundle_stub.rs), as on macOS and Linux.
+  mstudio.exe delay-loads opengl32.dll, so that also runs on Server Core, which has none.
   The icon comes from $env:SOLIDCRAFT_ICONS (solidcraft.ico, made by `mstudio-cli icon`), or
   is drawn by the CLI just built when this machine can run it.
 
@@ -42,7 +42,7 @@ param(
   [ValidateSet('x64', 'x86', 'arm64')] [string] $Arch = 'x64',
   [switch] $SkipBuild,
   [ValidateSet('all', 'stage', 'package')] [string] $Phase = 'all',
-  # Only the portable zip (solidcraft.exe + the CLI): no MSI. For test builds.
+  # Only the portable zip (mstudio.exe + the CLI): no MSI. For test builds.
   [switch] $PortableOnly
 )
 $ErrorActionPreference = 'Stop'
@@ -96,7 +96,7 @@ $Stage = Join-Path $TargetDir "windows-package\$Arch"
 if ($Phase -ne 'package') {
   Remove-Item -Recurse -Force $Stage -ErrorAction SilentlyContinue
   New-Item -ItemType Directory -Force -Path $Stage | Out-Null
-  Copy-Item (Join-Path $Bin 'solidcraft.exe') $Stage
+  Copy-Item (Join-Path $Bin 'mstudio.exe') $Stage
   Copy-Item (Join-Path $Bin 'mstudio-cli-bundle.exe') (Join-Path $Stage 'mstudio-cli.exe')
   Copy-Item (Join-Path $Bin 'mstudio-cli.exe') (Join-Path $Stage 'mstudio-cli-full.exe')
   foreach ($f in 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE', 'THIRD-PARTY-LICENSES.txt') { Copy-Item (Join-Path $Root $f) $Stage }
@@ -116,13 +116,13 @@ function Get-PeHeader([string] $Path) {
   return @{ Machine = [BitConverter]::ToUInt16($bytes, $pe + 4); Subsystem = [BitConverter]::ToUInt16($bytes, $pe + 0x5C) }
 }
 $Machine = switch ($Arch) { 'x64' { 0x8664 } 'x86' { 0x14C } 'arm64' { 0xAA64 } }
-foreach ($check in @(@('solidcraft.exe', 2), @('mstudio-cli.exe', 3), @('mstudio-cli-full.exe', 3))) {
+foreach ($check in @(@('mstudio.exe', 2), @('mstudio-cli.exe', 3), @('mstudio-cli-full.exe', 3))) {
   $h = Get-PeHeader (Join-Path $CheckDir $check[0])
   if ($h.Machine -ne $Machine) { throw "$($check[0]) is for machine 0x$('{0:X}' -f $h.Machine), expected 0x$('{0:X}' -f $Machine) ($Arch)" }
   if ($h.Subsystem -ne $check[1]) { throw "$($check[0]) has PE subsystem $($h.Subsystem), expected $($check[1])" }
   Write-Output "ok $($check[0]): $Arch, PE subsystem $($h.Subsystem)"
 }
-& (Join-Path $PSScriptRoot 'check-icon.ps1') -Path (Join-Path $CheckDir 'solidcraft.exe')
+& (Join-Path $PSScriptRoot 'check-icon.ps1') -Path (Join-Path $CheckDir 'mstudio.exe')
 
 # Nothing that runs the CLI may import opengl32.dll at load time: Windows Server Core has none, and
 # the loader then refuses to start the program at all (0xC0000135, no output; #14971). The app and
@@ -147,7 +147,7 @@ function Get-DllImports([string] $Path) {
   if ($cut.Count -gt 0) { $lines = $lines[0..($cut[0].LineNumber - 2)] }
   return $lines | Select-String '^\s+(\S+\.dll)\s*$' | ForEach-Object { $_.Matches[0].Groups[1].Value }
 }
-foreach ($exe in 'solidcraft.exe', 'mstudio-cli.exe', 'mstudio-cli-full.exe') {
+foreach ($exe in 'mstudio.exe', 'mstudio-cli.exe', 'mstudio-cli-full.exe') {
   $imports = @(Get-DllImports (Join-Path $CheckDir $exe))
   if ($imports.Count -eq 0) { throw "could not read the DLL imports of $exe" }
   if ($imports -contains 'opengl32.dll') {
@@ -185,7 +185,7 @@ Remove-Item -Force -ErrorAction SilentlyContinue ([IO.Path]::ChangeExtension($Ms
 $Portable = Join-Path $TargetDir "windows-package\solidcraft-$Version-windows-$Arch-portable"
 Remove-Item -Recurse -Force $Portable -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $Portable | Out-Null
-Copy-Item (Join-Path $Stage 'solidcraft.exe'), (Join-Path $Stage 'mstudio-cli.exe') $Portable
+Copy-Item (Join-Path $Stage 'mstudio.exe'), (Join-Path $Stage 'mstudio-cli.exe') $Portable
 foreach ($f in 'README.md', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE', 'THIRD-PARTY-LICENSES.txt') { Copy-Item (Join-Path $Root $f) $Portable }
 $Zip = Join-Path $Dist "solidcraft-$Version-windows-$Arch-portable.zip"
 Remove-Item -Force $Zip -ErrorAction SilentlyContinue
@@ -219,7 +219,7 @@ if (-not $PortableOnly) {
 }
 
 # No raw SolidCraft-<version>-windows-x64.exe since 0.58: standalone .exe installs update from the
-# portable zip's solidcraft.exe (docs/releasing.md).
+# portable zip's mstudio.exe (docs/releasing.md).
 $Outputs += if ($PortableOnly) { @($Zip, $CliZip) } else { @($Msi, $Zip, $CliZip) }
 
 # ---- administrative templates (x64) ------------------------------------------------------------
@@ -259,7 +259,7 @@ $CanRun = switch ($HostArch) {
 }
 
 if ($CanRun) {
-  # The launcher (it starts solidcraft.exe --cli) and the real CLI.
+  # The launcher (it starts mstudio.exe --cli) and the real CLI.
   Invoke-Native 'mstudio-cli --version' { & (Join-Path $Stage 'mstudio-cli.exe') --version }
   Invoke-Native 'mstudio-cli --version (the real CLI)' { & (Join-Path $Stage 'mstudio-cli-full.exe') --version }
 } else {

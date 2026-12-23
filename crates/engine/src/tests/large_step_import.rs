@@ -16,7 +16,7 @@ fn step_file(name: &str, count: usize) -> String {
         })
         .collect();
     let text = mstudio_kernel::step_export(&bodies.iter().collect::<Vec<_>>(), name).unwrap();
-    let path = std::env::temp_dir().join(format!("solidcraft-883-{}-{name}.step", std::process::id()));
+    let path = std::env::temp_dir().join(format!("mstudio-883-{}-{name}.step", std::process::id()));
     std::fs::write(&path, text).unwrap();
     path.to_string_lossy().to_string()
 }
@@ -167,7 +167,7 @@ fn raised_file_limits_let_larger_step_and_design_files_be_read() {
         }
     }
     let _defaults = Defaults;
-    let dir = std::env::temp_dir().join(format!("solidcraft-4086-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-4086-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     // Sparse files: nothing is written, and a refusal reads nothing either.
     let sparse = |name: &str, len: u64| {
@@ -239,7 +239,7 @@ fn raised_file_limits_let_larger_step_and_design_files_be_read() {
 /// open and `--max-file-size` don't change it: they raise only the limits above.
 #[test]
 fn a_drawing_over_its_limit_is_refused_with_its_size_and_the_limit() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-26631-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-26631-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     // Sparse files, one byte over the limit: nothing is written, and a refusal reads nothing.
     let over = mstudio_io::MAX_DRAWING_BYTES as u64 + 1;

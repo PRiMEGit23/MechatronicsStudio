@@ -66,14 +66,14 @@ rpm:
   compression: xz
 
 contents:
-  - src: ${STAGE}/usr/bin/solidcraft
-    dst: /usr/bin/solidcraft
+  - src: ${STAGE}/usr/bin/mstudio
+    dst: /usr/bin/mstudio
     file_info: { mode: 0755 }
   - src: ${STAGE}/usr/bin/mstudio-cli
     dst: /usr/bin/mstudio-cli
     file_info: { mode: 0755 }
-  - src: ${STAGE}/usr/lib/solidcraft/SolidCraft.sym.gz
-    dst: /usr/lib/solidcraft/SolidCraft.sym.gz
+  - src: ${STAGE}/usr/lib/solidcraft/MStudio.sym.gz
+    dst: /usr/lib/solidcraft/MStudio.sym.gz
     file_info: { mode: 0644 }
   - src: ${STAGE}/usr/share/
     dst: /usr/share/

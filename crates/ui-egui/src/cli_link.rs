@@ -143,7 +143,7 @@ pub fn admin_script(cli: &Path) -> Option<String> {
 mod tests {
     use super::*;
 
-    const CLI: &str = "/Applications/SolidCraft.app/Contents/MacOS/mstudio-cli";
+    const CLI: &str = "/Applications/MStudio.app/Contents/MacOS/mstudio-cli";
 
     #[test]
     fn plans() {

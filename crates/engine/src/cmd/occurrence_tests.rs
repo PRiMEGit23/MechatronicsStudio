@@ -3931,7 +3931,7 @@ fn capture_position_session_new_syncs_unsynced_document_moves_and_joints() {
 /// face's 0.41 (#22573). A body look on a mesh now replaces its face look; a solid keeps its own.
 #[test]
 fn a_body_look_on_a_mesh_in_a_component_replaces_the_look_on_its_one_face() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-22573-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-22573-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let stl = dir.join("Chip.stl");
     // A tetrahedron with 10 mm legs; its slanted side is x + y + z = 10.

@@ -1111,7 +1111,7 @@ mod tests {
         let root = std::env::temp_dir().join("solidcraft-graphics-restart-fixture");
         let appdir = root.join("mount");
         let mounted = appdir.join("usr").join("bin").join("solidcraft");
-        let image = root.join("SolidCraft.AppImage");
+        let image = root.join("MStudio.AppImage");
         let outside = root.join("source").join("solidcraft");
         let looks_similar = root.join("mount-other").join("solidcraft");
         let exists = |path: &std::path::Path| path == image;

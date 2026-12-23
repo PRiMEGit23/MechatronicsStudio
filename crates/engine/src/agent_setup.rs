@@ -312,7 +312,7 @@ enum Verdict {
 
 /// Whether `command` runs a SolidCraft CLI (under this name or the pre-rename one), or is the
 /// SolidCraft app's own executable. Older `mcp setup` runs under a package's launcher wrote the
-/// app's executable (`solidcraft.exe`), which opens the window instead of serving MCP (#29089):
+/// app's executable (`mstudio.exe`), which opens the window instead of serving MCP (#29089):
 /// such an entry is ours and stale, so a later setup corrects it.
 fn is_mstudio_cli(command: &str) -> bool {
     let name = command.rsplit(['/', '\\']).next().unwrap_or(command).to_ascii_lowercase();

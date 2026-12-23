@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build and package SolidCraft for macOS:
 #
-#   $DIST/solidcraft-<version>-macos-<arch>.dmg        SolidCraft.app (with mstudio-cli and the
+#   $DIST/solidcraft-<version>-macos-<arch>.dmg        MStudio.app (with mstudio-cli and the
 #                                                      Quick Look extensions inside) on a
 #                                                      drag-to-Applications DMG with a drawn window
 #                                                      (assets/platforms/macos/dmg)
@@ -155,7 +155,7 @@ export CARGO_TARGET_AARCH64_APPLE_DARWIN_LINKER="${CARGO_TARGET_AARCH64_APPLE_DA
 export CARGO_TARGET_X86_64_APPLE_DARWIN_LINKER="${CARGO_TARGET_X86_64_APPLE_DARWIN_LINKER:-$MACOS_CLANG}"
 SHORT_VERSION="${VERSION%%-*}"
 WORK="$CARGO_TARGET_DIR/macos-package"
-APP="$WORK/SolidCraft.app"
+APP="$WORK/MStudio.app"
 DMG="$DIST/solidcraft-$VERSION-macos-$ARCH.dmg"
 CLI_ZIP="$DIST/mstudio-cli-$VERSION-macos-$ARCH.zip"
 
@@ -173,7 +173,7 @@ arch_of() {
 # does not move addresses.
 write_symbols() {
   local target="$1"
-  (cd "$ROOT" && cargo xtask symbols "$CARGO_TARGET_DIR/$target/release/solidcraft" --out "$CARGO_TARGET_DIR/$target/release/solidcraft.sym.gz")
+  (cd "$ROOT" && cargo xtask symbols "$CARGO_TARGET_DIR/$target/release/solidcraft" --out "$CARGO_TARGET_DIR/$target/release/mstudio.sym.gz")
 }
 
 # The package ships stripped, so the line tables the release profile keeps (for Windows' .pdb)
@@ -217,13 +217,13 @@ done
 # PyPI's 100 MB limit. The app's frame names are in the symbol indexes written above instead
 # (docs/crash-reports.md). Stripped here, before anything is signed, so every copy carries the same
 # signed bytes.
-strip "$WORK/bin/solidcraft" "$WORK/bin/mstudio-cli"
+strip "$WORK/bin/mstudio" "$WORK/bin/mstudio-cli"
 codesign --force --sign - --timestamp=none "$WORK/bin/mstudio-cli" # runnable here (Apple silicon) until signed for good below
 
-# ---- SolidCraft.app ----------------------------------------------------------------------------
+# ---- MStudio.app ----------------------------------------------------------------------------
 echo "==> assembling $APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$WORK/bin/solidcraft" "$APP/Contents/MacOS/SolidCraft"
+cp "$WORK/bin/mstudio" "$APP/Contents/MacOS/MStudio"
 # mstudio-cli next to the app, as every other package has it: the agent chat starts it as the
 # agent's MCP server (`mstudio-cli mcp --connect`) and looks for it beside the running program.
 # It is the launcher (apps/mstudio-cli/src/bundle_stub.rs), not a second engine: the launcher
@@ -241,7 +241,7 @@ done
 # The crash symbol indexes, one per architecture, beside the stripped app (docs/crash-reports.md).
 if [ "$ARCH" = universal ]; then archs=(aarch64 x86_64); else archs=("$(arch_of "${TARGETS[0]}")"); fi
 for arch in "${archs[@]}"; do
-  cp "$CARGO_TARGET_DIR/${arch}-apple-darwin/release/solidcraft.sym.gz" "$APP/Contents/Resources/SolidCraft-$arch.sym.gz"
+  cp "$CARGO_TARGET_DIR/${arch}-apple-darwin/release/mstudio.sym.gz" "$APP/Contents/Resources/SolidCraft-$arch.sym.gz"
 done
 mkdir -p "$APP/Contents/Resources/Licenses"
 copy_docs "$APP/Contents/Resources/Licenses"
@@ -254,7 +254,7 @@ for ext in "${EXTENSIONS[@]}"; do
   name="$(tr '[:lower:]' '[:upper:]' <<<"${ext:0:1}")${ext:1}"
   appex="$APP/Contents/PlugIns/SolidCraft$name.appex"
   mkdir -p "$appex/Contents/MacOS"
-  cp "$WORK/bin/solidcraft-$ext-extension" "$appex/Contents/MacOS/solidcraft-$ext-extension"
+  cp "$WORK/bin/mstudio-$ext-extension" "$appex/Contents/MacOS/mstudio-$ext-extension"
   sed -e "s/@VERSION@/$VERSION/g" -e "s/@SHORT_VERSION@/$SHORT_VERSION/g" \
     "$ROOT/assets/platforms/macos/${name}Extension.Info.plist.in" >"$appex/Contents/Info.plist"
   plutil -lint "$appex/Contents/Info.plist"
@@ -309,29 +309,29 @@ rm -f "$DMG"
 # Check the image as a user gets it: mount it and look inside.
 MNT="$(mktemp -d)"
 hdiutil attach -readonly -nobrowse -mountpoint "$MNT" "$DMG"
-ls -la "$MNT" "$MNT/SolidCraft.app/Contents" "$MNT/SolidCraft.app/Contents/MacOS" "$MNT/SolidCraft.app/Contents/Resources"
+ls -la "$MNT" "$MNT/MStudio.app/Contents" "$MNT/MStudio.app/Contents/MacOS" "$MNT/MStudio.app/Contents/Resources"
 test -L "$MNT/Applications" && test "$(readlink "$MNT/Applications")" = /Applications
 # The window's look: Finder layout, background art and the volume icon.
 test -s "$MNT/.DS_Store" && test -s "$MNT/.VolumeIcon.icns"
 test -s "$MNT/.background.tiff"
-plutil -lint "$MNT/SolidCraft.app/Contents/Info.plist"
+plutil -lint "$MNT/MStudio.app/Contents/Info.plist"
 # Check the names Finder/LaunchServices actually use, and the bundle identity.
 for key in CFBundleName CFBundleDisplayName CFBundleExecutable CFBundleIconFile CFBundleIconName; do
-  test "$(/usr/libexec/PlistBuddy -c "Print :$key" "$MNT/SolidCraft.app/Contents/Info.plist")" = SolidCraft
+  test "$(/usr/libexec/PlistBuddy -c "Print :$key" "$MNT/MStudio.app/Contents/Info.plist")" = SolidCraft
 done
-test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$MNT/SolidCraft.app/Contents/Info.plist")" = "$MACOS_BUNDLE_ID"
-test -s "$MNT/SolidCraft.app/Contents/Resources/SolidCraft.icns"
-cmp "$ROOT/assets/icons/app/macos/exports/icon.icns" "$MNT/SolidCraft.app/Contents/Resources/SolidCraft.icns"
-cmp "$ROOT/assets/icons/app/macos/exports/Assets.car" "$MNT/SolidCraft.app/Contents/Resources/Assets.car"
+test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$MNT/MStudio.app/Contents/Info.plist")" = "$MACOS_BUNDLE_ID"
+test -s "$MNT/MStudio.app/Contents/Resources/SolidCraft.icns"
+cmp "$ROOT/assets/icons/app/macos/exports/icon.icns" "$MNT/MStudio.app/Contents/Resources/SolidCraft.icns"
+cmp "$ROOT/assets/icons/app/macos/exports/Assets.car" "$MNT/MStudio.app/Contents/Resources/Assets.car"
 cmp "$ROOT/assets/platforms/macos/README.txt" "$MNT/README.txt"
 case "$ARCH" in universal) WANT=(arm64 x86_64) ;; aarch64) WANT=(arm64) ;; *) WANT=(x86_64) ;; esac
 for arch in "${WANT[@]}"; do
-  lipo "$MNT/SolidCraft.app/Contents/MacOS/SolidCraft" -verify_arch "$arch"
+  lipo "$MNT/MStudio.app/Contents/MacOS/MStudio" -verify_arch "$arch"
 done
-test -s "$MNT/SolidCraft.app/Contents/Resources/Licenses/THIRD-PARTY-LICENSES.txt"
+test -s "$MNT/MStudio.app/Contents/Resources/Licenses/THIRD-PARTY-LICENSES.txt"
 # Not --strict: the mounted HFS volume adds Finder info, which strict verification rejects.
-codesign --verify --deep --verbose=2 "$MNT/SolidCraft.app"
-"$MNT/SolidCraft.app/Contents/MacOS/SolidCraft" --version
+codesign --verify --deep --verbose=2 "$MNT/MStudio.app"
+"$MNT/MStudio.app/Contents/MacOS/MStudio" --version
 hdiutil detach "$MNT"
 
 if [ -n "$SIGN_IDENTITY" ]; then
@@ -347,7 +347,7 @@ if [ "$NOTARIZE" = 1 ]; then
   spctl -a -t open --context context:primary-signature -vv "$DMG"
   MNT="$(mktemp -d)"
   hdiutil attach -readonly -nobrowse -mountpoint "$MNT" "$DMG"
-  spctl --assess --type execute --verbose=4 "$MNT/SolidCraft.app"
+  spctl --assess --type execute --verbose=4 "$MNT/MStudio.app"
   hdiutil detach "$MNT"
 fi
 

@@ -1386,7 +1386,7 @@ fn the_top_of_a_ring_parts_thin_centre_takes_a_sketch_after_a_cut_through_all() 
     let made = run(&mut s, "sketch.create", json!({"plane": top}));
     assert_eq!(made["attachment"], json!("exact_face"), "{made}");
     run(&mut s, "sketch.finish", json!({}));
-    let dir = std::env::temp_dir().join(format!("solidcraft-2505-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-2505-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     // The bottom, the ring's top and the centre's top (the bottom may stay in two coplanar pieces).
     assert!(sketch_and_extrude_on_every_flat_face(&s, &dir, "ring-part") >= 3);

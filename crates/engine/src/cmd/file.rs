@@ -5968,7 +5968,7 @@ mod tests {
         s.execute("solid.box", &json!({"length": 10, "width": 20, "height": 30})).unwrap();
         let dir = std::env::temp_dir();
         let has_thumbnail = |s: &mut Session, name: &str| {
-            let path = dir.join(format!("solidcraft-3mf-thumbnail-{}-{name}", std::process::id()));
+            let path = dir.join(format!("mstudio-3mf-thumbnail-{}-{name}", std::process::id()));
             s.execute("file.export", &json!({"path": path})).unwrap();
             let bytes = std::fs::read(&path).unwrap();
             std::fs::remove_file(&path).unwrap();
@@ -6551,7 +6551,7 @@ Shape { geometry Box { size 2 2 2 } }",
     /// back, an object with parts is one mesh with all its parts' triangles.
     #[test]
     fn a_components_bodies_export_to_3mf_as_one_object_with_parts() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-3mf-parts-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-3mf-parts-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = |n: &str| dir.join(n).to_string_lossy().to_string();
         let read = |p: &str| -> Vec<(String, usize)> {
@@ -7243,7 +7243,7 @@ Shape { geometry Box { size 2 2 2 } }",
         }
         crate::gpg::tests_without_gpg::set(true);
         let _present = Present;
-        let dir = std::env::temp_dir().join(format!("solidcraft-18686-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-18686-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("Unsigned.sc");
         let mut s = Session { signing_allowed: true, ..Session::default() };

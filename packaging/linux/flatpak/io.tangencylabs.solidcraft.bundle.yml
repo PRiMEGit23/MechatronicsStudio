@@ -40,7 +40,7 @@ modules:
   - name: solidcraft
     buildsystem: simple
     build-commands:
-      - install -Dm755 bin/solidcraft /app/bin/solidcraft
+      - install -Dm755 bin/mstudio /app/bin/mstudio
       - install -Dm755 bin/mstudio-cli /app/bin/mstudio-cli
       - install -Dm644 share/applications/io.tangencylabs.solidcraft.desktop /app/share/applications/io.tangencylabs.solidcraft.desktop
       # solidcraft:// links (hidden entry; Flatpak exports it with the app id prefix it already has).

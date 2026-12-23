@@ -261,7 +261,7 @@ try {
         Write-Host "[STEP 4] Building native GUI binary ($Profile)..."
         try {
             Invoke-Native -Command 'cargo' -Arguments (@('build') + $CargoProfileFlag + @('--bin', 'solidcraft') + $JobsArg)
-            Deploy-Binary -Source (Join-Path $TargetDir 'solidcraft.exe') -Destination (Join-Path $RepoRoot 'solidcraft.exe') -Label 'GUI' -BackupDirectory $BackupDir
+            Deploy-Binary -Source (Join-Path $TargetDir 'mstudio.exe') -Destination (Join-Path $RepoRoot 'mstudio.exe') -Label 'GUI' -BackupDirectory $BackupDir
         }
         catch {
             Write-Host "ERROR: GUI build or deployment failed: $_" -ForegroundColor Red

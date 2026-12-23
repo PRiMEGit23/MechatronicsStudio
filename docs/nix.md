@@ -22,8 +22,8 @@ Build without installing:
 
 ```sh
 nix build github:bherbruck/solidcraft#solidcraft
-./result/bin/solidcraft --version
-./result/bin/solidcraft --sample
+./result/bin/mstudio --version
+./result/bin/mstudio --sample
 ```
 
 The result contains `solidcraft`, `solidcraft-cli` and the deprecated old-name CLI alias
@@ -37,7 +37,7 @@ solidcraft --sample
 
 On Linux, this installs the SolidCraft desktop entry, MIME definition and generated icon
 sizes alongside the commands. On macOS the package contains the binaries only; for a bundled
-`SolidCraft.app`, use the release `.dmg`. NixOS/Home Manager can instead put the flake's
+`MStudio.app`, use the release `.dmg`. NixOS/Home Manager can instead put the flake's
 `packages.${system}.solidcraft` in `environment.systemPackages`/`home.packages`.
 If a non-NixOS desktop does not discover profile-installed launchers, ensure that
 its session includes `~/.nix-profile/share` in `XDG_DATA_DIRS`, then log out and
@@ -54,7 +54,7 @@ nix run github:bherbruck/solidcraft#solidcraft -- --version
 ```
 
 An unrelated old executable on `PATH` is not updated by `nix build`.
-Use the flake app or `./result/bin/solidcraft` to verify the package you just built.
+Use the flake app or `./result/bin/mstudio` to verify the package you just built.
 
 ## Graphics and file dialogs
 
@@ -75,7 +75,7 @@ GPU-specific instructions; a wrapper for a different driver is not a substitute.
 For Intel/Mesa, after building:
 
 ```sh
-nix run github:nix-community/nixGL#nixGLIntel -- ./result/bin/solidcraft --sample
+nix run github:nix-community/nixGL#nixGLIntel -- ./result/bin/mstudio --sample
 ```
 
 If a window is black, first verify that you launched the newly wrapped package

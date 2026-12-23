@@ -47,7 +47,7 @@ function Check([bool] $Ok, [string] $What) {
 $Stage = Join-Path $Out 'stage'
 New-Item -ItemType Directory -Force -Path $Stage | Out-Null
 # Stand-ins: any PE file will do for the installer; the wizard's Launch box is left unticked.
-Copy-Item "$env:SystemRoot\System32\where.exe" (Join-Path $Stage 'solidcraft.exe')
+Copy-Item "$env:SystemRoot\System32\where.exe" (Join-Path $Stage 'mstudio.exe')
 Copy-Item "$env:SystemRoot\System32\where.exe" (Join-Path $Stage 'mstudio-cli.exe')
 foreach ($f in 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE', 'THIRD-PARTY-LICENSES.txt') { Copy-Item (Join-Path $Root $f) $Stage }
 New-Item -ItemType Directory -Force -Path (Join-Path $Stage 'icons') | Out-Null
@@ -175,7 +175,7 @@ function Get-Command-Value([string] $Key) {
   return (Get-ItemProperty -LiteralPath $Key -ErrorAction SilentlyContinue).'(default)'
 }
 function Assert-Machine([string] $Version) {
-  Check (Test-Path "$MachineDir\solidcraft.exe") "all users: $MachineDir\solidcraft.exe"
+  Check (Test-Path "$MachineDir\mstudio.exe") "all users: $MachineDir\mstudio.exe"
   Check (Test-Path "$MachineDir\mstudio-cli.exe") 'all users: mstudio-cli.exe'
   Check (Test-Path $MachineMenu) 'all users: Start menu shortcut in ProgramData'
   Check ((Get-Command-Value 'HKLM:\Software\Classes\solidcraft\shell\open\command') -like '*--open-url*') 'all users: solidcraft:// under HKLM\Software\Classes'
@@ -190,14 +190,14 @@ function Assert-Machine([string] $Version) {
   Check ($v.Count -eq 1 -and $v[0] -eq $Version) "all users: one installed product, version $Version (found $($v -join ', '))"
 }
 function Assert-NoMachine {
-  Check (-not (Test-Path "$MachineDir\solidcraft.exe")) 'no all-users files'
+  Check (-not (Test-Path "$MachineDir\mstudio.exe")) 'no all-users files'
   Check (-not (Test-Path 'HKLM:\Software\Classes\solidcraft')) 'no solidcraft:// under HKLM'
   Check (-not (Test-Path 'HKLM:\Software\SolidCraft')) 'no HKLM\Software\SolidCraft'
   Check ((Get-PathEntries 'Machine' $MachineDir) -eq 0) 'not on the system PATH'
   Check ((Get-Installed 4).Count -eq 0) 'no all-users product'
 }
 function Assert-User([string] $Version) {
-  Check (Test-Path "$UserDir\solidcraft.exe") "just for me: $UserDir\solidcraft.exe"
+  Check (Test-Path "$UserDir\mstudio.exe") "just for me: $UserDir\mstudio.exe"
   Check (Test-Path "$UserDir\mstudio-cli.exe") 'just for me: mstudio-cli.exe'
   Check (Test-Path $UserMenu) "just for me: Start menu shortcut in the user's profile"
   Check ((Get-Command-Value 'HKCU:\Software\Classes\solidcraft\shell\open\command') -like '*--open-url*') 'just for me: solidcraft:// under HKCU\Software\Classes'
@@ -207,13 +207,13 @@ function Assert-User([string] $Version) {
     Check ((Get-Command-Value "HKCU:\Software\Classes\$($type[1])\DefaultIcon") -like "*\icons\$($type[2]).ico*") "just for me: $($type[1]) shows its own icon"
   }
   Check ((Get-ItemProperty 'HKCU:\Software\SolidCraft' -ErrorAction SilentlyContinue).InstallDir.TrimEnd('\') -ieq $UserDir) 'just for me: HKCU\Software\SolidCraft InstallDir'
-  Check ((Get-Command-Value 'HKCU:\Software\Microsoft\Windows\CurrentVersion\App Paths\solidcraft.exe') -like "$UserDir*") 'just for me: App Paths under HKCU'
+  Check ((Get-Command-Value 'HKCU:\Software\Microsoft\Windows\CurrentVersion\App Paths\mstudio.exe') -like "$UserDir*") 'just for me: App Paths under HKCU'
   Check ((Get-PathEntries 'User' $UserDir) -eq 1) "just for me: install folder once on the user's PATH"
   $v = Get-Installed 2
   Check ($v.Count -eq 1 -and $v[0] -eq $Version) "just for me: one installed product, version $Version (found $($v -join ', '))"
 }
 function Assert-NoUser {
-  Check (-not (Test-Path "$UserDir\solidcraft.exe")) 'no per-user files'
+  Check (-not (Test-Path "$UserDir\mstudio.exe")) 'no per-user files'
   Check (-not (Test-Path 'HKCU:\Software\Classes\solidcraft')) 'no solidcraft:// under HKCU'
   Check (-not (Test-Path 'HKCU:\Software\Classes\.sc')) 'no .sc under HKCU'
   Check (-not (Test-Path 'HKCU:\Software\Classes\Solidcraft.Design')) 'no Solidcraft.Design under HKCU'
@@ -284,7 +284,7 @@ $r = [ordered]@{ user = [Security.Principal.WindowsIdentity]::GetCurrent().Name 
 $r.admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 $p = Start-Process msiexec -ArgumentList '/i', 'C:\sc-scope-test\v1.msi', '/qn', 'ALLUSERS=2', 'MSIINSTALLPERUSER=1', '/l*v', 'C:\sc-scope-test\user-install.log' -Wait -PassThru
 $r.perUserExit = $p.ExitCode
-$r.perUserExe = Test-Path "$env:SystemDrive\Users\$([Environment]::UserName)\AppData\Local\Programs\SolidCraft\solidcraft.exe"
+$r.perUserExe = Test-Path "$env:SystemDrive\Users\$([Environment]::UserName)\AppData\Local\Programs\SolidCraft\mstudio.exe"
 $r.perUserHandler = Test-Path 'HKCU:\Software\Classes\solidcraft\shell\open\command'
 $r.machineHandler = Test-Path 'HKLM:\Software\Classes\solidcraft'
 $p = Start-Process msiexec -ArgumentList '/x', 'C:\sc-scope-test\v1.msi', '/qn', 'ALLUSERS=2', 'MSIINSTALLPERUSER=1' -Wait -PassThru
@@ -396,7 +396,7 @@ if ($Ui) {
   Send '{ENTER}'
   Save-Window 'wizard-5-ready'
   Send '{ENTER}'
-  for ($i = 0; $i -lt 120 -and -not ((Test-Path "$UserDir\solidcraft.exe") -and (Get-Installed 2).Count); $i++) { Start-Sleep -Milliseconds 500 }
+  for ($i = 0; $i -lt 120 -and -not ((Test-Path "$UserDir\mstudio.exe") -and (Get-Installed 2).Count); $i++) { Start-Sleep -Milliseconds 500 }
   Save-Window 'wizard-6-finish'
   Send '{ENTER}'
   $p.WaitForExit(60000) | Out-Null

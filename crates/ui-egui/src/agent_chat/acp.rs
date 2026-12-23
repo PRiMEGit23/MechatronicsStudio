@@ -1237,14 +1237,14 @@ mod tests {
         assert_eq!(wsl(r"\\server\share\x"), r"\\server\share\x");
 
         let b = McpBridge {
-            cli: r"C:\Program Files\SolidCraft\solidcraft.exe".into(),
+            cli: r"C:\Program Files\SolidCraft\mstudio.exe".into(),
             cli_args: vec!["--cli".into()],
             port: 41234,
             allow_paths: vec![r"D:\Projects\CAD".into()],
         };
         let p = session_new_params(&wsl_path(std::path::Path::new(r"C:\Users\u\work")), Some(&b.in_wsl()), &json!({}), SYSTEM_NOTE, true);
         assert_eq!(p["cwd"], "/mnt/c/Users/u/work");
-        assert_eq!(p["mcpServers"][0]["command"], "/mnt/c/Program Files/SolidCraft/solidcraft.exe");
+        assert_eq!(p["mcpServers"][0]["command"], "/mnt/c/Program Files/SolidCraft/mstudio.exe");
         assert_eq!(p["mcpServers"][0]["args"], json!(["--cli", "mcp", "--connect", "127.0.0.1:41234", "--allow-path", r"D:\Projects\CAD"]));
     }
 

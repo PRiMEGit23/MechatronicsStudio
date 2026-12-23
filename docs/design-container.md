@@ -399,7 +399,7 @@ and of its footprint, has dimension and allocation limits. Missing, mismatched,
 truncated or malformed pictures are misses and never prevent authoritative
 document opening.
 
-On macOS, SolidCraft.app carries two Quick Look extensions (`apps/mstudio-quicklook`): Finder
+On macOS, MStudio.app carries two Quick Look extensions (`apps/mstudio-quicklook`): Finder
 shows this picture as the design's icon, and Space shows the design's saved display meshes
 (see "Provisional saved display") in a 3D view turned by dragging, panned by Shift-dragging,
 right-dragging or middle-dragging, zoomed by scrolling or pinching, and reset by

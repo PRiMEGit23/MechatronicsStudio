@@ -166,7 +166,7 @@
           # desktop portal and fall back to zenity without one (#2177), so zenity comes along,
           # after the system's own on PATH. macOS needs no wrapper.
           postFixup = pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
-            wrapProgram $out/bin/solidcraft \
+            wrapProgram $out/bin/mstudio \
               --prefix LD_LIBRARY_PATH : "${libraryPath pkgs}" \
               --suffix PATH : "${pkgs.lib.makeBinPath [ pkgs.zenity ]}" \
               --set-default XDG_DATA_DIRS /usr/local/share:/usr/share \
@@ -187,7 +187,7 @@
 
       apps = forAllSystems (pkgs: let
         package = self.packages.${pkgs.stdenv.hostPlatform.system}.solidcraft;
-        desktop = { type = "app"; program = "${package}/bin/solidcraft"; };
+        desktop = { type = "app"; program = "${package}/bin/mstudio"; };
       in {
         default = desktop;
         solidcraft = desktop;

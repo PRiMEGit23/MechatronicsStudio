@@ -994,7 +994,7 @@ fn graphics_failures_are_told_apart_from_other_crashes() {
     assert!(graphics_failure(&json!({"kind": "unclean_exit", "native": {"module": "C:\\Windows\\System32\\DriverStore\\igvk64.dll"}})));
     assert!(graphics_failure(&json!({"kind": "unclean_exit", "native": {"module": "C:\\Windows\\System32\\nvoglv64.dll"}})));
     assert!(!graphics_failure(&json!({"kind": "unclean_exit", "startup_phase": {"step": "design"}})));
-    assert!(!graphics_failure(&json!({"kind": "unclean_exit", "native": {"module": "C:\\Program Files\\SolidCraft\\solidcraft.exe"}})));
+    assert!(!graphics_failure(&json!({"kind": "unclean_exit", "native": {"module": "C:\\Program Files\\SolidCraft\\mstudio.exe"}})));
     assert!(!graphics_failure(&json!({"kind": "unclean_exit"})));
     assert!(!graphics_failure(&json!({"kind": "command_panic", "startup_phase": {"step": "device creation"}})));
 }

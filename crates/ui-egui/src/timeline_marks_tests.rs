@@ -383,7 +383,7 @@ fn a_failed_features_tooltip_shows_its_whole_error_in_the_error_colour_wherever_
 /// with a part to repair, the import's History chip warns and the status line says so, once.
 #[test]
 fn a_part_the_check_fails_after_the_import_shows_raises_the_chip_and_the_status_once() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-17697-ui-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-17697-ui-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("block.step");
     std::fs::write(&path, mstudio_kernel::STEP_BLOCK_EDGE_OFF_ITS_FACE).unwrap();
@@ -414,7 +414,7 @@ fn a_part_the_check_fails_after_the_import_shows_raises_the_chip_and_the_status_
 /// settles the result; nothing is asked for after that.
 #[test]
 fn a_running_imports_check_asks_for_no_frames_and_its_end_wakes_the_window_once() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-20633-ui-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-20633-ui-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("block.step");
     std::fs::write(&path, mstudio_kernel::STEP_BLOCK_EDGE_OFF_ITS_FACE).unwrap();

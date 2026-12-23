@@ -14,7 +14,7 @@ start), skips the "Recover unsaved design?" offer and draws with the software re
 anti-aliasing: the software renderer draws every sample on the processor. It still autosaves, and
 the next normal start offers what it kept.
 
-- Windows: run `solidcraft.exe --safe-mode` from a terminal in the install folder, or add
+- Windows: run `mstudio.exe --safe-mode` from a terminal in the install folder, or add
   ` --safe-mode` to the end of a shortcut's *Target*.
 - macOS: `open -a SolidCraft --args --safe-mode`
 - Linux: `solidcraft --safe-mode` (Flatpak: `flatpak run io.tangencylabs.solidcraft --safe-mode`)
@@ -52,7 +52,7 @@ SOLIDCRAFT_WINDOW_RUNNER=eframe solidcraft
 ```
 
 On Windows, run it once from PowerShell in a PowerShell of its own, so the setting doesn't stay for
-later launches: `powershell -NoProfile -Command '$env:SOLIDCRAFT_WINDOW_RUNNER="eframe"; & "C:\Program Files\SolidCraft\solidcraft.exe"'`.
+later launches: `powershell -NoProfile -Command '$env:SOLIDCRAFT_WINDOW_RUNNER="eframe"; & "C:\Program Files\SolidCraft\mstudio.exe"'`.
 
 ## "Using software rendering because the graphics driver failed a start-up test"
 
@@ -278,4 +278,4 @@ If saving into *Documents* (or *Pictures*, *Desktop* and other protected folders
 "Unauthorized changes blocked" notification. Either save to a folder that isn't protected, or
 allow SolidCraft: *Windows Security › Virus & threat protection › Ransomware protection ›
 Controlled folder access › Allow an app through Controlled folder access*, then add
-`solidcraft.exe`.
+`mstudio.exe`.

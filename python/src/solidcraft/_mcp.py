@@ -55,13 +55,13 @@ def installed_app_clis() -> list[str]:
         roots = [os.environ.get("ProgramFiles"), os.environ.get("LOCALAPPDATA") and os.path.join(os.environ["LOCALAPPDATA"], "Programs")]
         return [os.path.join(r, "SolidCraft", _download.EXE) for r in roots if r]
     if sys.platform == "darwin":
-        bundle = os.path.join("SolidCraft.app", "Contents", "MacOS", "mstudio-cli")
+        bundle = os.path.join("MStudio.app", "Contents", "MacOS", "mstudio-cli")
         return [os.path.join("/Applications", bundle), os.path.join(home, "Applications", bundle)]
     # The deb, rpm and Arch packages; the Snap's command; the AppImage's wrapper; Nix; FreeBSD.
     return [
         "/usr/bin/mstudio-cli",
         "/usr/local/bin/mstudio-cli",
-        "/snap/bin/solidcraft.cli",
+        "/snap/bin/mstudio.cli",
         os.path.join(os.environ.get("XDG_BIN_HOME") or os.path.join(home, ".local", "bin"), "mstudio-cli"),
         os.path.join(home, ".nix-profile", "bin", "mstudio-cli"),
     ]

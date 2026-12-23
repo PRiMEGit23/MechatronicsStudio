@@ -166,9 +166,9 @@ pub enum InstallKind {
     WindowsMsiPerUser,
     /// The portable `.zip`, unpacked somewhere.
     WindowsPortable,
-    /// The lone `SolidCraft-<version>-windows-x64.exe`.
+    /// The lone `MStudio-<version>-windows-x64.exe`.
     WindowsExe,
-    /// `SolidCraft.app`, at this path (the bundle).
+    /// `MStudio.app`, at this path (the bundle).
     MacApp(PathBuf),
     /// A release build in a place none of the above explains (FreeBSD, a copied binary).
     Other,
@@ -453,17 +453,17 @@ impl InstallKind {
             InstallKind::Flatpak(id) => Some(format!("flatpak update {id}")),
             InstallKind::Snap { store: true } => Some("sudo snap refresh solidcraft".into()),
             InstallKind::Snap { store: false } => {
-                Some(format!("sudo snap install --dangerous ./{}", asset.unwrap_or("solidcraft-linux-x86_64.snap")))
+                Some(format!("sudo snap install --dangerous ./{}", asset.unwrap_or("mstudio-linux-x86_64.snap")))
             }
-            InstallKind::Deb => Some(format!("sudo apt install ./{}", asset.unwrap_or("solidcraft-linux-x86_64.deb"))),
-            InstallKind::Rpm => Some(format!("sudo dnf install ./{}", asset.unwrap_or("solidcraft-linux-x86_64.rpm"))),
+            InstallKind::Deb => Some(format!("sudo apt install ./{}", asset.unwrap_or("mstudio-linux-x86_64.deb"))),
+            InstallKind::Rpm => Some(format!("sudo dnf install ./{}", asset.unwrap_or("mstudio-linux-x86_64.rpm"))),
             _ => None,
         }
     }
 }
 
 /// The release asset that installs or replaces this installation, by its fixed name
-/// (docs/releasing.md: `solidcraft-windows-x64.msi`, `solidcraft-linux-x86_64.AppImage`, …), or
+/// (docs/releasing.md: `mstudio-windows-x64.msi`, `mstudio-linux-x86_64.AppImage`, …), or
 /// the versioned name for the packages without one. `arch` is `std::env::consts::ARCH`.
 pub fn asset_name(kind: &InstallKind, arch: &str, version: &str) -> Option<String> {
     let unix = match arch {
@@ -478,19 +478,19 @@ pub fn asset_name(kind: &InstallKind, arch: &str, version: &str) -> Option<Strin
     };
     let version = version.trim_start_matches('v');
     Some(match kind {
-        InstallKind::AppImage(_) => format!("solidcraft-linux-{}.AppImage", unix?),
-        InstallKind::Flatpak(_) => format!("solidcraft-linux-{}.flatpak", unix?),
-        InstallKind::Snap { .. } => format!("solidcraft-linux-{}.snap", unix?),
-        InstallKind::Deb => format!("solidcraft-linux-{}.deb", unix?),
-        InstallKind::Rpm => format!("solidcraft-linux-{}.rpm", unix?),
-        InstallKind::LinuxTarball => format!("solidcraft-{version}-linux-{}.tar.gz", unix?),
-        InstallKind::WindowsMsi | InstallKind::WindowsMsiPerUser => format!("solidcraft-windows-{}.msi", windows?),
-        InstallKind::WindowsPortable => format!("solidcraft-windows-{}-portable.zip", windows?),
-        // The lone .exe updates from the portable zip: the same solidcraft.exe, compressed (the
+        InstallKind::AppImage(_) => format!("mstudio-linux-{}.AppImage", unix?),
+        InstallKind::Flatpak(_) => format!("mstudio-linux-{}.flatpak", unix?),
+        InstallKind::Snap { .. } => format!("mstudio-linux-{}.snap", unix?),
+        InstallKind::Deb => format!("mstudio-linux-{}.deb", unix?),
+        InstallKind::Rpm => format!("mstudio-linux-{}.rpm", unix?),
+        InstallKind::LinuxTarball => format!("mstudio-{version}-linux-{}.tar.gz", unix?),
+        InstallKind::WindowsMsi | InstallKind::WindowsMsiPerUser => format!("mstudio-windows-{}.msi", windows?),
+        InstallKind::WindowsPortable => format!("mstudio-windows-{}-portable.zip", windows?),
+        // The lone .exe updates from the portable zip: the same mstudio.exe, compressed (the
         // raw x64 .exe is 2-3 times the download). Releases without the zip fall back to the .exe
         // (`Release::asset_for`).
-        InstallKind::WindowsExe => format!("solidcraft-windows-{}-portable.zip", windows?),
-        InstallKind::MacApp(_) => format!("solidcraft-macos-{}.dmg", unix?),
+        InstallKind::WindowsExe => format!("mstudio-windows-{}-portable.zip", windows?),
+        InstallKind::MacApp(_) => format!("mstudio-macos-{}.dmg", unix?),
         InstallKind::Dev | InstallKind::Web | InstallKind::Other => return None,
     })
 }
@@ -593,7 +593,7 @@ impl Release {
         let name = asset_name(kind, arch, self.version())?;
         self.assets.iter().find(|a| a.name == name).or_else(|| {
             // A release without the portable zip: the raw x64 .exe it has always had.
-            let lone = format!("SolidCraft-{}-windows-x64.exe", self.version());
+            let lone = format!("MStudio-{}-windows-x64.exe", self.version());
             (*kind == InstallKind::WindowsExe && arch == "x86_64").then(|| self.assets.iter().find(|a| a.name == lone)).flatten()
         })
     }
@@ -962,7 +962,7 @@ pub fn start_install(app: &mut SolveApp, ctx: &egui::Context) {
     #[cfg(not(target_arch = "wasm32"))]
     {
         let ctx = ctx.clone();
-        let staging = std::env::temp_dir().join("solidcraft-update");
+        let staging = std::env::temp_dir().join("mstudio-update");
         let net = install::Net { get, download, feed, feed_url };
         let spawned = std::thread::Builder::new().name("update-install".into()).spawn(move || {
             let result = install::run(&release, &kind, &method, std::env::consts::ARCH, &net, &staging, &progress);

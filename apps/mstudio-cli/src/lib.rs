@@ -191,7 +191,7 @@ const COMMANDS: &[Command] = &[
 
 /// Whether this process should run the CLI rather than a window.
 ///
-/// SolidCraft.app ships one engine binary under two names: its `Contents/MacOS/solidcraft-cli`
+/// MStudio.app ships one engine binary under two names: its `Contents/MacOS/mstudio-cli`
 /// starts the same executable with `--cli` (packaging/macos/package.sh). A process started under
 /// the CLI's own name runs the CLI too, as the standalone `solidcraft-cli` binary does.
 pub fn invoked_as_cli() -> bool {
@@ -226,7 +226,7 @@ pub fn program() -> Result<std::path::PathBuf, String> {
     }
 }
 
-/// Whether `program` is the CLI's own name, `solidcraft-cli` (or `solidcraft-cli.exe`).
+/// Whether `program` is the CLI's own name, `solidcraft-cli` (or `mstudio-cli.exe`).
 fn is_cli_name(program: &std::ffi::OsStr) -> bool {
     std::path::Path::new(program).file_stem().is_some_and(|stem| stem.eq_ignore_ascii_case("mstudio-cli"))
 }
@@ -2898,7 +2898,7 @@ mod dispatch_tests {
     #[test]
     fn the_cli_answers_to_its_own_name() {
         assert!(is_cli_name(OsStr::new("mstudio-cli")));
-        assert!(is_cli_name(OsStr::new("/Applications/SolidCraft.app/Contents/MacOS/mstudio-cli")));
+        assert!(is_cli_name(OsStr::new("/Applications/MStudio.app/Contents/MacOS/mstudio-cli")));
         assert!(is_cli_name(OsStr::new("mstudio-cli.exe")));
     }
 

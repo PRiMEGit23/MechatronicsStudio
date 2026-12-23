@@ -35,7 +35,7 @@ Where SolidCraft can replace itself safely, the window also has **Update now**:
 |---|---|
 | AppImage | Downloads the new AppImage next to the old one, verifies it, renames it over the old file and offers **Restart now**; a file named like a release (`solidcraft-<version>-linux-<arch>.AppImage`) takes the new release's name, so tools such as Gearlever keep finding its update data, and any other name is kept |
 | Windows installer (`.msi`) | **Install (closes SolidCraft)**: downloads and verifies the `.msi`, closes SolidCraft (asking about unsaved designs first) and starts the installer |
-| Windows portable `.zip` or `.exe` | Downloads and verifies the package, swaps in the new `solidcraft.exe` (and `solidcraft-cli.exe`) and offers **Restart now**; the old file is removed at the next start |
+| Windows portable `.zip` or `.exe` | Downloads and verifies the package, swaps in the new `mstudio.exe` (and `mstudio-cli.exe`) and offers **Restart now**; the old file is removed at the next start |
 | macOS | **Download and open**: downloads and verifies the `.dmg` and opens it; quit SolidCraft, then drag the new SolidCraft to Applications to replace the old copy (macOS won't replace an app that is running) |
 | Flatpak, Snap, `.deb`, `.rpm`, `.tar.gz` | Nothing: your package manager updates these (the window shows the command), or you unpack the new archive |
 
@@ -71,7 +71,7 @@ One HTTPS request each time SolidCraft starts, and once a day while it stays ope
 
 ```text
 GET https://api.github.com/repos/tangency-labs/solidcraft/releases/latest
-User-Agent: SolidCraft-update-check
+User-Agent: MStudio-update-check
 Accept: application/vnd.github+json
 X-GitHub-Api-Version: 2022-11-28
 ```
@@ -133,19 +133,19 @@ and SolidCraft picks the one matching how it was installed:
 
 | Installed as | Detected by | Download | How to update |
 |---|---|---|---|
-| AppImage | `APPIMAGE` is set | `solidcraft-linux-<arch>.AppImage` | Replace the old AppImage with the new one |
+| AppImage | `APPIMAGE` is set | `mstudio-linux-<arch>.AppImage` | Replace the old AppImage with the new one |
 | Flatpak | `FLATPAK_ID` is set | doesn't check (see below) | `flatpak update io.tangencylabs.solidcraft` |
 | Snap from the Snap Store | `SNAP` is set | release page | `sudo snap refresh solidcraft` (snapd also refreshes by itself) |
-| Snap from a downloaded file | `SNAP_REVISION` starts with `x` | `solidcraft-linux-<arch>.snap` | `sudo snap install --dangerous ./solidcraft-linux-<arch>.snap` |
-| `.deb` | under `/usr`, dpkg knows `solidcraft` | `solidcraft-linux-<arch>.deb` | `sudo apt install ./solidcraft-linux-<arch>.deb` |
-| `.rpm` | under `/usr`, an rpm database exists | `solidcraft-linux-<arch>.rpm` | `sudo dnf install ./solidcraft-linux-<arch>.rpm` |
+| Snap from a downloaded file | `SNAP_REVISION` starts with `x` | `mstudio-linux-<arch>.snap` | `sudo snap install --dangerous ./mstudio-linux-<arch>.snap` |
+| `.deb` | under `/usr`, dpkg knows `solidcraft` | `mstudio-linux-<arch>.deb` | `sudo apt install ./mstudio-linux-<arch>.deb` |
+| `.rpm` | under `/usr`, an rpm database exists | `mstudio-linux-<arch>.rpm` | `sudo dnf install ./mstudio-linux-<arch>.rpm` |
 | `.tar.gz` | anywhere else on Linux | `solidcraft-<version>-linux-<arch>.tar.gz` | Unpack over the old copy |
-| Windows installer | under Program Files, or in the folder the installer recorded (an install just for you is updated just for you, with no administrator) | `solidcraft-windows-<arch>.msi` | Run the installer |
-| Windows portable | `solidcraft-cli.exe` beside it | `solidcraft-windows-<arch>-portable.zip` | Unzip over the old copy |
-| Windows `.exe` | anywhere else on Windows | `solidcraft-windows-<arch>-portable.zip` (its `solidcraft.exe`; `SolidCraft-<version>-windows-x64.exe` for releases without the zip) | Replace the old `.exe` with the zip's `solidcraft.exe` |
-| macOS | inside `SolidCraft.app` | `solidcraft-macos-<arch>.dmg` | Quit SolidCraft, then drag the new app to Applications |
+| Windows installer | under Program Files, or in the folder the installer recorded (an install just for you is updated just for you, with no administrator) | `mstudio-windows-<arch>.msi` | Run the installer |
+| Windows portable | `mstudio-cli.exe` beside it | `mstudio-windows-<arch>-portable.zip` | Unzip over the old copy |
+| Windows `.exe` | anywhere else on Windows | `mstudio-windows-<arch>-portable.zip` (its `mstudio.exe`; `SolidCraft-<version>-windows-x64.exe` for releases without the zip) | Replace the old `.exe` with the zip's `mstudio.exe` |
+| macOS | inside `MStudio.app` | `mstudio-macos-<arch>.dmg` | Quit SolidCraft, then drag the new app to Applications |
 
-On macOS, SolidCraft 0.56 and older update from `solidcraft-macos-universal.dmg`, which runs on
+On macOS, SolidCraft 0.56 and older update from `mstudio-macos-universal.dmg`, which runs on
 both kinds of Mac. Releases still publish it beside the two new disk images for now, so those
 versions keep updating in one click.
 

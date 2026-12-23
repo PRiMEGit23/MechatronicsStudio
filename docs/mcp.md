@@ -553,16 +553,16 @@ existing setup keep working:
 
 | Package | `solidcraft-cli` |
 | --- | --- |
-| macOS dmg | `SolidCraft.app/Contents/MacOS/solidcraft-cli` |
-| Windows MSI and portable zip | `solidcraft-cli.exe` beside `solidcraft.exe` (the MSI also puts the folder on `PATH`) |
-| deb, rpm, Arch | `/usr/bin/solidcraft-cli` |
-| AppImage | `usr/bin/solidcraft-cli` inside it, and the `~/.local/bin/solidcraft-cli` wrapper it writes |
-| Linux and FreeBSD tar.gz | `bin/solidcraft-cli` |
-| Flatpak | `/app/bin/solidcraft-cli` (`flatpak run --command=solidcraft-cli io.tangencylabs.solidcraft`) |
-| Snap | `$SNAP/usr/bin/solidcraft-cli` (`solidcraft.cli`) |
-| Nix | `$out/bin/solidcraft-cli` (the standalone CLI, built beside the app) |
+| macOS dmg | `MStudio.app/Contents/MacOS/mstudio-cli` |
+| Windows MSI and portable zip | `mstudio-cli.exe` beside `mstudio.exe` (the MSI also puts the folder on `PATH`) |
+| deb, rpm, Arch | `/usr/bin/mstudio-cli` |
+| AppImage | `usr/bin/mstudio-cli` inside it, and the `~/.local/bin/mstudio-cli` wrapper it writes |
+| Linux and FreeBSD tar.gz | `bin/mstudio-cli` |
+| Flatpak | `/app/bin/mstudio-cli` (`flatpak run --command=solidcraft-cli io.tangencylabs.solidcraft`) |
+| Snap | `$SNAP/usr/bin/mstudio-cli` (`solidcraft.cli`) |
+| Nix | `$out/bin/mstudio-cli` (the standalone CLI, built beside the app) |
 
-On Windows `solidcraft.exe` is a window program; started with `--cli` from `solidcraft-cli.exe`
+On Windows `mstudio.exe` is a window program; started with `--cli` from `mstudio-cli.exe`
 it attaches to that console, Ctrl+C ends it, and it loads none of the window's graphics libraries,
 so it also runs on Windows Server Core. The CLI-only downloads (`solidcraft-cli-<version>-<platform>`)
 hold the standalone CLI with no app, for servers and CI.
@@ -646,8 +646,8 @@ added under the previous name keeps working, see the compatibility notes (upstre
 
 If a terminal doesn't find `solidcraft-cli` (older Windows installers don't put its folder on
 `PATH`; see below for where it is), give its full path (by default
-`C:\Program Files\SolidCraft\solidcraft-cli.exe`):
-`claude mcp add solidcraft -- "C:\Program Files\SolidCraft\solidcraft-cli.exe" mcp`.
+`C:\Program Files\SolidCraft\mstudio-cli.exe`):
+`claude mcp add solidcraft -- "C:\Program Files\SolidCraft\mstudio-cli.exe" mcp`.
 
 Claude Desktop (`claude_desktop_config.json`), bridged to a running app:
 
@@ -659,7 +659,7 @@ Claude Desktop (`claude_desktop_config.json`), bridged to a running app:
 }
 ```
 
-On Windows the installer puts `solidcraft-cli.exe` next to `solidcraft.exe` in
+On Windows the installer puts `mstudio-cli.exe` next to `mstudio.exe` in
 `C:\Program Files\SolidCraft` (the portable zip has both too). Give the full path, with each
 backslash doubled in JSON. This configuration declares two servers: `solidcraft` models
 headless (no window; steadier for timings), `solidcraft-live` drives the app you have open, so
@@ -670,11 +670,11 @@ export; it must already exist.
 {
   "mcpServers": {
     "solidcraft": {
-      "command": "C:\\Program Files\\SolidCraft\\solidcraft-cli.exe",
+      "command": "C:\\Program Files\\SolidCraft\\mstudio-cli.exe",
       "args": ["mcp", "--allow-path", "C:\\Users\\NAME\\SolidCraft-Agent"]
     },
     "solidcraft-live": {
-      "command": "C:\\Program Files\\SolidCraft\\solidcraft-cli.exe",
+      "command": "C:\\Program Files\\SolidCraft\\mstudio-cli.exe",
       "args": ["mcp", "--connect", "127.0.0.1:7878", "--allow-path", "C:\\Users\\NAME\\SolidCraft-Agent"]
     }
   }
@@ -682,7 +682,7 @@ export; it must already exist.
 ```
 
 Start the app with its control channel for `solidcraft-live`, from PowerShell:
-`& "C:\Program Files\SolidCraft\solidcraft.exe" --control 7878`, or once for every launch:
+`& "C:\Program Files\SolidCraft\mstudio.exe" --control 7878`, or once for every launch:
 `setx SOLIDCRAFT_CONTROL_PORT 7878`.
 
 Open `claude_desktop_config.json` with Claude Desktop's **Settings > Developer > Edit Config**

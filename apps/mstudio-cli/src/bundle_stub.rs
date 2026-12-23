@@ -6,7 +6,7 @@
 //! every platform.
 //!
 //! On Windows the app is a window program (no console of its own), so this launcher stays running:
-//! it starts `solidcraft.exe --cli …` with the same standard input, output and error, lets Ctrl+C
+//! it starts `mstudio.exe --cli …` with the same standard input, output and error, lets Ctrl+C
 //! reach the app (which attaches to this console; see `cli_console` in the app) instead of ending
 //! this launcher first, and exits with the app's exit code. The app loads OpenGL only when its window draws with it (a delay-loaded import), so
 //! this also works on Windows Server Core, which has no opengl32.dll.
@@ -49,9 +49,9 @@ fn main() -> ExitCode {
 fn main() -> ExitCode {
     use std::io::Write as _;
 
-    let app = std::env::current_exe().ok().and_then(|exe| Some(exe.parent()?.join("solidcraft.exe"))).filter(|app| app.is_file());
+    let app = std::env::current_exe().ok().and_then(|exe| Some(exe.parent()?.join("mstudio.exe"))).filter(|app| app.is_file());
     let Some(app) = app else {
-        let _ = writeln!(std::io::stderr(), "mstudio-cli: SolidCraft is not beside this program (solidcraft.exe); install SolidCraft again");
+        let _ = writeln!(std::io::stderr(), "mstudio-cli: SolidCraft is not beside this program (mstudio.exe); install SolidCraft again");
         return ExitCode::FAILURE;
     };
     // Ctrl+C reaches every program on the console. The app ends on it, as the real CLI does; this

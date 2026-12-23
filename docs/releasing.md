@@ -16,15 +16,15 @@ copies, the deprecated old-name CLI alias); keep them until that document says t
 rewrite published assets, checksums, tags or historical release notes of earlier versions.
 
 The raw `SolidCraft-<version>-windows-x64.exe` (about 400 MB uncompressed) is no longer published,
-from 0.58.0 on. From 0.54 the updater updates a standalone `.exe` from the same `solidcraft.exe` in
-`solidcraft-windows-x64-portable.zip`, and reads the raw `.exe` only from older releases that have
+from 0.58.0 on. From 0.54 the updater updates a standalone `.exe` from the same `mstudio.exe` in
+`mstudio-windows-x64-portable.zip`, and reads the raw `.exe` only from older releases that have
 no zip; keep that fallback. SolidCraft 0.53 and older look only for the raw `.exe`, so their
 Download button opens the release page: those installs download a newer version once by hand
-(the `.msi`, or the portable zip's `solidcraft.exe`). The 0.58.0 release notes say so.
+(the `.msi`, or the portable zip's `mstudio.exe`). The 0.58.0 release notes say so.
 
 The main installers (`.msi`, portable `.zip`, `.dmg`, `.AppImage`, `.deb`, `.rpm`, `.flatpak`, `.snap`) are
-also attached without the version in their names, for example `solidcraft-windows-x64.msi` and
-`solidcraft-linux-x86_64.AppImage`, and listed in `SHA256SUMS.txt`. The README's Download section
+also attached without the version in their names, for example `mstudio-windows-x64.msi` and
+`mstudio-linux-x86_64.AppImage`, and listed in `SHA256SUMS.txt`. The README's Download section
 links to `upstream release latest<name>`, which follows
 the release marked latest; nightlies never are. Keep these names stable: renaming one breaks the
 README links and the in-app update check, which picks them by name (`crates/ui-egui/src/update.rs`;
@@ -243,7 +243,7 @@ for 7 days (`solidcraft-<shortsha>-<platform>`).
   artifact link and the SHA, and the label comes off so it can be added again.
 
 The packaging is the release's own scripts. The Windows build is just the portable zip
-(`solidcraft.exe` and the CLI), Linux is the x86_64 AppImage, macOS is an ad-hoc signed Apple Silicon
+(`mstudio.exe` and the CLI), Linux is the x86_64 AppImage, macOS is an ad-hoc signed Apple Silicon
 dmg (first launch needs right-click > Open). The version is `<Cargo.toml version>-test+<shortsha>`,
 so About shows a test build and the in-app updater treats it like a development build and never
 offers an update. One build per ref and platform runs at a time; a newer request cancels the older.
@@ -382,9 +382,9 @@ published while the secret was missing or expired, submit it afterwards with
 [python-api.md](python-api.md)), `py3-none-any` with no binary, and the CLI archives the client
 downloads on first use, with `packaging/python/wheels.sh`. Every desktop package carries the
 launcher as `solidcraft-cli` (one engine binary per package), so the package jobs write the real CLI
-alone. On Windows the launcher starts `solidcraft.exe --cli`, which delay-loads `opengl32.dll`, so it
+alone. On Windows the launcher starts `mstudio.exe --cli`, which delay-loads `opengl32.dll`, so it
 runs on Server Core too; the real CLI is signed with the other binaries as `solidcraft-cli-full.exe`
-and zipped alone as `solidcraft-cli.exe`.
+and zipped alone as `mstudio-cli.exe`.
 
 | Package job | CLI archive |
 |---|---|
@@ -506,7 +506,7 @@ through the API, so they never go into a secret. Every upload gets the run numbe
 When the `SIGNPATH_API_TOKEN` secret (the API token of the SignPath CI user) exists, the release
 workflow's Windows jobs Authenticode-sign through [SignPath Foundation](https://signpath.org)
 (organization `fa603ff4-c702-404b-8588-a524371c7a4e`, project `solidcraft`). Each architecture
-sends two signing requests: `solidcraft.exe`, `solidcraft-cli.exe` (the launcher) and
+sends two signing requests: `mstudio.exe`, `mstudio-cli.exe` (the launcher) and
 `solidcraft-cli-full.exe` (the real CLI) first, so the MSI, the portable zip, the plain `.exe` and
 the CLI zip are made from signed binaries, then the MSI. Each
 request uploads the files as a workflow artifact, SignPath fetches and signs it, and the job checks
@@ -558,17 +558,17 @@ To turn it on once (owner):
    `winget install minisign`), make a key pair without a password (the workflow can't type one):
 
    ```sh
-   minisign -G -W -p solidcraft-update.pub -s solidcraft-update.key
+   minisign -G -W -p mstudio-update.pub -s mstudio-update.key
    ```
 
 2. Store the secret key as the repository secret and keep an offline backup of it (a lost key
    means a new key and an app release that carries it; a leaked key means the same, quickly):
 
    ```sh
-   gh secret set UPDATE_SIGNING_KEY -R bherbruck/solidcraft < solidcraft-update.key
+   gh secret set UPDATE_SIGNING_KEY -R bherbruck/solidcraft < mstudio-update.key
    ```
 
-3. Put the public key (the second line of `solidcraft-update.pub`, starting with `RW`) into
+3. Put the public key (the second line of `mstudio-update.pub`, starting with `RW`) into
    `crates/ui-egui/src/update/install.rs`:
 
    ```rust
@@ -577,7 +577,7 @@ To turn it on once (owner):
 
    and land that through a PR. Builds from then on refuse unsigned updates; releases built
    from then on carry `SHA256SUMS.txt.minisig`.
-4. Delete `solidcraft-update.key` from the machine once the backup is safe.
+4. Delete `mstudio-update.key` from the machine once the backup is safe.
 
 Older builds without the key keep updating with the SHA-256 check alone.
 

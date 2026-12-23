@@ -1469,7 +1469,7 @@ impl SpaceMouse {
         // hidraw names no device's strings to compare (`Claim`).
         #[cfg(target_os = "linux")]
         let _ = bridge;
-        let spawned = std::thread::Builder::new().name("solidcraft-3d-mouse".into()).spawn(move || {
+        let spawned = std::thread::Builder::new().name("mstudio-3d-mouse".into()).spawn(move || {
             #[cfg(target_os = "linux")]
             reader(worker_ctx, worker_state, worker_drivers, Machine);
             #[cfg(target_os = "macos")]

@@ -3293,7 +3293,7 @@ mod tests {
     /// curve lies 2 µm off its face (tests/step-regressions/README.md).
     #[test]
     fn a_step_part_the_check_fails_is_named_at_import_at_the_join_and_by_repair() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-17689-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-17689-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("block.step");
         std::fs::write(&path, mstudio_kernel::STEP_BLOCK_EDGE_OFF_ITS_FACE).unwrap();

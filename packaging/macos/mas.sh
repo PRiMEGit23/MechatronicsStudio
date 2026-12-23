@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build and package SolidCraft for the Mac App Store (issue #26091; .github/workflows/mas-build.yml):
 #
-#   $DIST/solidcraft-<version>-mas.pkg    SolidCraft.app built with the `mas` feature (no updater),
+#   $DIST/solidcraft-<version>-mas.pkg    MStudio.app built with the `mas` feature (no updater),
 #                                         sandboxed, signed for the store, in an installer package
 #                                         signed for the store
 #
@@ -85,7 +85,7 @@ TARGETS=(aarch64-apple-darwin x86_64-apple-darwin)
 SHORT_VERSION="${VERSION%%-*}"
 BUILD_NUMBER="${MAS_BUILD_NUMBER:-1}"
 WORK="$CARGO_TARGET_DIR/mas-package"
-APP="$WORK/SolidCraft.app"
+APP="$WORK/MStudio.app"
 PKG="$DIST/solidcraft-$VERSION-mas.pkg"
 ADHOC_ZIP="$DIST/solidcraft-$VERSION-mas-adhoc.zip"
 
@@ -102,12 +102,12 @@ for bin in solidcraft mstudio-cli-bundle mstudio-thumbnail-extension mstudio-pre
   for i in "${inputs[@]}"; do test -s "$i" || { echo "missing $i" >&2; exit 1; }; done
   lipo -create -output "$WORK/bin/$bin" "${inputs[@]}"
 done
-strip "$WORK/bin/solidcraft"
+strip "$WORK/bin/mstudio"
 
-# ---- SolidCraft.app, laid out as package.sh lays out the DMG's ---------------------------------
+# ---- MStudio.app, laid out as package.sh lays out the DMG's ---------------------------------
 echo "==> assembling $APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/Licenses"
-cp "$WORK/bin/solidcraft" "$APP/Contents/MacOS/SolidCraft"
+cp "$WORK/bin/mstudio" "$APP/Contents/MacOS/MStudio"
 cp "$WORK/bin/mstudio-cli-bundle" "$APP/Contents/MacOS/mstudio-cli"
 cp "$ROOT/assets/icons/app/macos/exports/Assets.car" "$APP/Contents/Resources/Assets.car"
 cp "$ROOT/assets/icons/app/macos/exports/icon.icns" "$APP/Contents/Resources/SolidCraft.icns"
@@ -130,7 +130,7 @@ for ext in "${EXTENSIONS[@]}"; do
   mkdir -p "$appex/Contents/MacOS"
   # App Store Connect requires an extension's CFBundleExecutable to match its bundle directory
   # name minus ".appex" (validation 409 on the first upload), so the store build names it that way.
-  cp "$WORK/bin/solidcraft-$ext-extension" "$appex/Contents/MacOS/SolidCraft$name"
+  cp "$WORK/bin/mstudio-$ext-extension" "$appex/Contents/MacOS/MStudio$name"
   sed -e "s/@VERSION@/$VERSION/g" -e "s/@SHORT_VERSION@/$SHORT_VERSION/g" \
     "$ROOT/assets/platforms/macos/${name}Extension.Info.plist.in" >"$appex/Contents/Info.plist"
   /usr/libexec/PlistBuddy -c "Set :CFBundleExecutable SolidCraft$name" "$appex/Contents/Info.plist"
@@ -184,7 +184,7 @@ for code in "$APP" "$APP/Contents/MacOS/mstudio-cli" "$APP"/Contents/PlugIns/*.a
 done
 # A store-signed app (distribution certificate + App Store profile) can't launch outside the store:
 # macOS kills it on start (exit 137). Only the ad-hoc build is run as a smoke test.
-if [ "$ADHOC" = 1 ]; then "$APP/Contents/MacOS/SolidCraft" --version; fi
+if [ "$ADHOC" = 1 ]; then "$APP/Contents/MacOS/MStudio" --version; fi
 
 if [ "$ADHOC" = 1 ]; then
   rm -f "$ADHOC_ZIP"

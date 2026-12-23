@@ -1833,7 +1833,7 @@ EOF
     /// UTF-16 SVG file inserts.
     #[test]
     fn an_svg_with_nothing_to_import_says_why() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-9641-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-9641-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let picture = dir.join("logo.svg");
         std::fs::write(
@@ -2582,7 +2582,7 @@ EOF
     /// than a spline takes is said with both numbers, and a refused insert leaves no sketch.
     #[test]
     fn airfoil_errors_name_the_file_and_the_line() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-14202-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-14202-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let junk = dir.join("junk.dat");
         std::fs::write(&junk, "NACA 23015\n  ......\n0.5 0.1\n").unwrap();

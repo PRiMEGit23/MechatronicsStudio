@@ -50,8 +50,8 @@ impl Index {
         let mut text = String::new();
         flate2::read::GzDecoder::new(reader).take(MAX_TEXT).read_to_string(&mut text).map_err(|e| format!("symbol index: {e}"))?;
         let mut lines = text.lines();
-        if lines.next() != Some("solidcraft-symbols 1") {
-            return Err("symbol index: not a solidcraft-symbols 1 file".into());
+        if lines.next() != Some("mstudio-symbols 1") {
+            return Err("symbol index: not a mstudio-symbols 1 file".into());
         }
         let arch = lines.next().and_then(|line| line.strip_prefix("arch ")).ok_or("symbol index: no architecture")?;
         if arch != std::env::consts::ARCH {
@@ -110,15 +110,15 @@ fn index_path() -> Option<PathBuf> {
     let exe = std::fs::canonicalize(&exe).unwrap_or(exe);
     let dir = exe.parent()?;
     let arch = format!("SolidCraft-{}.sym.gz", std::env::consts::ARCH);
-    let mut candidates = vec![dir.join(&arch), dir.join("SolidCraft.sym.gz")];
+    let mut candidates = vec![dir.join(&arch), dir.join("MStudio.sym.gz")];
     for folder in ["lib", "share"] {
         let at = dir.join("..").join(folder).join("solidcraft");
         candidates.push(at.join(&arch));
-        candidates.push(at.join("SolidCraft.sym.gz"));
+        candidates.push(at.join("MStudio.sym.gz"));
     }
     let resources = dir.join("..").join("Resources");
     candidates.push(resources.join(&arch));
-    candidates.push(resources.join("SolidCraft.sym.gz"));
+    candidates.push(resources.join("MStudio.sym.gz"));
     candidates.into_iter().find(|candidate| candidate.is_file())
 }
 
@@ -188,7 +188,7 @@ mod tests {
     }
 
     fn parsed(entries: &str) -> Index {
-        let text = format!("solidcraft-symbols 1\narch {}\nanchor 0x10\ntext 0x100000\n{entries}", std::env::consts::ARCH);
+        let text = format!("mstudio-symbols 1\narch {}\nanchor 0x10\ntext 0x100000\n{entries}", std::env::consts::ARCH);
         Index::parse(gzipped(&text).as_slice()).expect("parses")
     }
 
@@ -204,7 +204,7 @@ mod tests {
 
     #[test]
     fn an_index_for_another_architecture_is_not_used() {
-        let text = "solidcraft-symbols 1\narch not-this-one\nanchor 0x0\ntext 0x0\n0000000000000010 _ZN3x3foo\n";
+        let text = "mstudio-symbols 1\narch not-this-one\nanchor 0x0\ntext 0x0\n0000000000000010 _ZN3x3foo\n";
         let error = Index::parse(gzipped(text).as_slice()).err().expect("refused");
         assert!(error.contains("not-this-one"), "{error}");
     }
@@ -213,14 +213,14 @@ mod tests {
     fn a_file_that_is_not_an_index_is_refused() {
         assert!(Index::parse(gzipped("hello\n").as_slice()).err().is_some());
         assert!(Index::parse(b"not gzip".as_slice()).err().is_some());
-        let unsorted = format!("solidcraft-symbols 1\narch {}\nanchor 0x0\ntext 0x0\n20 _ZN3x3b\n10 _ZN3x3a\n", std::env::consts::ARCH);
+        let unsorted = format!("mstudio-symbols 1\narch {}\nanchor 0x0\ntext 0x0\n20 _ZN3x3b\n10 _ZN3x3a\n", std::env::consts::ARCH);
         assert!(Index::parse(gzipped(&unsorted).as_slice()).err().expect("refused").contains("sorted"));
     }
 
     #[test]
     fn the_text_range_and_return_addresses_name_the_right_function() {
         let text = format!(
-            "solidcraft-symbols 1\narch {}\nanchor 0x0\ntext 0x1100\n0000000000001000 _ZN3x4first\n00000000000010f0 _ZN3x4last\n",
+            "mstudio-symbols 1\narch {}\nanchor 0x0\ntext 0x1100\n0000000000001000 _ZN3x4first\n00000000000010f0 _ZN3x4last\n",
             std::env::consts::ARCH
         );
         let index = Index::parse(gzipped(&text).as_slice()).expect("parses");

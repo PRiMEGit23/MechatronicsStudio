@@ -42,7 +42,7 @@ OLD_DESK_IDS="ai.storyteller.solidcraft"
 # The wrapper in ~/.local/bin: $1 is the AppImage's path, $2 the home folder.
 install_cli() {
   bin="${XDG_BIN_HOME:-$2/.local/bin}"
-  wrapper="$bin/solidcraft-cli"
+  wrapper="$bin/mstudio-cli"
   # Anything there that is not our wrapper (a file, a link, a directory) is the user's.
   if [ -e "$wrapper" ] || [ -L "$wrapper" ]; then
     [ -f "$wrapper" ] && [ ! -L "$wrapper" ] && grep -qF "$CLI_MARKER" "$wrapper" 2>/dev/null || return 0
@@ -196,8 +196,8 @@ integrate() {
 # Started through the wrapper `integrate` installs: the command-line tool, with no integration.
 if [ "${SOLIDCRAFT_APPIMAGE_CLI:-}" = 1 ]; then
   unset SOLIDCRAFT_APPIMAGE_CLI
-  exec "$APPDIR/usr/bin/solidcraft-cli" "$@"
+  exec "$APPDIR/usr/bin/mstudio-cli" "$@"
 fi
 
 integrate
-exec "$APPDIR/usr/bin/solidcraft" "$@"
+exec "$APPDIR/usr/bin/mstudio" "$@"

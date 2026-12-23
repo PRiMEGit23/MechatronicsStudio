@@ -52,15 +52,15 @@ rm -rf "$WORK"
 # FreeBSD's install(1) has no -D: create the directories first.
 mkdir -p "$STAGE/bin" "$STAGE/share/applications" "$STAGE/share/mime/packages" \
   "$STAGE/share/metainfo" "$STAGE/share/icons" "$STAGE/share/doc/solidcraft" "$STAGE/share/solidcraft"
-install -m 755 "$BIN/solidcraft" "$STAGE/bin/solidcraft"
-# One engine binary per package: mstudio-cli is the launcher that starts bin/solidcraft as the
+install -m 755 "$BIN/solidcraft" "$STAGE/bin/mstudio"
+# One engine binary per package: mstudio-cli is the launcher that starts bin/mstudio as the
 # CLI (apps/mstudio-cli/src/bundle_stub.rs). The real CLI ships in the CLI archive below.
 install -m 755 "$BIN/mstudio-cli-bundle" "$STAGE/bin/mstudio-cli"
-strip "$STAGE/bin/solidcraft" "$STAGE/bin/mstudio-cli" 2>/dev/null || true
+strip "$STAGE/bin/mstudio" "$STAGE/bin/mstudio-cli" 2>/dev/null || true
 # The crash symbol index: the app ships stripped, so its frame names live here
 # (docs/crash-reports.md). Written from the unstripped binary; strip does not move addresses.
-(cd "$ROOT" && cargo xtask symbols "$BIN/solidcraft" --out "$WORK/index/SolidCraft.sym.gz")
-install -m 644 "$WORK/index/SolidCraft.sym.gz" "$STAGE/share/solidcraft/SolidCraft.sym.gz"
+(cd "$ROOT" && cargo xtask symbols "$BIN/solidcraft" --out "$WORK/index/MStudio.sym.gz")
+install -m 644 "$WORK/index/MStudio.sym.gz" "$STAGE/share/solidcraft/MStudio.sym.gz"
 # The desktop entry, MIME type, metainfo and icons are the freedesktop files Linux ships.
 install -m 644 "$LINUX/$APP_ID.desktop" "$STAGE/share/applications/$APP_ID.desktop"
 install -m 644 "$LINUX/$APP_ID.workshop-links.desktop" "$STAGE/share/applications/$APP_ID.workshop-links.desktop"
@@ -80,7 +80,7 @@ copy_docs "$CLI_DIR"
 tar -C "$WORK/cli" -czf "$DIST/mstudio-cli-$VERSION-freebsd-$ARCH.tar.gz" "mstudio-cli-$VERSION-freebsd-$ARCH"
 echo "wrote $DIST/mstudio-cli-$VERSION-freebsd-$ARCH.tar.gz"
 
-for f in bin/solidcraft bin/mstudio-cli share/solidcraft/SolidCraft.sym.gz "share/applications/$APP_ID.desktop" "share/applications/$APP_ID.workshop-links.desktop" \
+for f in bin/mstudio bin/mstudio-cli share/solidcraft/MStudio.sym.gz "share/applications/$APP_ID.desktop" "share/applications/$APP_ID.workshop-links.desktop" \
   "share/icons/hicolor/256x256/apps/$APP_ID.png" "share/icons/hicolor/256x256/mimetypes/$APP_ID.part.png" share/doc/solidcraft/LICENSE-MIT \
   share/doc/solidcraft/LICENSE-APACHE share/doc/solidcraft/THIRD-PARTY-LICENSES.txt; do
   if [ ! -e "$STAGE/$f" ]; then echo "error: $f is missing from the package" >&2; exit 1; fi

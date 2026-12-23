@@ -37,8 +37,8 @@ The original checkout remains on its original branch throughout the process.
 
 | Target | Cargo Package | Output | Supported Host |
 |---|---|---|---|
-| GUI | `solidcraft` | Native executable (`solidcraft` / `solidcraft.exe`) | Windows / Linux |
-| CLI | `solidcraft-cli` | Native executable (`solidcraft-cli` / `solidcraft-cli.exe`) | Windows / Linux |
+| GUI | `solidcraft` | Native executable (`solidcraft` / `mstudio.exe`) | Windows / Linux |
+| CLI | `solidcraft-cli` | Native executable (`solidcraft-cli` / `mstudio-cli.exe`) | Windows / Linux |
 | Web | `solidcraft-web` | WebAssembly | Windows / Linux |
 
 ### Deployment Locations
@@ -48,7 +48,7 @@ Native executables are deployed to the repository root:
 | Platform | GUI | CLI |
 |---|---|---|
 | Linux | `solidcraft` | `solidcraft-cli` |
-| Windows | `solidcraft.exe` | `solidcraft-cli.exe` |
+| Windows | `mstudio.exe` | `mstudio-cli.exe` |
 
 Before replacing an existing executable, the script creates a timestamped backup under:
 

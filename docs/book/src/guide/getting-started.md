@@ -41,7 +41,7 @@ From there, [A tour of the window](ui-tour.md) shows what's where, and
 
 ### Installing on Windows
 
-The installer (`solidcraft-windows-x64.msi`, also for ARM64 and 32-bit PCs) asks who SolidCraft
+The installer (`mstudio-windows-x64.msi`, also for ARM64 and 32-bit PCs) asks who SolidCraft
 is for:
 
 - **Install for all users (needs admin)**, the default: into `C:\Program Files\SolidCraft`, with
@@ -60,11 +60,11 @@ Silent installs, for scripts and deployment tools:
 
 ```bat
 :: For all users (run as administrator), as before
-msiexec /i solidcraft-windows-x64.msi /qn
+msiexec /i mstudio-windows-x64.msi /qn
 :: Just for me, no administrator
-msiexec /i solidcraft-windows-x64.msi ALLUSERS=2 MSIINSTALLPERUSER=1 /qn
+msiexec /i mstudio-windows-x64.msi ALLUSERS=2 MSIINSTALLPERUSER=1 /qn
 :: Uninstall an install just for me
-msiexec /x solidcraft-windows-x64.msi ALLUSERS=2 MSIINSTALLPERUSER=1 /qn
+msiexec /x mstudio-windows-x64.msi ALLUSERS=2 MSIINSTALLPERUSER=1 /qn
 ```
 
 A silent update of an install just for you needs the same two properties. Without them a silent
@@ -76,7 +76,7 @@ Server lets only administrators run installers unless the `DisableMsi` policy al
 ### macOS
 
 Open the release `.dmg` for your Mac (`aarch64` for Apple silicon, `x86_64` for Intel) and drag
-`SolidCraft.app` onto Applications.
+`MStudio.app` onto Applications.
 
 The release `.dmg` is signed with a Developer ID and notarized by Apple, and the app and the disk
 image carry the notarization ticket, so macOS opens SolidCraft normally, even offline.
@@ -88,7 +88,7 @@ message about SolidCraft, click **Open Anyway** and confirm: the app opens norma
 From a terminal, remove the quarantine flag instead:
 
 ```sh
-xattr -dr com.apple.quarantine /Applications/SolidCraft.app
+xattr -dr com.apple.quarantine /Applications/MStudio.app
 ```
 
 When updating from a build released under the previous product name, follow the
@@ -97,8 +97,8 @@ macOS upgrade notes (upstream docs/compatibility.md) so you replace it rather th
 Tip: For command line convenience, symlink the executable to your `usr/local/bin`, or other location in your `PATH`.
 
 ```
-sudo ln -s /Applications/SolidCraft.app/Contents/MacOS/SolidCraft /usr/local/bin/SolidCraft
-sudo ln -s /Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli /usr/local/bin/solidcraft-cli
+sudo ln -s /Applications/MStudio.app/Contents/MacOS/MStudio /usr/local/bin/MStudio
+sudo ln -s /Applications/MStudio.app/Contents/MacOS/mstudio-cli /usr/local/bin/mstudio-cli
 ```
 `SolidCraft` and `solidcraft-cli` will now work natively in the terminal.
 
@@ -159,13 +159,13 @@ Open a terminal in the download folder and install the package for your computer
 For x86-64:
 
 ```sh
-sudo snap install --dangerous ./solidcraft-linux-x86_64.snap
+sudo snap install --dangerous ./mstudio-linux-x86_64.snap
 ```
 
 For ARM64:
 
 ```sh
-sudo snap install --dangerous ./solidcraft-linux-aarch64.snap
+sudo snap install --dangerous ./mstudio-linux-aarch64.snap
 ```
 
 `--dangerous` is required for a local package without a Snap Store signature. These installs

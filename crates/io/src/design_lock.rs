@@ -129,7 +129,7 @@ pub struct Lock {
     /// the system does not tell: then the pid alone is judged, as before.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub process_started: Option<u64>,
-    /// The name of the program that wrote the lock (`solidcraft.exe`), for the same purpose.
+    /// The name of the program that wrote the lock (`mstudio.exe`), for the same purpose.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub process_exe: Option<String>,
 }

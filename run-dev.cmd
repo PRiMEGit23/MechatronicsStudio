@@ -9,10 +9,10 @@ if not exist "%MECHATRONICS_HOME%\app" (
   pause
   exit /b 1
 )
-if not exist "%~dp0target\release\solidcraft.exe" (
-  echo target\release\solidcraft.exe is missing. Build it first.
+if not exist "%~dp0target\release\mstudio.exe" (
+  echo target\release\mstudio.exe is missing. Build it first.
   pause
   exit /b 1
 )
-"%~dp0target\release\solidcraft.exe" %*
+"%~dp0target\release\mstudio.exe" %*
 if errorlevel 1 pause

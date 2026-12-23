@@ -15,7 +15,7 @@ struct TestBin {
     label: String,
     /// nextest's binary id, which the known-failing and quarantine lists name tests by:
     /// `solidcraft-kernel` for a library, `solidcraft-cli::naming_corpus` for an integration
-    /// test, `solidcraft::bin/solidcraft` for a binary.
+    /// test, `solidcraft::bin/mstudio` for a binary.
     id: String,
     exe: String,
     dir: String,
@@ -575,7 +575,7 @@ mod tests {
     fn binary_ids_match_nextest() {
         assert_eq!(binary_id("mstudio-kernel", "lib", "mstudio_kernel"), "mstudio-kernel");
         assert_eq!(binary_id("mstudio-cli", "test", "naming_corpus"), "mstudio-cli::naming_corpus");
-        assert_eq!(binary_id("solidcraft", "bin", "solidcraft"), "mstudio::bin/solidcraft");
+        assert_eq!(binary_id("solidcraft", "bin", "solidcraft"), "mstudio::bin/mstudio");
         assert_eq!(package_name("path+file:///w/crates/engine#mstudio-engine@0.45.0"), "mstudio-engine");
         assert_eq!(package_name("path+file:///w/apps/mstudio-cli#0.45.0"), "mstudio-cli");
     }

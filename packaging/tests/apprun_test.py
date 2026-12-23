@@ -24,7 +24,7 @@ class AppRunCli(unittest.TestCase):
             p.write_text(f"#!/bin/sh\necho {name} \"$@\"\n")
             p.chmod(0o755)
         # The AppImage file: running it runs AppRun, as the runtime does.
-        self.image = self.tmp / "My App" / "SolidCraft.AppImage"
+        self.image = self.tmp / "My App" / "MStudio.AppImage"
         self.image.parent.mkdir()
         self.image.write_text(f'#!/bin/sh\nexec "{self.appdir}/AppRun" "$@"\n')
         self.image.chmod(0o755)
@@ -81,7 +81,7 @@ class AppRunCli(unittest.TestCase):
         icons = self.home / ".local/share/icons/hicolor/256x256/apps"
         icons.mkdir(parents=True)
         for old in ("ai.storyteller.solidcraft",):
-            (apps / f"{old}.desktop").write_text(f'[Desktop Entry]\nExec="/old/SolidCraft.AppImage" %F\nIcon={old}\n')
+            (apps / f"{old}.desktop").write_text(f'[Desktop Entry]\nExec="/old/MStudio.AppImage" %F\nIcon={old}\n')
             (icons / f"{old}.png").write_text("png")
         # An entry this script did not write (a package's, Exec on PATH) is left alone.
         (apps / "ai.storyteller.other.desktop").write_text("[Desktop Entry]\nExec=other\nIcon=ai.storyteller.other\n")
@@ -155,7 +155,7 @@ class AppRunCli(unittest.TestCase):
         # moves: rewriting it mid-launch makes GNOME lose the window (#9679).
         entry = self.home / ".local/share/applications/io.tangencylabs.solidcraft.desktop"
         entry.parent.mkdir(parents=True)
-        edited = '[Desktop Entry]\nExec="/home/you/Applications/solidcraft.AppImage" %F\nStartupNotify=false\n'
+        edited = '[Desktop Entry]\nExec="/home/you/Applications/mstudio.AppImage" %F\nStartupNotify=false\n'
         entry.write_text(edited)
         self.run_apprun()
         self.assertEqual(entry.read_text(), edited)

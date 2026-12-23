@@ -849,7 +849,7 @@ fn ok_refuses_the_previews_round_with_the_words_building_it_gives() {
     if one_core("ok_refuses_the_previews_round_with_the_words_building_it_gives") {
         return;
     }
-    let dir = std::env::temp_dir().join(format!("solidcraft-27101-ui-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-27101-ui-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("block.step");
     std::fs::write(&path, mstudio_kernel::STEP_BLOCK_EDGE_OFF_ITS_FACE).unwrap();
