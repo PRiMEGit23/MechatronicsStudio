@@ -2070,7 +2070,7 @@ fn cmd_exec(args: &[String]) -> Result<(), String> {
 /// `file-types`: list the app beside this program as what opens design files and links.
 #[cfg(windows)]
 fn cmd_file_types(args: &[String]) -> Result<(), String> {
-    use mstudio_io::file_types;
+    use mstudio_engine::io::file_types;
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
     match args[..] {
         ["unregister"] => file_types::unregister().map_err(|e| format!("file-types: {e}")),

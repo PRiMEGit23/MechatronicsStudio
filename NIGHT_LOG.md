@@ -65,6 +65,13 @@ Builds use 2 jobs (`CARGO_BUILD_JOBS=2`). Each task: build + tests green, commit
 - `cargo xtask lists` still fails for a reason of the fork, not the rename: arrays in `mech_panels.rs` and `mech_rail.rs` are in panel order, not sorted.
 - Slip: a cleanup command meant for the working folder ran in `C:\Users\Admin` and tried to delete a folder named `gh` there. The home folder's change time shows nothing was removed; the one stray file written there was deleted.
 
+## Found in phase g and the final name check
+
+- `sc_` names, internal, kept: shader entry points and plugin-author names (`sc_encode`, `sc_backdrop`, `sc_clamp`, `sc_repeat`, `sc_state*`, `sc_vertex`, `sc_fragment`, `sc_tint_main`, `sc_loop_budget`, `sc_frame*`, `sc_regions`, `sc_tints`, `sc_scene*`, `sc_panel`), egui widget ids (`sc_dim_*`, `sc_prefs*`, `sc_space_mouse_*`, `sc_pen_*`, `sc_agent_config`, `sc_preferences_panel_layout`), test folder names. GPU labels and texture names can reach logs and crash reports, so those were renamed.
+- `mechatronics/app/plugin/mechatronics.zip` (shipped) had the old name in one error message inside the compiled plugin. No wasm compiler here, so it was replaced by text of the same length ("a Studio app command failed"). A rebuild from `plugin.c` will say "a Mechatronics Studio command failed".
+- Text search of the tree finds the old name only in `legacy_import`, `THIRD_PARTY_LICENSES.md`, this log, copyright and attribution lines (`LICENSE-MIT`, `tests/ssi-corpus/LICENSE-MIT`, `solidcore/ATTRIBUTION.md` twice, two example scripts) and the three frozen seeds.
+- Inside compressed design files the search tool can't see: 15 of upstream's sample and test designs still hold old format ids or names (SELENE demo models with "SolidCraft side badge" parts, engine and io test fixtures, two action-matrix designs, one in `docs/screenshots`). They are genuine old files that also test the import, so they were left. NEEDS REVIEW.
+
 ## Geometry tests that already failed before the rename
 
 Run on the original SolidCraft 0.59.0 code on this PC: same tests, same messages.
