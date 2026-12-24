@@ -5,6 +5,8 @@
 
 #[path = "chamfer_no_size_builds.rs"]
 mod chamfer_no_size_builds;
+#[path = "legacy_files.rs"]
+mod legacy_files;
 #[path = "mesh_export_regressions.rs"]
 mod mesh_export_regressions;
 #[path = "pleat_regressions.rs"]

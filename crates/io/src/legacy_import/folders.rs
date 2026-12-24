@@ -11,7 +11,12 @@ const MAX_DEPTH: usize = 12;
 
 /// (old, new) data folders for this system.
 pub fn data_folder_moves() -> Vec<(PathBuf, PathBuf)> {
-    let env = |k: &str| std::env::var_os(k).filter(|d| !d.is_empty()).map(PathBuf::from);
+    moves_from(&|k| std::env::var_os(k))
+}
+
+/// [`data_folder_moves`] with the environment given by `var`.
+pub(super) fn moves_from(var: &dyn Fn(&str) -> Option<std::ffi::OsString>) -> Vec<(PathBuf, PathBuf)> {
+    let env = |k: &str| var(k).filter(|d| !d.is_empty()).map(PathBuf::from);
     let mut moves = Vec::new();
     let mut add = |root: Option<PathBuf>, old: &str, new: &str| {
         if let Some(root) = root {
@@ -67,8 +72,10 @@ pub fn move_folder(old: &Path, new: &Path) -> std::io::Result<bool> {
     }
     let mut files = Vec::new();
     list(old, Path::new(""), 0, &mut files)?;
+    let mut copied = Vec::with_capacity(files.len());
     for rel in &files {
         let (from, to) = (old.join(rel), new.join(rel));
+        copied.push(newer(&from, &to));
         if newer(&from, &to) {
             if let Some(parent) = to.parent() {
                 std::fs::create_dir_all(parent)?;
@@ -76,12 +83,13 @@ pub fn move_folder(old: &Path, new: &Path) -> std::io::Result<bool> {
             std::fs::copy(&from, &to)?;
         }
     }
-    for rel in &files {
+    for (rel, copied) in files.iter().zip(copied) {
         let (from, to) = (old.join(rel), new.join(rel));
         let (Ok(a), Ok(b)) = (std::fs::metadata(&from), std::fs::metadata(&to)) else {
             return Err(std::io::Error::other(format!("{} was not copied", to.display())));
         };
-        if modified(&a) > modified(&b) || (modified(&a) == modified(&b) && a.len() != b.len()) {
+        // A file copied here has the old one's size; one that was already there is at least as new.
+        if (copied && a.len() != b.len()) || modified(&a) > modified(&b) || (modified(&a) == modified(&b) && a.len() != b.len()) {
             return Err(std::io::Error::other(format!("{} does not match its copy", from.display())));
         }
     }

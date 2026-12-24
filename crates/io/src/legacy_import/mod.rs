@@ -21,14 +21,24 @@ pub use registry::{migrate_registry, registry_moves};
 /// every start: once the old ones are gone it does nothing. Returns one line per problem.
 pub fn migrate_on_start() -> Vec<String> {
     install();
-    let mut problems = Vec::new();
-    for (old, new) in data_folder_moves() {
-        let moved = move_folder(&old, &new).and_then(|moved| if moved { repoint_team_settings(&new) } else { Ok(()) });
-        if let Err(e) = moved {
-            problems.push(format!("could not move {} to {}: {e}", old.display(), new.display()));
-        }
-    }
+    #[allow(unused_mut)]
+    let mut problems = move_folders(&data_folder_moves());
     #[cfg(windows)]
     problems.extend(migrate_registry());
     problems
 }
+
+/// Move each (old, new) folder; one line per folder that could not be moved, which is kept.
+fn move_folders(moves: &[(std::path::PathBuf, std::path::PathBuf)]) -> Vec<String> {
+    let mut problems = Vec::new();
+    for (old, new) in moves {
+        let moved = move_folder(old, new).and_then(|moved| if moved { repoint_team_settings(new) } else { Ok(()) });
+        if let Err(e) = moved {
+            problems.push(format!("could not move {} to {}: {e}", old.display(), new.display()));
+        }
+    }
+    problems
+}
+
+#[cfg(test)]
+mod first_start_tests;

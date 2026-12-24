@@ -19,14 +19,35 @@ pub fn registry_moves() -> Vec<(&'static str, winreg::HKEY, &'static str, &'stat
 pub fn migrate_registry() -> Vec<String> {
     let mut problems = Vec::new();
     for (name, hive, old, new) in registry_moves() {
-        let root = RegKey::predef(hive);
-        let Ok(from) = root.open_subkey_with_flags(old, KEY_READ) else { continue };
-        let moved = root.create_subkey(new).and_then(|(to, _)| copy_key(&from, &to, 0)).and_then(|()| root.delete_subkey_all(old));
-        if let Err(e) = moved {
+        if let Err(e) = move_key(&RegKey::predef(hive), old, new) {
             problems.push(format!(r"could not move {name}\{old} to {name}\{new}: {e}"));
         }
     }
     problems
+}
+
+/// Copy the key `old` into `new`, check that every value arrived, then delete `old`. Returns
+/// whether there was anything to move.
+pub(super) fn move_key(root: &RegKey, old: &str, new: &str) -> std::io::Result<bool> {
+    let Ok(from) = root.open_subkey_with_flags(old, KEY_READ) else { return Ok(false) };
+    let (to, _) = root.create_subkey(new)?;
+    copy_key(&from, &to, 0)?;
+    check_key(&from, &to)?;
+    root.delete_subkey_all(old)?;
+    Ok(true)
+}
+
+/// Every value and subkey of `from` is in `to`.
+fn check_key(from: &RegKey, to: &RegKey) -> std::io::Result<()> {
+    for value in from.enum_values() {
+        let (name, _) = value?;
+        to.get_raw_value(&name)?;
+    }
+    for sub in from.enum_keys() {
+        let sub = sub?;
+        check_key(&from.open_subkey_with_flags(&sub, KEY_READ)?, &to.open_subkey_with_flags(&sub, KEY_READ)?)?;
+    }
+    Ok(())
 }
 
 fn copy_key(from: &RegKey, to: &RegKey, depth: usize) -> std::io::Result<()> {
