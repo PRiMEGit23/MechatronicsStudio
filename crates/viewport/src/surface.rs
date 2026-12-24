@@ -325,7 +325,7 @@ fn metal_multiple_scattering(color: Vec3, metallic: f64, roughness: f64, nv: f64
     Vec3::new(reflected(color.x), reflected(color.y), reflected(color.z))
 }
 
-/// Exact piecewise sRGB decoding of an existing 8-bit color channel ([`solidcraft_color::srgb::decode8`]).
+/// Exact piecewise sRGB decoding of an existing 8-bit color channel ([`mstudio_color::srgb::decode8`]).
 pub use mstudio_color::srgb::decode8 as srgb8_to_linear;
 
 /// Normalize finite directions without overflow or an arbitrary magnitude threshold.

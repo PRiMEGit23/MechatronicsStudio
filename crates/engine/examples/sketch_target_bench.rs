@@ -2,9 +2,9 @@
 #[path = "../tests/support/four_bar.rs"]
 mod four_bar;
 use four_bar::Result;
-use serde_json::json;
 use mstudio_kernel::api::record::Vec2;
 use mstudio_sketch::profiling::capture;
+use serde_json::json;
 use std::{io::Write, time::Instant};
 
 fn main() -> Result<()> {

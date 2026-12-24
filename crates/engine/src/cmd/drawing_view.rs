@@ -2,7 +2,7 @@
 //! returned without saving anything. It reads the evaluated model and changes nothing.
 //!
 //! `drawing.view.inspect` and `drawing.view.edit` (W17c, #4816) read and change a saved view of a
-//! drawing: each setting with where its value comes from ([`solidcraft_doc::drawing::Drawing::resolve_view`])
+//! drawing: each setting with where its value comes from ([`mstudio_doc::drawing::Drawing::resolve_view`])
 //! and where the view sits on its sheet ([`crate::drawing_view::on_sheet`]), and a change as one
 //! undo step. Drawing or measuring a view of another configuration evaluates a copy of the design
 //! ([`crate::drawing_view::copy_for`]); the design is unchanged.
@@ -45,8 +45,6 @@ use std::sync::Arc;
 
 use cad_values::Plane;
 use cad_values::Vec2;
-use serde::Serialize;
-use serde_json::{Value, json};
 use mstudio_doc::config::RowKey;
 use mstudio_doc::drawing::Drawing;
 use mstudio_doc::drawing::balloon::Balloon;
@@ -81,6 +79,8 @@ use mstudio_io::paper::MAX_PICTURE_DPI;
 use mstudio_kernel::hlr::Visibility;
 use mstudio_kernel::{affine, planar};
 use mstudio_render::VisualStyle;
+use serde::Serialize;
+use serde_json::{Value, json};
 
 use super::CommandSpec;
 use crate::drawing_dimension_paper::{BAND_MM, ROW_MM};

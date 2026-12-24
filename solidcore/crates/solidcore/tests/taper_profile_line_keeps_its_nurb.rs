@@ -179,7 +179,7 @@ fn a_circle_drafts_to_a_cone_frustum() {
     }
 }
 
-/// upstream #26829: the ellipse of SolidCraft's sketch, centre (85.5, 0),
+/// upstream #26829: the ellipse of Mechatronics Studio's sketch, centre (85.5, 0),
 /// semi-axes 4.875 along x and 18 along y, as the sketch hands it over: four rational
 /// quadratic quarters, one span each.
 const ELLIPSE: [f64; 3] = [85.5, 4.875, 18.0];
@@ -223,7 +223,7 @@ fn ellipse_quarters() -> Vec<Curve> {
 }
 
 /// upstream #26829: the issue's ellipse drafted inward by 5 degrees over 18
-/// (both caps), as SolidCraft's drafted extrude asks for it (the curvature corner rule): a
+/// (both caps), as Mechatronics Studio's drafted extrude asks for it (the curvature corner rule): a
 /// closed manifold solid with 4 walls and 2 caps that passes the whole-body check, each wall's
 /// edge on the profile plane its quarter of the ellipse as the profile has it, one rational
 /// quadratic span, not that quarter refined onto the knots of the wall's far rail (120
@@ -231,7 +231,7 @@ fn ellipse_quarters() -> Vec<Curve> {
 /// extruding it took about 0.2 s). With the kernel's defaults and with every upstream fix on.
 #[test]
 fn a_drafted_ellipse_keeps_its_quarters_on_the_profile_plane() {
-    // the kernel's defaults, and every upstream fix on as SolidCraft runs it (exact pcurves
+    // the kernel's defaults, and every upstream fix on as Mechatronics Studio runs it (exact pcurves
     // kept among them)
     for (label, fixes) in [
         ("default", UpstreamFixes::default()),

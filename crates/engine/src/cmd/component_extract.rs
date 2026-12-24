@@ -21,8 +21,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use cad_values::Vec3;
-use serde_json::{Value, json};
 use mstudio_doc::{DesignLink, Document, FeatureKind, ModelBody, ModelState};
+use serde_json::{Value, json};
 
 use super::{
     absolute, component_key, file_sha256, inherit_properties, link_mesh_feature, link_refused, link_target, reply, resolve, session_bodies, stored,
@@ -1721,7 +1721,7 @@ mod tests {
     }
 
     fn folder(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("solidcraft-extract-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-extract-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir

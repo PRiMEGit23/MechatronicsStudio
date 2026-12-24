@@ -1,5 +1,5 @@
 # cargo test -p mstudio-ui-egui --lib on Windows, 2026-12-21: 10335 passed, 20 failed, 99 ignored (after the corner and label-wrap changes below). All 20 failures are upstream.
-# Each failing line: upstream (also fails on the plain SolidCraft base on Windows) or fork, then the test.
+# Each failing line: upstream (also fails on the plain Mechatronics Studio base on Windows) or fork, then the test.
 upstream browser::card_tests::browser_card_shrinks_and_scrolls_without_covering_history
 upstream dialogs_move::tests::a_moved_bodys_woken_points_show_where_it_is_drawn
 upstream i18n_painted_tests::no_english_is_painted_where_the_language_has_a_translation
@@ -24,7 +24,7 @@ upstream viewport::tests::a_move_that_arrives_with_the_release_still_moves_the_b
 # How the fork's other test failures were settled (2026-12-21), smallest change first:
 # - Prompt bar over fixed view points or layout (21 tests): h.app.mechatronics.ui.prompt.off = true in the test.
 # - Department rail on the left (6): expected x shifted by crate::mech_rail::WIDTH.
-# - Removed on purpose (53 tests marked #[ignore = reason]): usage statistics (24), SolidCraft update checks (9),
+# - Removed on purpose (53 tests marked #[ignore = reason]): usage statistics (24), Mechatronics Studio update checks (9),
 #   Donate / Discord / Report a bug pills (20).
 # - Fork name in painted text (2), Archivo widths (1 weld caption check relaxed), Engineering tab in tab lists (3),
 #   Graphite live tokens and light accent (prefs follow-reload, isocurve, theme-file corners, Origin icon colours),
@@ -38,7 +38,7 @@ upstream viewport::tests::a_move_that_arrives_with_the_release_still_moves_the_b
 # Flaky once in a full run (passes alone and in the next full run): dialogs_generator::tests::hostile_codes_never_panic_the_dialog.
 
 # cargo test -p mstudio-ui-kit --lib on Windows, 2026-12-21: 775 passed, 2 failed, 5 ignored. Both failures are upstream
-# (the plain SolidCraft base fails the same two, 780/2):
+# (the plain Mechatronics Studio base fails the same two, 780/2):
 upstream radial::tests::long_radial_labels_wrap_without_losing_the_action_name
 upstream radial::tests::wheel_backgrounds_do_not_cover_previous_wedge_labels
 # The fork's 10 were settled: 5 app-bar tests of the removed Donate / Discord / Report a bug pills marked #[ignore = reason];

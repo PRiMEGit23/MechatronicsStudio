@@ -2,9 +2,9 @@
 //! rank analysis, and evaluates nothing after it; the gesture's end evaluates the model once.
 
 use cad_values::Vec3;
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::prelude::*;
+use serde_json::Value;
 
 use super::solve_counts;
 use crate::Session;

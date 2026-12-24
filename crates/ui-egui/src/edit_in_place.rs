@@ -12,12 +12,12 @@ use std::sync::Arc;
 use std::sync::mpsc::Receiver;
 
 use cad_values::Vec3;
-use serde_json::{Value, json};
 use mstudio_engine::Session;
 use mstudio_engine::doc::config::RowKey;
 use mstudio_engine::doc::{Document, Mat, apply_point, mat_inverse, mat_mul};
 use mstudio_engine::geom::{Aabb3, MeshGeom};
 use mstudio_engine::io::design_lock::FileStamp;
+use serde_json::{Value, json};
 
 use crate::SolveApp;
 use crate::gpu::{GpuScene, INSTANCE_SIZE, InstanceLook, InstancedMesh, SharedTris};
@@ -548,7 +548,7 @@ fn prepare(app: &mut SolveApp, component: u64, path: Option<Vec<u64>>, ask: bool
         }
     }
     if !ask {
-        // A network location not allowed yet, a missing file or one open in another SolidCraft
+        // A network location not allowed yet, a missing file or one open in another Mechatronics Studio
         // would ask or stop the open: as a command, that is its answer.
         if link["found"] != true {
             return Err(format!("{part}: {}", link["reason"].as_str().or(link["host"].as_str()).unwrap_or("not found")));
@@ -556,8 +556,7 @@ fn prepare(app: &mut SolveApp, component: u64, path: Option<Vec<u64>>, ask: bool
         #[cfg(not(target_arch = "wasm32"))]
         if app.locks.is_some()
             && crate::documents::session_at(app, &part).is_none()
-            && mstudio_engine::io::design_lock::held_elsewhere(std::path::Path::new(&part), mstudio_engine::io::design_lock::now_secs())
-                .is_some()
+            && mstudio_engine::io::design_lock::held_elsewhere(std::path::Path::new(&part), mstudio_engine::io::design_lock::now_secs()).is_some()
         {
             return Err(tr!("ui.edit_in_place_open_elsewhere", name = &file_name(&part)));
         }

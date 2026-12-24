@@ -2,11 +2,11 @@
 //! after it is then part of the model again, but it must not be shown while the sketch is edited
 //! (#1167): the history is rolled back, the view of it is not. A body the sketch is built on stays.
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::prelude::*;
 use mstudio_kernel::api::record::Vec3;
 use mstudio_sketch::LinkSource;
+use serde_json::Value;
 
 use crate::Session;
 

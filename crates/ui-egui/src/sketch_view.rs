@@ -212,12 +212,7 @@ pub(crate) fn show_notice(app: &mut SolveApp, ui: &egui::Ui) {
 pub(crate) fn reopen_finished(app: &mut SolveApp, event: mstudio_engine::SketchFinishEvent) {
     match event.domain {
         mstudio_engine::SketchDomain::Model => {
-            if !app
-                .session
-                .doc
-                .feature(event.sketch)
-                .is_some_and(|feature| matches!(feature.kind, mstudio_engine::doc::FeatureKind::Sketch { .. }))
-            {
+            if !app.session.doc.feature(event.sketch).is_some_and(|feature| matches!(feature.kind, mstudio_engine::doc::FeatureKind::Sketch { .. })) {
                 return;
             }
             let owner = event.view.filter(|id| crate::view_windows::layout_views(app).into_iter().any(|(_, view)| view.id == *id));
@@ -257,9 +252,7 @@ pub(crate) fn reopen_finished(app: &mut SolveApp, event: mstudio_engine::SketchF
                 crate::drawing_sheet_page::select_sheet(app, sheet);
                 Ok(())
             }
-            .and_then(|()| {
-                app.run("drawing.sketch.edit", serde_json::json!({"sketch":mstudio_engine::doc::ids::encode(event.sketch),"view":owner}))
-            });
+            .and_then(|()| app.run("drawing.sketch.edit", serde_json::json!({"sketch":mstudio_engine::doc::ids::encode(event.sketch),"view":owner})));
 
             if let Err(error) = result {
                 app.set_status(error, true);
@@ -275,10 +268,7 @@ pub(crate) struct ModelRefresh {
     done: std::sync::mpsc::Receiver<Result<mstudio_engine::RefreshedSketchModel, String>>,
 }
 
-fn begin_refresh(
-    session: &mstudio_engine::Session,
-    quality: mstudio_engine::doc::display_quality::DisplayQuality,
-) -> Result<ModelRefresh, String> {
+fn begin_refresh(session: &mstudio_engine::Session, quality: mstudio_engine::doc::display_quality::DisplayQuality) -> Result<ModelRefresh, String> {
     let ahead = session.ahead();
     let (tx, done) = std::sync::mpsc::channel();
     let progress = std::sync::Arc::new(mstudio_engine::doc::progress::Progress::default());

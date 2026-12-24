@@ -1,4 +1,4 @@
-//! The Forms editor's maths the router answers, as `solidcraft_kernel::form_maths`: directions
+//! The Forms editor's maths the router answers, as `mstudio_kernel::form_maths`: directions
 //! and components along them ([`segment_direction`], [`component_along`]), the roundoff check of a
 //! continued subdivision control ([`continued_control_within_roundoff`]), a preview's vertex
 //! normals ([`vertex_normals`]), the point transforms ([`numeric`], [`translate`], [`rotate`],

@@ -3,8 +3,8 @@
 //! control spline without them is the clamped uniform B-spline over its points.
 
 use cad_values::{Seg2, Vec2};
-use serde::{Deserialize, Serialize};
 use mstudio_geom::bspline::{self, HPoint};
+use serde::{Deserialize, Serialize};
 
 use crate::model::{Result, SketchError};
 

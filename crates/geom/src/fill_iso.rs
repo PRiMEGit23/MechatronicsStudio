@@ -197,8 +197,8 @@ pub fn quad_cap_support(sides: [&[QuadCapPiece]; 4]) -> SplineResult<CapSupport<
             .collect::<Vec<_>>()
     });
     let [bottom, right, top, left] = &sides;
-    let support = mstudio_kernel_services::form_fill::quad_cap::support([bottom, right, top, left])
-        .map_err(|error| SplineError::Invalid(error.to_string()))?;
+    let support =
+        mstudio_kernel_services::form_fill::quad_cap::support([bottom, right, top, left]).map_err(|error| SplineError::Invalid(error.to_string()))?;
     let surface = |tensor: mstudio_kernel_services::form_fill::Tensor| {
         let controls = tensor.controls.into_iter().map(|[x, y, z, w]| HPoint { x, y, z, w }).collect();
         NurbsSurface::from_homogeneous(tensor.degree, tensor.knots, controls)

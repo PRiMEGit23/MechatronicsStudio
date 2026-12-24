@@ -12,9 +12,9 @@
 //! and the plane.
 
 use cad_values::{Plane, Vec3};
-use serde::{Deserialize, Serialize};
 use mstudio_geom::prelude::*;
 use mstudio_kernel::Body;
+use serde::{Deserialize, Serialize};
 
 use crate::{DocError, Document, Mat, ModelState, PlaneRef, Result};
 

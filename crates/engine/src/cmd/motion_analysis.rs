@@ -7,9 +7,9 @@ use mstudio_geom::prelude::*;
 use std::collections::BTreeMap;
 
 use cad_values::Vec3;
-use serde_json::{Map, Value, json};
 use mstudio_doc::motion::MotionStudy;
 use mstudio_doc::{Document, FeatureKind, apply_point};
+use serde_json::{Map, Value, json};
 
 use super::contact_sweep::{ContactGeometry, Member, MemberKey};
 use super::{drive_with_contact, joint_id, keyed, occurrences_with_root, path_world, study_index, traced_point, values_at};

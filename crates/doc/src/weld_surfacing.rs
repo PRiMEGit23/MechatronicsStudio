@@ -3,7 +3,7 @@
 //! the layer's edges square, run out at 45° or rounded (Q195: rounded by default), and optionally
 //! the top laid as bead rows (Q197).
 //!
-//! SolidCraft's own, as [`crate::weld_spot`] is: every measurement and every body is a kernel call;
+//! Mechatronics Studio's own, as [`crate::weld_spot`] is: every measurement and every body is a kernel call;
 //! this module adds the weld's rules and sizes. The `weld.surfacing` command and its storage come
 //! with #15131.
 //!
@@ -381,7 +381,7 @@ fn longest_edge(part: &Body, face: usize) -> Result<[f64; 3]> {
     Ok(sub(q, p))
 }
 
-/// The move by `d`, as a column-major 4 x 4 matrix ([`solidcraft_kernel::transform_matrix`]).
+/// The move by `d`, as a column-major 4 x 4 matrix ([`mstudio_kernel::transform_matrix`]).
 fn translation(d: [f64; 3]) -> [[f64; 4]; 4] {
     [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [d[0], d[1], d[2], 1.0]]
 }

@@ -6,9 +6,9 @@ use std::sync::Arc;
 use serde::Deserialize;
 use serde_json::Value;
 // For the test modules below, which take it with `use super::*`.
+use mstudio_doc::render_settings::{RenderSettings, RenderSetup};
 #[cfg(test)]
 use serde_json::json;
-use mstudio_doc::render_settings::{RenderSettings, RenderSetup};
 
 use super::CommandSpec;
 use crate::params::bad;

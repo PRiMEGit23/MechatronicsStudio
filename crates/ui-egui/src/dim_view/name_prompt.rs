@@ -7,10 +7,10 @@ use super::{Edit, FRESH, insert_reference, reevaluate, shown_error};
 use crate::SolveApp;
 use crate::ui_kit::{Container, Surface};
 use egui::{Pos2, vec2};
-use serde_json::json;
 use mstudio_engine::doc::FeatureKind;
 use mstudio_engine::sketch::ConstraintKind;
 use mstudio_theme::Tokens;
+use serde_json::json;
 use std::cell::RefCell;
 
 const FIELD: &str = "sc_dim_name";

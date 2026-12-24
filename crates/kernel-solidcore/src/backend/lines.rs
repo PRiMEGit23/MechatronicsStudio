@@ -1,7 +1,7 @@
 //! solidcore's line solves ([`Lines`]): `solidcore_ops::lines`, the kernel's own.
 
-use solidcore_ops::lines;
 use mstudio_kernel_api::Lines;
+use solidcore_ops::lines;
 
 use super::Solidcore;
 

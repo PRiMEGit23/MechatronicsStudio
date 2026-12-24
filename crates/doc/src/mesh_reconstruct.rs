@@ -1,5 +1,5 @@
-//! Convert Mesh's Reconstruct method: the mesh fitted by `solidcraft-feature-mesh-fit`'s
-//! [`untessellator`](solidcraft_feature_mesh_fit::untessellator) (painted into faces on planes,
+//! Convert Mesh's Reconstruct method: the mesh fitted by `mstudio-feature-mesh-fit`'s
+//! [`untessellator`](mstudio_feature_mesh_fit::untessellator) (painted into faces on planes,
 //! cylinders, cones, spheres and tori, with the edges and vertices where they meet), and the solid
 //! built from those faces by the kernel. Watched work (OK computing beside the window) sees its
 //! progress as one bar through the fitter's stages and stops on Cancel at the fitter's next check.

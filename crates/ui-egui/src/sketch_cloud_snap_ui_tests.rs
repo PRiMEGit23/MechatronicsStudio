@@ -1,10 +1,10 @@
 //! Sketch points snap to point-cloud samples (#14352).
 #![allow(clippy::unwrap_used)]
 use cad_values::{Vec2, Vec3};
-use serde_json::json;
 use mstudio_engine::doc::point_cloud::{ColorBy, Colors, PointCloud, Points};
 use mstudio_engine::geom::prelude::*;
 use mstudio_viewport::Camera;
+use serde_json::json;
 
 use crate::scenario::Harness;
 use crate::viewport::Proj;
@@ -169,7 +169,7 @@ fn a_traced_point_shows_its_offset_and_stays_put_when_the_cloud_moves_or_goes() 
     assert_eq!(point_near(&h, PROJECTED), Some(placed), "redo puts it back where it was");
 
     // Saved and opened again, the point is where it was placed.
-    let dir = std::env::temp_dir().join(format!("solidcraft-cloud-snap-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-cloud-snap-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("traced.mstudio");
     h.app.run("file.save_as", json!({"path": path})).unwrap();

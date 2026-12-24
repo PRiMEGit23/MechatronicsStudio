@@ -1,6 +1,6 @@
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::Vec3Geom;
+use serde_json::Value;
 
 use super::{
     BodyFeaturesParams, BodyListParams, ClassifyPointsParams, ClassifyPointsResult, ColoredComponentsParams, ColoredComponentsResult, CommandEntry,

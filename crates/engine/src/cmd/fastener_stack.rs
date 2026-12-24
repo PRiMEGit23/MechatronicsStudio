@@ -2,16 +2,16 @@
 //! picks the shortest standard length that reaches the thread, and `inspect.fastener_rationalize`
 //! checks that a longer screw still fits where one is already seated.
 //!
-//! The stack is the kernel's: [`solidcraft_feature_holes::hole_stacks_route::hole_stacks`] finds the bores that line up
+//! The stack is the kernel's: [`mstudio_feature_holes::hole_stacks_route::hole_stacks`] finds the bores that line up
 //! through touching bodies (and the holes in no stack, as a stack of one layer) from the exact
 //! faces; this module reads its layers (a seat along the axis, the layers beyond it, the
 //! narrowest bore of each) and does bookkeeping on lengths. What is computed here, and how:
 //! along-axis distances and the offset of a seat from an axis by
-//! [`solidcraft_kernel::affine::distance_along`] (the dot product, from the kernel) and the unit
-//! axes square to a hole's axis by [`solidcraft_kernel::affine::frame_axes`]; the offset is
+//! [`mstudio_kernel::affine::distance_along`] (the dot product, from the kernel) and the unit
+//! axes square to a hole's axis by [`mstudio_kernel::affine::frame_axes`]; the offset is
 //! then the square root of the sum of the squares of two such distances. The rest is Vec3
 //! addition and scaling for sample points, and point classification
-//! ([`solidcraft_kernel::Body::classify_points`]) against the exact bodies. No vector method
+//! ([`mstudio_kernel::Body::classify_points`]) against the exact bodies. No vector method
 //! (dot, cross, normalize, distance, angle) is called here.
 //!
 //! A blind tapped hole is given a bottoming clearance of two thread pitches: the longest screw
@@ -19,8 +19,8 @@
 
 use std::sync::Arc;
 
-use serde_json::Value;
 use mstudio_kernel::affine::distance_along;
+use serde_json::Value;
 
 use super::{Head, HoleWall, Shape, shape, unified};
 use crate::params::{bad, bool_, num};

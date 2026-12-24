@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
-use serde_json::Value;
 use mstudio_derive::json;
+use serde_json::Value;
 
 use super::{SaveAsParams, SaveParams, SaveResult};
 use crate::Session;
@@ -30,17 +30,17 @@ fn strict_keeps_todays_errors() {
         ("file.save_as", json!({"path": ["a.mstudio"]})),
         ("file.save_as", json!({"path": "x".repeat(4096)})),
         // Words the handler refuses itself, in its own wording (which names `file.save`).
-        ("file.save_as", json!({"path": "/tmp/solidcraft-save-schema-never.mstudio", "format": "xml"})),
-        ("file.save_as", json!({"path": "/tmp/solidcraft-save-schema-never.mstudio", "compression": "max"})),
-        ("file.save", json!({"path": "/tmp/solidcraft-save-schema-never.mstudio", "format": "xml"})),
-        ("file.save", json!({"path": "/tmp/solidcraft-save-schema-never.mstudio", "compression": "max"})),
-        ("file.save", json!({"path": "/tmp/solidcraft-save-schema-never.mstudio", "cache_level": 0})),
-        ("file.save", json!({"path": "/tmp/solidcraft-save-schema-never.mstudio", "cache_level": 10})),
-        ("file.save", json!({"path": "/tmp/solidcraft-save-schema-never.mstudio", "cache_level": 6.5})),
-        ("file.save_as", json!({"path": "/tmp/solidcraft-save-schema-never.mstudio", "cache_level": "smallest"})),
+        ("file.save_as", json!({"path": "/tmp/mstudio-save-schema-never.mstudio", "format": "xml"})),
+        ("file.save_as", json!({"path": "/tmp/mstudio-save-schema-never.mstudio", "compression": "max"})),
+        ("file.save", json!({"path": "/tmp/mstudio-save-schema-never.mstudio", "format": "xml"})),
+        ("file.save", json!({"path": "/tmp/mstudio-save-schema-never.mstudio", "compression": "max"})),
+        ("file.save", json!({"path": "/tmp/mstudio-save-schema-never.mstudio", "cache_level": 0})),
+        ("file.save", json!({"path": "/tmp/mstudio-save-schema-never.mstudio", "cache_level": 10})),
+        ("file.save", json!({"path": "/tmp/mstudio-save-schema-never.mstudio", "cache_level": 6.5})),
+        ("file.save_as", json!({"path": "/tmp/mstudio-save-schema-never.mstudio", "cache_level": "smallest"})),
         // A name that opens as another kind of file.
-        ("file.save_as", json!({"path": "/tmp/solidcraft-save-schema-never.step"})),
-        ("file.save", json!({"path": "/tmp/solidcraft-save-schema-never.stl"})),
+        ("file.save_as", json!({"path": "/tmp/mstudio-save-schema-never.step"})),
+        ("file.save", json!({"path": "/tmp/mstudio-save-schema-never.stl"})),
     ]);
 }
 
@@ -134,7 +134,7 @@ fn the_check_names_what_is_wrong() {
 }
 
 fn folder(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("solidcraft-save-schema-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-save-schema-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap_or_else(|e| panic!("{e}"));
     dir
@@ -190,7 +190,7 @@ fn save_replies_match_the_output_schema() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// A file a newer SolidCraft saved keeps its format number: the reply carries it and matches. What
+/// A file a newer Mechatronics Studio saved keeps its format number: the reply carries it and matches. What
 /// could not be kept (`warnings`, `not_kept`) is part of the type, and serializes as the handler
 /// has always written it.
 #[test]
@@ -257,7 +257,7 @@ fn an_incomplete_link_check_reply_matches_the_output_schema() {
 fn a_script_or_agent_cannot_sign_a_save() {
     let mut s = crate::session();
     s.execute("solid.box", &json!({"length": 10, "width": 10, "height": 10})).unwrap();
-    let path = std::env::temp_dir().join(format!("solidcraft-script-sign-{}.mstudio", std::process::id()));
+    let path = std::env::temp_dir().join(format!("mstudio-script-sign-{}.mstudio", std::process::id()));
     let saved = s.execute("file.save", &json!({"path": path, "sign": true})).expect("the save is written, unsigned");
     assert!(path.exists(), "the file is written");
     assert!(saved.get("signature").is_none_or(serde_json::Value::is_null), "no signature: {saved}");

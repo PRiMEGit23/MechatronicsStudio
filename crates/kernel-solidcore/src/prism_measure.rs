@@ -1,11 +1,11 @@
 //! Independent current-geometry intervals for uniform prisms, read off the body's schema 4
 //! record. These are not mesh measurements or certificates of construction history.
 use crate::prism_curve::{Run, segment};
+use mstudio_geom::Ring;
+use mstudio_geom::prelude::*;
 use solidcore_ops::eval_curve::ExactCurve;
 use solidcore_record::brep::{Brep, Curve, Loop, Shell, Surface};
 use solidcore_record::{Plane, Seg2, Vec2, Vec3};
-use mstudio_geom::Ring;
-use mstudio_geom::prelude::*;
 
 fn v3(p: [f64; 3]) -> Vec3 {
     Vec3::new(p[0], p[1], p[2])

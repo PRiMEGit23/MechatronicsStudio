@@ -1,13 +1,13 @@
 //! The data a plugin keeps in a design (capability `storage@0.1`, RFC 0015 section 5), in the
-//! layout [`solidcraft_doc::plugin_data`] describes. Only the plugin that owns the data changes it,
+//! layout [`mstudio_doc::plugin_data`] describes. Only the plugin that owns the data changes it,
 //! from inside its own run; anyone reads it. Data whose plugin is missing, off or older is kept and
 //! saved back byte for byte.
 use std::collections::BTreeMap;
 
-use serde_json::Value;
 use mstudio_doc::Document;
 use mstudio_doc::blob::Blob;
 use mstudio_doc::plugin_data::{self, BLOBS, CACHE, DATA, META, Meta};
+use serde_json::Value;
 
 use crate::schema::plugin_storage::{BlobInfo, DataStatus, StorageData, StoredPlugin};
 use crate::{EngineError, Result, Session};

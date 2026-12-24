@@ -1,4 +1,4 @@
-//! The band's room through ops (SolidCraft's taper cases): a wedge whose top face closes to a
+//! The band's room through ops (Mechatronics Studio's taper cases): a wedge whose top face closes to a
 //! point, from either end; the kernel's refusals as [`Error`]s; a radius law wider than its
 //! band's room built over the face's far edge, and one whose balls fold refused, alike by each
 //! variable-round call; rounds on a slot's walls in a revolved body refused where they would run
@@ -10,7 +10,7 @@
 #![allow(clippy::unwrap_used, clippy::indexing_slicing, clippy::panic)] // test helpers
 
 mod common;
-#[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
+#[path = "../../solidcore/tests/support/mstudio_fixes.rs"]
 mod mstudio_fixes;
 
 use solidcore::curve::curve::Curve;
@@ -611,7 +611,7 @@ fn a_crease_round_too_large_for_a_narrow_strip_is_refused_with_few_polls() {
 }
 
 /// A 40 x 60 x 20 block with a boss of radius 2.5 and height 10 on its top, centred 4 in from
-/// its +x side and 4.5 from its -y side (SolidCraft T-823's part).
+/// its +x side and 4.5 from its -y side (Mechatronics Studio T-823's part).
 fn boss_near_the_rim() -> Body {
     use solidcore::boolean::api_brep::boolean_union;
     use solidcore::primitive::api_primitives::{create_box, create_cylinder};

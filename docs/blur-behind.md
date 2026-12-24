@@ -293,9 +293,9 @@ no unsafe counting allocator was added. Timing alone cannot prove zero allocatio
 No commands below were run by this worker. Manager's minimal focused checks:
 
 ```powershell
-cargo test --locked --profile ci -p solidcraft-ui-egui --lib blur_stock_ -- --nocapture
-cargo test --locked --profile ci -p solidcraft-ui-egui --lib blur_ -- --nocapture
-cargo build --locked --profile ci -p solidcraft
+cargo test --locked --profile ci -p mstudio-ui-egui --lib blur_stock_ -- --nocapture
+cargo test --locked --profile ci -p mstudio-ui-egui --lib blur_ -- --nocapture
+cargo build --locked --profile ci -p mstudio
 ```
 
 The five `blur_stock_` tests compare stock and app-owned hosts without a GPU:
@@ -338,7 +338,7 @@ UI/encode/GPU-completion benchmark samples:
 ```powershell
 $env:MSTUDIO_REQUIRE_GPU = '1'
 $env:MSTUDIO_BLUR_EVIDENCE = Join-Path $env:TEMP 'mstudio-9809-blur-review'
-cargo test --locked --profile ci -p solidcraft-ui-egui --lib blur_ -- --nocapture
+cargo test --locked --profile ci -p mstudio-ui-egui --lib blur_ -- --nocapture
 ```
 
 `MSTUDIO_BLUR_GOLDENS` can name a separate reviewed PNG directory for decoded
@@ -492,9 +492,9 @@ headless UI tests inspect constructed shapes/geometry, not screenshots.
 Manager-only focused filters (none run by the worker):
 
 ```powershell
-cargo test --locked --profile ci -p solidcraft-ui-egui --lib blur_ -- --nocapture
-cargo test --locked --profile ci -p solidcraft-ui-egui --lib theme_options_ -- --nocapture
-cargo test --locked --profile ci -p solidcraft-ui-egui --test scenarios prefs_theme_files -- --nocapture
+cargo test --locked --profile ci -p mstudio-ui-egui --lib blur_ -- --nocapture
+cargo test --locked --profile ci -p mstudio-ui-egui --lib theme_options_ -- --nocapture
+cargo test --locked --profile ci -p mstudio-ui-egui --test scenarios prefs_theme_files -- --nocapture
 ```
 
 The zero GPU fixture uses `FixturePolicy::Production`, a declared zero option and

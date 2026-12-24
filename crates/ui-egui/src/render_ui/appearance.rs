@@ -1,11 +1,11 @@
 //! Selection-following appearance editor. All mutations use the appearance registry.
 use crate::ui_kit::BackingTooltipExt as _;
 use crate::{SolveApp, dialogs_appearance, ui_kit};
-use serde_json::{Value, json};
 use mstudio_engine::{
     Sel,
     doc::{Document, appearance::Look, pbr_appearance::PbrParameters},
 };
+use serde_json::{Value, json};
 use std::sync::{Arc, Weak};
 use ui_kit::LookStep;
 

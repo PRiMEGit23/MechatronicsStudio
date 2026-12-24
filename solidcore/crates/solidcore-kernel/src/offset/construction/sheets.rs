@@ -5225,7 +5225,7 @@ mod tests {
     /// surface also folds there at `d = 1` (below). So the side is no pole and the offset is
     /// not certified regular, however far inside the rounding of the net's largest coordinate
     /// `h` is (`gamma(32)` of twice it is 7.8e-3 for the first net and 7.1e-13 for the
-    /// second): read as a pole (solidcraft#24714, a wider allowance tried and withdrawn), the
+    /// second): read as a pole (upstream#24714, a wider allowance tried and withdrawn), the
     /// certified offset of both came out at `(.., .., -1)` there with bounds of 6.1e-4 and
     /// 3.9e-14.
     #[test]

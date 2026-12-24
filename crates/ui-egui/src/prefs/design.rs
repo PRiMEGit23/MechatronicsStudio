@@ -204,16 +204,19 @@ pub(super) fn show(app: &mut SolveApp, ui: &mut egui::Ui) {
                     });
                 }
                 if let Some(assembly) = browse {
-                    app.pick_open_for(&mstudio_engine::io::with_old_exts(&[mstudio_engine::io::TEMPLATE_EXT, mstudio_engine::io::DRAWING_EXT, "json"]), move |app, path| {
-                        // Preferences closed (Cancel or OK) while the dialog was open: its answer
-                        // belongs to nothing any more.
-                        if !app.prefs_window.shell.open {
-                            return;
-                        }
-                        let Some(path) = path.filter(|path| super::is_template_file(path)) else { return };
-                        let p = &mut app.preferences;
-                        *(if assembly { &mut p.assembly_drawing_template } else { &mut p.part_drawing_template }) = path;
-                    });
+                    app.pick_open_for(
+                        &mstudio_engine::io::with_old_exts(&[mstudio_engine::io::TEMPLATE_EXT, mstudio_engine::io::DRAWING_EXT, "json"]),
+                        move |app, path| {
+                            // Preferences closed (Cancel or OK) while the dialog was open: its answer
+                            // belongs to nothing any more.
+                            if !app.prefs_window.shell.open {
+                                return;
+                            }
+                            let Some(path) = path.filter(|path| super::is_template_file(path)) else { return };
+                            let p = &mut app.preferences;
+                            *(if assembly { &mut p.assembly_drawing_template } else { &mut p.part_drawing_template }) = path;
+                        },
+                    );
                 }
                 let label = tr!(app, "ui.sheet_page.colour").to_owned();
                 ui_kit::row(ui, &label, |ui| crate::drawing_sheet_page::colour_choice(app, ui));
@@ -413,7 +416,7 @@ fn export_name(app: &mut SolveApp, ui: &mut egui::Ui, label_width: f32) {
         if let Some(sample) = crate::export_name::sent(app, body.as_deref()) {
             ui_kit::text(ui, &tr!("prefs.slicer_file_name_sample", name = &format!("{sample}.3mf")), ui_kit::Text::Hint("slicer_file_name"));
         }
-        // GLB export's node tree (#5296); off writes the flat file of SolidCraft 0.40.
+        // GLB export's node tree (#5296); off writes the flat file of Mechatronics Studio 0.40.
         ui.horizontal_wrapped(|ui| {
             let response = setting::glb_export_hierarchy(app, ui);
             crate::scenario::publish_target("prefs:glb_export_hierarchy", response.rect);

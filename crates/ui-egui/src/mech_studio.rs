@@ -382,7 +382,13 @@ fn checks(app: &mut SolveApp, ui: &mut egui::Ui) {
                 "Zebra on: stripes that kink at a seam mean G1 or worse there; at G2 they run on smoothly.",
             );
         }
-        Some(1) => toggle(app, |s| &mut s.highlight, "inspect.environment_map", json!({}), "Highlight reflection on: turn the view and watch the reflections flow."),
+        Some(1) => toggle(
+            app,
+            |s| &mut s.highlight,
+            "inspect.environment_map",
+            json!({}),
+            "Highlight reflection on: turn the view and watch the reflections flow.",
+        ),
         Some(2) => {
             let r = num(&st(app).radius, 0.0);
             let p = if r > 0.0 { json!({"radius": r}) } else { json!({}) };
@@ -398,7 +404,13 @@ fn checks(app: &mut SolveApp, ui: &mut egui::Ui) {
             if pts.is_empty() && !st(app).iso {
                 say(app, "Select one or more faces first, then Isoparms.", true);
             } else {
-                toggle(app, |s| &mut s.iso, "inspect.isocurve", json!({"faces": pts, "count": 10}), "Isoparms shown: spans should run evenly with no bunching.");
+                toggle(
+                    app,
+                    |s| &mut s.iso,
+                    "inspect.isocurve",
+                    json!({"faces": pts, "count": 10}),
+                    "Isoparms shown: spans should run evenly with no bunching.",
+                );
             }
         }
         Some(5) => {
@@ -484,8 +496,7 @@ fn class_a_report(app: &mut SolveApp) {
             Ok(v) => {
                 spline_faces += 1;
                 for f in v["findings"].as_array().into_iter().flatten() {
-                    let at =
-                        f["at"].as_array().map(|a| a.iter().filter_map(Value::as_f64).map(|x| format!("{x:.1}")).collect::<Vec<_>>().join(" "));
+                    let at = f["at"].as_array().map(|a| a.iter().filter_map(Value::as_f64).map(|x| format!("{x:.1}")).collect::<Vec<_>>().join(" "));
                     findings.push([format!("face {k}"), f["kind"].as_str().unwrap_or("").replace('_', " "), at.unwrap_or_default()]);
                 }
             }
@@ -527,7 +538,9 @@ fn sketch_tools(app: &mut SolveApp, ui: &mut egui::Ui) {
             s.horizon = 0.42;
         }
         ui.horizontal_wrapped(|ui| {
-            for (t, label) in [(Tool::Pencil, "Pencil"), (Tool::Marker, "Marker"), (Tool::Line, "Line"), (Tool::Ellipse, "Ellipse"), (Tool::Eraser, "Eraser")] {
+            for (t, label) in
+                [(Tool::Pencil, "Pencil"), (Tool::Marker, "Marker"), (Tool::Line, "Line"), (Tool::Ellipse, "Ellipse"), (Tool::Eraser, "Eraser")]
+            {
                 let style = if s.tool == t { ui_kit::Button::Primary } else { ui_kit::Button::Normal };
                 if ui_kit::button(ui, label, style).clicked() {
                     s.tool = t;
@@ -784,7 +797,11 @@ fn sketch_place(app: &mut SolveApp, ui: &mut egui::Ui) {
     if action == "save" {
         return say(app, format!("Saved {}", path.display()), false);
     }
-    match run(app, "canvas.insert", json!({"path": path.display().to_string(), "plane": plane, "width": width, "opacity": 0.7, "name": name, "resolution": 2048})) {
+    match run(
+        app,
+        "canvas.insert",
+        json!({"path": path.display().to_string(), "plane": plane, "width": width, "opacity": 0.7, "name": name, "resolution": 2048}),
+    ) {
         Ok(_) => say(app, format!("{name} is on the {plane} plane as a canvas: trace it with CV curves (Curves & surfaces)."), false),
         Err(e) => say(app, e, true),
     }
@@ -818,7 +835,8 @@ fn review(app: &mut SolveApp, ui: &mut egui::Ui) {
     }
     let mut action = None;
     ui.horizontal_wrapped(|ui| {
-        for (label, id) in [("Take shot", "shot"), ("Turntable", "spin"), ("Review pins", "pins"), ("Review sheet", "sheet"), ("Refresh", "refresh")] {
+        for (label, id) in [("Take shot", "shot"), ("Turntable", "spin"), ("Review pins", "pins"), ("Review sheet", "sheet"), ("Refresh", "refresh")]
+        {
             let style = if id == "shot" { ui_kit::Button::Primary } else { ui_kit::Button::Normal };
             if ui_kit::button(ui, label, style).clicked() {
                 action = Some(id);
@@ -982,7 +1000,14 @@ fn review_sheet(app: &mut SolveApp, ctx: &egui::Context) {
     }
     html.push_str("</div><h2>Review points</h2><table><tr><th>#</th><th>Status</th><th>Point</th><th>By</th></tr>");
     for m in &s.markups {
-        html.push_str(&format!("<tr><td>{}</td><td class=\"{}\">{}</td><td>{}</td><td>{}</td></tr>", esc(&m[0]), esc(&m[1]), esc(&m[1]), esc(&m[2]), esc(&m[3])));
+        html.push_str(&format!(
+            "<tr><td>{}</td><td class=\"{}\">{}</td><td>{}</td><td>{}</td></tr>",
+            esc(&m[0]),
+            esc(&m[1]),
+            esc(&m[1]),
+            esc(&m[2]),
+            esc(&m[3])
+        ));
     }
     html.push_str("</table>");
     if !s.summary.is_empty() {

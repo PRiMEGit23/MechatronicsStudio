@@ -43,10 +43,10 @@
 //! control point that does not change the geometry at all — is reported as an error and the
 //! geometry is left alone.
 
-use solidcore_record::Vec3;
-use solidcore_record::brep as b;
 use mstudio_geom::Grid;
 use mstudio_geom::bspline::{HPoint, MAX_SPLINE_DEGREE, NurbsSurface, Side, SplineError, check_knots, local_basis};
+use solidcore_record::Vec3;
+use solidcore_record::brep as b;
 
 use crate::body::Body;
 use crate::history::Change;
@@ -970,8 +970,8 @@ fn held_face(surface: &b::Surface, opts: &FairOptions) -> Result<Option<FairRepo
 #[cfg(test)]
 mod tests {
     use super::*;
-    use solidcore_ops::eval_curve::ExactCurve;
     use mstudio_geom::prelude::*;
+    use solidcore_ops::eval_curve::ExactCurve;
 
     /// A clamped uniform knot vector over `[0, spans]` of degree `degree`: `spans + degree`
     /// control points.

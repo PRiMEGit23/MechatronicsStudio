@@ -78,9 +78,12 @@ impl SolveApp {
             return false;
         };
         // An imported body has no editor of its own: nothing to open.
-        if self.session.doc.feature(feature).is_none_or(|f| {
-            matches!(f.kind, mstudio_engine::doc::FeatureKind::Import { .. } | mstudio_engine::doc::FeatureKind::MeshImport { .. })
-        }) {
+        if self
+            .session
+            .doc
+            .feature(feature)
+            .is_none_or(|f| matches!(f.kind, mstudio_engine::doc::FeatureKind::Import { .. } | mstudio_engine::doc::FeatureKind::MeshImport { .. }))
+        {
             return false;
         }
         self.edit_feature_at(feature, Some(point));

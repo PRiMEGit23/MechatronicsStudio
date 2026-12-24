@@ -54,8 +54,7 @@ pub(super) fn show(app: &mut SolveApp, ui: &mut egui::Ui) {
                     let selected = (if app.preferences.show_home_on_startup { tr!(app, "ui.home") } else { tr!(app, "ui.new_design") }).to_string();
                     let choice = ui_kit::dropdown_menu(ui, "pref_startup", &selected, |ui| {
                         for (home, key) in [(true, "ui.home"), (false, "ui.new_design")] {
-                            let response =
-                                ui_kit::list_picker(ui, key, mstudio_ui_text::tr_by_id(key), app.preferences.show_home_on_startup == home);
+                            let response = ui_kit::list_picker(ui, key, mstudio_ui_text::tr_by_id(key), app.preferences.show_home_on_startup == home);
                             crate::scenario::publish_rect(if home { "prefs:startup_home" } else { "prefs:startup_design" }, response.rect);
                             if response.clicked() {
                                 app.preferences.show_home_on_startup = home;
@@ -73,7 +72,7 @@ pub(super) fn show(app: &mut SolveApp, ui: &mut egui::Ui) {
             let reopen = crate::policy::row(ui, locked, |ui| {
                 ui_kit::checkbox(
                     ui,
-                    tr!(app, "Reopen the designs that were open when SolidCraft was last closed"),
+                    tr!(app, "Reopen the designs that were open when Mechatronics Studio was last closed"),
                     &mut app.preferences.reopen_designs,
                 )
             });

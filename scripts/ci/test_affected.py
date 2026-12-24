@@ -80,7 +80,7 @@ class Synthetic(unittest.TestCase):
             self.assertEqual(affected.select(SYNTH, [p]), (False, []), p)
 
     def test_windows_metadata_selects_packages_and_preserves_triggers(self):
-        for root in [r"C:\work space\solidcraft", r"\\server\shared work\solidcraft"]:
+        for root in [r"C:\work space\mstudio", r"\\server\shared work\mstudio"]:
             for trailing in ["", "\\", "/"]:
                 with self.subTest(root=root, trailing=trailing):
                     meta = windows_metadata(root + trailing)
@@ -91,7 +91,7 @@ class Synthetic(unittest.TestCase):
                         self.assertEqual(affected.select(meta, [path]), (True, []), path)
 
     def test_windows_metadata_rejects_a_manifest_in_a_sibling_workspace(self):
-        for root in [r"C:\work space\solidcraft", r"\\server\shared work\solidcraft"]:
+        for root in [r"C:\work space\mstudio", r"\\server\shared work\mstudio"]:
             with self.subTest(root=root):
                 meta = windows_metadata(root + "\\")
                 sibling = root.replace("\\", "/") + "-sibling/crates/base/Cargo.toml"
@@ -133,7 +133,7 @@ class RealWorkspace(unittest.TestCase):
         self.assertNotIn("mstudio-kernel", pk)
 
     def test_embedded_root_files_select_their_crate(self):
-        for path, pkg in [("ATTRIBUTION.md", "mstudio-ui-egui"), ("LICENSE-MIT", "mstudio-engine"),
+        for path, pkg in [("THIRD_PARTY_LICENSES.md", "mstudio-ui-egui"), ("LICENSE-MIT", "mstudio-engine"),
                           ("NOTICE", "mstudio-engine"), ("THIRD-PARTY-LICENSES.txt", "mstudio-engine"),
                           ("skills/mstudio-modeling/SKILL.md", "mstudio-mcp"),
                           (".agents/skills/mstudio-tests/SKILL.md", "xtask"), (".claude/skills", "xtask")]:
@@ -149,7 +149,7 @@ class RealWorkspace(unittest.TestCase):
         full, pk = affected.select(self.meta, ["vendor/egui/crates/egui-wgpu/src/winit.rs"])
         self.assertFalse(full)
         self.assertIn("mstudio-ui-egui", pk)
-        self.assertIn("solidcraft", pk)
+        self.assertIn("mstudio", pk)
         self.assertNotIn("mstudio-kernel", pk)
         self.assertNotIn("mstudio-engine", pk)
 

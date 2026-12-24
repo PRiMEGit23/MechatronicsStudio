@@ -229,7 +229,7 @@ pub(super) fn definition_plan(
     name: &str,
 ) -> Option<Arc<TessPlan>> {
     // Shared: an imported part keeps the plan its import's check made at Normal quality
-    // ([`solidcraft_kernel::Body::keeping_plans`]), which this takes rather than planning again.
+    // ([`mstudio_kernel::Body::keeping_plans`]), which this takes rather than planning again.
     cell.get_or_init(|| match body.mesh_plan_shared(&mstudio_kernel::MeshTolerance { chord: q.chord(body.size()), angle: Some(q.angle()) }) {
         Ok(plan) => Some(plan),
         Err(e) => {

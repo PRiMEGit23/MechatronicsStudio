@@ -608,10 +608,7 @@ impl<'a> Table<'a> {
             let ppp = ui.ctx().pixels_per_point().max(0.5);
             let x = (divider_x * ppp).round() / ppp;
             ui.painter().vline(x, y_range, super::CardSurface(t).rule_stroke());
-            mstudio_ui_registry::publish_rect(
-                &format!("dialog:table:{}:frozen_right_divider", self.id),
-                egui::Rect::from_x_y_ranges(x..=x, y_range),
-            );
+            mstudio_ui_registry::publish_rect(&format!("dialog:table:{}:frozen_right_divider", self.id), egui::Rect::from_x_y_ranges(x..=x, y_range));
         }
     }
 

@@ -138,7 +138,7 @@ pub fn reference_frame(st: &ModelState, at: Vec3, dir: Vec3, edges: &[(Vec3, Opt
 /// offset is measured along.
 #[derive(Clone, Debug, PartialEq)]
 pub struct CircleFrame {
-    /// The body and the circle's edge (its index in [`solidcraft_kernel::Body::edges`]).
+    /// The body and the circle's edge (its index in [`mstudio_kernel::Body::edges`]).
     pub body: String,
     pub edge: usize,
     /// The circle's centre, on the hole's face (see [`circle_frame`]).

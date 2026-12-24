@@ -1,8 +1,8 @@
 use super::*;
 use crate::end_plate_geom::{no_room, stayed, stopped, through};
-use serde_json::json;
 use mstudio_engine::Sel;
 use mstudio_engine::geom::prelude::*;
+use serde_json::json;
 
 /// An IPE 120's section, plate mm: 120 deep, 64 wide, 6.3 flanges, 4.4 web.
 fn ibeam() -> Vec<Vec<[f64; 2]>> {

@@ -153,10 +153,7 @@ impl Jobs {
 
     pub(crate) fn host_for(&self, executor: &mstudio_render::ExecutorId) -> Option<&CpuHost> {
         if executor.as_str() == "cpu-raytrace" {
-            return self
-                .host
-                .as_ref()
-                .filter(|host| host.descriptor_for(mstudio_render::job::Integrator::Raytrace).is_ok_and(|d| &d.id == executor));
+            return self.host.as_ref().filter(|host| host.descriptor_for(mstudio_render::job::Integrator::Raytrace).is_ok_and(|d| &d.id == executor));
         }
         if self.descriptor.as_ref().is_some_and(|d| &d.id == executor) {
             return self.host.as_ref();
@@ -307,11 +304,7 @@ impl Jobs {
         Ok((status, replaced))
     }
 
-    pub(crate) fn regrade(
-        &mut self,
-        source_id: JobId,
-        presentation: mstudio_render::job::presentation::Presentation,
-    ) -> Result<JobStatus, JobError> {
+    pub(crate) fn regrade(&mut self, source_id: JobId, presentation: mstudio_render::job::presentation::Presentation) -> Result<JobStatus, JobError> {
         if self.batch_job.is_some() || self.native_batch.is_some() {
             return Err(JobError::new(ErrorCode::QueueFull, "cancel the shot queue before regrading"));
         }

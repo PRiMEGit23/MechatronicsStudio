@@ -23,9 +23,9 @@ pub use provenance::{
 pub use text::{design_text, large_file_text};
 pub use thumbnail::{THUMBNAIL_SIZE, read_design_thumbnail, read_design_thumbnail_file};
 
-use serde_json::{Map, Value, json};
 use mstudio_doc::{Document, FeatureKind, MeshData};
 use mstudio_format::container::{Limits, Reader, Writer, digest};
+use serde_json::{Map, Value, json};
 
 use crate::{IoError, Result, design_metadata::replace};
 
@@ -69,7 +69,7 @@ const MAX_PREVIEW_BYTES: usize = 8 << 20;
 const MAX_PREVIEW_TRIANGLES: usize = 100_000;
 /// The most bodies the import records parts of one design may hold together. A part is counted
 /// once however many imports name it, since they share what it holds ([`RecordsParts`]). An import
-/// holds at most [`solidcraft_kernel::IMPORT_MAX_BODIES`] (10,000), so this is a hundred imports
+/// holds at most [`mstudio_kernel::IMPORT_MAX_BODIES`] (10,000), so this is a hundred imports
 /// of the most bodies one can have, far more than any design keeps. A body takes about 512 bytes
 /// in memory, so the bodies of a design's records parts stay near 512 MB, and the bodies of one
 /// part more (5 MB) while it is refused. Records written inline in `document.json` are not counted
@@ -152,7 +152,7 @@ pub const SAVED_MODEL_LEVELS: std::ops::RangeInclusive<u8> = mstudio_doc::metada
 
 /// The level one save writes the saved model at (#19988), from what may name one, first to last:
 /// the save's own `explicit` level (`file.save`'s `cache_level`), the level the design `file`
-/// carries ([`solidcraft_doc::Metadata::cache_level`]), the `preference` of whoever saves (the
+/// carries ([`mstudio_doc::Metadata::cache_level`]), the `preference` of whoever saves (the
 /// window's "Saved model compression", which an organization's policy may have set), then
 /// [`SAVED_MODEL_LEVEL`]. A level outside [`SAVED_MODEL_LEVELS`] names nothing.
 pub fn saved_model_level(explicit: Option<u8>, file: Option<u8>, preference: Option<u8>) -> u8 {
@@ -1200,7 +1200,7 @@ fn hash_plain_json_content(bytes: &[u8]) -> Result<String> {
     // Plain designs have no cache entries. Ignore layout of JSON text and object order.
     let doc: Value = serde_json::from_slice(bytes).map_err(invalid)?;
     if !doc.get("format").and_then(Value::as_str).is_some_and(|f| mstudio_doc::format::version_of(f).is_some()) {
-        return Err(invalid("this JSON is not a SolidCraft design"));
+        return Err(invalid("this JSON is not a Mechatronics Studio design"));
     }
     let mut hash = Sha256::new();
     hash.update(b"json\0");
@@ -1216,7 +1216,7 @@ pub fn design_content_sha256(bytes: &[u8]) -> Result<String> {
     if is_design_container(bytes) {
         let mut reader = PackageReader::new(Cursor::new(bytes))?;
         if drawing::container_kind(&mut reader)? == FileKind::Drawing {
-            return Err(invalid("this file is a SolidCraft drawing, not a design"));
+            return Err(invalid("this file is a Mechatronics Studio drawing, not a design"));
         }
         let document = reader.document(max_design())?;
         hash_container_content(&mut reader, &document)
@@ -1247,7 +1247,7 @@ impl ComponentLinks {
     fn paths(self) -> Result<Vec<String>> {
         // The design reader also accepts untagged format 1 documents.
         if self.format.as_deref().is_some_and(|tag| mstudio_doc::format::version_of(tag).is_none_or(|n| n == 0)) {
-            return Err(invalid("this file is not a SolidCraft design"));
+            return Err(invalid("this file is not a Mechatronics Studio design"));
         }
         Ok(self.links.into_values().map(|link| link.path).collect())
     }
@@ -1295,7 +1295,7 @@ pub fn inspect_design_links_and_content_sha256(bytes: &[u8]) -> (Result<Vec<Stri
         };
         let content_sha256 = (|| -> Result<String> {
             if drawing::container_kind(&mut reader)? == FileKind::Drawing {
-                return Err(invalid("this file is a SolidCraft drawing, not a design"));
+                return Err(invalid("this file is a Mechatronics Studio drawing, not a design"));
             }
             let doc = document?;
             hash_container_content(&mut reader, &doc)
@@ -1369,7 +1369,7 @@ pub fn read_recovery_container(bytes: &[u8]) -> Result<(Document, Option<Vec<u8>
 
 /// Open from disk (or browser VFS), publishing only provisional display before
 /// authoritative blob hydration, with the model the file keeps when this build saved it for
-/// exactly this document ([`solidcraft_doc::Model::adopt`] takes it as the evaluation). Desktop
+/// exactly this document ([`mstudio_doc::Model::adopt`] takes it as the evaluation). Desktop
 /// keeps one seekable file handle instead of buffering the complete archive. JSON continues
 /// through the normal migrations.
 pub fn read_design_file(path: &str, notify: Option<impl FnOnce(DesignPreview)>) -> Result<(Document, Option<mstudio_doc::SavedModel>)> {
@@ -1822,7 +1822,7 @@ fn read_document<R: Read + Seek>(reader: &mut PackageReader<R>) -> Result<Docume
 /// (tests read with fewer than [`MAX_RECORD_BODIES`]).
 fn read_document_within<R: Read + Seek>(reader: &mut PackageReader<R>, record_bodies: usize) -> Result<Document> {
     if drawing::container_kind(reader)? == FileKind::Drawing {
-        return Err(IoError::Invalid("this file is a SolidCraft drawing, not a design: open it as a drawing".into()));
+        return Err(IoError::Invalid("this file is a Mechatronics Studio drawing, not a design: open it as a drawing".into()));
     }
     let bytes = reader.document(max_design())?;
     let container: Value = serde_json::from_slice(&reader.limited_part("container.json", 4096)?).map_err(invalid)?;
@@ -2002,11 +2002,8 @@ fn read_newer_document<R: Read + Seek>(
         let says =
             if newer_container { container.get("format").and_then(Value::as_str).unwrap_or("a later container") } else { "unknown container parts" }
                 .to_string();
-        let file = mstudio_doc::newer_file::newer_file(&mstudio_doc::format::Newer {
-            format: current,
-            reads_up_to: current,
-            unknown_changes: vec![says],
-        });
+        let file =
+            mstudio_doc::newer_file::newer_file(&mstudio_doc::format::Newer { format: current, reads_up_to: current, unknown_changes: vec![says] });
         doc.newer_file = Some(Arc::new(file));
     }
     let mut records_parts = RecordsParts::new(doc.newer_file.is_some(), record_bodies);
@@ -2105,8 +2102,8 @@ struct ContainerRefs {
 /// Stream-extract only container blob reference fields from `document.json`, ignoring all other
 /// sections without allocating a `serde_json::Value` DOM.
 fn extract_container_refs(bytes: &[u8]) -> Result<ContainerRefs> {
-    use serde::de::{self, DeserializeSeed, Deserializer, IgnoredAny, MapAccess, SeqAccess, Visitor};
     use mstudio_doc::render_resources::HdrId;
+    use serde::de::{self, DeserializeSeed, Deserializer, IgnoredAny, MapAccess, SeqAccess, Visitor};
 
     struct OptStringSeed;
     impl<'de> DeserializeSeed<'de> for OptStringSeed {
@@ -2693,11 +2690,11 @@ fn hydrate_texture_from_refs<R: Read + Seek>(
 /// Admit the resource map before Value allocation or duplicate-key coalescing. Encoded
 /// sources in a container are mandatory blobs, never arbitrary inline base64 strings.
 fn check_hdr_manifest(bytes: &[u8]) -> Result<()> {
+    use mstudio_doc::render_resources::{HdrId, MAX_HDR_RESOURCES};
     use serde::{
         Deserialize,
         de::{MapAccess, Visitor},
     };
-    use mstudio_doc::render_resources::{HdrId, MAX_HDR_RESOURCES};
     #[derive(Default, Deserialize)]
     struct Render {
         #[serde(default, deserialize_with = "resources")]
@@ -2812,13 +2809,13 @@ fn hydrate_hdr_resources<R: Read + Seek>(
 /// Texture manifests are checked before Value allocation, including duplicate keys,
 /// bounded provenance and strict empty-payload/blob markers.
 fn check_texture_manifest(bytes: &[u8]) -> Result<()> {
-    use serde::{
-        Deserialize,
-        de::{MapAccess, Visitor},
-    };
     use mstudio_doc::{
         render_resources::HdrId,
         render_texture_resources::{MAX_TEXTURE_RESOURCES, TextureProvenance},
+    };
+    use serde::{
+        Deserialize,
+        de::{MapAccess, Visitor},
     };
     #[derive(Default, Deserialize)]
     struct Render {
@@ -2999,7 +2996,7 @@ mod tests {
 
     #[test]
     fn a_missing_design_file_is_a_check_error_not_an_unsigned_design() {
-        let path = std::env::temp_dir().join(format!("solidcraft-check-missing-{}.mstudio", std::process::id()));
+        let path = std::env::temp_dir().join(format!("mstudio-check-missing-{}.mstudio", std::process::id()));
         let _ = std::fs::remove_file(&path);
         assert!(read_design_provenance_file_checked(&path.to_string_lossy()).is_err());
     }
@@ -3007,7 +3004,7 @@ mod tests {
     #[test]
     fn a_readable_unsigned_design_has_no_report_and_no_error() {
         let doc = Document::new("Unsigned");
-        let path = std::env::temp_dir().join(format!("solidcraft-check-unsigned-{}.mstudio", std::process::id()));
+        let path = std::env::temp_dir().join(format!("mstudio-check-unsigned-{}.mstudio", std::process::id()));
         std::fs::write(&path, write_design_container(&doc).unwrap()).unwrap();
         assert!(read_design_provenance_file_checked(&path.to_string_lossy()).unwrap().is_none());
         let _ = std::fs::remove_file(&path);
@@ -3241,7 +3238,7 @@ mod tests {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let read = |p: std::path::PathBuf| std::fs::read_to_string(&p).unwrap_or_else(|e| panic!("{}: {e}", p.display()));
         let workspace = read(root.join("Cargo.toml"));
-        // `solidcraft-geom = { path = "crates/geom" }`: a workspace crate's folder.
+        // `mstudio-geom = { path = "crates/geom" }`: a workspace crate's folder.
         let folder = |name: &str| {
             let prefix = format!("{name} = {{ path = \"crates/");
             workspace.lines().find_map(|l| l.strip_prefix(prefix.as_str())?.split('"').next().map(str::to_string))
@@ -3287,7 +3284,7 @@ mod tests {
         }
         static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let dir = Scratch(std::env::temp_dir().join(format!(
-            "solidcraft-eval-source-{}-{}",
+            "mstudio-eval-source-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
         )));
@@ -3310,7 +3307,7 @@ mod tests {
         put("vendor/README.md", "notes\n");
         let lock_v = |app_ver: &str, dep_ver: &str| {
             format!(
-                "# lock\n\n[[package]]\nname = \"solidcraft\"\nversion = \"{app_ver}\"\n\n[[package]]\nname = \"sha2\"\nversion = \"{dep_ver}\"\nsource = \"registry+https://github.com/rust-lang/crates.io-index\"\n"
+                "# lock\n\n[[package]]\nname = \"mstudio\"\nversion = \"{app_ver}\"\n\n[[package]]\nname = \"sha2\"\nversion = \"{dep_ver}\"\nsource = \"registry+https://github.com/rust-lang/crates.io-index\"\n"
             )
         };
         let manifest_v = |app_ver: &str, opt: u8| {
@@ -3402,7 +3399,7 @@ mod tests {
         }
 
         fn repo(name: &str) -> PathBuf {
-            let root = std::env::temp_dir().join(format!("solidcraft-evaluation-{name}-{}", std::process::id()));
+            let root = std::env::temp_dir().join(format!("mstudio-evaluation-{name}-{}", std::process::id()));
             let _ = fs::remove_dir_all(&root);
             fs::create_dir_all(&root).unwrap();
             for krate in build_script::EVALUATION_CRATES {
@@ -4039,14 +4036,12 @@ mod tests {
 
     /// A box the cache cannot store exactly (a paint on a face it does not have).
     fn unencodable_box() -> mstudio_kernel::Body {
-        mstudio_kernel::box_solid(cad_values::Vec3::ZERO, cad_values::Vec3::new(10., 10., 10.)).unwrap().with_paint(Some(
-            mstudio_kernel::Paint {
-                opacity: 1.0,
-                faces: vec![mstudio_kernel::FacePaint { face: usize::MAX, color: [1.0, 0.0, 0.0], opacity: 1.0, name: None }],
-                name: None,
-                layer: None,
-            },
-        ))
+        mstudio_kernel::box_solid(cad_values::Vec3::ZERO, cad_values::Vec3::new(10., 10., 10.)).unwrap().with_paint(Some(mstudio_kernel::Paint {
+            opacity: 1.0,
+            faces: vec![mstudio_kernel::FacePaint { face: usize::MAX, color: [1.0, 0.0, 0.0], opacity: 1.0, name: None }],
+            name: None,
+            layer: None,
+        }))
     }
 
     /// A model of one feature per entry of `held`, whose state holds the first `held[i]` bodies:
@@ -4535,7 +4530,7 @@ mod tests {
     /// opened files, and go with the cache when it is cleared; a damaged entry is a miss.
     #[test]
     fn kept_step_imports_are_found_only_under_their_key_and_cleared_with_the_cache() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-step-store-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-step-store-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let mut cache = ImportCache::new(dir.clone());
         let store = cache.step_store().expect("a build that trusts its caches keeps imports");
@@ -4568,7 +4563,7 @@ mod tests {
 
     #[test]
     fn import_cache_preserves_body_mass_properties_and_bounds_and_rejects_corrupt_measures() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-import-measures-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-import-measures-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let cache = ImportCache::new(dir.clone());
         let body = native_geometry().bodies.remove(0);
@@ -4642,7 +4637,7 @@ mod tests {
 
     #[test]
     fn import_cache_uses_native_trust_checks_and_evicts_oldest_first() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-import-store-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-import-store-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let mut cache = ImportCache::new(dir.clone());
         let body = native_geometry().bodies.remove(0);
@@ -4728,7 +4723,7 @@ mod tests {
     /// done, so a second reader that comes while the first waits waits too and reads the entry.
     #[test]
     fn every_reader_waits_for_a_pending_import_cache_write() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-import-pending-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-import-pending-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let cache = ImportCache::new(dir.clone());
         let body = native_geometry().bodies.remove(0);
@@ -4819,7 +4814,7 @@ mod tests {
         assert_eq!(crate::read_design(&bytes).unwrap().to_json(), doc.to_json());
     }
 
-    /// #7168: a design saved by another version of SolidCraft (another version number and commit)
+    /// #7168: a design saved by another version of Mechatronics Studio (another version number and commit)
     /// whose model was computed by the same evaluation source opens from its model cache, so an
     /// update that changed only the interface or the commands does not evaluate every design again.
     /// One computed by other evaluation source (a kernel or codec change) is evaluated again.
@@ -5053,8 +5048,7 @@ mod tests {
         // The payloads (images among them) need a container; a plain design is also a .json one.
         let (mut payloads, mut plain) = (document(), Document::new("Plain"));
         assert!(write_design_container(&payloads).is_ok() && crate::write_design(&plain).is_ok());
-        let far =
-            mstudio_doc::NamedView { name: "Far".into(), target: cad_values::Vec3::new(1e12, 0.0, 0.0), distance: 1.0, ..Default::default() };
+        let far = mstudio_doc::NamedView { name: "Far".into(), target: cad_values::Vec3::new(1e12, 0.0, 0.0), distance: 1.0, ..Default::default() };
         payloads.named_views.push(far.clone());
         plain.named_views.push(far);
         for error in [write_design_container(&payloads).unwrap_err(), crate::write_design(&plain).unwrap_err()] {
@@ -6576,7 +6570,7 @@ mod tests {
         }
         let texture = mstudio_doc::SURF_027_BASE_COLOR.to_vec();
         let provenance = TextureProvenance {
-            author: "Original SolidCraft test".into(),
+            author: "Original Mechatronics Studio test".into(),
             source: "original bundled diagnostic".into(),
             license: "MIT OR Apache-2.0".into(),
         };
@@ -6616,7 +6610,7 @@ mod tests {
         let resource = TextureResource::new(
             source.clone(),
             TextureProvenance {
-                author: "Original SolidCraft test".into(),
+                author: "Original Mechatronics Studio test".into(),
                 source: "original bundled diagnostic".into(),
                 license: "MIT OR Apache-2.0".into(),
             },
@@ -6662,7 +6656,7 @@ mod tests {
         let entry = &metadata["render"]["texture_resources"][id.to_string()];
         assert_eq!(entry["data"], "");
         assert_eq!(entry["texture_blob"], blob);
-        assert_eq!(entry["provenance"]["author"], "Original SolidCraft test");
+        assert_eq!(entry["provenance"]["author"], "Original Mechatronics Studio test");
         assert!(Document::from_json(&metadata.to_string()).is_err());
         let mut missing = original.clone();
         missing.remove(&blob);
@@ -6749,7 +6743,7 @@ mod tests {
                 mstudio_kernel::box_solid(corner, corner + Vec3::new(10.0, 10.0, 10.0)).unwrap()
             })
             .collect();
-        let step = mstudio_kernel::step_export(&bodies.iter().collect::<Vec<_>>(), "SolidCraft storage benchmark").unwrap();
+        let step = mstudio_kernel::step_export(&bodies.iter().collect::<Vec<_>>(), "Mechatronics Studio storage benchmark").unwrap();
         let mut doc = Document::new("Generated STEP benchmark");
         doc.add_feature(
             FeatureKind::Import {

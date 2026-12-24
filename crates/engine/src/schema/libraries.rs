@@ -2,10 +2,10 @@
 //! (#10938). The handlers read these same types, so the contract is exactly what they take;
 //! like them, a contract refuses unknown keys.
 
+use mstudio_io::catalog::{Catalog, FORMAT, Provenance, V1_FORMAT};
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use mstudio_io::catalog::{Catalog, FORMAT, Provenance, V1_FORMAT};
 
 /// Read a local library file and check it, without changing the design.
 #[derive(Debug, Deserialize, JsonSchema)]

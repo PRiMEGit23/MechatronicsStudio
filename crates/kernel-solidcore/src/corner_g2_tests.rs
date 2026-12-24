@@ -1,6 +1,6 @@
+use mstudio_geom::prelude::*;
 use solidcore_record::Vec3;
 use solidcore_record::brep as b;
-use mstudio_geom::prelude::*;
 
 use crate::*;
 

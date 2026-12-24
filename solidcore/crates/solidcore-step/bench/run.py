@@ -6,7 +6,7 @@ Each reader is LABEL=COMMAND, run as `COMMAND eval FILE --json-out OUT` and read
 `mstudio-cli eval` writes it (`bodies`: objects with `volume_mm3`, `faces` and `closed`; older
 builds name `closed` `solid`, which is read in its place), or
 LABEL=probe:COMMAND, run as `COMMAND FILE` and printing one JSON object with `status`
-("opened"/"refused"), `bodies`, `solids`, `faces` and `volume` (a reader without SolidCraft's
+("opened"/"refused"), `bodies`, `solids`, `faces` and `volume` (a reader without Mechatronics Studio's
 CLI, such as a probe over another library). A `.p21` file is passed as a `.step` copy.
 
     crates/solidcore-step/bench/run.py --corpus crates/solidcore-step/bench/corpus --out /tmp/bake \\

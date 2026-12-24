@@ -24,7 +24,7 @@
 )] // test (the turn's cos and sin)
 use solidcore::math::det;
 
-#[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
+#[path = "../../solidcore/tests/support/mstudio_fixes.rs"]
 mod mstudio_fixes;
 
 use std::fmt::Write as _;
@@ -47,7 +47,7 @@ fn corpus() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../solidcore/tests/kernel_cases")
 }
 
-/// The corpus's kernel, its fixes on (as the parity run and SolidCraft run it).
+/// The corpus's kernel, its fixes on (as the parity run and Mechatronics Studio run it).
 fn kernel() -> Kernel {
     let mut k = Kernel::new(&KernelOptions::default());
     k.fixes = mstudio_fixes::mstudio_fixes();

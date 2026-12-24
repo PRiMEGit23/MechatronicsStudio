@@ -1,4 +1,4 @@
-//! The router's DXF geometry ([`solidcraft_kernel_api::dxf::Dxf`]), as `solidcraft_kernel::dxf`:
+//! The router's DXF geometry ([`mstudio_kernel_api::dxf::Dxf`]), as `mstudio_kernel::dxf`:
 //! what writing a DXF file asks of the kernel ([`export`]) and what reading one does ([`import`]).
 
 use mstudio_kernel_api::OpKind;

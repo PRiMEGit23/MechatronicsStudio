@@ -1,10 +1,10 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 use crate::Session;
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_doc::{Document, ExtrudeConvention, FeatureKind};
 use mstudio_geom::MeshGeom;
+use serde_json::Value;
 
 fn run(s: &mut Session, cmd: &str, params: Value) {
     s.execute(cmd, &params).unwrap_or_else(|e| panic!("{cmd}: {e}"));

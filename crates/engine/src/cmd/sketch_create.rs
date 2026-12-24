@@ -2,9 +2,9 @@
 //! arc slots.
 
 use cad_values::Vec2;
-use serde_json::{Value, json};
 use mstudio_geom::prelude::*;
 use mstudio_sketch::{ConstraintKind, CurveKind, LinkKind, LinkSource, Shape, Sketch, TextAlign, TextExprs, TextStyle, TextVerticalAlign};
+use serde_json::{Value, json};
 
 /// The style parameters of `sketch.text` and `sketch.edit_text`.
 macro_rules! text_style_doc {
@@ -1703,9 +1703,9 @@ pub(super) fn solve_new_only(sk: &mut Sketch, first_new: usize) {
 #[cfg(test)]
 mod blend_tests {
     use cad_values::{Seg2, Vec2};
-    use serde_json::{Value, json};
     use mstudio_geom::prelude::*;
     use mstudio_sketch::CurveKind;
+    use serde_json::{Value, json};
 
     use crate::Session;
 

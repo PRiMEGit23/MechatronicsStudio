@@ -14,9 +14,9 @@
 //! analysis runs only on what remains.
 
 use cad_values::{Seg2, Vec2};
-use serde::{Deserialize, Serialize};
 use mstudio_geom::prelude::*;
 use mstudio_kernel::curves::{CurveAt, CurveOrder};
+use serde::{Deserialize, Serialize};
 
 use crate::decompose::Budget;
 use crate::linalg::{Mat, Reduced, solve as lin_solve, solve_unless};
@@ -588,8 +588,7 @@ impl State<'_> {
         if segs.is_empty() {
             return crate::curves::polyline_signed_dist(&self.poly(c), q);
         }
-        let mut order: Vec<(f64, usize)> =
-            segs.iter().enumerate().map(|(i, seg)| (mstudio_kernel::curves::seg_ctrl_aabb_dist2(seg, q), i)).collect();
+        let mut order: Vec<(f64, usize)> = segs.iter().enumerate().map(|(i, seg)| (mstudio_kernel::curves::seg_ctrl_aabb_dist2(seg, q), i)).collect();
         order.sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
         let mut best_d = f64::INFINITY;
         let mut best_signed = f64::INFINITY;

@@ -4,10 +4,10 @@
 //! builds.
 
 use cad_values::Vec3;
-use serde_json::json;
 use mstudio_engine::Sel;
 use mstudio_engine::doc::FeatureKind;
 use mstudio_engine::geom::prelude::*;
+use serde_json::json;
 
 use super::{angle_of, nearer};
 use crate::dialogs::Kind;

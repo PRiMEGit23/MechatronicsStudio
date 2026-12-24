@@ -1,6 +1,6 @@
-use serde_json::json;
 use mstudio_engine::geom::prelude::*;
 use mstudio_ui_egui::scenario::Harness;
+use serde_json::json;
 
 /// The Coincident tool takes two circles clicked by their edges and lays the second on the first.
 #[test]

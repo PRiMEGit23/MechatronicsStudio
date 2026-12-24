@@ -1,8 +1,8 @@
 use cad_values::{Vec2, Vec3};
-use serde_json::json;
 use mstudio_engine::geom::prelude::*;
 use mstudio_engine::{Sel, sketch::ConstraintKind};
 use mstudio_ui_egui::scenario::Harness;
+use serde_json::json;
 
 fn setup() -> Harness {
     let mut h = Harness::new();

@@ -3,9 +3,9 @@ use crate::scenario::Harness;
 use crate::sketch_display::{curve_sample, projection_key};
 use crate::viewport::{Hit, Proj, pick, projection};
 use cad_values::{Plane, Vec2, Vec3};
-use serde_json::json;
 use mstudio_engine::geom::prelude::*;
 use mstudio_engine::render::{SampledPath, SamplingQuality};
+use serde_json::json;
 use std::sync::Arc;
 
 fn circle(h: &mut Harness) -> u64 {

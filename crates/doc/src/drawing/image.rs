@@ -25,11 +25,11 @@
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
-use serde::{Deserialize, Serialize};
 use mstudio_geom::drawing_view::is_paper_coordinate;
 use mstudio_geom::paper::{MAX_IMAGE_PIXELS, MAX_SIDE_MM};
 use mstudio_geom::title_block::{Cell, CellKind};
 use mstudio_image_orientation::{Header, header, shown};
+use serde::{Deserialize, Serialize};
 
 use super::by_id::Record;
 use super::{Drawing, require};

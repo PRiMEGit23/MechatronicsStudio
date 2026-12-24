@@ -1,11 +1,11 @@
 //! The model cache: a design's evaluated timeline (every feature's result and the state after
 //! it, [`SavedModel`]), saved with it so opening need not evaluate it again. Bodies use
-//! SolidCraft's exact native B-rep encoding (a mesh body, its own triangles); the key ties the
+//! Mechatronics Studio's exact native B-rep encoding (a mesh body, its own triangles); the key ties the
 //! cache to the exact document, and to the source, platform and geometry kernel that computed it
 //! (docs/design-container.md).
 use super::*;
-use sha2::{Digest, Sha256};
 use mstudio_doc::{ModelState, SavedModel};
+use sha2::{Digest, Sha256};
 
 const FORMAT: &str = "mstudio-model-cache/10";
 const PRODUCER: &str = "mstudio-truck-adapter/4";
@@ -502,7 +502,7 @@ fn decode_cached_body(bytes: &[u8]) -> Option<mstudio_kernel::Body> {
 
 /// Pre-encode identity key for deduplicating identical bodies (same record/mesh, size, colour,
 /// paint and encoded metadata pointers) before running native encode + round-trip decode + SHA-256.
-/// Paired with [`solidcraft_kernel::Body::same`] so differences in boundary protection are never
+/// Paired with [`mstudio_kernel::Body::same`] so differences in boundary protection are never
 /// collapsed.
 #[derive(PartialEq, Eq, Hash)]
 struct BodyEncodeKey<'a> {
@@ -750,8 +750,7 @@ impl Encoded {
             slices.push(json!([data.len(), bytes.len()]));
             data.extend_from_slice(bytes);
         }
-        let kernel =
-            mstudio_kernel::persistent_cache_backend().ok_or_else(|| invalid("model cache disabled after an explicit kernel override"))?;
+        let kernel = mstudio_kernel::persistent_cache_backend().ok_or_else(|| invalid("model cache disabled after an explicit kernel override"))?;
         let manifest = serde_json::to_vec(&Manifest {
             app: env!("CARGO_PKG_VERSION"),
             bodies: table,
@@ -844,7 +843,7 @@ thread_local! {
 }
 
 /// Who computes the converted STEP imports this build keeps ([`super::ImportCache`]'s
-/// [`solidcraft_kernel::ImportStore`]): the model cache's key, but the document. `None` when this
+/// [`mstudio_kernel::ImportStore`]): the model cache's key, but the document. `None` when this
 /// build trusts no cache (its source could not be hashed) or its kernel keeps none.
 pub(super) fn import_store_identity() -> Option<String> {
     let kernel = mstudio_kernel::persistent_cache_backend()?;

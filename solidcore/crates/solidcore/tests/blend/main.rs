@@ -253,7 +253,7 @@ mod round_past_its_wall_on_the_continued_wall;
 mod section_blend;
 #[path = "../setback_on_an_arc_is_certified.rs"]
 mod setback_on_an_arc_is_certified;
-#[path = "../solidcraft_1986_join_cylindrical_wall.rs"]
+#[path = "../mstudio_1986_join_cylindrical_wall.rs"]
 mod mstudio_1986_join_cylindrical_wall;
 #[path = "../variable_round_law_corner_refused.rs"]
 mod variable_round_law_corner_refused;

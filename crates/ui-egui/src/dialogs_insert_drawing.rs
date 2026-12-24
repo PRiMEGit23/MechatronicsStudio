@@ -5,8 +5,8 @@
 use crate::dialogs::tool_body::ToolBody;
 use crate::tool_form::{Accessory, Field, Numeric};
 use cad_values::{Seg2, Vec2};
-use serde_json::{Value, json};
 use mstudio_engine::geom::{Seg2Geom as _, Similarity2};
+use serde_json::{Value, json};
 use std::sync::mpsc::{Receiver, TryRecvError};
 
 use crate::SolveApp;
@@ -472,7 +472,7 @@ mod tests {
     }
 
     fn svg_text_file(name: &str, text: &str) -> String {
-        let dir = std::env::temp_dir().join(format!("solidcraft-insert-place-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-insert-place-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
         let path = dir.join(name);
         std::fs::write(&path, text).unwrap();
@@ -915,7 +915,7 @@ mod tests {
     /// rectangle drawn at x 30 to 50 lands at x 30 to 50, not centred on the sketch origin.
     #[test]
     fn placed_by_the_file_origin_a_drawing_keeps_its_coordinates() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-insert-origin-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-insert-origin-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
         let path = dir.join("offset.svg");
         std::fs::write(&path, r#"<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="0 0 100 100"><rect x="30" y="20" width="20" height="10"/></svg>"#)

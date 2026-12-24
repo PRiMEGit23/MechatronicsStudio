@@ -3,8 +3,8 @@
 //! starts a section on it (or adds its plane), and a cut face's menu edits or turns off its plane.
 
 use egui::pos2;
-use serde_json::json;
 use mstudio_engine::geom::prelude::*;
+use serde_json::json;
 
 use crate::context_menu::{self, Target};
 use crate::scenario::Harness;

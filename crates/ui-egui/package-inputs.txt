@@ -1,4 +1,4 @@
-ATTRIBUTION.md
+THIRD_PARTY_LICENSES.md
 assets/fonts/biz-udp-gothic/BIZUDPGothic-Regular.ttf
 assets/fonts/craft-ui-kr/CraftUI-KR.otf
 assets/fonts/craft-ui-sc/CraftUI-SC.otf
@@ -17,6 +17,6 @@ assets/samples/exports/4.png
 assets/samples/exports/5.png
 assets/samples/exports/scripts.json
 packaging/linux/policies/policy.json
-packaging/macos/policies/solidcraft.mobileconfig
-packaging/windows/policies/en-US/solidcraft.adml
-packaging/windows/policies/solidcraft.admx
+packaging/macos/policies/mstudio.mobileconfig
+packaging/windows/policies/en-US/mstudio.adml
+packaging/windows/policies/mstudio.admx

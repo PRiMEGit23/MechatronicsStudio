@@ -50,7 +50,7 @@
 //!   test (its sweep amount is unused); `SM_DEBUG_CODE` blocks, `SM_ASSERT`s and
 //!   `smos_WriteBuffer` messages are dropped.
 //! - **Analytic revolutions** (not upstream: WR-448, tangency-labs/solidcore#545;
-//!   SolidCraft change, tangency-labs/smlib 0b143f7; the only path since
+//!   Mechatronics Studio change, tangency-labs/smlib 0b143f7; the only path since
 //!   upstream #14425). With `make_analytics` set (the default),
 //!   `EdgeSweepHigher` gives a line or circular arc its
 //!   cylinder, cone, sphere or torus in the B-spline surface's layout (a line
@@ -1216,7 +1216,7 @@ impl RotationalSweepGeometry {
         };
         let mut new_surf = Surface::from(new_surf);
 
-        // SolidCraft change (tangency-labs/smlib 0b143f7, 9853e54): the cylinder,
+        // Mechatronics Studio change (tangency-labs/smlib 0b143f7, 9853e54): the cylinder,
         // cone, sphere or torus the curve sweeps, in place of the B-spline before its
         // normal is taken (AnalyticSurface precedes it), which CopyAndAddAnalytics
         // does not give

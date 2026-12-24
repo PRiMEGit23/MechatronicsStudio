@@ -21,9 +21,9 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
 use cad_values::{Seg2, Vec2};
-use pdf_writer::{Name, Pdf, Ref};
 use mstudio_geom::paper::text::{Embed, Font, FontGlyph, TextRun};
 use mstudio_geom::prelude::*;
+use pdf_writer::{Name, Pdf, Ref};
 
 use super::{Refs, quadratic_controls};
 use crate::{IoError, MAX_DRAWING_BYTES, Result};

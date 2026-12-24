@@ -1,7 +1,7 @@
 //! Split Face: the top of a box divided by a plane, by another body's face and by sketch curves.
 
-use serde_json::Value;
 use mstudio_derive::json;
+use serde_json::Value;
 
 use crate::Session;
 
@@ -145,7 +145,7 @@ fn export_keeps_split_faces_through_later_features() {
     run(&mut s, "solid.fillet", json!({"edges": [[20, 0, 0]], "radius": 2}));
     let (f, _) = faces_volume(&mut s, "B");
     assert_eq!(f, 8);
-    let dir = std::env::temp_dir().join(format!("solidcraft-split-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-split-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let step = dir.join("split.step");
     run(&mut s, "file.export", json!({"path": step.to_string_lossy()}));
@@ -289,9 +289,8 @@ fn a_design_saved_before_finds_split_pieces_by_their_former_names() {
     let mut sides: Vec<String> = [[0., 15., 10.], [40., 15., 10.], [20., 0., 10.], [20., 30., 10.]].iter().map(|p| face_at(&s, "B", *p).1).collect();
     sides.sort();
     let ring_old = format!("{top}#[{}]", sides.join(","));
-    let at = |n: &str, p: [f64; 3]| {
-        mstudio_doc::naming::locate_face(&st, n, mstudio_kernel::api::record::Vec3::new(p[0], p[1], p[2])).map(|h| h.face)
-    };
+    let at =
+        |n: &str, p: [f64; 3]| mstudio_doc::naming::locate_face(&st, n, mstudio_kernel::api::record::Vec3::new(p[0], p[1], p[2])).map(|h| h.face);
     assert_eq!(at(&ring_old, [2., 2., 20.]), Some(ring));
     assert_eq!(at(&top, [20., 15., 22.]), Some(disc));
 }

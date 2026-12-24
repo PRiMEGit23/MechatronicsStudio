@@ -8,8 +8,8 @@ use crate::ui_intent::{Act, Intent, Module, NodeId, Phase, ValueData};
 use crate::ui_kit::present::command_search::CommandRow;
 use crate::ui_kit::{Container, Surface};
 use egui::{Pos2, Rect, pos2, vec2};
-use serde_json::{Value, json};
 use mstudio_engine::command_specs;
+use serde_json::{Value, json};
 use std::collections::BTreeSet;
 use std::sync::{Arc, OnceLock};
 

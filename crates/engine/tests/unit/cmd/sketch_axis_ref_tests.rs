@@ -2,11 +2,11 @@
 //! axis becomes one linked construction line on it, shared by every constraint on that axis,
 //! reported in `created`, and left out of profiles. A real curve with that id wins.
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::prelude::*;
 use mstudio_kernel::api::record::{Vec2, Vec3};
 use mstudio_sketch::{CurveKind, LinkSource, Sketch};
+use serde_json::Value;
 
 use crate::Session;
 

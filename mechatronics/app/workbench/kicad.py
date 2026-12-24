@@ -1,7 +1,7 @@
-"""PCB workbench: KiCad 8/9 via kicad-cli, plus board-outline generation for the SolidCraft <-> KiCad loop.
+"""PCB workbench: KiCad 8/9 via kicad-cli, plus board-outline generation for the Mechatronics Studio <-> KiCad loop.
 
-Loop: SolidCraft enclosure -> kicad_board_outline (.kicad_pcb with Edge.Cuts + mounting holes)
-      -> PCB designer lays out in KiCad -> kicad_drc / exports -> SolidCraft `open`/import of the
+Loop: Mechatronics Studio enclosure -> kicad_board_outline (.kicad_pcb with Edge.Cuts + mounting holes)
+      -> PCB designer lays out in KiCad -> kicad_drc / exports -> Mechatronics Studio `open`/import of the
       .kicad_pcb (linked component; Update Links after each board revision).
 """
 from __future__ import annotations
@@ -80,7 +80,7 @@ def kicad_board_outline(path: str, width_mm: float, height_mm: float, corner_rad
     if holes is None:
         i = 4.0
         holes = [[i, i], [w - i, i], [w - i, h - i], [i, h - i]]
-    # KiCad Y axis points down; put the board's lower-left at (0, h) so SolidCraft import lands it at origin.
+    # KiCad Y axis points down; put the board's lower-left at (0, h) so Mechatronics Studio import lands it at origin.
     def P(x, y):
         return f"{x:.4f} {h - y:.4f}"
     g = []
@@ -125,7 +125,7 @@ def kicad_board_outline(path: str, width_mm: float, height_mm: float, corner_rad
     p.write_text(text)
     return {"ok": True, "board": str(p), "outline_mm": [w, h], "corner_radius_mm": r,
             "holes_mm": holes, "next": "Open in KiCad to place parts and route; import the board into "
-                                         "SolidCraft with the `open` tool (it stays linked; use Update Links)."}
+                                         "Mechatronics Studio with the `open` tool (it stays linked; use Update Links)."}
 
 
 def netlist_csv_check(csv_text: str) -> dict:

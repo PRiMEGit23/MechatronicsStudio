@@ -3,7 +3,7 @@
 //!
 //! Bodies are measured as `component.properties` measures them (docs/assembly-properties.md):
 //! volume and centre from the kernel's measurement, the inertia from how the welded export mesh
-//! spreads that volume (`solidcraft_geom::inertia`), at the body's material density (the default
+//! spreads that volume (`mstudio_geom::inertia`), at the body's material density (the default
 //! material's when none is assigned). Each body is measured once however often it is placed;
 //! each placement moves its centre and turns its tensor, and an occurrence's bodies combine by
 //! the parallel-axis theorem. An open body adds no mass and is counted.
@@ -25,12 +25,12 @@ use mstudio_geom::prelude::*;
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use cad_values::Vec3;
-use serde_json::Value;
 use mstudio_doc::joints::{self, JointKind, MAX_JOINTS};
 use mstudio_doc::{
     Document, IDENTITY, MAX_PLACEMENT_DEPTH, MAX_PLACEMENTS, Mat, ModelState, Occurrence, WorldNames, apply_point, mat_inverse, mat_mul,
 };
 use mstudio_geom::inertia::{self, Tensor3};
+use serde_json::Value;
 
 use super::CommandSpec;
 use crate::params::bad;

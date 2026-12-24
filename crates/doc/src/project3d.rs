@@ -168,10 +168,7 @@ pub(crate) fn meeting(st: &ModelState, a: &LinkSource, b: &LinkSource) -> crate:
 /// `curve` without the joints it runs through smoothly (within `tolerance`), or `curve` itself
 /// where the kernel refuses it (an unclamped spline, a line): the piece is kept as it is, so an
 /// intersection or projection that was made is never refused for it.
-pub(crate) fn without_smooth_joints(
-    curve: &mstudio_kernel::api::record::brep::Curve,
-    tolerance: f64,
-) -> mstudio_kernel::api::record::brep::Curve {
+pub(crate) fn without_smooth_joints(curve: &mstudio_kernel::api::record::brep::Curve, tolerance: f64) -> mstudio_kernel::api::record::brep::Curve {
     crate::kernel::curves::without_smooth_joints(curve, tolerance).unwrap_or_else(|_| curve.clone())
 }
 

@@ -8,8 +8,8 @@ const NATIVE_DISPLAY_BUDGET: (usize, usize) = (2_000_000, 8_000_000);
 #[cfg(any(target_arch = "wasm32", test))]
 mod browser {
     use super::*;
-    use serde::{Deserialize, Serialize};
     use mstudio_engine::{forms_prototype::validation::BrowserCheck, recovery};
+    use serde::{Deserialize, Serialize};
 
     #[cfg(target_arch = "wasm32")]
     pub(super) const UNAVAILABLE: &str = "forms.prototype.browser_combination_unavailable";

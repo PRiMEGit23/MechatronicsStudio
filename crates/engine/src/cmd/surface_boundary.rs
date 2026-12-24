@@ -4,11 +4,11 @@
 //! builds the face; this is the command's parameters and its checks, so that what it cannot hold
 //! is refused before anything is built.
 
-use serde_json::Value;
 use mstudio_doc::expr::{Kind, is_bare_number};
 use mstudio_doc::{BodyName, FeatureKind, NetworkCurve, Operation, Position, SketchId};
 use mstudio_geom::prelude::*;
 use mstudio_kernel::{Construction, Continuity, MAX_TANGENT_STRENGTH, MIN_TANGENT_STRENGTH};
+use serde_json::Value;
 
 use super::CommandSpec;
 use super::features::{add_feature, feature_sketch, sketch_id};

@@ -1,15 +1,15 @@
-# Skills for agents that use SolidCraft
+# Skills for agents that use Mechatronics Studio
 
-Skills for agents that model, edit and check designs through SolidCraft's [MCP server](../docs/mcp.md), report what went wrong, or author plugins. Each folder is
+Skills for agents that model, edit and check designs through Mechatronics Studio's [MCP server](../docs/mcp.md), report what went wrong, or author plugins. Each folder is
 one skill in the [Agent Skills](https://agentskills.io) format: a `SKILL.md` with a name and a
 description that tell the agent when to load it, and an optional supporting reference file.
 
-The modelling documents are built into SolidCraft: its MCP server's `skill_reference` tool returns them, so an
-agent without file access (such as the one in SolidCraft's own chat) can still read a skill's reference.
+The modelling documents are built into Mechatronics Studio: its MCP server's `skill_reference` tool returns them, so an
+agent without file access (such as the one in Mechatronics Studio's own chat) can still read a skill's reference.
 `mstudio-reporting` is checked against the same tools but not embedded. The plugin authoring
 skill is also read from this repository rather than embedded in the MCP server.
 
-The skills for working on SolidCraft's code (contributing, PRs, tests, layers, UI rules) are a different set, in [`.agents/skills/`](../.agents/skills/README.md). `AGENTS.md` routes to both; `cargo xtask skills` fails when its table, these folders or their READMEs disagree, or a file, `cargo xtask` command or skill they name is gone.
+The skills for working on Mechatronics Studio's code (contributing, PRs, tests, layers, UI rules) are a different set, in [`.agents/skills/`](../.agents/skills/README.md). `AGENTS.md` routes to both; `cargo xtask skills` fails when its table, these folders or their READMEs disagree, or a file, `cargo xtask` command or skill they name is gone.
 
 | Skill | Loads when the agent |
 |---|---|
@@ -29,7 +29,7 @@ The modelling skills teach the agent to:
 
 They also list the traps that otherwise cost failed calls. Examples are the sketch axes of the XZ plane, edge picks that snap to the nearest edge, and cuts that miss but still report success.
 
-The modelling skills are written for SolidCraft 0.8 and later; `mstudio-mechanisms` for `main` after 0.11.1 (the next release), which counts the degrees of freedom of closed loops; `mstudio-reporting` for 0.18 and later; `mstudio-sheetmetal` for the build with `segments` on an edge flange (the `feat/sheet-flange-segments` branch; `unfold_method` on a rule needs PR #9911).
+The modelling skills are written for Mechatronics Studio 0.8 and later; `mstudio-mechanisms` for `main` after 0.11.1 (the next release), which counts the degrees of freedom of closed loops; `mstudio-reporting` for 0.18 and later; `mstudio-sheetmetal` for the build with `segments` on an edge flange (the `feat/sheet-flange-segments` branch; `unfold_method` on a rule needs PR #9911).
 
 
 ## Install
@@ -38,20 +38,20 @@ The modelling skills, for Claude Code in all projects:
 
 ```sh
 git clone --depth 1 upstream
-cp -r solidcraft/skills/mstudio-{modeling,editing,checking,mechanisms,sheetmetal} ~/.claude/skills/
+cp -r mstudio/skills/mstudio-{modeling,editing,checking,mechanisms,sheetmetal} ~/.claude/skills/
 ```
 
 Windows (PowerShell):
 
 ```powershell
 git clone --depth 1 upstream
-foreach ($s in 'modeling','editing','checking','mechanisms','sheetmetal') { Copy-Item -Recurse solidcraft\skills\solidcraft-$s $HOME\.claude\skills\ }
+foreach ($s in 'modeling','editing','checking','mechanisms','sheetmetal') { Copy-Item -Recurse mstudio\skills\mstudio-$s $HOME\.claude\skills\ }
 ```
 
 - **One project only:** copy the folders into that project's `.claude/skills/` instead.
 - **Other agents:** for agents that read the Agent Skills format, copy the folders into the skills directory their documentation names.
-- **Updating:** copy the folders again after you update SolidCraft.
-- **Contributing:** the contributor skills need no install. Tell your assistant: "I want to contribute to SolidCraft. Read upstream .agents/skills/mstudio-contributing/SKILL.md and help me get started."
+- **Updating:** copy the folders again after you update Mechatronics Studio.
+- **Contributing:** the contributor skills need no install. Tell your assistant: "I want to contribute to Mechatronics Studio. Read upstream .agents/skills/mstudio-contributing/SKILL.md and help me get started."
 
 ## Maintaining
 
@@ -61,6 +61,6 @@ foreach ($s in 'modeling','editing','checking','mechanisms','sheetmetal') { Copy
 - Its second worked example, the hinge as a linked subassembly, runs in CI as `mechanisms_skill_linked_subassembly_example_moves_as_documented`: it checks the bill of materials, makes one hinge flexible and then the other, drives each to its own angle and checks both against their hand-computed centres of mass.
 - The worked example in `mstudio-sheetmetal/reference.md` runs in CI: `sheetmetal_skill_example_builds_as_documented` builds the segmented flange, checks the volume against the hand formula and checks the bend table's lengths, angles and flat centre lines.
 - `skills_name_only_real_tools_and_commands` checks that every tool and command the skills call exists.
-- `mstudio-checking/scripts/tests` checks that skill's helpers, its traps and conventions, and the facts behind the corrections in `mstudio-modeling`: `PYTHONDONTWRITEBYTECODE=1 uv run --no-project --with pytest --with build123d pytest -p no:cacheprovider skills/mstudio-checking/scripts/tests`. The tests run the `solidcraft-cli` on `PATH`, not the workspace build, and CI does not run them.
+- `mstudio-checking/scripts/tests` checks that skill's helpers, its traps and conventions, and the facts behind the corrections in `mstudio-modeling`: `PYTHONDONTWRITEBYTECODE=1 uv run --no-project --with pytest --with build123d pytest -p no:cacheprovider skills/mstudio-checking/scripts/tests`. The tests run the `mstudio-cli` on `PATH`, not the workspace build, and CI does not run them.
 - When a command, a parameter name or a behaviour that these files describe changes, update them in the same PR.
 - Facts that describe current limitations, such as edge picks without a distance limit, should go once the limitation is fixed.

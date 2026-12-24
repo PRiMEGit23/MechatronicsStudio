@@ -1,7 +1,6 @@
 //! Surface commands: Patch, Stitch, Thicken and Trim (surface bodies and turning them into
 //! solids), and the planned surface toolset (`planned!`: registered, not built yet).
 
-use serde_json::Value;
 use mstudio_doc::{
     BlendSide, EdgeContinuity, Expr, ExtendMode, ExtendTo, FaceAt, FeatureKind, FilletTrim, PatchContinuity, PlaneRef, ProfileSel, RuledCorners,
     RuledMode, TrimCurves, expr::Kind,
@@ -10,6 +9,7 @@ use mstudio_doc::{BodyName, SketchId};
 use mstudio_doc::{Dir, FacePick, Position};
 use mstudio_geom::prelude::*;
 use mstudio_kernel::{Construction, Continuity};
+use serde_json::Value;
 
 use super::CommandSpec;
 use super::features::{add_feature, axis_param, check_expr, extent_param, feature_sketch, operation, plane_param, sketch_id};
@@ -4073,7 +4073,7 @@ mod tests {
         let mut s = Session::default();
         plate_with_three_holes(&mut s);
         let step = mstudio_kernel::step_export(&[&s.world_state().unwrap().body("Plate").unwrap().body], "untrim test").unwrap();
-        let path = std::env::temp_dir().join(format!("solidcraft-untrim-{}.step", std::process::id()));
+        let path = std::env::temp_dir().join(format!("mstudio-untrim-{}.step", std::process::id()));
         std::fs::write(&path, step).unwrap();
         let mut s = Session::default();
         run(&mut s, "file.insert_step", json!({"path": path.to_string_lossy()}));

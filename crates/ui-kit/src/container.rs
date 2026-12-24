@@ -3,8 +3,8 @@
 //! floating/docked presentation from a panel name or keep a second layout preference here.
 use crate::frame::Side;
 use egui::{Color32, Context, Frame, Id, Stroke, WidgetText};
-use serde::{Deserialize, Serialize};
 use mstudio_theme::Tokens;
+use serde::{Deserialize, Serialize};
 
 pub type Background = fn(&egui::Painter, Frame, egui::Rect, egui::Shape) -> egui::Shape;
 
@@ -360,7 +360,7 @@ struct HostWindows {
 }
 
 fn host_windows_key(ctx: &Context) -> Id {
-    Id::unique(("solidcraft_host_windows", ctx.viewport_id()))
+    Id::unique(("mstudio_host_windows", ctx.viewport_id()))
 }
 
 #[derive(Clone, Default)]
@@ -371,7 +371,7 @@ struct LayerRaises {
 }
 
 fn layer_raise_key(ctx: &Context) -> Id {
-    Id::unique(("solidcraft_container_layer_raises", ctx.viewport_id()))
+    Id::unique(("mstudio_container_layer_raises", ctx.viewport_id()))
 }
 
 #[derive(Clone)]
@@ -386,10 +386,10 @@ struct HostEscape {
 }
 
 fn modal_boundary_key(ctx: &Context) -> Id {
-    Id::unique(("solidcraft_container_modal", ctx.viewport_id()))
+    Id::unique(("mstudio_container_modal", ctx.viewport_id()))
 }
 fn host_escape_key(ctx: &Context) -> Id {
-    Id::unique(("solidcraft_container_host_escape", ctx.viewport_id()))
+    Id::unique(("mstudio_container_host_escape", ctx.viewport_id()))
 }
 
 /// The shared modal show boundary, including its first invisible sizing pass.

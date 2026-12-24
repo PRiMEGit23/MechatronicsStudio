@@ -5,9 +5,9 @@
 
 use std::f64::consts::PI;
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::MeshGeom;
+use serde_json::Value;
 
 use crate::Session;
 
@@ -171,9 +171,7 @@ fn revolve_axis_named_by_its_owning_sketch_uses_that_sketch() {
         json!({"sketch": "ProfileSketch", "profiles": [0], "axis": {"sketch": "AxisSketch", "curve": "l1"}, "name": "Turn"}),
     );
     assert!(rel(volume(&mut s), RING) < 1e-4, "turned about AxisSketch's l1: {}", volume(&mut s));
-    let Some(mstudio_doc::Feature { kind: mstudio_doc::FeatureKind::Revolve { axis, .. }, .. }) = s.doc.features.last() else {
-        panic!("no revolve")
-    };
+    let Some(mstudio_doc::Feature { kind: mstudio_doc::FeatureKind::Revolve { axis, .. }, .. }) = s.doc.features.last() else { panic!("no revolve") };
     assert!(matches!(axis, mstudio_doc::AxisRef::SketchLine { curve, sketch: Some(_) } if curve == "l1"), "kept qualified: {axis:?}");
     // Saved and reopened it still turns about the other sketch's line.
     let saved = s.doc.to_json();

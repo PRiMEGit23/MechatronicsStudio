@@ -1,9 +1,9 @@
 //! Agent chat: a side panel that talks to a coding agent the user already has (Claude Code,
 //! Codex, Antigravity, OpenCode, …) over the Agent Client Protocol, and gives that agent
-//! SolidCraft's MCP server, bridged to this window, as its way to read and change the open design
+//! Mechatronics Studio's MCP server, bridged to this window, as its way to read and change the open design
 //! (docs/agent-chat.md, docs/design/in-app-agent-chat.md).
 //!
-//! Desktop only: the agent is a child process. Off unless turned on in Preferences. SolidCraft
+//! Desktop only: the agent is a child process. Off unless turned on in Preferences. Mechatronics Studio
 //! never handles the agent's credentials: an agent that needs a login says so, and the panel
 //! shows the agent's own login command for the user to run.
 //!
@@ -63,6 +63,7 @@ use mstudio_ui_text::tr_by_id;
 
 pub(crate) const HOLE_REVIEW_COMMAND: &str = hole_review::COMMAND;
 
+use mstudio_ui_text::tr;
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) use panel::finish_native_window;
 pub(crate) use panel::finish_shared;
@@ -78,7 +79,6 @@ pub use panel::tip as panel_tip;
 pub use panel::toggle;
 pub use panel::toggle_shortcut;
 pub(crate) use panel::tool_space;
-use mstudio_ui_text::tr;
 
 /// Most entries kept in the conversation; older ones are dropped.
 const MAX_ITEMS: usize = 2000;
@@ -340,7 +340,7 @@ pub enum Item {
         answer: Option<String>,
         plan: Option<String>,
     },
-    /// A request of the agent's that SolidCraft holds for the user (files, replacing the design,
+    /// A request of the agent's that Mechatronics Studio holds for the user (files, replacing the design,
     /// or any change while the mode is "ask"); `tool`: what "Always allow" remembers.
     Approval {
         id: u64,
@@ -569,7 +569,7 @@ const PLAN_MODE_REFUSAL: &str =
 
 /// The user approved the agent's plan with the answer that promises they approve each change
 /// (Claude Code's "Yes, manually approve edits", the plan question's one "allow once" answer):
-/// every design change then asks first, whatever SolidCraft's permission setting, until the
+/// every design change then asks first, whatever Mechatronics Studio's permission setting, until the
 /// agent's mode moves on from the one that answer put it in (#19571).
 #[derive(Debug)]
 struct ManualEdits {
@@ -762,7 +762,7 @@ pub struct AgentChat {
     /// with a shared conversation informs the agent on its next turn (#16282).
     seen_design: Option<Box<(u64, String, Option<String>)>>,
     tools_available: Option<bool>,
-    /// The agent was started with SolidCraft's tools (solidcraft-cli and the control port were
+    /// The agent was started with Mechatronics Studio's tools (mstudio-cli and the control port were
     /// both there): if they are still unavailable, they failed to start, not to be found.
     tools_bridged: bool,
     /// The latest completed turn's notice; older notices remain in the transcript.
@@ -1094,13 +1094,13 @@ impl AgentChat {
     pub fn state(&self) -> State {
         self.state.unwrap_or(State::Off)
     }
-    /// The agent is ready but was started without SolidCraft's tools (no `solidcraft-cli` was
+    /// The agent is ready but was started without Mechatronics Studio's tools (no `mstudio-cli` was
     /// found, or no control port), so no reply can read or change the design (#12283).
     pub(crate) fn without_design(&self) -> bool {
         self.state() == State::Ready && self.tools_available == Some(false)
     }
     /// Why [`Self::without_design`], and what to do about it: the chat's endpoint did not start,
-    /// `solidcraft-cli` was not found (as the notice `connect` posts says), or it was found but
+    /// `mstudio-cli` was not found (as the notice `connect` posts says), or it was found but
     /// its tools did not start (an endpoint agent whose MCP start failed; the error is in the chat).
     pub(crate) fn no_design_hint(&self) -> &'static str {
         if self.tools_port.is_none() {
@@ -1258,7 +1258,7 @@ impl AgentChat {
         *answer = Some(label);
         let key = *key;
         // A plan approved with its "allow once" answer, the one that promises the user approves
-        // each change: SolidCraft asks before each from now on ([`ManualEdits`]). Another yes
+        // each change: Mechatronics Studio asks before each from now on ([`ManualEdits`]). Another yes
         // (auto-accept, auto mode) leaves it to the permission setting again.
         // Only the plan of the message in progress: a card left from an earlier message can't
         // approve the next plan.
@@ -1607,7 +1607,7 @@ pub(crate) enum AssistantMark {
     NeedsAuth,
     Stopped,
     Waiting(usize),
-    /// The agent runs, but without SolidCraft's tools: it can't read or change the design (#12283).
+    /// The agent runs, but without Mechatronics Studio's tools: it can't read or change the design (#12283).
     NoDesign,
 }
 
@@ -1670,13 +1670,13 @@ pub(crate) fn assistant_tip(app: &SolveApp, mark: AssistantMark) -> String {
     }
 }
 
-/// Set once by a program that runs the CLI itself when started with `--cli` (the SolidCraft app:
+/// Set once by a program that runs the CLI itself when started with `--cli` (the Mechatronics Studio app:
 /// one executable is the window and the CLI on every platform).
 #[cfg(not(target_arch = "wasm32"))]
 static RUNS_CLI: std::sync::OnceLock<()> = std::sync::OnceLock::new();
 
 /// This program runs the CLI when started with `--cli`, so the agent chat starts it, not a
-/// `solidcraft-cli` file, as the agent's MCP server. Call before the window opens.
+/// `mstudio-cli` file, as the agent's MCP server. Call before the window opens.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn set_runs_cli() {
     let _ = RUNS_CLI.set(());
@@ -1684,7 +1684,7 @@ pub fn set_runs_cli() {
 
 /// The program and its leading arguments that run the CLI for the agent chat's MCP bridge:
 /// `MSTUDIO_CLI` when set, else this app's own executable with `--cli` (it is the CLI; no file
-/// beside it to find or lose), else a `solidcraft-cli` found by [`find_cli`] (a host that is not
+/// beside it to find or lose), else a `mstudio-cli` found by [`find_cli`] (a host that is not
 /// the app, such as tests).
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn bridge_cli() -> Option<(std::path::PathBuf, Vec<String>)> {
@@ -1705,8 +1705,8 @@ fn cli_override() -> Option<std::path::PathBuf> {
     mstudio_engine::geom::env::var("CLI").map(std::path::PathBuf::from).filter(|p| p.is_file())
 }
 
-/// `solidcraft-cli` next to this program, else on the search path: the command an assistant
-/// outside SolidCraft is given (Help > Connect, the AI connect switch), which must outlive this
+/// `mstudio-cli` next to this program, else on the search path: the command an assistant
+/// outside Mechatronics Studio is given (Help > Connect, the AI connect switch), which must outlive this
 /// window.
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn find_cli() -> Option<std::path::PathBuf> {
@@ -1721,12 +1721,12 @@ pub(crate) fn find_cli() -> Option<std::path::PathBuf> {
         .or_else(|| discover::find_in("mstudio-cli", &discover::search_dirs()))
 }
 
-/// The agent's working folder: an empty folder of SolidCraft's own, so an agent's own file tools
+/// The agent's working folder: an empty folder of Mechatronics Studio's own, so an agent's own file tools
 /// (where it has them) see nothing of the user's.
 fn working_dir() -> std::path::PathBuf {
     let d = mstudio_engine::recovery::data_dir()
         .map(|d| d.join("agent-chat").join("work"))
-        .unwrap_or_else(|| std::env::temp_dir().join("solidcraft-agent-chat"));
+        .unwrap_or_else(|| std::env::temp_dir().join("mstudio-agent-chat"));
     #[cfg(not(target_arch = "wasm32"))]
     let _ = std::fs::create_dir_all(&d);
     d
@@ -2510,7 +2510,7 @@ const CHANGED_ITEMS: usize = 12;
 /// Most diff lines shown on one Undo card; extra changes fold into a trailing "+N more" line.
 const MAX_CHANGES_SUMMARY: usize = 8;
 
-/// Structured diff between two [`solidcraft_engine::doc::Document`] snapshots, shared by
+/// Structured diff between two [`mstudio_engine::doc::Document`] snapshots, shared by
 /// [`changed_note`] (for telling the agent about manual edits) and [`turn_diff_summary`] (for the
 /// per-turn Undo card).
 #[derive(Debug, Default)]
@@ -3463,7 +3463,7 @@ pub fn attach_path(app: &mut SolveApp, path: &str) -> std::result::Result<String
 }
 
 /// The conversation's agent reads files with tools of its own (a coding agent), so files and
-/// folders go to it by their path. An endpoint has only SolidCraft's tools: it gets their contents.
+/// folders go to it by their path. An endpoint has only Mechatronics Studio's tools: it gets their contents.
 /// Choose files to send with the next message (the design view's prompt bar uses this too).
 pub(crate) fn choose_attachment(app: &mut SolveApp) {
     let exts = if takes_paths(app) { Vec::new() } else { attach::extensions() };
@@ -3664,7 +3664,7 @@ pub fn answer_permission(app: &mut SolveApp, index: usize, option: Option<&str>)
 }
 
 /// The agent asks before running something of its own. The chat's own MCP tools are checked by
-/// SolidCraft's gate, so they're allowed here (no double question, see [`acp::is_bridge_tool`]);
+/// Mechatronics Studio's gate, so they're allowed here (no double question, see [`acp::is_bridge_tool`]);
 /// so is a read of a file or folder the user attached by path in this conversation (`reads`, see
 /// [`acp::read_path`]), and Claude Code writing its plan in its plan folder (`writes`, see
 /// [`is_plan_file`]) or reading it back. Claude Code's read and write tools are on only for these:
@@ -4706,7 +4706,7 @@ pub fn poll(app: &mut SolveApp, ctx: &egui::Context) {
     }
     // AI features turned off: nothing keeps running, nothing is looked for.
     if !shown(app) {
-        // Turned back on later, AI features don't connect as if SolidCraft were starting.
+        // Turned back on later, AI features don't connect as if Mechatronics Studio were starting.
         app.agent_chat.connect_at_start = false;
         app.agent_chat.clear_model_probes(false);
         crate::documents::disconnect_background_chats(app, false);

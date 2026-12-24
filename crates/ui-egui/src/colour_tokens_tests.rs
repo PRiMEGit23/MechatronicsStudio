@@ -1,11 +1,11 @@
-//! Every colour that carries a meaning comes from `solidcraft_theme::Tokens` (#778): the engine's sketch and
+//! Every colour that carries a meaning comes from `mstudio_theme::Tokens` (#778): the engine's sketch and
 //! axis tags, the surface analysis colours and every colour an icon draws. These tests hold that
 //! the tokens equal what was drawn before, and that a new colour cannot skip them.
 
 use egui::Color32;
-use quote::ToTokens;
 use mstudio_engine::view::colors;
 use mstudio_viewport::Rgb;
+use quote::ToTokens;
 
 use mstudio_theme::Tokens;
 
@@ -136,13 +136,13 @@ fn analysis_colours_reach_the_shader_in_its_order() {
 
 // Icons no longer take their colours from the caller or from `IconColors`: the SVG masters name
 // palette roles (`crates/color/inputs/palette.toml`, light and dark, plus accents) that the
-// kit's renderer (`ui_kit::icons`) resolves in SolidCraft's set (`solidcraft_look::icons::SET`). The look crate's
+// kit's renderer (`ui_kit::icons`) resolves in Mechatronics Studio's set (`mstudio_look::icons::SET`). The look crate's
 // own tests hold that every master parses and that only the palette's colours exist, including
 // its colour-vision variants.
 
 /// The most colour literals each UI file may hold, and why. None of them carries a meaning that a
 /// colour vision mode must change. A file with more fails here: make the new colour a token in
-/// `solidcraft_theme::Tokens` (and `crates/theme/src/palettes.rs`) instead, or, if it carries no meaning,
+/// `mstudio_theme::Tokens` (and `crates/theme/src/palettes.rs`) instead, or, if it carries no meaning,
 /// raise the file's count here and give the reason. Fewer is always fine. The icon sources may
 /// hold none at all.
 const ALLOWED_LITERALS: &[(&str, usize, &str)] = &[

@@ -1,11 +1,11 @@
 """Single source of truth for the Mechatronics plugin's UI.
 
 Generates:
-  build/plugin.json   the manifest (shown on SolidCraft's install review)
+  build/plugin.json   the manifest (shown on Mechatronics Studio's install review)
   build/describe.c    the C code that returns the identical declarations from ui-provider.describe
 
 Every panel shows data the engine writes to <bridge>/panels/<panel>.tsv; every action entry writes a
-request to <bridge>/requests/ for the engine and first runs the SolidCraft commands the engine queued
+request to <bridge>/requests/ for the engine and first runs the Mechatronics Studio commands the engine queued
 in <bridge>/pre/<entry>.tsv (export a body for FEA, insert a result mesh, …).
 """
 import json

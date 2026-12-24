@@ -1233,8 +1233,7 @@ fn a_groove_weld_follows_its_parts_when_they_move() {
     let (parts, faces) = y_groove();
     let outer = [facing(&parts[0], UP)[0], facing(&parts[1], UP)[0]];
     let before = weld(&parts, &faces, &flat()).unwrap();
-    let moved =
-        |b: &Body| mstudio_kernel::transform(b, Vec3::new(10.0, -5.0, 3.0), Vec3::new(1.0, 2.0, 3.0), Vec3::new(1.0, 1.0, 1.0), 0.7).unwrap();
+    let moved = |b: &Body| mstudio_kernel::transform(b, Vec3::new(10.0, -5.0, 3.0), Vec3::new(1.0, 2.0, 3.0), Vec3::new(1.0, 1.0, 1.0), 0.7).unwrap();
     let parts_moved = [moved(&parts[0]), moved(&parts[1])];
     let picks = [
         GroovePick { part: &parts_moved[0], faces: &faces[0], outer: outer[0] },

@@ -13,7 +13,7 @@
 //! components follow the linked component as any occurrence no joint places does, and no
 //! command moves one on its own, so they need no joint and cost the solver nothing, however
 //! many they are. A joint of this design made to one of them is on the subassembly's occurrence
-//! for the solver (`solidcraft_doc::joints::placed`), so the whole of it moves.
+//! for the solver (`mstudio_doc::joints::placed`), so the whole of it moves.
 //!
 //! Each occurrence of the linked component can be made flexible on its own ([`Keep`]). The
 //! linked design's own joints are then joints here too, once for each flexible occurrence, on
@@ -485,7 +485,7 @@ pub(super) fn admit(top_name: &str, source: &SourceTree) -> Result<()> {
 /// placed in `top` to `inner`, each placed in the component of the one before. A component on
 /// the way is reached through the occurrence of it among `named`, when there is one, else
 /// through its first occurrence, which is the way a joint of the linked design reaches it
-/// (`solidcraft_doc::joints::placed`). `at` has each occurrence's component and parent, and
+/// (`mstudio_doc::joints::placed`). `at` has each occurrence's component and parent, and
 /// `first` each component's first occurrence. `None` when `inner` is not inside `top`.
 fn way_down(top: u64, at: &HashMap<u64, (u64, u64)>, first: &HashMap<u64, u64>, named: &[u64], inner: u64) -> Option<Vec<u64>> {
     let mut way = Vec::new();
@@ -978,7 +978,7 @@ pub(super) fn sync_doc(
     // Each flexible occurrence of the linked component has the design's joints for itself. A
     // side is that occurrence and, inside it, the occurrences kept for the design's down to the
     // one the side is on, through the first occurrence of each component on the way
-    // (`solidcraft_doc::joints::placed`). A side on the design's own bodies is on the
+    // (`mstudio_doc::joints::placed`). A side on the design's own bodies is on the
     // occurrence itself.
     let at: HashMap<u64, (u64, u64)> = d.occurrences.iter().map(|o| (o.id, (o.component, o.parent))).collect();
     let mut first: HashMap<u64, u64> = HashMap::new();
@@ -1288,13 +1288,8 @@ pub(super) fn copy_placement(d: &mut Document, from: u64, to: u64) -> Result<()>
     let links: Vec<MotionLink> =
         d.assembly.links.iter().filter_map(|l| Some(MotionLink { a: *theirs.get(&l.a)?, b: *theirs.get(&l.b)?, ..l.clone() })).collect();
     d.assembly.links.extend(links);
-    let poses: Vec<mstudio_doc::joints::PlacedPose> = d
-        .assembly
-        .poses
-        .iter()
-        .filter(|p| p.occurrence == from)
-        .map(|p| mstudio_doc::joints::PlacedPose { occurrence: to, ..p.clone() })
-        .collect();
+    let poses: Vec<mstudio_doc::joints::PlacedPose> =
+        d.assembly.poses.iter().filter(|p| p.occurrence == from).map(|p| mstudio_doc::joints::PlacedPose { occurrence: to, ..p.clone() }).collect();
     d.assembly.poses.retain(|p| p.occurrence != to);
     d.assembly.poses.extend(poses);
     d.assembly.order_poses();

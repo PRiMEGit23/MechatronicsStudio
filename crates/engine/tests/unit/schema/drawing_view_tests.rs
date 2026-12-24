@@ -1,7 +1,7 @@
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_doc::drawing::view::ViewPlace;
 use mstudio_doc::drawing_view::ViewSettings;
+use serde_json::Value;
 
 use super::{BaseParams, CopyParams, EditParams, InspectParams, MoveParams, PlaceParam, ProjectedParams, ScaleParam, SnapshotParams, ViewSet};
 use crate::schema::input_schema_for;

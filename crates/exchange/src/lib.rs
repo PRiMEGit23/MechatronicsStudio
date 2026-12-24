@@ -1,18 +1,18 @@
-//! SolidCraft exchange: the one boundary through which analysis tools (electromagnetics,
-//! structural, CFD) read SolidCraft designs.
+//! Mechatronics Studio exchange: the one boundary through which analysis tools (electromagnetics,
+//! structural, CFD) read Mechatronics Studio designs.
 //!
 //! Open a design, take a snapshot of it, and get plain, typed data:
 //!
 //! ```no_run
-//! # fn main() -> Result<(), solidcraft_exchange::Error> {
-//! use solidcraft_exchange::{Edit, FeatureId, Mm, Options, Quantity};
+//! # fn main() -> Result<(), mstudio_exchange::Error> {
+//! use mstudio_exchange::{Edit, FeatureId, Mm, Options, Quantity};
 //! let bytes = std::fs::read("part.mstudio").unwrap_or_default();
-//! let design = solidcraft_exchange::open(&bytes)?;
+//! let design = mstudio_exchange::open(&bytes)?;
 //! let options = Options::default()
 //!     .with_override("width", Quantity::Length(Mm(30.0)))
 //!     .with_edits(vec![Edit::Suppress(FeatureId(4))]);
 //! let snapshot = design.snapshot(&options)?;
-//! let json = solidcraft_exchange::to_json(&snapshot)?;
+//! let json = mstudio_exchange::to_json(&snapshot)?;
 //! # let _ = json;
 //! # Ok(())
 //! # }
@@ -46,9 +46,9 @@ pub use options::{Options, Override, Tolerance};
 pub use schema::*;
 
 /// Largest design file [`open`] reads by default (the design reader's own limit); a raised
-/// limit (`solidcraft_io::limits`, the CLI's `--max-file-size`) replaces it.
+/// limit (`mstudio_io::limits`, the CLI's `--max-file-size`) replaces it.
 pub const MAX_DESIGN_BYTES: usize = mstudio_io::MAX_DESIGN_BYTES;
-/// The newest design format [`open`] reads (`"format": "mstudio/N"`), the one SolidCraft writes.
+/// The newest design format [`open`] reads (`"format": "mstudio/N"`), the one Mechatronics Studio writes.
 pub const DESIGN_FORMAT: u32 = mstudio_doc::format::FORMAT;
 /// Most parameter overrides one snapshot takes.
 pub const MAX_OVERRIDES: usize = 1024;
@@ -77,7 +77,7 @@ pub const RELATIVE_TOLERANCE: (f64, f64) = (1e-6, 0.1);
 /// The default relative chord tolerance: the export's standard quality.
 pub const DEFAULT_RELATIVE_TOLERANCE: f64 = 2e-4;
 
-/// Open a design file's bytes (`.mstudio`, a legacy `.mstudio`/`.solvecraft` container, or the
+/// Open a design file's bytes (`.mstudio`, a container with an older extension, or the
 /// plain JSON design).
 pub fn open(bytes: &[u8]) -> Result<Design> {
     let limit = mstudio_io::limits::max_design_bytes();

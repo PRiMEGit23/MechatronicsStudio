@@ -8,11 +8,11 @@
 
 use std::borrow::Cow;
 
+use mstudio_kernel::api::record::Vec3;
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer};
 use serde_json::Value;
-use mstudio_kernel::api::record::Vec3;
 // `Vec3Geom::len`, which a direction's check measures as the handler does.
 use mstudio_geom::prelude::*;
 

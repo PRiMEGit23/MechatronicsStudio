@@ -224,7 +224,7 @@ pub(crate) struct OccurrenceBodiesCache {
 /// new one.
 const OCCURRENCE_BODIES_CACHED: usize = 256;
 
-/// The design's name index ([`solidcraft_doc::WorldNames`]) for `doc` and `state`. Made once and
+/// The design's name index ([`mstudio_doc::WorldNames`]) for `doc` and `state`. Made once and
 /// handed on: making it at every path named every body of the design again at each placement.
 fn name_index<'a>(doc: &'a mstudio_doc::Document, state: &'a mstudio_doc::ModelState) -> mstudio_doc::WorldNames<'a> {
     #[cfg(test)]
@@ -331,7 +331,7 @@ impl PlacementIndex {
     }
 
     /// The component's bodies named at `path`, remembered until the index is replaced.
-    /// `names` is the design's name index ([`solidcraft_doc::WorldNames`] of `doc` and `state`,
+    /// `names` is the design's name index ([`mstudio_doc::WorldNames`] of `doc` and `state`,
     /// the index's own), made at the first path not named yet and kept by the caller for the
     /// others: making it for every path made listing a subtree cost the subtree times the design
     /// (a 561-body assembly's active placement took about 70 ms at each model scene build).
@@ -441,12 +441,7 @@ impl Session {
     /// name, so Delete hits the body the user actually selected, never one that later takes
     /// the old name). Undo history restores visibility separately. Never parse display labels:
     /// ambiguous labels and names containing slashes use the document's canonical naming.
-    pub(crate) fn remap_hidden_bodies(
-        &mut self,
-        previous: &mstudio_doc::Document,
-        state: &mstudio_doc::ModelState,
-        rename: Option<(&str, &str)>,
-    ) {
+    pub(crate) fn remap_hidden_bodies(&mut self, previous: &mstudio_doc::Document, state: &mstudio_doc::ModelState, rename: Option<(&str, &str)>) {
         let selected: std::collections::BTreeSet<&str> = self.selection.iter().filter_map(|s| s.body_name()).collect();
         // The bodies Unisolate will hide again follow renames too (#8120).
         let before_isolate = self.visibility.before_isolate.as_ref().map_or(&[][..], |before| before.hidden_bodies.as_slice());
@@ -638,7 +633,7 @@ impl Session {
     }
 
     /// Where component `component`'s first placement is shown: the design's own
-    /// ([`solidcraft_doc::Document::component_transform`]) with a joint drag's shown frame over it
+    /// ([`mstudio_doc::Document::component_transform`]) with a joint drag's shown frame over it
     /// ([`Session::drag_moves`]), so what is drawn in the component's frame (its construction
     /// geometry) follows the part while it is dragged.
     pub fn shown_component_transform(&self, component: u64) -> Mat {

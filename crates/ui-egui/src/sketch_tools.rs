@@ -11,8 +11,8 @@ use std::cell::{Cell, RefCell};
 
 use cad_values::{Plane, Vec2, Vec3};
 use egui::{Pos2, Stroke};
-use serde_json::{Value, json};
 use mstudio_engine::kernel::Continuity;
+use serde_json::{Value, json};
 
 use crate::SolveApp;
 use crate::selection::nearest_glyph;
@@ -393,10 +393,7 @@ pub fn start_hook(app: &mut SolveApp, id: &str) -> bool {
             .into_iter()
             .rev()
             .filter_map(|g| {
-                summary["orders"][g.as_str()]
-                    .as_u64()
-                    .filter(|n| *n > 0)
-                    .map(|n| format!("{n} {}", mstudio_ui_text::tr_by_id(order_class(Some(g)))))
+                summary["orders"][g.as_str()].as_u64().filter(|n| *n > 0).map(|n| format!("{n} {}", mstudio_ui_text::tr_by_id(order_class(Some(g)))))
             })
             .chain(gaps)
             .collect();
@@ -1164,9 +1161,7 @@ pub fn refine_snap(
     let align_with_line = |origin: Vec2, dir: Vec2, require_forward: bool| -> Option<(Vec2, Lined, &'static str)> {
         [
             level.as_ref().and_then(|l| mstudio_engine::sketch::intersect_infinite_lines(origin, dir, l.at, Vec2::X).map(|q| (q, l.clone(), "H"))),
-            plumb
-                .as_ref()
-                .and_then(|pl| mstudio_engine::sketch::intersect_infinite_lines(origin, dir, pl.at, Vec2::Y).map(|q| (q, pl.clone(), "V"))),
+            plumb.as_ref().and_then(|pl| mstudio_engine::sketch::intersect_infinite_lines(origin, dir, pl.at, Vec2::Y).map(|q| (q, pl.clone(), "V"))),
         ]
         .into_iter()
         .flatten()
@@ -2647,7 +2642,7 @@ struct TrimHoverCache {
 }
 
 /// Extend's preview of one curve, per sketch state and growing end (it depends on the cursor
-/// only through the end, [`solidcraft_engine::cmd::extend_end_at`]).
+/// only through the end, [`mstudio_engine::cmd::extend_end_at`]).
 struct ExtendPreviewCache {
     key: SketchStateKey,
     at_b: bool,
@@ -2661,7 +2656,7 @@ thread_local! {
 
 /// With Trim active and the cursor over curve `id` of `sketch` (the active sketch): the piece a
 /// click takes away (#3052), which the hover shows in place of the whole curve. `None` with
-/// another tool, or for a curve trim cuts otherwise (`solidcraft_engine::cmd::trim_piece`).
+/// another tool, or for a curve trim cuts otherwise (`mstudio_engine::cmd::trim_piece`).
 pub(crate) fn trim_hover_piece(app: &SolveApp, sketch: u64, id: &str) -> Option<Vec<Vec2>> {
     let tool = app.tool.as_ref().filter(|t| t.cmd == "sketch.trim")?;
     let (at, _) = tool.hover.as_ref()?;
@@ -3259,11 +3254,7 @@ fn glyphs(app: &SolveApp, painter: &egui::Painter, proj: &Proj, hover: Option<Po
             egui::StrokeKind::Inside,
         );
         let pattern_icon = ss.sketch.patterns.iter().find(|p| p.instances.first().and_then(|i| i.constraints.first()) == Some(id)).map(|p| {
-            if matches!(p.kind, mstudio_engine::sketch::SketchPatternKind::Circular { .. }) {
-                "sketch_circ_pattern"
-            } else {
-                "sketch_rect_pattern"
-            }
+            if matches!(p.kind, mstudio_engine::sketch::SketchPatternKind::Circular { .. }) { "sketch_circ_pattern" } else { "sketch_rect_pattern" }
         });
         if let Some(icon) = pattern_icon.or_else(|| glyph_icon(c.kind.name())) {
             crate::icons::paint_icon(painter, r.shrink(2.0 * scale), icon, f32::from(col.a()) / 255.0);
@@ -4100,8 +4091,8 @@ mod glyph_zoom_tests {
 
     #[test]
     fn multi_constraint_snap_shows_both_badges_and_applies_both_constraints() {
-        use serde_json::json;
         use mstudio_engine::sketch::ConstraintKind;
+        use serde_json::json;
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
         h.app.run("sketch.create", json!({"plane": "XY"})).unwrap();
@@ -4129,8 +4120,8 @@ mod glyph_zoom_tests {
 
     #[test]
     fn extension_coexists_with_horizontal_and_applies_both_constraints() {
-        use serde_json::json;
         use mstudio_engine::sketch::ConstraintKind;
+        use serde_json::json;
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
         h.app.run("sketch.create", json!({"plane": "XY"})).unwrap();
@@ -4155,8 +4146,8 @@ mod glyph_zoom_tests {
 
     #[test]
     fn extension_coexists_with_perpendicular_and_applies_both_constraints() {
-        use serde_json::json;
         use mstudio_engine::sketch::ConstraintKind;
+        use serde_json::json;
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
         h.app.run("sketch.create", json!({"plane": "XY"})).unwrap();
@@ -4183,8 +4174,8 @@ mod glyph_zoom_tests {
     #[test]
     fn snap_badge_avoids_placed_constraint_glyphs() {
         use cad_values::Vec2;
-        use serde_json::json;
         use mstudio_engine::geom::prelude::*;
+        use serde_json::json;
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
         h.app.run("sketch.create", json!({"plane": "XY"})).unwrap();
@@ -4291,8 +4282,8 @@ mod glyph_zoom_tests {
     #[test]
     fn line_tangent_to_circle_previews_and_commits_both_tangent_and_coincident() {
         use cad_values::Vec2;
-        use serde_json::json;
         use mstudio_engine::sketch::ConstraintKind;
+        use serde_json::json;
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
         h.app.run("sketch.create", json!({"plane": "XY"})).unwrap();

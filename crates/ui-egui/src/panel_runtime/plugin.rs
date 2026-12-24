@@ -3,10 +3,10 @@ use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::rc::Rc;
 
-use serde_json::json;
-use sha2::{Digest, Sha256};
 use mstudio_engine::panels::*;
 use mstudio_engine::plugin::{PanelSnapshot, ui as model};
+use serde_json::json;
+use sha2::{Digest, Sha256};
 
 use super::*;
 

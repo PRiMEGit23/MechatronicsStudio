@@ -1,8 +1,8 @@
 // Exact occurrence workflows through the same commands used by the Browser.
 use crate::Session;
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::prelude::*;
+use serde_json::Value;
 
 fn run(s: &mut Session, command: &str, p: Value) -> Value {
     s.execute(command, &p).unwrap()
@@ -1000,7 +1000,7 @@ fn instance_styles_follow_source_identity_after_collision_rename_and_pending_mov
 
 /// A design file path in a fresh temporary folder (removed by the caller).
 fn temp_design(tag: &str, ext: &str) -> (std::path::PathBuf, String) {
-    let dir = std::env::temp_dir().join(format!("solidcraft-visibility-{tag}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-visibility-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join(format!("design.{ext}")).to_string_lossy().to_string();
@@ -1012,7 +1012,7 @@ fn temp_design(tag: &str, ext: &str) -> (std::path::PathBuf, String) {
 /// hidden), the design then has unsaved changes, and showing it again is saved the same way.
 #[test]
 fn hidden_placements_and_bodies_are_saved_with_the_design() {
-    let (dir, path) = temp_design("saved", "solidcraft");
+    let (dir, path) = temp_design("saved", "mstudio");
     let mut s = Session::default();
     run(&mut s, "solid.box", json!({"length":4,"width":4,"height":4,"body_name":"Base"}));
     let (component, first) = created(&mut s, "Part");
@@ -1091,7 +1091,7 @@ fn saved_box_design(path: &std::path::Path, height: f64) {
 
 #[test]
 fn a_linked_design_brings_its_bodies_in_and_follows_edits_to_the_part_file() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-linked-design-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-linked-design-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let part = dir.join("plate.mstudio");
     // Given a part saved in its own design: a 10 x 20 x 30 plate.
@@ -1117,7 +1117,7 @@ fn a_linked_design_brings_its_bodies_in_and_follows_edits_to_the_part_file() {
 /// on a sketch on its face is refused with the reason, and the plate stays as the file has it.
 #[test]
 fn a_cut_or_join_from_the_top_level_into_a_linked_part_is_refused() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-linked-cut-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-linked-cut-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let part = dir.join("plate.mstudio");
     saved_box_design(&part, 30.0);
@@ -1153,7 +1153,7 @@ fn a_cut_or_join_from_the_top_level_into_a_linked_part_is_refused() {
 /// level into the linked part's face is refused the same way, and the plate stays.
 #[test]
 fn a_fixed_face_revolve_from_the_top_level_into_a_linked_part_is_refused() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-linked-revolve-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-linked-revolve-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let part = dir.join("plate.mstudio");
     saved_box_design(&part, 30.0);
@@ -1182,7 +1182,7 @@ fn a_fixed_face_revolve_from_the_top_level_into_a_linked_part_is_refused() {
 /// the link does not refuse it.
 #[test]
 fn a_fixed_face_revolve_cut_from_a_linked_siblings_face_cuts_the_active_component() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-linked-sibling-revolve-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-linked-sibling-revolve-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let part = dir.join("plate.mstudio");
     saved_box_design(&part, 30.0);
@@ -1301,7 +1301,7 @@ fn matrix_move_turns_a_quarter_and_moves() {
 /// joins it in one piece instead of starting a body of the active component's own.
 #[test]
 fn a_stood_up_nested_step_part_is_cut_and_joined_from_its_face() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-nested-stood-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-nested-stood-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("nested.step");
     let mut src = Session::default();
@@ -1546,7 +1546,7 @@ fn component_delete_removes_joints_to_its_occurrences_and_undo_restores_them() {
 /// session, the sketch, the middle of the top face in the root's frame, the face's outward
 /// normal and that middle in the sketch's coordinates.
 fn nested_part_face_sketch() -> (Session, u64, cad_values::Vec3, cad_values::Vec3, cad_values::Vec2) {
-    let dir = std::env::temp_dir().join(format!("solidcraft-nested-scope-{}-{:?}", std::process::id(), std::thread::current().id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-nested-scope-{}-{:?}", std::process::id(), std::thread::current().id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("nested.step");
     let mut src = Session::default();
@@ -1562,8 +1562,7 @@ fn nested_part_face_sketch() -> (Session, u64, cad_values::Vec3, cad_values::Vec
     let _ = std::fs::remove_dir_all(&dir);
     let at = mstudio_doc::apply_point(&s.doc.component_transform(s.active_component), top);
     let sketch = run(&mut s, "sketch.create", json!({"plane": {"face": [at.x, at.y, at.z]}, "project_edges": false}))["sketch"].as_u64().unwrap();
-    let Some(mstudio_doc::FeatureKind::Sketch { plane: mstudio_doc::PlaneRef::Face { plane, .. }, .. }) =
-        s.doc.feature(sketch).map(|f| &f.kind)
+    let Some(mstudio_doc::FeatureKind::Sketch { plane: mstudio_doc::PlaneRef::Face { plane, .. }, .. }) = s.doc.feature(sketch).map(|f| &f.kind)
     else {
         panic!("a sketch on the face")
     };
@@ -2847,7 +2846,7 @@ fn at(c: [f64; 3], expected: [f64; 3]) {
 /// opening the design.
 #[test]
 fn an_occurrence_moved_by_expressions_follows_its_parameters() {
-    let (dir, path) = temp_design("expressed-move", "solidcraft");
+    let (dir, path) = temp_design("expressed-move", "mstudio");
     let mut s = Session::default();
     run(&mut s, "parameters.add", json!({"name": "dy", "expression": "10 mm"}));
     let (_, occ) = created(&mut s, "Block");

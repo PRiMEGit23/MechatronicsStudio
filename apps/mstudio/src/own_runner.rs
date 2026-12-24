@@ -1,4 +1,4 @@
-//! The window on our own runner (`solidcraft_window_gpu::runner`) instead of eframe's. It is the
+//! The window on our own runner (`mstudio_window_gpu::runner`) instead of eframe's. It is the
 //! default; `MSTUDIO_WINDOW_RUNNER=eframe` runs eframe's instead, and so does safe graphics
 //! mode (asked for, or entered after a failed start), so a start that fails on our runner has
 //! eframe's to fall back to ([`chosen`]).
@@ -181,8 +181,7 @@ pub fn run(
     };
     let settings = Settings::open(options.persistence_path.clone());
     let persist_window = options.persist_window;
-    let window_settings =
-        if persist_window { eframe::get_value::<mstudio_window_gpu::egui_winit::WindowSettings>(&settings, WINDOW) } else { None };
+    let window_settings = if persist_window { eframe::get_value::<mstudio_window_gpu::egui_winit::WindowSettings>(&settings, WINDOW) } else { None };
     let run_options =
         RunOptions { viewport: options.viewport, wgpu: options.wgpu_options, renderer, transparent, event_loop_builder, window_settings };
     let failed: std::rc::Rc<std::cell::RefCell<Option<String>>> = std::rc::Rc::default();
@@ -248,7 +247,7 @@ mod tests {
     /// The settings file reads back what it wrote, in eframe's format.
     #[test]
     fn the_settings_file_keeps_what_was_saved() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-own-runner-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-own-runner-{}", std::process::id()));
         let path = dir.join("app.ron");
         let mut settings = super::Settings::open(Some(path.clone()));
         eframe::Storage::set_string(&mut settings, "key", "value".into());

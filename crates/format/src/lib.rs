@@ -24,7 +24,7 @@ use serde_json::Value;
 
 pub mod build;
 pub mod container;
-pub mod legacy;
+pub use legacy_names as legacy;
 pub mod newer;
 
 /// Why a file is refused: its text says what is wrong, as the user reads it.

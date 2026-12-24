@@ -1,4 +1,4 @@
-//! Components and occurrences: the design as a tree (see `solidcraft_doc` assembly docs).
+//! Components and occurrences: the design as a tree (see `mstudio_doc` assembly docs).
 //! New sketches and features go into the active component, authored in its frame; bodies
 //! belong to their feature's component unless moved; occurrences place components (instances
 //! share contents, "paste new" copies them) and can be grounded and moved.
@@ -7,10 +7,10 @@ use mstudio_geom::prelude::*;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use cad_values::Vec3;
-use serde_json::{Value, json};
 use mstudio_doc::bom;
 use mstudio_doc::metadata::{BOM_QUANTITY, VIRTUAL};
 use mstudio_doc::{CapturedJoint, CapturedOccurrenceMove, Document, Expr, Feature, FeatureKind, Mat, MoveSpace, Occurrence};
+use serde_json::{Value, json};
 
 use super::CommandSpec;
 use crate::params::{bad, bool_, name_or_id_values, str_, string_list, vec3};
@@ -148,7 +148,7 @@ pub static COMMANDS: &[CommandSpec] = &[
             "component: id or name of a linked component; path?: its placement (occurrence ids, default its first) → in the app \
              window: open the design it links in a tab of its own with the assembly drawn around it (component.finish_edit goes \
              back); fails when it is not linked, the assembly has no file yet, something is open or running in it, or the file is \
-             missing, on a network location not allowed yet or open in another SolidCraft; asked during the agent's turn it opens \
+             missing, on a network location not allowed yet or open in another Mechatronics Studio; asked during the agent's turn it opens \
              once the turn ends (queued: true); elsewhere it only checks",
         ),
     CommandSpec::new("component.finish_edit", "Finish Edit", crate::checked!("component.finish_edit", finish_edit))

@@ -4,10 +4,10 @@
 use std::collections::HashMap;
 use std::sync::{Arc, OnceLock};
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::Aabb3;
 use mstudio_kernel::profile::KernelTimes;
+use serde_json::Value;
 
 use super::{
     Answer, DEFAULT_BUDGET_S, Job, MAX_BUDGET_S, MAX_CACHED, MAX_INTERFERENCE_PAIRS, MESH_NOT_CHECKED, MassSlot, OPEN_BODY_NOT_CHECKED, Outcome,
@@ -125,7 +125,7 @@ fn pairs_left_when_the_budget_runs_out_are_listed_not_checked() {
 
 /// Two STL copies of a cube inserted into a design. Returns the names of the two mesh bodies.
 pub(super) fn insert_two_mesh_cubes(s: &mut Session, tag: &str) -> Vec<String> {
-    let dir = std::env::temp_dir().join(format!("solidcraft-mesh-unchecked-{tag}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-mesh-unchecked-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let stl = dir.join("cube.stl");
@@ -966,7 +966,7 @@ fn a_surface_body_through_a_solid_is_unchecked_not_clear() {
 // test or boolean. The handler as it was before the cache is kept here as the reference, and
 // every reply is compared with its reply, timings aside.
 //
-// Bench: `cargo test -p solidcraft-engine --lib cmd::interference::tests::pair_cache_bench -- --ignored --nocapture`.
+// Bench: `cargo test -p mstudio-engine --lib cmd::interference::tests::pair_cache_bench -- --ignored --nocapture`.
 
 /// `inspect.interference` as it was before [`super::PairCache`] (the reference): every pair's
 /// contact test and boolean on every call.

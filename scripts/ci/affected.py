@@ -41,7 +41,7 @@ IGNORED_PREFIXES = ("docs/", "packaging/", ".github/", "scripts/claim/", "script
 IGNORED_FILES = ("vendor/README.md",)
 # Root files that a crate embeds (include_str!), so they are not ignorable documentation.
 EMBEDDED = {
-    "ATTRIBUTION.md": "mstudio-ui-egui",
+    "THIRD_PARTY_LICENSES.md": "mstudio-ui-egui",
     "LICENSE-MIT": "mstudio-engine",
     "LICENSE-APACHE": "mstudio-engine",
     "NOTICE": "mstudio-engine",

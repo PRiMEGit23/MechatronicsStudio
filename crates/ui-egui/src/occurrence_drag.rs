@@ -18,8 +18,8 @@ use std::sync::Arc;
 
 use cad_values::Vec3;
 use egui::Pos2;
-use serde_json::json;
 use mstudio_engine::doc::{Document, apply_point, mat_inverse};
+use serde_json::json;
 
 use crate::SolveApp;
 use crate::viewport::{Hit, Proj};

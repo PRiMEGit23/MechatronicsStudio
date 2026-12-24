@@ -4305,7 +4305,7 @@ mod tests {
 
     /// #22655: a sweep's plain call tests its solid for closure only ([`finish_closed`],
     /// `Contract::Closed`), so it decides no volume sign. Since #21968 every extrusion and
-    /// revolution SolidCraft made, a cut's tools among them, was proved valid and facing out,
+    /// revolution Mechatronics Studio made, a cut's tools among them, was proved valid and facing out,
     /// one decided volume sign each, and nothing read the proof. Counted on the kernel, so the
     /// same on every machine. A caller that wants the proof asks for it: `check_solid` on the
     /// same body decides one.

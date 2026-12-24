@@ -1,5 +1,4 @@
 //! Isolated optical A/B for copy-only M2 repair candidates; never opens or changes a CAD design.
-use serde_json::{Value, json};
 use mstudio_geom::{Aabb3, Mesh, MeshGeom, Vec3Geom};
 use mstudio_gpu::wavefront;
 use mstudio_kernel_api::Vec3;
@@ -9,6 +8,7 @@ use mstudio_render::{
     transmission::Transmission,
 };
 use mstudio_viewport::surface::OpaqueSurface;
+use serde_json::{Value, json};
 use std::{error::Error, fs, path::Path, sync::Arc, time::Duration};
 type R<T> = Result<T, Box<dyn Error>>;
 fn add(m: &mut Mesh, tri: [Vec3; 3]) -> R<()> {

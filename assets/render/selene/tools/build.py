@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Build the enhanced native SELENE through reproducible SolidCraft commands.
+"""Build the enhanced native SELENE through reproducible Mechatronics Studio commands.
 
 Each stage runs in a fresh native process and is saved before the next stage.
 This bounds undo-history memory on the large source model. Successful resume
 requires unchanged input, executable, command recipe and checkpoint hashes.
-The source archive is inspected read-only; only SolidCraft writes CAD state.
+The source archive is inspected read-only; only Mechatronics Studio writes CAD state.
 """
 
 from __future__ import annotations
@@ -169,7 +169,7 @@ def main() -> int:
     args = parser.parse_args()
     cli, source, work = args.cli.resolve(), args.source.resolve(), args.work.resolve()
     require(cli.is_file(), "Native CLI is missing.")
-    require(sha(source) == finishes.SOURCE_SHA256 and source.stat().st_size == 314452, "Source is not the pinned author-supplied file.")
+    require(sha(source) == finishes.SOURCE_SHA256 and source.stat().st_size == 197023, "Source is not the pinned author-supplied file.")
     source_doc = document(source)
     version = subprocess.check_output([str(cli), "--version"], text=True).strip()
     work.mkdir(parents=True, exist_ok=True)

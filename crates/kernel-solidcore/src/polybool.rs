@@ -6,8 +6,8 @@
 use mstudio_geom::prelude::*;
 use std::collections::{BTreeMap, BTreeSet};
 
-use solidcore_record::Vec3;
 use mstudio_geom::Mesh;
+use solidcore_record::Vec3;
 
 use crate::body::Body;
 use crate::heal::find;

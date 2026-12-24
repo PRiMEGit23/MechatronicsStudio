@@ -1,8 +1,8 @@
 use crate::scenario::Harness;
-use serde_json::json;
 use mstudio_engine::Sel;
 use mstudio_engine::doc::{FeatureKind, PlaneRef};
 use mstudio_engine::geom::prelude::*;
+use serde_json::json;
 
 fn tool(h: &Harness) -> Option<&str> {
     h.app.tool.as_ref().map(|t| t.cmd)

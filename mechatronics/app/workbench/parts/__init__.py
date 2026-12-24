@@ -2,7 +2,7 @@
 
 Two sources, one search:
   * the built-in library: parametric parts (boards, modules, motors, connectors, packages, …)
-    built by SolidCraft from a command script the first time they are used, then kept as STEP;
+    built by Mechatronics Studio from a command script the first time they are used, then kept as STEP;
   * KiCad's 3D models (about 10 000 STEP files that come with a KiCad install), indexed in place.
 
     catalog()                      every built-in part's record
@@ -130,10 +130,10 @@ def mstudio_cli() -> str | None:
     for up in list(here.parents)[:6]:                     # Mechatronics Studio: <install>/mechatronics/app/workbench/parts
         for n in ("mstudio-cli-full.exe", "mstudio-cli.exe", "mstudio-cli"):
             cands.append(str(up / n))
-    cands += [shutil.which("mstudio-cli"), shutil.which("solidcraft")]
+    cands += [shutil.which("mstudio-cli"), shutil.which("mstudio")]
     if platform.system() == "Windows":
         for base in (os.environ.get("ProgramFiles", r"C:\Program Files"), os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs")):
-            cands.append(os.path.join(base, "SolidCraft", "mstudio-cli.exe"))
+            cands.append(os.path.join(base, "Mechatronics Studio", "mstudio-cli.exe"))
             cands.append(os.path.join(base, "MechatronicsStudio", "mstudio-cli.exe"))
     return next((c for c in cands if c and Path(c).is_file()), None)
 

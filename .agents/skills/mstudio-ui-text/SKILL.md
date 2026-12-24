@@ -1,11 +1,11 @@
 ---
 name: mstudio-ui-text
-description: "Use when adding or changing any user-visible text in SolidCraft: a label, tooltip, message, command label or a new language. Covers the message catalogs in assets/locales, sorted lists, which locales a new key needs, UK English and terminology."
+description: "Use when adding or changing any user-visible text: a label, tooltip, message, command label or a new language. Covers the message catalogs in assets/locales, sorted lists, which locales a new key needs, UK English and terminology."
 ---
 
 # UI text and translations
 
-SolidCraft embeds its translations and works offline. The long form is `docs/localization.md`.
+The app embeds its translations and works offline. The long form is `docs/localization.md`.
 
 ## Adding a message
 1. Add the id and English text in a new pending file (next section); `assets/locales/en.json` itself is only edited to change an existing message. Ids are stable: keep them when you change wording.
@@ -19,7 +19,7 @@ SolidCraft embeds its translations and works offline. The long form is `docs/loc
 Catalogs are one message per line, sorted by id, with no repeated id. `cargo xtask lists` (part of `cargo xtask ci` and the Lists workflow) fails on an unsorted file. Catalogs are no longer edited for new messages (see Pending locale files); for an edit, let `--fix` place it. Two PRs that add neighbouring keys still collide on these files; rebase and run `--fix` again.
 
 ## Pending locale files
-New strings go in a new `assets/locales/pending/<slug>.json` (lowercase, dashes, named after the change), never into the catalogs. It maps a locale code to `{"message id": "text"}`: give English and any other locale you can translate; a locale you leave out falls back to English. The id must not already be in that locale's catalog or in another pending file (the build and `cargo xtask lists` fail otherwise); to change an existing message, edit the catalog. Do not sort or fold: the app, `cargo xtask i18n` and the tests read pending files as part of the catalogs. After a merge, the Generated files workflow runs `cargo xtask fold-pending` on `main`; never run it in a PR. New ATTRIBUTION.md rows likewise go in a new `attribution/pending/<slug>.md`, never into the table. Each folder's README has the details.
+New strings go in a new `assets/locales/pending/<slug>.json` (lowercase, dashes, named after the change), never into the catalogs. It maps a locale code to `{"message id": "text"}`: give English and any other locale you can translate; a locale you leave out falls back to English. The id must not already be in that locale's catalog or in another pending file (the build and `cargo xtask lists` fail otherwise); to change an existing message, edit the catalog. Do not sort or fold: the app, `cargo xtask i18n` and the tests read pending files as part of the catalogs. After a merge, the Generated files workflow runs `cargo xtask fold-pending` on `main`; never run it in a PR. New THIRD_PARTY_LICENSES.md rows likewise go in a new `attribution/pending/<slug>.md`, never into the table. Each folder's README has the details.
 
 ## Other sorted lists
 - Languages (`crates/ui-egui/src/i18n.rs`): one per line, English first, then by id; a test checks it. Adding a language is an embedded catalog plus one registration there.

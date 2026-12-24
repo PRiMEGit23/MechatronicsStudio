@@ -3,8 +3,8 @@
 //! and frame ([`joint_frame`]), and the weld that fills the groove ([`groove_weld`]), or one
 //! stretch of it that keeps one section ([`groove_weld_over`]).
 //!
-//! SolidCraft's own: solidcore and solidcore-ops hold no weld (bherbruck on #18409). Every read
-//! here is a kernel call through the kernel interface (`solidcraft_kernel`, after #22903); this
+//! Mechatronics Studio's own: solidcore and solidcore-ops hold no weld (bherbruck on #18409). Every read
+//! here is a kernel call through the kernel interface (`mstudio_kernel`, after #22903); this
 //! module adds the weld's rules and refusals. Nothing writes to a part.
 //!
 //! | Rust              | What it is                                                         |
@@ -1627,7 +1627,7 @@ fn point(v: Vec3) -> [f64; 3] {
     [v.x, v.y, v.z]
 }
 
-/// The middle of edge `edge` of `part` ([`solidcraft_kernel::edge_middle`]).
+/// The middle of edge `edge` of `part` ([`mstudio_kernel::edge_middle`]).
 fn edge_middle(part: &Body, edge: usize) -> Result<[f64; 3]> {
     match mstudio_kernel::edge_middle(part, edge)? {
         Some(p) => Ok(point(p)),

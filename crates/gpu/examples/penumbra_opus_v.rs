@@ -5,7 +5,6 @@ mod stations;
 #[path = "penumbra_opus_v/vehicle.rs"]
 mod vehicle;
 
-use serde_json::{Value, json};
 use mstudio_engine::{
     Session,
     doc::{FeatureKind, MeshData, appearance::Look, pbr_appearance::PbrParameters},
@@ -18,6 +17,7 @@ use mstudio_render::{
     job::{self, CancelToken, ErrorCode, ImageHost, ImageRequest, JobError, JobHandle, JobId, JobOptions, JobStatus, Phase},
 };
 use mstudio_viewport::Camera;
+use serde_json::{Value, json};
 use std::{
     collections::{BTreeMap, BTreeSet},
     error::Error,

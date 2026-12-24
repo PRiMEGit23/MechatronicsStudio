@@ -1,5 +1,5 @@
 //! Opens one window on the crate's own runner and painter (no eframe):
-//! `cargo run -p solidcraft-window-gpu --example window_runner`.
+//! `cargo run -p mstudio-window-gpu --example window_runner`.
 
 use mstudio_window_gpu::egui_wgpu;
 use mstudio_window_gpu::runner::{App, Frame, RunOptions, run};

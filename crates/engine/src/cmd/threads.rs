@@ -1,5 +1,5 @@
 //! The Hole and Thread commands' reading of a thread, on the document crate's one thread model
-//! (`solidcraft_doc::thread_forms`, the kernel's thread service): a series named by its key
+//! (`mstudio_doc::thread_forms`, the kernel's thread service): a series named by its key
 //! (`unc`) or the catalogue's name for it (`UNC`), and a designation the service reads, with the
 //! sizes to give in a refusal where the service has them. Every size, drill and class is the
 //! service's: the commands keep no table of their own.

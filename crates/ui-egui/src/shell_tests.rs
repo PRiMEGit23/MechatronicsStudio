@@ -2,8 +2,8 @@ use super::*;
 use crate::scenario::{Harness, rect_of};
 use crate::toolbar;
 use crate::ui_kit::{LayoutMode, SHELL_GAP};
-use serde_json::json;
 use mstudio_engine::panels::ActionSink as _;
+use serde_json::json;
 
 /// Inspect existing caches; never warm/evaluate geometry as part of an assertion.
 fn assert_panel_host_preserves_design(h: &mut Harness, exercise: impl FnOnce(&mut Harness)) {
@@ -371,11 +371,7 @@ fn panel_host_point(h: &Harness, target: crate::panel_runtime::HostPointerTarget
     egui::pos2(bounds.origin.x + bounds.size.width * 0.5, bounds.origin.y + bounds.size.height * 0.5)
 }
 
-fn panel_host_drop_point(
-    h: &Harness,
-    instance: &mstudio_engine::panels::InstanceId,
-    target: &crate::panel_runtime::HostDropTargetId,
-) -> egui::Pos2 {
+fn panel_host_drop_point(h: &Harness, instance: &mstudio_engine::panels::InstanceId, target: &crate::panel_runtime::HostDropTargetId) -> egui::Pos2 {
     let frame = h.app.universal_panel_frame().unwrap();
     let targets = crate::panel_runtime::host_drop_targets(h.app.panel_runtime().unwrap().layout(), &frame.layout, instance).unwrap();
     let bounds =
@@ -796,7 +792,10 @@ fn host_full_canvas_and_same_pass_controls_follow_actual_sizing_footprints_witho
                     let frame = h.app.universal_panel_frame().unwrap();
                     let domain = h.app.viewport.rect.unwrap();
                     // Right of the fork's department rail.
-                    assert_eq!(domain, egui::Rect::from_min_max(egui::pos2(crate::mech_rail::WIDTH, toolbar::APP_BAR_HEIGHT), h.ctx.content_rect().max));
+                    assert_eq!(
+                        domain,
+                        egui::Rect::from_min_max(egui::pos2(crate::mech_rail::WIDTH, toolbar::APP_BAR_HEIGHT), h.ctx.content_rect().max)
+                    );
                     assert_eq!(frame.layout.render_domain, logical_rect(domain));
                     assert_eq!(frame.layout.viewport, Some(logical_rect(domain)));
                     assert_eq!(h.app.cam, camera);
@@ -1794,7 +1793,11 @@ fn status_bar_spans_the_window_below_history_in_both_layouts_and_is_covered() {
         let bar = rect_of("status:bar").unwrap();
         assert_eq!(h.app.shell.status_bar, Some(bar));
         // From the fork's department rail to the right edge.
-        assert_eq!((bar.left(), bar.right(), bar.bottom()), (crate::mech_rail::WIDTH, 1400.0, 900.0), "{mode:?}: full width at the window's bottom: {bar:?}");
+        assert_eq!(
+            (bar.left(), bar.right(), bar.bottom()),
+            (crate::mech_rail::WIDTH, 1400.0, 900.0),
+            "{mode:?}: full width at the window's bottom: {bar:?}"
+        );
         assert_eq!(bar.height(), crate::status_bar::HEIGHT);
         let viewport = h.app.viewport.rect.unwrap();
         assert_eq!(viewport, viewport_without, "{mode:?}: the bar preserves the full render domain");
@@ -2070,7 +2073,8 @@ fn the_links_stay_in_help_about_and_home_when_the_pills_are_off() {
     h.app.home.open = false;
     h.settle();
     assert!(rect_of("titlebar:kofi").is_none() && rect_of("titlebar:discord").is_none());
-    for (label, url) in [("Support SolidCraft on Ko-fi…", "https://ko-fi.com/bherbruck"), ("Join the Discord…", "https://discord.gg/FtU4NQNVDH")]
+    for (label, url) in
+        [("Support Mechatronics Studio on Ko-fi…", "https://ko-fi.com/bherbruck"), ("Join the Discord…", "https://discord.gg/FtU4NQNVDH")]
     {
         h.app.help.menu = true;
         h.frames(2);

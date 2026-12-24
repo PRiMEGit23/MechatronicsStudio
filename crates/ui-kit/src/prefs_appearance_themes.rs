@@ -113,7 +113,7 @@ pub fn theme_file_in_effect<'a>(
 pub struct AppliedAppearance {
     /// Whether the theme in use is dark.
     pub dark: bool,
-    /// Whether the visuals were set again this frame ([`solidcraft_theme::apply`]).
+    /// Whether the visuals were set again this frame ([`mstudio_theme::apply`]).
     pub restyled: bool,
 }
 
@@ -133,7 +133,7 @@ const WINDOW_THEME: &str = "sc_appearance_window_theme";
 /// Tells the native window which appearance to take (#8983): the operating system's while the
 /// theme follows it (`follows_system`, with no theme file followed), otherwise the theme's own
 /// (`dark`), so the title bar matches. egui's own window sync (`Options::sync_window_theme`) went
-/// by the egui theme, which [`solidcraft_theme::apply`] always sets to light or dark. A macOS
+/// by the egui theme, which [`mstudio_theme::apply`] always sets to light or dark. A macOS
 /// window told to be light stays light and no longer reports the system appearance changing, so a
 /// theme following the system never turned with it. `last` is the appearance last asked of the
 /// window: it is told again only when that changes.
@@ -160,7 +160,7 @@ pub fn sync_window_theme(ctx: &egui::Context, follows_system: bool, dark: bool, 
 /// settings follow it and no file is `followed`) and the interface scale ([`apply_ui_scale`]).
 /// The visuals are set again, and the window told, only when what they follow changed. A host
 /// takes the zoom shortcuts into its scale itself ([`crate::prefs_appearance::zoom_shortcuts`]).
-/// SolidCraft applies the same rules with its own per-tab palettes and icon colours, and calls
+/// Mechatronics Studio applies the same rules with its own per-tab palettes and icon colours, and calls
 /// [`sync_window_theme`] itself.
 pub fn apply_appearance(
     ctx: &egui::Context,

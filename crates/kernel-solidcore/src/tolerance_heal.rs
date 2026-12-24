@@ -181,7 +181,7 @@ pub use mstudio_kernel_api::HealFailure;
 /// body SMLib refuses, or whose SMLib check (module docs) fails as many tests as the check
 /// that decided the heal, or some kind of test more often.
 ///
-/// The heal runs under the token over this thread's work ([`solidcraft_smlib::stop::token`]),
+/// The heal runs under the token over this thread's work ([`mstudio_smlib::stop::token`]),
 /// which solidcore-ops polls in its kernel's long loops, as SMLib's own calls do: work stopped
 /// part way stops in the heal too.
 ///

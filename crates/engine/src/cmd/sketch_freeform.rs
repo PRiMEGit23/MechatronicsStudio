@@ -2,11 +2,11 @@
 //! piece. The remaining intervals of a spline each form one editable control spline, and those of
 //! an ellipse one conic (inside one quarter) or one rational control spline.
 
-use serde_json::{Value, json};
 use mstudio_geom::prelude::*;
 use mstudio_kernel::api::record::brep::{Curve as RecordCurve, Frame};
 use mstudio_kernel::api::record::{Plane, Seg2, Vec2, Vec3};
 use mstudio_sketch::{ConstraintKind, CurveKind, Nurbs, Shape, Sketch};
+use serde_json::{Value, json};
 
 use super::sketch_modify::{Boundary, boundary_points, pin, support};
 use super::sketch_rational;
@@ -388,7 +388,7 @@ fn add_spline(sk: &mut Sketch, segs: &[Seg2], start: Option<usize>, end: Option<
 
 /// The unweighted Bézier spline of control points `at` (each span `degree + 1` of them, sharing
 /// its ends) joined by the kernel with its smooth joints taken out
-/// ([`solidcraft_kernel::curves::join_bezier_pieces`]), the moves' certified bounds within 1e-9 of
+/// ([`mstudio_kernel::curves::join_bezier_pieces`]), the moves' certified bounds within 1e-9 of
 /// the sketch's size: exact but for rounding. As it was (on `knots`) where the kernel refuses.
 fn compact(at: &[Vec2], degree: usize, knots: Vec<f64>) -> (Vec<Vec2>, Vec<f64>) {
     let size = at.iter().fold(1.0_f64, |m, q| m.max(q.x.abs()).max(q.y.abs()));

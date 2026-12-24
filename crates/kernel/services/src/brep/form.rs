@@ -1,5 +1,5 @@
 //! The NURBS forms of the record's analytic curves and surfaces: kernel-api's
-//! [`forms`](solidcraft_kernel_api::forms) (the maths is `cad-geom`'s), re-exported here under
+//! [`forms`](mstudio_kernel_api::forms) (the maths is `cad-geom`'s), re-exported here under
 //! their old path. A face's parameter box over its boundary is solidcore's
 //! (`solidcore_ops::eval_surface::extent`).
 

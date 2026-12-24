@@ -1,8 +1,8 @@
 use mstudio_geom::prelude::*;
 use std::sync::Arc;
 
-use serde_json::Value;
 use mstudio_derive::json;
+use serde_json::Value;
 
 use super::{
     ActivateParams, ActivateResult, CapturePositionParams, CapturePositionResult, CopyParams, CopyResult, CreateParams, CreateResult,
@@ -471,7 +471,7 @@ fn rig_file(name: &str) -> String {
         "bufferViews": [{"buffer": 0, "byteOffset": 0, "byteLength": 96}, {"buffer": 0, "byteOffset": 96, "byteLength": 72}],
         "buffers": [{"byteLength": bin.len()}],
     });
-    let path = std::env::temp_dir().join(format!("solidcraft-component-schema-{}-{name}.glb", std::process::id()));
+    let path = std::env::temp_dir().join(format!("mstudio-component-schema-{}-{name}.glb", std::process::id()));
     std::fs::write(&path, mstudio_io::glb_container(doc.to_string().as_bytes(), &bin)).unwrap_or_else(|e| panic!("{e}"));
     path.to_string_lossy().to_string()
 }
@@ -782,8 +782,7 @@ fn sketches_moved_to_a_part_while_an_exploded_view_is_shown_save_what_they_save_
         }
         run(&mut s, "component.move_sketches.to_parts", json!({}));
         run(&mut s, "explode.show", json!({}));
-        let mstudio_doc::FeatureKind::Sketch { plane: mstudio_doc::PlaneRef::Face { plane, at, .. }, .. } =
-            &s.doc.feature(on_face).unwrap().kind
+        let mstudio_doc::FeatureKind::Sketch { plane: mstudio_doc::PlaneRef::Face { plane, at, .. }, .. } = &s.doc.feature(on_face).unwrap().kind
         else {
             panic!("not a face sketch")
         };

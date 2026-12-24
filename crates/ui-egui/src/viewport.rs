@@ -4,7 +4,6 @@
 use crate::ui_kit::BackingTooltipExt as _;
 use cad_values::{Plane, Vec2, Vec3};
 use egui::{Align2, Color32, FontId, Pos2, Rect, Sense, Shape, Stroke, pos2, vec2};
-use serde_json::json;
 use mstudio_engine::doc::Mat;
 use mstudio_engine::geom::prelude::*;
 use mstudio_engine::sketch::CurveKind;
@@ -13,6 +12,7 @@ use mstudio_engine::view::{
 };
 use mstudio_engine::{SectionPlane, Sel};
 use mstudio_viewport::{Camera, Mat4, Rgb};
+use serde_json::json;
 use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
@@ -118,8 +118,7 @@ pub(crate) struct ViewScenes {
     moving_key: u64,
     body_tris: std::sync::Mutex<std::collections::HashMap<String, crate::gpu::BlockTris>>,
     body_lines: std::sync::Mutex<std::collections::HashMap<String, (u64, std::ops::Range<u32>)>>,
-    edge_placements:
-        std::sync::Mutex<std::collections::HashMap<String, (std::sync::Arc<mstudio_engine::geom::Mesh>, mstudio_engine::doc::Mat)>>,
+    edge_placements: std::sync::Mutex<std::collections::HashMap<String, (std::sync::Arc<mstudio_engine::geom::Mesh>, mstudio_engine::doc::Mat)>>,
     instanced_at: std::sync::Mutex<std::sync::Arc<std::collections::HashMap<String, (u32, u32)>>>,
     origin_hidden: std::sync::Mutex<Option<OriginHiddenCache>>,
     origin_hidden_postponed: std::sync::atomic::AtomicBool,
@@ -433,8 +432,7 @@ pub struct ViewportState {
     body_lines: std::sync::Mutex<std::collections::HashMap<String, (u64, std::ops::Range<u32>)>>,
     /// The bodies whose edges the model draws from their meshes' shared edges, with the mesh
     /// and the placement: a whole lit body's edges are drawn again from them ([`EdgeHighlights`]).
-    edge_placements:
-        std::sync::Mutex<std::collections::HashMap<String, (std::sync::Arc<mstudio_engine::geom::Mesh>, mstudio_engine::doc::Mat)>>,
+    edge_placements: std::sync::Mutex<std::collections::HashMap<String, (std::sync::Arc<mstudio_engine::geom::Mesh>, mstudio_engine::doc::Mat)>>,
     /// The stable palette slots of the model scene (body faces, edges, placements).
     pub(crate) palette: std::sync::Mutex<crate::scene_palette::PaletteArena>,
     /// Where the last whole model scene draws a body as one opaque placement: its mesh's index
@@ -673,7 +671,7 @@ pub enum Hit {
         at: Vec2,
     },
     /// A point of a component sketch on another copy of its part than the one the sketch is
-    /// edited at (`path`, [`solidcraft_engine::doc::SketchCopy`]); `at` is where it is there.
+    /// edited at (`path`, [`mstudio_engine::doc::SketchCopy`]); `at` is where it is there.
     PlacedSketchPoint {
         sketch: u64,
         id: String,
@@ -1001,7 +999,7 @@ pub fn scene_radius(app: &SolveApp) -> f64 {
 /// camera does. One cut from the scene or the camera instead reached through a small part in a
 /// large assembly, and reached further with every step of zoom out.
 ///
-/// [`DisplayQuality::chord`]: solidcraft_engine::doc::display_quality::DisplayQuality::chord
+/// [`DisplayQuality::chord`]: mstudio_engine::doc::display_quality::DisplayQuality::chord
 pub(crate) fn pick_slack(size: f64) -> f64 {
     use mstudio_engine::doc::display_quality::DisplayQuality;
     // The coarsest level, so the slack covers the mesh at any display quality.
@@ -1054,7 +1052,7 @@ pub(crate) fn visible_sketches(app: &SolveApp) -> Vec<u64> {
 }
 
 /// The other placements of a component sketch it is drawn at: each copy of its part that is
-/// shown, with its own eye and Sketches folder ([`solidcraft_engine::view::sketch_shown_at`]).
+/// shown, with its own eye and Sketches folder ([`mstudio_engine::view::sketch_shown_at`]).
 /// Joint origins can pick points there ([`placed_sketch_hits`]), and ink picks use the displayed
 /// copy while still selecting the source stroke.
 pub(crate) fn sketch_copies_shown(app: &SolveApp, st: &mstudio_engine::doc::ModelState, sid: u64) -> Vec<mstudio_engine::doc::SketchCopy> {
@@ -1110,7 +1108,7 @@ struct BuiltFailed {
 }
 
 /// Every shown sketch (as [`visible_sketches`] decides) that failed because projections lost
-/// their face or edge, as [`solidcraft_engine::doc::Model::failed_sketch_shown`] builds it (a
+/// their face or edge, as [`mstudio_engine::doc::Model::failed_sketch_shown`] builds it (a
 /// sketch held for its editor is in the model already). A sketch is built again only when its
 /// own result or the model before it changed.
 fn failed_sketches_built(app: &SolveApp) -> std::sync::Arc<Vec<std::sync::Arc<mstudio_engine::doc::SolvedSketch>>> {
@@ -1276,7 +1274,7 @@ fn paint_lost_sources(app: &SolveApp, painter: &egui::Painter, proj: &Proj) {
 pub(crate) const LOST_SOURCE_RING: f32 = 7.0;
 
 /// What Home, Fit and the orbit pivot frame: the bodies and sketches shown now, where they are
-/// now (see [`solidcraft_engine::view::bounds`]).
+/// now (see [`mstudio_engine::view::bounds`]).
 pub fn view_bounds(app: &SolveApp) -> mstudio_engine::geom::Aabb3 {
     // Bodies still being meshed after an open frame the view by their outlines.
     // A model that cannot be placed shows no placed bodies (see `open_meshing::session_world`).
@@ -1765,7 +1763,7 @@ fn work_sketch_host(app: &SolveApp, b: &mstudio_engine::doc::ModelBody) -> bool 
 }
 
 /// The world names [`work_sketch_host`] keeps lit. Naming every such body walks the design once
-/// ([`solidcraft_engine::doc::WorldNames`]); later bodies of the same view reuse that set until
+/// ([`mstudio_engine::doc::WorldNames`]); later bodies of the same view reuse that set until
 /// the design, the model, or what is shown changes.
 fn sketch_host_names(app: &SolveApp) -> std::sync::Arc<std::collections::HashSet<String>> {
     let s = &app.session;
@@ -2038,8 +2036,8 @@ fn ao_samples(app: &mut SolveApp, ctx: &egui::Context, view_proj: [[f32; 4]; 4],
 }
 
 /// How far (pixels) an instanced part's edges may stray where drawn this frame: the fine
-/// [`EDGE_PX`](solidcraft_viewport_gpu::view::EDGE_PX) once the view has held still for a moment,
-/// the coarser [`EDGE_PX_MOVING`](solidcraft_viewport_gpu::view::EDGE_PX_MOVING) while it moves,
+/// [`EDGE_PX`](mstudio_viewport_gpu::view::EDGE_PX) once the view has held still for a moment,
+/// the coarser [`EDGE_PX_MOVING`](mstudio_viewport_gpu::view::EDGE_PX_MOVING) while it moves,
 /// so orbiting a large assembly draws far fewer edge segments; the fine edges follow by
 /// themselves once it stops ([`view_settled`]). A style without instanced edges ([`draws_instanced_edges`])
 /// keeps the fine value: no repaint is asked for it, and the cached picture stays valid.
@@ -2104,11 +2102,7 @@ const DRAW_DRAG_MIN: f32 = 24.0;
 /// ([`Instances`], [`repeated_copy`]). Evaluated from its own moved plan, every placement of a
 /// part took its own copy of the part's triangles on the GPU, so an assembly placed a few times
 /// ran out of memory.
-fn drawn_plan(
-    app: &SolveApp,
-    b: &mstudio_engine::doc::ModelBody,
-    opaque: bool,
-) -> Option<std::sync::Arc<dyn mstudio_kernel::api::DisplayPlan>> {
+fn drawn_plan(app: &SolveApp, b: &mstudio_engine::doc::ModelBody, opaque: bool) -> Option<std::sync::Arc<dyn mstudio_kernel::api::DisplayPlan>> {
     let shaded = app.ui.visual_style != 2;
     (shaded && opaque && app.viewport.gpu.is_some_and(|g| g.tess))
         .then(|| match refined(app, b) {
@@ -2138,7 +2132,7 @@ pub(crate) fn picking_member_ends(app: &SolveApp) -> bool {
     app.dialog.as_ref().is_some_and(|d| d.active == 0 && d.wants_picks() && matches!(d.kind, crate::dialogs::Kind::EndPlate(_)))
 }
 
-/// The faces of `st`'s bodies an end can be ([`solidcraft_engine::cmd::member_end_faces`]), by the
+/// The faces of `st`'s bodies an end can be ([`mstudio_engine::cmd::member_end_faces`]), by the
 /// body's place in `st`, read once per state and design. None when no body has one: picking then
 /// goes on as usual rather than picking nothing.
 // ponytail: read with the session's design, so a world an assembly placed (bodies renamed by their
@@ -2248,15 +2242,12 @@ fn drawn_mesh(app: &SolveApp, b: &mstudio_engine::doc::ModelBody) -> std::sync::
 
 /// [`thickness_of`], for the tests of [`crate::thickness_job`].
 #[cfg(test)]
-pub(crate) fn thickness_of_for_tests(
-    app: &SolveApp,
-    b: &mstudio_engine::doc::ModelBody,
-) -> Option<std::sync::Arc<mstudio_engine::ThicknessMap>> {
+pub(crate) fn thickness_of_for_tests(app: &SolveApp, b: &mstudio_engine::doc::ModelBody) -> Option<std::sync::Arc<mstudio_engine::ThicknessMap>> {
     thickness_of(app, b)
 }
 
 /// What a Thickness analysis measured on body `b`, while one is on and the body has thicknesses
-/// to colour by ([`solidcraft_engine::Session::thickness_map`]): the mesh measured and its
+/// to colour by ([`mstudio_engine::Session::thickness_map`]): the mesh measured and its
 /// values. A body with none measured (a surface body, a mesh body) is drawn as it is.
 fn thickness_of(app: &SolveApp, b: &mstudio_engine::doc::ModelBody) -> Option<std::sync::Arc<mstudio_engine::ThicknessMap>> {
     if !matches!(app.session.analysis, Some(mstudio_engine::SurfaceAnalysis::Thickness { .. })) || !b.is_closed() {
@@ -2654,7 +2645,7 @@ struct BodyRange {
 /// [`ViewportState::mesh_bounds`]: each box by the shared mesh it was measured on (held, so its
 /// address stays its own) and the placement that moved it ([`ModelBody::mesh_in_place`]).
 ///
-/// [`ModelBody::mesh_in_place`]: solidcraft_engine::doc::ModelBody::mesh_in_place
+/// [`ModelBody::mesh_in_place`]: mstudio_engine::doc::ModelBody::mesh_in_place
 type MeshBounds = std::collections::HashMap<(usize, [u64; 16]), (std::sync::Arc<mstudio_engine::geom::Mesh>, mstudio_engine::geom::Aabb3)>;
 
 /// [`ViewportState::instanced_tris`].
@@ -2903,7 +2894,7 @@ struct BodyDraw {
     no_edges: bool,
     /// Ordinary edges would cover this body's shaded faces at the current zoom.
     thin: bool,
-    /// The edge ends that are no vertex ([`solidcraft_engine::doc::ModelBody::running_on`]),
+    /// The edge ends that are no vertex ([`mstudio_engine::doc::ModelBody::running_on`]),
     /// which its vertex markers leave out; none unless markers are drawn.
     running_on: std::sync::Arc<mstudio_engine::kernel::RunningOn>,
     /// A value at each of `mesh`'s positions that a surface analysis colours the faces by (a
@@ -2911,7 +2902,7 @@ struct BodyDraw {
     values: Option<std::sync::Arc<Vec<f32>>>,
     /// The slot for a mesh body's triangle edges (`body.triangle_edges`): its triangles' sides
     /// drawn as faint, thin lines in every visual style, its edge lines shown or not
-    /// ([`Mesh::triangle_sides`](solidcraft_engine::geom::Mesh::triangle_sides)), so its
+    /// ([`Mesh::triangle_sides`](mstudio_engine::geom::Mesh::triangle_sides)), so its
     /// triangles show on the model. `None` for a body not set to show them and any other body.
     triangle_edge: Option<crate::gpu::PaletteIndex>,
 }
@@ -3550,10 +3541,7 @@ fn make_shared_edges(mesh: &mstudio_engine::geom::Mesh) -> std::sync::Arc<crate:
 
 /// The shared mesh `b`'s faces are drawn from and the move that places it ([`drawn_mesh`]
 /// without making the moved copy); `None` for a body drawn finer than its display quality.
-fn shared_mesh(
-    app: &SolveApp,
-    b: &mstudio_engine::doc::ModelBody,
-) -> Option<(std::sync::Arc<mstudio_engine::geom::Mesh>, mstudio_engine::doc::Mat)> {
+fn shared_mesh(app: &SolveApp, b: &mstudio_engine::doc::ModelBody) -> Option<(std::sync::Arc<mstudio_engine::geom::Mesh>, mstudio_engine::doc::Mat)> {
     use mstudio_engine::doc::display_quality::DisplayQuality;
     if refined(app, b).is_some() {
         return None;
@@ -4043,10 +4031,7 @@ fn thin_mask_key<T: Hash>(bodies: &std::collections::BTreeSet<T>) -> u64 {
 
 /// Compute the ordinary shaded edge mask only when the projection or its bodies
 /// change. The scene key changes only when a body crosses the display threshold.
-fn thin_edges(
-    app: &SolveApp,
-    world: &std::sync::Arc<mstudio_engine::doc::ModelState>,
-) -> (u64, std::sync::Arc<std::collections::BTreeSet<String>>) {
+fn thin_edges(app: &SolveApp, world: &std::sync::Arc<mstudio_engine::doc::ModelState>) -> (u64, std::sync::Arc<std::collections::BTreeSet<String>>) {
     let Some(rect) = app.viewport.rect.filter(|rect| rect.is_positive() && app.ui.visual_style == 0 && !crate::render_workspace::active(app)) else {
         return (0, Default::default());
     };
@@ -4142,8 +4127,7 @@ fn body_scene(
         (app.body_drawn(&b.name) || isolate_ghost(app, &b.name).is_some()) && !app.preview.effective_replaced().contains(&b.name)
     };
     let shown_names: Vec<&str> = st.bodies.iter().filter(visible).map(|b| b.name.as_str()).collect();
-    let shown: Vec<&mstudio_engine::doc::ModelBody> =
-        st.bodies.iter().enumerate().filter(|(i, b)| takes(*i) && visible(b)).map(|(_, b)| b).collect();
+    let shown: Vec<&mstudio_engine::doc::ModelBody> = st.bodies.iter().enumerate().filter(|(i, b)| takes(*i) && visible(b)).map(|(_, b)| b).collect();
     let mut arena = app.viewport.palette.lock().unwrap_or_else(|e| e.into_inner());
     arena.sync(shown_names.iter().copied());
     // Resolve looks once per body and appearance state: a theme, visibility or LOD rebuild does
@@ -4552,7 +4536,7 @@ fn turn_axis(body: &mstudio_engine::kernel::Body, face: usize) -> Option<[[f32; 
 /// `continuity` tokens by its verdict ([`SeamVerdict::of`]): curvature continuous (G2 and up),
 /// tangent with a curvature jump (G1), a crease (G0), and faces that do not meet.
 ///
-/// [`SeamVerdict::of`]: solidcraft_engine::kernel::SeamVerdict::of
+/// [`SeamVerdict::of`]: mstudio_engine::kernel::SeamVerdict::of
 pub(crate) fn continuity_color(t: &Tokens, order: Option<mstudio_engine::kernel::Continuity>) -> Color32 {
     use mstudio_engine::kernel::SeamVerdict as V;
     let [smooth, jump, sharp, gap] = t.continuity;
@@ -4960,10 +4944,7 @@ pub(crate) fn build_sketch_scene(app: &SolveApp, proj: &Proj) -> GpuScene {
     sc
 }
 
-fn spline_handle_point_indices(
-    sk: &mstudio_engine::sketch::Sketch,
-    splines: &std::collections::HashSet<String>,
-) -> std::collections::HashSet<usize> {
+fn spline_handle_point_indices(sk: &mstudio_engine::sketch::Sketch, splines: &std::collections::HashSet<String>) -> std::collections::HashSet<usize> {
     splines
         .iter()
         .filter_map(|id| sk.curve_index(id).and_then(|index| sk.curves.get(index)))
@@ -5880,12 +5861,7 @@ fn construction_quads_in(shown: &ShownSession<'_>) -> Vec<(String, Option<u64>, 
 }
 
 /// The rectangle `[x0, y0, x1, y1]` a plane not given a size is drawn as (see [`construction_quads`]).
-fn auto_plane_extent(
-    pl: &Plane,
-    h: f64,
-    bodies: &[(String, mstudio_engine::geom::Aabb3)],
-    face: Option<&mstudio_engine::geom::Aabb2>,
-) -> [f64; 4] {
+fn auto_plane_extent(pl: &Plane, h: f64, bodies: &[(String, mstudio_engine::geom::Aabb3)], face: Option<&mstudio_engine::geom::Aabb2>) -> [f64; 4] {
     let mut r = match face {
         // The face's size, and never smaller than a quarter of the square (zoomed out).
         Some(face) => {
@@ -5908,11 +5884,10 @@ pub(crate) fn plane_auto_extent(app: &SolveApp, name: &str, pl: &Plane) -> [f64;
     auto_plane_extent(pl, h, &body_bounds(app, &st), faces.get(name))
 }
 
-type PlaneFaces =
-    (std::sync::Arc<mstudio_engine::doc::ModelState>, std::sync::Arc<std::collections::HashMap<String, mstudio_engine::geom::Aabb2>>);
+type PlaneFaces = (std::sync::Arc<mstudio_engine::doc::ModelState>, std::sync::Arc<std::collections::HashMap<String, mstudio_engine::geom::Aabb2>>);
 
 /// For each construction plane made from a face
-/// ([`solidcraft_engine::view::construction_plane_faces`]), the rectangle in the plane's own
+/// ([`mstudio_engine::view::construction_plane_faces`]), the rectangle in the plane's own
 /// coordinates that covers the face's display triangles seen along the plane's normal, with a
 /// tenth of its size to spare round it (cached until the model changes).
 fn plane_face_covers(
@@ -7227,11 +7202,9 @@ fn pick_hits(app: &SolveApp, proj: &Proj, pos: Pos2, options: PickOptions<'_>) -
         let cloud = crate::point_clouds::as_drawn(raw_cloud, playing);
         let px = ((cloud.point_size as f32) * 0.5 + 2.0).max(6.0);
         let (a, b) = crate::pick_index::reach(proj, pos, px);
-        if let Some((hit, dd)) =
-            mstudio_engine::point_cloud_pick::pick_cloud_screen(&cloud, index.as_deref(), o, d, a, b, cloud_max, &section, |w| {
-                proj.to_screen(w).map(|sp| sp.distance(pos)).filter(|d| *d <= px)
-            })
-        {
+        if let Some((hit, dd)) = mstudio_engine::point_cloud_pick::pick_cloud_screen(&cloud, index.as_deref(), o, d, a, b, cloud_max, &section, |w| {
+            proj.to_screen(w).map(|sp| sp.distance(pos)).filter(|d| *d <= px)
+        }) {
             best_cloud.offer(dd, Hit::PointCloudPoint { cloud: hit.cloud, cloud_name: hit.cloud_name, index: hit.index, point: hit.point });
         }
     }
@@ -7392,7 +7365,7 @@ pub fn active_view(app: &SolveApp) -> mstudio_engine::sketch::SketchView {
 }
 
 /// The section cut shown now, the half-spaces it hides (a slice is two,
-/// [`solidcraft_engine::section_cuts`]): the open Section Analysis dialog's preview, else the
+/// [`mstudio_engine::section_cuts`]): the open Section Analysis dialog's preview, else the
 /// session's (or a sketch's Slice).
 pub fn section_planes(app: &SolveApp) -> Vec<SectionPlane> {
     if let Some(d) = app.dialog.as_ref().filter(|d| matches!(d.kind, crate::dialogs::Kind::Section { .. })) {
@@ -9302,10 +9275,7 @@ fn highlight_plan(
 /// every triangle of a whole hovered assembly took about 150 ms and 240 MB at each change of
 /// the hovered row. The highlight hands the GPU the body's plan instead, as the model does
 /// when it shades.
-fn wireframe_highlight_plan(
-    app: &SolveApp,
-    b: &mstudio_engine::doc::ModelBody,
-) -> Option<std::sync::Arc<dyn mstudio_kernel::api::DisplayPlan>> {
+fn wireframe_highlight_plan(app: &SolveApp, b: &mstudio_engine::doc::ModelBody) -> Option<std::sync::Arc<dyn mstudio_kernel::api::DisplayPlan>> {
     if app.ui.visual_style != 2 || crate::render_workspace::active(app) || app.preview.effective_replaced().contains(&b.name) {
         return None;
     }
@@ -9499,7 +9469,7 @@ fn body_edge_lines(app: &SolveApp, b: &mstudio_engine::doc::ModelBody) -> Option
 /// every body, so a highlight with thousands of bodies selected looked up each of them that way.
 /// A name held by more than one body finds the first, as `ModelState::body` does.
 ///
-/// [`ModelState::body`]: solidcraft_engine::doc::ModelState::body
+/// [`ModelState::body`]: mstudio_engine::doc::ModelState::body
 struct BodiesByName<'a> {
     state: &'a mstudio_engine::doc::ModelState,
     map: Option<std::collections::HashMap<&'a str, &'a mstudio_engine::doc::ModelBody>>,
@@ -9936,22 +9906,17 @@ fn build_highlight_with_projection(app: &SolveApp, routes: &[(String, Vec<Vec3>)
     // selection's outline.
     // The face itself tinted (a face whose edges are two small circles still reads as one),
     // `fill` the mesh the body is shaded with, `m` the one its edges are drawn from.
-    let ring = |sc: &mut GpuScene,
-                fill: &mstudio_engine::geom::Mesh,
-                m: &mstudio_engine::geom::Mesh,
-                face: usize,
-                ink: Color32,
-                k: f32,
-                width: f32| {
-        face_tris(sc, fill, face, c4(ink.gamma_multiply(0.35 * k)), false);
-        let hidden = sc.color(c4(ink.gamma_multiply(0.45 * k)));
-        let colours = EdgeColours { halo: sc.color(c4(ink.gamma_multiply(0.5 * k))), core: sc.color(c4(ink.gamma_multiply(k))), hidden };
-        for (ei, e) in m.edges.iter().enumerate() {
-            if m.edge_faces.get(ei).is_some_and(|f| f.iter().any(|x| *x as usize == face)) && m.edge_pickable(ei) {
-                edge_lines(sc, e, colours, width, &edge_normals(m, e));
+    let ring =
+        |sc: &mut GpuScene, fill: &mstudio_engine::geom::Mesh, m: &mstudio_engine::geom::Mesh, face: usize, ink: Color32, k: f32, width: f32| {
+            face_tris(sc, fill, face, c4(ink.gamma_multiply(0.35 * k)), false);
+            let hidden = sc.color(c4(ink.gamma_multiply(0.45 * k)));
+            let colours = EdgeColours { halo: sc.color(c4(ink.gamma_multiply(0.5 * k))), core: sc.color(c4(ink.gamma_multiply(k))), hidden };
+            for (ei, e) in m.edges.iter().enumerate() {
+                if m.edge_faces.get(ei).is_some_and(|f| f.iter().any(|x| *x as usize == face)) && m.edge_pickable(ei) {
+                    edge_lines(sc, e, colours, width, &edge_normals(m, e));
+                }
             }
-        }
-    };
+        };
     for (body, face) in &app.viewport.refused_ring {
         let Some(b) = st.body(body).filter(|_| crate::viewport::body_shown(app, body)) else { continue };
         ring(&mut sc, &shown(b), &drawn_mesh(app, b), *face, t.error, 1.0, 3.0);
@@ -9964,9 +9929,7 @@ fn build_highlight_with_projection(app: &SolveApp, routes: &[(String, Vec<Vec3>)
         let Some(b) = st.body(&body).filter(|_| crate::viewport::body_shown(app, &body)) else { continue };
         let face = if app.preview.effective_replaced().contains(&body) {
             (0..b.body.face_count()).find(|i| {
-                b.body
-                    .planar_face(*i)
-                    .is_some_and(|pl| mstudio_kernel::affine::distance_along(pl.origin.into(), pl.normal().into(), at).abs() < 1e-6)
+                b.body.planar_face(*i).is_some_and(|pl| mstudio_kernel::affine::distance_along(pl.origin.into(), pl.normal().into(), at).abs() < 1e-6)
             })
         } else {
             Some(face)
@@ -13744,8 +13707,7 @@ fn box_select(app: &mut SolveApp, proj: &Proj, bx: BoxSel, add: bool, allow_togg
                     }
                 }
                 // And its 3D lines, as a click takes them (window: wholly on screen and inside).
-                for (_, w) in
-                    ss.sketch.wires.iter().enumerate().filter(|(i, _)| frame && mstudio_engine::doc::frame::is_member_wire(&ss.sketch, *i))
+                for (_, w) in ss.sketch.wires.iter().enumerate().filter(|(i, _)| frame && mstudio_engine::doc::frame::is_member_wire(&ss.sketch, *i))
                 {
                     let pts = to2(&w.pts);
                     if (bx.crossing || pts.len() == w.pts.len()) && bx.takes(&pts) {
@@ -18319,7 +18281,7 @@ mod tests {
     /// of their own under the temporary folder, and says where.
     #[cfg(not(target_arch = "wasm32"))]
     fn keep_failed_pictures(name: &str, pictures: &[(&str, &Vec<u8>)], size: u32) -> String {
-        let dir = std::env::temp_dir().join(format!("solidcraft-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-{name}-{}", std::process::id()));
         let saved = std::fs::create_dir_all(&dir).is_ok()
             && pictures.iter().all(|(file, rgba)| {
                 image::RgbaImage::from_raw(size, size, rgba.to_vec()).is_some_and(|img| img.save(dir.join(format!("{file}.png"))).is_ok())
@@ -19237,8 +19199,7 @@ mod tests {
     /// placement that scales simplifies its own.
     #[test]
     fn a_parts_edges_are_simplified_once_for_every_copy_that_keeps_distances() {
-        let part =
-            mstudio_engine::doc::ModelBody::new("Part".into(), mstudio_engine::kernel::cylinder(Vec3::ZERO, Vec3::Z, 10.0, 20.0).unwrap(), 1);
+        let part = mstudio_engine::doc::ModelBody::new("Part".into(), mstudio_engine::kernel::cylinder(Vec3::ZERO, Vec3::Z, 10.0, 20.0).unwrap(), 1);
         let mesh = part.mesh();
         assert!(mesh.edges.iter().any(|e| e.len() > 8), "round edges to simplify");
         let simplified = SimplifiedEdges::default();
@@ -19331,8 +19292,7 @@ mod tests {
     #[test]
     fn a_class_only_edit_of_a_cached_block_keeps_a_see_through_body_in_the_section_count() {
         use crate::gpu::TriClass;
-        let part =
-            mstudio_engine::doc::ModelBody::new("Part".into(), mstudio_engine::kernel::cylinder(Vec3::ZERO, Vec3::Z, 10.0, 20.0).unwrap(), 1);
+        let part = mstudio_engine::doc::ModelBody::new("Part".into(), mstudio_engine::kernel::cylinder(Vec3::ZERO, Vec3::Z, 10.0, 20.0).unwrap(), 1);
         let mesh = part.mesh();
         let faces = mesh.tri_face.iter().copied().max().map_or(0, |f| f as usize + 1);
         let draw = |class: TriClass| BodyDraw {
@@ -19853,9 +19813,9 @@ mod tests {
                             depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
                                 view: &depth_view,
                                 depth_ops: Some(wgpu::Operations {
-                                    load: wgpu::LoadOp::Clear(mstudio_viewport_gpu::view::far_depth(
-                                        mstudio_viewport_gpu::view::reversed_depth(Some(depth)),
-                                    )),
+                                    load: wgpu::LoadOp::Clear(mstudio_viewport_gpu::view::far_depth(mstudio_viewport_gpu::view::reversed_depth(
+                                        Some(depth),
+                                    ))),
                                     store: wgpu::StoreOp::Discard,
                                 }),
                                 stencil_ops: Some(wgpu::Operations { load: wgpu::LoadOp::Clear(0), store: wgpu::StoreOp::Discard }),
@@ -20266,8 +20226,7 @@ mod tests {
     /// their flat faces in dashes.
     #[test]
     fn a_parts_shared_edges_go_as_fine_as_a_part_seen_large() {
-        let part =
-            mstudio_engine::doc::ModelBody::new("Part".into(), mstudio_engine::kernel::cylinder(Vec3::ZERO, Vec3::Z, 10.0, 20.0).unwrap(), 1);
+        let part = mstudio_engine::doc::ModelBody::new("Part".into(), mstudio_engine::kernel::cylinder(Vec3::ZERO, Vec3::Z, 10.0, 20.0).unwrap(), 1);
         let mut mesh = (*part.mesh()).clone();
         let size = (mesh.bounds().max - mesh.bounds().min).len();
         // A straight edge meshed as twenty segments wandering a hundred-thousandth of the part's
@@ -20289,8 +20248,7 @@ mod tests {
     /// stay even at the coarsest level, half its size, and that level is made.
     #[test]
     fn edges_smaller_than_a_levels_tolerance_are_left_out_of_it() {
-        let part =
-            mstudio_engine::doc::ModelBody::new("Part".into(), mstudio_engine::kernel::cylinder(Vec3::ZERO, Vec3::Z, 10.0, 20.0).unwrap(), 1);
+        let part = mstudio_engine::doc::ModelBody::new("Part".into(), mstudio_engine::kernel::cylinder(Vec3::ZERO, Vec3::Z, 10.0, 20.0).unwrap(), 1);
         let mut mesh = (*part.mesh()).clone();
         let size = (mesh.bounds().max - mesh.bounds().min).len();
         let shown = |i: usize| mesh.edge_visible(i) && mesh.shaded_edge_visible(i);
@@ -22136,7 +22094,7 @@ mod tests {
     /// grid100 (56,100 bodies, ~3,600 blocks) it printed a cold build of 2,784 ms, a warm one of
     /// 136 ms (the one a camera move did before the patch), 1.1 ms for a patch of one body in one
     /// block and 658 ms when all 56,099 bodies' steps changed at once. Run with
-    /// `MSTUDIO_SCALE_DESIGN=... cargo nextest run -p solidcraft-ui-egui --cargo-profile ci
+    /// `MSTUDIO_SCALE_DESIGN=... cargo nextest run -p mstudio-ui-egui --cargo-profile ci
     /// --profile ci scene_rebuild_cost --run-ignored ignored-only --no-capture`.
     #[test]
     #[ignore = "manual timing on a design file"]

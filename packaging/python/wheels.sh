@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# The Python wheel of the `solidcraft` client (python/, docs/python-api.md) and the CLI archives it
-# downloads (python/src/solidcraft/_download.py). Every desktop package carries the launcher as
+# The Python wheel of the `mstudio` client (python/, docs/python-api.md) and the CLI archives it
+# downloads (python/src/mechatronics_studio/_download.py). Every desktop package carries the launcher as
 # mstudio-cli, so the package jobs write the real CLI alone and this script copies those archives.
 #
 #   VERSION=<version> packaging/python/wheels.sh [ARTIFACTS] [OUT]

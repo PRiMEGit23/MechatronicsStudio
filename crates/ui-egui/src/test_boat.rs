@@ -1,7 +1,7 @@
 //! The test model in Preferences > Navigation > 3D mouse: a small boat that moves with the 3D mouse
 //! exactly as the view does, so what each setting on that page does can be felt on it. It is a
 //! tessellation of a CC0 model (`assets/models/test_boat.bin`, made by
-//! `assets/models/make_test_boat.py`; see ATTRIBUTION.md).
+//! `assets/models/make_test_boat.py`; see THIRD_PARTY_LICENSES.md).
 //!
 //! The boat is drawn as one indexed mesh: the vertices are projected once with a [`Camera`] of its
 //! own and shaded smoothly from their normals by one light that follows the camera, coloured from the

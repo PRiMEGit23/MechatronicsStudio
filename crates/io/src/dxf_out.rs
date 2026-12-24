@@ -471,7 +471,7 @@ pub(crate) fn spline_is_clamped(degree: usize, knots: &[f64], controls: usize) -
 
 /// The clamped knots, control points and (when given) weights of a B-spline on its domain
 /// `[knot[degree], knot[controls]]`: the same curve, exact up to rounding
-/// (`solidcraft_geom::bspline::segment`, Boehm insertion).
+/// (`mstudio_geom::bspline::segment`, Boehm insertion).
 pub(crate) fn clamped_spline(
     degree: usize,
     knots: &[f64],
@@ -961,7 +961,7 @@ where
 
 /// Write the file a paper scene made ([`crate::paper::paper_dxf`]) from its `pieces`: the path pieces
 /// it drew, a glyph's outline counted at each place it stands. The scene's own limits
-/// (`solidcraft_geom::paper::MAX_RECORDS`, a glyph's pieces) bound those pieces, and one piece is
+/// (`mstudio_geom::paper::MAX_RECORDS`, a glyph's pieces) bound those pieces, and one piece is
 /// written as at most [`MAX_PIECE_VALUES`] units, so a valid scene is never refused for its
 /// geometry payload: the budget is `pieces` at that cost, and never less than [`write_dxf_file`]'s.
 /// The 64 MiB output limit and every other check stay as [`write_dxf_file`] has them.
@@ -2762,7 +2762,7 @@ mod tests {
             let h = u64::from_str_radix(v, 16).unwrap();
             assert!(h == 0 || handles.binary_search(&h).is_ok(), "owner {v}");
         }
-        // SolidCraft's own reader still reads it.
+        // Mechatronics Studio's own reader still reads it.
         assert_eq!(read_dxf(&dxf).unwrap().len(), 2);
     }
 
@@ -3661,7 +3661,7 @@ mod tests {
             (json!([]), "a profile is a JSON object"),
             (json!({}), "`format` must be \"mstudio-dxf-profile\""),
             (json!({"format": "mstudio-sheet-rules"}), "`format` must be"),
-            (json!({"format": "mstudio-dxf-profile", "version": 2}), "the profile is version 2; this SolidCraft reads version 1"),
+            (json!({"format": "mstudio-dxf-profile", "version": 2}), "the profile is version 2; this Mechatronics Studio reads version 1"),
             (json!({"format": "mstudio-dxf-profile", "version": "1"}), "`version` must be 1"),
             (json!({"format": "mstudio-dxf-profile", "units": "inch"}), "`units` is not known"),
             (json!({"format": "mstudio-dxf-profile", "name": "a\nb"}), "`name` must be text of at most 128 characters on one line"),

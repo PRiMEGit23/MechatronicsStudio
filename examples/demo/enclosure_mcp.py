@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Build an electronics enclosure in a running SolidCraft over MCP, one command at a time.
+"""Build an electronics enclosure in a running Mechatronics Studio over MCP, one command at a time.
 
-    solidcraft --control 7878 &
+    mstudio --control 7878 &
     python3 examples/demo/enclosure_mcp.py --port 7878
 
 The script is a minimal MCP client: it starts `mstudio-cli mcp --connect 127.0.0.1:PORT`
@@ -72,12 +72,12 @@ def control_token(port):
     if os.environ.get("MSTUDIO_CONTROL_DIR"):
         folder = Path(os.environ["MSTUDIO_CONTROL_DIR"])
     elif sys.platform == "win32":
-        folder = Path(os.environ["LOCALAPPDATA"]) / "SolidCraft" / "control"
+        folder = Path(os.environ["LOCALAPPDATA"]) / "Mechatronics Studio" / "control"
     elif sys.platform == "darwin":
         folder = Path.home() / "Library/Application Support/MechatronicsStudio/control"
     else:
         data = os.environ.get("XDG_DATA_HOME") or str(Path.home() / ".local/share")
-        folder = Path(data) / "solidcraft" / "control"
+        folder = Path(data) / "mstudio" / "control"
     return (folder / f"{port}.token").read_text().strip()
 
 

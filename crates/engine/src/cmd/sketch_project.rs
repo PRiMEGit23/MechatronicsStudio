@@ -4,11 +4,11 @@
 //! normal geometry.
 
 use cad_values::{Plane, Vec2, Vec3};
-use serde_json::{Value, json};
 use mstudio_doc::project::{resolve, resolve_at};
 use mstudio_doc::{Document, FeatureKind};
 use mstudio_geom::prelude::*;
 use mstudio_sketch::{ConstraintKind, LinkKind, LinkPlacement, LinkSource, Sketch, SurfaceDirection};
+use serde_json::{Value, json};
 
 use super::sketch_store;
 use super::{CommandSpec, in_sketch};
@@ -998,7 +998,7 @@ pub(super) fn resolve_new_placed(
 
 /// The source edges each of `links` (of sketch `id`) is made of now, with the geometry each
 /// gives the sketch, by link id: what deleting some of a link's curves leaves out by identity
-/// ([`solidcraft_sketch::Link::omit_edges`]). An error says why a link is kept whole.
+/// ([`mstudio_sketch::Link::omit_edges`]). An error says why a link is kept whole.
 pub(super) fn link_pieces(
     s: &Session,
     doc: &Document,

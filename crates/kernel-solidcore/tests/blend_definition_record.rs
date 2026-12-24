@@ -5,10 +5,10 @@
 // The adapter's own tests and examples, written against the router's name for it.
 extern crate mstudio_kernel_solidcore as mstudio_kernel;
 
-use solidcore_record::Vec3;
-use solidcore_record::brep::{Brep, Surface};
 use mstudio_geom::prelude::*;
 use mstudio_kernel::*;
+use solidcore_record::Vec3;
+use solidcore_record::brep::{Brep, Surface};
 
 /// The faces of a record that are blends by their definition.
 fn blends(record: &Brep) -> Vec<usize> {

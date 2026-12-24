@@ -1,8 +1,8 @@
 //! Owned shared command data. Only public Vec/String capacities are retained;
 //! no serde_json object allocation survives conversion into the plan.
 use crate::{EngineError, Result};
-use serde_json::{Number, Value};
 use mstudio_render::job::CancelToken;
+use serde_json::{Number, Value};
 use std::mem::size_of;
 
 fn bad(message: &str) -> EngineError {

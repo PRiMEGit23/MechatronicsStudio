@@ -1,9 +1,9 @@
 //! What a simulation is made of: rigid bodies, joints between frames on them, force elements
 //! and the solver's settings. Everything is checked by [`Model::validate`] before a run.
 
-use serde::{Deserialize, Serialize};
 use mstudio_geom::prelude::*;
 use mstudio_kernel_api::Vec3;
+use serde::{Deserialize, Serialize};
 
 use crate::math::{Mat3, Quat};
 use crate::{DynamicsError, Result};

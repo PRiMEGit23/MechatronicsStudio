@@ -9,8 +9,8 @@
 //! and the engine maps a new feature's geometry into the active component's frame.
 
 use cad_values::{Plane, Vec3};
-use serde::{Deserialize, Serialize};
 use mstudio_geom::prelude::*;
+use serde::{Deserialize, Serialize};
 
 use crate::{DocError, Document, FeatureKind, PlaneRef, Result};
 

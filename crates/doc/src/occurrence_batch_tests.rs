@@ -325,7 +325,7 @@ fn placing_many_looks_through_the_design_once() {
     assert!(before > 50 * after, "{before} against {after}");
 }
 
-/// `cargo test -p solidcraft-doc --lib occurrence_batch -- --ignored --nocapture`. The old path is
+/// `cargo test -p mstudio-doc --lib occurrence_batch -- --ignored --nocapture`. The old path is
 /// run up to 20 000 placements; its count for more is the sum it makes (one pass over the design
 /// for each placement).
 #[test]

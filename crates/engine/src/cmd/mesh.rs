@@ -1,10 +1,10 @@
 //! Imported mesh bodies: parametric reconstruction, and a stack of sections sketched through
 //! one.
 
-use serde_json::{Value, json};
 use mstudio_doc::expr::Kind;
 use mstudio_doc::{FeatureKind, MeshConvertMethod};
 use mstudio_geom::PlaneGeom;
+use serde_json::{Value, json};
 
 use super::{
     CommandSpec,

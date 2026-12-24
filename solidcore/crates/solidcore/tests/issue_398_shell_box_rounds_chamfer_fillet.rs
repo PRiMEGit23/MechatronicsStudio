@@ -1,4 +1,4 @@
-//! tangency-labs/solidcore#398: SolidCraft rig case shell/1525 (`tangency-labs/solidcraft`,
+//! tangency-labs/solidcore#398: Mechatronics Studio rig case shell/1525 (`PRiMEGit23/MechatronicsStudio`,
 //! branch `kernel-smlib`, `tests/kernel-cases/shell/1525-shell-box-with-rounds-chamfer-and-fillet`):
 //! a 50 x 50 x 30 box, its four vertical edges rounded r10, a 5 mm chamfer round the base,
 //! a 4 mm fillet where the chamfer meets the wall, shelled 2 mm inward (open at the top, and
@@ -239,7 +239,7 @@ fn issue_398_closed_shell() {
     ));
 }
 
-/// The open-top shell, as the SolidCraft rig runs shell/1525, checked on the exact edges the
+/// The open-top shell, as the Mechatronics Studio rig runs shell/1525, checked on the exact edges the
 /// shell now always ends with (WR-545): `make_edges_on_analytics_exact` intersects the result's
 /// face-owned surfaces through its face services (the fork reaches each face through
 /// `SmSurface::GetFace`); without them it failed with `Unported(topology.face_p2)`. The

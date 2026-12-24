@@ -1,4 +1,4 @@
-//! The router's cap check after a split ([`has_cap_at`]), as `solidcraft_kernel::splitface`: the
+//! The router's cap check after a split ([`has_cap_at`]), as `mstudio_kernel::splitface`: the
 //! rest of the module is solidcore's adapter's, re-exported under the path it always had. The
 //! check runs on the kernel [`crate::which`] names for queries; solidcore's stays the one
 //! implementation, and the stub build keeps its stand-in (`stub::body::splitface`).

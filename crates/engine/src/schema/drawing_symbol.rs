@@ -6,11 +6,11 @@
 use std::borrow::Cow;
 use std::collections::BTreeMap;
 
+use mstudio_doc::drawing::symbol::Piece;
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
-use mstudio_doc::drawing::symbol::Piece;
 
 use super::drawing_dimension::CandidateResult;
 use super::drawing_note::{AnchorParam, FieldResult};

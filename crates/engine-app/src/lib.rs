@@ -1,4 +1,4 @@
-//! The engine with every command family. Most commands live in `solidcraft-engine`; a family
+//! The engine with every command family. Most commands live in `mstudio-engine`; a family
 //! that moved into a crate of its own (crates/engine-*) can't be named by the engine, so every
 //! program calls [`install`] once, before the first command lookup. A lookup before it panics, so
 //! a program that forgets the call fails at once instead of quietly running without those
@@ -65,13 +65,13 @@ pub fn session_new(doc: Document) -> Session {
     Session::new(doc)
 }
 
-/// [`solidcraft_engine::command_specs`], with every command family installed first.
+/// [`mstudio_engine::command_specs`], with every command family installed first.
 pub fn command_specs() -> Vec<&'static CommandSpec> {
     install();
     mstudio_engine::command_specs()
 }
 
-/// [`solidcraft_engine::find_command`], with every command family installed first.
+/// [`mstudio_engine::find_command`], with every command family installed first.
 pub fn find_command(id: &str) -> Option<&'static CommandSpec> {
     install();
     mstudio_engine::find_command(id)

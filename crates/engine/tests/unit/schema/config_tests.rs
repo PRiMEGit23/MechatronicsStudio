@@ -1,5 +1,5 @@
-use serde_json::Value;
 use mstudio_derive::json;
+use serde_json::Value;
 
 use super::{
     ConfigActivation, ConfigColumnParams, ConfigConfigureParams, ConfigRowEditParams, ConfigRowParams, ConfigRuleParams, ConfigTableParams,

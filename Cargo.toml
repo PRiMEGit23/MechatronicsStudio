@@ -10,7 +10,7 @@ version = "0.59.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.95"
-authors = ["SolidCraft contributors"]
+authors = ["Mechatronics Studio contributors"]
 repository = "upstream"
 
 [workspace.dependencies]
@@ -62,6 +62,7 @@ mstudio-gpu = { path = "crates/gpu" }
 mstudio-doc = { path = "crates/doc", default-features = false }
 # Versioned file formats: the format tag, the version registry and its upgrade, a newer file told
 mstudio-format = { path = "crates/format" }
+legacy-names = { path = "crates/legacy-names" }
 mstudio-io = { path = "crates/io", default-features = false }
 # FreeCAD, Rhino, OpenUSD and IGES read through cadmpeg (RFC 0021)
 # Without its default `cadir` (exact shapes through solidcore-cadir): mstudio-io's `cadir` turns
@@ -121,7 +122,7 @@ solidcore-nurbs = { path = "solidcore/crates/solidcore-nurbs" }
 # Geometry as data (solidcore's layers §1, "Record"): the B-rep record, its structural validation
 # and the native body file. Vendored with solidcore, in the same subtree.
 solidcore-record = { path = "solidcore/crates/solidcore-record" }
-# The modelling layer (solidcore's layers §1, "Ops"): the record-level calls SolidCraft makes into the
+# The modelling layer (solidcore's layers §1, "Ops"): the record-level calls Mechatronics Studio makes into the
 # kernel, converting through solidcore-convert.
 solidcore-ops = { path = "solidcore/crates/solidcore-ops" }
 # Records to kernel bodies and back (solidcore's layers §1, "Convert"): stage A, the feature crates' converters name it.
@@ -130,9 +131,9 @@ solidcore-convert = { path = "solidcore/crates/solidcore-convert" }
 solidcore-step = { path = "solidcore/crates/solidcore-step" }
 # CADIR (cadmpeg's neutral CAD model) read into B-rep records, as the STEP reader assembles them.
 solidcore-cadir = { path = "solidcore/crates/solidcore-cadir" }
-# Geometry made drawable (solidcore's layers §3): the one mesher, SolidCraft's, moved into the
+# Geometry made drawable (solidcore's layers §3): the one mesher, Mechatronics Studio's, moved into the
 # subtree (RFC 0003, item 1.1), with the display mesh and its levels of detail, the types
-# SolidCraft's meshes are. Vendored with solidcore, in the same subtree.
+# Mechatronics Studio's meshes are. Vendored with solidcore, in the same subtree.
 solidcore-tess = { path = "solidcore/crates/solidcore-tess" }
 # test tooling: a dev-dependency only (xtask/src/layers.rs)
 mstudio-testkit = { path = "crates/testkit" }
@@ -440,9 +441,9 @@ opt-level = 3
 [profile.web-release.package.emath]
 opt-level = 3
 
-# Vendored crates with SolidCraft fixes (see vendor/README.md and ATTRIBUTION.md).
+# Vendored crates with Mechatronics Studio fixes (see vendor/README.md and THIRD_PARTY_LICENSES.md).
 [patch.crates-io]
-# egui 0.37.0, vendored with `git subtree` so SolidCraft can carry its own changes (vendor/README.md).
+# egui 0.37.0, vendored with `git subtree` so Mechatronics Studio can carry its own changes (vendor/README.md).
 # egui-wgpu keeps OpenGL pipelines, resolve textures and CAD callbacks at the same safe sample count.
 ecolor = { path = "vendor/egui/crates/ecolor" }
 eframe = { path = "vendor/egui/crates/eframe" }

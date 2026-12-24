@@ -1,11 +1,11 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
-use serde_json::json;
 use mstudio_geom::cell::Format;
 use mstudio_geom::drawing_sheet::{self, DrawingBorderProfile, Orientation, PaperSize};
 use mstudio_geom::drawing_view::{NamedView, ProjectedSide};
 use mstudio_geom::title_block::default_block;
+use serde_json::json;
 
 use super::*;
 use crate::drawing::view::{View, ViewKind, ViewPlace};

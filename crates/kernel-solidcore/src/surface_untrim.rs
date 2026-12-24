@@ -10,8 +10,8 @@
 //! own edges. The body goes to SMLib tagged as operand 0, so the result's history comes from
 //! SMLib's tags: the untrimmed face is the face it was, trimmed differently.
 
-use solidcore_record::Vec3;
 use mstudio_smlib::trim::Holes;
+use solidcore_record::Vec3;
 
 use crate::body::Body;
 use crate::history::{Change, FaceOrigin};
@@ -122,8 +122,8 @@ pub(crate) fn face_point(body: &Body, face: usize) -> Result<Vec3> {
 mod tests {
     use super::*;
     use crate::{extrude, measure};
-    use solidcore_record::{Loop2, Plane, Region2, Seg2, Vec2};
     use mstudio_geom::prelude::*;
+    use solidcore_record::{Loop2, Plane, Region2, Seg2, Vec2};
     use std::f64::consts::PI;
 
     fn rel(a: f64, b: f64) -> f64 {

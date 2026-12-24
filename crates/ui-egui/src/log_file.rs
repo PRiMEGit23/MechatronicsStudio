@@ -1,6 +1,6 @@
-//! The app's log on disk: what SolidCraft's crates log at info and above, and other crates'
-//! warnings, one line each, in `<data folder>/logs/solidcraft.log`. Each start moves the last
-//! run's log to `solidcraft.previous.log`, and that one's to `solidcraft.previous.2.log`, keeping
+//! The app's log on disk: what Mechatronics Studio's crates log at info and above, and other crates'
+//! warnings, one line each, in `<data folder>/logs/mstudio.log`. Each start moves the last
+//! run's log to `mstudio.previous.log`, and that one's to `mstudio.previous.2.log`, keeping
 //! [`KEEP`] earlier runs within [`MAX_KEPT_BYTES`]: a report sent after a crash still has the lines
 //! of the run that crashed, even after a few more starts that failed too. A problem report attaches
 //! the end of the log ([`tail`]); a crash report's, the end of the crashed run's own ([`run_tail_in`]),
@@ -18,15 +18,15 @@ use std::sync::{Mutex, OnceLock};
 use log::{Level, LevelFilter, Log, Metadata, Record};
 
 /// This run's log.
-pub const FILE: &str = "solidcraft.log";
+pub const FILE: &str = "mstudio.log";
 /// The run before's.
-pub const PREVIOUS: &str = "solidcraft.previous.log";
-/// Earlier runs' logs kept, [`PREVIOUS`] included (`solidcraft.previous.<n>.log` for n ≥ 2).
+pub const PREVIOUS: &str = "mstudio.previous.log";
+/// Earlier runs' logs kept, [`PREVIOUS`] included (`mstudio.previous.<n>.log` for n ≥ 2).
 pub const KEEP: usize = 5;
 /// Bytes the logs older than [`PREVIOUS`] may take together: the oldest go first.
 pub const MAX_KEPT_BYTES: u64 = 8 << 20;
 /// The first line of each run's log says which run it is ([`run_header`]).
-const RUN_HEADER: &str = "SolidCraft log of process ";
+const RUN_HEADER: &str = "Mechatronics Studio log of process ";
 /// A log stops growing at this size; the line that reaches it says so.
 const MAX_BYTES: u64 = 4 << 20;
 /// The longest line written.
@@ -91,7 +91,7 @@ impl Log for FileLog {
 
 /// The log an earlier run wrote: `1` is [`PREVIOUS`], the run before this one.
 pub fn previous_name(n: usize) -> String {
-    if n <= 1 { PREVIOUS.to_string() } else { format!("solidcraft.previous.{n}.log") }
+    if n <= 1 { PREVIOUS.to_string() } else { format!("mstudio.previous.{n}.log") }
 }
 
 /// Move each earlier run's log one place older (the oldest of [`KEEP`] goes), this run's last

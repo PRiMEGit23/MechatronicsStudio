@@ -2,10 +2,10 @@
 //! ties only part of a placement, several between two parts add up, they start from where the
 //! parts are, and they keep holding as the parts change size.
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::prelude::*;
 use mstudio_kernel::api::record::Vec3;
+use serde_json::Value;
 
 use super::tests::{occ, place, run};
 use crate::Session;

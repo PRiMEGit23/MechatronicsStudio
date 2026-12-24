@@ -2,9 +2,9 @@
 //! window thread, shown above History, copied on a click.
 
 use cad_values::Vec3;
-use serde_json::json;
 use mstudio_engine::Sel;
 use mstudio_engine::geom::prelude::*;
+use serde_json::json;
 
 use crate::scenario::Harness;
 

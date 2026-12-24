@@ -561,7 +561,9 @@ pub(crate) fn tabs(app: &mut SolveApp, ui: &mut egui::Ui, panel: Panel, names: &
 
 /// Draw one panel's contents (the shared panel host owns its title and frame).
 pub fn draw(app: &mut SolveApp, ui: &mut egui::Ui, panel: Panel) {
-    if !matches!(panel, Panel::Motion | Panel::Make | Panel::Studio | Panel::Systems | Panel::Ecad | Panel::Fasteners | Panel::Live) && crate::mechatronics::bundle_dir().is_none() {
+    if !matches!(panel, Panel::Motion | Panel::Make | Panel::Studio | Panel::Systems | Panel::Ecad | Panel::Fasteners | Panel::Live)
+        && crate::mechatronics::bundle_dir().is_none()
+    {
         ui_kit::text(ui, "The engineering engine is not installed with this build.", ui_kit::Text::Report("mech-missing", true));
         return;
     }

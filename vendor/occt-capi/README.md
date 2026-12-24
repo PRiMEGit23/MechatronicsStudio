@@ -1,21 +1,21 @@
 # occt-capi: Open CASCADE behind a small C ABI
 
-The native module behind `solidcraft-kernel`'s opt-in `backend-occt` feature, the Open CASCADE
-(OCCT) adapter to SolidCraft's kernel interface (`docs/kernel-support.md`). It is an experiment
+The native module behind `mstudio-kernel`'s opt-in `backend-occt` feature, the Open CASCADE
+(OCCT) adapter to Mechatronics Studio's kernel interface (`docs/kernel-support.md`). It is an experiment
 that shows the interface fits a second kernel. No build we ship, no release, no wasm build and no
-CI job turns the feature on, so nothing here is compiled or linked into SolidCraft as shipped.
+CI job turns the feature on, so nothing here is compiled or linked into Mechatronics Studio as shipped.
 
 ## Where it comes from
 
 The build files (`build.rs`, `capi/CMakeLists.txt`, `capi/build.cmake`) and the C++ shim
 (`capi/src/internal.hpp`, `capi/src/base.cpp`) are from bherbruck/text-to-cad-rs
-(`crates/occt-capi-sys`), MIT OR Apache-2.0, by the same author. `capi/src/solidcraft.cpp` and
-`src/lib.rs` are written for SolidCraft on the same ABI rules. Changes from upstream: the wasm build
+(`crates/occt-capi-sys`), MIT OR Apache-2.0, by the same author. `capi/src/mstudio.cpp` and
+`src/lib.rs` are written for Mechatronics Studio on the same ABI rules. Changes from upstream: the wasm build
 is refused (`build.rs`), and only the two upstream shim files above are taken.
 
 ## Building
 
-`cargo build -p solidcraft-kernel --features backend-occt` runs `build.rs`, which either
+`cargo build -p mstudio-kernel --features backend-occt` runs `build.rs`, which either
 
 - copies a prebuilt `libocct_capi` from `OCCT_CAPI_LIB_DIR`, or
 - runs `capi/build.cmake`: it downloads OCCT 8.0.1's source (pinned by SHA-256), builds the
@@ -37,8 +37,8 @@ this repository.
 - Rust calls OCCT only through the module's plain C ABI and never includes an OCCT header. The
   module holds OCCT and is linked dynamically, so it stays a separate, replaceable library, which
   is what LGPL-2.1 section 6 asks for: a user can rebuild it from modified OCCT sources and swap it
-  in without relinking SolidCraft.
-- OCCT is never linked statically into a SolidCraft binary, and there is no wasm build of it.
+  in without relinking Mechatronics Studio.
+- OCCT is never linked statically into a Mechatronics Studio binary, and there is no wasm build of it.
 - A build with the feature is a developer measurement build and is not distributed. If one ever
   were, it would ship the module as its own file, with `licenses/`, a notice that it uses Open
   CASCADE Technology, and the OCCT source and these build files for the exact version (or a

@@ -948,7 +948,7 @@ jobs:
       # would skip for want of an adapter fails instead.
       MSTUDIO_GPU: software
       MSTUDIO_REQUIRE_GPU: "1"
-      # The same for the shared viewport crate's own GPU tests, which read no SolidCraft variable.
+      # The same for the shared viewport crate's own GPU tests, which read no Mechatronics Studio variable.
       VIEWPORT_TEST_GPU: software
       VIEWPORT_TEST_REQUIRE_GPU: "1"
       # The test threads' stack, as `cargo xtask test` and `cargo xtask ci` give it (TEST_STACK in
@@ -1172,7 +1172,7 @@ jobs:
       # As in Native Linux tests: lavapipe draws, and a test without an adapter fails.
       MSTUDIO_GPU: software
       MSTUDIO_REQUIRE_GPU: "1"
-      # The same for the shared viewport crate's own GPU tests, which read no SolidCraft variable.
+      # The same for the shared viewport crate's own GPU tests, which read no Mechatronics Studio variable.
       VIEWPORT_TEST_GPU: software
       VIEWPORT_TEST_REQUIRE_GPU: "1"
       # The test threads' stack, as `cargo xtask test` and `cargo xtask ci` give it (TEST_STACK in
@@ -1539,7 +1539,7 @@ jobs:
       # WARP is a software (Cpu) adapter.
       MSTUDIO_GPU: software
       MSTUDIO_REQUIRE_GPU: "1"
-      # The same for the shared viewport crate's own GPU tests, which read no SolidCraft variable.
+      # The same for the shared viewport crate's own GPU tests, which read no Mechatronics Studio variable.
       VIEWPORT_TEST_GPU: software
       VIEWPORT_TEST_REQUIRE_GPU: "1"
     steps:
@@ -1556,7 +1556,7 @@ jobs:
       # One test at a time: WARP's shader JIT crashes now and then (a null read in
       # d3d10warp.dll's JIT optimizer, about 1 run in 60) when several devices compile compute
       # pipelines at once, which the parallel tests do. Minidumps showed it in WARP itself, not
-      # in SolidCraft or FXC; serial runs never hit it.
+      # in Mechatronics Studio or FXC; serial runs never hit it.
       # Test targets only: the crate's 85 examples have no tests (clippy checks they compile).
       - run: cargo test -p mstudio-gpu --lib --bins --tests --profile ci --locked -- --test-threads=1
 
@@ -1585,7 +1585,7 @@ jobs:
           # within about 1.5 hours, long before the next night.
           save-if: false
       - name: Backend order and probing on Windows
-        run: cargo test -p solidcraft --profile ci --locked -- startup::tests gpu_probe::tests native_crash::tests native_frame::tests
+        run: cargo test -p mstudio --profile ci --locked -- startup::tests gpu_probe::tests native_crash::tests native_frame::tests
       # On Windows a reset loses the reply sent before it, so only here does this test see one (#10967).
       - name: Control channel refusals on Windows
         run: cargo test -p mstudio-control --profile ci --locked -- server::tests::a_connection_past_the_limit_reads_why
@@ -1596,7 +1596,7 @@ jobs:
       # mstudio-ui-egui outside its tests, and `--features dep/feature` reaches only a selected
       # package or a direct dependency, so without `-p mstudio-ui-kit` the feature was dropped.
       - name: Build the app
-        run: cargo build -p solidcraft -p mstudio-ui-kit --profile ci --locked --features mstudio-ui-kit/test-support
+        run: cargo build -p mstudio -p mstudio-ui-kit --profile ci --locked --features mstudio-ui-kit/test-support
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: windows-app
@@ -1685,14 +1685,14 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop' }}
       - name: Build the app and the web app without the feature
         run: |
-          cargo build -p solidcraft --no-default-features --features solidcore --profile ci --locked
+          cargo build -p mstudio --no-default-features --features solidcore --profile ci --locked
           cargo check -p mstudio-web --target wasm32-unknown-unknown --no-default-features --features solidcore --locked
       - name: The binary has no usage statistics endpoint
         run: |
           endpoint=$(sed -n 's/^pub const ENDPOINT: &str = "\(.*\)";$/\1/p' crates/ui-egui/src/usage_stats.rs)
           test -n "$endpoint" || { echo "::error::ENDPOINT not found in crates/ui-egui/src/usage_stats.rs"; exit 1; }
           path=${endpoint#https://*/}
-          if grep -a -c -F -e "$endpoint" -e "/$path" target/ci/solidcraft; then
+          if grep -a -c -F -e "$endpoint" -e "/$path" target/ci/mstudio; then
             echo "::error::the build without usage-stats still holds the endpoint ($endpoint)"; exit 1
           fi
           echo "no trace of $endpoint"
@@ -2304,7 +2304,7 @@ jobs:
         id: keep
         if: >-
           needs.changes.outputs.solidcore_key != '' && needs.solidcore.result == 'success' &&
-          needs.solidcore-standalone.result == 'success' && github.repository == 'tangency-labs/solidcraft' &&
+          needs.solidcore-standalone.result == 'success' && github.repository == 'PRiMEGit23/MechatronicsStudio' &&
           (github.event_name == 'merge_group' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/batch/'))))
         env:
           KEY: ${{ needs.changes.outputs.solidcore_key }}

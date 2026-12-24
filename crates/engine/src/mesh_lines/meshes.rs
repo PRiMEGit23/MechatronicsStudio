@@ -117,7 +117,7 @@ pub(crate) struct Placed<'a> {
 /// The meshes bodies were meshed to lately, kept for the next scene that meshes one of them again,
 /// unchanged and at the same tolerance: after a design change, a drawing's views mesh only the
 /// bodies it changed. An entry holds a copy of its body (its records are shared, not copied) and is
-/// found only for the very same body ([`solidcraft_kernel::Body::same`]: the same record, split lines
+/// found only for the very same body ([`mstudio_kernel::Body::same`]: the same record, split lines
 /// and mesh) showing the same placement of a shared display, so the mesh it gives is the one
 /// meshing would make. Looked up by the body's display cell first, which a body the design holds
 /// unchanged keeps. At most [`KEPT_MESH_BYTES`], the oldest going first.
@@ -132,7 +132,7 @@ pub(crate) struct KeptMeshes {
 struct KeptMesh {
     cell: usize,
     body: mstudio_kernel::Body,
-    /// Where a placed copy shows its original's display ([`solidcraft_kernel::Body::display_share`]).
+    /// Where a placed copy shows its original's display ([`mstudio_kernel::Body::display_share`]).
     shown_at: Option<[[f64; 4]; 4]>,
     tolerance: mstudio_kernel::MeshTolerance,
     mesh: Arc<Mesh>,
@@ -584,7 +584,7 @@ pub(crate) fn placed<'a>(s: &Session, world: &'a ModelState, shown: impl Fn(&Mod
 /// Which of `mesh`'s edges (`body`'s) a view draws, by index, and with `ask.sources` which of them
 /// are tangent edges (else none). A tangent edge is a smooth join the shaded view leaves out, and
 /// with `ask.tangent_joins` also one whose faces only share a tangent plane, as a fillet's boundary
-/// ([`solidcraft_kernel::Body::tangent_joins`]); an authored split never is. Every edge a pick can
+/// ([`mstudio_kernel::Body::tangent_joins`]); an authored split never is. Every edge a pick can
 /// name is drawn when `ask.tangent_edges` asks for them; otherwise those the shaded view draws
 /// that are not tangent edges.
 pub(crate) fn drawn_edges(body: &mstudio_kernel::Body, mesh: &Mesh, ask: Ask) -> (Vec<bool>, Vec<bool>) {

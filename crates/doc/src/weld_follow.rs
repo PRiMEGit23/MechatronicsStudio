@@ -308,7 +308,7 @@ fn follow_pick(pick: &mut WeldPick, place: bool, parts: &[&ModelBody]) -> Result
 }
 
 /// Whether face `face` of `part` is flat: a plane, or a spline the kernel finds flat at the face's
-/// own tolerance ([`solidcraft_kernel::Body::planar_face`]). Only a flat face keeps a place by its
+/// own tolerance ([`mstudio_kernel::Body::planar_face`]). Only a flat face keeps a place by its
 /// edges: on a curved one, two straight boundaries can give back a point that is on the face
 /// after a move without being where the place was on it.
 fn flat(part: &ModelBody, face: usize) -> bool {

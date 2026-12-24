@@ -25,9 +25,9 @@ use std::cell::RefCell;
 use std::sync::Arc;
 
 use cad_values::Vec3;
-use serde_json::Value;
 use mstudio_engine::doc::expr::Kind as ValueKind;
 use mstudio_engine::geom::prelude::*;
+use serde_json::Value;
 
 use mstudio_engine::Sel;
 

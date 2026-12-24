@@ -1,4 +1,4 @@
-//! The format registry: one table describing every file format SolidCraft reads or writes,
+//! The format registry: one table describing every file format Mechatronics Studio reads or writes,
 //! with the options each one takes. The UI's pickers and panels, the hosts' file-dialog
 //! filters and the web `accept` list all derive from this table, so a new format (or a new
 //! option) is added in one place. The writers and readers themselves stay where they are
@@ -30,7 +30,7 @@ pub enum ImportTarget {
     PointCloud,
     /// A 2D drawing read into the active sketch (`sketch.insert_dxf` / `sketch.insert_svg`).
     Sketch,
-    /// A SolidCraft drawing file (`.mstudiodwg`): `doc.open` opens the design it draws with the drawing
+    /// A Mechatronics Studio drawing file (`.mstudiodwg`): `doc.open` opens the design it draws with the drawing
     /// open; it is never inserted.
     Drawing,
 }
@@ -262,7 +262,7 @@ pub static DESIGN_SAVE_OPTIONS: &[OptionSpec] = &[
     OptionSpec {
         param: "format",
         label: "Format",
-        kind: OptionKind::Choice { choices: &[("container", "SolidCraft container"), ("json", "Plain JSON design")], default: 0 },
+        kind: OptionKind::Choice { choices: &[("container", "Mechatronics Studio container"), ("json", "Plain JSON design")], default: 0 },
     },
     OptionSpec {
         param: "compression",
@@ -279,7 +279,7 @@ pub static DESIGN_SAVE_OPTIONS: &[OptionSpec] = &[
 pub static FORMATS: &[FormatSpec] = &[
     FormatSpec {
         id: "design",
-        label: "SolidCraft design",
+        label: "Mechatronics Studio design",
         extensions: &[crate::DESIGN_EXTS[0], crate::DESIGN_EXTS[1], crate::DESIGN_EXTS[2], "json"],
         role: Role::Design,
         import: Some(ImportSpec { target: ImportTarget::Design, options: &[], native_only: false }),
@@ -287,7 +287,7 @@ pub static FORMATS: &[FormatSpec] = &[
     },
     FormatSpec {
         id: "drawing",
-        label: "SolidCraft drawing",
+        label: "Mechatronics Studio drawing",
         extensions: &[crate::DRAWING_EXT],
         role: Role::Design,
         import: Some(ImportSpec { target: ImportTarget::Drawing, options: &[], native_only: false }),
@@ -580,7 +580,8 @@ pub fn import_filters(native: bool) -> Vec<(&'static str, Vec<&'static str>)> {
     let mut groups: Vec<(&'static str, Vec<&'static str>)> = Vec::new();
     let mut add = |label: &'static str, exts: &[&'static str]| {
         // An earlier release's extensions beside today's, so its files still show.
-        let exts: Vec<&'static str> = exts.iter().copied().flat_map(|e| std::iter::once(e).chain(mstudio_format::legacy::old_extensions_of(e))).collect();
+        let exts: Vec<&'static str> =
+            exts.iter().copied().flat_map(|e| std::iter::once(e).chain(mstudio_format::legacy::old_extensions_of(e))).collect();
         let exts = exts.as_slice();
         if let Some((_, g)) = groups.iter_mut().find(|(l, _)| *l == label) {
             for e in exts {
@@ -595,7 +596,7 @@ pub fn import_filters(native: bool) -> Vec<(&'static str, Vec<&'static str>)> {
     for f in importable(native) {
         let Some(import) = f.import.as_ref() else { continue };
         match import.target {
-            ImportTarget::Design => add("SolidCraft design (container or JSON)", f.extensions),
+            ImportTarget::Design => add("Mechatronics Studio design (container or JSON)", f.extensions),
             ImportTarget::Drawing => add(f.label, f.extensions),
             ImportTarget::Brep if import.native_only => add("FreeCAD and Rhino", f.extensions),
             ImportTarget::Brep => add(f.label, f.extensions),
@@ -621,10 +622,10 @@ pub const DESIGN_SAVE_EXTS: [&str; 4] = [crate::SAVED_DESIGN_EXTS[0], crate::SAV
 pub fn design_type_label(ext: &str) -> &'static str {
     match ext.to_ascii_lowercase().as_str() {
         "json" => "Plain JSON design",
-        e if e == crate::PART_EXT => "SolidCraft Part",
-        e if e == crate::ASSEMBLY_EXT => "SolidCraft Assembly",
-        e if e == crate::DRAWING_EXT => "SolidCraft Drawing",
-        _ => "SolidCraft design",
+        e if e == crate::PART_EXT => "Mechatronics Studio Part",
+        e if e == crate::ASSEMBLY_EXT => "Mechatronics Studio Assembly",
+        e if e == crate::DRAWING_EXT => "Mechatronics Studio Drawing",
+        _ => "Mechatronics Studio design",
     }
 }
 
@@ -780,7 +781,7 @@ mod tests {
         let expected = crate::DEFAULT_BOARD_COLOR.map(|c| (c * 255.0).round() as u8);
         assert_eq!(*default, expected);
         let OptionKind::Number { from_file: Some(read), .. } = kind("thickness") else { panic!("thickness comes from the file") };
-        let dir = std::env::temp_dir().join(format!("solidcraft-formats-kicad-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-formats-kicad-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let board = dir.join("b.kicad_pcb");
         std::fs::write(&board, "(kicad_pcb (version 20240108) (general (thickness 2.2)))").unwrap();
@@ -817,9 +818,11 @@ mod tests {
         let native = import_filters(true);
         let find = |label: &str| native.iter().find(|(l, _)| *l == label).map(|(_, e)| e.clone()).unwrap_or_default();
         // Today's extensions, each followed by the ones an earlier release used for it.
-        let with_old = |exts: &[&'static str]| exts.iter().flat_map(|e| std::iter::once(*e).chain(mstudio_format::legacy::old_extensions_of(e))).collect::<Vec<_>>();
-        assert_eq!(find("SolidCraft design (container or JSON)"), with_old(&["mstudio", "mstudiopart", "mstudioasm", "json"]));
-        assert_eq!(find("SolidCraft drawing"), with_old(&["mstudiodwg"]));
+        let with_old = |exts: &[&'static str]| {
+            exts.iter().flat_map(|e| std::iter::once(*e).chain(mstudio_format::legacy::old_extensions_of(e))).collect::<Vec<_>>()
+        };
+        assert_eq!(find("Mechatronics Studio design (container or JSON)"), with_old(&["mstudio", "mstudiopart", "mstudioasm", "json"]));
+        assert_eq!(find("Mechatronics Studio drawing"), with_old(&["mstudiodwg"]));
         assert_eq!(find("STEP"), vec!["step", "stp"]);
         assert_eq!(find("IGES"), vec!["igs", "iges"]);
         assert_eq!(find("FreeCAD and Rhino"), vec!["fcstd", "3dm"]);
@@ -840,7 +843,7 @@ mod tests {
         }
     }
 
-    /// Start › Import offers every foreign CAD, board, mesh and scan file SolidCraft reads, and no
+    /// Start › Import offers every foreign CAD, board, mesh and scan file Mechatronics Studio reads, and no
     /// design or sketch drawing (#7328).
     #[test]
     fn import_extensions_are_the_foreign_cad_mesh_and_scan_files() {

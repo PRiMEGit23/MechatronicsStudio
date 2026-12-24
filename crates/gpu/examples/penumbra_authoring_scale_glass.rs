@@ -1,5 +1,4 @@
 //! Isolated witness for one source optical shell, never a full authored scene.
-use serde_json::{Value, json};
 use mstudio_geom::{Aabb3, Mesh, MeshGeom, Vec3Geom};
 use mstudio_gpu::wavefront;
 use mstudio_kernel_api::Vec3;
@@ -9,6 +8,7 @@ use mstudio_render::{
     transmission::Transmission,
 };
 use mstudio_viewport::surface::OpaqueSurface;
+use serde_json::{Value, json};
 use std::{
     error::Error,
     fs,

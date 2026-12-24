@@ -2,7 +2,7 @@
 //! continuous collision detection. A joint drive decides on the exact bodies whether they pass
 //! into each other at a sample ([`ContactGeometry::overlaps`]) and closes in on where they first
 //! touch through placements known to be clear ([`ContactGeometry::gap`]), flat parts such as plates
-//! and pins on their outlines ([`solidcraft_feature_contact`]); gaps and interference
+//! and pins on their outlines ([`mstudio_feature_contact`]); gaps and interference
 //! depths are measured on the bodies' contact meshes.
 use mstudio_geom::prelude::*;
 use std::cell::{Cell, RefCell};
@@ -99,7 +99,7 @@ pub(crate) struct ContactMesh {
     outlines: Outlines,
 }
 
-/// Contact meshes by the body's geometry ([`solidcraft_doc::ModelBody::geometry_key`]), shared
+/// Contact meshes by the body's geometry ([`mstudio_doc::ModelBody::geometry_key`]), shared
 /// by a session and its scratch copies: driving a joint again meshes no body that did not change.
 #[derive(Default)]
 pub(crate) struct ContactMeshes(HashMap<u64, ContactMesh>);
@@ -675,7 +675,7 @@ impl ContactGeometry {
 
     /// The least gap between the bodies of `pairs` where `frames` has them clear of each other: of flat
     /// parts between the layers that were found overlapping, else their
-    /// exact distance ([`solidcraft_kernel::body_distance`]), less the meshes' chord tolerances
+    /// exact distance ([`mstudio_kernel::body_distance`]), less the meshes' chord tolerances
     /// where it could only be measured on the meshes, so the gap is never more than the bodies'.
     /// Between bodies that pass into each other it means nothing (a distance does not tell them
     /// from touching ones): it is asked only of placements known to be clear.

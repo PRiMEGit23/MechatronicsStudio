@@ -435,29 +435,27 @@ pub(super) fn trim(doc: &Document, vals: &BTreeMap<String, Value>, f: &Feature, 
         let cuts = if targets.is_empty() {
             [None, None]
         } else {
-            mstudio_feature_frames::frames_route::trim_member(&laid.member, &current, end_choice(*end), &targets, gap).map_err(
-                |why| match why {
-                    TrimRefusal::Member { target: None, why } => refused(&rec.line, why),
-                    TrimRefusal::Member { target: Some(k), why } => match (tools.get(tool_of(k)), why) {
-                        (Some(Tool::Member { at, .. }), MemberRefusal::FacesAway) => {
-                            DocError::Invalid(format!("that side of `{}` faces away from the member trimmed to it", at.name))
-                        }
-                        (Some(Tool::Member { at, .. }), why) => refused(st.frame_members.get(at.record).map_or("", |r| r.line.as_str()), why),
-                        (Some(Tool::Line(..)), MemberRefusal::RunsAlong) => {
-                            DocError::Invalid(format!("the line runs along `{}`, so it gives no end: pick a line across it", m.name))
-                        }
-                        (_, why) => refused(&rec.line, why),
-                    },
-                    TrimRefusal::SameEnd { first, second, end } => DocError::Invalid(format!(
-                        "targets {} and {} both trim the {} of `{}` (trim them in separate features)",
-                        tool_of(first) + 1,
-                        tool_of(second) + 1,
-                        if end == 0 { "start" } else { "end" },
-                        m.name
-                    )),
-                    TrimRefusal::MeetsNone => DocError::Invalid(format!("`{}` meets none of the targets", m.name)),
+            mstudio_feature_frames::frames_route::trim_member(&laid.member, &current, end_choice(*end), &targets, gap).map_err(|why| match why {
+                TrimRefusal::Member { target: None, why } => refused(&rec.line, why),
+                TrimRefusal::Member { target: Some(k), why } => match (tools.get(tool_of(k)), why) {
+                    (Some(Tool::Member { at, .. }), MemberRefusal::FacesAway) => {
+                        DocError::Invalid(format!("that side of `{}` faces away from the member trimmed to it", at.name))
+                    }
+                    (Some(Tool::Member { at, .. }), why) => refused(st.frame_members.get(at.record).map_or("", |r| r.line.as_str()), why),
+                    (Some(Tool::Line(..)), MemberRefusal::RunsAlong) => {
+                        DocError::Invalid(format!("the line runs along `{}`, so it gives no end: pick a line across it", m.name))
+                    }
+                    (_, why) => refused(&rec.line, why),
                 },
-            )?
+                TrimRefusal::SameEnd { first, second, end } => DocError::Invalid(format!(
+                    "targets {} and {} both trim the {} of `{}` (trim them in separate features)",
+                    tool_of(first) + 1,
+                    tool_of(second) + 1,
+                    if end == 0 { "start" } else { "end" },
+                    m.name
+                )),
+                TrimRefusal::MeetsNone => DocError::Invalid(format!("`{}` meets none of the targets", m.name)),
+            })?
         };
         let mut moved = cuts.map(|c| c.is_some());
         let mut ends = current;
@@ -574,7 +572,7 @@ fn cope(member: Traced, c: &Cope, gap: f64, out: Vec3, keep: Vec3, past: Vec3, n
             Ok(g) => Some(g),
             // A solid that can't be grown (a channel's root rounds) is cut again by copies of
             // itself moved out off its flat faces and the corners between them
-            // ([`solidcraft_feature_frames::frames_route::cope_gap_moves`]): together the gap off every flat face,
+            // ([`mstudio_feature_frames::frames_route::cope_gap_moves`]): together the gap off every flat face,
             // whichever way the member meets it.
             Err(_) if solid => {
                 let normals: Vec<[f64; 3]> =

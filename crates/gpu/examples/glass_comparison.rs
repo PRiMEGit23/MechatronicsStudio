@@ -1,6 +1,5 @@
 //! Original, headless CPU/GPU Glass evidence. This is not an application or image-quality acceptance test.
-//! Run with `--features solidcraft-render/raytrace-cpu`; output directory must not exist.
-use serde_json::json;
+//! Run with `--features mstudio-render/raytrace-cpu`; output directory must not exist.
 use mstudio_geom::MeshGeom;
 use mstudio_geom::{Aabb3, Mesh, Vec3Geom};
 use mstudio_kernel_api::Vec3;
@@ -18,6 +17,7 @@ use mstudio_viewport::{
     Camera,
     surface::{OpaqueSurface, unit_direction},
 };
+use serde_json::json;
 use std::{error::Error, fs, path::Path, sync::Arc, time::Duration};
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;

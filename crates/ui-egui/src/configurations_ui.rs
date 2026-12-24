@@ -2,8 +2,8 @@
 use super::{cell_value, column_parts, configuration_rules_ui, table, unit_of};
 use crate::ui_kit::BackingTooltipExt as _;
 use crate::{SolveApp, ui_kit};
-use serde_json::{Value, json};
 use mstudio_engine::doc::DEFAULT_MATERIAL;
+use serde_json::{Value, json};
 fn folder_name_counts(app: &SolveApp) -> std::collections::BTreeMap<&str, usize> {
     let mut counts = std::collections::BTreeMap::new();
     for group in &app.session.doc.timeline_groups {
@@ -66,8 +66,7 @@ pub(super) fn configurations_rows(
                             .columns
                             .iter()
                             .find(|column| {
-                                matches!(column, mstudio_engine::doc::config::Column::SuppressFolder(_))
-                                    && app.session.doc.config_key(column) == *c
+                                matches!(column, mstudio_engine::doc::config::Column::SuppressFolder(_)) && app.session.doc.config_key(column) == *c
                             })
                             .and_then(|column| match column {
                                 mstudio_engine::doc::config::Column::SuppressFolder(id) => app.session.doc.timeline_group(*id).map(|g| {
@@ -390,9 +389,8 @@ fn with_units(app: &SolveApp, mut tb: super::Table) -> super::Table {
                 }
                 app.session.doc.param(n).map(|parameter| parameter.unit.clone()).or_else(|| {
                     kinds.iter().find(|x| x.0 == n).and_then(|x| {
-                        unit_of(x.2).map(|unit| {
-                            if x.2 == mstudio_engine::doc::expr::Kind::Length { app.session.doc.units.clone() } else { unit.to_string() }
-                        })
+                        unit_of(x.2)
+                            .map(|unit| if x.2 == mstudio_engine::doc::expr::Kind::Length { app.session.doc.units.clone() } else { unit.to_string() })
                     })
                 })
             })

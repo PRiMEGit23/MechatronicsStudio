@@ -1,4 +1,4 @@
-# A GitHub release's Python wheel (solidcraft-*.whl, made by release.yml's python job; it carries no
+# A GitHub release's Python wheel (mstudio-*.whl, made by release.yml's python job; it carries no
 # binary and downloads the release's mstudio-cli on first use) goes to TestPyPI when it is published as a pre-release, and to PyPI
 # when it becomes a full release: `released` fires both when a pre-release is flipped to a release
 # and when a release is published as one, so `published` uploads pre-releases only (a stable
@@ -9,7 +9,7 @@
 #
 # Off until the maintainer turns it on (docs/releasing.md, "Python packages"): the repository
 # variable PYTHON_PUBLISH set to "true", the environments `pypi` and `testpypi`, and this workflow
-# registered as the trusted publisher of the `solidcraft` project on pypi.org and test.pypi.org.
+# registered as the trusted publisher of the `mstudio` project on pypi.org and test.pypi.org.
 # Both environments deploy from `v*` tags only (Settings > Environments > Deployment branches and
 # tags): PyPI trusts this file's name and the environment, not the ref, and workflow_dispatch runs
 # from any ref, so a changed copy of this file dispatched from a branch must not reach the upload
@@ -86,7 +86,7 @@ jobs:
           mkdir -p dist
           if [ "$skip" = false ] && [ "$source" = false ]; then
             # Only the pure-Python wheel: it downloads the release's mstudio-cli on first use.
-            gh release download "$TAG" --pattern 'solidcraft-*-py3-none-any.whl' --dir dist || true
+            gh release download "$TAG" --pattern 'mstudio-*-py3-none-any.whl' --dir dist || true
           fi
           {
             echo "source=$source"
@@ -113,9 +113,9 @@ jobs:
           # The bindings come from the base release's own Linux x86_64 CLI, so they match the CLI
           # the package downloads (it reads the base version from them).
           base_version="${BASE#v}"
-          gh release download "$BASE" --pattern "solidcraft-$base_version-linux-x86_64.tar.gz" --dir "$RUNNER_TEMP/base"
+          gh release download "$BASE" --pattern "mstudio-$base_version-linux-x86_64.tar.gz" --dir "$RUNNER_TEMP/base"
           (cd "$RUNNER_TEMP/base" && gh release download "$BASE" --pattern SHA256SUMS.txt && sha256sum --check --ignore-missing SHA256SUMS.txt)
-          tar -xzf "$RUNNER_TEMP/base/solidcraft-$base_version-linux-x86_64.tar.gz" -C "$RUNNER_TEMP/base"
+          tar -xzf "$RUNNER_TEMP/base/mstudio-$base_version-linux-x86_64.tar.gz" -C "$RUNNER_TEMP/base"
           cli="$(find "$RUNNER_TEMP/base" -type f -name mstudio-cli | head -n 1)"
           chmod +x "$cli"
           cd src

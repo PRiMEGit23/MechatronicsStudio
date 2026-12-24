@@ -1,5 +1,5 @@
 //! Sweep paths through 3D sketch curves ([`PointPath`]): drawn 3D splines, which the kernel gets
-//! as their fit points and so exactly ([`solidcraft_geom::catmull_rom`]); curves it holds
+//! as their fit points and so exactly ([`mstudio_geom::catmull_rom`]); curves it holds
 //! exactly as path segments (sketch curves, body edges: [`edge_path`]); and polylines (curves
 //! that reach it only as points: projected onto a face, intersection and iso curves). SMLib
 //! follows the path's segments ([`PointPath::segs`]), each free-form span exactly as a
@@ -10,11 +10,11 @@
 //! same segments: an app that selects the edges running parallel to one asks which edge is
 //! straight and which way it runs, and whether two directions run parallel ([`directions_parallel`]).
 
-use solidcore_record::brep;
-use solidcore_record::{MAX_BEZIER_DEGREE, Plane, Region2, Vec3};
 use mstudio_geom::bspline::{HPoint, segment};
 use mstudio_geom::catmull_rom;
 use mstudio_geom::prelude::*;
+use solidcore_record::brep;
+use solidcore_record::{MAX_BEZIER_DEGREE, Plane, Region2, Vec3};
 
 use crate::body::Body;
 use crate::{KernelError, PathSeg, Result, SweepControl};

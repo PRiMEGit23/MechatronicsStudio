@@ -1,6 +1,6 @@
 use crate::services::tess::EvaluateMesh as _;
-use solidcore_record::{Loop2, Plane, Region2, Vec2, Vec3};
 use mstudio_geom::prelude::*;
+use solidcore_record::{Loop2, Plane, Region2, Vec2, Vec3};
 
 use super::*;
 use crate::{BoolOp, boolean, box_solid, cylinder, extrude, fillet, measure, revolve, sphere, step_export, torus};
@@ -232,7 +232,7 @@ fn seam_only_sphere_void_is_turned_inside_out() {
     assert!(rel(m.area, area) < 1e-3, "area {} vs {area}", m.area);
 }
 
-/// A block with a closed cavity, written as BREP_WITH_VOIDS. SolidCraft writes the void's
+/// A block with a closed cavity, written as BREP_WITH_VOIDS. Mechatronics Studio writes the void's
 /// shell facing into the cavity with ORIENTED_CLOSED_SHELL `.T.`; some exporters write the
 /// same faces with `.F.` (#3730), which turned the void inside out and added its volume. Either
 /// way the cavity is taken out.
@@ -378,7 +378,7 @@ fn a_torus_bounded_by_seam_edges_imports_as_a_whole_ring() {
     }
 }
 
-/// A torus (R 12, r 2) as SolidCraft 0.30.1 wrote it (#17930): two faces sharing one loop, a
+/// A torus (R 12, r 2) as Mechatronics Studio 0.30.1 wrote it (#17930): two faces sharing one loop, a
 /// patch a third of the way round and half way round the tube, and the rest of the torus round
 /// it, each on its own TOROIDAL_SURFACE, both as written. The rest runs clockwise round the
 /// patch: it is the outside of its loop, and was read as the patch turned over, both faces on
@@ -410,7 +410,7 @@ fn a_torus_written_as_a_patch_and_the_rest_round_it_imports_whole() {
 
 /// A 5 mm ball written as two faces on its sphere that share one loop off the sphere's axis
 /// (#15046): a cap beyond the circle x = 3 (radius 4 about +x) and the rest of the sphere round
-/// it, as some exporters write a ball (SolidCraft 0.30.1 re-exporting an inserted one among
+/// it, as some exporters write a ball (Mechatronics Studio 0.30.1 re-exporting an inserted one among
 /// them). The rest runs clockwise round the cap: it is the outside of its loop, and was read as
 /// the cap turned over, both faces on the cap, no mass, and the cap drawn twice. Also with the
 /// loop's senses the other way round (the face named Cap is then the outside), and with the rest
@@ -1034,7 +1034,7 @@ fn a_sphere_face_that_holds_its_frames_pole_reads_as_with_the_pole_outside() {
     }
 }
 
-/// A 30 × 30 × 10 block with a Ø14 hole through it, its top edge rounded at 1 mm, as SolidCraft
+/// A 30 × 30 × 10 block with a Ø14 hole through it, its top edge rounded at 1 mm, as Mechatronics Studio
 /// 0.30.1 wrote it after reading its own file (#17929): the round on a SURFACE_OF_REVOLUTION of
 /// a rational circle, which got no pcurves, so the block came in open. The round reads as a
 /// torus and the block is closed: the box less the hole, 9000 − 490π, less the round's corner,
@@ -1053,7 +1053,7 @@ fn a_round_on_a_revolved_rational_circle_imports_as_a_torus() {
     assert!(rel(m.volume, volume) < 1e-6, "volume {} vs {volume}", m.volume);
 }
 
-/// SolidCraft's export of a valid bent strip whose cuts leave edges 6.955e-5 mm long (#22579). The
+/// Mechatronics Studio's export of a valid bent strip whose cuts leave edges 6.955e-5 mm long (#22579). The
 /// file states the strip's largest tolerance, 9.17e-5 mm, so the part is read again at a quarter
 /// of its shortest edge, 1.739e-5 mm. One vertex lies 1.427e-5 mm off its line edge's end. The
 /// kernel keeps half of a record's tolerance as the vertex's zone, and SMLib's check passes a
@@ -3908,10 +3908,10 @@ fn faces_with_too_many_bounds_are_refused() {
 
 /// Independent boxes as one STEP file (about 3 KB a box).
 /// Times making SMLib's body of a block with nine cavities read from STEP, keeping the file's
-/// order of its shells ([`solidcraft_smlib::Brep::from_record_enclosing_first`]) and, alternating,
-/// proving it again by casting rays ([`solidcraft_smlib::Brep::from_record`]). Run by hand, without
+/// order of its shells ([`mstudio_smlib::Brep::from_record_enclosing_first`]) and, alternating,
+/// proving it again by casting rays ([`mstudio_smlib::Brep::from_record`]). Run by hand, without
 /// other builds running:
-/// `cargo test -p solidcraft-kernel --profile ci benchmark_declared_void_order -- --ignored --nocapture`.
+/// `cargo test -p mstudio-kernel --profile ci benchmark_declared_void_order -- --ignored --nocapture`.
 #[cfg(not(target_arch = "wasm32"))]
 #[test]
 #[ignore = "benchmark: run by hand"]
@@ -4006,7 +4006,7 @@ fn a_spline_top_split_by_a_rational_edge_past_4096_points_imports_closed() {
 /// Times importing a block whose top is one B-spline surface of 4,400 x 2 control points (cubic
 /// along its length, a gentle wave; [`Synthetic::spline_lid_block`]), and prints its faces,
 /// volume and warnings. `SPLINE_LID_POLES` and `SPLINE_LID_DEGREE` change the net. Run by hand:
-/// `cargo test -p solidcraft-kernel --release --lib benchmark_spline_lid_block -- --ignored --nocapture`.
+/// `cargo test -p mstudio-kernel --release --lib benchmark_spline_lid_block -- --ignored --nocapture`.
 #[cfg(not(target_arch = "wasm32"))]
 #[test]
 #[ignore = "benchmark: run by hand"]
@@ -5151,7 +5151,7 @@ fn a_tube_with_a_fitted_edge_across_its_closed_splines_start_reads_closed() {
     }
 }
 
-/// The last wall of a circle of radius 5 swept along a 3D spline, as SolidCraft exports it, with its
+/// The last wall of a circle of radius 5 swept along a 3D spline, as Mechatronics Studio exports it, with its
 /// two caps (#21379; `tests/step-regressions/swept_tube_last_wall.step`). The wall is a spline closed
 /// round u whose seam edge is its first control column, on the knots' start. The seam, a nearly
 /// straight rational cubic, was read as a circle 8.6 km in radius lying about 4 µm off the wall, so
@@ -5602,7 +5602,7 @@ fn a_file_whose_only_face_cannot_be_made_names_it_and_how_far_off() {
 }
 
 /// solidcore's step-brep read this Discord fillet operand (a reported part, its fillet the
-/// subject of #2595) as one closed solid; SolidCraft's reader does too, its spline faces trimmed
+/// subject of #2595) as one closed solid; Mechatronics Studio's reader does too, its spline faces trimmed
 /// by SMLib. Ported from step-brep's `tests/discord_fillet.rs`, with its fixture, now
 /// solidcore-step's.
 #[test]
@@ -6757,7 +6757,7 @@ fn an_unknown_ap242_edition_is_read_with_a_warning() {
     let body = box_solid(Vec3::ZERO, Vec3::new(10.0, 20.0, 30.0)).unwrap();
     let ours = step_export(&[&body], "edition").unwrap();
     let edition_1 = "{ 1 0 10303 442 1 1 4 }";
-    assert!(ours.contains(edition_1), "SolidCraft writes an AP242 identifier");
+    assert!(ours.contains(edition_1), "Mechatronics Studio writes an AP242 identifier");
     for (id, warned) in [(edition_1, false), ("{ 1 0 10303 442 7 1 4 }", false), ("{ 1 0 10303 442 9 1 4 }", true)] {
         let imp = step_import(&ours.replace(edition_1, id)).unwrap();
         assert_eq!(imp.bodies.len(), 1, "{id}: {:?}", imp.warnings);
@@ -10541,17 +10541,17 @@ fn step_import_header_metadata() {
     let text = product_with_metadata()
         .replace(
             "FILE_NAME('t','',(''),(''),'','hand','')",
-            "FILE_NAME('bracket.step','2026-12-03T10:00:00',('Jane Doe','Jan Kowalski'),('ACME','SolidCraft'),'2;1','hand','ACME-1')",
+            "FILE_NAME('bracket.step','2026-12-03T10:00:00',('Jane Doe','Jan Kowalski'),('ACME','Mechatronics Studio'),'2;1','hand','ACME-1')",
         )
         .replace("FILE_DESCRIPTION((''),'2;1')", "FILE_DESCRIPTION(('A bracket','for a rig'),'2;1')");
     let imp = step_import(&text).unwrap();
     assert_eq!(imp.file_name, "bracket.step");
     assert_eq!(imp.time_stamp, "2026-12-03T10:00:00");
     assert_eq!(imp.authors, ["Jane Doe", "Jan Kowalski"]);
-    assert_eq!(imp.organizations, ["ACME", "SolidCraft"]);
+    assert_eq!(imp.organizations, ["ACME", "Mechatronics Studio"]);
     assert_eq!(imp.authorization, "ACME-1");
     assert_eq!(imp.author, "Jane Doe; Jan Kowalski");
-    assert_eq!(imp.organization, "ACME; SolidCraft");
+    assert_eq!(imp.organization, "ACME; Mechatronics Studio");
     assert_eq!(imp.description, "A bracket for a rig");
 }
 

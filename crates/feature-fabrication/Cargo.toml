@@ -2,7 +2,7 @@
 # Include the ignored inputs staged by scripts/package-inputs.py before cargo package/publish.
 include = ["**"]
 name = "mstudio-feature-fabrication"
-description = "SolidCraft fabrication: tab and slot, finger joints, plate contact, dogbones and machinability"
+description = "Mechatronics Studio fabrication: tab and slot, finger joints, plate contact, dogbones and machinability"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

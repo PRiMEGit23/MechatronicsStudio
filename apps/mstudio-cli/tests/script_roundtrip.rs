@@ -4,8 +4,8 @@
 
 use std::path::{Path, PathBuf};
 
-use serde_json::{Value, json};
 use mstudio_engine::Session;
+use serde_json::{Value, json};
 
 fn corpus() -> Vec<PathBuf> {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/corpus");
@@ -94,7 +94,7 @@ fn corpus_designs_replay_from_their_scripts() {
 /// keeping the names: the replayed design's own script has the same steps.
 #[test]
 fn a_design_naming_a_sketch_and_its_extrude_alike_replays_from_its_script() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-shared-names-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-shared-names-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let cli = |args: &[&std::ffi::OsStr]| {
         let out = std::process::Command::new(env!("CARGO_BIN_EXE_mstudio-cli")).args(args).output().unwrap();
@@ -132,7 +132,7 @@ fn a_design_naming_a_sketch_and_its_extrude_alike_replays_from_its_script() {
 /// #10230: script export must disclose the print-face state that replay leaves out.
 #[test]
 fn script_export_warns_about_omitted_print_faces_on_stderr() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-print-face-script-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-print-face-script-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let saved = dir.join("block.mstudio");
     let exported = dir.join("block.json");
@@ -172,7 +172,7 @@ fn script_export_warns_about_omitted_print_faces_on_stderr() {
 /// doesn't take (`--oot` printed the script instead of writing it) and `--out` with no file.
 #[test]
 fn script_refuses_a_second_file_and_options_it_does_not_take() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-script-arguments-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-script-arguments-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let saved = dir.join("block.mstudio");
     let mut s = mstudio_engine_app::session();
@@ -184,13 +184,8 @@ fn script_refuses_a_second_file_and_options_it_does_not_take() {
         (&["--oot", "block.json"][..], "script doesn't take --oot"),
         (&["--out"][..], "script: --out needs a value"),
     ] {
-        let out = std::process::Command::new(env!("CARGO_BIN_EXE_mstudio-cli"))
-            .arg("script")
-            .arg(&saved)
-            .args(extra)
-            .current_dir(&dir)
-            .output()
-            .unwrap();
+        let out =
+            std::process::Command::new(env!("CARGO_BIN_EXE_mstudio-cli")).arg("script").arg(&saved).args(extra).current_dir(&dir).output().unwrap();
         let stderr = String::from_utf8_lossy(&out.stderr);
         assert_eq!(out.status.code(), Some(1), "{extra:?}: {stderr}");
         assert!(stderr.contains(says), "{extra:?}: {stderr}");
@@ -207,7 +202,7 @@ fn script_refuses_a_second_file_and_options_it_does_not_take() {
 /// replays into the imported box: 10 * 20 * 5 = 1000 mm³.
 #[test]
 fn a_design_with_an_imported_step_part_replays_from_its_script() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-imported-script-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-imported-script-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let cli = |args: &[&std::ffi::OsStr]| {
         let out = std::process::Command::new(env!("CARGO_BIN_EXE_mstudio-cli")).current_dir(&dir).args(args).output().unwrap();

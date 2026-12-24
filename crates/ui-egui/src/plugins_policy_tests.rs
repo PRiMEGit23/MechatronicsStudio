@@ -215,7 +215,7 @@ fn a_frame_that_changes_nothing_copies_nothing() {
 }
 
 /// Bench, in the dev profile the tests use:
-/// `cargo test -p solidcraft-ui-egui --lib plugins::policy_tests::bench -- --ignored --nocapture`
+/// `cargo test -p mstudio-ui-egui --lib plugins::policy_tests::bench -- --ignored --nocapture`
 /// Entries `apply_policy` copies over `FRAMES` frames with `K` approvals and 20 plugins turned off,
 /// when nothing changes and when one approval changes every tenth frame.
 #[test]

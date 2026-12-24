@@ -11,20 +11,8 @@ use crate::ui_kit;
 
 const P: Panel = Panel::Prep;
 const KINDS: &[&str] = &["solid_tet10", "solid_tet4", "solid_hex", "shell_quad", "shell_tri"];
-const MATERIALS: &[&str] = &[
-    "steel",
-    "stainless_304",
-    "al6061_t6",
-    "al7075_t6",
-    "titanium_6al4v",
-    "pla",
-    "petg",
-    "abs",
-    "nylon_pa12",
-    "pc",
-    "cfrp_quasi_iso",
-    "fr4",
-];
+const MATERIALS: &[&str] =
+    &["steel", "stainless_304", "al6061_t6", "al7075_t6", "titanium_6al4v", "pla", "petg", "abs", "nylon_pa12", "pc", "cfrp_quasi_iso", "fr4"];
 const FIX: &[&str] = &["all", "xyz", "x", "y", "z", "xy", "xz", "yz"];
 const LOADS: &[&str] = &["force", "pressure", "gravity"];
 const CONNECTIONS: &[&str] = &["bolt", "spot", "contact"];
@@ -41,7 +29,12 @@ fn run(app: &mut SolveApp, list: &[(&str, &'static str)], primary: Option<&str>,
 }
 
 pub fn draw(app: &mut SolveApp, ui: &mut egui::Ui) {
-    run(app, &[("Mesh", "prep-mesh"), ("Show in model", "prep-show"), ("Remove mesh", "prep-clear"), ("Refresh parts", "sync")], Some("prep-mesh"), ui);
+    run(
+        app,
+        &[("Mesh", "prep-mesh"), ("Show in model", "prep-show"), ("Remove mesh", "prep-clear"), ("Refresh parts", "sync")],
+        Some("prep-mesh"),
+        ui,
+    );
     let d = data(app, P);
     status(ui, &d);
     let summary = d.get("/mesh/summary").to_owned();

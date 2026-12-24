@@ -1,11 +1,11 @@
-//! Native material-lobe calibration on editable SolidCraft coupons.
-use serde_json::{Value, json};
+//! Native material-lobe calibration on editable Mechatronics Studio coupons.
 use mstudio_engine::{Session, product_scene};
 use mstudio_gpu::wavefront;
 use mstudio_render::{
     ProductScene,
     job::{CancelToken, ImageHost, ImageRequest, JobId, JobOptions, Phase},
 };
+use serde_json::{Value, json};
 use std::{error::Error, fs, path::Path, time::Duration};
 type R<T> = Result<T, Box<dyn Error>>;
 const SETUP: &str = "Polymer finish reference";

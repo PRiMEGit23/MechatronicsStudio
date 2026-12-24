@@ -658,8 +658,7 @@ fn a_view_that_cant_be_numbered_still_places_its_list() {
     let sheet = sheet_of(&s);
     let mut doc = (*s.doc).clone();
     let Some(first) = doc.occurrences.first().cloned() else { panic!("an occurrence") };
-    doc.occurrences =
-        (0..=mstudio_doc::MAX_PLACEMENTS as u64).map(|i| mstudio_doc::Occurrence { id: 1_000_000 + i, ..first.clone() }).collect();
+    doc.occurrences = (0..=mstudio_doc::MAX_PLACEMENTS as u64).map(|i| mstudio_doc::Occurrence { id: 1_000_000 + i, ..first.clone() }).collect();
     s.doc = Arc::new(doc);
     let reply = run(&mut s, ADD, json!({"sheet": sheet, "kind": "parts_list"}));
     assert!(reply["warnings"][0].as_str().is_some_and(|w| w.contains("can still move")), "{reply}");

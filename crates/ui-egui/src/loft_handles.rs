@@ -6,7 +6,7 @@
 //! section curve: one for how strongly the loft leaves the section (its length) and one that
 //! turns the direction it leaves in about the section's tangent (the end's angle).
 //!
-//! The engine says where everything is ([`solidcraft_engine::Session::loft_handles`]): the
+//! The engine says where everything is ([`mstudio_engine::Session::loft_handles`]): the
 //! outlines with their lengths, each dot's place along its outline, and the directions the arrows
 //! stand in; the kernel turns the pointer into the angle arrow's angle. This module only finds the
 //! pointer on those polylines on screen and writes the dialog's `connectors` and `leave`, which go
@@ -23,12 +23,12 @@ use crate::ui_kit::BackingTooltipExt as _;
 use crate::ui_kit::{Item, Menu};
 use crate::viewport::Proj;
 use egui::{Color32, Pos2, Stroke, vec2};
-use serde_json::{Map, Value, json};
 use mstudio_engine::doc::expr::Kind as ValueKind;
 use mstudio_engine::doc::{LoftConnector, LoftConnectorPoint, LoftEndLeave, LoftHandleAt, LoftHandleSection, LoftHandles};
 use mstudio_engine::geom::prelude::*;
 use mstudio_kernel::api::Vec3;
 use mstudio_theme::Tokens;
+use serde_json::{Map, Value, json};
 use std::sync::Arc;
 
 /// The dialog parameter that holds the stored connectors, each a list of points

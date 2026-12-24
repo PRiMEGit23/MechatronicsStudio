@@ -1,8 +1,8 @@
 //! Welds following their parts by the names of their picks (T80): separate parts made by features,
 //! changed, and evaluated again; the weld saved and read back between.
 
-use serde_json::{Value, json};
 use mstudio_geom::Vec3Geom;
+use serde_json::{Value, json};
 
 use super::{WeldStatus, follow_document, follow_picks, follow_weld, size_that_fits};
 use crate::weld::{WeldPick, WeldRecord, WeldSettings};

@@ -204,7 +204,7 @@ fn a_round_just_past_a_box_side_is_trimmed() {
     }
 }
 
-/// A 40 x 20 x 10 block with a through hole of radius 3 at (20, 14.5) (#422, SolidCraft
+/// A 40 x 20 x 10 block with a through hole of radius 3 at (20, 14.5) (#422, Mechatronics Studio
 /// rig 324, `fixtures/mstudio/324-round-beside-through-hole.json`).
 fn block_with_hole(k: &mut Kernel) -> Brep {
     let block = create_box(k, Point3::ZERO, 40.0, 20.0, 10.0).unwrap();

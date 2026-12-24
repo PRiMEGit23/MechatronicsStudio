@@ -1,6 +1,6 @@
 [package]
 name = "mstudio-testkit"
-description = "SolidCraft test tooling: deterministic mutations of valid files and the no-panic check run over them (a dev-dependency only)"
+description = "Mechatronics Studio test tooling: deterministic mutations of valid files and the no-panic check run over them (a dev-dependency only)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

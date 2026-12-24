@@ -289,7 +289,7 @@ pub(crate) fn profile_plane(app: &SolveApp, sketch: u64) -> Option<cad_values::P
 }
 
 /// Where an extrude From a flat face at a slant starts above `centre`, on the face, when the
-/// build starts it there ([`solidcraft_engine::doc::from_slope_height`], which decides by the
+/// build starts it there ([`mstudio_engine::doc::from_slope_height`], which decides by the
 /// same rule as the build: To Object on a flat end, Through All (`all`), a nonzero taper (either
 /// of `tapers`), Two Sides (`two_sided`)), and not for an edited extrude kept on its old start
 /// at the face's level (`from_level`). `None` otherwise, so the arrow starts at [`reference_height`] as before.
@@ -1151,8 +1151,7 @@ fn draw(app: &SolveApp, ui: &mut egui::Ui, painter: &egui::Painter, proj: &Proj,
     // Distance 2 stays on the side Direction gives it, whatever the sign of Distance 1. With
     // All the first side is the through-all reach, and the model sends the second side the
     // other way from it. (To Object's side is already in `sign`, and All is off with it.)
-    let second_dir =
-        dir.map(|n| n * mstudio_engine::doc::second_side(all_span.map_or(sign, |reach| sign * reach), sign < 0.0, all_span.is_some()));
+    let second_dir = dir.map(|n| n * mstudio_engine::doc::second_side(all_span.map_or(sign, |reach| sign * reach), sign < 0.0, all_span.is_some()));
     if let (Kind::Extrude { direction: crate::dialogs::TWO_SIDES | crate::dialogs::TWO_SIDES_REVERSED, distance2, .. }, Some(n2)) =
         (&mut d.kind, second_dir)
         && second_is_distance
@@ -2048,8 +2047,7 @@ fn value_box_full(
                 if main {
                     box_grip(ui, area);
                 }
-                let caption =
-                    egui::RichText::new(mstudio_ui_text::tr_label(label)).color(t.text_dim).size(mstudio_theme::Tokens::get().font_caption);
+                let caption = egui::RichText::new(mstudio_ui_text::tr_label(label)).color(t.text_dim).size(mstudio_theme::Tokens::get().font_caption);
                 if main {
                     // Its label drags the box rather than selecting its text.
                     ui.add(egui::Label::new(caption).selectable(false));
@@ -2803,8 +2801,8 @@ fn radius_spline_handles(
     d: &mut Dialog,
     handles: &mut Vec<egui::Rect>,
 ) -> bool {
-    use serde_json::{Value, json};
     use mstudio_engine::doc::kernel::RadiusSpline;
+    use serde_json::{Value, json};
     enum Edit {
         /// Control index, radius mm, free (Alt) drag, snap step used when not free.
         Set(usize, f64, bool, f64),
@@ -3652,8 +3650,7 @@ fn draw_revolve(
                 } else {
                     "Choose target".into()
                 };
-                ui.label(text)
-                    .backing_on_hover_text(mstudio_ui_text::tr_label("Determined by To Object. Choose Angle to edit the angular extent."));
+                ui.label(text).backing_on_hover_text(mstudio_ui_text::tr_label("Determined by To Object. Choose Angle to edit the angular extent."));
             });
         });
     } else if let Kind::Revolve { angle, .. } = &mut d.kind {

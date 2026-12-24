@@ -122,7 +122,7 @@ fn a_place_or_library_that_cannot_be_read_stays_listed_with_its_reason() {
     assert_eq!(reason("newer-field"), Reason::NewerFormat);
 }
 
-/// A folder can't stand in for SolidCraft's own library, wherever it sits in the list.
+/// A folder can't stand in for Mechatronics Studio's own library, wherever it sits in the list.
 #[test]
 fn a_library_folder_cannot_take_mstudios_own_ids() {
     let dir = tempfile::tempdir().unwrap();
@@ -166,7 +166,7 @@ fn a_bad_entry_stays_listed_as_refused_and_the_rest_of_the_library_reads() {
     assert_eq!(set.entries().filter(|(_, l)| l.entry().is_ok()).count(), 3);
 }
 
-/// A field a newer SolidCraft added deep inside an entry (here in a material card, whose reader
+/// A field a newer Mechatronics Studio added deep inside an entry (here in a material card, whose reader
 /// puts its own words before serde's) still reads as newer, not as damage.
 #[test]
 fn an_unknown_field_inside_a_material_card_reads_as_newer() {
@@ -335,7 +335,7 @@ fn the_built_in_library_has_fixed_ids_and_todays_values() {
     sorted.sort_unstable();
     sorted.dedup();
     assert_eq!(sorted.len(), ids.len(), "no id twice");
-    // Each entry names its table, with the licence ATTRIBUTION.md gives that table.
+    // Each entry names its table, with the licence THIRD_PARTY_LICENSES.md gives that table.
     assert!(usable.iter().all(|e| e.provenance.license == "MIT OR Apache-2.0"));
     let from = |source: &str| usable.iter().filter(|e| e.provenance.source_url.as_deref() == Some(source)).count();
     assert_eq!(

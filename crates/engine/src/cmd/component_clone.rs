@@ -6,8 +6,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use crate::params::bad;
 use crate::schema::component::PasteNewResult;
 use crate::{Result, Sel, Session};
-use serde_json::Value;
 use mstudio_doc::{Document, Feature, FeatureKind, Mat, Occurrence};
+use serde_json::Value;
 
 const CMD: &str = "component.paste_new";
 const MAX_WORK: usize = 10_000;
@@ -193,7 +193,7 @@ pub(crate) fn graph(doc: &Document, root: u64) -> Result<Vec<u64>> {
     Ok(sorted)
 }
 
-/// Evaluated model view used by [`Source`]: either a live session's [`solidcraft_doc::Model`]
+/// Evaluated model view used by [`Source`]: either a live session's [`mstudio_doc::Model`]
 /// or the slim [`crate::CopiedModel`] stored inside a [`crate::ForeignCopy`].
 pub(super) enum SourceModel<'a> {
     Live(&'a mstudio_doc::Model),
@@ -578,7 +578,7 @@ fn build_to(
         let base = entered.as_ref().and_then(|st| st.body(&body.name)).or_else(|| before.as_ref().and_then(|st| st.body(&body.name))).unwrap_or(body);
         let baseline_component = source.model_body_component(base);
         let geometry = mstudio_kernel::transform_matrix(&base.body, offset)?;
-        let exported = mstudio_kernel::step_export_with_face_ids(&[&geometry], "SolidCraft independent reassigned body")?;
+        let exported = mstudio_kernel::step_export_with_face_ids(&[&geometry], "Mechatronics Studio independent reassigned body")?;
         let step: std::sync::Arc<str> = exported.text.into();
         let imported = mstudio_kernel::step_import_shared(&step)?;
         let new_name = unique(&body.name, &mut used_bodies, origin.other_design);

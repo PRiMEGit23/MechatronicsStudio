@@ -2,13 +2,13 @@
 
 ## Owner scope
 
-Continue the personal renderer plan with grouped implementation and bounded validation: close the actual full-master GUI acceptance, connect operational background/stage resources, add useful native finishing and real linear-output support. Save recovery checkpoints to `0xlillith/solidcraft`, branch `lab/render-scale-resources`, draft PR #7. Do not update upstream, main or releases. Reuse the shared Nateaux/Nathan-Dane UI resources rather than a parallel widget/icon set.
+Continue the personal renderer plan with grouped implementation and bounded validation: close the actual full-master GUI acceptance, connect operational background/stage resources, add useful native finishing and real linear-output support. Save recovery checkpoints to `THIRD_PARTY_LICENSES.md#source-18`, branch `lab/render-scale-resources`, draft PR #7. Do not update upstream, main or releases. Reuse the shared Nateaux/Nathan-Dane UI resources rather than a parallel widget/icon set.
 
 ## Previously outstanding GUI acceptance - completed
 
 The application freshly built from `f8e0b07b17dc0cb4851549ae5247b063e6b648a4`, tree `3410b37817d2d337eb840f1f6d9fecfb48474d67`, was exercised on Pegasus. The build passed with its source unchanged. Executable SHA-256: `97a7edea5d3a64cd69902991e3cc39ddcfa72520bfb7875939c09b217a4be58f`.
 
-The unchanged latest functional SELENE opened with zero feature errors and showed all 2,094 originally visible bodies / 2,144,099 triangles in the native Render preview. Actual light/docked and dark/floating screenshots were inspected. The normal `app.quit` request completed with **exit code 0**, without forced process termination. Both native model copies retained SHA-256 `3bd2bfa1c6336394c4a4208d30b52c80d06658a3bd7ea57cc93b774411d1bd68`; personal preference hashes were unchanged. The underlying grouped document suite also completed: **301 passed, 0 failed, 1 explicitly ignored**.
+The unchanged latest functional SELENE opened with zero feature errors and showed all 2,094 originally visible bodies / 2,144,099 triangles in the native Render preview. Actual light/docked and dark/floating screenshots were inspected. The normal `app.quit` request completed with **exit code 0**, without forced process termination. Both native model copies retained SHA-256 `3b15111bdcff7a1ff8cbdd63e0d961246c70489c3625779b1d1bfd17f4e430e4`; personal preference hashes were unchanged. The underlying grouped document suite also completed: **301 passed, 0 failed, 1 explicitly ignored**.
 
 The isolated native review and receipts are outside the repository at `D:/codex-tools/render-finishing-20261022/full-master-review`. This evidence closes the previous preview-allocation / recursive-destruction issue for that precise application, not every renderer capability.
 

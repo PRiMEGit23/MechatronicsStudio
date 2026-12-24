@@ -20,7 +20,7 @@ const MAX_VERSION_TRIES: u32 = 64;
 pub fn dir() -> Option<PathBuf> {
     // Tests never touch the user's real folder.
     if cfg!(test) {
-        return Some(mstudio_io::vfs::temp_dir().join(format!("solidcraft-test-slicer-{}", std::process::id())));
+        return Some(mstudio_io::vfs::temp_dir().join(format!("mstudio-test-slicer-{}", std::process::id())));
     }
     Some(crate::recovery::cache_dir()?.join("slicer"))
 }
@@ -249,7 +249,7 @@ mod tests {
     use super::*;
 
     fn scratch(tag: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("solidcraft-slicer-files-{tag}-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("mstudio-slicer-files-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         d
     }

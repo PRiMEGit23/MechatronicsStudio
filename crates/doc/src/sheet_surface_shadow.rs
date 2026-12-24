@@ -318,8 +318,8 @@ pub(crate) fn reached(q: &Query, folded: &Folded, walls: &[usize], sag: f64) -> 
 }
 
 /// Whether faces `a` and `b` lie on one surface within `tol` inside `region`
-/// ([`solidcraft_kernel::same_surface`] for analytic surfaces,
-/// [`solidcraft_kernel::same_face_record_surface`] for spline and blend surfaces): a cut leaves
+/// ([`mstudio_kernel::same_surface`] for analytic surfaces,
+/// [`mstudio_kernel::same_face_record_surface`] for spline and blend surfaces): a cut leaves
 /// the faces it didn't make on the surfaces they had, even when a boolean shifts operands far from
 /// the origin and back to the last few units of floating-point rounding.
 fn same_surface(a: (Option<FaceSurface>, &RecordFace), b: (Option<FaceSurface>, &RecordFace), tol: f64, region: &mstudio_geom::Aabb3) -> bool {

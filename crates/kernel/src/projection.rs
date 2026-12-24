@@ -1,5 +1,5 @@
-//! The router's planar projection ([`solidcraft_kernel_api::Projections`]), as
-//! `solidcraft_kernel::projection`: sketch curves carried between planes, body edges read in a
+//! The router's planar projection ([`mstudio_kernel_api::Projections`]), as
+//! `mstudio_kernel::projection`: sketch curves carried between planes, body edges read in a
 //! plane as sketch geometry, and projected outlines tidied.
 
 use mstudio_kernel_api::record::brep::{Brep, Curve};

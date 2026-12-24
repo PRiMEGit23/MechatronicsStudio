@@ -902,7 +902,7 @@ fn status_toast_keeps_the_messages_handle_and_opens_the_message_history() {
 #[test]
 fn a_refused_export_of_many_meshes_shows_its_refusal() {
     let mut h = Harness::new();
-    let dir = std::env::temp_dir().join(format!("solidcraft-many-meshes-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-many-meshes-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     // 312 tetrahedra, an OBJ object (a mesh body) each, as a mesh model imported from 3DS.
     let mut obj = String::new();
@@ -2679,7 +2679,12 @@ fn the_status_toast_closes_with_its_x_and_shows_its_time_left() {
         }
     }
     // Only the toast's own ring: the fork draws other open paths in the same ink.
-    let arc = h.shapes.iter().filter_map(|s| ring(&s.shape, t.text_dim)).find(|p| p.iter().all(|q| toast.expand(1.0).contains(*q))).expect("the ring is drawn");
+    let arc = h
+        .shapes
+        .iter()
+        .filter_map(|s| ring(&s.shape, t.text_dim))
+        .find(|p| p.iter().all(|q| toast.expand(1.0).contains(*q)))
+        .expect("the ring is drawn");
     assert!((swept(&arc, close) - 0.5).abs() < 0.05, "about half a turn left: {}", swept(&arc, close));
     assert!(h.widget("Close").is_some(), "the × has an accessible name");
     // Behind an issue report it does nothing.

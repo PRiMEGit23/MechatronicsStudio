@@ -6,7 +6,7 @@
 //! are never part of the design: a markup names a face, an edge, a body, a feature or a component
 //! and owns none of them, so writing them changes neither the design file nor its undo history,
 //! and the file reads with no app running. A markup's pictures are the one part the design holds:
-//! their bytes are entries of the design container ([`solidcraft_doc::markup_image`]), as a
+//! their bytes are entries of the design container ([`mstudio_doc::markup_image`]), as a
 //! canvas's image is, and the set names each by its entry.
 //!
 //! Every change is one step on the set as it stands: [`update`] takes the set's lock, reads the
@@ -16,7 +16,7 @@
 //! one writer and no disk: the file lives where the host keeps files ([`crate::vfs`]).
 //!
 //! This module holds the file and its rules only. Which face a markup is on, and where it is now,
-//! is the engine's (`markup.*` commands in `solidcraft-engine`).
+//! is the engine's (`markup.*` commands in `mstudio-engine`).
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -224,7 +224,7 @@ impl Anchor {
 }
 
 /// A picture on a markup: its bytes are the design's entry `file`
-/// ([`solidcraft_doc::Document::markup_images`]).
+/// ([`mstudio_doc::Document::markup_images`]).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Image {
@@ -347,7 +347,7 @@ impl Set {
     /// The one validation: a set that fails it is refused, never repaired or written.
     pub fn check(&self) -> Result<(), String> {
         if self.format != FORMAT {
-            return Err(format!("a markup set of format {} (this SolidCraft reads format {FORMAT})", self.format));
+            return Err(format!("a markup set of format {} (this Mechatronics Studio reads format {FORMAT})", self.format));
         }
         if self.markups.len() > MAX_MARKUPS {
             return Err(format!("a set holds at most {MAX_MARKUPS} markups"));
@@ -482,7 +482,9 @@ pub fn parse(text: &str) -> Result<Set, String> {
     let v: Value = serde_json::from_str(text).map_err(|e| format!("not a markup set: {e}"))?;
     let format = v.get("format").and_then(Value::as_u64).ok_or("not a markup set: it has no `format`")?;
     if format > u64::from(FORMAT) {
-        return Err(format!("this markup set was made by a newer SolidCraft (format {format}; this one reads format {FORMAT}): open it there"));
+        return Err(format!(
+            "this markup set was made by a newer Mechatronics Studio (format {format}; this one reads format {FORMAT}): open it there"
+        ));
     }
     let set: Set = serde_json::from_value(v).map_err(|e| format!("not a markup set: {e}"))?;
     set.check()?;

@@ -1,5 +1,5 @@
 //! Live operation previews. While a feature dialog is open, its commands are evaluated on a
-//! scratch copy of the session ([`solidcraft_engine::Session::preview`]), off the UI thread
+//! scratch copy of the session ([`mstudio_engine::Session::preview`]), off the UI thread
 //! where threads exist, and the result is drawn in place of the bodies it changes: new surface
 //! tinted (unless Graphics' Tint new surface in a preview is off, when a changed body is drawn
 //! as itself), and where material is removed, the faces that cut it in red. The last good
@@ -28,12 +28,12 @@ use std::sync::Arc;
 use std::sync::mpsc::{Receiver, TryRecvError};
 
 use cad_values::Vec3;
-use serde_json::Value;
 use mstudio_engine::Session;
 use mstudio_engine::doc::ModelState;
 use mstudio_engine::doc::progress::Progress;
 use mstudio_engine::geom::{Aabb3, Mesh, Ring};
 use mstudio_engine::kernel::history::Change;
+use serde_json::Value;
 
 use crate::SolveApp;
 use crate::gpu::{GpuScene, SceneSlot};
@@ -1278,9 +1278,7 @@ fn spawn(pv: &mut PreviewState, key: u64, scratch: Session, cmds: Vec<(String, V
     let watched = progress.clone();
     let spawned = std::thread::Builder::new().name("preview".into()).spawn(move || {
         let job = scratch.stop_token().within(|| {
-            mstudio_engine::doc::progress::watch(watched, || {
-                compute_candidate(&scratch, &cmds, colors, tool, joined.as_deref(), fallback.as_deref())
-            })
+            mstudio_engine::doc::progress::watch(watched, || compute_candidate(&scratch, &cmds, colors, tool, joined.as_deref(), fallback.as_deref()))
         });
         let _ = tx.send(with_revision(job, revision));
     });

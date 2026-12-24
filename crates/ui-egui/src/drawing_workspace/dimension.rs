@@ -15,7 +15,6 @@
 //! same thing, and Enter adds it where the preview is ([`place_preview`]). Esc drops the picks, then leaves the tool,
 //! through the workspace's own Esc.
 use cad_values::{Seg2, Vec2};
-use serde_json::{Value, json};
 use mstudio_engine::cmd::DrawingOutline;
 use mstudio_engine::sketch::{LinearAxis, in_sector, linear_axis};
 use mstudio_engine::{
@@ -26,6 +25,7 @@ use mstudio_engine::{
 };
 use mstudio_kernel::hlr::Source;
 use mstudio_theme::Tokens;
+use serde_json::{Value, json};
 
 use super::close_panel;
 use crate::{

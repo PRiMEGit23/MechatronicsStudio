@@ -5,10 +5,10 @@ use super::state::Timeline2DState;
 use crate::SolveApp;
 use crate::dialogs::Dialog;
 use egui::{Align2, FontId, Rect, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
-use serde_json::Value;
 use mstudio_engine::doc::Document;
 use mstudio_engine::doc::joints::JointKind;
 use mstudio_theme::Tokens;
+use serde_json::Value;
 use std::collections::{BTreeMap, HashSet};
 
 pub const SPLITTER_WIDTH: f32 = 18.0;

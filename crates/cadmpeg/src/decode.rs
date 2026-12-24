@@ -299,7 +299,7 @@ fn unhex(text: &str) -> Option<Vec<u8>> {
         .collect()
 }
 
-/// USD's colours are linear; SolidCraft's are sRGB. For a file read into records.
+/// USD's colours are linear; Mechatronics Studio's are sRGB. For a file read into records.
 pub(crate) fn colours_to_srgb(ir: &mut CadIr) {
     use cadmpeg_ir::topology::Color;
     let srgb = |c: Color| {

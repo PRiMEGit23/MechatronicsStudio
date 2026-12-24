@@ -1,4 +1,4 @@
-//! A morph's checks the router answers before a morph is built, as `solidcraft_kernel::morph`:
+//! A morph's checks the router answers before a morph is built, as `mstudio_kernel::morph`:
 //! whether a direction is one a morph projects along ([`direction_valid`]), in every build.
 //!
 //! The router asks the kernel that runs the call ([`crate::which`]). solidcore's check is the one

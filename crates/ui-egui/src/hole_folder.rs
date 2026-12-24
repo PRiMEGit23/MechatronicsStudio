@@ -65,10 +65,7 @@ pub(crate) fn open(app: &mut SolveApp, id: u64) -> Result<(), String> {
     // tapped one) would keep them and take the size as a record only, so a folder with any such
     // hole opens from the first hole's numbers, as Edit Hole opened every hole before.
     let all_clearance = ids.iter().all(|id| {
-        matches!(
-            app.session.doc.feature(*id).map(|f| &f.kind),
-            Some(mstudio_engine::doc::FeatureKind::Hole { clearance: Some(_), thread: None, .. })
-        )
+        matches!(app.session.doc.feature(*id).map(|f| &f.kind), Some(mstudio_engine::doc::FeatureKind::Hole { clearance: Some(_), thread: None, .. }))
     });
     if !all_clearance && let crate::dialogs::Kind::Hole { opts, .. } = &mut d.kind {
         opts.clearance = false;

@@ -31,7 +31,7 @@ use mstudio_math::coordinates;
 /// Input counts curves, wires, regions, contacts, curve uses and hole references together.
 pub const MAX_ITEMS: usize = 100_000;
 /// The largest coordinate or length a section, or a drawing measurement
-/// (`solidcraft_doc::drawing::measure`), takes.
+/// (`mstudio_doc::drawing::measure`), takes.
 pub const MAX_NUMBER: f64 = 1e12;
 const FRAME_TOLERANCE: f64 = 1e-8;
 

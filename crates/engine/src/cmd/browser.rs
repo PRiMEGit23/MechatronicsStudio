@@ -829,8 +829,8 @@ fn folders_holding(s: &Session, world: &[String]) -> std::collections::BTreeSet<
             }
             keys.insert(format!("{scope}/bodies"));
             for g in s.doc.browser_groups.iter().filter(|g| g.component == component && g.folder == "bodies" && g.has_item(b)) {
-                for id in std::iter::successors(Some(g.id), |id| s.doc.browser_group(*id).and_then(|g| g.parent))
-                    .take(mstudio_doc::MAX_GROUP_NESTING + 1)
+                for id in
+                    std::iter::successors(Some(g.id), |id| s.doc.browser_group(*id).and_then(|g| g.parent)).take(mstudio_doc::MAX_GROUP_NESTING + 1)
                 {
                     keys.insert(format!("{scope}/g{id}"));
                 }
@@ -1901,7 +1901,7 @@ pub(crate) fn frame_camera_form(c: &Value) -> std::result::Result<(mstudio_viewp
 }
 
 /// A camera `view.save` keeps, as the handler reads it (and `ViewCamera`, its contract type): a
-/// [`solidcraft_doc::NamedView`] of finite numbers with a positive distance, or the message the
+/// [`mstudio_doc::NamedView`] of finite numbers with a positive distance, or the message the
 /// handler refuses it with.
 pub(crate) fn saved_view_form(c: &Value) -> std::result::Result<mstudio_doc::NamedView, String> {
     let v: mstudio_doc::NamedView = serde_json::from_value(c.clone()).map_err(|e| format!("bad camera: {e}"))?;
@@ -2048,8 +2048,7 @@ fn view_frame(s: &mut Session, p: &Value) -> Result<Value> {
                 FrameFace::Top => StandardView::Top,
             };
             let c = params.camera.ok_or_else(|| bad(cmd, "`camera` (the current view) is required"))?;
-            let cam =
-                if c.framed { c.camera.in_frame(s.doc.view_frame) } else { mstudio_viewport::Camera { frame: s.doc.view_frame, ..c.camera } };
+            let cam = if c.framed { c.camera.in_frame(s.doc.view_frame) } else { mstudio_viewport::Camera { frame: s.doc.view_frame, ..c.camera } };
             let frame = ViewFrame::set_from_view(&cam, face)
                 .ok_or_else(|| bad(cmd, "the view is midway between two faces: turn it to look straight at one"))?;
             (Some(frame), view)
@@ -2227,7 +2226,7 @@ pub(super) fn member_pins(s: &Session, fid: u64) -> Option<BTreeMap<String, Stri
     let lines = mstudio_doc::frame::member_line_ids(&result.state, &f.kind).ok()?;
     let made: Vec<String> = result.state.bodies.iter().filter(|b| b.feature == fid).map(|b| b.name.clone()).collect();
     // A piece split off where another tube overlaps it (`L>X`) is no member listed: it is found by its name
-    // ([`solidcraft_doc::frame::members_of_bodies`]), and a frame that has one pairs every body by name, never by
+    // ([`mstudio_doc::frame::members_of_bodies`]), and a frame that has one pairs every body by name, never by
     // position, even when the counts happen to agree.
     let found = if f.body_names.is_empty() {
         let refs: Vec<&str> = made.iter().map(String::as_str).collect();
@@ -3349,7 +3348,7 @@ mod tests {
             .replace("#403=ORIENTED_EDGE('',*,*,#332,.F.);", "")
             .replace("#441=ORIENTED_EDGE('',*,*,#332,.T.);", "")
             .replace(",#441,", ",");
-        let dir = std::env::temp_dir().join(format!("solidcraft-badgap-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-badgap-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("block_lifted.step");
         std::fs::write(&path, step).unwrap();
@@ -3393,7 +3392,7 @@ mod tests {
             .replace("#403=ORIENTED_EDGE('',*,*,#332,.F.);", "")
             .replace("#441=ORIENTED_EDGE('',*,*,#332,.T.);", "")
             .replace(",#441,", ",");
-        let dir = std::env::temp_dir().join(format!("solidcraft-partial-repair-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-partial-repair-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("block_two_gaps.step");
         std::fs::write(&path, step).unwrap();
@@ -3466,7 +3465,7 @@ mod tests {
     /// refusal needed before it.
     #[test]
     fn a_command_that_reads_the_model_reads_it_checked_in_a_window() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-bg-checks-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-bg-checks-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("block.step");
         std::fs::write(&path, mstudio_kernel::STEP_BLOCK_EDGE_OFF_ITS_FACE).unwrap();
@@ -4105,7 +4104,7 @@ mod tests {
         let mut reopened = Session::default();
         run(&mut reopened, "doc.open", json!({"path": saved.to_string_lossy()}));
         assert_eq!(sorted(names(&reopened)), ["A", "B", "B2", "Cutter"], "the rename must not move to member A on rebuild");
-        // `solidcraft-cli eval` of the saved file rebuilds it from its features alone, with no
+        // `mstudio-cli eval` of the saved file rebuilds it from its features alone, with no
         // saved model to take the names from (#10438).
         let rebuilt = Session::new(mstudio_doc::Document::from_json(&s.doc.to_json()).unwrap());
         assert_eq!(sorted(names(&rebuilt)), ["A", "B", "B2", "Cutter"], "a rebuild from the features alone keeps the rename too");
@@ -4574,9 +4573,8 @@ mod tests {
         }
         assert_eq!(s.doc.features.len(), 54);
         let meshes = |s: &Session| s.model.state().bodies.iter().map(|b| b.mesh()).collect::<Vec<_>>();
-        let looks = |s: &Session| {
-            s.model.state().bodies.iter().map(|b| (b.name.clone(), (*mstudio_doc::naming::face_names(b)).clone())).collect::<Vec<_>>()
-        };
+        let looks =
+            |s: &Session| s.model.state().bodies.iter().map(|b| (b.name.clone(), (*mstudio_doc::naming::face_names(b)).clone())).collect::<Vec<_>>();
         let shown = meshes(&s);
         let before = looks(&s);
         let measurements = run(&mut s, "inspect.measure", json!({}))["total"].clone();

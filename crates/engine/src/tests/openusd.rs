@@ -1,7 +1,7 @@
 //! OpenUSD through the commands: `file.export` writes `.usda`, `.usdc`, `.usd` and `.usdz`, and
 //! `file.insert_mesh` and `doc.open` read them back as mesh bodies in a component named after the
 //! file, the prim tree as nested components. Expected boxes are those the design's own
-//! dimensions give; nothing is taken from SolidCraft's output.
+//! dimensions give; nothing is taken from Mechatronics Studio's output.
 
 use mstudio_derive::json;
 
@@ -32,7 +32,7 @@ impl Drop for TempDir {
 }
 
 fn temp_dir(tag: &str) -> TempDir {
-    let dir = std::env::temp_dir().join(format!("solidcraft-usd-{tag}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-usd-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     TempDir(dir)
@@ -146,7 +146,7 @@ fn an_assembly_exports_to_openusd_and_reads_back_in_place() {
     }
     let e = s.execute("file.export", &json!({"path": path, "format": "usda"})).unwrap_err().to_string();
     assert!(e.contains("disagrees with the path's extension"), "{e}");
-    // A format SolidCraft writes itself, named, is written whatever the extension, as it always
+    // A format Mechatronics Studio writes itself, named, is written whatever the extension, as it always
     // was; another format cadmpeg writes is not written under an OpenUSD name.
     let stl = dir.join("named-stl.usda").to_string_lossy().to_string();
     assert_eq!(run(&mut s, "file.export", json!({"path": stl, "format": "stl"}))["format"], "StlBinary");

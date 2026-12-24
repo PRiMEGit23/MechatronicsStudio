@@ -1,8 +1,8 @@
 //! Rigid Form placement is independent of its local subdivision controls.
 use crate::{DocError, Mat, Result};
-use serde::{Deserialize, Serialize};
 use mstudio_kernel::api::Vec3;
 use mstudio_kernel::services::form_affine as affine;
+use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

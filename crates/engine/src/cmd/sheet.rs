@@ -2,7 +2,6 @@
 //! the flat pattern (outline, bend lines, bend table) and its DXF export.
 
 use cad_values::{Vec2, Vec3};
-use serde_json::{Value, json};
 use mstudio_doc::expr::Kind;
 use mstudio_doc::hardware_catalog::{HOLE_TOLERANCE, HardwareKind, hardware_size, hardware_sizes_of};
 use mstudio_doc::sheet::{self, SheetRule, compact_number as compact};
@@ -12,6 +11,7 @@ use mstudio_doc::{FacePick, Position};
 use mstudio_doc::{FeatureKind, FlangeEdge, FlangeSegment};
 use mstudio_geom::prelude::*;
 use mstudio_geom::{Aabb2, Ring};
+use serde_json::{Value, json};
 
 use super::CommandSpec;
 use super::features::{add_feature, check_expr, default_extrude_profiles, feature_sketch, sketch_id};
@@ -2141,7 +2141,7 @@ pub(crate) fn flat_reply(s: &Session, body: Option<&str>, cmd: &str) -> Result<V
 /// written with its feature and copy as integers, which read back as they were; with none, it has no
 /// `hardware`, which reads as none.
 ///
-/// [`hardware_copies`]: solidcraft_doc::SurfaceSheet::hardware_copies
+/// [`hardware_copies`]: mstudio_doc::SurfaceSheet::hardware_copies
 pub(crate) fn flat_hardware(s: &Session, body: Option<&str>, cmd: &str) -> Result<Vec<(u64, u32)>> {
     let st = s.model.state();
     let sk = sheet_named(&st, body, cmd)?;
@@ -2227,11 +2227,7 @@ pub struct DxfOptions {
 /// The layer of a role: its AutoCAD colour index (1 red, 2 yellow, 3 green, 4 cyan, 5 blue,
 /// 6 magenta, 7 white or black, 8 grey) and, for the bend lines, a dashed line. The pocket layers
 /// and PERFORATION are green.
-fn dxf_layer(
-    file: &mut mstudio_io::DxfFile<mstudio_io::DxfShape>,
-    name: &str,
-    one_layer: bool,
-) -> mstudio_io::Result<mstudio_io::DxfLayerId> {
+fn dxf_layer(file: &mut mstudio_io::DxfFile<mstudio_io::DxfShape>, name: &str, one_layer: bool) -> mstudio_io::Result<mstudio_io::DxfLayerId> {
     use mstudio_io::DxfLinetype;
     if one_layer {
         return Ok(file.default_layer());
@@ -2297,12 +2293,7 @@ fn surface_dxf(s: &Session, sk: &mstudio_doc::SurfaceSheet, o: &DxfOptions, prof
 }
 
 /// [`surface_dxf`] at the thread's rigor.
-fn surface_dxf_at(
-    s: &Session,
-    sk: &mstudio_doc::SurfaceSheet,
-    o: &DxfOptions,
-    profile: Option<&mstudio_io::DxfExportProfile>,
-) -> Result<String> {
+fn surface_dxf_at(s: &Session, sk: &mstudio_doc::SurfaceSheet, o: &DxfOptions, profile: Option<&mstudio_io::DxfExportProfile>) -> Result<String> {
     let sk = &sk.shown();
     let rule = s.doc.sheet_rule(Some(&sk.rule));
     let display = sheet::AngleDisplay::parse(&rule.angle_display).unwrap_or_default();
@@ -2647,8 +2638,7 @@ fn dxf_profile(p: &Value, cmd: &str, options: &DxfOptions) -> Result<Option<mstu
     let profile = match p.get("profile").filter(|v| !v.is_null()) {
         None => return Ok(None),
         Some(Value::String(path)) if !path.trim().is_empty() => {
-            let bytes =
-                mstudio_io::vfs::read(path, mstudio_io::MAX_DXF_PROFILE_BYTES).map_err(|e| bad(cmd, format!("`profile` {path}: {e}")))?;
+            let bytes = mstudio_io::vfs::read(path, mstudio_io::MAX_DXF_PROFILE_BYTES).map_err(|e| bad(cmd, format!("`profile` {path}: {e}")))?;
             DxfExportProfile::read(&bytes).map_err(|e| bad(cmd, format!("`profile` {path}: {e}")))?
         }
         Some(given @ Value::Object(_)) => DxfExportProfile::from_json(given).map_err(|e| bad(cmd, format!("`profile`: {e}")))?,

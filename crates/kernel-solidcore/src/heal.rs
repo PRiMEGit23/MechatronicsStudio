@@ -3,10 +3,10 @@
 //! (`Brep::merge_faces`, its `SmBrep::RemoveTopologicalEdgesAndVertices`; its booleans do the
 //! same at their end), keeping apart the faces split on purpose along the body's split lines.
 
+use mstudio_geom::prelude::*;
 use solidcore_ops::eval_curve::ExactCurve;
 use solidcore_record::Vec3;
 use solidcore_record::brep::Brep;
-use mstudio_geom::prelude::*;
 
 use crate::Result;
 use crate::body::Body;
@@ -159,7 +159,7 @@ mod tests {
     }
 
     /// Regression test for #21834: `heal` and `offset_faces` succeed on a body with more than
-    /// `solidcraft_smlib::MAX_POINTS` (4096) edges lying along split lines instead of failing
+    /// `mstudio_smlib::MAX_POINTS` (4096) edges lying along split lines instead of failing
     /// with `SMLib healing: operation: invalid argument for SMLib`.
     #[test]
     fn heal_and_offset_face_handle_more_than_max_points_split_edges() {

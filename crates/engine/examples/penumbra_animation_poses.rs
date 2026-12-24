@@ -1,7 +1,7 @@
 //! Drive a renderer's read-only ProductScene from existing CAD animation tools.
-//! Run with: cargo run -p solidcraft-engine --example penumbra_animation_poses
-use serde_json::{Value, json};
+//! Run with: cargo run -p mstudio-engine --example penumbra_animation_poses
 use mstudio_engine::{EngineError, Result, Session, product_scene};
+use serde_json::{Value, json};
 use std::cell::Cell;
 use std::sync::Arc;
 

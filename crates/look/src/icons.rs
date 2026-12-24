@@ -1,5 +1,5 @@
-//! SolidCraft's icon set: the SVG masters in `icons/design/svg`, drawn by the kit's renderer
-//! (`solidcraft_ui_kit::icons`).
+//! Mechatronics Studio's icon set: the SVG masters in `icons/design/svg`, drawn by the kit's renderer
+//! (`mstudio_ui_kit::icons`).
 //!
 //! The masters, `palette.toml` (every colour role in light and dark, the accents and the icons'
 //! default accents) and `aliases.toml` are embedded at build time (see `build.rs`) as [`DATA`],
@@ -22,7 +22,7 @@ const _: () = assert!(
     "a theme file must be able to override every role and accent"
 );
 
-/// SolidCraft's icon artwork as data, for [`SET`] or a host's `IconSet::extended` over it.
+/// Mechatronics Studio's icon artwork as data, for [`SET`] or a host's `IconSet::extended` over it.
 pub const DATA: IconData = IconData {
     role_names: ROLE_NAMES,
     role_source_hex: ROLE_SOURCE_HEX,
@@ -36,7 +36,7 @@ pub const DATA: IconData = IconData {
     danger_accent: "constraint",
 };
 
-/// SolidCraft's icons.
+/// Mechatronics Studio's icons.
 pub static SET: IconSet = IconSet::new(DATA);
 
 /// Make [`SET`] the icons the kit draws, once per process, before the first frame and in every test
@@ -51,7 +51,7 @@ mod tests {
     use mstudio_ui_kit::icons::{Doc, Look, PLACEHOLDER, Resolved, render, render_tinted};
     use tiny_skia as sk;
 
-    // SolidCraft's set whether or not it is installed.
+    // Mechatronics Studio's set whether or not it is installed.
     fn resolve(name: &str) -> Resolved {
         SET.resolve(name)
     }
@@ -139,8 +139,8 @@ mod tests {
                     assert!(pm.pixel(px / 2, px / 2).unwrap().alpha() > 0, "{id} lost its clipped contents");
                 }
             }
-            let pm = render(doc_for("new", 64).unwrap(), Look { dark, accent: None, vision: mstudio_theme::ColorVision::Off, palette: None }, 64)
-                .unwrap();
+            let pm =
+                render(doc_for("new", 64).unwrap(), Look { dark, accent: None, vision: mstudio_theme::ColorVision::Off, palette: None }, 64).unwrap();
             assert_eq!(pm.pixel(45, 45).unwrap().alpha(), 0, "the plus is genuinely punched out in the native renderer");
         }
     }

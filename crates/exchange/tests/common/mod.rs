@@ -1,6 +1,6 @@
 //! Designs and measures the contract tests share. Each design is built with the document API and
-//! opened through `solidcraft_exchange::open`; expected values come from the geometry it
-//! describes, not from SolidCraft's own output.
+//! opened through `mstudio_exchange::open`; expected values come from the geometry it
+//! describes, not from Mechatronics Studio's own output.
 #![allow(dead_code)]
 
 use std::collections::BTreeMap;

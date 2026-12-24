@@ -139,7 +139,7 @@ sha256 = "ba595bf1956f465eceb83ead15c5b37f24026017c4317929920556b0c2cd001f"
 name = "cr_mix_0054"
 source = "synthetic"
 path = "cr_mix_0054.step"
-sha256 = "716e7751646f83d80bfd290ef86532e9eb57906e8e1b1feac7f34d1d9570b45e"
+sha256 = "897c2bcc8cfb14b45c76c5a882896447f21c336728dbd601d41c4a5991df7783"
 
 [[file]]
 name = "cr_mix_0055"
@@ -265,7 +265,7 @@ sha256 = "8d890bbe17e0512a337445fc0d98ca002707784402cdfcfae35f31bd6bfb1c00"
 name = "cr_mix_0076"
 source = "synthetic"
 path = "cr_mix_0076.step"
-sha256 = "dbee3af3f69185f28f59ab1ac381a4b713b21e535be4f4ea13d24391307b4286"
+sha256 = "4b2021ee38f2f4d749e5b3ea34a0d49f9ff492ee7fd219d74d2872e8a52f87c5"
 
 [[file]]
 name = "cr_mix_0078"
@@ -546,7 +546,7 @@ sha256 = "3b2d75203f2ed5b65d572c6dfff68c8b61f18b7c82864506d495ec0c3110a96f"
 name = "cr_spline_block_0020"
 source = "synthetic"
 path = "cr_spline_block_0020.step"
-sha256 = "5059ad0be0be30a2548a39c7e5e7888412671647088bbbfca970ad9ba9187fbc"
+sha256 = "4777ff93b0678d85adca0b3384e5f68d0b7696db753c39d67c27c88d25839005"
 
 [[file]]
 name = "cr_spline_block_0024"
@@ -564,5 +564,5 @@ sha256 = "0a44be21dc167626b3dbd823c120177769ed19b16cc7e6b41e048774fd4800a3"
 name = "cr_washer_0008"
 source = "synthetic"
 path = "cr_washer_0008.step"
-sha256 = "8130064d3e160af3acdcaa2db6f225f1896d395fdf92fe17b900c0654381ea83"
+sha256 = "bab21736cd432f74646292b5b382282b006074d1d653991e51c0107a57e770fc"
 

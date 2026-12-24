@@ -11,9 +11,9 @@
 //! https://graphics.stanford.edu/papers/veach_thesis/thesis.pdf.
 use crate::transmission;
 use cad_values::Vec3;
-use serde::{Deserialize, Serialize};
 use mstudio_geom::Vec3Geom;
 use mstudio_viewport::surface::unit_direction;
+use serde::{Deserialize, Serialize};
 use std::f64::consts::{PI, TAU};
 
 /// Fixed R, G, B representative bands. Thin films can alias in this approximation.

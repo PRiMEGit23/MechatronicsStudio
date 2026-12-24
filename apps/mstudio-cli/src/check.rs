@@ -1,9 +1,9 @@
-//! `solidcraft-cli check`: Check Drawing (`drawing.check`, #13054) on every drawing of a design, or
+//! `mstudio-cli check`: Check Drawing (`drawing.check`, #13054) on every drawing of a design, or
 //! the one `--drawing` names, as one JSON report. The exit is 1 when anything is found, after the
 //! report, as `oracle` fails after its report, so a script or a CI job can stop on it.
 
-use serde_json::{Value, json};
 use mstudio_engine::Session;
+use serde_json::{Value, json};
 
 /// The command's usage, from the same lines the top-level usage lists.
 fn usage() -> String {

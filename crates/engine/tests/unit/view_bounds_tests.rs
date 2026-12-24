@@ -1,10 +1,10 @@
 // Home and Fit frame what is visible now: bodies where they are placed (occurrence moves,
 // joints, motion), sketches only while they are drawn, nothing hidden or consumed.
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::Aabb3;
 use mstudio_geom::prelude::*;
 use mstudio_kernel::api::record::Vec3;
+use serde_json::Value;
 
 use crate::Session;
 

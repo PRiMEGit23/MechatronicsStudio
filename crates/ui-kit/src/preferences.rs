@@ -301,10 +301,7 @@ pub fn theme_options_list(
                             }
                         });
                         if let Some(option) = cell.first().and_then(|i| options.get(*i)) {
-                            mstudio_ui_registry::publish_rect(
-                                &format!("prefs:theme_option_cell:{}", option.definition.id),
-                                response.response.rect,
-                            );
+                            mstudio_ui_registry::publish_rect(&format!("prefs:theme_option_cell:{}", option.definition.id), response.response.rect);
                         }
                     });
                 }

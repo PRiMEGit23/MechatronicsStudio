@@ -1,7 +1,7 @@
 //! Read-only light inspection. No host, geometry evaluation, camera or design mutation.
 
-use serde_json::Value;
 use mstudio_doc::render_settings::{RenderSettings, RenderSetup};
+use serde_json::Value;
 
 use crate::params::bad;
 use crate::schema::render_lights::{EditParams, EditResult, Geometry, Light, LightIdRemap};

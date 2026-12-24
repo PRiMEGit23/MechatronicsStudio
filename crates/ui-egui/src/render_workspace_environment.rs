@@ -2,9 +2,9 @@
 use super::{ImageMethod, Stage, cpu, hdr, setups, studio};
 use crate::ui_kit::BackingTooltipExt as _;
 use crate::{SolveApp, ui_kit};
-use serde_json::{Value, json};
 use mstudio_engine::doc::render_settings::{RenderJob, RenderSetup};
 use mstudio_theme::Tokens;
+use serde_json::{Value, json};
 use std::sync::{Arc, Weak};
 
 #[derive(Clone, Debug, Default)]
@@ -738,11 +738,7 @@ fn backdrop(app: &mut SolveApp, ui: &mut egui::Ui) {
     });
 }
 
-pub(super) fn commit_gradient(
-    app: &mut SolveApp,
-    enabled: bool,
-    gradient: mstudio_engine::render::job::finishing::Backdrop,
-) -> Result<(), String> {
+pub(super) fn commit_gradient(app: &mut SolveApp, enabled: bool, gradient: mstudio_engine::render::job::finishing::Backdrop) -> Result<(), String> {
     let mut setup = setups::snapshot(app)?;
     match &mut setup.job {
         Some(RenderJob::GpuPath { options, .. }) => options.backdrop = enabled.then_some(gradient),

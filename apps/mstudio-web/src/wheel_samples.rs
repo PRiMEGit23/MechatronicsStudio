@@ -1,5 +1,5 @@
 //! What the browser says about each `wheel` event, for the one-time question to make a
-//! smooth-scrolling mouse wheel zoom (`solidcraft_ui_egui::wheel_hint`). eframe turns a wheel event
+//! smooth-scrolling mouse wheel zoom (`mstudio_ui_egui::wheel_hint`). eframe turns a wheel event
 //! into points and drops `deltaMode`'s legacy sibling `wheelDeltaY`, the modifiers' exact state
 //! and the event's own time, which the question's detection reads.
 

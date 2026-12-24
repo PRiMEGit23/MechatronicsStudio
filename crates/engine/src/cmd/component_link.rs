@@ -17,9 +17,9 @@ use std::hash::{Hash, Hasher};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
-use serde_json::{Value, json};
 use mstudio_doc::config::RowKey;
 use mstudio_doc::{DesignLink, Document, FeatureKind, LinkedBodyProperties, MeshData, UserMaterial};
+use serde_json::{Value, json};
 
 use super::CommandSpec;
 use super::design_link::{
@@ -121,7 +121,7 @@ pub static COMMANDS: &[CommandSpec] = &[
          files in this design's folder or the linked design's own, and a linked design reaching further is not read) — reads the linked design or STEP files again and replaces \
          their bodies where they changed, and their part properties (part number, revision…) where the design changed them and this \
          design did not, as one undo step; → updated, unchanged, failed ([{component, name, error}]), warnings (also \
-         features that newly fail and joints whose faces are gone or that no longer solve); a file an importer plugin read is read again by that plugin when its bytes changed, not when they did not, and not at all, with no plugin run, while it is outside the design's folder and its folder is not allowed (Preferences, General); a plugin that is gone, turned off or not the one named keeps the bodies and is named in failed; a KiCad board opened from a .kicad_pcb is read again by SolidCraft with the options it was opened with, replacing the component's bodies, under the same folder rule",
+         features that newly fail and joints whose faces are gone or that no longer solve); a file an importer plugin read is read again by that plugin when its bytes changed, not when they did not, and not at all, with no plugin run, while it is outside the design's folder and its folder is not allowed (Preferences, General); a plugin that is gone, turned off or not the one named keeps the bodies and is named in failed; a KiCad board opened from a .kicad_pcb is read again by Mechatronics Studio with the options it was opened with, replacing the component's bodies, under the same folder rule",
     ),
     CommandSpec::new("component.relink", "Relink Source", crate::checked!("component.relink", relink))
         .icon("update")
@@ -208,7 +208,7 @@ pub static COMMANDS: &[CommandSpec] = &[
         .contract(&LINKS_CONTRACT)
         .output(output_schema_for::<LinksResult>)
         .params(
-        "→ linked components: component, name, path, importer? ({format, plugin?, version?}: `step`, `kicad` (a board SolidCraft read, with no plugin) or the importer plugin that read the file; for a plugin also available (it is installed and on), installed_version (when it differs or it can't be used) and needs (which plugin and version the link needs and why it can't be used)), configuration (selected row id, omitted when following the saved source state), file (resolved), found (null when the file is on a network location not allowed, \
+        "→ linked components: component, name, path, importer? ({format, plugin?, version?}: `step`, `kicad` (a board Mechatronics Studio read, with no plugin) or the importer plugin that read the file; for a plugin also available (it is installed and on), installed_version (when it differs or it can't be used) and needs (which plugin and version the link needs and why it can't be used)), configuration (selected row id, omitted when following the saved source state), file (resolved), found (null when the file is on a network location not allowed, \
          or names a device: it is not looked for), changed (whether the file is no longer what this design last read: Update Links \
          reads it again; null when not found or the link is older than this record), structure (whether the link keeps the linked \
          design's components as components inside the linked one), flexible (its flexible occurrences, by id), then host (the \
@@ -291,7 +291,7 @@ fn step_import_flat(doc: &Document, link: &DesignLink) -> bool {
 struct StepImportMode {
     /// Keep every placement unskipped (`skip.is_empty()`).
     flat_skip: bool,
-    /// Use [`solidcraft_io::flat_body_names`] (`flatten: true`: no child components under the link).
+    /// Use [`mstudio_io::flat_body_names`] (`flatten: true`: no child components under the link).
     flat_names: bool,
 }
 
@@ -346,7 +346,7 @@ fn link_file_problem(doc: &Document, comp: u64, link: &DesignLink, from: Option<
         Some(FeatureKind::Import { records, .. }) => records.is_some(),
         _ => return None,
     };
-    // A STEP file read into records (`reader: cadmpeg`) is read again by SolidCraft's own
+    // A STEP file read into records (`reader: cadmpeg`) is read again by Mechatronics Studio's own
     // reader, which gives STEP text, not those records.
     if records && link.step_names.is_some() {
         return Some("its STEP file was read into B-rep records, which reading the file again does not give back".into());
@@ -400,10 +400,8 @@ type ReadOnce = std::result::Result<
 
 /// What one linked STEP file gave when it was read for a link saved without bodies: the parts of
 /// its Import feature and its file's digest, or why it could not be read.
-type StepReadOnce = std::result::Result<
-    (String, FeatureKind, Vec<String>, Vec<bool>, Vec<String>, std::sync::Arc<mstudio_kernel::StepImport>, FileDigests),
-    String,
->;
+type StepReadOnce =
+    std::result::Result<(String, FeatureKind, Vec<String>, Vec<bool>, Vec<String>, std::sync::Arc<mstudio_kernel::StepImport>, FileDigests), String>;
 
 /// What [`left_out_bodies`] gives for one link: its Import feature as the file gives it now,
 /// the face names, whether the file changed since the link read it, and the mesh bodies of a
@@ -857,12 +855,7 @@ impl LinkedRead {
 /// of) or cannot be read keeps no bodies, and its feature says so when it is evaluated; a file that changed since the design was saved is
 /// named, because Update Links still has its materials and properties to take in. `doc`'s link
 /// paths are whole.
-pub(super) fn read_left_out_bodies(
-    doc: &mut Document,
-    from: Option<&str>,
-    validation: mstudio_kernel::Validation,
-    which: LinkedRead,
-) -> Vec<String> {
+pub(super) fn read_left_out_bodies(doc: &mut Document, from: Option<&str>, validation: mstudio_kernel::Validation, which: LinkedRead) -> Vec<String> {
     read_left_out_bodies_with_repairs(doc, from, validation, which, &mut Vec::new())
 }
 
@@ -1138,13 +1131,7 @@ pub(super) fn read_left_out_bodies_with_repairs(
         let read_result = if let Some(step_res) = prefetched_steps.remove(&link_idx) {
             step_res.map_err(EngineError::Other).map(|(n, kind, body_names, invisible, w, import, digest)| {
                 let changed = link.file_sha256.as_deref().is_some_and(|kept| !digest.matches(kept));
-                (
-                    mstudio_io::StepFeature { name: n, kind, body_names, invisible, warnings: w, import },
-                    Vec::new(),
-                    changed,
-                    Vec::new(),
-                    Vec::new(),
-                )
+                (mstudio_io::StepFeature { name: n, kind, body_names, invisible, warnings: w, import }, Vec::new(), changed, Vec::new(), Vec::new())
             })
         } else if let Some(design_res) = prefetched_designs.remove(&link_idx) {
             design_res.map_err(EngineError::Other).map(|(n, kind, body_names, invisible, w, import, faces, digest, meshes, repair_notes)| {
@@ -1325,13 +1312,7 @@ fn left_out_bodies(link: &DesignLink, from: Option<&str>, mode: StepImportMode, 
 }
 
 /// [`left_out_step`]'s single read of a linked STEP file at `file`, for a design opened from `from`.
-fn read_step_once(
-    file: &Path,
-    from: Option<&str>,
-    step_names: &str,
-    mode: StepImportMode,
-    validation: mstudio_kernel::Validation,
-) -> StepReadOnce {
+fn read_step_once(file: &Path, from: Option<&str>, step_names: &str, mode: StepImportMode, validation: mstudio_kernel::Validation) -> StepReadOnce {
     let bytes = read_link(file, from, false).map_err(|e| e.to_string())?;
     let probe = DesignLink { step_names: Some(step_names.to_string()), ..Default::default() };
     let ((_, feature, ..), _, _) = source_bodies(file, &bytes, &probe, mode, validation, false, false).map_err(|e| e.to_string())?;
@@ -1748,9 +1729,13 @@ fn map_link_work<T: Sync, R: Send>(items: &[T], f: impl Fn(&T) -> R + Sync) -> V
     }
     #[cfg(not(test))]
     {
-        mstudio_kernel::map_on_threads(items, MAX_LINK_WORKERS, |item| {
-            if std::thread::current().id() == caller { f(item) } else { vfs_ctx.run(|| f(item)) }
-        })
+        mstudio_kernel::map_on_threads(
+            items,
+            MAX_LINK_WORKERS,
+            |item| {
+                if std::thread::current().id() == caller { f(item) } else { vfs_ctx.run(|| f(item)) }
+            },
+        )
     }
 }
 
@@ -2110,7 +2095,7 @@ struct LinkedDesignKey {
 type LinkedDesignEntry = (LinkedDesignKey, Linked, tree::SourceTree);
 const LINKED_DESIGN_CACHE_SIZE: usize = 8;
 
-/// Per-command linked-design read cache stored on [`solidcraft_doc::KeptResults`]: shared between
+/// Per-command linked-design read cache stored on [`mstudio_doc::KeptResults`]: shared between
 /// an off-thread `Work::Ahead` run (`Session::ahead`) and its window-thread repeat, then dropped
 /// automatically when that command finishes or is cancelled so nested linked-design edits on disk
 /// are never masked across commands.
@@ -2186,7 +2171,7 @@ struct DigestEntry {
     stamp: (std::time::SystemTime, u64),
     bytes_hash: u64,
     digests: FileDigests,
-    /// Cached [`solidcraft_io::read_design_link_paths_bytes`] result (`Some(paths)` only when
+    /// Cached [`mstudio_io::read_design_link_paths_bytes`] result (`Some(paths)` only when
     /// parsing succeeded; `None` when not yet parsed or when inspection failed).
     link_paths: Option<Vec<String>>,
 }
@@ -2371,7 +2356,7 @@ fn forget_written_digests(written: Option<&[(PathBuf, u64)]>) {
     }
 }
 
-/// Drop the cached file digests a save of SolidCraft's could have made wrong, under any path
+/// Drop the cached file digests a save of Mechatronics Studio's could have made wrong, under any path
 /// alias of the files it wrote ([`forget_written_digests`]), and prevent an overlapping
 /// [`file_sha256`] read from publishing a stale digest under the same timestamp tick and size.
 pub(super) fn forget_file_digests(written: Option<&[(PathBuf, u64)]>) {
@@ -2404,8 +2389,7 @@ fn source_bodies(
     STEP_READS.with(|n| n.set(n.get() + 1));
     let parsed_names = mstudio_io::StepNames::parse(names).ok_or_else(|| EngineError::Other("invalid linked STEP naming policy".into()))?;
     let shown = file.to_string_lossy();
-    let mut feature =
-        mstudio_io::step_import_feature_named(bytes, &shown, parsed_names).map_err(|e| EngineError::Other(format!("{shown}: {e}")))?;
+    let mut feature = mstudio_io::step_import_feature_named(bytes, &shown, parsed_names).map_err(|e| EngineError::Other(format!("{shown}: {e}")))?;
     // Assembly body slots and offsets are retained by the Import feature, like body names.
     // Repeated placements must remain skipped rather than being imported a second time, where
     // components below the link's show them; a flattened import has none, and builds them all.
@@ -2535,7 +2519,7 @@ fn importer_file_refusal(s: &Session, file: &Path) -> Option<String> {
     let allowed = s.plugin_state.linked_files.contains(&target) || (consented(&target) && consented(&real));
     (!allowed).then(|| {
         format!(
-            "{}: this file is outside the design's folder and its folder is not allowed yet; allow it (Preferences, General, linked file folders) and SolidCraft reads it with the importer",
+            "{}: this file is outside the design's folder and its folder is not allowed yet; allow it (Preferences, General, linked file folders) and Mechatronics Studio reads it with the importer",
             file.display()
         )
     })
@@ -2832,7 +2816,7 @@ fn evaluate_parsed_design(
 
 /// [`design_bodies`], with `reuse` taking the design's evaluation from the local store of reused
 /// imports when it holds one for these bytes, and keeping it there otherwise
-/// (`solidcraft_io::ImportCache`, with its trust rules: only this build's evaluation of exactly
+/// (`mstudio_io::ImportCache`, with its trust rules: only this build's evaluation of exactly
 /// this design is adopted). A design saved without linked bodies reads every link as it opens,
 /// and a plain JSON part keeps no model of its own, so each open would evaluate each part's whole
 /// timeline again. Only a design whose model depends on its bytes alone is kept: one with links
@@ -3446,13 +3430,8 @@ fn consolidate_and_prune_linked_materials(doc: &mut Document, prune_candidates: 
                 }
             }
         }
-        let material_cols: Vec<usize> = doc
-            .configs
-            .columns
-            .iter()
-            .enumerate()
-            .filter_map(|(i, c)| matches!(c, mstudio_doc::config::Column::Material(_)).then_some(i))
-            .collect();
+        let material_cols: Vec<usize> =
+            doc.configs.columns.iter().enumerate().filter_map(|(i, c)| matches!(c, mstudio_doc::config::Column::Material(_)).then_some(i)).collect();
         // Rows another snapshot shares are copied only when one of their material cells is remapped.
         for row in &mut doc.configs.rows {
             if !material_cols.iter().any(|&ci| row.cells.get(ci).is_some_and(|cell| remap.contains_key(&cell.trim().to_ascii_lowercase()))) {
@@ -5017,7 +4996,7 @@ fn update_links(s: &mut Session, p: &Value) -> Result<Value> {
             targets.push(TargetLink::SessionOnly { cname });
             continue;
         }
-        // A KiCad board is read by SolidCraft itself, with the options it was opened with.
+        // A KiCad board is read by Mechatronics Studio itself, with the options it was opened with.
         if let Some(importer) = link.importer.as_ref().filter(|i| i.is_kicad()).cloned() {
             targets.push(TargetLink::Kicad { comp, cname, link, importer });
             continue;
@@ -7002,8 +6981,7 @@ fn flexible_occurrences(s: &Session, component: u64) -> Vec<u64> {
 /// Occurrence `to` was made as a copy of occurrence `from`: a copy of a flexible occurrence of a
 /// linked subassembly is flexible too, in the same pose, with joints of its own.
 pub(crate) fn copied_occurrence(s: &mut Session, from: u64, to: u64) -> Result<()> {
-    let flexible =
-        |d: &mstudio_doc::Document| d.links.values().filter_map(|link| link.tree.as_ref()).any(|tree| tree.flexible.contains_key(&from));
+    let flexible = |d: &mstudio_doc::Document| d.links.values().filter_map(|link| link.tree.as_ref()).any(|tree| tree.flexible.contains_key(&from));
     if !flexible(&s.doc) {
         return Ok(());
     }
@@ -7700,7 +7678,7 @@ mod tests {
     /// opening it does, and so does a copy of that component pasted from it.
     #[test]
     fn inserted_design_keeps_the_bodies_it_saved_hidden() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-hidden-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-hidden-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let part = dir.join("part.mstudio");
         let mut source = Session::default();
@@ -7729,7 +7707,7 @@ mod tests {
     /// no file (a design held in memory), and a name the call gives wins over both.
     #[test]
     fn inserted_design_is_named_after_its_file_not_its_stored_name() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-stem-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-stem-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let (a, b) = (dir.join("A.mstudio"), dir.join("B.mstudio"));
         let mut source = Session::default();
@@ -7776,7 +7754,7 @@ mod tests {
 
     /// A 10 mm cube design, and a session with three placements of it at x = 0, 30 and 60 and a pin.
     fn three_cubes(tag: &str, edge: f64) -> (Session, std::path::PathBuf, std::path::PathBuf) {
-        let dir = std::env::temp_dir().join(format!("solidcraft-join-reused-{tag}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-join-reused-{tag}-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let cube = dir.join("cube.mstudio");
         let mut part = Session::default();
@@ -7955,7 +7933,7 @@ mod tests {
     #[test]
     fn save_as_through_directory_alias_keeps_links_after_reopening_and_moving() {
         for format in ["json", "container"] {
-            let dir = std::env::temp_dir().join(format!("solidcraft-link-directory-alias-{format}-{}", std::process::id()));
+            let dir = std::env::temp_dir().join(format!("mstudio-link-directory-alias-{format}-{}", std::process::id()));
             std::fs::create_dir_all(&dir).unwrap();
             let dir = dir.canonicalize().unwrap();
             let project = dir.join("projects/example");
@@ -7999,7 +7977,7 @@ mod tests {
     #[test]
     fn save_as_keeps_link_targets_through_undo_redo_and_checkpoints() {
         for on_copy in [false, true] {
-            let dir = std::env::temp_dir().join(format!("solidcraft-link-save-as-{}-{on_copy}", std::process::id()));
+            let dir = std::env::temp_dir().join(format!("mstudio-link-save-as-{}-{on_copy}", std::process::id()));
             std::fs::create_dir_all(dir.join("parts")).unwrap();
             std::fs::create_dir_all(dir.join("asm/sub/deeper")).unwrap();
             let part = dir.join("parts/plate.mstudio");
@@ -8058,7 +8036,7 @@ mod tests {
 
     #[test]
     fn recovered_relative_links_keep_their_targets_after_save_as() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-recovery-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-recovery-{}", std::process::id()));
         std::fs::create_dir_all(dir.join("parts")).unwrap();
         std::fs::create_dir_all(dir.join("asm/sub")).unwrap();
         let part = dir.join("parts/plate.mstudio");
@@ -8123,7 +8101,7 @@ mod tests {
 
     #[test]
     fn linked_spline_repairs_are_reported_on_insert_and_unchanged_opens() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-linked-spline-repair-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-linked-spline-repair-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let part = dir.join("part.mstudio");
         let parent = dir.join("parent.mstudio");
@@ -8147,7 +8125,7 @@ mod tests {
 
     #[test]
     fn nested_linked_spline_repairs_are_reported_on_insert_and_unchanged_opens() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-nested-linked-spline-repair-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-nested-linked-spline-repair-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let damaged = dir.join("damaged.mstudio");
         let middle = dir.join("B.mstudio"); // file and document both named B: main names a linked design by either
@@ -8173,7 +8151,7 @@ mod tests {
 
     #[test]
     fn a_saved_assembly_reopens_with_its_link_updates_it_and_breaks_it() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-reopen-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-reopen-{}", std::process::id()));
         std::fs::create_dir_all(dir.join("parts")).unwrap();
         std::fs::create_dir_all(dir.join("asm")).unwrap();
         let part = dir.join("parts").join("plate.mstudio");
@@ -8214,7 +8192,7 @@ mod tests {
 
     #[test]
     fn update_links_reads_again_only_the_designs_that_changed() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-reads-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-reads-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let (plate, block) = (dir.join("plate.mstudio"), dir.join("block.mstudio"));
         save_box(&plate, 30.0);
@@ -8254,7 +8232,7 @@ mod tests {
     /// updated link's bodies is evaluated again for them (#23896).
     #[test]
     fn update_links_evaluates_only_the_changed_link_and_what_depends_on_it() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-dependents-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-dependents-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let (plate, block, third) = (dir.join("plate.mstudio"), dir.join("block.mstudio"), dir.join("third.mstudio"));
@@ -8299,7 +8277,7 @@ mod tests {
     /// linked designs changed while it was closed; Update Links takes the change and the record.
     #[test]
     fn a_link_says_its_file_changed_while_the_design_was_closed() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-changed-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-changed-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let (part, assembly) = (dir.join("p.mstudio"), dir.join("a.mstudio"));
         save_box(&part, 10.0);
@@ -8333,7 +8311,7 @@ mod tests {
     /// #9743: a list of links is read in one step that goes on past a design it can't read.
     #[test]
     fn update_links_given_a_list_reads_them_in_one_step_past_a_design_it_cannot_read() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-list-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-list-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let (plate, block) = (dir.join("plate.mstudio"), dir.join("block.mstudio"));
         save_box(&plate, 30.0);
@@ -8376,7 +8354,7 @@ mod tests {
     #[test]
     fn inserting_a_missing_file_or_bad_parameters_changes_nothing() {
         let mut s = Session::default();
-        let missing = std::env::temp_dir().join(format!("solidcraft-no-such-part-{}.mstudio", std::process::id()));
+        let missing = std::env::temp_dir().join(format!("mstudio-no-such-part-{}.mstudio", std::process::id()));
         assert!(s.execute("component.insert_design", &json!({"path": missing})).is_err());
         assert!(s.execute("component.insert_design", &json!({})).is_err());
         assert!(s.execute("component.insert_design", &json!({"path": "x.mstudio", "translate": [1, "a", 2]})).is_err());
@@ -8432,7 +8410,7 @@ mod tests {
     /// size that takes the first one's place in the file.
     #[test]
     fn joints_on_a_linked_part_follow_its_faces_through_update_links() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-names-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-names-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("plate.mstudio");
         let hx = |part: &mut Session, x: &str| {
@@ -8481,7 +8459,7 @@ mod tests {
     fn mate_joint_on_a_linked_planar_face_survives_adjacent_cut_shortening() {
         use mstudio_doc::joints::{Snap, occurrence_world};
 
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-neighbour-rename-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-neighbour-rename-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("side_plate.mstudio");
@@ -8608,7 +8586,7 @@ mod tests {
     /// part gives it, not by the imported file's digest, which any edit of the part changes.
     #[test]
     fn a_sketch_on_a_linked_face_follows_it_through_update_links() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-sketch-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-sketch-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("plate.mstudio");
         let edits: [(&str, &dyn Fn(&mut Session)); 3] = [
@@ -8638,7 +8616,7 @@ mod tests {
     /// not moved to another face.
     #[test]
     fn a_sketch_whose_linked_face_is_gone_still_fails() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-sketch-gone-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-sketch-gone-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("plate.mstudio");
         let mut part = plate(&path);
@@ -8658,7 +8636,7 @@ mod tests {
     /// say so instead of moving the joint to another hole of the same size.
     #[test]
     fn a_joint_whose_linked_face_is_gone_is_reported_not_moved() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-gone-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-gone-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("plate.mstudio");
         let mut part = plate(&path);
@@ -8677,7 +8655,7 @@ mod tests {
 
     #[test]
     fn step_links_keep_resolving_joint_faces_and_report_a_removed_hole() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-step-link-joints-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-step-link-joints-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let mut part = plate(&dir.join("plate.mstudio"));
         let path = dir.join("plate.step");
@@ -8718,7 +8696,7 @@ mod tests {
     #[test]
     fn jointed_linked_arms_stay_together_through_update_links() {
         use crate::cmd::joints::face_tests::{ARM_EDITS, ARM_FORMS, arm_pairs, arm_part, arm_size, arms_apart, joint_arms};
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-arms-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-arms-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("arm.mstudio");
         let mut apart = Vec::new();
@@ -8748,7 +8726,7 @@ mod tests {
     /// place in the file: Update Links says it can't vouch for it, and keeps the names from then on.
     #[test]
     fn update_links_warns_about_joints_on_faces_named_by_their_place() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-numbered-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-numbered-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("plate.mstudio");
         let mut part = plate(&path);
@@ -8772,7 +8750,7 @@ mod tests {
     /// refuses with the server's name, and nothing in the design changes.
     #[test]
     fn links_to_network_locations_or_devices_touch_nothing_until_allowed() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-network-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-network-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("parts")).unwrap();
         let part = dir.join("parts").join("plate.mstudio");
@@ -8892,7 +8870,7 @@ mod tests {
     /// does, not hand it to the FreeCAD reader because of the label.
     #[test]
     fn a_design_an_importer_wrote_from_a_freecad_file_links_its_step_geometry() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-importer-fcstd-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-importer-fcstd-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let mut part = Session::default();
@@ -9005,7 +8983,7 @@ mod tests {
     /// its own accuracy, and the block comes back as the design holds it.
     #[test]
     fn insert_design_reads_each_body_at_its_own_accuracy_beside_a_loose_sheet() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-accuracy-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-accuracy-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let (sheet, part) = (dir.join("sheet.step"), dir.join("part.mstudio"));
         std::fs::write(&sheet, loose_sheet_step()).unwrap();
@@ -9043,7 +9021,7 @@ mod tests {
     /// loses them, also for a link that holds none yet with the file unchanged.
     #[test]
     fn a_linked_design_brings_its_mesh_bodies_and_update_links_follows_them() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-meshes-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-meshes-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let (part, stl) = (dir.join("board.mstudio"), dir.join("Chip.stl"));
@@ -9121,7 +9099,7 @@ mod tests {
     /// sliding onto another location.
     #[test]
     fn tie_numbered_linked_face_shift_emits_warning_with_distance() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-tie-warn-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-tie-warn-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("plate.mstudio");
@@ -9144,11 +9122,7 @@ mod tests {
         let tie_name = {
             let st = s.model.state();
             let b = st.bodies.iter().find(|b| b.feature == feature).unwrap();
-            mstudio_doc::naming::face_names(b)
-                .iter()
-                .find(|n| mstudio_doc::naming::is_tie_numbered_link_face(n.as_str(), feature))
-                .cloned()
-                .unwrap()
+            mstudio_doc::naming::face_names(b).iter().find(|n| mstudio_doc::naming::is_tie_numbered_link_face(n.as_str(), feature)).cloned().unwrap()
         };
         if let mstudio_doc::joints::Snap::CircleCenter { face, .. } = &mut s.doc_mut().assembly.joints[0].a.snap {
             *face = Some(tie_name);
@@ -9225,7 +9199,7 @@ mod tests {
     /// world shows: the session, the linked component, the part's file, its folder and one pin's
     /// volume.
     fn patterned_pin(case: &str, patterns: &[Value]) -> (Session, u64, PathBuf, PathBuf, f64) {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-reuse-{case}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-reuse-{case}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let part = dir.join("pin.mstudio");
@@ -9319,7 +9293,7 @@ mod tests {
     /// linked components, either in-session or on the first edit after opening a saved assembly.
     #[test]
     fn deleting_or_updating_early_linked_component_keeps_later_links_cached() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-cache-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-cache-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let save_part = |path: &Path, body_name: &str, height: f64| {
@@ -9327,8 +9301,13 @@ mod tests {
             run(&mut part, "solid.box", json!({"length": 10, "width": 20, "height": height, "body_name": body_name}));
             run(&mut part, "file.save", json!({"path": path}));
         };
-        let (p_a, p_b, p_c, p_d, asm) =
-            (dir.join("PartA.mstudio"), dir.join("PartB.mstudio"), dir.join("PartC.mstudio"), dir.join("PartD.mstudio"), dir.join("Assembly.mstudio"));
+        let (p_a, p_b, p_c, p_d, asm) = (
+            dir.join("PartA.mstudio"),
+            dir.join("PartB.mstudio"),
+            dir.join("PartC.mstudio"),
+            dir.join("PartD.mstudio"),
+            dir.join("Assembly.mstudio"),
+        );
         save_part(&p_a, "BlockA", 10.0);
         save_part(&p_b, "BlockB", 10.0);
         save_part(&p_c, "BlockC", 10.0);
@@ -9393,7 +9372,7 @@ mod tests {
 
     #[test]
     fn update_links_and_relink_inherit_materials_after_body_count_and_name_rewrite() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-rewrite-mat-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-rewrite-mat-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let part = dir.join("part.mstudio");
@@ -9459,7 +9438,7 @@ mod tests {
 
     #[test]
     fn open_without_linked_bodies_then_update_links_inherits_new_body_materials() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-leftout-mat-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-leftout-mat-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let (part, assembly) = (dir.join("part.mstudio"), dir.join("assembly.mstudio"));
@@ -9491,7 +9470,7 @@ mod tests {
 
     #[test]
     fn material_only_change_from_default_to_custom_material_updates_linked_component() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-mat-only-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-mat-only-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let part = dir.join("part.mstudio");
@@ -9540,7 +9519,7 @@ mod tests {
 
     #[test]
     fn component_delete_clears_body_materials_so_reinsert_inherits_updated_material() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-delete-reinsert-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-delete-reinsert-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let part = dir.join("part.mstudio");
@@ -9583,7 +9562,7 @@ mod tests {
 
     #[test]
     fn realign_changed_body_count_preserves_survivor_name_when_new_body_collides() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-survivor-collision-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-survivor-collision-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let part = dir.join("part.mstudio");
@@ -9627,7 +9606,7 @@ mod tests {
     #[test]
     fn update_links_batches_refreshes_and_deduplicates_duplicate_sources() {
         for with_sketch in [false, true] {
-            let dir = std::env::temp_dir().join(format!("solidcraft-link-batch-par-{with_sketch}-{}", std::process::id()));
+            let dir = std::env::temp_dir().join(format!("mstudio-link-batch-par-{with_sketch}-{}", std::process::id()));
             let _ = std::fs::remove_dir_all(&dir);
             std::fs::create_dir_all(&dir).unwrap();
             let plate_path = dir.join("plate.mstudio");
@@ -9766,7 +9745,7 @@ mod tests {
 
     #[test]
     fn read_left_out_bodies_deduplicates_duplicate_step_and_design_links() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-left-out-dedup-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-left-out-dedup-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let part_a = dir.join("part_a.json");
@@ -9826,7 +9805,7 @@ mod tests {
 
     #[test]
     fn list_links_deduplicates_and_matches_exact_status_for_shared_and_distinct_files() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-list-links-dedup-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-list-links-dedup-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let part_a = dir.join("part_a.mstudio");
@@ -9898,7 +9877,7 @@ mod tests {
 
     #[test]
     fn parallel_left_out_open_and_update_links_are_deterministic_and_deduplicate_shared_parts() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-par-links-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-par-links-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
 
@@ -10010,7 +9989,7 @@ mod tests {
 
     #[test]
     fn opening_without_linked_bodies_in_a_scope_reads_no_nested_link_outside_it() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-par-links-scope-open-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-par-links-scope-open-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let subs = save_scoped_subs(&dir, 10.0);
         let mut top = Session::default();
@@ -10037,7 +10016,7 @@ mod tests {
 
     #[test]
     fn update_links_in_a_scope_reads_no_nested_link_outside_it() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-par-links-scope-update-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-par-links-scope-update-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let subs = save_scoped_subs(&dir, 10.0);
         let assembly = || {
@@ -10063,7 +10042,7 @@ mod tests {
 
     #[test]
     fn relink_nested_subassembly_preserves_materials_across_two_levels() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-nested-relink-mat-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-nested-relink-mat-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
 
@@ -10133,7 +10112,7 @@ mod tests {
 
     #[test]
     fn relink_nested_subassembly_preserves_materials_with_disambiguated_and_duplicate_names() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-nested-disambig-mat-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-nested-disambig-mat-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("v1")).unwrap();
         std::fs::create_dir_all(dir.join("v2")).unwrap();
@@ -10231,7 +10210,7 @@ mod tests {
 
     #[test]
     fn empty_stored_body_names_keep_inherited_baseline_on_open_update_and_relink() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-empty-names-baseline-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-empty-names-baseline-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("inside")).unwrap();
         std::fs::create_dir_all(dir.join("outside")).unwrap();
@@ -10296,7 +10275,7 @@ mod tests {
     /// face names, materials, appearances, placement transforms, cold reload and Update Links.
     #[test]
     fn insert_design_of_step_backed_part_uses_native_records_without_step_roundtrip_or_meshing() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-native-records-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-native-records-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let step_file = dir.join("base.step");
@@ -10399,7 +10378,7 @@ mod tests {
     /// `native` flag: a file cannot bypass `record_check::agreement` by setting `native: true`.
     #[test]
     fn opening_sc_with_native_true_refuses_disagreeing_geometry_same_as_without_flag() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-native-agreement-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-native-agreement-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let part_file = dir.join("part.mstudio");
@@ -10476,7 +10455,7 @@ mod tests {
     /// assembly, and lets `timeline.edit` reselect the chamfer on the updated body.
     #[test]
     fn update_links_updates_level_when_dependent_chamfer_loses_reference() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-broken-ref-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-broken-ref-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let (part_a, part_c, assembly) = (dir.join("part_a.mstudio"), dir.join("part_c.mstudio"), dir.join("assembly.mstudio"));
@@ -10564,7 +10543,7 @@ mod tests {
     #[test]
     fn insert_design_of_a_design_linking_a_design_measures_every_body_exactly() {
         for linked_bodies in [true, false] {
-            let dir = std::env::temp_dir().join(format!("solidcraft-nested-measure-{linked_bodies}-{}", std::process::id()));
+            let dir = std::env::temp_dir().join(format!("mstudio-nested-measure-{linked_bodies}-{}", std::process::id()));
             let _ = std::fs::remove_dir_all(&dir);
             std::fs::create_dir_all(&dir).unwrap();
             let (a, b) = (dir.join("A.mstudio"), dir.join("B.mstudio"));
@@ -10631,7 +10610,7 @@ mod tests {
     #[test]
     fn same_count_reorder_and_replace_in_sc_link_preserves_names_materials_appearances_and_mass() {
         for clear_source_names in [false, true] {
-            let dir = std::env::temp_dir().join(format!("solidcraft-link-same-count-replace-{clear_source_names}-{}", std::process::id()));
+            let dir = std::env::temp_dir().join(format!("mstudio-link-same-count-replace-{clear_source_names}-{}", std::process::id()));
             let _ = std::fs::remove_dir_all(&dir);
             std::fs::create_dir_all(&dir).unwrap();
             let part = dir.join("part.mstudio");
@@ -10705,7 +10684,7 @@ mod tests {
 
     #[test]
     fn same_count_pure_reorder_preserves_local_renames_overrides_and_duplicate_names() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-pure-reorder-dup-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-pure-reorder-dup-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let part = dir.join("part.mstudio");
@@ -10777,7 +10756,7 @@ mod tests {
     #[test]
     fn open_without_linked_bodies_realigns_same_count_reordered_and_replaced_child() {
         for clear_source_names in [false, true] {
-            let dir = std::env::temp_dir().join(format!("solidcraft-link-open-same-count-{clear_source_names}-{}", std::process::id()));
+            let dir = std::env::temp_dir().join(format!("mstudio-link-open-same-count-{clear_source_names}-{}", std::process::id()));
             let _ = std::fs::remove_dir_all(&dir);
             std::fs::create_dir_all(&dir).unwrap();
             let part = dir.join("part.mstudio");
@@ -10860,7 +10839,7 @@ mod tests {
     #[test]
     fn unchanged_same_count_child_preserves_local_rename_including_legacy_links() {
         for mode in ["with_source_names", "legacy_update", "legacy_open"] {
-            let dir = std::env::temp_dir().join(format!("solidcraft-link-unchanged-rename-{mode}-{}", std::process::id()));
+            let dir = std::env::temp_dir().join(format!("mstudio-link-unchanged-rename-{mode}-{}", std::process::id()));
             let _ = std::fs::remove_dir_all(&dir);
             std::fs::create_dir_all(&dir).unwrap();
             let part = dir.join("part.mstudio");
@@ -11053,7 +11032,7 @@ mod tests {
 
     #[test]
     fn unchanged_read_separates_step_naming_policies_and_flat_modes() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-read-policy-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-read-policy-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let step_path = dir.join("bracket.step");
@@ -11143,7 +11122,7 @@ mod tests {
 
     #[test]
     fn removed_renamed_body_name_is_reserved_for_replacement_in_same_update() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-reserve-removed-name-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-reserve-removed-name-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let part = dir.join("part.mstudio");
@@ -11183,7 +11162,7 @@ mod tests {
 
     #[test]
     fn flattened_step_link_with_placeholder_body_keeps_product_name_when_geometry_unchanged() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-flat-placeholder-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-flat-placeholder-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let step_path = dir.join("board.step");
@@ -11203,8 +11182,7 @@ mod tests {
                 children: Vec::new(),
             },
         ];
-        std::fs::write(&step_path, mstudio_kernel::step_export_products(&products, 0, &mstudio_kernel::StepHeader::default()).unwrap())
-            .unwrap();
+        std::fs::write(&step_path, mstudio_kernel::step_export_products(&products, 0, &mstudio_kernel::StepHeader::default()).unwrap()).unwrap();
 
         let mut s = Session::default();
         let inserted = run(&mut s, "file.insert_step", json!({"path": step_path, "flatten": true}));
@@ -11238,7 +11216,7 @@ mod tests {
 
     #[test]
     fn open_without_linked_bodies_remaps_cosmetic_threads_on_reordered_child() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-open-remap-threads-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-open-remap-threads-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let part = dir.join("part.mstudio");
@@ -11329,7 +11307,7 @@ mod tests {
 
     #[test]
     fn link_mode_reuses_in_memory_cache_and_re_evaluates_on_change() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-mode-cache-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-mode-cache-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let sub_path = dir.join("sub.mstudio");
@@ -11390,7 +11368,7 @@ mod tests {
 
     #[test]
     fn nested_linked_design_change_on_disk_is_picked_up_by_update_links_and_link_mode() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-nested-link-cache-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-nested-link-cache-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
 
@@ -11468,7 +11446,7 @@ mod tests {
 
     #[test]
     fn link_mode_respects_cancellation_and_leaves_session_unchanged() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-mode-cancel-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-mode-cancel-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let sub_path = dir.join("sub.json");
@@ -11549,7 +11527,7 @@ mod tests {
     #[test]
     fn errored_linked_design_fast_fails_from_current_cache_in_update_links_and_link_mode() {
         let _failed_guard = FAILED_DESIGN_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-        let dir = std::env::temp_dir().join(format!("solidcraft-fast-fail-cache-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-fast-fail-cache-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let part_path = dir.join("part.mstudio");
@@ -11610,7 +11588,7 @@ mod tests {
     #[test]
     fn failed_design_cache_does_not_keep_stale_failure_after_nested_link_is_fixed() {
         let _failed_guard = FAILED_DESIGN_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-        let dir = std::env::temp_dir().join(format!("solidcraft-nested-link-failed-cache-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-nested-link-failed-cache-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let b_path = dir.join("b.mstudio");
@@ -11644,7 +11622,7 @@ mod tests {
     #[test]
     fn repeated_update_links_and_link_mode_hit_error_cache_and_invalidate_on_fix() {
         let _failed_guard = FAILED_DESIGN_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-        let dir = std::env::temp_dir().join(format!("solidcraft-error-cache-invalidation-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-error-cache-invalidation-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let part_path = dir.join("part.mstudio");
@@ -11783,7 +11761,7 @@ mod tests {
     #[ignore]
     fn bench_errored_linked_design_fast_fail_ab() {
         let _failed_guard = FAILED_DESIGN_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-        let dir = std::env::temp_dir().join(format!("solidcraft-bench-errored-link-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-bench-errored-link-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let cached_path = dir.join("multi_cached.mstudio");
@@ -11867,7 +11845,7 @@ mod tests {
 
     #[test]
     fn scratch_for_links_matches_scratch_component_links_output() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-scratch-links-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-scratch-links-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
 
@@ -11894,7 +11872,9 @@ mod tests {
         save_box(&changed_part, 25.0);
         std::fs::remove_file(&missing_part).unwrap();
         let net_feature = s.doc.links[&net_comp].feature;
-        s.doc_mut().links.insert(net_comp, DesignLink { path: r"\\server.example\share\part.mstudio".into(), feature: net_feature, ..Default::default() });
+        s.doc_mut()
+            .links
+            .insert(net_comp, DesignLink { path: r"\\server.example\share\part.mstudio".into(), feature: net_feature, ..Default::default() });
         assert!(s.doc.links.contains_key(&gone_comp));
         assert!(!s.model.results.is_empty(), "source session holds evaluated bodies");
 
@@ -11914,7 +11894,7 @@ mod tests {
 
     #[test]
     fn list_links_coalesces_stat_calls_and_skips_hashing_left_out_links() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-list-links-stat-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-list-links-stat-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
 
@@ -11989,7 +11969,7 @@ mod tests {
     /// updates bit-for-bit.
     #[test]
     fn update_links_batches_structured_subassemblies_with_constant_refreshes() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-batch-tree-sync-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-batch-tree-sync-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
 
@@ -12173,7 +12153,7 @@ mod tests {
     #[test]
     #[ignore]
     fn bench_update_links_batched_tree_sync_ab() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-bench-tree-sync-ab-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-bench-tree-sync-ab-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
 
@@ -12362,7 +12342,7 @@ mod tests {
 
         // Verify READS stays bounded at 256 entries with O(1) LRU eviction while DIGESTS keeps >= 2048 entries.
         const { assert!(READS_SIZE == 256 && DIGESTS_SIZE >= 2048) };
-        let dir = std::env::temp_dir().join(format!("solidcraft-lru-over-256-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-lru-over-256-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let entry_count = 320usize;
@@ -12467,7 +12447,7 @@ mod tests {
 
     #[test]
     fn failed_link_inspection_is_not_cached_as_empty_and_retries_cycle_check() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-failed-inspect-cache-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-failed-inspect-cache-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
 
@@ -12535,7 +12515,7 @@ mod tests {
 
     #[test]
     fn legacy_whole_file_digest_uses_read_buffer_without_second_disk_read() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-legacy-digest-buffer-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-legacy-digest-buffer-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
 
@@ -12588,7 +12568,7 @@ mod tests {
 
     #[test]
     fn shared_cycle_walk_cache_parity_on_diamond_and_cyclic_graphs() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-cycle-cache-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-cycle-cache-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
 
@@ -12676,7 +12656,7 @@ mod tests {
     #[test]
     #[ignore = "manual A/B benchmark for #27254 single-pass ZIP inspection and shared cycle cache"]
     fn bench_update_links_single_pass_zip_ab() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-bench-27254-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-bench-27254-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
 
@@ -12797,7 +12777,7 @@ mod tests {
 
     #[test]
     fn unchanged_read_tracks_mesh_digest_without_retaining_mesh_buffers() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-mesh-digest-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-mesh-digest-{}", std::process::id()));
         let file = dir.join("mesh_part.mstudio");
         let kind = FeatureKind::Import {
             file: "mesh_part.mstudio".into(),
@@ -12893,7 +12873,7 @@ mod tests {
     /// resolved defects after `body.repair`).
     #[test]
     fn linked_design_preserves_needs_repair_defects_on_insert_update_and_reload() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-needs-repair-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-needs-repair-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let step_file = dir.join("defective.step");
@@ -12994,7 +12974,7 @@ mod tests {
     /// defects.
     #[test]
     fn linked_design_preserves_open_body_and_does_not_flag_healthy_surfaces() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-open-body-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-open-body-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let step_file = dir.join("open.step");
@@ -13057,7 +13037,7 @@ mod tests {
     /// cleanly repaired sibling bodies and healthy native solids remain defect-free.
     #[test]
     fn linked_design_preserves_partial_repair_needs_repair_across_insert_update_and_reload() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-partial-repair-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-partial-repair-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let partial_step_file = dir.join("two_gaps.step");
@@ -13206,7 +13186,7 @@ mod tests {
     /// and cold reload, while keeping healthy native surface bodies (`surface.extrude`) defect-free.
     #[test]
     fn linked_design_preserves_unrepaired_step_defects_without_flagging_healthy_surfaces() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-link-unrepaired-defects-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-link-unrepaired-defects-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let bad_step_file = dir.join("defective.step");

@@ -1,10 +1,10 @@
-# Skills for working on SolidCraft
+# Skills for working on Mechatronics Studio
 
 Skills for contributors and their coding assistants: claiming work, writing and watching a pull request, and the rules for each area of the code. Each folder is one skill in the [Agent Skills](https://agentskills.io) format. `AGENTS.md` routes to them.
 
 Coding assistants that read project skills from `.agents/skills/` find them here. `.claude/skills` is a symlink to this folder. On Windows, enable symlinks (Developer Mode, then `git config core.symlinks true`) or point the tool at this folder.
 
-These are not built into the app. The skills for agents that model through SolidCraft's MCP server are in [`skills/`](../../skills/README.md).
+These are not built into the app. The skills for agents that model through Mechatronics Studio's MCP server are in [`skills/`](../../skills/README.md).
 
 | Skill | Loads when the agent |
 |---|---|
@@ -17,7 +17,7 @@ These are not built into the app. The skills for agents that model through Solid
 | [`mstudio-ground-rules`](mstudio-ground-rules/SKILL.md) | adds a dependency, asset or wording: independence, licences, attribution, the product name |
 | [`mstudio-crash-safety`](mstudio-crash-safety/SKILL.md) | writes non-test Rust, handles hostile input or investigates a crash report |
 | [`mstudio-commands`](mstudio-commands/SKILL.md) | adds a command or decides which crate code belongs in |
-| [`mstudio-layers`](mstudio-layers/SKILL.md) | decides whether code goes in SolidCraft or solidcore (kernel, ops), or works on kernel or geometry code |
+| [`mstudio-layers`](mstudio-layers/SKILL.md) | decides whether code goes in Mechatronics Studio or solidcore (kernel, ops), or works on kernel or geometry code |
 | [`mstudio-ui`](mstudio-ui/SKILL.md) | adds a dialog, panel, camera input, icon or colour |
 | [`mstudio-shared-controls`](mstudio-shared-controls/SKILL.md) | changes selection, picking, keys or a tool's start and finish, or wants a new option: shared controls, and options in the tool's panel |
 | [`mstudio-ui-text`](mstudio-ui-text/SKILL.md) | adds a label, message or translation |

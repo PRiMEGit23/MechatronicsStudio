@@ -24,8 +24,8 @@ use std::collections::{BTreeMap, HashMap};
 
 #[cfg(test)]
 use egui::Color32;
-use serde_json::{Value, json};
 use mstudio_engine::slicers::{self, Slicer};
+use serde_json::{Value, json};
 
 use crate::SolveApp;
 use crate::dialogs::Kind;
@@ -934,7 +934,7 @@ mod tests {
     #[cfg(unix)]
     fn app_with_fake_slicer(tag: &str) -> (SolveApp, std::path::PathBuf, Value) {
         use std::os::unix::fs::PermissionsExt;
-        let dir = std::env::temp_dir().join(format!("solidcraft-slicer-wait-{tag}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-slicer-wait-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let (script, seen) = (dir.join("fake-slicer"), dir.join("seen"));
@@ -1117,7 +1117,7 @@ mod tests {
     fn the_launcher_gets_the_flag_on_a_send_and_after_a_start_even_when_the_preference_is_off() {
         use std::os::unix::fs::PermissionsExt;
         let ctx = egui::Context::default();
-        let dir = std::env::temp_dir().join(format!("solidcraft-slicer-flag-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-slicer-flag-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         // The launcher is recognised by its command, and PrusaSlicer by its name.
         let folder = dir.join("slic3r-app-launcher");

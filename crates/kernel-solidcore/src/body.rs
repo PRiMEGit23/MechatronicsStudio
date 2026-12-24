@@ -1,7 +1,7 @@
-use solidcore_record::Vec3;
-use solidcore_record::brep::{self, Brep, Curve, Loop, Shell, Surface};
 use mstudio_geom::prelude::*;
 use mstudio_geom::{Aabb3, Mesh};
+use solidcore_record::Vec3;
+use solidcore_record::brep::{self, Brep, Curve, Loop, Shell, Surface};
 
 use crate::form_cell::FormCell;
 use crate::history::BodyHistory;
@@ -277,7 +277,7 @@ pub(crate) struct MassKept {
 /// 3MF or STL: it renders, measures and exports, but B-rep features cannot use it). Cheap to
 /// clone; never mutated in place.
 ///
-/// A solid body is its schema 4 record ([`solidcraft_geom::brep`]): faces, edges and vertices
+/// A solid body is its schema 4 record ([`mstudio_geom::brep`]): faces, edges and vertices
 /// in the record's canonical order are the body's own, everywhere (history, naming, meshes).
 /// SMLib works on the same body built from that record, made once and shared by clones.
 #[derive(Clone, Debug)]
@@ -1220,9 +1220,9 @@ impl Body {
         Ok(self.record())
     }
 
-    /// A body another kernel holds in its own form ([`solidcraft_kernel_api::HeldBody`]): it
+    /// A body another kernel holds in its own form ([`mstudio_kernel_api::HeldBody`]): it
     /// stays there, and its record is made only when something reads it ([`Body::record`]).
-    /// Its box is the kernel's when it gives one ([`solidcraft_kernel_api::HeldBody::bounds`]).
+    /// Its box is the kernel's when it gives one ([`mstudio_kernel_api::HeldBody::bounds`]).
     /// Its size is measured as a solidcore body's is (the box of its vertices and of three
     /// points along each edge, [`span_of`]) from what its kernel gives, so the same shape has the
     /// same size, and so the same tolerances and display mesh, on any kernel; that box's
@@ -1329,7 +1329,7 @@ impl Body {
     }
 
     /// Where vertex `vertex` (canonical index) is; `None` past the body's vertices. A body
-    /// another kernel holds asks its kernel ([`solidcraft_kernel_api::HeldBody::vertex_point`]),
+    /// another kernel holds asks its kernel ([`mstudio_kernel_api::HeldBody::vertex_point`]),
     /// finding the vertex's id through its topology, and reads its record (counted here) only
     /// when its kernel gives no topology or no answer (an error or a panic is logged).
     #[track_caller]
@@ -1367,7 +1367,7 @@ impl Body {
 
     /// The curve edge `edge` (canonical index) runs on, over the edge ([`EdgeCurve`]); `None`
     /// past the body's edges, or for a curve that does not evaluate. A body another kernel holds
-    /// asks its kernel ([`solidcraft_kernel_api::HeldBody::edge_curve`]), finding the edge's id
+    /// asks its kernel ([`mstudio_kernel_api::HeldBody::edge_curve`]), finding the edge's id
     /// through its topology, and reads its record (counted here) only when its kernel gives no
     /// topology or no answer (an error or a panic is logged).
     #[track_caller]
@@ -1385,7 +1385,7 @@ impl Body {
 
     /// What kind of curve edge `edge` (canonical index) runs on ([`EdgeCurveKind`]), with no
     /// curve built or copied: the record's label for a body solidcore holds. A body another
-    /// kernel holds asks its kernel ([`solidcraft_kernel_api::HeldCurve::kind`]) and reads its
+    /// kernel holds asks its kernel ([`mstudio_kernel_api::HeldCurve::kind`]) and reads its
     /// record (counted here) only when its kernel gives no topology or no curve.
     /// [`EdgeCurveKind::Other`] past the body's edges.
     #[track_caller]
@@ -1398,7 +1398,7 @@ impl Body {
     }
 
     /// Face `face`'s loops (canonical index) with the pcurve of each edge use, in stored order
-    /// ([`solidcraft_kernel_api::body_values::UsePcurve`]); a loop of one vertex has no uses.
+    /// ([`mstudio_kernel_api::body_values::UsePcurve`]); a loop of one vertex has no uses.
     /// Read from the record (counted here for a body another kernel holds: no kernel gives
     /// pcurves).
     ///
@@ -1420,9 +1420,9 @@ impl Body {
     }
 
     /// Edge `edge`'s curve exactly (canonical index), in the exchange form
-    /// ([`solidcraft_kernel_api::EdgeExact`]): what reading the edge exactly in a plane takes.
+    /// ([`mstudio_kernel_api::EdgeExact`]): what reading the edge exactly in a plane takes.
     /// `None` past the body's edges. A body another kernel holds asks its kernel
-    /// ([`solidcraft_kernel_api::HeldCurve::exact`]) and reads its record (counted here) only
+    /// ([`mstudio_kernel_api::HeldCurve::exact`]) and reads its record (counted here) only
     /// when its kernel gives no topology, no curve or no exact form of it.
     #[track_caller]
     pub fn edge_exact(&self, edge: usize) -> Option<mstudio_kernel_api::EdgeExact> {
@@ -1434,9 +1434,9 @@ impl Body {
     }
 
     /// Face `face`'s surface exactly (canonical index), in the exchange form
-    /// ([`solidcraft_kernel_api::FaceExact`]): what comparing a free-form face with another
+    /// ([`mstudio_kernel_api::FaceExact`]): what comparing a free-form face with another
     /// takes. `None` past the body's faces. A body another kernel holds asks its kernel
-    /// ([`solidcraft_kernel_api::HeldBody::face_exact`]) and reads its record (counted here) only
+    /// ([`mstudio_kernel_api::HeldBody::face_exact`]) and reads its record (counted here) only
     /// when its kernel gives no topology or no answer.
     #[track_caller]
     pub fn face_exact(&self, face: usize) -> Option<mstudio_kernel_api::FaceExact> {
@@ -1450,7 +1450,7 @@ impl Body {
     /// Which way face `face` (canonical index) faces: `true` when its normal out of the
     /// material is the normal of its surface ([`Body::face_exact`]'s `surface`), `false` when
     /// the reverse. `None` past the body's faces, or when the side cannot be read. A body
-    /// another kernel holds asks its kernel ([`solidcraft_kernel_api::HeldBody::face_sense`])
+    /// another kernel holds asks its kernel ([`mstudio_kernel_api::HeldBody::face_sense`])
     /// and reads its record (counted here) only when its kernel gives no topology or no answer.
     #[track_caller]
     pub fn face_sense(&self, face: usize) -> Option<bool> {
@@ -1558,7 +1558,7 @@ impl Body {
 
     /// Edge `edge`'s tolerance (mm, canonical index); `None` past the body's edges. A body
     /// another kernel holds asks its kernel
-    /// ([`solidcraft_kernel_api::HeldBody::edge_tolerance`]) and reads its record (counted here)
+    /// ([`mstudio_kernel_api::HeldBody::edge_tolerance`]) and reads its record (counted here)
     /// only when its kernel gives no topology or no answer.
     #[track_caller]
     pub fn edge_tolerance(&self, edge: usize) -> Option<f64> {
@@ -1571,7 +1571,7 @@ impl Body {
 
     /// Vertex `vertex`'s tolerance (mm, canonical index); `None` past the body's vertices. A body
     /// another kernel holds asks its kernel
-    /// ([`solidcraft_kernel_api::HeldBody::vertex_tolerance`]) and reads its record (counted here)
+    /// ([`mstudio_kernel_api::HeldBody::vertex_tolerance`]) and reads its record (counted here)
     /// only when its kernel gives no topology or no answer.
     #[track_caller]
     pub fn vertex_tolerance(&self, vertex: usize) -> Option<f64> {
@@ -1583,14 +1583,14 @@ impl Body {
     }
 
     /// What its kernel says face `face` (canonical index) lies on, when another kernel holds the
-    /// body and answers ([`solidcraft_kernel_api::HeldBody::face_surface`]); `None`: the caller
+    /// body and answers ([`mstudio_kernel_api::HeldBody::face_surface`]); `None`: the caller
     /// reads the record ([`Body::held_face_answer`]).
     pub(crate) fn held_face_surface(&self, face: usize) -> Option<mstudio_kernel_api::HeldSurface> {
         self.held_face_answer("face surface", face, mstudio_kernel_api::HeldSurface::Other, |b, id| b.face_surface(id))
     }
 
     /// The body's tolerance (mm): how far apart two of its points may be and still be one. A
-    /// body another kernel holds gives its own ([`solidcraft_kernel_api::HeldBody::tolerance`])
+    /// body another kernel holds gives its own ([`mstudio_kernel_api::HeldBody::tolerance`])
     /// and reads its record (counted here) only when its kernel gives none.
     #[track_caller]
     pub fn tolerance(&self) -> f64 {
@@ -1630,7 +1630,7 @@ impl Body {
     }
 
     /// The history its kernel gives for the operation that made this body, when another kernel
-    /// holds it and gives one ([`solidcraft_kernel_api::HeldBody::history`]), renumbered into
+    /// holds it and gives one ([`mstudio_kernel_api::HeldBody::history`]), renumbered into
     /// canonical indices through the walk of this body's topology and of each operand's
     /// ([`crate::topology::renumber_history`]). `operands`: the operation's operands, or `None`
     /// when every operand's ids are its record indices (a body solidcore made, or one the
@@ -2765,7 +2765,7 @@ impl Body {
     }
 
     /// A body another kernel holds, moved by the rigid motion `matrix` in that kernel
-    /// ([`solidcraft_kernel_api::HeldBody::moved`]), no record read. `None` when no other kernel
+    /// ([`mstudio_kernel_api::HeldBody::moved`]), no record read. `None` when no other kernel
     /// holds it, or its kernel does not move it exactly, or fails (logged): the record moves then.
     /// The body keeps what a rigid move keeps, as [`Body::moved_lazily`] says.
     fn held_moved(&self, matrix: [[f64; 4]; 4]) -> Option<Body> {
@@ -2938,7 +2938,7 @@ impl Body {
     }
 
     /// The box of a body another kernel holds: the one kept for it, else the one its kernel gives
-    /// ([`solidcraft_kernel_api::HeldBody::bounds`]), kept. `None` when no other kernel holds it
+    /// ([`mstudio_kernel_api::HeldBody::bounds`]), kept. `None` when no other kernel holds it
     /// or its kernel gives no box. Its kernel is asked with the cell unlocked: a kernel may keep
     /// the box in this very cell as it measures it (the loopback's body shares it).
     fn held_bounds(&self) -> Option<Aabb3> {
@@ -3221,7 +3221,7 @@ impl Body {
     /// copy is counted by its source record, which it will match once made, and is not made for
     /// this. A body another kernel holds is counted by the topology its kernel gives
     /// ([`Body::topology`]) and the bytes its kernel keeps for its geometry
-    /// ([`solidcraft_kernel_api::HeldBody::geometry_bytes`]), with no record made for it.
+    /// ([`mstudio_kernel_api::HeldBody::geometry_bytes`]), with no record made for it.
     pub fn retained_bytes(&self) -> usize {
         use crate::topology::BodyTopology;
         if let Some(m) = &self.mesh {
@@ -3240,7 +3240,7 @@ impl Body {
         }
     }
 
-    /// The body's triangles, `t` from its exact surfaces: SolidCraft's one mesher (the planner,
+    /// The body's triangles, `t` from its exact surfaces: Mechatronics Studio's one mesher (the planner,
     /// [`crate::tess`]), evaluated on the CPU, with its edges flagged for display (seams, tangent
     /// joins, protected creases). Triangles carry their face index and the edges their polylines,
     /// in the record's order; neighbouring faces share every boundary node, so the mesh is
@@ -3364,9 +3364,9 @@ impl Body {
         Ok(plan)
     }
 
-    /// The display plan a GPU viewport evaluates at `t` ([`solidcraft_kernel_api::DisplayPlan`]): solidcore's
+    /// The display plan a GPU viewport evaluates at `t` ([`mstudio_kernel_api::DisplayPlan`]): solidcore's
     /// plan ([`Body::mesh_plan_shared`], the same allocation), or the plan the kernel holding the
-    /// body gives ([`solidcraft_kernel_api::HeldBody::display_plan`]) when its faces are numbered
+    /// body gives ([`mstudio_kernel_api::HeldBody::display_plan`]) when its faces are numbered
     /// as its record's. `None` when there is none (a mesh body, a plan refused, a kernel that
     /// gives none): the viewport draws the body's mesh.
     pub fn display_plan(&self, t: &MeshTolerance) -> Option<std::sync::Arc<dyn mstudio_kernel_api::DisplayPlan>> {
@@ -3789,7 +3789,7 @@ impl Body {
 
     /// Edge `edge` (canonical index) projected into `plane` exactly as sketch geometry: a
     /// cylinder's rim read along its axis ([`Body::cylinder_edge_projection`]), else the
-    /// kernel's projection of the edge's exact curve ([`solidcraft_kernel_api::Projections::projected_edge`]).
+    /// kernel's projection of the edge's exact curve ([`mstudio_kernel_api::Projections::projected_edge`]).
     /// `Ok(None)` for a mesh body, and where the edge is not projected exactly. A body another
     /// kernel holds reads its record (counted) only for an edge its kernel does not give all of
     /// ([`Body::projection_record`]).
@@ -5204,7 +5204,7 @@ impl EdgeCurve {
         }
     }
 
-    /// The curve exactly, in the exchange form ([`solidcraft_kernel_api::EdgeExact`]): the
+    /// The curve exactly, in the exchange form ([`mstudio_kernel_api::EdgeExact`]): the
     /// record's curve, its NURBS form and the edge's interval, or what the holding kernel gives
     /// (`None` when it gives none; a panic is logged and gives none).
     pub fn exact(&self) -> Option<mstudio_kernel_api::EdgeExact> {

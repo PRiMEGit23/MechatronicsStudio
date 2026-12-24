@@ -7,13 +7,13 @@
 // `allow-print-in-tests` covers only #[test] functions and #[cfg(test)] code.
 #![allow(clippy::print_stderr)]
 
-use serde_json::json;
 use mstudio_engine::Session;
 use mstudio_engine::view::{self, Guides, colors};
 use mstudio_kernel_api::Vec3;
 use mstudio_viewport::{Camera, Rgb, Scene, SceneLine};
 use mstudio_viewport_gpu::GpuError;
 use mstudio_viewport_gpu::capture::{self, Capturer};
+use serde_json::json;
 
 fn capturer() -> Option<&'static Capturer> {
     match mstudio_viewport_gpu::capture::shared(mstudio_gpu::env::policy().unwrap_or_else(|e| panic!("{e}"))) {

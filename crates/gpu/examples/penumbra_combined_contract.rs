@@ -1,5 +1,4 @@
 //! Independent procedural benchmark of the isolated combined host.
-use serde_json::{Value, json};
 use mstudio_geom::{Aabb3, Mesh, MeshGeom};
 use mstudio_gpu::wavefront;
 use mstudio_kernel_api::Vec3;
@@ -12,6 +11,7 @@ use mstudio_render::{
     texture_input::MapRole,
 };
 use mstudio_viewport::Camera;
+use serde_json::{Value, json};
 use std::{
     error::Error,
     fs,

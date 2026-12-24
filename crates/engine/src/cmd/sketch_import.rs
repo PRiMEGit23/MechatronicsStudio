@@ -4,9 +4,9 @@ use mstudio_geom::prelude::*;
 use std::collections::HashMap;
 
 use cad_values::{Seg2, Vec2};
-use serde_json::{Value, json};
 use mstudio_io::{AirfoilFormat, DxfEntity, DxfLayer, Geom2, MAX_AIRFOIL_BYTES, MAX_DRAWING_BYTES, SvgShape};
 use mstudio_sketch::{Analysis, ConstraintKind, CurveKind, GroupScale, LinkKind, LinkSource, Sketch};
+use serde_json::{Value, json};
 
 use super::CommandSpec;
 use super::sketch::{Left, edit_solved, ids_of};
@@ -347,7 +347,7 @@ fn read_drawing(p: &Value, cmd: &str, svg: bool) -> Result<Drawing> {
     }
     .map_err(|e| drawing_error(p, svg, e.to_string()))?;
     let Some(bounds) = bounds_of(&geom) else {
-        let why = if svg { mstudio_io::svg_nothing_to_import(&text) } else { "the DXF has no entities SolidCraft reads".to_string() };
+        let why = if svg { mstudio_io::svg_nothing_to_import(&text) } else { "the DXF has no entities Mechatronics Studio reads".to_string() };
         return Err(drawing_error(p, svg, why));
     };
     Ok((geom, bounds, text, warnings))
@@ -554,8 +554,9 @@ fn insert(s: &mut Session, p: &Value, cmd: &str, svg: bool) -> Result<Value> {
     let (lo, hi) = match str_(p, "size_from") {
         None | Some("geometry") => (lo, hi),
         Some("viewbox") if !svg => return Err(bad(cmd, "`size_from: viewbox` is for SVG drawings; a DXF has no sheet")),
-        Some("viewbox") => mstudio_io::svg_sheet_at(&text, dpi_of(p, cmd, svg)?)
-            .ok_or_else(|| bad(cmd, "the SVG has no viewBox or width and height to size by"))?,
+        Some("viewbox") => {
+            mstudio_io::svg_sheet_at(&text, dpi_of(p, cmd, svg)?).ok_or_else(|| bad(cmd, "the SVG has no viewBox or width and height to size by"))?
+        }
         Some(_) => return Err(bad(cmd, "`size_from` must be \"geometry\" or \"viewbox\"")),
     };
     // A size in millimetres wins over a factor; the aspect ratio is always kept.
@@ -1103,8 +1104,8 @@ fn export_dxf(s: &mut Session, p: &Value) -> Result<Value> {
                     }
                     // Tangent arcs and lines, each its own entity.
                     Some(style) => {
-                        for shape in mstudio_io::path_shapes(mstudio_io::DxfPath::Closed(lp), style)
-                            .map_err(|e| EngineError::Other(format!("{cmd}: {e}")))?
+                        for shape in
+                            mstudio_io::path_shapes(mstudio_io::DxfPath::Closed(lp), style).map_err(|e| EngineError::Other(format!("{cmd}: {e}")))?
                         {
                             entities.push(DxfEntity { layer: layer.into(), shape: shape.scaled(scale) });
                         }
@@ -1126,9 +1127,7 @@ fn export_dxf(s: &mut Session, p: &Value) -> Result<Value> {
             }
             let pt = |k: usize| sk.point(k).unwrap_or_default() * scale;
             match &c.kind {
-                CurveKind::Line { a, b } => {
-                    entities.push(DxfEntity { layer: base_layer.into(), shape: mstudio_io::DxfShape::Line(pt(*a), pt(*b)) })
-                }
+                CurveKind::Line { a, b } => entities.push(DxfEntity { layer: base_layer.into(), shape: mstudio_io::DxfShape::Line(pt(*a), pt(*b)) }),
                 CurveKind::Circle { c, r } => {
                     entities.push(DxfEntity { layer: base_layer.into(), shape: mstudio_io::DxfShape::Circle { c: pt(*c), r: *r * scale } })
                 }
@@ -1265,9 +1264,9 @@ fn export_svg(s: &mut Session, p: &Value) -> Result<Value> {
 #[cfg(test)]
 mod tests {
     use cad_values::Vec2;
-    use serde_json::json;
     use mstudio_geom::prelude::*;
     use mstudio_io::Geom2;
+    use serde_json::json;
 
     use crate::Session;
 
@@ -1331,7 +1330,7 @@ mod tests {
         assert!((volume - area * 2.0).abs() < 1e-6, "volume {volume}");
     }
 
-    /// A degree-9 SPLINE (solidcraft#5269) with fewer control points than its degree needs still
+    /// A degree-9 SPLINE (upstream#5269) with fewer control points than its degree needs still
     /// comes in as one spline over all its points, which the sketch draws at the degree they allow.
     #[test]
     fn a_degree_nine_spline_with_few_control_points_comes_in_whole() {
@@ -1828,7 +1827,7 @@ EOF
         assert_eq!(kept, &points[..2], "a two-point run keeps both ends");
     }
 
-    /// #9641: an SVG with nothing SolidCraft can draw (here only an embedded picture) is refused
+    /// #9641: an SVG with nothing Mechatronics Studio can draw (here only an embedded picture) is refused
     /// with a message naming the file and saying why, not "invalid parameters … no geometry"; a
     /// UTF-16 SVG file inserts.
     #[test]
@@ -1878,7 +1877,7 @@ EOF
         for (code, v) in [(0, "ENDSEC"), (0, "EOF")] {
             text(&mut bytes, code, v);
         }
-        let file = std::env::temp_dir().join(format!("solidcraft-binary-dxf-{}.dxf", std::process::id()));
+        let file = std::env::temp_dir().join(format!("mstudio-binary-dxf-{}.dxf", std::process::id()));
         std::fs::write(&file, &bytes).unwrap();
         let mut s = Session::default();
         let r = s.execute("sketch.insert_dxf", &json!({"path": file.to_string_lossy()}));
@@ -2670,7 +2669,7 @@ EOF
         let mut s = Session::default();
         s.execute("sketch.create", &json!({"plane": "XY"})).unwrap();
         s.execute("sketch.line", &json!({"points": [[0, 0], [40, 0]], "construction": true})).unwrap();
-        let path = std::env::temp_dir().join(format!("solidcraft-empty-{}.dxf", std::process::id()));
+        let path = std::env::temp_dir().join(format!("mstudio-empty-{}.dxf", std::process::id()));
         for params in [json!({"path": path}), json!({"path": path, "layers": "roles"})] {
             let err = s.execute("sketch.export_dxf", &params).unwrap_err().to_string();
             assert!(err.contains("no curves to export"), "{err}");
@@ -3010,7 +3009,7 @@ EOF
         s.execute("sketch.create", &json!({"plane": "XY"})).unwrap();
         assert!(s.execute("sketch.export_svg", &json!({})).is_err());
         s.execute("sketch.rectangle.two_point", &json!({"p0": [0, 0], "p1": [12, 8]})).unwrap();
-        let file = std::env::temp_dir().join(format!("solidcraft-export-svg-{}.svg", std::process::id()));
+        let file = std::env::temp_dir().join(format!("mstudio-export-svg-{}.svg", std::process::id()));
         let out = s.execute("sketch.export_svg", &json!({"path": file.to_str().unwrap()})).unwrap();
         assert_eq!(out["elements"], 1, "{out}");
         let written = std::fs::read_to_string(&file).unwrap();

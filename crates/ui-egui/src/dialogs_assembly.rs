@@ -13,13 +13,13 @@ use crate::tool_form::{Control, Field};
 use crate::ui_kit::BackingTooltipExt as _;
 use cad_values::Vec3;
 use egui::{Color32, Pos2, Stroke, vec2};
-use serde_json::{Value, json};
 use mstudio_engine::Sel;
 use mstudio_engine::Session;
 use mstudio_engine::doc::expr::Kind as ValueKind;
 use mstudio_engine::doc::joints::{Constraint, Coupling, JointKind, JointOrigin, Size, Snap, XRef};
 use mstudio_engine::geom::prelude::*;
 use mstudio_engine::geom::{Aabb3, Mesh};
+use serde_json::{Value, json};
 
 use crate::SolveApp;
 use crate::dialogs::{Dialog, Kind};
@@ -855,9 +855,7 @@ pub(crate) fn side_pick(app: &SolveApp, o: &JointOrigin) -> Option<Sel> {
             let name = match axis.as_ref() {
                 mstudio_engine::doc::joints::AxisRef::Name(name) => Some(name.clone()),
                 mstudio_engine::doc::joints::AxisRef::Target(mstudio_engine::doc::joints::AxisTarget::Origin { axis }) => Some(axis.clone()),
-                mstudio_engine::doc::joints::AxisRef::Target(mstudio_engine::doc::joints::AxisTarget::Construction { name }) => {
-                    Some(name.clone())
-                }
+                mstudio_engine::doc::joints::AxisRef::Target(mstudio_engine::doc::joints::AxisTarget::Construction { name }) => Some(name.clone()),
                 mstudio_engine::doc::joints::AxisRef::Target(mstudio_engine::doc::joints::AxisTarget::Datum { datum }) => Some(datum.key()),
                 _ => None,
             }?;
@@ -1517,10 +1515,9 @@ pub fn snap_of(s: &Session, sel: &Sel) -> Option<SnapPt> {
                 let occ = datum.path.last().copied().unwrap_or(0);
                 let t = if occ == 0 { mstudio_engine::doc::IDENTITY } else { mstudio_engine::doc::joints::occurrence_world(&s.doc, occ) };
                 let (at, z) = match datum.item.geom() {
-                    mstudio_engine::doc::construct::ConstructGeom::Axis { origin, dir } => (
-                        mstudio_engine::doc::apply_point(&t, origin),
-                        mstudio_engine::doc::apply_vector(&t, dir).normalized().unwrap_or(Vec3::Z),
-                    ),
+                    mstudio_engine::doc::construct::ConstructGeom::Axis { origin, dir } => {
+                        (mstudio_engine::doc::apply_point(&t, origin), mstudio_engine::doc::apply_vector(&t, dir).normalized().unwrap_or(Vec3::Z))
+                    }
                     _ => return None,
                 };
                 return Some(SnapPt { at, z, kind: SnapKind::EdgeMid, param: json!({"occurrence": occ, "axis": name}) });

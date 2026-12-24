@@ -1,17 +1,17 @@
 //! The SpaceMouse Enterprise's display through smed (its API 2): what keys 1–12 do, as one
-//! environment of labels and icons, shown while SolidCraft's window has the focus. A key with a long
+//! environment of labels and icons, shown while Mechatronics Studio's window has the focus. A key with a long
 //! job of its own carries that job's icon in its tile's corner, and a command the key would not run
 //! now is drawn greyed out. Display only:
 //! the keys still run their jobs from smed's `key` events, so the `command` callbacks smed also
-//! sends are ignored. smed draws the page; SolidCraft sends names, labels and SVG icons.
+//! sends are ignored. smed draws the page; Mechatronics Studio sends names, labels and SVG icons.
 
-use smed_client::{App, ClientMessage, Command, Environment};
 use mstudio_ui_egui::space_mouse::ButtonJob;
+use smed_client::{App, ClientMessage, Command, Environment};
 use std::collections::BTreeMap;
 
 /// The one environment's id. Its name is the Buttons section's, translated.
 const ENVIRONMENT: &str = "buttons";
-/// SolidCraft's icon in the display's header, by the id it is sent under.
+/// Mechatronics Studio's icon in the display's header, by the id it is sent under.
 const APP_ICON: &str = "mechatronics-studio";
 const APP_SVG: &str = include_str!("../../../../mechatronics/studio-mark.svg");
 
@@ -19,7 +19,7 @@ const APP_SVG: &str = include_str!("../../../../mechatronics/studio-mark.svg");
 /// looked up when the page is sent).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Page {
-    /// The environment's name, in the header next to "SolidCraft".
+    /// The environment's name, in the header next to "Mechatronics Studio".
     pub name: String,
     /// The keys 1–12 that have a job, in order.
     pub tiles: Vec<Tile>,
@@ -36,7 +36,7 @@ pub struct Tile {
     /// The job's command id for smed, the same for the same job on two keys.
     pub command: String,
     pub label: String,
-    /// An icon of SolidCraft's set.
+    /// An icon of Mechatronics Studio's set.
     pub icon: Option<&'static str>,
 }
 
@@ -242,11 +242,11 @@ mod tests {
         let lines: Vec<String> = messages(&page).iter().map(smed_client::to_line).collect();
         let types: Vec<&str> = lines.iter().map(|line| line.split('"').nth(3).unwrap_or_default()).collect();
         assert_eq!(types, ["set_icon", "set_icon", "set_commands", "set_environments", "set_environment"]);
-        assert!(lines[0].contains(r#""id":"solidcraft""#) && lines[0].contains("<svg"), "{}", lines[0]);
+        assert!(lines[0].contains(r#""id":"mstudio""#) && lines[0].contains("<svg"), "{}", lines[0]);
         assert!(lines[1].contains(r#""id":"prefs_mouse3d""#) && lines[1].contains("<svg"), "{}", lines[1]);
         assert_eq!(
             lines[2].trim_end(),
-            r#"{"type":"set_commands","app":{"name":"SolidCraft","icon":"solidcraft"},"commands":[{"id":"settings","label":"Settings","icon":"prefs_mouse3d"},{"id":"view.front","label":"View(\"front\")"}]}"#
+            r#"{"type":"set_commands","app":{"name":"Mechatronics Studio","icon":"mstudio"},"commands":[{"id":"settings","label":"Settings","icon":"prefs_mouse3d"},{"id":"view.front","label":"View(\"front\")"}]}"#
         );
         assert_eq!(
             lines[3].trim_end(),

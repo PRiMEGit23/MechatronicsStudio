@@ -361,7 +361,7 @@ fn script_path<'de, D: Deserializer<'de>>(d: D) -> Result<Option<String>, D::Err
     }
 }
 
-/// Write the design's history as a command script that rebuilds it (`solidcraft-cli eval` and
+/// Write the design's history as a command script that rebuilds it (`mstudio-cli eval` and
 /// `run` replay it): one step per setting and feature, and a list of what the script leaves out.
 /// A design with components or joints is refused for now. The design is not changed.
 #[derive(Debug, Deserialize, JsonSchema)]
@@ -391,7 +391,7 @@ pub struct ScriptAbout {
     pub format: String,
     /// How to replay the script.
     pub replay: String,
-    /// The version of SolidCraft that wrote it.
+    /// The version of Mechatronics Studio that wrote it.
     pub version: String,
 }
 
@@ -413,7 +413,7 @@ pub struct ExportScriptResult {
     /// The file written, as the call's `path` gave it, or null.
     pub path: Option<String>,
     /// With `path`: the file written as an absolute path (a relative `path` resolved against the
-    /// folder SolidCraft runs in; on Linux and macOS a `..` is kept, as a symbolic link before
+    /// folder Mechatronics Studio runs in; on Linux and macOS a `..` is kept, as a symbolic link before
     /// it would make removing it name another file). Left out when it can't be worked out: in browser storage,
     /// or when that folder's name isn't valid UTF-8.
     #[serde(default, skip_serializing_if = "Option::is_none")]

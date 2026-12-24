@@ -18,7 +18,7 @@
 //! while its manipulator is dragged.
 //! (A shim here, not a patch to eframe: its listeners stay as they are, this only adds what
 //! they miss.) What made the input (a mouse, a pen, a finger) is not tracked here: the raw
-//! pointer stream (`pointer_stream`, `solidcraft_ui_egui::input_sources`) keeps it.
+//! pointer stream (`pointer_stream`, `mstudio_ui_egui::input_sources`) keeps it.
 
 use egui::{Event, Modifiers, NUM_POINTER_BUTTONS, PointerButton, Pos2};
 use mstudio_ui_egui::context_menu::BrowserMenu;
@@ -700,7 +700,7 @@ mod tests {
     }
 
     /// #21229: Windows fires `pointerdown` -> `pointerup` -> `lostpointercapture` -> `contextmenu`.
-    /// SolidCraft must keep menus allowed at `pointerup`, survive `lostpointercapture`, and cancel
+    /// Mechatronics Studio must keep menus allowed at `pointerup`, survive `lostpointercapture`, and cancel
     /// the pending check once `contextmenu` arrives.
     #[test]
     fn windows_right_click_order_keeps_mstudio_menu_open() {

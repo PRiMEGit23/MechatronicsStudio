@@ -67,7 +67,7 @@ pub(super) fn paste_from_design(s: &mut Session, p: &Value) -> Result<Value> {
     drop(state);
     let list: Vec<mstudio_kernel::ExportBody> =
         names.iter().zip(&shapes).map(|(name, body)| mstudio_kernel::ExportBody { name: name.clone(), body, color: body.color() }).collect();
-    let header = mstudio_kernel::StepHeader { organization: "SolidCraft".into(), ..Default::default() };
+    let header = mstudio_kernel::StepHeader { organization: "Mechatronics Studio".into(), ..Default::default() };
     let step = mstudio_kernel::step_export_bodies(&list, &header)?;
     let mut scratch = s.scratch();
     let kind = FeatureKind::Import {
@@ -97,14 +97,7 @@ pub(super) fn paste_from_design(s: &mut Session, p: &Value) -> Result<Value> {
 /// Independent copies of the components copied in another design, each with what it holds, in
 /// `to` (placed by `path`; `into_target` takes their world placements in the copied design to
 /// placements in `to`); one step to undo. They are selected.
-fn paste_components(
-    s: &mut Session,
-    copy: &crate::ForeignCopy,
-    to: u64,
-    path: Vec<u64>,
-    into_target: mstudio_doc::Mat,
-    p: &Value,
-) -> Result<Value> {
+fn paste_components(s: &mut Session, copy: &crate::ForeignCopy, to: u64, path: Vec<u64>, into_target: mstudio_doc::Mat, p: &Value) -> Result<Value> {
     let origin = crate::cmd::component_clone::Source::copied(copy);
     let mut computed: Option<Session> = None;
     let mut made = Vec::new();

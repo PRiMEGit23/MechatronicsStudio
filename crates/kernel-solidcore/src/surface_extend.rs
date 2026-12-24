@@ -41,11 +41,11 @@
 use mstudio_geom::prelude::*;
 use std::collections::{BTreeMap, BTreeSet};
 
+use mstudio_smlib::trim::Continuation;
 use solidcore_ops::eval_curve::ExactCurve;
 use solidcore_ops::ruled_strip::{Reach, far_tolerance, ruling_angle};
 use solidcore_record::Vec3;
 use solidcore_record::brep::{self};
-use mstudio_smlib::trim::Continuation;
 
 use crate::body::Body;
 use crate::history::{Change, FaceOrigin};

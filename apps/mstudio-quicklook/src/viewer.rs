@@ -17,6 +17,7 @@
 use std::cell::{Cell, RefCell};
 use std::ptr::NonNull;
 
+use mstudio_design_preview::{Grab, Matrices, Model, Orbit, Pan, Vertex};
 use objc2::rc::Retained;
 use objc2::runtime::{AnyObject, ProtocolObject};
 use objc2::{DefinedClass, MainThreadMarker, MainThreadOnly, define_class, msg_send, sel};
@@ -30,7 +31,6 @@ use objc2_metal::{
     MTLTextureDescriptor, MTLTextureUsage,
 };
 use objc2_quartz_core::{CAMetalDrawable, CAMetalLayer};
-use mstudio_design_preview::{Grab, Matrices, Model, Orbit, Pan, Vertex};
 
 /// The shaders: corners in, a light from the viewer (with a little ambient and a soft highlight)
 /// out. Normals face the viewer whichever way a triangle winds, so nothing is culled.
@@ -93,7 +93,7 @@ define_class!(
     // superclass's signature; the ivars need no particular drop order.
     #[unsafe(super(NSView, NSResponder, NSObject))]
     #[thread_kind = MainThreadOnly]
-    #[name = "SolidCraftModelView"]
+    #[name = "MStudioModelView"]
     #[ivars = Ivars]
     pub struct ModelView;
 

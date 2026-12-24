@@ -1,12 +1,12 @@
 //! Mirror Components (#8400): occurrences placed again as their mirror image across a plane,
 //! as the same part or as a new opposite-hand part, following their source
-//! (`solidcraft_doc::occurrence_mirror`).
+//! (`mstudio_doc::occurrence_mirror`).
 
-use serde_json::Value;
 use mstudio_doc::occurrence_mirror::{self, OccurrenceMirror};
 use mstudio_doc::{BodyName, FeatureKind, PlaneRef};
 use mstudio_geom::prelude::*;
 use mstudio_kernel::api::record::{Plane, Vec3};
+use serde_json::Value;
 
 use crate::params::{bad, bool_, string_list};
 use crate::schema::component::{MirrorComponentsResult, MirroredOccurrence};

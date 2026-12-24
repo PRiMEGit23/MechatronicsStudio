@@ -5,10 +5,10 @@
 //! through a reference (a `use` element) is read where the reference stands (#15538).
 
 use cad_values::Vec2;
-use quick_xml::Reader;
-use quick_xml::events::{BytesRef, BytesStart, Event};
 use mstudio_geom::prelude::*;
 use mstudio_kernel::curves::CubicStanding;
+use quick_xml::Reader;
+use quick_xml::events::{BytesRef, BytesStart, Event};
 use std::collections::HashMap;
 use std::ops::Range;
 
@@ -92,7 +92,7 @@ fn geom_is_finite(g: &Geom2) -> bool {
     }
 }
 
-const OUT_OF_RANGE: &str = "SVG geometry is out of range: a transform or size scales a shape past the largest number SolidCraft can store";
+const OUT_OF_RANGE: &str = "SVG geometry is out of range: a transform or size scales a shape past the largest number Mechatronics Studio can store";
 
 fn numbers(s: &str) -> Vec<f64> {
     numbers_of(s, false)
@@ -249,7 +249,7 @@ struct Out {
     warnings: Vec<CurveWarning>,
 }
 
-/// A cubic of an imported drawing that is kept as drawn although SolidCraft's curve check
+/// A cubic of an imported drawing that is kept as drawn although Mechatronics Studio's curve check
 /// refuses it (or could not check it), so a body made from it would fail: the reading warns
 /// about it by name rather than refusing the file (#16190).
 #[derive(Clone, Debug, PartialEq)]
@@ -270,7 +270,7 @@ impl std::fmt::Display for CurveWarning {
         write!(f, "curve {n} of the drawing, from ({:.4}, {:.4}) to ({:.4}, {:.4}) mm, ", a.x, a.y, b.x, b.y)?;
         match &self.unchecked {
             None => f.write_str(
-                "bends too sharply or slows almost to a stop near an end: SolidCraft's curve check refuses it, so a body made from it will fail. Move its handles away from its ends, or draw it as a line",
+                "bends too sharply or slows almost to a stop near an end: Mechatronics Studio's curve check refuses it, so a body made from it will fail. Move its handles away from its ends, or draw it as a line",
             ),
             Some(why) => write!(f, "could not be checked: {why}"),
         }
@@ -1091,7 +1091,7 @@ pub fn decode_svg(bytes: &[u8]) -> Result<String> {
     }
     if bytes.starts_with(&[0x1f, 0x8b]) {
         return Err(IoError::Invalid(
-            "this SVG is gzip-compressed (an .svgz file); SolidCraft reads plain SVG only: save it as plain (uncompressed) SVG in a vector editor first"
+            "this SVG is gzip-compressed (an .svgz file); Mechatronics Studio reads plain SVG only: save it as plain (uncompressed) SVG in a vector editor first"
                 .into(),
         ));
     }
@@ -1155,9 +1155,9 @@ pub fn svg_nothing_to_import(text: &str) -> String {
         );
     }
     if external_uses > 0 {
-        return "the SVG's shapes are drawn with <use> from another file, which SolidCraft does not follow; save the drawing as a single self-contained SVG first".into();
+        return "the SVG's shapes are drawn with <use> from another file, which Mechatronics Studio does not follow; save the drawing as a single self-contained SVG first".into();
     }
-    "the SVG has no shapes SolidCraft reads (path, line, rect, circle, ellipse, polyline, polygon or text)".into()
+    "the SVG has no shapes Mechatronics Studio reads (path, line, rect, circle, ellipse, polyline, polygon or text)".into()
 }
 
 #[cfg(test)]
@@ -1181,7 +1181,7 @@ mod tests {
 
     /// The parser recurses over groups and reads numbers out of a document the user did not write,
     /// so none of these may panic: `catch_unwind` turns one into a failed test, the way
-    /// `hostile_files_never_panic` does for STEP (solidcraft#469).
+    /// `hostile_files_never_panic` does for STEP (upstream#469).
     #[test]
     fn hostile_svg_never_panics() {
         let good = r#"<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="50mm" viewBox="0 0 100 50">
@@ -1600,7 +1600,7 @@ mod tests {
     }
 
     /// A transform that scales a shape past the range of `f64` is refused with a clear error
-    /// instead of handing the sketch an infinite curve (solidcraft#5020).
+    /// instead of handing the sketch an infinite curve (upstream#5020).
     #[test]
     fn geometry_scaled_to_infinity_is_refused() {
         let doc = |body: &str| format!(r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100mm" height="100mm">{body}</svg>"#);

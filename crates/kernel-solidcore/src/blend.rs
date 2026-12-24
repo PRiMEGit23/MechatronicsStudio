@@ -1053,7 +1053,7 @@ fn first_directions(body: &Body, edges: &[Vec3], flip: bool, normals: bool) -> O
         return None;
     }
     // Two picks of one edge are one edge: each repeat takes its first pick's direction, as SMLib
-    // takes it (`solidcraft_smlib::Brep::chamfer_sides_firsts`).
+    // takes it (`mstudio_smlib::Brep::chamfer_sides_firsts`).
     let mut once: Vec<usize> = Vec::with_capacity(picked.len());
     for &e in &picked {
         if !once.contains(&e) {
@@ -1091,7 +1091,7 @@ fn first_directions(body: &Body, edges: &[Vec3], flip: bool, normals: bool) -> O
     picked.iter().map(|e| once.iter().position(|g| g == e).and_then(|i| firsts.get(i).copied())).collect()
 }
 
-/// A thread's end chamfered ([`solidcraft_kernel_api::EndChamfer`]): the cut by its cone, the
+/// A thread's end chamfered ([`mstudio_kernel_api::EndChamfer`]): the cut by its cone, the
 /// construction of an equal chamfer of a rim a modelled thread's groove crosses.
 pub fn chamfer_end(body: &Body, end: &mstudio_kernel_api::EndChamfer) -> Result<Body> {
     let _span = mstudio_profile::span("kernel", "chamfer_end");
@@ -1178,7 +1178,7 @@ const LEANS_APART: f64 = 1e-9;
 
 /// Whether the second of an edge's two faces takes a two-sided chamfer's first distance, from
 /// how far each leans along the chooser's direction, as SMLib decides it
-/// (`solidcraft_smlib::Brep::chamfer_sides`): the second only where it leans more, so the first
+/// (`mstudio_smlib::Brep::chamfer_sides`): the second only where it leans more, so the first
 /// where they lean alike. `None` where the leans differ by less than [`LEANS_APART`]: rounding
 /// decides there, and SMLib's own copy of the body need not round as the copy asked here.
 fn second_face_first(l0: f64, l1: f64) -> Option<bool> {
@@ -1250,7 +1250,7 @@ pub fn smooth_picks(body: &Body, picks: &[Vec3]) -> Result<Vec<bool>> {
 
 /// The picked edges' tangent chains, for a blend that is to run along them: `picks` (each the
 /// nearest edge of `body` to it), then a point on every other edge that continues one of them
-/// tangentially (within 2°, [`solidcraft_geom::TANGENT_CHAIN`], at a shared vertex), until no more do. Each pick takes its edge as a
+/// tangentially (within 2°, [`mstudio_geom::TANGENT_CHAIN`], at a shared vertex), until no more do. Each pick takes its edge as a
 /// blend does (a pick at a vertex where a seam meets a rim takes the rim). An edge only one face
 /// uses ends a chain, and so do a seam and a smooth edge (its two faces meet tangentially, within
 /// 0.5°, all along it): they have no corner to round. A chain does not run on into an edge of the
@@ -1383,7 +1383,7 @@ fn picked_chain(body: &Body, picks: &[Vec3]) -> Result<(Faces, Vec<usize>, usize
 /// Faces meeting at an angle (radians) below this meet tangentially, a smooth edge with nothing
 /// to round: the shaded view's ([`crate::smooth_edges::ANGLE`], half a degree), so an edge the
 /// view draws can be rounded and one it hides is smooth. Which edges a chain continues through
-/// is wider ([`solidcraft_geom::TANGENT_CHAIN`], 2°).
+/// is wider ([`mstudio_geom::TANGENT_CHAIN`], 2°).
 const TANGENT: f64 = crate::smooth_edges::ANGLE;
 
 /// The point halfway along edge `e`.
@@ -1461,7 +1461,7 @@ fn smooth_join(rec: &Faces, e: usize) -> Result<bool> {
 /// `seeds` (edges in the record's order, each once), then every other edge that continues one
 /// of them tangentially, as [`tangent_chain`] follows them; `hidden` marks the edges a pick
 /// passes over. The walk is solidcore's ([`solidcore_ops::tangent_chain_with`]): edges continue
-/// within [`solidcraft_geom::TANGENT_CHAIN`], an edge is smooth within [`TANGENT`], and a chain
+/// within [`mstudio_geom::TANGENT_CHAIN`], an edge is smooth within [`TANGENT`], and a chain
 /// stops where the crease of two curved faces closes.
 fn chain_of(rec: &Faces, seeds: &[usize], hidden: &[bool]) -> Result<Vec<usize>> {
     let passed_over: Vec<usize> = hidden.iter().enumerate().filter(|(_, h)| **h).map(|(i, _)| i).collect();
@@ -1743,7 +1743,7 @@ mod tests {
     use super::*;
     use solidcore_record::{Loop2, Plane, Region2, Seg2, Vec2};
 
-    /// The plate with its r16 corner, boss and cut (SolidCraft's filletfile.mstudio).
+    /// The plate with its r16 corner, boss and cut (Mechatronics Studio's filletfile.mstudio).
     fn boss_on_rounded_plate() -> Body {
         let plate = crate::box_solid(Vec3::new(0.0, -10.5, -100.0), Vec3::new(48.5, 0.0, 0.0)).unwrap();
         let plate = fillet(&plate, &[Vec3::new(48.5, -5.25, 0.0)], 16.0).unwrap();
@@ -2981,13 +2981,13 @@ mod tests {
         assert_eq!(std::mem::discriminant(&kept), std::mem::discriminant(&plain));
     }
 
-    /// One error of each kind the solidcore wrapper gives ([`solidcraft_smlib::Error`]), the
+    /// One error of each kind the solidcore wrapper gives ([`mstudio_smlib::Error`]), the
     /// statuses its words name among them, and the blend failure SMLib gives the two-sided chamfer
     /// of [`a_two_sided_chamfer_that_is_not_carried_on_keeps_smlibs_error`] (its status 1001).
     #[allow(deprecated)] // solidcore-ops' bare status is one of the wrapper errors
     fn wrapper_errors() -> Vec<mstudio_smlib::Error> {
-        use solidcore_ops::Error as Ops;
         use mstudio_smlib::Error as E;
+        use solidcore_ops::Error as Ops;
         let body = boss_on_rounded_plate();
         let (sb, _) = crate::native::smlib_body_ordered(&body).unwrap();
         let tol = body.size() * 0.05 + 1e-3;
@@ -3573,7 +3573,7 @@ mod tests {
     }
 
     /// A tangent chain continues through an outline turning 2° or less at a vertex (the one angle
-    /// for a chain, [`solidcraft_geom::TANGENT_CHAIN`]): a 240-gon, 1.5° at every vertex, chains
+    /// for a chain, [`mstudio_geom::TANGENT_CHAIN`]): a 240-gon, 1.5° at every vertex, chains
     /// whole from one pick, and so does one that blends; a 120-gon, 3° at every vertex, stops at
     /// the pick's own edge.
     #[test]

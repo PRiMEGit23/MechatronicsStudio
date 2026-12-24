@@ -3,10 +3,10 @@
 
 use crate::test_support::app_with_script as app_with;
 use cad_values::{Vec2, Vec3};
-use serde_json::json;
 use mstudio_engine::Sel;
 use mstudio_engine::doc::expr::Kind as ValueKind;
 use mstudio_engine::geom::prelude::*;
+use serde_json::json;
 
 #[test]
 fn material_selector_starts_with_the_assigned_material() {
@@ -1195,8 +1195,7 @@ fn cylinder_emboss_empty_target_face_applies_automatic_wrap_and_deboss() {
         let preview = h.app.session.preview_world(&commands).unwrap();
         let expected = if deboss { -19.0 } else { 21.0 };
         let preview_delta =
-            preview.after.body("Sleeve").unwrap().body.mesh(&mstudio_engine::kernel::MeshTolerance::chord(1e-4)).unwrap().measure().volume
-                - initial;
+            preview.after.body("Sleeve").unwrap().body.mesh(&mstudio_engine::kernel::MeshTolerance::chord(1e-4)).unwrap().measure().volume - initial;
         assert!(
             (preview_delta - expected).abs() < 0.05,
             "deboss={deboss}, preview delta={preview_delta}, expected={expected}, commands={commands:?}"
@@ -2329,9 +2328,8 @@ fn fillet_radius_fit_reduces_and_shows_the_applied_radius() {
     d.extra.insert("fit".into(), json!("reduce"));
     let (id, p) = apply_commands(&app, &d).unwrap().remove(0);
     assert_eq!(p["fit"], json!("reduce"));
-    let job =
-        crate::preview::compute(&app.session, &[(id.clone(), p.clone())], crate::preview::Colors::from_tokens(&mstudio_theme::Tokens::dark()))
-            .unwrap();
+    let job = crate::preview::compute(&app.session, &[(id.clone(), p.clone())], crate::preview::Colors::from_tokens(&mstudio_theme::Tokens::dark()))
+        .unwrap();
     assert_eq!(job.applied, Some((3.0, 3.0)));
     // Applied and edited again, the fillet keeps its fit.
     app.session.execute(&id, &p).unwrap();
@@ -4798,11 +4796,8 @@ fn plane_at_angle_direction_only_shows_a_pivot_and_applies() {
     let (cmd, params) = commands.into_iter().next().unwrap();
     h.app.dialog = None;
     let id = h.app.run(&cmd, params).unwrap()["feature"].as_u64().unwrap();
-    let pl = mstudio_engine::view::construction_planes(&h.app.session)
-        .into_iter()
-        .find(|(fid, _, _)| *fid == id)
-        .map(|(_, _, pl)| pl)
-        .expect("the plane");
+    let pl =
+        mstudio_engine::view::construction_planes(&h.app.session).into_iter().find(|(fid, _, _)| *fid == id).map(|(_, _, pl)| pl).expect("the plane");
     assert!(pl.origin.dist(Vec3::new(40.0, 0.0, 40.0)) < 1e-3, "{pl:?}");
     assert!(pl.normal().cross(Vec3::X).len() < 1e-6, "{pl:?}");
     let reopened = crate::dialogs::for_feature(&h.app, id, None).unwrap();
@@ -4961,11 +4956,8 @@ fn plane_at_angle_from_one_sketch_line_turns_with_the_handle() {
     assert_eq!(params["angle"], "45 deg", "the command takes the dragged angle");
     h.app.dialog = None;
     let id = h.app.run(&cmd, params).unwrap()["feature"].as_u64().unwrap();
-    let plane = mstudio_engine::view::construction_planes(&h.app.session)
-        .into_iter()
-        .find(|(fid, _, _)| *fid == id)
-        .map(|(_, _, pl)| pl)
-        .expect("the plane");
+    let plane =
+        mstudio_engine::view::construction_planes(&h.app.session).into_iter().find(|(fid, _, _)| *fid == id).map(|(_, _, pl)| pl).expect("the plane");
     // The plane holds the line and the way the handle was dropped, (0, -1, 1) from the line.
     let n = plane.normal();
     assert!(n.x.abs() < 1e-6 && (n.y - n.z).abs() < 1e-6 && n.y.abs() > 0.7 && plane.origin.dist(Vec3::new(30.0, 0.0, 0.0)) < 1e-6, "{plane:?}");
@@ -5000,11 +4992,8 @@ fn plane_along_path_slides_with_the_handle() {
     let (cmd, params) = commands.into_iter().next().unwrap();
     h.app.dialog = None;
     let id = h.app.run(&cmd, params).unwrap()["feature"].as_u64().unwrap();
-    let plane = mstudio_engine::view::construction_planes(&h.app.session)
-        .into_iter()
-        .find(|(fid, _, _)| *fid == id)
-        .map(|(_, _, pl)| pl)
-        .expect("the plane");
+    let plane =
+        mstudio_engine::view::construction_planes(&h.app.session).into_iter().find(|(fid, _, _)| *fid == id).map(|(_, _, pl)| pl).expect("the plane");
     assert!(plane.origin.dist(Vec3::new(30.4, 0.0, 0.0)) < 1e-6, "{plane:?}");
 }
 
@@ -5331,11 +5320,8 @@ fn plane_at_angle_drags_the_preview_handle() {
     let (cmd, params) = commands.into_iter().next().unwrap();
     h.app.dialog = None;
     let id = h.app.run(&cmd, params).unwrap()["feature"].as_u64().unwrap();
-    let plane = mstudio_engine::view::construction_planes(&h.app.session)
-        .into_iter()
-        .find(|(fid, _, _)| *fid == id)
-        .map(|(_, _, pl)| pl)
-        .expect("the plane");
+    let plane =
+        mstudio_engine::view::construction_planes(&h.app.session).into_iter().find(|(fid, _, _)| *fid == id).map(|(_, _, pl)| pl).expect("the plane");
     let normal = plane.normal();
     assert!(normal.x.abs() < 1e-6 && (normal.y + 1.0).abs() < 1e-6 && normal.z.abs() < 1e-6, "the plane stands turned: {plane:?}");
 }
@@ -6002,9 +5988,8 @@ fn point_along_path_previews_its_position_and_edits_in_place() {
     h.step(&json!({"key":"Enter"})).unwrap();
     assert!(h.app.dialog.is_none(), "{:?}", h.app.dialog);
     let feature = h.app.session.doc.features.last().unwrap().clone();
-    let at = |h: &crate::scenario::Harness| {
-        mstudio_engine::view::construction_points(&h.app.session).into_iter().find(|p| p.0 == feature.id).map(|p| p.2)
-    };
+    let at =
+        |h: &crate::scenario::Harness| mstudio_engine::view::construction_points(&h.app.session).into_iter().find(|p| p.0 == feature.id).map(|p| p.2);
     assert!(at(&h).is_some_and(|p| p.dist(Vec3::new(30.0, 0.0, 0.0)) < 1e-6), "{:?}", at(&h));
 
     let (count, history) = (h.app.session.doc.features.len(), h.app.session.undo.len());
@@ -6038,9 +6023,8 @@ fn editing_a_point_along_an_edge_takes_a_newly_picked_edge() {
     h.call("ui.view", json!({"view":"home"}));
     h.call("ui.view", json!({"view":"fit"}));
     let feature = h.app.session.doc.features.last().unwrap().clone();
-    let at = |h: &crate::scenario::Harness| {
-        mstudio_engine::view::construction_points(&h.app.session).into_iter().find(|p| p.0 == feature.id).map(|p| p.2)
-    };
+    let at =
+        |h: &crate::scenario::Harness| mstudio_engine::view::construction_points(&h.app.session).into_iter().find(|p| p.0 == feature.id).map(|p| p.2);
     assert!(at(&h).is_some_and(|p| p.dist(Vec3::new(20.0, 0.0, 20.0)) < 1e-6), "{:?}", at(&h));
     h.app.edit_feature(feature.id);
     h.frames(2);
@@ -6685,8 +6669,7 @@ fn extrude_takes_every_profile_of_a_sketch_clicked_in_the_browser() {
     h.step(&json!({"click": {"browser": "Sketch1"}})).unwrap();
     h.frames(2);
     let d = h.app.dialog.as_ref().expect("Extrude stays open");
-    let first =
-        h.app.session.doc.features.iter().find(|f| matches!(f.kind, mstudio_engine::doc::FeatureKind::Sketch { .. })).map(|f| f.id).unwrap();
+    let first = h.app.session.doc.features.iter().find(|f| matches!(f.kind, mstudio_engine::doc::FeatureKind::Sketch { .. })).map(|f| f.id).unwrap();
     assert_eq!(
         d.inputs[0].items,
         vec![Sel::Profile { sketch: first, index: 0 }, Sel::Profile { sketch: first, index: 1 }],

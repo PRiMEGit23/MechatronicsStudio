@@ -1,11 +1,11 @@
 use std::cell::Cell;
 use std::collections::BTreeSet;
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_doc::{Mat, apply_point};
 use mstudio_geom::{Aabb3, Mesh, MeshGeom};
 use mstudio_kernel::api::record::Vec3;
+use serde_json::Value;
 
 use super::{ContactGeometry, MEASURED, Member, MemberKey, OUT_OF_COLLISION_WORK, limit, member_pair};
 use crate::{Result, Session};
@@ -966,7 +966,7 @@ fn still_pairs_are_measured_once_over_a_drive() {
 
 // ---- Bench ----
 
-/// `cargo test -p solidcraft-engine --lib cmd::motion::contact_sweep::tests::bench_still_pairs -- --ignored --nocapture`
+/// `cargo test -p mstudio-engine --lib cmd::motion::contact_sweep::tests::bench_still_pairs -- --ignored --nocapture`
 #[test]
 #[ignore = "bench: prints the measures before and after"]
 fn bench_still_pairs() {

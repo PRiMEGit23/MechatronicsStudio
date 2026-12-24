@@ -1,6 +1,6 @@
 //! Every reader of bytes the user didn't write, run over mutations of a valid file (#469): each
 //! case gives an error or a result, never a panic, within the time budget and the reader's own
-//! caps. The mutations and the check are `solidcraft_testkit`'s.
+//! caps. The mutations and the check are `mstudio_testkit`'s.
 
 use cad_values::{Vec2, Vec3};
 use mstudio_geom::Mesh;
@@ -221,7 +221,7 @@ fn gltf_survives_mutation() {
 }
 
 /// An IGES file read with "Import with cadmpeg" (cadmpeg's IGES decoder, then the records): a
-/// cylinder as a manifold solid B-rep (186), as SolidCraft's IGES export writes it.
+/// cylinder as a manifold solid B-rep (186), as Mechatronics Studio's IGES export writes it.
 #[test]
 fn iges_read_by_cadmpeg_survives_mutation() {
     let pin = mstudio_kernel::cylinder(Vec3::ZERO, Vec3::Z, 5.0, 12.0).unwrap();
@@ -297,12 +297,7 @@ fn designs_with_drawings_survive_mutation() {
 struct Grey;
 
 impl mstudio_geom::paper::Pictures for Grey {
-    fn rows(
-        &self,
-        _: u64,
-        _: &mstudio_geom::pixel_grid::PixelGrid,
-        w: mstudio_geom::pixel_grid::GridWindow,
-    ) -> std::result::Result<Vec<u8>, String> {
+    fn rows(&self, _: u64, _: &mstudio_geom::pixel_grid::PixelGrid, w: mstudio_geom::pixel_grid::GridWindow) -> std::result::Result<Vec<u8>, String> {
         Ok([128, 128, 128, 128].repeat(w.x1.saturating_sub(w.x0) as usize * w.y1.saturating_sub(w.y0) as usize))
     }
 }

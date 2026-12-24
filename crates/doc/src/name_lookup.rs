@@ -522,8 +522,7 @@ fn recover_misnumbered_side_edge(b: &ModelBody, name: &str, near: Vec3) -> Optio
     }
     let topology = b.body.topology();
     let reach = pick_reach(b);
-    let mut on =
-        (0..topology.edge_count()).filter(|&i| mstudio_kernel::edge_distance(&b.body, i, near).ok().flatten().is_some_and(|d| d <= reach));
+    let mut on = (0..topology.edge_count()).filter(|&i| mstudio_kernel::edge_distance(&b.body, i, near).ok().flatten().is_some_and(|d| d <= reach));
     let edge = on.next().filter(|_| on.next().is_none())?;
     let [p, q] = topology.edge_face_pair(edge)?;
     let faces = naming::names(b);
@@ -1306,7 +1305,7 @@ pub fn successor_edge(b: &ModelBody, name: &str, near: Vec3, dir: Vec3, taken: &
 /// At least one side must answer by a qualifier that is not that face's own (a piece of the named
 /// face split since is not a renamed face: the edge split with it and the name asks again). Of
 /// those candidates, the one edge whose exact curve the reference's point `near` lies on (within
-/// the pick reach, as [`solidcraft_kernel::edge_distance`] measures it) is taken; when `near` lies
+/// the pick reach, as [`mstudio_kernel::edge_distance`] measures it) is taken; when `near` lies
 /// on none and `allow_moved` is set, a single unique candidate backed by surviving qualifier
 /// context is taken so upstream edits that shift the edge also preserve it. None or several, and
 /// the name finds nothing.
@@ -1602,7 +1601,7 @@ impl FaceHit {
     /// is gone; `Err` when the kernel fails to meet them. A place on a face follows the face
     /// this way, along its own axis, instead of sliding sideways to [`point`](Self::point), the
     /// face's nearest point. Decided on the face's exact surface and trim
-    /// ([`solidcraft_kernel::Body::face_line_hit`]), never its display mesh: from a facet of a
+    /// ([`mstudio_kernel::Body::face_line_hit`]), never its display mesh: from a facet of a
     /// curved face a hole would start inside the surface (#20741).
     pub fn along(&self, st: &ModelState, p: Vec3, dir: Vec3) -> mstudio_kernel::Result<Option<Vec3>> {
         let Some(b) = st.bodies.get(self.body) else { return Ok(None) };
@@ -3090,7 +3089,7 @@ fn recover_renumbered_round_face(body: &ModelBody, name: &str, pick: Vec3) -> Op
 }
 
 /// The point of face `face` nearest `pick`, when `pick` lies on that face itself (the exact
-/// query is the kernel's [`solidcraft_kernel::Body::point_lies_on_face`]).
+/// query is the kernel's [`mstudio_kernel::Body::point_lies_on_face`]).
 fn on_face(body: &ModelBody, face: usize, pick: Vec3) -> Option<(usize, Vec3)> {
     let tolerance = (body.body.size() * 1e-3).max(1e-3);
     let point = body.body.point_lies_on_face(face, pick, tolerance).ok()??;

@@ -9,10 +9,10 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 
-use serde_json::{Value, json};
 use mstudio_geom::Aabb3;
 use mstudio_geom::mesh_distance::box_gap;
 use mstudio_kernel::api::record::Vec3;
+use serde_json::{Value, json};
 
 use super::CommandSpec;
 use super::clearance::PairCache;

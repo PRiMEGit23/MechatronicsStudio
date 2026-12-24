@@ -1,9 +1,9 @@
 //! The STEP route a FreeCAD or Rhino file takes by default: cadmpeg decodes the file into its
-//! neutral model and writes that as STEP AP214, which SolidCraft's STEP reader then reads and the
+//! neutral model and writes that as STEP AP214, which Mechatronics Studio's STEP reader then reads and the
 //! Import feature keeps like any STEP file. The records route ([`crate::StepReader::Cadmpeg`],
 //! the Preferences switch "Import with cadmpeg", off by default) reads the same model straight
 //! into B-rep records instead. Both are read by `crates/cadmpeg`; this route through
-//! `solidcraft_cadmpeg::staged::restate_as_step` until RFC 0021's step 4 removes it.
+//! `mstudio_cadmpeg::staged::restate_as_step` until RFC 0021's step 4 removes it.
 
 /// Restate a FreeCAD or Rhino file (`file` is its name) as STEP text, with the losses
 /// and warnings cadmpeg reported. Panics inside cadmpeg become errors.

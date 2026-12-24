@@ -3,9 +3,9 @@
 //! requested continuity, while the boundary opposite it keeps its place. The body keeps its name:
 //! a match is a modify, like Trim, Extend and Fair.
 
-use serde_json::Value;
 use mstudio_doc::{BodyName, FacePick, FeatureKind, Position};
 use mstudio_kernel::{Construction, Continuity};
+use serde_json::Value;
 
 use super::CommandSpec;
 use super::features::add_feature;
@@ -72,8 +72,8 @@ fn match_surface(s: &mut Session, p: &Value) -> Result<Value> {
 mod tests {
     use super::*;
     use crate::Session;
-    use serde_json::json;
     use mstudio_kernel::api::record::Vec3;
+    use serde_json::json;
 
     fn run(s: &mut Session, c: &str, p: Value) -> Value {
         s.execute(c, &p).unwrap_or_else(|e| panic!("{c}: {e}"))

@@ -2,10 +2,10 @@
 //! getting an end plate (and a face plate when the type has one) drilled with the type's holes.
 use crate::expr::{Kind, Value};
 use crate::{DocError, Document, Expr, Feature, FeatureKind, ModelBody, ModelState, PlaneRef, Result, frame};
-use serde::{Deserialize, Serialize};
 use mstudio_geom::prelude::*;
 use mstudio_kernel::api::{Loop2, Plane, Region2, Seg2, Vec2, Vec3};
 use mstudio_kernel::{self as kernel, Body, BoolOp};
+use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::f64::consts::{FRAC_PI_2, PI};
 

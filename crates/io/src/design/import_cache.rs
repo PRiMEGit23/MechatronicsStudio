@@ -98,7 +98,7 @@ impl ImportCache {
     /// Exact source bytes, file name (which affects component names and format detection),
     /// and import options, plus the saved-design cache's producer and kernel identity.
     /// The bytes are hashed with the header's volatile timestamp pinned (see
-    /// [`solidcraft_geom::step_text`]), so re-exporting unchanged geometry with only the
+    /// [`mstudio_geom::step_text`]), so re-exporting unchanged geometry with only the
     /// FILE_NAME timestamp different hits the same entry.
     pub fn key(bytes: &[u8], file: &str, options: &Value) -> String {
         digest(
@@ -165,7 +165,7 @@ impl ImportCache {
     }
 
     /// The converted STEP imports of designs this build opens, kept in this cache beside the
-    /// opened files and under its budget ([`solidcraft_kernel::ImportStore`]): `None` when this
+    /// opened files and under its budget ([`mstudio_kernel::ImportStore`]): `None` when this
     /// build trusts no cache.
     pub fn step_store(&self) -> Option<std::sync::Arc<dyn mstudio_kernel::ImportStore>> {
         let identity = native_cache::import_store_identity()?;
@@ -381,7 +381,10 @@ impl ImportCache {
             let entry = entry.map_err(invalid)?;
             let path = entry.path();
             let managed = path.file_stem().and_then(|name| name.to_str()).and_then(|key| self.path(key)).is_some();
-            if managed && entry.file_type().map_err(invalid)?.is_file() && path.extension().is_some_and(|e| e.to_str().is_some_and(crate::is_design_ext) || e == STORED_EXT) {
+            if managed
+                && entry.file_type().map_err(invalid)?.is_file()
+                && path.extension().is_some_and(|e| e.to_str().is_some_and(crate::is_design_ext) || e == STORED_EXT)
+            {
                 let meta = entry.metadata().map_err(invalid)?;
                 entries.push((meta.modified().map_err(invalid)?, path, meta.len()));
             }

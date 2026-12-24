@@ -1,9 +1,9 @@
 //! Save caches survive a filename-driven rename. Display caches are never warmed for a save
 //! nor certified for placements that do not match the document being saved; the model cache
 //! (the timeline's bodies, before placement) needs no warm display.
-use serde_json::json;
 use mstudio_doc::Document;
 use mstudio_engine::Session;
+use serde_json::json;
 
 fn assembly() -> Session {
     let mut session = crate::session_new(Document::new("Untitled"));
@@ -19,7 +19,7 @@ fn warm(session: &Session) {
 }
 
 fn save(session: &mut Session, label: &str) -> Vec<u8> {
-    let path = std::env::temp_dir().join(format!("solidcraft-save-as-{label}-{}.mstudio", std::process::id()));
+    let path = std::env::temp_dir().join(format!("mstudio-save-as-{label}-{}.mstudio", std::process::id()));
     session.execute("file.save_as", &json!({"path":path,"cache":true,"preview":true})).unwrap();
     let bytes = std::fs::read(&path).unwrap();
     assert_eq!(mstudio_io::read_design(&bytes).unwrap().name, path.file_stem().unwrap().to_string_lossy());

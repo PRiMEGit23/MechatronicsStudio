@@ -13,10 +13,10 @@
 //! countersink meets the bore.
 
 use cad_values::Vec3;
-use serde_json::{Value, json};
 use mstudio_doc::thread_forms::{self, ThreadItem};
 use mstudio_geom::prelude::*;
 use mstudio_kernel::threads as kernel_threads;
+use serde_json::{Value, json};
 
 use super::CommandSpec;
 use crate::params::{bad, direction3, num, str_, vec3};
@@ -2318,12 +2318,8 @@ fn insert(s: &mut Session, p: &Value) -> Result<Value> {
         // Placed at a point, its +z along `direction`.
         let dir = p.get("direction").and_then(direction3).and_then(|d| d.normalized()).unwrap_or(Vec3::Z);
         let dir = if flip { dir * -1.0 } else { dir };
-        let m = mstudio_doc::rigid(
-            Vec3::ZERO,
-            Vec3::ZERO,
-            Vec3::Z.cross(dir).normalized().unwrap_or(Vec3::X),
-            Vec3::Z.dot(dir).clamp(-1.0, 1.0).acos(),
-        );
+        let m =
+            mstudio_doc::rigid(Vec3::ZERO, Vec3::ZERO, Vec3::Z.cross(dir).normalized().unwrap_or(Vec3::X), Vec3::Z.dot(dir).clamp(-1.0, 1.0).acos());
         let mut m = m;
         m[3] = [pt.x, pt.y, pt.z, 1.0];
         if !mstudio_doc::is_placement(&m) {
@@ -2644,8 +2640,7 @@ fn named_bore_origin(
     let source_body = st.body(source)?;
     let circle = mstudio_doc::naming::face_names(source_body).get(face).filter(|n| !n.is_empty()).cloned()?;
     let inv = placed.path_transform(component, path).and_then(|m| mstudio_doc::mat_inverse(&m))?;
-    let mut snap =
-        mstudio_doc::joints::Snap::CircleCenter { pick: mstudio_doc::apply_point(&inv, wall.at), face: Some(circle), end: None, x: None };
+    let mut snap = mstudio_doc::joints::Snap::CircleCenter { pick: mstudio_doc::apply_point(&inv, wall.at), face: Some(circle), end: None, x: None };
     mstudio_doc::joints::pin_end(placed, st, component, &mut snap);
     let mstudio_doc::joints::Snap::CircleCenter { face: Some(circle), end: Some(end), .. } = snap else {
         return None;
@@ -2911,10 +2906,8 @@ fn resolve_seats(s: &mut Session, p: &Value) -> Result<Value> {
             .filter(|n| !n.is_empty())
             .cloned()
             .ok_or_else(|| bad(cmd, "the bore needs a named cylindrical wall"))?;
-        let inv = placed
-            .path_transform(*component, path)
-            .and_then(|m| mstudio_doc::mat_inverse(&m))
-            .ok_or_else(|| bad(cmd, "invalid bore placement"))?;
+        let inv =
+            placed.path_transform(*component, path).and_then(|m| mstudio_doc::mat_inverse(&m)).ok_or_else(|| bad(cmd, "invalid bore placement"))?;
         let mut snap =
             mstudio_doc::joints::Snap::CircleCenter { pick: mstudio_doc::apply_point(&inv, wall.at), face: Some(circle), end: None, x: None };
         mstudio_doc::joints::pin_end(&placed, &st, *component, &mut snap);
@@ -3066,8 +3059,8 @@ fn resize(s: &mut Session, p: &Value) -> Result<Value> {
 
 #[cfg(test)]
 mod tests {
-    use serde_json::{Value, json};
     use mstudio_geom::prelude::*;
+    use serde_json::{Value, json};
 
     use crate::Session;
     use crate::params::vec3;
@@ -3083,11 +3076,8 @@ mod tests {
     fn bbox(s: &Session, prefix: &str) -> (cad_values::Vec3, cad_values::Vec3) {
         let st = s.world_state().unwrap();
         let comp = s.doc.components.iter().find(|c| c.name.starts_with(prefix)).map(|c| c.id).unwrap_or(0);
-        let b = st
-            .bodies
-            .iter()
-            .filter(|b| s.doc.model_body_component(b) == comp)
-            .fold(mstudio_geom::Aabb3::EMPTY, |a, b| a.union(&b.mesh().bounds()));
+        let b =
+            st.bodies.iter().filter(|b| s.doc.model_body_component(b) == comp).fold(mstudio_geom::Aabb3::EMPTY, |a, b| a.union(&b.mesh().bounds()));
         (b.min, b.max)
     }
 
@@ -3382,8 +3372,7 @@ mod tests {
         let mut s = Session::default();
         run(&mut s, "parts.insert", json!({"family": "hex_nut_thin_gost", "size": "M3.5"}));
         let threads = s.model.state().threads.clone();
-        let m3_5 =
-            |t: &mstudio_doc::ThreadInfo| t.designation == "M3.5" && (t.pitch - 0.6).abs() < 1e-12 && t.series == ThreadItem::IsoMetricCoarse;
+        let m3_5 = |t: &mstudio_doc::ThreadInfo| t.designation == "M3.5" && (t.pitch - 0.6).abs() < 1e-12 && t.series == ThreadItem::IsoMetricCoarse;
         assert!(threads.iter().any(m3_5), "{threads:?}");
     }
 

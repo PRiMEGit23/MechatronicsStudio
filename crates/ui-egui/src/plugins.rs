@@ -953,8 +953,7 @@ pub(crate) fn page_in_dir(app: &mut SolveApp, ui: &mut egui::Ui, dir: Option<&Pa
             // global host resource limits, which are rarely useful without a plugin (#18764).
             let intro = crate::ui_kit::text(ui, tr!("prefs.plugins_get_started"), crate::ui_kit::Text::Hint("plugins_get_started"));
             crate::scenario::publish_rect("prefs:plugins:get_started", intro.rect);
-            let guide =
-                ui.hyperlink_to(RichText::new(tr!("prefs.plugins_guide")), "upstream docs/plugins.md");
+            let guide = ui.hyperlink_to(RichText::new(tr!("prefs.plugins_guide")), "upstream docs/plugins.md");
             crate::scenario::publish_target("prefs:plugins:guide", guide.rect);
             ui.add_space(8.0);
         }
@@ -1799,8 +1798,8 @@ mod tests {
 
     #[test]
     fn shared_approvals_move_to_the_grant_store_once_and_then_follow_it() {
-        use serde_json::json;
         use mstudio_engine::plugin::{Grants, grant_store};
+        use serde_json::json;
         let mut h = crate::scenario::Harness::new();
         let root = h.dir.join("installed");
         h.app.session.plugin_state.plugins_dir = Some(root.clone());
@@ -1833,8 +1832,8 @@ mod tests {
 
     #[test]
     fn a_shared_revocation_holds_through_a_running_install_and_a_failed_shared_write_fails_the_revoke() {
-        use serde_json::json;
         use mstudio_engine::plugin::grant_store;
+        use serde_json::json;
         let mut h = crate::scenario::Harness::new();
         let root = h.dir.join("installed");
         h.app.session.plugin_state.plugins_dir = Some(root.clone());
@@ -1876,8 +1875,8 @@ mod tests {
     /// before it was installed.
     #[test]
     fn switching_tabs_keeps_the_plugin_approval_given_in_another_tab() {
-        use serde_json::json;
         use mstudio_engine::plugin::grant_store;
+        use serde_json::json;
         let mut h = crate::scenario::Harness::new();
         let root = h.dir.join("installed");
         h.app.session.plugin_state.plugins_dir = Some(root.clone());

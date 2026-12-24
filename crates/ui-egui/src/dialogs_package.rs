@@ -109,7 +109,8 @@ mod tests {
         assert!(form.keep_history);
         assert_eq!(form.bodies, [("Cube".to_string(), false)]);
         let dir = h.dir.clone();
-        h.app.services.pick_save = Some(Box::new(move |_, _| Box::pin(std::future::ready(Some(dir.join("sent.mstudio").to_string_lossy().into_owned())))));
+        h.app.services.pick_save =
+            Some(Box::new(move |_, _| Box::pin(std::future::ready(Some(dir.join("sent.mstudio").to_string_lossy().into_owned())))));
         run(&mut h.app, &form).unwrap();
         h.settle();
         assert!(h.dir.join("sent.mstudio").exists());

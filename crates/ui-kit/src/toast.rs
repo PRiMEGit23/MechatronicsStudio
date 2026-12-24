@@ -4,7 +4,7 @@
 //! time left of a toast that goes by itself. It sits at the bottom centre of the free part, as wide
 //! as its text, or in a column at its bottom right, every toast [`WIDTH`] wide, with its buttons
 //! placed as the dialogs place theirs. Everything comes from the caller's plain data and
-//! `solidcraft_theme::Tokens`; the toast returns what was clicked and where it drew.
+//! `mstudio_theme::Tokens`; the toast returns what was clicked and where it drew.
 use crate::BackingTooltipExt as _;
 use crate::{Container, Surface};
 use egui::{Pos2, Rect, Sense, Stroke, pos2, vec2};

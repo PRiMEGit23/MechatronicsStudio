@@ -115,7 +115,7 @@ impl SurfaceSheet {
         }
         // The panel's joints: each runs along a line of its chart, the panel's material on one
         // side (an `a` anchor's on its left, a `b` anchor's on its right, see
-        // [`solidcraft_feature_sheet_metal::Anchor`]). Across the line, along its length, is the bend's zone
+        // [`mstudio_feature_sheet_metal::Anchor`]). Across the line, along its length, is the bend's zone
         // or the next panel: no part of this one. These are the strips across them, along what
         // `cuts` (panel `i`'s chart) leave of each bend: where a cut took a bend away, the tab
         // may fill the gap (see [`Self::fill_cuts`], which checks what it fills).
@@ -326,8 +326,7 @@ impl SurfaceSheet {
         // took there lies on what is left past the line: it joins the outline whole, and the
         // checks below refuse it, as they refuse whatever runs past a cut.
         let past = mstudio_kernel::planar_regions_boolean(&back, strips.1, BoolOp::Intersect, 1e-9)?;
-        let outline =
-            if area(&past) > tiny { mstudio_kernel::planar_regions_boolean(profile, &past, BoolOp::Cut, 1e-9)? } else { profile.to_vec() };
+        let outline = if area(&past) > tiny { mstudio_kernel::planar_regions_boolean(profile, &past, BoolOp::Cut, 1e-9)? } else { profile.to_vec() };
         let (one, origins) = match outline.is_empty() {
             true => (region.clone(), self.panel_origins(i)),
             false => joined(region, &outline, self.panel_origins(i)).or_else(|_| joined(region, profile, self.panel_origins(i)))?,

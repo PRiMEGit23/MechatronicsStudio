@@ -4,7 +4,7 @@
 //! holes of A, B, 8…) are loops inside its outline; profile detection makes them holes.
 //!
 //! The default font is embedded (Liberation Sans, SIL OFL 1.1; see `crates/sketch/assets/fonts/liberation-sans/OFL.txt` and
-//! ATTRIBUTION.md); [`crate::fonts`] finds others by file path or installed family name. [`TextMetrics`] measures
+//! THIRD_PARTY_LICENSES.md); [`crate::fonts`] finds others by file path or installed family name. [`TextMetrics`] measures
 //! text by the rule that draws it. A line with right-to-left characters (Arabic, Hebrew…) or complex
 //! scripts (Devanagari, Bengali, Tamil, Thai…) is ordered by the Unicode bidirectional algorithm and shaped with
 //! the font's own rules, so letters join, conjuncts form, and marks sit where the font puts them; every other line
@@ -13,9 +13,9 @@
 use std::ops::Range;
 
 use cad_values::{Seg2, Vec2};
-use serde::{Deserialize, Serialize};
 use mstudio_geom::Ring;
 use mstudio_geom::prelude::*;
+use serde::{Deserialize, Serialize};
 
 use crate::fonts::{FontData, SavedFontNote, font_data_saved, font_data_styled};
 use crate::link::{LinkGeom, LinkKind, LinkSource, MAX_LINK_ENTITIES};

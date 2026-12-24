@@ -2,9 +2,9 @@
 
 use cad_values::Vec2;
 use egui::Stroke;
-use serde_json::{Value, json};
 use mstudio_engine::cmd::{construction_line_choice, construction_line_mode, construction_line_solutions, construction_segment};
 use mstudio_engine::geom::prelude::*;
+use serde_json::{Value, json};
 
 use crate::SolveApp;
 use crate::tools::Tool;

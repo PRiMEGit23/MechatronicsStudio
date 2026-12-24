@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
-use serde_json::Value;
 use mstudio_derive::json;
+use serde_json::Value;
 
 use crate::Session;
 
@@ -10,7 +10,7 @@ fn run(s: &mut Session, command: &str, params: Value) -> Value {
 }
 
 fn folder(case: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("solidcraft-relink-{case}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-relink-{case}-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     dir
 }
@@ -489,12 +489,7 @@ fn linked_design_properties_do_not_replace_conflicting_custom_materials() {
     let file = dir.join("source.mstudio");
     properties_part(&file, "Custom alloy", Some(4.2), [12, 34, 56]);
     let mut s = Session::default();
-    s.doc_mut().user_materials.push(mstudio_doc::UserMaterial {
-        name: "Custom alloy".into(),
-        density: 9.0,
-        appearance: None,
-        physical_card: None,
-    });
+    s.doc_mut().user_materials.push(mstudio_doc::UserMaterial { name: "Custom alloy".into(), density: 9.0, appearance: None, physical_card: None });
     let c = run(&mut s, "component.insert_design", json!({"path": file}))["component"].as_u64().unwrap();
     let p = run(&mut s, "component.properties", json!({"component": c}));
     let assigned = p["bodies"][0]["material"].as_str().unwrap();
@@ -513,12 +508,7 @@ fn linked_bodies_with_one_conflicting_material_share_its_copy() {
     let file = dir.join("source.mstudio");
     properties_part(&file, "Custom alloy", Some(4.2), [12, 34, 56]);
     let mut s = Session::default();
-    s.doc_mut().user_materials.push(mstudio_doc::UserMaterial {
-        name: "Custom alloy".into(),
-        density: 9.0,
-        appearance: None,
-        physical_card: None,
-    });
+    s.doc_mut().user_materials.push(mstudio_doc::UserMaterial { name: "Custom alloy".into(), density: 9.0, appearance: None, physical_card: None });
     let mut assigned = Vec::new();
     for _ in 0..3 {
         let c = run(&mut s, "component.insert_design", json!({"path": file}))["component"].as_u64().unwrap();
@@ -544,12 +534,7 @@ fn legacy_duplicate_linked_materials_consolidate_on_insert_and_keep_tracking_upd
     properties_part(&file_b, "Another alloy", Some(3.1), [90, 80, 70]);
 
     let mut s = Session::default();
-    s.doc_mut().user_materials.push(mstudio_doc::UserMaterial {
-        name: "Custom alloy".into(),
-        density: 9.0,
-        appearance: None,
-        physical_card: None,
-    });
+    s.doc_mut().user_materials.push(mstudio_doc::UserMaterial { name: "Custom alloy".into(), density: 9.0, appearance: None, physical_card: None });
     let c1 = run(&mut s, "component.insert_design", json!({"path": file_a}))["component"].as_u64().unwrap();
     let c2 = run(&mut s, "component.insert_design", json!({"path": file_a}))["component"].as_u64().unwrap();
 
@@ -601,12 +586,7 @@ fn update_links_consolidates_pinned_duplicates_and_remaps_configuration_cells() 
     properties_part(&file, "Custom alloy", Some(4.2), [12, 34, 56]);
 
     let mut s = Session::default();
-    s.doc_mut().user_materials.push(mstudio_doc::UserMaterial {
-        name: "Custom alloy".into(),
-        density: 9.0,
-        appearance: None,
-        physical_card: None,
-    });
+    s.doc_mut().user_materials.push(mstudio_doc::UserMaterial { name: "Custom alloy".into(), density: 9.0, appearance: None, physical_card: None });
     let _c1 = run(&mut s, "component.insert_design", json!({"path": file}))["component"].as_u64().unwrap();
     let c2 = run(&mut s, "component.insert_design", json!({"path": file}))["component"].as_u64().unwrap();
     let body2_feat = s.doc.links[&c2].feature;
@@ -640,12 +620,7 @@ fn orphaned_linked_materials_are_pruned_on_update_and_component_delete() {
     let mut part = properties_part(&file, "Custom alloy", Some(4.2), [12, 34, 56]);
 
     let mut s = Session::default();
-    s.doc_mut().user_materials.push(mstudio_doc::UserMaterial {
-        name: "Custom alloy".into(),
-        density: 9.0,
-        appearance: None,
-        physical_card: None,
-    });
+    s.doc_mut().user_materials.push(mstudio_doc::UserMaterial { name: "Custom alloy".into(), density: 9.0, appearance: None, physical_card: None });
     let c = run(&mut s, "component.insert_design", json!({"path": file}))["component"].as_u64().unwrap();
     assert_eq!(s.doc.user_materials.len(), 2);
     assert!(s.doc.user_material("Custom alloy (linked 1)").is_some());
@@ -680,12 +655,7 @@ fn user_created_material_with_linked_suffix_is_never_pruned_or_consolidated() {
 
     let mut s = Session::default();
     run(&mut s, "solid.box", json!({"length": 10, "width": 10, "height": 10, "body_name": "LocalBox"}));
-    s.doc_mut().user_materials.push(mstudio_doc::UserMaterial {
-        name: "Workshop alloy".into(),
-        density: 4.2,
-        appearance: None,
-        physical_card: None,
-    });
+    s.doc_mut().user_materials.push(mstudio_doc::UserMaterial { name: "Workshop alloy".into(), density: 4.2, appearance: None, physical_card: None });
     s.doc_mut().user_materials.push(mstudio_doc::UserMaterial {
         name: "Workshop alloy (linked 1)".into(),
         density: 4.2,
@@ -768,12 +738,7 @@ fn deleting_subcomponent_of_surviving_import_clears_its_material_and_prunes_link
     run(&mut part, "file.save_as", json!({"path": file}));
 
     let mut s = Session::default();
-    s.doc_mut().user_materials.push(mstudio_doc::UserMaterial {
-        name: "Custom alloy".into(),
-        density: 9.0,
-        appearance: None,
-        physical_card: None,
-    });
+    s.doc_mut().user_materials.push(mstudio_doc::UserMaterial { name: "Custom alloy".into(), density: 9.0, appearance: None, physical_card: None });
     let parent = run(&mut s, "component.insert_design", json!({"path": file}))["component"].as_u64().unwrap();
     assert!(s.doc.user_material("Custom alloy (linked 1)").is_some());
 

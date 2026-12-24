@@ -1121,7 +1121,7 @@ pub(crate) fn middle(lo: f64, hi: f64) -> f64 {
 
 /// The parameter half way along `[lo, hi]` as the kernel's interval evaluates it
 /// (`Extent1d::evaluate(0.5)`: `lo + 0.5 (hi - lo)`), the point a sized refusal names, as
-/// SolidCraft named it before its refusals were ops'.
+/// Mechatronics Studio named it before its refusals were ops'.
 #[allow(
     clippy::float_arithmetic,
     reason = "a sample parameter ops chooses, not a geometric quantity (docs/layers.md)"
@@ -1391,7 +1391,7 @@ fn pass(
     Ok(Err(Refused::Error(failed)))
 }
 
-/// (solidcraft#25576) [`pass_turning_seams`] with the spheres `turns` (a round ending on one
+/// (upstream#25576) [`pass_turning_seams`] with the spheres `turns` (a round ending on one
 /// across its seam, [`sphere_seam_turns_off_chain`]), kept only where the result is as sound as
 /// the body it was given: no failure of the kernel's check at its full level that `b`'s check
 /// did not have, and a manifold solid where `b` was one ([`validation::standing`]). Turned so, a
@@ -1434,7 +1434,7 @@ fn pass_turning_seams_sound(
     )
 }
 
-/// (solidcraft#25576) Whether `e` is how a pass fails when a round's end on a sphere crosses the
+/// (upstream#25576) Whether `e` is how a pass fails when a round's end on a sphere crosses the
 /// sphere's seam: its end curve there, the fillet surface's intersection with the sphere, has no
 /// one piece through both its ends ("failure to calculate intersection of fillet surface with
 /// side face", status 1001).
@@ -3847,7 +3847,7 @@ fn native_places(
 }
 
 /// The angle within which two picked edges leave a vertex in one direction (or one runs on
-/// from the other) for [`turned_over_in_turns`]: SolidCraft's tangent chain's, 2 degrees.
+/// from the other) for [`turned_over_in_turns`]: Mechatronics Studio's tangent chain's, 2 degrees.
 const TURN_OVER_ANGLE: f64 = 0.034_906_585_039_886_59;
 
 /// The turn past which two picked edges fold back on each other at a vertex for
@@ -5217,7 +5217,7 @@ struct WithoutSplitsDetail {
 /// body and keeps its splits. `None` when no two picks share a vertex with another edge, no
 /// vertex has only splits beside its picks, no pick is left, or a pick is gone into another (the
 /// removal joins two picks where it takes out the vertex between them) while the `sizes` asked
-/// differ (#16654). The blend then runs through those vertices as along one edge; SolidCraft's
+/// differ (#16654). The blend then runs through those vertices as along one edge; Mechatronics Studio's
 /// blend calls use it before their construction as [`blend`] does.
 ///
 /// # Errors
@@ -6631,7 +6631,7 @@ pub fn tangent_chain(
 /// [`tangent_chain`] with its tolerances apart ([`crate::tangent::ChainAngles`]): edges join
 /// within `angles.join`, an edge is smooth (and its convexity decided) within `angles.smooth`,
 /// and with `angles.stop_where_creases_close` the chain does not run on past a vertex where the
-/// crease of two curved faces closes. SolidCraft's fillet picks walk with 2 degrees, half a
+/// crease of two curved faces closes. Mechatronics Studio's fillet picks walk with 2 degrees, half a
 /// degree and the stop.
 ///
 /// # Errors

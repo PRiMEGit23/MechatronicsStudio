@@ -35,7 +35,7 @@ pub type SplitTool<'a> = mstudio_kernel_api::SplitTool<'a, Body>;
 
 /// A body another kernel holds. The stub makes none itself. Its faces, edges and vertices are
 /// numbered once, in the record's canonical order, from the topology its kernel gives
-/// ([`solidcraft_kernel_api::topology::canonical`], the solidcore build's walk), so an index means
+/// ([`mstudio_kernel_api::topology::canonical`], the solidcore build's walk), so an index means
 /// the same item in both builds.
 #[derive(Clone, Debug)]
 pub struct Body {
@@ -917,7 +917,7 @@ pub fn guard<T>(what: &str, f: impl FnOnce() -> Result<T>) -> Result<T> {
     })
 }
 
-/// The stub build's face offsets, as `solidcraft_kernel::surfaces` in the solidcore build.
+/// The stub build's face offsets, as `mstudio_kernel::surfaces` in the solidcore build.
 pub mod surfaces {
     use super::{Body, Result, refused};
 
@@ -930,7 +930,7 @@ pub mod surfaces {
     }
 }
 
-/// The stub build's joining of pieces, as `solidcraft_kernel::ops` in the solidcore build.
+/// The stub build's joining of pieces, as `mstudio_kernel::ops` in the solidcore build.
 pub mod ops {
     use super::{Body, Result, refused};
 
@@ -951,7 +951,7 @@ pub mod ops {
     }
 }
 
-/// The stub build's cap test, as `solidcraft_kernel::splitface` in the solidcore build.
+/// The stub build's cap test, as `mstudio_kernel::splitface` in the solidcore build.
 pub mod splitface {
     use super::{Body, Plane, unanswered};
 

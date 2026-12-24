@@ -72,9 +72,9 @@
 //! Lines stand where the design places its parts: an occurrence move not captured yet is left out,
 //! as dimensions leave it out.
 //!
-//! [`SheetLayout::paper`]: solidcraft_geom::drawing_sheet::SheetLayout::paper
+//! [`SheetLayout::paper`]: mstudio_geom::drawing_sheet::SheetLayout::paper
 //! [`groups`]: crate::drawing_pictures::groups
-//! [`title_block_paper`]: solidcraft_doc::drawing::projection_symbol::title_block_paper_in_line_group
+//! [`title_block_paper`]: mstudio_doc::drawing::projection_symbol::title_block_paper_in_line_group
 
 use std::borrow::Borrow;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -1838,7 +1838,7 @@ fn wall_outlines(
         .collect())
 }
 
-/// `group`'s items cut to `window`, one at a time ([`solidcraft_geom::paper::clip::clipped`]), and
+/// `group`'s items cut to `window`, one at a time ([`mstudio_geom::paper::clip::clipped`]), and
 /// for each part the line of `drew` its item drew.
 fn cut_to_window(group: &Group, drew: &[Option<usize>], window: &Shape) -> std::result::Result<(Group, Vec<Option<usize>>), String> {
     let clip = Clip::from(*window);
@@ -2404,7 +2404,7 @@ struct SetLabel {
 }
 
 /// What a detail view draws on its parent: the outline of its region, thin, and its letter beside
-/// it (ISO 128-30), as [`solidcraft_geom::drawing_detail::Detail`] places them on the parent's
+/// it (ISO 128-30), as [`mstudio_geom::drawing_detail::Detail`] places them on the parent's
 /// paper.
 #[derive(Clone, Debug, PartialEq)]
 struct DetailMark {

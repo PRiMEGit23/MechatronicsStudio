@@ -49,12 +49,9 @@ fn a_line_along_a_paper_axis_gives_the_parent_turned_about_it() {
     // On a top view, a horizontal line with its arrows up gives the front view: as projected below it.
     let top = NamedView::Top.basis();
     assert_eq!(axes(full((0.0, 5.0), (40.0, 5.0), Left).basis(&top).unwrap()), axes(NamedView::Front.basis()));
-    let projected = mstudio_geom::drawing_view::projected_basis(
-        &top,
-        mstudio_geom::drawing_view::ProjectedSide::Below,
-        mstudio_geom::cell::Projection::Third,
-    )
-    .unwrap();
+    let projected =
+        mstudio_geom::drawing_view::projected_basis(&top, mstudio_geom::drawing_view::ProjectedSide::Below, mstudio_geom::cell::Projection::Third)
+            .unwrap();
     assert_eq!(axes(full((0.0, 5.0), (40.0, 5.0), Left).basis(&top).unwrap()), axes(projected));
 }
 

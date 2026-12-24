@@ -270,7 +270,7 @@ fn a_frame_that_changes_nothing_copies_no_ids() {
 }
 
 /// Bench, in the dev profile the tests use:
-/// `cargo test -p solidcraft-engine --lib plugin::grant_store::perf_tests::bench -- --ignored --nocapture`
+/// `cargo test -p mstudio-engine --lib plugin::grant_store::perf_tests::bench -- --ignored --nocapture`
 /// Ids copied by `persist` over `FRAMES` frames with `K` approved plugins, when nothing changes
 /// and when one grant changes every tenth frame.
 #[test]

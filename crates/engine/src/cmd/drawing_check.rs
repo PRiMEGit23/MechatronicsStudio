@@ -12,7 +12,6 @@ use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::sync::Arc;
 
 use cad_values::Vec2;
-use serde_json::Value;
 use mstudio_doc::bom::Tree;
 use mstudio_doc::drawing::Drawing;
 use mstudio_doc::drawing::coverage;
@@ -22,6 +21,7 @@ use mstudio_doc::{ModelState, ids};
 use mstudio_geom::paper::text::Font;
 use mstudio_geom::paper::{Group, Item, MAX_RECORDS, ObjectKind, Scene};
 use mstudio_geom::{Aabb2, EPS};
+use serde_json::Value;
 
 use super::CommandSpec;
 use crate::drawing_dimension_paper::{path_over, shares_area};

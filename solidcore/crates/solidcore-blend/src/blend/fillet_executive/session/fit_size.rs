@@ -2,7 +2,7 @@
 //! through a boundary point, the size at which rails stay on their faces, where two bands
 //! on a face meet, and the size that leaves some of a face the blends take whole.
 //!
-//! Upstream: not in SMLib at the pinned commit. SolidCraft's fork (tangency-labs/smlib#79,
+//! Upstream: not in SMLib at the pinned commit. Mechatronics Studio's fork (tangency-labs/smlib#79,
 //! merged at 5e8c9c1) adds `sm_BallThrough`, `SmFilletSolver::BallThrough`,
 //! `LargestSizeOnItsFaces` and `BandsMeetAt` (`SmFilletSolver.cpp`, `SmFilletSolver.h`) and
 //! the executive's `NoteFitOfPolygonsTakenWhole` and the circle-top fit of
@@ -1694,7 +1694,7 @@ pub fn circle_top_fit(
     Ok(out)
 }
 
-/// Not upstream (solidcraft#25137): the largest radius that keeps a length of the rail of
+/// Not upstream (upstream#25137): the largest radius that keeps a length of the rail of
 /// `solver`, whose ends its corners cut back past each other by `overlap` at its radius, with
 /// the edge it blends. Each corner cuts the rail back by a length in proportion to the radius
 /// where every face about the corner is a plane and the ball is one radius (a figure of planes

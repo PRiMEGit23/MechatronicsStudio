@@ -1,6 +1,6 @@
 //! tangency-labs/solidcore#2192: a curve sweep along a closed path capped both ends,
 //! so the two caps coincided where the end met the start. The body had a second region
-//! and cutting it from the torus it lay inside came out empty. SolidCraft #2005 (fixed
+//! and cutting it from the torus it lay inside came out empty. Mechatronics Studio #2005 (fixed
 //! there in upstream #2010); the cases are
 //! `fixtures/mstudio/2005-closed-sweep-cuts-torus.json`.
 //!

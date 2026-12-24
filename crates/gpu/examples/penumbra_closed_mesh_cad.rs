@@ -1,8 +1,8 @@
-//! True retained-triangle optics on a concave SolidCraft extrusion.
-use serde_json::{Value, json};
+//! True retained-triangle optics on a concave Mechatronics Studio extrusion.
 use mstudio_engine::Session;
 use mstudio_gpu::wavefront;
 use mstudio_render::job::{CpuHost, JobId, Phase};
+use serde_json::{Value, json};
 use std::{error::Error, fs, path::Path, time::Duration};
 
 fn capture(s: &mut Session, params: &Value, out: &Path, name: &str) -> Result<(), Box<dyn Error>> {

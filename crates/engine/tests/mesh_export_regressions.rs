@@ -2,9 +2,9 @@
 
 use std::collections::HashMap;
 
-use serde_json::{Value, json};
 use mstudio_engine::Session;
 use mstudio_io::{Format, export, read_3mf, read_stl};
+use serde_json::{Value, json};
 
 fn run(s: &mut Session, script: Value) {
     for c in script.as_array().into_iter().flatten() {

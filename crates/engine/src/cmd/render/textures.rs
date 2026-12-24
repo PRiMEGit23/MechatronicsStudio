@@ -1,12 +1,12 @@
 //! Bounded immutable file capture; decoding is deferred to the admitted worker.
 use crate::{Result, params::bad};
-use serde::Deserialize;
 use mstudio_geom::MeshGeom;
 use mstudio_render::{
     ProductScene,
     job::textures::{BaseColorMode, MAX_TEXTURE_BINDINGS, MAX_TEXTURE_SOURCE_BYTES, PlanarFrame, RuntimeTextures, TextureBinding, TextureMap},
     texture_input::MapRole,
 };
+use serde::Deserialize;
 use std::sync::Arc;
 
 #[derive(Deserialize)]
@@ -185,8 +185,8 @@ pub(super) fn capture_with_resources_and_filtering(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use serde_json::json;
     use mstudio_geom::{Aabb3, Mesh};
+    use serde_json::json;
     #[test]
     fn unsupported_or_stale_map_targets_fail_before_file_io() {
         let scene = ProductScene {

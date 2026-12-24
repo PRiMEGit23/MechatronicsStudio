@@ -688,7 +688,7 @@ fn actual_box_shared_constructor_builds_and_stitches_native_intermediate_body() 
 }
 
 /// upstream #18294: the closed spline outline of the issue's script as
-/// SolidCraft stores it (four cubic Bézier spans through (100, 0), (0, 60), (-100, 0) and
+/// Mechatronics Studio stores it (four cubic Bézier spans through (100, 0), (0, 60), (-100, 0) and
 /// (0, -60)), extruded 50 along z, its top edge rounded r 3 by one session, either through
 /// `do_fillet` or step by step (`create_corners`, then `do_filleting`, as solidcore-ops
 /// runs a pass). The rounded body's face, edge and vertex counts, and the kernel's blend

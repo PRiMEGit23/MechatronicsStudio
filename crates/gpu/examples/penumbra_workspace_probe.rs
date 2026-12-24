@@ -3,14 +3,14 @@
 #[path = "penumbra_workspace_probe/render_plan.rs"]
 #[allow(dead_code)]
 mod render_plan;
-use render_plan::*;
-use serde_json::{Value, json};
 use mstudio_engine::{
     Session,
     render_preparation::{Kind, finish_retained, prepare},
 };
 use mstudio_gpu::wavefront;
 use mstudio_render::job::{CancelToken, CpuHost, JobId, Phase};
+use render_plan::*;
+use serde_json::{Value, json};
 use std::{
     error::Error,
     fs,

@@ -439,7 +439,7 @@ fn write_order_key(here: &Here, id: u64, key: &mut String) {
     };
 }
 
-/// Whether feature `id` made bodies in `placement` ([`solidcraft_engine::Session::feature_bodies`])
+/// Whether feature `id` made bodies in `placement` ([`mstudio_engine::Session::feature_bodies`])
 /// and whether any of them is shown. With the model, their names are worked out once for each row
 /// drawn rather than from every body of the design on every frame (#14850).
 fn made_bodies_shown(app: &mut SolveApp, id: u64, placement: Option<(u64, &[u64])>) -> (bool, bool) {
@@ -1936,7 +1936,7 @@ mod tests {
             }
         }
         let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-        let source = Source(std::env::temp_dir().join(format!("solidcraft-browser-import-{}-{stamp}.mstudio", std::process::id())));
+        let source = Source(std::env::temp_dir().join(format!("mstudio-browser-import-{}-{stamp}.mstudio", std::process::id())));
         let mut saved = SolveApp::new(mstudio_engine::Session::default(), crate::Services::default());
         saved.run("solid.box", json!({"length":10,"width":10,"height":10,"body_name":"Imported"})).unwrap();
         saved.run("file.save", json!({"path":source.0.to_string_lossy()})).unwrap();

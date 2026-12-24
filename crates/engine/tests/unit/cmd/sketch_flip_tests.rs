@@ -2,10 +2,10 @@
 //! sketch keeps the plane's own side, and older designs open, rebuild and save as before.
 
 use cad_values::{Plane, Vec2, Vec3};
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_doc::{FeatureKind, PlaneRef};
 use mstudio_geom::prelude::*;
+use serde_json::Value;
 
 use crate::Session;
 
@@ -91,7 +91,7 @@ fn a_flipped_sketch_extrudes_the_other_way_and_offsets_along_the_planes_own_norm
     assert!((bounds.min.y - 2.0).abs() < 1e-9 && (bounds.max.y - 5.0).abs() < 1e-9, "{bounds:?}");
     assert!((bounds.min.z).abs() < 1e-9 && (bounds.max.z - 4.0).abs() < 1e-9, "{bounds:?}");
     // Saved and opened again, it is the same.
-    let path = std::env::temp_dir().join(format!("solidcraft-flip-{}.mstudio", std::process::id()));
+    let path = std::env::temp_dir().join(format!("mstudio-flip-{}.mstudio", std::process::id()));
     run(&mut s, "file.save", json!({"path": path}));
     let mut reopened = crate::session();
     run(&mut reopened, "doc.open", json!({"path": path}));
@@ -141,7 +141,7 @@ fn older_designs_open_rebuild_and_save_unchanged() {
             assert!(close(p.origin, Vec3::ZERO) && close(p.x, Vec3::X) && close(p.y, Vec3::Z), "{p:?}");
         }
         let bodies = measured(&mut s);
-        let path = std::env::temp_dir().join(format!("solidcraft-old-{}.mstudio", std::process::id()));
+        let path = std::env::temp_dir().join(format!("mstudio-old-{}.mstudio", std::process::id()));
         run(&mut s, "file.save", json!({"path": path}));
         let mut reopened = crate::session();
         run(&mut reopened, "doc.open", json!({"path": path}));

@@ -1,4 +1,4 @@
-//! Geometry foundation for SolidCraft: 2D/3D vectors, sketch planes, axis-aligned boxes,
+//! Geometry foundation for Mechatronics Studio: 2D/3D vectors, sketch planes, axis-aligned boxes,
 //! triangle meshes with their measures (volume, area, centroid), and freeform surface maths
 //! (B-spline basis and NURBS surfaces in [`bspline`], spline spaces and the operators that make
 //! splines compatible in [`spline_space`], one-surface fills of closed loops in [`fill`],
@@ -49,7 +49,7 @@ pub mod step_text;
 pub mod surface_texture;
 pub mod table;
 /// The kernel services' Form maths (cages, stencils, Match, pipes, guide curves), for
-/// `solidcraft-feature-forms`, which sits beside the kernel adapter and takes kernel services only
+/// `mstudio-feature-forms`, which sits beside the kernel adapter and takes kernel services only
 /// through geom. Each module goes as its maths moves out of solidcore into that crate
 /// (docs/design/kernel-layer.md §12).
 pub mod form_services {
@@ -57,7 +57,7 @@ pub mod form_services {
 }
 /// The plan evaluator and the display plan, solidcore-tess's (RFC 0003, items 1.1 and 1.8;
 /// `solidcore_tess::eval`), under their old path: the kernel services' plan glue
-/// (`solidcraft_kernel_services::plan_glue`, docs/design/kernel-layer.md §12 step 6).
+/// (`mstudio_kernel_services::plan_glue`, docs/design/kernel-layer.md §12 step 6).
 pub mod tess {
     pub use mstudio_kernel_services::plan_glue::*;
 
@@ -120,7 +120,7 @@ pub use mstudio_math::bezier;
 pub use mstudio_math::regions_apart;
 
 /// The geometry traits of the record's plain data ([`cad_values::Vec3`],
-/// [`cad_values::Plane`], the profile types), in scope with `use solidcraft_geom::prelude::*`.
+/// [`cad_values::Plane`], the profile types), in scope with `use mstudio_geom::prelude::*`.
 pub mod prelude {
     pub use crate::Loop2ArcFit as _;
     pub use crate::Loop2Geom as _;

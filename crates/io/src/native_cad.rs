@@ -12,7 +12,7 @@
 //! `sat` codec (a ShapeManager stream decoder that reads ACIS as one dialect), are not built.
 //!
 //! Every file is decoded, and every model read into records, by `crates/cadmpeg`
-//! ([`solidcraft_cadmpeg::import`], and `solidcraft_cadmpeg::staged` for the routes that have not
+//! ([`mstudio_cadmpeg::import`], and `mstudio_cadmpeg::staged` for the routes that have not
 //! moved behind its API yet); this module chooses the format and keeps what the Import feature
 //! needs. An export writes the design into cadmpeg's model directly (`cadir_out`) and cadmpeg's
 //! writer writes the file (`export`). A cadmpeg-based STEP reader could be added here later and chosen by a setting, to
@@ -41,14 +41,14 @@ pub fn detects_freecad(bytes: &[u8]) -> bool {
 /// A file read by cadmpeg into an import kept as B-rep records.
 #[derive(Clone, Debug)]
 pub struct RecordsRead {
-    /// The records; their `system` is the program that wrote the file, named as SolidCraft's own
+    /// The records; their `system` is the program that wrote the file, named as Mechatronics Studio's own
     /// reader names it: a STEP header's originating system, an IGES file's native system ID.
     pub records: mstudio_kernel::ImportRecords,
     /// What cadmpeg could not bring over.
     pub warnings: Vec<String>,
     /// Whether the contents are a FreeCAD design.
     pub freecad: bool,
-    /// A STEP file's FILE_NAME preprocessor version and FILE_DESCRIPTION text, as SolidCraft's
+    /// A STEP file's FILE_NAME preprocessor version and FILE_DESCRIPTION text, as Mechatronics Studio's
     /// own reader reads them (with the program, they say whether the file has Y up); empty for
     /// other files.
     pub preprocessor: String,
@@ -69,8 +69,8 @@ const STEP_HEADER_BYTES: usize = 256 << 10;
 const STEP_HEADER_ENDS: usize = 64;
 
 /// A STEP file's FILE_NAME originating system and preprocessor version and its FILE_DESCRIPTION,
-/// read by SolidCraft's own STEP parser from the file's HEADER section alone, so they are exactly
-/// what a read of the whole file with SolidCraft's reader gives. cadmpeg's STEP decoder (0.6.12)
+/// read by Mechatronics Studio's own STEP parser from the file's HEADER section alone, so they are exactly
+/// what a read of the whole file with Mechatronics Studio's reader gives. cadmpeg's STEP decoder (0.6.12)
 /// checks the header and keeps none of it. The header ends at an `ENDSEC`; one inside a string or
 /// comment is not it, so each is tried in turn until the header parses. Empty when the start of
 /// the file holds no header that parses.
@@ -435,8 +435,8 @@ fn cadmpeg_limit() -> u64 {
     crate::limits::Kind::Step.limit()
 }
 
-/// How SolidCraft reads a file with `crates/cadmpeg`: the import size limit ([`cadmpeg_limit`]),
-/// and an IGES file's program named as SolidCraft's own IGES reader names it, its text encoding
+/// How Mechatronics Studio reads a file with `crates/cadmpeg`: the import size limit ([`cadmpeg_limit`]),
+/// and an IGES file's program named as Mechatronics Studio's own IGES reader names it, its text encoding
 /// detected ([`crate::iges_decoder`]).
 fn cadmpeg_options(name: &str) -> mstudio_cadmpeg::ImportOptions {
     mstudio_cadmpeg::ImportOptions {
@@ -487,17 +487,15 @@ pub fn native_cad_records(bytes: &[u8], file: &str) -> Result<RecordsRead, Strin
 }
 
 /// Read a STEP file (`file` is its name) with cadmpeg's STEP decoder into an import kept as
-/// B-rep records, as FreeCAD and Rhino files are read: an alternative to SolidCraft's own STEP
+/// B-rep records, as FreeCAD and Rhino files are read: an alternative to Mechatronics Studio's own STEP
 /// reader, chosen by the caller ([`crate::StepReader`]), to compare the two. The program that wrote
-/// it is named from its header as SolidCraft's own reader names it. Panics inside cadmpeg or the
+/// it is named from its header as Mechatronics Studio's own reader names it. Panics inside cadmpeg or the
 /// reader become errors.
 pub fn cadmpeg_step_records(bytes: &[u8], file: &str) -> Result<RecordsRead, String> {
     let name = file_name(file);
-    mstudio_kernel::guard("cadmpeg STEP import", || step_records(&name, bytes).map_err(mstudio_kernel::KernelError::Invalid)).map_err(|e| {
-        match e {
-            mstudio_kernel::KernelError::Invalid(m) => m,
-            e => e.to_string(),
-        }
+    mstudio_kernel::guard("cadmpeg STEP import", || step_records(&name, bytes).map_err(mstudio_kernel::KernelError::Invalid)).map_err(|e| match e {
+        mstudio_kernel::KernelError::Invalid(m) => m,
+        e => e.to_string(),
     })
 }
 
@@ -516,7 +514,7 @@ fn step_records(name: &str, bytes: &[u8]) -> Result<RecordsRead, String> {
 
 /// Read an IGES file (`file` is its name) with cadmpeg's IGES decoder into an import kept as
 /// B-rep records, as a STEP file is read with [`cadmpeg_step_records`]: the alternative to
-/// SolidCraft's own IGES reader, chosen by the caller ([`crate::StepReader`]). Panics inside
+/// Mechatronics Studio's own IGES reader, chosen by the caller ([`crate::StepReader`]). Panics inside
 /// cadmpeg or the reader become errors.
 pub fn cadmpeg_iges_records(bytes: &[u8], file: &str) -> Result<RecordsRead, String> {
     let name = file_name(file);
@@ -533,11 +531,12 @@ pub fn cadmpeg_iges_records(bytes: &[u8], file: &str) -> Result<RecordsRead, Str
 /// cadmpeg reader). Rhino files carry no such history.
 pub fn native_cad_design(bytes: &[u8], file: &str) -> Result<NativeDesign, String> {
     let name = std::path::Path::new(file).file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| file.to_string());
-    let design = mstudio_kernel::guard("cadmpeg design", || convert::design(&name, bytes).map_err(mstudio_kernel::KernelError::Invalid))
-        .map_err(|e| match e {
+    let design = mstudio_kernel::guard("cadmpeg design", || convert::design(&name, bytes).map_err(mstudio_kernel::KernelError::Invalid)).map_err(
+        |e| match e {
             mstudio_kernel::KernelError::Invalid(m) => m,
             e => e.to_string(),
-        })?;
+        },
+    )?;
     let rebuilt = design::evaluate(&design.doc)?;
     let file_solids = crate::step_import_feature(bytes, file).map_err(|e| e.to_string())?;
     let skip = match &file_solids.kind {
@@ -554,11 +553,9 @@ pub fn native_cad_design(bytes: &[u8], file: &str) -> Result<NativeDesign, Strin
 /// sketch that cannot be read is left out with a warning; an error when none can be.
 pub fn native_cad_sketches(bytes: &[u8], file: &str) -> Result<NativeDesign, String> {
     let name = std::path::Path::new(file).file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| file.to_string());
-    mstudio_kernel::guard("cadmpeg sketches", || convert::sketches(&name, bytes).map_err(mstudio_kernel::KernelError::Invalid)).map_err(|e| {
-        match e {
-            mstudio_kernel::KernelError::Invalid(m) => m,
-            e => e.to_string(),
-        }
+    mstudio_kernel::guard("cadmpeg sketches", || convert::sketches(&name, bytes).map_err(mstudio_kernel::KernelError::Invalid)).map_err(|e| match e {
+        mstudio_kernel::KernelError::Invalid(m) => m,
+        e => e.to_string(),
     })
 }
 
@@ -623,7 +620,7 @@ pub(crate) use export::FREECAD_REFUSED;
 /// The bodies of `world` (the design's model placed in the world; all of them when `bodies` is
 /// empty) as a `format` file called `file`, written by cadmpeg: OpenUSD ([`crate::Format::Usd`],
 /// the extension picking the encoding), Rhino ([`crate::Format::Rhino`]), or STEP and IGES
-/// ([`crate::Format::Step`], [`crate::Format::Iges`]: SolidCraft's own writers are the default; this is
+/// ([`crate::Format::Step`], [`crate::Format::Iges`]: Mechatronics Studio's own writers are the default; this is
 /// the choice of writing them with cadmpeg); FreeCAD is refused,
 /// as cadmpeg cannot write a new FreeCAD file yet. With no bodies chosen, a design with components
 /// keeps them where the format holds them: `model`, the model before placing, holds each

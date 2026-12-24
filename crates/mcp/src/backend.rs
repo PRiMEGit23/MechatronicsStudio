@@ -3,11 +3,11 @@
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) mod remote;
 
-use serde_json::{Value, json};
 use mstudio_engine::Session;
 use mstudio_engine::schema::ParamCheck;
 use mstudio_engine::view::Guides;
 use mstudio_viewport::StandardView;
+use serde_json::{Value, json};
 
 /// Structural inventory of a design's resource-visible items (bodies, sketches, features).
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -171,15 +171,15 @@ pub use remote::{Auto, Remote};
 
 /// How a tool error starts when no app listens at the bridged address. The agent reads it, and
 /// `batch` uses it to tell "never sent" from "sent, reply lost".
-pub(crate) const NOT_RUNNING: &str = "no SolidCraft app is listening at";
+pub(crate) const NOT_RUNNING: &str = "no Mechatronics Studio app is listening at";
 
 /// What a call refused at the app's connection limit says (#10967): the app ran nothing, so
 /// `batch` says that, not that the steps may have run.
 pub(crate) const REFUSED_UNRUN: &str = "refused this call without running it";
 
 /// An in-process headless session (no window). Its pictures of the model (`ui.render`, which the
-/// `screenshot` tool uses) are drawn by the renderer the host installs ([`solidcraft_engine::capture`]):
-/// `solidcraft-cli mcp` draws them on a GPU (a software GPU driver where there is no GPU), with the
+/// `screenshot` tool uses) are drawn by the renderer the host installs ([`mstudio_engine::capture`]):
+/// `mstudio-cli mcp` draws them on a GPU (a software GPU driver where there is no GPU), with the
 /// CPU rasterizer as the last resort.
 pub struct Headless {
     pub session: Session,
@@ -334,7 +334,7 @@ impl Headless {
                 // A path outside the agent's folders is refused before anything is drawn.
                 mstudio_engine::io::vfs::check(path).map_err(|e| format!("{path}: {e}"))?;
                 let scene = mstudio_engine::view::scene_with_guides(s, &cam, &s.section, guides).map_err(|e| e.to_string())?;
-                // Drawn on the GPU by the renderer the host installed (`solidcraft-cli mcp`).
+                // Drawn on the GPU by the renderer the host installed (`mstudio-cli mcp`).
                 let png = mstudio_engine::capture::png(&scene, &cam, w, h)?;
                 mstudio_engine::io::vfs::write(path, &png.bytes).map_err(|e| format!("{path}: {e}"))?;
                 Ok(json!({
@@ -368,7 +368,7 @@ impl Headless {
                 _ => false,
             };
             if !matches_self {
-                return Err("targeting another design via `document` requires the SolidCraft desktop app with open tabs".into());
+                return Err("targeting another design via `document` requires the Mechatronics Studio desktop app with open tabs".into());
             }
         }
         let own = self.session.param_check;
@@ -396,7 +396,7 @@ impl Backend for Headless {
         false
     }
     fn describe(&self) -> String {
-        "headless in-process SolidCraft session".into()
+        "headless in-process Mechatronics Studio session".into()
     }
     fn design_path(&self) -> Option<String> {
         self.session.path.clone()

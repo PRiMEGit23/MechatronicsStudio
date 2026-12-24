@@ -1,8 +1,8 @@
 //! Exact opposed-support bond geometry. This is a geometry certificate only:
 //! it does not override the renderer's contact guard or assign a contact BRDF.
-use robust::{Coord, orient2d};
 use mstudio_kernel_api::Vec3;
 use mstudio_render::job::{CancelToken, ErrorCode, JobError, Result};
+use robust::{Coord, orient2d};
 
 type Pt = [f64; 3];
 type Face = [Pt; 3];

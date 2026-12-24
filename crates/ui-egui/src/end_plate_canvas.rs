@@ -19,10 +19,10 @@ use crate::{
     ui_kit::{Button, StatusTone, button, segmented, status_line},
 };
 use egui::{Color32, CursorIcon, FontId, Key, PointerButton, Pos2, Rect, Sense, Shape, Stroke, Vec2, pos2, vec2};
-use serde_json::{Value, json};
 use mstudio_engine::doc::expr;
 use mstudio_theme::Tokens;
 use mstudio_viewport::Camera;
+use serde_json::{Value, json};
 
 pub(crate) use crate::end_plate_geom::vertical;
 pub use crate::end_plate_geom::{Dim, Vals, apply_dim, dims};
@@ -163,7 +163,7 @@ fn label_rect(d: &Dim, view: &View) -> Rect {
 }
 
 /// How far `p` is from the segment `a`–`b` on screen (the kernel's
-/// [`pixel_segment_distance`](solidcraft_kernel::services::forms_view_queries::pixel_segment_distance)).
+/// [`pixel_segment_distance`](mstudio_kernel::services::forms_view_queries::pixel_segment_distance)).
 fn seg_dist(p: Pos2, a: Pos2, b: Pos2) -> f32 {
     mstudio_kernel::services::forms_view_queries::pixel_segment_distance(p.into(), a.into(), b.into())
 }

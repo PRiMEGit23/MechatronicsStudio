@@ -8,15 +8,15 @@
   "items": [
     {
       "id": "ORIGINAL-2026-10-CATALOG",
-      "name": "Original SolidCraft catalog contribution",
+      "name": "Original Mechatronics Studio catalog contribution",
       "license": "MIT OR Apache-2.0",
-      "author": "SolidCraft contributors",
+      "author": "Mechatronics Studio contributors",
       "authorship": "Original AI-assisted specification and developer tooling prepared for the repository owner.",
       "external_assets_bundled": false,
       "commercial_product_extraction": false,
       "gpl_implementation_reference": false,
       "sources": [
-        "SRC-SOLIDCRAFT-BASE",
+        "SRC-MSTUDIO-BASE",
         "SRC-SETTINGS",
         "SRC-SELENE-V7",
         "SRC-SELENE-ATTRIBUTION",
@@ -35,9 +35,9 @@
   ],
   "sources": [
     {
-      "id": "SRC-SOLIDCRAFT-BASE",
-      "name": "SolidCraft personal integration base",
-      "url": "https://github.com/0xlillith/solidcraft/tree/93a2922c5ee272fb605703ae84c05825b4a74607",
+      "id": "SRC-MSTUDIO-BASE",
+      "name": "Mechatronics Studio personal integration base",
+      "url": "THIRD_PARTY_LICENSES.md#source-30",
       "use": "Own-project rules and documented architecture.",
       "accessed": "2026-10-21",
       "redistribution": "Reference only; no external source assets or implementation bundled."
@@ -45,7 +45,7 @@
     {
       "id": "SRC-SETTINGS",
       "name": "Published render settings contract",
-      "url": "https://github.com/0xlillith/solidcraft/blob/93a2922c5ee272fb605703ae84c05825b4a74607/docs/render-settings.md",
+      "url": "THIRD_PARTY_LICENSES.md#source-31",
       "use": "Bounds and fields for six baseline examples.",
       "accessed": "2026-10-21",
       "redistribution": "Reference only; no external source assets or implementation bundled."
@@ -53,7 +53,7 @@
     {
       "id": "SRC-SELENE-V7",
       "name": "Historical SELENE v7 source revision",
-      "url": "https://github.com/0xlillith/solidcraft-rover/tree/b32437915372d32b71419dc8f5143fe22ff1e869",
+      "url": "THIRD_PARTY_LICENSES.md#source-6",
       "use": "Historical pinned inventory only; excluded as the selected improved source.",
       "accessed": "2026-10-21",
       "redistribution": "Reference only; no external source assets or implementation bundled."
@@ -61,7 +61,7 @@
     {
       "id": "SRC-SELENE-ATTRIBUTION",
       "name": "SELENE source attribution",
-      "url": "https://github.com/0xlillith/solidcraft-rover/blob/b32437915372d32b71419dc8f5143fe22ff1e869/ATTRIBUTION.md",
+      "url": "THIRD_PARTY_LICENSES.md#source-7",
       "use": "Notices required for a later model derivative.",
       "accessed": "2026-10-21",
       "redistribution": "Reference only; no external source assets or implementation bundled."
@@ -132,7 +132,7 @@
     },
     {
       "id": "SRC-SELENE-MECHANISMS",
-      "name": "Pinned SolidCraft mechanism reference",
+      "name": "Pinned Mechatronics Studio mechanism reference",
       "url": "upstream skills/mstudio-mechanisms/reference.md",
       "use": "Project command conventions and documented actuator planning geometry.",
       "accessed": "2026-10-21",

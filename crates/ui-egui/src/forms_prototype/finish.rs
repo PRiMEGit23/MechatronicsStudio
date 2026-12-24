@@ -95,11 +95,7 @@ pub(super) fn command(app: &mut SolveApp, ctx: &egui::Context, id: &'static str,
 }
 /// Reuse a hovered transaction's existing worker instead of recomputing its
 /// operation on click. Acceptance still verifies the full engine source context.
-pub(super) fn await_command(
-    app: &mut SolveApp,
-    id: &'static str,
-    done: std::sync::mpsc::Receiver<Result<mstudio_engine::ComputedCommands, String>>,
-) {
+pub(super) fn await_command(app: &mut SolveApp, id: &'static str, done: std::sync::mpsc::Receiver<Result<mstudio_engine::ComputedCommands, String>>) {
     if app.forms_prototype.pending.is_some() {
         return;
     }

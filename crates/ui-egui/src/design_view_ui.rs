@@ -1,6 +1,6 @@
 //! What the user does with a design's views from the tab strip: the menus' rows, the handler for
 //! the strip's view actions, and the notices a sheet view shows. The views themselves are
-//! [`solidcraft_views`]; this file only maps a chosen row to a `documents::view_*` call.
+//! [`mstudio_views`]; this file only maps a chosen row to a `documents::view_*` call.
 //!
 //! Plug-in point for sheets: when a sheet view exists, call [`deleted_sheet_notice`] while its
 //! sheet is gone and [`stale_source_notice`] while its design has unsaved changes, draw the result
@@ -29,7 +29,7 @@ pub const DESIGN_CLOSE: &str = "design.close";
 /// Menu row ids of the "+" menu ([`plus_menu`]); a row that opens a kind is `plus.` and its key.
 pub const PLUS_DUPLICATE: &str = "plus.duplicate";
 pub const PLUS_BESIDE: &str = "plus.beside";
-/// A layout row is `layout.` and the preset's key ([`solidcraft_views::Preset::key`]).
+/// A layout row is `layout.` and the preset's key ([`mstudio_views::Preset::key`]).
 const LAYOUT_PREFIX: &str = "layout.";
 pub const PLUS_REOPEN: &str = "plus.reopen";
 

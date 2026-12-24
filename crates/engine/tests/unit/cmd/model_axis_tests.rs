@@ -6,8 +6,8 @@ use mstudio_geom::prelude::*;
 use std::f64::consts::PI;
 
 use cad_values::{Plane, Vec3};
-use serde_json::Value;
 use mstudio_derive::json;
+use serde_json::Value;
 
 use crate::Session;
 use crate::view::construction_planes;
@@ -72,9 +72,7 @@ fn revolve_about_a_cylinder_wall() {
     ring_profile(&mut s);
     run(&mut s, "solid.revolve", json!({"sketch": "Profile", "axis": {"face": [45, 0, 5]}, "operation": "new"}));
     assert!(rel(volume(&mut s), SHAFT + ring(7.0)) < 1e-4, "{}", volume(&mut s));
-    let Some(mstudio_doc::Feature { kind: mstudio_doc::FeatureKind::Revolve { axis, .. }, .. }) = s.doc.features.last() else {
-        panic!("no revolve")
-    };
+    let Some(mstudio_doc::Feature { kind: mstudio_doc::FeatureKind::Revolve { axis, .. }, .. }) = s.doc.features.last() else { panic!("no revolve") };
     assert!(matches!(axis, mstudio_doc::AxisRef::Model { .. }), "kept as a reference: {axis:?}");
 }
 
@@ -110,11 +108,7 @@ fn circular_pattern_about_a_boss_wall_follows_the_boss() {
     run(&mut s, "parameters.change", json!({"name": "cx", "expression": "90 mm"}));
     assert!(holes(&s, 90.0, 40.0), "the copies turn about the boss where it is now");
     let st = s.world_state().unwrap();
-    assert_eq!(
-        st.bodies[0].body.classify_point(Vec3::new(100.0, 130.0, 2.5)).unwrap(),
-        mstudio_kernel::PointClass::Inside,
-        "not where the boss was"
-    );
+    assert_eq!(st.bodies[0].body.classify_point(Vec3::new(100.0, 130.0, 2.5)).unwrap(), mstudio_kernel::PointClass::Inside, "not where the boss was");
 }
 
 #[test]

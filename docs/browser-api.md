@@ -6,11 +6,11 @@ control channel. No separate engine or server is started.
 
 | Call | Result |
 |---|---|
-| `solidcraft.request(method, params?)` | Any [control method](control-protocol.md), such as `ui.inspect`, `document.inspect` or `engine.batch` |
+| `mstudio.request(method, params?)` | Any [control method](control-protocol.md), such as `ui.inspect`, `document.inspect` or `engine.batch` |
 | `mstudio.execute(command, params?)` | Run an engine command without opening its interactive dialog |
-| `solidcraft.commands()` | Discover commands, their parameters and current enablement |
-| `solidcraft.inspect(params?)` | Inspect the active document, optionally with `{measure: true}` |
-| `solidcraft.buttons()` | The mouse buttons the app holds now, as a pointer event's `buttons` bitmask (1 primary, 2 secondary, 4 middle); returns at once, not a promise |
+| `mstudio.commands()` | Discover commands, their parameters and current enablement |
+| `mstudio.inspect(params?)` | Inspect the active document, optionally with `{measure: true}` |
+| `mstudio.buttons()` | The mouse buttons the app holds now, as a pointer event's `buttons` bitmask (1 primary, 2 secondary, 4 middle); returns at once, not a promise |
 
 Every call but `buttons()` returns a promise. It resolves to the control reply's `result`, or rejects with an
 `Error`. Omitted or `null` parameters become `{}`. Parameters must be JSON serializable and
@@ -21,15 +21,15 @@ completion; keep it active while driving the app. A reload ends the session and 
 In the browser's developer console, on an empty design:
 
 ```js
-await solidcraft.commands();
-await solidcraft.request("ui.home", {open: false});
+await mstudio.commands();
+await mstudio.request("ui.home", {open: false});
 await mstudio.execute("solid.box", {
   length: 30, width: 20, height: 10, body_name: "Browser API box"
 });
-await solidcraft.inspect({measure: true});
+await mstudio.inspect({measure: true});
 await mstudio.execute("edit.undo");
 await mstudio.execute("edit.redo");
-await solidcraft.request("ui.inspect");
+await mstudio.request("ui.inspect");
 ```
 
 An agent with JavaScript evaluation access to this tab can make the same calls. The API does

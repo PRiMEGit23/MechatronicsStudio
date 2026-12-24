@@ -5,11 +5,11 @@ use mstudio_geom::prelude::*;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
-use serde_json::{Value, json};
 use mstudio_doc::joints::{self, JointOrigin, Snap};
 use mstudio_doc::motion::{MotionTrace, TraceMotion};
 use mstudio_doc::{IDENTITY, apply_point};
 use mstudio_kernel::api::record::Vec3;
+use serde_json::{Value, json};
 
 use crate::params::{bad, bool_};
 use crate::{Result, Session};
@@ -213,11 +213,7 @@ fn inputs(s: &Session, t: &MotionTrace) -> Result<Value> {
                     .configs
                     .iter()
                     .map(|c| {
-                        s.doc
-                            .configs
-                            .row(mstudio_doc::config::RowKey::Name(&c.config))
-                            .map(|row| json!([row.name, row.cells]))
-                            .unwrap_or(Value::Null)
+                        s.doc.configs.row(mstudio_doc::config::RowKey::Name(&c.config)).map(|row| json!([row.name, row.cells])).unwrap_or(Value::Null)
                     })
                     .collect();
                 let config_table =

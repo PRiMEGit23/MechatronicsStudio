@@ -4,13 +4,13 @@ use std::borrow::Cow;
 use std::collections::BTreeMap;
 
 use cad_values::Vec3;
+use mstudio_doc::joints::cam::MAX_PROFILE_EDGES;
+use mstudio_doc::joints::{Constraint, Coupling, JointExprs, JointKind, Snap};
+use mstudio_geom::Vec3Geom;
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Map, Value, json};
-use mstudio_doc::joints::cam::MAX_PROFILE_EDGES;
-use mstudio_doc::joints::{Constraint, Coupling, JointExprs, JointKind, Snap};
-use mstudio_geom::Vec3Geom;
 
 use super::check::whole;
 use super::component::OccurrencePath;

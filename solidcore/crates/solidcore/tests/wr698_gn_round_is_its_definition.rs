@@ -357,7 +357,7 @@ fn rounds_of(b: &Brep) -> Vec<(FaceId, Surface)> {
 }
 
 /// The body reopened: each round rebuilt from its record (re-certified), as a design read
-/// back from SolidCraft's record is. Returns the rebuilt rounds.
+/// back from Mechatronics Studio's record is. Returns the rebuilt rounds.
 ///
 /// Each rebuilt round is owned by its face, as every face surface is upstream
 /// (`SmFace::SetSurface` sets it). The surface keeps the face's identity and its edge uses'
@@ -816,7 +816,7 @@ fn a_reopened_round_measurably_off_its_net_is_the_operand_on_s() {
     assert!((v0 - v1).abs() <= 1e-12 * v0, "volumes {v0} and {v1}");
 }
 
-/// The kernel SolidCraft runs: every fix on.
+/// The kernel Mechatronics Studio runs: every fix on.
 fn mstudio_kernel() -> Kernel {
     let mut fixes = UpstreamFixes::default();
     for &name in UpstreamFixes::NAMES {

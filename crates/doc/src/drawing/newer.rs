@@ -3,9 +3,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
+use mstudio_geom::revision::{self, RevisionRow, Tag};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, value::RawValue};
-use mstudio_geom::revision::{self, RevisionRow, Tag};
 
 use super::image::{self, ImageFile, SheetImage};
 use super::table::{Kind, SheetTable};
@@ -134,7 +134,7 @@ impl NewerDrawing {
     /// What to tell the user.
     pub fn notice(&self) -> String {
         format!(
-            "Saved by a newer SolidCraft (format {}, this version reads up to {}). If something's missing, update.",
+            "Saved by a newer Mechatronics Studio (format {}, this version reads up to {}). If something's missing, update.",
             self.format, self.reads_up_to
         )
     }
@@ -258,21 +258,23 @@ impl NewerDrawing {
     pub(super) fn check_edits(&self, drawing: &Drawing, visible: &BTreeSet<u64>) -> Result<()> {
         if let Some(id) = self.protected.difference(visible).next() {
             return Err(DocError::Invalid(format!(
-                "object {} is referenced by data saved by a newer SolidCraft. Update SolidCraft to remove it",
+                "object {} is referenced by data saved by a newer Mechatronics Studio. Update Mechatronics Studio to remove it",
                 ids::encode(*id)
             )));
         }
         if let Some(id) = self.reserved.intersection(visible).next() {
-            return Err(DocError::Invalid(format!("object {} is already used by data saved by a newer SolidCraft", ids::encode(*id))));
+            return Err(DocError::Invalid(format!("object {} is already used by data saved by a newer Mechatronics Studio", ids::encode(*id))));
         }
         if self.fields.iter().any(|(field, _)| field == "revisions") && !super::no_revisions(&drawing.revisions) {
-            return Err(DocError::Invalid("the revision record was saved by a newer SolidCraft. Update SolidCraft to edit it".into()));
+            return Err(DocError::Invalid(
+                "the revision record was saved by a newer Mechatronics Studio. Update Mechatronics Studio to edit it".into(),
+            ));
         }
         for (&path, list) in &self.elements {
             let count = editable_count(drawing, path) + list.held.len();
             if count > list.limit {
                 return Err(DocError::Invalid(format!(
-                    "{path} must be a list of at most {} records, including those from a newer SolidCraft",
+                    "{path} must be a list of at most {} records, including those from a newer Mechatronics Studio",
                     list.limit
                 )));
             }

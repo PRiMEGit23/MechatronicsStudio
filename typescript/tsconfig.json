@@ -7,10 +7,10 @@
     "noEmit": true,
     "allowImportingTsExtensions": true,
     "jsx": "react-jsx",
-    "jsxImportSource": "solidcraft",
+    "jsxImportSource": "mstudio",
     "types": ["bun"],
     "skipLibCheck": true,
-    "paths": { "solidcraft": ["./src/index.ts"], "solidcraft/*": ["./src/*"] }
+    "paths": { "mstudio": ["./src/index.ts"], "mstudio/*": ["./src/*"] }
   },
   "include": ["src", "examples", "tests"]
 }

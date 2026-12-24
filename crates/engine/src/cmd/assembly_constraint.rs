@@ -5,8 +5,8 @@
 //! rule (`Joint::constraint`), so the one joint solver places, counts and checks it with the
 //! others: several constraints between one pair add up, and b keeps every motion they leave free.
 
-use serde_json::{Map, Value, json};
 use mstudio_doc::joints::{Constraint, Fit, Joint, JointKind, JointOrigin, RefShape, Snap};
+use serde_json::{Map, Value, json};
 
 use super::{CommandSpec, add_joint, joint_id, new_joint, origin_param, value};
 use crate::params::{bad, bool_, str_};

@@ -1,7 +1,7 @@
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::prelude::*;
 use mstudio_kernel::services::tess::EvaluateMesh as _;
+use serde_json::Value;
 
 use cad_values::Vec3;
 use mstudio_doc::kernel::{Body, EdgeInfo};
@@ -934,11 +934,7 @@ fn shallow_cylinder_wrap_emboss_and_deboss_keep_distinct_face_names_and_appearan
         let cap_name = cap["name"].as_str().unwrap();
         assert_eq!(wall["exact"], json!(true), "{mode} cylinder wall should be exact");
         assert!(cap_name.starts_with(&expected_prefix), "{mode} cylinder cap stole wall stem {wall_name}: {cap_name}");
-        assert_ne!(
-            mstudio_doc::naming::strip_piece(wall_name),
-            mstudio_doc::naming::strip_piece(cap_name),
-            "{mode} wall and cap stems must differ"
-        );
+        assert_ne!(mstudio_doc::naming::strip_piece(wall_name), mstudio_doc::naming::strip_piece(cap_name), "{mode} wall and cap stems must differ");
 
         run(&mut s, "appearance.assign", json!({"faces": [wall["point"]], "color": [0, 0, 255]}));
         run(&mut s, "appearance.assign", json!({"faces": [cap["point"]], "color": [255, 0, 0]}));
@@ -1701,14 +1697,14 @@ fn emboss_text_sketched_on_a_plane_touching_a_solid_cylinder_wraps_round_it() {
     run(&mut flat, "solid.box", json!({"length": 80, "width": 60, "height": 20, "body_name": "Flat"}));
     let flat_before = volume(&mut flat);
     run(&mut flat, "sketch.create", json!({"plane": {"origin": [20, 20, 20], "x_dir": [1, 0, 0], "y_dir": [0, 1, 0]}, "name": "Text"}));
-    run(&mut flat, "sketch.text", json!({"text": "SolidCraft", "at": [-15, 17], "height": 6}));
+    run(&mut flat, "sketch.text", json!({"text": "Mechatronics Studio", "at": [-15, 17], "height": 6}));
     run(&mut flat, "sketch.finish", json!({}));
     run(&mut flat, "solid.emboss", json!({"sketch": "Text", "depth": 1}));
     let area = volume(&mut flat) - flat_before;
     let mut s = Session::default();
     run(&mut s, "solid.cylinder", json!({"radius": 20, "height": 40, "body_name": "Cylinder"}));
     run(&mut s, "sketch.create", json!({"plane": "YZ", "offset": 20, "name": "Text"}));
-    run(&mut s, "sketch.text", json!({"text": "SolidCraft", "at": [-15, 17], "height": 6}));
+    run(&mut s, "sketch.text", json!({"text": "Mechatronics Studio", "at": [-15, 17], "height": 6}));
     run(&mut s, "sketch.finish", json!({}));
     let before = volume(&mut s);
     run(&mut s, "solid.emboss", json!({"sketch": "Text", "face": [20, 0, 20], "depth": "1 mm", "mode": "emboss"}));
@@ -2011,9 +2007,7 @@ fn cylinder_cross_component_emboss_keeps_source_owner_and_placements() {
             .unwrap()
             .bodies
             .iter()
-            .find(|b| {
-                b.body.mesh(&mstudio_kernel::MeshTolerance::chord(0.001)).unwrap().contains(cad_values::Vec3::new(40.5 + pick_offset, 0., 7.5))
-            })
+            .find(|b| b.body.mesh(&mstudio_kernel::MeshTolerance::chord(0.001)).unwrap().contains(cad_values::Vec3::new(40.5 + pick_offset, 0., 7.5)))
             .unwrap()
             .name
             .clone();
@@ -2248,7 +2242,7 @@ fn align_refuses_a_curved_face_and_still_takes_a_mesh_bodys_facet() {
     assert!(e.contains("`to_face` must be on a planar face"), "{e}");
     assert_eq!(s.doc.features.len(), features, "nothing is added");
 
-    let dir = std::env::temp_dir().join(format!("solidcraft-align-mesh-facet-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-align-mesh-facet-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let stl = dir.join("cube.stl");
@@ -2796,11 +2790,7 @@ fn cylinder_auto_inference_saves_a_profile_anchor_and_replays_both_depth_signs()
         let body = &state.body("Sleeve").unwrap().body;
         assert_eq!(body.shell_count(), 1);
         assert_eq!(
-            body.mesh(&mstudio_kernel::MeshTolerance::chord(0.001)).unwrap().contains(Vec3::new(
-                0.,
-                if mode == "emboss" { 10.5 } else { 9.5 },
-                7.5
-            )),
+            body.mesh(&mstudio_kernel::MeshTolerance::chord(0.001)).unwrap().contains(Vec3::new(0., if mode == "emboss" { 10.5 } else { 9.5 }, 7.5)),
             mode == "emboss"
         );
         run(&mut s, "edit.undo", json!({}));
@@ -2838,10 +2828,7 @@ fn cylinder_auto_inference_ignores_remote_finite_tangent_walls_in_each_body_orde
         let remote = s.model.state().body("Remote").unwrap().body.mesh(&mstudio_kernel::MeshTolerance::chord(1e-4)).unwrap().measure().volume;
         run(&mut s, "solid.emboss", json!({"sketch":"Badge","depth":1}));
         assert!((exact_cylinder_volume(&s) - before - 21.).abs() < 0.02);
-        assert_eq!(
-            s.model.state().body("Remote").unwrap().body.mesh(&mstudio_kernel::MeshTolerance::chord(1e-4)).unwrap().measure().volume,
-            remote
-        );
+        assert_eq!(s.model.state().body("Remote").unwrap().body.mesh(&mstudio_kernel::MeshTolerance::chord(1e-4)).unwrap().measure().volume, remote);
     }
 }
 
@@ -3258,7 +3245,7 @@ fn blind_bore_into_a_joined_boss_meshes() {
 #[test]
 fn cutting_a_text_removes_each_letter_whether_its_letters_stand_apart_or_touch() {
     // Letters apart (cut at once by all of them), and two touching blocks (cut one after the other).
-    for (text, touching) in [("SOLIDCRAFT", false), ("", true)] {
+    for (text, touching) in [("MSTUDIO", false), ("", true)] {
         let mut s = Session::default();
         run(&mut s, "sketch.create", json!({"plane":"XY"}));
         run(&mut s, "sketch.rectangle.two_point", json!({"p0":[0,0],"p1":[200,40]}));

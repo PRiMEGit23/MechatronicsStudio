@@ -92,10 +92,10 @@ mod tests {
     use super::*;
     use crate::Sel;
     use crate::render::*;
-    use serde_json::json;
     use mstudio_geom::Vec3Geom;
     use mstudio_kernel::api::record::Vec3;
     use mstudio_viewport::{Camera, UpAxis};
+    use serde_json::json;
     use std::sync::Arc;
 
     /// A part placed twice is two product meshes moved from one shared mesh; a body of the root

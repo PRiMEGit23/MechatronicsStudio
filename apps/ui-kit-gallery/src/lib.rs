@@ -1,10 +1,10 @@
-//! The UI kit's component gallery: a sidebar of every public component of `solidcraft-ui-kit`,
+//! The UI kit's component gallery: a sidebar of every public component of `mstudio-ui-kit`,
 //! grouped by kind, and a page for each with a live example in its real states, what it is for,
 //! how to call it and its do's and don'ts; a light/dark switch and a Theme panel that edits the
 //! tokens every example draws with. Desktop (`cargo run -p ui-kit-gallery`) and browser
 //! (docs.mstudio.invalid/kit/).
 //!
-//! The gallery is SolidCraft's own reference for contributors; it is not a library for other programs.
+//! The gallery is Mechatronics Studio's own reference for contributors; it is not a library for other programs.
 
 mod pages;
 mod theme_panel;
@@ -17,11 +17,10 @@ pub use pages::{Group, PAGES, Page};
 pub use theme_panel::ThemeEditor;
 
 /// The kit's English messages, for the components that read their text through
-/// `solidcraft_ui_text` (button names, empty states, tooltips).
-static ENGLISH: mstudio_ui_text::Catalog =
-    mstudio_ui_text::Catalog::new("en", "English", include_str!(concat!(env!("OUT_DIR"), "/gallery-en.json")));
+/// `mstudio_ui_text` (button names, empty states, tooltips).
+static ENGLISH: mstudio_ui_text::Catalog = mstudio_ui_text::Catalog::new("en", "English", include_str!(concat!(env!("OUT_DIR"), "/gallery-en.json")));
 
-/// Install what the kit draws with, once per process before the first frame: SolidCraft's look
+/// Install what the kit draws with, once per process before the first frame: Mechatronics Studio's look
 /// (icon set, glyphs, built-in themes) and the English messages.
 pub fn install_tables() {
     static LOCALES: [&mstudio_ui_text::Catalog; 1] = [&ENGLISH];
@@ -119,7 +118,7 @@ const SIDEBAR: f32 = 240.0;
 const THEME_WIDTH: f32 = 320.0;
 
 impl Gallery {
-    /// The gallery on `ctx`, with SolidCraft's interface faces installed into it.
+    /// The gallery on `ctx`, with Mechatronics Studio's interface faces installed into it.
     pub fn new(ctx: &egui::Context) -> Self {
         mstudio_look::fonts::install(ctx);
         let page = page_from_location().unwrap_or(0);
@@ -162,7 +161,7 @@ impl Gallery {
         ui.horizontal_centered(|ui| {
             let mark = ui.allocate_exact_size(vec2(24.0, 24.0), egui::Sense::hover()).0;
             mstudio_look::glyphs::brand_mark(ui.painter(), mark.center());
-            ui.label(egui::RichText::new("SolidCraft UI kit").size(t.font_heading).strong().color(t.app_bar_text));
+            ui.label(egui::RichText::new("Mechatronics Studio UI kit").size(t.font_heading).strong().color(t.app_bar_text));
             ui.label(egui::RichText::new(format!("{} components", PAGES.len())).size(t.font_small).color(t.text_dim));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 let label = if self.theme_open { "Close theme" } else { "Theme…" };

@@ -9,9 +9,9 @@ use std::cell::RefCell;
 
 use cad_values::Vec2;
 use egui::Stroke;
-use serde_json::json;
 use mstudio_engine::sketch::{CurveKind, Sketch};
 use mstudio_kernel::planar as arcs;
+use serde_json::json;
 
 use crate::SolveApp;
 use crate::viewport::Proj;
@@ -471,7 +471,7 @@ pub(crate) struct Tracking {
 }
 
 impl Tracking {
-    /// `shown` is [`solidcraft_engine::view::sketch_curves_visible`] of `sk`, found once by the
+    /// `shown` is [`mstudio_engine::view::sketch_curves_visible`] of `sk`, found once by the
     /// caller, so a loop over the curves does not scan the sketch for each.
     fn reference(sk: &Sketch, index: usize, shown: &[bool]) -> Option<Vec2> {
         if !shown.get(index).copied().unwrap_or(false) {
@@ -1001,7 +1001,9 @@ mod tests {
         assert!(a.dist(Vec2::new(k, k)) < 1e-6, "{a:?}");
         assert!(((b - a).x + (b - a).y).abs() < 1e-6 && b.x > a.x + 10.0, "along the tangent: {a:?} {b:?}");
         assert!(
-            sk.constraints.iter().any(|c| matches!(c.kind, mstudio_engine::sketch::ConstraintKind::Tangent { a: x, b: y } if (x, y) == (arc, line) || (x, y) == (line, arc))),
+            sk.constraints.iter().any(
+                |c| matches!(c.kind, mstudio_engine::sketch::ConstraintKind::Tangent { a: x, b: y } if (x, y) == (arc, line) || (x, y) == (line, arc))
+            ),
             "{:?}",
             sk.constraints
         );

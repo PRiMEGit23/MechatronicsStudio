@@ -1,9 +1,9 @@
-use serde_json::json;
 use mstudio_doc::drawing::Drawing;
 use mstudio_doc::drawing::note::Note;
 use mstudio_doc::drawing::view::ViewKind;
 use mstudio_doc::ids;
 use mstudio_kernel::api::record::Vec2;
+use serde_json::json;
 
 use super::*;
 use crate::drawing_hardware_callout::{holes, style};

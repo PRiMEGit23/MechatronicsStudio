@@ -1,5 +1,5 @@
-use serde_json::Value;
 use mstudio_derive::json;
+use serde_json::Value;
 
 use super::{
     ExprCompleteParams, ExprCompletions, ExprEvaluateParams, ExprEvaluated, ParamAddParams, ParamAdded, ParamChangeParams, ParamChanged,
@@ -364,7 +364,7 @@ fn matches(schema: schemars::Schema, id: &str, reply: &Value) {
 /// `param_warnings` is what shows the contract accepts the call).
 #[test]
 fn the_parameter_commands_reply_with_their_schemas() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-params-schema-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-params-schema-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap_or_else(|e| panic!("{e}"));
     let mut s = crate::schema::tests::session_at(ParamCheck::Warn);

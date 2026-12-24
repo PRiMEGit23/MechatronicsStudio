@@ -1,11 +1,11 @@
 //! Native qualification of real point/spot intent, including the authored Opus rig.
-use serde_json::{Value, json};
 use mstudio_engine::{Session, product_scene};
 use mstudio_gpu::wavefront;
 use mstudio_render::{
     ProductScene,
     job::{CancelToken, ImageHost, ImageRequest, JobId, JobOptions, Phase},
 };
+use serde_json::{Value, json};
 use std::{error::Error, fs, path::Path, time::Duration};
 type R<T> = Result<T, Box<dyn Error>>;
 fn render(host: &ImageHost, out: &Path, key: &str, i: u64, s: &ProductScene, v: &ImageRequest, l: Value, sp: u32) -> R<()> {

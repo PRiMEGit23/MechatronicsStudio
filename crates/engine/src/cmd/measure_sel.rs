@@ -5,10 +5,10 @@
 //! have a direction (planar faces, straight edges), the angle.
 
 use cad_values::Vec3;
-use serde_json::{Value, json};
 use mstudio_geom::mesh_distance::TriangleSet;
 use mstudio_geom::prelude::*;
 use mstudio_geom::{Mesh, UnitVec3};
+use serde_json::{Value, json};
 
 use super::measure_shape::{Shape, Slot, add_round, centre};
 use crate::params::bad;

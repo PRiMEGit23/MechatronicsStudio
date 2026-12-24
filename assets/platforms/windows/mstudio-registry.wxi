@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Mechatronics Studio's registry values, included by mstudio.wxs once per install scope (its
+  MstudioRegistryMachine and MstudioRegistryUser components). HKMU is HKLM for all users and
+  HKCU just for me.
+-->
+<Include xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <!-- Compatibility shim (docs/compatibility.md): designs saved as .mstudio (before .mstudio)
+       open as the same ProgId. Registered by hand: a
+       second Extension under one ProgId would write its open verb twice (WIX0091). -->
+  <RegistryValue Root="HKMU" Key="Software\Classes\.mstudio" Value="Mstudio.Design" Type="string" />
+  <RegistryValue Root="HKMU" Key="Software\Classes\.mstudio" Name="Content Type" Value="application/x-mstudio" Type="string" />
+  <RegistryValue Root="HKMU" Key="Software\Classes\Mstudio.Model\shell\open\command" Value="&quot;[#MstudioExe]&quot; &quot;%1&quot;" Type="string" />
+  <RegistryValue Root="HKMU" Key="Software\Classes\.step\OpenWithProgids" Name="Mstudio.Model" Value="" Type="string" />
+  <RegistryValue Root="HKMU" Key="Software\Classes\.stp\OpenWithProgids" Name="Mstudio.Model" Value="" Type="string" />
+  <RegistryValue Root="HKMU" Key="Software\Classes\.igs\OpenWithProgids" Name="Mstudio.Model" Value="" Type="string" />
+  <RegistryValue Root="HKMU" Key="Software\Classes\.iges\OpenWithProgids" Name="Mstudio.Model" Value="" Type="string" />
+  <RegistryValue Root="HKMU" Key="Software\Classes\.3mf\OpenWithProgids" Name="Mstudio.Model" Value="" Type="string" />
+  <RegistryValue Root="HKMU" Key="Software\Classes\.stl\OpenWithProgids" Name="Mstudio.Model" Value="" Type="string" />
+
+  <!-- mstudio:// links (a Workshop page's Open in Mechatronics Studio button, docs/workshop-links.md):
+       the browser starts the app with the link as its open-url argument. The app looks the item up
+       in the signed Workshop index and asks before it opens or installs anything. -->
+  <RegistryValue Root="HKMU" Key="Software\Classes\mstudio" Value="URL:Mechatronics Studio" Type="string" />
+  <RegistryValue Root="HKMU" Key="Software\Classes\mstudio" Name="URL Protocol" Value="" Type="string" />
+  <RegistryValue Root="HKMU" Key="Software\Classes\mstudio\DefaultIcon" Value="&quot;[#MstudioExe]&quot;,0" Type="string" />
+  <RegistryValue Root="HKMU" Key="Software\Classes\mstudio\shell\open\command" Value="&quot;[#MstudioExe]&quot; --open-url &quot;%1&quot;" Type="string" />
+
+  <!-- "Open with" app list and the Run dialog (Win+R "mstudio"). -->
+  <RegistryValue Root="HKMU" Key="Software\Classes\Applications\mstudio.exe" Name="FriendlyAppName" Value="Mechatronics Studio" Type="string" />
+  <RegistryValue Root="HKMU" Key="Software\Classes\Applications\mstudio.exe\shell\open\command" Value="&quot;[#MstudioExe]&quot; &quot;%1&quot;" Type="string" />
+  <RegistryValue Root="HKMU" Key="Software\Classes\Applications\mstudio.exe\SupportedTypes" Name=".mstudio" Value="" Type="string" />
+  <RegistryValue Root="HKMU" Key="Software\Classes\Applications\mstudio.exe\SupportedTypes" Name=".mstudio" Value="" Type="string" />
+  <RegistryValue Root="HKMU" Key="Software\Classes\Applications\mstudio.exe\SupportedTypes" Name=".mstudiopart" Value="" Type="string" />
+  <RegistryValue Root="HKMU" Key="Software\Classes\Applications\mstudio.exe\SupportedTypes" Name=".mstudioasm" Value="" Type="string" />
+  <RegistryValue Root="HKMU" Key="Software\Classes\Applications\mstudio.exe\SupportedTypes" Name=".mstudiodwg" Value="" Type="string" />
+  <RegistryValue Root="HKMU" Key="Software\Classes\Applications\mstudio.exe\SupportedTypes" Name=".mstudiodwgt" Value="" Type="string" />
+  <RegistryValue Root="HKMU" Key="Software\Classes\Applications\mstudio.exe\SupportedTypes" Name=".step" Value="" Type="string" />
+  <RegistryValue Root="HKMU" Key="Software\Classes\Applications\mstudio.exe\SupportedTypes" Name=".stp" Value="" Type="string" />
+  <RegistryValue Root="HKMU" Key="Software\Classes\Applications\mstudio.exe\SupportedTypes" Name=".igs" Value="" Type="string" />
+  <RegistryValue Root="HKMU" Key="Software\Classes\Applications\mstudio.exe\SupportedTypes" Name=".iges" Value="" Type="string" />
+  <RegistryValue Root="HKMU" Key="Software\Classes\Applications\mstudio.exe\SupportedTypes" Name=".3mf" Value="" Type="string" />
+  <RegistryValue Root="HKMU" Key="Software\Classes\Applications\mstudio.exe\SupportedTypes" Name=".stl" Value="" Type="string" />
+  <RegistryValue Root="HKMU" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\mstudio.exe" Value="[#MstudioExe]" Type="string" />
+  <RegistryValue Root="HKMU" Key="Software\MechatronicsStudio" Name="InstallDir" Value="[INSTALLFOLDER]" Type="string" KeyPath="yes" />
+</Include>

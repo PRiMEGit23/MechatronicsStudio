@@ -1,10 +1,10 @@
 //! Sketch points placed by parameters: a coordinate typed as an expression fixes the point
 //! where it comes to, and the point follows the parameters without a dimension or a solve.
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::prelude::*;
 use mstudio_kernel::api::record::Vec2;
+use serde_json::Value;
 
 use crate::Session;
 
@@ -244,9 +244,7 @@ fn a_tangent_from_a_placed_point_keeps_the_side_it_was_drawn_on() {
     let side = |s: &Session| {
         let st = s.model.state();
         let sk = &st.sketch(f).unwrap().sketch;
-        let Some(mstudio_sketch::CurveKind::Line { a, b }) = sk.curves.iter().find(|c| c.id == "flank").map(|c| &c.kind) else {
-            panic!("no flank")
-        };
+        let Some(mstudio_sketch::CurveKind::Line { a, b }) = sk.curves.iter().find(|c| c.id == "flank").map(|c| &c.kind) else { panic!("no flank") };
         let (e, t) = (sk.points[*a].pos, sk.points[*b].pos);
         (e.cross(t).signum(), (t.len() - r).abs() < 1e-6)
     };

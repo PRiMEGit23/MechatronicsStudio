@@ -4,9 +4,9 @@
 //! placement and nothing else.
 
 use cad_values::Vec3;
-use serde_json::Value;
 use mstudio_doc::bend_notes::{BendNote, MAX_BEND_NOTES, offset_is_valid};
 use mstudio_doc::model_ref::Status;
+use serde_json::Value;
 
 use super::CommandSpec;
 use crate::params::bad;

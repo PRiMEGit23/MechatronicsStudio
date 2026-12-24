@@ -1,15 +1,15 @@
 //! `annotation.check` (RFC 0025, S5): what makes a design's model annotations wrong, as data a
 //! person or a script acts on, each finding with the fix. Each comes from the rule that already
 //! says it: a plane's and a reference's status as `annotation.list` gives it, the GD&T findings
-//! ([`solidcraft_doc::annotations::Annotations::findings`]) and a bend note's status as
+//! ([`mstudio_doc::annotations::Annotations::findings`]) and a bend note's status as
 //! `bend_note.list` gives it. Beside those, two rules of its own: a frame or datum feature names a
 //! face or edge of a body of another component than its plane's, and one on a plane dimension
 //! needs that dimension to measure a feature of size. Nothing is refused or changed.
 
-use serde_json::Value;
 use mstudio_doc::annotations::{AnnotationPlane, ModelControls};
 use mstudio_doc::drawing::dimension::Status;
 use mstudio_doc::drawing::gdt::Attention;
+use serde_json::Value;
 
 use super::CommandSpec;
 use super::annotation::{PlaneNow, plane_now, reference_status};

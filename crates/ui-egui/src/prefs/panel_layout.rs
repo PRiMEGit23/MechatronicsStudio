@@ -1,7 +1,7 @@
 //! Registered panel arrangements, edited live under the Preferences snapshot.
 use egui::{Align2, FontId, Id, Rect, Response, Sense, Stroke, Ui, UiBuilder, pos2, vec2};
-use serde_json::json;
 use mstudio_engine::panels::{Layout, SectionLocation, Zone, commands};
+use serde_json::json;
 
 use crate::SolveApp;
 use crate::panel_runtime::{LayoutPreferenceEntry, LayoutPreferencesView};
@@ -912,9 +912,8 @@ fn thumbnail(painter: &egui::Painter, rect: Rect, layout: &Layout) {
     painter.rect(rect, 3, t.figure_accent.gamma_multiply(0.16), Stroke::new(0.7, t.figure_accent.gamma_multiply(0.5)), egui::StrokeKind::Inside);
     let sx = rect.width() / 1000.0;
     let sy = rect.height() / 700.0;
-    let shown = |section: &&mstudio_engine::panels::Section| {
-        section.tabs.iter().any(|id| layout.instance(id).is_ok_and(|instance| instance.requested_open))
-    };
+    let shown =
+        |section: &&mstudio_engine::panels::Section| section.tabs.iter().any(|id| layout.instance(id).is_ok_and(|instance| instance.requested_open));
     let bottom = layout
         .sections
         .iter()

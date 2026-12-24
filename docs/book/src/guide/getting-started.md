@@ -1,7 +1,7 @@
 # Getting started
 
-The desktop executable is `solidcraft`, the CLI is `solidcraft-cli`, and designs are saved as
-`.mstudio` (`.mstudio` designs from earlier releases still open, and Save keeps their name). Designs, settings and setups from builds released under the previous product name keep
+The desktop executable is `mstudio`, the CLI is `mstudio-cli`, and designs are saved as
+`.mstudio` (designs from earlier releases still open, and Save keeps their name). Designs, settings and setups from builds released under the previous product name keep
 working (see the compatibility notes (upstream docs/compatibility.md)).
 
 ## Desktop
@@ -13,17 +13,17 @@ releases page (upstream), or build it yourself with
 (`rust-toolchain.toml`, 1.99.1) the first time you run `cargo` in it:
 
 ```sh
-git clone upstream && cd solidcraft
-cargo run --release -p solidcraft -- --sample   # opens with a sample part
+git clone upstream && cd mstudio
+cargo run --release -p mstudio -- --sample   # opens with a sample part
 ```
 
-`solidcraft part.step` opens a STEP, IGES, 3MF, STL or OBJ file as a new design, and
-`solidcraft design.mstudio` opens a saved design. Windows builds cross-compile from Linux with
-`cargo xwin build --release --target x86_64-pc-windows-msvc -p solidcraft`.
+`mstudio part.step` opens a STEP, IGES, 3MF, STL or OBJ file as a new design, and
+`mstudio design.mstudio` opens a saved design. Windows builds cross-compile from Linux with
+`cargo xwin build --release --target x86_64-pc-windows-msvc -p mstudio`.
 
 ### The start page
 
-SolidCraft opens on the start page; the house at the top left brings it back.
+Mechatronics Studio opens on the start page; the house at the top left brings it back.
 
 <img class="dark-ui" src="../media/getting-started/start.png" alt="The start page, numbered 1 to 6">
 <img class="light-ui" src="../media/getting-started/start.light.png" alt="The start page, numbered 1 to 6">
@@ -41,17 +41,17 @@ From there, [A tour of the window](ui-tour.md) shows what's where, and
 
 ### Installing on Windows
 
-The installer (`mstudio-windows-x64.msi`, also for ARM64 and 32-bit PCs) asks who SolidCraft
+The installer (`mstudio-windows-x64.msi`, also for ARM64 and 32-bit PCs) asks who Mechatronics Studio
 is for:
 
-- **Install for all users (needs admin)**, the default: into `C:\Program Files\SolidCraft`, with
+- **Install for all users (needs admin)**, the default: into `C:\Program Files\Mechatronics Studio`, with
   the Start menu entry, `.mstudio` files and `mstudio://` links set up for everyone on the computer.
   Windows asks for an administrator's permission.
-- **Install just for me**: into `%LocalAppData%\Programs\SolidCraft`, with the Start menu entry,
-  `.mstudio` files, `mstudio://` links and `solidcraft-cli` on the PATH set up for your account
+- **Install just for me**: into `%LocalAppData%\Programs\Mechatronics Studio`, with the Start menu entry,
+  `.mstudio` files, `mstudio://` links and `mstudio-cli` on the PATH set up for your account
   only. No administrator is needed.
 
-An update keeps the choice: the installer, and SolidCraft's own **Install** button, update an
+An update keeps the choice: the installer, and Mechatronics Studio's own **Install** button, update an
 install for all users for all users and an install just for you just for you. Both can be on one
 computer; each is updated and uninstalled on its own, and while both are there your own
 `.mstudio` files and `mstudio://` links open the copy installed just for you.
@@ -79,12 +79,12 @@ Open the release `.dmg` for your Mac (`aarch64` for Apple silicon, `x86_64` for 
 `MStudio.app` onto Applications.
 
 The release `.dmg` is signed with a Developer ID and notarized by Apple, and the app and the disk
-image carry the notarization ticket, so macOS opens SolidCraft normally, even offline.
+image carry the notarization ticket, so macOS opens Mechatronics Studio normally, even offline.
 
 A copy you build yourself, or one from a fork that has no signing keys, is signed ad hoc and not
-notarized, so macOS blocks its first launch with "SolidCraft can't be opened, because Apple can't
+notarized, so macOS blocks its first launch with "Mechatronics Studio can't be opened, because Apple can't
 verify if the app is vulnerable". Open **System Settings › Privacy & Security**, scroll down to the
-message about SolidCraft, click **Open Anyway** and confirm: the app opens normally from then on.
+message about Mechatronics Studio, click **Open Anyway** and confirm: the app opens normally from then on.
 From a terminal, remove the quarantine flag instead:
 
 ```sh
@@ -100,7 +100,7 @@ Tip: For command line convenience, symlink the executable to your `usr/local/bin
 sudo ln -s /Applications/MStudio.app/Contents/MacOS/MStudio /usr/local/bin/MStudio
 sudo ln -s /Applications/MStudio.app/Contents/MacOS/mstudio-cli /usr/local/bin/mstudio-cli
 ```
-`SolidCraft` and `solidcraft-cli` will now work natively in the terminal.
+`Mechatronics Studio` and `mstudio-cli` will now work natively in the terminal.
 
 ### Linux AppImage
 
@@ -108,34 +108,34 @@ The first time you open the AppImage it adds a menu entry and icons under `~/.lo
 (`applications/io.tangencylabs.mstudio.desktop`, `icons/hicolor`), so the desktop shows the
 right name and icon. It adds nothing if [appimaged](https://github.com/probonopd/go-appimage)
 already made an entry for the file, or if a launcher such as Gear Lever or AppImageLauncher
-started it (and removes the entry SolidCraft added before). To
+started it (and removes the entry Mechatronics Studio added before). To
 turn it off for good, create an empty file `~/.local/share/mechatronics-studio/no-desktop-integration`, or
 start the AppImage with `MSTUDIO_NO_DESKTOP_INTEGRATION=1`.
 
 If the AppImage doesn't start and prints a FUSE message followed by `execv error: No such file
 or directory`, AppImageLauncher 2.x is intercepting it: it can't start AppImages built on the
-static runtime, as SolidCraft's is. Update AppImageLauncher to 3.0 (so far only published as
+static runtime, as Mechatronics Studio's is. Update AppImageLauncher to 3.0 (so far only published as
 betas; 3.0.0-beta-3 or newer works), or remove it.
 
 ### Linux Flatpak
 
 Install Flatpak using your distribution's package manager. For an installation that receives
-updates, add Flathub for the required Freedesktop runtime and the SolidCraft application feed
+updates, add Flathub for the required Freedesktop runtime and the Mechatronics Studio application feed
 to the same user installation:
 
 ```sh
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-flatpak remote-add --user --if-not-exists solidcraft https://docs.mstudio.invalid/flatpak/solidcraft.flatpakrepo
-flatpak install --user solidcraft io.tangencylabs.mstudio
+flatpak remote-add --user --if-not-exists mstudio https://docs.mstudio.invalid/flatpak/mstudio.flatpakrepo
+flatpak install --user mstudio io.tangencylabs.mstudio
 flatpak run io.tangencylabs.mstudio
 ```
 
-A SolidCraft remote added before the project moved to `docs.mstudio.invalid` (from
+A Mechatronics Studio remote added before the project moved to `docs.mstudio.invalid` (from
 `bherbruck.github.io`) no longer finds updates. Point it at the new address, then update:
-`flatpak remote-modify --user --url=https://docs.mstudio.invalid/flatpak/repo/ solidcraft` and
+`flatpak remote-modify --user --url=https://docs.mstudio.invalid/flatpak/repo/ mstudio` and
 `flatpak update --user`.
 
-Earlier releases used the application ID `ai.storyteller.mstudio`. If you installed that from the SolidCraft remote,
+Earlier releases used the application ID `ai.storyteller.mstudio`. If you installed that from the Mechatronics Studio remote,
 `flatpak update --user` reports it as end-of-life and offers to replace it with
 `io.tangencylabs.mstudio`; accept, and your settings and autosaves move with it. If you
 installed a `.flatpak` bundle, install the new bundle, launch it once (it copies your settings),
@@ -143,10 +143,10 @@ then run `flatpak uninstall --user ai.storyteller.mstudio` (see the
 compatibility notes (upstream docs/compatibility.md)).
 
 Alternatively, download the release's `.flatpak` file for your architecture and run
-`flatpak install --user ./solidcraft-VERSION-linux-ARCH.flatpak`. The bundle supplies the
+`flatpak install --user ./mstudio-VERSION-linux-ARCH.flatpak`. The bundle supplies the
 Flathub runtime repository address; installation still needs internet access to fetch any
 missing runtime. Launch with `flatpak run io.tangencylabs.mstudio`, rather than looking for
-a host `solidcraft` binary. Files chosen through Open/Save use the desktop file-chooser portal;
+a host `mstudio` binary. Files chosen through Open/Save use the desktop file-chooser portal;
 command-line paths outside Documents may need a specific additional filesystem permission.
 
 ### Linux Snap
@@ -175,17 +175,17 @@ for newer packages.
 After installation:
 
 ```sh
-solidcraft                # or open SolidCraft from the app menu
-solidcraft.cli --version  # the CLI, for scripts and `solidcraft.cli mcp`
+mstudio                # or open Mechatronics Studio from the app menu
+mstudio.cli --version  # the CLI, for scripts and `mstudio.cli mcp`
 ```
 
 The snap can open designs in your home folder (not hidden folders) and, through the file
 chooser, anywhere else. For USB drives and other mounted disks, run
-`sudo snap connect solidcraft:removable-media` once.
+`sudo snap connect mstudio:removable-media` once.
 
 ## Web
 
-The same app runs in the browser: [open SolidCraft on the web](../app/) (`?sample` opens the sample
+The same app runs in the browser: [open Mechatronics Studio on the web](../app/) (`?sample` opens the sample
 part, `?webgl` forces WebGL2 where WebGPU is missing or misbehaves; the browser remembers it until
 `?webgpu`, and an app installed from Chrome or Edge starts with it too). Designs are saved in the
 browser's private file storage, which needs HTTPS or localhost.
@@ -203,9 +203,9 @@ launch gets the latest published build (the browser downloads it once when it ch
 when the network doesn't answer within a few seconds, or when a new build can't be downloaded
 whole, the kept copy starts (and the download carries on for the next launch).
 
-Browsers that can install web apps add **Install app…** to the File menu: it installs SolidCraft
+Browsers that can install web apps add **Install app…** to the File menu: it installs Mechatronics Studio
 as an app with its own window and launcher icon, working offline like the page. In Chrome, Edge
-and other Chromium browsers it shows the browser's install prompt, and once SolidCraft is
+and other Chromium browsers it shows the browser's install prompt, and once Mechatronics Studio is
 installed the item is gone. Safari has no such prompt, so the item shows its steps instead:
 Share › Add to Home Screen on iPhone and iPad, File › Add to Dock on a Mac (Safari 17 or later).
 
@@ -232,11 +232,11 @@ For self-hosting, `?open=/dutchman/jobs/abc/part.mstudio` resolves against the
 page's origin, using its scheme and port, including plain HTTP on a LAN. A full URL
 on that same origin is also accepted; other absolute URLs still require HTTPS.
 For example, expose a reverse-proxy service in Compose, routing `/` to
-`solidcraft:8080` and `/dutchman/` to a converter service. The converter can link to
+`mstudio:8080` and `/dutchman/` to a converter service. The converter can link to
 `/?open=/dutchman/jobs/abc/part.mstudio` without a separate origin or CORS setup.
 Paths must start with one `/`; protocol-relative paths (`//`), backslashes, control
 characters, and decoded `..` segments are refused. Redirects must end at HTTPS or
-the page's own origin. Embed mode and **Open in SolidCraft** preserve the path.
+the page's own origin. Embed mode and **Open in Mechatronics Studio** preserve the path.
 
 Add `embed` to show the viewport, timeline, browser tree, and joint controls without
 the ribbon, file menus, or start page:
@@ -247,7 +247,7 @@ the ribbon, file menus, or start page:
 ```
 
 Embedded designs do not save designs, preferences, or recovery copies to browser
-storage and do not ask before unloading. **Open in SolidCraft** opens the same link
+storage and do not ask before unloading. **Open in Mechatronics Studio** opens the same link
 in the full app in a new tab. `?embed` without `open` keeps the normal app layout.
 
 Use `embed=editor` instead for a page that keeps the designs itself and has people model in
@@ -266,13 +266,13 @@ storage: the page moves the design in and out with the `document.export` and
 
 ### Self-hosting with Docker
 
-The web app is also a container image, `ghcr.io/tangency-labs/solidcraft-web`, for Linux on x86_64
+The web app is also a container image, `ghcr.io/PRiMEGit23/mstudio-web`, for Linux on x86_64
 and ARM64: `latest` is the latest release, `0.14.0` or `0.14` a release, `edge` the newest `main`.
 It serves the app with nginx on port 8080 and keeps nothing on the server: designs stay in each
 visitor's browser.
 
 ```sh
-docker run -d --name solidcraft -p 8080:8080 --restart unless-stopped ghcr.io/tangency-labs/solidcraft-web:latest
+docker run -d --name mstudio -p 8080:8080 --restart unless-stopped ghcr.io/PRiMEGit23/mstudio-web:latest
 ```
 
 Or with Docker Compose, using
@@ -288,7 +288,7 @@ docker compose -f packaging/docker/compose.yaml up -d --build   # build the imag
 Then open `http://localhost:8080/`. On another machine the browser only saves designs over HTTPS,
 so put a reverse proxy with a certificate in front (Caddy, Traefik, nginx); the app works under
 any URL path, such as `https://example.com/cad/`. To build the image without Compose, from the
-repository root: `docker build -f packaging/docker/Dockerfile -t solidcraft-web .`
+repository root: `docker build -f packaging/docker/Dockerfile -t mstudio-web .`
 
 ### 3D mouse in the browser
 
@@ -343,8 +343,8 @@ joystick instead of the mouse wheel. Delete the file to undo it.
 ### Shift+right-click in Firefox
 
 In Firefox, holding Shift while you right-click opens Firefox's own menu (Save Image As…,
-Inspect and so on), and a web page can't stop it. SolidCraft opens no menu of its own under
-Firefox's, and says on the status line that the browser took the click. On Linux, SolidCraft
+Inspect and so on), and a web page can't stop it. Mechatronics Studio opens no menu of its own under
+Firefox's, and says on the status line that the browser took the click. On Linux, Mechatronics Studio
 doesn't see the click at all: the face isn't selected either. Chrome, Edge and the desktop app
 aren't affected.
 
@@ -364,15 +364,15 @@ Setting it back to `true` undoes it.
 
 ## CLI
 
-`solidcraft-cli` runs the same commands without a window:
+`mstudio-cli` runs the same commands without a window:
 
 ```sh
-cargo run --release -p solidcraft-cli -- commands                       # every command, as JSON
-cargo run --release -p solidcraft-cli -- run examples/bracket.json --out bracket.step
-cargo run --release -p solidcraft-cli -- eval examples/bracket.json     # volume, area, faces…
-cargo run --release -p solidcraft-cli -- snapshot examples/bracket.json --out bracket.png
-cargo run --release -p solidcraft-cli -- exec solid.box '{"length": 20, "width": 10, "height": 5}'
-cargo run --release -p solidcraft-cli -- run mechanism.json --in arm.mstudio  # with a motion.export_animation step: a GIF
+cargo run --release -p mstudio-cli -- commands                       # every command, as JSON
+cargo run --release -p mstudio-cli -- run examples/bracket.json --out bracket.step
+cargo run --release -p mstudio-cli -- eval examples/bracket.json     # volume, area, faces…
+cargo run --release -p mstudio-cli -- snapshot examples/bracket.json --out bracket.png
+cargo run --release -p mstudio-cli -- exec solid.box '{"length": 20, "width": 10, "height": 5}'
+cargo run --release -p mstudio-cli -- run mechanism.json --in arm.mstudio  # with a motion.export_animation step: a GIF
 ```
 
 A script is a list of commands:
@@ -387,14 +387,14 @@ A script is a list of commands:
 ]}
 ```
 
-![The bracket example, rendered by solidcraft-cli snapshot](../generated/bracket.png)
+![The bracket example, rendered by mstudio-cli snapshot](../generated/bracket.png)
 
-`snapshot` looks at the model from the iso view. `--view NAME` takes another standard view (`front`, `back`, `top`, `bottom`, `left`, `right`) or the name of a view saved in the design with `view.save`. `--camera JSON` takes any camera, as the MCP `screenshot` tool does (its conventions are in [the MCP page](mcp.md#camera-and-close-up-recipe)). A script that applies a view itself with `view.apply` sets the camera too. The ground grid lies on Z 0, so it cuts through a part that straddles it: `--no-grid` leaves it out of the picture, and `--no-axes` the origin's axes. `--transparent` saves the picture on a transparent background instead of the gradient. Where nothing is drawn the picture is fully transparent; the model is fully opaque, and its anti-aliased edges and see-through bodies are partly transparent. The picture is drawn twice to recover the alpha, so it takes about twice as long. The grid and the axes stay unless `--no-grid` and `--no-axes` leave them out. The picture is drawn on the GPU with the viewport's own pipelines, so it shows what the window would (a surface analysis such as `inspect.zebra` included); a machine without a GPU uses a software one (Mesa's lavapipe on Linux, WARP on Windows), and with neither (a Mac without usable Metal, a Linux box without Mesa's Vulkan) the CPU rasterizer draws it, without surface analysis colours, and the reply's `renderer` says `cpu` with a warning. `MSTUDIO_GPU=auto|hardware|software|cpu` chooses (`hardware` and `software` fail rather than fall to the CPU), and `solidcraft-cli gpu` lists the adapters and the tier a snapshot would use.
+`snapshot` looks at the model from the iso view. `--view NAME` takes another standard view (`front`, `back`, `top`, `bottom`, `left`, `right`) or the name of a view saved in the design with `view.save`. `--camera JSON` takes any camera, as the MCP `screenshot` tool does (its conventions are in [the MCP page](mcp.md#camera-and-close-up-recipe)). A script that applies a view itself with `view.apply` sets the camera too. The ground grid lies on Z 0, so it cuts through a part that straddles it: `--no-grid` leaves it out of the picture, and `--no-axes` the origin's axes. `--transparent` saves the picture on a transparent background instead of the gradient. Where nothing is drawn the picture is fully transparent; the model is fully opaque, and its anti-aliased edges and see-through bodies are partly transparent. The picture is drawn twice to recover the alpha, so it takes about twice as long. The grid and the axes stay unless `--no-grid` and `--no-axes` leave them out. The picture is drawn on the GPU with the viewport's own pipelines, so it shows what the window would (a surface analysis such as `inspect.zebra` included); a machine without a GPU uses a software one (Mesa's lavapipe on Linux, WARP on Windows), and with neither (a Mac without usable Metal, a Linux box without Mesa's Vulkan) the CPU rasterizer draws it, without surface analysis colours, and the reply's `renderer` says `cpu` with a warning. `MSTUDIO_GPU=auto|hardware|software|cpu` chooses (`hardware` and `software` fail rather than fall to the CPU), and `mstudio-cli gpu` lists the adapters and the tier a snapshot would use.
 
 ```sh
-solidcraft-cli snapshot part.mstudio --out photo.png --view Photo
-solidcraft-cli snapshot part.mstudio --out close-up.png --no-grid --no-axes --camera '{"target": [30, -20, 0], "yaw": 0.6, "pitch": 0.25, "distance": 60}'
-solidcraft-cli snapshot part.mstudio --out cut-out.png --transparent --no-grid --no-axes
+mstudio-cli snapshot part.mstudio --out photo.png --view Photo
+mstudio-cli snapshot part.mstudio --out close-up.png --no-grid --no-axes --camera '{"target": [30, -20, 0], "yaw": 0.6, "pitch": 0.25, "distance": 60}'
+mstudio-cli snapshot part.mstudio --out cut-out.png --transparent --no-grid --no-axes
 ```
 
 ### Seeing what a cut or a join is about to do
@@ -418,9 +418,9 @@ the other side, `XY`, `XZ` or `YZ` for a plane through the origin, or the comman
 
 ```sh
 # The pin the cut would remove, inside the plate it stops 6 mm short of.
-solidcraft-cli snapshot plate.mstudio --out preview.png --tool Pin
-solidcraft-cli snapshot plate.mstudio --out cut.png --tool Pin --section z=12
-solidcraft-cli snapshot plate.mstudio --out glass.png --body "Plate:opacity=0.25" --body "Pin:color=#1a7f4b"
+mstudio-cli snapshot plate.mstudio --out preview.png --tool Pin
+mstudio-cli snapshot plate.mstudio --out cut.png --tool Pin --section z=12
+mstudio-cli snapshot plate.mstudio --out glass.png --body "Plate:opacity=0.25" --body "Pin:color=#1a7f4b"
 ```
 
 A body drawn see-through is drawn see-through everywhere a picture is drawn, not only here:
@@ -459,7 +459,7 @@ follows curved faces, as `file.export`'s `quality` does: a chord tolerance of 2e
 can come out the same. The default is `standard`.
 
 ```sh
-solidcraft-cli run --in part.mstudio --out part.stl --quality fine
+mstudio-cli run --in part.mstudio --out part.stl --quality fine
 ```
 
 `--param NAME=EXPR` sets a parameter of the design as `parameters.change` would, for this run
@@ -470,13 +470,13 @@ any `--param`. The name must already be a parameter of the design (or of one of 
 one the script sets itself, so a typo fails the run and names the parameter, rather than adding a new
 one. A parameter the script sets with `parameters.add` (or `parameters.change`) takes the value given
 instead of the script's at the first step that sets it, so a plain JSON command script can be a template
-whose sizes come from the command line; a later `parameters.change` in the script still changes it: `solidcraft-cli run cabinet.json --param "W=900 mm"`. A script
+whose sizes come from the command line; a later `parameters.change` in the script still changes it: `mstudio-cli run cabinet.json --param "W=900 mm"`. A script
 given as `--in` runs as it loads, before any override, so overrides are refused there. A missing `=`, an
 empty name or expression, or an expression that does not evaluate fails the run with the command's own
 message, and nothing is written. `eval` takes the same two options.
 
 ```sh
-solidcraft-cli run part.mstudio --param width=30mm --param depth=width/2 --out part.step
+mstudio-cli run part.mstudio --param width=30mm --param depth=width/2 --out part.step
 ```
 
 `--param-check warn|strict` checks each step against its command's parameter contract, for the
@@ -493,8 +493,8 @@ PowerShell's `>` re-encodes a program's output, as UTF-16 or as UTF-8 with a byt
 depending on its settings, and strict JSON readers such as Python's `json.load` then refuse it.
 
 ```sh
-cargo run --release -p solidcraft-cli -- run examples/bracket.json --results --json-out results.json
-cargo run --release -p solidcraft-cli -- eval examples/bracket.json --json-out measures.json
+cargo run --release -p mstudio-cli -- run examples/bracket.json --results --json-out results.json
+cargo run --release -p mstudio-cli -- eval examples/bracket.json --json-out measures.json
 ```
 
 To find the slow steps of a script, `--timings` prints how long each command took instead of
@@ -508,15 +508,15 @@ Chrome trace. `--profile` works on a design or STEP file too. With
 prints a plain array.
 
 ```sh
-cargo run --release -p solidcraft-cli -- run examples/bracket.json --profile
+cargo run --release -p mstudio-cli -- run examples/bracket.json --profile
 ```
 
 A design's history turns into a script that rebuilds it, which makes a bug that only shows
 on one design a one-file reproduction:
 
 ```sh
-cargo run --release -p solidcraft-cli -- script part.mstudio --out repro.json
-cargo run --release -p solidcraft-cli -- eval repro.json               # the same part
+cargo run --release -p mstudio-cli -- script part.mstudio --out repro.json
+cargo run --release -p mstudio-cli -- eval repro.json               # the same part
 ```
 
 The script starts with the user parameters (`parameters.add`) and the design's units, sheet
@@ -533,11 +533,11 @@ and Z is up.
 
 ## Name and compatibility
 
-SolidCraft was renamed from an earlier working name, and that name is gone: the `solidcraft`
-and `solidcraft-cli` programs, `.mstudio` designs, `MSTUDIO_*` environment variables, settings
-folders and the `solidcraft` MCP server all use the current name. Designs saved by earlier
+Mechatronics Studio was renamed from an earlier working name, and that name is gone: the `mstudio`
+and `mstudio-cli` programs, `.mstudio` designs, `MSTUDIO_*` environment variables, settings
+folders and the `mstudio` MCP server all use the current name. Designs saved by earlier
 builds still open, whatever their file extension. Every compatibility shim is listed in the
 compatibility notes (upstream docs/compatibility.md).
 
-Use the SolidCraft documentation and web-app URLs. GitHub redirects links to the renamed
+Use the Mechatronics Studio documentation and web-app URLs. GitHub redirects links to the renamed
 repository; old-name Pages and Flatpak URLs are not maintained as permanent aliases.

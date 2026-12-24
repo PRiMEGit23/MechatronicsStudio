@@ -1021,7 +1021,7 @@ fn joined(path: &mut Vec<Seg2>, seg: Seg2) {
 /// way of the interval's end when that lies beyond both (the arc turns back there), so the pieces
 /// of one edge stay end to end.
 ///
-/// [`linear_image`]: solidcraft_kernel::curves::linear_image
+/// [`linear_image`]: mstudio_kernel::curves::linear_image
 fn edge_on(a: Vec2, apex: Vec2, b: Vec2, w: f64) -> Option<Vec<Seg2>> {
     let scale = [a, apex, b].into_iter().fold(1.0_f64, |s, p| s.max(p.len()));
     let roundoff = 64.0 * f64::EPSILON * scale;

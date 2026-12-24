@@ -1,10 +1,10 @@
 # Mechatronics Studio
 
-Mechatronics Studio is a CAD program for mechatronics, built from SolidCraft's source code
-(MIT OR Apache-2.0). It has its own look (the Graphite workshop theme: charcoal and amber, the
+Mechatronics Studio is a CAD program for mechatronics, built on open-source Rust CAD code
+(MIT OR Apache-2.0; credits in `THIRD_PARTY_LICENSES.md`). It has its own look (the Graphite workshop theme: charcoal and amber, the
 Archivo typeface, recoloured icons) and a department rail down the left edge: Design, Parts,
 Fasteners, Wiring, Circuits, Firmware, Simulate, Live, Motion, Make, Calculate and Project, then the AI team and
-Settings. Besides SolidCraft's part, assembly and drawing modelling, it has:
+Settings. Besides part, assembly and drawing modelling, it has:
 
 - **Parts library**: about 2,900 parametric parts, shipped as STEP files with pictures in the
   Parts Library: controller boards, about 100 single-board computers (Raspberry Pi 2 to 5, Zero and
@@ -112,7 +112,7 @@ All of it ships with the app and is set up the first time it starts.
 
 | Part | Where | What it does |
 | --- | --- | --- |
-| Engineering and Project workspaces | `mechatronics/app/plugin` (WebAssembly, built by `build.sh`) | the panels and ribbons, sandboxed like any SolidCraft plugin |
+| Engineering and Project workspaces | `mechatronics/app/plugin` (WebAssembly, built by `build.sh`) | the panels and ribbons, sandboxed like any plugin |
 | Parts library | `mechatronics/app/workbench/parts` | part families; each part is built as STEP by mstudio-cli the first time it is used, then kept in `%USERPROFILE%\sc-eng-team\library` |
 | Engine | `mechatronics/app/team_agent/bridge.py` | runs the analysis, KiCad and PlatformIO jobs and fills the panels |
 | Engineering team | `mechatronics/app/team_agent`, `agents/` | the Assistant's default agent (ACP) |
@@ -125,19 +125,18 @@ is the only one the workspaces may read or write.
 
 Push to `main` or run **Actions → Mechatronics Studio (Windows) → Run workflow**. The installer,
 `Mechatronics-Studio-Setup-<version>.exe`, is attached to the run. A `v*` tag also publishes it as
-a release. SolidCraft's own workflows are kept, switched off, in `.github/workflows-upstream`.
+a release. The upstream project's workflows are kept, switched off, in `.github/workflows-upstream`.
 
 ## Own name, own data, no calls home
 
 The app's name is Mechatronics Studio in every language and message. Settings and data live in
 `%LOCALAPPDATA%\MechatronicsStudio`. It sends no usage statistics and no problem reports, does not
-check for SolidCraft updates, and does not add itself to other AI apps unless the user turns that on.
-File-format markers (STEP exporter name, clipboard tags) stay as they are so files keep working.
+check for updates, and does not add itself to other AI apps unless the user turns that on.
+New files are saved as `.mstudio`; designs saved by earlier releases still open.
 
 ## Name and icon
 
-The SolidCraft name, logo and app icon are covered by SolidCraft's brand licence
-(`LICENSE-BRAND`). This build replaces the app icon and the English interface name with its own.
-SolidCraft's interface icon artwork, also covered by that licence, is still used. Before you
-distribute this build to other people, ask the SolidCraft maintainers for written permission or
-replace that artwork.
+The upstream project's name, logo and app icon are covered by its brand licence, printed in
+`THIRD_PARTY_LICENSES.md`. This build uses its own name and app icon. The upstream interface icon
+artwork, also covered by that licence, is still used: before you give this build to other people,
+ask the upstream maintainers for written permission or replace that artwork.

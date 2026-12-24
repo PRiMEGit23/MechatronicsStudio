@@ -1,4 +1,4 @@
-//! The SolidCraft fork's tangency-labs/smlib@eb883ad (WR-703, #2273): a boss or a hole inside a
+//! The Mechatronics Studio fork's tangency-labs/smlib@eb883ad (WR-703, #2273): a boss or a hole inside a
 //! round's band stays, the round trimmed round it in place; the cases are the fork's ddbb782.
 //!
 //! The 40 x 30 x 20 block's top front edge (y = 0, z = 20) is rounded; the feature, a cylinder of
@@ -866,7 +866,7 @@ fn a_cut_whose_wall_the_round_rolls_on_gets_no_crease() {
         .lines();
     assert!(lines.is_empty(), "{lines:?}");
     let v = volume_of(&k, &mut b);
-    // SolidCraft's measured volume of the same part before the change, at its accuracy
+    // Mechatronics Studio's measured volume of the same part before the change, at its accuracy
     let want = 72235.52478404697;
     println!(
         "volume {v:.17}; {} faces; {creases} creases",
@@ -919,7 +919,7 @@ fn grooved_cylinder(k: &mut Kernel) -> Brep {
 /// The groove's outer floor loop chamfered 0.1, or only its straight edges; the volume before
 /// and after, the body checked valid.
 fn chamfered_groove(all_round: bool) -> (f64, f64) {
-    // SolidCraft's kernel: every fix on
+    // Mechatronics Studio's kernel: every fix on
     let mut k = Kernel {
         fixes: UpstreamFixes::all(),
         ..Kernel::default()

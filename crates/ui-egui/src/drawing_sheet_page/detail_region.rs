@@ -5,7 +5,6 @@
 //! measured per frame. The outline on paper is the engine's: the detail's callout object
 //! ([`ObjectKind::ViewLabel`] with a boundary) on its parent.
 use egui::{CursorIcon, PointerButton, Pos2, Rect, Stroke, StrokeKind, vec2};
-use serde_json::{Value, json};
 use mstudio_engine::geom::prelude::*;
 use mstudio_engine::{
     doc::{
@@ -20,6 +19,7 @@ use mstudio_engine::{
 };
 use mstudio_kernel::api::record::Vec2;
 use mstudio_theme::Tokens;
+use serde_json::{Value, json};
 
 use super::OnScreen;
 use crate::SolveApp;

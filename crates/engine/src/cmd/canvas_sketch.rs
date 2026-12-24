@@ -10,10 +10,10 @@
 //! size), and the decoder itself runs under the same limit.
 
 use cad_values::Vec2;
-use serde_json::{Value, json};
 use mstudio_doc::canvas::{Canvas, image_info};
 use mstudio_geom::prelude::*;
 use mstudio_io::Geom2;
+use serde_json::{Value, json};
 
 use super::CommandSpec;
 use crate::params::{bad, str_};

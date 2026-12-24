@@ -4,9 +4,9 @@
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_io::urdf::UrdfOptions;
+use serde_json::Value;
 
 use crate::Session;
 
@@ -19,7 +19,7 @@ fn run(s: &mut Session, id: &str, p: Value) -> Value {
 
 /// A fresh folder for one test's files.
 fn temp(tag: &str) -> PathBuf {
-    let d = std::env::temp_dir().join(format!("solidcraft-sdf-{tag}-{}", std::process::id()));
+    let d = std::env::temp_dir().join(format!("mstudio-sdf-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     std::fs::create_dir_all(&d).unwrap_or_else(|e| panic!("{e}"));
     d

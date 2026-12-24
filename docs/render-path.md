@@ -4,7 +4,7 @@ This integration is a draft. Final combined CPU, wasm and GPU verification and
 full-resolution showcase acceptance remain incomplete. Test descriptions below
 state intended coverage, not a claim that every backend has passed.
 
-Native applications can register `solidcraft_gpu::path::host()` alongside the
+Native applications can register `mstudio_gpu::path::host()` alongside the
 existing CPU image host. `render.backends` then exposes `builtin/gpu-path` with
 Preview/Final, Image, PNG, Pbr, Progressive and Refraction. The browser keeps its CPU image host.
 Device discovery follows `MSTUDIO_GPU` and `WGPU_BACKEND`; a device which cannot
@@ -98,7 +98,7 @@ Runtime request-only [glass overrides](render-transmission.md) and an optional
 Neither adds saved document fields. Positive aperture requires perspective.
 
 ```sh
-solidcraft-cli render examples/render-path-studio.json --out enclosure.png --progressive --samples 64 --max-depth 8 --seed 0 --width 800 --height 600
+mstudio-cli render examples/render-path-studio.json --out enclosure.png --progressive --samples 64 --max-depth 8 --seed 0 --width 800 --height 600
 ```
 
 The CLI explicitly fails if a progressive request has no suitable device. Ordinary
@@ -182,7 +182,7 @@ has at most two live jobs across both executors.
 
 Validation lives in `gpu::path::tests` and engine render job tests. Set
 `MSTUDIO_REQUIRE_GPU=1` to make absence of an adapter fail device tests rather
-than skip them. The shared viewport crates (`solidcraft-viewport`, `-gpu`, `-egui`) read none of SolidCraft's
+than skip them. The shared viewport crates (`mstudio-viewport`, `-gpu`, `-egui`) read none of Mechatronics Studio's
 variables: its own GPU tests take `VIEWPORT_TEST_GPU` (the adapter policy, as `MSTUDIO_GPU`)
 and `VIEWPORT_TEST_REQUIRE_GPU=1` (a missing adapter fails), and CI sets both beside the app's.
 

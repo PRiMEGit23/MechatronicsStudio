@@ -1,5 +1,5 @@
-//! The router's hatching ([`solidcraft_kernel_api::hatch::Hatching`]), as
-//! `solidcraft_kernel::hatch`: line families clipped to a region into marks, and a pen dot.
+//! The router's hatching ([`mstudio_kernel_api::hatch::Hatching`]), as
+//! `mstudio_kernel::hatch`: line families clipped to a region into marks, and a pen dot.
 
 use mstudio_kernel_api::OpKind;
 use mstudio_kernel_api::hatch::Hatching;

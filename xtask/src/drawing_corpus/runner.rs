@@ -1,6 +1,6 @@
 //! Isolated per-file runner for `cargo xtask drawing-corpus`.
 //!
-//! Spawns one fresh `solidcraft-cli mcp --headless --structured --allow-any-path` subprocess per
+//! Spawns one fresh `mstudio-cli mcp --headless --structured --allow-any-path` subprocess per
 //! STEP file under a strict wall-clock budget, imports the part, generates ASME B 3rd-angle and
 //! ISO A3 1st-angle drawings with standard views + auto-dimensions, exports PDF/SVG, and runs
 //! `drawing-standards`, `drawing-remeasure`, and the `drawing-sufficiency` hook.
@@ -190,7 +190,7 @@ pub struct FileRunSpec<'a> {
 }
 
 /// Execute the full import -> drawing -> export -> checks pipeline on one STEP file inside an
-/// isolated `solidcraft-cli` subprocess with a hard per-file wall-clock timeout.
+/// isolated `mstudio-cli` subprocess with a hard per-file wall-clock timeout.
 pub fn run_file_with_budget(spec: &FileRunSpec<'_>) -> FileResult {
     let started = Instant::now();
     let Some((prog, args)) = spec.cli.split_first() else {
@@ -601,7 +601,7 @@ fn run_variant(
     let source_id = created.get("sources").and_then(Value::as_array).and_then(|arr| arr.first()).and_then(|s| s.get("id")).and_then(Value::as_str);
     let _ = session.cmd(
         "drawing.properties.set",
-        json!({ "values": { "part_number": drawing_number_for(part_name), "author": "Corpus Runner", "organization": "SolidCraft" } }),
+        json!({ "values": { "part_number": drawing_number_for(part_name), "author": "Corpus Runner", "organization": "Mechatronics Studio" } }),
     );
     let _ = session.cmd(
         "drawing.revision.add",

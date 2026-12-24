@@ -1,4 +1,4 @@
-//! File formats. Designs use JSON or versioned containers (`.mstudio`; `.mstudio` still opens); the authoritative
+//! File formats. Designs use JSON or versioned containers (`.mstudio`; older extensions still open); the authoritative
 //! document rebuilds on load and optional display caches remain provisional. Bodies export
 //! as STL (binary or ASCII), OBJ, STEP and 3MF, and assemblies as URDF ([`urdf()`]) and MJCF ([`mjcf()`]); STEP, IGES,
 //! FreeCAD and Rhino files import as a base feature (see [`step_import_feature`]), 3MF and
@@ -398,7 +398,10 @@ pub const DRAWING_EXT: &str = "mstudiodwg";
 
 /// Is this a drawing file name (`.mstudiodwg`, any case)?
 pub fn is_drawing_path(path: &str) -> bool {
-    std::path::Path::new(path).extension().and_then(|e| e.to_str()).is_some_and(|e| mstudio_format::legacy::current_extension(e).eq_ignore_ascii_case(DRAWING_EXT))
+    std::path::Path::new(path)
+        .extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| mstudio_format::legacy::current_extension(e).eq_ignore_ascii_case(DRAWING_EXT))
 }
 
 /// Drawing template file extension (`drawing.template.save`): a drawing container holding the
@@ -412,7 +415,10 @@ pub const TEMPLATE_EXTS: [&str; 2] = [TEMPLATE_EXT, DRAWING_EXT];
 /// Is this a file name a template container is read from (`.mstudiodwgt`, or a `.mstudiodwg` drawing), any
 /// case? A plain `.json` template is not a container and is not one.
 pub fn is_template_path(path: &str) -> bool {
-    std::path::Path::new(path).extension().and_then(|e| e.to_str()).is_some_and(|e| TEMPLATE_EXTS.iter().any(|x| mstudio_format::legacy::current_extension(e).eq_ignore_ascii_case(x)))
+    std::path::Path::new(path)
+        .extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| TEMPLATE_EXTS.iter().any(|x| mstudio_format::legacy::current_extension(e).eq_ignore_ascii_case(x)))
 }
 /// Largest design file read by default; the desktop app may raise it ([`limits`], #4086).
 pub const MAX_DESIGN_BYTES: usize = 256 << 20;
@@ -712,17 +718,17 @@ pub fn step_import_feature(bytes: &[u8], file: &str) -> Result<StepFeature> {
     step_import_feature_named(bytes, file, StepNames::default())
 }
 
-/// Which reader turns a file's solids into SolidCraft's bodies.
+/// Which reader turns a file's solids into Mechatronics Studio's bodies.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum StepReader {
-    /// SolidCraft's own STEP reader (solidcore's), which keeps the STEP text. A FreeCAD or Rhino
+    /// Mechatronics Studio's own STEP reader (solidcore's), which keeps the STEP text. A FreeCAD or Rhino
     /// file is decoded by cadmpeg and restated as STEP by cadmpeg's STEP writer first, as before
     /// the records route.
     #[default]
     MStudio,
     /// cadmpeg's neutral model read straight into B-rep records, with no STEP text in between: a
     /// FreeCAD or Rhino file's solids, or a STEP file decoded by cadmpeg's STEP decoder (to
-    /// compare with SolidCraft's reader). IGES is always SolidCraft's. The Preferences switch
+    /// compare with Mechatronics Studio's reader). IGES is always Mechatronics Studio's. The Preferences switch
     /// "Import with cadmpeg" (off by default) chooses it in the window.
     Cadmpeg,
 }
@@ -754,8 +760,8 @@ pub fn step_import_feature_read(bytes: &[u8], file: &str, names: StepNames, read
 }
 
 /// [`step_import_feature_read`] reading only the body occurrence `body_index` names, when one is
-/// given (see [`solidcraft_kernel::step_import_selection_shared`]). Only a STEP file read by
-/// SolidCraft's own reader can be selected from.
+/// given (see [`mstudio_kernel::step_import_selection_shared`]). Only a STEP file read by
+/// Mechatronics Studio's own reader can be selected from.
 pub fn step_import_feature_selection(
     bytes: &[u8],
     file: &str,
@@ -764,7 +770,7 @@ pub fn step_import_feature_selection(
     body_index: Option<usize>,
 ) -> Result<StepFeature> {
     if body_index.is_some() && !reader.supports_body_selection(file) {
-        return Err(IoError::Invalid("`body_index` requires a STEP file and the SolidCraft reader".into()));
+        return Err(IoError::Invalid("`body_index` requires a STEP file and the Mechatronics Studio reader".into()));
     }
     let _span = mstudio_profile::span("import", "step_import_feature_named");
     limits::check(limits::Kind::Step, bytes.len() as u64).map_err(IoError::Invalid)?;
@@ -815,14 +821,7 @@ pub fn step_import_feature_selection(
         name,
         body_names,
         invisible,
-        kind: mstudio_doc::FeatureKind::Import {
-            file: file_name,
-            step: text.into(),
-            components: imp.tree.clone(),
-            skip,
-            records: None,
-            body_index,
-        },
+        kind: mstudio_doc::FeatureKind::Import { file: file_name, step: text.into(), components: imp.tree.clone(), skip, records: None, body_index },
         warnings: iges_warnings.into_iter().chain(imp.warnings.iter().cloned()).collect(),
         import: imp,
     })
@@ -919,7 +918,7 @@ fn records_import_feature(read: RecordsRead, file: &str, names: StepNames) -> Re
     })
 }
 
-/// Package SolidCraft's own evaluated B-rep bodies directly into an Import feature keeping native
+/// Package Mechatronics Studio's own evaluated B-rep bodies directly into an Import feature keeping native
 /// B-rep records (no STEP export/re-import round-trip), matching [`step_import_feature`]'s naming,
 /// size limits and shared-import caching.
 pub fn native_records_import_feature(design_name: &str, bodies: &[mstudio_kernel::NativeRecordBody<'_>], file: &str) -> Result<StepFeature> {
@@ -995,11 +994,7 @@ pub fn mesh_import_feature_in(bytes: &[u8], file: &str, mm_per_unit: f64) -> Res
 
 /// Read a mesh import and return the already validated mesh bodies, when the reader builds
 /// them to validate the source. The command can reuse them on its first evaluation.
-pub fn mesh_import_feature_in_prepared(
-    bytes: &[u8],
-    file: &str,
-    mm_per_unit: f64,
-) -> Result<(MeshFeature, Option<mstudio_doc::PreparedMeshImport>)> {
+pub fn mesh_import_feature_in_prepared(bytes: &[u8], file: &str, mm_per_unit: f64) -> Result<(MeshFeature, Option<mstudio_doc::PreparedMeshImport>)> {
     let _span = mstudio_profile::span("import", "mesh_import_feature");
     if !mm_per_unit.is_finite() || mm_per_unit <= 0.0 {
         return Err(IoError::Invalid("the unit must be a positive number of millimetres".into()));
@@ -1208,7 +1203,7 @@ impl MeshQuality {
     /// The mesh path's spec for a body of size `size`: this quality's chord
     /// ([`MeshQuality::chord`]), no size asked (the mesh path's default, a fifth of the body's
     /// extent, less where a face's curvature asks for less) and the default smallest angle
-    /// ([`solidcraft_kernel::MESH_MIN_ANGLE`]).
+    /// ([`mstudio_kernel::MESH_MIN_ANGLE`]).
     pub fn spec(self, size: f64) -> mstudio_kernel::MeshSpec {
         mstudio_kernel::MeshSpec::chord(self.chord(size))
     }
@@ -1229,7 +1224,7 @@ pub fn export_mesh_at(b: &mstudio_kernel::Body, quality: MeshQuality) -> Result<
     Ok(mesh)
 }
 
-/// The export mesh of a body at `quality`: the mesh path ([`solidcraft_kernel::Body::export_mesh`],
+/// The export mesh of a body at `quality`: the mesh path ([`mstudio_kernel::Body::export_mesh`],
 /// to [`MeshQuality::spec`]), never the display's. Strict: a face it cannot mesh fails the
 /// export, naming the face. With it, a note for each face left short of the smallest angle or
 /// the chord tolerance (and each edge whose sampling stopped off it), for the export's warnings.
@@ -1300,7 +1295,7 @@ fn mesh_notes(stats: &mstudio_kernel::PlanStats, spec: &mstudio_kernel::MeshSpec
     notes
 }
 
-/// The display mesh of a body at `quality`'s chord ([`solidcraft_kernel::Body::mesh`]): for the
+/// The display mesh of a body at `quality`'s chord ([`mstudio_kernel::Body::mesh`]): for the
 /// GLB export, a format for viewing, and the mass properties.
 pub(crate) fn display_mesh_at(b: &mstudio_kernel::Body, quality: MeshQuality) -> Result<Mesh> {
     Ok(b.mesh(&mstudio_kernel::MeshTolerance::chord(quality.chord(b.size())))?)
@@ -1404,7 +1399,7 @@ pub fn mass_properties(b: &mstudio_kernel::Body) -> Result<Option<MassProperties
 pub fn stl_binary(meshes: &[Mesh], name: &str) -> Vec<u8> {
     let n: usize = meshes.iter().map(|m| m.triangles.len()).sum();
     let mut out = Vec::with_capacity(84 + n * 50);
-    let mut header = format!("SolidCraft STL {name}").into_bytes();
+    let mut header = format!("Mechatronics Studio STL {name}").into_bytes();
     header.resize(80, b' ');
     out.extend_from_slice(&header);
     out.extend_from_slice(&u32::try_from(n).unwrap_or(u32::MAX).to_le_bytes());
@@ -1463,7 +1458,7 @@ fn stl_solid_name(raw: &str) -> String {
 /// welded as [`export_with_parts_noted`] does for STL, so the triangles are those of the body
 /// export, grouped by the face each came from.
 ///
-/// A block is named by its face's persistent name ([`solidcraft_doc::naming::face_names`]) made
+/// A block is named by its face's persistent name ([`mstudio_doc::naming::face_names`]) made
 /// safe by [`stl_solid_name`]; with several bodies each name is led by the body's name and `_`.
 /// A name already used in the file gets `_2`, `_3`, … after it, so names are unique and stable for
 /// a given design. A face without triangles has no block. Returns the bytes and what meshing the
@@ -1553,11 +1548,11 @@ pub fn obj(meshes: &[(String, Mesh)]) -> String {
 /// material name cannot hold replaced by an underscore.
 pub fn obj_files(bodies: &[ObjBody<'_>], mtl_name: &str) -> ObjFiles {
     let materials = material_names(bodies);
-    let mut obj = String::from("# SolidCraft OBJ export (mm)\n");
+    let mut obj = String::from("# Mechatronics Studio OBJ export (mm)\n");
     let mut mtl = String::new();
     if materials.iter().any(|m| m.is_some()) {
         obj += &format!("mtllib {mtl_name}\n");
-        mtl = String::from("# SolidCraft material library\n");
+        mtl = String::from("# Mechatronics Studio material library\n");
     }
     let (mut vbase, mut nbase) = (1usize, 1usize);
     for (i, b) in bodies.iter().enumerate() {
@@ -1775,8 +1770,7 @@ fn export_step_bodies(
 ) -> Result<(Vec<u8>, Vec<String>, Option<PmiReport>)> {
     let (bodies, notes) = exact_bodies(selected, "STEP")?;
     let header = step_header(format!("{name}.step"), meta);
-    let exported: Vec<_> =
-        bodies.iter().map(|b| mstudio_kernel::ExportBody { name: b.name.clone(), body: &b.body, color: b.body.color() }).collect();
+    let exported: Vec<_> = bodies.iter().map(|b| mstudio_kernel::ExportBody { name: b.name.clone(), body: &b.body, color: b.body.color() }).collect();
     if names.is_none() && pmi.is_none() {
         return Ok((mstudio_kernel::step_export_bodies(&exported, &header)?.into_bytes(), notes, None));
     }
@@ -1881,7 +1875,7 @@ impl PartMesh {
         PartMesh { original, made: std::sync::Mutex::new(Vec::new()) }
     }
 
-    /// The part's mesh to `spec` ([`solidcraft_kernel::Body::export_mesh`]), made now or kept.
+    /// The part's mesh to `spec` ([`mstudio_kernel::Body::export_mesh`]), made now or kept.
     fn mesh(&self, spec: &mstudio_kernel::MeshSpec) -> Result<std::sync::Arc<(Mesh, mstudio_kernel::PlanStats)>> {
         let make = || self.original.export_mesh(spec).map(std::sync::Arc::new);
         let Ok(mut made) = self.made.lock() else { return Ok(make()?) };
@@ -1897,7 +1891,7 @@ impl PartMesh {
         Ok(m)
     }
 
-    /// The part's mesh to `spec`, moved by `rel` ([`solidcraft_kernel::placed_mesh`]), with its
+    /// The part's mesh to `spec`, moved by `rel` ([`mstudio_kernel::placed_mesh`]), with its
     /// notes; `None` when `rel` is no rotation and translation (the placement is meshed on its own).
     fn placed(&self, spec: &mstudio_kernel::MeshSpec, rel: &mstudio_doc::Mat) -> Result<Option<(Mesh, Vec<String>)>> {
         let made = self.mesh(spec)?;
@@ -2526,13 +2520,13 @@ pub fn read_design(bytes: &[u8]) -> Result<Document> {
     }
     if is_dwg(bytes) {
         return Err(IoError::Invalid(
-            "this is a DWG file, which SolidCraft can't read: export the model as STEP and open that, or the drawing as DXF and use Insert DXF in a sketch".into(),
+            "this is a DWG file, which Mechatronics Studio can't read: export the model as STEP and open that, or the drawing as DXF and use Insert DXF in a sketch".into(),
         ));
     }
     let s = std::str::from_utf8(bytes).map_err(|_| IoError::Invalid("design file is not UTF-8 JSON".into()))?;
     // Only a file that isn't a design pays for asking whether it is a drawing.
     Document::from_json(s).map_err(|e| match file_kind(bytes) {
-        Ok(FileKind::Drawing) => IoError::Invalid("this file is a SolidCraft drawing, not a design: open it as a drawing".into()),
+        Ok(FileKind::Drawing) => IoError::Invalid("this file is a Mechatronics Studio drawing, not a design: open it as a drawing".into()),
         _ => e.into(),
     })
 }
@@ -3048,7 +3042,7 @@ mod tests {
         };
         let x = model_xml(export_with_metadata(&m.state(), &[], Format::ThreeMf, "t", &meta).unwrap());
         for want in [
-            "<metadata name=\"Application\">SolidCraft</metadata>\n <metadata name=\"Title\">ACME &lt;enclosures&gt;</metadata>",
+            "<metadata name=\"Application\">Mechatronics Studio</metadata>\n <metadata name=\"Title\">ACME &lt;enclosures&gt;</metadata>",
             "<metadata name=\"Designer\">Jane O&apos;Brien</metadata>",
             "<metadata name=\"Description\">Vented Gehäuse\nfor a Pi</metadata>",
             "<metadata name=\"LicenseTerms\">CC-BY-4.0</metadata>",
@@ -3061,7 +3055,7 @@ mod tests {
         }
         // Without properties the files are as they always were.
         let plain = String::from_utf8(export(&m.state(), &[], Format::Step, "t").unwrap()).unwrap();
-        assert!(plain.contains("FILE_DESCRIPTION(('SolidCraft model'),'2;1');\nFILE_NAME('t.step','',(''),(''),"));
+        assert!(plain.contains("FILE_DESCRIPTION(('Mechatronics Studio model'),'2;1');\nFILE_NAME('t.step','',(''),(''),"));
         assert!(!model_xml(export(&m.state(), &[], Format::ThreeMf, "t").unwrap()).contains("Title"));
     }
 
@@ -3322,7 +3316,9 @@ mod tests {
         assert_eq!(Format::from_name("older.mstudio").unwrap(), Format::Design);
         assert_eq!(Format::from_name("new.mstudio").unwrap(), Format::Design);
         assert_eq!(Format::from_name("NEW.MSTUDIO").unwrap(), Format::Design);
-        assert!(!is_design_path("/d/old.SOLVECRAFT") && is_design_path("older.mstudio") && is_design_path("new.mstudio") && !is_design_path("a.step"));
+        assert!(
+            !is_design_path("/d/old.SOLVECRAFT") && is_design_path("older.mstudio") && is_design_path("new.mstudio") && !is_design_path("a.step")
+        );
         assert_eq!(DESIGN_EXT, "mstudio");
         assert_eq!(DESIGN_EXTS, ["mstudio", "mstudiopart", "mstudioasm"], "the extensions saved today, the default first");
         // A part and an assembly file are design files under another name.
@@ -3370,7 +3366,7 @@ mod tests {
         assert_eq!(names(&text, StepNames::Solid), ["Cut-Extrude3", "Boss-Extrude1", "Boss-Extrude1"]);
         assert_eq!(names(&text, StepNames::Product), ["Plate", "Post", "Post"]);
         assert_eq!(names(&text, StepNames::Instance), ["Plate-1", "Post-1", "Post-2"]);
-        // Meaningful solid names survive automatic naming, including SolidCraft exports.
+        // Meaningful solid names survive automatic naming, including Mechatronics Studio exports.
         assert_eq!(step_import_feature(text.as_bytes(), "frame.step").unwrap().body_names, names(&text, StepNames::Solid));
         let generic = text.replace("'Cut-Extrude3'", "'Body1'").replace("'Boss-Extrude1'", "'Body 2 (3)'");
         assert_eq!(step_import_feature(generic.as_bytes(), "frame.step").unwrap().body_names, ["Plate", "Post", "Post"]);
@@ -3546,8 +3542,7 @@ mod tests {
     #[test]
     fn a_part_keeps_its_export_meshes_by_spec() {
         let kept = PartMesh::new(mstudio_kernel::box_solid(Vec3::ZERO, Vec3::new(30.0, 20.0, 10.0)).unwrap());
-        let (a, b) =
-            (mstudio_kernel::MeshSpec::chord(0.01), mstudio_kernel::MeshSpec { min_angle: 20.0, ..mstudio_kernel::MeshSpec::chord(0.01) });
+        let (a, b) = (mstudio_kernel::MeshSpec::chord(0.01), mstudio_kernel::MeshSpec { min_angle: 20.0, ..mstudio_kernel::MeshSpec::chord(0.01) });
         let first = kept.mesh(&a).unwrap();
         let again = kept.mesh(&a).unwrap();
         assert!(std::sync::Arc::ptr_eq(&first, &again));
@@ -3562,11 +3557,8 @@ mod tests {
     fn notes_say_short_only_for_a_face_under_the_angle() {
         let spec = mstudio_kernel::MeshSpec::chord(0.01);
         assert!(mesh_notes(&mstudio_kernel::PlanStats::default(), &spec).is_empty());
-        let unshaped = |face: usize, smallest_angle: f64| mstudio_kernel::Unshaped {
-            face,
-            smallest_angle,
-            limits: vec![mstudio_kernel::ShapeLimit::Rounds],
-        };
+        let unshaped =
+            |face: usize, smallest_angle: f64| mstudio_kernel::Unshaped { face, smallest_angle, limits: vec![mstudio_kernel::ShapeLimit::Rounds] };
         let stats = mstudio_kernel::PlanStats { unshaped: vec![unshaped(3, 18.5), unshaped(7, 27.25)], ..Default::default() };
         let notes = mesh_notes(&stats, &spec);
         assert_eq!(notes.len(), 2);
@@ -3634,7 +3626,7 @@ mod tests {
     }
 
     /// A 10 × 20 × 30 box exported as STL has no triangle sharper than the mesh export's smallest
-    /// angle: every face goes through the mesh path (`solidcraft_kernel::services::tess::mesh`), planar ones too.
+    /// angle: every face goes through the mesh path (`mstudio_kernel::services::tess::mesh`), planar ones too.
     /// On the display path (`Body::mesh`, before #15622) it was 12 triangles, two per face, 4 of
     /// them under 25° (the 10 × 30 faces' halves), the smallest 18.43° (atan(10/30)).
     #[test]
@@ -3807,7 +3799,7 @@ mod tests {
                 assert!(exact.contains(&attr(l, k).to_bits()), "{l}");
             }
         }
-        // Any 3MF reader opens it: SolidCraft's own ignores the tags and gets a closed mesh.
+        // Any 3MF reader opens it: Mechatronics Studio's own ignores the tags and gets a closed mesh.
         let f = mesh_import_feature(&bytes, "tagged.3mf").unwrap();
         let mut d2 = Document::new("m");
         let id = d2.add_feature(f.kind, Some(&f.name)).unwrap();

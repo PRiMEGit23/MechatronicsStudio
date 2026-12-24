@@ -731,17 +731,17 @@ pub fn max_file_size(value: Option<&str>) -> Result<u64, String> {
 pub fn no_window_message(error: &str, settings: Option<&Path>) -> String {
     let folder = settings.map(|d| d.display().to_string()).unwrap_or_else(|| "the Mechatronics Studio settings folder".into());
     format!(
-        "SolidCraft could not open its window.\n\n{error}\n\n\
+        "Mechatronics Studio could not open its window.\n\n{error}\n\n\
          The software renderer was tried too. Things to try:\n\
          - Install or update the graphics driver (on Windows, from the GPU maker's site rather than Windows Update).\n\
          - Over Remote Desktop or in a virtual machine, enable 3D acceleration or run it on the machine itself.\n\
-         - Start it once with `solidcraft --safe-mode`.\n\
+         - Start it once with `mstudio --safe-mode`.\n\
          - Rename the settings folder: {folder}\n\n\
          More: https://docs.mstudio.invalid/guide/troubleshooting.html"
     )
 }
 
-/// `solidcraft --open-url LINK`, as the system starts SolidCraft for a `mstudio://` link
+/// `mstudio --open-url LINK`, as the system starts Mechatronics Studio for a `mstudio://` link
 /// (Windows' `--open-url "%1"`, the Linux handler entry's `--open-url %u`). `None`: no
 /// `--open-url`, an ordinary launch. `Some(link)`: the argument right after the first
 /// `--open-url` (`None` when there is none, or it isn't text). Every other argument is ignored,
@@ -797,7 +797,7 @@ mod tests {
         use std::path::Path;
         assert_eq!(file_url_path("file:///home/me/My%20part.mstudio").as_deref(), Some(Path::new("/home/me/My part.mstudio")));
         assert_eq!(file_url_path("file://localhost/tmp/a.step").as_deref(), Some(Path::new("/tmp/a.step")));
-        assert_eq!(file_url_path("file:///tmp/%C3%A9.mstudio").as_deref(), Some(Path::new("/tmp/é.sc")));
+        assert_eq!(file_url_path("file:///tmp/%C3%A9.mstudio").as_deref(), Some(Path::new("/tmp/é.mstudio")));
         assert_eq!(file_url_path("file://server/share/a.mstudio"), None);
         assert_eq!(file_url_path("file:///tmp/a%2"), None);
         assert_eq!(file_url_path("file:///tmp/a%00.mstudio"), None);
@@ -823,8 +823,7 @@ mod tests {
         assert_eq!(open_url_argument(args(&["--open-url", crafted])), Some(Some(crafted.to_string())));
         // Split into more arguments (the Windows command line ends `"%1"` at the quote): only the
         // first is the link, and the rest is never read as options or files.
-        let split =
-            args(&["--open-url", "mstudio://workshop/plugin/maker/gears", "--control", "1234", "--theme-file", "/tmp/x.json", "/etc/passwd"]);
+        let split = args(&["--open-url", "mstudio://workshop/plugin/maker/gears", "--control", "1234", "--theme-file", "/tmp/x.json", "/etc/passwd"]);
         assert_eq!(open_url_argument(split), Some(Some("mstudio://workshop/plugin/maker/gears".to_string())));
         // Options before it are ignored too, and a second `--open-url` is only text.
         let before = args(&["--control", "1234", "--open-url", "mstudio://workshop/model/a/b", "--open-url", "mstudio://workshop/model/c/d"]);
@@ -1060,7 +1059,7 @@ mod tests {
     }
 
     fn scratch(name: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("solidcraft-startup-{name}-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("mstudio-startup-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         d
@@ -1070,7 +1069,7 @@ mod tests {
     fn isolated_settings_are_explicit_absolute_and_never_fall_back() {
         let default = std::env::temp_dir().join("ordinary-settings");
         assert_eq!(settings_directory(None, Some(default.clone())).unwrap(), Some(default.clone()));
-        let selected = std::env::temp_dir().join("solidcraft-isolated-settings-fixture");
+        let selected = std::env::temp_dir().join("mstudio-isolated-settings-fixture");
         assert_eq!(settings_directory(Some(selected.as_os_str()), Some(default.clone())).unwrap(), Some(selected));
         for raw in ["", "relative/settings", "../ordinary"] {
             assert!(settings_directory(Some(std::ffi::OsStr::new(raw)), Some(default.clone())).is_err());
@@ -1108,12 +1107,12 @@ mod tests {
     fn graphics_restart_uses_an_appimage_only_from_its_own_existing_mount() {
         use crate::graphics_restart_program;
         use std::ffi::OsStr;
-        let root = std::env::temp_dir().join("solidcraft-graphics-restart-fixture");
+        let root = std::env::temp_dir().join("mstudio-graphics-restart-fixture");
         let appdir = root.join("mount");
-        let mounted = appdir.join("usr").join("bin").join("solidcraft");
+        let mounted = appdir.join("usr").join("bin").join("mstudio");
         let image = root.join("MStudio.AppImage");
-        let outside = root.join("source").join("solidcraft");
-        let looks_similar = root.join("mount-other").join("solidcraft");
+        let outside = root.join("source").join("mstudio");
+        let looks_similar = root.join("mount-other").join("mstudio");
         let exists = |path: &std::path::Path| path == image;
         assert_eq!(graphics_restart_program(Some(&mounted), Some(image.as_os_str()), Some(appdir.as_os_str()), exists), Some(image.clone()));
         for executable in [&outside, &looks_similar] {
@@ -1245,7 +1244,7 @@ mod tests {
             assert!(recovered.attempt.is_none());
             assert_eq!(
                 recovered.note,
-                Some(format!("The previous start with Vulkan did not open the window. SolidCraft restored {label}.")),
+                Some(format!("The previous start with Vulkan did not open the window. Mechatronics Studio restored {label}.")),
                 "recovery describes both APIs using their displayed names"
             );
             expected["backend"] = serde_json::json!(previous);
@@ -1421,10 +1420,7 @@ mod tests {
         let d = scratch("concurrent");
         let path = d.join("app.ron");
         let save = |size: usize| {
-            std::collections::HashMap::from([
-                ("mstudio.prefs".to_string(), format!("{{\"grid\":{size}}}")),
-                ("window".to_string(), "x".repeat(size)),
-            ])
+            std::collections::HashMap::from([("mstudio.prefs".to_string(), format!("{{\"grid\":{size}}}")), ("window".to_string(), "x".repeat(size))])
         };
         let (long, short) = (save(200_000), save(10));
         let whole = |text: &str| ron::from_str::<std::collections::HashMap<String, String>>(text).is_ok_and(|kv| kv == long || kv == short);
@@ -1526,8 +1522,8 @@ mod tests {
 
     #[test]
     fn the_message_names_the_settings_folder_and_safe_mode() {
-        let m = no_window_message("no adapter", Some(Path::new("/x/SolidCraft")));
-        assert!(m.contains("no adapter") && m.contains("/x/SolidCraft") && m.contains("--safe-mode"));
+        let m = no_window_message("no adapter", Some(Path::new("/x/MechatronicsStudio")));
+        assert!(m.contains("no adapter") && m.contains("/x/MechatronicsStudio") && m.contains("--safe-mode"));
     }
 
     #[test]

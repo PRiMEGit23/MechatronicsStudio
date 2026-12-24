@@ -1,6 +1,6 @@
 #!/bin/sh
-# SolidCraft AppImage entry point (packaging/linux/AppRun; installed by package.sh).
-# Adapted from PhotoCraft's AppRun (storytold/photocraft, Apache-2.0; see ATTRIBUTION.md).
+# Mechatronics Studio AppImage entry point (packaging/linux/AppRun; installed by package.sh).
+# Adapted from PhotoCraft's AppRun (storytold/photocraft, Apache-2.0; see THIRD_PARTY_LICENSES.md).
 #
 # On Wayland the compositor resolves a window's dock icon by taking the window's
 # app_id (io.tangencylabs.mstudio) and looking up an installed .desktop file.
@@ -9,7 +9,7 @@
 # (and whenever the AppImage's path changes) install the .desktop entry and the
 # hicolor icons into $XDG_DATA_HOME, refresh the icon cache, point Icon= at the
 # installed PNG (panels that skip the theme cache still show the mark; #10673),
-# then launch. Only an entry this script generated (marked X-SolidCraft-Generated)
+# then launch. Only an entry this script generated (marked X-MStudio-Generated)
 # is ever replaced: rewriting the entry during a launch makes GNOME Shell lose the
 # window it is about to map (#9679), so a user-edited entry survives and never
 # triggers a rewrite. Every failure here must leave the launch untouched. Opt out with
@@ -19,9 +19,9 @@
 # launcher that manages AppImages (Gear Lever, AppImageLauncher) started it: it sets
 # DESKTOPINTEGRATION and owns the menu entry.
 #
-# The same step puts `solidcraft-cli` on PATH: a small wrapper script in ~/.local/bin that starts this
+# The same step puts `mstudio-cli` on PATH: a small wrapper script in ~/.local/bin that starts this
 # AppImage in command-line mode (MSTUDIO_APPIMAGE_CLI=1 makes AppRun run the bundled
-# solidcraft-cli), so MCP clients and shells find it by name. It is rewritten when the AppImage
+# mstudio-cli), so MCP clients and shells find it by name. It is rewritten when the AppImage
 # runs from a new place; while the AppImage it names is gone it prints one line saying so (exit 127).
 # A file there that this script did not write is never touched. The same opt-outs apply.
 
@@ -31,10 +31,10 @@ APPDIR="$(dirname "$(readlink -f "$0")")"
 DESK_ID=io.tangencylabs.mstudio
 # The hidden entry that handles mstudio:// links (Workshop links, docs/workshop-links.md).
 HANDLER_ID=io.tangencylabs.mstudio.workshop-links
-CLI_MARKER="# mstudio-cli wrapper written by the SolidCraft AppImage"
+CLI_MARKER="# mstudio-cli wrapper written by the Mechatronics Studio AppImage"
 # Marks a .desktop entry this script wrote. An entry without it is the user's
 # (hand-edited, or written by an older release) and is never overwritten (#9679).
-DESK_MARKER="X-SolidCraft-Generated=true"
+DESK_MARKER="X-MStudio-Generated=true"
 # Compatibility shim (docs/compatibility.md): the desktop id of earlier releases (0.8 until the
 # move to Tangency Labs).
 OLD_DESK_IDS="ai.storyteller.mstudio"
@@ -54,7 +54,7 @@ install_cli() {
   # rewrites the wrapper with that path (integrate, on every launch). The $ in the single-quoted
   # text are the wrapper's own, expanded when it runs.
   # shellcheck disable=SC2016
-  printf '#!/bin/sh\n%s\napp="%s"\nif [ ! -f "$app" ]; then\n  echo "solidcraft-cli: the SolidCraft AppImage this command starts is no longer at $app; open SolidCraft once from where it is now to update this command, or delete $0" >&2\n  exit 127\nfi\nMSTUDIO_APPIMAGE_CLI=1 exec "$app" "$@"\n' "$CLI_MARKER" "$1" >"$tmp" 2>/dev/null || { rm -f "$tmp"; return 0; }
+  printf '#!/bin/sh\n%s\napp="%s"\nif [ ! -f "$app" ]; then\n  echo "mstudio-cli: the Mechatronics Studio AppImage this command starts is no longer at $app; open Mechatronics Studio once from where it is now to update this command, or delete $0" >&2\n  exit 127\nfi\nMSTUDIO_APPIMAGE_CLI=1 exec "$app" "$@"\n' "$CLI_MARKER" "$1" >"$tmp" 2>/dev/null || { rm -f "$tmp"; return 0; }
   chmod 755 "$tmp" 2>/dev/null
   if cmp -s "$tmp" "$wrapper" 2>/dev/null; then
     rm -f "$tmp"
@@ -114,7 +114,7 @@ integrate() {
   home="${HOME:-}"
   [ -n "$home" ] || return 0
   data="${XDG_DATA_HOME:-$home/.local/share}"
-  [ -e "$data/solidcraft/no-desktop-integration" ] && return 0
+  [ -e "$data/mstudio/no-desktop-integration" ] && return 0
   install_cli "$appimage" "$home"
   src_desktop="$APPDIR/usr/share/applications/$DESK_ID.desktop"
   src_handler="$APPDIR/usr/share/applications/$HANDLER_ID.desktop"

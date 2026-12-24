@@ -19,8 +19,8 @@ use solidcore_convert::brep::{to_kernel, Order};
 use crate::session::{self, run};
 use crate::{Body, CheckLevel, Error};
 
-/// SolidCraft's fix preset, shared with solidcore's tests.
-#[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
+/// Mechatronics Studio's fix preset, shared with solidcore's tests.
+#[path = "../../solidcore/tests/support/mstudio_fixes.rs"]
 pub(crate) mod mstudio_fixes;
 
 fn corpus() -> PathBuf {
@@ -97,7 +97,7 @@ pub(crate) fn raw_counts(e: &Value) -> [usize; 3] {
     ["faces", "edges", "vertices"].map(|k| c[k].as_u64().unwrap() as usize)
 }
 
-/// The rig's fix set (SolidCraft's preset, `solidcraft_fixes.rs`), as SolidCraft's rig ran.
+/// The rig's fix set (Mechatronics Studio's preset, `mstudio_fixes.rs`), as Mechatronics Studio's rig ran.
 pub(crate) fn rig_fixes() {
     session::set_thread_fixes(mstudio_fixes::mstudio_fix_names()).unwrap();
 }

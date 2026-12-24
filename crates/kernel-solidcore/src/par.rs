@@ -79,7 +79,7 @@ pub fn map_with_local_pools<T: Sync, R: Send>(items: &[T], max_threads: usize, f
 pub fn map_on_threads<T: Sync, R: Send>(items: &[T], max_threads: usize, f: impl Fn(&T) -> R + Sync) -> Vec<Option<R>> {
     // The threads run under the caller's validation mode (`crate::validation`), rigor
     // (`crate::rigor`), stop token, watch (`crate::watch`), test heal preference and
-    // traced run (`solidcraft_smlib::trace`).
+    // traced run (`mstudio_smlib::trace`).
     let scope = crate::validation::current();
     let stop = mstudio_smlib::stop::current();
     let traced = mstudio_smlib::trace::current();
@@ -117,7 +117,7 @@ pub fn map_on_threads<T: Sync, R: Send>(items: &[T], max_threads: usize, f: impl
             let mut out: Vec<Option<R>> = std::iter::repeat_with(|| None).take(items.len()).collect();
             std::thread::scope(|scope| {
                 // A thread that cannot start leaves its share to the others.
-                let helpers: Vec<_> = (1..threads).filter_map(|_| kernel_thread("solidcraft-each").spawn_scoped(scope, work).ok()).collect();
+                let helpers: Vec<_> = (1..threads).filter_map(|_| kernel_thread("mstudio-each").spawn_scoped(scope, work).ok()).collect();
                 let mut all = work();
                 for h in helpers {
                     // `work` never panics (every item runs under the guard).

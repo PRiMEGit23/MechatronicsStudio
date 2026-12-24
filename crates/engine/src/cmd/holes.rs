@@ -4,14 +4,14 @@
 //!
 //! The holes are read from the exact faces of the bodies as they are now, after mirrors,
 //! patterns and moves, whatever made them (a hole feature, a cut, a combine). Each body's round
-//! bores come from the kernel through [`solidcraft_feature_holes::hole_stacks_route::hole_stacks`] (the same reading that
+//! bores come from the kernel through [`mstudio_feature_holes::hole_stacks_route::hole_stacks`] (the same reading that
 //! finds the holes lining up through touching parts), one body at a time; here the bores that
 //! share an axis and meet end to end (a counterbore and the hole under it) are one hole, an end
 //! is open or closed by classifying points along the axis just past it (material within a
 //! radius or so means a floor, flat, rounded or pointed; a drill point's cone closes it too), a
 //! countersink is a coaxial cone found on the body's faces, and the host face's normal is the
 //! plane face the hole starts on. Dot products, offsets from a line, cone radii and the angle
-//! between directions come from the kernel ([`solidcraft_kernel::affine`] and the measure
+//! between directions come from the kernel ([`mstudio_kernel::affine`] and the measure
 //! helpers `angle_between_deg`, `distance_to_line`, `cone_radius`); what stays here is
 //! choosing which faces and bores to compare, and bucketing. Nothing here meshes a body.
 //! The wall's face name traces the hole to its feature, whose thread it reports.
@@ -19,13 +19,13 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use serde_json::Value;
 use mstudio_doc::persistent_name::FaceName;
 use mstudio_doc::{Document, FeatureKind, ModelBody};
 use mstudio_feature_holes::hole_stacks_data::Options;
 use mstudio_geom::prelude::*;
 use mstudio_kernel::api::record::Vec3;
 use mstudio_kernel::{Body, FaceSurface, Members, PointClass, affine};
+use serde_json::Value;
 
 use super::CommandSpec;
 use crate::params::{bad, num, str_};
@@ -552,9 +552,8 @@ fn countersink_at(b: &ModelBody, faces: &BodyFaces, entry: Vec3, into: Vec3, rad
 /// lie within its radius of the entry, the nearest. `None` when there is none (a curved face).
 fn host_deviation(b: &ModelBody, faces: &BodyFaces, entry: Vec3, into: Vec3, radius: f64) -> Option<f64> {
     let reach = radius * 1.001 + 1e-6;
-    let exact = |p: &PlaneFace| {
-        mstudio_kernel::point_closest(entry, &b.body, Members::Faces(&[p.face])).ok().flatten().map_or(f64::INFINITY, |d| d.distance)
-    };
+    let exact =
+        |p: &PlaneFace| mstudio_kernel::point_closest(entry, &b.body, Members::Faces(&[p.face])).ok().flatten().map_or(f64::INFINITY, |d| d.distance);
     // The face must be the hole's own: its plane within the radius, and the face itself (trimmed)
     // not far from the entry, so a plane that merely passes by does not count.
     let (face, _) = faces

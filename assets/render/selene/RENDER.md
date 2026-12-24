@@ -4,13 +4,13 @@
 
 ![SELENE native studio render](exports/SELENE-studio-4k.png)
 
-The selected [3840 x 2400 PNG](exports/SELENE-studio-4k.png) is a completed native SolidCraft GPU-path render of the latest functional master, not a Design screenshot, a generated illustration, a painted geometry replacement or an upscaled preview. The exact request, original resource hashes, editable source and executable identities are retained in [studio-hero.json](scenes/studio-hero.json).
+The selected [3840 x 2400 PNG](exports/SELENE-studio-4k.png) is a completed native Mechatronics Studio GPU-path render of the latest functional master, not a Design screenshot, a generated illustration, a painted geometry replacement or an upscaled preview. The exact request, original resource hashes, editable source and executable identities are retained in [studio-hero.json](scenes/studio-hero.json).
 
 | Property | Verified value |
 |---|---|
 | Editable authority | `models/SELENE-functional.mstudio`, original bytes unchanged |
 | Functional source commit | `cf8e651022deee528b26c303fde58bf3eb8a22a5` |
-| Native model SHA-256 | `3bd2bfa1c6336394c4a4208d30b52c80d06658a3bd7ea57cc93b774411d1bd68` |
+| Native model SHA-256 | `3b15111bdcff7a1ff8cbdd63e0d961246c70489c3625779b1d1bfd17f4e430e4` |
 | Evaluated native bodies | 2,116; zero timeline errors or warnings |
 | Original visible subject | 2,094 bodies; 2,144,099 triangles |
 | Separate render-only stage | One passive ground rectangle; 2 triangles |
@@ -33,8 +33,8 @@ The image uses the original saved visibility and neutral pose. There is no mesh 
 Build the native CLI once, then reuse the loaded model and device:
 
 ```sh
-cargo build --locked --profile ci -p solidcraft-cli --bin solidcraft-cli
-python -i tools/render-library/selene_studio.py --cli /path/to/solidcraft-cli   --out /new/output/directory
+cargo build --locked --profile ci -p mstudio-cli --bin mstudio-cli
+python -i tools/render-library/selene_studio.py --cli /path/to/mstudio-cli   --out /new/output/directory
 ```
 
 In the resulting interactive studio:
@@ -65,7 +65,7 @@ The enhanced native master is the editable authority. Its ten named camera and r
 
 ## Reusable Design previews
 
-The package ships three previews generated directly by SolidCraft from the final neutral master: a whole-rover overview, the Raspberry Pi assembly and an exposed elbow bearing. They use native Design shading. They are intended for the model's README and showcase preparation; they are not photographs or path-traced optical renders. No raster image generator or painted replacement geometry is involved.
+The package ships three previews generated directly by Mechatronics Studio from the final neutral master: a whole-rover overview, the Raspberry Pi assembly and an exposed elbow bearing. They use native Design shading. They are intended for the model's README and showcase preparation; they are not photographs or path-traced optical renders. No raster image generator or painted replacement geometry is involved.
 
 | Preview | Resource | Purpose |
 |---|---|---|
@@ -77,7 +77,7 @@ Regenerate them in a fresh output directory:
 
 ```sh
 PYTHONDONTWRITEBYTECODE=1 python3 assets/render/selene/tools/export_views.py \
-  --cli /path/to/solidcraft-cli \
+  --cli /path/to/mstudio-cli \
   --model assets/render/selene/models/SELENE-functional.mstudio \
   --out target/selene/previews
 ```

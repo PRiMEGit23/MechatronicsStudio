@@ -1,7 +1,7 @@
 //! Bounded reader for the KiCad PCB s-expression format.
 //!
 //! Board coordinates are read as KiCad stores them (X right, Y down) and the board itself is
-//! placed in SolidCraft's Z-up frame with Y negated: a board point `(x, y)` becomes `(x, -y)`.
+//! placed in Mechatronics Studio's Z-up frame with Y negated: a board point `(x, y)` becomes `(x, -y)`.
 //! The board keeps the coordinates the file was drawn with; [`KicadImport::corner`] reports its
 //! lower-left outline corner so the caller can place the import with that corner at the origin
 //! (a board is usually drawn far from it).
@@ -316,7 +316,7 @@ pub struct KicadModel {
     pub at: [f64; 3],
     pub scale: [f64; 3],
     /// Model-local Euler rotation in degrees, applied about X, then Y, then Z. KiCad measures it
-    /// in the board's Y-down frame, so it turns the other way in SolidCraft's Y-up world.
+    /// in the board's Y-down frame, so it turns the other way in Mechatronics Studio's Y-up world.
     pub rotate: [f64; 3],
 }
 
@@ -1047,7 +1047,7 @@ fn reaches_an_outline(outlines: &[Vec<[f64; 2]>], drill: &KicadDrill) -> bool {
     mstudio_feature_holes::ops::board_drill::hole_reaches_loops(drill.center, drill.size, drill.angle, outlines)
 }
 
-/// The matrix that maps a board point (KiCad's Y down) to SolidCraft's Y up.
+/// The matrix that maps a board point (KiCad's Y down) to Mechatronics Studio's Y up.
 fn board_to_world() -> Mat {
     let mut m = mstudio_doc::IDENTITY;
     m[1][1] = -1.0;
@@ -1835,9 +1835,8 @@ fn board_bodies(board: &KicadBoard, thickness: f64, plating: bool) -> Result<(Ve
     let mut notes = Vec::new();
     let regions = regions_from_loops_noted(loops.clone(), Some(&board.drills), &mut notes);
     // SMLib's check of each extrusion runs here: a board with drills it refuses is built without them.
-    let checked = |regions: &[Region2]| {
-        mstudio_kernel::validating(mstudio_kernel::Validation::EachStep, || extrude_regions_bodies(regions, 0.0, thickness)).0
-    };
+    let checked =
+        |regions: &[Region2]| mstudio_kernel::validating(mstudio_kernel::Validation::EachStep, || extrude_regions_bodies(regions, 0.0, thickness)).0;
     let mut holes_lost = false;
     let bodies = checked(&regions).or_else(|_| {
         holes_lost = !board.drills.is_empty();
@@ -1893,7 +1892,7 @@ fn board_solid(board: &KicadBoard, thickness: f64, plating: bool) -> Result<(Str
             color: Some(board.color),
         })
         .collect();
-    let header = mstudio_kernel::StepHeader { file_name: "board.step".into(), organization: "SolidCraft".into(), ..Default::default() };
+    let header = mstudio_kernel::StepHeader { file_name: "board.step".into(), organization: "Mechatronics Studio".into(), ..Default::default() };
     let step = mstudio_kernel::step_export_bodies(&exports, &header)
         .map_err(|e| IoError::Invalid(format!("the board could not be written as a solid: {e}")))?;
     if step.len() > crate::MAX_STEP_BYTES {
@@ -2060,13 +2059,8 @@ pub fn read_kicad(bytes: &[u8], file: &str, options: &KicadOptions, load: KicadL
                 let mut failed = None;
                 let mut placed = Vec::with_capacity(imported_meshes.len());
                 for mesh in imported_meshes {
-                    let positions: Vec<Vec3> = mesh
-                        .positions
-                        .as_chunks::<3>()
-                        .0
-                        .iter()
-                        .map(|p| mstudio_doc::apply_point(&transform, Vec3::new(p[0], p[1], p[2])))
-                        .collect();
+                    let positions: Vec<Vec3> =
+                        mesh.positions.as_chunks::<3>().0.iter().map(|p| mstudio_doc::apply_point(&transform, Vec3::new(p[0], p[1], p[2]))).collect();
                     let triangles: Vec<[u32; 3]> = mesh.triangles.as_chunks::<3>().0.to_vec();
                     if let Err(error) = mstudio_kernel::mesh_body(&positions, &triangles) {
                         failed = Some(error.to_string());
@@ -2114,12 +2108,8 @@ pub fn read_kicad(bytes: &[u8], file: &str, options: &KicadOptions, load: KicadL
     let warnings = collapse_repeats(warnings);
     let body_names: Vec<String> = meshes.iter().map(|mesh| mesh.name.clone()).collect();
     let file_name = Path::new(file).file_name().map(|name| name.to_string_lossy().to_string()).unwrap_or_else(|| file.to_string());
-    let feature = crate::MeshFeature {
-        name: board.name.clone(),
-        kind: mstudio_doc::FeatureKind::MeshImport { file: file_name, meshes },
-        body_names,
-        warnings,
-    };
+    let feature =
+        crate::MeshFeature { name: board.name.clone(), kind: mstudio_doc::FeatureKind::MeshImport { file: file_name, meshes }, body_names, warnings };
     Ok(KicadImport { feature, plan, board_step, corner })
 }
 
@@ -2402,11 +2392,7 @@ fn short_reason(reason: &str) -> String {
 /// A STEP model as meshes: the solids that built, and a warning saying how many solids stayed
 /// out and why (the others still come in — one unusable face costs that solid, not the model).
 /// `Err` says why the model gave nothing at all, in a few words.
-fn step_model_meshes(
-    text: &str,
-    label: &str,
-    totals: &mut (usize, usize),
-) -> std::result::Result<(Vec<mstudio_doc::MeshData>, Vec<String>), String> {
+fn step_model_meshes(text: &str, label: &str, totals: &mut (usize, usize)) -> std::result::Result<(Vec<mstudio_doc::MeshData>, Vec<String>), String> {
     let imported = mstudio_kernel::step_import_shared(text).map_err(|error| short_reason(&error.to_string()))?;
     let mut missing: Vec<String> = imported
         .report
@@ -2473,7 +2459,7 @@ fn place_model(
     }
 }
 
-/// Where a footprint's models sit in the world: the board position (KiCad's Y down to SolidCraft's
+/// Where a footprint's models sit in the world: the board position (KiCad's Y down to Mechatronics Studio's
 /// Y up), the footprint's rotation, and the board face the model stands on — the top, or the bottom
 /// for a back-side footprint, whose model is then turned over by [`model_local_matrix`].
 fn footprint_place(footprint: &KicadFootprint, back: bool, thickness: f64) -> Mat {
@@ -2483,7 +2469,7 @@ fn footprint_place(footprint: &KicadFootprint, back: bool, thickness: f64) -> Ma
 
 /// A model's transform in the footprint's 3D frame: a half turn about X on the back, the
 /// translation, the Euler rotation (X, then Y, then Z) and the scale. KiCad measures the rotation
-/// in the board's Y-down frame, so each angle turns the other way in SolidCraft's Y-up frame. The
+/// in the board's Y-down frame, so each angle turns the other way in Mechatronics Studio's Y-up frame. The
 /// offset is the model's own, so the back's half turn carries it too: a back-side model's offset
 /// points the other way in Y and Z (a positive Z offset moves it away from the board, which is
 /// down).

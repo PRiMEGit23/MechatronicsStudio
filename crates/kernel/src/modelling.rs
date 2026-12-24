@@ -1,7 +1,7 @@
-//! The router's body-making operations ([`solidcraft_kernel_api::Modelling`]) whose dispatch
+//! The router's body-making operations ([`mstudio_kernel_api::Modelling`]) whose dispatch
 //! moved up from solidcore's adapter, family by family (docs/design/kernel-layer.md §1): for each,
 //! the router asks a registered kernel first ([`crate::held_kernel`]) and has the adapter adopt
-//! what it made (`solidcraft_kernel_solidcore::adopt`), else runs the kernel [`which`] names.
+//! what it made (`mstudio_kernel_solidcore::adopt`), else runs the kernel [`which`] names.
 //!
 //! The primitives: [`box_solid`], [`cylinder`], [`sphere`], [`torus`], [`wedge`]. Extrusions:
 //! [`extrude`], [`extrude_whole_sides`], [`extrude_planar_regions`], [`extrude_tapered`],
@@ -300,10 +300,7 @@ fn held_boolean(a: &Body, b: &Body, op: BoolOp) -> Option<Result<Option<Body>>> 
 fn held_one<T>(
     body: &Body,
     op: OpKind,
-    ask: impl FnOnce(
-        &dyn HeldKernel,
-        &dyn HeldBody,
-    ) -> Option<std::result::Result<(std::sync::Arc<dyn HeldBody>, T), mstudio_kernel_api::BackendError>>,
+    ask: impl FnOnce(&dyn HeldKernel, &dyn HeldBody) -> Option<std::result::Result<(std::sync::Arc<dyn HeldBody>, T), mstudio_kernel_api::BackendError>>,
 ) -> Option<Result<(Body, T)>> {
     let held = match crate::held_kernel::holds(body, op.name())? {
         Ok(held) => held,
@@ -1453,12 +1450,8 @@ mod tests {
         use mstudio_kernel_solidcore::loopback::{LoopbackKernel, NAME};
         let solid = box_solid(Vec3::new(-20.0, -20.0, 0.0), Vec3::new(20.0, 20.0, 30.0)).unwrap();
         let tube = cylinder(Vec3::new(0.0, 0.0, -5.0), Vec3::new(0.0, 0.0, 1.0), 10.0, 40.0).unwrap();
-        let side = tube
-            .record()
-            .faces
-            .iter()
-            .position(|f| matches!(f.surface, mstudio_kernel_api::record::brep::Surface::Cylinder { .. }))
-            .expect("a side");
+        let side =
+            tube.record().faces.iter().position(|f| matches!(f.surface, mstudio_kernel_api::record::brep::Surface::Cylinder { .. })).expect("a side");
         let tool = SplitTool::Face { body: &tube, face: side };
         let want = split_body(&solid, &tool).unwrap();
         let got = crate::held_kernel::with(std::sync::Arc::new(LoopbackKernel), || {

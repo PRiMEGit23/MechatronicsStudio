@@ -1,5 +1,5 @@
 //! The stub build's exact record queries, under the names the solidcore build re-exports from
-//! its adapter (`solidcraft_kernel::query`). The stub reads no curve or surface, so an answer
+//! its adapter (`mstudio_kernel::query`). The stub reads no curve or surface, so an answer
 //! that can refuse refuses ([`QueryRefused`] in the stub's words), one that is an `Option` is
 //! `None`, and one that can do neither (a list, a predicate) is counted through
 //! [`super::unanswered`]. What the record itself says (whether an edge is a line) is read as the

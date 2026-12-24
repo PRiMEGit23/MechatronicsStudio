@@ -3,7 +3,6 @@ use crate::schema::render_surface_resources::{
     ImportParams, ImportResult, ListParams, ListResult, RemoveParams, RemoveResult, ResourceInfo, TextureFile,
 };
 use crate::{Result, Session, params::bad, schema::TypedContract};
-use serde_json::{Value, json};
 use mstudio_doc::{
     render_resources::HdrId,
     render_settings::RenderJob,
@@ -13,6 +12,7 @@ use mstudio_doc::{
 use mstudio_geom::MeshGeom;
 use mstudio_render::job::textures::PlanarFrame;
 use mstudio_render::texture_input::MapRole;
+use serde_json::{Value, json};
 use std::sync::Arc;
 
 pub(super) const IMPORT_CONTRACT: TypedContract<ImportParams> = TypedContract::new();

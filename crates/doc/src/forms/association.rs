@@ -5,7 +5,6 @@ use super::{
 };
 use crate::kernel::form_curves::{continued_control, continued_control_within_roundoff, fitted_station, stations_agree};
 use crate::{BodyName, DocError, ModelBody, ModelState, Result};
-use serde::{Deserialize, Serialize};
 use mstudio_feature_forms::{
     Cage, EdgeCrease, VertexCrease,
     fitting::{Fit, RootBasis},
@@ -13,6 +12,7 @@ use mstudio_feature_forms::{
     matching::{self, Config, Domain, Report, Tolerances},
 };
 use mstudio_kernel::api::Vec3;
+use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
 fn invalid(message: impl Into<String>) -> DocError {

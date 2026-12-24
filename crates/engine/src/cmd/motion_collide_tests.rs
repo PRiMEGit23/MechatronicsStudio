@@ -126,7 +126,7 @@ fn each_body_is_tessellated_once_not_once_per_pair() {
     assert!(before >= 20 * after, "{before} -> {after}");
 }
 
-/// `cargo test -p solidcraft-engine --lib --profile goldens -- --ignored --nocapture collide_counts`
+/// `cargo test -p mstudio-engine --lib --profile goldens -- --ignored --nocapture collide_counts`
 #[test]
 #[ignore]
 fn collide_counts() {

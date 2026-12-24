@@ -1,11 +1,11 @@
 //! A lost graphics device on our own window runner (`own_runner`): instead of closing and
 //! starting again (`device_lost`, what eframe's runner still does), the app asks the runner for a
-//! new device for the same windows (`solidcraft_window_gpu::recovery`) and builds the 3D view's
+//! new device for the same windows (`mstudio_window_gpu::recovery`) and builds the 3D view's
 //! pipelines, the blur and the pictures on it again, the same way it did at the start. The
 //! designs, their undo history, the selection and every open dialog stay as they were: nothing of
 //! the app is made again, only what lived on the device.
 //!
-//! After `SOFTWARE_AFTER` (`solidcraft_window_gpu::recovery`) losses in one session the new
+//! After `SOFTWARE_AFTER` (`mstudio_window_gpu::recovery`) losses in one session the new
 //! device is the software renderer's, which doesn't depend on the graphics driver. When no device
 //! can be made at all, or the device is lost before the app is up, it closes and starts again as
 //! before.

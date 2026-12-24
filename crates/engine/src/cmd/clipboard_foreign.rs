@@ -2,9 +2,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use serde_json::Value;
 use mstudio_doc::{Document, Feature, FeatureKind, Mat, PlaneRef};
 use mstudio_geom::prelude::*;
+use serde_json::Value;
 
 use crate::params::{bad, move3};
 use crate::schema::timeline_clipboard::{PasteResult, Pasted};
@@ -89,8 +89,7 @@ fn parameters(target: &mut Document, source: &Document, features: &[Feature], ma
                 .chain(sketch.wire_point_exprs());
             pending.extend(text_and_points.flat_map(|(_, e)| mstudio_doc::expr::references(e)));
             for equation in &sketch.equations {
-                pending
-                    .extend(equation.list().into_iter().flat_map(|(_, e)| mstudio_doc::expr::references(e)).filter(|n| n != equation.variable()));
+                pending.extend(equation.list().into_iter().flat_map(|(_, e)| mstudio_doc::expr::references(e)).filter(|n| n != equation.variable()));
             }
             texts.extend(sketch.text_word_exprs().into_iter().flat_map(|e| mstudio_doc::text_params::references(e)));
         }
@@ -378,15 +377,13 @@ pub(super) fn reframe_wires(sketch: &mut mstudio_sketch::Sketch, doc: &mut Docum
         // the paste's shift along it (a point on the plane is then that far from it).
         // One the paste turns onto no origin plane goes, and so does one held to a plane
         // or face of the design it came from (#10616), which this design does not have.
-        mstudio_sketch::WireConstraintKind::ParallelToPlane { line, plane } => {
-            match plane.origin_plane().and_then(|o| onto_plane(matrix(line), o)) {
-                Some((to, _, _)) => {
-                    *plane = to.into();
-                    true
-                }
-                None => false,
+        mstudio_sketch::WireConstraintKind::ParallelToPlane { line, plane } => match plane.origin_plane().and_then(|o| onto_plane(matrix(line), o)) {
+            Some((to, _, _)) => {
+                *plane = to.into();
+                true
             }
-        }
+            None => false,
+        },
         mstudio_sketch::WireConstraintKind::PlaneAngle { line, plane, reversed, .. } => {
             match plane.origin_plane().and_then(|o| onto_plane(matrix(line), o)) {
                 Some((to, flip, _)) => {

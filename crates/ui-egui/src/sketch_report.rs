@@ -100,10 +100,8 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context) {
                 } else {
                     let heading = format!("{} ({})", mstudio_ui_text::tr_label("Not fully constrained"), curves.len() + points.len());
                     ui_kit::section(ui, "sc_sketch_report_loose", &heading, true, |ui| {
-                        let columns = [
-                            ui_kit::Column::new(tr!("report.type"), 1.0).flex(),
-                            ui_kit::Column::new(mstudio_ui_text::tr_label("Name"), 2.0).flex(),
-                        ];
+                        let columns =
+                            [ui_kit::Column::new(tr!("report.type"), 1.0).flex(), ui_kit::Column::new(mstudio_ui_text::tr_label("Name"), 2.0).flex()];
                         ui_kit::report_list(ui, "sketch_loose", ui_kit::table_row_height() * LIST_ROWS, &columns, "", |ui, table| {
                             for (label, ids) in [("Curve", &curves), ("Point", &points)] {
                                 for id in ids {

@@ -3,7 +3,7 @@
 //!
 //! Pages runs it on the release build it publishes (dist/web), right after building it, so a wasm
 //! that grows shows up on the push to main that grew it. It measures every `*_bg.wasm` under the
-//! site: the app (`solidcraft-web-<hash>_bg.wasm`, which also runs the Forms compute worker),
+//! site: the app (`mstudio-web-<hash>_bg.wasm`, which also runs the Forms compute worker),
 //! named without its content hash. For each it prints the raw size, the gzip size (what a browser
 //! downloads) and the code section, and, when the wasm still has a name section, the code each
 //! crate adds.
@@ -146,7 +146,7 @@ fn find_wasm(site: &Path) -> Result<Vec<(String, PathBuf)>, String> {
     Ok(out)
 }
 
-/// `solidcraft-web-8939e1fc068a0728` -> `solidcraft-web`; a name without a hex hash stays as it is.
+/// `mstudio-web-8939e1fc068a0728` -> `mstudio-web`; a name without a hex hash stays as it is.
 fn wasm_name(stem: &str) -> &str {
     match stem.rsplit_once('-') {
         Some((base, hash)) if hash.len() >= 8 && hash.bytes().all(|b| b.is_ascii_hexdigit()) => base,

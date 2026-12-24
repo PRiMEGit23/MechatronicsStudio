@@ -1,5 +1,5 @@
-use serde_json::Value;
 use mstudio_derive::json;
+use serde_json::Value;
 
 use crate::Session;
 
@@ -412,7 +412,7 @@ fn a_raised_cell_that_bridges_two_plates_joins_them() {
 
 /// Cuts grids of square cells (10 mm on a 12 mm pitch) through a 3 mm plate, from 250 to 1000
 /// cells (a tool of more than 1024 cells fails in the kernel: 39 x 38 ended in "shell count"), and prints what each took. Cells are whole, so a `cols` x `rows` plate cuts exactly that many.
-/// Run by hand, on a quiet machine: `cargo test --profile ci -p solidcraft-engine cell_grid_speed -- --ignored --nocapture`.
+/// Run by hand, on a quiet machine: `cargo test --profile ci -p mstudio-engine cell_grid_speed -- --ignored --nocapture`.
 /// `CELL_GRID_SPEED=cols x rows,...` (for example `16x16,45x44`) picks other grids.
 #[test]
 #[ignore = "timing: run by hand"]
@@ -438,7 +438,7 @@ fn cell_grid_speed() {
 }
 
 /// Cuts hexagons of 5 mm through a 3 mm plate, from a few to about 300, and prints what it took.
-/// Run by hand, on a quiet machine: `cargo test --profile ci -p solidcraft-engine cell_grid_hex_speed -- --ignored --nocapture`.
+/// Run by hand, on a quiet machine: `cargo test --profile ci -p mstudio-engine cell_grid_hex_speed -- --ignored --nocapture`.
 #[test]
 #[ignore = "timing: run by hand"]
 fn cell_grid_hex_speed() {

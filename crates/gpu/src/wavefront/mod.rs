@@ -22,8 +22,6 @@ mod textured;
 use core::{Device, Light, Run, Studio, Triangle, V3, cross, dot, sub, vec4};
 #[doc(hidden)]
 pub use core::{LayoutCache, LayoutStats};
-#[doc(hidden)]
-pub use preview_capture::{MatchedMattePreview, capture_matched_matte_preview};
 use mstudio_geom::{MeshGeom, UnitVec3};
 use mstudio_kernel_api::Vec3;
 use mstudio_render::{
@@ -35,6 +33,8 @@ use mstudio_render::{
     },
 };
 use mstudio_viewport::surface::{OpaqueSurface, srgb8_to_linear};
+#[doc(hidden)]
+pub use preview_capture::{MatchedMattePreview, capture_matched_matte_preview};
 use std::collections::BTreeMap;
 use std::sync::Arc;
 

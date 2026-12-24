@@ -5,9 +5,9 @@
 //! agent or the command line still runs `note.add` with its parameters and never sees this tool.
 
 use egui::{Pos2, Rect, Stroke, vec2};
-use serde_json::{Value, json};
 use mstudio_engine::Sel;
 use mstudio_theme::Tokens;
+use serde_json::{Value, json};
 
 use crate::SolveApp;
 use crate::dialogs::{Kind, tool_body::ToolBody};

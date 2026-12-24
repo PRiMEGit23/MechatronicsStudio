@@ -540,7 +540,7 @@ pub(crate) fn settings(
     shader.setting_values(|id| stored.get(&format!("{key}/{id}")).copied())
 }
 
-/// `ScHost` as the shader reads it (`solidcraft_engine::plugin::shader::PRELUDE`).
+/// `ScHost` as the shader reads it (`mstudio_engine::plugin::shader::PRELUDE`).
 pub(crate) fn host_uniforms(
     size: [u32; 2],
     time: f32,

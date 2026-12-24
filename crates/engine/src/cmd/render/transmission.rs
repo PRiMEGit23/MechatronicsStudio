@@ -1,11 +1,11 @@
 //! Agreed #1659 runtime wire adapter, coordinated in Mailbox 9075.
 //! Keep wire details here until the CPU contract is published. Never save them.
 use crate::{Result, params::bad};
-use serde::Deserialize;
 use mstudio_geom::MeshGeom;
 use mstudio_kernel::api::record::Vec3;
 use mstudio_render::{ProductScene, transmission::Transmission};
 use mstudio_viewport::surface::{OpaqueSurface, srgb8_to_linear};
+use serde::Deserialize;
 #[derive(Default, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub(super) struct Raytrace {

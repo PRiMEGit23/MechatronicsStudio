@@ -1,4 +1,4 @@
-//! SolidCraft policy and transactions for the shared Craft plugin host.
+//! Mechatronics Studio policy and transactions for the shared Craft plugin host.
 
 use crate::{EngineError, Result, Session};
 pub use craft_plugin::ui;
@@ -310,13 +310,13 @@ impl AppState {
 }
 
 pub fn parse_manifest(text: &[u8], folder: &str) -> Result<Manifest> {
-    let manifest = craft_plugin::parse_manifest_for_version(text, folder, "SolidCraft", env!("CARGO_PKG_VERSION"))?;
+    let manifest = craft_plugin::parse_manifest_for_version(text, folder, "Mechatronics Studio", env!("CARGO_PKG_VERSION"))?;
     validate_manifest(manifest)
 }
 
 /// Parse a manifest with its package's layout files, through the caller's file scope.
 pub fn parse_package_manifest(text: &[u8], folder: &str, dir: &Path) -> Result<Manifest> {
-    let manifest = craft_plugin::parse_manifest_with_layouts(text, folder, "SolidCraft", env!("CARGO_PKG_VERSION"), |file| {
+    let manifest = craft_plugin::parse_manifest_with_layouts(text, folder, "Mechatronics Studio", env!("CARGO_PKG_VERSION"), |file| {
         #[cfg(not(target_arch = "wasm32"))]
         {
             let check = |at: &Path| -> craft_plugin::Result<()> {
@@ -353,13 +353,13 @@ fn validate_manifest(manifest: Manifest) -> Result<Manifest> {
         for entry in &runtime.entries {
             let id = format!("{}.{}", manifest.id, entry.name);
             if crate::find_command(&id).is_some() {
-                return Err(refuse("runtime.entries", format!("entry `{id}` conflicts with a SolidCraft command")));
+                return Err(refuse("runtime.entries", format!("entry `{id}` conflicts with a Mechatronics Studio command")));
             }
         }
         if let Some(group) = runtime.permissions.command_groups.iter().find(|g| !COMMAND_GROUPS.contains(&g.as_str())) {
             return Err(refuse(
                 "runtime.permissions.command_groups",
-                format!("unknown command group `{group}`; SolidCraft has {}", COMMAND_GROUPS.join(", ")),
+                format!("unknown command group `{group}`; Mechatronics Studio has {}", COMMAND_GROUPS.join(", ")),
             ));
         }
         if runtime.is_exporter() {
@@ -373,7 +373,7 @@ fn validate_manifest(manifest: Manifest) -> Result<Manifest> {
             if catalog_command(command).is_none() {
                 return Err(refuse(
                     "runtime.commands",
-                    format!("uses `{command}`, which this version of SolidCraft does not have; update SolidCraft or the plugin"),
+                    format!("uses `{command}`, which this version of Mechatronics Studio does not have; update Mechatronics Studio or the plugin"),
                 ));
             }
             if let Some(group) = command_group(command)
@@ -518,7 +518,7 @@ fn approved_file_folders(granted: &[FileGrant], requested: &[craft_plugin::FileP
 }
 
 /// `params` with each string written `grant:<name>/…` replaced by that file's path in the folder
-/// granted as `<name>` ([`solidcraft_io::vfs::grant_path`]), at any depth, so a plugin's `file`
+/// granted as `<name>` ([`mstudio_io::vfs::grant_path`]), at any depth, so a plugin's `file`
 /// and `doc` commands name a file without knowing where its folder is. Other strings stay as they
 /// are. Parsed JSON is at most 128 levels deep (serde_json's limit), which bounds the recursion.
 fn resolve_grant_paths(params: &Value, grants: &[(&str, &Path)]) -> std::io::Result<Value> {
@@ -686,6 +686,7 @@ pub(super) fn resolved_package_hash(text: &[u8], component: &[u8], manifest: &Ma
 
 pub(super) fn package_hash(manifest: &[u8], component: &[u8]) -> String {
     let mut digest = Sha256::new();
+    // frozen: changing breaks existing ids/hashes
     digest.update(b"solidcraft-plugin-approval-v1\0");
     digest.update((manifest.len() as u64).to_le_bytes());
     digest.update(manifest);
@@ -1202,7 +1203,7 @@ impl PluginHost for MStudioHost {
     }
     fn evaluate_open(&mut self, design: &[u8]) -> craft_plugin::Result<()> {
         let doc = mstudio_io::read_design(design)
-            .map_err(|e| HostError::InvalidInput { field: "design".into(), reason: format!("SolidCraft can't read this design: {e}") })?;
+            .map_err(|e| HostError::InvalidInput { field: "design".into(), reason: format!("Mechatronics Studio can't read this design: {e}") })?;
         let validation = self.session.validation();
         // No file reaches this session: not a font, not a linked design.
         let opened = mstudio_io::vfs::scoped(Some(Default::default()), || Session::opened_at_validating(doc, None, None, validation));

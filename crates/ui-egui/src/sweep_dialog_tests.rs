@@ -5,9 +5,9 @@ use crate::dialogs_surface::Surf;
 use crate::scenario::Harness;
 use crate::viewport::Hit;
 use cad_values::Vec3;
-use serde_json::json;
 use mstudio_engine::Sel;
 use mstudio_engine::doc::{FeatureKind, PathEntry, SweepOrientation};
+use serde_json::json;
 
 /// A square `Q` on XY and a path `P` 40 up the Z axis; the square's sketch id.
 fn setup(h: &mut Harness) -> u64 {

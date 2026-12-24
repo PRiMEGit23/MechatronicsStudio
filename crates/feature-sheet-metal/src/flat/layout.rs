@@ -1,6 +1,6 @@
 //! Laying a sheet's panels out flat through its bends and seams.
 //!
-//! Not upstream (SolidCraft's sheet development, moved into the kernel, docs/layers.md §1).
+//! Not upstream (Mechatronics Studio's sheet development, moved into the kernel, docs/layers.md §1).
 //!
 //! Deviations: none (no upstream counterpart). No recursion: the pieces are laid out by a
 //! breadth-first walk over the joints, each joint followed once, and every subdivision
@@ -2547,7 +2547,7 @@ mod tests {
     /// Counts the work on an unfolding of many pieces: the two long edge chains of a run of
     /// pieces laid side by side, whose edges cross only where neighbours do. Prints the pairs the
     /// predicate was asked about and the calls of `meetings`, before the sweep and after.
-    /// `cargo test --profile profiling -p solidcraft-feature-sheet-metal --lib -- --ignored --nocapture crossings_count`
+    /// `cargo test --profile profiling -p mstudio-feature-sheet-metal --lib -- --ignored --nocapture crossings_count`
     #[test]
     #[ignore = "prints counts; run by hand"]
     fn crossings_count_before_and_after_on_a_long_unfolding() {

@@ -102,7 +102,7 @@ fn forget_removed(app: &SolveApp) {
 }
 
 /// The part of canvas `c` its face shows, a hole cut after it left out (#25562): the face's
-/// region in image coordinates ([`solidcraft_engine::doc::Document::canvas_face_cover`]),
+/// region in image coordinates ([`mstudio_engine::doc::Document::canvas_face_cover`]),
 /// worked out again only when the model or the canvas's placement changes. `None` for a canvas
 /// on any other plane: all of it shows.
 fn cover(app: &SolveApp, c: &Canvas, state: &Arc<mstudio_engine::doc::ModelState>) -> Cover {
@@ -580,8 +580,8 @@ mod codec_tests {
     /// An Isolate with the other parts hidden hides the reference images too (#24736).
     #[test]
     fn a_canvas_is_hidden_while_an_isolate_hides_the_other_parts() {
-        use serde_json::json;
         use mstudio_engine::schema::view_navigation::IsolateShow;
+        use serde_json::json;
 
         let mut h = crate::scenario::Harness::new();
         let mut png = std::io::Cursor::new(Vec::new());
@@ -709,8 +709,8 @@ mod codec_tests {
     /// reference and stays in both.
     #[test]
     fn a_decal_hides_with_its_body_and_in_wireframe_but_a_canvas_stays() {
-        use serde_json::json;
         use mstudio_engine::schema::view_navigation::VisualStyle;
+        use serde_json::json;
 
         let mut png = std::io::Cursor::new(Vec::new());
         image::DynamicImage::new_rgba8(4, 2).write_to(&mut png, image::ImageFormat::Png).unwrap();

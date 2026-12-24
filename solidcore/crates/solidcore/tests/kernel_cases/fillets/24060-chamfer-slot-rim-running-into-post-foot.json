@@ -355,7 +355,7 @@
   "blend_dropping"
  ],
  "ungraded": [
-  "continuity: SolidCraft computes it"
+  "continuity: Mechatronics Studio computes it"
  ],
  "what": "A slot bar (round ends R = 10 centred at x = -25 and x = 25, 10 mm high on XY) carries a post of radius 10 on its right end, coaxial with it (z 10 to 20), so the bar's end wall and the post's wall are one cylinder. The top rim y = 10, the left arc and the rim y = -10 are convex; the post's foot, the half circle x <= 25 at z = 10, is concave, and the rims run on into it tangentially at (25, +-10, 10). One 1 mm chamfer on all four edges turns over there: the convex bevels are built first and the concave one on what they leave, so the convex bevel y + z = 19 runs on until it meets the post's cylinder (carried on below z = 10) and the concave bevel, cut by the convex ones, ends in a point. No free-form corner face: the base's 7 faces and one bevel per edge.",
  "why_not": []

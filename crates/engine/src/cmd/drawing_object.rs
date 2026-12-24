@@ -9,10 +9,10 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
-use serde_json::Value;
 use mstudio_doc::drawing::table::Place;
 use mstudio_doc::ids;
 use mstudio_kernel::api::Vec2;
+use serde_json::Value;
 
 use super::CommandSpec;
 use crate::params::bad;

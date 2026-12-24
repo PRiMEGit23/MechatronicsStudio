@@ -4,7 +4,7 @@
 //! that grow with the number of bodies after every feature show up (#255, #662).
 //!
 //! The test keeps it small. The benchmark times the open phases at any size:
-//! `MSTUDIO_BENCH_PARTS=400 cargo test --release -p solidcraft-engine bench_generated_assembly -- --ignored --nocapture`
+//! `MSTUDIO_BENCH_PARTS=400 cargo test --release -p mstudio-engine bench_generated_assembly -- --ignored --nocapture`
 
 use cad_values::Vec3;
 use mstudio_derive::json;

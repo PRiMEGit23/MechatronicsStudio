@@ -6,10 +6,10 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use serde_json::{Value, json};
 use mstudio_engine::Session;
 use mstudio_engine::doc::kernel::{FaceSurface, face_surface};
 use mstudio_engine::geom::prelude::*;
+use serde_json::{Value, json};
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").canonicalize().unwrap()
@@ -17,7 +17,7 @@ fn root() -> PathBuf {
 
 /// A folder of its own for test `name` (tests run side by side).
 fn scratch_dir(name: &str) -> PathBuf {
-    let d = std::env::temp_dir().join(format!("solidcraft-rebuild-topology-{name}-{}", std::process::id()));
+    let d = std::env::temp_dir().join(format!("mstudio-rebuild-topology-{name}-{}", std::process::id()));
     std::fs::create_dir_all(&d).unwrap();
     d
 }

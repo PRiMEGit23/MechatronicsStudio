@@ -1,6 +1,6 @@
 //! The router's blends whose kernel solidcore's adapter used to choose part-way through the
 //! operation (docs/design/kernel-layer.md §1): for each, the router asks a registered kernel that
-//! holds the body first, after solidcore's checks of the inputs (`solidcraft_kernel_solidcore::checks`),
+//! holds the body first, after solidcore's checks of the inputs (`mstudio_kernel_solidcore::checks`),
 //! and has the adapter adopt what it made; else it runs the kernel [`which`] names.
 //!
 //! G2 rounds: [`fillet_g2`], [`fillet_g2_corners`], [`fillet_g2_with_g2_corners`]. Other

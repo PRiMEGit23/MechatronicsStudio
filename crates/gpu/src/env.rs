@@ -1,10 +1,10 @@
-//! SolidCraft's environment for its GPU work. The app reads these variables and passes what they
+//! Mechatronics Studio's environment for its GPU work. The app reads these variables and passes what they
 //! say to the viewport's GPU code, which reads no environment of an app's:
 //!
 //! - `MSTUDIO_GPU` (`auto`, `hardware`, `software`, `cpu`): the [`Policy`] that picks the
 //!   adapter headless pictures, the CLI and the path tracer draw with; `auto` when unset.
 //! - `MSTUDIO_CPU_TESS`: set, bodies are built on the CPU on any device (the `force_cpu` of
-//!   [`solidcraft_viewport_gpu::view::tessellation`]).
+//!   [`mstudio_viewport_gpu::view::tessellation`]).
 //!
 //! `WGPU_BACKEND` and `WGPU_DX12_COMPILER` are wgpu's own and are read where wgpu reads them.
 
@@ -45,7 +45,7 @@ pub fn force_cpu_tessellation() -> bool {
     force_cpu_from(std::env::var_os(CPU_TESS).as_deref())
 }
 
-/// `e` as SolidCraft reports it: with how to choose another policy when no adapter qualified.
+/// `e` as Mechatronics Studio reports it: with how to choose another policy when no adapter qualified.
 pub fn explain(e: &GpuError) -> String {
     match e {
         GpuError::NoAdapter(_) => format!("{e}; {NO_ADAPTER_HINT}"),
@@ -53,7 +53,7 @@ pub fn explain(e: &GpuError) -> String {
     }
 }
 
-/// What draws this process's headless pictures under `MSTUDIO_GPU` ([`solidcraft_viewport_gpu::capture::headless`]).
+/// What draws this process's headless pictures under `MSTUDIO_GPU` ([`mstudio_viewport_gpu::capture::headless`]).
 pub fn headless() -> Result<Headless, String> {
     mstudio_viewport_gpu::capture::headless(policy()?).map_err(explain)
 }
@@ -109,14 +109,11 @@ mod tests {
     #[test]
     fn a_missing_adapter_is_explained_with_the_apps_variable() {
         let e = explain(&GpuError::NoAdapter("hardware"));
-        assert!(
-            e.starts_with(&GpuError::NoAdapter("hardware").to_string()) && e.contains("MSTUDIO_GPU") && e.contains("mstudio-cli gpu"),
-            "{e}"
-        );
+        assert!(e.starts_with(&GpuError::NoAdapter("hardware").to_string()) && e.contains("MSTUDIO_GPU") && e.contains("mstudio-cli gpu"), "{e}");
         assert_eq!(explain(&GpuError::DeviceLost), GpuError::DeviceLost.to_string());
     }
 
-    /// The shared viewport crates read no variable of SolidCraft's and name neither SolidCraft nor
+    /// The shared viewport crates read no variable of Mechatronics Studio's and name neither Mechatronics Studio nor
     /// its CLI, in their code or their tests: what the app wants, it passes in.
     #[test]
     fn the_viewport_crate_reads_no_variable_of_the_apps() {

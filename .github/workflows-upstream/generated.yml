@@ -2,7 +2,7 @@
 # never edit them (two pull requests that each regenerated one would always conflict):
 # THIRD-PARTY-LICENSES.txt (`cargo xtask licences`) and docs/features.md (`cargo xtask features`).
 # Pending files (assets/locales/pending, attribution/pending) are folded into the catalogs and
-# ATTRIBUTION.md by `cargo xtask fold-pending`.
+# THIRD_PARTY_LICENSES.md by `cargo xtask fold-pending`.
 name: Generated files
 
 on:

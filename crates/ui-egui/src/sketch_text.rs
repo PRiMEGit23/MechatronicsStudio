@@ -5,12 +5,12 @@
 use mstudio_engine::geom::prelude::*;
 use std::sync::{Arc, OnceLock};
 
-use serde_json::{Value, json};
 use mstudio_engine::{
     Sel,
     doc::expr::Kind as ValueKind,
     sketch::{LinkKind, LinkSource, TextAlign, TextStyle, TextVerticalAlign},
 };
+use serde_json::{Value, json};
 
 use crate::SolveApp;
 use crate::dialogs::tool_body::{ToolBody, render};
@@ -695,8 +695,7 @@ fn edit_params(app: &SolveApp, k: &Tx) -> Result<Value, String> {
             v
         };
         // A field that names parameters, or names its value (`h = 10`, #4071), goes as typed.
-        let names_parameters =
-            !mstudio_engine::doc::expr::references(value).is_empty() || mstudio_engine::doc::expr::definition(value).is_some();
+        let names_parameters = !mstudio_engine::doc::expr::references(value).is_empty() || mstudio_engine::doc::expr::definition(value).is_some();
         *out = match given {
             Some(e) => json!(e),
             None if value != initial && names_parameters => json!(value.trim()),

@@ -1,15 +1,14 @@
 //! `drawing.dimension.add`, `.edit`, `.repair` and `.inspect` (W19d, #4896; B5, #4892): a dimension
 //! on a saved view of the open drawing, its settings, a new name for a reference it lost, and what
 //! it reads now. What a dimension measures is picked (a point, or an edge's index) and saved by
-//! name, never by the point picked ([`solidcraft_doc::Document::edge_reference`]); its value comes
-//! from the model each time it is read ([`solidcraft_doc::Document::resolve_dimensions`]). Adding,
+//! name, never by the point picked ([`mstudio_doc::Document::edge_reference`]); its value comes
+//! from the model each time it is read ([`mstudio_doc::Document::resolve_dimensions`]). Adding,
 //! editing and repairing are one undo step of the drawing each, and none of the commands evaluates
 //! the model.
 
 use std::sync::Arc;
 
 use cad_values::{Vec2, Vec3};
-use serde_json::{Value, json};
 use mstudio_doc::display_units::unit_scale;
 use mstudio_doc::drawing::dimension::{
     Candidate, CornerPick, DEFAULT_DECIMALS, Dimension, DimensionKind, DimensionTolerance, EdgePick, LinePick, ModelEdge, ModelFace, ModelPoint,
@@ -21,6 +20,7 @@ use mstudio_doc::drawing::{ByNumber, Drawing, kept_by_number};
 use mstudio_doc::ids;
 use mstudio_geom::Aabb2;
 use mstudio_geom::prelude::*;
+use serde_json::{Value, json};
 
 use mstudio_geom::paper::Scene;
 use mstudio_sketch::PaperFonts;
@@ -258,7 +258,7 @@ fn added(s: &mut Session, request: AddParams) -> Result<Value> {
 
 /// The kind of an overall width or height of `body` on view `view` of `record`: its two bounding
 /// faces, flat or round, or the diameter of the one round that bounds it
-/// ([`solidcraft_doc::Document::overall_kind`]), found on the session the view draws from.
+/// ([`mstudio_doc::Document::overall_kind`]), found on the session the view draws from.
 fn overall_kind(s: &mut Session, record: &Drawing, view: u64, body: &str, path: &[u64], vertical: bool) -> Result<DimensionKind> {
     let basis = record.resolve_view(view).map_err(|why| bad(ADD, why.to_string()))?.basis;
     let mut sessions = crate::drawing_view::ViewSessions::new(s);
@@ -1035,7 +1035,7 @@ fn answer(s: &mut Session, cmd: &str, id: u64) -> Result<Value> {
 
 /// A message when a length dimension reads less than its body reaches the same way: its edge stops
 /// where a rounded or chamfered corner begins, so it isn't the part's width or height. The body's
-/// reach is read from its exact box ([`solidcraft_doc::Document::body_extent_along`]).
+/// reach is read from its exact box ([`mstudio_doc::Document::body_extent_along`]).
 fn short_edge_warning(s: &mut Session, d: &Drawing, dimension: &Dimension, r: &Resolved) -> Option<String> {
     let DimensionKind::Length { edge, direction, .. } = &dimension.kind else { return None };
     let value = r.measured?.value;

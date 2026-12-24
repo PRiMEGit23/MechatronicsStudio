@@ -6,7 +6,6 @@ use std::{
 
 use cad_values::{Plane, Vec3};
 use egui::{Color32, Event, PointerButton, Pos2, Response, Shape, Stroke, Ui};
-use serde_json::{Value, json};
 use mstudio_engine::schema::sketch_3d::CopiedInk;
 use mstudio_engine::sketch::MAX_FIT_POINTS;
 use mstudio_engine::{
@@ -15,6 +14,7 @@ use mstudio_engine::{
     sketch::Wire,
 };
 use mstudio_kernel::{affine, points};
+use serde_json::{Value, json};
 
 use crate::ui_kit::BackingTooltipExt;
 

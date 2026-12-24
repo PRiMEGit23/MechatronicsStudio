@@ -848,7 +848,7 @@ fn the_filters_do_far_less_work_than_the_scans_on_a_modest_input() {
     assert!(new_counts.contains_calls <= old_counts.contains_calls, "{new_counts:?} {old_counts:?}");
 }
 
-/// `cargo test --offline -j 4 -p solidcraft-feature-plastic --profile profiling --lib bench_counts -- --ignored --nocapture`
+/// `cargo test --offline -j 4 -p mstudio-feature-plastic --profile profiling --lib bench_counts -- --ignored --nocapture`
 #[test]
 #[ignore = "prints counts; run by hand"]
 fn bench_counts() {

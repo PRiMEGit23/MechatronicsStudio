@@ -1,6 +1,6 @@
 //! GD&T on a sheet (#26059): each feature control frame and datum feature of the views drawn, in
 //! view-local paper millimetres as the centre marks are ([`super::marks`]), so the sheet moves them
-//! with their view. The frame's and the datum box's strokes are #7362's ([`solidcraft_geom::gdt`]); the
+//! with their view. The frame's and the datum box's strokes are #7362's ([`mstudio_geom::gdt`]); the
 //! leader and its arrowhead are the paper leader's ([`Leader`]).
 //!
 //! - A frame on an edge or a face has a leader from the nearer end of its box to what it controls,

@@ -3,9 +3,9 @@
 use crate::config::ConfigFaceTarget;
 use crate::{DocError, Document, EmbossFace, FeatureKind, Model, ModelBody, ModelState, PlaneRef, Result};
 use cad_values::{Plane, Vec3};
+use mstudio_geom::prelude::*;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use mstudio_geom::prelude::*;
 
 #[cfg(test)]
 #[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
@@ -1104,10 +1104,7 @@ mod tests {
         assert!((initial.x - picked.x).len() < 1e-9);
         state.bodies[0] = ModelBody::new(
             "Base".into(),
-            mstudio_kernel::box_solid(Vec3::default(), Vec3::new(10., 10., 20.))
-                .unwrap()
-                .with_box_certificate(anchor.target.origin_feature)
-                .unwrap(),
+            mstudio_kernel::box_solid(Vec3::default(), Vec3::new(10., 10., 20.)).unwrap().with_box_certificate(anchor.target.origin_feature).unwrap(),
             anchor.target.origin_feature,
         );
         let changed = doc.resolve_face_anchor(&anchor, 0, &state).unwrap();
@@ -1115,10 +1112,7 @@ mod tests {
         assert!((changed.origin.x - initial.origin.x).abs() < 1e-9);
         state.bodies[0] = ModelBody::new(
             "Control".into(),
-            mstudio_kernel::box_solid(Vec3::default(), Vec3::new(10., 10., 30.))
-                .unwrap()
-                .with_box_certificate(anchor.target.origin_feature)
-                .unwrap(),
+            mstudio_kernel::box_solid(Vec3::default(), Vec3::new(10., 10., 30.)).unwrap().with_box_certificate(anchor.target.origin_feature).unwrap(),
             anchor.target.origin_feature,
         );
         assert!(doc.resolve_face_anchor(&anchor, 0, &state).is_err());

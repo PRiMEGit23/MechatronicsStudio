@@ -2,9 +2,9 @@
 //! dimensions}` with the real ids of what it added, so a script can dimension and constrain the
 //! new geometry right away; ids are never reused after a delete.
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_sketch::{CurveKind, Sketch};
+use serde_json::Value;
 
 use crate::Session;
 

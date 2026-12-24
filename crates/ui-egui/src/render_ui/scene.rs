@@ -7,12 +7,12 @@ use crate::{
     ui_kit::{self, Item, browser::Rows},
 };
 use egui::Color32;
-use serde_json::json;
 use mstudio_engine::{
     Sel,
     doc::{ModelBody, appearance::Look},
 };
 use mstudio_theme::Tokens;
+use serde_json::json;
 
 #[derive(Default)]
 pub(crate) struct Decoration {

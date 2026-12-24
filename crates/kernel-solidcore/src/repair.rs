@@ -28,10 +28,10 @@
 //! When none of that applies, SMLib's full check (the one operations run on their results)
 //! decides the answer: "nothing to repair" only when it passes, else the tests it fails.
 
+use mstudio_geom::prelude::*;
 use solidcore_ops::eval_curve::ExactCurve;
 use solidcore_record::Vec3;
 use solidcore_record::brep::{self as b, Brep};
-use mstudio_geom::prelude::*;
 
 use crate::body::{Body, SurfaceKind};
 use crate::{Continuity, KernelError, Result};
@@ -525,7 +525,7 @@ fn rebuild_refused(record: &mut Brep, report: &mut RepairReport) -> Result<()> {
 
 /// Face `f` of `r` rebuilt on its own surface: a cylinder, cone, sphere or torus face on a
 /// NURBS form of the surface laid on arcs from where the face starts
-/// ([`solidcraft_kernel_services::brep::form::surface_on_own_arcs`]) instead of its frame's quarter grid, the same surface
+/// ([`mstudio_kernel_services::brep::form::surface_on_own_arcs`]) instead of its frame's quarter grid, the same surface
 /// exactly, with SMLib's own trims of the face's edges on it (`SmlibTrims`, with #18166's proved
 /// raise: a repair keeps it, unlike a file's translation, which samples it). The face's edges and
 /// loops stay as they were. `None` for a face on another surface.

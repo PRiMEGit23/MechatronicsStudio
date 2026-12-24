@@ -5,12 +5,12 @@ use std::cell::{Cell, OnceCell};
 use std::collections::{BTreeMap, BTreeSet};
 
 use cad_values::Vec3;
-use serde_json::{Value, json};
 use mstudio_doc::Mat;
 use mstudio_doc::joints::{self, JointKind};
 use mstudio_doc::motion::{ContactSet, ExplodedView, MotionStudy, StudyKey};
 use mstudio_geom::{Aabb3, Bvh};
 use mstudio_kernel::Body;
+use serde_json::{Value, json};
 
 use super::CommandSpec;
 use super::joints::{cannot_move, effective_values, joint_id, occurrence_id, place_grounded, value};
@@ -1240,8 +1240,7 @@ pub(crate) fn resolve_study(s: &Session, m: &MotionStudy, cmd: &str) -> Result<M
         return Ok(m.clone());
     }
     let params = joints::Params::new(&s.doc);
-    let resolved =
-        if has_exprs { mstudio_doc::motion::expressed_study(&params, &s.doc, m).map_err(|e| bad(cmd, e.to_string()))? } else { m.clone() };
+    let resolved = if has_exprs { mstudio_doc::motion::expressed_study(&params, &s.doc, m).map_err(|e| bad(cmd, e.to_string()))? } else { m.clone() };
     if has_curves
         && !m.has_model_keys()
         && let Some(err) = mstudio_doc::motion::study_curve_errors(&params, &s.doc, &resolved).into_iter().next()
@@ -1259,11 +1258,8 @@ pub(crate) fn values_at(s: &Session, m: &MotionStudy, step: f64, cmd: &str) -> R
         let v = match params.as_ref() {
             Some(params) if k.has_curves() => {
                 let joint = s.doc.assembly.joints.iter().find(|j| j.id == k.joint);
-                let kind = if joint.is_some_and(|j| j.kind.is_angle(k.index)) {
-                    mstudio_doc::expr::Kind::Angle
-                } else {
-                    mstudio_doc::expr::Kind::Length
-                };
+                let kind =
+                    if joint.is_some_and(|j| j.kind.is_angle(k.index)) { mstudio_doc::expr::Kind::Angle } else { mstudio_doc::expr::Kind::Length };
                 let jname = joint.map_or("?", |j| j.name.as_str());
                 k.value_at_with(step, params, kind, &m.name, jname).map_err(|e| bad(cmd, e.to_string()))?.or_else(|| k.value_at(step))
             }
@@ -2213,7 +2209,7 @@ pub(crate) fn shows_exploded_view(s: &Session) -> bool {
 /// component, so each translation is turned into the parent's frame: a part inside a turned
 /// component moves the way the view gives, not along the component's axes (#13939). A component
 /// placed more than once shares its parts' placements, so there a part moves the way given in
-/// the component's first placement ([`solidcraft_doc::joints::occurrence_world`]).
+/// the component's first placement ([`mstudio_doc::joints::occurrence_world`]).
 pub(crate) fn explode_moves(s: &Session, v: &ExplodedView) -> Vec<(u64, Mat, Vec3)> {
     explode_moves_with_limit(s, v, MAX_EXPLODE_TRANSLATION)
 }

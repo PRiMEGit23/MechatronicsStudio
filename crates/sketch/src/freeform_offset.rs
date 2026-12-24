@@ -6,8 +6,8 @@
 //! identical parameter speeds; stored nodes and interpolation remain unchanged.
 use crate::{CurveKind, Sketch, SketchError, fit_beziers_mode};
 use cad_values::{Seg2, Vec2};
-use serde::{Deserialize, Serialize};
 use mstudio_geom::prelude::*;
+use serde::{Deserialize, Serialize};
 
 mod trim;
 pub use trim::FreeformOffsetOutput;

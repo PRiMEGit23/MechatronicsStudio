@@ -1155,9 +1155,8 @@ fn strip_target(app: &SolveApp, available: Rect, at: egui::Pos2) -> Option<&'sta
 /// Same grip and highlighted docking vocabulary as History; no document state changes.
 fn strip_drag(app: &mut SolveApp, ui: &mut egui::Ui, available: Rect) {
     let grip = ui_kit::panel_grip(ui);
-    let drag = ui
-        .interact(grip.rect, ui.scope_id().with("drawing_sheet_grip"), Sense::drag())
-        .on_hover_text(mstudio_ui_text::tr_label("Dock sheet tabs"));
+    let drag =
+        ui.interact(grip.rect, ui.scope_id().with("drawing_sheet_grip"), Sense::drag()).on_hover_text(mstudio_ui_text::tr_label("Dock sheet tabs"));
     crate::scenario::publish_target("drawing:sheets:grip", drag.rect);
     if drag.hovered() {
         ui.ctx().set_cursor_icon(egui::CursorIcon::Grab);
@@ -1191,8 +1190,7 @@ fn dock_items(app: &SolveApp) -> Vec<ui_kit::Item> {
     [("top", "Dock at top"), ("bottom", "Dock at bottom"), ("under_browser", "Dock beneath Browser")]
         .into_iter()
         .map(|(value, label)| {
-            let mut item =
-                ui_kit::Item::action(value, mstudio_ui_text::tr_label(label), "").on_if(value != "under_browser" || app.ui.show_browser);
+            let mut item = ui_kit::Item::action(value, mstudio_ui_text::tr_label(label), "").on_if(value != "under_browser" || app.ui.show_browser);
             item.checked = Some(app.preferences.drawing_sheet_dock == value);
             item.radio = true;
             item
@@ -1634,8 +1632,8 @@ mod tests {
 
     #[test]
     fn inline_title_cell_entry_finishes_the_sketch_but_renaming_the_sheet_does_not() {
-        use serde_json::json;
         use mstudio_engine::doc::ids::encode;
+        use serde_json::json;
         crate::dim_view::cancel();
         let mut h = Harness::new();
         drawing_with_a_view(&mut h).unwrap();
@@ -1937,8 +1935,8 @@ mod tests {
 
     #[test]
     fn view_interior_opens_the_card_and_moves_a_view_in_one_undo_step() {
-        use serde_json::json;
         use mstudio_engine::{doc::ids::decode, drawing_scene};
+        use serde_json::json;
 
         let mut h = Harness::new();
         h.app.home.open = false;
@@ -2002,8 +2000,8 @@ mod tests {
     /// The view editor saves both ways of drawing faces under visible edges.
     #[test]
     fn a_views_panel_saves_shaded_and_unlit_styles_with_edges() {
-        use serde_json::json;
         use mstudio_engine::render::VisualStyle;
+        use serde_json::json;
         let mut h = Harness::new();
         h.app.home.open = false;
         h.app.run("solid.box", json!({"length":40,"width":20,"height":3})).unwrap();
@@ -2037,8 +2035,8 @@ mod tests {
     /// and Esc save nothing; View settings… opens Edit View for the same view.
     #[test]
     fn a_detail_views_card_reshapes_its_region_and_sets_its_border() {
-        use serde_json::json;
         use mstudio_engine::doc::drawing::view::{DetailBoundary, ViewKind};
+        use serde_json::json;
         let mut h = Harness::new();
         h.app.home.open = false;
         h.app.run("solid.box", json!({"length":40,"width":20,"height":3})).unwrap();
@@ -2122,8 +2120,8 @@ mod tests {
     /// follow the view draw it too. An undo after Apply reads the tick again.
     #[test]
     fn a_views_panel_shows_tangent_edges() {
-        use serde_json::json;
         use mstudio_engine::doc::drawing_view::TangentEdges::{Hide, Show};
+        use serde_json::json;
         let mut h = Harness::new();
         h.app.home.open = false;
         h.app.run("solid.box", json!({"length":40,"width":20,"height":3})).unwrap();
@@ -2183,8 +2181,8 @@ mod tests {
     /// exploded views has no such row.
     #[test]
     fn a_views_panel_picks_an_exploded_view() {
-        use serde_json::json;
         use mstudio_engine::doc::drawing_view::Exploded;
+        use serde_json::json;
         let mut h = Harness::new();
         h.app.home.open = false;
         h.app.run("component.create", json!({"name": "Base", "grounded": true})).unwrap();
@@ -2269,8 +2267,8 @@ mod tests {
     }
 
     fn native_break_fixture(width: u32, height: u32) -> (Harness, u64, u64) {
-        use serde_json::json;
         use mstudio_engine::doc::ids::decode;
+        use serde_json::json;
         let mut h = Harness::new();
         h.app.home.open = false;
         h.app.preferences.drawing_sheets_visibility = "multiple".into();
@@ -2518,8 +2516,8 @@ mod tests {
     /// own controls: click, Shift-click, Ctrl+A, Escape and Delete on the session's selection.
     #[test]
     fn drawing_objects_take_the_shared_selection_keys() {
-        use serde_json::json;
         use mstudio_engine::Sel;
+        use serde_json::json;
         let mut h = Harness::new();
         h.app.home.open = false;
         h.app.run("solid.box", json!({"length":40,"width":20,"height":3})).unwrap();
@@ -2636,8 +2634,8 @@ mod tests {
     /// in one undo step, and one Ctrl+Z brings all of them back. Nothing shown names a view by its id.
     #[test]
     fn delete_takes_a_view_with_the_views_projected_from_it() {
-        use serde_json::json;
         use mstudio_engine::doc::ids::encode;
+        use serde_json::json;
         let mut h = Harness::new();
         h.app.home.open = false;
         h.app.run("solid.box", json!({"length":40,"width":20,"height":10})).unwrap();
@@ -2784,7 +2782,7 @@ mod tests {
         assert_eq!((added, count), (None, 3), "after a sheet that documents nothing");
         // A sheet a file made may document a linked design, whose file can't be read yet: the sheet
         // added after it documents nothing, as a new drawing of that design does, and is still added.
-        let dir = std::env::temp_dir().join(format!("solidcraft-add-sheet-linked-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-add-sheet-linked-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = |name: &str| dir.join(name).to_string_lossy().into_owned();
         h.app.run("file.save", serde_json::json!({"path": path("plate.mstudio")})).unwrap();
@@ -2896,8 +2894,8 @@ mod tests {
 
     #[test]
     fn gost_paper_stays_standard_when_adding_a_sheet_and_can_be_changed_to_a5() {
-        use serde_json::json;
         use mstudio_engine::geom::drawing_sheet::{PaperSize, SheetSize};
+        use serde_json::json;
 
         let mut h = Harness::new();
         h.app.home.open = false;
@@ -3060,8 +3058,8 @@ mod tests {
     /// click selects the object (Shift adds), and a right-click opens the sheet's menu on it.
     #[test]
     fn browser_rows_select_their_objects_and_open_the_sheets_menu() {
-        use serde_json::json;
         use mstudio_engine::{Sel, doc::ids::encode};
+        use serde_json::json;
         let mut h = Harness::new();
         h.app.home.open = false;
         h.app.ui.show_browser = true;
@@ -3275,8 +3273,8 @@ mod tests {
     /// every view that doesn't choose, as one undo step.
     #[test]
     fn the_settings_panel_sets_the_drawings_tangent_edges() {
-        use serde_json::json;
         use mstudio_engine::doc::drawing_view::TangentEdges;
+        use serde_json::json;
         let mut h = Harness::new();
         h.app.home.open = false;
         h.call("ui.resize", json!({"width": 1280, "height": 1600}));
@@ -3342,8 +3340,8 @@ mod tests {
     /// value already set is none, and the window follows an undo. Running `drawing.set` opens nothing.
     #[test]
     fn file_menu_drawing_settings_opens_the_window_and_each_change_is_one_undo_step() {
-        use serde_json::json;
         use mstudio_engine::geom::{cell::Projection, paper::line::LineGroup};
+        use serde_json::json;
 
         let mut h = drawing_open(json!({}));
         h.app.run("drawing.set", json!({"updates":"deferred"})).unwrap();

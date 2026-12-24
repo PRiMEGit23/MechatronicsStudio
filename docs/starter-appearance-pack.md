@@ -82,8 +82,8 @@ measured optical accuracy.
 
 ## Licensing and validation
 
-All recipe values are original authoring by SolidCraft contributors under
-MIT OR Apache-2.0, recorded in `ATTRIBUTION.md`. They contain no external material
+All recipe values are original authoring by Mechatronics Studio contributors under
+MIT OR Apache-2.0, recorded in `THIRD_PARTY_LICENSES.md`. They contain no external material
 library or measured optical dataset.
 
 Source tests cover the combined provider counts, exact legacy and published finish values,

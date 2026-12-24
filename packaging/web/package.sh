@@ -6,7 +6,7 @@
 # Needs: trunk and the wasm32-unknown-unknown target. The zip holds a self-contained static site
 # in mstudio-web-<version>/ that works from any URL path (public_url = "./" in Trunk.toml).
 # Saving designs needs HTTPS or localhost (the browser's private file storage).
-# Adapted from PhotoCraft's packaging (storytold/photocraft, Apache-2.0; see ATTRIBUTION.md).
+# Adapted from PhotoCraft's packaging (storytold/photocraft, Apache-2.0; see THIRD_PARTY_LICENSES.md).
 set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"

@@ -1,9 +1,9 @@
 //! The Extrude dialog's Thin Extrude (#721): a picked profile's outline becomes the wall's
 //! curves, and editing a thin extrude keeps it thin.
 use crate::scenario::Harness;
-use serde_json::json;
 use mstudio_engine::Sel;
 use mstudio_engine::doc::{FeatureKind, ThinSide};
+use serde_json::json;
 
 fn rectangle(h: &mut Harness) -> u64 {
     h.app.run("sketch.create", json!({"plane":"XY","name":"Base"})).unwrap();

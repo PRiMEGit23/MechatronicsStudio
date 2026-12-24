@@ -4,17 +4,17 @@
 //! unlocked; a mesh file one component. Undo takes the whole import away, and designs whose
 //! imports sit loose in a component open and rebuild as they did.
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::Aabb3;
 use mstudio_kernel::api::record::Vec3;
 use mstudio_kernel::{ExportBody, ExportProduct, StepHeader, box_solid, step_export_products};
+use serde_json::Value;
 
 use super::run;
 use crate::*;
 
 fn temp_dir(tag: &str) -> std::path::PathBuf {
-    let dir = std::env::temp_dir().join(format!("solidcraft-import-component-{tag}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-import-component-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir
@@ -348,7 +348,7 @@ fn a_flattened_step_assembly_is_one_component_of_bodies_where_the_file_places_th
 
 /// `flatten` with `reader: "cadmpeg"`: the records route's product tree is flattened the same
 /// way, every placement a body of the import's one component where the file places it, named
-/// after its part as with SolidCraft's reader, and it rebuilds to the same bodies.
+/// after its part as with Mechatronics Studio's reader, and it rebuilds to the same bodies.
 #[test]
 fn a_flattened_step_assembly_read_by_cadmpeg_is_the_same_bodies() {
     let dir = temp_dir("flatten-cadmpeg");

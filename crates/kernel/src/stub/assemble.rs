@@ -1,4 +1,4 @@
-//! The stub build's bodies built face by face, as `solidcraft_kernel::assemble` in the solidcore
+//! The stub build's bodies built face by face, as `mstudio_kernel::assemble` in the solidcore
 //! build: the assembly and its plain edits are kernel-api's, and making its body is refused.
 
 /// The assembly and its plain edits: kernel-api's, which every build has.

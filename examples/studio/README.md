@@ -1,4 +1,4 @@
-# Original SolidCraft studio scenes
+# Original Mechatronics Studio studio scenes
 
 These are editable command recipes, not imported models or triangle meshes.
 Every part is authored here from sketches, extrusions, primitive solids, boolean
@@ -93,8 +93,8 @@ opposite edges, one connected triangle shell and positive signed volume.
 Example replay (outputs belong outside the repository):
 
 ```text
-solidcraft-cli run examples/studio/coffee-exploded.json --save coffee.mstudio
-solidcraft-cli eval coffee.mstudio --json-out coffee-measurements.json
+mstudio-cli run examples/studio/coffee-exploded.json --save coffee.mstudio
+mstudio-cli eval coffee.mstudio --json-out coffee-measurements.json
 ```
 
 Use the evidence runner with the paired render-request JSON to capture runtime
@@ -189,7 +189,7 @@ Thirteen opaque body bindings add the original walnut and woven-linen colour and
 OpenGL normal maps. Their 26MiB normalized pixels are below the32MiB texture cap.
 Mapping uses explicit planar world frames; the normal maps do not model yarn
 geometry and the side faces are not triplanar. Glass stays smooth and unmapped.
-See [texture provenance](textures/ATTRIBUTION.md) and `textures/manifest.json`.
+See [texture provenance](textures/THIRD_PARTY_LICENSES.md) and `textures/manifest.json`.
 
 The locally generated HDR file contains only an original analytic gradient, sampled at512x256 and
 quantized to Radiance RGBE with declared linear-sRGB/D65 primaries. It contains no

@@ -1,7 +1,7 @@
 use cad_values::Vec3;
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::prelude::*;
+use serde_json::Value;
 
 use crate::Session;
 use crate::tests::png_size;
@@ -535,7 +535,7 @@ fn joint_pose_save_and_reopen_keep_definitions_at_new_angles() {
     let mut s = joined_motion_part(PartAuthoring::RootThenTransfer, JoinSelection::Named);
     run(&mut s, "joint.drive", json!({"joint":"Turn","value":5}));
     let directory = std::env::temp_dir().join(format!(
-        "solidcraft-joint-pose-{}-{}",
+        "mstudio-joint-pose-{}-{}",
         std::process::id(),
         std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()
     ));
@@ -748,7 +748,7 @@ fn motion_study_plays_and_exports() {
     // The B occurrence's origin moves by the slider value (it starts at 0 offset with value 0 at 10 mm… so 10 → −5).
     assert!((bx(&rows[1]) - bx(&rows[0]) + 3.75).abs() < 1e-6, "{e}");
     assert!(rows[4]["stopped_by_contact"].is_object());
-    let dir = mstudio_io::vfs::temp_dir().join(format!("solidcraft-motion-{}", std::process::id()));
+    let dir = mstudio_io::vfs::temp_dir().join(format!("mstudio-motion-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let csv = dir.join("push.csv");
     run(&mut s, "motion.export", json!({"study": "Push", "samples": 3, "path": csv.to_string_lossy()}));
@@ -826,7 +826,7 @@ fn a_motion_csv_keeps_each_placement_name_in_its_field() {
     let mut s = rail();
     run(&mut s, "motion.study", json!({"name": "Push", "steps": 100, "keys": [{"joint": "Rail", "points": [[0, 10], [100, -5]]}]}));
     run(&mut s, "component.rename", json!({"component": "B", "name": "=B, \"x\"\ny"}));
-    let dir = mstudio_io::vfs::temp_dir().join(format!("solidcraft-motion-names-{}", std::process::id()));
+    let dir = mstudio_io::vfs::temp_dir().join(format!("mstudio-motion-names-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let csv = dir.join("names.csv");
     run(&mut s, "motion.export", json!({"study": "Push", "samples": 2, "path": csv.to_string_lossy()}));
@@ -1061,7 +1061,7 @@ fn cpu(scene: &mstudio_viewport::Scene, cam: &mstudio_viewport::Camera, w: u32, 
 
 /// A folder of its own for one test's files.
 fn out_dir(test: &str) -> std::path::PathBuf {
-    let dir = mstudio_io::vfs::temp_dir().join(format!("solidcraft-anim-{test}-{}", std::process::id()));
+    let dir = mstudio_io::vfs::temp_dir().join(format!("mstudio-anim-{test}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir
@@ -1486,10 +1486,9 @@ fn export_animation_falls_back_on_sequence_setup_or_frame_error() {
 
     // 1) Sequence creation error (device lost) falls back to CPU renderer for all frames.
     let setup_dir = dir.join("setup_device_lost");
-    let fail_setup = |_scene: &mstudio_viewport::Scene,
-                      _w: u32,
-                      _h: u32|
-     -> std::result::Result<Option<Box<dyn crate::capture::Sequence>>, String> { Err("GPU device lost".into()) };
+    let fail_setup = |_scene: &mstudio_viewport::Scene, _w: u32, _h: u32| -> std::result::Result<Option<Box<dyn crate::capture::Sequence>>, String> {
+        Err("GPU device lost".into())
+    };
     let r = super::animation::export_with_sequence(
         &s,
         &json!({"study": "Push", "path": setup_dir.to_string_lossy(), "samples": 3, "width": 32, "height": 32}),
@@ -1552,10 +1551,9 @@ fn export_animation_falls_back_on_sequence_setup_or_frame_error() {
             }
         }
     }
-    let fail_mid = |_scene: &mstudio_viewport::Scene,
-                    _w: u32,
-                    _h: u32|
-     -> std::result::Result<Option<Box<dyn crate::capture::Sequence>>, String> { Ok(Some(Box::new(FailSecondFrame(0)))) };
+    let fail_mid = |_scene: &mstudio_viewport::Scene, _w: u32, _h: u32| -> std::result::Result<Option<Box<dyn crate::capture::Sequence>>, String> {
+        Ok(Some(Box::new(FailSecondFrame(0))))
+    };
     let r2 = super::animation::export_with_sequence(
         &s,
         &json!({"study": "Push", "path": mid_dir.to_string_lossy(), "samples": 3, "width": 32, "height": 32}),
@@ -1590,10 +1588,9 @@ fn png_dir_sequence_only_section_preserves_existing_frames() {
             Ok(crate::capture::Picture { rgba: vec![200u8; 16 * 16 * 4], renderer: "gpu" })
         }
     }
-    let seq_only = |_scene: &mstudio_viewport::Scene,
-                    _w: u32,
-                    _h: u32|
-     -> std::result::Result<Option<Box<dyn crate::capture::Sequence>>, String> { Ok(Some(Box::new(NoopSeq))) };
+    let seq_only = |_scene: &mstudio_viewport::Scene, _w: u32, _h: u32| -> std::result::Result<Option<Box<dyn crate::capture::Sequence>>, String> {
+        Ok(Some(Box::new(NoopSeq)))
+    };
     let err = super::animation::export_with_sequence(
         &s,
         &json!({"study": "Push", "path": dir.to_string_lossy(), "samples": 2, "width": 16, "height": 16}),
@@ -4358,7 +4355,7 @@ fn a_deleted_part_breaks_the_routes_anchor_until_undo() {
 /// breaks with the source reason until it is re-attached.
 #[test]
 fn a_resourced_link_breaks_the_routes_anchor() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-route-guard-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-route-guard-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let source = dir.join("source.mstudio");

@@ -1,4 +1,4 @@
-//! Native HDRI exposure/rotation probe using an existing SolidCraft HDR source.
+//! Native HDRI exposure/rotation probe using an existing Mechatronics Studio HDR source.
 use mstudio_geom::{Aabb3, Mesh, MeshGeom};
 use mstudio_gpu::wavefront;
 use mstudio_kernel_api::Vec3;

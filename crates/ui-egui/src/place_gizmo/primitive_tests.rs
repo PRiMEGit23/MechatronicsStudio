@@ -2,10 +2,10 @@
 //! moves one from Edit Feature, and an edit opened again finds it where it was moved.
 
 use cad_values::Vec3;
-use serde_json::json;
 use mstudio_engine::Sel;
 use mstudio_engine::doc::FeatureKind;
 use mstudio_engine::geom::prelude::*;
+use serde_json::json;
 
 use super::{footprint, frame, move_to};
 use crate::dialogs::Kind;

@@ -261,11 +261,7 @@ fn saved_former_strip_projection_asks_for_its_face_again_without_expanding_healt
     let corners = [Vec2::new(0., 0.), Vec2::new(12., 0.), Vec2::new(12., 2.), Vec2::new(0., 2.)];
     let geometry: Vec<_> = (0..4).map(|i| mstudio_sketch::LinkGeom::Line(corners[i], corners[(i + 1) % 4])).collect();
     sketch
-        .add_link(
-            mstudio_sketch::LinkKind::Project,
-            mstudio_sketch::LinkSource::Face { body: "Case".into(), at: Vec3::new(20., 6., 1.) },
-            &geometry,
-        )
+        .add_link(mstudio_sketch::LinkKind::Project, mstudio_sketch::LinkSource::Face { body: "Case".into(), at: Vec3::new(20., 6., 1.) }, &geometry)
         .unwrap();
     sketch.links[0].face_name = Some(former.clone());
     let sk = doc

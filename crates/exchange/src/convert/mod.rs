@@ -1,4 +1,4 @@
-//! From SolidCraft's document and kernel to the snapshot's types: the one place both meet.
+//! From Mechatronics Studio's document and kernel to the snapshot's types: the one place both meet.
 
 mod body;
 mod features;

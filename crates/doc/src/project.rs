@@ -208,7 +208,7 @@ pub struct Resolved {
     /// 3D curves (world coordinates).
     pub wires: Vec<Vec<Vec3>>,
     /// Each wire's exact curve where its source has one (an included edge or sketch curve),
-    /// one list per wire, empty for a curve known only as points ([`solidcraft_sketch::Wire::exact`]).
+    /// one list per wire, empty for a curve known only as points ([`mstudio_sketch::Wire::exact`]).
     pub exact: Vec<Vec<WireCurve>>,
     pub source: LinkSource,
     /// The reference was not exactly where it was and was re-found on the nearest geometry.
@@ -2117,7 +2117,7 @@ fn meet_at_shared_ends(geom: &mut [LinkGeom], gap: f64) {
     }
 }
 
-/// Link geometry as an outline piece of the kernel's ([`solidcraft_kernel::projection::OutlinePiece`]), field
+/// Link geometry as an outline piece of the kernel's ([`mstudio_kernel::projection::OutlinePiece`]), field
 /// by field.
 fn outline_piece(g: LinkGeom) -> mstudio_kernel::projection::OutlinePiece {
     use mstudio_kernel::projection::OutlinePiece as Piece;
@@ -2238,10 +2238,8 @@ fn at_vertices(body: &crate::ModelBody, plane: &Plane, e: usize, g: &mut [LinkGe
     // The pieces are read within the planar-edge tolerance of the edge's curve, which passes
     // within its own tolerance of the vertices.
     let source_tolerance = ends.iter().filter_map(|v| body.body.vertex_tolerance(*v as usize)).fold(edge_tolerance, f64::max);
-    let straight = body
-        .body
-        .edge_curve(e)
-        .is_some_and(|c| matches!(c.kind(), mstudio_kernel::EdgeCurveKind::Line | mstudio_kernel::EdgeCurveKind::Polyline));
+    let straight =
+        body.body.edge_curve(e).is_some_and(|c| matches!(c.kind(), mstudio_kernel::EdgeCurveKind::Line | mstudio_kernel::EdgeCurveKind::Polyline));
     let roundoff = vertices.iter().fold(plane.origin.len().max(1.), |s, v| s.max(v.len())) * f64::EPSILON * 256.;
     // Where the edge's curve itself ends, in the sketch: a free-form edge read as a line moves
     // only such an end. A STEP sliver's curve ended 4e-3 mm from its vertex (within its 1e-2 mm
@@ -3069,7 +3067,7 @@ pub struct EdgePieces {
     pub geom: Vec<LinkGeom>,
 }
 
-/// The name a deleted source edge is kept by in [`solidcraft_sketch::Link::omit_edges`]: its
+/// The name a deleted source edge is kept by in [`mstudio_sketch::Link::omit_edges`]: its
 /// family's (its name without position and piece numbers). Only a whole family is ever left
 /// out, so numbers passing between its edges, or a later split of one of them, cannot leave out
 /// another edge instead. A name saved in the older nested form (`F5:blend:A|B`) is read as it is
@@ -4043,8 +4041,9 @@ fn loop_contains(edges: &[mstudio_kernel::api::body_values::UsePcurve], u: f64, 
 fn pcurve_levels(curve: &mstudio_kernel::api::record::brep::Curve2, lo: f64, hi: f64) -> Vec<f64> {
     const LEVELS: usize = 64;
     let knots = match curve {
-        mstudio_kernel::api::record::brep::Curve2::Spline { knots, .. }
-        | mstudio_kernel::api::record::brep::Curve2::RationalSpline { knots, .. } => knots.as_slice(),
+        mstudio_kernel::api::record::brep::Curve2::Spline { knots, .. } | mstudio_kernel::api::record::brep::Curve2::RationalSpline { knots, .. } => {
+            knots.as_slice()
+        }
     };
     let mut out: Vec<_> = (0..=LEVELS).map(|i| lo + (hi - lo) * i as f64 / LEVELS as f64).collect();
     out.extend(knots.iter().copied().filter(|t| *t > lo && *t < hi));
@@ -4428,7 +4427,7 @@ fn surface_facing(m: &Mesh, t: &[u32; 3], flat: Vec3) -> Vec3 {
 /// which is all it depends on ([`exact_silhouette_traced`]): the body (kept, so its shared data
 /// stays alive and no other body is taken for it), its record as written (JSON, which tells
 /// `-0.0` from `0.0`), its size, whether it is a mesh, and the sketch plane as written. A re-evaluation that makes the
-/// very same body ([`solidcraft_kernel::Body::same_shape`]), or one with the same record and
+/// very same body ([`mstudio_kernel::Body::same_shape`]), or one with the same record and
 /// size (recomputing the timeline, opening the design again), reuses the outline.
 struct TracedOutline {
     body: mstudio_kernel::Body,
@@ -4528,7 +4527,7 @@ const OUTLINE_HLR_THREADS: usize = 1;
 /// The outline of a solid seen along the sketch normal, from its exact faces and edges: the
 /// stretches of its edges between a face that faces the sketch and one that does not (and of an
 /// open sheet's border where its face faces the sketch; the kernel's
-/// [`Query::outline_stretches`](solidcraft_kernel::query::Query::outline_stretches)), each projected exactly as an edge link
+/// [`Query::outline_stretches`](mstudio_kernel::query::Query::outline_stretches)), each projected exactly as an edge link
 /// projects it ([`exact_edges`], or the kernel's projection of the stretch), and the silhouettes of
 /// its curved faces as the drawing's hidden lines trace them ([`hlr::silhouettes`]). A face faces
 /// the sketch where its normal out of the material leans toward it; edge-on is away, as in
@@ -4541,7 +4540,7 @@ const OUTLINE_HLR_THREADS: usize = 1;
 /// the kernel cannot read exactly here: the mesh's outline is traced
 /// then ([`silhouette`]).
 ///
-/// [`hlr::silhouettes`]: solidcraft_kernel::hlr::silhouettes
+/// [`hlr::silhouettes`]: mstudio_kernel::hlr::silhouettes
 fn exact_silhouette_traced(body: &crate::ModelBody, plane: &Plane) -> Option<Vec<LinkGeom>> {
     use mstudio_kernel::hlr;
     if body.body.is_mesh() {
@@ -4687,7 +4686,7 @@ fn silhouette_pieces(
     None
 }
 
-/// A silhouette that is an exact spline in space ([`solidcraft_kernel::hlr::Silhouette::exact`]):
+/// A silhouette that is an exact spline in space ([`mstudio_kernel::hlr::Silhouette::exact`]):
 /// the curve, the part of its parameter it runs over, and its two end points.
 type ExactSilhouette = (mstudio_kernel::api::record::brep::Curve, [f64; 2], [Vec3; 2]);
 
@@ -4719,8 +4718,7 @@ fn exact_spline_outline(exact: &[&ExactSilhouette], size: f64, plane: &Plane, to
     }
     let mut out = Vec::new();
     for piece in joined_cubic_runs(pieces, (size * 1e-9).max(1e-9)) {
-        let classified =
-            projection::classify_pieces(&at_origin, &[piece], mstudio_sketch::MAX_SPLINE_POINTS, mstudio_sketch::MAX_COORD).ok()?;
+        let classified = projection::classify_pieces(&at_origin, &[piece], mstudio_sketch::MAX_SPLINE_POINTS, mstudio_sketch::MAX_COORD).ok()?;
         let geom = projection_links(classified).ok()?;
         out.extend(projection::tidy_stretch(geom.into_iter().map(outline_piece).collect()));
     }
@@ -4730,7 +4728,7 @@ fn exact_spline_outline(exact: &[&ExactSilhouette], size: f64, plane: &Plane, to
 /// `pieces` read in a plane, with the runs of cubic Bézier pieces that run on into each other one
 /// spline: the pieces handed to the kernel loose, which sorts them into the chains that run on
 /// smoothly (ends within `tol`, never round a corner) and joins each
-/// ([`solidcraft_kernel::curves::join_bezier_chains`]: the spans given the widths that keep the
+/// ([`mstudio_kernel::curves::join_bezier_chains`]: the spans given the widths that keep the
 /// speed across each joint, then the knots the curve does not need taken out, the certified
 /// moves within `tol`). A spline whose every interior knot is held three times is its Bézier
 /// pieces. Other pieces stay as they are; a chain of one piece, or one the kernel does not join,
@@ -4834,8 +4832,7 @@ fn closed_by_silhouettes(body: &crate::ModelBody, plane: &Plane, face: usize, ge
     let Some(def) = body.body.outline_prepared() else { return geom };
     // A free-form face's silhouette is contoured, its ends within the trim's chords of the edges.
     let freeform = def.report.freeform_faces.contains(&face);
-    let opts =
-        hlr::Options { trim_samples: mstudio_kernel::OUTLINE_TRIM_SAMPLES, threads: OUTLINE_HLR_THREADS, freeform, ..hlr::Options::default() };
+    let opts = hlr::Options { trim_samples: mstudio_kernel::OUTLINE_TRIM_SAMPLES, threads: OUTLINE_HLR_THREADS, freeform, ..hlr::Options::default() };
     let reach = if freeform { tol.max(8.0 * def.report.max_trim_chord + size * 1e-7) } else { tol };
     let view = hlr::View { x: plane.x, y: plane.y, d: plane.normal() };
     let placed = hlr::Placement { body: 0, rotation: [Vec3::X, Vec3::Y, Vec3::Z], translation: Vec3::ZERO - plane.origin };
@@ -5035,7 +5032,7 @@ fn face_facing(body: &mstudio_kernel::Body, face: u32, n: Vec3, sum: f64) -> Opt
 
 /// The section of face `face` of `body` by the sketch plane, exactly, when the face's surface is
 /// one of revolution (a cylinder, cone, sphere or torus) and the plane holds its axis: lines
-/// and circles from the kernel, trimmed at the face's edges ([`solidcraft_kernel::axial_face_section`],
+/// and circles from the kernel, trimmed at the face's edges ([`mstudio_kernel::axial_face_section`],
 /// #17496, #17498, #17499, #17500). `None` for any other face or plane, which [`section`] cuts.
 fn axial_section(body: &crate::ModelBody, plane: &Plane, face: u32) -> Result<Option<Vec<LinkGeom>>> {
     use mstudio_kernel::AxialPiece;
@@ -5067,8 +5064,8 @@ fn shaded_flat(b: &crate::ModelBody) -> bool {
 /// facet to the next, a chamfer 45.
 const SMOOTH_TURN_DEGREES: f64 = 40.0;
 
-/// How far an STL exported for CAD strays from its part, as a share of its size: SolidCraft's
-/// own standard export's chord (`solidcraft_io::MeshQuality::Standard`).
+/// How far an STL exported for CAD strays from its part, as a share of its size: Mechatronics Studio's
+/// own standard export's chord (`mstudio_io::MeshQuality::Standard`).
 const STL_CHORD: f64 = 2e-4;
 
 /// `shaded_flat`: `m` is the display mesh of a mesh body without shading normals of its own

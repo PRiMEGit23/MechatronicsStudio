@@ -3,8 +3,8 @@
 //! orthonormalised; a scale, shear or mirror is refused with the reason (a mirror is
 //! `solid.mirror`'s, not a placement's).
 
-use serde_json::Value;
 use mstudio_doc::{IDENTITY, Mat};
+use serde_json::Value;
 
 use crate::Result;
 use crate::params::bad;

@@ -8,9 +8,9 @@ use crate::dialogs_assembly::stop_text;
 use crate::tool_form::motion_controls::value_at;
 use std::hash::{Hash, Hasher};
 
-use serde_json::{Value, json};
 use mstudio_engine::Session;
 use mstudio_engine::doc::joints::JointKind;
+use serde_json::{Value, json};
 
 use crate::SolveApp;
 use crate::dialogs::tool_body::ToolBody;

@@ -10,7 +10,7 @@
 //! the history marker) keeps its icon too. The Sketch preference `sketch_state_icons` (on by
 //! default) turns it all off: then every sketch row looks as before.
 //!
-//! [`SolvedSketch::report`]: solidcraft_engine::doc::SolvedSketch
+//! [`SolvedSketch::report`]: mstudio_engine::doc::SolvedSketch
 
 use std::collections::HashMap;
 

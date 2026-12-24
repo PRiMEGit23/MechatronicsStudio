@@ -30,7 +30,7 @@ mstudio-color = { workspace = true }
 mstudio-viewport-egui = { workspace = true }
 mstudio-viewport-gpu = { workspace = true }
 # 3D mouse descriptors, reports and calibration, re-exported as `space_mouse` so other hosts
-# (FieldCraft) read devices the way SolidCraft does (#23205). It has no dependencies of its own.
+# (FieldCraft) read devices the way Mechatronics Studio does (#23205). It has no dependencies of its own.
 mstudio-space-mouse = { workspace = true, features = ["serde"] }
 egui = { workspace = true }
 egui-wgpu = { workspace = true }

@@ -38,7 +38,7 @@ def input_snapshot() -> dict[str, str]:
     paths += [p for p in (ROOT / "docs/render-materials").rglob("*") if p.is_file()]
     paths += [ROOT / name for name in (
         "Cargo.toml", "Cargo.lock", "crates/render/Cargo.toml",
-        "crates/render/examples/validate_starter.rs", "ATTRIBUTION.md",
+        "crates/render/examples/validate_starter.rs", "THIRD_PARTY_LICENSES.md",
         ".gitattributes", "assets/render/.gitattributes", "rustfmt.toml",
         "crates/geom/Cargo.toml", "xtask/src/render_assets.rs",
     )]

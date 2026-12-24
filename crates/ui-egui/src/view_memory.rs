@@ -22,7 +22,7 @@ const MAX_BYTES: u64 = 8 * 1024 * 1024;
 /// Where the remembered views are kept.
 #[derive(Default)]
 pub enum Store {
-    /// The file in the user's data folder ([`solidcraft_engine::recovery::data_dir`]): the desktop
+    /// The file in the user's data folder ([`mstudio_engine::recovery::data_dir`]): the desktop
     /// app's. Without that folder nothing is remembered.
     #[default]
     DataFolder,
@@ -190,7 +190,7 @@ fn lock_memory(dir: &Path) -> std::io::Result<std::fs::File> {
 
 /// How long quitting waits for queued view memories to reach disk before closing anyway.
 /// A transaction is a small read and an atomic write, done in well under a second even on a
-/// loaded machine; 10 s covers a slow disk or another SolidCraft process finishing its own
+/// loaded machine; 10 s covers a slow disk or another Mechatronics Studio process finishing its own
 /// transaction, yet a holder that never lets go (a stopped process) cannot keep the app open.
 #[cfg(not(target_arch = "wasm32"))]
 pub const QUIT_WAIT: std::time::Duration = std::time::Duration::from_secs(10);
@@ -398,7 +398,7 @@ mod tests {
     use super::*;
 
     fn folder(name: &str) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!("solidcraft-view-memory-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-view-memory-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         dir
     }
@@ -429,7 +429,7 @@ mod tests {
         seen
     }
 
-    /// #135: a transaction queued behind a slow holder (a loaded machine, another SolidCraft
+    /// #135: a transaction queued behind a slow holder (a loaded machine, another Mechatronics Studio
     /// process) waits for that holder's release, however long it takes, and loses no design.
     #[cfg(not(target_arch = "wasm32"))]
     #[test]

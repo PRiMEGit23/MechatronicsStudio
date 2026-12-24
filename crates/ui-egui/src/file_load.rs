@@ -34,8 +34,8 @@ use std::sync::{
     mpsc::{Receiver, Sender, TryRecvError},
 };
 
-use serde_json::{Value, json};
 use mstudio_engine::{Session, doc::Document, doc::progress::Progress};
+use serde_json::{Value, json};
 
 use crate::SolveApp;
 use crate::control::ControlResponse;
@@ -129,7 +129,7 @@ pub struct Request {
     /// The Verify preference added `verify` to the options; unlike a caller's own option it must
     /// not stop an already-open design from being reused. Its check then runs separately.
     pub(crate) auto_verify: bool,
-    /// Open the file with an importer plugin (`file.import`) even when SolidCraft reads it too.
+    /// Open the file with an importer plugin (`file.import`) even when Mechatronics Studio reads it too.
     pub plugin_import: bool,
     /// The person started this Open from Home. A plugin importer's refusal then leaves Home
     /// showing, as the dialog says nothing was opened (the command's start closed it).
@@ -364,7 +364,7 @@ struct Running {
     sketch: Option<u64>,
 }
 
-/// A design opened from a file whose model cache another build of SolidCraft computed (an earlier
+/// A design opened from a file whose model cache another build of Mechatronics Studio computed (an earlier
 /// version, or another platform): its saved model is shown, view only, the moment the file is
 /// read, and the design this build rebuilds takes its tab when it is ready.
 #[derive(Default)]
@@ -439,7 +439,7 @@ fn staged_kind(request: &Request) -> bool {
 }
 
 /// The request reads its STEP file with cadmpeg (`reader: cadmpeg`), which has no STEP text for
-/// SolidCraft's reader to read a piece per frame: staged, its command reads the file in one
+/// Mechatronics Studio's reader to read a piece per frame: staged, its command reads the file in one
 /// frame, after the overlay is shown and while Cancel can still stop it, and its bodies are
 /// meshed over frames after, as any staged import's are.
 fn cadmpeg_reads(request: &Request) -> bool {
@@ -533,7 +533,7 @@ pub struct FileLoad {
     /// they wait, and they land as soon as they can.
     waiting: Vec<Running>,
     /// The result of an insert that runs again for the design as it is now, kept until it is in:
-    /// the file it read stays cached ([`solidcraft_engine::kernel::step_import_shared`]), so the
+    /// the file it read stays cached ([`mstudio_engine::kernel::step_import_shared`]), so the
     /// second run doesn't read it again.
     warm: Option<(u64, Box<Session>)>,
     /// Whether the card over the design is showing this frame: the file operation's progress and
@@ -1018,7 +1018,7 @@ pub fn begin_request(app: &mut SolveApp, mut request: Request) -> Result<(), Str
             // Like Insert Design, only read the source file, even if another app has it open.
             return queue(app, request);
         }
-        // A design open in another SolidCraft asks first (#5467).
+        // A design open in another Mechatronics Studio asks first (#5467).
         let Some(request) = crate::open_elsewhere::check_open(app, request) else { return Ok(()) };
         queue(app, request)
     }
@@ -1598,7 +1598,10 @@ fn start(app: &mut SolveApp) {
                     if let Some(picture) = picture.filter(|_| !progress.is_cancelled()) {
                         let _ = preview_tx.send(picture);
                         if mstudio_engine::geom::env::var_os("PROFILE_OPEN").is_some() {
-                            mstudio_engine::note!("Mechatronics Studio saved preview: ready_ms={:.3}", preview_began.elapsed().as_secs_f64() * 1000.0);
+                            mstudio_engine::note!(
+                                "Mechatronics Studio saved preview: ready_ms={:.3}",
+                                preview_began.elapsed().as_secs_f64() * 1000.0
+                            );
                         }
                     }
                 }
@@ -1803,9 +1806,8 @@ fn step_staged(running: &mut Running) {
     if cadmpeg_reads(&running.request) {
         let Some(mut session) = staged.session.take() else { return };
         let (command, params) = (staged.command, staged.params.clone());
-        let result = mstudio_engine::io::vfs::scoped(scope, || {
-            mstudio_engine::doc::progress::watch(progress.clone(), || session.execute(command, &params))
-        });
+        let result =
+            mstudio_engine::io::vfs::scoped(scope, || mstudio_engine::doc::progress::watch(progress.clone(), || session.execute(command, &params)));
         match result {
             _ if progress.is_cancelled() => send(staged, Err("file operation cancelled".into())),
             Ok(result) => {
@@ -1994,7 +1996,7 @@ fn saved_picture(preview: mstudio_engine::io::DesignPreview) -> Option<crate::ui
 }
 
 /// The loading preview's picture, drawn as every file preview is
-/// ([`solidcraft_engine::thumbnail`]).
+/// ([`mstudio_engine::thumbnail`]).
 #[cfg(not(target_arch = "wasm32"))]
 fn preview_image(
     meshes: Vec<mstudio_viewport::SceneMesh>,
@@ -3495,7 +3497,7 @@ X5.0Y5.0
 X25.0Y5.0
 M30
 ";
-        let dir = std::env::temp_dir().join(format!("solidcraft-insert-pcb-{}", std::process::id())).join("Picked");
+        let dir = std::env::temp_dir().join(format!("mstudio-insert-pcb-{}", std::process::id())).join("Picked");
         let _ = std::fs::create_dir_all(&dir);
         for (file, text) in [("board.GKO", OUTLINE), ("board.DRL", DRILLS), ("notes.txt", "hello")] {
             std::fs::write(dir.join(file), text).unwrap();
@@ -3531,7 +3533,7 @@ M30
         const BOARD: &str = r#"(kicad_pcb (general (thickness 2))
   (gr_rect (start 0 0) (end 20 10) (layer "Edge.Cuts"))
   (segment (start 1 2) (end 10 2) (width 0.3) (layer "F.Cu") (net 1)))"#;
-        let dir = std::env::temp_dir().join(format!("solidcraft-insert-pcb-board-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-insert-pcb-board-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let board = dir.join("amp.kicad_pcb");
@@ -3595,7 +3597,7 @@ M30
         }
     }
 
-    /// A FreeCAD or Rhino file's solids come in through cadmpeg's STEP writer and SolidCraft's STEP
+    /// A FreeCAD or Rhino file's solids come in through cadmpeg's STEP writer and Mechatronics Studio's STEP
     /// reader, the Import feature keeping that STEP text, as before; with "Import with cadmpeg" on,
     /// read from cadmpeg's model straight into records, with no STEP text kept. Both bring the
     /// same block.
@@ -3623,7 +3625,7 @@ M30
         }
     }
 
-    /// A STEP or IGES file is read by SolidCraft's own reader, which keeps the STEP text (an IGES
+    /// A STEP or IGES file is read by Mechatronics Studio's own reader, which keeps the STEP text (an IGES
     /// file restated as STEP); with "Import with cadmpeg" on, by cadmpeg's STEP or IGES decoder
     /// into records, with no STEP text kept. Both bring the same washer, and the same
     /// 10 × 20 × 30 mm box (6000 mm³) written as an IGES manifold solid.
@@ -3664,7 +3666,7 @@ M30
 
     /// File › Export of a STEP or IGES file asks for cadmpeg's writer only while "Export STEP and
     /// IGES with cadmpeg" is on (off by default); other formats never carry a writer. The file
-    /// written then names cadmpeg in its header, and SolidCraft's own writer's does not.
+    /// written then names cadmpeg in its header, and Mechatronics Studio's own writer's does not.
     #[test]
     fn cadmpeg_export_preference_chooses_the_step_and_iges_writer() {
         assert!(!crate::prefs::Prefs::default().cadmpeg_export, "off by default");
@@ -3758,7 +3760,7 @@ M30
 
     #[test]
     fn a_read_only_open_of_a_chosen_design_lands_read_only() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-read-only-open-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-read-only-open-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("plate.mstudio").to_string_lossy().into_owned();
         let mut part = mstudio_engine_app::session();
@@ -3785,7 +3787,7 @@ M30
     /// so `--read-only` must not open it for writing.
     #[test]
     fn a_read_only_open_of_a_design_under_another_name_lands_read_only() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-read-only-bak-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-read-only-bak-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let saved = dir.join("plate.mstudio").to_string_lossy().into_owned();
         let mut part = mstudio_engine_app::session();
@@ -3814,7 +3816,7 @@ M30
     #[test]
     fn a_read_only_open_does_not_ask_about_a_design_open_elsewhere() {
         use mstudio_engine::io::design_lock::{self, Lock};
-        let dir = std::env::temp_dir().join(format!("solidcraft-read-only-lock-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-read-only-lock-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("plate.mstudio");
         std::fs::write(&file, b"x").unwrap();
@@ -3876,7 +3878,7 @@ M30
 
     #[test]
     fn doc_open_with_read_only_reuses_already_open_tab() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-read-only-reuse-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-read-only-reuse-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("existing.mstudio").to_string_lossy().into_owned();
@@ -4137,7 +4139,7 @@ M30
     /// A deferred drawing exported by the worker keeps the lines from its last update.
     #[test]
     fn a_held_deferred_sheet_exports_the_same_lines_to_a_file_and_reply() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-held-sheet-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-held-sheet-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("sheet.svg").to_string_lossy().into_owned();
         let ctx = crate::fonts::test_context();
@@ -4502,7 +4504,7 @@ M30
 
     #[test]
     fn a_staged_step_body_selection_plans_only_the_selected_body() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-staged-step-selection-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-staged-step-selection-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("boxes.step").to_string_lossy().into_owned();
         let mut source = mstudio_engine_app::session();
@@ -4532,7 +4534,7 @@ M30
     /// lands as a worker's would; Cancel between frames leaves the design as it was.
     #[test]
     fn a_staged_step_import_lands_over_frames_and_cancels_between_them() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-staged-step-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-staged-step-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("boxes.step").to_string_lossy().into_owned();
         let mut part = mstudio_engine_app::session();
@@ -4587,12 +4589,12 @@ M30
     /// The web app stages a STEP file by the reader its request names: one cadmpeg reads
     /// (`reader: cadmpeg`, what "Import with cadmpeg" adds) is staged too, behind the same overlay
     /// and Cancel, its command run in one frame after the overlay shows, not on the window's
-    /// event at once; it comes in as records with no STEP text kept, and SolidCraft's reader
+    /// event at once; it comes in as records with no STEP text kept, and Mechatronics Studio's reader
     /// never reads the file first. Cancelled before that frame, nothing comes in; a file that
     /// is not STEP fails with its name in the status, as the other reader's does.
     #[test]
     fn a_step_file_cadmpeg_reads_is_staged_by_its_reader() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-staged-cadmpeg-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-staged-cadmpeg-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = mstudio_kernel::STEP_WASHER_PATH;
         let request = |path: &str| {
@@ -4610,7 +4612,7 @@ M30
         tick(&mut app, &ctx);
         assert!(app.file_load.busy() && bodies(&app) == 0, "the first frame only shows the overlay");
         let reading = app.file_load.running.as_ref().and_then(|r| r.staged.as_ref()).is_some_and(|s| s.reading.is_some());
-        assert!(!reading, "SolidCraft's reader does not read the file");
+        assert!(!reading, "Mechatronics Studio's reader does not read the file");
         let mut frames = 1;
         while app.file_load.running.is_some() && frames < 1000 {
             tick(&mut app, &ctx);
@@ -4651,7 +4653,7 @@ M30
     /// design that lands is the one `doc.open` opens.
     #[test]
     fn a_staged_design_open_lands_over_frames_and_cancels_between_them() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-staged-open-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-staged-open-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("staged.mstudio").to_string_lossy().into_owned();
         let step = mstudio_kernel::STEP_CYLINDER_SEAM_PATH;
@@ -4719,7 +4721,7 @@ M30
     /// last count of that file must not stay up until the next import.
     #[test]
     fn a_staged_design_open_shows_an_import_only_while_its_file_is_read() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-staged-work-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-staged-work-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("staged.mstudio").to_string_lossy().into_owned();
         let step = mstudio_kernel::STEP_CYLINDER_SEAM_PATH;
@@ -5014,12 +5016,7 @@ M30
             built: None,
             provisional: Default::default(),
             staged: None,
-            ready: Some(Ok(Made {
-                session: mstudio_engine_app::session(),
-                result: json!({"updated": 1}),
-                thumbnail: false,
-                configurations: None,
-            })),
+            ready: Some(Ok(Made { session: mstudio_engine_app::session(), result: json!({"updated": 1}), thumbnail: false, configurations: None })),
             sketch: None,
         };
         assert!(matches!(landing(&app, &r), Land::Wait));
@@ -5073,7 +5070,7 @@ M30
 
     #[test]
     fn running_summary_tracks_and_ticket_cancel_stops_file_load() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-file-load-ticket-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-file-load-ticket-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("part.mstudio");

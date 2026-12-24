@@ -1,5 +1,5 @@
-//! The router's bodies from profiles ([`solidcraft_kernel_api::profiles::Profiles`]), as
-//! `solidcraft_kernel::profiles`: a profile of curves in space revolved or extruded, a sheet of
+//! The router's bodies from profiles ([`mstudio_kernel_api::profiles::Profiles`]), as
+//! `mstudio_kernel::profiles`: a profile of curves in space revolved or extruded, a sheet of
 //! planar faces, a ball, the pieces a record curve gives a profile, and a planar segment's Bézier
 //! spans.
 // The stub build answers without reading the arguments.

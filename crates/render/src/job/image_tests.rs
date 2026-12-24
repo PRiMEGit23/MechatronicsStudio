@@ -955,7 +955,7 @@ fn sphere(name: &str, colour: [u8; 3], centre: Vec3, radius: f64, bands: u32) ->
     ProductMesh { name: name.into(), mesh: Arc::new(mesh), color: colour, opacity: 1.0, surface: None, transmission: None, faces: Vec::new() }
 }
 
-/// Timing, not a check (`cargo test --release -p solidcraft-render --lib picture_timing -- --ignored
+/// Timing, not a check (`cargo test --release -p mstudio-render --lib picture_timing -- --ignored
 /// --nocapture`): a 65,548-triangle front view drawn as the product image, as one picture at
 /// 300 dpi, in 64-row strips at 300 dpi and in 64-row strips at 1200 dpi (4096 px wide at most).
 #[test]

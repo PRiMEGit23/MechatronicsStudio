@@ -32,10 +32,10 @@ use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
 use cad_values::Vec3;
-use serde_json::{Value, json};
 use mstudio_engine::Session;
 use mstudio_engine::doc::kernel::{FaceSurface, face_surface};
 use mstudio_engine::doc::{FaceAttachmentStatus, ModelBody, naming};
+use serde_json::{Value, json};
 
 /// One in this many actions runs on pull requests (by a stable hash of its key).
 const PR_SAMPLE: u64 = 40;

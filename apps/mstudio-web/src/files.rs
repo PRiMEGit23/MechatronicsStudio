@@ -1,5 +1,5 @@
 //! Files in the browser. Designs are kept in the origin private file system (OPFS): read into
-//! the engine's in-memory files (`solidcraft_engine::io::vfs`) at start, written back whenever a
+//! the engine's in-memory files (`mstudio_engine::io::vfs`) at start, written back whenever a
 //! command writes one. Files come in from the computer through a file picker (the File System
 //! Access API where the browser has it, an `<input type=file>` otherwise) or a drop on the page,
 //! and go out as downloads (exports, and "Download design"). Where the File System Access API
@@ -30,7 +30,7 @@ pub const DOWNLOADS: &str = disk::DOWNLOADS_PREFIX;
 /// Files brought in from the computer.
 pub const UPLOAD: &str = "/upload/";
 /// The autosave of unsaved work (in OPFS: `recovery.mstudio` and `recovery.json`), named with
-/// `solidcraft_engine::io::DESIGN_EXT`.
+/// `mstudio_engine::io::DESIGN_EXT`.
 const RECOVERY: &str = "recovery.mstudio";
 /// The autosaves earlier releases kept, newest first, one per old design extension the legacy
 /// module knows (mstudio_engine::io::legacy_import): the newest is recovered when there is no
@@ -660,7 +660,7 @@ pub fn autosave(files: &Rc<Files>, session: Option<&mstudio_engine::Session>, fi
 /// Fixed journal slots keep Leave intents bounded and separate between release channels.
 /// Each value is an exact page owner; a collision can only cause an extra recovery prompt.
 fn left_key(slot: usize) -> String {
-    crate::channel::key(&format!("solidcraft.recovery.left.{slot}"))
+    crate::channel::key(&format!("mstudio.recovery.left.{slot}"))
 }
 
 /// The page is going away without the browser's back/forward cache. Only an explicit recovery
@@ -709,7 +709,7 @@ fn clear_left_owner(owner: &str) {
 /// async startup so a tab reloading an unrelated abandoned recovery cannot exempt its owner.
 fn remember_page(page: &str) -> Option<String> {
     let storage = web_sys::window()?.session_storage().ok().flatten()?;
-    let key = crate::channel::key("solidcraft.recovery.page");
+    let key = crate::channel::key("mstudio.recovery.page");
     let previous = storage.get_item(&key).ok().flatten().filter(|owner| crate::valid_recovery_owner(owner));
     storage.set_item(&key, page).ok()?;
     previous

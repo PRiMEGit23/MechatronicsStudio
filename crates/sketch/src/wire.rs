@@ -3,8 +3,8 @@
 //! They are reference geometry: drawn and usable as paths, not part of profiles or the solver.
 
 use cad_values::{Plane, Vec2, Vec3};
-use serde::{Deserialize, Serialize};
 use mstudio_geom::prelude::*;
+use serde::{Deserialize, Serialize};
 
 use crate::link::{Link, LinkGeom, LinkKind, LinkSource};
 use crate::model::{Result, Sketch, SketchError, in_range3, radius_in_range};
@@ -173,7 +173,7 @@ pub const MAX_FIT_POINTS: usize = 500;
 
 /// The polyline of a drawn 3D curve through `fit`: the point itself, the line, or the centripetal
 /// Catmull–Rom spline through the points (smooth, no overshoot loops), sampled
-/// ([`solidcraft_geom::catmull_rom`] has the curve itself, exactly).
+/// ([`mstudio_geom::catmull_rom`] has the curve itself, exactly).
 pub fn fit_polyline(fit: &[Vec3]) -> Vec<Vec3> {
     mstudio_geom::catmull_rom::samples(fit)
 }
@@ -211,7 +211,7 @@ pub fn control_curve(ctrl: &[Vec3], degree: u8) -> Option<WireCurve> {
 }
 
 /// The polyline of the control point spline of `degree` over `ctrl`: each knot span as its
-/// Bézier piece ([`solidcraft_geom::bspline::segment`], the pieces a sweep follows), sampled
+/// Bézier piece ([`mstudio_geom::bspline::segment`], the pieces a sweep follows), sampled
 /// evenly, from the first control point to the last. Empty when the spline does not evaluate.
 pub fn control_polyline(ctrl: &[Vec3], degree: u8) -> Vec<Vec3> {
     control_samples(ctrl, degree).unwrap_or_default()

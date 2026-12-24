@@ -328,7 +328,7 @@ fn document_only_atomic_tool_fallback_keeps_existing_checkpoint_rollback_behavio
     assert!(backend.calls.iter().any(|(_, command)| command == "edit.restore_checkpoint"));
 }
 
-/// Screenshots are drawn on the GPU by the renderer the host installs (`solidcraft-cli mcp`); the
+/// Screenshots are drawn on the GPU by the renderer the host installs (`mstudio-cli mcp`); the
 /// tests install the same one. `false`, with the reason printed, on a machine without a GPU
 /// adapter: the screenshots are then left out of the test.
 fn renders() -> bool {
@@ -652,11 +652,7 @@ fn skill_reference_returns_bundled_text_without_backend_calls() {
     let mut b = Recorder { calls: Vec::new(), batch: Err("unused".into()) };
     let docs = [
         ("mstudio-modeling", "reference.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-modeling/reference.md"))),
-        (
-            "mstudio-mechanisms",
-            "reference.md",
-            include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-mechanisms/reference.md")),
-        ),
+        ("mstudio-mechanisms", "reference.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-mechanisms/reference.md"))),
         (
             "mstudio-checking",
             "reference/porting.md",
@@ -721,14 +717,7 @@ fn skill_reference_falls_back_to_skill_md_when_reference_md_is_absent() {
 #[test]
 fn skill_reference_refuses_unknown_names_and_paths_with_available_choices() {
     let mut s = server();
-    let skills = [
-        "mstudio-checking",
-        "mstudio-editing",
-        "mstudio-mechanisms",
-        "mstudio-modeling",
-        "mstudio-reporting",
-        "mstudio-sheetmetal",
-    ];
+    let skills = ["mstudio-checking", "mstudio-editing", "mstudio-mechanisms", "mstudio-modeling", "mstudio-reporting", "mstudio-sheetmetal"];
     for skill in ["unknown", "../mstudio-modeling", "/tmp/mstudio-modeling"] {
         let r = raw_tool(&mut s, "skill_reference", json!({"skill": skill}));
         assert_eq!(r["result"]["isError"], true, "{r}");
@@ -2737,7 +2726,7 @@ fn legacy_design_files_open_by_contents() {
     let d = call(&mut s, 1, "resources/read", json!({"uri": "mstudio://design"}));
     assert!(d["result"]["contents"][0]["text"].as_str().unwrap().contains("timeline"));
 
-    // `.mstudio` is what new designs are saved as; a `.mstudio` file opens and `save {}` writes it
+    // `.mstudio` is what new designs are saved as; an older file opens and `save {}` writes it
     // back under its own name.
     let dir = std::env::temp_dir().join(format!("mstudio-mcp-ext-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
@@ -2788,7 +2777,7 @@ fn save_overwrite_replaces_a_design_file_changed_on_disk() {
 fn compare_picture_returns_the_overlay_as_an_image() {
     use image::ImageEncoder as _;
     use std::io::Cursor;
-    // A scoped server, like `solidcraft-cli mcp`: the reference must be inside the folders.
+    // A scoped server, like `mstudio-cli mcp`: the reference must be inside the folders.
     let base = mstudio_engine::io::vfs::temp_dir().join(format!("mstudio-mcp-compare-{}", std::process::id()));
     let recovery = base.join("recovery");
     std::fs::create_dir_all(&recovery).unwrap();
@@ -3757,7 +3746,7 @@ fn headless_view_pick_answers_rays_on_the_exact_surface() {
     let z = hit["point"][2].as_f64().unwrap_or(f64::NAN);
     assert!((z - 300f64.sqrt()).abs() < 1e-9, "{r}");
     let refused = raw_tool(&mut s, "execute", json!({"command": "view.pick", "params": {"pixels": [[1, 1]]}}));
-    assert!(refused.to_string().contains("running SolidCraft app"), "{refused}");
+    assert!(refused.to_string().contains("running Mechatronics Studio app"), "{refused}");
 }
 
 /// A connected app sees exactly one engine call; no inventory inspection is needed.
@@ -4457,8 +4446,10 @@ fn batch_falls_back_while_the_agent_cursor_is_shown() {
 #[test]
 fn batch_does_not_resend_after_a_transport_error() {
     mstudio_engine_app::install();
-    let (b, body, is_error) =
-        recorded_batch(Err("SolidCraft at 127.0.0.1:1: timed out".into()), json!({"commands": [{"command": "a.one"}, {"command": "a.two"}]}));
+    let (b, body, is_error) = recorded_batch(
+        Err("Mechatronics Studio at 127.0.0.1:1: timed out".into()),
+        json!({"commands": [{"command": "a.one"}, {"command": "a.two"}]}),
+    );
     assert_eq!(methods(&b), ["engine.batch"]);
     assert!(is_error);
     assert!(body.as_str().is_some_and(|t| t.contains("may have run") && t.contains("timed out")), "{body}");
@@ -4553,10 +4544,14 @@ fn a_bridge_made_before_the_app_runs_connects_once_it_does() {
     let port = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
     let addr = format!("127.0.0.1:{port}");
     let mut remote = crate::Remote::new(&addr, Some("0123456789abcdef0123456789abcdef"));
-    // Still "connected to the SolidCraft app", which the skills read as bridged.
-    assert!(remote.describe().starts_with("connected to the SolidCraft app") && remote.describe().contains("not running"), "{}", remote.describe());
+    // Still "connected to the Mechatronics Studio app", which the skills read as bridged.
+    assert!(
+        remote.describe().starts_with("connected to the Mechatronics Studio app") && remote.describe().contains("not running"),
+        "{}",
+        remote.describe()
+    );
     let e = remote.call("engine.execute", json!({"command": "inspect.measure"})).unwrap_err();
-    assert!(e.starts_with(crate::backend::NOT_RUNNING) && e.contains(&format!("solidcraft --control {port}")), "{e}");
+    assert!(e.starts_with(crate::backend::NOT_RUNNING) && e.contains(&format!("mstudio --control {port}")), "{e}");
     let batch = crate::call_tool(&mut remote, "batch", &json!({"commands": [{"command": "solid.box"}]}));
     let text = batch["content"][0]["text"].as_str().unwrap_or_default();
     assert_eq!(batch["isError"], true);
@@ -5238,7 +5233,7 @@ fn batch_runs_a_script_file() {
     let bodies = tool(&mut s, "inspect_design", json!({"measure": false}))["bodies"].as_array().map(Vec::len);
     assert_eq!(bodies, Some(1));
 
-    // `{commands}`, as `solidcraft-cli script` writes it; a failing step rolls the batch back.
+    // `{commands}`, as `mstudio-cli script` writes it; a failing step rolls the batch back.
     let script = json!({"commands": [{"command": "solid.box", "params": {"length": 5, "width": 5, "height": 5}}, {"command": "parameters.change", "params": {"name": "h2", "expression": "1 +"}}]});
     let r = raw_tool(&mut s, "batch", json!({"path": file(&root, "script.json", &script.to_string())}));
     assert_eq!(r["result"]["isError"], true, "{r}");
@@ -5567,7 +5562,7 @@ fn auto_session_bridges_to_a_late_app_only_while_empty() {
     let text = |r: &Value| r["result"]["content"].as_array().unwrap().iter().filter_map(|c| c["text"].as_str()).collect::<Vec<_>>().join("\n");
 
     let r = raw_tool(&mut s, "list_commands", json!({}));
-    assert!(text(&r).contains("headless session because the SolidCraft app was not found"), "{r}");
+    assert!(text(&r).contains("headless session because the Mechatronics Studio app was not found"), "{r}");
     let init = call(&mut s, 1, "initialize", json!({}));
     assert!(init["result"]["instructions"].as_str().unwrap().contains("was not running when this server started"));
 
@@ -5576,7 +5571,7 @@ fn auto_session_bridges_to_a_late_app_only_while_empty() {
     let r = raw_tool(&mut s, "inspect_design", json!({}));
     assert!(!text(&r).contains("headless session because"), "{r}");
     assert!(s.backend().has_ui());
-    assert!(s.backend().describe().contains("connected to the SolidCraft app"));
+    assert!(s.backend().describe().contains("connected to the Mechatronics Studio app"));
     // The headless session's `--param-check` level goes on checking the bridged calls.
     let mut headless = Headless::new(mstudio_engine_app::session());
     headless.session.param_check = mstudio_engine::schema::ParamCheck::Strict;
@@ -5599,7 +5594,7 @@ fn auto_session_bridges_to_a_late_app_only_while_empty() {
     assert_ne!(r["result"]["isError"], json!(true), "{r}");
     port.set(Some(1));
     let r = raw_tool(&mut s, "inspect_design", json!({}));
-    assert!(text(&r).contains("headless session because the SolidCraft app was not found"), "{r}");
+    assert!(text(&r).contains("headless session because the Mechatronics Studio app was not found"), "{r}");
     assert!(!s.backend().has_ui());
 }
 
@@ -5625,7 +5620,7 @@ fn auto_session_stays_headless_after_new_design() {
     port.set(Some(1));
     let r = raw_tool(&mut s, "inspect_design", json!({}));
     assert!(!s.backend().has_ui());
-    assert!(text(&r).contains("headless session because the SolidCraft app was not found"), "{r}");
+    assert!(text(&r).contains("headless session because the Mechatronics Studio app was not found"), "{r}");
 
     // 2) Calling `new_design` directly from a fresh headless session also commits the session to headless.
     let port = Rc::new(Cell::new(None::<u16>));
@@ -5636,7 +5631,7 @@ fn auto_session_stays_headless_after_new_design() {
     port.set(Some(1));
     let r = raw_tool(&mut s, "inspect_design", json!({}));
     assert!(!s.backend().has_ui());
-    assert!(text(&r).contains("headless session because the SolidCraft app was not found"), "{r}");
+    assert!(text(&r).contains("headless session because the Mechatronics Studio app was not found"), "{r}");
 
     // 3) A failing `engine.script` that already ran `file.new` before a later step failed
     // still commits the session to headless (its `file.new` effect was kept on the session).
@@ -6568,10 +6563,7 @@ fn installed_plugins_are_listed_and_called_as_tools_until_removed() {
     let mut session = mstudio_engine_app::session();
     session.plugin_state.plugins_dir = Some(plugins.clone());
     // Grants approved for an older package: this one needs approving again.
-    session
-        .plugin_state
-        .grants
-        .insert("gears".into(), mstudio_engine::plugin::Grants { package_hash: Some("older".into()), ..Default::default() });
+    session.plugin_state.grants.insert("gears".into(), mstudio_engine::plugin::Grants { package_hash: Some("older".into()), ..Default::default() });
     let mut s = Server::new(Box::new(Headless::new(session)));
     let listed = call(&mut s, 1, "tools/list", json!({}));
     let tools = listed["result"]["tools"].as_array().unwrap();
@@ -6653,7 +6645,7 @@ fn every_reply_carries_the_selection_and_none_when_nothing_is_selected() {
     let content = r["result"]["content"].as_array().unwrap();
     assert_eq!(content.len(), 2, "{r}");
     let block = content[1]["text"].as_str().unwrap();
-    assert!(block.starts_with("[Selected in SolidCraft right now: 2 item(s)."), "{block}");
+    assert!(block.starts_with("[Selected in Mechatronics Studio right now: 2 item(s)."), "{block}");
     for want in ["Elements:", "face ", "· Body1", "Edge ", "index "] {
         assert!(block.contains(want), "{want:?} missing from {block}");
     }
@@ -6681,7 +6673,7 @@ fn selection_resource_and_bridged_tool_calls_expose_picked_composer_context() {
     let body_json: Value = serde_json::from_str(body_res["result"]["contents"][0]["text"].as_str().unwrap()).unwrap();
     assert!(body_json["selection"].as_str().is_some_and(|t| t.contains("Bodies:\n- Box1")), "{body_json}");
 
-    let picked_block = "Picked context in Assistant composer:\n[Selected in SolidCraft when this message was sent: 1 item(s).]\n«1: Flat face · Box1»\nElements:\n- Flat face · Box1: name F1, planar, index 0";
+    let picked_block = "Picked context in Assistant composer:\n[Selected in Mechatronics Studio when this message was sent: 1 item(s).]\n«1: Flat face · Box1»\nElements:\n- Flat face · Box1: name F1, planar, index 0";
     let picked_json = json!([
         {
             "id": 1,
@@ -7821,7 +7813,7 @@ fn core_listing_offers_a_headless_picture() {
     let listed = call(&mut s, 1, "tools/list", json!({}));
     let shot = listed["result"]["tools"].as_array().unwrap().iter().find(|t| t["name"] == "screenshot").expect("screenshot is listed");
     let description = shot["description"].as_str().unwrap();
-    assert!(description.starts_with("A picture of the SolidCraft design") && description.contains("no arguments"), "{description}");
+    assert!(description.starts_with("A picture of the Mechatronics Studio design") && description.contains("no arguments"), "{description}");
     assert!(shot["inputSchema"].get("required").is_none_or(|r| r.as_array().is_some_and(Vec::is_empty)), "nothing required: {shot}");
     let init = call(&mut s, 2, "initialize", json!({"protocolVersion": PROTOCOL_VERSION, "capabilities": {}}));
     assert!(init["result"]["instructions"].as_str().unwrap().contains("`screenshot {}`"));
@@ -8061,8 +8053,7 @@ fn mutating_tools_emit_resource_list_changed_and_updated_notifications() {
 
     let seen: Rc<RefCell<Vec<Value>>> = Rc::new(RefCell::new(Vec::new()));
     let sink = seen.clone();
-    let mut s =
-        Server::new(Box::new(Headless::new(mstudio_engine_app::session()))).with_notification_sink(move |note| sink.borrow_mut().push(note));
+    let mut s = Server::new(Box::new(Headless::new(mstudio_engine_app::session()))).with_notification_sink(move |note| sink.borrow_mut().push(note));
     let take = |seen: &Rc<RefCell<Vec<Value>>>| std::mem::take(&mut *seen.borrow_mut());
 
     // Subscribe to both design and static command catalog.
@@ -8161,8 +8152,7 @@ fn read_only_and_rolled_back_calls_emit_zero_spurious_notifications() {
 
     let seen: Rc<RefCell<Vec<Value>>> = Rc::new(RefCell::new(Vec::new()));
     let sink = seen.clone();
-    let mut s =
-        Server::new(Box::new(Headless::new(mstudio_engine_app::session()))).with_notification_sink(move |note| sink.borrow_mut().push(note));
+    let mut s = Server::new(Box::new(Headless::new(mstudio_engine_app::session()))).with_notification_sink(move |note| sink.borrow_mut().push(note));
 
     assert!(s.handle_line(r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#).is_none());
     assert_eq!(call(&mut s, 1, "resources/subscribe", json!({"uri": "mstudio://design"}))["result"], json!({}));
@@ -8541,7 +8531,7 @@ fn side_call_and_remote_read_only_classification_stay_aligned() {
         assert!(crate::backend::remote::is_read_only_query(method, &json!({})), "{method} must be read_only");
     }
     // Design-content inspection waits behind an outstanding request on the same connection
-    // (matching SolidCraft::is_read_only on the control server); concurrent MCP calls use side_call.
+    // (matching MStudio::is_read_only on the control server); concurrent MCP calls use side_call.
     assert!(!crate::backend::remote::is_read_only_query("document.inspect", &json!({})));
     assert!(crate::backend::remote::is_read_only_query("ui.documents", &json!({})));
     assert!(!crate::backend::remote::is_read_only_query("ui.documents", &json!({"action": "close"})));

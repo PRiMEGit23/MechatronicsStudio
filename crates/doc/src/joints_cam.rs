@@ -16,8 +16,8 @@ use mstudio_geom::prelude::*;
 use std::f64::consts::TAU;
 
 use cad_values::{Vec2, Vec3};
-use serde::{Deserialize, Serialize};
 use mstudio_geom::{Aabb2, Aabb3, Ring};
+use serde::{Deserialize, Serialize};
 
 use super::{JointKind, JointOrigin, MotionLink, Size, component_bodies, component_of, flip_of, occurrence_world, size_of};
 use crate::{DocError, Document, IDENTITY, Mat, ModelState, Result, apply_point, apply_vector, mat_inverse, mat_mul};

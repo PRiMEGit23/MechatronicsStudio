@@ -341,9 +341,9 @@ use std::collections::BTreeSet;
 use std::sync::{Arc, Weak};
 
 use egui::{Color32, FontId, Pos2, Rect, Sense, Stroke, pos2, vec2};
-use serde_json::{Value, json};
 use mstudio_engine::Sel;
 use mstudio_engine::doc::{BrowserEntry, Document, FeatureKind};
+use serde_json::{Value, json};
 
 use crate::context_menu::{Target, isolate_bodies_item};
 use crate::ui_kit::Item;
@@ -588,7 +588,7 @@ impl TreeState {
 // ---------------------------------------------------------------------------------------------
 
 /// Is a sketch shown itself (its eye)? A hidden Sketches folder or component still keeps it out
-/// of the viewport (`solidcraft_engine::view::sketch_shown`). A used sketch the open dialog
+/// of the viewport (`mstudio_engine::view::sketch_shown`). A used sketch the open dialog
 /// shows for its feature counts as shown, so one click on its eye hides it, and nothing is kept
 /// shown after the dialog closes.
 pub fn sketch_visible(app: &SolveApp, id: u64) -> bool {

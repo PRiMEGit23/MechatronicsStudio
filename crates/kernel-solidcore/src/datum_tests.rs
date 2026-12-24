@@ -1,10 +1,10 @@
-//! The datum adapter: SolidCraft's types in and out of solidcore-ops' datum constructions, the
+//! The datum adapter: Mechatronics Studio's types in and out of solidcore-ops' datum constructions, the
 //! refusals typed. Each expected value is a closed form.
 #![allow(clippy::unwrap_used, clippy::panic)]
-use solidcore_record::brep::Curve;
-use solidcore_record::{Plane, Vec3};
 use mstudio_geom::UnitVec3;
 use mstudio_geom::prelude::*;
+use solidcore_record::brep::Curve;
+use solidcore_record::{Plane, Vec3};
 
 use crate::datum::{
     DatumRefusal, arc_curve, centroid, curve_circle, edge_circle, edge_line, line_meets_plane, line_through_points, lines_closest,

@@ -6,10 +6,10 @@ use crate::{
     job::{CancelToken, ErrorCode, JobError, Result},
 };
 use cad_values::Vec3;
-use serde::{Deserialize, Serialize};
 use mstudio_geom::prelude::*;
 use mstudio_geom::{Aabb3, Mesh};
 use mstudio_viewport::surface::OpaqueSurface;
+use serde::{Deserialize, Serialize};
 use std::{collections::BTreeSet, fmt, sync::Arc};
 
 pub const MAX_STAGE_PANELS: usize = 32;

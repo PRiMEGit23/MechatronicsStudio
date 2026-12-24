@@ -1,12 +1,12 @@
 //! Persistent path references for a parametric pipe; the sculpted cage remains editable.
 use super::{NamedEdge, SupportRef};
 use crate::{BodyName, DocError, ModelBody, ModelState, Result, SketchId, SolvedSketch, kernel};
-use serde::{Deserialize, Serialize};
 use mstudio_feature_forms::{
     Cage,
     pipe_network::{BuiltPipe, Network, PathEdge, PipeSettings},
 };
 use mstudio_geom::prelude::*;
+use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
 fn invalid(message: impl Into<String>) -> DocError {

@@ -1,6 +1,6 @@
-//! tangency-labs/solidcore#2656: the blend regressions SolidCraft's pin bump found
+//! tangency-labs/solidcore#2656: the blend regressions Mechatronics Studio's pin bump found
 //! (upstream #11875, 8ddce9016 to 5d2635d36), on
-//! the blend corner (WR-697), with SolidCraft's fix set at that pin.
+//! the blend corner (WR-697), with Mechatronics Studio's fix set at that pin.
 //!
 //! **#2364 (smlib#124's End at a smooth vertex).** A blended edge that runs on tangentially
 //! into an edge of its convexity that is not blended was capped there: the blend cut by the
@@ -15,13 +15,13 @@
 //! adds a face (ladder 012: 9 faces, 47770.945948; 1207: 9 faces, 7957.723438) or builds a
 //! capped body where the run-on is refused (the curvature rounds).
 //!
-//! **#2369 (the setback corner).** The corner of SolidCraft's
+//! **#2369 (the setback corner).** The corner of Mechatronics Studio's
 //! report-fillet-curvature-three-edges-at-bar-corner-solver-residues-outside-setback builds
-//! on main with SolidCraft's calls, and the cut outside its setback is the closed form.
+//! on main with Mechatronics Studio's calls, and the cut outside its setback is the closed form.
 //!
-//! The cases are SolidCraft's (the kernel rig's entries in `tests/kernel_cases/`, its
-//! ladder recipes and its tests), driven as SolidCraft's `blend_edges` and `fillet_variable`
-//! drive the session. The values are closed forms (SolidCraft's `expected.json`) where the
+//! The cases are Mechatronics Studio's (the kernel rig's entries in `tests/kernel_cases/`, its
+//! ladder recipes and its tests), driven as Mechatronics Studio's `blend_edges` and `fillet_variable`
+//! drive the session. The values are closed forms (Mechatronics Studio's `expected.json`) where the
 //! case has one.
 #![allow(
     clippy::unwrap_used,
@@ -30,7 +30,7 @@
     clippy::indexing_slicing
 )] // test helpers
 
-#[path = "support/solidcraft_fixes.rs"]
+#[path = "support/mstudio_fixes.rs"]
 mod mstudio_fixes;
 
 use solidcore::blend::blend_corner::BlendCornerEvent;
@@ -60,7 +60,7 @@ use solidcore::topology::{edge, Brep, EdgeId};
 use solidcore::Kernel;
 use std::f64::consts::FRAC_PI_4;
 
-/// SolidCraft's whole preset (`support/solidcraft_fixes.rs`). That includes the 5d2635d36 bump's
+/// Mechatronics Studio's whole preset (`support/mstudio_fixes.rs`). That includes the 5d2635d36 bump's
 /// other fixes (upstream #11875: `closed_smooth_pole_tangent_limit`; its
 /// `fillet_chamfer_corner` and `face_swap_uv_transposes_trims` are no longer flags).
 /// Every value here is unchanged under it.
@@ -80,7 +80,7 @@ fn volume(k: &Kernel, b: &mut Brep) -> f64 {
     brep_volume(k, b, 1e-8, &attrs).unwrap()
 }
 
-/// The edge nearest `p` (SolidCraft's pick: within its tolerance).
+/// The edge nearest `p` (Mechatronics Studio's pick: within its tolerance).
 fn pick(k: &Kernel, b: &Brep, p: [f64; 3]) -> EdgeId {
     let q = Point3::new(p[0], p[1], p[2]);
     let mut best = (f64::INFINITY, None);
@@ -104,7 +104,7 @@ enum Kind {
 /// The refusal's error code and comment.
 type Refused = (i32, String);
 
-/// SolidCraft's `blend_edges` (one call, no setbacks): the edges at `at` blended `size`,
+/// Mechatronics Studio's `blend_edges` (one call, no setbacks): the edges at `at` blended `size`,
 /// the corners made, filleted, stitched.
 fn blend(
     k: &mut Kernel,
@@ -146,7 +146,7 @@ fn blend(
     Ok(())
 }
 
-/// SolidCraft's `fillet_variable` (its `law_along`): the edge at `at` rounded by the
+/// Mechatronics Studio's `fillet_variable` (its `law_along`): the edge at `at` rounded by the
 /// linear law from `r0` at the end nearest `start` to `r1`, a degree-1 B-spline law.
 fn variable(k: &mut Kernel, b: &mut Brep, at: [f64; 3], start: [f64; 3], r0: f64, r1: f64) {
     let e = pick(k, b, at);
@@ -234,7 +234,7 @@ fn read_smb(k: &mut Kernel, bytes: &[u8]) -> Brep {
 /// Ladder 07-fillets/012-variable-into-rounded-corner: the 60 x 40 x
 /// 20 box's upright (60, 40) rounded r5, then the top back edge by the linear law r1 (x = 0)
 /// to r5 (x = 55), which at x = 55 runs on tangentially into the upright round's top arc and
-/// on into its quarter column until it leaves the part. SolidCraft's closed form: V = 48000 -
+/// on into its quarter column until it leaves the part. Mechatronics Studio's closed form: V = 48000 -
 /// 121.753137 - 107.300918 - 15.820019 = 47755.125926 (to 1e-6 there), 8 faces, 18 edges,
 /// 12 vertices. Capped (#2364): 9 faces, 47770.945948.
 #[test]
@@ -259,7 +259,7 @@ fn ladder_012_variable_round_runs_on_into_the_upright_round() {
 /// the box's top back edge r5, the top right edge r3 alone (it runs
 /// on at y = 35 into the r5 round's end arc), then the upright (60, 40) r2 with its tangent
 /// chain, up the arc and along the seam. The case's invariants: 11 faces, one valid body;
-/// SolidCraft's golden (8ddce9016): 24 edges, 15 vertices. Capped (#2364): 25 edges,
+/// Mechatronics Studio's golden (8ddce9016): 24 edges, 15 vertices. Capped (#2364): 25 edges,
 /// 16 vertices, 47591.482. The volume is the rolling-ball volume (#18166; each piece by
 /// piecewise Gauss-Kronrod quadrature split at every boundary change, within 1e-11):
 ///
@@ -272,7 +272,7 @@ fn ladder_012_variable_round_runs_on_into_the_upright_round() {
 ///       = 47589.771046109
 /// ```
 ///
-/// It replaces SolidCraft's measured 47589.770467, which is 1.2e-8 off it, and the
+/// It replaces Mechatronics Studio's measured 47589.770467, which is 1.2e-8 off it, and the
 /// 47589.770999 measured once a round is fitted as finely as its edge is known (#16735),
 /// 1.0e-9 off it.
 #[test]
@@ -294,10 +294,10 @@ fn ladder_021_round_runs_on_into_the_earlier_round() {
     assert_rel(v, 47_589.771_046, 1e-8, "021");
 }
 
-/// fillets/1207-fillet-box-end-edge-into-unblended-round-partial-chain, also SolidCraft's
+/// fillets/1207-fillet-box-end-edge-into-unblended-round-partial-chain, also Mechatronics Studio's
 /// `smooth_edges_and_unfinished_tangent_chains_are_refused_saying_why`: the cube 20's top back
 /// edge r3, then the end face's top edge r1 alone, which at y = 17 runs on into the r3 round's
-/// end arc and through the round until it leaves the part at y = 17 + sqrt 5. SolidCraft's
+/// end arc and through the round until it leaves the part at y = 17 + sqrt 5. Mechatronics Studio's
 /// closed form 8000 - 38.628316 - 3.648231 - 0.218236 = 7957.505202, 8 faces. Capped (#2364):
 /// 9 faces, 7957.723438.
 #[test]
@@ -311,7 +311,7 @@ fn rig_1207_round_runs_on_past_the_end_arc() {
     assert_rel(v, 7_957.505_202, 1e-8, "1207");
 }
 
-/// SolidCraft's `ops::tests::fillet_takes_exactly_the_picked_edges`:
+/// Mechatronics Studio's `ops::tests::fillet_takes_exactly_the_picked_edges`:
 /// the cube 20's upright (20, 20) rounded r5, then one straight edge of the top rim (now
 /// line, arc, line) r1: one face more (8), the round run on into the upright round's top arc.
 #[test]
@@ -324,10 +324,10 @@ fn rim_edge_runs_on_into_the_upright_round() {
     assert_eq!(faces, 8);
 }
 
-/// SolidCraft's `robustness::fillet_into_an_earlier_round`: the 60 x
+/// Mechatronics Studio's `robustness::fillet_into_an_earlier_round`: the 60 x
 /// 40 x 15 box's top front edge r2, then the front right upright r2 or r3 alone, which runs
 /// on into the first round's end arc: each takes off about what it would alone, 36000 - (1 -
-/// pi/4) (4 * 60 + r^2 * 15), within SolidCraft's 2, with one face more.
+/// pi/4) (4 * 60 + r^2 * 15), within Mechatronics Studio's 2, with one face more.
 #[test]
 fn upright_runs_on_into_the_earlier_round() {
     for r in [2.0, 3.0] {
@@ -342,11 +342,11 @@ fn upright_runs_on_into_the_earlier_round() {
     }
 }
 
-/// fillets/5158 and fillets/1080 in SolidCraft's two passes (its `overflow_first`: the rounds
+/// fillets/5158 and fillets/1080 in Mechatronics Studio's two passes (its `overflow_first`: the rounds
 /// that overflow first, then the others), with no faces handed over as the first pass's
-/// (`add_earlier_pass_face`, which SolidCraft does not call). The
+/// (`add_earlier_pass_face`, which Mechatronics Studio does not call). The
 /// second rounds run on into the first ones' end arcs as before smlib#124: the plate 8
-/// faces, SolidCraft's closed form 1681.903758348 (to 1e-5 there); the notched block 13
+/// faces, Mechatronics Studio's closed form 1681.903758348 (to 1e-5 there); the notched block 13
 /// faces, 10198.718249 (the fork's two passes, 9822462; its closed form 10198.718039, 2.1e-8
 /// off) until `brep_volume` closed tolerant edges' gaps (#16735): the 2.1e-8 was the
 /// integrator's leak, and the block is now the closed form 10198.718038816 to 5.8e-12
@@ -356,7 +356,7 @@ fn second_pass_runs_on_into_the_first_without_its_faces() {
     let mut k = mstudio_kernel();
     let mut b = read_smb(
         &mut k,
-        include_bytes!("data/issue_2364_solidcraft_5158_plate.smb"),
+        include_bytes!("data/issue_2364_mstudio_5158_plate.smb"),
     );
     blend(&mut k, &mut b, Kind::Round, &[[-15.0, 0.0, 2.0]], 2.0).unwrap();
     blend(&mut k, &mut b, Kind::Round, &[[0.0, 15.5, 2.0]], 2.0).unwrap();
@@ -367,7 +367,7 @@ fn second_pass_runs_on_into_the_first_without_its_faces() {
     let mut k = mstudio_kernel();
     let mut b = read_smb(
         &mut k,
-        include_bytes!("data/issue_2364_solidcraft_1080_notched_block.smb"),
+        include_bytes!("data/issue_2364_mstudio_1080_notched_block.smb"),
     );
     let first = [[20.0, 0.0, 10.0], [40.0, 15.0, 10.0]];
     blend(&mut k, &mut b, Kind::Round, &first, 8.0).unwrap();
@@ -395,12 +395,12 @@ fn curvature_side_round_running_on_into_the_front_round_is_not_capped() {
 }
 
 /// fillets/report-fillet-curvature-three-edges-at-bar-corner-solver-residues-outside-setback
-/// (#2369) with SolidCraft's calls: the residues bar's three edges at
+/// (#2369) with Mechatronics Studio's calls: the residues bar's three edges at
 /// its top corner rounded curvature-continuous 2, the vertex set back
 /// (`add_set_back_vertex`), its corner (the Setback) set back 3 (`set_corner_setback`, the
 /// G2 corner's default 1.5 r) with its patches marked; then the cube [-1, 3]^2 x [7, 11]
 /// about the corner cut away, which takes the whole patch (the rails end at sqrt(3^2 + 2^2)
-/// from the corner). SolidCraft's closed form 9526.705048390, 13 faces.
+/// from the corner). Mechatronics Studio's closed form 9526.705048390, 13 faces.
 #[test]
 fn outside_setback_with_mstudio_s_calls_is_the_closed_form() {
     let mut k = mstudio_kernel();
@@ -743,7 +743,7 @@ fn a_cancel_during_the_run_on_check_comes_back() {
 /// the trim leaked (status 1001). The round ends where its first rail reaches its face's end:
 /// the cap is the plane through the vertex and that rail's crossing with the crease, the one
 /// closest to square to the edge. The bodies are built with the kernel's own prism and
-/// transform, as SolidCraft's extrude, box and move make them.
+/// transform, as Mechatronics Studio's extrude, box and move make them.
 mod crease_end {
     use super::{assert_rel, blend, measured, mstudio_kernel, volume, Kind};
     use solidcore::boolean::api_brep::{boolean_difference, boolean_union};
@@ -778,7 +778,7 @@ mod crease_end {
         b
     }
 
-    /// A box at `corner` of `size`, turned `deg` about z (as a row vector, as SolidCraft's move
+    /// A box at `corner` of `size`, turned `deg` about z (as a row vector, as Mechatronics Studio's move
     /// passes it) and moved to `at`.
     fn turned_box(
         k: &mut Kernel,

@@ -1,8 +1,8 @@
 //! Exact optical boundary predicates and a cooperative conservative contact hierarchy.
 use crate::job;
 use cad_values::Vec3;
-use robust::{Coord, Coord3D, orient2d, orient3d};
 use mstudio_geom::prelude::*;
+use robust::{Coord, Coord3D, orient2d, orient3d};
 fn invalid(message: &str) -> job::JobError {
     job::JobError::new(job::ErrorCode::InvalidScene, message)
 }

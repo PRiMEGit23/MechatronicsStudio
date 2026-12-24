@@ -59,7 +59,7 @@
 //!   runs in between, so the order is upstream's). There is no entry point that skips
 //!   the deletion: every caller receives the face.
 //! - **A folded continuation is not covered** (WR-407; upstream merges onto it).
-//!   SolidCraft change, tangency-labs/smlib 1b6f5fa (`SmSurface::CoverCoincidentSurface`,
+//!   Mechatronics Studio change, tangency-labs/smlib 1b6f5fa (`SmSurface::CoverCoincidentSurface`,
 //!   before its `AdjustSTEPUVDomain`): when a B-spline-based surface would be extended
 //!   past its natural domain, its normal may not turn back between neighbouring samples
 //!   of a 21 x 21 grid over the domain the merge uses; otherwise the cover fails (the
@@ -1221,7 +1221,7 @@ impl Surface {
         // reached, which add only their v to it.
         let mut new_domain = Extent2d::new();
         let mut pole_v = Extent1d::new();
-        // Not upstream (solidcraft#20980): only a sphere covering a sphere takes a drop at a
+        // Not upstream (upstream#20980): only a sphere covering a sphere takes a drop at a
         // pole (two faces of one sphere that both reach it: a cap split along a meridian).
         // Every other surface refuses it as upstream does: a cone's apex is a pole too, and
         // a cone covered across its apex is not that case.
@@ -1455,7 +1455,7 @@ impl Surface {
         let dom_u = other_dom.u_interval();
         let dom_v = other_dom.v_interval();
 
-        // SolidCraft fork, tangency-labs/smlib@16bf1cb (WR-599): a surface whose domain
+        // Mechatronics Studio fork, tangency-labs/smlib@16bf1cb (WR-599): a surface whose domain
         // already closes on itself in a direction (a cylinder's full turn, the face on it
         // wrapping all the way round) covers a face that straddles its seam: that face's
         // points lie on it on both sides of the seam, and the face merged into it is the
@@ -1651,7 +1651,7 @@ impl Surface {
             );
         }
 
-        // SolidCraft change, tangency-labs/smlib 1b6f5fa (tangency-labs/solidcore#434): a
+        // Mechatronics Studio change, tangency-labs/smlib 1b6f5fa (tangency-labs/solidcore#434): a
         // B-spline surface covers past its natural domain by continuing its end spans, and
         // that continuation need not be one sheet: the straight lines of a swept planar
         // sector run on through the sector's centre and turn back over it, and a curved end
@@ -2873,7 +2873,7 @@ mod tests {
     /// A cone face covering a coincident cone face that runs up to the apex is refused, as
     /// upstream refuses every drop at a pole (`sm_CheckSeamDrop`): the cone's apex is a pole,
     /// and the drop there that a sphere covering a sphere takes (a cap split along a meridian,
-    /// solidcraft#20980) is not taken on a cone. Taking it covered a tapered glyph's cone
+    /// upstream#20980) is not taken on a cone. Taking it covered a tapered glyph's cone
     /// across its apex in a boolean's merge of coincident faces, and the imprint after it
     /// failed (`a_tapered_text_joins_a_block_on_its_face_or_hanging_over_its_edge`). Both
     /// faces: the cone of semi-angle 45 degrees about z through the bottom circle r 1 at z = 0
@@ -2909,7 +2909,7 @@ mod tests {
     }
 
     /// The torus about z with major radius 10 and minor radius 3, over the sweep `[0, 90]` and
-    /// the tube angles `tube` (solidcraft#14418).
+    /// the tube angles `tube` (upstream#14418).
     fn quarter_torus(k: &Kernel, tube: (f64, f64)) -> Result<Surface> {
         use crate::geom::axis2_placement::Axis2Placement;
         use crate::surface::torus::{Torus, TorusOptions};
@@ -2924,7 +2924,7 @@ mod tests {
         )?))
     }
 
-    /// `cover_window` (solidcraft#14418): a torus's tube angle v is its generator circle's
+    /// `cover_window` (upstream#14418): a torus's tube angle v is its generator circle's
     /// maximum analytic domain. That is the tube itself when the tube is a whole turn
     /// (`[-180, 180]`, `[-90, 270]`, `[0, 360]`), the turn from its start when it runs across 0
     /// (`[-90, 90]` gives `[-90, 270]`), `[0, 360]` above 0 and `[-360, 0]` below 0. The sweep
@@ -2972,7 +2972,7 @@ mod tests {
 
     /// A torus whose tube is a whole turn from -180 to 180 degrees covers the same torus's
     /// face over the quarter of the tube next to its seam, `[-180, -90]` or `[90, 180]`
-    /// (solidcraft#14418 review). The other face's edge on the seam drops onto this torus's
+    /// (upstream#14418 review). The other face's edge on the seam drops onto this torus's
     /// seam, where a drop is read at v = -180 or 180 (`check_seam_drop` moves a drop it finds
     /// on the seam to an end of the window, not to `GetMaxAnalyticDomain`'s 0 or 360, the far
     /// side of the tube). For `[-180, -90]` the covered v is the drops' `[-180, -90]` widened
@@ -3007,7 +3007,7 @@ mod tests {
     }
 
     /// A torus whose tube is the half turn `[-90, 90]` covers the same torus's face over
-    /// `[-80, -10]` (solidcraft#14418 review). The drops' v lie in the generator circle's
+    /// `[-80, -10]` (upstream#14418 review). The drops' v lie in the generator circle's
     /// `[-90, 270]`, and the covered v is `[-80, -10]` widened by 2 % of its 70 degrees (1.4):
     /// `[-81.4, -8.6]`. Clipped to `GetMaxAnalyticDomain`'s `[0, 360]`, as before, the drops
     /// did not meet the clip and the cover was an error. The tube keeps `[-90, 90]`.

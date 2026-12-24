@@ -548,7 +548,7 @@ fn cold_native_reopen_keeps_owned_opaque_values_without_pack_metadata_or_assets(
     let look = s.doc.appearances.bodies.get("Swatch").unwrap().clone();
     let density = s.doc.density("Swatch");
     let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-    let dir = std::env::temp_dir().join(format!("solidcraft-pack-{}-{nonce}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-pack-{}-{nonce}", std::process::id()));
     std::fs::create_dir(&dir).unwrap();
     let path = dir.join("opaque.mstudio");
     s.execute("file.save", &json!({"path":path.to_str().unwrap()})).unwrap();
@@ -1050,7 +1050,7 @@ fn appearance_list_reports_inactive_bodies_filters_active_only_and_prunes_on_del
 #[test]
 fn deleting_a_component_from_an_imported_step_assembly_prunes_its_appearances() {
     let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-    let dir = std::env::temp_dir().join(format!("solidcraft-step-appearances-{}-{nonce}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-step-appearances-{}-{nonce}", std::process::id()));
     std::fs::create_dir(&dir).unwrap();
     let path = dir.join("assembly.step");
 

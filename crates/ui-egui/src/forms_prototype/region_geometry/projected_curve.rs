@@ -5,9 +5,7 @@ use crate::selection::BoxSel;
 use mstudio_engine::geom::bspline::HPoint;
 use mstudio_kernel::api::Vec3;
 
-use mstudio_kernel::services::forms_view_queries::native_face::{
-    self as exact, RegionBoundary, contains, segment_touches_box, visibility_outside,
-};
+use mstudio_kernel::services::forms_view_queries::native_face::{self as exact, RegionBoundary, contains, segment_touches_box, visibility_outside};
 impl RegionBoundary for BoxSel {
     fn crossing(&self) -> bool {
         self.crossing

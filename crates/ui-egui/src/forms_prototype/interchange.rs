@@ -213,7 +213,7 @@ mod tests {
             assert_eq!(app.session.forms_prototype.as_ref().unwrap().cage, original);
         }
         let source = std::env::temp_dir().join(format!(
-            "solidcraft-blender-ui-{}-{}.blend",
+            "mstudio-blender-ui-{}-{}.blend",
             std::process::id(),
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()
         ));
@@ -274,12 +274,8 @@ mod tests {
         let cage = mstudio_feature_forms::primitives::Parameters { segments: [1; 3], dimensions: [6.; 3], ..Default::default() }.build().unwrap();
         std::fs::write(
             &input,
-            mstudio_engine::io::blend::write(&[mstudio_engine::io::blend::Object {
-                name: "Picked cage".into(),
-                cage: cage.clone(),
-                levels: 2,
-            }])
-            .unwrap(),
+            mstudio_engine::io::blend::write(&[mstudio_engine::io::blend::Object { name: "Picked cage".into(), cage: cage.clone(), levels: 2 }])
+                .unwrap(),
         )
         .unwrap();
         let assert_picked_cage = |actual: &mstudio_feature_forms::Cage| {

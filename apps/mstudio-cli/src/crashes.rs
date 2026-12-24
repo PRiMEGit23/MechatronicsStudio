@@ -1,10 +1,10 @@
-//! `solidcraft-cli crashes`: the crash reports the desktop app wrote on this computer
+//! `mstudio-cli crashes`: the crash reports the desktop app wrote on this computer
 //! (docs/crash-reports.md): list them, show one, replay one, delete them.
 
 use std::sync::Mutex;
 
-use serde_json::{Value, json};
 use mstudio_engine::crash;
+use serde_json::{Value, json};
 
 /// The command's usage, from the same lines the top-level usage lists.
 fn usage() -> String {

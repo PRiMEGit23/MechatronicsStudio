@@ -1,4 +1,4 @@
-//! Opening a design while SolidCraft already runs (#18055): the second launch hands the file to the
+//! Opening a design while Mechatronics Studio already runs (#18055): the second launch hands the file to the
 //! first and ends, and the first opens it as File > Open does.
 //!
 //! The channel is local to the user: a Unix domain socket in the settings folder (Linux, macOS) or a
@@ -6,7 +6,7 @@
 //! user only) must come with every request, so a pipe that other accounts could reach still takes
 //! nothing from them.
 //!
-//! Only file paths travel, and whether they open read-only (`solidcraft --read-only`): those go under
+//! Only file paths travel, and whether they open read-only (`mstudio --read-only`): those go under
 //! `read_only_files` in place of `files` and are answered `ok read-only`. An instance from before the
 //! option reads only `files`, so it refuses such a request (`no files`) and opens nothing; the launch
 //! takes nothing but `ok read-only` and then opens them itself. The running instance accepts a path
@@ -23,7 +23,7 @@
 //! instance from before the request refuses it, and this launch starts normally.
 //!
 //! A launch that gets no answer within [`ANSWER_WITHIN`] (a stale socket, a window that hangs) starts
-//! normally, so the channel can never keep SolidCraft from opening. `--new-instance` skips the hand-off.
+//! normally, so the channel can never keep Mechatronics Studio from opening. `--new-instance` skips the hand-off.
 
 use std::io::{BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
@@ -110,7 +110,7 @@ impl Endpoint {
             // The pipe's name is flat: one per settings folder.
             let mut hasher = std::collections::hash_map::DefaultHasher::new();
             self.socket.hash(&mut hasher);
-            format!("solidcraft-open-{:016x}", hasher.finish()).to_ns_name::<GenericNamespaced>()
+            format!("mstudio-open-{:016x}", hasher.finish()).to_ns_name::<GenericNamespaced>()
         }
     }
 }
@@ -195,7 +195,7 @@ pub fn forward(endpoint: &Endpoint, files: &[String]) -> bool {
     send(endpoint, Handed::Files(files.to_vec(), false))
 }
 
-/// [`forward`] for files that open read-only (`solidcraft --read-only`). `true` only when the
+/// [`forward`] for files that open read-only (`mstudio --read-only`). `true` only when the
 /// instance answered that it opens them read-only; an older one refuses, and this launch starts.
 pub fn forward_read_only(endpoint: &Endpoint, files: &[String]) -> bool {
     send(endpoint, Handed::Files(files.to_vec(), true))
@@ -477,7 +477,10 @@ mod tests {
 
     #[test]
     fn request_needs_the_token_and_text_files() {
-        assert_eq!(parse_request(r#"{"token":"t","files":["/a.mstudio","/b.mstudio"]}"#, "t"), Ok(Handed::Files(vec!["/a.mstudio".into(), "/b.mstudio".into()], false)));
+        assert_eq!(
+            parse_request(r#"{"token":"t","files":["/a.mstudio","/b.mstudio"]}"#, "t"),
+            Ok(Handed::Files(vec!["/a.mstudio".into(), "/b.mstudio".into()], false))
+        );
         assert_eq!(parse_request(r#"{"token":"x","files":["/a.mstudio"]}"#, "t"), Err("wrong token"));
         assert_eq!(parse_request(r#"{"files":["/a.mstudio"]}"#, "t"), Err("no token"));
         assert_eq!(parse_request(r#"{"token":"t"}"#, "t"), Err("no files"));
@@ -621,7 +624,10 @@ mod tests {
     fn a_read_only_request_names_its_files_apart() {
         let files = vec!["/a.mstudio".to_string()];
         assert_eq!(parse_request(r#"{"token":"t","read_only_files":["/a.mstudio"]}"#, "t"), Ok(Handed::Files(vec!["/a.mstudio".into()], true)));
-        assert_eq!(parse_request(r#"{"token":"t","files":["/a.mstudio"],"read_only_files":["/a.mstudio"]}"#, "t"), Err("files and read-only files together"));
+        assert_eq!(
+            parse_request(r#"{"token":"t","files":["/a.mstudio"],"read_only_files":["/a.mstudio"]}"#, "t"),
+            Err("files and read-only files together")
+        );
         assert_eq!(parse_request(r#"{"token":"t","read_only_files":[1]}"#, "t"), Err("a file is not text"));
         let many = format!(r#"{{"token":"t","read_only_files":[{}]}}"#, vec!["\"/a\""; MAX_FILES + 1].join(","));
         assert_eq!(parse_request(&many, "t"), Err("too many files"));
@@ -799,7 +805,7 @@ mod tests {
 
     #[test]
     fn a_launch_with_an_option_and_no_file_opens_its_own_window() {
-        // `solidcraft --view sketch`: neither a raise nor a hand-off, so the launch never ends early.
+        // `mstudio --view sketch`: neither a raise nor a hand-off, so the launch never ends early.
         let none: Vec<String> = Vec::new();
         assert!(!is_bare(true, &none, &none));
         assert!(!hands_over(&none, &none));

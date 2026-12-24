@@ -1,4 +1,4 @@
-//! The view compass's axis ends: SolidCraft's [`Glyphs::axis_tip`](solidcraft_ui_kit::icons::glyphs::Glyphs::axis_tip)
+//! The view compass's axis ends: Mechatronics Studio's [`Glyphs::axis_tip`](mstudio_ui_kit::icons::glyphs::Glyphs::axis_tip)
 //! and its pointer target.
 use egui::{Pos2, Stroke, pos2};
 use mstudio_theme::Tokens;

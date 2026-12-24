@@ -15,7 +15,7 @@ use solidcore::topology::loopuse;
 use solidcore::topology::topology::NotifyRecords;
 use solidcore::{Brep, Kernel, Vec3};
 
-#[path = "solidcraft_fixes.rs"]
+#[path = "mstudio_fixes.rs"]
 mod mstudio_fixes;
 
 /// Load the original captured operand with the rig's fix set.

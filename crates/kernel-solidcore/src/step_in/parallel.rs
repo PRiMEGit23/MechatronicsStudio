@@ -1074,7 +1074,7 @@ pub(super) fn with_queue(ex: &Exchange, count: usize, first: usize, read: impl F
                 self.stop.stop();
             }
         }
-        let started = (0..count.min(workers())).filter_map(|_| crate::par::kernel_thread("solidcraft-step").spawn_scoped(scope, work).ok()).count();
+        let started = (0..count.min(workers())).filter_map(|_| crate::par::kernel_thread("mstudio-step").spawn_scoped(scope, work).ok()).count();
         if started == 0 {
             read(None);
         } else {

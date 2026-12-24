@@ -204,10 +204,9 @@ fn a_fillet_between_two_parts_builds_from_its_record() {
 /// legs-2.5 triangle along 52 mm and turned a quarter round each corner, 178.862 mm³).
 #[test]
 fn a_fillet_round_a_tab_through_a_slot_builds_one_ring_from_its_record() {
-    let plate =
-        mstudio_kernel::boolean(&block([-30.0, -30.0, -6.0], [30.0, 30.0, 0.0]), &block([-10.3, -3.3, -7.0], [10.3, 3.3, 1.0]), BoolOp::Cut)
-            .unwrap()
-            .unwrap();
+    let plate = mstudio_kernel::boolean(&block([-30.0, -30.0, -6.0], [30.0, 30.0, 0.0]), &block([-10.3, -3.3, -7.0], [10.3, 3.3, 1.0]), BoolOp::Cut)
+        .unwrap()
+        .unwrap();
     let tab = block([-10.0, -3.0, -40.0], [10.0, 3.0, 3.0]);
     let sides = [
         ([10.0, 0.0, 1.5], [1.0, 0.0, 0.0], [15.0, 0.0, 0.0]),
@@ -233,10 +232,9 @@ fn a_fillet_round_a_tab_through_a_slot_builds_one_ring_from_its_record() {
 /// plate's top is refused rather than taken for whichever corner has that face.
 #[test]
 fn a_fillet_across_a_gap_refuses_a_pair_of_picks_on_one_face() {
-    let plate =
-        mstudio_kernel::boolean(&block([-30.0, -30.0, -6.0], [30.0, 30.0, 0.0]), &block([-10.3, -3.3, -7.0], [10.3, 3.3, 1.0]), BoolOp::Cut)
-            .unwrap()
-            .unwrap();
+    let plate = mstudio_kernel::boolean(&block([-30.0, -30.0, -6.0], [30.0, 30.0, 0.0]), &block([-10.3, -3.3, -7.0], [10.3, 3.3, 1.0]), BoolOp::Cut)
+        .unwrap()
+        .unwrap();
     let tab = block([-10.0, -3.0, -40.0], [10.0, 3.0, 3.0]);
     let side = [10.0, 0.0, 1.5];
     let (p, q) = ([15.0, 0.0, 0.0], [0.0, 8.0, 0.0]);
@@ -256,10 +254,9 @@ fn a_fillet_across_a_gap_refuses_a_pair_of_picks_on_one_face() {
 #[test]
 fn an_edge_weld_round_a_flush_tab_takes_its_face_from_its_record() {
     // a 20 × 6 tab flush in a slot 0.3 wider all round; its top and the plate's picked
-    let plate =
-        mstudio_kernel::boolean(&block([-30.0, -30.0, -6.0], [30.0, 30.0, 0.0]), &block([-10.3, -3.3, -7.0], [10.3, 3.3, 1.0]), BoolOp::Cut)
-            .unwrap()
-            .unwrap();
+    let plate = mstudio_kernel::boolean(&block([-30.0, -30.0, -6.0], [30.0, 30.0, 0.0]), &block([-10.3, -3.3, -7.0], [10.3, 3.3, 1.0]), BoolOp::Cut)
+        .unwrap()
+        .unwrap();
     let tab = block([-10.0, -3.0, -40.0], [10.0, 3.0, 0.0]);
     let (t, p) = ([0.0, 0.0, 0.0], [15.0, 0.0, 0.0]);
     let area = vec![face("tab", face_at(&tab, UP, t), t), face("plate", face_at(&plate, UP, p), p)];

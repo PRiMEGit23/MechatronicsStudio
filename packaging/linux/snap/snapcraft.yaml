@@ -1,4 +1,4 @@
-# Snap package (solidcraft-<version>-linux-<arch>.snap on every GitHub release, and the Snap
+# Snap package (mstudio-<version>-linux-<arch>.snap on every GitHub release, and the Snap
 # Store when its credentials are configured). Build it with packaging/linux/snap-pack.sh.
 #
 # Like the Flatpak, it repackages the release's own Linux tarball (built on Ubuntu 22.04 by
@@ -7,11 +7,11 @@
 # The binaries need glibc >= 2.35 (core24 has 2.39) and load X11, Wayland, xkbcommon and Vulkan
 # at runtime: the gnome extension supplies the desktop libraries and the GPU userspace (mesa,
 # through the gpu-2404 content interface) for the wgpu viewport.
-name: solidcraft
-title: SolidCraft
+name: mstudio
+title: Mechatronics Studio
 summary: Open-source parametric 3D CAD
 description: |
-  SolidCraft is an open-source parametric 3D CAD application written in Rust. Sketch on a
+  Mechatronics Studio is an open-source parametric 3D CAD application written in Rust. Sketch on a
   plane, constrain and dimension the sketch, turn profiles into solids on a feature timeline,
   and change a parameter to watch the timeline rebuild.
 
@@ -21,8 +21,8 @@ description: |
   - STEP and IGES import and export; 3MF, STL and OBJ
   - Every action is a command, scriptable from a CLI, a JSON control channel and an MCP server
 
-  The command-line tool is `solidcraft.cli` (for example `solidcraft.cli mcp`).
-adopt-info: solidcraft
+  The command-line tool is `mstudio.cli` (for example `mstudio.cli mcp`).
+adopt-info: mstudio
 license: MIT OR Apache-2.0
 contact: upstream
 website: https://docs.mstudio.invalid/
@@ -39,7 +39,7 @@ platforms:
   arm64:
 
 apps:
-  solidcraft:
+  mstudio:
     command: usr/bin/mstudio
     desktop: usr/share/applications/io.tangencylabs.mstudio.desktop
     # Ties the snap to the AppStream id (io.tangencylabs.mstudio, the same in every package) so
@@ -60,8 +60,8 @@ apps:
       # on 127.0.0.1 for agents and tests.
       - network
       - network-bind
-  # mstudio:// links (a Workshop page's Open in SolidCraft button): the same app, started by
-  # the hidden handler entry (`Exec=solidcraft --open-url %u`, which snapd points at this app),
+  # mstudio:// links (a Workshop page's Open in Mechatronics Studio button): the same app, started by
+  # the hidden handler entry (`Exec=mstudio --open-url %u`, which snapd points at this app),
   # so the visible entry above opens files as it always has.
   workshop-links:
     command: usr/bin/mstudio
@@ -73,7 +73,7 @@ apps:
     plugs: [home, removable-media, network, network-bind]
 
 parts:
-  solidcraft:
+  mstudio:
     plugin: dump
     source: stage
     organize:

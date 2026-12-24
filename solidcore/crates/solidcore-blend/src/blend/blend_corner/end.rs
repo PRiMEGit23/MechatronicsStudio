@@ -32,7 +32,7 @@
 //! | `run_on_leaves_the_part` (private) | none (#2656: a blend run on past a smooth vertex that runs out of the part ends on the end face, not capped) |
 //! | `depth_under_edge_continued` (private) | none (a bend at the smooth vertex that takes the continuing edge to the far side of the blended edge continued: the part stands across the blend run on, which is capped) |
 //! | `runs_on_across_seam` (private), [`RUNS_ON_ACROSS_SEAM`] | none (#2864: a round does not end at a seam's vertex; a variable round's End there is refused, every other blend runs on across it) |
-//! | [`largest_ball_ending_on_end_face`], [`describe_end_passing_over_end_face`], `ball_touching_on` (crate) | none (SolidCraft #19454: an End on its end face whose contact line passes over that face, which falls away under the round, is refused naming the largest ball whose rail still ends on it; asked only after the End failed) |
+//! | [`largest_ball_ending_on_end_face`], [`describe_end_passing_over_end_face`], `ball_touching_on` (crate) | none (Mechatronics Studio #19454: an End on its end face whose contact line passes over that face, which falls away under the round, is refused naming the largest ball whose rail still ends on it; asked only after the End failed) |
 //!
 //! Deviations: the fork's `NoteError(SM_FILERR_NO_ROOM, ...)` and `NoteFitRadius` before
 //! `SM_ERR` are returned ([`EndRefusal`]) for the executive's caller to note, which then
@@ -884,7 +884,7 @@ fn radius_reaching_side_edge_end(
     Ok((past, if past { fit } else { 0.0 }))
 }
 
-/// Not the fork's (#2364 review, SolidCraft #11360's `a_round_ending_in_an_earlier_round`,
+/// Not the fork's (#2364 review, Mechatronics Studio #11360's `a_round_ending_in_an_earlier_round`,
 /// WR-697): whether the End's face G (the side edge's face that
 /// is not the rail's face F) runs on tangentially past the side edge's far end P, so the rail
 /// running past P stays on F and ends on G's tangent continuation. That holds where P has
@@ -1197,7 +1197,7 @@ fn end_section_rolled_over_at(
     Ok(class.point_class() != PointClassType::Face)
 }
 
-/// Not the fork's (SolidCraft's `smooth_edges_and_unfinished_tangent_chains_are_refused_saying_why`,
+/// Not the fork's (Mechatronics Studio's `smooth_edges_and_unfinished_tangent_chains_are_refused_saying_why`,
 /// after #2656): whether this End is one where the blended edge runs on tangentially at the
 /// vertex into an edge not blended, and the blend run on runs out of the part
 /// ([`continuing_edges`] with and without that test). Such a round has no end rib to stop at:
@@ -1976,7 +1976,7 @@ const END_FACE_WALK_STEPS: usize = 96;
 /// two steps of the walk).
 const END_FACE_SOLVE_STEPS: usize = 60;
 
-/// Not the fork's (SolidCraft #19454): why an End on its end face E was not built, asked
+/// Not the fork's (Mechatronics Studio #19454): why an End on its end face E was not built, asked
 /// only after its vertices or its edges failed. Its rail on a face F of the blended edge
 /// ends where it crosses E's surface, continued or as it is
 /// (`FilletBrep::calc_rail_int_end_surface`). The ball of the round that touches F there
@@ -4769,7 +4769,7 @@ mod tests {
         assert_eq!(other_rail_end(end, start, end, [false, true]), Some(start));
     }
 
-    /// SolidCraft #21938: a point on the fillet's other face G with a tiny positive
+    /// Mechatronics Studio #21938: a point on the fillet's other face G with a tiny positive
     /// floating-point distance to G (within G's zone tolerance) is reported as `on_g` with
     /// radius 0, not bisected down to `radius * 2^-41`.
     #[test]

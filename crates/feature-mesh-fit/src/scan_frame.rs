@@ -102,7 +102,7 @@ pub struct RigidAlignment {
     pub source: Frame3D,
     /// Target reference frame that `source` maps onto.
     pub target: Frame3D,
-    /// Column-major 4×4 transform matrix (`m[col][row]`, matching `solidcraft_doc::Mat`).
+    /// Column-major 4×4 transform matrix (`m[col][row]`, matching `mstudio_doc::Mat`).
     pub column_major: [[f64; 4]; 4],
     /// Row-major 4×4 transform matrix (`m[row][col]`).
     pub row_major: [[f64; 4]; 4],

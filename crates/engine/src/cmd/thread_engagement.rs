@@ -3,20 +3,20 @@
 //! hole's wall by design, so the two checks tell such a pair apart from a real collision.
 //!
 //! A pair is a thread engagement when one body carries an external thread and the other an
-//! internal one ([`solidcraft_doc::ThreadInfo`], in the world state, placed with their bodies:
+//! internal one ([`mstudio_doc::ThreadInfo`], in the world state, placed with their bodies:
 //! `ModelState::threads` for a cosmetic thread, recorded by `parts.insert` for a screw, by
 //! `solid.hole` with `thread` for a tapped hole and by `solid.thread`, and
 //! `ModelState::modelled_threads` for a thread cut into the body, `modeled: true`), the two are
 //! the same thread (series, hand, starts, nominal diameter and pitch: so `M6` and `M6x1` are one)
-//! and lie on one axis (`solidcraft_kernel::coaxial_overlap`). The engagement length is how far
+//! and lie on one axis (`mstudio_kernel::coaxial_overlap`). The engagement length is how far
 //! the two threaded stretches overlap along that axis. A modelled thread counts as a cosmetic one
 //! does, on either side of the pair (#27481): its groove and the other thread's ridge share the
 //! thread's volume by design too.
 
 use std::collections::HashMap;
 
-use serde_json::Value;
 use mstudio_doc::{ModelState, ThreadInfo};
+use serde_json::Value;
 
 use crate::Result;
 use crate::params::bad;

@@ -1,5 +1,5 @@
 //! The router's evaluation of a record surface at a parameter
-//! ([`solidcraft_kernel_api::Queries::surface_at`]), as `solidcraft_kernel::evaluate`: a feature
+//! ([`mstudio_kernel_api::Queries::surface_at`]), as `mstudio_kernel::evaluate`: a feature
 //! that builds faces on a surface's form reads its points here, in every build. A curve's points
 //! are [`crate::curves::curve_at`].
 // The stub build answers without reading the arguments.
@@ -19,7 +19,7 @@ use crate::{Which, which};
 use mstudio_kernel_solidcore::backend::Solidcore;
 
 /// The point of `surface` at the parameters `uv`; `None` where it has none there (see
-/// [`solidcraft_kernel_api::Queries::surface_at`]).
+/// [`mstudio_kernel_api::Queries::surface_at`]).
 ///
 /// # Errors
 /// [`QueryRefused`]: a record the kernel cannot evaluate; always in the stub build.

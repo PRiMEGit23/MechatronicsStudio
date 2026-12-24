@@ -4,8 +4,8 @@
 //! places the box by its corner or centre, the Cylinder and Cone dialogs by their base and the
 //! Sphere and Torus dialogs by their centre, typed or picked.
 
-use serde_json::{Value, json};
 use mstudio_engine::Session;
+use serde_json::{Value, json};
 
 use crate::dialogs::{Kind, apply_commands};
 use crate::scenario::Harness;

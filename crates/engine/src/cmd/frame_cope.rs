@@ -1,10 +1,10 @@
 //! Commands for retained tube copes and their fabrication templates.
 
 use cad_values::Vec2;
-use serde_json::{Value, json};
 use mstudio_doc::frame_cope::{End, MAX_CUTTERS, MAX_TEMPLATE_SEGMENTS};
 use mstudio_doc::{BodyName, FeatureKind};
 use mstudio_io::{DxfEntity, DxfLayer, DxfShape};
+use serde_json::{Value, json};
 
 use crate::params::{bad, expr, str_, string_list};
 use crate::schema::frame::CopeDxfResult;
@@ -86,7 +86,7 @@ pub(super) fn export(s: &mut Session, p: &Value) -> Result<Value> {
     let seam_direction = unwrapped.seam_direction;
     let labels = [
         format!(
-            "SolidCraft | {member} | {} end | mm | 1:1 | OD {:.6} | circumference {:.6} mm",
+            "Mechatronics Studio | {member} | {} end | mm | 1:1 | OD {:.6} | circumference {:.6} mm",
             end.label(),
             unwrapped.outer_diameter,
             circumference

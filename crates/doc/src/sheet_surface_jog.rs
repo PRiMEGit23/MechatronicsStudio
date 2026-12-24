@@ -144,7 +144,7 @@ impl SurfaceSheet {
             folded.places.get(wall_panel).copied().flatten().ok_or_else(|| DocError::Invalid("a panel of the jog has no place".into()))?
         };
         // Across the bend into the wall, in the wall's chart: an anchor's `b` panel lies on the
-        // right of its line ([`solidcraft_feature_sheet_metal::Anchor`]).
+        // right of its line ([`mstudio_feature_sheet_metal::Anchor`]).
         let into = -along.perp();
         let start = from + into * wall;
         let (a2, b2) = (at.point(on(start)), at.point(on(start + along * length)));

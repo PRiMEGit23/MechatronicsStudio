@@ -2,8 +2,8 @@
 //! origin, so a sketch drawn far from the origin (an imported part placed there) stays in view.
 
 use cad_values::Vec3;
-use serde_json::json;
 use mstudio_engine::geom::prelude::*;
+use serde_json::json;
 
 use crate::scenario::Harness;
 

@@ -7,11 +7,11 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use cad_values::Vec3;
-use serde_json::{Value, json};
 use mstudio_engine::doc::joints::{JointKind, PlacedPose};
 use mstudio_engine::doc::{Document, Mat, Model, ModelState};
 use mstudio_engine::{AutomaticExplode, Session};
 use mstudio_panel_layout::form::CardDelete;
+use serde_json::{Value, json};
 
 use crate::SolveApp;
 use crate::dialogs::tool_body::ToolBody;
@@ -240,7 +240,7 @@ struct StudyCopy {
     session: Arc<Session>,
     study: Value,
     /// The pose the last step solved left, for a nearer step to start from
-    /// ([`solidcraft_engine::study_step_copy`]).
+    /// ([`mstudio_engine::study_step_copy`]).
     warm: Option<mstudio_engine::WarmStart>,
 }
 
@@ -501,10 +501,7 @@ pub fn study_tracks(s: &Session, key: &str, id_first: bool) -> Result<(u64, Stri
     Ok((m.id, m.name.clone(), m.steps.to_string(), tracks))
 }
 
-fn study_model_keys(
-    s: &Session,
-    id: u64,
-) -> (Vec<mstudio_engine::doc::motion::StudyConfigKey>, Vec<mstudio_engine::doc::motion::StudyParamKey>) {
+fn study_model_keys(s: &Session, id: u64) -> (Vec<mstudio_engine::doc::motion::StudyConfigKey>, Vec<mstudio_engine::doc::motion::StudyParamKey>) {
     s.doc.assembly.studies.iter().find(|m| m.id == id).map_or_else(Default::default, |m| (m.configs.clone(), m.params.clone()))
 }
 
@@ -763,7 +760,7 @@ pub(crate) type StudyPose = (BTreeMap<u64, Mat>, Option<Vec<PlacedPose>>);
 /// A scratch copy to play `step` of the study on, the study's id on it, and the design of the
 /// [`StudyCopy`] it comes from: a copy of the one kept for the study's parameters of `generation`
 /// (made first when there is none), posed where the last step left it when that is the same pose
-/// and nearer ([`solidcraft_engine::study_step_copy`]).
+/// and nearer ([`mstudio_engine::study_step_copy`]).
 fn study_start(
     app: &SolveApp,
     params: &Value,

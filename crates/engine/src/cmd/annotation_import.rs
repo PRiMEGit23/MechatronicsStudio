@@ -1,6 +1,6 @@
 //! RFC 0025 S4: a STEP file's AP242 semantic PMI as model annotations, on the bodies its import
 //! made (`file.insert_step` with `pmi: true`). The kernel reads the records
-//! ([`solidcraft_kernel::step_read_pmi`]); this decides what each becomes:
+//! ([`mstudio_kernel::step_read_pmi`]); this decides what each becomes:
 //!
 //! - a datum feature on faces or edges: a datum with its letters, on its first face or edge (the
 //!   others are listed);

@@ -1,5 +1,5 @@
 //! A drawing's GD&T (#26059): feature control frames and datum features on its views, built on the
-//! records and rules of [`solidcraft_geom::gdt`] (#7362).
+//! records and rules of [`mstudio_geom::gdt`] (#7362).
 //!
 //! - **What it controls** ([`Controls`]): a line of a view's model, saved by name as a dimension's
 //!   reference is: an edge (a face seen edge-on is drawn by one), or the outline of a curved face (a
@@ -23,11 +23,11 @@
 //! are one or two capitals without I, O and Q; a frame has at most three datum references; at most
 //! [`MAX_FEATURE_FRAMES`] frames and [`MAX_DATUM_FEATURES`] datum features, each listed by id.
 
-use serde::{Deserialize, Serialize};
 use mstudio_geom::drawing_sheet::{PaperSize, SheetSize};
 use mstudio_geom::drawing_view::is_paper_coordinate;
 use mstudio_geom::gdt::{self, Characteristic, DatumReference, Feature, Standard, Zone};
 use mstudio_geom::paper::MAX_SIDE_MM;
+use serde::{Deserialize, Serialize};
 
 use super::by_id::Record;
 use cad_values::Vec3;

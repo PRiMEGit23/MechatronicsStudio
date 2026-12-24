@@ -72,7 +72,7 @@ fn junit_overlay_in(dir: &std::path::Path, profile: &str) -> Result<(OsString, P
     let report_path = report.to_str().ok_or("nextest JUnit path is not UTF-8")?;
     let path = toml::Value::String(report_path.into());
     std::fs::write(&config, format!("[profile.{profile}.junit]\npath = {path}\n")).map_err(|e| format!("write {}: {e}", config.display()))?;
-    let mut overlay = OsString::from("solidcraft:");
+    let mut overlay = OsString::from("mstudio:");
     overlay.push(config);
     Ok((overlay, report))
 }
@@ -253,7 +253,7 @@ mod tests {
         use std::fs;
         use std::os::unix::fs::PermissionsExt;
 
-        let dir = std::env::temp_dir().join(format!("solidcraft-xtask-nextest-junit-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-xtask-nextest-junit-{}", std::process::id()));
         let target = dir.join("build");
         fs::create_dir_all(dir.join("tests")).unwrap();
         fs::write(dir.join("tests/QUARANTINED_TESTS"), "").unwrap();
@@ -273,7 +273,7 @@ case "$*" in
     for arg do
       case "$arg" in
         run) run=1 ;;
-        solidcraft:*) config=${arg#solidcraft:} ;;
+        mstudio:*) config=${arg#mstudio:} ;;
       esac
     done
     [ "$run" = 1 ]
@@ -410,7 +410,7 @@ esac
     fn failures_propagate_without_skipping_later_side_gates() {
         static NEXT: AtomicU64 = AtomicU64::new(0);
         for (native_fails, side_fails, expected) in [(true, false, Some("native")), (false, true, Some("first")), (false, false, None)] {
-            let dir = std::env::temp_dir().join(format!("solidcraft-xtask-nextest-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+            let dir = std::env::temp_dir().join(format!("mstudio-xtask-nextest-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
             std::fs::create_dir_all(&dir).unwrap();
             let native = dir.join("native");
             let first = dir.join("first");

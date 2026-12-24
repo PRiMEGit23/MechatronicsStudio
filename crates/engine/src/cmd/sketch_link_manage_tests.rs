@@ -4,10 +4,10 @@
 
 use super::Vec2;
 use crate::Session;
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::prelude::*;
 use mstudio_sketch::{CurveKind, LinkGeom, Sketch};
+use serde_json::Value;
 
 #[test]
 fn projection_member_distance_stays_on_the_segment_and_handles_collapsed_edges() {
@@ -502,7 +502,7 @@ fn a_face_repaired_onto_a_larger_frame_keeps_its_outer_sides_outside() {
 
 #[test]
 fn update_with_files_reports_an_unavailable_design_and_keeps_geometry() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-placed-link-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-placed-link-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let part = dir.join("bar.mstudio");
     let save = |length: f64| {

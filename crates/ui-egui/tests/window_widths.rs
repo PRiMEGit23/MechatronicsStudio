@@ -1,8 +1,8 @@
 //! Every command dialog and shared window stays within its content-width limits: started
 //! through the control channel (the toolbar's way) and measured as drawn.
 
-use serde_json::json;
 use mstudio_ui_egui::frame::{DIALOG_MAX_W, DIALOG_MIN_W};
+use serde_json::json;
 
 use mstudio_ui_egui::scenario::Harness;
 

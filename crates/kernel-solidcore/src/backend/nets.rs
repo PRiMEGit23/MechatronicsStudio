@@ -1,14 +1,12 @@
 //! solidcore's control nets ([`ControlNets`]): `solidcore_ops::surface_cvs::face_surface_net` on
 //! the body's record, its answer copied into the interface's types.
 
+use mstudio_kernel_api::nets::{CreaseRun, GapLaw, GapOutlier, GapTrend, KnotCheck, KnotSkip, NearPair, NetCheck, NetDirection, RemovedKnot, RunGap};
+use mstudio_kernel_api::{ControlNets, FaceNet, NetRefused};
 use solidcore_ops::surface_cvs::{
     CreaseRun as OpsRun, Direction, FaceNet as OpsNet, GapTrend as OpsTrend, KnotCheck as OpsKnots, KnotSkip as OpsSkip, NetCheck as OpsCheck,
     NetRefusal, RemovedKnot as OpsRemoved, face_net_check, face_surface_net,
 };
-use mstudio_kernel_api::nets::{
-    CreaseRun, GapLaw, GapOutlier, GapTrend, KnotCheck, KnotSkip, NearPair, NetCheck, NetDirection, RemovedKnot, RunGap,
-};
-use mstudio_kernel_api::{ControlNets, FaceNet, NetRefused};
 
 use super::Solidcore;
 use crate::body::Body;
@@ -150,9 +148,9 @@ impl ControlNets for Solidcore {
 
 #[cfg(test)]
 mod tests {
-    use solidcore_record::Vec3;
     use mstudio_kernel_api::nets::MAX_NET_POINTS;
     use mstudio_kernel_api::{ControlNets, NetRefused};
+    use solidcore_record::Vec3;
 
     use crate::backend::Solidcore;
 

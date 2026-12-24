@@ -2,9 +2,9 @@
 use super::Column;
 use crate::{DocError, Document, FeatureKind, ModelState, Result};
 use cad_values::Vec3;
+use mstudio_geom::prelude::*;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use mstudio_geom::prelude::*;
 
 pub(crate) fn shell_plane_family(planes: impl IntoIterator<Item = Option<cad_values::Plane>>) -> bool {
     let mut planes = planes.into_iter();

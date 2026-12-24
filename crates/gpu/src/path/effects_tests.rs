@@ -1,6 +1,5 @@
 //! Device execution for layered weathering and nondestructive presentation.
 use super::*;
-use serde_json::json;
 use mstudio_geom::MeshGeom;
 use mstudio_render::job::{
     JobId, Phase,
@@ -9,6 +8,7 @@ use mstudio_render::job::{
     looks::{LookKind, LookLayer, LookStack},
     photographic::{Flare, Photographic},
 };
+use serde_json::json;
 use wgpu::util::DeviceExt;
 
 // Validate each live receipt before comparing deterministic accounting. RAM
@@ -875,10 +875,7 @@ fn saved_coat_gpu_capture_reopen_and_actual_render_match_independent_normal_inci
     let row = zero.coats.iter().next().unwrap().clone();
     zero.coats
         .set(
-            mstudio_engine::doc::render_coat::SavedCoat {
-                coat: mstudio_engine::doc::render_coat::CoatMaterial { weight: 0.0, ..row.coat },
-                ..row
-            },
+            mstudio_engine::doc::render_coat::SavedCoat { coat: mstudio_engine::doc::render_coat::CoatMaterial { weight: 0.0, ..row.coat }, ..row },
             true,
         )
         .unwrap();

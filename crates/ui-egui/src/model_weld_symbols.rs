@@ -1,7 +1,7 @@
 //! Weld symbols on the model (RFC 0025 §4.6, S1W): each weld's symbol drawn in the model view at
 //! its joint, from the weld's own record. Nothing here is saved: the symbol is the weld record's
 //! (`WeldRecord.symbol`, else what its settings give), where it stands is
-//! [`solidcraft_engine::doc::weld_symbol_place::weld_tie`] with the place the user chose
+//! [`mstudio_engine::doc::weld_symbol_place::weld_tie`] with the place the user chose
 //! (`WeldRecord.symbol_place`, `weld.symbol.place`), and the drawing is the weld panel's own
 //! (`symbol_drawing::Weld::draw`, painted by [`crate::weld_symbol_paint`]).
 //!

@@ -2,10 +2,10 @@
 //! a line and a circle or arc measures the gap to the edge (or how far the edge reaches past a
 //! line that cuts it), drives it, follows its parameter, and survives undo and reopening.
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::prelude::*;
 use mstudio_kernel::api::record::Vec2;
+use serde_json::Value;
 
 use crate::Session;
 

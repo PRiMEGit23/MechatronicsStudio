@@ -1,6 +1,6 @@
 use cad_values::Vec3;
-use serde_json::json;
 use mstudio_engine::geom::MeshGeom as _;
+use serde_json::json;
 
 use super::*;
 use crate::dialogs::{Kind, apply_commands, edge_sel};

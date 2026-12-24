@@ -1,4 +1,4 @@
-//! The Crash Reports window (Help > Crash Reports…): the reports `solidcraft_engine::crash`
+//! The Crash Reports window (Help > Crash Reports…): the reports `mstudio_engine::crash`
 //! keeps on this computer, each with a reviewed issue draft. It opens by itself after a crash.
 //! After a graphics failure (a lost device, a start that died in the graphics driver) it also
 //! offers to start again on another graphics API ([`retry_api`]), the Graphics preference's
@@ -363,7 +363,7 @@ mod tests {
         std::fs::create_dir_all(d.join(id)).unwrap();
         let report = json!({
             "format": "mstudio-crash/1", "id": id, "kind": "unclean_exit", "count": 2,
-            "first_seen": "2026-10-12T16:23:41Z", "message": "SolidCraft ended without a clean exit while running `solid.fillet`",
+            "first_seen": "2026-10-12T16:23:41Z", "message": "Mechatronics Studio ended without a clean exit while running `solid.fillet`",
             "location": "unclean exit in solid.fillet", "thread": "(unknown)", "backtrace": [],
             "command": {"command": "solid.fillet", "params": {"radius": 2}},
             "recent_commands": [{"command": "solid.box", "ok": true}],
@@ -384,7 +384,7 @@ mod tests {
         let id = "20261012-162341-bb60791ed6692f1d";
         let path = d.join(id).join("report.json");
         let mut report: serde_json::Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
-        report["message"] = json!("SolidCraft 0.3.2 (started 2026-10-01T10:00:00Z) ended without a clean exit between commands");
+        report["message"] = json!("Mechatronics Studio 0.3.2 (started 2026-10-01T10:00:00Z) ended without a clean exit between commands");
         report["command"] = serde_json::Value::Null;
         std::fs::write(&path, report.to_string()).unwrap();
         super::announce(&mut h.app, &mstudio_engine::crash::list(&d));
@@ -436,7 +436,7 @@ mod tests {
         h.step(&json!({"widget": "Report"})).unwrap();
         h.frames(2);
         let draft = h.app.issue_report.draft.as_ref().expect("Report opens the draft");
-        assert!(draft.title.starts_with("Crash: SolidCraft ended without a clean exit"), "{}", draft.title);
+        assert!(draft.title.starts_with("Crash: Mechatronics Studio ended without a clean exit"), "{}", draft.title);
         for want in [
             "while running `solid.fillet`",
             "\"radius\": 2",
@@ -516,7 +516,7 @@ mod tests {
         h.app.crashes.folder = Some(d.clone());
         std::fs::write(d.join("graphics.json"), br#"{"backend":"auto"}"#).unwrap();
         h.app.services.graphics_path = Some(d.join("graphics.json").to_string_lossy().into_owned());
-        h.app.services.graphics_restart = Some(("solidcraft".into(), Vec::new()));
+        h.app.services.graphics_restart = Some(("mstudio".into(), Vec::new()));
         let want = super::retry_api(
             &[summary("device_lost", Some("Renderer: Vulkan Test GPU (IntegratedGpu, driver 1)"), true)],
             crate::prefs::GRAPHICS_BACKENDS,
@@ -542,7 +542,7 @@ mod tests {
         // Another crash, not the graphics: no offer.
         let mut h = crate::scenario::Harness::new();
         h.app.crashes.folder = Some(d.clone());
-        h.app.services.graphics_restart = Some(("solidcraft".into(), Vec::new()));
+        h.app.services.graphics_restart = Some(("mstudio".into(), Vec::new()));
         super::announce(&mut h.app, &[summary("command_panic", None, false)]);
         assert_eq!(h.app.crashes.retry, None);
         h.frames(4);

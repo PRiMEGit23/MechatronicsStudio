@@ -10,9 +10,9 @@
 //! geometry it had.
 
 use cad_values::Vec2;
-use serde_json::{Value, json};
 use mstudio_geom::prelude::*;
 use mstudio_sketch::{Link, LinkGeom, LinkKind, LinkSource, Sketch};
+use serde_json::{Value, json};
 
 use super::sketch::edit;
 use super::sketch_store;
@@ -317,7 +317,7 @@ fn spelled(name: &str) -> std::borrow::Cow<'_, str> {
 }
 
 /// Before curves and points of a sketch are deleted: each link that keeps some of its members
-/// records the source edges of the members going ([`solidcraft_sketch::Link::omit_edges`], by
+/// records the source edges of the members going ([`mstudio_sketch::Link::omit_edges`], by
 /// their persistent names), so exactly those stay deleted when it is next updated, however
 /// its source moves or is resized. A curve on a point that goes, goes too. Returns the links
 /// that stay linked that way.
@@ -384,7 +384,7 @@ pub(super) fn omit_removed(
                         .collect()
                 })
                 .collect();
-            // The persistent name recorded for a curve of the link ([`solidcraft_sketch::Link::curve_edges`]:
+            // The persistent name recorded for a curve of the link ([`mstudio_sketch::Link::curve_edges`]:
             // one name per curve in `link_curves` order, only while they stand one for one; empty
             // for a curve no edge names exactly).
             // Only a Project link keeps them current: an Include link is given them when it is made
@@ -452,7 +452,7 @@ pub(super) fn omit_removed(
                     // The face has no edge of that name now: the source edge may be gone. Nothing is
                     // recorded for it then, on purpose: a name in `omit_edges` that no edge has makes
                     // the link lost when it is next updated (`omitted_edges` in
-                    // `solidcraft_doc::project` fails on it), where leaving it out lets the update
+                    // `mstudio_doc::project` fails on it), where leaving it out lets the update
                     // simply not make the curve, as the face has no such edge to make it from. But
                     // an edge of the same family is the edge renumbered, not gone: it is not told
                     // apart from its family; and it is only gone when every edge the face has

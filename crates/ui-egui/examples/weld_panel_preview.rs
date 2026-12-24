@@ -1,4 +1,4 @@
-//! Run with `cargo run -p solidcraft-ui-egui --example weld_panel_preview`.
+//! Run with `cargo run -p mstudio-ui-egui --example weld_panel_preview`.
 //! A UI-only specimen: actions are shown locally and never sent to an engine.
 use mstudio_theme::Tokens;
 use mstudio_ui_egui::{

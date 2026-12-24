@@ -1,6 +1,6 @@
-//! Local loopback MCP Streamable HTTP helpers for SolidCraft: OS-random bearer token
+//! Local loopback MCP Streamable HTTP helpers for Mechatronics Studio: OS-random bearer token
 //! resolution, connection metadata files (`--http-info-file`), and re-exports of the
-//! shared HTTP transport from [`solidcraft_mcp_server::http`].
+//! shared HTTP transport from [`mstudio_mcp_server::http`].
 
 use std::fs::OpenOptions;
 use std::io::{self, Read, Write};
@@ -13,7 +13,7 @@ pub use mstudio_mcp_server::http::{
     is_loopback_host_port, is_loopback_origin, parse_loopback_addr, tokens_match,
 };
 
-/// Environment variable providing an explicit Bearer token for `solidcraft-cli mcp --http`.
+/// Environment variable providing an explicit Bearer token for `mstudio-cli mcp --http`.
 pub const TOKEN_ENV: &str = "MSTUDIO_MCP_TOKEN";
 
 /// Minimum length accepted for an externally supplied MCP HTTP bearer token.

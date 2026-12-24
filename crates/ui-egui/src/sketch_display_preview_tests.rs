@@ -2,10 +2,10 @@ use super::{Tool, polygon_outline, preview_curve};
 use crate::scenario::Harness;
 use crate::viewport::Proj;
 use cad_values::{Plane, Vec2, Vec3};
-use serde_json::{Value, json};
 use mstudio_engine::geom::prelude::*;
 use mstudio_engine::sketch::Sketch;
 use mstudio_viewport::{Camera, Mat4};
+use serde_json::{Value, json};
 
 fn tool(command: &str, points: &[[f64; 2]]) -> Tool {
     let mut tool = Tool::for_command(command).unwrap();

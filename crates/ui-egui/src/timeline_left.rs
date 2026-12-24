@@ -2788,7 +2788,7 @@ mod tests {
     }
 
     /// Frame time of the vertical History alone on a large design (P5 measurement, run by hand):
-    /// `MSTUDIO_HISTORY_BENCH=<design> cargo test --release -p solidcraft-ui-egui --lib
+    /// `MSTUDIO_HISTORY_BENCH=<design> cargo test --release -p mstudio-ui-egui --lib
     /// bench_history_panel -- --ignored --nocapture`. Prints one JSON line per case. The folders
     /// cases add 120 folders of 20 features (every fourth nested in the one before).
     #[test]

@@ -1,7 +1,7 @@
 //! solidcore's foot blend as a body ([`FootBlends`]): [`crate::foot_blend_body`].
 
-use solidcore_record::Vec3;
 use mstudio_kernel_api::FootBlends;
+use solidcore_record::Vec3;
 
 use super::Solidcore;
 use crate::Result;

@@ -107,7 +107,7 @@ The same [Black Oak Veneer](https://polyhaven.com/a/black_oak_veneer) 1K diffuse
 files that the legacy utility refused now complete normalization with their actual
 embedded ICC profile. Author: Jenelle van Heerden; asset license:
 [Poly Haven CC0](https://polyhaven.com/license), verified at retrieval. Provider API
-calls identified SolidCraft; this is an offline validation probe, not live API integration.
+calls identified Mechatronics Studio; this is an offline validation probe, not live API integration.
 Files, generated output and probe harness are not bundled or committed.
 
 | Input | Source SHA-256 | Completed result |
@@ -123,7 +123,7 @@ or source primaries guessed. EXIF is present without Orientation, so TIFF's iden
 default applies. PNG/JPEG output hashes differ as expected for different input bytes
 and JPEG loss; these are completed input results, not wood rendering evidence.
 Local receipts retain download URL/license/retrieval metadata and provider MD5 checks.
-Any future shipped file needs its own ATTRIBUTION.md entry and reviewed provenance.
+Any future shipped file needs its own THIRD_PARTY_LICENSES.md entry and reviewed provenance.
 
 Public format references: [PNG third edition](https://www.w3.org/TR/png-3/),
 [TIFF 6](https://www.itu.int/itudoc/itu-t/com16/tiff-fx/docs/tiff6.pdf),

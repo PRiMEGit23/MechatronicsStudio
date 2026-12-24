@@ -5,10 +5,10 @@ use mstudio_geom::prelude::*;
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
 use cad_values::{Plane, Vec2};
-use serde_json::{Value, json};
 use mstudio_doc::ProfileSel;
 use mstudio_kernel::planar;
 use mstudio_sketch::{ConstraintKind, Curve, CurveKind, Shape, Sketch, TwoCircles, Wire, WireSpace, intersections, intersections_within};
+use serde_json::{Value, json};
 
 use super::sketch::{add_c, coincident_points, dof_now, edit, ids_of, line_or_axis_ref, mark_construction, solve_current};
 use super::sketch_store;
@@ -2363,8 +2363,7 @@ fn move_end(sk: &mut Sketch, end: usize, q: Vec2, stop: Option<usize>, cutter: O
         pin(&mut attempt, end, cutter)?;
     }
     let before = sk.points.iter().map(|p| p.pos).collect::<Vec<_>>();
-    let hold =
-        mstudio_sketch::Hold { points: (0..attempt.points.len()).filter(|i| *i != end).collect(), radii: (0..attempt.curves.len()).collect() };
+    let hold = mstudio_sketch::Hold { points: (0..attempt.points.len()).filter(|i| *i != end).collect(), radii: (0..attempt.curves.len()).collect() };
     let moved = mstudio_sketch::solve_with(&mut attempt, &hold, None, mstudio_sketch::Analysis::StatusOnly, None).ok()
         && attempt.point(end).is_some_and(|point| point.dist(q) <= TOL)
         && attempt.points.iter().enumerate().all(|(i, point)| i == end || point.pos.dist(before[i]) <= TOL);

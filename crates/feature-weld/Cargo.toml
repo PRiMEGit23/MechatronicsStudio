@@ -2,7 +2,7 @@
 # Include the ignored inputs staged by scripts/package-inputs.py before cargo package/publish.
 include = ["**"]
 name = "mstudio-feature-weld"
-description = "SolidCraft welds: weld symbol marks and their drawing, and the display bodies of spot, seam and projection welds"
+description = "Mechatronics Studio welds: weld symbol marks and their drawing, and the display bodies of spot, seam and projection welds"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

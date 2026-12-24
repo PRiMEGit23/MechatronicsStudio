@@ -1,6 +1,6 @@
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_io::MAX_DRAWING_BYTES;
+use serde_json::Value;
 
 use super::{
     AirfoilInserted, DrawingBoundsParams, DrawingBoundsResult, DrawingInserted, ExportDxfParams, ExportDxfResult, InsertAirfoilParams,
@@ -22,7 +22,7 @@ const DAT: &str = "Six\n1 0.002\n0.5 0.06\n0.1 0.04\n0 0\n0.1 -0.03\n0.5 -0.04\n
 const SVG_NO_SHEET: &str = r#"<svg xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="4" height="3"/></svg>"#;
 
 /// An SVG that names no size is read at 96 dpi: one of its user units is this many mm, which is
-/// what `solidcraft_io` scales by.
+/// what `mstudio_io` scales by.
 const PX_MM: f64 = 25.4 / 96.0;
 
 fn temp_dir(tag: &str) -> std::path::PathBuf {
@@ -330,7 +330,7 @@ fn the_schemas_take_what_the_handlers_read() {
 /// `sketch.drawing_bounds` answers with the box around the drawing, in millimetres, and with the
 /// SVG's sheet when the file names one: the same JSON the handler built by hand before it built
 /// its reply from `DrawingBoundsResult`. No `sheet` key for a DXF or for an SVG that says no
-/// sheet; an SVG's y axis points down, so its boxes come back in SolidCraft's y-up ones, and its
+/// sheet; an SVG's y axis points down, so its boxes come back in Mechatronics Studio's y-up ones, and its
 /// user units are scaled by the size the file names (a file that names none is read at 96 dpi).
 #[test]
 fn drawing_bounds_replies_as_its_output_schema_says() {
@@ -356,7 +356,7 @@ fn drawing_bounds_replies_as_its_output_schema_says() {
     let r = bounds(&mut s, json!({"text": DXF, "format": "dxf"}));
     assert_eq!(r, json!({"min": [0.0, 0.0], "max": [30.0, 20.0], "width": 30.0, "height": 20.0, "edges": 4}), "{r}");
     // An SVG with a viewBox: the box around its geometry, and the sheet the viewBox names. The
-    // file's y axis points down, so both boxes come back in SolidCraft's y-up ones.
+    // file's y axis points down, so both boxes come back in Mechatronics Studio's y-up ones.
     let r = bounds(&mut s, json!({"text": SVG}));
     assert_eq!(r["sheet"], json!({"min": [0.0, -10.0], "max": [20.0, 0.0], "width": 20.0, "height": 10.0}), "{r}");
     assert_eq!(r["min"], json!([0.0, -10.0]), "{r}");

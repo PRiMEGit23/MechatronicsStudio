@@ -4396,14 +4396,7 @@ fn a_revolved_spline_is_one_face_named_by_its_curve() {
         let (top, bottom) = (sk.add_point(Vec2::new(0., 30.), None).unwrap(), sk.add_point(Vec2::new(0., 0.), None).unwrap());
         let curve = sk
             .add_curve(
-                mstudio_sketch::CurveKind::Spline {
-                    pts: pts.clone(),
-                    control: false,
-                    degree: 3,
-                    periodic: false,
-                    nurbs: None,
-                    handles: Vec::new(),
-                },
+                mstudio_sketch::CurveKind::Spline { pts: pts.clone(), control: false, degree: 3, periodic: false, nurbs: None, handles: Vec::new() },
                 None,
             )
             .unwrap();
@@ -6350,12 +6343,8 @@ fn capture_position_moved_component_sketch_same_and_foreign_axis_links_match_col
         let p0 = sk.add_point(Vec2::new(0.0, 0.0), None).unwrap();
         let p1 = sk.add_point(Vec2::new(10.0, 0.0), None).unwrap();
         sk.add_line_pts(p0, p1, None).unwrap();
-        sk.add_link(
-            mstudio_sketch::LinkKind::Project,
-            link_source,
-            &[mstudio_sketch::LinkGeom::Line(Vec2::new(0.0, -5.0), Vec2::new(0.0, 5.0))],
-        )
-        .unwrap();
+        sk.add_link(mstudio_sketch::LinkKind::Project, link_source, &[mstudio_sketch::LinkGeom::Line(Vec2::new(0.0, -5.0), Vec2::new(0.0, 5.0))])
+            .unwrap();
         let id = doc.add_feature(FeatureKind::Sketch { plane: PlaneRef::Origin { name: "XY".into() }, sketch: sk }, Some(name)).unwrap();
         doc.feature_mut(id).unwrap().component = comp_b;
         id
@@ -7061,9 +7050,9 @@ fn a_base_flange_hole_and_slot_walls_are_named_after_sketch_curves() {
     assert!(second.contains(&format!("F{f}:side:c1#2")), "expected c1#2 in {second:?}");
 }
 
-/// [`SharedRecords`] serialises identically to raw [`solidcraft_kernel::ImportRecords`],
+/// [`SharedRecords`] serialises identically to raw [`mstudio_kernel::ImportRecords`],
 /// short-circuits [`PartialEq`] on [`std::sync::Arc::ptr_eq`], and produces the exact same
-/// SHA-256 payload digest as [`crate::config::payload_digest`] on [`solidcraft_kernel::records_text`].
+/// SHA-256 payload digest as [`crate::config::payload_digest`] on [`mstudio_kernel::records_text`].
 #[test]
 fn shared_records_in_feature_import_wire_format_digest_and_ptr_eq() {
     let body = mstudio_kernel::RecordBody {
@@ -7076,10 +7065,7 @@ fn shared_records_in_feature_import_wire_format_digest_and_ptr_eq() {
         placement: None,
         brep: None,
         face_origin: Vec::new(),
-        mesh: Some(mstudio_kernel::RecordMesh {
-            positions: vec![[0.0, 0.0, 0.0], [10.0, 0.0, 0.0], [0.0, 10.0, 0.0]],
-            triangles: vec![[0, 1, 2]],
-        }),
+        mesh: Some(mstudio_kernel::RecordMesh { positions: vec![[0.0, 0.0, 0.0], [10.0, 0.0, 0.0], [0.0, 10.0, 0.0]], triangles: vec![[0, 1, 2]] }),
         copy_of: None,
         sheet: false,
         unchecked_faces: Vec::new(),

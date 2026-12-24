@@ -33,7 +33,7 @@ jobs:
         shell: pwsh
         run: |
           $env:CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS = '-C target-feature=+crt-static'
-          cargo build --release --locked -p solidcraft -p mstudio-cli --bins --target $env:TARGET
+          cargo build --release --locked -p mstudio -p mstudio-cli --bins --target $env:TARGET
           if ($LASTEXITCODE -ne 0) { throw "cargo build failed" }
 
       - name: Stage

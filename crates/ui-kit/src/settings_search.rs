@@ -1,4 +1,4 @@
-//! Search across a settings page the kit draws; the Preferences window is SolidCraft's use of it.
+//! Search across a settings page the kit draws; the Preferences window is Mechatronics Studio's use of it.
 //! The field is the Keyboard Shortcuts magnifier. A match is the control's own label, its
 //! section, its page, or the value a dropdown is showing, scored the same way as command search.
 //! English counts too, from the message catalog, so a new setting is found by being drawn —
@@ -670,10 +670,10 @@ fn keywords(text: &str) -> &'static [&'static str] {
         "theme" => &["dark", "light", "appearance"],
         "availability" => &["assistant controls"],
         "let ai agents connect" => &["let ai agents connect (control channel / mcp)"],
-        "add solidcraft to ai apps" => &["make solidcraft available to ai apps on this computer"],
+        "add mstudio to ai apps" => &["make mstudio available to ai apps on this computer"],
         "run slow commands in the background" => &["run agent commands in the background"],
-        "connect the last agent at start" => &["connect the last-used agent when solidcraft starts"],
-        "open the chat at start" => &["open the assistant panel when solidcraft starts"],
+        "connect the last agent at start" => &["connect the last-used agent when mstudio starts"],
+        "open the chat at start" => &["open the assistant panel when mstudio starts"],
         "ask first" => &["ask before changes", "ask every time"],
         "make edits" => &["allow model edits", "auto-allow model edits"],
         "do everything" => &["allow everything"],

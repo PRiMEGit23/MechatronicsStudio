@@ -7,7 +7,7 @@
 //!   plane too, keeps only the faces the cut made, by the cut's history. Their loops' edges are read
 //!   on the view's plane ([`Body::planar_edges`]), so a cut hole's edge bounds its face and nothing is
 //!   hatched inside it.
-//! - **Which hatch a body takes is the screen's rule** ([`solidcraft_viewport::hatch::hatches`]):
+//! - **Which hatch a body takes is the screen's rule** ([`mstudio_viewport::hatch::hatches`]):
 //!   45° or 135°, and bodies whose cut faces touch differ. It is seeded by the body's name, so a body
 //!   keeps its hatch across edits. On paper the screen's colour becomes a spacing, the other way
 //!   drafting tells touching parts apart.
@@ -602,9 +602,8 @@ fn coplanar_faces(uncut: &Body, section: &Body, planes: &[Plane], history: &Hist
         };
         let cap = read(section, index, &mut section_nets)?;
         let walls = own.into_iter().map(|face| read(uncut, face, &mut uncut_nets)).collect::<Result<Vec<_>, _>>()?;
-        let material =
-            mstudio_kernel::planar_regions_boolean(std::slice::from_ref(&cap), &walls, mstudio_kernel::BoolOp::Cut, tol.clamp(1e-9, 1.0))
-                .map_err(|e| format!("the original wall could not be separated from the cut face: {e}"))?;
+        let material = mstudio_kernel::planar_regions_boolean(std::slice::from_ref(&cap), &walls, mstudio_kernel::BoolOp::Cut, tol.clamp(1e-9, 1.0))
+            .map_err(|e| format!("the original wall could not be separated from the cut face: {e}"))?;
         // After trimming, each edge either follows the cap's boundary (already drawn by HLR)
         // or separates cut material from the coincident wall inside the cap.
         let wall_edges = material

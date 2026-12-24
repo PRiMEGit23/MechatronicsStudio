@@ -2,11 +2,11 @@
 //! record edges. A record's lines and circles are read as they are; a spline is read span by
 //! span (its Bézier pieces): samples propose a circle, and only positive rational Bernstein
 //! bounds accept it.
+use mstudio_geom::bspline::{self, HPoint};
+use mstudio_geom::prelude::*;
 use solidcore_ops::eval_curve::ExactCurve;
 use solidcore_record::brep::{Brep, Curve};
 use solidcore_record::{Plane, Seg2, Vec2, Vec3};
-use mstudio_geom::bspline::{self, HPoint};
-use mstudio_geom::prelude::*;
 
 const MAX_DEGREE: usize = 32;
 /// How far an arc read off a curve may end from the curve's end (mm): half the gap a profile

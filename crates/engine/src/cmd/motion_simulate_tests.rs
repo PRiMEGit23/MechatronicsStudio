@@ -3,8 +3,8 @@
 
 use std::f64::consts::TAU;
 
-use serde_json::Value;
 use mstudio_derive::json;
+use serde_json::Value;
 
 use crate::Session;
 
@@ -842,7 +842,7 @@ fn the_summary_holds_the_peaks_and_rms_values_and_summary_only_drops_the_samples
 fn the_whole_result_can_be_written_to_a_file() {
     let mut s = Session::default();
     arm(&mut s);
-    let dir = mstudio_io::vfs::temp_dir().join(format!("solidcraft-simulate-{}", std::process::id()));
+    let dir = mstudio_io::vfs::temp_dir().join(format!("mstudio-simulate-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("run.json");
     let r = ramp_run(&mut s, json!({"summary_only": true, "output_path": path.to_string_lossy()}));

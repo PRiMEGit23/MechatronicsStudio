@@ -7,8 +7,8 @@
 use std::sync::Arc;
 
 use egui::{ColorImage, Id, Ui, vec2};
-use serde_json::{Value, json};
 use mstudio_ui_text::tr_by_id;
+use serde_json::{Value, json};
 
 use super::Draft;
 use crate::tickets::{self, Outcome, api, payload};
@@ -66,7 +66,7 @@ pub fn system(app: &SolveApp, ctx: Option<&egui::Context>) -> (serde_json::Map<S
     if !gpu.is_empty() {
         f.insert("gpu".into(), json!(gpu));
     }
-    let mut s = format!("SolidCraft {VERSION} ({}, built {})\nTarget: {arch}-{os}\nRenderer: {renderer}", commit(), build_date());
+    let mut s = format!("Mechatronics Studio {VERSION} ({}, built {})\nTarget: {arch}-{os}\nRenderer: {renderer}", commit(), build_date());
     if !gpu.is_empty() {
         s.push_str(&format!(", {gpu}"));
     }
@@ -355,9 +355,10 @@ fn design_for(app: &SolveApp, crash: Option<&Value>) -> DesignChoice {
     let blank = app.session.path.is_none() && app.session.doc.features.is_empty();
     if blank && let Some(dir) = app.autosave.as_ref().map(|a| a.dir.as_path()) {
         let now = web_time::SystemTime::now().duration_since(web_time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
-        let left = app.recoverable.first().cloned().or_else(|| {
-            mstudio_engine::recovery::orphans(dir).into_iter().next().filter(|e| now.saturating_sub(e.saved_at) <= RECOVERY_FRESH_SECS)
-        });
+        let left =
+            app.recoverable.first().cloned().or_else(|| {
+                mstudio_engine::recovery::orphans(dir).into_iter().next().filter(|e| now.saturating_sub(e.saved_at) <= RECOVERY_FRESH_SECS)
+            });
         if let Some(entry) = left
             && let Ok((doc, _)) = mstudio_engine::recovery::load(dir, &entry.id)
         {
@@ -549,7 +550,7 @@ pub fn outgoing(draft: &Draft, ticket: &TicketDraft) -> payload::Outgoing {
     evidence.images.clone_from(&ticket.images);
     // An agent's report sent from this dialog: the person pressed Send, with what they ticked.
     let via = if ticket.agent.is_some() { payload::Via::Agent { confirmed_by: Some("user".into()) } } else { payload::Via::Dialog };
-    payload::build_via(&ticket.form, ticket.ticks, &evidence, &format!("solidcraft {}", crate::help::VERSION), &via)
+    payload::build_via(&ticket.form, ticket.ticks, &evidence, &format!("mstudio {}", crate::help::VERSION), &via)
 }
 
 /// Attach the picture at `path` (from the file picker) to the open report: a PNG or JPEG, by its
@@ -873,7 +874,7 @@ fn after_send(app: &mut SolveApp, ui: &mut Ui, id: u64, phase: Phase) {
                 crate::scenario::publish_target("report:copy_details", r.rect);
                 if r.clicked() {
                     ui.ctx().copy_text(format!(
-                        "SolidCraft {} ({}): could not send a problem report to {}: {why}",
+                        "Mechatronics Studio {} ({}): could not send a problem report to {}: {why}",
                         crate::help::VERSION,
                         crate::help::commit(),
                         api::server()

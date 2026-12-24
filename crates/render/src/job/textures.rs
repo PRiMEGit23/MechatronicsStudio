@@ -11,10 +11,10 @@ use crate::{
     texture_sampling::TextureView,
 };
 use cad_values::Vec3;
-use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
 use mstudio_geom::prelude::*;
 use mstudio_viewport::surface::{srgb8_to_linear, unit_direction};
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 use std::sync::{Arc, OnceLock};
 
 pub const MAX_TEXTURE_BINDINGS: usize = 128;

@@ -412,7 +412,7 @@ fn the_scans_do_a_fraction_of_the_comparisons() {
 }
 
 /// The bench of the issue, in the profiling profile:
-/// `cargo test --profile profiling -p solidcraft-sketch --lib thin_scan_bench -- --ignored --nocapture`.
+/// `cargo test --profile profiling -p mstudio-sketch --lib thin_scan_bench -- --ignored --nocapture`.
 /// One long chain of S segments, then C chains of two segments: counts and times, before (the
 /// reference scans) and after, and whether the walls are the same bit for bit.
 #[test]

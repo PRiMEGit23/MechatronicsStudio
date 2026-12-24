@@ -1,13 +1,13 @@
-//! End-to-end opaque layout reuse in a real SolidCraft command session.
+//! End-to-end opaque layout reuse in a real Mechatronics Studio command session.
 //! The last-result revision check is the same one as the Workspace UI, but
 //! no GUI or global default is changed or exercised by this example.
-use serde_json::{Value, json};
 use mstudio_engine::{
     Session,
     render_preparation::{Kind, finish_retained, prepare},
 };
 use mstudio_gpu::wavefront;
 use mstudio_render::job::{CancelToken, CpuHost, JobHandle, JobId, Phase};
+use serde_json::{Value, json};
 use std::{
     error::Error,
     fs,

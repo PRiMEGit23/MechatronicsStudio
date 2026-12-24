@@ -1,9 +1,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use cad_values::Vec2;
-use serde_json::{Value, json};
 use mstudio_geom::drawing_sheet::{self, Orientation, PaperSize};
 use mstudio_geom::drawing_view::NamedView;
+use serde_json::{Value, json};
 
 use super::*;
 use crate::drawing::Source;
@@ -968,10 +968,7 @@ fn cone_solid(radius: f64, top: f64, height: f64) -> mstudio_kernel::Body {
 
 /// A ball of `radius` at the origin on a boss of radius 5 along -z, from z = -20 to 0.
 fn ball_on_boss(radius: f64) -> mstudio_kernel::Body {
-    joined(
-        mstudio_kernel::sphere(Vec3::ZERO, radius).unwrap(),
-        mstudio_kernel::cylinder(Vec3::new(0.0, 0.0, -20.0), Vec3::Z, 5.0, 20.0).unwrap(),
-    )
+    joined(mstudio_kernel::sphere(Vec3::ZERO, radius).unwrap(), mstudio_kernel::cylinder(Vec3::new(0.0, 0.0, -20.0), Vec3::Z, 5.0, 20.0).unwrap())
 }
 
 /// A ball of radius 12 at the origin on the box from (-40, -20, -30) whose top is z = `top`.
@@ -1080,8 +1077,7 @@ fn a_ball_on_a_boss_seen_off_axis_reads_to_the_boss() {
 #[test]
 fn a_cone_on_a_box_reads_from_its_apex_to_its_base() {
     for (height, slant) in [(20.0, 22.360679774997898), (10.0, 14.142135623730951)] {
-        let b =
-            joined(cone_solid(10.0, 0.0, height), mstudio_kernel::box_solid(Vec3::new(-40.0, -20.0, -30.0), Vec3::new(40.0, 20.0, 0.0)).unwrap());
+        let b = joined(cone_solid(10.0, 0.0, height), mstudio_kernel::box_solid(Vec3::new(-40.0, -20.0, -30.0), Vec3::new(40.0, 20.0, 0.0)).unwrap());
         for towards in [Vec3::new(10.0, 0.0, 0.0), Vec3::new(0.0, 10.0, 0.0)] {
             let piece = silhouette_piece(&b, Vec3::new(0.0, 0.0, height), towards);
             assert!(reads(piece, (0.0, slant), 1e-9), "{height}, {towards:?}: {piece:?}");
@@ -1152,10 +1148,7 @@ fn a_ball_with_a_hole_seen_off_axis_reads_to_the_holes_rims() {
 /// span of pi + 2 asin 0.4. Read with the contour's axes either way up, it would be the arc above.
 #[test]
 fn a_ball_with_a_hole_above_its_middle_reads_the_arc_below() {
-    let b = less(
-        mstudio_kernel::sphere(Vec3::ZERO, 5.0).unwrap(),
-        mstudio_kernel::cylinder(Vec3::new(-10.0, 0.0, 3.0), Vec3::X, 1.0, 20.0).unwrap(),
-    );
+    let b = less(mstudio_kernel::sphere(Vec3::ZERO, 5.0).unwrap(), mstudio_kernel::cylinder(Vec3::new(-10.0, 0.0, 3.0), Vec3::X, 1.0, 20.0).unwrap());
     let within = rim_tolerance(&b, |c| matches!(c, Curved::Sphere(_))).max(1e-9) * 10.0 / 5.0;
     let front = contour_arc(&b, 5.0, FRONT.0, FRONT.1);
     assert!(reads(front, (2.7300758075223053, 3.9646263457247692), within), "{within}: {front:?}");

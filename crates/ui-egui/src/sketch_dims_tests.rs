@@ -1,7 +1,7 @@
 //! Real keyboard input must stay inside the dimensions of the shape being drawn.
 
-use serde_json::json;
 use mstudio_engine::geom::prelude::*;
+use serde_json::json;
 
 use super::{BOX, Room, apart, in_view};
 use crate::scenario::Harness;

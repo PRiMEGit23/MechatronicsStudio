@@ -2,8 +2,8 @@
 //! body's print face, or clear it when it already is one; the Send to Slicer window shows and
 //! changes it (`dialogs_save_mesh`). Each change is a `body.print_face` command, so it undoes.
 
-use serde_json::json;
 use mstudio_engine::Sel;
+use serde_json::json;
 
 use crate::SolveApp;
 
@@ -69,8 +69,8 @@ pub(crate) fn toggle(app: &mut SolveApp) {
 
 #[cfg(test)]
 mod tests {
-    use serde_json::json;
     use mstudio_engine::Sel;
+    use serde_json::json;
 
     fn app() -> crate::SolveApp {
         let mut app = crate::SolveApp::new(mstudio_engine::Session::default(), crate::Services::default());
@@ -174,7 +174,7 @@ mod tests {
 
     /// Save the design to a fresh file for `case` and open it again in the app; the file.
     fn save_and_reopen(app: &mut crate::SolveApp, case: &str) -> String {
-        let dir = std::env::temp_dir().join(format!("solidcraft-print-face-ui-{case}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-print-face-ui-{case}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("block.mstudio").to_string_lossy().into_owned();

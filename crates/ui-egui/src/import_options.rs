@@ -1,6 +1,6 @@
 //! A file's import options, asked before it is opened or inserted from the window.
 //!
-//! The format table (`solidcraft_engine::io::formats`) lists each format's import options, every
+//! The format table (`mstudio_engine::io::formats`) lists each format's import options, every
 //! one a parameter of `doc.open` and of the matching `file.insert_*` command. When a person opens,
 //! inserts or drops a file whose format has options shown here, a small dialog lists them, one row
 //! each, at the values the import would use anyway (the table's default, or what Preferences
@@ -27,8 +27,8 @@
 //! Only interactive entry points ask ([`crate::file_load::begin`]): a script, the control channel
 //! or MCP calls the commands with their own options and never meets this dialog.
 
-use serde_json::{Map, Value, json};
 use mstudio_engine::io::formats::{self, ImportTarget, OptionKind, OptionSpec};
+use serde_json::{Map, Value, json};
 
 use crate::{SolveApp, file_load, ui_kit};
 
@@ -608,10 +608,10 @@ mod tests {
         let _ = std::fs::remove_dir_all(path.parent().unwrap());
     }
 
-    /// A STEP file in a temporary folder, from another program (SolidCraft's own exports are
+    /// A STEP file in a temporary folder, from another program (Mechatronics Studio's own exports are
     /// never offered to be stood up), with two boxes in one product.
     fn step_file(name: &str) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!("solidcraft-import-options-{}-{name}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-import-options-{}-{name}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
         let path = dir.join(format!("{name}.step"));
         let mut src = mstudio_engine_app::session();
@@ -705,7 +705,7 @@ mod tests {
     /// sends `up: "z"` and the file keeps its axes.
     #[test]
     fn a_gltf_file_asks_its_up_axis_and_sends_it_only_when_changed() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-import-options-{}-gltf", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-import-options-{}-gltf", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
         let path = dir.join("slab.glb").to_string_lossy().to_string();
         let mut src = mstudio_engine_app::session();
@@ -783,7 +783,7 @@ mod tests {
 
     /// A KiCad board 2.2 mm thick, its own thickness, with a trace on the front copper.
     fn board_file(name: &str) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!("solidcraft-import-options-{}-board-{name}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-import-options-{}-board-{name}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
         let path = dir.join(format!("{name}.kicad_pcb"));
         std::fs::write(

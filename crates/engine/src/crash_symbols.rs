@@ -4,7 +4,7 @@
 //! a symbol index instead, written by `cargo xtask symbols` (`xtask/src/symbols.rs`) from the
 //! unstripped executable: every function as `<address> <mangled name>`, about 6 MB per
 //! architecture. It sits beside the app on Windows, in `Contents/Resources` in the macOS app
-//! bundle, and in `usr/lib/solidcraft` (Linux, the AppImage too) or `share/solidcraft` (FreeBSD)
+//! bundle, and in `usr/lib/mstudio` (Linux, the AppImage too) or `share/mstudio` (FreeBSD)
 //! next to `/usr/bin`. This module turns the frames `backtrace` captures into names with it, so
 //! `report.json`'s `backtrace` still names functions.
 //!
@@ -103,16 +103,16 @@ fn hex(value: &str) -> Result<u64, String> {
 }
 
 /// The index beside the executable, in the layout this package uses: beside the app (Windows,
-/// portable trees), `../Resources` (the macOS app bundle), `../lib/solidcraft` (Linux packages and
-/// the AppImage) and `../share/solidcraft` (FreeBSD).
+/// portable trees), `../Resources` (the macOS app bundle), `../lib/mstudio` (Linux packages and
+/// the AppImage) and `../share/mstudio` (FreeBSD).
 fn index_path() -> Option<PathBuf> {
     let exe = std::env::current_exe().ok()?;
     let exe = std::fs::canonicalize(&exe).unwrap_or(exe);
     let dir = exe.parent()?;
-    let arch = format!("SolidCraft-{}.sym.gz", std::env::consts::ARCH);
+    let arch = format!("Mechatronics Studio-{}.sym.gz", std::env::consts::ARCH);
     let mut candidates = vec![dir.join(&arch), dir.join("MStudio.sym.gz")];
     for folder in ["lib", "share"] {
-        let at = dir.join("..").join(folder).join("solidcraft");
+        let at = dir.join("..").join(folder).join("mstudio");
         candidates.push(at.join(&arch));
         candidates.push(at.join("MStudio.sym.gz"));
     }
@@ -258,11 +258,11 @@ mod tests {
             let at = capture as *const () as usize;
             // Pretend the image is loaded 4 KiB below this function's address.
             let base = at.checked_sub(0x1000)?;
-            let name = "solidcraft_crash_symbols_test";
+            let name = "mstudio_crash_symbols_test";
             let index = Index { names: name.into(), entries: vec![(0x1000, 0, name.len() as u32)], anchor: 0, text_end: 1 << 30 };
             symbolize_at(&index, base)
         }
         let Some(frames) = capture() else { return };
-        assert!(frames.iter().any(|frame| frame == "solidcraft_crash_symbols_test"), "{frames:?}");
+        assert!(frames.iter().any(|frame| frame == "mstudio_crash_symbols_test"), "{frames:?}");
     }
 }

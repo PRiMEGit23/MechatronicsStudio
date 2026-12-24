@@ -1,8 +1,8 @@
 //! Persistable opaque optical parameters, independent of engineering material data.
 
 use cad_values::Vec3;
-use serde::{Deserialize, Serialize};
 use mstudio_viewport::surface::{OpaqueSurface, SurfaceError, srgb8_to_linear};
+use serde::{Deserialize, Serialize};
 
 /// Explicitly selected opaque response. Existing scalar looks have no such record.
 /// Construction and deserialization share the renderer's finite admission bounds.

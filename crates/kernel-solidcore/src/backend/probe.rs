@@ -1,9 +1,9 @@
 //! solidcore's body probes, tolerances and surface evaluation ([`Probes`]): one
 //! `solidcore_ops::Body::probe` session per call, its answers the kernel's own.
 
+use mstudio_kernel_api::{BodyProbe, PointMaterial, ProbeHit, Probes, SplineNet};
 use solidcore_ops::probe::{Classifier, Probe, SurfaceEvaluator, zone_tolerance_for_size};
 use solidcore_record::brep::Surface;
-use mstudio_kernel_api::{BodyProbe, PointMaterial, ProbeHit, Probes, SplineNet};
 
 use super::Solidcore;
 use crate::body::Body;
@@ -76,9 +76,9 @@ impl Probes for Solidcore {
 
 #[cfg(test)]
 mod tests {
+    use mstudio_kernel_api::{Curves, Probes};
     use solidcore_record::Vec3;
     use solidcore_record::brep::{Curve, Surface};
-    use mstudio_kernel_api::{Curves, Probes};
 
     use crate::backend::Solidcore;
 

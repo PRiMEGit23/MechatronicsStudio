@@ -27,7 +27,7 @@
 //! Sheets: the issue's repro (the ball intersected with a box over z >= 5 turned 90
 //! degrees about z; rim vertices (+-8.66, 0, 5), seam end (8.66, 0, 5)), the ball turned
 //! 90 degrees less a box below z = 5 (rim vertices (8.66, 0, 5) and (0, 8.66, 5)), and
-//! SolidCraft's sheet as it wrote it (`data/issue_2174_solidcraft_cap_sheet.smb`, which
+//! Mechatronics Studio's sheet as it wrote it (`data/issue_2174_mstudio_cap_sheet.smb`, which
 //! failed in `relate` with 1001 out).
 //!
 //! The pinned C++ on the repro's sheet (the `issue2174` fixture of
@@ -123,7 +123,7 @@ fn turned_cap(k: &mut Kernel) -> Brep {
     without_flat_face(k, c)
 }
 
-/// SolidCraft's sheet, written by SolidCraft (binary `.smb`).
+/// Mechatronics Studio's sheet, written by Mechatronics Studio (binary `.smb`).
 fn mstudio_cap(k: &mut Kernel) -> Brep {
     let fresh = Brep::new();
     let mut store = AttributeStore::new();
@@ -136,7 +136,7 @@ fn mstudio_cap(k: &mut Kernel) -> Brep {
         records: &mut records,
         next_key: 1 << 50,
     };
-    let bytes = include_bytes!("data/issue_2174_solidcraft_cap_sheet.smb").to_vec();
+    let bytes = include_bytes!("data/issue_2174_mstudio_cap_sheet.smb").to_vec();
     let mut b = read_brep_from_file(k, Some(bytes), false, false, &mut env).unwrap();
     b.refresh_cached_topology();
     assert_eq!(b.face_list().len(), 1);

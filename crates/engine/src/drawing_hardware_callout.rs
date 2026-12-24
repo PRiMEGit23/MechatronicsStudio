@@ -1,4 +1,4 @@
-//! What a hardware callout (#20112, [`solidcraft_doc::drawing::hardware_callout`]) says and points at
+//! What a hardware callout (#20112, [`mstudio_doc::drawing::hardware_callout`]) says and points at
 //! now, for the sheet and for `drawing.note.inspect`: its text read from the hardware record in the
 //! drawing's unit and language, and, on a flat pattern view, where its hole is in the flat. Both are
 //! none when the hole is lost, so the note keeps its saved text and draws no leader there.

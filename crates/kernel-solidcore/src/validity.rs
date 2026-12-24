@@ -70,7 +70,7 @@ fn smlib_validity(body: &Body) -> Option<SmlibCheck> {
 }
 
 /// Where every kernel call that fails from now on leaves its inputs for replay
-/// (`solidcraft_smlib::set_dump_dir`: the call and its B-reps, which `Brep::read` reads back);
+/// (`mstudio_smlib::set_dump_dir`: the call and its B-reps, which `Brep::read` reads back);
 /// `None` stops it.
 pub fn smlib_dump_dir(dir: Option<&std::path::Path>) {
     mstudio_smlib::set_dump_dir(dir);

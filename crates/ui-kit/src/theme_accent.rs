@@ -1,14 +1,14 @@
 //! A theme's accent option: curated swatches, an optional Custom hue and vividness, and the rules
 //! that keep every choice legible. Every theme has it by default; a theme opts out with
 //! `{"id": "accent", "type": "none"}` or overrides any part with `{"id": "accent", "type": "accent", ...}`.
-//! The solver and the derivation of the accent family live in `solidcraft_theme`.
+//! The solver and the derivation of the accent family live in `mstudio_theme`.
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
 use egui::Color32;
+use mstudio_theme::{AccentRecipe, Reach, Tokens};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use mstudio_theme::{AccentRecipe, Reach, Tokens};
 
 use crate::theme_files::{OptionDef, OptionKind, OptionValue, keys, parse_color, slot};
 

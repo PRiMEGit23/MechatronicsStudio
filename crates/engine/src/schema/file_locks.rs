@@ -2,7 +2,7 @@
 //! lock files (`.~<design>.lock`) and, when asked, removes the stale ones: `file.locks` (#24214).
 //!
 //! The handler reads `folder` as text and `prune_stale` as a switch, and says in its own words
-//! what it refuses; a lock is judged as `solidcraft_io::design_lock::Lock::status` judges it.
+//! what it refuses; a lock is judged as `mstudio_io::design_lock::Lock::status` judges it.
 
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::de::Error as _;
@@ -131,7 +131,7 @@ pub struct LockOwner {
     pub host: String,
     /// The user's name.
     pub user: String,
-    /// The SolidCraft version.
+    /// The Mechatronics Studio version.
     pub app: String,
     /// The process id.
     pub pid: u32,

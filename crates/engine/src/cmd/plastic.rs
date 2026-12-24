@@ -1,13 +1,13 @@
 //! Plastic (enclosure) features: Boss, Lip / Groove, Snap Fit and Rest, and plastic rules.
 
 use cad_values::Vec3;
-use serde_json::Value;
 use mstudio_doc::BodyName;
 use mstudio_doc::FeatureKind;
 use mstudio_doc::expr::Kind;
 use mstudio_doc::plastic::PlasticRule;
 use mstudio_doc::{Dir, FacePick};
 use mstudio_geom::prelude::*;
+use serde_json::Value;
 
 use super::CommandSpec;
 use super::features::{add_feature, check_expr};
@@ -667,8 +667,8 @@ mod tests {
         run(&mut s, "parameters.change", json!({"name":"board_d","expression":"50 mm"}));
         let before = s.model.state_before(feature.id);
         let name = feature.face_names.first().unwrap();
-        let point = mstudio_doc::naming::point_on_face(&before, name, Vec3::new(0., -28., 20.))
-            .expect("the original wall identity survives merged pieces");
+        let point =
+            mstudio_doc::naming::point_on_face(&before, name, Vec3::new(0., -28., 20.)).expect("the original wall identity survives merged pieces");
         assert!((point - Vec3::new(0., -33., 20.)).len() < 1e-8, "{point:?}");
         assert!(s.model.results.iter().all(|result| result.error.is_none()));
         let check = |session: &Session| {

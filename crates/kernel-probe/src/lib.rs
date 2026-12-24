@@ -1,6 +1,6 @@
 //! A kernel of its own behind the kernel interface: axis-aligned boxes held as plain corners,
 //! with face, edge and vertex ids in an order of its own. It is built against
-//! `solidcraft-kernel-api` alone (`cargo xtask layers` holds it to that), so it is the proof
+//! `mstudio-kernel-api` alone (`cargo xtask layers` holds it to that), so it is the proof
 //! that an adapter outside this tree can hold bodies through [`HeldBody`]: anything an adapter
 //! must name that the interface does not export fails to build here.
 //!

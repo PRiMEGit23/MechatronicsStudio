@@ -3,7 +3,7 @@
 //! fill of the channel ([`fill_channel`]), as on a part; it is carried along the path piece by
 //! piece, each line extruded and each arc turned about its axis, so every piece is exact.
 //!
-//! SolidCraft's own: solidcore and solidcore-ops hold no weld (bherbruck on #18409). Nothing here
+//! Mechatronics Studio's own: solidcore and solidcore-ops hold no weld (bherbruck on #18409). Nothing here
 //! reads or writes a part. A spot weld needs nothing new to float: [`crate::weld_spot::spot_weld`]
 //! takes a point and a normal, no part (a sketch point and the sketch's normal).
 //!

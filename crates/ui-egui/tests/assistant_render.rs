@@ -4,7 +4,6 @@ use crate::raster;
 use std::collections::HashMap;
 
 use egui::{ColorImage, TextureId};
-use serde_json::json;
 use mstudio_ui_egui::{
     agent_chat::{
         Item,
@@ -12,6 +11,7 @@ use mstudio_ui_egui::{
     },
     scenario::{self, Harness},
 };
+use serde_json::json;
 
 #[test]
 fn assistant_transcript_tools_and_approvals_fit_in_both_themes() {

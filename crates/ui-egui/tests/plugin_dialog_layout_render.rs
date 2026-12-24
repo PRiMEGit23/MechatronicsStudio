@@ -5,8 +5,8 @@
 use crate::raster;
 
 use egui::{ColorImage, TextureId};
-use serde_json::{Value, json};
 use mstudio_ui_egui::scenario::{self, Harness};
+use serde_json::{Value, json};
 use std::collections::HashMap;
 
 /// A cabinet entry's inputs, written as JSON text so the properties keep their declared order;
@@ -118,7 +118,7 @@ fn shot(plugins: &std::path::Path, name: &str, layout: bool, values: Value, fold
 #[test]
 fn plugin_dialog_layout_renders_headings_folds_units_and_help() {
     // Only this test's plugin: never the plugins installed for the person running the tests.
-    let plugins = std::env::temp_dir().join(format!("solidcraft-plugin-dialog-layout-{}", std::process::id()));
+    let plugins = std::env::temp_dir().join(format!("mstudio-plugin-dialog-layout-{}", std::process::id()));
     std::fs::create_dir_all(&plugins).unwrap();
     let previous = mstudio_theme::is_dark();
     mstudio_theme::set_dark(false);

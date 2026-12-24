@@ -30,10 +30,10 @@
 use std::collections::{HashMap, HashSet};
 use std::f64::consts::{FRAC_PI_2, TAU};
 
-use serde_json::{Value, json};
 use mstudio_geom::prelude::*;
 use mstudio_io::{Drills, Geom2, GerberSet, MAX_DRAWING_BYTES, SetRole};
 use mstudio_kernel::api::record::Vec2;
+use serde_json::{Value, json};
 
 use super::CommandSpec;
 use super::board_layers::{self, Finish, Layer};

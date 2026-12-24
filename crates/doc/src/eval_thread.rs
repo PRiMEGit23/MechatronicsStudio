@@ -513,7 +513,7 @@ pub(super) fn thread_on_in(st: &ModelState, feature: u64, component: Option<u64>
     let sized = size.map_or(cyl.radius, |s| s.radius);
     let band = (cyl.radius.min(r_lo).min(sized), cyl.radius.max(r_hi).max(sized));
     // As far beyond the face as the groove's section reaches ([`thread_grooves`]): by the groove's
-    // own reach into the air (`solidcraft_kernel::threads::groove_reach`). A thread with no groove
+    // own reach into the air (`mstudio_kernel::threads::groove_reach`). A thread with no groove
     // (a cosmetic knuckle thread's) cuts nothing, so nothing of it reaches beyond its face.
     let reach = groove.as_ref().map_or(0.0, kernel::threads::groove_reach);
     let beyond = if cyl.internal {
@@ -688,7 +688,7 @@ pub(super) fn thread_on_in(st: &ModelState, feature: u64, component: Option<u64>
         .filter(|g| ask.face_as_drawn && ask.modeled && cyl.internal && !ask.tapped && !taper && !(g.root_r - cyl.radius >= g.basic_depth / 4.0))
         .map(|g| g.crest_r);
     // A taper thread starts at its free end at the major diameter its standard puts there
-    // (`solidcraft_kernel::threads::groove_start_major`): an internal one at its gauge diameter, at
+    // (`mstudio_kernel::threads::groove_start_major`): an internal one at its gauge diameter, at
     // its face; an external one at its small end's, its gauge length before the gauge plane.
     let taper_start = groove.filter(|_| taper).map(|g| kernel::threads::groove_start_major(&g));
     Ok(ThreadOn {
@@ -857,7 +857,7 @@ fn thread_grooves(
             format!("this {shown} mm shaft is too thin for a modelled {m} thread: {cut}; make the shaft {} mm for {m}{alt}", show_mm(d))
         }));
     }
-    // The section, the thread service's (`solidcraft_kernel::threads::groove_section`): from the
+    // The section, the thread service's (`mstudio_kernel::threads::groove_section`): from the
     // root out past the surface (external), or from inside the hole wall out to the root
     // (internal), so the cut leaves no skin, its flanks the groove's, reaching past the face (or
     // the crest, whichever lies further out) into the air by the groove's own reach. A taper

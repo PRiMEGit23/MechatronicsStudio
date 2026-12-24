@@ -419,7 +419,7 @@ pub(crate) struct ThinWallRoles {
     pub curves: Vec<String>,
     pub distances: [f64; 2],
     /// The free-form pieces of the wall's outline with the curve (index in `curves`) each is an
-    /// offset of and its side, true for the left (`solidcraft_sketch::offset_owners`): named
+    /// offset of and its side, true for the left (`mstudio_sketch::offset_owners`): named
     /// `wall:<curve>:left` or `:right` as a line's or an arc's offset is. Empty for walls that
     /// keep a face per piece (saved before whole curves), whose pieces stay unnamed.
     pub owners: Vec<(cad_values::Seg2, usize, bool)>,
@@ -739,12 +739,14 @@ pub(crate) fn reconstructed_tool(body: Body, positions: &[Vec3], triangles: &[[u
         ReconstructionKind::Analytic => 0,
         ReconstructionKind::Faceted => 1,
     };
+    // frozen: changing breaks existing ids/hashes
     mesh_faces_named(body, b"solidcraft-mesh-reconstruction-v6", FACE_ORDER_VERSION, kind, positions, triangles, tolerance)
 }
 
 /// A mesh rebuilt by Convert Mesh's Reconstruct method (crates/feature-mesh-fit/src/untessellator), its faces named
 /// like [`reconstructed_tool`]'s, under a prefix of their own: the face order is untessellator's.
 pub(crate) fn reconstructed_primitives_tool(body: Body, positions: &[Vec3], triangles: &[[u32; 3]], tolerance: f64) -> Traced {
+    // frozen: changing breaks existing ids/hashes
     mesh_faces_named(body, b"solidcraft-mesh-untessellate-v1", 1, 0, positions, triangles, tolerance)
 }
 
@@ -789,7 +791,7 @@ pub(crate) fn linked_tool(body: Body, fid: u64, carried: &[String]) -> Traced {
 }
 
 /// [`linked_tool`] for a body whose face `k` was face `source[k]` of the body the roles and
-/// carried names are of (an import's part healed: `solidcraft_kernel::HealedBody::face_source`):
+/// carried names are of (an import's part healed: `mstudio_kernel::HealedBody::face_source`):
 /// each face keeps the roles of the face it was, so a reference to a face of the body as read
 /// finds the same face, and one to a face the heal removed finds nothing.
 pub(crate) fn linked_tool_from(body: Body, fid: u64, carried: &[String], source: Option<&[usize]>) -> Traced {

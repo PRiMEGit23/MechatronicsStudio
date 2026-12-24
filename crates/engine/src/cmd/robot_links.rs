@@ -11,9 +11,9 @@
 
 use std::path::Path;
 
-use serde_json::json;
 use mstudio_doc::DesignLink;
 use mstudio_io::urdf::{LinkedDesign, LinkedDesigns};
+use serde_json::json;
 
 use super::{Source, absolute, parse_design_bytes, read_link, resolve, same_file, selected_configuration};
 use crate::Session;

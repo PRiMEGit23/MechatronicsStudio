@@ -18,8 +18,8 @@
 use crate::ui_kit::BackingTooltipExt as _;
 use std::sync::Arc;
 
-use serde_json::{Value, json};
 use mstudio_engine::doc::expr;
+use serde_json::{Value, json};
 
 use crate::SolveApp;
 use crate::ui_kit;
@@ -264,10 +264,7 @@ pub(super) fn is_unnamed_key(key: &str) -> bool {
 
 /// What driven dimension `kind` measures, as (unit, expression) in the design's unit, or
 /// degrees for an angle; nothing while it measures no finite value.
-pub(crate) fn driven_expression(
-    doc: &mstudio_engine::doc::Document,
-    kind: &mstudio_engine::sketch::ConstraintKind,
-) -> Option<(String, String)> {
+pub(crate) fn driven_expression(doc: &mstudio_engine::doc::Document, kind: &mstudio_engine::sketch::ConstraintKind) -> Option<(String, String)> {
     let measured = kind.value().filter(|v| v.is_finite())?;
     Some(if kind.is_angle() {
         ("deg".to_owned(), format!("{} deg", (measured.to_degrees() * 1e6).round() / 1e6))
@@ -2079,7 +2076,7 @@ pub fn complete(ui: &mut egui::Ui, resp: &egui::Response, text: &mut String) -> 
     changed
 }
 
-/// SolidCraft's expression language for the kit's value fields: literals and units as
+/// Mechatronics Studio's expression language for the kit's value fields: literals and units as
 /// `doc::expr` reads them, completion and stepping by [`complete`].
 pub(crate) struct DocExpressions;
 
@@ -2141,7 +2138,7 @@ impl ui_kit::Expressions for DocExpressions {
     }
 }
 
-/// Give the kit's value fields in `ctx` SolidCraft's expressions, unless they have them already.
+/// Give the kit's value fields in `ctx` Mechatronics Studio's expressions, unless they have them already.
 /// The app calls this at the start of each frame entry point, so every context it draws into has them.
 pub(crate) fn install_expressions(ctx: &egui::Context) {
     if ui_kit::expressions(ctx).is_none() {
@@ -2190,9 +2187,9 @@ mod tests {
         {
             assert!(!mstudio_ui_text::tr_by_id(key).ends_with(['…', '.']));
             assert!(
-                h.shapes.iter().any(
-                    |s| matches!(&s.shape, egui::Shape::Text(t) if t.galley.job.text == mstudio_ui_text::tr_by_id(key) && rect.contains(t.pos))
-                ),
+                h.shapes
+                    .iter()
+                    .any(|s| matches!(&s.shape, egui::Shape::Text(t) if t.galley.job.text == mstudio_ui_text::tr_by_id(key) && rect.contains(t.pos))),
                 "{key} should have a visible label"
             );
         }
@@ -2250,9 +2247,7 @@ mod tests {
                 .iter()
                 .find_map(|s| match &s.shape {
                     egui::Shape::Rect(r)
-                        if cell.contains(r.rect.center())
-                            && r.stroke.color == mstudio_theme::Tokens::get().form_primary
-                            && r.stroke.width == 1.5 =>
+                        if cell.contains(r.rect.center()) && r.stroke.color == mstudio_theme::Tokens::get().form_primary && r.stroke.width == 1.5 =>
                     {
                         Some(r)
                     }
@@ -3967,7 +3962,7 @@ mod tests {
         start.elapsed().as_secs_f64() * 1000.0 / n as f64
     }
 
-    /// Frame times with the window closed and open (`cargo test -p solidcraft-ui-egui params_frame_time -- --nocapture`).
+    /// Frame times with the window closed and open (`cargo test -p mstudio-ui-egui params_frame_time -- --nocapture`).
     #[test]
     fn params_frame_time() {
         let mut h = big_design();
@@ -4618,7 +4613,7 @@ mod tests {
                         *dest = (f32::from(*dest) + f32::from(back) * remaining).round() as u8;
                     }
                 }
-                image.save(directory.join(format!("solidcraft-comment-{name}{suffix}.png"))).unwrap();
+                image.save(directory.join(format!("mstudio-comment-{name}{suffix}.png"))).unwrap();
             }
         };
         let mut h = escape_dialog();

@@ -1,13 +1,19 @@
-//! SolidCraft's control channel identity for the shared token files (`solidcraft_control::auth`):
+//! Mechatronics Studio's control channel identity for the shared token files (`mstudio_control::auth`):
 //! its name, data folder, `MSTUDIO_` environment and default port (docs/control-protocol.md).
 
 use mstudio_control::auth::App;
 use std::path::PathBuf;
 
-/// SolidCraft's control channel: token files in `<data folder>/control` (`MSTUDIO_CONTROL_DIR`
+/// Mechatronics Studio's control channel: token files in `<data folder>/control` (`MSTUDIO_CONTROL_DIR`
 /// replaces it), `MSTUDIO_CONTROL_TOKEN`, and 27878 first when the launch names no port.
-pub const APP: App =
-    App { name: "SolidCraft", data_dir: crate::recovery::data_dir, env: mstudio_geom::env::var_os, utc: crate::crash::utc, default_port: 27878 };
+pub const APP: App = App {
+    name: "Mechatronics Studio",
+    data_dir: crate::recovery::data_dir,
+    env: mstudio_geom::env::var_os,
+    utc: crate::crash::utc,
+    program: "mstudio",
+    default_port: 27878,
+};
 
 /// What `control.json` holds: where the app's control channel last listened and its lasting
 /// token, for the `mstudio-mcp` bridge, which reads it again on every request.
@@ -34,7 +40,7 @@ pub fn control_json_path() -> Option<PathBuf> {
     Some(settings_dir()?.join("control.json"))
 }
 
-/// Shortest token taken from `control.json` (hex characters, as [`solidcraft_control::server::new_token`] makes 64).
+/// Shortest token taken from `control.json` (hex characters, as [`mstudio_control::server::new_token`] makes 64).
 const MIN_TOKEN: usize = 32;
 
 /// `control.json` read from `text`: `None` unless it has a port and a token of hex characters.

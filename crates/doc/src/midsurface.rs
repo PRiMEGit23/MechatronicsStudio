@@ -21,7 +21,7 @@
 //! ray, a rim's width the exact points of its edges against the wall (solidcore's
 //! `mid_sheet::wall_holds`). The geometry itself (facing faces, joints and the curves they lie on,
 //! areas, projections) is
-//! solidcore's (`solidcraft_kernel::services::{face_pair, mid_joint, mid_sheet}`); this module chooses and
+//! solidcore's (`mstudio_kernel::services::{face_pair, mid_joint, mid_sheet}`); this module chooses and
 //! sequences.
 
 use cad_values::{Loop2, Plane, Region2, Seg2, Vec2, Vec3};
@@ -3460,7 +3460,7 @@ mod tests {
         let m = mstudio_kernel::measure(&body).unwrap();
         assert!((m.area - 1200.0).abs() < 1e-6, "{m:?}");
         assert_eq!(m.faces, 1);
-        let step = mstudio_kernel::step_export(&[&body], "SolidCraft").unwrap();
+        let step = mstudio_kernel::step_export(&[&body], "Mechatronics Studio").unwrap();
         assert!(step.contains("FACE"), "{}", &step[..step.len().min(400)]);
     }
 
@@ -4135,7 +4135,7 @@ mod tests {
     fn a_solid_read_back_from_step_gives_the_same_pairs_and_area() {
         // The L bracket's joined sheets are 1360 mm² and the I beam's 13600 mm² (tests above).
         for (solid, expected) in [(l_bracket(), 1360.0), (i_beam(), 13600.0)] {
-            let step = mstudio_kernel::step_export(&[&solid], "SolidCraft").unwrap();
+            let step = mstudio_kernel::step_export(&[&solid], "Mechatronics Studio").unwrap();
             let read = mstudio_kernel::step_import(&step).unwrap();
             let back = &read.bodies[0].body;
             assert!(!back.is_mesh());
@@ -4955,7 +4955,7 @@ mod tests {
         let round = extrude(&Plane::XY, &[Region2 { outer: rect(40.0, 30.0).outer, holes: vec![hole] }], 0.0, 2.0).unwrap().pop().unwrap();
         let (slanted, _) = slanted_bore_plate();
         for (solid, expected) in [(round, 1200.0 - 25.0 * PI), (slanted, 1200.0 - 9.0 * PI / (3f64.sqrt() / 2.0))] {
-            let step = mstudio_kernel::step_export(&[&solid], "SolidCraft").unwrap();
+            let step = mstudio_kernel::step_export(&[&solid], "Mechatronics Studio").unwrap();
             let read = mstudio_kernel::step_import(&step).unwrap();
             let back = &read.bodies[0].body;
             assert!(!back.is_mesh());

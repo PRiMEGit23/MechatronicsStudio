@@ -62,10 +62,7 @@ pub(crate) fn host_usable(app: &SolveApp) -> mstudio_engine::panels::PanelResult
 }
 
 /// Use the shared window obstacles, with controls constrained to one tiled view.
-pub(crate) fn host_usable_in(
-    app: &SolveApp,
-    viewport: Option<Rect>,
-) -> mstudio_engine::panels::PanelResult<crate::panel_runtime::HostUsableRegion> {
+pub(crate) fn host_usable_in(app: &SolveApp, viewport: Option<Rect>) -> mstudio_engine::panels::PanelResult<crate::panel_runtime::HostUsableRegion> {
     host_usable_with(app, viewport, true)
 }
 

@@ -1,4 +1,4 @@
-"""ROS 2 / robot-description workbench: URDF checks (SolidCraft exports URDF/MJCF/SDF), colcon builds."""
+"""ROS 2 / robot-description workbench: URDF checks (Mechatronics Studio exports URDF/MJCF/SDF), colcon builds."""
 from __future__ import annotations
 
 import xml.etree.ElementTree as ET
@@ -11,7 +11,7 @@ def urdf_check(urdf_path: str) -> dict:
     """Structural URDF review: single root, tree (no cycles), inertials, joint limits, mesh files."""
     p = Path(urdf_path)
     if not p.exists():
-        return {"ok": False, "error": f"not found: {p}. Export from SolidCraft with export(path='…/robot.urdf')"}
+        return {"ok": False, "error": f"not found: {p}. Export from Mechatronics Studio with export(path='…/robot.urdf')"}
     try:
         root = ET.parse(p).getroot()
     except ET.ParseError as e:

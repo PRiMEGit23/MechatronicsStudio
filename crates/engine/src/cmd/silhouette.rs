@@ -1,8 +1,8 @@
 //! A tightly framed, view-aligned union of the projected body meshes.
 
-use serde_json::Value;
 use mstudio_geom::prelude::*;
 use mstudio_kernel::api::record::Vec3;
+use serde_json::Value;
 
 use super::CommandSpec;
 use crate::params::bad;

@@ -246,7 +246,7 @@ pub struct OnPaper {
 }
 
 /// `dimension`, read as `resolved`, on the view through `frame` (centred on the view, drawn turned by
-/// `rotation` degrees, [`solidcraft_doc::drawing::view::ResolvedView::drawn`]), its lines in `group` and
+/// `rotation` degrees, [`mstudio_doc::drawing::view::ResolvedView::drawn`]), its lines in `group` and
 /// its text in the drawing's `lettering`: its group, or `None` when what it measures has no place to
 /// draw on the view: it wasn't found again, or it is a single point there. It is laid out on the view's
 /// own axes, as its offset and its text's place are saved, then turned with the view about its centre.
@@ -629,7 +629,7 @@ fn turn_piece(turn: Turn, rotation: f64, piece: Piece) -> Piece {
 }
 
 /// A view's turn on paper about its centre, as its picture is turned
-/// ([`solidcraft_doc::drawing::view::turn_sin_cos`]).
+/// ([`mstudio_doc::drawing::view::turn_sin_cos`]).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Turn {
     sin: f64,
@@ -737,7 +737,7 @@ fn baseline(
 /// leader out to one line `offset` past the outermost point on its side, or past its view's
 /// `outline` there when that reaches further (at least [`SHORTEST_SET_MM`]: an offset under it, 0
 /// included, draws the line there), and its number past the leader's end, reading along it.
-/// Each leader starts as an extension line does, a gap off its point ([`solidcraft_sketch::extension_start`]), and on
+/// Each leader starts as an extension line does, a gap off its point ([`mstudio_sketch::extension_start`]), and on
 /// from there until it is a gap clear of the view's lines and runs along none of them ([`clear_start`],
 /// ASME Y14.5). Numbers that would overlap along the set's line are moved apart as little as can be
 /// ([`spread_along`]); the leader of one that moved runs straight to [`JOG_MM`] short of the line, then
@@ -913,7 +913,7 @@ impl Outline {
 }
 
 /// Where an ordinate leader from `p` running along `u` starts, clear of the view's `lines`
-/// ([`solidcraft_sketch::clear_start`]).
+/// ([`mstudio_sketch::clear_start`]).
 fn clear_start(p: Vec2, u: Vec2, across: f64, lines: &[Seg2]) -> Vec2 {
     mstudio_sketch::clear_start(p, u, across, lines, SIZES.gap)
 }

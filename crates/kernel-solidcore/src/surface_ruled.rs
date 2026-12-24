@@ -23,10 +23,10 @@
 use mstudio_geom::prelude::*;
 use std::collections::HashMap;
 
+use mstudio_geom::bspline::{CurveN, HPoint, NurbsSurface};
 use solidcore_ops::eval_surface::ExactSurface;
 use solidcore_record::Vec3;
 use solidcore_record::brep::{self as b, Brep};
-use mstudio_geom::bspline::{CurveN, HPoint, NurbsSurface};
 
 use crate::body::Body;
 use crate::history::FaceOrigin;

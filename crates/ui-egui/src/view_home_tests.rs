@@ -1,10 +1,10 @@
 // Home and Fit frame what is shown now, and a middle-button double-click goes Home.
 use crate::scenario::Harness;
 use cad_values::Vec3;
-use serde_json::json;
 use mstudio_engine::geom::Aabb3;
 use mstudio_engine::geom::prelude::*;
 use mstudio_viewport::StandardView;
+use serde_json::json;
 
 /// A block drawn at the origin and extruded, then moved 500 mm along X: its sketch stays at the
 /// origin, used by the extrude (so not drawn).

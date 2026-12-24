@@ -1,9 +1,9 @@
 //! In Assemble mode (#28099) a left-button drag on a free part repositions it (#2804); outside the
 //! mode parts don't move loosely.
 use cad_values::Vec3;
-use serde_json::{Value, json};
 use mstudio_engine::Sel;
 use mstudio_engine::geom::prelude::*;
+use serde_json::{Value, json};
 
 use crate::scenario::Harness;
 

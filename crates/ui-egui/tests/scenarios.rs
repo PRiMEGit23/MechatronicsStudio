@@ -1,4 +1,4 @@
-//! User scenarios in the real UI, headless (see `solidcraft_ui_egui::scenario`). Each JSON file
+//! User scenarios in the real UI, headless (see `mstudio_ui_egui::scenario`). Each JSON file
 //! under `tests/scenarios/` is one workflow done with clicks, keys and drags, and one test here:
 //! `build.rs` makes a test per file, named after it. A scenario waiting for a fix starts with a
 //! `{"pending": "why"}` step (its test is ignored with that reason). Adding a scenario is adding
@@ -35,8 +35,8 @@ fn adhoc() {
 
 #[test]
 fn horizontal_history_selects_a_feature_at_its_lower_edge() {
-    use serde_json::json;
     use mstudio_engine::Sel;
+    use serde_json::json;
 
     let mut h = Harness::new();
     h.step(&json!({"call":"ui.resize","params":{"width":1280,"height":720}})).unwrap();
@@ -55,8 +55,8 @@ fn horizontal_history_selects_a_feature_at_its_lower_edge() {
 
 #[test]
 fn two_distance_fillet_applies_both_fields_and_flips_the_faces() {
-    use serde_json::json;
     use mstudio_engine::doc::{Document, FeatureKind, FilletStyle};
+    use serde_json::json;
 
     let mut h = Harness::new();
     h.app.run("solid.box", json!({"length":21, "width":13, "height":9, "body_name":"Block"})).unwrap();

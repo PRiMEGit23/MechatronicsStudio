@@ -3,8 +3,8 @@
 use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
 
-use serde_json::{Value, json};
 use mstudio_doc::appearance::{AppearanceScope, AppearanceTarget, Look};
+use serde_json::{Value, json};
 
 use crate::params::bad;
 use crate::schema::appearance::{AppearanceChainResult, AppearanceReplaceResult, ChainStep, LookReply};

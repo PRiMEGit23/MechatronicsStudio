@@ -4,11 +4,11 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-/// A key pair made with `minisign -G -W` for these tests, and its signature of [`SIGNED_SUMS`]
-/// with the trusted comment "SolidCraft v9.9.9".
-const TEST_KEY: &str = "RWSnDqhIJ/zGKMSbsGUl4/prZLXqi3PwpEeY/D8gvdsEUeZRO9yWCoSM";
-const SIGNED_SUMS: &str = "aaaa  solidcraft-linux-x86_64.AppImage\n";
-const SIGNATURE: &str = "untrusted comment: signature from minisign secret key\nRUSnDqhIJ/zGKEyvbowsT8vEGvdv2OL9Rwv4bo2m7pJC54t2UQWXjU0+V7ayPB0Okk1teY53qZSTugz2Dnko35A3Xc1jdNFZCwU=\ntrusted comment: SolidCraft v9.9.9\npCRA0RNYxyt4SSqLbfI3p00xsCE4Rt8ixJWAQfoyb226cz/XdS7A2PRdG7hFmRmfg4h6zmtIt3iRLSKjk6RsAQ==\n";
+/// A throwaway key made for these tests (in minisign's format), and its signature of [`SIGNED_SUMS`]
+/// with the trusted comment "Mechatronics Studio v9.9.9".
+const TEST_KEY: &str = "RWTipftpiH1sDIOqN/K1U6zqTYbQogeNDH9BG0/jBr4mCcDtFf5Yw2Se";
+const SIGNED_SUMS: &str = "aaaa  mstudio-linux-x86_64.AppImage\n";
+const SIGNATURE: &str = "untrusted comment: signature from minisign secret key\nRUTipftpiH1sDLFiy1nXxvcn0jpvBl1yS0dcd5IVrBqhjEthmH5mSqVzyz1Ak9NV4zWoWilCm/tT33e/ultQPCI9ZFm9GQshmAA=\ntrusted comment: Mechatronics Studio v9.9.9\ntk5cI1ehX+8CilOrHFD8sdtZ7qAQIKX1+1JlI+KdCYXJwwugbzNTxwwd/1FOLApBZK/uQ0ourmYskAopKUGjBA==\n";
 
 fn scratch(name: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("mstudio-update-test-{}-{name}", std::process::id()));
@@ -25,11 +25,8 @@ fn hex(bytes: &[u8]) -> String {
 #[test]
 fn checksum_lists_are_read() {
     let h = "a".repeat(64);
-    let sums = format!(
-        "{h}  mstudio-linux-x86_64.AppImage\n{}  *mstudio-windows-x64.msi\nnot a line\n{}  short.txt\n",
-        "B".repeat(64),
-        "c".repeat(10)
-    );
+    let sums =
+        format!("{h}  mstudio-linux-x86_64.AppImage\n{}  *mstudio-windows-x64.msi\nnot a line\n{}  short.txt\n", "B".repeat(64), "c".repeat(10));
     assert_eq!(expected_sha256(&sums, "mstudio-linux-x86_64.AppImage"), Some(h));
     assert_eq!(expected_sha256(&sums, "mstudio-windows-x64.msi"), Some("b".repeat(64)), "binary-mode marker and upper case");
     assert_eq!(expected_sha256(&sums, "short.txt"), None, "not a SHA-256");
@@ -74,7 +71,7 @@ const BASE: &str = "upstream release download";
 fn release_with(assets: &[(&str, usize)]) -> Release {
     Release {
         tag: "v9.9.9".into(),
-        name: "SolidCraft v9.9.9".into(),
+        name: "Mechatronics Studio v9.9.9".into(),
         notes: String::new(),
         page: "upstream release v9.9.9".into(),
         assets: assets.iter().map(|(n, size)| Asset { name: n.to_string(), url: format!("{BASE}{n}"), size: *size as u64 }).collect(),
@@ -298,7 +295,7 @@ fn installers_and_disk_images_are_handed_over() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// A verified DMG does not launch Finder while SolidCraft still owns its executable.
+/// A verified DMG does not launch Finder while Mechatronics Studio still owns its executable.
 /// The host starts this helper on exit; it waits for that process to finish first.
 #[test]
 fn macos_disk_image_opens_only_after_the_running_process_exits() {
@@ -316,19 +313,19 @@ fn macos_disk_image_opens_only_after_the_running_process_exits() {
 fn windows_installer_is_followed_by_the_new_version() {
     let args =
         vec!["/i".to_string(), r"C:\Users\a b\Temp\mstudio-update\x.msi".to_string(), "/passive".to_string(), "REBOOT=ReallySuppress".to_string()];
-    let (program, out) = relaunch_after(Path::new("msiexec"), &args, Path::new(r"C:\Program Files\SolidCraft\it's.exe"));
+    let (program, out) = relaunch_after(Path::new("msiexec"), &args, Path::new(r"C:\Program Files\Mechatronics Studio\it's.exe"));
     assert_eq!(program, PathBuf::from("powershell"));
     assert_eq!(
         out.last().unwrap(),
         &concat!(
             r#"Start-Process -FilePath 'msiexec' -ArgumentList '/i','"C:\Users\a b\Temp\mstudio-update\x.msi"','/passive','REBOOT=ReallySuppress' -Wait; "#,
-            r"Start-Process -FilePath 'C:\Program Files\SolidCraft\it''s.exe'"
+            r"Start-Process -FilePath 'C:\Program Files\Mechatronics Studio\it''s.exe'"
         )
     );
     assert!(out.iter().any(|a| a == "-Command"));
 }
 
-/// The passive Windows update cannot reboot the user's PC even when another SolidCraft
+/// The passive Windows update cannot reboot the user's PC even when another Mechatronics Studio
 /// executable keeps an MSI file locked. This is a command contract, not a live Windows test.
 #[test]
 fn windows_passive_update_always_suppresses_system_reboot() {
@@ -338,7 +335,7 @@ fn windows_passive_update_always_suppresses_system_reboot() {
     assert_eq!(&args[0..3], ["/i", pkg.to_str().unwrap(), "/passive"]);
     assert!(args.iter().any(|arg| arg == "REBOOT=ReallySuppress"));
     assert_eq!(args.iter().filter(|arg| arg.starts_with("REBOOT=")).count(), 1);
-    let (_, command) = relaunch_after(&program, &args, Path::new(r"C:\Program Files\SolidCraft\mstudio.exe"));
+    let (_, command) = relaunch_after(&program, &args, Path::new(r"C:\Program Files\Mechatronics Studio\mstudio.exe"));
     assert!(command.last().unwrap().contains("'REBOOT=ReallySuppress'"), "suppression survives the PowerShell relaunch");
 }
 
@@ -443,7 +440,7 @@ fn installation_refreshes_the_release_and_verifies_the_final_package() {
 mod feed {
     use super::*;
 
-    const FEED: &str = "https://updates.example.org/solidcraft/latest.json";
+    const FEED: &str = "https://updates.example.org/mstudio/latest.json";
     const HOME: &str = "https://updates.example.org/mstudio/1.2.3/";
     const NAME: &str = "mstudio-linux-x86_64.AppImage";
 

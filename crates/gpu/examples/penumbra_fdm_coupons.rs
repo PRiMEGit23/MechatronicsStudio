@@ -1,5 +1,4 @@
 //! Experimental Penumbra validation of saved FDM material coupons, not a shipping selector.
-use serde_json::json;
 use mstudio_engine::{
     Session,
     doc::{apply_point, apply_vector, render_surface::SurfaceSource},
@@ -14,6 +13,7 @@ use mstudio_render::{
     },
     texture_input::MapRole,
 };
+use serde_json::json;
 use std::{error::Error, fs, path::Path, sync::Arc, time::Duration};
 type R<T> = Result<T, Box<dyn Error>>;
 const BODY: &str = "Printed PLA coupon";

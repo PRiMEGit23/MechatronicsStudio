@@ -229,7 +229,7 @@ every caller the tests have: run the whole suite with the audit recorder and sum
 
 ```text
 mkdir -p audit
-MSTUDIO_PARAM_AUDIT=$PWD/audit cargo test --workspace --no-fail-fast --features solidcraft-engine/param-audit
+MSTUDIO_PARAM_AUDIT=$PWD/audit cargo test --workspace --no-fail-fast --features mstudio-engine/param-audit
 python3 scripts/param_audit.py audit
 ```
 

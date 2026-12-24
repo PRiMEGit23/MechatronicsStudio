@@ -10,9 +10,9 @@ use std::collections::{HashMap, HashSet};
 use std::f64::consts::TAU;
 
 use cad_values::{Seg2, Vec2, Vec3};
-use serde::{Deserialize, Serialize};
 use mstudio_geom::Aabb2;
 use mstudio_geom::prelude::*;
+use serde::{Deserialize, Serialize};
 
 use crate::model::{Curve, CurveKind, Result, Sketch, SketchError, in_range, radius_in_range};
 

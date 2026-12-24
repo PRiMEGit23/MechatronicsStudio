@@ -18,8 +18,8 @@ use std::cell::RefCell;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use solidcore_record::brep::Brep as Record;
 use mstudio_smlib::CheckLevel;
+use solidcore_record::brep::Brep as Record;
 
 use crate::body::Body;
 use crate::{KernelError, Result};
@@ -242,7 +242,7 @@ impl DecodedCheck {
 
 /// SMLib's full check of a decoded record as [`Body::smlib`] imports it for every later operation
 /// (`Brep::from_record(record, true)`): the token over this thread's work stops it
-/// ([`solidcraft_smlib::Brep::check_owned`]). Preserves [`KernelError::Internal`] when the
+/// ([`mstudio_smlib::Brep::check_owned`]). Preserves [`KernelError::Internal`] when the
 /// solidcore wrapper catches a panic.
 pub(crate) fn check_decoded(what: &str, record: &Record) -> Result<DecodedCheck> {
     let brep = match mstudio_smlib::Brep::from_record(record, true) {
@@ -270,7 +270,7 @@ fn check_imported(what: &str, body: &Body) -> Result<DecodedCheck> {
 }
 
 /// The check of a body another kernel holds, by that kernel
-/// ([`solidcraft_kernel_api::HeldBody::check`]), no record read; `None` when no other kernel holds
+/// ([`mstudio_kernel_api::HeldBody::check`]), no record read; `None` when no other kernel holds
 /// it or its kernel gives no check (the record is checked then). A check that cannot run is the
 /// error why.
 fn held_check(body: &Body) -> Option<Result<DecodedCheck>> {
@@ -494,11 +494,7 @@ pub(crate) fn cut_refusal(detail: String, face: Option<(usize, usize)>) -> Kerne
 /// faces/edges of an imported operand: returns `true` only when [`inherited_curve_cusps_only`]
 /// holds AND [`failing_check_local`] confirms zero check failures on every face and edge created
 /// or modified by the operation.
-pub(crate) fn inherited_untouched_curve_cusps(
-    body: &Body,
-    detail: &str,
-    operands: &[mstudio_smlib::Result<mstudio_smlib::CheckReport>],
-) -> bool {
+pub(crate) fn inherited_untouched_curve_cusps(body: &Body, detail: &str, operands: &[mstudio_smlib::Result<mstudio_smlib::CheckReport>]) -> bool {
     if !inherited_curve_cusps_only(detail, operands) {
         return false;
     }
@@ -572,7 +568,7 @@ fn verdict(what: &str, body: Option<&Body>, check: Result<DecodedCheck>, operand
 /// outright: [`Body::smlib_refusal`] says why). A check that cannot run is the error why.
 ///
 /// The check runs on a copy of the body's SMLib form, which it owns, so the token over this
-/// thread's work stops it ([`solidcraft_smlib::Brep::check_owned`]), as it stops a feature's
+/// thread's work stops it ([`mstudio_smlib::Brep::check_owned`]), as it stops a feature's
 /// detached check ([`KeptCheck`]): an import stopped part way stops in the check too.
 pub fn failing_check(body: &Body) -> Result<Option<CheckFailure>> {
     if body.is_mesh() || body.smlib_refusal().is_some() {
@@ -586,7 +582,7 @@ pub fn failing_check(body: &Body) -> Result<Option<CheckFailure>> {
 /// [`failing_check`] of only some of the body's entities (indices in its record): the faces
 /// `faces` with their loops and the edges `edges` with the vertices at their ends; the tests the
 /// whole check runs of those entities, and none of the rest of the body nor its body-wide passes
-/// ([`solidcraft_smlib::Brep::check_local`]), so it takes the time of those entities, not the
+/// ([`mstudio_smlib::Brep::check_local`]), so it takes the time of those entities, not the
 /// body's. For an edit of a body that passed the check, with `faces` the faces it changed (and
 /// those beside an edge it changed) and `edges` the edges it changed, it is the check's verdict
 /// on what the edit made; it proves nothing of the rest. It runs on the SMLib form the body keeps.

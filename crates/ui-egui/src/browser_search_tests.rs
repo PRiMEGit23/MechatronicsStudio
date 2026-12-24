@@ -1,9 +1,9 @@
 //! The browser's search (#1413): the field, the filtered tree, the kind list and the actions.
 
-use serde_json::{Value, json};
 use mstudio_engine::Sel;
 use mstudio_engine::browser_find::{Kind, Pattern, find};
 use mstudio_engine::doc::FeatureKind;
+use serde_json::{Value, json};
 
 use crate::scenario::{Harness, handle_at};
 
@@ -850,8 +850,7 @@ fn find_in_browser_on_a_face_ends_the_search_and_a_search_leaves_out_the_feature
     assert!(count("Features") > 0);
     search(&mut h, "m20");
     assert_eq!(count("Features"), 0);
-    let made_by =
-        |f: &&mstudio_engine::doc::Feature| f.component == 0 && !matches!(f.kind, FeatureKind::Sketch { .. }) && !f.kind.is_construction();
+    let made_by = |f: &&mstudio_engine::doc::Feature| f.component == 0 && !matches!(f.kind, FeatureKind::Sketch { .. }) && !f.kind.is_construction();
     let feature = h.app.session.doc.features.iter().find(made_by).map(|f| f.id).unwrap();
     crate::browser::reveal_feature(&mut h.app, feature, "Base plate");
     h.frames(3);

@@ -1,7 +1,7 @@
 // The old address's side of moving designs out of the browser's storage for
 // https://docs.mstudio.invalid/app/ (browsers keep storage per address).
 //
-// In a frame of the exact origin NEW_ORIGIN (its move-designs.html, in tangency-labs/solidcraft-app)
+// In a frame of the exact origin NEW_ORIGIN (its move-designs.html, in PRiMEGit23/mstudio-app)
 // this answers that page's requests and shows nothing. Opened on its own it lists the designs with
 // a button to save each as a file, for browsers that keep a frame's storage apart from the
 // address's own (Safari may; it couldn't be tested). Framed by anything else it does nothing.
@@ -104,7 +104,7 @@
         text = await blob.text();
       }
       if (text === null) return null;
-      const match = /^(?:solidcraft|solvecraft)\/(\d+)$/.exec(JSON.parse(text).format ?? "");
+      const match = /^(?:mstudio|solvecraft)\/(\d+)$/.exec(JSON.parse(text).format ?? "");
       return match ? Number(match[1]) : null;
     } catch {
       return null;
@@ -173,14 +173,14 @@
     window.addEventListener("message", (event) => {
       if (event.source !== window.parent || event.origin !== NEW_ORIGIN) return;
       const message = event.data;
-      if (!message || message.solidcraftTransfer !== PROTOCOL || !Number.isSafeInteger(message.id)) return;
+      if (!message || message.mstudioTransfer !== PROTOCOL || !Number.isSafeInteger(message.id)) return;
       answer(message).then(
         (result) => {
-          const reply = { solidcraftTransfer: PROTOCOL, id: message.id, ok: true, ...result };
+          const reply = { mstudioTransfer: PROTOCOL, id: message.id, ok: true, ...result };
           window.parent.postMessage(reply, NEW_ORIGIN, result.bytes ? [result.bytes] : []);
         },
         (error) => {
-          const reply = { solidcraftTransfer: PROTOCOL, id: message.id, ok: false, error: String(error?.message ?? error) };
+          const reply = { mstudioTransfer: PROTOCOL, id: message.id, ok: false, error: String(error?.message ?? error) };
           window.parent.postMessage(reply, NEW_ORIGIN);
         },
       );

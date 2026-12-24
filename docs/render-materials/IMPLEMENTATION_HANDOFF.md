@@ -2,7 +2,7 @@
 
 ## Scope of this contribution
 
-This PR provides English planning content under `docs/render-materials/` and native SELENE authoring resources plus development tools under `assets/render/selene/`, with exact attribution rows. It changes no application command, shader, renderer backend or native document format. The SELENE continuation reconstructs geometry, assemblies and appearances in a derivative through existing SolidCraft commands; the broader catalog remains a specification backlog. The integration base is the user's `lab/render-materials` branch at the recorded revision. Do not replace it with a newer upstream snapshot as a side effect of integrating this package.
+This PR provides English planning content under `docs/render-materials/` and native SELENE authoring resources plus development tools under `assets/render/selene/`, with exact attribution rows. It changes no application command, shader, renderer backend or native document format. The SELENE continuation reconstructs geometry, assemblies and appearances in a derivative through existing Mechatronics Studio commands; the broader catalog remains a specification backlog. The integration base is the user's `lab/render-materials` branch at the recorded revision. Do not replace it with a newer upstream snapshot as a side effect of integrating this package.
 
 ## Immediate implementation tasks
 
@@ -67,4 +67,4 @@ Do not make animation a prerequisite for the still. Do not advertise the animati
 
 Use [roadmap.json](roadmap.json) for the broader F00–F12 and S01–S06 sequence. The current PR's validation report is [VALIDATION.md](VALIDATION.md). Package validation checks the specification and its references; renderer/physics validation remains work for the corresponding implementation.
 
-Before merge, run the repository's required checks in an environment with the required Rust toolchain and dependencies. `ATTRIBUTION.md` is embedded by the UI and can expand the CI scope even though this contribution contains no application behavior change. Do not report a successful `cargo xtask ci` run unless it actually completed on the submitted tree.
+Before merge, run the repository's required checks in an environment with the required Rust toolchain and dependencies. `THIRD_PARTY_LICENSES.md` is embedded by the UI and can expand the CI scope even though this contribution contains no application behavior change. Do not report a successful `cargo xtask ci` run unless it actually completed on the submitted tree.

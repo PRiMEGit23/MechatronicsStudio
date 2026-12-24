@@ -1,7 +1,7 @@
-//! The API backend (desktop only): a model behind an endpoint SolidCraft talks to itself, either
+//! The API backend (desktop only): a model behind an endpoint Mechatronics Studio talks to itself, either
 //! OpenAI-compatible (Ollama, LM Studio, OpenAI, any URL the user gives) or Anthropic-compatible
-//! (the Anthropic Messages API, or an endpoint that speaks it). SolidCraft runs the tool loop
-//! itself, with the same tools the ACP agents get: it starts the same MCP server (`solidcraft-cli
+//! (the Anthropic Messages API, or an endpoint that speaks it). Mechatronics Studio runs the tool loop
+//! itself, with the same tools the ACP agents get: it starts the same MCP server (`mstudio-cli
 //! mcp --connect` to the chat's own endpoint) and is its client, so every tool call passes the
 //! same gate, limits and folder checks. The key, when there is one, comes from the system keychain
 //! for this connection only.
@@ -51,7 +51,7 @@ const TOOL_IMAGES_NOTE: &str = "Images returned by the preceding tool call(s):";
 /// Fallback string when an MCP tool returns only image(s) with no text block.
 const TOOL_IMAGE_FALLBACK_TEXT: &str = "[a picture of the view]";
 /// How long one tool call may take (it may wait for the user's Allow, declined after four
-/// minutes). It does not depend on the endpoint's request timeout: a tool call is SolidCraft's own
+/// minutes). It does not depend on the endpoint's request timeout: a tool call is Mechatronics Studio's own
 /// work and the user's answer, never a wait for the model, so a longer request timeout does not
 /// need a longer tool timeout.
 const TOOL_TIMEOUT: Duration = Duration::from_secs(330);
@@ -129,7 +129,7 @@ fn rejected_cache_control(status: u16, body: &Value) -> bool {
 fn new_session_id() -> String {
     let n = GO_SESSION_COUNTER.fetch_add(1, Ordering::Relaxed);
     let t = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
-    format!("solidcraft-{t:x}-{n:x}-{:x}", std::process::id())
+    format!("mstudio-{t:x}-{n:x}-{:x}", std::process::id())
 }
 
 /// Which wire protocol one OpenCode Go model speaks. Go exposes one endpoint per
@@ -1220,7 +1220,7 @@ impl Worker {
         }
         self.mcp_call(
             "initialize",
-            json!({"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "solidcraft-agent-chat", "version": env!("CARGO_PKG_VERSION")}}),
+            json!({"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "mstudio-agent-chat", "version": env!("CARGO_PKG_VERSION")}}),
         )?;
         if let Some(m) = &self.mcp {
             m.send(&json!({"jsonrpc": "2.0", "method": "notifications/initialized"}));
@@ -2847,10 +2847,23 @@ fn images_refused(error: &str) -> bool {
     let e = error.to_lowercase();
     (e.starts_with("http 400") || e.starts_with("http 422") || e.starts_with("http 415") || e.starts_with("http 500"))
         && (e.contains("image") || e.contains("vision") || e.contains("multimodal") || e.contains("mmproj"))
-        && ["not support", "does not support", "doesn't support", "unsupported", "not supported", "no vision", "cannot process",
-            "can't process", "not multimodal", "text-only", "text only", "image input", "image_url"]
-            .iter()
-            .any(|k| e.contains(k))
+        && [
+            "not support",
+            "does not support",
+            "doesn't support",
+            "unsupported",
+            "not supported",
+            "no vision",
+            "cannot process",
+            "can't process",
+            "not multimodal",
+            "text-only",
+            "text only",
+            "image input",
+            "image_url",
+        ]
+        .iter()
+        .any(|k| e.contains(k))
 }
 
 /// Swaps every picture in the history (the newest message's too) for a note. True when one was.
@@ -3555,7 +3568,7 @@ mod tests {
     }
 
     /// A scripted endpoint: one answer with a tool call, then a plain answer. The loop runs the
-    /// tool (here without SolidCraft tools: an unknown tool fails) and reports the turn's end.
+    /// tool (here without Mechatronics Studio tools: an unknown tool fails) and reports the turn's end.
     #[test]
     fn the_tool_loop_runs_calls_and_ends_the_turn() {
         let answers = std::sync::Mutex::new(vec![
@@ -5045,7 +5058,7 @@ mod tests {
     }
 
     /// A scripted Anthropic endpoint: one answer with a tool call, then a plain answer. The loop
-    /// runs the tool (here without SolidCraft tools: an unknown tool fails) and reports the end.
+    /// runs the tool (here without Mechatronics Studio tools: an unknown tool fails) and reports the end.
     #[test]
     fn the_anthropic_tool_loop_runs_calls_and_ends_the_turn() {
         let answers = std::sync::Mutex::new(vec![

@@ -1,6 +1,6 @@
-//! The GPU viewport in egui: the viewport's pipelines ([`solidcraft_viewport_gpu::view`]) drawn in an
+//! The GPU viewport in egui: the viewport's pipelines ([`mstudio_viewport_gpu::view`]) drawn in an
 //! `egui_wgpu` paint callback. Everything that draws lives in the GPU crate, so headless pictures
-//! (`solidcraft-cli snapshot`, MCP screenshots, `ui.render`) use the same pipelines; this is the
+//! (`mstudio-cli snapshot`, MCP screenshots, `ui.render`) use the same pipelines; this is the
 //! glue that hands them egui's device and render pass.
 
 #[cfg(all(test, not(target_arch = "wasm32")))]
@@ -82,7 +82,7 @@ pub(crate) fn paint_background_picture(app: &mut crate::SolveApp, painter: &egui
 }
 
 /// Draw bodies from their plans on the GPU from the frame the evaluation shader has compiled
-/// ([`solidcraft_viewport_egui::install`]); until then, and where it never does, they are built on the CPU.
+/// ([`mstudio_viewport_egui::install`]); until then, and where it never does, they are built on the CPU.
 pub(crate) fn tick_tessellation(app: &mut crate::SolveApp) {
     if app.viewport.tess_ready.as_ref().is_some_and(|ready| ready.get().is_some()) {
         app.viewport.tess_ready = None;
@@ -94,8 +94,8 @@ pub(crate) fn tick_tessellation(app: &mut crate::SolveApp) {
     }
 }
 
-/// SolidCraft's report of a GPU error no error scope caught
-/// ([`solidcraft_viewport_egui::log_uncaptured_errors`] logs it too): a line on stderr, which a
+/// Mechatronics Studio's report of a GPU error no error scope caught
+/// ([`mstudio_viewport_egui::log_uncaptured_errors`] logs it too): a line on stderr, which a
 /// terminal or crash report shows beside the app's own lines.
 pub(crate) fn report_gpu_error(e: &wgpu::Error) {
     #[cfg(not(target_arch = "wasm32"))]
@@ -166,7 +166,7 @@ pub use mstudio_viewport_egui::{WindowDevice, watch_window, window_device};
 /// From the moment the host has the window's device: a GPU error no error scope catches is logged
 /// and noted ([`report_gpu_error`]), never wgpu's default handler, which panics and would close
 /// the app. The 3D view's setup installs the same handler again later
-/// (`solidcraft_viewport_egui::build`); before this, only egui's own startup pipelines ran.
+/// (`mstudio_viewport_egui::build`); before this, only egui's own startup pipelines ran.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn log_window_errors(rs: &egui_wgpu::RenderState) {
     mstudio_viewport_egui::log_uncaptured_errors(&rs.device, report_gpu_error);
@@ -431,7 +431,7 @@ mod test_support {
                 renderer.update_texture(device, queue, id, &delta);
             }
         }
-        // As our own runner's painter does (`solidcraft_window_gpu::painter`).
+        // As our own runner's painter does (`mstudio_window_gpu::painter`).
         let compositor = renderer.callback_resources.get::<mstudio_window_gpu::Compositor>().map(|c| std::sync::Arc::clone(&c.0));
         if let Some(effect) = &compositor {
             effect.begin_viewport(viewport.0.value());
@@ -506,9 +506,7 @@ mod test_support {
         match mstudio_viewport_gpu::capture::shared(mstudio_gpu::env::policy().unwrap_or_else(|e| panic!("{e}"))) {
             Ok(c) => {
                 mstudio_engine::capture::install(std::sync::Arc::new(move |scene, cam, w, h| {
-                    c.rgba(scene, cam, w, h)
-                        .map(|rgba| mstudio_engine::capture::Picture { rgba, renderer: c.renderer() })
-                        .map_err(|e| e.to_string())
+                    c.rgba(scene, cam, w, h).map(|rgba| mstudio_engine::capture::Picture { rgba, renderer: c.renderer() }).map_err(|e| e.to_string())
                 }));
                 true
             }
@@ -529,7 +527,7 @@ pub fn analysis_colors(c: &mstudio_color::AnalysisColors) -> [f32; 36] {
 }
 
 /// The backends the offscreen tests start: the headless ones
-/// (`solidcraft_viewport_gpu::select::native_backends`), as for headless pictures.
+/// (`mstudio_viewport_gpu::select::native_backends`), as for headless pictures.
 #[cfg(all(test, not(target_arch = "wasm32")))]
 pub(crate) fn offscreen_backends() -> wgpu::Backends {
     mstudio_viewport_gpu::select::native_backends()
@@ -539,7 +537,7 @@ pub(crate) fn offscreen_backends() -> wgpu::Backends {
 /// drivers, and tests doing that side by side crashed the test process inside the Vulkan loader
 /// (`loader_icd_scan`). Rendering on the devices still runs side by side. The instance itself
 /// starts through `select::start_instance`, so it also waits for an instance that
-/// `solidcraft-viewport-gpu` is starting in the same test process (#10232).
+/// `mstudio-viewport-gpu` is starting in the same test process (#10232).
 #[cfg(all(test, not(target_arch = "wasm32")))]
 fn offscreen_starting() -> std::sync::MutexGuard<'static, ()> {
     static STARTING: std::sync::Mutex<()> = std::sync::Mutex::new(());
@@ -549,7 +547,7 @@ fn offscreen_starting() -> std::sync::MutexGuard<'static, ()> {
 /// The adapter an offscreen test opens under `policy` (`MSTUDIO_GPU`, #9040), on
 /// [`offscreen_backends`]; call it holding [`offscreen_starting`]. Under `auto` (the variable
 /// unset) wgpu's default adapter, as before; under `hardware` or `software` the one
-/// `solidcraft_viewport_gpu::select` picks for headless pictures of that tier, so `software` keeps the
+/// `mstudio_viewport_gpu::select` picks for headless pictures of that tier, so `software` keeps the
 /// tests off the hardware GPU; under `cpu`, as for pictures, none. `None` when none qualifies.
 ///
 /// The test process lists its adapters once (`select::native_adapters`), and asks wgpu for its
@@ -592,7 +590,7 @@ pub(crate) fn offscreen_device() -> Option<(wgpu::Adapter, wgpu::Device, wgpu::Q
 }
 
 /// A device of its own for an offscreen test (`None` without a GPU adapter the `MSTUDIO_GPU`
-/// policy admits, or when the variable names no policy: [`solidcraft_gpu::env`]), on [`offscreen_backends`]. One test at a
+/// policy admits, or when the variable names no policy: [`mstudio_gpu::env`]), on [`offscreen_backends`]. One test at a
 /// time starts its instance, adapter and device ([`offscreen_starting`]).
 #[cfg(all(test, not(target_arch = "wasm32")))]
 // Test-only (`allow-print-in-tests` does not see a `cfg(all(test, ..))`).
@@ -920,9 +918,8 @@ fn offscreen_layers(
     eprintln!("offscreen adapter: {:?}", adapter.get_info().backend);
     let format = if srgb { wgpu::TextureFormat::Rgba8UnormSrgb } else { wgpu::TextureFormat::Rgba8Unorm };
     let depth = mstudio_viewport_gpu::depth_format(&device, true);
-    let compute = tess.and_then(|shader| {
-        mstudio_viewport_gpu::view::tessellation(&adapter, &device, &queue, shader, mstudio_gpu::env::force_cpu_tessellation())
-    });
+    let compute = tess
+        .and_then(|shader| mstudio_viewport_gpu::view::tessellation(&adapter, &device, &queue, shader, mstudio_gpu::env::force_cpu_tessellation()));
     let target = GpuTarget { format, depth: Some(depth), samples: 1, tess: compute.is_some(), oit: false, edges: false };
     let mut resources = egui_wgpu::CallbackResources::default();
     resources.insert(Renderer::new(&device, target, compute));

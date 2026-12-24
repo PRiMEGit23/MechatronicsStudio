@@ -11,9 +11,9 @@
 //! keep ([`sheet_face_name`]) are read here too; no sheet names a face so now.
 
 use cad_values::{Loop2, Region2, Seg2, Vec2, Vec3};
-use serde::{Deserialize, Serialize};
 use mstudio_geom::prelude::*;
 use mstudio_geom::{Aabb2, Ring};
+use serde::{Deserialize, Serialize};
 
 use crate::expr::{self, Kind, Value};
 use crate::{DocError, Document, Result};

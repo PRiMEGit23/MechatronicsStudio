@@ -2,8 +2,8 @@
 //! tolerances and dimensions `step_out::pmi` writes, on the faces, edges and vertices of the bodies
 //! the same file imports as.
 //!
-//! This is the entity reading only, the writer's mirror: which SolidCraft annotation each record
-//! becomes is decided above the kernel (`solidcraft-io`'s `step_pmi`). A record this reader does
+//! This is the entity reading only, the writer's mirror: which Mechatronics Studio annotation each record
+//! becomes is decided above the kernel (`mstudio-io`'s `step_pmi`). A record this reader does
 //! not understand, or whose faces and edges did not come in, is listed in [`ReadPmi::not_read`]
 //! with why, and the rest is still read.
 //!

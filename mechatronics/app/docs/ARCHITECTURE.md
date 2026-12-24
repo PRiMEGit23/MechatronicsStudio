@@ -1,7 +1,7 @@
 # Architecture
 
 ```
- SolidCraft desktop app
+ Mechatronics Studio desktop app
  ┌───────────────────────────────────────────────────────────────┐
  │ Assistant panel (ACP client) ── chat, tool cards, plan,       │
  │        │  stdin/stdout JSON-RPC       permission prompts       │
@@ -16,7 +16,7 @@
           │ every loop = LLM (OpenAI-compatible) + its tool groups
           ▼
    Tools
-     cad_*      → SolidCraft MCP (McpClient)                      [SolidCraft approves edits/files]
+     cad_*      → Mechatronics Studio MCP (McpClient)                      [Mechatronics Studio approves edits/files]
      workbench  → gmsh+CalculiX · OpenFOAM · ngspice · kicad-cli · PlatformIO · URDF/colcon · calc · materials
                                                                    [panel Allow/Always/Deny when approvals=ask]
      team       → blackboard (spec gate, decisions, issues), project files
@@ -50,8 +50,8 @@ become thought chunks in the panel.
 
 **Cancellation.** The panel's Stop sends `session/cancel`. The runtime checks it before every model
 call and tool call, ends the turn with `stopReason: cancelled`, and design changes already made stay
-undoable in SolidCraft.
+undoable in Mechatronics Studio.
 
-**Using it outside the panel.** Set `"solidcraft_fallback": {"command": "solidcraft-cli", "args":
+**Using it outside the panel.** Set `"mstudio_fallback": {"command": "mstudio-cli", "args":
 ["mcp"]}` and run any ACP client (Zed, for example) against `bin/sc-eng-team`. Or use only the
 workbench from Claude Code/OpenCode: `python -m workbench.mcp_server --project <folder>`.

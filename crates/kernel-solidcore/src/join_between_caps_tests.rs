@@ -7,8 +7,8 @@
 
 use std::f64::consts::PI;
 
-use solidcore_record::Vec3;
 use mstudio_geom::MeshGeom;
+use solidcore_record::Vec3;
 
 use crate::*;
 

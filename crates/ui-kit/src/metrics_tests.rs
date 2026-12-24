@@ -82,8 +82,7 @@ fn file_grid_has_only_between_row_gaps_and_recovery_actions_fit_narrow_widths() 
         });
         assert!((rects[1].top() - rects[0].bottom() - mstudio_theme::Tokens::get().file_grid_gap).abs() < 0.1);
         assert!(
-            (ui.cursor().top() - before - 2.0 * mstudio_theme::Tokens::get().file_tile_height - mstudio_theme::Tokens::get().file_grid_gap)
-                .abs()
+            (ui.cursor().top() - before - 2.0 * mstudio_theme::Tokens::get().file_tile_height - mstudio_theme::Tokens::get().file_grid_gap).abs()
                 < 0.1
         );
         let (recover, discard) = FileView::recovery_banner(

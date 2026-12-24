@@ -1,6 +1,6 @@
 [package]
 name = "mstudio-web"
-description = "SolidCraft in the browser (eframe web runner, WebGPU with WebGL2 fallback)"
+description = "Mechatronics Studio in the browser (eframe web runner, WebGPU with WebGL2 fallback)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -43,7 +43,7 @@ mstudio-control = { workspace = true }
 mstudio-ui-egui = { workspace = true }
 # The window device's request (`window_device_request`).
 mstudio-viewport-gpu = { workspace = true }
-# SolidCraft's look (icons, glyphs, built-in themes), installed at startup.
+# Mechatronics Studio's look (icons, glyphs, built-in themes), installed at startup.
 mstudio-look = { workspace = true }
 mstudio-ui-text = { workspace = true }
 egui = { workspace = true }

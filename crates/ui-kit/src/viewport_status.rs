@@ -384,8 +384,7 @@ pub fn viewport_status_summary(
                     ui.disable();
                 }
                 let response = {
-                    let extra =
-                        mstudio_ui_text::format("ui.viewport_status_summary_more", &[("count", &items.len().saturating_sub(1).to_string())]);
+                    let extra = mstudio_ui_text::format("ui.viewport_status_summary_more", &[("count", &items.len().saturating_sub(1).to_string())]);
                     let name = ui.painter().layout_no_wrap(latest.name.clone(), crate::type_face::semibold(t.font_label), t.text);
                     let count = ui.painter().layout_no_wrap(extra, egui::FontId::monospace(t.font_small), t.text_dim);
                     let attention = items.iter().any(|item| item.kind == StatusKind::Attention);

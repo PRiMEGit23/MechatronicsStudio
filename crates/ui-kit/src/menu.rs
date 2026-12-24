@@ -2,9 +2,9 @@
 use crate::{BackingTooltipExt as _, icons};
 use crate::{Container, Icon, Surface};
 use egui::{Color32, FontId, Rect, Response, Sense, Stroke, TextureId, Ui, pos2, vec2};
+use mstudio_theme::Tokens;
 use serde::Serialize;
 use serde_json::Value;
-use mstudio_theme::Tokens;
 use std::sync::Arc;
 
 #[path = "menu_grid.rs"]
@@ -436,9 +436,8 @@ impl Menu {
     /// hairline rules whose contrast against `dialog_body` would otherwise vanish.
     pub fn separator_stroke(t: &Tokens) -> Stroke {
         let stroke = t.tertiary_border(t.dialog_rule);
-        let visible = |c: Color32| {
-            mstudio_theme::contrast_ratio(mstudio_theme::composite(c, t.dialog_body), t.dialog_body) >= Self::SEPARATOR_MIN_CONTRAST
-        };
+        let visible =
+            |c: Color32| mstudio_theme::contrast_ratio(mstudio_theme::composite(c, t.dialog_body), t.dialog_body) >= Self::SEPARATOR_MIN_CONTRAST;
         if stroke.width <= 0.0 || stroke.color == Color32::TRANSPARENT || visible(stroke.color) {
             return stroke;
         }
@@ -1031,8 +1030,10 @@ mod tests {
         let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
             let t = Tokens::get();
             let painter = ui.painter().clone();
-            medidas =
-                Some((laid_out_key(&painter, "Topcraft_Messschieber_Unterteil_final_v3.mstudio", ROOM, &t), laid_out_key(&painter, "plate.mstudio", ROOM, &t)));
+            medidas = Some((
+                laid_out_key(&painter, "Topcraft_Messschieber_Unterteil_final_v3.mstudio", ROOM, &t),
+                laid_out_key(&painter, "plate.mstudio", ROOM, &t),
+            ));
         });
         output.textures_delta.clear();
         let (key, short) = medidas.expect("the row laid the note out");

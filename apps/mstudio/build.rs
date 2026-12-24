@@ -26,7 +26,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     std::fs::copy(icon, &copy)?;
     let rc = out.join("mstudio.rc");
     let icon_line = format!("1 ICON \"{}\"\n", copy.display().to_string().replace('\\', "/"));
-    std::fs::write(&rc, format!("{icon_line}{}", version_resource(std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../mechatronics/VERSION"))?.trim())))?;
+    std::fs::write(
+        &rc,
+        format!(
+            "{icon_line}{}",
+            version_resource(std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../mechatronics/VERSION"))?.trim())
+        ),
+    )?;
     embed_resource::compile_for(&rc, ["mstudio"], embed_resource::NONE).manifest_required()?;
     Ok(())
 }

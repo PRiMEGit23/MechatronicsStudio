@@ -4,11 +4,11 @@ use super::{
     support::{BoundaryBinding, BoundaryCoordinate, BoundarySupport},
 };
 use crate::{DocError, ModelBody, ModelState, Result, kernel};
-use serde::{Deserialize, Serialize};
 use mstudio_feature_forms::Cage;
 use mstudio_geom::prelude::*;
 use mstudio_geom::tess::{from_kernel, to_kernel};
 use mstudio_kernel::api::Vec3;
+use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
 mod partition;

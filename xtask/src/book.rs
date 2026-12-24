@@ -1,10 +1,10 @@
 //! `cargo xtask book`: generate the book's command reference and screenshots, then build it.
 //!
 //! The command reference (`docs/book/src/reference/commands.md`) comes from
-//! `solidcraft-cli commands`, so it can't drift from the registry. The pictures in
-//! `docs/book/src/generated/` are GPU renders by `solidcraft-cli snapshot` of `examples/bracket.json`
+//! `mstudio-cli commands`, so it can't drift from the registry. The pictures in
+//! `docs/book/src/generated/` are GPU renders by `mstudio-cli snapshot` of `examples/bracket.json`
 //! and `docs/book/scripts/*.json`, plus copies of the app screenshots in [`SCREENSHOTS`]. Both are
-//! gitignored and attributed in ATTRIBUTION.md. The book itself is built by `mdbook` (a separate
+//! gitignored and attributed in THIRD_PARTY_LICENSES.md. The book itself is built by `mdbook` (a separate
 //! tool, not a dependency) into `target/book`.
 
 use std::collections::BTreeMap;
@@ -32,7 +32,7 @@ const SCREENSHOTS: &[&str] = &[
     "timeline-2d-view-modeling-full.png",
 ];
 
-/// Builds the SolidCraft mdBook documentation and verifies or captures UI screenshots.
+/// Builds the Mechatronics Studio mdBook documentation and verifies or captures UI screenshots.
 pub fn run(root: &Path, build: bool) -> Result<(), String> {
     let book = root.join("docs/book");
     std::fs::copy(root.join("assets/branding/web/source/og.png"), book.join("src/og.png")).map_err(|e| format!("book preview card: {e}"))?;
@@ -76,7 +76,7 @@ pub fn run(root: &Path, build: bool) -> Result<(), String> {
     Ok(())
 }
 
-/// The release solidcraft-cli just built.
+/// The release mstudio-cli just built.
 fn cli() -> std::process::Command {
     let mut c = cargo();
     c.args(["run", "-q", "--release", "-p", "mstudio-cli", "--"]);
@@ -643,7 +643,7 @@ mod tests {
             }
         }
         let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-        let path = std::env::temp_dir().join(format!("solidcraft-book-guides-{}-{stamp}", std::process::id()));
+        let path = std::env::temp_dir().join(format!("mstudio-book-guides-{}-{stamp}", std::process::id()));
         // Atomic creation establishes ownership of this fresh directory before cleanup.
         std::fs::create_dir(&path).unwrap();
         let dir = Fixture(path);

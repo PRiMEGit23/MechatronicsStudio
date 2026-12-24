@@ -1,5 +1,5 @@
-//! The router's bodies built face by face ([`solidcraft_kernel_api::assembly`]), as
-//! `solidcraft_kernel::assemble`: a feature that rebuilds part of a body from its own topology (an
+//! The router's bodies built face by face ([`mstudio_kernel_api::assembly`]), as
+//! `mstudio_kernel::assemble`: a feature that rebuilds part of a body from its own topology (an
 //! emboss on a cylinder, a raised band) takes the body's record apart into an [`Assembly`], edits
 //! it, and hands it to the kernel, which finishes it into a record and makes the body.
 //!
@@ -7,14 +7,14 @@
 //! make it, as it is for the modelling operations. An assembly is record bookkeeping, not a shape
 //! a kernel models. Its vertices and edges are numbered as `from`'s record, its edge uses carry
 //! record pcurves and its history is over `from`'s record faces, so a kernel making it would have
-//! to understand the record's order, which the exact exchange (`solidcraft_kernel_api::exact`)
+//! to understand the record's order, which the exact exchange (`mstudio_kernel_api::exact`)
 //! spares every adapter. Finishing it (pcurves, seams, canonical order) is solidcore's assembly
 //! stage, the one that assembles every body read from a file, and a second copy of it in each
 //! kernel would be a second implementation of one job.
 //!
 //! So assembling is the general "build a body from these faces" operation with one
 //! implementation: when the route names a kernel for it, that kernel takes solidcore's finished
-//! body through its import ([`solidcraft_kernel_api::HeldKernel::import`]) at once, counted as an
+//! body through its import ([`mstudio_kernel_api::HeldKernel::import`]) at once, counted as an
 //! import for `assemble`, and holds it for the operations that follow. A kernel that does not
 //! import it is a fallback, refused when the run refuses solidcore's answers. The body itself, its
 //! record and its history are solidcore's either way. The features that build assemblies (emboss,

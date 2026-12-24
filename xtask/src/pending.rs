@@ -3,7 +3,7 @@
 //! - `assets/locales/pending/<slug>.json`: `{"<locale>": {"<id>": "<text>"}}`, folded into the
 //!   catalogs (`assets/locales/<locale>.json`, sorted as `cargo xtask lists` expects).
 //!   An id the shared catalogs (`crates/ui-text/locales/<locale>.json`) already have is refused too.
-//! - `attribution/pending/<slug>.md`: rows of the ATTRIBUTION.md files table, appended to it.
+//! - `attribution/pending/<slug>.md`: rows of the THIRD_PARTY_LICENSES.md files table, appended to it.
 //!
 //! `cargo xtask fold-pending` folds and deletes them (the Generated files workflow runs it on
 //! `main`); `check_*` is what `cargo xtask lists`, `i18n` and `assets` run on every pull request.
@@ -191,28 +191,31 @@ pub fn attribution_rows(root: &Path) -> Result<Vec<(String, String)>, String> {
             if row_file(line).is_some() {
                 rows.push((name.clone(), line.to_string()));
             } else if !line.trim_start().starts_with('|') {
-                return Err(format!("{name}: only ATTRIBUTION.md table rows (`| File | Author | Source | Licence |`) belong here, not `{line}`"));
+                return Err(format!(
+                    "{name}: only THIRD_PARTY_LICENSES.md table rows (`| File | Author | Source | Licence |`) belong here, not `{line}`"
+                ));
             }
         }
     }
     Ok(rows)
 }
 
-/// ATTRIBUTION.md with the pending rows appended to its files table; an error when a row's file
+/// THIRD_PARTY_LICENSES.md with the pending rows appended to its files table; an error when a row's file
 /// already has one (in the table or in another pending file).
 fn merged_attribution(root: &Path) -> Result<Option<String>, String> {
     let rows = attribution_rows(root)?;
     if rows.is_empty() {
         return Ok(None);
     }
-    let path = root.join("ATTRIBUTION.md");
-    let text = std::fs::read_to_string(&path).map_err(|e| format!("ATTRIBUTION.md: {e}"))?;
+    let path = root.join("THIRD_PARTY_LICENSES.md");
+    let text = std::fs::read_to_string(&path).map_err(|e| format!("THIRD_PARTY_LICENSES.md: {e}"))?;
     let mut lines: Vec<&str> = text.lines().collect();
-    let start = lines.iter().position(|l| l.trim() == "## Files").ok_or("ATTRIBUTION.md has no `## Files` section")?;
+    let start = lines.iter().position(|l| l.trim() == "## Files").ok_or("THIRD_PARTY_LICENSES.md has no `## Files` section")?;
     let end = lines[start..].iter().position(|l| l.starts_with("## ") && l.trim() != "## Files").map_or(lines.len(), |i| start + i);
-    let last_row = (start..end).rev().find(|&i| lines[i].trim_start().starts_with('|')).ok_or("ATTRIBUTION.md: no files table under `## Files`")?;
+    let last_row =
+        (start..end).rev().find(|&i| lines[i].trim_start().starts_with('|')).ok_or("THIRD_PARTY_LICENSES.md: no files table under `## Files`")?;
     let mut seen: BTreeMap<String, String> =
-        lines[start..end].iter().filter_map(|l| row_file(l)).map(|f| (f.to_string(), "ATTRIBUTION.md".into())).collect();
+        lines[start..end].iter().filter_map(|l| row_file(l)).map(|f| (f.to_string(), "THIRD_PARTY_LICENSES.md".into())).collect();
     let mut problems = Vec::new();
     for (name, row) in &rows {
         let Some(file) = row_file(row) else { continue };
@@ -234,11 +237,11 @@ pub fn check_attribution(root: &Path) -> Result<(), String> {
     merged_attribution(root).map(|_| ())
 }
 
-/// Append the pending rows to ATTRIBUTION.md and delete the pending files. Returns the row count.
+/// Append the pending rows to THIRD_PARTY_LICENSES.md and delete the pending files. Returns the row count.
 pub fn fold_attribution(root: &Path) -> Result<usize, String> {
     let Some(text) = merged_attribution(root)? else { return Ok(0) };
     let count = attribution_rows(root)?.len();
-    std::fs::write(root.join("ATTRIBUTION.md"), &text).map_err(|e| format!("ATTRIBUTION.md: {e}"))?;
+    std::fs::write(root.join("THIRD_PARTY_LICENSES.md"), &text).map_err(|e| format!("THIRD_PARTY_LICENSES.md: {e}"))?;
     for file in files_with(&root.join(ATTRIBUTION_PENDING), "md")? {
         std::fs::remove_file(&file).map_err(|e| format!("{}: {e}", show(root, &file)))?;
     }
@@ -249,7 +252,7 @@ pub fn fold_attribution(root: &Path) -> Result<usize, String> {
 pub fn run(root: &Path) -> Result<(), String> {
     let messages = fold_locales(root)?;
     let rows = fold_attribution(root)?;
-    println!("fold-pending: {messages} message(s) into assets/locales, {rows} row(s) into ATTRIBUTION.md");
+    println!("fold-pending: {messages} message(s) into assets/locales, {rows} row(s) into THIRD_PARTY_LICENSES.md");
     Ok(())
 }
 
@@ -268,7 +271,7 @@ mod tests {
             std::fs::write(root.join(LOCALES).join(format!("{locale}.json")), text).unwrap();
         }
         std::fs::write(
-            root.join("ATTRIBUTION.md"),
+            root.join("THIRD_PARTY_LICENSES.md"),
             "# Attribution\n\n## Files\n\n| File | Author | Source | Licence |\n|---|---|---|---|\n| a.png | me | own | MIT |\n\n## Other\n\ntext\n",
         )
         .unwrap();
@@ -321,7 +324,7 @@ mod tests {
         put(&root, "attribution/pending/y.md", "| c.png | me | own | MIT |\n");
         assert_eq!(attribution_rows(&root).unwrap().len(), 2);
         assert_eq!(fold_attribution(&root).unwrap(), 2);
-        let text = std::fs::read_to_string(root.join("ATTRIBUTION.md")).unwrap();
+        let text = std::fs::read_to_string(root.join("THIRD_PARTY_LICENSES.md")).unwrap();
         assert!(text.contains("| a.png | me | own | MIT |\n| b.png | me | own | MIT |\n| c.png | me | own | MIT |\n\n## Other"), "{text}");
         assert!(!root.join("attribution/pending/x.md").exists());
 

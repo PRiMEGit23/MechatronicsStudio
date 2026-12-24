@@ -360,13 +360,7 @@ fn the_pictures_cost_a_bounded_amount_to_draw_per_frame() {
     let calibration = Calibration {
         dead_zone_share: 0.0,
         kind: Kind::ReturnToCenter,
-        axes: std::array::from_fn(|source| mstudio_space_mouse::AxisCalibration {
-            source,
-            reversed: false,
-            rest: 0,
-            dead_zone: 0,
-            full: [350; 2],
-        }),
+        axes: std::array::from_fn(|source| mstudio_space_mouse::AxisCalibration { source, reversed: false, rest: 0, dead_zone: 0, full: [350; 2] }),
     };
     let cost = |draw_it: &mut dyn FnMut(&mut egui::Ui)| {
         let mut output = ctx.run_ui(

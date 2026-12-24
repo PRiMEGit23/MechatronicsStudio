@@ -3,10 +3,10 @@
 //! projected boundary; the extrude's faces must still carry an exact, certified planar source.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 use crate::Session;
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_doc::FaceAttachmentStatus;
 use mstudio_geom::prelude::*;
+use serde_json::Value;
 
 fn run(s: &mut Session, command: &str, params: Value) -> Value {
     s.execute(command, &params).unwrap_or_else(|e| panic!("{command} {params}: {e}"))

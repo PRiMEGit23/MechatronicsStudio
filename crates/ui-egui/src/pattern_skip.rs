@@ -6,12 +6,12 @@ use std::sync::Arc;
 use std::sync::mpsc::{Receiver, TryRecvError};
 
 use egui::{FontId, Pos2, Rect, Stroke, Vec2};
-use serde_json::Value;
 use mstudio_engine::doc::{
     PatternAddress, PatternGroupChoice, PatternMarker, PatternMarkerInfo, PatternMember, PatternMemberIdentity, PatternMemberKey,
 };
 use mstudio_kernel::affine::distance_along;
 use mstudio_theme::Tokens;
+use serde_json::Value;
 
 use crate::{SolveApp, dialogs::Dialog, viewport::Proj};
 
@@ -440,9 +440,9 @@ fn apply_selection(cache: &Cache, dialog: &mut Dialog, numbers: impl Iterator<It
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod tests {
     use super::*;
-    use serde_json::json;
     use mstudio_engine::geom::prelude::*;
     use mstudio_kernel::api::Vec3;
+    use serde_json::json;
 
     fn pattern_dialog() -> Result<crate::scenario::Harness, Box<dyn std::error::Error>> {
         let mut h = crate::scenario::Harness::new();

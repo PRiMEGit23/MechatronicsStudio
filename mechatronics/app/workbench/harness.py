@@ -8,7 +8,7 @@ Data lives in the project as harness/harness.json:
     routes:     {"Motor X": {"points": [[x,y,z]…], "radius": 9.6, "od": 4.2, "wires": [...]}}
     settings:   {"slack_pct": 10, "end_allow_mm": 15, "insulation": "PVC", "clearance_mm": 4, "grid_mm": 5}
 
-The 3D routes themselves are SolidCraft routes (route.create): their anchors sit on the parts and
+The 3D routes themselves are Mechatronics Studio routes (route.create): their anchors sit on the parts and
 follow them when an assembly moves. This module plans the path (auto-routing around the parts'
 bounding boxes) and turns routes into lengths, checks, wire meshes and documents.
 """
@@ -199,7 +199,7 @@ def record_route(root, name: str, points, radius: float, wires: list[str]) -> di
 
 
 def update_from_route_list(root, route_list: dict) -> int:
-    """Take the anchors' current world positions from SolidCraft's route.list; lengths follow the parts."""
+    """Take the anchors' current world positions from Mechatronics Studio's route.list; lengths follow the parts."""
     h = load(root)
     n = 0
     for r in route_list.get("routes", []):

@@ -127,7 +127,7 @@ fn a_file_named_as_swatch_and_picture_keeps_a_result_for_each_annotation() {
 
 #[test]
 fn artwork_files_stay_inside_the_package_up_to_the_picture_size() {
-    let root = std::env::temp_dir().join(format!("solidcraft-image-paths-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("mstudio-image-paths-{}", std::process::id()));
     std::fs::create_dir_all(root.join("package")).unwrap();
     let dir = root.join("package");
     std::fs::write(root.join("outside.png"), b"outside").unwrap();
@@ -147,7 +147,7 @@ fn artwork_files_stay_inside_the_package_up_to_the_picture_size() {
 
 #[test]
 fn swatch_files_stay_inside_the_resolved_package() {
-    let root = std::env::temp_dir().join(format!("solidcraft-swatch-paths-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("mstudio-swatch-paths-{}", std::process::id()));
     std::fs::create_dir_all(root.join("package")).unwrap();
     std::fs::write(root.join("outside.png"), b"outside").unwrap();
     let dir = root.join("package");
@@ -1269,9 +1269,9 @@ fn capabilities_are_checked_at_load_with_plain_refusals() {
     assert!(parse_manifest(br#"{"id":"sample","name":"Sample","version":"1"}"#, "sample").is_ok());
     // A plugin from before capabilities is told what it was built for, not a parse error.
     let mut old = manifest();
-    old["runtime"]["api"] = json!("solidcraft:plugin@1.0.0");
+    old["runtime"]["api"] = json!("mstudio:plugin@1.0.0");
     let refusal = parse_manifest(old.to_string().as_bytes(), "sample").unwrap_err().to_string();
-    assert!(refusal.contains("was built for solidcraft:plugin@1.0.0") && refusal.contains("craft:plugin@0.2.0"), "{refusal}");
+    assert!(refusal.contains("was built for mstudio:plugin@1.0.0") && refusal.contains("craft:plugin@0.2.0"), "{refusal}");
     // Sensitive command groups are named, bounded requests.
     let mut groups = manifest();
     groups["runtime"]["permissions"] = json!({"command_groups":["file","doc"]});
@@ -1291,13 +1291,13 @@ fn minimum_host_version_is_checked_before_fields_capabilities_and_legacy_api() {
     ] {
         let mut future = value.clone();
         change(&mut future);
-        let refusal = parse_manifest_for_version(future.to_string().as_bytes(), "sample", "SolidCraft", "2.0.9").unwrap_err();
+        let refusal = parse_manifest_for_version(future.to_string().as_bytes(), "sample", "Mechatronics Studio", "2.0.9").unwrap_err();
         assert!(matches!(&refusal, HostError::InvalidManifest { field, .. } if field == "min_host_version"));
         let message = refusal.to_string();
-        assert!(message.contains("SolidCraft 2.1.0") && message.contains("SolidCraft is 2.0.9"), "{message}");
+        assert!(message.contains("Mechatronics Studio 2.1.0") && message.contains("Mechatronics Studio is 2.0.9"), "{message}");
         assert!(!message.contains("future_field") && !message.contains("future@") && !message.contains("future:plugin"), "{message}");
     }
-    assert!(parse_manifest_for_version(value.to_string().as_bytes(), "sample", "SolidCraft", "2.1.0").is_ok());
+    assert!(parse_manifest_for_version(value.to_string().as_bytes(), "sample", "Mechatronics Studio", "2.1.0").is_ok());
     value["min_host_version"] = json!(env!("CARGO_PKG_VERSION"));
     assert!(parse(&value).is_ok(), "the default parser uses the crate's host version");
 }
@@ -1319,7 +1319,7 @@ fn minimum_host_versions_use_semantic_version_precedence() {
     ] {
         let mut value = manifest();
         value["min_host_version"] = json!(minimum);
-        let parsed = parse_manifest_for_version(value.to_string().as_bytes(), "sample", "SolidCraft", current);
+        let parsed = parse_manifest_for_version(value.to_string().as_bytes(), "sample", "Mechatronics Studio", current);
         assert_eq!(parsed.is_ok(), supported, "minimum {minimum}, current {current}: {parsed:?}");
         if supported {
             assert_eq!(parsed.unwrap().min_host_version.as_deref(), Some(minimum));
@@ -1350,7 +1350,7 @@ fn minimum_host_version_requires_a_complete_semantic_version_string() {
         let mut value = manifest();
         value["min_host_version"] = minimum.clone();
         value["unknown_field"] = json!(true);
-        let parsed = parse_manifest_for_version(value.to_string().as_bytes(), "sample", "SolidCraft", "2.0.0");
+        let parsed = parse_manifest_for_version(value.to_string().as_bytes(), "sample", "Mechatronics Studio", "2.0.0");
         assert!(matches!(parsed, Err(HostError::InvalidManifest { field, .. }) if field == "min_host_version"), "{minimum}");
     }
 }

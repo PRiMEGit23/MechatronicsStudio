@@ -1,5 +1,5 @@
 {
-  description = "SolidCraft — native app development shell and package for Linux and macOS";
+  description = "Mechatronics Studio — native app development shell and package for Linux and macOS";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -60,11 +60,11 @@
       shellHook = pkgs: ''
         ${pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
           if [ ! -d ${driverLibDir pkgs} ]; then
-            echo "SolidCraft: ${driverLibDir pkgs} is missing — on NixOS enable hardware.graphics; on other distributions use a matching nixGL driver wrapper." >&2
+            echo "Mechatronics Studio: ${driverLibDir pkgs} is missing — on NixOS enable hardware.graphics; on other distributions use a matching nixGL driver wrapper." >&2
           fi
         ''}
-        command -v cc >/dev/null || echo "solidcraft: no C linker on PATH, cargo cannot link — use nix develop .#rust" >&2
-        echo "solidcraft: cargo run --release -p solidcraft -- --sample"
+        command -v cc >/dev/null || echo "mstudio: no C linker on PATH, cargo cannot link — use nix develop .#rust" >&2
+        echo "mstudio: cargo run --release -p mstudio -- --sample"
         ${pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
           export XDG_DATA_DIRS="${driverShareDir pkgs}:''${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
         ''}
@@ -77,7 +77,7 @@
         # second rustc — or mkShell's second gcc, with another glibc behind it — would make every
         # `cargo build` produce binaries from somewhere else.
         default = pkgs.mkShellNoCC {
-          name = "solidcraft";
+          name = "mstudio";
           LD_LIBRARY_PATH = libraryPath pkgs;
           shellHook = shellHook pkgs;
         };
@@ -85,7 +85,7 @@
         # For a machine with no Rust at all: `nix develop .#rust`. Its own target directory, so
         # switching between this toolchain and the system one does not thrash the cache.
         rust = pkgs.mkShell {
-          name = "solidcraft-rust";
+          name = "mstudio-rust";
           packages = [
             pkgs.cargo
             pkgs.rustc
@@ -97,18 +97,18 @@
           CARGO_TARGET_DIR = "target/nix";
           shellHook = ''
             ${shellHook pkgs}
-            echo "solidcraft: $(rustc --version), building into target/nix"
+            echo "mstudio: $(rustc --version), building into target/nix"
           '';
         };
       });
 
       packages = forAllSystems (pkgs: rec {
-        default = solidcraft;
-        solidcraft = assert pkgs.lib.assertMsg
+        default = mstudio;
+        mstudio = assert pkgs.lib.assertMsg
           (pkgs.lib.versionAtLeast pkgs.rustc.version (pkgs.lib.importTOML ./Cargo.toml).workspace.package.rust-version)
-          "SolidCraft requires the Rust version advertised in Cargo.toml; update the pinned nixpkgs input.";
+          "Mechatronics Studio requires the Rust version advertised in Cargo.toml; update the pinned nixpkgs input.";
           pkgs.rustPlatform.buildRustPackage {
-          pname = "solidcraft";
+          pname = "mstudio";
           version = (pkgs.lib.importTOML ./Cargo.toml).workspace.package.version;
           src = self;
 
@@ -119,13 +119,13 @@
           # The CLI draws the same packaging icons as the other Linux distributions.
           cargoBuildFlags = [
             "-p"
-            "solidcraft"
+            "mstudio"
             "-p"
             "mstudio-cli"
           ];
           cargoInstallFlags = [
             "-p"
-            "solidcraft"
+            "mstudio"
             "-p"
             "mstudio-cli"
           ];
@@ -180,7 +180,7 @@
               mit
               asl20
             ];
-            mainProgram = "solidcraft";
+            mainProgram = "mstudio";
           };
         };
       });
@@ -190,7 +190,7 @@
         desktop = { type = "app"; program = "${package}/bin/mstudio"; };
       in {
         default = desktop;
-        solidcraft = desktop;
+        mstudio = desktop;
         cli = { type = "app"; program = "${package}/bin/mstudio-cli"; };
       });
     };

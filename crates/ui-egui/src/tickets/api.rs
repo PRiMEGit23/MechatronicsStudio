@@ -9,9 +9,9 @@ use crate::agent_chat::backend::HttpRequest as Request;
 /// Where reports go.
 pub const SERVER: &str = "https://tickets.mstudio.invalid";
 /// The client id the server knows the app by.
-const CLIENT_ID: &str = "solidcraft";
+const CLIENT_ID: &str = "mstudio";
 /// The app's slug on the server, preselected in the report.
-pub const DEFAULT_APP: &str = "solidcraft";
+pub const DEFAULT_APP: &str = "mstudio";
 
 /// The server to talk to: [`SERVER`], or `MSTUDIO_TICKETS_URL` on the desktop (a test server).
 pub fn server() -> String {

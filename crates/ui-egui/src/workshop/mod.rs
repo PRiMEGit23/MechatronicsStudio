@@ -1,4 +1,4 @@
-//! Open in SolidCraft from the Workshop (workshop.mstudio.invalid): the `mstudio://workshop/…`
+//! Open in Mechatronics Studio from the Workshop (workshop.mstudio.invalid): the `mstudio://workshop/…`
 //! link a Workshop page hands the desktop app (docs/workshop-links.md).
 //!
 //! The link names an item only. The app looks it up in the Workshop's signed index, fetched
@@ -249,7 +249,7 @@ pub(crate) fn download_dir() -> Result<PathBuf, Refusal> {
         hasher.write_u128(nanos);
         hasher.write_u32(std::process::id());
         hasher.write_u32(attempt);
-        let dir = base.join(std::format!("solidcraft-workshop-{:016x}", hasher.finish()));
+        let dir = base.join(std::format!("mstudio-workshop-{:016x}", hasher.finish()));
         let builder = std::fs::DirBuilder::new();
         #[cfg(unix)]
         let mut builder = builder;

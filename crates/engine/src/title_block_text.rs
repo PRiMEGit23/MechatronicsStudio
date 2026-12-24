@@ -1,5 +1,5 @@
 //! A title block's text (#3875, #4890 B3): what each text cell shows on a sheet, and the block's
-//! labels and values set on paper by the cell text rule ([`solidcraft_geom::cell`]), in the
+//! labels and values set on paper by the cell text rule ([`mstudio_geom::cell`]), in the
 //! drawing's font and language.
 //!
 //! - [`shown`] works out each text cell's text: the text typed over it on the sheet, or its content

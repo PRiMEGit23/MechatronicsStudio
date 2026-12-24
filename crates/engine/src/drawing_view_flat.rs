@@ -6,7 +6,6 @@
 //! ([`bend_dashes_mm`]). A flat has no hidden lines, so none are worked out and no model is evaluated.
 
 use cad_values::{Seg2, Vec2};
-use serde_json::Value;
 use mstudio_doc::drawing::view::{FlatOf, QuarterTurn, turn_sin_cos};
 use mstudio_geom::Aabb2;
 use mstudio_geom::drawing_view::ViewFrame;
@@ -15,6 +14,7 @@ use mstudio_geom::paper::text::Font;
 use mstudio_geom::paper::{Group, Item, ObjectKind};
 use mstudio_geom::prelude::*;
 use mstudio_sketch::{PaperFonts, TextStyle};
+use serde_json::Value;
 
 use super::lines::{chain_dashes_mm, chain_line, drawable};
 use crate::params::bad;

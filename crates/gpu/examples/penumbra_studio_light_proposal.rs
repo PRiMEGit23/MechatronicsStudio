@@ -1,11 +1,11 @@
 //! Native multi-panel direct light proposal qualification.
-use serde_json::json;
 use mstudio_engine::{Session, product_scene};
 use mstudio_gpu::wavefront;
 use mstudio_render::{
     ProductScene,
     job::{CancelToken, ImageHost, ImageRequest, JobId, JobOptions, Phase},
 };
+use serde_json::json;
 use std::{error::Error, fs, path::Path, time::Duration};
 
 fn capture(h: &ImageHost, out: &Path, key: &str, i: u64, s: ProductScene, r: &ImageRequest, p: JobOptions) -> Result<(), Box<dyn Error>> {

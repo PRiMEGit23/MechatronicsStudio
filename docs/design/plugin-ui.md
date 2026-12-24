@@ -234,7 +234,7 @@ From the same table, the xtask also writes the kit crate's `plugin-ui/` folder (
 1. `mstudio-ui.v<N>.schema.json`, a JSON Schema per version, for editors and authors. It
    describes shapes and values; the rules a schema can't express (unique ids, caps, declared
    entries) are the validator's.
-2. `solidcraft_ui.rs`: Rust builders with the `panel!` macro (`Button::new("post").label("Post").tone("primary").on_press("post")`). A kit test
+2. `mstudio_ui.rs`: Rust builders with the `panel!` macro (`Button::new("post").label("Post").tone("primary").on_press("post")`). A kit test
    compiles the Rust file.
 3. `controls.md`, the reference page: each control with its summary, props, defaults, events, the
    version it arrived in, and its JSON and `panel!` forms.
@@ -259,7 +259,7 @@ the real gate.
   `ui_version != UI_VERSION`; that becomes "newer than the host", so v1 panels keep drawing.
 - **An older host never refuses a plugin for its version.** A plugin built for a newer version
   installs and loads. Each part of a tree the host doesn't know is drawn as the "needs a newer
-  SolidCraft" placeholder, with `ui.unknown-control` (naming the plugin's and the host's versions)
+  Mechatronics Studio" placeholder, with `ui.unknown-control` (naming the plugin's and the host's versions)
   in the log; the rest of the panel works. A host can't know which version brought a control it has
   never seen, so it reports the two numbers, not a guess.
 - **A tree that claims a version the host has, yet names something unknown** (a typo, or a

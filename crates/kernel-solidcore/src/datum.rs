@@ -1,11 +1,11 @@
 //! Datum constructions for the construct commands: the planes, axes and points a model is laid
-//! out on, computed by solidcore-ops' datum module. This module moves SolidCraft's types to ops
+//! out on, computed by solidcore-ops' datum module. This module moves Mechatronics Studio's types to ops
 //! and back; it computes nothing itself. A refusal stays typed as [`KernelError::Datum`].
 
+use mstudio_geom::prelude::*;
 use solidcore_ops::datum as od;
 use solidcore_record::brep::{Brep, Curve, Frame};
 use solidcore_record::{Plane, Vec3};
-use mstudio_geom::prelude::*;
 
 pub use solidcore_ops::datum::DatumRefusal;
 

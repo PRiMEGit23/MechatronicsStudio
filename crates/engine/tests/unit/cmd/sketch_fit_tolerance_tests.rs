@@ -1,10 +1,10 @@
 //! `sketch.spline.fit_tolerance`: one spline through as few of a contour's many points as keep
 //! every point within a tolerance (#20048).
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::MeshGeom;
 use mstudio_sketch::{CurveKind, Sketch};
+use serde_json::Value;
 
 use crate::Session;
 

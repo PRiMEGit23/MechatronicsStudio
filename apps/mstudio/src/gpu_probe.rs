@@ -1,5 +1,5 @@
 //! The graphics start-up test: before the window and its graphics device are made, a child
-//! process (this same program, run as `solidcraft --gpu-probe <api>`) makes the device the window
+//! process (this same program, run as `mstudio --gpu-probe <api>`) makes the device the window
 //! would get, draws one small picture off screen and reads it back. A driver that crashes, hangs
 //! or draws nothing then takes down the child, not the app: the app opens on the software
 //! renderer and says why, with a Try again button. Firefox tests its GPU the same way.
@@ -991,7 +991,7 @@ mod tests {
         failed(run_child(fake("silent"), Duration::from_secs(30)), "crashed");
         let outcome = run_child(fake("hang"), Duration::from_millis(1500));
         assert!(matches!(&outcome, Outcome::Hung(why) if why.contains("did not finish")), "{outcome:?}");
-        let missing = std::process::Command::new("/nonexistent/solidcraft-probe");
+        let missing = std::process::Command::new("/nonexistent/mstudio-probe");
         assert!(matches!(run_child(missing, Duration::from_secs(1)), Outcome::Unavailable(_)));
     }
 

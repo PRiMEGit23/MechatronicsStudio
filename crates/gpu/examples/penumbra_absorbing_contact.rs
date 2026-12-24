@@ -1,5 +1,4 @@
 //! Native synthetic control for enclosed and optically bonded ideal absorbers.
-use serde_json::json;
 use mstudio_geom::{Aabb3, Mesh, MeshGeom, Vec3Geom};
 use mstudio_gpu::wavefront;
 use mstudio_kernel_api::Vec3;
@@ -9,6 +8,7 @@ use mstudio_render::{
     transmission::Transmission,
 };
 use mstudio_viewport::surface::OpaqueSurface;
+use serde_json::json;
 use std::{error::Error, fs, path::Path, sync::Arc, time::Duration};
 type R<T> = Result<T, Box<dyn Error>>;
 fn cuboid(lo: [f64; 3], hi: [f64; 3], color: [u8; 3]) -> ProductMesh {

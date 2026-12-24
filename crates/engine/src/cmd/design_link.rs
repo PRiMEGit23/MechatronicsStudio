@@ -14,11 +14,11 @@ use std::io::ErrorKind;
 use std::path::{Component as PathPart, Path, PathBuf};
 use std::sync::Arc;
 
-use schemars::JsonSchema;
-use serde::Serialize;
 use mstudio_doc::drawing::Drawing;
 use mstudio_doc::{DesignLink, Document, FeatureKind};
 use mstudio_sketch::LinkSource;
+use schemars::JsonSchema;
+use serde::Serialize;
 
 /// The folder relative link paths are kept against: the design's own, once it has a file.
 fn base_dir(path: Option<&str>) -> Option<PathBuf> {
@@ -653,7 +653,7 @@ pub fn component_link_open_warning(doc: &Document, path: &str) -> Option<String>
 /// Where a link stands against its file: the one set of state words every kind of link reports.
 /// Reading tells [`LinkState::Missing`], [`LinkState::Unreadable`] and [`LinkState::NotAllowed`]
 /// apart; whether a design that was read is [`LinkState::UpToDate`] or [`LinkState::OutOfDate`]
-/// is the link's own comparison. A design a newer SolidCraft saved is not a state of its own: it
+/// is the link's own comparison. A design a newer Mechatronics Studio saved is not a state of its own: it
 /// opens, and its `newer_file` says what this build couldn't read (#12166).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
@@ -897,7 +897,8 @@ mod tests {
         std::fs::write(project.join("part.mstudio"), b"{}").unwrap();
         for name in ["part.mstudio", "missing.mstudio", "missing-dir/part.mstudio"] {
             let expected = format!("../{name}");
-            for design in [project.join("out/assembly.mstudio"), output_alias.join("assembly.mstudio"), output_alias.join("../out/assembly.mstudio")] {
+            for design in [project.join("out/assembly.mstudio"), output_alias.join("assembly.mstudio"), output_alias.join("../out/assembly.mstudio")]
+            {
                 for source in [project.join(name), source_alias.join(name)] {
                     let design = design.to_str().unwrap();
                     assert_eq!(stored(Some(design), &source), expected);
@@ -933,7 +934,7 @@ mod tests {
 
     /// One folder per test, with the files it needs.
     fn folder(test: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("solidcraft-design-link-{test}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-design-link-{test}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
@@ -960,12 +961,12 @@ mod tests {
         assert_eq!(read_linked_file(&dir.join("part.step"), None, false), Ok(b"ISO-10303-21;".to_vec()));
         std::fs::create_dir_all(dir.join("folder.mstudio")).unwrap();
         assert!(matches!(state(&dir.join("folder.mstudio")), Some((LinkState::Unreadable, _))));
-        // A design a newer SolidCraft saved is read like any other, and opens saying so (#12166).
+        // A design a newer Mechatronics Studio saved is read like any other, and opens saying so (#12166).
         let mut newer: serde_json::Value = serde_json::from_slice(&mstudio_io::write_design(&Document::new("next")).unwrap()).unwrap();
         newer["format"] = serde_json::json!(mstudio_doc::format::format_string(mstudio_doc::format::FORMAT + 1));
         std::fs::write(dir.join("next.mstudio"), newer.to_string()).unwrap();
-        let opened =
-            read_linked_file(&dir.join("next.mstudio"), None, false).map(|bytes| mstudio_io::read_design(&bytes).map(|d| d.newer_file.is_some()).ok());
+        let opened = read_linked_file(&dir.join("next.mstudio"), None, false)
+            .map(|bytes| mstudio_io::read_design(&bytes).map(|d| d.newer_file.is_some()).ok());
         assert_eq!(opened, Ok(Some(true)));
         // Not allowed: outside the folders an agent may use, without saying whether it exists.
         let inside = dir.join("inside");
@@ -1124,13 +1125,15 @@ mod tests {
         let limits = WalkLimits { max_edges: 4, max_path_bytes: MAX_LINK_PATH_BYTES, max_scan_bytes: MAX_LINK_SCAN_BYTES };
         let expected_a = walk_component_cycles_with_limits(Some(&root_str), &sub_a, vec!["mid.mstudio".into()], None, false, None, limits).unwrap();
         let expected_b =
-            walk_component_cycles_with_limits(Some(&root_str), &sub_b, vec!["extra.mstudio".into(), "mid.mstudio".into()], None, false, None, limits).unwrap();
+            walk_component_cycles_with_limits(Some(&root_str), &sub_b, vec!["extra.mstudio".into(), "mid.mstudio".into()], None, false, None, limits)
+                .unwrap();
         assert!(expected_a);
         assert!(!expected_b);
 
         // Order 1: `sub_a` first, then `sub_b`.
         let cache_ab = CycleWalkCache::default();
-        let a1 = walk_component_cycles_with_limits(Some(&root_str), &sub_a, vec!["mid.mstudio".into()], None, false, Some(&cache_ab), limits).unwrap();
+        let a1 =
+            walk_component_cycles_with_limits(Some(&root_str), &sub_a, vec!["mid.mstudio".into()], None, false, Some(&cache_ab), limits).unwrap();
         let b1 = walk_component_cycles_with_limits(
             Some(&root_str),
             &sub_b,
@@ -1156,7 +1159,8 @@ mod tests {
             limits,
         )
         .unwrap();
-        let a2 = walk_component_cycles_with_limits(Some(&root_str), &sub_a, vec!["mid.mstudio".into()], None, false, Some(&cache_ba), limits).unwrap();
+        let a2 =
+            walk_component_cycles_with_limits(Some(&root_str), &sub_a, vec!["mid.mstudio".into()], None, false, Some(&cache_ba), limits).unwrap();
         assert_eq!((a2, b2), (expected_a, expected_b));
 
         let _ = std::fs::remove_dir_all(&dir);
@@ -1189,7 +1193,8 @@ mod tests {
         // Warm `bad.mstudio` as cached `Unreadable { charged: 256 }`.
         let ample = WalkLimits { max_edges: MAX_LINK_EDGES, max_path_bytes: MAX_LINK_PATH_BYTES, max_scan_bytes: 300 };
         let expected_a = walk_component_cycles_with_limits(Some(&root_str), &sub_a, vec!["bad.mstudio".into()], None, false, None, ample).unwrap();
-        let cached_a = walk_component_cycles_with_limits(Some(&root_str), &sub_a, vec!["bad.mstudio".into()], None, false, Some(&cache), ample).unwrap();
+        let cached_a =
+            walk_component_cycles_with_limits(Some(&root_str), &sub_a, vec!["bad.mstudio".into()], None, false, Some(&cache), ample).unwrap();
         assert!(expected_a);
         assert_eq!(cached_a, expected_a);
         assert_eq!(cache.disk_reads(), 1);
@@ -1197,16 +1202,24 @@ mod tests {
         // Cache hit with budget smaller than 256 must report `BudgetExceeded` (`Ok(false)`).
         let tight = WalkLimits { max_edges: MAX_LINK_EDGES, max_path_bytes: MAX_LINK_PATH_BYTES, max_scan_bytes: 100 };
         let expected_b = walk_component_cycles_with_limits(Some(&root_str), &sub_b, vec!["bad.mstudio".into()], None, false, None, tight).unwrap();
-        let cached_b = walk_component_cycles_with_limits(Some(&root_str), &sub_b, vec!["bad.mstudio".into()], None, false, Some(&cache), tight).unwrap();
+        let cached_b =
+            walk_component_cycles_with_limits(Some(&root_str), &sub_b, vec!["bad.mstudio".into()], None, false, Some(&cache), tight).unwrap();
         assert!(!expected_b);
         assert_eq!(cached_b, expected_b);
         assert_eq!(cache.disk_reads(), 1, "cached unreadable file should not re-read disk");
 
         // Cache hit must subtract 256 bytes so a subsequent readable file exceeds the remaining 5 bytes.
         let just_short = WalkLimits { max_edges: MAX_LINK_EDGES, max_path_bytes: MAX_LINK_PATH_BYTES, max_scan_bytes: 256 + 5 };
-        let expected_c =
-            walk_component_cycles_with_limits(Some(&root_str), &sub_c, vec!["bad.mstudio".into(), "good.mstudio".into()], None, false, None, just_short)
-                .unwrap();
+        let expected_c = walk_component_cycles_with_limits(
+            Some(&root_str),
+            &sub_c,
+            vec!["bad.mstudio".into(), "good.mstudio".into()],
+            None,
+            false,
+            None,
+            just_short,
+        )
+        .unwrap();
         let cached_c = walk_component_cycles_with_limits(
             Some(&root_str),
             &sub_c,

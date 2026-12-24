@@ -1,5 +1,5 @@
 //! `motion.simulate` (RFC #9719): the assembly's moving rigid groups simulated as rigid bodies
-//! under gravity, through its joints and motion links, by `solidcraft_dynamics`.
+//! under gravity, through its joints and motion links, by `mstudio_dynamics`.
 //!
 //! Each rigid group `assembly.mass_properties` finds becomes a body (mass, centre of mass and
 //! inertia about it in the group's frame axes); fixed groups are the ground. A joint between two
@@ -15,11 +15,11 @@ use std::collections::BTreeMap;
 use std::f64::consts::TAU;
 
 use cad_values::Vec3;
-use serde_json::Value;
 use mstudio_doc::joints::{self, Coupling, JointDynamics, JointKind};
 use mstudio_doc::{Mat, mat_inverse, mat_mul};
 use mstudio_dynamics as dyn_;
 use mstudio_dynamics::{Body, Coord, Link, Marker, Mat3, Model, Quat, STANDARD_GRAVITY, Settings, Stop};
+use serde_json::Value;
 
 use super::CommandSpec;
 use super::mass_properties::assembly;

@@ -3,11 +3,11 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use cad_values::Region2;
-use serde::Serialize;
-use serde_json::Value;
 use mstudio_doc::drawing::hatch::Pattern;
 use mstudio_doc::drawing::{Drawing, FillPaint, FillRegionStatus, PatternSnapshot, ResolvedSketchFill, SketchFill};
 use mstudio_doc::ids;
+use serde::Serialize;
+use serde_json::Value;
 
 use super::CommandSpec;
 use crate::params::bad;

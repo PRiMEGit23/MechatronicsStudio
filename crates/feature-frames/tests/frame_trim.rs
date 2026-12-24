@@ -1,6 +1,6 @@
 //! The frame-member trim workflow's decisions (`frame_trim`): which end each target moves, two targets on one
 //! end refused, a member no target meets refused, and the kernel's refusals passed on with the
-//! target they are about. The geometry itself is the kernel's (`solidcraft_feature_frames::prism_member`).
+//! target they are about. The geometry itself is the kernel's (`mstudio_feature_frames::prism_member`).
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::float_cmp)]
 

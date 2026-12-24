@@ -1,6 +1,6 @@
-use serde_json::json;
 use mstudio_engine::Sel;
 use mstudio_ui_egui::scenario::Harness;
+use serde_json::json;
 
 fn setup() -> (Harness, u64) {
     let mut h = Harness::new();

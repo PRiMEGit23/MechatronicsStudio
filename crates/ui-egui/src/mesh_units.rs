@@ -10,8 +10,8 @@
 //! Only interactive entry points ask ([`file_load::begin`]): a script, the control channel or MCP
 //! calls the commands with their own `units`, or none for millimetres, and never meets a dialog.
 
-use serde_json::json;
 use mstudio_engine::doc::point_cloud::UNITS;
+use serde_json::json;
 
 use crate::import_options::{Prompt, enqueue};
 use crate::ui_kit::BackingTooltipExt as _;
@@ -184,7 +184,7 @@ mod tests {
     /// A minimal valid ASCII STL in a temporary file: one triangle. The format states no unit,
     /// so an imported file waits for the answer.
     fn ascii_stl(name: &str) -> std::path::PathBuf {
-        let path = std::env::temp_dir().join(format!("solidcraft-mesh-units-{}-{name}.stl", std::process::id()));
+        let path = std::env::temp_dir().join(format!("mstudio-mesh-units-{}-{name}.stl", std::process::id()));
         std::fs::write(
             &path,
             "solid part\n  facet normal 0 0 1\n    outer loop\n      vertex 0 0 0\n      vertex 10 0 0\n      vertex 0 10 0\n    endloop\n  endfacet\nendsolid part\n",

@@ -3,7 +3,7 @@
   "title": "SELENE — full-detail native studio render",
   "source": {
     "path": "assets/render/selene/models/SELENE-functional.mstudio",
-    "sha256": "3bd2bfa1c6336394c4a4208d30b52c80d06658a3bd7ea57cc93b774411d1bd68",
+    "sha256": "3b15111bdcff7a1ff8cbdd63e0d961246c70489c3625779b1d1bfd17f4e430e4",
     "functional_master_commit": "cf8e651022deee528b26c303fde58bf3eb8a22a5",
     "original_author": "0xlillith",
     "showcase_author": "SychPL / Mateusz Sych",
@@ -1664,7 +1664,7 @@
       "id": "HDR-002",
       "role": "environment_radiance",
       "path": "assets/render/starter/environments/exports/white-enveloping-studio.hdr",
-      "sha256": "36bb4ee24d9c5dd98806469b04b226fbe9e46a9d5a86d0f90e9a001ae5ff2854"
+      "sha256": "5a9019e74c5e09592988251d0225a0254090f3ab976ef7d7d4bfd1c15dd009db"
     },
     {
       "id": "SURF-007",

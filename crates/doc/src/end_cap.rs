@@ -6,9 +6,9 @@ use std::collections::BTreeMap;
 use crate::expr::{Kind, Value};
 use crate::{DocError, Document, Feature, FeatureKind, ModelBody, ModelState, PlaneRef, Result};
 use cad_values::{Loop2, Plane, Region2, Seg2, Vec2};
-use serde::{Deserialize, Serialize};
 use mstudio_geom::prelude::*;
 use mstudio_kernel::{self as kernel, BoolOp};
+use serde::{Deserialize, Serialize};
 
 /// Most end faces one end cap feature closes.
 pub const MAX_FACES: usize = 256;

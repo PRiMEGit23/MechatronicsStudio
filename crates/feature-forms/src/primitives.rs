@@ -1,9 +1,9 @@
 //! Parametric all-quad layouts for the Forms primitive families.
 use super::{Cage, Result, bad};
 use cad_values::Vec3;
-use serde::{Deserialize, Serialize};
 #[cfg(test)]
 use mstudio_geom::prelude::*;
+use serde::{Deserialize, Serialize};
 #[cfg(test)]
 use std::f64::consts::TAU;
 

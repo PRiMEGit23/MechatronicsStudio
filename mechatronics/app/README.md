@@ -6,7 +6,7 @@ records in the same window.
 
 | View | What you do there | Engine underneath |
 |---|---|---|
-| **Design** | See the model the team builds, refresh, fit, *Edit in SolidCraft* for detailed sketching | SolidCraft (headless, inside the app) |
+| **Design** | See the model the team builds, refresh, fit, *Edit in Mechatronics Studio* for detailed sketching | Mechatronics Studio (headless, inside the app) |
 | **Simulate** | Pick an analysis, see von Mises stress colours, scale deformation, read the verdict | Gmsh + CalculiX |
 | **Electronics** | Boards (open in KiCad, rules check, Gerbers, 3D fit check), BOM, wiring/PCB reports | KiCad, ngspice |
 | **Firmware** | Edit code, build, run tests, upload, serial monitor | PlatformIO, pyserial |
@@ -26,27 +26,27 @@ pip install -r requirements.txt
 bin\mechatronics-studio.cmd
 ```
 On first start, open **Settings**. It shows which engineering programs were found and how to install
-the missing ones: SolidCraft, the local model server (llama.cpp), CalculiX, Gmsh, KiCad, PlatformIO,
+the missing ones: Mechatronics Studio, the local model server (llama.cpp), CalculiX, Gmsh, KiCad, PlatformIO,
 and optionally OpenFOAM and ROS 2. The studio starts your local model automatically when
 `start_brain.ps1` is configured with your model file (`MODEL=` path).
 
 ### How it's put together
 `studio/server.py` is a local backend. It listens only on 127.0.0.1, checks the Host header and
 requires a per-launch token, so websites can't reach it. It hosts the team runtime, a headless
-SolidCraft session and the workbench, and streams the team's activity to the window. `studio/web/`
+Mechatronics Studio session and the workbench, and streams the team's activity to the window. `studio/web/`
 is the interface (three.js viewer, CodeMirror editor; all assets bundled, works offline).
 `studio/app.py` opens it in a native window (pywebview / Edge WebView2).
 
 GPL programs (CalculiX, Gmsh, KiCad, OpenFOAM) run as separate processes and are never bundled or
 linked, so the studio itself can be MIT-licensed. See `THIRD_PARTY_NOTICES.md`.
 
-The SolidCraft Assistant-panel integration below still works if you prefer to work inside SolidCraft.
+The Mechatronics Studio Assistant-panel integration below still works if you prefer to work inside Mechatronics Studio.
 
 ---
 
-## The engineering team (also usable inside SolidCraft)
+## The engineering team (also usable inside Mechatronics Studio)
 
-One window: **SolidCraft**. You talk to the **Chief Engineer** in SolidCraft's Assistant panel.
+One window: **Mechatronics Studio**. You talk to the **Chief Engineer** in Mechatronics Studio's Assistant panel.
 Behind it sits a 29-agent product-development organisation that works the way a professional team
 does: measurable requirements, hand calculations before simulation, trade studies, FMEA, independent
 design reviews at stage gates, traceability from every requirement to its design and its
@@ -65,13 +65,13 @@ You ⇄ Chief Engineer
 
 | Area | Built-in tools (what the agents call) | Engine |
 |---|---|---|
-| CAD | the live design: parameters, features, assemblies, measure, interference, export STEP/3MF/STL/URDF | SolidCraft |
+| CAD | the live design: parameters, features, assemblies, measure, interference, export STEP/3MF/STL/URDF | Mechatronics Studio |
 | Calculation library | bolts & torques, bearing L10, shafts, spur gears, timing belts, springs, Goodman fatigue, buckling, natural frequency, ISO 286 fits, ISO 2768, tolerance stack-up (WC/RSS), inertia; voltage divider (E24/E96), RC, buck design, MOSFET loss, I²C pull-ups, CAN, NTC, battery packs, stepper speed, resolution; heatsink, enclosure, motor heating — **verified against 25 textbook/standard values** | Python |
 | System sizing | arm torque cascade, gear window, beam, power/PSU/battery, AWG, IPC-2221 trace, PCB need score | Python |
 | FEA | linear static, convergence study, C3D10 tets | Gmsh + CalculiX |
 | CFD | incompressible external flow case (k-ω SST) | OpenFOAM |
 | Circuits | transient/AC/DC with .meas results | ngspice |
-| PCB | board outline + mounting holes from CAD, netlist lint, ERC/DRC, Gerber/drill/STEP/BOM export; board re-imports into SolidCraft | KiCad |
+| PCB | board outline + mounting holes from CAD, netlist lint, ERC/DRC, Gerber/drill/STEP/BOM export; board re-imports into Mechatronics Studio | KiCad |
 | Firmware | project scaffolding, build, unit tests, static check, upload | PlatformIO |
 | Robotics | URDF checks, colcon builds | ROS 2 |
 | Materials | 16 materials (printed polymers, metals, composites) with comparison | Python |
@@ -87,7 +87,7 @@ You ⇄ Chief Engineer
 2. **Requirements baseline.** The Systems Lead writes measurable requirements (`PERF-001`, `SAFE-002` …),
    the interface control document, budgets, the first risks and FMEA lines.
 3. **Concept**: calculations, trade studies, electronics architecture → **PDR** by the review board.
-4. **Detailed design**: CAD in SolidCraft, FEA, thermal, harness, PCB, firmware, cost → **CDR**.
+4. **Detailed design**: CAD in Mechatronics Studio, FEA, thermal, harness, PCB, firmware, cost → **CDR**.
 5. **Production readiness**: print/manufacturing files, assembly and bring-up docs → **PRR** →
    `docs/Design_Package.html`.
 
@@ -103,14 +103,14 @@ approval between steps.
 bin/sc-eng-team setup --yes        # pip-installs gmsh + platformio, prints the rest for your OS
 bin/sc-eng-team doctor             # shows what's found / missing (Windows: bin\sc-eng-team.cmd doctor)
 ```
-Then in SolidCraft:
+Then in Mechatronics Studio:
 - Preferences → AI → **Add agent… → Custom command** → the path printed by `sc-eng-team register`.
 - Preferences → Assistant → **Allowed folders** → add `~/sc-eng-team/projects`.
 
 ## Daily use: one click
 
 `bin/sc-eng-studio` (Windows: double-click `bin\sc-eng-studio.cmd`) starts the local model if it
-isn't running, waits until it answers, and opens SolidCraft. Open the Assistant (Ctrl+Shift+A),
+isn't running, waits until it answers, and opens Mechatronics Studio. Open the Assistant (Ctrl+Shift+A),
 choose **sc-eng-team**, and describe what you want to build.
 
 Terminal extras: `sc-eng-team calc` (list or run any calculation), `sc-eng-team report <project>`,
@@ -119,7 +119,7 @@ Terminal extras: `sc-eng-team calc` (list or run any calculation), `sc-eng-team 
 ## Configuration
 `config/config.json` (or `~/.sc-eng-team/config.json`, or env `SC_TEAM_*`): model endpoint and name,
 workspace, `approvals` (`ask` / `auto` for external programs), `vision`, step limits, and
-`solidcraft_app` if `studio` can't find SolidCraft. Any agent can use its own `model:`. A cloud
+`mstudio_app` if `studio` can't find Mechatronics Studio. Any agent can use its own `model:`. A cloud
 model for the Chief and the review board plus the local Qwen for specialists works well.
 
 ## Customise
@@ -132,8 +132,8 @@ Calculations are Python functions with `@calc` in `workbench/calcs/`, and they a
 ```bash
 python tests/test_calcs.py       # 25 checks against ISO tables / textbook results
 python tests/test_workbench.py   # every workbench tool (skips programs you don't have)
-python tests/e2e_acp.py          # acts as SolidCraft's panel: discovery → LOCK → requirements →
-                                 # PDR review → gate block → CAD in SolidCraft → CalculiX FEA
+python tests/e2e_acp.py          # acts as Mechatronics Studio's panel: discovery → LOCK → requirements →
+                                 # PDR review → gate block → CAD in Mechatronics Studio → CalculiX FEA
 python tests/ui_studio.py        # drives the studio window in headless Chrome through a whole
                                  # project and screenshots every view into tests/screens/
 ```
@@ -147,5 +147,5 @@ python tests/ui_studio.py        # drives the studio window in headless Chrome t
   done by a person in KiCad.
 - Compliance standards are referenced, not certified. Bring-up steps are instructions; nothing is
   claimed as tested on hardware.
-- External engineering programs run in the agent's sidecar, because SolidCraft plugins are
+- External engineering programs run in the agent's sidecar, because Mechatronics Studio plugins are
   sandboxed WebAssembly (see `docs/MSTUDIO_INTEGRATION.md` for deeper-integration paths).

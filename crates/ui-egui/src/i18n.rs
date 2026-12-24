@@ -1,6 +1,6 @@
-//! SolidCraft's message catalogs and the adapters that read its own names and engine messages.
+//! Mechatronics Studio's message catalogs and the adapters that read its own names and engine messages.
 //! The message machinery (lookup, labels, substitution, the language choice) is the shared
-//! `solidcraft_ui_text` crate; [`install`] hands it these catalogs at startup.
+//! `mstudio_ui_text` crate; [`install`] hands it these catalogs at startup.
 
 use mstudio_ui_text::{Catalog, Locale};
 
@@ -121,7 +121,7 @@ pub const LOCALES: &[&Catalog] = &[
     &CHINESE_TRADITIONAL,
 ];
 
-/// Install SolidCraft's catalogs for every lookup, and how the kit's tree rows show labels: once,
+/// Install Mechatronics Studio's catalogs for every lookup, and how the kit's tree rows show labels: once,
 /// at startup, before the first message is read. Calling it again does nothing.
 pub fn install() {
     // This crate's own tests read English whatever the PC's language (#10297): the shared crate
@@ -138,11 +138,11 @@ fn row_name(label: &str, name: bool) -> String {
     if name { tr_name(label) } else { tr_dyn(label) }
 }
 
-/// The names SolidCraft gives and the engine messages it shows, translated with a [`Locale`].
+/// The names Mechatronics Studio gives and the engine messages it shows, translated with a [`Locale`].
 pub trait LocaleNames {
     /// A name someone gave (a body, sketch, component, …): shown as typed, even when it matches
     /// a UI label ("Fillet", "Boss"); only the default names are translated. A right-to-left name
-    /// is given in display order like a catalog message (see [`solidcraft_ui_text::bidi`]), so a
+    /// is given in display order like a catalog message (see [`mstudio_ui_text::bidi`]), so a
     /// multi-word Hebrew or Arabic name reads from the right like the interface's own labels (#10471).
     fn given_name(self, text: &str) -> String;
     /// Evaluation errors stay English for scripts; the empty Cut/Intersect hint that names
@@ -179,7 +179,7 @@ fn split_piece_suffix(text: &str) -> Option<(&str, &str)> {
     (!base.is_empty()).then_some((base, suffix))
 }
 
-/// The default names SolidCraft gives (`Untitled` for a new design, `Sketch1`, `Body2`,
+/// The default names Mechatronics Studio gives (`Untitled` for a new design, `Sketch1`, `Body2`,
 /// `Component3`, `Extrude1`, `Chamfer1`, …), translated.
 fn default_name(locale: Locale, text: &str) -> Option<String> {
     if let Some((base, number)) = split_piece_suffix(text)
@@ -914,7 +914,7 @@ mod tests {
             let pending: BTreeMap<String, Messages> = serde_json::from_str(&std::fs::read_to_string(entry.path()).unwrap()).unwrap();
             for (locale, messages) in pending {
                 for (id, text) in messages {
-                    // The catalogs hand right-to-left text out in display order (`solidcraft_ui_text::bidi`);
+                    // The catalogs hand right-to-left text out in display order (`mstudio_ui_text::bidi`);
                     // pending files hold it in reading order, as the catalogs do (#7527).
                     assert_eq!(Locale::for_language(&locale).text(&id), mstudio_ui_text::bidi::visual_template(&text), "{locale}: {id}");
                 }
@@ -1766,7 +1766,7 @@ mod tests {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
         let mut files = Vec::new();
         source_files(&root, &mut files);
-        // The UI kit and its components, which SolidCraft mounts as `crate::ui_kit`.
+        // The UI kit and its components, which Mechatronics Studio mounts as `crate::ui_kit`.
         source_files(&crate::test_support::kit_src(), &mut files);
         files.sort();
         let sources: Vec<(std::path::PathBuf, String)> =
@@ -2691,7 +2691,7 @@ mod tests {
     fn module_path(path: &std::path::Path) -> Vec<String> {
         let mut parts: Vec<String> = path.components().filter_map(|part| part.as_os_str().to_str().map(str::to_string)).collect();
         let start = parts.iter().rposition(|part| part == "src").map_or(0, |at| at + 1);
-        // The kit crate's files sit under `crate::ui_kit`, where SolidCraft mounts the crate.
+        // The kit crate's files sit under `crate::ui_kit`, where Mechatronics Studio mounts the crate.
         let kit = start >= 2 && parts.get(start - 2).is_some_and(|dir| dir == "ui-kit");
         let mut relative: Vec<String> = parts.split_off(start);
         let file = relative.pop().unwrap_or_default();
@@ -2809,7 +2809,7 @@ mod tests {
         let label_file = code.contains("fntr(text:&str)->&str")
             || code.contains("lettr=crate::i18n::tr_label;")
             || code.contains("lettr=mstudio_ui_text::tr_label;");
-        let id_file = ["usecrate::i18n::tr;", "lettr=crate::i18n::tr;", "usesolidcraft_ui_text::tr;", "lettr=mstudio_ui_text::tr_by_id;"]
+        let id_file = ["usecrate::i18n::tr;", "lettr=crate::i18n::tr;", "usemstudio_ui_text::tr;", "lettr=mstudio_ui_text::tr_by_id;"]
             .iter()
             .any(|pattern| code.contains(pattern))
             || imports_i18n_tr(&code);
@@ -3218,10 +3218,10 @@ mod tests {
         (i + 1).min(tokens.len())
     }
 
-    /// Whether the file imports `tr` from `crate::i18n` or `solidcraft_ui_text` inside a use list,
+    /// Whether the file imports `tr` from `crate::i18n` or `mstudio_ui_text` inside a use list,
     /// from the use list in `code` (spacing removed) under its own name.
     fn imports_i18n_tr(code: &str) -> bool {
-        ["usecrate::i18n::{", "usesolidcraft_ui_text::{"].iter().any(|import| {
+        ["usecrate::i18n::{", "usemstudio_ui_text::{"].iter().any(|import| {
             code.split_once(import).is_some_and(|(_, rest)| rest.split_once('}').is_some_and(|(list, _)| list.split(',').any(|name| name == "tr")))
         })
     }

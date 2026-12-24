@@ -8,11 +8,11 @@
 //! where the face starts and ends along the axis. The frame is a [`Plane`] whose x is angle 0 and
 //! whose normal (x cross y) is the axis as the world axes orient it.
 //!
-//! The frame is the kernel's orthonormal frame ([`solidcraft_kernel::affine::orthonormal_axes`]),
+//! The frame is the kernel's orthonormal frame ([`mstudio_kernel::affine::orthonormal_axes`]),
 //! the map into it the kernel's inverse of the frame's placement
-//! ([`solidcraft_kernel::affine::inverse_unchecked`]: a nearly singular placement is inverted).
+//! ([`mstudio_kernel::affine::inverse_unchecked`]: a nearly singular placement is inverted).
 //!
-//! Not upstream: SolidCraft's shaft spline, a kernel primitive because it computes geometry any
+//! Not upstream: Mechatronics Studio's shaft spline, a kernel primitive because it computes geometry any
 //! client could use (docs/layers.md §1). No recursion. Inputs are hostile: a direction that has
 //! no length, a face of no size, numbers that are not finite give a refusal or a plain answer,
 //! never a panic.

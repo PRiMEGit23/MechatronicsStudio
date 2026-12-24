@@ -3,7 +3,6 @@
 use crate::schema::TypedContract;
 use crate::schema::render_bindings::{SurfaceBindParams, SurfaceBindingSaved, SurfaceUnbindParams};
 use crate::{Result, Session, params::bad};
-use serde_json::{Value, json};
 use mstudio_doc::{
     render_resources::HdrId,
     render_settings::{RenderJob, RenderSetup},
@@ -11,6 +10,7 @@ use mstudio_doc::{
 };
 use mstudio_kernel::api::record::Vec3;
 use mstudio_render::{ProductScene, job::textures::PlanarFrame};
+use serde_json::{Value, json};
 use std::{collections::BTreeMap, sync::Arc};
 
 fn vec(a: [f64; 3]) -> Vec3 {

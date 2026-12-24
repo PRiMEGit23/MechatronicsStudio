@@ -1,4 +1,4 @@
-//! When SolidCraft dies outright (a crash inside a graphics driver, say), it starts again at once
+//! When Mechatronics Studio dies outright (a crash inside a graphics driver, say), it starts again at once
 //! into the designs that were open, with nothing lost.
 //!
 //! - **Windows and Linux:** the normal launch is a small watchdog that runs the app as its child
@@ -25,7 +25,7 @@
 //! ([`MAX_CRASHES`]).
 //!
 //! Each start a watchdog makes carries a one-use token file ([`CHILD_ENV`]): the child claims it
-//! by deleting it ([`claim`]), so a later SolidCraft that inherited the variable (a restart, a new
+//! by deleting it ([`claim`]), so a later Mechatronics Studio that inherited the variable (a restart, a new
 //! window) is never taken for a supervised child. A run that ends on purpose (a quit under way, the
 //! abort after a lost graphics device) says so first ([`leaving`]), so a crash while it closes
 //! starts nothing again.
@@ -38,8 +38,8 @@ use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
-use serde::{Deserialize, Serialize};
 use mstudio_engine::recovery::Run;
+use serde::{Deserialize, Serialize};
 
 /// The token file a watchdog made for this start ([`claim`]).
 pub const CHILD_ENV: &str = "MSTUDIO_WATCHDOG_CHILD";
@@ -190,7 +190,7 @@ impl Token {
     fn create(restart: Option<&Restart>) -> std::io::Result<Token> {
         use std::io::Write;
         let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos());
-        let path = std::env::temp_dir().join(format!("solidcraft-watchdog-{}-{nanos}.json", std::process::id()));
+        let path = std::env::temp_dir().join(format!("mstudio-watchdog-{}-{nanos}.json", std::process::id()));
         let body = serde_json::to_vec(&restart).map_err(std::io::Error::other)?;
         let mut file = std::fs::OpenOptions::new().write(true).create_new(true).open(&path)?;
         file.write_all(&body)?;
@@ -229,7 +229,7 @@ pub fn claim() -> Option<Option<Restart>> {
 
 /// [`claim`] the token at `path`.
 fn claim_from(path: PathBuf) -> Option<Option<Restart>> {
-    if !path.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with("solidcraft-watchdog-")) {
+    if !path.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with("mstudio-watchdog-")) {
         return None;
     }
     let body = std::fs::metadata(&path).ok().filter(|m| m.is_file() && m.len() <= MAX_TOKEN_BYTES).and_then(|_| std::fs::read(&path).ok())?;
@@ -537,7 +537,7 @@ pub fn start_helper(native: Option<PathBuf>, restart: Option<&Restart>) {
         return;
     }
     let (Some(native), Ok(exe)) = (native, std::env::current_exe()) else { return };
-    let leaving = std::env::temp_dir().join(format!("solidcraft-watchdog-{}-{}.leaving", std::process::id(), now_secs()));
+    let leaving = std::env::temp_dir().join(format!("mstudio-watchdog-{}-{}.leaving", std::process::id(), now_secs()));
     let _ = HELPER_LEAVING.set(leaving.clone());
     let watch = Watch {
         pid: std::process::id(),
@@ -735,11 +735,8 @@ mod tests {
                 let other = dir.join("other.mstudio");
                 mstudio_engine_app::session().execute("file.save", &serde_json::json!({"path": other})).unwrap();
                 let files = vec![saved.to_string_lossy().into_owned(), other.to_string_lossy().into_owned()];
-                mstudio_engine::recovery::record_open_designs(
-                    &recovery,
-                    &mstudio_engine::recovery::OpenDesigns { files, ..Default::default() },
-                )
-                .unwrap();
+                mstudio_engine::recovery::record_open_designs(&recovery, &mstudio_engine::recovery::OpenDesigns { files, ..Default::default() })
+                    .unwrap();
                 // The process dies holding the entry's lock, as a crash does.
                 std::mem::forget(saver);
                 std::process::abort();
@@ -763,7 +760,7 @@ mod tests {
     /// Runs the watchdog over the fake app in `mode`; returns its exit code, the app's log and the
     /// number of starts. What the fake app needs goes to it in its environment, not this process's.
     fn watch(tag: &str, mode: &str, stop: &std::sync::Arc<Stop>) -> (Option<i32>, Vec<String>, usize) {
-        let dir = std::env::temp_dir().join(format!("solidcraft-watchdog-{tag}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-watchdog-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let exe = std::env::current_exe().unwrap();
@@ -811,7 +808,7 @@ mod tests {
         let (code, _, starts) = watch("report-exit", "report_exit", &stop());
         assert_eq!((code, starts), (Some(42), 1));
         // An ordinary nonzero exit does not restart. The next manual launch still gets the status.
-        let dir = std::env::temp_dir().join(format!("solidcraft-watchdog-report-exit-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-watchdog-report-exit-{}", std::process::id()));
         let env = [(TEST_ENV, OsString::from("read_report")), (TEST_DIR, dir.clone().into_os_string())];
         let exe = std::env::current_exe().unwrap();
         let code = run(&exe, &args(), &env, Some(&dir.join("crashes")), &stop(), |_| {});
@@ -938,7 +935,7 @@ mod tests {
     /// says so, so the launch's own files are opened instead.
     #[test]
     fn a_reopen_knows_what_its_record_lacks() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-watchdog-reopen-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-watchdog-reopen-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let here = dir.join("here.mstudio");
         std::fs::create_dir_all(&dir).unwrap();
@@ -959,7 +956,7 @@ mod tests {
         let run = Run { pid: 1, from: 1, to: 2 };
         let restart = Restart { crashed: vec![run], restore: true, software: false, graphics: Some(true) };
         let nothing = mstudio_engine::crash::DeadSession { complete: true, ..Default::default() };
-        assert_eq!(note(&restart, Some(0), Some(&nothing)), "SolidCraft restarted after a graphics driver crash; nothing was lost.");
+        assert_eq!(note(&restart, Some(0), Some(&nothing)), "Mechatronics Studio restarted after a graphics driver crash; nothing was lost.");
         // A copy behind (another tab's still being written), or no record: not "nothing".
         assert!(note(&restart, Some(1), Some(&nothing)).contains("may miss the last changes"));
         assert!(note(&restart, None, Some(&nothing)).contains("may miss the last changes"));
@@ -968,7 +965,7 @@ mod tests {
         assert!(note(&restart, Some(0), None).contains("may miss the last changes"));
         let software = Restart { software: true, graphics: None, ..restart.clone() };
         let text = note(&software, Some(0), Some(&nothing));
-        assert!(text.starts_with("SolidCraft restarted after a crash; nothing was lost."), "{text}");
+        assert!(text.starts_with("Mechatronics Studio restarted after a crash; nothing was lost."), "{text}");
         assert!(text.contains("software rendering"), "{text}");
         let offer = Restart { restore: false, crashed: vec![run; 3], ..restart };
         assert!(note(&offer, None, None).contains("crashed 3 times within 10 minutes"));

@@ -3553,8 +3553,7 @@ mod tests {
         crate::documents::view_activate(&mut h.app, model);
         h.frames(4);
         assert!(!crate::drawing_workspace::active(&h.app), "the Model tab shows the model");
-        let view =
-            crate::documents::view_open(&mut h.app, mstudio_views::ViewKind::Sheet, Some(crate::sheet_views::subject(drawing, sheet)), true);
+        let view = crate::documents::view_open(&mut h.app, mstudio_views::ViewKind::Sheet, Some(crate::sheet_views::subject(drawing, sheet)), true);
         h.frames(4);
         assert_eq!(h.app.docs.views.active().id, view);
         assert!(crate::drawing_workspace::active(&h.app), "the active Sheet tab shows its sheet");
@@ -3587,8 +3586,7 @@ mod tests {
         let (drawing, sheet) = (drawing.id, drawing.sheets[0].id);
         let note = h.app.run("drawing.note.add", json!({"anchor":{"sheet":"Sheet 1"},"at":[50,50],"content":"Undo this note"})).unwrap();
         let note = mstudio_engine::doc::ids::decode(note["note"].as_str().unwrap()).unwrap();
-        let view =
-            crate::documents::view_open(&mut h.app, mstudio_views::ViewKind::Sheet, Some(crate::sheet_views::subject(drawing, sheet)), false);
+        let view = crate::documents::view_open(&mut h.app, mstudio_views::ViewKind::Sheet, Some(crate::sheet_views::subject(drawing, sheet)), false);
         h.app.run("tab.view.move_to_window", json!({"view":view})).unwrap();
         let window = h.app.docs.views.window_of(view).unwrap();
         crate::documents::view_activate(&mut h.app, model);

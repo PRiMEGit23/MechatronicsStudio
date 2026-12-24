@@ -49,7 +49,7 @@ pub(crate) fn records_of(
     // The file's own figures for its parts, checked against the bodies (built once: the
     // design's evaluation finds them in the recent imports). A part that differs is a warning
     // about the file kept with its records, so the import's report (the History tooltip, the
-    // status line, Copy Warning Message) has it, as SolidCraft's reader reports the file.
+    // status line, Copy Warning Message) has it, as Mechatronics Studio's reader reports the file.
     if !ir.model.declared_measures.is_empty()
         && let Ok(imp) = mstudio_kernel::records_import_shared(&records)
     {
@@ -63,7 +63,7 @@ pub(crate) fn records_of(
 
 /// `ir`'s bodies as an import kept as records, written by `system`: each body region assembled
 /// into a record by [`solidcore_cadir::read_bodies`], its pcurves without a closed form made as a STEP import's
-/// are ([`solidcraft_kernel::import_trims`]). Nothing passes through STEP text. CADIR's bodies
+/// are ([`mstudio_kernel::import_trims`]). Nothing passes through STEP text. CADIR's bodies
 /// come with their own names, visibility and rigid placements, which the records keep. Where the
 /// file has a product structure (occurrences), the tree is that structure and each body is placed
 /// once for each use of its part ([`assembly`]); otherwise the bodies are one product called
@@ -251,8 +251,7 @@ pub(crate) fn meshes_for_refused(
         if triangles.is_empty() {
             continue;
         }
-        r.mesh =
-            Some(mstudio_kernel::RecordMesh { positions: t.vertices().iter().map(|p| p.coordinates().map(|c| c.get())).collect(), triangles });
+        r.mesh = Some(mstudio_kernel::RecordMesh { positions: t.vertices().iter().map(|p| p.coordinates().map(|c| c.get())).collect(), triangles });
         r.brep = None;
         r.face_origin = Vec::new();
         r.sheet = false;

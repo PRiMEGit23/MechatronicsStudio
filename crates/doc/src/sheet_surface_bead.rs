@@ -8,7 +8,7 @@
 //! [`crate::sheet_surface_fold::solid`]). In the flat the blank stays flat: the flat pattern lists
 //! the bead, and the DXF draws it.
 //!
-//! The bead's geometry is the kernel's (`solidcraft_feature_sheet_metal::flat::bead`, through `solidcraft_feature_sheet_metal`):
+//! The bead's geometry is the kernel's (`mstudio_feature_sheet_metal::flat::bead`, through `mstudio_feature_sheet_metal`):
 //! its section, its faces in space, its footprint and its outline in the flat. This module keeps
 //! the bead on its panel, finds the panel, checks what lies on it and words the kernel's refusals.
 //!
@@ -17,11 +17,11 @@
 //! (#7990).
 
 use cad_values::{Loop2, Region2, Seg2, Vec2, Vec3};
-use serde::{Deserialize, Serialize};
 use mstudio_feature_sheet_metal::{
     Bead, BeadAgainst, BeadFace, BeadOutline, BeadPart, BeadRefusal, BeadSection, Fold, FormEdge, FormSurface, Surface,
 };
 use mstudio_kernel::{EdgeSpec, FaceSpec, SurfSpec};
+use serde::{Deserialize, Serialize};
 
 use crate::sheet_surface::Piece;
 use crate::{DocError, Result, SurfaceSheet};

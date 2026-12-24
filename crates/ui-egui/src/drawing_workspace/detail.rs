@@ -11,13 +11,13 @@
 
 use cad_values::Vec2;
 use egui::{Pos2, Stroke};
-use serde_json::json;
 use mstudio_engine::doc::drawing::view::{DetailBoundary, ViewKind};
 use mstudio_engine::doc::ids;
 use mstudio_engine::drawing_scene::SheetObject;
 use mstudio_engine::geom::paper::ObjectKind;
 use mstudio_engine::geom::prelude::*;
 use mstudio_theme::Tokens;
+use serde_json::json;
 
 use super::panels::Tool;
 use crate::SolveApp;

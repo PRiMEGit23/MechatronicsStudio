@@ -5,11 +5,11 @@
 //! faces' own surfaces, whose caches resolve through their faces. Before #1963 (tdamsma)
 //! the port intersected them without the B-rep's face services and stopped on `Unported`
 //! (a trimmed cache of a face-owned surface, `TrimSrfCache::build_tree_with_face`, with
-//! SolidCraft's fixes; the face handle of a surface's cache with the defaults). #1963
-//! tests shell/566 and shell/1525; this is the third case of #1950. SolidCraft's plate: the profile
+//! Mechatronics Studio's fixes; the face handle of a surface's cache with the defaults). #1963
+//! tests shell/566 and shell/1525; this is the third case of #1950. Mechatronics Studio's plate: the profile
 //! (0, 0)-(42.5, 0)-(42.5, 20)-(0, 20) closed by a half circle r 10 on the x < 0 side,
 //! extruded 27.5, less a blind hole r 5 along x through the arc side, shelled 2 inward
-//! open at x = 42.5. SolidCraft's rig gives V 10400.2131 without the flag; with it the
+//! open at x = 42.5. Mechatronics Studio's rig gives V 10400.2131 without the flag; with it the
 //! fork's C++ fails its plate with 1001 (#1950), which this reconstruction (the
 //! `issue_1795` operand) does not reproduce: the port shells it, within 1e-7 of its
 //! volume without the flag.
@@ -23,7 +23,7 @@
 
 #[path = "support/offset_fixture.rs"]
 mod offset_fixture;
-#[path = "support/solidcraft_fixes.rs"]
+#[path = "support/mstudio_fixes.rs"]
 mod mstudio_fixes;
 
 #[path = "support/volume_leak.rs"]
@@ -41,7 +41,7 @@ use solidcore::topology::proto_topology::p1::api_transform::{api_rotate, Transfo
 use solidcore::{Brep, Kernel};
 use mstudio_fixes::mstudio_fixes;
 
-/// SolidCraft's volume of the shelled plate (without the flag).
+/// Mechatronics Studio's volume of the shelled plate (without the flag).
 const RIG_VOLUME: f64 = 10400.2131;
 
 /// The shelled plate's closed form: the plate (profile area 850 + 50 pi, height 27.5) less
@@ -113,7 +113,7 @@ fn check(v: f64, want: f64) {
     );
 }
 
-/// With SolidCraft's fixes (the reported configuration; the trimmed cache stub before).
+/// With Mechatronics Studio's fixes (the reported configuration; the trimmed cache stub before).
 /// The shell runs `make_edges_on_analytics_exact` through the face-owned surfaces; "with
 /// the flag" below is that path, the only one since the flag was retired (WR-545), and
 /// "without" the marched edges it replaced. Pinned since #2890 (precise properties integrate from the trims' base): against the

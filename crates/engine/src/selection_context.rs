@@ -7,8 +7,8 @@
 
 use std::collections::HashMap;
 
-use serde_json::{Value, json};
 use mstudio_kernel::api::record::Vec3;
+use serde_json::{Value, json};
 
 use crate::pick_pieces::grouped_selection;
 use crate::{Sel, Session};
@@ -244,7 +244,7 @@ impl Context {
             return String::new();
         }
         let placed = !self.groups.is_empty();
-        let mut out = format!("[Selected in SolidCraft {when}: {} item(s). ", self.total());
+        let mut out = format!("[Selected in Mechatronics Studio {when}: {} item(s). ", self.total());
         if placed {
             out.push_str("A mark like «1: …» in the message stands for the numbered group below, at the place where the user picked it. ");
         }

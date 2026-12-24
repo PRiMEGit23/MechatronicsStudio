@@ -11,9 +11,9 @@
 //! Measure tool draws them.
 
 use crate::ui_kit::BackingTooltipExt as _;
-use serde_json::{Value, json};
 use mstudio_engine::Sel;
 use mstudio_ui_text::tr_by_id;
+use serde_json::{Value, json};
 
 use crate::SolveApp;
 

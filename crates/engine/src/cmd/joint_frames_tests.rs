@@ -1,9 +1,9 @@
 //! A joint origin on a face or a hole keeps its turn about z as the geometry tilts.
 
 use cad_values::Vec3;
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::prelude::*;
+use serde_json::Value;
 
 use super::tests::{occ, run};
 use crate::Session;

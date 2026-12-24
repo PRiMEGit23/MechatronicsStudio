@@ -1,6 +1,6 @@
 [package]
 name = "mstudio-kernel"
-description = "SolidCraft's kernel router: solids, extrude/revolve/booleans/fillets, meshes, measures and STEP behind our own API, answered by the kernels compiled in (today solidcore's adapter, crates/kernel-solidcore)"
+description = "Mechatronics Studio's kernel router: solids, extrude/revolve/booleans/fillets, meshes, measures and STEP behind our own API, answered by the kernels compiled in (today solidcore's adapter, crates/kernel-solidcore)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

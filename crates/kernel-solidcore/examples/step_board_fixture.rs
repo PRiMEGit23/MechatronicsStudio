@@ -3,7 +3,7 @@
 //!
 //! ```sh
 //! MSTUDIO_STEP_PCB_COMPONENTS=600 MSTUDIO_STEP_PCB_PINS=15 \
-//!     cargo run --release -p solidcraft-kernel-solidcore --example step_board_fixture -- board.step
+//!     cargo run --release -p mstudio-kernel-solidcore --example step_board_fixture -- board.step
 //! ```
 //!
 //! 600 components of 15 pins give 52 MB. The defaults are 500 and 16; the path defaults to
@@ -22,8 +22,8 @@ fn main() {
 }
 
 mod run {
-    use solidcore_record::Vec3;
     use mstudio_kernel::{Body, ExportBody, ExportProduct, StepHeader, box_solid, cylinder, fillet, step_export_products};
+    use solidcore_record::Vec3;
 
     /// A count from `MSTUDIO_<name>`, or `default` when it is unset.
     fn count(name: &str, default: usize) -> Result<usize, String> {

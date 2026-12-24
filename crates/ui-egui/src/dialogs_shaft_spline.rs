@@ -17,13 +17,13 @@ use std::sync::Arc;
 
 pub use crate::tool_form::shaft_figure::{Look, View, paint};
 use cad_values::Vec3;
-use serde_json::{Value, json};
 use mstudio_engine::cmd::{SplinePreview, shaft_spline_preview};
 use mstudio_engine::doc::expr::Kind as ValueKind;
 use mstudio_engine::doc::{Document, Expr, Feature, FeatureKind, SplineCorner, SplineForm, SplineMake, SplineMaster};
 use mstudio_engine::schema::shaft_spline::MasterSplineParam;
 use mstudio_engine::{Sel, Session};
 use mstudio_ui_text::{format, tr_by_id};
+use serde_json::{Value, json};
 
 use crate::SolveApp;
 use crate::dialogs::{CHAMFER_TYPES, Dialog, Kind, face_sel, face_sel_on, named_refill, shown_expr};

@@ -1,5 +1,5 @@
-//! The router's body probes and surface evaluation ([`solidcraft_kernel_api::Probes`]), as
-//! `solidcraft_kernel::probe`: one body in one kernel session ([`probe`]), where a ray meets its
+//! The router's body probes and surface evaluation ([`mstudio_kernel_api::Probes`]), as
+//! `mstudio_kernel::probe`: one body in one kernel session ([`probe`]), where a ray meets its
 //! faces, a face's outward normal, whether a point lies on a face and whether a point is in the
 //! material; a surface evaluated by its parameters.
 // The stub build answers without reading the arguments.

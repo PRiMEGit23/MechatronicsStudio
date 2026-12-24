@@ -47,7 +47,7 @@ async fn fetch(r: &HttpRequest) -> Reply {
     Ok((status, bytes))
 }
 
-/// The ticket server's sign-in in local storage, under `solidcraft.secret.<id>`.
+/// The ticket server's sign-in in local storage, under `mstudio.secret.<id>`.
 pub struct BrowserSecrets;
 
 fn storage() -> Result<web_sys::Storage, String> {
@@ -55,7 +55,7 @@ fn storage() -> Result<web_sys::Storage, String> {
 }
 
 fn key(id: &str) -> String {
-    format!("solidcraft.secret.{id}")
+    format!("mstudio.secret.{id}")
 }
 
 impl Secrets for BrowserSecrets {

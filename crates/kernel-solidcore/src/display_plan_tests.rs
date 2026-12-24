@@ -1,15 +1,15 @@
 use crate::services::tess::EvaluateMesh as _;
 use std::collections::HashMap;
 
-use solidcore_record::{Loop2, Plane, Region2, Vec2, Vec3};
 use mstudio_geom::Mesh;
+use solidcore_record::{Loop2, Plane, Region2, Vec2, Vec3};
 
 use crate::services::tess::from_kernel;
+use mstudio_geom::prelude::*;
+use mstudio_kernel_api::DisplayPlan as _;
 use solidcore_record::brep::Curve;
 use solidcore_tess::PlanStats;
 use solidcore_tess::TessPlan;
-use mstudio_geom::prelude::*;
-use mstudio_kernel_api::DisplayPlan as _;
 
 use crate::history::BodyHistory;
 use crate::{Body, BoolOp};
@@ -204,7 +204,7 @@ fn faces_and_edges_keep_the_body_order() {
 
 /// Side-by-side wireframes, the body's mesh at the chord alone (left) and the plan at the
 /// display angle (right):
-/// `MSTUDIO_TESS_SVG=<dir> cargo test -p solidcraft-kernel render_wireframes -- --ignored`.
+/// `MSTUDIO_TESS_SVG=<dir> cargo test -p mstudio-kernel render_wireframes -- --ignored`.
 #[test]
 #[ignore]
 fn render_wireframes() {
@@ -602,8 +602,8 @@ fn a_thread_root_band_running_out_through_an_end_face_lies_on_its_surface() {
 /// halves measured 1.5% short of the whole). The cut grid now thins its lines to fit.
 #[test]
 fn the_halves_of_a_split_smlib_coil_measure_as_the_whole() {
-    use solidcore_record::{Loop2, Vec2};
     use mstudio_smlib::{BooleanOp, Brep as S};
+    use solidcore_record::{Loop2, Vec2};
     let coil = smlib_screw(Loop2::circle(Vec2::new(20.0, 0.0), 1.0), 0.0, 4.0, 6.0);
     let Ok(top) = S::make_box([-30.0, -30.0, 12.5], [60.0, 60.0, 30.0]) else { panic!("box") };
     let (Ok(Some(upper)), Ok(Some(lower))) = (coil.boolean(&top, BooleanOp::Intersect), coil.boolean(&top, BooleanOp::Subtract)) else {
@@ -1017,8 +1017,8 @@ fn oblique_parameter_trims_stay_on_the_exact_surface_and_split_sewing_keeps_rim_
 }
 #[test]
 fn matched_face_replacement_qualifies_half_spaces_and_keeps_history() {
-    use solidcore_record::{Loop2, Plane, Vec2};
     use mstudio_geom::bspline::{HPoint, NurbsSurface};
+    use solidcore_record::{Loop2, Plane, Vec2};
     let base = crate::box_solid(Vec3::new(-1.0, -1.0, -2.0), Vec3::new(1.0, 1.0, 0.0)).unwrap();
     let top = (0..base.face_count()).find(|&i| base.planar_face(i).unwrap().normal().z > 0.99).unwrap();
     for cut in [false, true] {
@@ -1124,7 +1124,7 @@ fn an_oblique_clevis_meshes_after_a_step_round_trip() {
     let body = cut(&body, &cross_hole);
     let bore = ok(crate::cylinder(Vec3::new(174.611031, -5960.525667, 388.144994), -x, 8.0, 22.0));
     let body = cut(&body, &bore);
-    let step = ok(crate::step_export(&[&body], "SolidCraft"));
+    let step = ok(crate::step_export(&[&body], "Mechatronics Studio"));
     let imported = ok(crate::step_import(&step)).bodies.into_iter().next().expect("the clevis").body;
     for (name, body) in [("constructed clevis", &body), ("STEP clevis", &imported)] {
         let tolerance = crate::MeshTolerance::export_of(body.size());

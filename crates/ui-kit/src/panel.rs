@@ -81,8 +81,7 @@ fn header_actions(
     let mut right = if closeable { close_rect.left() } else { rect.right() - t.space_8 };
     if let Some(collapsed) = collapsed {
         let fold = egui::Rect::from_min_size(egui::pos2(right - t.form_close_size - t.space_4, close_rect.top()), close_rect.size());
-        let response =
-            super::disclosure_button_at(ui, fold, !*collapsed, mstudio_ui_text::tr_label(if *collapsed { "Expand" } else { "Collapse" }));
+        let response = super::disclosure_button_at(ui, fold, !*collapsed, mstudio_ui_text::tr_label(if *collapsed { "Expand" } else { "Collapse" }));
         mstudio_ui_registry::publish_handle("dialog:collapse", response.rect.center());
         if response.clicked() {
             *collapsed = !*collapsed;
@@ -1702,7 +1701,7 @@ fn page_list_sized<S>(
                 if on || response.hovered() || response.has_focus() {
                     ui.painter().rect_filled(rect, t.control_radius, if on { t.selected_bg } else { t.hover });
                 }
-                // On SolidCraft 95 and CGA the primary colour is the selected fill: the selection ink reads instead.
+                // On Mechatronics Studio 95 and CGA the primary colour is the selected fill: the selection ink reads instead.
                 let ink = if on { super::layout::selection_ink(&t) } else { t.form_ink };
                 let icon =
                     egui::Rect::from_center_size(egui::pos2(rect.left() + t.space_10 + t.space_8, rect.center().y), vec2(t.space_16, t.space_16));

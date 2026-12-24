@@ -6,8 +6,8 @@ use crate::ui_kit::BackingTooltipExt as _;
 use crate::ui_kit::{NavigationEdge, NavigationIdle, NavigationKind, NavigationSize};
 use crate::{SolveApp, scenario, ui_kit};
 use egui::{Rect, Sense, vec2};
-use serde_json::json;
 use mstudio_theme::Tokens;
+use serde_json::json;
 
 #[derive(Default)]
 pub(super) struct State {

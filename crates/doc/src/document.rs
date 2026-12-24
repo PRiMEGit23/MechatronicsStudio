@@ -1,9 +1,9 @@
 use cad_values::{Plane, Vec2, Vec3};
-use serde::{Deserialize, Serialize};
 use mstudio_geom::prelude::*;
 use mstudio_kernel::Continuity;
 pub use mstudio_kernel::SharedRecords;
 use mstudio_sketch::Sketch;
+use serde::{Deserialize, Serialize};
 
 use crate::construct::{AxisDef, GeoRef, PointDef};
 use crate::expr::{self, Expr, Kind};
@@ -463,7 +463,7 @@ fn default_cell_clip() -> mstudio_feature_cell_grid::data::Clip {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, mstudio_derive::Walk)]
 pub struct PlatePick {
     /// Stable for the life of the pick: names every tool of the pick's plate joints. Minted by
-    /// SolidCraft (the writers, and the file load for a pick that has none), never by the user;
+    /// Mechatronics Studio (the writers, and the file load for a pick that has none), never by the user;
     /// `None` only on its way in. A key has no walk label: no parameter reaches it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub key: Option<u32>,
@@ -483,7 +483,7 @@ pub struct PlatePick {
 pub enum SheetPick {
     /// A shared sheet metal joint, by its persistent name.
     Joint {
-        /// As a plate pick's key: names the pick's tools, minted by SolidCraft.
+        /// As a plate pick's key: names the pick's tools, minted by Mechatronics Studio.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         key: Option<u32>,
         /// The joint's persistent name.
@@ -675,7 +675,7 @@ pub struct Extent {
     #[walk(angle = "Taper angle 2")]
     pub taper2: Option<Expr>,
     /// How a taper closes the profile's sharp corners, when the user chose
-    /// ([`solidcraft_kernel::draft_corners`] says what each rule gives at each corner). Without
+    /// ([`mstudio_kernel::draft_corners`] says what each rule gives at each corner). Without
     /// it each profile takes preserve curvature where the kernel can build it exactly and the
     /// tangent rule where a curve that is neither a line nor an arc has a corner, and the
     /// feature's warning says so.
@@ -1306,7 +1306,7 @@ impl FoldSide {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, mstudio_derive::Walk)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum FeatureKind {
-    /// A feature a newer SolidCraft saved that this build can't read ([`crate::newer_file`]): it
+    /// A feature a newer Mechatronics Studio saved that this build can't read ([`crate::newer_file`]): it
     /// holds its place on the timeline, reports an error when evaluated, and goes back into the
     /// file as it came.
     NewerFileFeature {
@@ -1872,7 +1872,7 @@ pub enum FeatureKind {
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         continuous_flanks: bool,
         /// Chamfered ends (`tip`) cut as a Chamfer of the threaded rim cuts them, by its cone
-        /// (`solidcraft_kernel::chamfer_end`). Missing in older designs: they keep the ring their
+        /// (`mstudio_kernel::chamfer_end`). Missing in older designs: they keep the ring their
         /// thread cut its ends with, and so their faces and the names saved on them.
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         cone_tip: bool,
@@ -2265,7 +2265,7 @@ pub enum FeatureKind {
     /// A cable's body along a saved cable route (#3719): the route's outside diameter swept
     /// along the cable where the parts are placed now. A route that holds its cable's lengths
     /// lays the cable as the least-bending curve of those lengths through its anchors
-    /// (`solidcraft_feature_route::shape`); one without lays it along its anchors, rounding the
+    /// (`mstudio_feature_route::shape`); one without lays it along its anchors, rounding the
     /// corners it may round. It reads every anchor's placement, so it rebuilds when a joint
     /// moves a part the route is tied to. Only the root's timeline holds one: the route's
     /// anchors are placements from the root.
@@ -2573,7 +2573,7 @@ pub enum FeatureKind {
     /// outer loop is the field, a loop inside it a keep-out), cut from the targets `depth` deep
     /// (or through all) along the sketch normal, or with `mode: raised` standing `depth` high
     /// from the sketch plane and joined to the targets. The cells are planned by solidcore
-    /// (`solidcraft_feature_cell_grid::route::plan_cell_grid`) and cut in one boolean.
+    /// (`mstudio_feature_cell_grid::route::plan_cell_grid`) and cut in one boolean.
     CellGrid {
         /// Feature id of the sketch.
         sketch: SketchId,
@@ -2760,7 +2760,7 @@ pub enum FeatureKind {
     },
     /// A spline on a shaft, in a bore, or both (#17693): tooth spaces cut into the picked round faces, or, with
     /// no face picked, a new splined shaft and hub at the origin. The teeth come from the kernel's tooth outlines
-    /// (`solidcraft_feature_shaft_spline::route`), so every number here is one of their inputs and stays a parameter.
+    /// (`mstudio_feature_shaft_spline::route`), so every number here is one of their inputs and stays a parameter.
     ShaftSpline {
         /// A point on the outside of the shaft the tooth spaces are cut into.
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -4186,7 +4186,7 @@ pub enum FilletCorner {
     Rolling,
     /// The corner set back (its distance from the fillet's `setbacks`, else 1.5 × the radius)
     /// and filled with a patch meeting the rounds and the faces round it to the second order
-    /// (`solidcraft_kernel::fillet_g2_corners`).
+    /// (`mstudio_kernel::fillet_g2_corners`).
     G2,
 }
 
@@ -4207,12 +4207,12 @@ pub enum FilletTurn {
     /// Each turn swept where the swept turn builds (the rolling ball can pass the side edge: the
     /// rounds end at it and the corner is their section revolved about it, a torus tangent to
     /// both) and mitred where it does not, decided per corner
-    /// (`solidcraft_kernel::FilletTurn::Auto`): never refused where the mitre builds, and taking
+    /// (`mstudio_kernel::FilletTurn::Auto`): never refused where the mitre builds, and taking
     /// every option the mitre takes. Designs saved before Auto mitred first keep their `auto`
     /// fillets as this (`format/pending/fillet-auto-mitres-first.rs`).
     Swept,
     /// Every turn mitred; only where that blend does not build, each turn as [`FilletTurn::Swept`]
-    /// turns it (`solidcraft_kernel::FilletTurn::MitreFirst`). What `solid.fillet` gives a new
+    /// turns it (`mstudio_kernel::FilletTurn::MitreFirst`). What `solid.fillet` gives a new
     /// fillet.
     Auto,
 }
@@ -5330,7 +5330,7 @@ pub fn literal_dir(d: &DirExpr) -> Option<Vec3> {
 
 /// `v` as a unit direction, however short it is: scaled by its largest component first, so
 /// only a vector that is exactly zero (or not finite) has none (#18822). The kernel makes it
-/// unit (`solidcraft_kernel::points::unit_direction`).
+/// unit (`mstudio_kernel::points::unit_direction`).
 pub fn unit_direction(v: Vec3) -> Option<Vec3> {
     mstudio_kernel::points::unit_direction([v.x, v.y, v.z]).map(Vec3::from)
 }
@@ -6363,7 +6363,7 @@ fn is_root(c: &u64) -> bool {
 }
 
 /// `base` brought onto the line through `at` along the unit direction `dir`, by the kernel
-/// ([`solidcraft_kernel::affine::plane_onto_line`]): tilted by the least turn that makes
+/// ([`mstudio_kernel::affine::plane_onto_line`]): tilted by the least turn that makes
 /// it parallel to the line, then moved along its normal until it holds the line. A base that
 /// already holds the line comes back unchanged (#6180). A line square to the base is refused.
 fn onto_axis(base: Plane, at: Vec3, dir: Vec3) -> Result<Plane> {
@@ -6526,7 +6526,7 @@ impl LinkImporter {
     /// The `format` of the built-in KiCad board reader, which has no plugin.
     pub const KICAD: &'static str = "kicad";
 
-    /// Whether this is the built-in KiCad reader's record: a board SolidCraft reads itself, with
+    /// Whether this is the built-in KiCad reader's record: a board Mechatronics Studio reads itself, with
     /// the options it was opened with.
     pub fn is_kicad(&self) -> bool {
         self.plugin.is_none() && self.format == Self::KICAD
@@ -6643,7 +6643,7 @@ pub struct Document {
     /// Repairs made while opening this design, reported by `doc.open`; never saved.
     #[serde(skip)]
     pub load_warnings: Vec<String>,
-    /// Set when a newer SolidCraft saved the file this came from: what to tell the user, and what
+    /// Set when a newer Mechatronics Studio saved the file this came from: what to tell the user, and what
     /// this build couldn't read and keeps for the next save ([`crate::newer_file`]).
     #[serde(skip)]
     pub newer_file: Option<std::sync::Arc<crate::newer_file::NewerFile>>,
@@ -6992,7 +6992,7 @@ pub struct NamedSelection {
     pub name: String,
     #[serde(default)]
     pub items: Vec<serde_json::Value>,
-    /// The name was made by SolidCraft ("Selection3 – 4 faces"), so it follows an update; a
+    /// The name was made by Mechatronics Studio ("Selection3 – 4 faces"), so it follows an update; a
     /// name the user typed or renamed to stays, whatever it looks like.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub generated: bool,
@@ -9055,7 +9055,7 @@ impl Document {
     /// those of the stored state ([`Sketch::positions_in`]), not the ones read beside a line
     /// that has moved past a point. Where the links moved so far that the solve fails or turns
     /// part of the sketch over, they are walked there in steps
-    /// ([`solidcraft_sketch::solve_after_link_move`]).
+    /// ([`mstudio_sketch::solve_after_link_move`]).
     pub fn solve_sketch(
         &self,
         vals: &std::collections::BTreeMap<String, expr::Value>,

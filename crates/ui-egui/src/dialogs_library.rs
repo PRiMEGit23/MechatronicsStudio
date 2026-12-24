@@ -6,10 +6,10 @@ use crate::tool_form::Field;
 #[cfg(not(target_arch = "wasm32"))]
 use crate::tool_form::{Accessory, CatalogItem, Content};
 use crate::{SolveApp, dialogs_appearance::Ap, selection::SelInput};
-use serde_json::json;
 use mstudio_engine::io::catalog::Catalog;
 #[cfg(not(target_arch = "wasm32"))]
 use mstudio_engine::io::catalog::Definition;
+use serde_json::json;
 use std::sync::Arc;
 
 #[derive(Clone, Debug, Default)]

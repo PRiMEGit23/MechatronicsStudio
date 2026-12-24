@@ -4,7 +4,7 @@
 
 The selected native studio image is complete: `assets/render/selene/exports/SELENE-studio-4k.png`, 3840 x 2400, 1,024 samples per pixel, maximum path depth 16, ACES-fitted presentation and edge-aware a-trous denoising. Its exact public source/request/resource manifest is `assets/render/selene/scenes/studio-hero.json`. The PNG SHA-256 is `40a492e7979137d0f4027300da3d8af7ca1008c1aab2c309259e65d309a17316` (2,388,114 bytes).
 
-The latest functional master was verified at `cf8e651022deee528b26c303fde58bf3eb8a22a5`, with native-file SHA-256 `3bd2bfa1c6336394c4a4208d30b52c80d06658a3bd7ea57cc93b774411d1bd68`. It evaluates 2,116 bodies with zero timeline errors/warnings. Its original saved visibility contributes 2,094 bodies and 2,144,099 triangles; one passive render-only floor contributes two more triangles. No simplification, source-file mutation, pose change or engineering-material reassignment was used.
+The latest functional master was verified at `cf8e651022deee528b26c303fde58bf3eb8a22a5`, with native-file SHA-256 `3b15111bdcff7a1ff8cbdd63e0d961246c70489c3625779b1d1bfd17f4e430e4`. It evaluates 2,116 bodies with zero timeline errors/warnings. Its original saved visibility contributes 2,094 bodies and 2,144,099 triangles; one passive render-only floor contributes two more triangles. No simplification, source-file mutation, pose change or engineering-material reassignment was used.
 
 Twelve explicit closed glass bodies, 48 exact PBR body bindings across six authored surface families, the original RIG-002 emitters and HDR-002 fill are used. The rig's 1/16 creative radiance gain is disclosed, not confused with the original calibration. Full-frame plus native-pixel detail review accepted the composition. Residual Monte Carlo grain remains visible in some glass/vial pixels; this is not proof of zero noise or measured optical fidelity.
 
@@ -16,7 +16,7 @@ Twelve explicit closed glass bodies, 48 exact PBR body bindings across six autho
 - Selected native export and manifest: `be930718`.
 - Final UI repair/package source: `fb0d7a42`, tree `0bec3bc30e91550709d0494a2f7c5b15a7f57d41`. The closing gate verified that tree unchanged. Later checkpoint documentation does not change the tested renderer/UI code.
 
-The personal branch is `lab/render-scale-resources` in `0xlillith/solidcraft`, draft PR #7. Upstream, main and releases are unchanged.
+The personal branch is `lab/render-scale-resources` in `THIRD_PARTY_LICENSES.md#source-18`, draft PR #7. Upstream, main and releases are unchanged.
 
 ## Completed validation
 

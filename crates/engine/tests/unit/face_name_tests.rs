@@ -4,9 +4,9 @@
 use std::f64::consts::PI;
 
 use cad_values::Vec3;
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::prelude::*;
+use serde_json::Value;
 
 use crate::Session;
 
@@ -799,8 +799,7 @@ fn a_sketch_saved_on_a_chamfer_in_either_name_form_reopens_on_its_face() {
 
     // The same saved point cannot rescue the name of an edge the chamfer never replaced.
     let mut missing = (*s.doc).clone();
-    let mstudio_doc::FeatureKind::Sketch { plane: mstudio_doc::PlaneRef::Face { anchor, .. }, .. } =
-        &mut missing.feature_mut(sketch).unwrap().kind
+    let mstudio_doc::FeatureKind::Sketch { plane: mstudio_doc::PlaneRef::Face { anchor, .. }, .. } = &mut missing.feature_mut(sketch).unwrap().kind
     else {
         panic!("a sketch attached to the chamfer face")
     };

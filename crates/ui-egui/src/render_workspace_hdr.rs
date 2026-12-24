@@ -1,7 +1,7 @@
 //! HDR selection is local until the engine captures its verified bytes into the design.
+use mstudio_engine::doc::render_resources::HdrId;
 use serde::Deserialize;
 use serde_json::{Value, json};
-use mstudio_engine::doc::render_resources::HdrId;
 
 use super::{ImageMethod, cpu, studio};
 use crate::{SolveApp, ui_kit};

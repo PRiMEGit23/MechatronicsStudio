@@ -251,16 +251,48 @@ pub const LIBRARY: &[LibPart] = &[
     LibPart { name: "Resistor 0805", kind: Kind::Resistor, prefix: "R", value: "10k", footprint: "0805", pins: &[], mpn: "" },
     LibPart { name: "Capacitor 0603", kind: Kind::Capacitor, prefix: "C", value: "100n", footprint: "0603", pins: &[], mpn: "" },
     LibPart { name: "Capacitor 0805", kind: Kind::Capacitor, prefix: "C", value: "10u", footprint: "0805", pins: &[], mpn: "" },
-    LibPart { name: "Electrolytic SMD", kind: Kind::Polarized, prefix: "C", value: "100u 16V", footprint: "Electrolytic 6.3x5.4", pins: &[], mpn: "" },
+    LibPart {
+        name: "Electrolytic SMD",
+        kind: Kind::Polarized,
+        prefix: "C",
+        value: "100u 16V",
+        footprint: "Electrolytic 6.3x5.4",
+        pins: &[],
+        mpn: "",
+    },
     LibPart { name: "Inductor 1210", kind: Kind::Inductor, prefix: "L", value: "10u", footprint: "Inductor 1210", pins: &[], mpn: "" },
     LibPart { name: "Diode SOD-123", kind: Kind::Diode, prefix: "D", value: "1N4148W", footprint: "SOD-123", pins: &["K", "A"], mpn: "1N4148W" },
     LibPart { name: "Schottky SMA", kind: Kind::Diode, prefix: "D", value: "SS34", footprint: "SMA", pins: &["K", "A"], mpn: "SS34" },
     LibPart { name: "LED 0603", kind: Kind::Led, prefix: "D", value: "Green", footprint: "0603", pins: &["K", "A"], mpn: "" },
     LibPart { name: "NPN SOT-23", kind: Kind::Npn, prefix: "Q", value: "MMBT3904", footprint: "SOT-23", pins: &["B", "E", "C"], mpn: "MMBT3904" },
     LibPart { name: "N-MOSFET SOT-23", kind: Kind::Nmos, prefix: "Q", value: "AO3400A", footprint: "SOT-23", pins: &["G", "S", "D"], mpn: "AO3400A" },
-    LibPart { name: "LDO 3.3 V SOT-223", kind: Kind::Regulator, prefix: "U", value: "AMS1117-3.3", footprint: "SOT-223", pins: &["GND", "OUT", "IN", "OUT"], mpn: "AMS1117-3.3" },
-    LibPart { name: "Dual op-amp SOIC-8", kind: Kind::Ic, prefix: "U", value: "LM358", footprint: "SOIC-8", pins: &["OUT1", "IN1-", "IN1+", "GND", "IN2+", "IN2-", "OUT2", "VCC"], mpn: "LM358DR" },
-    LibPart { name: "555 timer SOIC-8", kind: Kind::Ic, prefix: "U", value: "NE555", footprint: "SOIC-8", pins: &["GND", "TRIG", "OUT", "RESET", "CTRL", "THR", "DIS", "VCC"], mpn: "NE555DR" },
+    LibPart {
+        name: "LDO 3.3 V SOT-223",
+        kind: Kind::Regulator,
+        prefix: "U",
+        value: "AMS1117-3.3",
+        footprint: "SOT-223",
+        pins: &["GND", "OUT", "IN", "OUT"],
+        mpn: "AMS1117-3.3",
+    },
+    LibPart {
+        name: "Dual op-amp SOIC-8",
+        kind: Kind::Ic,
+        prefix: "U",
+        value: "LM358",
+        footprint: "SOIC-8",
+        pins: &["OUT1", "IN1-", "IN1+", "GND", "IN2+", "IN2-", "OUT2", "VCC"],
+        mpn: "LM358DR",
+    },
+    LibPart {
+        name: "555 timer SOIC-8",
+        kind: Kind::Ic,
+        prefix: "U",
+        value: "NE555",
+        footprint: "SOIC-8",
+        pins: &["GND", "TRIG", "OUT", "RESET", "CTRL", "THR", "DIS", "VCC"],
+        mpn: "NE555DR",
+    },
     LibPart {
         name: "ATmega328P TQFP-32",
         kind: Kind::Ic,
@@ -268,8 +300,8 @@ pub const LIBRARY: &[LibPart] = &[
         value: "ATmega328P-AU",
         footprint: "TQFP-32",
         pins: &[
-            "PD3", "PD4", "GND", "VCC", "GND", "VCC", "PB6", "PB7", "PD5", "PD6", "PD7", "PB0", "PB1", "PB2", "PB3", "PB4", "PB5", "AVCC", "ADC6", "AREF",
-            "GND", "ADC7", "PC0", "PC1", "PC2", "PC3", "PC4", "PC5", "RESET", "PD0", "PD1", "PD2",
+            "PD3", "PD4", "GND", "VCC", "GND", "VCC", "PB6", "PB7", "PD5", "PD6", "PD7", "PB0", "PB1", "PB2", "PB3", "PB4", "PB5", "AVCC", "ADC6",
+            "AREF", "GND", "ADC7", "PC0", "PC1", "PC2", "PC3", "PC4", "PC5", "RESET", "PD0", "PD1", "PD2",
         ],
         mpn: "ATMEGA328P-AU",
     },
@@ -277,7 +309,15 @@ pub const LIBRARY: &[LibPart] = &[
     LibPart { name: "IC SOIC-14", kind: Kind::Ic, prefix: "U", value: "IC", footprint: "SOIC-14", pins: &[], mpn: "" },
     LibPart { name: "IC SOIC-16", kind: Kind::Ic, prefix: "U", value: "IC", footprint: "SOIC-16", pins: &[], mpn: "" },
     LibPart { name: "IC QFN-32", kind: Kind::Ic, prefix: "U", value: "IC", footprint: "QFN-32 5x5", pins: &[], mpn: "" },
-    LibPart { name: "Crystal 3225", kind: Kind::Crystal, prefix: "Y", value: "16MHz", footprint: "Crystal 3225", pins: &["1", "GND", "2", "GND"], mpn: "" },
+    LibPart {
+        name: "Crystal 3225",
+        kind: Kind::Crystal,
+        prefix: "Y",
+        value: "16MHz",
+        footprint: "Crystal 3225",
+        pins: &["1", "GND", "2", "GND"],
+        mpn: "",
+    },
     LibPart { name: "Tactile switch", kind: Kind::Switch, prefix: "SW", value: "SW_Push", footprint: "Tactile 6x6 THT", pins: &[], mpn: "" },
     LibPart { name: "Header 1x2", kind: Kind::Connector, prefix: "J", value: "Conn_01x02", footprint: "Header 1x2 2.54", pins: &[], mpn: "" },
     LibPart { name: "Header 1x3", kind: Kind::Connector, prefix: "J", value: "Conn_01x03", footprint: "Header 1x3 2.54", pins: &[], mpn: "" },
@@ -824,7 +864,16 @@ impl Design {
                 }
             }
             for (tj, u) in tracks.iter().enumerate().skip(ti + 1) {
-                if u.layer == t.layer && (close(t.a, u.a) || close(t.a, u.b) || close(t.b, u.a) || close(t.b, u.b) || on_segment(t.a, u.a, u.b) || on_segment(t.b, u.a, u.b) || on_segment(u.a, t.a, t.b) || on_segment(u.b, t.a, t.b)) {
+                if u.layer == t.layer
+                    && (close(t.a, u.a)
+                        || close(t.a, u.b)
+                        || close(t.b, u.a)
+                        || close(t.b, u.b)
+                        || on_segment(t.a, u.a, u.b)
+                        || on_segment(t.b, u.a, u.b)
+                        || on_segment(u.a, t.a, t.b)
+                        || on_segment(u.b, t.a, t.b))
+                {
                     d.union(np + ti, np + tj);
                 }
             }
@@ -869,10 +918,20 @@ impl Design {
         // Copper shapes as capsules: (a, b, radius, layer mask, net, what).
         let mut cu: Vec<(P, P, f64, u8, String, String)> = Vec::new();
         for p in &pads {
-            let mask = if p.drill > 0.0 { 3 } else if p.top { 1 } else { 2 };
+            let mask = if p.drill > 0.0 {
+                3
+            } else if p.top {
+                1
+            } else {
+                2
+            };
             let half = [p.size[0] / 2.0, p.size[1] / 2.0];
             let (a, b, rad) = if half[0] >= half[1] {
-                ([p.at[0] - half[0] + half[1], p.at[1]], [p.at[0] + half[0] - half[1], p.at[1]], if p.round { half[1] } else { (half[1] * half[1] + 0.0).sqrt() })
+                (
+                    [p.at[0] - half[0] + half[1], p.at[1]],
+                    [p.at[0] + half[0] - half[1], p.at[1]],
+                    if p.round { half[1] } else { (half[1] * half[1] + 0.0).sqrt() },
+                )
             } else {
                 ([p.at[0], p.at[1] - half[1] + half[0]], [p.at[0], p.at[1] + half[1] - half[0]], half[0])
             };
@@ -1053,7 +1112,14 @@ impl Design {
     pub fn jlc_bom(&self) -> String {
         let mut s = String::from("Comment,Designator,Footprint,LCSC Part #\n");
         for l in self.bom() {
-            let _ = writeln!(s, "\"{}\",\"{}\",\"{}\",\"{}\"", if l.mpn.is_empty() { &l.value } else { &l.mpn }, l.refs.join(","), l.footprint, l.supplier_pn);
+            let _ = writeln!(
+                s,
+                "\"{}\",\"{}\",\"{}\",\"{}\"",
+                if l.mpn.is_empty() { &l.value } else { &l.mpn },
+                l.refs.join(","),
+                l.footprint,
+                l.supplier_pn
+            );
         }
         s
     }
@@ -1066,7 +1132,8 @@ impl Design {
             if let Some((at, rot, top)) = p.pcb {
                 let smd = self.fp(&p.footprint).is_some_and(|f| f.pads.iter().all(|x| x.drill == 0.0));
                 if smd {
-                    let _ = writeln!(s, "{},{:.3}mm,{:.3}mm,{},{:.0}", p.refdes, at[0], at[1], if top { "Top" } else { "Bottom" }, rot.rem_euclid(360.0));
+                    let _ =
+                        writeln!(s, "{},{:.3}mm,{:.3}mm,{},{:.0}", p.refdes, at[0], at[1], if top { "Top" } else { "Bottom" }, rot.rem_euclid(360.0));
                 }
             }
         }
@@ -1231,7 +1298,10 @@ impl Design {
                 m.flash_pad(p.at, p.size, p.round, 0.05);
             }
             let mask = if side { "F_Mask" } else { "B_Mask" };
-            files.push((format!("{}-{mask}.gbs", self.name).replace(".gbs", if side { ".gts" } else { ".gbs" }), m.finish(&format!("Soldermask,{}", if side { "Top" } else { "Bot" }))));
+            files.push((
+                format!("{}-{mask}.gbs", self.name).replace(".gbs", if side { ".gts" } else { ".gbs" }),
+                m.finish(&format!("Soldermask,{}", if side { "Top" } else { "Bot" })),
+            ));
             // Silkscreen: part outlines.
             let mut s = Gerber::new();
             for i in self.board_parts() {
@@ -1242,7 +1312,12 @@ impl Design {
                 }
                 let Some(f) = self.fp(&p.footprint) else { continue };
                 let half = rot_half(f.half, rot);
-                let c = [[at[0] - half[0], at[1] - half[1]], [at[0] + half[0], at[1] - half[1]], [at[0] + half[0], at[1] + half[1]], [at[0] - half[0], at[1] + half[1]]];
+                let c = [
+                    [at[0] - half[0], at[1] - half[1]],
+                    [at[0] + half[0], at[1] - half[1]],
+                    [at[0] + half[0], at[1] + half[1]],
+                    [at[0] - half[0], at[1] + half[1]],
+                ];
                 for k in 0..4 {
                     s.draw(c[k], c[(k + 1) % 4], 0.15);
                 }

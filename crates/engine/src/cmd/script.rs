@@ -1,14 +1,14 @@
 //! A design's history as a command script (#886): `timeline.export_script` writes the steps
-//! that rebuild the design (`solidcraft-cli eval` / `run` replay them), and `timeline.add`
+//! that rebuild the design (`mstudio-cli eval` / `run` replay them), and `timeline.add`
 //! appends one recorded feature, as the design file holds it, so every feature kind replays
 //! exactly: same ids, names, parameter names and stored edge and face names. Trimming the
 //! script after a step gives the design as it was at that step.
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use serde_json::{Map, Value, json};
 use mstudio_doc::config::Column;
 use mstudio_doc::{Document, Feature, FeatureKind, Param, expr};
+use serde_json::{Map, Value, json};
 
 use super::CommandSpec;
 use crate::params::{bad, str_};

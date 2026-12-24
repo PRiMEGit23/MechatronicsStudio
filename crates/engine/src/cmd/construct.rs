@@ -7,9 +7,9 @@
 //! persistent names.
 
 use cad_values::Vec3;
-use serde_json::Value;
 use mstudio_doc::construct::{AxisDef, DatumItem, GeoRef, PointDef};
 use mstudio_doc::{FeatureKind, PlaneRef};
+use serde_json::Value;
 
 use super::CommandSpec;
 use super::features::{add_feature, check_expr, plane_param, sketch_id};
@@ -189,7 +189,7 @@ pub(crate) fn is_sketch_curve_ref(v: &Value) -> bool {
 }
 
 /// An axis on an edge or round face of the model (`{edge: [x,y,z]}` or `{face: [x,y,z]}`, the
-/// point on it), with the line it gives now (`solidcraft_doc::construct::model_axis`); `None`
+/// point on it), with the line it gives now (`mstudio_doc::construct::model_axis`); `None`
 /// for any other form of `axis`. The pick is named in the world, where the axis is found now and
 /// on each evaluation: on a moved component, another edge can pass through the picked point
 /// before the move (#20492).

@@ -1,5 +1,5 @@
 //! Shaft Spline (#17693): the numbers of a spline on a shaft and in its hub, checked and planned by the kernel
-//! (`solidcraft_feature_shaft_spline::route`), before any body is touched. The rebuild of a `shaft_spline` feature
+//! (`mstudio_feature_shaft_spline::route`), before any body is touched. The rebuild of a `shaft_spline` feature
 //! (`eval_shaft_spline.rs`), the command that adds one and the dialog's drawing all go through [`plan`], so they
 //! cannot disagree about a value, and every refusal names the parameter to change in the same words.
 //!
@@ -380,10 +380,7 @@ pub(crate) fn cutter_radius(diameter: f64, root: f64, out_to: f64, margin: f64) 
 /// # Errors
 ///
 /// The kernel's refusal of an outline that cannot be made into a profile.
-pub(crate) fn outline_loop(
-    outline: &ToothOutline,
-    turn: f64,
-) -> Result<mstudio_feature_shaft_spline::shaft_spline_data::OutlineLoop, SplineRefusal> {
+pub(crate) fn outline_loop(outline: &ToothOutline, turn: f64) -> Result<mstudio_feature_shaft_spline::shaft_spline_data::OutlineLoop, SplineRefusal> {
     mstudio_feature_shaft_spline::route::outline_loop(outline, turn).map_err(SplineRefusal::from)
 }
 
@@ -408,10 +405,7 @@ pub(crate) fn cutter_section(
 /// # Errors
 ///
 /// The kernel's refusal of a floor that cannot be made into a profile.
-pub(crate) fn space_region(
-    space: &SpaceSection,
-    out_to: f64,
-) -> Result<mstudio_feature_shaft_spline::shaft_spline_data::SpaceRegion, SplineRefusal> {
+pub(crate) fn space_region(space: &SpaceSection, out_to: f64) -> Result<mstudio_feature_shaft_spline::shaft_spline_data::SpaceRegion, SplineRefusal> {
     mstudio_feature_shaft_spline::route::space_region(space, out_to).map_err(SplineRefusal::from)
 }
 

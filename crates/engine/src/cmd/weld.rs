@@ -1,5 +1,5 @@
 //! Welds: saved and undoable, with no timeline feature. Each weld that builds adds its beads to
-//! the model after every feature (`solidcraft_doc::weld_beads`).
+//! the model after every feature (`mstudio_doc::weld_beads`).
 use super::CommandSpec;
 use crate::params::{bad, req_expr};
 use crate::schema::weld::{
@@ -8,10 +8,10 @@ use crate::schema::weld::{
 };
 use crate::schema::{TypedContract, output_schema_for};
 use crate::{Result, Session};
-use serde_json::Value;
 use mstudio_doc::expr::Kind;
 use mstudio_doc::weld::{MAX_WELDS, WeldPick, WeldRecord, WeldSettings};
 use mstudio_doc::weld_symbol_place::Placement;
+use serde_json::Value;
 const CREATE: TypedContract<WeldCreateParams> = TypedContract::new();
 const DELETE: TypedContract<WeldDeleteParams> = TypedContract::new();
 const SIZE_UP_TO: TypedContract<WeldSizeUpToParams> = TypedContract::new();
@@ -101,7 +101,7 @@ fn size_up_to(s: &mut Session, p: &Value) -> Result<Value> {
     serde_json::to_value(WeldSizeMeasured { value_mm, param_warnings: Vec::new() }).map_err(|e| bad(CMD, e.to_string()))
 }
 /// Where the design's welds stand with their parts as they are now (T80): each found again by its
-/// picks' names on the final model and built there ([`solidcraft_doc::weld_follow::follow_document`]),
+/// picks' names on the final model and built there ([`mstudio_doc::weld_follow::follow_document`]),
 /// on a copy of the design: nothing is saved, the bodies built are dropped.
 fn status(s: &mut Session, p: &Value) -> Result<Value> {
     use mstudio_doc::weld_follow::{WeldStatus, follow_document};

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Build and package SolidCraft for the Mac App Store (issue #26091; .github/workflows/mas-build.yml):
+# Build and package Mechatronics Studio for the Mac App Store (issue #26091; .github/workflows/mas-build.yml):
 #
-#   $DIST/solidcraft-<version>-mas.pkg    MStudio.app built with the `mas` feature (no updater),
+#   $DIST/mstudio-<version>-mas.pkg    MStudio.app built with the `mas` feature (no updater),
 #                                         sandboxed, signed for the store, in an installer package
 #                                         signed for the store
 #
@@ -12,7 +12,7 @@
 # --build-only  build just that target (aarch64-apple-darwin or x86_64-apple-darwin) and stop, so
 #               the workflow can build the two halves of the universal app on separate runners
 # --adhoc       no store certificates: sign ad-hoc with the sandbox entitlements and stop at the app
-#               ($DIST/solidcraft-<version>-mas-adhoc.zip), to try the sandboxed app on a Mac
+#               ($DIST/mstudio-<version>-mas-adhoc.zip), to try the sandboxed app on a Mac
 # --upload      validate the package with App Store Connect and upload it (it lands in TestFlight)
 #
 # Store signing reads from the environment (packaging/macos/mas-signing.sh --setup sets them):
@@ -53,7 +53,7 @@ export MACOSX_DEPLOYMENT_TARGET=11.0
 build() {
   local args=()
   for t in "$@"; do args+=(--target "$t"); done
-  (cd "$ROOT" && cargo build --release --locked -p solidcraft -p mstudio-cli -p mstudio-quicklook --features solidcraft/mas "${args[@]}")
+  (cd "$ROOT" && cargo build --release --locked -p mstudio -p mstudio-cli -p mstudio-quicklook --features mstudio/mas "${args[@]}")
 }
 if [ -n "$BUILD_ONLY" ]; then
   if [ "$SKIP_BUILD" = 1 ] || [ "$ADHOC" = 1 ] || [ "$UPLOAD" = 1 ]; then
@@ -63,7 +63,7 @@ if [ -n "$BUILD_ONLY" ]; then
     aarch64-apple-darwin | x86_64-apple-darwin) ;;
     *) echo "unknown --build-only target $BUILD_ONLY" >&2; exit 2 ;;
   esac
-  echo "==> SolidCraft $VERSION for the Mac App Store ($BUILD_ONLY, build only)"
+  echo "==> Mechatronics Studio $VERSION for the Mac App Store ($BUILD_ONLY, build only)"
   build "$BUILD_ONLY"
   exit 0
 fi
@@ -86,16 +86,16 @@ SHORT_VERSION="${VERSION%%-*}"
 BUILD_NUMBER="${MAS_BUILD_NUMBER:-1}"
 WORK="$CARGO_TARGET_DIR/mas-package"
 APP="$WORK/MStudio.app"
-PKG="$DIST/solidcraft-$VERSION-mas.pkg"
-ADHOC_ZIP="$DIST/solidcraft-$VERSION-mas-adhoc.zip"
+PKG="$DIST/mstudio-$VERSION-mas.pkg"
+ADHOC_ZIP="$DIST/mstudio-$VERSION-mas-adhoc.zip"
 
-echo "==> SolidCraft $VERSION for the Mac App Store (build $BUILD_NUMBER)"
+echo "==> Mechatronics Studio $VERSION for the Mac App Store (build $BUILD_NUMBER)"
 if [ "$SKIP_BUILD" = 0 ]; then build "${TARGETS[@]}"; fi
 
 rm -rf "$WORK"
 mkdir -p "$WORK/bin" "$DIST"
 EXTENSIONS=(thumbnail preview)
-for bin in solidcraft mstudio-cli-bundle mstudio-thumbnail-extension mstudio-preview-extension; do
+for bin in mstudio mstudio-cli-bundle mstudio-thumbnail-extension mstudio-preview-extension; do
   inputs=()
   for t in "${TARGETS[@]}"; do inputs+=("$CARGO_TARGET_DIR/$t/release/$bin"); done
   # lipo skips a missing input without an error, which would ship a one-architecture app.
@@ -110,7 +110,7 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/Licenses"
 cp "$WORK/bin/mstudio" "$APP/Contents/MacOS/MStudio"
 cp "$WORK/bin/mstudio-cli-bundle" "$APP/Contents/MacOS/mstudio-cli"
 cp "$ROOT/assets/icons/app/macos/exports/Assets.car" "$APP/Contents/Resources/Assets.car"
-cp "$ROOT/assets/icons/app/macos/exports/icon.icns" "$APP/Contents/Resources/SolidCraft.icns"
+cp "$ROOT/assets/icons/app/macos/exports/icon.icns" "$APP/Contents/Resources/MStudio.icns"
 # The file types' document icons (CFBundleTypeIconFile and UTTypeIconFile in Info.plist).
 for kind in part:Part assembly:Assembly drawing:Drawing drawing-template:DrawingTemplate; do
   cp "$ROOT/assets/icons/documents/macos/exports/${kind%%:*}.icns" "$APP/Contents/Resources/${kind#*:}.icns"
@@ -126,14 +126,14 @@ plutil -lint "$PLIST"
 printf 'APPL????' >"$APP/Contents/PkgInfo"
 for ext in "${EXTENSIONS[@]}"; do
   name="$(tr '[:lower:]' '[:upper:]' <<<"${ext:0:1}")${ext:1}"
-  appex="$APP/Contents/PlugIns/SolidCraft$name.appex"
+  appex="$APP/Contents/PlugIns/MStudio$name.appex"
   mkdir -p "$appex/Contents/MacOS"
   # App Store Connect requires an extension's CFBundleExecutable to match its bundle directory
   # name minus ".appex" (validation 409 on the first upload), so the store build names it that way.
   cp "$WORK/bin/mstudio-$ext-extension" "$appex/Contents/MacOS/MStudio$name"
   sed -e "s/@VERSION@/$VERSION/g" -e "s/@SHORT_VERSION@/$SHORT_VERSION/g" \
     "$ROOT/assets/platforms/macos/${name}Extension.Info.plist.in" >"$appex/Contents/Info.plist"
-  /usr/libexec/PlistBuddy -c "Set :CFBundleExecutable SolidCraft$name" "$appex/Contents/Info.plist"
+  /usr/libexec/PlistBuddy -c "Set :CFBundleExecutable Mechatronics Studio$name" "$appex/Contents/Info.plist"
   /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" "$appex/Contents/Info.plist"
   plutil -lint "$appex/Contents/Info.plist"
 done
@@ -168,7 +168,7 @@ embed_profile() {
 sign "$APP/Contents/MacOS/mstudio-cli" "$SCRIPT_DIR/mas-helper-entitlements.plist" "$MACOS_BUNDLE_ID.cli"
 for ext in "${EXTENSIONS[@]}"; do
   name="$(tr '[:lower:]' '[:upper:]' <<<"${ext:0:1}")${ext:1}"
-  appex="$APP/Contents/PlugIns/SolidCraft$name.appex"
+  appex="$APP/Contents/PlugIns/MStudio$name.appex"
   embed_profile "$appex" "$MACOS_BUNDLE_ID.$ext"
   entitlements_for "$MACOS_BUNDLE_ID.$ext" "$SCRIPT_DIR/quicklook-entitlements.plist" "$WORK/$ext.entitlements"
   sign "$appex" "$WORK/$ext.entitlements"

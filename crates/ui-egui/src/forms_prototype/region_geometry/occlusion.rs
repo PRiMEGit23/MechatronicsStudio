@@ -658,8 +658,7 @@ impl Snapshot {
         charge(budget, 1)?;
         let (o, d) = self.proj.ray(p);
         let (near, _) = self.proj.ray(p + egui::vec2(2.0, 0.0));
-        let Some(visibility) = mstudio_kernel::services::forms_view_queries::visibility(point, o, d, near, self.fit, self.proj.cam.fov > 0.0)
-        else {
+        let Some(visibility) = mstudio_kernel::services::forms_view_queries::visibility(point, o, d, near, self.fit, self.proj.cam.fov > 0.0) else {
             return Ok(false);
         };
         if !visibility.own_surface_visible(self.own_hit(p, budget)?) {

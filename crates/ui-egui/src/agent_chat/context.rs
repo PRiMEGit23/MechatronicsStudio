@@ -1,5 +1,5 @@
 //! What the user had selected in the model, as context for a message ("Attach selection", #2286).
-//! The describing lives in `solidcraft_engine::selection_context`, shared with the MCP server's
+//! The describing lives in `mstudio_engine::selection_context`, shared with the MCP server's
 //! `selection` block; this is the chat's view of it.
 
 pub use mstudio_engine::selection_context::{

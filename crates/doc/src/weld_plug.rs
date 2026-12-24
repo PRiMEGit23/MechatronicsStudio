@@ -2,7 +2,7 @@
 //! under it ([`plug_weld`]), flush, convex or concave, to the full depth or partly
 //! ([`PlugStyle`]).
 //!
-//! SolidCraft's own, as the spot welds (`weld_spot`): solidcore and solidcore-ops hold no weld
+//! Mechatronics Studio's own, as the spot welds (`weld_spot`): solidcore and solidcore-ops hold no weld
 //! (jyviko and bherbruck on #18409). Every measurement and every body here is a kernel call through
 //! the kernel interface, which reads the parts and never changes them; this module adds the weld's
 //! rules. The `weld.plug` command and its storage come with #15131.
@@ -500,9 +500,7 @@ fn above(fill: &Body, up: [f64; 3], at: [f64; 3], depth: f64) -> Result<Body> {
 fn domed(body: &Body, face: usize, height: f64, shape: Option<DomeShape>) -> Result<Body> {
     let Some(shape) = shape else {
         return match mstudio_kernel::dome(body, face, height, DomeShape::Spherical, false) {
-            Err(KernelError::Dome(DomeRefusal::SphericalNeedsCircle)) => {
-                Ok(mstudio_kernel::dome(body, face, height, DomeShape::Elliptical, false)?)
-            }
+            Err(KernelError::Dome(DomeRefusal::SphericalNeedsCircle)) => Ok(mstudio_kernel::dome(body, face, height, DomeShape::Elliptical, false)?),
             r => Ok(r?),
         };
     };

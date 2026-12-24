@@ -1,8 +1,8 @@
 //! `surface.morph`: deform a solid or sheet body (or selected faces of it) by mapping a base
 //! reference surface onto a target reference surface.
 
-use serde_json::Value;
 use mstudio_doc::{BodyName, Expr, FacePick, FeatureKind, MorphMapMode, MorphProjection, Position};
+use serde_json::Value;
 
 use super::CommandSpec;
 use super::features::add_feature;

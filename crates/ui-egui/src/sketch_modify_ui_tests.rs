@@ -8,9 +8,9 @@
 //! a hard-coded count of 3 and could reach neither the command's second count nor either
 //! spacing.
 
-use serde_json::json;
 use mstudio_engine::Sel;
 use mstudio_engine::geom::prelude::*;
+use serde_json::json;
 
 use crate::dialogs::{Kind, apply_commands};
 use crate::scenario::Harness;
@@ -1400,11 +1400,8 @@ fn dragging_an_offset_arrow_across_its_curve_offsets_the_other_way() {
         assert!(h.app.dialog.is_none(), "{:?}", h.app.status);
         let st = h.app.session.model.state();
         let sk = &st.sketch(h.app.session.active_sketch.unwrap()).unwrap().sketch;
-        let radii: Vec<f64> = sk
-            .curves
-            .iter()
-            .filter_map(|c| if let mstudio_engine::sketch::CurveKind::Circle { r, .. } = c.kind { Some(r) } else { None })
-            .collect();
+        let radii: Vec<f64> =
+            sk.curves.iter().filter_map(|c| if let mstudio_engine::sketch::CurveKind::Circle { r, .. } = c.kind { Some(r) } else { None }).collect();
         (value, radii)
     };
     // The circle's offset to the left of its curve is inside it; the other way is outside.

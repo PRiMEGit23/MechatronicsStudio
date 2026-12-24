@@ -2,7 +2,7 @@
 # Include the ignored inputs staged by scripts/package-inputs.py before cargo package/publish.
 include = ["**"]
 name = "mstudio-ui-egui"
-description = "SolidCraft user interface (egui + wgpu): the swappable front end"
+description = "Mechatronics Studio user interface (egui + wgpu): the swappable front end"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -53,13 +53,13 @@ mstudio-feature-forms = { workspace = true }
 mstudio-control = { workspace = true }
 mstudio-control-egui = { workspace = true }
 # The UI kit and its components (ribbon, app bar, history bar, navigation bar, view compass,
-# preferences window, start page, window chrome, theme files), drawn from SolidCraft's data.
+# preferences window, start page, window chrome, theme files), drawn from Mechatronics Studio's data.
 mstudio-ui-kit = { workspace = true }
 # Toolkit-free UI descriptions, intents and the module runtime (docs/design/ui-architecture.md).
 mstudio-ui-intent = { workspace = true }
 # App-neutral panel placement core.
 mstudio-panel-layout = { workspace = true }
-# SolidCraft's look, installed into the kit: its icon set, glyphs, interface faces and built-in themes.
+# Mechatronics Studio's look, installed into the kit: its icon set, glyphs, interface faces and built-in themes.
 mstudio-look = { workspace = true }
 # The widget registry (handles, rects, counts) the UI kit publishes into.
 mstudio-ui-registry = { workspace = true }
@@ -117,7 +117,7 @@ dhat = "0.3.3"
 mstudio-io = { workspace = true }
 # Tests report a context locked inside its own lock (#21091).
 egui = { workspace = true, features = ["lock_nesting_report"] }
-# The kit's test fixtures for SolidCraft's tests of the kit with its data.
+# The kit's test fixtures for Mechatronics Studio's tests of the kit with its data.
 mstudio-ui-kit = { workspace = true, features = ["test-support"] }
 # test-support: the harness stops the clock its plugin calls' time limits read (see scenario::Harness::new).
 mstudio-engine = { workspace = true, features = ["bundled-render-library", "cadir", "mesh-convert", "profile", "test-support"] }

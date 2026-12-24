@@ -25,10 +25,10 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use egui::{Align, Color32, ColorImage, Id, Layout, Pos2, Rect, RichText, Sense, Shape, Stroke, Vec2, pos2, vec2};
-use serde::Deserialize;
-use serde_json::{Value, json};
 use mstudio_kernel::api::record::Vec3;
 use mstudio_theme::Tokens;
+use serde::Deserialize;
+use serde_json::{Value, json};
 
 use crate::SolveApp;
 use crate::ui_kit::{self, BackingTooltipExt as _, Container, Surface};
@@ -1447,7 +1447,7 @@ pub(crate) fn receive(app: &mut SolveApp, token: u64, image: Arc<ColorImage>) {
         let b = std::collections::hash_map::RandomState::new().hash_one((a, seed));
         format!("{a:016x}{b:016x}")
     };
-    let path = mstudio_engine::io::vfs::temp_dir().join(format!("solidcraft-review-{random}-{token}.png"));
+    let path = mstudio_engine::io::vfs::temp_dir().join(format!("mstudio-review-{random}-{token}.png"));
     let file = path.to_string_lossy().to_string();
     if mstudio_engine::io::safe_write::write_atomic_no_follow(&path, &png).is_ok() {
         write(app, "markup.image", json!({"markup": shot.markup, "file": file, "name": "view.png"}));

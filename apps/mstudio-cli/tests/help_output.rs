@@ -61,7 +61,7 @@ const LISTED: &[&str] = &[
     "icon",
 ];
 
-/// The command names a text mentions after `solidcraft-cli `, each one only once.
+/// The command names a text mentions after `mstudio-cli `, each one only once.
 fn mentioned(text: &str) -> Vec<&str> {
     let mut names: Vec<&str> = text.split("mstudio-cli ").skip(1).filter_map(|rest| rest.split_whitespace().next()).collect();
     names.sort_unstable();

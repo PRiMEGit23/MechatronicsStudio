@@ -9,11 +9,11 @@
 //! from the side the material is not on (the outward side), the outer loop counter-clockwise
 //! and holes clockwise there; [`Finish::finish`] stores them relative to the surface's natural
 //! normal, as the record does. The assembly and its plain edits are kernel-api's
-//! ([`solidcraft_kernel_api::assembly`]); finishing it is solidcore's, here.
+//! ([`mstudio_kernel_api::assembly`]); finishing it is solidcore's, here.
 
+use mstudio_kernel_services::brep::form;
 use solidcore_ops::pcurve::{EdgeUse, pcurves_within};
 use solidcore_record::brep::{Brep, Curve, Curve2, Edge, Face, Frame, Loop, Natural, OrientedEdge, OrientedFace, Region, Shell, Surface, VERSION};
-use mstudio_kernel_services::brep::form;
 
 use crate::body::Body;
 use crate::history::{EdgeOrigin, FaceProv};

@@ -2,18 +2,18 @@
 //! shape of strokes, fills and text made once to be placed many times; `.place`, `.placed.edit` and
 //! `.placed.delete`: where each sits, anchored as a note is; `.placed.inspect`: where its anchor
 //! stands with the model now and what its texts say, as `drawing.note.inspect` gives a note. The
-//! drawing's rules check each definition and placement ([`solidcraft_doc::drawing::symbol`]). Each
+//! drawing's rules check each definition and placement ([`mstudio_doc::drawing::symbol`]). Each
 //! change is one undo step of the drawing, none when nothing changes, and none evaluates the model.
 //! A placement is also deleted as a drawing's other objects are (`selection.delete`).
 
 use std::sync::Arc;
 
-use serde_json::Value;
 use mstudio_doc::bom::Tree;
 use mstudio_doc::drawing::OnSheet;
 use mstudio_doc::drawing::fields::Values;
 use mstudio_doc::drawing::symbol::{PlacedSymbol, Symbol};
 use mstudio_doc::ids;
+use serde_json::Value;
 
 use super::CommandSpec;
 use super::drawing_dimension::status_words;

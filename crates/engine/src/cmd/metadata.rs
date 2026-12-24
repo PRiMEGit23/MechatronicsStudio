@@ -1,14 +1,14 @@
 //! Design properties (#1015): `document.metadata` reads the design's `metadata` object, and
 //! `document.metadata.set` and `document.metadata.remove` change it, each in one undo step. The
-//! keys SolidCraft reads, and the checks a change gets, are `solidcraft_doc::metadata`'s
+//! keys Mechatronics Studio reads, and the checks a change gets, are `mstudio_doc::metadata`'s
 //! (`KEYS`, the rows the design takes); keys other tools wrote are kept as they are. The UI's Design
 //! Properties dialog, scripts and MCP agents all go through these commands. A change evaluates
 //! nothing: properties are no geometry. A drawing's properties are read and changed by the same
 //! rules ([`reading`], [`setting`], [`removing`]), through `drawing.properties`.
 
-use serde_json::{Map, Value, json};
 use mstudio_doc::Metadata;
 use mstudio_doc::metadata::{self, MAX_KEYS, Owner, PART_ONLY};
+use serde_json::{Map, Value, json};
 
 use super::CommandSpec;
 use crate::params::{bad, str_};
@@ -28,7 +28,7 @@ pub static COMMANDS: &[CommandSpec] = &[
         .contract(&READ_CONTRACT)
         .output(output_schema_for::<MetadataResult>)
         .params(
-            "→ metadata: the design's metadata object as saved (other tools' keys too); properties: each of SolidCraft's design \
+            "→ metadata: the design's metadata object as saved (other tools' keys too); properties: each of Mechatronics Studio's design \
              properties (project, part number, revision…), its text or null (absent, or not text)",
         ),
     CommandSpec::new("document.metadata.set", "Change Design Properties", crate::checked!("document.metadata.set", set))
@@ -37,7 +37,7 @@ pub static COMMANDS: &[CommandSpec] = &[
         .contract(&SET_CONTRACT)
         .output(output_schema_for::<MetadataSetResult>)
         .params(
-            "key and value, or values: {key: value, …} (all or nothing, one undo step). SolidCraft's keys, the ones document.metadata's \
+            "key and value, or values: {key: value, …} (all or nothing, one undo step). Mechatronics Studio's keys, the ones document.metadata's \
              properties lists, take text (\"\" or null removes); cache_level takes 1..9, how hard every save of this design \
              compresses its saved model (1 fastest, 9 smallest; null: the default); part_number_expression takes a text \
              expression the part number follows as parameters change (\"'STRIP-' + number(k, 0)\", or a text parameter's name; \
@@ -57,12 +57,12 @@ fn reply(cmd: &str, r: impl serde::Serialize) -> Result<Value> {
     serde_json::to_value(r).map_err(|e| bad(cmd, e.to_string()))
 }
 
-/// SolidCraft's properties in `m`, each its text or null.
+/// Mechatronics Studio's properties in `m`, each its text or null.
 fn properties(m: &Metadata) -> Map<String, Value> {
     metadata::keys(Owner::Design).map(|k| (k.name.to_string(), json!(m.text(k.name)))).collect()
 }
 
-/// What reading `m` answers: the object as saved, and SolidCraft's properties, each its text or
+/// What reading `m` answers: the object as saved, and Mechatronics Studio's properties, each its text or
 /// null.
 pub(super) fn reading(m: &Metadata) -> Value {
     json!({"metadata": m, "properties": properties(m)})
@@ -97,14 +97,8 @@ pub(super) fn setting(cmd: &str, m: &Metadata, p: &Value) -> Result<(Metadata, V
 /// A part number built from an expression (#26038): when a call changed `part_number_expression`,
 /// the part number in `next` is worked out from it now (refused when it can't be, with the design's
 /// parameters as they are); a part number set as text without one ends the expression. Later
-/// parameter changes keep it up to date ([`solidcraft_doc::Document::refreshed_part_numbers`]).
-pub(super) fn built_part_number(
-    cmd: &str,
-    doc: &mstudio_doc::Document,
-    owner: Owner,
-    next: &mut Metadata,
-    changed: &mut Vec<String>,
-) -> Result<()> {
+/// parameter changes keep it up to date ([`mstudio_doc::Document::refreshed_part_numbers`]).
+pub(super) fn built_part_number(cmd: &str, doc: &mstudio_doc::Document, owner: Owner, next: &mut Metadata, changed: &mut Vec<String>) -> Result<()> {
     use metadata::{PART_NUMBER, PART_NUMBER_EXPRESSION};
     let set = |k: &str| changed.iter().any(|c| c == k);
     if set(PART_NUMBER) && !set(PART_NUMBER_EXPRESSION) && next.remove(PART_NUMBER_EXPRESSION) {
@@ -183,7 +177,7 @@ mod tests {
 
     /// A folder of its own for one test's files.
     fn scratch(name: &str) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!("solidcraft-metadata-{}-{name}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-metadata-{}-{name}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
@@ -335,7 +329,7 @@ mod tests {
     fn other_tools_keys_and_odd_values_survive_open_edit_and_save() {
         let dir = scratch("roundtrip");
         // A design another tool added metadata to by hand: a namespaced object with every kind of
-        // JSON value, a well-known key of the wrong type, a key a newer SolidCraft might read, and
+        // JSON value, a well-known key of the wrong type, a key a newer Mechatronics Studio might read, and
         // numbers no feature input could hold.
         let foreign = json!({
             "author": 42,
@@ -384,7 +378,7 @@ mod tests {
     #[test]
     fn exports_carry_the_properties_and_never_other_tools_keys() {
         // `file.export` hands the design's properties to the writers; the mapping itself is
-        // tested in solidcraft-io.
+        // tested in mstudio-io.
         let dir = scratch("export");
         let mut s = Session::default();
         run(&mut s, "solid.box", json!({"length": 10, "width": 10, "height": 10}));
@@ -406,7 +400,7 @@ mod tests {
         assert!(step.contains("('Jane Doe'),('ACME')"), "{}", &step[..400]);
         let iges = String::from_utf8(text(&mut s, "part.igs")).unwrap();
         assert!(iges.contains("8HJane Doe") && iges.contains("4HACME"), "{}", &iges[..600]);
-        // 3MF model metadata is checked where it is written (solidcraft-io); here: it exports.
+        // 3MF model metadata is checked where it is written (mstudio-io); here: it exports.
         assert!(!text(&mut s, "part.3mf").is_empty());
         for out in [step.as_bytes(), iges.as_bytes()] {
             let found = |needle: &str| out.windows(needle.len()).any(|w| w == needle.as_bytes());
@@ -494,7 +488,7 @@ mod tests {
         assert_eq!(properties.as_object().map(Map::len), Some(keys.len() + 2), "{properties}");
         assert_eq!((&properties["material"], &properties["finish"]), (&Value::Null, &Value::Null));
         let refused = s.execute("document.metadata.set", &json!({"key": "colour", "value": "red"})).unwrap_err().to_string();
-        assert!(refused.contains("`colour` is not a design property: SolidCraft's are project, part_number,"), "{refused}");
+        assert!(refused.contains("`colour` is not a design property: Mechatronics Studio's are project, part_number,"), "{refused}");
     }
 
     #[test]

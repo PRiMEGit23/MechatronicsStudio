@@ -3,9 +3,9 @@
 
 use std::collections::BTreeMap;
 
-use serde_json::{Value, json};
 use mstudio_doc::DEFAULT_MATERIAL;
 use mstudio_doc::config::{Column, MAX_COLUMNS, RowKey, RuleEffect, RuleTrace};
+use serde_json::{Value, json};
 
 use super::CommandSpec;
 use crate::params::{bad, bool_, str_, string_list};
@@ -785,7 +785,7 @@ pub(crate) fn put_row(s: &mut Session, key: RowKey<'_>, cmd: &str) -> Result<Put
 }
 
 /// Take the design's current values into a row (T-686): each cell becomes
-/// [`solidcraft_doc::Document::config_current`] for its column, the same value a new column
+/// [`mstudio_doc::Document::config_current`] for its column, the same value a new column
 /// starts with. A parameter cell takes the parameter's expression, not its number, so a cell that
 /// says `base * 2` keeps saying it until the parameter's own expression is edited. A column a
 /// rule drives in this row keeps its cell: activating the row gives the rule's value anyway.

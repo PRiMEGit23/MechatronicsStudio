@@ -1,10 +1,10 @@
 //! Equation curves (#8352): a fit point spline from formulas over the design's parameters.
 
 use cad_values::Vec2;
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::prelude::*;
 use mstudio_sketch::{CurveKind, VariableUnit};
+use serde_json::Value;
 
 use crate::{Session, Vec3};
 

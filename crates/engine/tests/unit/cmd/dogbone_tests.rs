@@ -1,7 +1,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use serde_json::Value;
 use mstudio_derive::json;
+use serde_json::Value;
 use std::f64::consts::{FRAC_PI_2, PI};
 
 use cad_values::Vec3;
@@ -301,7 +301,7 @@ fn undo_takes_the_reliefs_away_and_a_saved_design_keeps_them() {
     assert!(rel(volume(&mut s), POCKETED) < 1e-9);
     run(&mut s, "edit.redo", json!({}));
     assert!(rel(volume(&mut s), relieved) < 1e-12);
-    let dir = TempFolder::new("solidcraft-dogbone");
+    let dir = TempFolder::new("mstudio-dogbone");
     let path = dir.0.join("bones.mstudio");
     run(&mut s, "file.save_as", json!({"path": path}));
     let mut back = crate::session();
@@ -318,7 +318,7 @@ fn undo_takes_the_reliefs_away_and_a_saved_design_keeps_them() {
 fn a_step_export_carries_the_reliefs() {
     let mut s = pocketed();
     run(&mut s, "solid.dogbone", json!({"faces": [[20, 15, 4]], "diameter": 3}));
-    let dir = TempFolder::new("solidcraft-dogbone-step");
+    let dir = TempFolder::new("mstudio-dogbone-step");
     let path = dir.0.join("bones.step");
     run(&mut s, "file.export", json!({"path": path, "bodies": ["Plate"]}));
     let step = std::fs::read_to_string(&path).unwrap();

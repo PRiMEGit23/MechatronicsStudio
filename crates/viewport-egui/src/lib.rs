@@ -1,6 +1,6 @@
-//! The viewport in egui: its pipelines ([`solidcraft_viewport_gpu::view`]) drawn in `egui_wgpu` paint
+//! The viewport in egui: its pipelines ([`mstudio_viewport_gpu::view`]) drawn in `egui_wgpu` paint
 //! callbacks, on the host's device and render pass, over a background the host paints first. The
-//! same pipelines draw headless pictures ([`solidcraft_viewport_gpu::capture`]), so a window and a picture
+//! same pipelines draw headless pictures ([`mstudio_viewport_gpu::capture`]), so a window and a picture
 //! shade alike.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 #![forbid(unsafe_code)]

@@ -1,8 +1,8 @@
 //! Chamfered vertices: corners of a body cut off by a plane (`solid.vertex_chamfer`, #24590).
-use serde_json::Value;
 use mstudio_doc::dogbone::MAX_LENGTH;
 use mstudio_doc::expr::Kind;
 use mstudio_doc::{BodyName, Expr, FeatureKind, Position};
+use serde_json::Value;
 
 use super::CommandSpec;
 use crate::params::{bad, req_expr, vec3};

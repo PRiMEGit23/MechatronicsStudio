@@ -19,7 +19,7 @@
 //! | [`Cone::base_mut`]                           | `GetGwNurbPointer` (non-`const`, inherited)      |
 //!
 //! Deviations:
-//! - **Inversion answers apart** (WR-662, the SolidCraft fork's tangency-labs/smlib
+//! - **Inversion answers apart** (WR-662, the Mechatronics Studio fork's tangency-labs/smlib
 //!   dfc7cb6): the ellipse-trim classification passes a failed cone inversion on
 //!   instead of reading it as exterior.
 //! - **Out-params** become return values: the offset is `None` where upstream succeeds
@@ -615,7 +615,7 @@ fn twisted(top: &IsoArc, bot: &IsoArc, ang_tol: f64) -> Result<bool> {
 }
 
 impl Cone {
-    /// Not upstream (SolidCraft's draft of a cylindrical wall): this cylinder turned into the
+    /// Not upstream (Mechatronics Studio's draft of a cylindrical wall): this cylinder turned into the
     /// cone whose radius, the cylinder's at the height `neutral_height` (from the frame's
     /// origin along its axis), changes by `slope` per unit of height. The NURB's control
     /// points move radially, each row by the radius ratio at its height (a rational circle
@@ -2280,7 +2280,7 @@ impl Cone {
 /// than `SM_LT_EXTERIOR`; they are `SM_UNDEF_DOUBLE` where a failure sets that location.
 /// Only the answer "off the generator" reads as exterior; any other failure (a failed
 /// start-plane transform) is returned, where upstream read some as exterior (WR-662;
-/// the SolidCraft fork, tangency-labs/smlib dfc7cb6, in `sm_GetEllipseTrimIntervals`
+/// the Mechatronics Studio fork, tangency-labs/smlib dfc7cb6, in `sm_GetEllipseTrimIntervals`
 /// and `sm_IsConePointInTrimDomain`).
 fn cone_inversion(
     k: &Kernel,
@@ -2619,7 +2619,7 @@ mod tests {
 
     /// The r 40 corner of the battery case's plan outline (#13536): a 0.156 rad arc about
     /// (-133.12369073537272, -163.5) extruded along z from -1 to 93, its NURBS form as the
-    /// record holds it, which SolidCraft's import recognises. The cylinder recogniser finds the
+    /// record holds it, which Mechatronics Studio's import recognises. The cylinder recogniser finds the
     /// cylinder on the form at bound 0, with the extrusion's axis. (Their end circles were
     /// fitted through samples: its axis tilted 1.44e-13 rad, 1.35e-11 mm
     /// off the form at the top, so the case wall had no exact class and its shell was

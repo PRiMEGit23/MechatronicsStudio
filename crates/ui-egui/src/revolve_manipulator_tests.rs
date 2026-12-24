@@ -1,7 +1,7 @@
 use crate::scenario::Harness;
-use serde_json::{Value, json};
 use mstudio_engine::doc::{FeatureKind, kernel};
 use mstudio_engine::geom::MeshGeom;
+use serde_json::{Value, json};
 
 fn fixture(mut h: Harness, extra: Value) -> Harness {
     h.app.run("sketch.create", json!({"plane":"XY","name":"Profile"})).unwrap();

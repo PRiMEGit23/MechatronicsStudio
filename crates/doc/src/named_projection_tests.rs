@@ -994,8 +994,7 @@ fn a_mesh_outline_drops_a_rounded_corner_part_way_along_a_side() {
     let off = (b - a).cross(c - a).len() / (c - a).len();
     assert!(off > 0.0 && off < 1e-7, "b is off the line only by rounding: {off}");
     // b first, so the outline's loop starts at it.
-    let mesh =
-        mstudio_geom::Mesh { positions: vec![b, c, d, a], triangles: vec![[0, 1, 2], [0, 2, 3]], tri_face: vec![0, 0], ..Default::default() };
+    let mesh = mstudio_geom::Mesh { positions: vec![b, c, d, a], triangles: vec![[0, 1, 2], [0, 2, 3]], tri_face: vec![0, 0], ..Default::default() };
     let loops = crate::project3d::flat_outline(&mesh, Vec3::new(0.3, 0.8, 0.0));
     assert_eq!(loops.len(), 1, "{loops:?}");
     let corners = loops.first().unwrap();
@@ -1013,8 +1012,7 @@ fn a_mesh_outline_drops_a_rounded_corner_part_way_along_a_side() {
 fn a_small_mesh_patch_far_from_the_origin_keeps_its_corners() {
     let x = 1_000_000.0;
     let corners = [Vec3::new(x, 0.0, 0.0), Vec3::new(x + 1.0, 0.0, 0.0), Vec3::new(x + 1.0, 1.0, 0.0), Vec3::new(x, 1.0, 0.0)];
-    let mesh =
-        mstudio_geom::Mesh { positions: corners.to_vec(), triangles: vec![[0, 1, 2], [0, 2, 3]], tri_face: vec![0, 0], ..Default::default() };
+    let mesh = mstudio_geom::Mesh { positions: corners.to_vec(), triangles: vec![[0, 1, 2], [0, 2, 3]], tri_face: vec![0, 0], ..Default::default() };
     let loops = crate::project3d::flat_outline(&mesh, Vec3::new(x + 0.5, 0.5, 0.0));
     assert_eq!(loops.len(), 1, "{loops:?}");
     assert_eq!(loops.first().map(Vec::len), Some(5), "four corners and the first again: {loops:?}");
@@ -1693,12 +1691,8 @@ fn model_plane_resolution_places_both_cached_and_uncached_construction_planes() 
                 bodies: Vec::new(),
             });
         }
-        let mut target = mstudio_sketch::ModelPlane {
-            source: LinkSource::Plane { name: "Shelf".into() },
-            face_name: None,
-            resolved: None,
-            resolved_face: None,
-        };
+        let mut target =
+            mstudio_sketch::ModelPlane { source: LinkSource::Plane { name: "Shelf".into() }, face_name: None, resolved: None, resolved_face: None };
         crate::project::resolve_model_plane(&doc, &values, &state, &mut target, Some(&(0, crate::IDENTITY))).unwrap();
         assert_eq!(target.resolved.unwrap().origin, Vec3::new(0.0, 0.0, 15.0));
     }

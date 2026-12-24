@@ -61,7 +61,7 @@ fn custom_surface_fixture() -> (Session, std::path::PathBuf, Vec<u8>, Value) {
         .write_image(&[128, 64, 32, 255, 192, 96, 48, 255, 64, 32, 16, 255, 224, 160, 96, 255], 2, 2, image::ExtendedColorType::Rgba8)
         .unwrap();
     let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-    let path = std::env::temp_dir().join(format!("solidcraft-wood-owned-{}-{nonce}.png", std::process::id()));
+    let path = std::env::temp_dir().join(format!("mstudio-wood-owned-{}-{nonce}.png", std::process::id()));
     std::fs::write(&path, &bytes).unwrap();
     let input = json!({"name":"Wood","set":{"width":64,"height":64,"job":{"method":"gpu_path","options":{}}},
         "body_index":0,"body_name":"Board","frame":{"origin":[0,0,0],"u":[20,0,0],"v":[0,40,0]},

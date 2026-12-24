@@ -223,7 +223,7 @@ pub struct VertexOffset {
 /// kernels' namespaces, which share no attribute store with an offset executive.
 const DELETE_FACES_NAMESPACE: u32 = 0x00f5_e700;
 
-/// Not upstream (solidcraft#19904): a band a local operation's move closes
+/// Not upstream (upstream#19904): a band a local operation's move closes
 /// ([`OffsetExecutive::set_eliminated_bands`]).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct EliminatedBand {
@@ -269,7 +269,7 @@ pub struct OffsetExecutive {
     /// taken again from here for its other face ([`super::reach::EdgeBounds`]); forgotten
     /// when the local surfaces are set and when the relations are cleared.
     pub(super) edge_bounds: super::reach::EdgeBounds,
-    /// Not upstream (solidcraft#18252): the recesses a local operation's move covers
+    /// Not upstream (upstream#18252): the recesses a local operation's move covers
     /// (`covered_recess`), found before any face is offset and rebuilt once every edge is
     /// mated.
     pub(super) covered_recesses: Vec<super::covered_recess::CoveredRecess>,
@@ -298,19 +298,19 @@ pub struct OffsetExecutive {
     /// surface was offset by along its own NURB normal (the offset distance, negated where
     /// the offset face use is opposite its face), for [`OffsetFailure::Collapses`]'s radius.
     pub(super) collapsed_displacements: Vec<(FaceId, f64)>,
-    /// Not upstream (solidcraft#17130): those of [`Self::collapsed_faces`] that are plane
+    /// Not upstream (upstream#17130): those of [`Self::collapsed_faces`] that are plane
     /// strips whose inset is empty between their two rails (`eliminated_strip`), with the
     /// rails: the edges their neighbours' offsets are mated across.
     pub(super) eliminated_strips: BTreeMap<FaceId, [EdgeId; 2]>,
-    /// Not upstream (solidcraft#19904): in a local operation, the bands the move closes
+    /// Not upstream (upstream#19904): in a local operation, the bands the move closes
     /// (`set_eliminated_bands`), each with its two neighbours, also among
     /// [`Self::collapsed_faces`].
     pub(super) eliminated_bands: Vec<(FaceId, [FaceId; 2])>,
-    /// Not upstream (solidcraft#19904): each rail of those bands and the rail opposite it,
+    /// Not upstream (upstream#19904): each rail of those bands and the rail opposite it,
     /// over the same angles on the band's other side: the edges the neighbours' new surfaces
     /// are mated across.
     pub(super) band_opposites: BTreeMap<EdgeId, EdgeId>,
-    /// Not upstream (solidcraft#16983): the offset faces with an edge whose offset is
+    /// Not upstream (upstream#16983): the offset faces with an edge whose offset is
     /// inverted (its neighbours' offsets crossed over it; `TrimmedEdge`), which
     /// `resolve_crossing_loops` resolves when they have one loop.
     pub(super) inverted_faces: BTreeSet<FaceId>,
@@ -581,7 +581,7 @@ impl OffsetExecutive {
         self.edge_bounds.clear();
     }
 
-    /// Not upstream (solidcraft#19904): in a local operation, the faces the move closes
+    /// Not upstream (upstream#19904): in a local operation, the faces the move closes
     /// between their two neighbours (a ring between a countersink's cone and its well,
     /// `closing_band` in `topology/brep/local_operation.rs`), each with its two neighbours and
     /// its rails in opposite pairs (an arc on one neighbour, the arc over the same angles on
@@ -624,7 +624,7 @@ impl OffsetExecutive {
         }
         let local_faces = &self.local_faces;
         let moved_faces = &self.moved_faces;
-        // (solidcraft#19904) a band the move closes keeps nothing: its faces' neighbours
+        // (upstream#19904) a band the move closes keeps nothing: its faces' neighbours
         // are mated across it
         let collapsed = &self.collapsed_faces;
         let keeps_surface = |f: &FaceId| {
@@ -670,7 +670,7 @@ impl OffsetExecutive {
         Ok(())
     }
 
-    /// Not upstream (solidcraft#18252): whether offset face `face` of a local operation came
+    /// Not upstream (upstream#18252): whether offset face `face` of a local operation came
     /// only from original faces that keep their surfaces: each given a copy of its own by
     /// [`Self::set_local_surfaces`] and none among its moved faces. Such a face lies where
     /// its source did: it is offset by nothing. `false` for any other operation, and for a
@@ -810,7 +810,7 @@ impl OffsetExecutive {
         )
     }
 
-    /// Not upstream (solidcraft#19904): where original edge use `edgeuse` is a rail of a band
+    /// Not upstream (upstream#19904): where original edge use `edgeuse` is a rail of a band
     /// the move closes ([`Self::band_opposites`]), the opposite rail's use on the same face
     /// use; `None` for any other edge use.
     ///
@@ -1034,7 +1034,7 @@ impl OffsetExecutive {
                     kept.push((*f, surface));
                 }
             }
-            // (solidcraft#19904) the bands the move leaves out, each with its two neighbours
+            // (upstream#19904) the bands the move leaves out, each with its two neighbours
             let bands = self.eliminated_bands.clone();
             let found = super::reach::local_extension_reach_across(
                 kernel,
@@ -1074,7 +1074,7 @@ impl OffsetExecutive {
         self.thread_reach.is_some()
     }
 
-    /// Not upstream (solidcraft#13704): for an inset shell with open faces, finds the edges
+    /// Not upstream (upstream#13704): for an inset shell with open faces, finds the edges
     /// where a wall runs smoothly into an open face and the wall's offset, a plane, cone or
     /// cylinder run straight on across the edge, crosses the open face's surface on that
     /// face's side ([`super::reach::opening_crossing`], certified along the whole edge;
@@ -2159,7 +2159,7 @@ impl OffsetExecutive {
         Err(Failure::new(OP, reason).into_error())
     }
 
-    /// Not upstream (solidcraft#26414): whether the offset of `faceuse`'s face is proved to
+    /// Not upstream (upstream#26414): whether the offset of `faceuse`'s face is proved to
     /// meet the round on `edge` only where the edge and the face are one point of the body.
     ///
     /// The offset's points are `a + s |d| n(a)` over the face, and the round's are at
@@ -2784,7 +2784,7 @@ impl OffsetExecutive {
                             .any(|eu| self.unmated_edgeuses.contains(eu));
                         // (not upstream: a kept edge's offsets keep their own curves)
                         let kept = self.kept_edges.contains(&edge_id);
-                        // (not upstream, solidcraft#26414) whether the edge is a smooth seam by
+                        // (not upstream, upstream#26414) whether the edge is a smooth seam by
                         // the tangency test itself, not taken as mated for another reason
                         let mut smooth = false;
                         if kept
@@ -2818,7 +2818,7 @@ impl OffsetExecutive {
                                     if !smooth {
                                         continue;
                                     }
-                                    // (not upstream, solidcraft#26414) at an end of a smooth
+                                    // (not upstream, upstream#26414) at an end of a smooth
                                     // seam where no vertex face is built, this offset meets
                                     // the edge faces of the face across the seam only at
                                     // that end, where that is proved

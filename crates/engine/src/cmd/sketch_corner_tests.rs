@@ -3,10 +3,10 @@
 //! corner (a clear error that leaves the sketch as it was).
 
 use cad_values::Vec2;
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::prelude::*;
 use mstudio_sketch::CurveKind;
+use serde_json::Value;
 
 use crate::Session;
 
@@ -811,9 +811,7 @@ fn a_conic_that_is_a_circular_arc_fillets_like_the_arc() {
         assert!(on_round.dist(want_round) < 1e-9, "conic {conic}: {on_round:?}");
         got.push((centre, on_line, on_round));
         if conic {
-            let mstudio_sketch::CurveKind::Conic { rho: kept, .. } = k.curves[k.curve_index(&c).unwrap()].kind else {
-                panic!("`{c}` stays a conic")
-            };
+            let mstudio_sketch::CurveKind::Conic { rho: kept, .. } = k.curves[k.curve_index(&c).unwrap()].kind else { panic!("`{c}` stays a conic") };
             let (to_end, to_cut) = (Vec2::new(10.0, 0.0), on_round - Vec2::new(0.0, 10.0));
             let half = 0.5 * to_end.cross(to_cut).atan2(to_end.dot(to_cut)).abs();
             let w = half.cos();
@@ -1320,18 +1318,13 @@ fn a_fillet_rounds_the_corner_of_two_3d_lines_with_a_tangent_arc() {
     assert!(near3(a.start, [80.0, 0.0, 0.0]) && near3(a.end, [100.0, 0.0, 20.0]), "{a:?}");
     // Tangent to each line, and a radius dimension with a parameter of its own.
     let k = sk(&s);
-    let tangents =
-        k.wire_constraints.iter().filter(|x| matches!(&x.kind, mstudio_sketch::WireConstraintKind::Tangent { arc: on, .. } if *on == arc));
+    let tangents = k.wire_constraints.iter().filter(|x| matches!(&x.kind, mstudio_sketch::WireConstraintKind::Tangent { arc: on, .. } if *on == arc));
     assert_eq!(tangents.count(), 2, "{:?}", k.wire_constraints);
     let param = r["param"].as_str().expect("a radius parameter").to_string();
     let radius = k.wire_constraints.iter().find(|x| matches!(&x.kind, mstudio_sketch::WireConstraintKind::Radius { arc: on, .. } if *on == arc));
     assert_eq!(radius.and_then(|x| x.param.clone()), Some(param), "{:?}", k.wire_constraints);
     // The lines no longer meet at the corner: their joint is gone.
-    assert!(
-        !k.wire_constraints.iter().any(|x| matches!(x.kind, mstudio_sketch::WireConstraintKind::Coincident { .. })),
-        "{:?}",
-        k.wire_constraints
-    );
+    assert!(!k.wire_constraints.iter().any(|x| matches!(x.kind, mstudio_sketch::WireConstraintKind::Coincident { .. })), "{:?}", k.wire_constraints);
     // One undo takes the whole fillet back, and one redo brings it again.
     let after = s.doc.to_json();
     run(&mut s, "edit.undo", json!({}));
@@ -1396,9 +1389,7 @@ fn a_3d_fillet_radius_can_be_edited_and_a_fixed_corner_stays_as_a_point() {
     assert_eq!(r["moved_to_virtual_corner"].as_array().map(Vec::len), Some(1), "{r}");
     let k = sk(&s);
     let fixed = |wire: &str, index: usize| {
-        k.wire_constraints
-            .iter()
-            .any(|x| matches!(&x.kind, mstudio_sketch::WireConstraintKind::Fix { p, .. } if p.wire == wire && p.index == index))
+        k.wire_constraints.iter().any(|x| matches!(&x.kind, mstudio_sketch::WireConstraintKind::Fix { p, .. } if p.wire == wire && p.index == index))
     };
     assert!(fixed(&corner, 0) && !fixed(&c[0], 1), "the Fix moved to the corner point: {:?}", k.wire_constraints);
     run(&mut s, "parameters.change", json!({"name": r["param"], "expression": "30 mm"}));

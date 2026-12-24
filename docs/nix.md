@@ -1,4 +1,4 @@
-# SolidCraft with Nix
+# Mechatronics Studio with Nix
 
 The flake supports `x86_64-linux`, `aarch64-linux` and `aarch64-darwin`. Enable Nix's `nix-command`
 and `flakes` experimental features. The committed `flake.lock` pins nixpkgs and
@@ -10,32 +10,32 @@ floor in `Cargo.toml`.
 Run the current app without installing it:
 
 ```sh
-nix run github:bherbruck/solidcraft#solidcraft -- --sample
+nix run github:THIRD_PARTY_LICENSES.md#source-17#mstudio -- --sample
 ```
 
-Inside a checkout, `nix run .` and `nix run .#solidcraft` launch the desktop app.
-`nix run .#cli -- --version` launches the CLI. The legacy `.#solidcraft` app name
+Inside a checkout, `nix run .` and `nix run .#mstudio` launch the desktop app.
+`nix run .#cli -- --version` launches the CLI. The legacy `.#mstudio` app name
 also works. These commands use the flake's exact wrapped binary, rather than an
 older executable already on your shell's `PATH`.
 
 Build without installing:
 
 ```sh
-nix build github:bherbruck/solidcraft#solidcraft
+nix build github:THIRD_PARTY_LICENSES.md#source-17#mstudio
 ./result/bin/mstudio --version
 ./result/bin/mstudio --sample
 ```
 
-The result contains `solidcraft`, `solidcraft-cli` and the deprecated old-name CLI alias
+The result contains `mstudio`, `mstudio-cli` and the deprecated old-name CLI alias
 (see [compatibility.md](compatibility.md)). **Building does not install a desktop-menu entry.** For a user
 profile installation, run:
 
 ```sh
-nix profile install github:bherbruck/solidcraft#solidcraft
-solidcraft --sample
+nix profile install github:THIRD_PARTY_LICENSES.md#source-17#mstudio
+mstudio --sample
 ```
 
-On Linux, this installs the SolidCraft desktop entry, MIME definition and generated icon
+On Linux, this installs the Mechatronics Studio desktop entry, MIME definition and generated icon
 sizes alongside the commands. On macOS the package contains the binaries only; for a bundled
 `MStudio.app`, use the release `.dmg`. NixOS/Home Manager can instead put the flake's
 `packages.${system}.mstudio` in `environment.systemPackages`/`home.packages`.
@@ -47,10 +47,10 @@ back in. The desktop/application ID is unchanged (see
 Check which executable a plain terminal command would run:
 
 ```sh
-type -a solidcraft
-readlink -f "$(command -v solidcraft)"
-solidcraft --version
-nix run github:bherbruck/solidcraft#solidcraft -- --version
+type -a mstudio
+readlink -f "$(command -v mstudio)"
+mstudio --version
+nix run github:THIRD_PARTY_LICENSES.md#source-17#mstudio -- --version
 ```
 
 An unrelated old executable on `PATH` is not updated by `nix build`.
@@ -118,4 +118,4 @@ The environment overrides the preference: `MSTUDIO_WAYLAND=1` (always native Way
 `nix develop` supplies runtime libraries and uses the Rust/C toolchain already on
 your `PATH`. `nix develop .#rust` supplies the pinned toolchain, C linker and
 `target/nix` build directory. Both retain the GUI and CLI's existing Cargo package
-names (`solidcraft`, `solidcraft-cli`).
+names (`mstudio`, `mstudio-cli`).

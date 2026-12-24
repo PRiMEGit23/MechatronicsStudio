@@ -46,13 +46,13 @@ use std::io::Write as _;
 use cad_values::{Seg2, Vec2};
 use flate2::Compression;
 use flate2::write::ZlibEncoder;
-use pdf_writer::{Date, Filter, Name, Pdf, Rect, Ref, TextStr};
 use mstudio_geom::Aabb2;
 use mstudio_geom::paper::{
     Clip, Grid, GridDashes, GridGroup, GridItem, GridPath, GridPoint, GridReport, Group, Item, ObjectKind, Picture, Pictures, Piece, Prepared,
 };
 use mstudio_geom::pixel_grid::{GridWindow, PixelGrid};
 use mstudio_geom::prelude::*;
+use pdf_writer::{Date, Filter, Name, Pdf, Rect, Ref, TextStr};
 
 use self::text::{PageFonts, RunText, TextBook};
 use super::TEN_NANOMETRES;
@@ -345,7 +345,7 @@ pub fn paper_pdf_pages_with_metadata(
         reports.push(on.report);
     }
     let mut doc = pdf.document_info(info);
-    doc.producer(TextStr(concat!("SolidCraft ", env!("CARGO_PKG_VERSION"))));
+    doc.producer(TextStr(concat!("Mechatronics Studio ", env!("CARGO_PKG_VERSION"))));
     if let Some(title) = title {
         doc.title(TextStr(title));
     }

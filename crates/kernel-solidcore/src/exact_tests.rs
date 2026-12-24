@@ -4,10 +4,10 @@
 
 use std::f64::consts::PI;
 
-use solidcore_record::brep::{Loop, Surface};
-use solidcore_record::{Loop2, Plane, Region2, Vec2, Vec3};
 use mstudio_geom::prelude::*;
 use mstudio_kernel_api::ExactBound;
+use solidcore_record::brep::{Loop, Surface};
+use solidcore_record::{Loop2, Plane, Region2, Vec2, Vec3};
 
 use super::{assemble, body_from_exact, exact_body, exact_exported};
 use crate::{Body, BoolOp, measure_mass};

@@ -2,10 +2,10 @@
 //! says which face. Said in words where the operation fails (the feature dialog) and where the
 //! part is listed (the browser), with what to do: repair the part, or look at the face.
 
-use serde_json::{Value, json};
 use mstudio_engine::Sel;
 use mstudio_engine::doc::kernel::{IssueKind, SurfaceKind};
 use mstudio_engine::doc::{FeatureKind, Model, ModelBody, ModelState, PlaneRef, import_defects};
+use serde_json::{Value, json};
 
 use crate::SolveApp;
 

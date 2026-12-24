@@ -5,9 +5,9 @@
 //! cubic and higher Béziers B-splines on their own control points; conics rational quadratic
 //! Béziers (exact ellipses, parabolas and hyperbolas).
 
+use mstudio_geom::prelude::*;
 use solidcore_record::brep::{Curve, Curve2, Surface};
 use solidcore_record::{Plane, Seg2, Vec2, Vec3};
-use mstudio_geom::prelude::*;
 
 use crate::{KernelError, Result};
 

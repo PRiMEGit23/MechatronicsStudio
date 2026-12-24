@@ -20,7 +20,7 @@ fn refusal(s: &mut Session, id: &str, params: Value) -> String {
 /// itself need not exist: the set goes beside it).
 fn session(tag: &str) -> (Session, std::path::PathBuf) {
     let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
-    let dir = mstudio_io::vfs::temp_dir().join(format!("solidcraft-markup-{tag}-{}-{nanos}", std::process::id()));
+    let dir = mstudio_io::vfs::temp_dir().join(format!("mstudio-markup-{tag}-{}-{nanos}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let s = Session { path: Some(dir.join("part.mstudio").to_string_lossy().to_string()), ..Default::default() };
     (s, dir)
@@ -329,8 +329,8 @@ fn a_set_from_a_newer_mstudio_is_refused_and_kept() {
     let set = dir.join("part.mstudio.markups.json");
     let newer = r#"{"format":2,"next_id":1,"markups":[],"areas":[]}"#;
     std::fs::write(&set, newer).unwrap();
-    assert!(refusal(&mut s, "markup.list", json!({})).contains("newer SolidCraft"));
-    assert!(refusal(&mut s, "markup.add", json!({"at": [0.0, 0.0, 0.0], "text": "x"})).contains("newer SolidCraft"));
+    assert!(refusal(&mut s, "markup.list", json!({})).contains("newer Mechatronics Studio"));
+    assert!(refusal(&mut s, "markup.add", json!({"at": [0.0, 0.0, 0.0], "text": "x"})).contains("newer Mechatronics Studio"));
     assert_eq!(std::fs::read_to_string(&set).unwrap(), newer);
 }
 

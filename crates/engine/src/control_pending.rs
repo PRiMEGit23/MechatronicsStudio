@@ -1,9 +1,9 @@
-//! What SolidCraft's requests do when they outlast their wait (docs/control-protocol.md, #1618), as
-//! a [`solidcraft_control::Effect`]: nothing (it only reads), write a file (an export or a save),
+//! What Mechatronics Studio's requests do when they outlast their wait (docs/control-protocol.md, #1618), as
+//! a [`mstudio_control::Effect`]: nothing (it only reads), write a file (an export or a save),
 //! or change the design. The app's control server and the bridged MCP server both say it.
 
-use serde_json::Value;
 use mstudio_control::Effect;
+use serde_json::Value;
 
 /// Control methods that only read: a timed-out one changes nothing when it finishes.
 /// (`ui.screenshot` with a `path`, and `ui.render`, write a file: see [`effect`].)

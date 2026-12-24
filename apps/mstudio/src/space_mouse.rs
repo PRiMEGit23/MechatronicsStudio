@@ -27,8 +27,6 @@ use egui::Context;
 use hidapi::DeviceInfo;
 #[cfg(any(target_os = "windows", target_os = "macos"))]
 use hidapi::HidApi;
-use quick_xml::Reader;
-use quick_xml::events::Event;
 use mstudio_space_mouse::{ButtonSet, Layout};
 use mstudio_ui_egui::SolveApp;
 #[cfg(target_os = "linux")]
@@ -36,6 +34,8 @@ use mstudio_ui_egui::prefs::SpaceMouseDriver;
 #[cfg(target_os = "linux")]
 use mstudio_ui_egui::space_mouse::DriversPresent;
 use mstudio_ui_egui::space_mouse::{Axes, AxisRule, Calibration, DriverMapping, WheelGuard, calibrated, calibration, navigate_frame};
+use quick_xml::Reader;
+use quick_xml::events::Event;
 
 /// The fastest the window repaints for the device's reports: a device sends them faster than anyone
 /// sees, and each one used to be a frame of its own.
@@ -61,13 +61,13 @@ static DRIVER_REGISTERED: AtomicBool = AtomicBool::new(false);
 
 const RETRY_AFTER: Duration = Duration::from_secs(2);
 const MAX_PROFILE_BYTES: u64 = 1024 * 1024;
-/// Room for one input report: the 4096 bytes `solidcraft_space_mouse` places fields in, plus the
+/// Room for one input report: the 4096 bytes `mstudio_space_mouse` places fields in, plus the
 /// report id. A smaller buffer would cut a longer report short, and a cut report is dropped whole.
 const REPORT_BUFFER_BYTES: usize = 4096 + 1;
 
 /// The mapping used when no 3DxWare profile is found: what the driver applies by default in
 /// object mode. On Linux there is no 3DxWare (#1172); on Windows 3DxWare has no profile for
-/// SolidCraft until one is made, and the raw axes swap roll and spin (#1380).
+/// Mechatronics Studio until one is made, and the raw axes swap roll and spin (#1380).
 fn without_profile() -> DriverMapping {
     DriverMapping::object_mode()
 }
@@ -184,7 +184,7 @@ fn parse_driver_mapping(xml: &[u8]) -> Option<DriverMapping> {
 fn load_driver_mapping() -> Option<DriverMapping> {
     let cfg = std::path::PathBuf::from(std::env::var_os("APPDATA")?).join("3Dconnexion").join("3DxWare").join("Cfg");
     // The driver names the profile after the executable.
-    let profile = cfg.join("solidcraft-KMJ.xml");
+    let profile = cfg.join("mstudio-KMJ.xml");
     if !profile.is_file() {
         return None;
     }
@@ -380,8 +380,7 @@ fn settle_band(calibration: Option<Calibration>) -> Option<u16> {
     if calibration.kind == mstudio_space_mouse::Kind::Trackball {
         return None;
     }
-    let travel =
-        calibration.axes.iter().filter(|axis| axis.source != mstudio_space_mouse::NO_SOURCE).flat_map(|axis| axis.full).min().unwrap_or(350);
+    let travel = calibration.axes.iter().filter(|axis| axis.source != mstudio_space_mouse::NO_SOURCE).flat_map(|axis| axis.full).min().unwrap_or(350);
     let band = u32::from(HELD_SETTLE_BAND) * u32::from(travel) / 350;
     Some(u16::try_from(band).unwrap_or(HELD_SETTLE_BAND).min(HELD_SETTLE_BAND))
 }
@@ -836,7 +835,7 @@ struct Drivers {
     display: Mutex<Display>,
 }
 
-/// The display's page and whether SolidCraft's window has the focus, with what changed since the
+/// The display's page and whether Mechatronics Studio's window has the focus, with what changed since the
 /// reader last sent them.
 #[cfg(target_os = "linux")]
 #[derive(Default)]
@@ -1377,7 +1376,7 @@ fn read_smed(
     }
 }
 
-/// macOS: the 3Dconnexion driver gives the device to its own clients only, so SolidCraft registers
+/// macOS: the 3Dconnexion driver gives the device to its own clients only, so Mechatronics Studio registers
 /// as one. Without the driver (or with its helper not running) the HID reader above takes over.
 #[cfg(target_os = "macos")]
 fn start_driver_client(ctx: &Context, shared: &Arc<Mutex<Reading>>) {
@@ -1763,14 +1762,14 @@ mod tests {
     }
 
     /// The logical axes a reading reaches. Logical Rz rolls the view and logical Ry turns it about
-    /// its vertical (`navigation::device_camera` in solidcraft-ui-egui, tested there).
+    /// its vertical (`navigation::device_camera` in mstudio-ui-egui, tested there).
     fn rotation(mapping: DriverMapping, rotation: [i16; 3]) -> [f64; 3] {
         mapping.apply(Axes { translation: [0; 3], rotation }).rotation
     }
 
     #[test]
     fn each_axis_keeps_its_own_age_so_stale_motion_stops() {
-        // Report layouts are tested in solidcraft-space-mouse; here, what the reader keeps.
+        // Report layouts are tested in mstudio-space-mouse; here, what the reader keeps.
         let now = Instant::now();
         let mut reading = Reading::new(now);
         let layout = Layout::default();
@@ -2973,11 +2972,11 @@ mod tests {
         };
         reader.drivers.show(page, true);
         let sent: Vec<String> = (0..5).map(|_| next()).collect();
-        assert!(sent[0].contains(r#""type":"set_icon""#) && sent[0].contains(r#""id":"solidcraft""#), "{sent:?}");
+        assert!(sent[0].contains(r#""type":"set_icon""#) && sent[0].contains(r#""id":"mstudio""#), "{sent:?}");
         assert_eq!(
             sent[1..],
             [
-                r#"{"type":"set_commands","app":{"name":"SolidCraft","icon":"solidcraft"},"commands":[{"id":"settings","label":"Settings"}]}"#,
+                r#"{"type":"set_commands","app":{"name":"Mechatronics Studio","icon":"mstudio"},"commands":[{"id":"settings","label":"Settings"}]}"#,
                 r#"{"type":"set_environments","environments":[{"id":"buttons","name":"Buttons","keys":{"1":"settings"}}]}"#,
                 r#"{"type":"set_environment","id":"buttons"}"#,
                 r#"{"type":"focus","on":true}"#,
@@ -3150,8 +3149,8 @@ mod tests {
     #[cfg(target_os = "linux")]
     #[test]
     fn the_display_greys_what_the_keys_would_not_run_and_marks_long_jobs() {
-        use smed_client::ClientMessage;
         use mstudio_ui_egui::space_mouse::ButtonJob;
+        use smed_client::ClientMessage;
         let mut app = SolveApp::new(mstudio_engine::Session::default(), mstudio_ui_egui::Services::default());
         app.home.open = false;
         let device = "smed 256f:c633";

@@ -239,7 +239,7 @@ fn padded_row(width: u32) -> u32 {
 }
 
 /// `ScHost` for a screen: the picture's size, the time, scale 1, no camera, neutral colours, and
-/// the settings. Its layout is `solidcraft_engine::plugin::shader::PRELUDE`'s.
+/// the settings. Its layout is `mstudio_engine::plugin::shader::PRELUDE`'s.
 pub(crate) fn uniforms(size: [u32; 2], time: f32, settings: [f32; mstudio_engine::plugin::shader::MAX_SETTINGS]) -> Vec<u8> {
     let mut f: Vec<f32> = vec![size[0] as f32, size[1] as f32, time, 1.0];
     f.extend([0.0; 12]);

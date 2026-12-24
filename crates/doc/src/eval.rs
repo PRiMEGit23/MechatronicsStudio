@@ -16,12 +16,12 @@ use std::hash::{Hash, Hasher};
 use std::sync::{Arc, OnceLock};
 
 use cad_values::{Loop2, Plane, Region2, Vec2, Vec3};
-use serde::{Deserialize, Serialize};
 use mstudio_geom::{Mesh, UnitVec3, regions_apart};
 use mstudio_kernel::api::TessPlan;
 use mstudio_kernel::api::record::brep::part::Contact;
 use mstudio_kernel::{self as kernel, Body, BoolOp};
 use mstudio_sketch::{CurveKind, Profile, SolveReport, find_profiles};
+use serde::{Deserialize, Serialize};
 
 use crate::drawing::cutting_line::CuttingLine;
 use crate::expr::{self, Kind, Value};
@@ -139,7 +139,7 @@ pub struct ModelBody {
     /// GPU viewport draws, so a highlight over a face lies exactly on it.
     plan_mesh: Arc<[OnceLock<Option<Arc<Mesh>>>; 4]>,
     /// The display plan the kernel holding the body gives, when another kernel holds it and
-    /// gives one ([`solidcraft_kernel::Body::display_plan`]), asked once per level and shared
+    /// gives one ([`mstudio_kernel::Body::display_plan`]), asked once per level and shared
     /// like the mesh. `None` inside: it gives none, and the body is drawn from its mesh.
     held_plan: Arc<[OnceLock<Option<Arc<dyn mstudio_kernel::api::DisplayPlan>>>; 4]>,
     /// Identity of this body's content for the evaluation cache: the key of the evaluation
@@ -726,7 +726,7 @@ impl ModelBody {
 
     /// The display edges a path, rail or boundary pick of display edge `edge` stands for with
     /// its curve chain: `edge` first, then each other edge that continues it smoothly (within
-    /// [`solidcraft_geom::TANGENT_CHAIN`]) as curves alone, whatever faces they bound
+    /// [`mstudio_geom::TANGENT_CHAIN`]) as curves alone, whatever faces they bound
     /// ([`kernel::curve_chain_of_edges`], exact: it stops at a branch). The chain is walked from
     /// `edge` itself, not from a point that might lie nearer another edge at a shared vertex.
     /// Just `edge` when the kernel cannot walk the chain.
@@ -761,7 +761,7 @@ impl ModelBody {
     }
 
     /// The display plan at a given display quality as the GPU viewport evaluates it
-    /// ([`solidcraft_kernel::api::DisplayPlan`]): the cached [`ModelBody::display_plan_at`]
+    /// ([`mstudio_kernel::api::DisplayPlan`]): the cached [`ModelBody::display_plan_at`]
     /// allocation itself, not a copy in a second cache (#23914), or, for a body another kernel
     /// holds, the plan that kernel gives, asked once per level. `None`: the body is drawn from its
     /// mesh.
@@ -4178,7 +4178,7 @@ fn quantize(sk: &mut mstudio_sketch::Sketch) {
 }
 
 /// The stored solve as a cache key: on the [`QUANTUM`] grid, without the editor state
-/// (see [`solidcraft_sketch::Sketch::clear_id_counters`]), and without the sketch's own colour
+/// (see [`mstudio_sketch::Sketch::clear_id_counters`]), and without the sketch's own colour
 /// (#18115), which only display reads, from the design (`Document::sketch_color`): a new colour
 /// rebuilds nothing.
 fn fingerprint_sketch(sk: &mut mstudio_sketch::Sketch) {
@@ -5553,8 +5553,7 @@ impl PlacementReads {
             },
             G::SketchPoint { sketch, .. } | G::SketchCurve { sketch, .. } | G::SketchPlane { sketch } => match doc.feature(*sketch) {
                 Some(sk) => {
-                    if sk.component != comp
-                        || doc.sketch(*sketch).is_ok_and(|s| s.wires.iter().any(|w| w.space == mstudio_sketch::WireSpace::World))
+                    if sk.component != comp || doc.sketch(*sketch).is_ok_and(|s| s.wires.iter().any(|w| w.space == mstudio_sketch::WireSpace::World))
                     {
                         self.sketch(doc, *sketch);
                     }
@@ -13997,7 +13996,7 @@ pub fn hole_on_surface(st: &ModelState, p: Vec3, dir: Vec3, scope: &[String]) ->
 /// [`hole_on_surface`]; with `from_inside` false a position inside a body stays where it is (a
 /// hole from a sketch on an explicit plane starts at that plane, #11538). Exact: the body says
 /// whether the position is in it or on it, and the ray along the axis meets its faces' own surfaces
-/// ([`solidcraft_kernel::Body::fire_ray`]). A display mesh's facets lie off a curved face by their
+/// ([`mstudio_kernel::Body::fire_ray`]). A display mesh's facets lie off a curved face by their
 /// chord: a spot moved onto the facets of a bore (a hole drilled out from a tube's axis) started in
 /// the air short of the bore, and the material between it and the bore was left (#20424).
 fn hole_on_surface_in(st: &ModelState, p: Vec3, dir: Vec3, scope: &[String], from_inside: bool) -> Vec3 {
@@ -16222,7 +16221,7 @@ fn ahead_of(p: Vec3, dir: Vec3, q: Vec3) -> bool {
 
 /// Whether `p` lies on a face of a B-rep body, within the body's chord tolerance
 /// ([`ModelBody::display_tol`], so the face's mesh is within reach): solidcore decides it on the
-/// face's surface and trim ([`solidcraft_kernel::Body::point_lies_on_face`]); the mesh only
+/// face's surface and trim ([`mstudio_kernel::Body::point_lies_on_face`]); the mesh only
 /// names the faces to ask.
 fn on_a_brep_face(st: &ModelState, p: Vec3, scope: &[String]) -> bool {
     let reach = st.bodies.iter().map(ModelBody::display_tol).fold(0.0, f64::max);
@@ -16235,9 +16234,9 @@ fn on_a_brep_face(st: &ModelState, p: Vec3, scope: &[String]) -> bool {
 /// body's chord tolerance ([`ModelBody::display_tol`], so the face's mesh is within reach, as a
 /// pick on the display mesh is), and never less than [`CURVED_FACE_BAND`] (so every start
 /// [`on_a_face_exactly`] counts as on a curved face is within reach), `None` when it lies on none. solidcore decides that on the face's
-/// surface and trim ([`solidcraft_kernel::Body::point_lies_on_face`]; the mesh only names the
+/// surface and trim ([`mstudio_kernel::Body::point_lies_on_face`]; the mesh only names the
 /// faces to ask), and the start is where the axis meets that face's exact surface within the same
-/// reach ([`solidcraft_kernel::Body::face_line_hit`]), never the facet under `p`, which lies up to
+/// reach ([`mstudio_kernel::Body::face_line_hit`]), never the facet under `p`, which lies up to
 /// the display sag inside a curved face (#20741). Of several such faces (near an edge) the meeting
 /// nearest `p` wins; an axis that meets none of them so near (one grazing the face) keeps `p`.
 /// Also returns whether the exact hit lies on a planar face.
@@ -17372,7 +17371,7 @@ enum FarExit {
 /// empty) for the last time within `reach` (#17908): of the faces the axis meets there, the
 /// farthest with material of those bodies just before it and none just past it. A face the axis
 /// only touches (tangent) has material on neither side and is passed over. Exact: the ray meets the
-/// faces' own surfaces ([`solidcraft_kernel::Body::face_hits_by_ray`]) and the bodies classify the
+/// faces' own surfaces ([`mstudio_kernel::Body::face_hits_by_ray`]) and the bodies classify the
 /// points. A body the hole leaves alone, such as one of another component further along, is not
 /// where it comes out.
 fn hole_last_exit(st: &ModelState, position: &Vec3, dir: Vec3, reach: f64, cut: &[String]) -> FarExit {
@@ -18188,7 +18187,7 @@ fn thin_curves(ss: &SolvedSketch, thin: &crate::ThinWall) -> Result<Vec<Vec<cad_
 
 /// The regions a thin extrude's wall covers in its sketch, each with whether it is the wall of
 /// one closed chain of curves that no other curve meets
-/// (`solidcraft_sketch::thin_wall_regions_closed`): its outline is the chain's outer side and its
+/// (`mstudio_sketch::thin_wall_regions_closed`): its outline is the chain's outer side and its
 /// one hole the chain's inner side.
 fn thin_regions_closed(vals: &BTreeMap<String, Value>, ss: &SolvedSketch, thin: &crate::ThinWall) -> Result<Vec<(Region2, bool)>> {
     if thin.curves.is_empty() || thin.curves.len() > 1000 {
@@ -18404,7 +18403,7 @@ thread_local! {
 }
 
 /// An extrude that failed in the kernel, built again with the hairline slivers lying along its
-/// picked profiles taken along ([`solidcraft_sketch::with_slivers_between`], #11924). A circle and
+/// picked profiles taken along ([`mstudio_sketch::with_slivers_between`], #11924). A circle and
 /// an arc drawn almost on it split the regions beside them into halves with slivers a micron
 /// wide between; picked without them, the extrude would leave walls that thin, which the
 /// kernel refuses ("SMLib failed (status 1005)", "not a closed solid"). Only after a failure,
@@ -20469,7 +20468,7 @@ fn sweep_readers(doc: &Document, profile: u64, path: &[crate::PathEntry], path_s
 /// nearest `start` (no start: the first curve runs toward the second): each drawn 3D spline as
 /// its fit points (the kernel has its exact curve), each curve held exactly (a planar sketch
 /// curve, a drawn 3D control point spline, a linked curve with
-/// [`solidcraft_sketch::Wire::exact`]) as its path segments, and a
+/// [`mstudio_sketch::Wire::exact`]) as its path segments, and a
 /// linked curve known only as points as those points. `None` when the path is all planar curves.
 fn path_points(curves: &[PathCurve], start: Vec3) -> Result<Option<kernel::PointPath>> {
     if !curves.iter().any(|c| c.ss.sketch.wire_index(&c.id).is_some()) {
@@ -22373,11 +22372,7 @@ impl PatternRow {
 /// count, the spacing, the extent or the spacing list. A centred direction set by spacing and
 /// extent reaches half the extent each way from the original, with as many copies on each side;
 /// a centred spacing list runs out from the original the same way on both sides.
-pub fn pattern_row(
-    vals: &BTreeMap<String, Value>,
-    given: PatternRowValues<'_>,
-    alignment: mstudio_sketch::PatternAlignment,
-) -> Result<PatternRow> {
+pub fn pattern_row(vals: &BTreeMap<String, Value>, given: PatternRowValues<'_>, alignment: mstudio_sketch::PatternAlignment) -> Result<PatternRow> {
     use crate::PatternDistance as D;
     let PatternRowValues { distance, count, spacing, extent, spacing_list, copy_at_end } = given;
     let missing = |what: &str| DocError::Invalid(format!("the pattern's {what} is missing"));

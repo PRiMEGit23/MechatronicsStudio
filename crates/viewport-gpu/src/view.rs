@@ -44,7 +44,7 @@ pub use msaa_check::MsaaCheck;
 
 /// Triangle vertex: position (3 × f32), normal (3 × f32), palette index (u32) at
 /// [`TRI_COLOR_AT`], and a value at [`TRI_VALUE_AT`] (an `f32`'s bits, or [`NO_VALUE`]) that
-/// [`solidcraft_viewport::AnalysisMode::Values`] colours by.
+/// [`mstudio_viewport::AnalysisMode::Values`] colours by.
 pub const TRI_SIZE: usize = 32;
 /// Where a triangle vertex keeps its palette index.
 pub const TRI_COLOR_AT: usize = 24;
@@ -94,7 +94,7 @@ pub const HOVER_FLAG: u32 = 1 << 31;
 /// interned per build for ephemeral geometry (grids, highlights, sketch, previews).
 ///
 /// A stable entry also carries the section hatch of the body it colours
-/// (`solidcraft_viewport::hatch`): none, the cap's own hatch, unless the scene hatches by part.
+/// (`mstudio_viewport::hatch`): none, the cap's own hatch, unless the scene hatches by part.
 #[derive(Clone, Debug, Default)]
 pub struct Palette {
     entries: Vec<[u8; 4]>,
@@ -1330,7 +1330,7 @@ impl BlockBuilder {
     }
 
     /// [`BlockBuilder::triangle`] with a value at each vertex, interpolated across it: what
-    /// [`solidcraft_viewport::AnalysisMode::Values`] colours by.
+    /// [`mstudio_viewport::AnalysisMode::Values`] colours by.
     pub fn triangle_values(&mut self, p: [[f32; 3]; 3], n: [[f32; 3]; 3], values: [f32; 3], c: PaletteIndex, class: TriClass) {
         self.triangle_words(p, n, values.map(f32::to_bits), c, class);
     }
@@ -1681,7 +1681,7 @@ pub struct Frame {
     /// Section cut: up to [`MAX_SECTION_PLANES`] planes (normal, d), the first ones; fragments
     /// with normal·p > d for any one are hidden. A zero normal: no plane (the first: no section).
     pub clip: [[f32; 4]; MAX_SECTION_PLANES],
-    /// Each clip plane's hatch, an index into `solidcraft_viewport::SECTION_HATCH_ANGLES`.
+    /// Each clip plane's hatch, an index into `mstudio_viewport::SECTION_HATCH_ANGLES`.
     pub clip_hatch: [usize; MAX_SECTION_PLANES],
     /// Every shown body is selected (a whole-body `select.all`): `fs_solid` colours each body
     /// with [`Frame::selection_tint`] instead of its own, so one uniform covers the whole model
@@ -6823,7 +6823,7 @@ pub fn analysis_colors(c: &mstudio_color::AnalysisColors) -> [f32; 36] {
 mod tests {
     /// The (colour, slot) -> index lookups of a fixed pseudo-random stream: the new hasher must
     /// intern exactly what the standard one does. Also the timing the PR quotes
-    /// (`cargo test -p solidcraft-viewport-gpu --release palette_hasher -- --nocapture --ignored`).
+    /// (`cargo test -p mstudio-viewport-gpu --release palette_hasher -- --nocapture --ignored`).
     fn stream() -> Vec<([u8; 4], u32)> {
         let mut x = 0x2545_f491_4f6c_dd1du64;
         (0..400_000)

@@ -5,7 +5,7 @@
 //! right and bottom (the invisible resize borders and the shadow) and none at the top: the top of
 //! the window is client area, where the UI draws its title bar. One window procedure
 //! ([`caption_proc`]) answers the system for every such window, from the bar the window's UI
-//! published (`solidcraft_ui_egui::window_chrome::caption`):
+//! published (`mstudio_ui_egui::window_chrome::caption`):
 //!
 //! - `WM_NCHITTEST`: the band along the top edge resizes (Windows' resize-border width for the
 //!   window's current DPI, 8 px at 100 %), the four corners resize as squares twice that wide
@@ -48,9 +48,9 @@
 use std::cell::Cell;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use mstudio_ui_egui::titlebar;
 use mstudio_ui_egui::window_chrome::caption::{self, CaptionHit, PxRect};
+use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, SIZE, WPARAM};
 use windows_sys::Win32::Graphics::Gdi::{
     ClientToScreen, GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITOR_DEFAULTTONULL, MONITORINFO, MonitorFromWindow, ScreenToClient,
@@ -150,7 +150,7 @@ fn replaced() -> MutexGuard<'static, Vec<(u64, isize)>> {
     PREVIOUS.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// Let every window that draws SolidCraft's title bar hand it to Windows: the UI asks for the
+/// Let every window that draws Mechatronics Studio's title bar hand it to Windows: the UI asks for the
 /// procedure when a window first publishes its bar ([`hook`]), and publishes from the first
 /// frame of `ctx`. Call it once, before that frame.
 pub fn register(ctx: &egui::Context) {
@@ -974,7 +974,7 @@ mod tests {
             CreateWindowExW, DestroyWindow, SW_MINIMIZE, SendMessageW, WA_ACTIVE, WS_EX_APPWINDOW, WS_OVERLAPPEDWINDOW, WS_VISIBLE,
         };
         let class: Vec<u16> = "STATIC\0".encode_utf16().collect();
-        let title: Vec<u16> = "solidcraft_offscreen_recovery_test\0".encode_utf16().collect();
+        let title: Vec<u16> = "mstudio_offscreen_recovery_test\0".encode_utf16().collect();
         // SAFETY: creates a temporary top-level test window owned by this test thread and destroyed on drop.
         let hwnd = unsafe {
             CreateWindowExW(

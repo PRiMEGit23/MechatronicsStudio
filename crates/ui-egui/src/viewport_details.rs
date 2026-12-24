@@ -3,11 +3,11 @@ use crate::{
     SolveApp,
     ui_kit::{DetailEvent, DetailFinding, DetailKey, DetailSetting, DetailValue, Details},
 };
-use serde_json::{Value, json};
 use mstudio_engine::{
     status_details::ContinuityDetail,
     status_items::{StatusItem, StatusSetting},
 };
+use serde_json::{Value, json};
 
 fn tr(msg: mstudio_ui_text::Msg) -> String {
     mstudio_ui_text::tr(msg).to_owned()

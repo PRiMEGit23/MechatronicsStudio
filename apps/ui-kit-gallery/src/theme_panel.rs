@@ -1,8 +1,8 @@
 //! The Theme panel: pick any built-in theme (the theme crate's Light and Dark and the look's theme
 //! files), edit its main tokens live, reset them, and copy the result as a `mstudio-theme/1`
-//! theme file, the format SolidCraft imports (Preferences › Appearance › Import theme file).
+//! theme file, the format Mechatronics Studio imports (Preferences › Appearance › Import theme file).
 //!
-//! The edited tokens reach every example through `solidcraft_theme::scoped_tokens` (the gallery's
+//! The edited tokens reach every example through `mstudio_theme::scoped_tokens` (the gallery's
 //! frame), the same override the kit's own tests draw other palettes with.
 
 use egui::{Color32, Ui};
@@ -38,7 +38,7 @@ impl Default for ThemeEditor {
 }
 
 impl ThemeEditor {
-    /// Every built-in theme, starting on Dark (SolidCraft's default).
+    /// Every built-in theme, starting on Dark (Mechatronics Studio's default).
     pub fn new() -> Self {
         let mut themes = vec![
             Theme { id: "light".into(), name: "Light".into(), base: Base::Light, tokens: Tokens::light(), icons: None },
@@ -260,7 +260,11 @@ impl ThemeEditor {
             }
         });
         if self.copied {
-            ui_kit::status_line(ui, "Copied. Import it in SolidCraft under Preferences › Appearance › Import theme file.", ui_kit::StatusTone::Dim);
+            ui_kit::status_line(
+                ui,
+                "Copied. Import it in Mechatronics Studio under Preferences › Appearance › Import theme file.",
+                ui_kit::StatusTone::Dim,
+            );
         }
         ui.add_space(t.space_8);
         ui_kit::section(ui, "theme_file", "Theme file", false, |ui| {

@@ -1,9 +1,9 @@
 //! Group disconnected material regions without moving a cavity to another enclosing shell.
 //! A valid shell hierarchy alternates material and void at every nesting level.
 
-use solidcore_record::Vec3;
 use mstudio_geom::prelude::*;
 use mstudio_geom::{Aabb3, BoxedTriangle, Mesh, find_close_pair};
+use solidcore_record::Vec3;
 
 use crate::{KernelError, Result};
 

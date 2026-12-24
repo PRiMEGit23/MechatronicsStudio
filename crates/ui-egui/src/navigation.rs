@@ -12,10 +12,10 @@
 
 use cad_values::Vec3;
 use egui::{Pos2, Rect, pos2, vec2};
-use serde_json::json;
 use mstudio_engine::geom::prelude::*;
 use mstudio_kernel::points::{centroid_and_mean_radius, point_displacement, point_distance};
 use mstudio_viewport::Camera;
+use serde_json::json;
 
 use crate::SolveApp;
 use crate::prefs::{OrbitAround, pivot_under};
@@ -2094,7 +2094,7 @@ pub(crate) fn middle_double_click(app: &mut SolveApp, ui: &egui::Ui, rect: Rect,
             i.pointer.is_decidedly_dragging(),
         )
     });
-    // FreeCAD's Blender style re-centres the view on a quick middle click. SolidCraft's
+    // FreeCAD's Blender style re-centres the view on a quick middle click. Mechatronics Studio's
     // double-click preference stays in charge of Home/Fit, so only the opt-in arcball mode adds it.
     // A preset whose middle click already centres (CATIA, `middle_click_recentre`) keeps its own.
     let single = app.preferences.arcball_orbit && !crate::prefs::middle_click_centres(app) && middle && inside && !other && !dragging && !double;
@@ -2906,8 +2906,8 @@ fn arcball_ndc(rect: Rect, at: Pos2) -> (f64, f64) {
 }
 
 /// Rotate the camera by the sheet's rotation from the previous pointer position to the current
-/// one. The maths is [`solidcraft_viewport::arcball`]; FreeCAD's `r.invert()` is the negative sign
-/// below, which also matches SolidCraft's view-axis orbit: dragging right turns the model right.
+/// one. The maths is [`mstudio_viewport::arcball`]; FreeCAD's `r.invert()` is the negative sign
+/// below, which also matches Mechatronics Studio's view-axis orbit: dragging right turns the model right.
 fn arcball_camera_styled(app: &mut SolveApp, rect: Rect, dx: f64, dy: f64, current: Pos2, pivot: Option<Vec3>) {
     let (centre, scale) = arcball_centre(app, rect, pivot);
     let previous = current - vec2(dx as f32, dy as f32);
@@ -7280,8 +7280,8 @@ mod tests {
 #[cfg(test)]
 mod view_key_tests {
     use crate::scenario::Harness;
-    use serde_json::json;
     use mstudio_engine::geom::prelude::*;
+    use serde_json::json;
 
     fn turned(h: &mut Harness, key: serde_json::Value) -> (f64, f64) {
         let before = h.app.cam;
@@ -7750,7 +7750,7 @@ mod view_key_tests {
         assert!(right.dot(Vec3::X) > 0.999, "the sketch's +X points to the screen's right: right {right:?}");
     }
 
-    /// Holding Ctrl (or Shift) before middle-dragging into an unfocused SolidCraft window in
+    /// Holding Ctrl (or Shift) before middle-dragging into an unfocused Mechatronics Studio window in
     /// SolidWorks navigation must pan (or zoom) immediately rather than orbiting (#20352), both
     /// when modifiers arrive while hovering unfocused and when focus + modifiers arrive one frame
     /// after the press. Once focused, `nav_drag_keeps_mode` still locks the mode (#9557).

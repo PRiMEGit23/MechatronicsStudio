@@ -3,8 +3,8 @@
 use std::sync::Arc;
 
 use cad_values::Vec3;
-use serde::{Deserialize, Serialize};
 use mstudio_geom::paper::MAX_SIDE_MM;
+use serde::{Deserialize, Serialize};
 
 use super::by_id::Record;
 use super::dimension::{Lookup, ModelEdge, Status, check_edge};

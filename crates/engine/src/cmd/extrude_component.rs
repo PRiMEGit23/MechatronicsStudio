@@ -5,8 +5,8 @@
 //! The component is the feature's owner rather than a later move of its bodies, so the bodies
 //! follow the feature when parameters change how many there are or the feature is suppressed.
 
-use serde_json::{Value, json};
 use mstudio_doc::{Document, FeatureKind, Operation};
+use serde_json::{Value, json};
 
 use crate::params::{bad, bool_, str_};
 use crate::{EngineError, Result, Session};
@@ -232,8 +232,7 @@ fn same_bodies(a: &Session, b: &Session) -> Result<bool> {
         let Some(other) = b.body(&body.name) else { return Ok(false) };
         match (mstudio_kernel::measure(&body.body), mstudio_kernel::measure(&other.body)) {
             (Ok(x), Ok(y)) => {
-                let corners =
-                    |m: &mstudio_kernel::BodyMeasure| [m.bbox.min.x, m.bbox.min.y, m.bbox.min.z, m.bbox.max.x, m.bbox.max.y, m.bbox.max.z];
+                let corners = |m: &mstudio_kernel::BodyMeasure| [m.bbox.min.x, m.bbox.min.y, m.bbox.min.z, m.bbox.max.x, m.bbox.max.y, m.bbox.max.z];
                 let centre = |m: &mstudio_kernel::BodyMeasure| [m.centroid.x, m.centroid.y, m.centroid.z];
                 if !close(x.volume, y.volume)
                     || !close(x.area, y.area)

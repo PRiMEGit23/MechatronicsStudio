@@ -558,10 +558,7 @@ mod tests {
             .zip(&mesh.tri_face)
             // The side wall's own triangles: the flat caps have corners on the rim too.
             .filter(|(_, f)| {
-                matches!(
-                    mstudio_engine::kernel::face_surface(&b.body, **f as usize),
-                    Some(mstudio_engine::kernel::FaceSurface::Cylinder { .. })
-                )
+                matches!(mstudio_engine::kernel::face_surface(&b.body, **f as usize), Some(mstudio_engine::kernel::FaceSurface::Cylinder { .. }))
             })
             .map(|(t, _)| t.map(|i| mesh.positions[i as usize]))
             .filter(|t| t.iter().all(|p| (r(*p) - 10.0).abs() < 1e-9))

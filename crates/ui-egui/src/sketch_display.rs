@@ -71,7 +71,7 @@ pub fn stroke_pattern(sketch: &Sketch, index: usize, plane: &Plane, piece: &[Vec
 }
 
 /// Where the dash pattern stands at the first point of `piece`, a drawn piece of curve `index`
-/// ([`solidcraft_engine::render::dash_phase`]): a straight curve cut to the view keeps its dashes
+/// ([`mstudio_engine::render::dash_phase`]): a straight curve cut to the view keeps its dashes
 /// in place on the line while the view pans.
 pub fn dash_phase(sketch: &Sketch, index: usize, plane: &Plane, piece: &[Vec3]) -> f64 {
     dash_phase_of(&pieces(sketch, index), plane, piece)

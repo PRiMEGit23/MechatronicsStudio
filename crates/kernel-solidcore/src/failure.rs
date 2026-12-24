@@ -4,7 +4,7 @@
 //! carry equal codes whatever the design, its numbers or its names (RFC 0016).
 //!
 //! The kernel leaves the code of the last call that failed on each thread
-//! ([`solidcraft_smlib::failure`]). The application takes it for work that failed in the kernel
+//! ([`mstudio_smlib::failure`]). The application takes it for work that failed in the kernel
 //! ([`clear`] before the work, [`last`] after it failed); [`code_in`] gives it only for an error
 //! whose text carries that call's error word for word. A failure on another thread (a pool thread
 //! of a feature that works on its bodies side by side) leaves its code there: the work's failure

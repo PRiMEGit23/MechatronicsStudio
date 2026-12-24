@@ -1,8 +1,8 @@
 //! Insert Gear and Edit Gear: the gear's size, teeth and shape in one form, and OK runs
 //! `gear.insert` or `gear.edit` (#6796). Edit Gear starts from the selected gear's saved values.
 
-use serde_json::{Value, json};
 use mstudio_engine::doc::SpurGear;
+use serde_json::{Value, json};
 
 use crate::SolveApp;
 use crate::dialogs::Kind;

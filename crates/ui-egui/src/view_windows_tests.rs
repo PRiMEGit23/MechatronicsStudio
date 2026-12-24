@@ -4,8 +4,8 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 
 use cad_values::Vec3;
-use serde_json::json;
 use mstudio_engine::Sel;
+use serde_json::json;
 
 use crate::dialogs::{Kind, face_sel};
 use crate::scenario::Harness;

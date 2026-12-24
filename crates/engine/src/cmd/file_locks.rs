@@ -7,8 +7,8 @@ use crate::{
     schema::file_locks::{FileLocksParams, FileLocksResult, LockEntry, LockOwner},
     schema::{TypedContract, output_schema_for},
 };
-use serde_json::Value;
 use mstudio_io::design_lock::{self, Lock, LockStatus};
+use serde_json::Value;
 
 const CONTRACT: TypedContract<FileLocksParams> = TypedContract::new();
 

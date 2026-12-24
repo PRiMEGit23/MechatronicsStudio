@@ -55,7 +55,7 @@ def main():
             raise ValueError("export collection count mismatch")
         if data["collections"]["materials"].get("export_count") != actual_pngs or data["collections"]["environments"].get("export_count") != actual_hdrs:
             raise ValueError("export manifest count mismatch")
-        attribution = (root / "ATTRIBUTION.md").read_text(encoding="utf-8")
+        attribution = (root / "THIRD_PARTY_LICENSES.md").read_text(encoding="utf-8")
         for path in sorted(pack.rglob("*")):
             if path.is_file() and path.suffix != ".md":
                 relative = path.relative_to(root).as_posix()

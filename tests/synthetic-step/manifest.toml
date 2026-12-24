@@ -10,58 +10,58 @@ licence = "MIT OR Apache-2.0"
 name = "cr_shaft_0000"
 source = "synthetic"
 path = "cr_shaft_0000.step"
-sha256 = "20c77f2ed500c89331daedc7d2497950d59db5c55c1656f0c3e36d44c7713bc9"
+sha256 = "a664641ea5551bc9f40682e19ee0cf54fe08daade6ec797dd5ae15cc67aed122"
 
 [[file]]
 name = "cr_shaft_0002"
 source = "synthetic"
 path = "cr_shaft_0002.step"
-sha256 = "9b22a7455930a285e3e60db641dd33b6c7e54d22ecbb432a5d2bba9da767d2a8"
+sha256 = "b747252522b3a9a2ae5616345e288198db8d49cdd64b8b2d6df49899e86e4760"
 
 [[file]]
 name = "cr_washer_0006"
 source = "synthetic"
 path = "cr_washer_0006.step"
-sha256 = "15809dd066276bec52f6223c6ebcc27cceab979331c740ccfc92b5b92efccc82"
+sha256 = "d0730778cee7c5e98c62e652a84b20eedf0e23709f3def264f671610e3b73b9c"
 
 [[file]]
 name = "cr_washer_0008"
 source = "synthetic"
 path = "cr_washer_0008.step"
-sha256 = "8130064d3e160af3acdcaa2db6f225f1896d395fdf92fe17b900c0654381ea83"
+sha256 = "bab21736cd432f74646292b5b382282b006074d1d653991e51c0107a57e770fc"
 
 [[file]]
 name = "cr_plate_0012"
 source = "synthetic"
 path = "cr_plate_0012.step"
-sha256 = "adb510e2d2f3c5b920f2c07d015abbe14885f834d2dba081d1f4d9cd85956c6c"
+sha256 = "0a3d91e6b6a9b7a39b466f7613991e7bc22b22766778b6670dafe203ee4cf5a6"
 
 [[file]]
 name = "cr_plate_0014"
 source = "synthetic"
 path = "cr_plate_0014.step"
-sha256 = "5303a2b47347e1002a515777a5fdd78297e35b366b267ca3b44b1ba6ede6e8c2"
+sha256 = "5e12ae40331a6c554ff591dbb7a15b83e0f82c779aec92ca1c5bc375f6f96536"
 
 [[file]]
 name = "cr_spline_block_0020"
 source = "synthetic"
 path = "cr_spline_block_0020.step"
-sha256 = "5059ad0be0be30a2548a39c7e5e7888412671647088bbbfca970ad9ba9187fbc"
+sha256 = "4777ff93b0678d85adca0b3384e5f68d0b7696db753c39d67c27c88d25839005"
 
 [[file]]
 name = "cr_spline_block_0022"
 source = "synthetic"
 path = "cr_spline_block_0022.step"
-sha256 = "be3b65ea897f9af2d5a6ab9d5b34168d62a9dac9d9bff40a3e68414abd158648"
+sha256 = "ecff9f197d32d5495976f4f24fefdd49fea0cb09d41c2dd96a017eb0c903dc25"
 
 [[file]]
 name = "cr_mix_0054"
 source = "synthetic"
 path = "cr_mix_0054.step"
-sha256 = "716e7751646f83d80bfd290ef86532e9eb57906e8e1b1feac7f34d1d9570b45e"
+sha256 = "897c2bcc8cfb14b45c76c5a882896447f21c336728dbd601d41c4a5991df7783"
 
 [[file]]
 name = "cr_mix_0076"
 source = "synthetic"
 path = "cr_mix_0076.step"
-sha256 = "dbee3af3f69185f28f59ab1ac381a4b713b21e535be4f4ea13d24391307b4286"
+sha256 = "4b2021ee38f2f4d749e5b3ea34a0d49f9ff492ee7fd219d74d2872e8a52f87c5"

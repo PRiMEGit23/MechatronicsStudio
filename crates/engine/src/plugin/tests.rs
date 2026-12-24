@@ -55,8 +55,8 @@ fn only_test_code_can_stop_a_plugin_time_limit_clock() {
 }
 
 use super::*;
-use serde_json::Value;
 use mstudio_derive::json;
+use serde_json::Value;
 
 #[test]
 fn edit_form_prefill_validates_fields_and_programmatic_open_is_refused() {
@@ -389,7 +389,7 @@ fn manifest_is_inert_bounded_and_refuses_unknown_capabilities() {
         |m: &mut Value| m["runtime"]["limits"]["memory_mib"] = json!(4097),
         |m: &mut Value| m["runtime"]["limits"]["fuel"] = json!(0),
         |m: &mut Value| m["runtime"]["limits"]["deadline_ms"] = json!(0),
-        |m: &mut Value| m["runtime"]["api"] = json!("solidcraft:plugin@1.0.0"),
+        |m: &mut Value| m["runtime"]["api"] = json!("mstudio:plugin@1.0.0"),
         |m: &mut Value| m["capabilities"] = json!(["commands@0.3"]),
         |m: &mut Value| m["capabilities"] = json!([]),
         |m: &mut Value| m["runtime"]["commands"] = json!(["solid.no_such_command"]),
@@ -415,7 +415,7 @@ fn manifest_checks_the_host_version_before_unknown_fields_and_capabilities() {
     let refused = parse_manifest(&serde_json::to_vec(&m).unwrap(), "sample").unwrap_err();
     assert!(matches!(refused.host_error(), Some(HostError::InvalidManifest { field, .. }) if field == "min_host_version"), "{refused}");
     let text = refused.to_string();
-    assert!(text.contains("SolidCraft") && text.contains("999999.0.0") && text.contains(env!("CARGO_PKG_VERSION")), "{text}");
+    assert!(text.contains("Mechatronics Studio") && text.contains("999999.0.0") && text.contains(env!("CARGO_PKG_VERSION")), "{text}");
 }
 
 #[test]
@@ -477,12 +477,9 @@ fn layout_file_matches_inline_for_install_and_package_reads() {
     std::fs::write(dir.join("layouts/operations.json"), &layout).unwrap();
     let expected = parse_manifest(&serde_json::to_vec(&inline).unwrap(), "sample").unwrap();
     let package = read_package(&dir.to_string_lossy()).unwrap();
-    let zip = mstudio_io::safe_zip::write(&[
-        ("plugin.json", text.as_slice()),
-        ("plugin.wasm", b"\0asm"),
-        ("layouts/operations.json", layout.as_slice()),
-    ])
-    .unwrap();
+    let zip =
+        mstudio_io::safe_zip::write(&[("plugin.json", text.as_slice()), ("plugin.wasm", b"\0asm"), ("layouts/operations.json", layout.as_slice())])
+            .unwrap();
     let installed = install::unpack(&zip).unwrap();
     assert_eq!(serde_json::to_value(&package.manifest).unwrap(), serde_json::to_value(&expected).unwrap());
     assert_eq!(package.manifest.runtime.as_ref().unwrap().ui, installed.manifest.runtime.as_ref().unwrap().ui);
@@ -577,7 +574,7 @@ fn layout_file_budgets_are_separate_from_manifest_and_count_distinct_files() {
     let mut bytes = serde_json::to_vec(&panel["layout"]).unwrap();
     bytes.resize(craft_plugin::ui::MAX_LAYOUT_FILE_BYTES, b' ');
     let parse = |m: &Value| {
-        craft_plugin::parse_manifest_with_layouts(&serde_json::to_vec(m).unwrap(), "sample", "SolidCraft", env!("CARGO_PKG_VERSION"), |_| {
+        craft_plugin::parse_manifest_with_layouts(&serde_json::to_vec(m).unwrap(), "sample", "Mechatronics Studio", env!("CARGO_PKG_VERSION"), |_| {
             Ok(bytes.clone())
         })
     };
@@ -606,7 +603,10 @@ fn layout_file_budgets_are_separate_from_manifest_and_count_distinct_files() {
     assert!(parse(&m).is_ok());
     let mut oversized = serde_json::to_vec(&m).unwrap();
     oversized.resize(MAX_MANIFEST_BYTES + 1, b' ');
-    assert!(craft_plugin::parse_manifest_with_layouts(&oversized, "sample", "SolidCraft", env!("CARGO_PKG_VERSION"), |_| Ok(Vec::new())).is_err());
+    assert!(
+        craft_plugin::parse_manifest_with_layouts(&oversized, "sample", "Mechatronics Studio", env!("CARGO_PKG_VERSION"), |_| Ok(Vec::new()))
+            .is_err()
+    );
 }
 
 fn design_host(session: Session) -> MStudioHost {
@@ -860,12 +860,12 @@ fn capability_refusals_are_plain_and_name_mstudio() {
         m["capabilities"] = capabilities;
         parse_manifest(&serde_json::to_vec(&m).unwrap(), "sample").unwrap_err().to_string()
     };
-    assert_eq!(refusal(json!(["commands@0.3"])), "plugin: needs commands 0.3; update SolidCraft or the plugin");
-    assert!(refusal(json!(["commands@0.1", "viewport@0.1"])).contains("needs viewport 0.1, which this version of SolidCraft does not have"));
+    assert_eq!(refusal(json!(["commands@0.3"])), "plugin: needs commands 0.3; update Mechatronics Studio or the plugin");
+    assert!(refusal(json!(["commands@0.1", "viewport@0.1"])).contains("needs viewport 0.1, which this version of Mechatronics Studio does not have"));
     let mut old = manifest();
-    old["runtime"]["api"] = json!("solidcraft:plugin@1.0.0");
+    old["runtime"]["api"] = json!("mstudio:plugin@1.0.0");
     let old = parse_manifest(&serde_json::to_vec(&old).unwrap(), "sample").unwrap_err().to_string();
-    assert!(old.contains("was built for solidcraft:plugin@1.0.0") && old.contains("update the plugin"), "{old}");
+    assert!(old.contains("was built for mstudio:plugin@1.0.0") && old.contains("update the plugin"), "{old}");
 }
 #[test]
 fn an_importer_checks_its_own_design_apart_from_the_open_one() {
@@ -1200,7 +1200,7 @@ fn link_commands_read_designs_in_granted_folders_by_the_grants_name() {
 
 #[test]
 fn a_sensitive_command_is_refused_unless_granted_and_a_granted_file_command_sees_only_its_folders() {
-    let root = mstudio_io::vfs::temp_dir().join(format!("solidcraft-plugin-groups-{}", std::process::id()));
+    let root = mstudio_io::vfs::temp_dir().join(format!("mstudio-plugin-groups-{}", std::process::id()));
     let granted = root.join("granted");
     std::fs::create_dir_all(&granted).unwrap();
     let mut host = MStudioHost {
@@ -1405,8 +1405,7 @@ mod native {
     struct Fixture(std::path::PathBuf);
     impl Fixture {
         fn new(code: &str) -> Self {
-            let root =
-                mstudio_io::vfs::temp_dir().join(format!("solidcraft-plugin-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+            let root = mstudio_io::vfs::temp_dir().join(format!("mstudio-plugin-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
             let dir = root.join("sample");
             std::fs::create_dir_all(&dir).unwrap();
             std::fs::write(dir.join("plugin.json"), serde_json::to_vec(&manifest()).unwrap()).unwrap();
@@ -1576,7 +1575,7 @@ mod native {
     /// A 0.41 plugin runs as before, alone and with a background shader added.
     #[test]
     fn a_commands_plugin_from_041_installs_and_runs_unchanged_beside_shaders() {
-        let root = mstudio_io::vfs::temp_dir().join(format!("solidcraft-plugin-041-{}", std::process::id()));
+        let root = mstudio_io::vfs::temp_dir().join(format!("mstudio-plugin-041-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let mut s = Session::default();
         s.plugin_state.plugins_dir = Some(root.join("plugins"));
@@ -1608,7 +1607,7 @@ mod native {
     /// theme file is missing, or is not a theme file, does not.
     #[test]
     fn a_theme_only_plugin_installs_and_a_bad_theme_file_does_not() {
-        let root = mstudio_io::vfs::temp_dir().join(format!("solidcraft-plugin-themes-{}", std::process::id()));
+        let root = mstudio_io::vfs::temp_dir().join(format!("mstudio-plugin-themes-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(&root).unwrap();
         let mut s = Session::default();
@@ -1639,7 +1638,7 @@ mod native {
     /// theme list, not about the component.
     #[test]
     fn check_reports_a_missing_theme_file_under_themes() {
-        let root = mstudio_io::vfs::temp_dir().join(format!("solidcraft-plugin-theme-check-{}", std::process::id()));
+        let root = mstudio_io::vfs::temp_dir().join(format!("mstudio-plugin-theme-check-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(&root).unwrap();
         let mut s = Session::default();
@@ -4654,9 +4653,9 @@ fn granted_roots_allow_hidden_ancestors_but_exclude_hidden_descendants() {
 #[test]
 fn a_write_may_reach_a_missing_folder_exactly_when_its_nearest_existing_folder_is_in_scope() {
     // #20493: under `--allow-path`, `New/Deep/x.json` in an allowed folder needs folders that do not exist yet.
-    let root = mstudio_io::vfs::temp_dir().join(format!("solidcraft-plugin-new-{}", std::process::id()));
+    let root = mstudio_io::vfs::temp_dir().join(format!("mstudio-plugin-new-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
-    let outside = root.with_file_name(format!("solidcraft-plugin-new-outside-{}", std::process::id()));
+    let outside = root.with_file_name(format!("mstudio-plugin-new-outside-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&outside);
     std::fs::create_dir_all(&root).unwrap();
     std::fs::create_dir_all(&outside).unwrap();
@@ -4748,9 +4747,9 @@ mod importers {
         for stopped in [true, false] {
             s.plugin_state.set_time_limit_clock_stopped(stopped);
             let error = s.execute("doc.open", &json!({"path": put(&root, "work.smp", &work)})).unwrap_err();
-            // It ran to the end: what it wrote (a W before the design) is what SolidCraft refuses.
+            // It ran to the end: what it wrote (a W before the design) is what Mechatronics Studio refuses.
             assert!(error.host_error().is_none_or(|e| !matches!(e, HostError::Exhausted { .. })), "{stopped}: {error}");
-            assert!(error.to_string().contains("a design SolidCraft can't read"), "{stopped}: {error}");
+            assert!(error.to_string().contains("a design Mechatronics Studio can't read"), "{stopped}: {error}");
         }
         std::fs::remove_dir_all(root).unwrap();
     }
@@ -4771,7 +4770,7 @@ mod importers {
         assert_eq!(opened["loss_report"]["items"][0]["severity"], "dropped");
         assert_eq!(s.doc.name, "Bracket");
         assert!(s.path.is_none() && s.is_dirty() && s.undo.is_empty(), "a new design, not saved anywhere yet");
-        // SolidCraft reads .stl itself: doc.open keeps its own reader, file.import uses the plugin.
+        // Mechatronics Studio reads .stl itself: doc.open keeps its own reader, file.import uses the plugin.
         let stl = put(&root, "part.stl", &design());
         assert!(s.execute("doc.open", &json!({"path": stl})).map_or(true, |r| r.get("loss_report").is_none()));
         assert_eq!(s.execute("file.import", &json!({"path": stl})).unwrap()["format"], "smp.convert");
@@ -5966,12 +5965,12 @@ mod exporters {
         assert_eq!(written, inspected);
         assert_eq!(reply["bytes"].as_u64(), Some(std::fs::metadata(at(&root, "bracket.smp")).unwrap().len()));
         assert_eq!((s.doc.to_json(), s.undo.len()), (before, undo), "an export leaves the design and its history alone");
-        // `format` names a slot even for an extension SolidCraft writes; without it, SolidCraft does.
+        // `format` names a slot even for an extension Mechatronics Studio writes; without it, Mechatronics Studio does.
         assert_eq!(s.execute("file.export", &json!({"path": at(&root, "copy.json"), "format": "smp.copy"})).unwrap()["format"], "smp.copy");
         assert_eq!(s.execute("file.export", &json!({"path": at(&root, "own.json")})).unwrap()["format"], "Design");
         assert!(s.execute("file.export", &json!({"path": at(&root, "own.stl"), "options": {}})).is_err(), "options are a plugin's");
         assert!(s.execute("file.export", &json!({"path": at(&root, "b.smp"), "bodies": ["Box"]})).is_err());
-        // A plugin writes its own mesh: SolidCraft's mesh controls are refused, not dropped (#20393).
+        // A plugin writes its own mesh: Mechatronics Studio's mesh controls are refused, not dropped (#20393).
         for key in [json!({"quality": "fine"}), json!({"chord": 0.05})] {
             let mut p = json!({"path": at(&root, "c.smp")});
             p.as_object_mut().unwrap().extend(key.as_object().unwrap().clone());
@@ -6707,7 +6706,7 @@ fn background(px: ScPixel) -> vec4<f32> { return sc.top; }
             let refused = s.execute("plugin.install", &json!({"path":path,"dry_run":dry_run})).unwrap_err();
             assert!(matches!(refused.host_error(), Some(HostError::InvalidManifest { field, .. }) if field == "min_host_version"), "{refused}");
             let text = refused.to_string();
-            assert!(text.contains("SolidCraft") && text.contains("999999.0.0") && text.contains(env!("CARGO_PKG_VERSION")), "{text}");
+            assert!(text.contains("Mechatronics Studio") && text.contains("999999.0.0") && text.contains(env!("CARGO_PKG_VERSION")), "{text}");
             assert!(!root.join("plugins").exists() && s.plugin_state.grants.is_empty());
         }
         std::fs::remove_dir_all(root).unwrap();
@@ -7105,7 +7104,7 @@ fn background(px: ScPixel) -> vec4<f32> { return sc.top; }
         assert_eq!(unpack(&deep).unwrap_err(), InstallError::NotOnePlugin);
         let newer = unpack(&zip(&[("plugin.json", &manifest_bytes("gears", json!(["commands@0.3"]))[..]), ("plugin.wasm", b"x")])).unwrap_err();
         assert!(matches!(&newer, InstallError::Manifest(HostError::UnsupportedCapability { .. })), "{newer}");
-        assert_eq!(newer.to_string(), "needs commands 0.3; update SolidCraft or the plugin");
+        assert_eq!(newer.to_string(), "needs commands 0.3; update Mechatronics Studio or the plugin");
         // Through the command: refused, and the plugins folder is never created.
         let (mut s, root) = session("refused");
         let path = put(&root, "slip.zip", &zip(&[("plugin.json", good), ("plugin.wasm", b"x"), ("../evil", b"x")]));
@@ -7142,7 +7141,7 @@ fn user_storage_host(root: &Path, id: &str) -> MStudioHost {
 
 #[test]
 fn user_storage_persists_across_sessions_and_designs_and_is_private_and_undo_free() {
-    let root = std::env::temp_dir().join(format!("solidcraft-user-storage-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("mstudio-user-storage-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     let mut host = user_storage_host(&root, "gears");
     let original = host.session.doc.clone();
@@ -7181,7 +7180,7 @@ fn user_storage_persists_across_sessions_and_designs_and_is_private_and_undo_fre
 
 #[test]
 fn user_storage_stale_commits_conflict_without_losing_keys_and_can_be_retried() {
-    let root = mstudio_io::vfs::temp_dir().join(format!("solidcraft-user-storage-conflict-{}", std::process::id()));
+    let root = mstudio_io::vfs::temp_dir().join(format!("mstudio-user-storage-conflict-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     for initial in [None, Some(BTreeMap::from([("existing".into(), json!(0))]))] {
         if let Some(data) = &initial {
@@ -7228,7 +7227,7 @@ fn user_storage_stale_commits_conflict_without_losing_keys_and_can_be_retried() 
 
 #[test]
 fn user_storage_serialises_publication_and_refuses_a_deleted_snapshot() {
-    let root = mstudio_io::vfs::temp_dir().join(format!("solidcraft-user-storage-lock-{}", std::process::id()));
+    let root = mstudio_io::vfs::temp_dir().join(format!("mstudio-user-storage-lock-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     user_storage::save(&root, "gears", &BTreeMap::from([("existing".into(), json!(0))])).unwrap();
     let mut host = user_storage_host(&root, "gears");
@@ -7251,7 +7250,7 @@ fn user_storage_serialises_publication_and_refuses_a_deleted_snapshot() {
 
 #[test]
 fn user_storage_bounds_hostile_files_and_keys_before_writing() {
-    let root = std::env::temp_dir().join(format!("solidcraft-user-storage-limits-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("mstudio-user-storage-limits-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     let mut host = user_storage_host(&root, "gears");
     host.begin_transaction().unwrap();

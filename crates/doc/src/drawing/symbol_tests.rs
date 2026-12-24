@@ -3,8 +3,8 @@ use std::f64::consts::{FRAC_PI_2, PI, TAU};
 use std::sync::Arc;
 
 use cad_values::Vec2;
-use serde_json::{Value, json};
 use mstudio_geom::drawing_sheet::{self, Orientation, PaperSize};
+use serde_json::{Value, json};
 
 use super::*;
 use crate::format::{DRAWING, MAX_REAL};

@@ -8,11 +8,11 @@
 //! SSI_PARITY_RAW=<corpus>/results/raw/gsi_1e-6 \
 //! SSI_PARITY_SCORES=<corpus>/results/score_gsi_1e-6.json \
 //! SSI_PARITY_TOL=1e-6 SSI_SM_MESSAGES=<smlib>/source/SMLib/inc/SmMessages.h \
-//!   cargo test -p solidcraft-smlib --test ssi_corpus -- --ignored --nocapture
+//!   cargo test -p mstudio-smlib --test ssi_corpus -- --ignored --nocapture
 //! ```
 //!
 //! [`solidcore_global_intersect_at_1e_6`] runs every case through solidcore's
-//! GlobalSurfaceIntersect (via `solidcraft_smlib::ssi`, as the corpus runner calls it) and checks
+//! GlobalSurfaceIntersect (via `mstudio_smlib::ssi`, as the corpus runner calls it) and checks
 //! that every case SMLib passed passes.
 
 mod ssi_score;
@@ -538,9 +538,9 @@ fn runner_output(
     b: &mstudio_smlib::ssi::Surface,
     ms: f64,
 ) -> Outcome {
+    use mstudio_smlib::ssi::{CurveType, Surface};
     use solidcore_ops::eval_curve::ExactCurve;
     use solidcore_record::brep::Curve2;
-    use mstudio_smlib::ssi::{CurveType, Surface};
     let r = match r {
         Ok(r) => r,
         Err(mstudio_smlib::Error::Status(s)) => {

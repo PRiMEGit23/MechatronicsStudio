@@ -149,7 +149,7 @@ mod tests {
             }
         }
         let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-        let file = Saved(std::env::temp_dir().join(format!("solidcraft-design-report-{}-{stamp}.mstudio", std::process::id())));
+        let file = Saved(std::env::temp_dir().join(format!("mstudio-design-report-{}-{stamp}.mstudio", std::process::id())));
         h.app.run("file.save", json!({"path": file.0.to_string_lossy()})).unwrap();
         std::thread::sleep(super::REFRESH);
         h.frames(2);

@@ -27,7 +27,7 @@ pub fn common() -> impl Iterator<Item = &'static str> {
 /// The common finishes as they are written into a design (what a pick stores), in the list's order:
 /// in reading order, as the language's catalog holds them. [`common`] is what the list draws: a
 /// right-to-left line comes back in display order, as egui has no bidirectional layout (see
-/// `solidcraft_ui_text::bidi`), and stored that way it would read backwards everywhere else. A
+/// `mstudio_ui_text::bidi`), and stored that way it would read backwards everywhere else. A
 /// message the language lacks reads in English, as it does on screen.
 pub fn common_values() -> Vec<String> {
     common_values_in(mstudio_ui_text::locale())

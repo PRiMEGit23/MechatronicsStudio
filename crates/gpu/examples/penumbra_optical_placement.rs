@@ -1,6 +1,5 @@
 //! Native qualification of independent authored shells at their saved placement.
 //! No full assembly or companion geometry; isolated diagnostic lighting only.
-use serde_json::{Value, json};
 use mstudio_geom::{Mesh, MeshGeom, Vec3Geom};
 use mstudio_gpu::wavefront;
 use mstudio_kernel_api::Vec3;
@@ -10,6 +9,7 @@ use mstudio_render::{
     transmission::Transmission,
 };
 use mstudio_viewport::surface::OpaqueSurface;
+use serde_json::{Value, json};
 use std::{error::Error, fs, path::Path, sync::Arc, time::Duration};
 type R<T> = Result<T, Box<dyn Error>>;
 fn raw_shell(path: &Path, optics: &Value) -> R<(ProductScene, f64)> {

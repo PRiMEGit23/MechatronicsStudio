@@ -5,7 +5,7 @@
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test
 
-#[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
+#[path = "../../solidcore/tests/support/mstudio_fixes.rs"]
 mod mstudio_fixes;
 
 use std::f64::consts::PI;
@@ -16,7 +16,7 @@ use solidcore_record::brep::Brep as Record;
 
 const R: f64 = 0.5;
 
-/// The tooth (SolidCraft's `65-sketch-gear-tooth`, its 30 degree sector of R40 root, R50 tip and
+/// The tooth (Mechatronics Studio's `65-sketch-gear-tooth`, its 30 degree sector of R40 root, R50 tip and
 /// R15 flank arcs, 8 thick) with edge `e` rounded `R`: its volume before and after.
 fn rounded(e: usize) -> (f64, f64) {
     session::set_thread_fixes(mstudio_fixes::mstudio_fix_names()).unwrap();

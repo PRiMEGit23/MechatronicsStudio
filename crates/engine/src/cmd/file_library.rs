@@ -6,8 +6,8 @@ use crate::{
     schema::file_library::{FileTransferParams, FileTransferResult, FileTrashParams, FileTrashResult},
     schema::{TypedContract, output_schema_for},
 };
-use serde_json::Value;
 use mstudio_io::vfs::same_file;
+use serde_json::Value;
 use std::path::Path;
 
 const TRANSFER_CONTRACT: TypedContract<FileTransferParams> = TypedContract::new();
@@ -116,10 +116,8 @@ fn designs_linking(path: &str) -> Linking {
                 // Not a design this build reads: it has no link to break.
                 Err(_) => continue,
             };
-            let linked = links
-                .iter()
-                .filter(|link| !link.is_empty() && mstudio_io::vfs::design_path_refusal(link, Some(&file)).is_none())
-                .find_map(|link| {
+            let linked =
+                links.iter().filter(|link| !link.is_empty() && mstudio_io::vfs::design_path_refusal(link, Some(&file)).is_none()).find_map(|link| {
                     let target = super::design_link::absolute(&super::design_link::resolve(Some(&file), link));
                     let target = target.to_str()?;
                     (mstudio_io::vfs::design_path_refusal(target, Some(&file)).is_none() && same_file(target, path)).then(|| target.to_owned())
@@ -405,7 +403,12 @@ mod tests {
         let part = f.design("Part.mstudio");
         let mut s = session();
         s.path = Some(f.0.join("Assembly.mstudio").to_string_lossy().into_owned());
-        for (id, path) in [(1, r"\\server\share\part.mstudio"), (2, "//server/share/part.mstudio"), (3, r"\\?\UNC\server\share\p.mstudio"), (4, r"\\.\pipe\p.mstudio")] {
+        for (id, path) in [
+            (1, r"\\server\share\part.mstudio"),
+            (2, "//server/share/part.mstudio"),
+            (3, r"\\?\UNC\server\share\p.mstudio"),
+            (4, r"\\.\pipe\p.mstudio"),
+        ] {
             s.doc_mut().links.insert(id, mstudio_doc::DesignLink { path: path.into(), feature: 1, ..Default::default() });
         }
         let calls = mstudio_io::vfs::file_calls();

@@ -1,6 +1,6 @@
 //! OpenUSD export and import, checked against analytically known boxes and placements, the
 //! OpenUSD file headers, and the sRGB transfer function. No expected value is taken from
-//! SolidCraft's own output.
+//! Mechatronics Studio's own output.
 
 use super::*;
 use cad_values::Vec3;
@@ -416,7 +416,7 @@ fn assert_close(got: &[[f64; 3]; 2], want: [f64; 6], tol: f64) {
     }
 }
 
-/// Read for its exact geometry, SolidCraft's box comes back from each encoding as one B-rep body
+/// Read for its exact geometry, Mechatronics Studio's box comes back from each encoding as one B-rep body
 /// (not its mesh, which only shows the B-rep and is not read a second time), with the box's
 /// volume, 10 × 20 × 30 = 6000 mm³, its corners, and its name.
 #[test]
@@ -500,7 +500,7 @@ const TET_PRIM: &str = "def Mesh \"Tet\"\n{\n    int[] faceVertexCounts = [3, 3,
     int[] faceVertexIndices = [0, 2, 1, 0, 1, 3, 1, 2, 3, 2, 0, 3]\n    \
     point3f[] points = [(100, 0, 0), (102, 0, 0), (100, 2, 0), (100, 0, 2)]\n    uniform token subdivisionScheme = \"none\"\n}\n";
 
-/// A layer holding SolidCraft's box (a B-rep with its mesh) and a mesh prim with no B-rep: the
+/// A layer holding Mechatronics Studio's box (a B-rep with its mesh) and a mesh prim with no B-rep: the
 /// box comes in as its B-rep, and the mesh as a mesh body, each once. A layer of meshes alone
 /// comes in as mesh bodies.
 #[test]
@@ -546,7 +546,7 @@ fn exact_leaves_out_a_nurbs_patch_saying_why() {
     assert!(e.contains("sheet.usda") && e.contains("no boundary"), "{e}");
 }
 
-/// A material's linear colour comes in as the sRGB colour it shows: SolidCraft's orange box
+/// A material's linear colour comes in as the sRGB colour it shows: Mechatronics Studio's orange box
 /// (sRGB 255, 128, 0) reads back orange through the exact route too.
 #[test]
 fn exact_reads_colours_as_srgb() {
@@ -692,7 +692,7 @@ fn a_face_with_its_own_look_gets_its_own_material() {
 }
 
 /// The model holds the placements the design's own walk reaches, however deep: a chain nested two
-/// levels past [`solidcraft_doc::MAX_PLACEMENT_DEPTH`] is walked to one level past it, and the
+/// levels past [`mstudio_doc::MAX_PLACEMENT_DEPTH`] is walked to one level past it, and the
 /// walk says it did not reach every placement.
 #[test]
 fn the_model_holds_the_placements_the_design_walks() {

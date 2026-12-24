@@ -1,8 +1,8 @@
 //! Persisted source topology of a qualified two-Form weld.
 use crate::{DocError, Document, FeatureId, FeatureKind, Operation, Result};
 use cad_values::Vec3;
-use serde::{Deserialize, Serialize};
 use mstudio_feature_forms::hierarchy::{FreeRimSide, Hierarchy};
+use serde::{Deserialize, Serialize};
 
 const MAX_RIM_SIDES: usize = 256;
 

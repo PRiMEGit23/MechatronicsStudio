@@ -786,7 +786,7 @@ pub(crate) fn add_into_component(
     Ok((id, Placed { component: top, occurrence: top_occ, name, components: comps.len(), rigid_group }))
 }
 
-/// Seed a component with the product metadata the STEP file gave it: SolidCraft's known keys in
+/// Seed a component with the product metadata the STEP file gave it: Mechatronics Studio's known keys in
 /// `metadata`, and the free properties in `properties` and under `metadata["step.properties"]`.
 fn seed_component_metadata(doc: &mut Document, component: u64, meta: &StepMetadata) {
     let Some(c) = doc.components.iter_mut().find(|c| c.id == component) else { return };
@@ -975,10 +975,7 @@ pub(crate) fn add_design_in(s: &mut Session, design: &mstudio_io::NativeDesign, 
             FeatureKind::Fillet { edges, body, .. } | FeatureKind::Chamfer { edges, body, .. } => {
                 s.refresh();
                 let st = s.model.state();
-                (
-                    mstudio_doc::edge_refs(&st, body, &mstudio_doc::plain(edges)),
-                    mstudio_doc::edge_names_for(&st, body, &mstudio_doc::plain(edges)),
-                )
+                (mstudio_doc::edge_refs(&st, body, &mstudio_doc::plain(edges)), mstudio_doc::edge_names_for(&st, body, &mstudio_doc::plain(edges)))
             }
             _ => (Vec::new(), Vec::new()),
         };

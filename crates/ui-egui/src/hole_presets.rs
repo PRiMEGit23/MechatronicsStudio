@@ -1,8 +1,8 @@
 //! Personal, cross-design Hole parameter presets. Geometry references never enter this
 //! library; recalling a preset only edits the open dialog, never the document.
 
-use serde::{Deserialize, Serialize, de};
 use mstudio_engine::doc::{DocError, Document, expr};
+use serde::{Deserialize, Serialize, de};
 use std::collections::BTreeMap;
 
 use crate::dialogs::{Dialog, Kind};

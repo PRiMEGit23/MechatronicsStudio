@@ -2,8 +2,8 @@
 //! `plugin.install`. Desktop only; Preferences › Plugins and menus call [`start`]. The command itself never asks anything:
 //! this question is the menu's.
 
-use serde_json::{Value, json};
 use mstudio_ui_text::{format, tr_by_id};
+use serde_json::{Value, json};
 
 use crate::{SolveApp, ui_kit};
 

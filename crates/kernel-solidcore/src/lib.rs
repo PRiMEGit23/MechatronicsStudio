@@ -1,6 +1,6 @@
 //! The B-rep kernel boundary.
 //!
-//! Everything SolidCraft does with solids goes through this crate: building bodies from planar
+//! Everything Mechatronics Studio does with solids goes through this crate: building bodies from planar
 //! regions (extrude, revolve) and primitives, booleans, fillets and chamfers, tessellation,
 //! measurement and STEP export and import. The implementation uses the vendored `solidcore`
 //! kernel (Apache-2.0, `solidcore`) plus our own local operations (edge fillets and
@@ -502,6 +502,19 @@ pub use meshbody::mesh_body;
 pub use meshbody::mesh_body_with_fan_diagonals;
 pub use meshbody::mesh_body_with_normals;
 pub use meshbody::reduce_mesh;
+/// Mechatronics Studio's kernel interface: the trait each kernel's adapter implements, its operations,
+/// inputs and errors.
+pub use mstudio_kernel_api as api;
+pub use mstudio_kernel_api::EdgeExact;
+pub use mstudio_kernel_api::FaceExact;
+pub use mstudio_kernel_api::body_values::EdgeCurveKind;
+pub use mstudio_kernel_api::body_values::MaterialSides;
+pub use mstudio_smlib::hold_a_kernel;
+pub use mstudio_smlib::start;
+pub use mstudio_smlib::stop::Stop;
+/// A limit on the kernel work of a call, in the kernel's checks for a stop (a count of work, the
+/// same on every machine): for work that may go nowhere, stopped rather than left to run.
+pub use mstudio_smlib::stop::within_polls;
 pub use native::body_from_smlib;
 pub use native::brep_record;
 pub use native::encode_native_body;
@@ -594,19 +607,6 @@ pub use solidcore_ops::measure::{Straight, StraightBy};
 pub use solidcore_tess::DisplayGuide;
 pub use solidcore_tess::DisplayGuidePoint;
 pub use solidcore_tess::GuidedMesh;
-/// SolidCraft's kernel interface: the trait each kernel's adapter implements, its operations,
-/// inputs and errors.
-pub use mstudio_kernel_api as api;
-pub use mstudio_kernel_api::EdgeExact;
-pub use mstudio_kernel_api::FaceExact;
-pub use mstudio_kernel_api::body_values::EdgeCurveKind;
-pub use mstudio_kernel_api::body_values::MaterialSides;
-pub use mstudio_smlib::hold_a_kernel;
-pub use mstudio_smlib::start;
-pub use mstudio_smlib::stop::Stop;
-/// A limit on the kernel work of a call, in the kernel's checks for a stop (a count of work, the
-/// same on every machine): for work that may go nowhere, stopped rather than left to run.
-pub use mstudio_smlib::stop::within_polls;
 
 pub use mstudio_smlib::trace as smlib_trace;
 /// Solidcore's own profiler, written as JSON Lines (feature `solidcore-profile`): the kernel's
@@ -614,11 +614,11 @@ pub use mstudio_smlib::trace as smlib_trace;
 #[cfg(feature = "solidcore-profile")]
 pub use mstudio_smlib::write_kernel_profiles;
 
-pub use rigor::with_rigor;
-/// [`solidcraft_smlib::profiled`]: each solidcore-ops call's kernel profile, scoped per call
+/// [`mstudio_smlib::profiled`]: each solidcore-ops call's kernel profile, scoped per call
 /// (feature `solidcore-profile`).
 #[cfg(feature = "solidcore-profile")]
 pub use mstudio_smlib::profiled;
+pub use rigor::with_rigor;
 pub use splitface::face_split_extended;
 pub use splitface::face_split_if_on_face;
 pub use splitface::has_cap_at;
@@ -651,7 +651,7 @@ pub use step_in::StepReading;
 pub use step_in::forget_recent_step_imports;
 /// The memory a STEP file may need, checked before it is opened to warn about it (#15588).
 pub use step_in::p21::check_memory as step_check_memory;
-/// The largest STEP text the importer parses; `solidcraft_io::limits` keeps it at the limit in force (#13329).
+/// The largest STEP text the importer parses; `mstudio_io::limits` keeps it at the limit in force (#13329).
 pub use step_in::p21::max_bytes as step_max_bytes;
 pub use step_in::p21::memory_to_spare as step_memory_to_spare;
 pub use step_in::p21::set_max_bytes as set_step_max_bytes;
@@ -852,18 +852,18 @@ pub use validity::validity;
 pub use vertex_chamfer::chamfer_vertices;
 
 pub(crate) use mstudio_kernel_api::error::{BREP_COORDINATE_CEILING, wrapper_words};
-/// The application's error, kernel-api's ([`solidcraft_kernel_api::error`]): solidcore's causes
+/// The application's error, kernel-api's ([`mstudio_kernel_api::error`]): solidcore's causes
 /// turn into it here (`smlib_error`, `call_error`, `tess_error`).
 pub use mstudio_kernel_api::error::{KernelError, Result};
 
 /// A failed call of the solidcore wrapper as the interface keeps it ([`KernelError::Wrapper`]):
-/// its words, and the status it stands for: SMLib's own ([`solidcraft_smlib::Error::Status`]), or
+/// its words, and the status it stands for: SMLib's own ([`mstudio_smlib::Error::Status`]), or
 /// solidcore-ops' (its `Status`, and the status a `BlendFailed` stands for) that a refusal
 /// carries; `None` where it names none.
 #[allow(deprecated)] // solidcore-ops' bare status, until #25054 moves this reader
 pub(crate) fn call_error(error: &mstudio_smlib::Error) -> mstudio_kernel_api::CallError {
-    use solidcore_ops::Error as Ops;
     use mstudio_smlib::Error as SmError;
+    use solidcore_ops::Error as Ops;
     let status = match error {
         SmError::Status(s)
         | SmError::Refused(Ops::Status(s) | Ops::BlendFailed { status: s, .. })
@@ -888,7 +888,7 @@ pub(crate) fn tess_error(e: solidcore_tess::TessError) -> KernelError {
 }
 
 /// Why a kernel step failed: a message, or an error of the solidcore wrapper, which may be a
-/// panic the wrapper caught ([`solidcraft_smlib::Error::Internal`]).
+/// panic the wrapper caught ([`mstudio_smlib::Error::Internal`]).
 pub(crate) trait Cause: std::fmt::Display {
     /// The panic's message, when the cause is one.
     fn panic(&self) -> Option<&str> {

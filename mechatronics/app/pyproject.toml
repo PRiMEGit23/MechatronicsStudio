@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "sc-eng-team"
 version = "0.1.0"
-description = "Hierarchical mechatronics engineering agent team for SolidCraft (ACP agent + engineering workbenches)"
+description = "Hierarchical mechatronics engineering agent team for Mechatronics Studio (ACP agent + engineering workbenches)"
 requires-python = ">=3.10"
 dependencies = []
 

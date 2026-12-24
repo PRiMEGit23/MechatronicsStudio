@@ -16,12 +16,12 @@
 //! curvature. Open spline spans supply these derivatives directly, including at corners.
 //! Other supports and interior knots use the five-point stencils on the support.
 
+use mstudio_geom::bspline::{CurveN, HPoint, NurbsSurface};
+use mstudio_geom::prelude::*;
 use solidcore_ops::eval_curve::ExactCurve;
 use solidcore_ops::eval_surface::ExactSurface;
 use solidcore_record::Vec3;
 use solidcore_record::brep::Brep;
-use mstudio_geom::bspline::{CurveN, HPoint, NurbsSurface};
-use mstudio_geom::prelude::*;
 
 use crate::body::Body;
 use crate::continuity_order::Construction;

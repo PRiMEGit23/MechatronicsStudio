@@ -1,15 +1,15 @@
-// Building a TSX module into a SolidCraft design: parameters first, then the compiled features,
+// Building a TSX module into a Mechatronics Studio design: parameters first, then the compiled features,
 // then a save; and checking the saved file the way a user opens it.
 import { spawnSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { locateCli, SolidCraftError } from "./cli.ts";
+import { locateCli, MechatronicsStudioError } from "./cli.ts";
 import { Compiler, type CompileReport } from "./compile.ts";
 import { link, paramExpression, type Module } from "./params.ts";
 import { Session } from "./session.ts";
 
 export interface BuildOptions {
-  /** Where to save the design (.mstudio, or .json for SolidCraft's plain JSON form). */
+  /** Where to save the design (.mstudio, or .json for Mechatronics Studio's plain JSON form). */
   out: string;
   /** Parameter values instead of the defaults. */
   params?: Record<string, unknown>;
@@ -71,7 +71,7 @@ export function reopen(cli: string, file: string, params: Record<string, string>
   const args = ["eval", file];
   for (const [k, v] of Object.entries(params)) args.push("--param", `${k}=${v}`);
   const r = spawnSync(cli, args, { encoding: "utf8", maxBuffer: 1 << 28 });
-  if (r.status !== 0 && !r.stdout.trim().startsWith("{")) throw new SolidCraftError(`mstudio-cli eval ${file}: ${r.stderr.trim() || `exit ${r.status}`}`);
+  if (r.status !== 0 && !r.stdout.trim().startsWith("{")) throw new MechatronicsStudioError(`mstudio-cli eval ${file}: ${r.stderr.trim() || `exit ${r.status}`}`);
   const d = JSON.parse(r.stdout) as { bodies: unknown[]; timeline?: { name: string; error: string | null }[] };
   const errors = (d.timeline ?? []).filter((t) => t.error).map((t) => `${t.name}: ${t.error}`);
   return { bodies: measures(d), errors };

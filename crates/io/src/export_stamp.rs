@@ -6,10 +6,10 @@
 //!   ([`crate::design_content_sha256`]: SHA-256 of its document and every authoritative part, the
 //!   content a signature binds), the head of its provenance chain (SHA-256 of the newest signed
 //!   record) when it has one, the signer when that record covers exactly the content exported, and
-//!   the SolidCraft version. Every digest is lowercase hex.
+//!   the Mechatronics Studio version. Every digest is lowercase hex.
 //! - **Where:** a PDF carries it as an XMP packet (ISO 16684-1) in the catalog's `Metadata` stream
 //!   and as Info dictionary entries; an SVG in its `<metadata>`; a STEP file as extra
-//!   `FILE_DESCRIPTION` strings (ISO 10303-21 allows a list), each `solidcraft:<key>=<value>`. A
+//!   `FILE_DESCRIPTION` strings (ISO 10303-21 allows a list), each `mstudio:<key>=<value>`. A
 //!   PNG carries only the visible line. All of them are read back by [`read`].
 //! - **What it is not:** a signature of the export. Anyone can edit the stamp; a check compares
 //!   the stamped fingerprint with the design's own, and the design's signature says who signed
@@ -18,7 +18,7 @@
 use std::fmt::Write as _;
 
 /// The XML namespace of the stamp's elements: a name only, never fetched.
-pub const NAMESPACE: &str = "urn:solidcraft:export-stamp:1";
+pub const NAMESPACE: &str = "urn:mstudio:export-stamp:1";
 /// How many hex digits of a digest the visible line shows.
 pub const SHORT: usize = 12;
 /// The longest design name or signer the stamp keeps, in characters.
@@ -45,7 +45,7 @@ pub struct ExportStamp {
     pub signer: Option<String>,
     /// That signer's key fingerprint.
     pub signer_fingerprint: Option<String>,
-    /// The SolidCraft version that wrote the export.
+    /// The Mechatronics Studio version that wrote the export.
     pub version: String,
 }
 
@@ -138,11 +138,11 @@ impl ExportStamp {
         }
     }
 
-    /// The stamp's elements, `<sc:key>value</sc:key>`, one a line.
+    /// The stamp's elements, `<ms:key>value</ms:key>`, one a line.
     fn elements(&self) -> String {
         let mut out = String::new();
         for (key, value) in self.entries() {
-            let _ = writeln!(out, "<sc:{key}>{}</sc:{key}>", escape_xml(value));
+            let _ = writeln!(out, "<ms:{key}>{}</ms:{key}>", escape_xml(value));
         }
         out
     }
@@ -151,13 +151,13 @@ impl ExportStamp {
     pub fn xmp(&self) -> Vec<u8> {
         let mut out = String::from("<?xpacket begin=\"\u{feff}\" id=\"W5M0MpCehiHzreSzNTczkc9d\"?>\n");
         out.push_str("<x:xmpmeta xmlns:x=\"adobe:ns:meta/\">\n<rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\">\n");
-        let _ = writeln!(out, "<rdf:Description rdf:about=\"\" xmlns:sc=\"{NAMESPACE}\">");
+        let _ = writeln!(out, "<rdf:Description rdf:about=\"\" xmlns:ms=\"{NAMESPACE}\">");
         out.push_str(&self.elements());
         out.push_str("</rdf:Description>\n</rdf:RDF>\n</x:xmpmeta>\n<?xpacket end=\"r\"?>");
         out.into_bytes()
     }
 
-    /// The PDF Info dictionary entries: `SolidCraft` and the key in title case.
+    /// The PDF Info dictionary entries: `MStudio` and the key in title case.
     pub fn info(&self) -> Vec<(String, String)> {
         self.entries().map(|(key, value)| (info_key(key), value.to_owned())).collect()
     }
@@ -168,7 +168,7 @@ impl ExportStamp {
         let Some(at) = find(&svg, b"<svg").and_then(|start| svg[start..].iter().position(|b| *b == b'>').map(|end| start + end + 1)) else {
             return svg;
         };
-        let metadata = format!("\n<metadata>\n<sc:stamp xmlns:sc=\"{NAMESPACE}\">\n{}</sc:stamp>\n</metadata>", self.elements());
+        let metadata = format!("\n<metadata>\n<ms:stamp xmlns:ms=\"{NAMESPACE}\">\n{}</ms:stamp>\n</metadata>", self.elements());
         let mut out = Vec::with_capacity(svg.len() + metadata.len());
         out.extend_from_slice(&svg[..at]);
         out.extend_from_slice(metadata.as_bytes());
@@ -185,7 +185,7 @@ impl ExportStamp {
         out.push_str(&step[..close]);
         for (key, value) in self.entries() {
             out.push(',');
-            out.push_str(&p21_string(&format!("solidcraft:{key}={value}")));
+            out.push_str(&p21_string(&format!("mstudio:{key}={value}")));
         }
         out.push_str(&step[close..]);
         Ok(out)
@@ -203,7 +203,7 @@ fn clip(text: &str) -> String {
 }
 
 fn info_key(key: &str) -> String {
-    let mut out = String::from("SolidCraft");
+    let mut out = String::from("MStudio");
     for word in key.split('-') {
         let mut chars = word.chars();
         if let Some(first) = chars.next() {
@@ -392,13 +392,14 @@ pub fn read(bytes: &[u8]) -> Option<(StampedKind, Option<ExportStamp>)> {
 }
 
 fn from_elements(text: &str) -> Option<ExportStamp> {
+    let text = &*crate::legacy_import::stamp_elements(text);
     if !text.contains(NAMESPACE) {
         return None;
     }
     let mut stamp = ExportStamp::default();
     for key in KEYS {
-        let open = format!("<sc:{key}>");
-        let close = format!("</sc:{key}>");
+        let open = format!("<ms:{key}>");
+        let close = format!("</ms:{key}>");
         if let Some(start) = text.find(&open) {
             let from = start + open.len();
             if let Some(end) = text[from..].find(&close) {
@@ -413,7 +414,8 @@ fn from_step(list: &[String]) -> Option<ExportStamp> {
     let mut stamp = ExportStamp::default();
     for entry in list {
         let decoded = p21_decode(entry);
-        if let Some((key, value)) = decoded.strip_prefix("solidcraft:").and_then(|rest| rest.split_once('='))
+        if let Some((key, value)) =
+            decoded.strip_prefix("mstudio:").or_else(|| crate::legacy_import::stamp_entry(&decoded)).and_then(|rest| rest.split_once('='))
             && KEYS.contains(&key)
         {
             stamp.set(key, value.to_owned());
@@ -469,7 +471,7 @@ mod tests {
         assert_eq!(stamp().line(Some("B")), "Bracket <A&B> | Rev B | ID 3f9a1c07e2b4 | Prov 9b0c44d1a7e3 | Signed: Jane Doe (key 23456789)");
         // The email address stays in the metadata only.
         assert!(!stamp().line(None).contains("jane@example.com"));
-        assert!(String::from_utf8(stamp().xmp()).unwrap().contains("<sc:signer>Jane Doe &lt;jane@example.com&gt;</sc:signer>"));
+        assert!(String::from_utf8(stamp().xmp()).unwrap().contains("<ms:signer>Jane Doe &lt;jane@example.com&gt;</ms:signer>"));
         let address_only = ExportStamp { signer: Some("jane@example.com".into()), ..stamp() };
         assert!(address_only.line(None).ends_with("| Signed: key 23456789"), "{}", address_only.line(None));
         let bracketed = ExportStamp { signer: Some("<jane@example.com>".into()), signer_fingerprint: None, ..stamp() };
@@ -504,7 +506,7 @@ mod tests {
         let mut s = stamp();
         s.design = "Geh\u{e4}use \u{1F527}".into();
         let stamped = s.into_step(step).unwrap();
-        assert!(stamped.contains("FILE_DESCRIPTION(('It''s a part','solidcraft:design=Geh\\X2\\00E4\\X0\\use \\X4\\0001F527\\X0\\'"), "{stamped}");
+        assert!(stamped.contains("FILE_DESCRIPTION(('It''s a part','mstudio:design=Geh\\X2\\00E4\\X0\\use \\X4\\0001F527\\X0\\'"), "{stamped}");
         assert!(stamped.ends_with("),'2;1');\nFILE_NAME('a.step');\nENDSEC;\n"));
         assert!(stamped.is_ascii());
         assert_eq!(read(stamped.as_bytes()), Some((StampedKind::Step, Some(s))));
@@ -546,7 +548,7 @@ mod tests {
     #[test]
     fn info_keys_are_names() {
         let info = stamp().info();
-        assert!(info.iter().any(|(key, value)| key == "SolidCraftDesignHash" && value == &stamp().design_hash));
-        assert!(info.iter().any(|(key, _)| key == "SolidCraftSignerFingerprint"));
+        assert!(info.iter().any(|(key, value)| key == "MStudioDesignHash" && value == &stamp().design_hash));
+        assert!(info.iter().any(|(key, _)| key == "MStudioSignerFingerprint"));
     }
 }

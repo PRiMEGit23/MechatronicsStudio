@@ -2,9 +2,9 @@
 //! inference for interactive tools.
 
 use cad_values::Vec2;
-use serde_json::Value;
 use mstudio_geom::prelude::*;
 use mstudio_sketch::{ConstraintKind, CurveKind, Sketch};
+use serde_json::Value;
 
 use super::sketch::{add_c, dof_now, edit, keep_redundant, listed, redundancy, residual_of};
 use super::sketch_store;
@@ -413,9 +413,7 @@ fn guess(sk: &Sketch, ents: &[String], cmd: &str) -> Result<ConstraintKind> {
                     if cross < 0.2 {
                         // Parallel; on one line → collinear.
                         let off = match (sk.shape(x), sk.shape(y)) {
-                            (Some(mstudio_sketch::Shape::Line { a, .. }), Some(mstudio_sketch::Shape::Line { a: b0, .. })) => {
-                                u.cross(b0 - a).abs()
-                            }
+                            (Some(mstudio_sketch::Shape::Line { a, .. }), Some(mstudio_sketch::Shape::Line { a: b0, .. })) => u.cross(b0 - a).abs(),
                             _ => f64::INFINITY,
                         };
                         let len = sk.polyline(x).windows(2).map(|w| w[0].dist(w[1])).sum::<f64>();
@@ -643,9 +641,7 @@ fn toggle_diameter(s: &mut Session, p: &Value) -> Result<Value> {
             let others: Vec<String> = doc
                 .param_users(name)
                 .into_iter()
-                .filter(
-                    |u| !matches!(u, mstudio_doc::ParamUser::Dimension { feature, constraint, .. } if *feature == sketch && *constraint == cid),
-                )
+                .filter(|u| !matches!(u, mstudio_doc::ParamUser::Dimension { feature, constraint, .. } if *feature == sketch && *constraint == cid))
                 .map(|u| u.describe())
                 .collect();
             if !others.is_empty() {

@@ -585,7 +585,7 @@ fn step_export_with_pmi_writes_datums_and_frames_on_their_faces_and_lists_the_re
         "annotation.frame.add",
         json!({"plane": plane, "controls": {"face": [40, 20, 0]}, "at": [0, -20], "characteristic": "flatness", "tolerance_mm": 0.05}),
     );
-    let dir = std::env::temp_dir().join(format!("solidcraft-pmi-export-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-pmi-export-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("Box.step");
     let reply = run(&mut s, "file.export_step", json!({"path": path.to_string_lossy(), "pmi": true}));
@@ -646,7 +646,7 @@ fn step_insert_with_pmi_brings_the_datums_and_frames_an_export_wrote_back_in() {
         "sketch.dimension",
         json!({"sketch": plane, "entities": [{"edge": [46, 0, 15], "body": "Box"}], "type": "diameter", "text_at": [60, 30]}),
     );
-    let dir = std::env::temp_dir().join(format!("solidcraft-pmi-import-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-pmi-import-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("Box.step");
     let wrote = run(&mut s, "file.export_step", json!({"path": path.to_string_lossy(), "pmi": true}));
@@ -695,7 +695,7 @@ fn step_export_with_pmi_writes_datums_and_frames_on_edges_on_their_edge_curves()
         "annotation.frame.add",
         json!({"plane": plane, "controls": {"edge": {"edge": [20, 0, 0]}}, "at": [20, -20], "characteristic": "straightness", "tolerance_mm": 0.02}),
     );
-    let dir = std::env::temp_dir().join(format!("solidcraft-pmi-edges-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-pmi-edges-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("Box.step");
     let reply = run(&mut s, "file.export_step", json!({"path": path.to_string_lossy(), "pmi": true}));
@@ -737,7 +737,7 @@ fn step_export_with_pmi_writes_what_a_dimension_measures_now() {
     );
     let block = s.doc.features[0].id;
     run(&mut s, "timeline.edit", json!({"feature": block.to_string(), "set": {"length": 100}}));
-    let dir = std::env::temp_dir().join(format!("solidcraft-pmi-now-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-pmi-now-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("Box.step");
     let reply = run(&mut s, "file.export_step", json!({"path": path.to_string_lossy(), "pmi": true}));
@@ -775,7 +775,7 @@ fn step_export_with_pmi_writes_a_datum_on_a_size_as_a_size_with_datum_feature() 
         "annotation.frame.add",
         json!({"plane": plane, "controls": {"face": [40, 20, 0]}, "at": [0, -20], "characteristic": "perpendicularity", "tolerance_mm": 0.05, "datums": [{"letters": letters}]}),
     );
-    let dir = std::env::temp_dir().join(format!("solidcraft-pmi-datum-size-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-pmi-datum-size-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("Box.step");
     let reply = run(&mut s, "file.export_step", json!({"path": path.to_string_lossy(), "pmi": true}));
@@ -814,7 +814,7 @@ fn step_export_with_pmi_writes_an_angle_between_two_model_edges() {
         "sketch.dimension",
         json!({"sketch": plane, "entities": [{"edge": [0, 0, 15], "body": "Box"}, {"edge": [40, 0, 0], "body": "Box"}], "type": "angle", "text_at": [10, 10], "tolerance": {"plus": 0.5, "minus": 0.25}}),
     );
-    let dir = std::env::temp_dir().join(format!("solidcraft-pmi-angle-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-pmi-angle-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("Box.step");
     let reply = run(&mut s, "file.export_step", json!({"path": path.to_string_lossy(), "pmi": true}));
@@ -898,7 +898,7 @@ fn step_export_with_pmi_writes_plane_dimensions_on_their_faces_and_edges() {
         .map(|c| serde_json::to_value(&c.kind).unwrap()["type"].as_str().unwrap().to_owned())
         .collect();
     assert_eq!(kinds, ["diameter", "point_line_distance", "distance_y"]);
-    let dir = std::env::temp_dir().join(format!("solidcraft-pmi-dims-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-pmi-dims-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("Box.step");
     let reply = run(&mut s, "file.export_step", json!({"path": path.to_string_lossy(), "pmi": true}));
@@ -987,7 +987,7 @@ fn step_export_with_pmi_writes_a_distance_from_a_hole_s_centre_on_its_axis() {
         "sketch.dimension",
         json!({"sketch": plane, "entities": [format!("{circle}.center"), {"edge": [0, 0, 15], "body": "Box"}], "text_at": [20, -15]}),
     );
-    let dir = std::env::temp_dir().join(format!("solidcraft-pmi-centre-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-pmi-centre-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("Box.step");
     let reply = run(&mut s, "file.export_step", json!({"path": path.to_string_lossy(), "pmi": true}));
@@ -1033,7 +1033,7 @@ fn step_export_with_pmi_writes_a_counted_diameter_on_a_pattern_of_like_holes() {
     );
     let id = s.doc.annotations.planes[0].sketch.constraints.iter().find(|c| c.kind.is_dimension()).unwrap().id.clone();
     let export = |s: &mut Session| {
-        let dir = std::env::temp_dir().join(format!("solidcraft-pmi-count-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-pmi-count-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("Box.step");
         let reply = run(s, "file.export_step", json!({"path": path.to_string_lossy(), "pmi": true}));

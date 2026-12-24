@@ -46,16 +46,16 @@ fn probe(os: &str, release: bool, env: &[(&str, &str)], exe: &str, files: &[&str
 }
 
 #[test]
-#[ignore = "Mechatronics Studio does not check for SolidCraft updates"]
+#[ignore = "Mechatronics Studio does not check for Mechatronics Studio updates"]
 fn install_kinds_are_told_apart() {
-    let home = "/home/me/Apps/solidcraft";
+    let home = "/home/me/Apps/mstudio";
     assert_eq!(probe("linux", false, &[("APPIMAGE", "/x.AppImage")], home, &[]), InstallKind::Dev, "dev builds never check");
     assert_eq!(probe("linux", true, &[("FLATPAK_ID", APP_ID)], "/app/bin/mstudio", &[]), InstallKind::Flatpak(APP_ID.into()));
     let snap = |rev: &str| {
         probe(
             "linux",
             true,
-            &[("SNAP", "/snap/mstudio/12"), ("SNAP_NAME", "solidcraft"), ("SNAP_REVISION", rev)],
+            &[("SNAP", "/snap/mstudio/12"), ("SNAP_NAME", "mstudio"), ("SNAP_REVISION", rev)],
             "/snap/mstudio/12/usr/bin/mstudio",
             &[],
         )
@@ -68,15 +68,15 @@ fn install_kinds_are_told_apart() {
     );
     // An empty variable doesn't count.
     assert_eq!(probe("linux", true, &[("APPIMAGE", "")], "/opt/sc/bin/mstudio", &[]), InstallKind::LinuxTarball);
-    assert_eq!(probe("linux", true, &[], "/usr/bin/mstudio", &["/var/lib/dpkg/info/solidcraft.list", "/var/lib/rpm"]), InstallKind::Deb);
+    assert_eq!(probe("linux", true, &[], "/usr/bin/mstudio", &["/var/lib/dpkg/info/mstudio.list", "/var/lib/rpm"]), InstallKind::Deb);
     assert_eq!(probe("linux", true, &[], "/usr/bin/mstudio", &["/var/lib/rpm"]), InstallKind::Rpm);
     assert_eq!(probe("linux", true, &[], "/usr/bin/mstudio", &["/usr/lib/sysimage/rpm"]), InstallKind::Rpm);
     assert_eq!(probe("linux", true, &[], "/usr/bin/mstudio", &[]), InstallKind::Other);
     assert_eq!(probe("linux", true, &[], home, &[]), InstallKind::LinuxTarball);
 
     let pf = [("ProgramFiles", "C:\\Program Files"), ("ProgramFiles(x86)", "C:\\Program Files (x86)")];
-    assert_eq!(probe("windows", true, &pf, "C:\\Program Files\\SolidCraft\\mstudio.exe", &[]), InstallKind::WindowsMsi);
-    assert_eq!(probe("windows", true, &pf, "c:\\program files\\SolidCraft\\mstudio.exe", &[]), InstallKind::WindowsMsi, "case-insensitive");
+    assert_eq!(probe("windows", true, &pf, "C:\\Program Files\\Mechatronics Studio\\mstudio.exe", &[]), InstallKind::WindowsMsi);
+    assert_eq!(probe("windows", true, &pf, "c:\\program files\\Mechatronics Studio\\mstudio.exe", &[]), InstallKind::WindowsMsi, "case-insensitive");
     // "C:\Program Files Extra" is not under "C:\Program Files".
     assert_eq!(probe("windows", true, &pf, "C:\\Program Files Extra\\mstudio.exe", &[]), InstallKind::WindowsExe);
     let portable = "C:\\Users\\me\\mstudio-0.10.0-windows-x64-portable\\mstudio.exe";
@@ -109,11 +109,11 @@ fn portable_windows_layout_is_recognised() {
     );
 }
 
-/// #1870: the installer's wizard can put SolidCraft anywhere, and it puts mstudio-cli.exe
+/// #1870: the installer's wizard can put Mechatronics Studio anywhere, and it puts mstudio-cli.exe
 /// beside it as the portable zip does. The folder it recorded is what tells its copy apart.
 #[test]
 fn an_msi_install_outside_program_files_is_recognised() {
-    let exe = PathBuf::from(r"D:\Program Files\SolidCraft\mstudio.exe");
+    let exe = PathBuf::from(r"D:\Program Files\Mechatronics Studio\mstudio.exe");
     let get = |k: &str| match k {
         "ProgramFiles" | "ProgramW6432" => Some(r"C:\Program Files".to_string()),
         "ProgramFiles(x86)" => Some(r"C:\Program Files (x86)".to_string()),
@@ -133,20 +133,20 @@ fn an_msi_install_outside_program_files_is_recognised() {
         })
     };
     // The installer records [INSTALLFOLDER], which ends in a backslash; Windows paths ignore case.
-    assert_eq!(kind(Some(r"D:\Program Files\SolidCraft\")), InstallKind::WindowsMsi);
-    assert_eq!(kind(Some(r"d:\program files\solidcraft")), InstallKind::WindowsMsi);
+    assert_eq!(kind(Some(r"D:\Program Files\Mechatronics Studio\")), InstallKind::WindowsMsi);
+    assert_eq!(kind(Some(r"d:\program files\mechatronics studio")), InstallKind::WindowsMsi);
     // No installer copy here: the portable zip, as before.
     assert_eq!(kind(None), InstallKind::WindowsPortable);
     assert_eq!(kind(Some("")), InstallKind::WindowsPortable);
-    assert_eq!(kind(Some(r"D:\Program Files\SolidCraft2\")), InstallKind::WindowsPortable, "a folder whose name only starts the same");
+    assert_eq!(kind(Some(r"D:\Program Files\Mechatronics Studio2\")), InstallKind::WindowsPortable, "a folder whose name only starts the same");
 }
 
-/// A "just for me" MSI install (`%LocalAppData%\Programs\SolidCraft`, recorded under HKCU) is
+/// A "just for me" MSI install (`%LocalAppData%\Programs\Mechatronics Studio`, recorded under HKCU) is
 /// updated by the MSI in the per-user context, not swapped like the portable zip beside which it
 /// looks the same; an all-users record of the same folder wins.
 #[test]
 fn per_user_msi_install_is_told_apart() {
-    let exe = PathBuf::from(r"C:\Users\a b\AppData\Local\Programs\SolidCraft\mstudio.exe");
+    let exe = PathBuf::from(r"C:\Users\a b\AppData\Local\Programs\Mechatronics Studio\mstudio.exe");
     let get = |k: &str| match k {
         "ProgramFiles" | "ProgramW6432" => Some(r"C:\Program Files".to_string()),
         "LOCALAPPDATA" => Some(r"C:\Users\a b\AppData\Local".to_string()),
@@ -164,9 +164,9 @@ fn per_user_msi_install_is_told_apart() {
             msi_user_dir: user.map(PathBuf::from),
         })
     };
-    let here = r"c:\users\a b\appdata\local\programs\solidcraft\";
+    let here = r"c:\users\a b\appdata\local\programs\mechatronics studio\";
     assert_eq!(kind(None, Some(here)), InstallKind::WindowsMsiPerUser);
-    assert_eq!(kind(Some(r"C:\Program Files\SolidCraft\"), Some(here)), InstallKind::WindowsMsiPerUser, "an all-users install elsewhere");
+    assert_eq!(kind(Some(r"C:\Program Files\Mechatronics Studio\"), Some(here)), InstallKind::WindowsMsiPerUser, "an all-users install elsewhere");
     assert_eq!(kind(Some(here), Some(here)), InstallKind::WindowsMsi);
     // One recorded folder inside the other: the deeper one is the install.
     assert_eq!(kind(Some(r"C:\Users\a b\AppData\Local\Programs\"), Some(here)), InstallKind::WindowsMsiPerUser);
@@ -201,12 +201,10 @@ fn release() -> Release {
         "mstudio-windows-x86-portable.zip",
         "mstudio-windows-x86.msi",
     ];
-    let assets: Vec<Value> = names
-        .iter()
-        .map(|n| json!({"name": n, "size": 10, "browser_download_url": format!("upstream release download")}))
-        .collect();
+    let assets: Vec<Value> =
+        names.iter().map(|n| json!({"name": n, "size": 10, "browser_download_url": format!("upstream release download")})).collect();
     let body = json!({
-        "tag_name": "v0.10.0", "name": "SolidCraft v0.10.0", "body": "**What's new**\n\n- Surface tools.",
+        "tag_name": "v0.10.0", "name": "Mechatronics Studio v0.10.0", "body": "**What's new**\n\n- Surface tools.",
         "html_url": "upstream release v0.10.0", "draft": false, "prerelease": false, "assets": assets,
     });
     Release::parse(body.to_string().as_bytes()).unwrap()
@@ -243,26 +241,17 @@ fn each_installation_gets_its_own_file() {
     assert_eq!(name(InstallKind::Other, "x86_64"), None);
     assert_eq!(name(InstallKind::Deb, "riscv64"), None);
     // Download: the file, or the page when there is none or a package manager updates it.
-    assert_eq!(
-        r.download_url(&InstallKind::WindowsMsi, "x86_64"),
-        "upstream release download"
-    );
+    assert_eq!(r.download_url(&InstallKind::WindowsMsi, "x86_64"), "upstream release download");
     assert_eq!(r.download_url(&InstallKind::Other, "x86_64"), "upstream release v0.10.0");
     assert_eq!(r.download_url(&InstallKind::Flatpak(APP_ID.into()), "x86_64"), r.page);
     assert_eq!(r.download_url(&InstallKind::Snap { store: true }, "x86_64"), r.page);
-    assert_eq!(
-        r.download_url(&InstallKind::Snap { store: false }, "x86_64"),
-        "upstream release download"
-    );
+    assert_eq!(r.download_url(&InstallKind::Snap { store: false }, "x86_64"), "upstream release download");
     assert_eq!(
         InstallKind::Snap { store: false }.update_command(Some("mstudio-linux-x86_64.snap")).as_deref(),
         Some("sudo snap install --dangerous ./mstudio-linux-x86_64.snap")
     );
     assert_eq!(InstallKind::Flatpak(APP_ID.into()).update_command(None).as_deref(), Some("flatpak update io.tangencylabs.mstudio"));
-    assert_eq!(
-        InstallKind::Deb.update_command(Some("mstudio-linux-x86_64.deb")).as_deref(),
-        Some("sudo apt install ./mstudio-linux-x86_64.deb")
-    );
+    assert_eq!(InstallKind::Deb.update_command(Some("mstudio-linux-x86_64.deb")).as_deref(), Some("sudo apt install ./mstudio-linux-x86_64.deb"));
     assert_eq!(InstallKind::WindowsMsi.update_command(None), None);
 }
 
@@ -287,7 +276,7 @@ fn release_answers_are_checked() {
     .unwrap();
     assert_eq!(r.page, RELEASES_PAGE);
     assert_eq!(r.assets.len(), 1);
-    assert_eq!(r.name, "SolidCraft v1.0.0");
+    assert_eq!(r.name, "Mechatronics Studio v1.0.0");
     // Huge notes are cut (on a character boundary).
     let r = Release::parse(json!({"tag_name": "v1.0.0", "body": "é".repeat(MAX_NOTES)}).to_string().as_bytes()).unwrap();
     assert!(r.notes.len() <= MAX_NOTES + 8 && r.notes.ends_with('…'));
@@ -428,7 +417,7 @@ fn next_release_feed(dir: &Path) -> (PathBuf, String) {
     let path = dir.join("latest.json");
     let body = json!({
         "tag_name": format!("v{v}"),
-        "name": format!("SolidCraft {v}"),
+        "name": format!("Mechatronics Studio {v}"),
         "body": "## What's new\n\n- Faster rebuilds.",
         "html_url": format!("upstream release v{v}"),
         "assets": []
@@ -595,7 +584,7 @@ fn a_setting_under_policy_shows_the_organizations_value_and_cannot_be_changed() 
 }
 
 #[test]
-#[ignore = "Mechatronics Studio does not check for SolidCraft updates"]
+#[ignore = "Mechatronics Studio does not check for Mechatronics Studio updates"]
 fn help_menu_checks_with_automatic_checks_off_and_offers_installation() {
     let dir = scratch();
     let (feed, version) = next_release_feed(&dir.0);
@@ -618,7 +607,7 @@ fn help_menu_checks_with_automatic_checks_off_and_offers_installation() {
     assert!(h.app.updater.open);
     assert!(h.app.preferences.update.skipped.is_empty());
     assert_eq!(h.app.preferences.update.remind_after, 0.0);
-    assert!(h.widget(&format!("SolidCraft {version} is available")).is_some());
+    assert!(h.widget(&format!("Mechatronics Studio {version} is available")).is_some());
     assert!(h.widget("Download and verify").is_some(), "the macOS download is offered immediately");
     assert!(h.app.updater.job.is_none());
 }
@@ -637,7 +626,7 @@ fn pending_check() -> (crate::scenario::Harness, std::sync::mpsc::Sender<Result<
 }
 
 #[test]
-#[ignore = "Mechatronics Studio does not check for SolidCraft updates"]
+#[ignore = "Mechatronics Studio does not check for Mechatronics Studio updates"]
 fn help_check_shows_progress_and_up_to_date_then_closes() {
     let (mut h, tx) = pending_check();
     h.call("ui.help", json!({"item": "updates"}));
@@ -651,7 +640,7 @@ fn help_check_shows_progress_and_up_to_date_then_closes() {
     tx.send(Ok(release)).unwrap();
     h.frames(2);
     assert_eq!(h.app.updater.status, Status::UpToDate);
-    assert!(h.widget("SolidCraft is up to date.").is_some());
+    assert!(h.widget("Mechatronics Studio is up to date.").is_some());
     assert!(h.widget("Download in web browser").is_none() && h.widget("Update now").is_none());
     let [x, y] = h.widget("Close").unwrap();
     h.call("ui.click", json!({"x": x, "y": y}));
@@ -659,12 +648,12 @@ fn help_check_shows_progress_and_up_to_date_then_closes() {
     // Reopening during the cooldown still shows the result, without another request.
     h.app.updater.last_manual = unix_now();
     h.call("ui.help", json!({"item": "updates"}));
-    assert!(h.widget("SolidCraft is up to date.").is_some());
+    assert!(h.widget("Mechatronics Studio is up to date.").is_some());
     assert!(h.app.updater.rx.is_none());
 }
 
 #[test]
-#[ignore = "Mechatronics Studio does not check for SolidCraft updates"]
+#[ignore = "Mechatronics Studio does not check for Mechatronics Studio updates"]
 fn help_check_reports_network_errors_and_rate_limits_in_the_window() {
     for error in [FetchError::Failed("offline".into()), FetchError::RateLimited { retry_after_s: 3600 }] {
         let (mut h, tx) = pending_check();
@@ -673,7 +662,7 @@ fn help_check_reports_network_errors_and_rate_limits_in_the_window() {
         h.frames(2);
         assert_eq!(h.app.updater.status, Status::Failed(error.to_string()));
         assert!(h.widget(&format!("Couldn't check: {error}")).is_some());
-        assert!(h.widget("SolidCraft is up to date.").is_none());
+        assert!(h.widget("Mechatronics Studio is up to date.").is_none());
         if matches!(error, FetchError::RateLimited { .. }) {
             h.call("ui.help", json!({"item": "updates"}));
             assert!(h.app.updater.rx.is_none(), "the server's rate limit is honoured");
@@ -683,7 +672,7 @@ fn help_check_reports_network_errors_and_rate_limits_in_the_window() {
 }
 
 #[test]
-#[ignore = "Mechatronics Studio does not check for SolidCraft updates"]
+#[ignore = "Mechatronics Studio does not check for Mechatronics Studio updates"]
 fn help_check_result_follows_the_selected_language() {
     let (mut h, tx) = pending_check();
     h.call("ui.prefs", json!({"language": "de"}));
@@ -691,16 +680,16 @@ fn help_check_result_follows_the_selected_language() {
     let release = Release::parse(json!({"tag_name": current_version(), "assets": []}).to_string().as_bytes()).unwrap();
     tx.send(Ok(release)).unwrap();
     h.frames(2);
-    assert!(h.widget("SolidCraft ist aktuell.").is_some());
+    assert!(h.widget("Mechatronics Studio ist aktuell.").is_some());
     for (language, title, message) in [
-        ("fr", "Rechercher des mises à jour", "SolidCraft est à jour."),
-        ("ja", "アップデートを確認", "SolidCraft は最新です。"),
-        ("zh-TW", "檢查更新", "SolidCraft 已是最新版本。"),
+        ("fr", "Rechercher des mises à jour", "Mechatronics Studio est à jour."),
+        ("ja", "アップデートを確認", "Mechatronics Studio は最新です。"),
+        ("zh-TW", "檢查更新", "Mechatronics Studio 已是最新版本。"),
     ] {
         h.call("ui.prefs", json!({"language": language}));
         assert!(h.widget(title).is_some(), "the window title follows {language}");
         assert!(h.widget(message).is_some(), "the result follows {language}");
-        assert!(h.widget("SolidCraft is up to date.").is_none());
+        assert!(h.widget("Mechatronics Studio is up to date.").is_none());
     }
 }
 
@@ -710,7 +699,7 @@ fn help_check_explains_when_checks_are_unavailable() {
     h.app.updater.off = true;
     h.call("ui.help", json!({"item": "updates"}));
     assert!(h.widget("Update checks are not available for this installation.").is_some());
-    assert!(h.widget("SolidCraft is up to date.").is_none());
+    assert!(h.widget("Mechatronics Studio is up to date.").is_none());
     assert!(h.app.updater.rx.is_none());
 }
 
@@ -742,7 +731,7 @@ fn help_check_keeps_an_active_installation_on_screen() {
 }
 
 #[test]
-#[ignore = "Mechatronics Studio does not check for SolidCraft updates"]
+#[ignore = "Mechatronics Studio does not check for Mechatronics Studio updates"]
 fn the_title_bar_offers_the_new_version_and_opens_the_update_window() {
     let dir = scratch();
     let (feed, version) = next_release_feed(&dir.0);
@@ -836,7 +825,7 @@ fn windows_update_offer(notes: &str) -> crate::scenario::Harness {
 }
 
 #[test]
-#[ignore = "Mechatronics Studio does not check for SolidCraft updates"]
+#[ignore = "Mechatronics Studio does not check for Mechatronics Studio updates"]
 fn russian_update_actions_fit_when_the_window_is_narrow() {
     let notes = "- Confirm the full footer stays visible even with a long list of release notes.\n".repeat(28);
     for (width, action) in [(449, "cancel"), (220, "apply")] {
@@ -848,9 +837,11 @@ fn russian_update_actions_fit_when_the_window_is_narrow() {
         let window = crate::scenario::rect_of("update:window").unwrap();
         let screen = h.ctx.content_rect();
         assert!(screen.contains_rect(footer) && window.contains_rect(footer), "{width}: footer {footer:?} is visible in {window:?}");
-        for (key, label) in
-            [("dialog:ok", "Установить (закроет SolidCraft)"), ("dialog:apply", "Пропустить эту версию"), ("dialog:cancel", "Напомнить позже")]
-        {
+        for (key, label) in [
+            ("dialog:ok", "Установить (закроет Mechatronics Studio)"),
+            ("dialog:apply", "Пропустить эту версию"),
+            ("dialog:cancel", "Напомнить позже"),
+        ] {
             let target = crate::scenario::rect_of(key).unwrap();
             assert!(footer.contains_rect(target), "{width}: {label} target {target:?} in {footer:?}");
             let paint = h.shapes.iter().find_map(|shape| match &shape.shape {
@@ -873,7 +864,7 @@ fn russian_update_actions_fit_when_the_window_is_narrow() {
 }
 
 #[test]
-#[ignore = "Mechatronics Studio does not check for SolidCraft updates"]
+#[ignore = "Mechatronics Studio does not check for Mechatronics Studio updates"]
 fn release_note_pr_numbers_are_painted_once_and_keep_their_link() {
     let target = "upstream PR #16906";
     let mut h = windows_update_offer(&format!("- Faster rebuilds by somebody in {target}."));
@@ -933,7 +924,7 @@ fn the_pill_shortens_in_a_narrow_title_bar() {
 /// Update, Donate and Discord are one kind of chip: the same height in both panel layouts, never
 /// crossing each other or Report a bug, at a wide and at narrow window widths.
 #[test]
-#[ignore = "Mechatronics Studio does not check for SolidCraft updates"]
+#[ignore = "Mechatronics Studio does not check for Mechatronics Studio updates"]
 fn the_update_chip_matches_the_link_chips_in_both_layouts() {
     let dir = scratch();
     let (feed, _) = next_release_feed(&dir.0);
@@ -985,7 +976,7 @@ fn the_memo_survives_with_the_preferences() {
 }
 
 #[test]
-#[ignore = "Mechatronics Studio does not check for SolidCraft updates"]
+#[ignore = "Mechatronics Studio does not check for Mechatronics Studio updates"]
 fn release_notes_read_as_markdown() {
     let md = "## What's new\n\n**Why 0.10:** a minor\nbump.\n\n- **Surface tools.** Revolve and `mstudio-cli mcp`\n  continued ([#925](https://x/925)).\n  - nested\n* Fix by @a in upstream PR #1064 https://example.com/x.";
     let b = parse_markdown(md);
@@ -1008,13 +999,7 @@ fn release_notes_read_as_markdown() {
     assert_eq!(b.get(3), Some(&Block::Item(1, vec![Span::Text("nested".into())])));
     assert_eq!(
         b.get(4),
-        Some(&Block::Item(
-            0,
-            vec![
-                Span::Text("Fix by @a in ".into()),
-                Span::Link { text: "#1064".into(), url: Some("upstream PR #1064".into()) }
-            ]
-        ))
+        Some(&Block::Item(0, vec![Span::Text("Fix by @a in ".into()), Span::Link { text: "#1064".into(), url: Some("upstream PR #1064".into()) }]))
     );
     assert_eq!(b.get(5), Some(&Block::Paragraph(vec![Span::Text("See https://example.com/x.".into())])));
     assert_eq!(
@@ -1080,7 +1065,7 @@ fn release_note_links_keep_their_web_targets() {
 }
 
 #[test]
-#[ignore = "Mechatronics Studio does not check for SolidCraft updates"]
+#[ignore = "Mechatronics Studio does not check for Mechatronics Studio updates"]
 fn releases_under_either_owner_are_accepted() {
     let parse = |owner: &str| {
         let base = format!("https://github.com/{owner}/releases");
@@ -1093,24 +1078,24 @@ fn releases_under_either_owner_are_accepted() {
         )
         .unwrap()
     };
-    for owner in ["bherbruck/solidcraft", "tangency-labs/solidcraft"] {
+    for owner in ["THIRD_PARTY_LICENSES.md#source-17", "PRiMEGit23/MechatronicsStudio"] {
         let r = parse(owner);
         assert_eq!(r.page, format!("https://github.com/{owner}/releases/tag/v1.0.0"));
         assert_eq!(r.assets.len(), 1, "{owner}");
     }
     // Any other owner, repository, host or scheme is dropped.
-    for owner in ["evil/solidcraft", "tangency-labs/solidcraft-evil", "tangency-labs.evil/solidcraft", "bherbruck/other"] {
+    for owner in ["evil/mstudio", "PRiMEGit23/mstudio-evil", "tangency-labs.evil/mstudio", "bherbruck/other"] {
         let r = parse(owner);
         assert_eq!(r.page, RELEASES_PAGE, "{owner}");
         assert!(r.assets.is_empty(), "{owner}");
     }
     assert!(!is_release_url("upstream release x"));
-    assert!(!is_release_url("https://github.com.evil.example/tangency-labs/solidcraft/releases/x"));
+    assert!(!is_release_url("https://github.com.evil.example/PRiMEGit23/MechatronicsStudio/releases/x"));
     assert!(!is_release_url("upstream #1"));
 }
 
 #[test]
-#[ignore = "Mechatronics Studio does not check for SolidCraft updates"]
+#[ignore = "Mechatronics Studio does not check for Mechatronics Studio updates"]
 fn the_version_links_to_its_release_notes() {
     // A release build opens the page of its own release; stable, candidate and nightly tags all exist.
     for v in ["0.17.0", "0.21.0-rc.2", "0.20.0-nightly.20261023.69.1"] {
@@ -1225,7 +1210,7 @@ fn no_env(_: &str) -> Option<String> {
 }
 
 fn record(path: &str) -> Vec<u8> {
-    json!({"apps": {"solidcraft": {"version": "0.25.1", "kind": "AppImage", "path": path, "installed_at": 1}}}).to_string().into_bytes()
+    json!({"apps": {"mstudio": {"version": "0.25.1", "kind": "AppImage", "path": path, "installed_at": 1}}}).to_string().into_bytes()
 }
 
 #[test]
@@ -1234,13 +1219,13 @@ fn the_variable_names_the_manager() {
     let kind = InstallKind::LinuxTarball;
     let with = |value: &'static str| {
         let env = move |k: &str| (k == MANAGED_ENV).then(|| value.to_string());
-        managed_by("linux", &env, Some(Path::new("/opt/sc/solidcraft")), &kind, &nothing)
+        managed_by("linux", &env, Some(Path::new("/opt/sc/mstudio")), &kind, &nothing)
     };
     assert_eq!(with("ArtCraft Launcher").as_deref(), Some("ArtCraft Launcher"));
     assert_eq!(with("  Other \u{7}Manager\n").as_deref(), Some("Other Manager"), "padding and control characters are dropped");
     assert_eq!(with("   "), None, "an empty value is not a manager");
     assert_eq!(with(&"x".repeat(500).leak()[..]).map(|n| n.len()), Some(64), "a long name is cut");
-    assert_eq!(managed_by("linux", &no_env, Some(Path::new("/opt/sc/solidcraft")), &kind, &nothing), None);
+    assert_eq!(managed_by("linux", &no_env, Some(Path::new("/opt/sc/mstudio")), &kind, &nothing), None);
 }
 
 #[test]
@@ -1265,11 +1250,11 @@ fn the_launchers_record_marks_the_install_it_made() {
     assert_eq!(run("/home/me/Apps/MStudio.AppImage.old"), None);
     assert_eq!(run("/"), None);
     assert_eq!(run("Apps/MStudio.AppImage"), None);
-    // No record, a damaged one, one without SolidCraft, and a record file of any other shape.
+    // No record, a damaged one, one without Mechatronics Studio, and a record file of any other shape.
     let one = |bytes: &'static [u8]| managed_by("linux", &env, Some(exe), &appimage, &|_: &Path| Some(bytes.to_vec()));
     assert_eq!(one(b"{not json"), None);
     assert_eq!(one(br#"{"apps": {"photocraft": {"path": "/home/me/Apps/MStudio.AppImage"}}}"#), None);
-    assert_eq!(one(br#"{"apps": {"solidcraft": {"path": 7}}}"#), None);
+    assert_eq!(one(br#"{"apps": {"mstudio": {"path": 7}}}"#), None);
     assert_eq!(one(b"[]"), None);
     assert_eq!(managed_by("linux", &env, Some(exe), &appimage, &|_: &Path| None), None);
     // XDG_DATA_HOME moves the record.
@@ -1306,14 +1291,14 @@ fn the_record_matches_folders_bundles_and_windows_paths() {
     assert_eq!(managed_by("macos", &home, Some(exe), &mac, &read).as_deref(), Some("ArtCraft Launcher"));
     // Windows: case and the verbatim prefix don't matter, and the record is under LOCALAPPDATA.
     let local = |k: &str| (k == "LOCALAPPDATA").then(|| r"C:\Users\me\AppData\Local".to_string());
-    let exe = Path::new(r"C:\Users\me\AppData\Local\Programs\SolidCraft\mstudio.exe");
-    let read = nothing_else(record(r"\\?\c:\users\me\appdata\local\programs\solidcraft\MSTUDIO.EXE"));
+    let exe = Path::new(r"C:\Users\me\AppData\Local\Programs\Mechatronics Studio\mstudio.exe");
+    let read = nothing_else(record(r"\\?\c:\users\me\appdata\local\programs\mechatronics studio\MSTUDIO.EXE"));
     assert_eq!(managed_by("windows", &local, Some(exe), &InstallKind::WindowsExe, &read).as_deref(), Some("ArtCraft Launcher"));
-    let read = nothing_else(record(r"C:\Users\me\AppData\Local\Programs\SolidCraft2"));
+    let read = nothing_else(record(r"C:\Users\me\AppData\Local\Programs\Mechatronics Studio2"));
     assert_eq!(managed_by("windows", &local, Some(exe), &InstallKind::WindowsExe, &read), None, "a folder whose name only starts the same");
     // Linux paths are case-sensitive.
     let read = nothing_else(record("/OPT/SC"));
-    assert_eq!(managed_by("linux", &no_env, Some(Path::new("/opt/sc/solidcraft")), &InstallKind::LinuxTarball, &read), None);
+    assert_eq!(managed_by("linux", &no_env, Some(Path::new("/opt/sc/mstudio")), &InstallKind::LinuxTarball, &read), None);
 }
 
 /// A harness with a newer release found and the Update window open, on an AppImage that a
@@ -1338,11 +1323,11 @@ fn open_update_window(managed: Option<&str>) -> (crate::scenario::Harness, Scrat
 }
 
 #[test]
-#[ignore = "Mechatronics Studio does not check for SolidCraft updates"]
+#[ignore = "Mechatronics Studio does not check for Mechatronics Studio updates"]
 fn a_managed_install_points_to_its_manager_instead_of_updating_itself() {
     let (mut h, _dir) = open_update_window(Some("ArtCraft Launcher"));
     assert_eq!(install_method(&mut h.app), None, "no AppImage self-replace");
-    assert!(h.widget("Update available: update SolidCraft in ArtCraft Launcher").is_some());
+    assert!(h.widget("Update available: update Mechatronics Studio in ArtCraft Launcher").is_some());
     for gone in ["Update now", "Download in web browser", "Open release page"] {
         assert!(h.widget(gone).is_none(), "{gone} is not offered");
     }
@@ -1360,7 +1345,7 @@ fn an_unmanaged_install_updates_itself_as_before() {
     // Next to the one-click update, the other button only opens the file's link in the web browser,
     // and its label says so (#22585).
     assert!(h.widget("Download in web browser").is_some());
-    assert!(h.widget("Update available: update SolidCraft in ArtCraft Launcher").is_none());
+    assert!(h.widget("Update available: update Mechatronics Studio in ArtCraft Launcher").is_none());
 }
 
 #[test]
@@ -1402,7 +1387,9 @@ fn install_selection_refreshes_the_button_and_progress_before_completion() {
             return Ok(json!({"tag_name":"v999.1.0", "assets":[
                 {"name": name, "browser_download_url":format!("upstream release download")},
                 {"name": install::SUMS, "browser_download_url":"upstream release download"}
-            ]}).to_string().into_bytes());
+            ]})
+            .to_string()
+            .into_bytes());
         }
         Ok(format!("{}  {name}\n", "a".repeat(64)).into_bytes())
     }));
@@ -1448,7 +1435,9 @@ fn cancel_download_leaves_downloading_immediately() {
             return Ok(json!({"tag_name":"v999.1.0", "assets":[
                 {"name": name, "browser_download_url":format!("upstream release download")},
                 {"name": install::SUMS, "browser_download_url":"upstream release download"}
-            ]}).to_string().into_bytes());
+            ]})
+            .to_string()
+            .into_bytes());
         }
         // Stall checksum GET until the test ends so Cancel has to work before the body download.
         let _ = gate_rx.lock().unwrap().recv();
@@ -1524,7 +1513,7 @@ fn verified_macos_update_waits_for_quit_and_retries_after_cancel() {
     assert!(h.app.session.is_dirty());
 
     let staging = scratch();
-    let dmg = staging.0.join("SolidCraft update '0.45'.dmg");
+    let dmg = staging.0.join("Mechatronics Studio update '0.45'.dmg");
     std::fs::write(&dmg, b"test image already verified by the download job").unwrap();
     let (tx, rx) = std::sync::mpsc::channel();
     h.app.updater.job = Some((rx, Arc::new(install::Progress::default())));
@@ -1535,7 +1524,7 @@ fn verified_macos_update_waits_for_quit_and_retries_after_cancel() {
     h.frames(3);
     assert!(h.widget("Quit and update").is_some(), "a separate, deliberate quit action is offered");
     assert!(h.widget("1. Choose Quit and update, then save any unsaved designs when prompted.").is_some());
-    assert!(h.widget("2. In Finder, drag SolidCraft to Applications, replacing the previous version.").is_some());
+    assert!(h.widget("2. In Finder, drag Mechatronics Studio to Applications, replacing the previous version.").is_some());
 
     let button = h.widget("Quit and update").unwrap();
     h.call("ui.click", json!({"x":button[0],"y":button[1]}));
@@ -1623,7 +1612,7 @@ fn an_installer_completing_during_graphics_restart_owns_the_pending_launch() {
     restart_graphics(&mut h.app);
     assert!(h.app.updater.graphics_restart && h.app.docs.quitting.is_some() && !h.app.quit_requested);
 
-    let installer = PathBuf::from("solidcraft-installer");
+    let installer = PathBuf::from("mstudio-installer");
     let arguments = vec!["install-package".to_string()];
     let (tx, rx) = std::sync::mpsc::channel();
     h.app.updater.job = Some((rx, Arc::new(install::Progress::default())));
@@ -1647,7 +1636,7 @@ fn graphics_restart_without_a_native_host_never_closes_the_app() {
     assert!(!take_graphics_restart(&mut h.app));
 }
 
-const FEED: &str = "https://updates.example.org/solidcraft/latest.json";
+const FEED: &str = "https://updates.example.org/mstudio/latest.json";
 
 /// The least a feed has to say: a tag, the checksum list and one package, on the organization's server.
 fn feed_json(with_sums: bool) -> Vec<u8> {

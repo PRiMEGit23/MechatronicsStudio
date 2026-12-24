@@ -2,10 +2,10 @@
 
 use crate::raster;
 
-use serde_json::json;
 use mstudio_engine::geom::prelude::*;
 use mstudio_engine::sketch::ConstraintKind;
 use mstudio_ui_egui::scenario::Harness;
+use serde_json::json;
 
 fn line_midpoint(sk: &mstudio_engine::sketch::Sketch, id: &str) -> cad_values::Vec2 {
     let a = sk.point(sk.resolve_point(&format!("{id}.start")).unwrap()).unwrap();
@@ -835,8 +835,7 @@ fn midpoint_selection_review_images() {
             }
             let output = raster::paint(&mut h, &mut textures, vec![]);
             raster::raster(&mut h, &textures, output).save(dir.join(format!("{prefix}-aligned.png"))).unwrap();
-            std::fs::write(dir.join(format!("{prefix}-aligned-model.png")), mstudio_ui_egui::control::view_png(&h.app, 1000, 900).unwrap())
-                .unwrap();
+            std::fs::write(dir.join(format!("{prefix}-aligned-model.png")), mstudio_ui_egui::control::view_png(&h.app, 1000, 900).unwrap()).unwrap();
             if !horizontal {
                 context_menu::open_for(&mut h.app, egui::pos2(880., 800.), Target::Viewport);
                 context_menu::pick(&mut h.app, "ui.horizontalConstraint").unwrap();
@@ -845,8 +844,7 @@ fn midpoint_selection_review_images() {
                 }
                 let output = raster::paint(&mut h, &mut textures, vec![]);
                 raster::raster(&mut h, &textures, output).save(dir.join(format!("{prefix}-both.png"))).unwrap();
-                std::fs::write(dir.join(format!("{prefix}-both-model.png")), mstudio_ui_egui::control::view_png(&h.app, 1000, 900).unwrap())
-                    .unwrap();
+                std::fs::write(dir.join(format!("{prefix}-both-model.png")), mstudio_ui_egui::control::view_png(&h.app, 1000, 900).unwrap()).unwrap();
             }
         }
     }

@@ -1,7 +1,6 @@
 //! Procedural miniature vehicle and rideable track for Opus V.
 //! Native geometry, no brand assets. The telemetry is a separate deterministic
 //! kinematic/ballistic benchmark, not a production vehicle dynamics solver.
-use serde_json::{Value, json};
 use mstudio_geom::{Aabb3, Mesh, MeshGeom, Vec3Geom};
 use mstudio_kernel_api::Vec3;
 use mstudio_render::{ProductMesh, ProductScene, job::JobOptions};
@@ -9,6 +8,7 @@ use mstudio_viewport::{
     Camera,
     surface::{OpaqueSurface, srgb8_to_linear},
 };
+use serde_json::{Value, json};
 use std::{error::Error, f64::consts::TAU, sync::Arc};
 pub type R<T> = Result<T, Box<dyn Error>>;
 pub type Stage = (ProductScene, Camera, JobOptions);

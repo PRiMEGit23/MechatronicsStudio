@@ -4,8 +4,8 @@ use crate::SolveApp;
 use crate::context_menu::{RenameWhat, Target, id_of, open_for, remove_history_report, start_rename};
 use crate::ui_kit::Item;
 use egui::Pos2;
-use serde_json::{Value, json};
 use mstudio_engine::doc::FeatureKind;
+use serde_json::{Value, json};
 
 pub(crate) fn run(app: &mut SolveApp, item: &Item, p: &Value, bodies: &[String], at: Pos2) -> bool {
     match item.id.as_str() {

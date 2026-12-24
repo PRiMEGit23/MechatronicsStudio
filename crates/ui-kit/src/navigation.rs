@@ -1,8 +1,8 @@
 //! Navigation chrome and measurements shared by the viewport and Preferences editor.
 use crate::icons;
 use egui::{Rect, Response, Sense, Ui, pos2, vec2};
-use serde::{Deserialize, Serialize};
 use mstudio_theme::Tokens;
+use serde::{Deserialize, Serialize};
 
 pub const NAV_BORDER: f32 = 1.0;
 pub const NAV_PADDING: f32 = 3.0;
@@ -146,7 +146,7 @@ pub fn navigation_fill(t: &Tokens, fill: NavigationFill) -> Option<egui::Color32
 }
 
 /// The label and icon colour of a slot. An active slot keeps the accent ink on its selected fill
-/// where that reads; a theme whose selected fill is as dark as its accent (SolidCraft 95's navy)
+/// where that reads; a theme whose selected fill is as dark as its accent (Mechatronics Studio 95's navy)
 /// gets the theme's selected-text ink instead, so an active toggle never turns into a blank block.
 pub fn navigation_ink(t: &Tokens, fill: NavigationFill) -> egui::Color32 {
     if fill == NavigationFill::Strong {

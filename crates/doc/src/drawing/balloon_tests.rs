@@ -1,9 +1,9 @@
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
-use serde_json::{Value, json};
 use mstudio_geom::drawing_sheet::{self, Orientation, PaperSize};
 use mstudio_geom::drawing_view::NamedView;
+use serde_json::{Value, json};
 
 use super::*;
 use crate::drawing::table::{Kind, SheetTable};

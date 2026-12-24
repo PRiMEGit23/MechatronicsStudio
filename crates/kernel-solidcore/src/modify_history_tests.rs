@@ -5,8 +5,8 @@
 #[path = "../../../solidcore/crates/solidcore/tests/support/annular_samples.rs"]
 mod annular_samples;
 
-use solidcore_record::{Loop2, Plane, Region2, Vec2, Vec3};
 use mstudio_geom::prelude::*;
+use solidcore_record::{Loop2, Plane, Region2, Vec2, Vec3};
 
 use crate::body::Body;
 use crate::boolean_record::tests::{self, Reach, changes, to_edge, to_face};
@@ -820,8 +820,8 @@ mod smlib {
     #[test]
     fn a_shell_hint_names_the_kernels_own_cause() {
         use crate::offset_backend::thinner_shell_hint;
-        use solidcore_ops::{Error as Ops, OffsetRefusal as Why, Unsoundness};
         use mstudio_smlib::Error as SmError;
+        use solidcore_ops::{Error as Ops, OffsetRefusal as Why, Unsoundness};
         let typed = |why| SmError::RefusedWithDiagnostic { refusal: Ops::OffsetRefused { face: None, why }, diagnostic: "offset::…".into() };
         let cases = [
             (typed(Why::EdgeVanishes), "an edge of the wall closes to nothing"),
@@ -858,8 +858,8 @@ mod smlib {
     #[test]
     fn a_shell_where_the_walls_meet_asks_for_a_thinner_wall_than_the_refused_one() {
         use crate::offset_backend::thinner_shell_hint;
-        use solidcore_ops::{Error as Ops, OffsetRefusal as Why};
         use mstudio_smlib::Error as SmError;
+        use solidcore_ops::{Error as Ops, OffsetRefusal as Why};
         let failure = SmError::RefusedWithDiagnostic {
             refusal: Ops::OffsetRefused { face: None, why: Why::WallsMeetAcross { distance: -2.0, largest: 2.0 } },
             diagnostic: "offset::…".into(),

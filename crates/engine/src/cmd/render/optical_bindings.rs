@@ -3,12 +3,12 @@
 use crate::schema::TypedContract;
 use crate::schema::render_bindings::{OpticsBindParams, OpticsBindingSaved, OpticsUnbindParams, OpticsUnbound};
 use crate::{Result, Session, params::bad};
-use serde_json::{Value, json};
 use mstudio_doc::{
     render_optics::{OpticalBindings, OpticalMaterial, SavedOptics},
     render_settings::RenderJob,
 };
 use mstudio_render::ProductScene;
+use serde_json::{Value, json};
 use std::{collections::BTreeMap, sync::Arc};
 
 fn resolve_each<T>(

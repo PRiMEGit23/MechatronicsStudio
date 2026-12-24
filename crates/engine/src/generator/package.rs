@@ -342,7 +342,7 @@ impl Package {
             match (version_tuple(need), version_tuple(have)) {
                 (Some(n), Some(h)) if n > h => return Err(GeneratorError::NeedsNewer { needs: need.clone(), have: have.into() }),
                 (Some(_), _) => {}
-                _ => return pkg("`min_solidcraft` must look like 0.52.0"),
+                _ => return pkg("`min_mstudio` must look like 0.52.0"),
             }
         }
         if m.id.len() < 3 || m.id.len() > 64 || !m.id.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-') {

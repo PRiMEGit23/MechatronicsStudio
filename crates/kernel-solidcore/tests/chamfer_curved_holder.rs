@@ -6,9 +6,9 @@
 // The adapter's own tests and examples, written against the router's name for it.
 extern crate mstudio_kernel_solidcore as mstudio_kernel;
 
-use solidcore_record::{Loop2, Plane, Region2, Seg2, Vec2, Vec3};
 use mstudio_geom::prelude::*;
 use mstudio_kernel::{Body, BoolOp, boolean, chamfer, cylinder, extrude, tangent_chain};
+use solidcore_record::{Loop2, Plane, Region2, Seg2, Vec2, Vec3};
 use std::f64::consts::PI;
 
 fn holder() -> Body {

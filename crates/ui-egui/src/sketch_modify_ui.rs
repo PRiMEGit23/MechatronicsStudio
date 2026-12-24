@@ -28,12 +28,12 @@
 
 use cad_values::{Vec2, Vec3};
 use egui::Pos2;
-use serde_json::{Map, Value, json};
 use mstudio_engine::Sel;
 use mstudio_engine::doc::Document;
 use mstudio_engine::doc::expr::Kind as ValueKind;
 use mstudio_engine::geom::prelude::*;
 use mstudio_engine::sketch::{PatternAlignment, PatternDistance, VariableUnit};
+use serde_json::{Map, Value, json};
 
 use crate::SolveApp;
 use crate::dialogs::tool_body::{ToolBody, render};

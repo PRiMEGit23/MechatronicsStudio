@@ -3,8 +3,8 @@
 //! window's loft dialogs call the same code ([`crate::Session::loft_handles`],
 //! [`crate::Session::loft_handles_of`]).
 
-use serde_json::Value;
 use mstudio_doc::FeatureKind;
+use serde_json::Value;
 
 use super::CommandSpec;
 use crate::params::bad;

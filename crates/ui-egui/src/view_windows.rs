@@ -1,8 +1,8 @@
 //! Views-only hosts for the same live design. View ownership stays in the design's ViewSet.
 
 use egui::{Context, Ui, ViewportClass, ViewportCommand, ViewportId};
-use serde_json::{Value, json};
 use mstudio_views::{DesignView, PopOut, TopBar, ViewKind, ViewSet, WindowId, WindowLevel, WindowOptions, WindowPlacement, WindowTarget};
+use serde_json::{Value, json};
 
 use crate::ui_kit::{BackingTooltipExt as _, Container, Edge, Surface};
 use crate::{SolveApp, documents};
@@ -118,7 +118,7 @@ pub(crate) fn shows_tool(app: &SolveApp) -> bool {
 }
 
 fn viewport_id(tab: u64, id: WindowId) -> ViewportId {
-    ViewportId::from_hash_of(("solidcraft-view-window", tab, id))
+    ViewportId::from_hash_of(("mstudio-view-window", tab, id))
 }
 
 impl Windows {

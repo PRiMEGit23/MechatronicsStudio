@@ -1,12 +1,12 @@
 //! Bounded native acceptance probe for explicit CPU profiles. This is not a speed
 //! benchmark or an application/UI test. Writes only to a new caller-selected folder.
 use cad_values::Vec3;
-use serde_json::json;
 use mstudio_geom::Mesh;
 use mstudio_geom::MeshGeom;
 use mstudio_render::job::{CpuBudget, CpuHost, DirectionalLightOptions, ImageRequest, Integrator, JobId, JobOptions, Phase, RaytraceOptions};
 use mstudio_render::{ProductMesh, ProductScene};
 use mstudio_viewport::{Camera, StandardView, surface::OpaqueSurface};
+use serde_json::json;
 use std::{error::Error, fs, path::PathBuf, sync::Arc, time::Duration};
 
 fn scene() -> Result<ProductScene, Box<dyn Error>> {

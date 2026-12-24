@@ -4,8 +4,8 @@
 use std::collections::BTreeMap;
 
 use cad_values::{Vec2, Vec3};
-use serde_json::{Map, Value, json};
 use mstudio_geom::prelude::*;
+use serde_json::{Map, Value, json};
 
 use super::CommandSpec;
 use super::measure_sel::{resolve, sketch_of};

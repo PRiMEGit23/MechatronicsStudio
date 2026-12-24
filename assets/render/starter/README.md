@@ -1,7 +1,7 @@
 # Render resource starter pack
 
 Version **1.0.0**, authored 2026-10-21. This is a reproducible resource handoff
-for the personal SolidCraft render/materials fork. Its parent is the catalog
+for the personal Mechatronics Studio render/materials fork. Its parent is the catalog
 checkpoint `10ada1b45a4eb285ce752ac72f9aaa968ff8b5c4`, on the fixed
 `lab/render-materials` base. It does not update upstream or the application.
 
@@ -86,7 +86,7 @@ python3 -B assets/render/starter/tools/environments.py preview
 python3 -B assets/render/starter/tools/lighting.py review
 ```
 
-These are numerical data/fixture diagnostics, not screenshots of SolidCraft or
+These are numerical data/fixture diagnostics, not screenshots of Mechatronics Studio or
 proof of photorealistic output. They are not shipped as production resources.
 
 ## Integration contract
@@ -127,7 +127,7 @@ construction and the project's own contracts. There are no external textures,
 commercial CAD outputs, sampled proprietary materials, copied implementations,
 AI-generated beauty images or imported HDR photography. Public format/equation
 references are cited in the collection documentation. Each non-Markdown file has
-an exact root [ATTRIBUTION.md](../../../ATTRIBUTION.md) row under the repository's
+an exact root [THIRD_PARTY_LICENSES.md](../../../THIRD_PARTY_LICENSES.md) row under the repository's
 `MIT OR Apache-2.0` choice.
 
 The improved SELENE native source remains `awaiting_native_source`; this resource

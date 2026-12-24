@@ -4,10 +4,10 @@
 //! inside the other); it drives that distance, follows its parameter, and survives undo and
 //! reopening.
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::prelude::*;
 use mstudio_kernel::api::record::Vec2;
+use serde_json::Value;
 
 use crate::Session;
 

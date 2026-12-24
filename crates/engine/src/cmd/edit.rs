@@ -4,11 +4,11 @@ use mstudio_geom::prelude::*;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use serde::Deserialize;
-use serde_json::{Value, json};
 use mstudio_doc::drawing::{self, Drawing};
 use mstudio_doc::{Document, Feature, FeatureKind, Operation};
 use mstudio_kernel::api::record::brep::{Loop, OrientedEdge};
+use serde::Deserialize;
+use serde_json::{Value, json};
 
 use super::CommandSpec;
 use crate::params::{bad, bool_, name_or_id_values, num, str_};
@@ -1684,7 +1684,7 @@ fn numbers_as_expressions(mut set: Value, before: &Value) -> Value {
 /// `profiles` (also a loft section's) given as the feature commands take it (`"all"`,
 /// `[index]`, `[{curves}]`, `[{point}]`...) becomes the stored form; the stored form passes. A
 /// list that mixes forms is read with its sketch (the one `set` gives, else the feature's), as the
-/// feature commands read it, and becomes a mixed selection of its entries ([`solidcraft_doc::ProfileSel::Mixed`]).
+/// feature commands read it, and becomes a mixed selection of its entries ([`mstudio_doc::ProfileSel::Mixed`]).
 fn command_profiles(s: &mut Session, set: &Value, before: &Value, cmd: &str) -> Result<Value> {
     fn conv(s: &mut Session, v: &mut Value, before: Option<&Value>, cmd: &str) -> Result<()> {
         let Some(pv) = v.get("profiles").filter(|x| x.get("type").is_none()) else { return Ok(()) };
@@ -2158,13 +2158,8 @@ fn edit_feature(s: &mut Session, p: &Value) -> Result<Value> {
                 return Err(picks_past_marker(cmd, &f.name, "picked edges"));
             }
             s.flush_deferred_edits();
-            nf.edge_names = mstudio_doc::sheet::sheet_edge_names_for(
-                &s.doc,
-                &s.model.state_before(id),
-                body,
-                nf.component,
-                &mstudio_doc::plain(&points(a)),
-            );
+            nf.edge_names =
+                mstudio_doc::sheet::sheet_edge_names_for(&s.doc, &s.model.state_before(id), body, nf.component, &mstudio_doc::plain(&points(a)));
         }
     }
     // A hole's `direction: null` (#24113): back to the way a hole made without a `direction` drills, against the
@@ -3222,11 +3217,7 @@ fn boundary_walks(record: &mstudio_kernel::api::record::brep::Brep, uses: &BTree
 /// Features that worked in `before` and fail in `after`: (name, error). When `include_left_out`
 /// is true, body patterns that newly leave out a source body they copied before are reported too
 /// (so a timeline reorder cannot silently drop pattern copies with a warning and zero errors).
-pub(super) fn newly_broken(
-    before: &mstudio_doc::Model,
-    after: &mstudio_doc::Model,
-    include_left_out: &dyn Fn(u64) -> bool,
-) -> Vec<(String, String)> {
+pub(super) fn newly_broken(before: &mstudio_doc::Model, after: &mstudio_doc::Model, include_left_out: &dyn Fn(u64) -> bool) -> Vec<(String, String)> {
     after
         .results
         .iter()
@@ -3833,8 +3824,7 @@ fn matching_input_names(s: &Session, old: &Feature, new: &Feature) -> Vec<String
 /// name made for it goes. `new`'s names must already follow `new`'s picks as they are before the
 /// references come back.
 fn keep_object_refs(old: &Feature, new: &mut Feature, given: [bool; 2]) {
-    let same =
-        |x: Option<mstudio_doc::FacePick>, y: Option<mstudio_doc::FacePick>| matches!((x, y), (Some(x), Some(y)) if x.0.dist(y.0) < 1e-6);
+    let same = |x: Option<mstudio_doc::FacePick>, y: Option<mstudio_doc::FacePick>| matches!((x, y), (Some(x), Some(y)) if x.0.dist(y.0) < 1e-6);
     match (&old.kind, &mut new.kind) {
         (FeatureKind::Extrude { extent: a, .. }, FeatureKind::Extrude { extent: b, .. }) => {
             let named = b.named_picks();
@@ -4057,11 +4047,8 @@ fn redefine(s: &mut Session, p: &Value) -> Result<Value> {
         && matches!(cid, "solid.extrude" | "surface.extrude")
         && let Some(parameters) = params.as_object_mut()
     {
-        let convention = if extent.direction == mstudio_doc::Direction::Symmetric {
-            extent.convention
-        } else {
-            mstudio_doc::ExtrudeConvention::TotalDistance
-        };
+        let convention =
+            if extent.direction == mstudio_doc::Direction::Symmetric { extent.convention } else { mstudio_doc::ExtrudeConvention::TotalDistance };
         parameters.entry("convention").or_insert_with(|| json!(convention));
     }
     // The Stitch dialog does not send this script option. Preserve it unless explicitly changed.
@@ -4588,9 +4575,7 @@ fn redefine(s: &mut Session, p: &Value) -> Result<Value> {
     // and change depth: a position that is the entry of the old one, in the model now or the one
     // before the hole, stays the old position (and its expressions).
     if let (
-        FeatureKind::Hole {
-            position: was, at: was_at, direction: was_dir, measure_from: mstudio_doc::HoleMeasure::Position, points: None, ..
-        },
+        FeatureKind::Hole { position: was, at: was_at, direction: was_dir, measure_from: mstudio_doc::HoleMeasure::Position, points: None, .. },
         FeatureKind::Hole { position, at, measure_from: mstudio_doc::HoleMeasure::Position, points: None, references, .. },
     ) = (&old.kind, &mut new.kind)
         && references.is_empty()

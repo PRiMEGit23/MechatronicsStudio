@@ -14,8 +14,7 @@ struct Scratch(PathBuf);
 
 impl Scratch {
     fn new(tag: &str) -> Self {
-        let dir =
-            std::env::temp_dir().join(format!("mstudio-cli-ergonomics-{tag}-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let dir = std::env::temp_dir().join(format!("mstudio-cli-ergonomics-{tag}-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         std::fs::create_dir_all(&dir).unwrap();
         Self(dir)
     }
@@ -166,7 +165,7 @@ fn snapshot_accepts_param_and_params_file_overrides() {
 }
 
 /// A command script saved under a design's name runs none of its commands: `snapshot`, `eval`,
-/// `run` and `render` on a `.mstudio` or `.mstudio` file someone sent write nothing but their own
+/// `run` and `render` on a `.mstudio` file someone sent write nothing but their own
 /// output (and refuse it), while the same script as a `.json` file runs as before.
 #[test]
 fn a_script_named_as_a_design_runs_none_of_its_commands() {

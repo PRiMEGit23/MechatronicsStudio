@@ -1,13 +1,13 @@
 //! Shot strip adapters. Commands own saved intent; the kit owns every control and layout.
 use crate::ui_kit::BackingTooltipExt as _;
 use crate::{SolveApp, ui_kit};
-use serde_json::json;
 use mstudio_engine::{
     doc::render_settings::RenderSettings,
     panels::{Direction, Flow},
     render::job::Phase,
 };
 use mstudio_theme::Tokens;
+use serde_json::json;
 
 pub(super) const SIZE_PRESETS: [(&str, u32, u32); 3] = [("HD", 1280, 720), ("Full HD", 1920, 1080), ("4K UHD", 3840, 2160)];
 

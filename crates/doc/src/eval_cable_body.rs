@@ -1,9 +1,9 @@
 //! A Cable feature's body ([`FeatureKind::CableBody`]): its saved route's outside diameter swept
 //! along the cable where the parts are placed now. A route that holds its cable's lengths lays
 //! the cable as the least-bending curve of those lengths through its anchors
-//! ([`solidcraft_feature_route::shape`]), swept along tangent circular arcs fitted to it; a route
+//! ([`mstudio_feature_route::shape`]), swept along tangent circular arcs fitted to it; a route
 //! without lays it along its anchors, straight between them and round at the corners it rounds
-//! ([`solidcraft_feature_route::laid_arcs`]).
+//! ([`mstudio_feature_route::laid_arcs`]).
 //!
 //! Every shape is solved afresh from the anchors where they are, without the pose before: the
 //! body is the same wherever the design was moved from. A motion study that follows a loop from

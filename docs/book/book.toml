@@ -1,7 +1,7 @@
 [book]
-title = "SolidCraft"
+title = "Mechatronics Studio"
 description = "An open-source parametric 3D CAD application in pure Rust: user guide and developer guide."
-authors = ["SolidCraft contributors"]
+authors = ["Mechatronics Studio contributors"]
 language = "en"
 src = "src"
 
@@ -25,6 +25,6 @@ enable = true
 "/dev/mcp.html" = "../guide/mcp.html"
 "/dev/docs/oracle.html" = "../oracle.html"
 "/dev/README.html" = "upstream README.md"
-"/dev/ATTRIBUTION.html" = "upstream ATTRIBUTION.md"
+"/dev/ATTRIBUTION.html" = "upstream THIRD_PARTY_LICENSES.md"
 "/dev/AGENTS.html" = "upstream AGENTS.md"
 "/dev/ROADMAP.html" = "upstream ROADMAP.md"

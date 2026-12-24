@@ -1569,7 +1569,7 @@ fn a_batch_the_cursor_acts_out_computes_nothing_on_the_window_thread() {
 
 #[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
 fn plugin_package_for_worker_test(tag: &str) -> std::path::PathBuf {
-    let root = std::env::temp_dir().join(format!("solidcraft-plugin-worker-{}-{tag}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("mstudio-plugin-worker-{}-{tag}", std::process::id()));
     let dir = root.join("sample");
     std::fs::create_dir_all(&dir).unwrap();
     let (package, version) = mstudio_engine::plugin::API.rsplit_once('@').unwrap();
@@ -2293,8 +2293,7 @@ fn cancelled_plugin_display_warmup_leaves_parallel_body_meshes_cold() {
     let (release, gate) = std::sync::mpsc::channel();
     let worker = std::thread::spawn(move || {
         gate.recv().unwrap();
-        crate::control_job::warm_plugin_display(&prepared, mstudio_engine::doc::display_quality::DisplayQuality::Normal, &worker_progress)
-            .unwrap();
+        crate::control_job::warm_plugin_display(&prepared, mstudio_engine::doc::display_quality::DisplayQuality::Normal, &worker_progress).unwrap();
         prepared
     });
     progress.cancel();
@@ -2495,8 +2494,7 @@ fn request_form_validation(h: &mut Harness, method: &str, params: serde_json::Va
 #[test]
 fn form_cad_control_reads_pin_the_prepared_input_without_waiting_or_mutating_later_edits() {
     let (mut h, input) = form_validation_harness(true);
-    let expected =
-        serde_json::to_value(input.check(&mstudio_engine::schema::forms_prototype::Validate { tolerance: Some(0.01) }).unwrap()).unwrap();
+    let expected = serde_json::to_value(input.check(&mstudio_engine::schema::forms_prototype::Validate { tolerance: Some(0.01) }).unwrap()).unwrap();
     h.app.apply_off_thread = Some(Duration::from_secs(10));
     let reply = request_form_validation(
         &mut h,
@@ -2557,8 +2555,7 @@ fn form_cad_control_waiting_preparation_refuses_changed_sources_documents_and_pr
 #[test]
 fn form_cad_control_waiting_for_slots_keeps_the_original_ready_arc_and_ui_requests_answer() {
     let (mut h, input) = form_validation_harness(true);
-    let expected =
-        serde_json::to_value(input.check(&mstudio_engine::schema::forms_prototype::Validate { tolerance: Some(0.01) }).unwrap()).unwrap();
+    let expected = serde_json::to_value(input.check(&mstudio_engine::schema::forms_prototype::Validate { tolerance: Some(0.01) }).unwrap()).unwrap();
     let held: Vec<_> = (0..4).map(|_| h.app.hold_form_answer_for_test(None)).collect();
     let count = std::sync::Arc::strong_count(&input);
     let reply = request_form_validation(&mut h, "engine.execute", json!({"command":"form.prototype.validate","params":{"tolerance":0.01}}));

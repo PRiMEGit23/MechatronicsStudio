@@ -1,7 +1,7 @@
-use serde::Serialize;
-use solidcore_record::Vec3;
 use mstudio_geom::Aabb3;
 use mstudio_geom::prelude::*;
+use serde::Serialize;
+use solidcore_record::Vec3;
 
 use crate::Result;
 use crate::body::Body;
@@ -46,7 +46,7 @@ pub struct MassMeasure {
 }
 
 /// The relative accuracy SMLib integrates at: the finest the C API takes
-/// ([`solidcraft_smlib::MEASURE_ACCURACY`], 1e-8). `smlib_brep_mass_properties` calls the
+/// ([`mstudio_smlib::MEASURE_ACCURACY`], 1e-8). `smlib_brep_mass_properties` calls the
 /// kernel's integration directly because SmApiBrepComputeMassProperties clamps to [1e-4, 1e-1],
 /// which leaves curved faces off by 1e-5 to 1e-3; asking 1e-4 here threw that away.
 const ACCURACY: f64 = mstudio_smlib::MEASURE_ACCURACY;

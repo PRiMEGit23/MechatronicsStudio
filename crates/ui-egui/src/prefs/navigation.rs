@@ -368,19 +368,18 @@ fn wheel(app: &mut SolveApp, ui: &mut egui::Ui, t: &Tokens) {
                         BrowserScrollWheel::AlwaysPan => "prefs.browser_scroll_wheel.always_pan",
                     };
                     ui_kit::settings_control_width(ui, t.space_24 * 7.0 + t.space_12, |ui| {
-                        let response =
-                            ui_kit::dropdown_menu(ui, "pref_browser_scroll_wheel", mstudio_ui_text::tr_by_id(label_id(*choice)), |ui| {
-                                for (id, value) in [
-                                    ("automatic", BrowserScrollWheel::Automatic),
-                                    ("always_zoom", BrowserScrollWheel::AlwaysZoom),
-                                    ("always_pan", BrowserScrollWheel::AlwaysPan),
-                                ] {
-                                    if ui_kit::list_picker(ui, id, mstudio_ui_text::tr_by_id(label_id(value)), *choice == value).clicked() {
-                                        *choice = value;
-                                    }
+                        let response = ui_kit::dropdown_menu(ui, "pref_browser_scroll_wheel", mstudio_ui_text::tr_by_id(label_id(*choice)), |ui| {
+                            for (id, value) in [
+                                ("automatic", BrowserScrollWheel::Automatic),
+                                ("always_zoom", BrowserScrollWheel::AlwaysZoom),
+                                ("always_pan", BrowserScrollWheel::AlwaysPan),
+                            ] {
+                                if ui_kit::list_picker(ui, id, mstudio_ui_text::tr_by_id(label_id(value)), *choice == value).clicked() {
+                                    *choice = value;
                                 }
-                            })
-                            .backing_on_hover_text(tr!("prefs.browser_scroll_wheel.help"));
+                            }
+                        })
+                        .backing_on_hover_text(tr!("prefs.browser_scroll_wheel.help"));
                         crate::scenario::publish_target("prefs:browser_scroll_wheel", response.rect);
                     });
                 });

@@ -3,8 +3,6 @@
 use cad_values::Vec3;
 use std::sync::{Arc, Weak};
 
-use serde::Deserialize;
-use serde_json::{Value, json};
 use mstudio_engine::{
     doc::{
         Document,
@@ -15,6 +13,8 @@ use mstudio_engine::{
         transmission::Transmission,
     },
 };
+use serde::Deserialize;
+use serde_json::{Value, json};
 
 use crate::{SolveApp, ui_kit};
 #[cfg(test)]
@@ -607,8 +607,7 @@ pub(super) fn params(app: &SolveApp, params: &mut Value) -> Result<(), String> {
             textures.push(wire);
         }
     }
-    if glass.len() > mstudio_engine::render::job::MAX_GPU_DIELECTRICS
-        || textures.len() > mstudio_engine::render::job::textures::MAX_TEXTURE_BINDINGS
+    if glass.len() > mstudio_engine::render::job::MAX_GPU_DIELECTRICS || textures.len() > mstudio_engine::render::job::textures::MAX_TEXTURE_BINDINGS
     {
         return Err(tr!(app, "render.material_limits").to_string());
     }

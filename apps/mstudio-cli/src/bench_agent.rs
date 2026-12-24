@@ -8,13 +8,13 @@
 //! no fixture.
 //!
 //! ```text
-//! solidcraft-cli bench-agent [--scale F] [--script-out script.json] [--save design.mstudio]
+//! mstudio-cli bench-agent [--scale F] [--script-out script.json] [--save design.mstudio]
 //! ```
 //! prints one JSON line per hundred commands (mean and max milliseconds, bodies so far), then the
 //! build total, then the phases `bench-open` prints for the saved design.
 
-use serde_json::{Value, json};
 use mstudio_engine::Session;
+use serde_json::{Value, json};
 
 struct Script {
     commands: Vec<Value>,
@@ -205,10 +205,9 @@ pub fn run(args: &[String]) -> Result<(), String> {
     );
     let path = match flag("--save") {
         Some(p) => p.clone(),
-        None => std::env::temp_dir()
-            .join(format!("bench-agent-{}.{}", std::process::id(), mstudio_engine::io::DESIGN_EXT))
-            .to_string_lossy()
-            .into_owned(),
+        None => {
+            std::env::temp_dir().join(format!("bench-agent-{}.{}", std::process::id(), mstudio_engine::io::DESIGN_EXT)).to_string_lossy().into_owned()
+        }
     };
     s.execute("file.save", &json!({"path": path})).map_err(|e| e.to_string())?;
     let r = crate::cmd_bench_open(std::slice::from_ref(&path));

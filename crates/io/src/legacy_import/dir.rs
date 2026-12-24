@@ -105,10 +105,7 @@ mod tests {
         let home = Path::new("/home/u");
         let ours = home.join(".var/app/io.tangencylabs.mstudio/data/mechatronics-studio");
         let id = std::ffi::OsStr::new(APP_ID);
-        assert_eq!(
-            flatpak_twins(&ours, id, home),
-            PREVIOUS_APP_IDS.map(|old| home.join(format!(".var/app/{old}/data/mechatronics-studio")))
-        );
+        assert_eq!(flatpak_twins(&ours, id, home), PREVIOUS_APP_IDS.map(|old| home.join(format!(".var/app/{old}/data/mechatronics-studio"))));
         // Outside our sandbox folder, or in another app's sandbox, there is nothing to map.
         assert!(flatpak_twins(&home.join(".local/share/mechatronics-studio"), id, home).is_empty());
         assert!(flatpak_twins(&ours, std::ffi::OsStr::new("org.example.Other"), home).is_empty());

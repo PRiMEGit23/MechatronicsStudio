@@ -10,11 +10,11 @@ use mstudio_geom::prelude::*;
 use std::cell::OnceCell;
 use std::collections::{BTreeMap, HashMap, HashSet};
 
+use mstudio_geom::{Mesh, UnitVec3};
+use mstudio_kernel_api::{EdgeExact, FaceExact};
 use serde::Serialize;
 use solidcore_record::Vec3;
 use solidcore_record::brep::{Brep, Loop};
-use mstudio_geom::{Mesh, UnitVec3};
-use mstudio_kernel_api::{EdgeExact, FaceExact};
 
 use crate::Result;
 use crate::body::Body;

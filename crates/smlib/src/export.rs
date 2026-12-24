@@ -1,4 +1,4 @@
-//! SMLib B-reps out to SolidCraft's schema 4 B-rep (`solidcraft_geom::brep`, docs/native-brep.md),
+//! SMLib B-reps out to Mechatronics Studio's schema 4 B-rep (`mstudio_geom::brep`, docs/native-brep.md),
 //! and the primitive solids beyond the box.
 //!
 //! The C API hands out SMLib's B-rep as flat arrays (`smlib_brep_export`, laid out like USD's
@@ -703,7 +703,7 @@ fn mapped(
     // dropped with their control points (on an edgeuse against its edge the trim is reversed
     // first, so the issue's dead span sits inside the start as a run a rounding after it). SMLib can hand over a trim whose domain runs a rounding
     // past the edge's interval with a dead span there (knots `5 x4, 5.00000000003 x5` on an edge
-    // ending at 5: the slot of a sloped bar, solidcraft#12365), or whose last interior knots lie
+    // ending at 5: the slot of a sloped bar, upstream#12365), or whose last interior knots lie
     // one ulp past its end knots. Moving the ends alone left a run of 9 knots at 5, or an
     // unordered vector, which the record refuses, and the body was lost. A basis function whose
     // support has no length is zero on the domain, so dropping its knot and point leaves the

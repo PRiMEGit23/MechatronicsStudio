@@ -8,11 +8,11 @@ use std::{
 };
 
 use egui::{Pos2, Shape, Stroke, vec2};
-use serde_json::json;
 use mstudio_engine::{
     DragPreview, Sel,
     doc::{Document, Mat, ModelState, apply_point, joints, mat_inverse, mat_mul},
 };
+use serde_json::json;
 
 use crate::{
     SolveApp,
@@ -1372,7 +1372,7 @@ mod tests {
     /// turns on a base about Z through (0, 10). Returns the two occurrences, the arm's own
     /// occurrence, which is in both, and the folder of the design files.
     fn two_hinges(name: &str) -> (Harness, u64, u64, u64, std::path::PathBuf) {
-        let folder = std::env::temp_dir().join(format!("solidcraft-joint-handles-{name}-{}", std::process::id()));
+        let folder = std::env::temp_dir().join(format!("mstudio-joint-handles-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&folder);
         std::fs::create_dir_all(&folder).unwrap();
         let (base_file, arm_file, hinge_file) = (folder.join("base.mstudio"), folder.join("arm.mstudio"), folder.join("hinge.mstudio"));

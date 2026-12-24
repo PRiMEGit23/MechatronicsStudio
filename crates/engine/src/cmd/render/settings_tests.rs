@@ -597,7 +597,7 @@ fn render_lights_list_does_not_settle_a_stale_model() {
 fn embedded_hdr_capture_is_offline_atomic_deduplicated_and_undoable_after_source_removal() {
     use mstudio_doc::render_resources::HdrId;
     let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-    let path = std::env::temp_dir().join(format!("solidcraft-saved-hdr-{}-{nonce}.hdr", std::process::id()));
+    let path = std::env::temp_dir().join(format!("mstudio-saved-hdr-{}-{nonce}.hdr", std::process::id()));
     let mut bytes = b"#?RADIANCE\nFORMAT=32-bit_rle_rgbe\nPRIMARIES=0.64 0.33 0.30 0.60 0.15 0.06 0.3127 0.3290\n\n-Y 2 +X 4\n".to_vec();
     for _ in 0..8 {
         bytes.extend_from_slice(&[128, 64, 32, 129]);
@@ -687,7 +687,7 @@ fn embedded_hdr_capture_rejects_parameters_scope_and_cpu_primaries_without_mutat
         assert_eq!(state, (s.revision, s.undo.len(), s.redo.len()));
     }
     let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-    let dir = mstudio_io::vfs::temp_dir().join(format!("solidcraft-hdr-scope-{}-{nonce}", std::process::id()));
+    let dir = mstudio_io::vfs::temp_dir().join(format!("mstudio-hdr-scope-{}-{nonce}", std::process::id()));
     std::fs::create_dir(&dir).unwrap();
     let allowed = dir.join("allowed");
     std::fs::create_dir(&allowed).unwrap();

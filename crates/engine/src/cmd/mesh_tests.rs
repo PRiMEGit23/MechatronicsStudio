@@ -2,10 +2,10 @@
 //! made from kernel solids, measured against values derived by hand.
 
 use cad_values::Vec3;
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_doc::{Document, FeatureKind, MeshData};
 use mstudio_sketch::CurveKind;
+use serde_json::Value;
 
 use super::{stack_extrudes, stack_offsets};
 use crate::{Sel, Session};

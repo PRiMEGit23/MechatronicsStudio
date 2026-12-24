@@ -3,8 +3,8 @@
 //! each other keep a quarter. It changes no geometry; each change is an undo step of its own.
 
 use cad_values::{Plane, Vec3};
-use serde_json::{Value, json};
 use mstudio_geom::prelude::*;
+use serde_json::{Value, json};
 
 use super::CommandSpec;
 use crate::params::{bad, bool_, expr, str_};
@@ -321,7 +321,7 @@ fn prune_slices(s: &mut Session) {
 
 /// The lowest id no plane of the section has (a section with room for one more always has one):
 /// ids stay within 1 to [`MAX_SECTION_PLANES`], so no two planes share a hatch angle
-/// (`solidcraft_viewport::section_hatch_of`).
+/// (`mstudio_viewport::section_hatch_of`).
 fn free_id(s: &Session) -> u64 {
     (1..=MAX_SECTION_PLANES as u64).find(|id| !s.section.iter().chain(&s.section_hidden).any(|c| c.id == *id)).unwrap_or(1)
 }

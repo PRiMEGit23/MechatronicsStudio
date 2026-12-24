@@ -8,8 +8,8 @@ use crate::{
     selection::{PLANAR_FACES, SelInput},
     tool_form::{Content, Field},
 };
-use serde_json::{Map, Value, json};
 use mstudio_engine::{Sel, doc::FeatureKind};
+use serde_json::{Map, Value, json};
 
 #[derive(Clone, Debug)]
 pub struct EndPlate {
@@ -241,7 +241,7 @@ fn placed(inspect: &Value) -> Vec<(String, bool)> {
 }
 
 /// Why a pick into Member Ends is refused: an end the type can't take, by the engine's rules
-/// ([`solidcraft_engine::cmd::end_plate_refusal`]). A face already picked goes through: the pick
+/// ([`mstudio_engine::cmd::end_plate_refusal`]). A face already picked goes through: the pick
 /// takes it out.
 pub(crate) fn refused_end(s: &mstudio_engine::Session, k: &EndPlate, inputs: &[SelInput], sel: &Sel) -> Option<String> {
     let Sel::Face { body, index, point } = sel else { return None };

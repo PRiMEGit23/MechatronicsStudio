@@ -11,8 +11,8 @@
 //! creator joins [`dimension_roles`] with its roles and entities, and `locate` gets a frame with a
 //! Z direction; the UI routes the 3D tools through `tools::draw`, which asks `dimension_roles`.
 use cad_values::Vec3;
-use serde_json::{Map, Value, json};
 use mstudio_doc::expr::{Kind, definition};
+use serde_json::{Map, Value, json};
 
 use crate::{
     Result, Session,

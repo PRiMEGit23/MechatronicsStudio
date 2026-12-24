@@ -965,8 +965,7 @@ fn layout_annotations_draw_headings_fold_sections_follow_units_and_link_help() {
     assert_eq!(layouts[1].unit_from.as_deref(), Some("a_units"));
     assert_eq!(layouts[1].help.as_deref(), Some("https://example.com/width"));
     assert_eq!((layouts[3].section.as_deref(), layouts[3].collapsible), (Some(""), false), "an empty heading is a divider");
-    let plain =
-        form(&json!({"type":"object","properties":{"w":{"type":"number","x-mstudio-section":"Size","x-mstudio-help":"http://example.com"}}}));
+    let plain = form(&json!({"type":"object","properties":{"w":{"type":"number","x-mstudio-section":"Size","x-mstudio-help":"http://example.com"}}}));
     let plain = plain.unwrap();
     assert!(!plain[0].0.layout.collapsible, "headings fold only when the schema asks");
     assert_eq!(plain[0].0.layout.help, None, "only https links are drawn");
@@ -3156,8 +3155,7 @@ fn a_profile_field_keeps_profiles_from_several_sketches() {
     }
     h.app.run("select.clear", json!({})).unwrap();
     let mut make = entry("make", "edit", json!([]));
-    make.input_schema =
-        json!({"type":"object","properties":{"profiles":{"type":"array","x-mstudio-selection":{"version":1,"accept":["profile"]}}}});
+    make.input_schema = json!({"type":"object","properties":{"profiles":{"type":"array","x-mstudio-selection":{"version":1,"accept":["profile"]}}}});
     h.app.plugin_menu.listed = vec![listed("shapes", vec![make])];
     h.app.plugin_menu.loaded = true;
     open_entry(&mut h.app, 0, 0);
@@ -3593,7 +3591,7 @@ mod native {
 
     /// A package whose entry `make` passes its parameters to `solid.box`.
     fn package(tag: &str) -> std::path::PathBuf {
-        let root = std::env::temp_dir().join(format!("solidcraft-plugin-menu-{}-{tag}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("mstudio-plugin-menu-{}-{tag}", std::process::id()));
         let dir = root.join("boxes");
         std::fs::create_dir_all(&dir).unwrap();
         let (name, version) = mstudio_engine::plugin::API.rsplit_once('@').unwrap();
@@ -4327,7 +4325,7 @@ mod native {
     /// `both` (move the existing component, then make another box), and `fit` (a box from the
     /// fields, then view.home followed by view.fit).
     fn view_package(tag: &str) -> std::path::PathBuf {
-        let root = std::env::temp_dir().join(format!("solidcraft-plugin-view-{}-{tag}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("mstudio-plugin-view-{}-{tag}", std::process::id()));
         let dir = root.join("frames");
         std::fs::create_dir_all(&dir).unwrap();
         let (name, version) = mstudio_engine::plugin::API.rsplit_once('@').unwrap();
@@ -4687,11 +4685,7 @@ mod native {
         previewed(&mut h);
         assert!(h.app.preview.active, "the preview is ready: {:?}", h.app.preview.error);
         assert_eq!(h.app.preview.sketches.len(), 1, "the run changed the distant sketch's geometry");
-        assert_eq!(
-            mstudio_engine::view::sketch_bounds(&h.app.preview.sketches[0].sketch).max.x,
-            120.0,
-            "the sketch itself extends past the solid"
-        );
+        assert_eq!(mstudio_engine::view::sketch_bounds(&h.app.preview.sketches[0].sketch).max.x, 120.0, "the sketch itself extends past the solid");
         // The rectangle extrudes to (0,0,0)..(10,10,10). Its sketch also has a construction
         // line ending at (120,30), which must not enlarge Fit once the sketch is consumed.
         let bounds = mstudio_engine::geom::Aabb3 { min: cad_values::Vec3::new(0.0, 0.0, 0.0), max: cad_values::Vec3::new(10.0, 10.0, 10.0) };
@@ -5252,8 +5246,7 @@ fn hook_defaults_trigger_another_update_until_submitted_values_match_the_form() 
         generation: dialog.file_generation,
     };
     let bound = mstudio_engine::plugin::conditions::bind_file_conditions(&schema, Some(&file)).unwrap();
-    let first =
-        mstudio_engine::plugin::dialog::apply_update(&bound, &json!({"fields":{"part":{"enum":["same","old"],"default":"same"}}})).unwrap();
+    let first = mstudio_engine::plugin::dialog::apply_update(&bound, &json!({"fields":{"part":{"enum":["same","old"],"default":"same"}}})).unwrap();
     finish_import_fields(dialog, first);
     assert_eq!(dialog.hook_values, submitted, "displayed defaults were never submitted to this hook");
     assert_eq!(dialog_values(dialog), json!({"mode":true,"part":"same"}));
@@ -5262,8 +5255,7 @@ fn hook_defaults_trigger_another_update_until_submitted_values_match_the_form() 
     let dialog = h.app.plugin_menu.dialogs.last_mut().unwrap();
     assert!(dialog.file_job.is_some(), "poll queues the missing update");
     assert_eq!(dialog.hook_values, Some(json!({"mode":true,"part":"same"})));
-    let second =
-        mstudio_engine::plugin::dialog::apply_update(&bound, &json!({"fields":{"part":{"enum":["same","new"],"default":"same"}}})).unwrap();
+    let second = mstudio_engine::plugin::dialog::apply_update(&bound, &json!({"fields":{"part":{"enum":["same","new"],"default":"same"}}})).unwrap();
     finish_import_fields(dialog, second);
     assert_eq!(dialog.hook_values.as_ref(), Some(&dialog_values(dialog)));
     assert_eq!(h.app.plugin_menu.dialog().unwrap().ready(&h.app).unwrap(), json!({"mode":true,"part":"same"}));

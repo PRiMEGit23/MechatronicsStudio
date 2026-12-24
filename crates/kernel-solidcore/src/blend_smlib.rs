@@ -11,7 +11,7 @@
 //! "not supported yet".
 //!
 //! The history is SMLib's tags, renumbered into the body's orders; a blend face, which SMLib
-//! leaves untagged, comes from the edge it replaces ([`solidcraft_smlib::history::blends`]).
+//! leaves untagged, comes from the edge it replaces ([`mstudio_smlib::history::blends`]).
 
 use solidcore_record::Vec3;
 
@@ -159,8 +159,8 @@ mod imp {
     use mstudio_geom::prelude::*;
     use std::collections::BTreeSet;
 
-    use solidcore_record::Vec3;
     use mstudio_smlib::{Blend, Brep, ChamferSecond, CheckLevel, Error as SmError, Turn};
+    use solidcore_record::Vec3;
 
     use super::Kind;
     use crate::blend_variable::RadiusSpline;

@@ -1,8 +1,8 @@
 //! Native opt-in Penumbra Studio entry, reusing the normal job and result owner.
 use super::{ImageMethod, PathHost, RenderSetup, materials, prepare, ribbon, studio};
 use crate::SolveApp;
-use serde_json::{Value, json};
 use mstudio_engine::render_preparation::Kind;
+use serde_json::{Value, json};
 
 fn opt_in(flag: &str) -> bool {
     std::env::var_os(flag).as_deref() == Some(std::ffi::OsStr::new("1"))

@@ -6,8 +6,8 @@ fn secondary_alignment_panel_is_available_for_joint_creation() {
     assert_eq!(dialog.inputs.len(), 4, "two primary origins and two optional secondary alignments");
 }
 
-use serde_json::json;
 use mstudio_engine::Session;
+use serde_json::json;
 
 use super::*;
 use crate::Services;
@@ -3357,10 +3357,8 @@ fn a_drag_moves_the_picked_copy_and_its_datum_through_pending_placements() {
     };
     check(&s, 0.0, 20.0);
     s.pending_moves.insert(copy, translation(0.0, 25.0));
-    s.drag_preview = Some(mstudio_engine::DragPreview {
-        design: s.doc.clone(),
-        moves: [(copy, translation(0.0, 30.0)), (inner, translation(7.0, 0.0))].into(),
-    });
+    s.drag_preview =
+        Some(mstudio_engine::DragPreview { design: s.doc.clone(), moves: [(copy, translation(0.0, 30.0)), (inner, translation(7.0, 0.0))].into() });
     check(&s, 7.0, 30.0);
     s.drag_preview = None;
     check(&s, 0.0, 25.0);
@@ -3793,7 +3791,7 @@ fn drive_filters_fully_constrained_joints_and_explains_when_picked() {
 /// occurrence: Drive Joints lists it and drives it, as `joint.drive` does (#26333).
 #[test]
 fn drive_lists_a_joint_inside_a_flexible_subassembly() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-drive-flexible-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-drive-flexible-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let (base, arm, hinge) = (dir.join("base.mstudio"), dir.join("arm.mstudio"), dir.join("hinge.mstudio"));
     for (path, size) in [(&base, [40, 20, 5]), (&arm, [30, 4, 4])] {
@@ -4106,11 +4104,7 @@ fn find_limits_searches_the_joint_as_edited_and_leaves_a_free_side() {
     // from it the other, where nothing is in its way.
     assert_eq!(f.limits[0].0, untouched.0, "one side found: the row stays as it was: {:?}", f.found);
     assert!(f.limits[0].1 == untouched.1 || f.limits[0].2 == untouched.2, "{:?} {:?}", f.limits, f.found);
-    assert!(
-        f.found[0].contains(mstudio_ui_text::tr_label("Minimum")) && f.found[0].contains(mstudio_ui_text::tr_label("Maximum")),
-        "{:?}",
-        f.found
-    );
+    assert!(f.found[0].contains(mstudio_ui_text::tr_label("Minimum")) && f.found[0].contains(mstudio_ui_text::tr_label("Maximum")), "{:?}", f.found);
     assert!(f.found_note.is_none(), "{:?}", f.found_note);
     // Edited after the search, the joint is no longer the one searched (its notes then go).
     let searched = f.searched.clone().expect("what was searched");

@@ -11,11 +11,11 @@
 use std::borrow::Cow;
 use std::collections::BTreeMap;
 
+use mstudio_doc::config::{MAX_COLUMNS, MAX_RULES, RowKey};
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Map, Value};
-use mstudio_doc::config::{MAX_COLUMNS, MAX_RULES, RowKey};
 
 use super::check::whole;
 use crate::params::{self, MAX_STRING_LIST, json_brief};

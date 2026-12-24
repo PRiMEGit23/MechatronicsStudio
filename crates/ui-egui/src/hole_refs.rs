@@ -13,17 +13,17 @@
 //! A circle or arc edge picked as Reference 1 (#18047) places the hole on its centre instead:
 //! Distance 1 and Reference 2 make way for Offset X and Y (both 0 when it is picked, so the hole
 //! jumps onto the centre), measured in the circle's frame
-//! ([`solidcraft_engine::doc::hole_reference::circle_frame`]). Typing an offset moves the hole;
+//! ([`mstudio_engine::doc::hole_reference::circle_frame`]). Typing an offset moves the hole;
 //! moving the hole measures the offsets again. OK sends it as `{circle, offset}`.
 
 use cad_values::Vec3;
 use egui::{Color32, Pos2, Stroke, vec2};
-use serde_json::{Value, json};
 use mstudio_engine::doc::HoleReference;
 use mstudio_engine::doc::expr::Kind as ValueKind;
 use mstudio_engine::doc::hole_reference::{CircleFrame, ReferenceFrame, circle_frame, on_reference_face, reference_frame};
 use mstudio_engine::geom::prelude::*;
 use mstudio_engine::{Sel, Session};
+use serde_json::{Value, json};
 
 use crate::SolveApp;
 use crate::dialogs::{Dialog, Kind};
@@ -545,8 +545,7 @@ pub(crate) fn input_rows(d: &mut Dialog, host: &mut impl crate::dialogs::tool_bo
         if let Some(refs) = refs_mut(d)
             && let (Some(label), Some(value)) = (DISTANCES.get(k), refs.distance.get_mut(k))
         {
-            enter |=
-                host.show([crate::tool_form::Field::expr(label, label, value, "").with_quantity(mstudio_panel_layout::form::Quantity::Length)]);
+            enter |= host.show([crate::tool_form::Field::expr(label, label, value, "").with_quantity(mstudio_panel_layout::form::Quantity::Length)]);
             // The field no longer shows the measured value: the user now owns what drives it.
             if refs.shown[k].as_deref().is_some_and(|shown| shown != value.as_str()) {
                 refs.exact[k] = None;

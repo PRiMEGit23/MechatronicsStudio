@@ -134,14 +134,14 @@ pub struct ScreenDescriptor {
     pub pixels_per_point: f32,
 }
 
-/// SolidCraft: optional ownership of a complete frame, outside the primitive loop.
+/// Mechatronics Studio: optional ownership of a complete frame, outside the primitive loop.
 /// Returning false keeps the ordinary pass. No effect resources exist by default.
 pub trait FrameCompositor: Send + Sync {
-    /// SolidCraft: select the native viewport before any effect preparation/painting.
+    /// Mechatronics Studio: select the native viewport before any effect preparation/painting.
     fn begin_viewport(&self, _viewport: u64) {}
-    /// SolidCraft: actual acquired target geometry, before callback preparation.
+    /// Mechatronics Studio: actual acquired target geometry, before callback preparation.
     fn screen(&self, _screen: &ScreenDescriptor, _resources: &mut CallbackResources) {}
-    /// SolidCraft: release target-dependent state on zero size or a lost device.
+    /// Mechatronics Studio: release target-dependent state on zero size or a lost device.
     fn suspend(&self) {}
     fn render(
         &self,
@@ -291,7 +291,7 @@ pub struct Renderer {
     ///
     /// See also [`CallbackTrait`].
     pub callback_resources: CallbackResources,
-    /// SolidCraft: installed lazily by an enabled effect; the ordinary loop is unchanged.
+    /// Mechatronics Studio: installed lazily by an enabled effect; the ordinary loop is unchanged.
     pub frame_compositor: Option<std::sync::Arc<dyn FrameCompositor>>,
 }
 

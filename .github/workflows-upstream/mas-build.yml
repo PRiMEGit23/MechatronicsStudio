@@ -87,7 +87,7 @@ jobs:
         with:
           name: mas-bin-${{ matrix.arch }}
           path: |
-            target/${{ matrix.target }}/release/solidcraft
+            target/${{ matrix.target }}/release/mstudio
             target/${{ matrix.target }}/release/mstudio-cli-bundle
             target/${{ matrix.target }}/release/mstudio-thumbnail-extension
             target/${{ matrix.target }}/release/mstudio-preview-extension
@@ -139,7 +139,7 @@ jobs:
           if [ "$MODE" = adhoc ]; then args+=(--adhoc); fi
           if [ "$MODE" = store ] && [ "$UPLOAD" = true ]; then args+=(--upload); fi
           # Artifacts don't keep the executable bit.
-          chmod +x target/*-apple-darwin/release/solidcraft*
+          chmod +x target/*-apple-darwin/release/mstudio*
           packaging/macos/mas.sh --skip-build "${args[@]}"
       - name: Remove the keychain, API key and profiles
         if: always() && env.MODE == 'store'

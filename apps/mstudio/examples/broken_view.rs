@@ -1,4 +1,4 @@
-//! Native W36 interaction harness: cargo run --profile ci -p solidcraft --example broken_view
+//! Native W36 interaction harness: cargo run --profile ci -p mstudio --example broken_view
 #![forbid(unsafe_code)]
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
@@ -27,7 +27,7 @@ impl eframe::App for App {
 
 fn main() -> eframe::Result {
     eframe::run_native(
-        "SolidCraft — Broken View interaction preview",
+        "Mechatronics Studio — Broken View interaction preview",
         eframe::NativeOptions { viewport: egui::ViewportBuilder::default().with_inner_size([1180.0, 820.0]), ..Default::default() },
         Box::new(|cc| {
             mstudio_theme::apply(&cc.egui_ctx);

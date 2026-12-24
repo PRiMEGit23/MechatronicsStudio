@@ -1,5 +1,5 @@
-//! The host part of the interface type: SolidCraft's bundled IBM Plex faces (from its look,
-//! `solidcraft_look::fonts`), user overrides, and language-specific system fallbacks (CJK, Hangul,
+//! The host part of the interface type: Mechatronics Studio's bundled IBM Plex faces (from its look,
+//! `mstudio_look::fonts`), user overrides, and language-specific system fallbacks (CJK, Hangul,
 //! Thai, Hebrew, Arabic, Georgian), installed under the names the kit's type API gives (see [`crate::ui_kit::type_face`]).
 //! The same definitions are used on desktop and web; the web shell adds Japanese and Chinese
 //! faces on demand.
@@ -28,7 +28,7 @@ fn all_families() -> impl Iterator<Item = FontFamily> {
 // Keep pending definitions too: set_fonts takes effect on the next frame, while the web
 // fetch and preference update can both finish before that frame starts.
 fn installed_fonts_id() -> egui::Id {
-    egui::Id::unique("solidcraft_interface_fonts")
+    egui::Id::unique("mstudio_interface_fonts")
 }
 
 fn install(ctx: &egui::Context, fonts: FontDefinitions) {
@@ -1246,7 +1246,7 @@ mod tests {
         assert!(georgian(fonts), "Georgian draws with the fallback");
     }
 
-    /// What a Hebrew interface shows depends on egui's own shaping as much as on `solidcraft_ui_text::bidi::visual`:
+    /// What a Hebrew interface shows depends on egui's own shaping as much as on `mstudio_ui_text::bidi::visual`:
     /// lay messages out with a real Hebrew font and read the glyphs left to right, as they land on
     /// screen. They must come out in the order the line has on screen (#3457).
     #[test]
@@ -1580,7 +1580,7 @@ mod tests {
     }
 }
 
-/// The kit's CJK font loader over SolidCraft's languages (the catalogs decide which are CJK).
+/// The kit's CJK font loader over Mechatronics Studio's languages (the catalogs decide which are CJK).
 #[cfg(test)]
 mod cjk_loader_tests {
     use crate::ui_kit::type_face::*;

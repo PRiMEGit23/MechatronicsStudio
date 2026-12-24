@@ -13,7 +13,6 @@ use std::hash::{Hash, Hasher};
 
 use cad_values::Vec3;
 use egui::Stroke;
-use serde_json::{Value, json};
 use mstudio_engine::doc::Mat;
 use mstudio_engine::doc::construct::ConstructGeom;
 use mstudio_engine::geom::prelude::*;
@@ -21,6 +20,7 @@ use mstudio_engine::schema::scan_align::ScanAlignResult;
 use mstudio_engine::{Sel, Session};
 use mstudio_theme::Tokens;
 use mstudio_ui_kit as ui_kit;
+use serde_json::{Value, json};
 
 use crate::SolveApp;
 use crate::dialogs::{Dialog, Kind};

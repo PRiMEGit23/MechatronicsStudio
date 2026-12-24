@@ -1,9 +1,9 @@
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_doc::MAX_PLACEMENT_DEPTH;
 use mstudio_geom::Vec2Geom;
 use mstudio_geom::paper::NoPictures;
 use mstudio_io::paper::{PngColour, paper_png};
+use serde_json::Value;
 
 use super::*;
 use crate::drawing_scene::tests::{front_and_top, in_the_model, milestone_plate_script, nest, reopened};
@@ -2477,7 +2477,7 @@ fn a_stamped_export_verifies_against_its_design_until_the_design_changes() {
     assert_eq!(stamp["line"], json!(format!("{name} | Rev 1 | ID {} | Unsigned", &saved[..12])));
     let bytes = std::fs::read(&pdf).unwrap();
     let text = String::from_utf8_lossy(&bytes);
-    assert!(text.contains(&format!("<sc:design-hash>{saved}</sc:design-hash>")) && text.contains("/SolidCraftDesignHash"), "XMP and Info");
+    assert!(text.contains(&format!("<ms:design-hash>{saved}</ms:design-hash>")) && text.contains("/MStudioDesignHash"), "XMP and Info");
     assert!(text.contains("(PROVENANCE)") && text.contains("/Metadata "), "the line on a layer of its own, the packet in the catalog");
     let checked = verify_export(&mut s, &pdf);
     assert_eq!((checked["kind"].as_str(), checked["status"].as_str()), (Some("pdf"), Some("match")), "{checked}");
@@ -2550,7 +2550,7 @@ fn a_signed_designs_export_names_the_signed_save_it_came_from() {
     assert!(stamp["line"].as_str().unwrap().ends_with(&format!("| Signed: key {key}")), "{stamp}");
     assert!(!stamp["line"].as_str().unwrap().contains(&fingerprint), "{stamp}");
     assert_eq!(stamp["provenance_head"].as_str().map(str::len), Some(64));
-    assert!(stamp["signer_fingerprint"].is_string() && String::from_utf8_lossy(&std::fs::read(&pdf).unwrap()).contains("<sc:signer-fingerprint>"));
+    assert!(stamp["signer_fingerprint"].is_string() && String::from_utf8_lossy(&std::fs::read(&pdf).unwrap()).contains("<ms:signer-fingerprint>"));
     let checked = verify_export(&mut s, &pdf);
     assert_eq!((checked["status"].as_str(), checked["signature"]["status"].as_str()), (Some("match"), Some("valid")), "{checked}");
     assert_eq!(
@@ -2564,10 +2564,10 @@ fn a_signed_designs_export_names_the_signed_save_it_came_from() {
     let default = std::fs::read(&step).unwrap();
     run(&mut s, "file.export", json!({"path": step, "stamp": false}));
     assert_eq!(std::fs::read(&step).unwrap(), default, "the header names the file, so the same path");
-    assert!(!std::fs::read_to_string(&step).unwrap().contains("solidcraft:"));
+    assert!(!std::fs::read_to_string(&step).unwrap().contains("mstudio:"));
     let reply = run(&mut s, "file.export", json!({"path": stamped, "stamp": true}));
     assert_eq!(reply["stamp"]["design_hash"], stamp["design_hash"], "{reply}");
-    assert!(std::fs::read_to_string(&stamped).unwrap().contains(&format!("'solidcraft:design-hash={}'", stamp["design_hash"].as_str().unwrap())));
+    assert!(std::fs::read_to_string(&stamped).unwrap().contains(&format!("'mstudio:design-hash={}'", stamp["design_hash"].as_str().unwrap())));
     let step_checked = verify_export(&mut s, &stamped);
     assert_eq!((step_checked["kind"].as_str(), step_checked["status"].as_str()), (Some("step"), Some("match")), "{step_checked}");
     assert_eq!(verify_export(&mut s, &step)["status"], "not_stamped");

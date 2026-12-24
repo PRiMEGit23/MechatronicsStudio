@@ -6,10 +6,10 @@ use crate::{
     dialogs::{Kind, shown_expr},
     selection::SelInput,
 };
-use serde_json::{Map, Value, json};
 use mstudio_engine::doc::{CapturedJoint, CapturedOccurrenceMove, Document, Mat, MoveSpace, expr::Kind as ValueKind, joints::JointKind};
 use mstudio_panel_layout::form::Quantity;
 use mstudio_ui_text::tr_by_id;
+use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
 
 /// Editable draft for one [`CapturedOccurrenceMove`] inside a `CapturePosition` timeline feature.

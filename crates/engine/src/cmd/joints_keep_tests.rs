@@ -1,10 +1,10 @@
 //! Moving a part its rigid joints hold, with the joints kept (#24112): `occurrence.move`'s
 //! `keep_joints`, `joint.edit`'s `translate_world` and the `offset_axis_world` of `joint.list`.
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_doc::apply_point;
 use mstudio_doc::joints;
+use serde_json::Value;
 
 use crate::{Session, Vec3};
 

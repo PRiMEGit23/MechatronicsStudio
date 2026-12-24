@@ -1,28 +1,28 @@
 //! Filling a closed loop of a body's edges with one face, bounded by the body's own edges,
 //! whole: the loop's plane when its edges certainly lie in one, otherwise a B-spline height field
-//! over the loop's best-fit plane (`solidcraft_geom::fill::fill_loop`). The face is assembled on
+//! over the loop's best-fit plane (`mstudio_geom::fill::fill_loop`). The face is assembled on
 //! the body's own edge records (`sew::assemble`) and built by SMLib. The height field's
 //! parameters are plane coordinates, so each edge's pcurve is its exact projection onto the
 //! plane.
 //!
 //! The general fill, which also meets the faces beside the loop with G1 … G4, passes through
 //! given points, and fills loops that bound no height field, is a patch whose boundary rows are
-//! the loop's own edges (`solidcraft_geom::fill_iso`): each edge's pcurve is a straight line in
+//! the loop's own edges (`mstudio_geom::fill_iso`): each edge's pcurve is a straight line in
 //! (u, v), affine in the edge's own parameter. It takes loops of three to sixteen line, spline or
 //! rational edges (a circle's arc on the NURBS form SMLib holds it as); the frames across each
 //! edge are read off the neighbouring face's record surface, with its exact derivatives to the
 //! order asked: the neighbour as a height over its tangent plane to that order
-//! (`solidcraft_geom::linkage`).
+//! (`mstudio_geom::linkage`).
 
-use solidcore_ops::eval_curve::ExactCurve;
-use solidcore_ops::eval_surface::ExactSurface;
-use solidcore_record::Vec3;
-use solidcore_record::brep::{self as b, Curve2};
 use mstudio_geom::bspline::{HPoint, SplineError};
 use mstudio_geom::fill_general::{Across, MAX_FILL_POINTS, Station};
 use mstudio_geom::fill_iso::{IsoEdge, IsoFill, IsoSpec};
 use mstudio_geom::fill_matched::{MatchedFill, MatchedSpec};
 use mstudio_geom::prelude::*;
+use solidcore_ops::eval_curve::ExactCurve;
+use solidcore_ops::eval_surface::ExactSurface;
+use solidcore_record::Vec3;
+use solidcore_record::brep::{self as b, Curve2};
 
 use crate::body::Body;
 use crate::bridge::Continuity;
@@ -183,7 +183,7 @@ pub struct PatchReport {
     /// `jumps[k]`, k = 2 … 4: the largest jump across the edges asked for order k or more, clear
     /// of the loop's corners, of the k-th derivative of the linkage curves' height above the
     /// neighbour (1/mmᵏ⁻¹): the normal curvature (k = 2), its rate of change
-    /// (3) and that rate's (4) (`solidcraft_geom::fill_iso::Achieved::jumps`).
+    /// (3) and that rate's (4) (`mstudio_geom::fill_iso::Achieved::jumps`).
     pub jumps: [f64; mstudio_geom::linkage::MAX_CONTINUITY + 1],
     /// The farthest point from the surface.
     pub point_gap: f64,
@@ -343,7 +343,7 @@ fn general_fill(
 /// centre of a loop of five or more, the ring of a loop with fewer than three corners) are asked
 /// too, so the message gives the cusp as the usual cause, not the only one. Whether a corner is
 /// flat is the kernel's own test of the built faces
-/// ([`solidcraft_smlib::Brep::face_flat_corners`], as Surface Boundary asks it); the refusal names
+/// ([`mstudio_smlib::Brep::face_flat_corners`], as Surface Boundary asks it); the refusal names
 /// the first such corner. (A planar loop is its plane, and a height field's u and v directions
 /// project onto its plane's two axes, so neither path has a flat corner and neither is asked.)
 fn refuse_flat_corners(made: &Body) -> Result<()> {
@@ -369,7 +369,7 @@ const CORNER_TURN_DEG: f64 = 1.0;
 
 /// The one-face sheet on the loop `chain` of `body`'s own edges (each a free edge of the face
 /// beside it), a height field over the loop's plane that meets every face beside the loop with
-/// G2 (`solidcraft_geom::fill_matched`), within [`face_tolerance`] of the loop, its normal within
+/// G2 (`mstudio_geom::fill_matched`), within [`face_tolerance`] of the loop, its normal within
 /// [`PATCH_ANGLE_TOL_DEG`] and its normal curvature across the loop within `curvature_tol` of
 /// each face's, clear of the loop's corners (a vertex where the loop turns, where two faces
 /// meet). Each edge's pcurve is its exact projection onto the plane. Its history is over
@@ -613,7 +613,7 @@ impl Beside {
     /// loop's way, whose parameter is the edge's reversed where the loop runs against it):
     /// its normal, the direction it leaves the edge in, away from it, and for G2 and up its
     /// curvature vector along that direction and its jet to the order asked
-    /// (`solidcraft_geom::linkage::surface_jet`, on the frame of the boundary and the leave
+    /// (`mstudio_geom::linkage::surface_jet`, on the frame of the boundary and the leave
     /// direction). `None` where the edge has no tangent there.
     fn across(&self, record: &b::Brep, t: f64) -> Result<Option<Across>> {
         let edge = record.edges.get(self.edge).ok_or_else(|| KernelError::Failed("patch: edge reference".into()))?;
@@ -1213,11 +1213,11 @@ pub(crate) fn face_tolerance(body: &Body) -> f64 {
 
 #[cfg(test)]
 mod tests {
+    use mstudio_geom::prelude::*;
     use solidcore_ops::eval_curve::ExactCurve;
     use solidcore_ops::eval_surface::ExactSurface;
     use solidcore_record::brep::{self as b};
     use solidcore_record::{Loop2, Plane, Region2, Vec2, Vec3};
-    use mstudio_geom::prelude::*;
 
     use crate::body::Body;
     use crate::boolean_record::tests::{Reach, checked};

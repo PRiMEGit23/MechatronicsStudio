@@ -1,6 +1,6 @@
 //! The router's surface bodies made from curves (docs/design/kernel-layer.md §1): for each, the
 //! router asks a registered kernel first, after solidcore's checks of the inputs
-//! (`solidcraft_kernel_solidcore::checks`), and has the adapter adopt what it made; else solidcore
+//! (`mstudio_kernel_solidcore::checks`), and has the adapter adopt what it made; else solidcore
 //! runs it.
 //!
 //! Extruded: [`extrude_sheet`], [`extrude_sheet_whole_curves`]. Revolved: [`revolve_sheet`],

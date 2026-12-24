@@ -6,11 +6,11 @@ use crate::{
     selection::{PLANAR_FACES, SelInput},
     tool_form::Field,
 };
-use serde_json::{Map, Value, json};
 use mstudio_engine::{
     Sel,
     doc::{FeatureKind, expr::Kind as ValueKind, gusset::Placement},
 };
+use serde_json::{Map, Value, json};
 #[derive(Clone, Debug)]
 pub struct Gusset {
     pub leg1: String,

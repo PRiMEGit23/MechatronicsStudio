@@ -9,9 +9,9 @@ use super::{ImageMethod, materials, setups};
 use crate::ui_kit::BackingTooltipExt as _;
 use crate::{SolveApp, ui_kit};
 use cad_values::Vec3;
-use serde_json::{Value, json};
 use mstudio_engine::doc::Document;
 use mstudio_theme::Tokens;
+use serde_json::{Value, json};
 use std::{
     collections::BTreeMap,
     sync::{Arc, Weak},
@@ -2024,13 +2024,8 @@ mod studio_browser_tests {
         h.call("ui.resize", json!({"width":1440,"height":3000}));
         h.app.run("solid.box", json!({"length":20,"width":15,"height":10,"body_name":"Sample"})).unwrap();
         h.app.run("select.set", json!({"items":[mstudio_engine::Sel::Body{name:"Sample".into()}]})).unwrap();
-        let camera = mstudio_viewport::Camera {
-            distance: 73.0,
-            target: cad_values::Vec3::new(10.0, 7.5, 5.0),
-            yaw: 0.3,
-            pitch: -0.2,
-            ..Default::default()
-        };
+        let camera =
+            mstudio_viewport::Camera { distance: 73.0, target: cad_values::Vec3::new(10.0, 7.5, 5.0), yaw: 0.3, pitch: -0.2, ..Default::default() };
         if saved {
             let job = match method {
                 ImageMethod::CpuRaytrace => {

@@ -1,10 +1,10 @@
 //! Design-owned physical materials, edited inside the existing assignment panel.
 //! Drafts never mutate the document; Save is one ordinary material command.
-use serde_json::{Value, json};
 use mstudio_engine::doc::physical_material::{
     Conditions, Elasticity, Family, MaterialAxes, MaterialCard, Property, PropertyData, Source, SourceKind,
 };
 use mstudio_engine::doc::{Document, UserMaterial, appearance::Look};
+use serde_json::{Value, json};
 
 use crate::SolveApp;
 use crate::tool_form::{Accessory, CatalogItem, Content, Field, Report, render};

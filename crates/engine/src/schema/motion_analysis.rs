@@ -8,11 +8,11 @@
 //! `checked_pairs` reads them ([`PartList`]). Whether the study, joints and occurrences exist,
 //! and whether there are parts to check, stay the handlers' to check.
 
+use mstudio_geom::Vec3Geom;
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Map, Value, json};
-use mstudio_geom::Vec3Geom;
 
 use super::check::whole;
 use super::motion::{JointRef, PartList, require, some_study, study_ref_schema};

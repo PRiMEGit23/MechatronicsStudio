@@ -1,8 +1,8 @@
 #![allow(clippy::unwrap_used)]
 use crate::Session;
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::prelude::*;
+use serde_json::Value;
 fn run(s: &mut Session, cmd: &str, p: Value) -> Value {
     s.execute(cmd, &p).unwrap()
 }
@@ -219,9 +219,8 @@ fn reassigned_join_fillet_copy_preserves_external_and_owned_faces() {
         check(&mut s, new, 1.0);
         check(&mut s, part, 1.0);
         let radius =
-            s.doc.features.iter().find(|f| f.component == new && matches!(f.kind, mstudio_doc::FeatureKind::Fillet { .. })).unwrap().param_names
-                [0]
-            .clone();
+            s.doc.features.iter().find(|f| f.component == new && matches!(f.kind, mstudio_doc::FeatureKind::Fillet { .. })).unwrap().param_names[0]
+                .clone();
         run(&mut s, "parameters.change", json!({"name":radius,"expression":"0.5 mm"}));
         check(&mut s, new, 0.5);
         check(&mut s, part, 1.0);
@@ -259,14 +258,8 @@ fn generated_feature_parameter_dependencies_are_independent() {
     let result = copy(&mut s, part);
     let clone = result["component"].as_u64().unwrap();
     near(volume(&mut s, clone), 16.0);
-    let clone_names = s
-        .doc
-        .features
-        .iter()
-        .find(|f| f.component == clone && matches!(f.kind, mstudio_doc::FeatureKind::Box { .. }))
-        .unwrap()
-        .param_names
-        .clone();
+    let clone_names =
+        s.doc.features.iter().find(|f| f.component == clone && matches!(f.kind, mstudio_doc::FeatureKind::Box { .. })).unwrap().param_names.clone();
     assert_ne!(clone_names, source_names);
     run(&mut s, "parameters.change", json!({"name":source_names[0],"expression":"3 mm"}));
     near(volume(&mut s, part), 36.0);
@@ -722,8 +715,7 @@ fn boundary_material_proof_requires_resolvable_stock_and_void() {
         .mesh(&mstudio_kernel::MeshTolerance::chord(1e-3))
         .unwrap();
     assert!(!super::material_probe_matches(&a, &shifted, p, 1e-3, 1e-3));
-    let thin =
-        mstudio_kernel::box_solid(Vec3::ZERO, Vec3::new(10., 10., 1e-4)).unwrap().mesh(&mstudio_kernel::MeshTolerance::chord(1e-6)).unwrap();
+    let thin = mstudio_kernel::box_solid(Vec3::ZERO, Vec3::new(10., 10., 1e-4)).unwrap().mesh(&mstudio_kernel::MeshTolerance::chord(1e-6)).unwrap();
     let thin_shifted = mstudio_kernel::box_solid(Vec3::new(0., 0., 1e-4), Vec3::new(10., 10., 2e-4))
         .unwrap()
         .mesh(&mstudio_kernel::MeshTolerance::chord(1e-6))
@@ -748,8 +740,7 @@ fn frozen_bore_boundary_copy_preserves_stock_void_and_reopen() {
     // cardinal angle, so its distance is bounded by the requested sag tolerance.
     assert!(super::mesh_distance(&source, Vec3::new(6., 10., 5.)) <= 1e-3);
     let shifted = bore(11.).model.state().body("Drilled").unwrap().body.mesh(&mstudio_kernel::MeshTolerance::chord(1e-3)).unwrap();
-    let lost =
-        mstudio_kernel::box_solid(Vec3::ZERO, Vec3::new(30., 20., 10.)).unwrap().mesh(&mstudio_kernel::MeshTolerance::chord(1e-3)).unwrap();
+    let lost = mstudio_kernel::box_solid(Vec3::ZERO, Vec3::new(30., 20., 10.)).unwrap().mesh(&mstudio_kernel::MeshTolerance::chord(1e-3)).unwrap();
     assert!(!super::material_probe_matches(&source, &shifted, Vec3::new(6.5, 10., 5.), 1e-3, 1e-3));
     assert!(!super::material_probe_matches(&source, &lost, Vec3::new(10., 10., 5.), 1e-3, 1e-3));
     let created = run(&mut s, "component.from_bodies", json!({"bodies":["Drilled"]}));
@@ -805,7 +796,7 @@ fn frozen_r6_bore_copy_uses_current_geometry_despite_mesh_measure_bias() {
 /// A STEP file of three 10 mm boxes at x = 0, 30 and 60 (`Aa`, `Bb`, `Cc`). With `shared` the three
 /// solids carry one label (`X`), as the parts of many assembly files do.
 fn three_box_step(tag: &str, shared: bool) -> std::path::PathBuf {
-    let dir = std::env::temp_dir().join(format!("solidcraft-paste-new-{tag}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-paste-new-{tag}-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let mut s = Session::default();
     for (i, label) in ["Aa", "Bb", "Cc"].iter().enumerate() {
@@ -903,7 +894,7 @@ fn paste_new_of_an_import_with_one_label_on_all_solids_moves_the_copy_of_each_bo
 /// from the names `Aa`, `Bb`, `Cc`, and the features made on those bodies name them so.
 #[test]
 fn paste_new_of_a_design_linked_twice_moves_the_copy_of_each_body() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-paste-new-linked-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-paste-new-linked-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let design = dir.join("Three.mstudio");
     let mut part = Session::default();
@@ -933,7 +924,7 @@ fn paste_new_of_a_design_linked_twice_moves_the_copy_of_each_body() {
 
 /// An OBJ file of three 10 mm cubes at x = 0, 30 and 60, every object called `X`.
 fn three_cube_obj(tag: &str) -> std::path::PathBuf {
-    let dir = std::env::temp_dir().join(format!("solidcraft-paste-new-{tag}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-paste-new-{tag}-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let corners = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]];
     let faces = [[0, 2, 1], [0, 3, 2], [4, 5, 6], [4, 6, 7], [0, 1, 5], [0, 5, 4], [3, 7, 6], [3, 6, 2], [0, 4, 7], [0, 7, 3], [1, 2, 6], [1, 6, 5]];
@@ -1236,13 +1227,8 @@ fn paste_new_copies_a_component_whose_sketch_sits_on_its_own_extruded_face() {
         let failing: Vec<String> = s.model.results.iter().filter_map(|r| r.error.as_ref().map(|e| format!("{}: {e}", r.name))).collect();
         assert!(failing.is_empty(), "{failing:?}");
         // The copy's second sketch, the one on its disc's top.
-        let sketches: Vec<u64> = s
-            .doc
-            .features
-            .iter()
-            .filter(|f| f.component == new && matches!(f.kind, mstudio_doc::FeatureKind::Sketch { .. }))
-            .map(|f| f.id)
-            .collect();
+        let sketches: Vec<u64> =
+            s.doc.features.iter().filter(|f| f.component == new && matches!(f.kind, mstudio_doc::FeatureKind::Sketch { .. })).map(|f| f.id).collect();
         assert_eq!(sketches.len(), 2, "{sketches:?}");
         let sketch = sketches[1];
         assert!(matches!(s.placed_document().sketch_face_attachment(sketch, &s.model), mstudio_doc::FaceAttachmentStatus::Healthy { .. }));
@@ -1414,13 +1400,8 @@ fn paste_new_with_uncaptured_pending_move_and_world_capture_preserves_once() {
 
     // Suppressing and unsuppressing the cloned CapturePosition inside new_parent keeps Child
     // cleanly reversible around its baseline (54 + 8 = 62, never 54 + 8 + 8).
-    let cap_in_parent = s
-        .doc
-        .features
-        .iter()
-        .find(|f| f.component == new_parent && matches!(f.kind, mstudio_doc::FeatureKind::CapturePosition { .. }))
-        .unwrap()
-        .id;
+    let cap_in_parent =
+        s.doc.features.iter().find(|f| f.component == new_parent && matches!(f.kind, mstudio_doc::FeatureKind::CapturePosition { .. })).unwrap().id;
     run(&mut s, "timeline.suppress", json!({"feature": cap_in_parent.to_string(), "suppressed": true}));
     near(occ_world_origin(&s, &[new_parent_occ, new_child_occ])[0], 54.0);
     run(&mut s, "timeline.suppress", json!({"feature": cap_in_parent.to_string(), "suppressed": false}));

@@ -1,6 +1,6 @@
 use super::*;
-use serde_json::json;
 use mstudio_engine::Session;
+use serde_json::json;
 
 fn volume_of(session: &Session, prefix: &str) -> f64 {
     session
@@ -73,7 +73,7 @@ impl Drop for Fixture {
 /// An assembly that links a 10x20x30 plate placed 50 mm along X and a 10 mm post cube placed
 /// 100 mm the other way, saved next to them.
 fn assembly(name: &str) -> Fixture {
-    let folder = std::env::temp_dir().join(format!("solidcraft-edit-in-place-{name}-{}", std::process::id()));
+    let folder = std::env::temp_dir().join(format!("mstudio-edit-in-place-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&folder);
     std::fs::create_dir_all(&folder).unwrap();
     let (plate_file, post_file) = (folder.join("plate.mstudio"), folder.join("post.mstudio"));
@@ -1921,7 +1921,7 @@ fn german_edit_in_place_statuses_keep_a_stitch_diagnostic_assembly_name() {
 
 #[test]
 fn multi_level_edit_in_place_guards_cycles_and_cross_assembly_conflicts() {
-    let folder = std::env::temp_dir().join(format!("solidcraft-eip-multilevel-{}", std::process::id()));
+    let folder = std::env::temp_dir().join(format!("mstudio-eip-multilevel-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&folder);
     std::fs::create_dir_all(&folder).unwrap();
     let leaf_file = folder.join("leaf.mstudio");

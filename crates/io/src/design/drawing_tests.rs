@@ -1,12 +1,12 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::{Cursor, Write};
 
-use serde_json::{Value, json};
 use mstudio_doc::drawing::image::{ImageFile, SheetImage};
 use mstudio_doc::drawing::{MAX_DRAWINGS, Source};
 use mstudio_doc::format::DRAWING;
 use mstudio_doc::ids::IdSource;
 use mstudio_geom::drawing_sheet::{self, DrawingBorderProfile, Orientation, PaperSize};
+use serde_json::{Value, json};
 
 use super::*;
 use crate::{is_drawing_path, read_design, read_drawing, write_design, write_design_container, write_drawing_container};
@@ -281,11 +281,11 @@ fn file_kind_tells_designs_and_drawings_apart() {
 fn a_design_is_never_read_as_a_drawing_nor_a_drawing_as_a_design() {
     let d = drawing();
     for bytes in [write_drawing_container(&d).unwrap(), d.to_json().unwrap().into_bytes()] {
-        assert!(error(read_design(&bytes)).contains("is a SolidCraft drawing, not a design"));
+        assert!(error(read_design(&bytes)).contains("is a Mechatronics Studio drawing, not a design"));
     }
     let doc = Document::new("Plate");
     for bytes in [write_design_container(&doc).unwrap(), write_design(&doc).unwrap()] {
-        assert!(error(read_drawing(&bytes)).contains("is a SolidCraft design, not a drawing"));
+        assert!(error(read_drawing(&bytes)).contains("is a Mechatronics Studio design, not a drawing"));
     }
 }
 
@@ -325,12 +325,16 @@ fn a_drawing_container_refuses_what_it_cant_take() {
 fn drawing_files_open_from_disk_in_either_form() {
     // The browsers' file pickers take only ASCII letters, digits, `+` and `.`, up to 16 long.
     assert!(crate::DRAWING_EXT.len() < 16 && crate::DRAWING_EXT.bytes().all(|b| b.is_ascii_alphanumeric()), "{}", crate::DRAWING_EXT);
-    for (path, drawing) in [("a.mstudiodwg", true), ("A.MSTUDIODWG", true), ("a.mstudio", false), ("mstudiodwg", false), ("a.dwg", false), ("a.mstudiodwgt", false)] {
+    for (path, drawing) in
+        [("a.mstudiodwg", true), ("A.MSTUDIODWG", true), ("a.mstudio", false), ("mstudiodwg", false), ("a.dwg", false), ("a.mstudiodwgt", false)]
+    {
         assert_eq!(is_drawing_path(path), drawing, "{path}");
     }
     // Templates are saved as .mstudiodwgt and read from that or a drawing file (.mstudiodwg); plain JSON is not a container.
     assert!(crate::TEMPLATE_EXT.len() < 16 && crate::TEMPLATE_EXT.bytes().all(|b| b.is_ascii_alphanumeric()), "{}", crate::TEMPLATE_EXT);
-    for (path, template) in [("a.mstudiodwgt", true), ("A.MSTUDIODWGT", true), ("a.mstudiodwg", true), ("a.json", false), ("mstudiodwgt", false), ("a.mstudio", false)] {
+    for (path, template) in
+        [("a.mstudiodwgt", true), ("A.MSTUDIODWGT", true), ("a.mstudiodwg", true), ("a.json", false), ("mstudiodwgt", false), ("a.mstudio", false)]
+    {
         assert_eq!(crate::is_template_path(path), template, "{path}");
     }
     let d = drawing();
@@ -663,7 +667,7 @@ fn a_newer_builds_unreadable_drawing_is_kept_and_the_rest_opens() {
     assert_eq!(opened.drawings.len(), 1, "the drawing it can read");
     assert_eq!(opened.drawings[0].id, doc.drawings[0].id);
     let said = &opened.newer_file.as_ref().unwrap().not_understood;
-    assert!(said.iter().any(|what| what.contains("drawing `Details`") && what.contains("newer SolidCraft")), "{said:?}");
+    assert!(said.iter().any(|what| what.contains("drawing `Details`") && what.contains("newer Mechatronics Studio")), "{said:?}");
     let resaved = parts(&write_design_container(&opened).unwrap());
     assert_eq!(resaved.get(&name), Some(&future), "the drawing's entry, as it came");
     assert_eq!(resaved.get(&blob), Some(&payload), "the part it names, as it came");

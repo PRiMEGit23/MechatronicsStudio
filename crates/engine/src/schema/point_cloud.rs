@@ -2,11 +2,11 @@
 
 use std::borrow::Cow;
 
+use mstudio_doc::point_cloud::{Filter, MAX_COORD, MAX_FILTERS, MAX_NAMES, POINT_SIZE};
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Map, Value};
-use mstudio_doc::point_cloud::{Filter, MAX_COORD, MAX_FILTERS, MAX_NAMES, POINT_SIZE};
 
 use super::check::whole;
 use super::component::{MatrixParam, MatrixTolerance, refusal};

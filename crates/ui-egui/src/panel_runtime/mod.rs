@@ -9,6 +9,7 @@ mod specimen;
 
 pub use app::*;
 pub use fixtures::*;
+pub use mstudio_ui_kit::panel_runtime::*;
 pub(crate) use plugin::instance_for as plugin_instance;
 pub(crate) use plugin::queue_selection;
 pub(crate) use preferences::PanelLayoutSnapshot;
@@ -27,7 +28,6 @@ pub(crate) use production::shared_content_composer_height;
 pub(crate) use production::shared_content_measurement;
 #[cfg(test)]
 pub(crate) use production::timeline_tall;
-pub use mstudio_ui_kit::panel_runtime::*;
 pub use specimen::*;
 
 #[cfg(test)]

@@ -506,7 +506,7 @@ fn resolves_project_to_same_stem_board_and_keeps_direct_board() {
     assert_eq!(kicad_board_path(Path::new("folder/DEMO.KICAD_PRO")).unwrap(), Path::new("folder/DEMO.KICAD_PCB"));
     assert!(kicad_board_path(Path::new("folder/demo.step")).is_err());
     // Beside real files, the board next to the project wins, in whichever case it is written.
-    let dir = std::env::temp_dir().join(format!("solidcraft-kicad-project-case-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-kicad-project-case-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let pairs = [("DEMO.KICAD_PCB", "DEMO.KICAD_PRO"), ("MIXED.kicad_pcb", "MIXED.KICAD_PRO"), ("UPPER.KICAD_PCB", "UPPER.kicad_pro")];
@@ -2626,7 +2626,7 @@ fn outline_strokes_charge_the_segment_limit_before_appending() {
 #[cfg(unix)]
 #[test]
 fn a_project_finds_its_board_through_a_link() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-kicad-project-link-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-kicad-project-link-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("real.kicad_pcb"), "(kicad_pcb)").unwrap();

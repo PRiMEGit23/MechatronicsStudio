@@ -11,12 +11,12 @@
 //!   tool is extruded from.
 
 use cad_values::{Loop2, Plane, Region2, Seg2, Vec2};
-use serde::{Deserialize, Serialize};
 use mstudio_geom::Aabb2;
 use mstudio_geom::cell::Projection;
 use mstudio_geom::drawing_view::ProjectedSide;
 use mstudio_geom::prelude::*;
 use mstudio_geom::section::validate_plane;
+use serde::{Deserialize, Serialize};
 
 use super::require;
 use crate::{DocError, Result};
@@ -177,7 +177,7 @@ impl CuttingLine {
 
     /// The section view's basis, looking the arrows' way across the first segment: the parent's
     /// basis turned a quarter turn about the segment, through the parent's origin, as a projected
-    /// view is turned about the edge it shares with its parent ([`solidcraft_geom::drawing_view::projected_basis`]).
+    /// view is turned about the edge it shares with its parent ([`mstudio_geom::drawing_view::projected_basis`]).
     /// The turn keeps the segment's direction and takes the arrows' direction to the parent's normal
     /// (and the normal to against the arrows, the new view's viewer behind them). On a front view, a
     /// horizontal line with its arrows down gives the top view, one with its arrows up the bottom
@@ -197,7 +197,7 @@ impl CuttingLine {
 
     /// The side of its parent the section view sits on in `projection`: where the projected view
     /// looking the arrows' way sits, as the projected basis of that side
-    /// ([`solidcraft_geom::drawing_view::projected_basis`]) is [`Self::basis`]. That is away from the
+    /// ([`mstudio_geom::drawing_view::projected_basis`]) is [`Self::basis`]. That is away from the
     /// arrows in third angle and towards them in first. Slanted arrows go by the paper axis nearest
     /// them, the horizontal one when they are as near both.
     pub fn side(&self, projection: Projection) -> ProjectedSide {
@@ -219,7 +219,7 @@ impl CuttingLine {
 
     /// The line a body is cut along when it cannot tell a step no longer than `tol` from none
     /// (`ModelBody::section_closing`, scaled to the part): this one with each such step closed
-    /// (solidcore's [`solidcraft_feature_drawing::ops::section_reach::close_short_segments`]). The leg after it is
+    /// (solidcore's [`mstudio_feature_drawing::ops::section_reach::close_short_segments`]). The leg after it is
     /// moved onto the line of the leg before (by `tol` at most) and the cut is made as if the
     /// step were not there. A line closed to two points is one
     /// straight cut, a full section's. A line whose closed points no longer make a cutting line

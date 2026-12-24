@@ -65,7 +65,7 @@ const METHODS: &[&str] = &[
 /// Commands the window answers itself, with no engine entry (`control.rs`, `execute`).
 const WINDOW_COMMANDS: &[&str] = &["view.pick"];
 
-/// The registered id `id` names, as the engine resolves it ([`solidcraft_engine::find_command`]:
+/// The registered id `id` names, as the engine resolves it ([`mstudio_engine::find_command`]:
 /// surrounding whitespace ignored, any case, ASCII only), or a command the window answers itself.
 /// The gate decides on this id and never on the id as sent, so a request cannot reach a command
 /// the gate took for another (`FILE.SAVE` is `file.save`); `None` names nothing that runs.
@@ -269,10 +269,7 @@ fn reads_as_path(s: &str) -> bool {
     }
     let drive = matches!(s.as_bytes(), [d, b':', b'/' | b'\\', ..] if d.is_ascii_alphabetic());
     let anchored = ["/", "\\", "~/", "~\\", "./", ".\\", "../", "..\\"].iter().any(|p| s.starts_with(p)) || s == "~";
-    drive
-        || anchored
-        || s.rsplit_once('.')
-            .is_some_and(|(stem, ext)| !stem.trim().is_empty() && !ext.is_empty() && file_ext(ext))
+    drive || anchored || s.rsplit_once('.').is_some_and(|(stem, ext)| !stem.trim().is_empty() && !ext.is_empty() && file_ext(ext))
 }
 
 /// Deepest nesting of parameters the gate reads; anything deeper is taken to name a file.

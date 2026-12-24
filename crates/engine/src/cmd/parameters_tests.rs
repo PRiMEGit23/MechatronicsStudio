@@ -1,6 +1,6 @@
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::prelude::*;
+use serde_json::Value;
 
 use crate::{EngineError, Session};
 
@@ -485,7 +485,7 @@ fn csv_and_json_round_trip() {
     assert_eq!(s.doc.param("len").map(|p| p.expr.as_str()), Some("80 mm"));
     assert!(matches!(s.execute("parameters.import", &json!({})), Err(EngineError::BadParams { .. })));
 
-    let dir = std::env::temp_dir().join(format!("solidcraft-params-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-params-{}", std::process::id()));
     let _ = std::fs::create_dir_all(&dir);
     let path = dir.join("p.json");
     let r = run(&mut s, "parameters.export", json!({"path": path.to_string_lossy()}));
@@ -1257,11 +1257,7 @@ fn a_large_import_is_checked_once_and_keeps_each_rows_unit() {
     // Changing the first moves the whole chain; a row that breaks changes nothing.
     run(&mut s, "parameters.import", json!({"text": "name,expression\np0,101 mm\n"}));
     assert!(
-        s.doc
-            .param_values()
-            .0
-            .get("p2999")
-            .is_some_and(|v| (v.to_kind(mstudio_doc::expr::Kind::Length).unwrap_or(f64::NAN) - 3100.0).abs() < 1e-9)
+        s.doc.param_values().0.get("p2999").is_some_and(|v| (v.to_kind(mstudio_doc::expr::Kind::Length).unwrap_or(f64::NAN) - 3100.0).abs() < 1e-9)
     );
     assert!(s.execute("parameters.import", &json!({"text": "name,expression\np0,2 mm\np5,p0 + 1 deg\n"})).is_err());
     assert_eq!(s.doc.param("p0").map(|p| p.expr.as_str()), Some("101 mm"));

@@ -1,8 +1,8 @@
 use crate::Session;
 use cad_values::Vec3;
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::prelude::*;
+use serde_json::Value;
 
 fn run(s: &mut Session, command: &str, params: Value) -> Value {
     s.execute(command, &params).unwrap_or_else(|error| panic!("{command} {params}: {error}"))
@@ -278,12 +278,8 @@ fn strict_anchor_deep_clone_is_independent_and_rename_preserves_certified_projec
     let height = s.doc.find_feature("BaseFeature").unwrap().param_names[2].clone();
     let pasted = run(&mut s, "component.paste_new", json!({"component":part["component"],"translate":[30,0,0]}));
     let owner = pasted["component"].as_u64().unwrap();
-    let new_feature = s
-        .doc
-        .features
-        .iter()
-        .find(|feature| feature.component == owner && matches!(feature.kind, mstudio_doc::FeatureKind::Sketch { .. }))
-        .unwrap();
+    let new_feature =
+        s.doc.features.iter().find(|feature| feature.component == owner && matches!(feature.kind, mstudio_doc::FeatureKind::Sketch { .. })).unwrap();
     let new_id = new_feature.id;
     let mstudio_doc::FeatureKind::Sketch { plane, .. } = &new_feature.kind else { panic!("not sketch") };
     let anchor = super::anchor(plane).unwrap();
@@ -682,7 +678,7 @@ fn sketch_and_extrude_on_every_flat_face(s: &Session, dir: &std::path::Path, lab
 #[test]
 fn every_flat_face_of_one_sketch_extruded_up_and_down_takes_an_attached_sketch() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/action_matrix/designs");
-    let dir = std::env::temp_dir().join(format!("solidcraft-up-down-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-up-down-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let script: Value = serde_json::from_str(&std::fs::read_to_string(root.join("up-down-join.json")).unwrap()).unwrap();
     let mut s = Session::default();
@@ -971,7 +967,7 @@ fn a_side_face_of_a_thickened_surface_takes_an_extrude() {
 /// which is exactly zero when nothing is meshed.
 #[test]
 fn a_sketch_on_a_face_of_an_imported_spline_body_meshes_nothing_more() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-attach-mesh-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-attach-mesh-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("lofted.step").to_string_lossy().to_string();
     let mut src = Session::default();
@@ -1309,7 +1305,7 @@ fn face_at(s: &Session, body: &str, normal: Vec3, point: Vec3) -> Value {
 #[test]
 fn every_flat_face_of_a_profile_revolved_about_an_edge_on_its_axis_takes_a_sketch() {
     use std::f64::consts::PI;
-    let dir = std::env::temp_dir().join(format!("solidcraft-revolved-faces-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-revolved-faces-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let profiles: [(&str, Value, f64, f64, f64, f64); 2] = [
         ("shoulder", json!([[0, 0], [30, 0], [30, 15], [10, 15], [10, 25], [0, 25]]), 14500.0 * PI, 0.0, -15.0, 20.0),

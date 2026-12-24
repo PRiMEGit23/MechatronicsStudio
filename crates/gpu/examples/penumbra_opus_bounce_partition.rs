@@ -1,11 +1,11 @@
 //! Isolated mixed-geometry OPUS IV atlas benchmark. No production host changes.
-use serde_json::{Value, json};
 use mstudio_engine::{
     Session,
     render_preparation::{Kind, finish_retained, prepare},
 };
 use mstudio_gpu::wavefront;
 use mstudio_render::job::{CancelToken, CpuHost, JobId, Phase};
+use serde_json::{Value, json};
 use std::{
     error::Error,
     fs,

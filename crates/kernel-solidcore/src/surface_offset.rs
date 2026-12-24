@@ -41,8 +41,8 @@ pub fn offset_surface(body: &Body, faces: &[usize], distance: f64, tolerance: f6
 mod tests {
     use super::*;
     use crate::{box_solid, cylinder, measure, sphere};
-    use solidcore_record::Vec3;
     use mstudio_geom::prelude::*;
+    use solidcore_record::Vec3;
 
     fn rel(a: f64, b: f64) -> f64 {
         (a - b).abs() / b.abs().max(1e-9)

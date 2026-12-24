@@ -624,7 +624,7 @@ fn the_frozen_rebinding_is_the_same_as_before() {
 }
 
 /// Bench A (of #27260), in the profiling profile, never in release:
-/// `cargo test --profile profiling -p solidcraft-doc face_anchor::rebind_tests::bench -- --ignored --nocapture`
+/// `cargo test --profile profiling -p mstudio-doc face_anchor::rebind_tests::bench -- --ignored --nocapture`
 /// The rebinding of `L` linked sources, before and after, with what each does counted.
 #[test]
 #[ignore = "bench, run with the profiling profile"]

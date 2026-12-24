@@ -1017,7 +1017,7 @@ fn short_name(name: &str) -> bool {
     name.as_bytes().windows(2).any(|w| w[0] == b'~' && w[1].is_ascii_digit())
 }
 
-/// `path` spelled with long names, for the folders SolidCraft derives from the environment
+/// `path` spelled with long names, for the folders Mechatronics Studio derives from the environment
 /// itself (the temporary folder, the recovery folder). On Windows those may hold a short (8.3)
 /// name: the temporary folder is often `…\NAME~1.XYZ\AppData\Local\Temp`, with the user folder's
 /// short name, when that folder's name is long, and [`windows_refusal`] refuses short names in
@@ -1094,7 +1094,7 @@ pub fn same_file(a: &str, b: &str) -> bool {
 /// in memory, neither stored nor downloaded (#7192).
 pub const BROWSER_TEMP: &str = "/tmp";
 
-/// The temporary folder spelled with long names ([`long_names`]), for the folders SolidCraft
+/// The temporary folder spelled with long names ([`long_names`]), for the folders Mechatronics Studio
 /// makes in it; [`BROWSER_TEMP`] in the browser.
 pub fn temp_dir() -> std::path::PathBuf {
     if cfg!(target_arch = "wasm32") {
@@ -1266,7 +1266,7 @@ mod tests {
     /// file a file command moves or trashes (#27594).
     #[test]
     fn same_file_never_resolves_a_refused_network_path() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-vfs-same-file-net-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-vfs-same-file-net-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let open = dir.join("assembly.mstudio").to_string_lossy().into_owned();
         let calls = super::file_calls();
@@ -1282,7 +1282,7 @@ mod tests {
 
     #[test]
     fn same_file_uses_the_filesystem_without_folding_case() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-vfs-same-file-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-vfs-same-file-{}", std::process::id()));
         std::fs::create_dir_all(dir.join("other")).unwrap();
         let path = dir.join("design.mstudio");
         std::fs::write(&path, b"identity test").unwrap();
@@ -1308,7 +1308,7 @@ mod tests {
 
     #[test]
     fn files_round_trip() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-vfs-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-vfs-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
         let p = dir.join("a.txt").to_string_lossy().to_string();
         assert!(!super::exists(&p));
@@ -1339,7 +1339,7 @@ mod tests {
         assert!(e.to_string().contains("not a regular file"), "{e}");
         assert!(super::read_to_string("/dev/zero", 1024).is_err());
 
-        let dir = std::env::temp_dir().join(format!("solidcraft-vfs-fifo-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-vfs-fifo-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
         let fifo = dir.join("p");
         let made = std::process::Command::new("mkfifo").arg(&fifo).status().map(|s| s.success()).unwrap_or(false);
@@ -1362,7 +1362,7 @@ mod tests {
     #[test]
     fn a_scope_confines_every_call_to_its_folders() {
         use super::{PathScope, scoped};
-        let base = std::env::temp_dir().join(format!("solidcraft-vfs-scope-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("mstudio-vfs-scope-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         let (root, out) = (base.join("root"), base.join("out"));
         std::fs::create_dir_all(root.join("sub")).unwrap();
@@ -1425,7 +1425,7 @@ mod tests {
     #[test]
     fn a_library_file_is_read_through_a_scope_that_does_not_hold_it() {
         use super::{PathScope, read_in_library, scoped};
-        let base = std::env::temp_dir().join(format!("solidcraft-vfs-library-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("mstudio-vfs-library-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         let (root, library, out) = (base.join("root"), base.join("library"), base.join("out"));
         for dir in [&root, &library, &out] {
@@ -1463,7 +1463,7 @@ mod tests {
     #[test]
     fn roots_are_folders_and_new_files_resolve_through_their_folder() {
         use super::PathScope;
-        let base = std::env::temp_dir().join(format!("solidcraft-vfs-prefix-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("mstudio-vfs-prefix-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         let (a, ab, out) = (base.join("a"), base.join("ab"), base.join("out"));
         for d in [&a, &ab, &out] {
@@ -1554,7 +1554,7 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn windows_unc_verbatim_drive_relative_and_device_paths_are_refused() {
-        let root = super::temp_dir().join(format!("solidcraft-vfs-win-{}", std::process::id()));
+        let root = super::temp_dir().join(format!("mstudio-vfs-win-{}", std::process::id()));
         std::fs::create_dir_all(&root).unwrap();
         let scope = super::PathScope::new([root.clone()]);
         let inside = |f: &str| root.join(f).to_string_lossy().to_string();
@@ -1587,7 +1587,11 @@ mod tests {
         assert_eq!(resolved("grant:outbox/sub/part.step"), outbox.join("sub/part.step").to_string_lossy());
         assert_eq!(resolved(r"grant:outbox\part.mstudio"), outbox.join("part.mstudio").to_string_lossy());
         assert_eq!(resolved("grant:outbox"), outbox.to_string_lossy());
-        assert_eq!(resolved("grant:c/x.mstudio"), std::path::Path::new("elsewhere").join("x.mstudio").to_string_lossy(), "a one-letter grant is no drive");
+        assert_eq!(
+            resolved("grant:c/x.mstudio"),
+            std::path::Path::new("elsewhere").join("x.mstudio").to_string_lossy(),
+            "a one-letter grant is no drive"
+        );
         for refused in [
             "grant:outbox/../x.mstudio",
             "grant:outbox/sub/../../x.mstudio",
@@ -1659,7 +1663,7 @@ mod tests {
         Some(String::from_utf8_lossy(&out.stdout).trim().to_string()).filter(|s| s.split('\\').any(super::short_name)).map(Into::into)
     }
 
-    /// The folders SolidCraft derives from the environment are spelled with long names: on Windows
+    /// The folders Mechatronics Studio derives from the environment are spelled with long names: on Windows
     /// the temporary folder's path often has a short (8.3) name (the user folder's `NAME~1.XYZ`
     /// when its name is long), and the server's own folders in it were refused like an agent's
     /// short names. An agent's own short spelling of a folder it may use stays refused.
@@ -1668,7 +1672,7 @@ mod tests {
     fn derived_folders_are_spelled_with_long_names_and_short_names_from_agents_stay_refused() {
         use super::{PathScope, long_names, short_name, temp_dir};
         assert!(!temp_dir().iter().any(|n| short_name(&n.to_string_lossy())), "{}", temp_dir().display());
-        let long = temp_dir().join(format!("solidcraft-vfs-long-names-{}", std::process::id()));
+        let long = temp_dir().join(format!("mstudio-vfs-long-names-{}", std::process::id()));
         std::fs::create_dir_all(&long).unwrap();
         let Some(short) = short_spelling(&long) else {
             eprintln!("skipped: {} has no short (8.3) name on this volume", long.display());
@@ -1696,7 +1700,7 @@ mod tests {
     #[test]
     fn the_designs_folder_counts_only_when_safe_and_never_reaches_hidden_files() {
         use super::{PathScope, design_folder_refusal_in as refusal};
-        let base = std::env::temp_dir().join(format!("solidcraft-vfs-design-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("mstudio-vfs-design-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         let home = base.join("home");
         let (proj, dotdir) = (home.join("work/proj"), home.join(".config/x"));
@@ -1749,7 +1753,7 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn future_destinations_preserve_scope_and_do_not_create_directories() {
-        let root = super::temp_dir().join(format!("solidcraft-vfs-new-{}", std::process::id()));
+        let root = super::temp_dir().join(format!("mstudio-vfs-new-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(&root).unwrap();
         let path = root.join("plugins/sample/data/value.json");
@@ -1790,7 +1794,7 @@ mod tests {
     #[test]
     fn a_scope_keeps_the_latest_design_folders() {
         use super::{MAX_DESIGN_FOLDERS, PathScope};
-        let base = super::temp_dir().join(format!("solidcraft-vfs-design-folders-{}", std::process::id()));
+        let base = super::temp_dir().join(format!("mstudio-vfs-design-folders-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         let dirs: Vec<_> = (0..=MAX_DESIGN_FOLDERS).map(|i| base.join(format!("d{i}"))).collect();
         for d in dirs.iter().chain([&base.join(".hidden")]) {
@@ -1818,7 +1822,7 @@ mod tests {
     #[test]
     fn a_link_is_judged_by_where_it_leads() {
         use super::PathScope;
-        let base = std::env::temp_dir().join(format!("solidcraft-vfs-link-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("mstudio-vfs-link-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         let (root, out) = (base.join("root"), base.join("out"));
         std::fs::create_dir_all(&root).unwrap();
@@ -1904,7 +1908,7 @@ mod tests {
             }
         }
         // A local file is read as before.
-        let dir = std::env::temp_dir().join(format!("solidcraft-vfs-design-path-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-vfs-design-path-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
         let p = dir.join("part.mstudio").to_string_lossy().to_string();
         super::write(&p, b"x").unwrap();
@@ -1940,7 +1944,7 @@ mod tests {
 
     #[test]
     fn installed_font_folders_grant_only_contained_font_reads() {
-        let root = std::env::temp_dir().join(format!("solidcraft-font-scope-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("mstudio-font-scope-{}", std::process::id()));
         let fonts = root.join("Fonts");
         std::fs::create_dir_all(&fonts).unwrap();
         let font = fonts.join("Bold.ttf");
@@ -1981,7 +1985,7 @@ mod tests {
     #[test]
     fn worker_threads_keep_the_callers_file_scope() {
         use mstudio_doc::{Document, FeatureKind, Model, PlaneRef};
-        let dir = std::env::temp_dir().join(format!("solidcraft-vfs-worker-scope-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-vfs-worker-scope-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
         let font = dir.join("Outside.ttf");
         let bundled = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../sketch/assets/fonts/liberation-sans/LiberationSans-Regular.ttf");

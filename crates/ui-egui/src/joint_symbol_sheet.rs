@@ -4,7 +4,7 @@
 //! SVG when `MSTUDIO_JOINT_SHEET` names a folder:
 //!
 //! ```text
-//! MSTUDIO_JOINT_SHEET=target/joint-sheet cargo test -p solidcraft-ui-egui --lib joint_symbol_sheet
+//! MSTUDIO_JOINT_SHEET=target/joint-sheet cargo test -p mstudio-ui-egui --lib joint_symbol_sheet
 //! ```
 
 use egui::{Color32, Pos2, Shape, pos2, vec2};

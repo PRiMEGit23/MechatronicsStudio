@@ -35,7 +35,7 @@ use solidcore::{Brep, Kernel, SolidError};
 /// `TWIST_TAN`: tan 30 degrees.
 const TWIST_TAN: f64 = 0.577_350_269_189_625_76;
 
-/// The kernel SolidCraft runs: every fix on.
+/// The kernel Mechatronics Studio runs: every fix on.
 fn mstudio_kernel() -> Kernel {
     let mut k = Kernel::new(&KernelOptions::default());
     let mut f = UpstreamFixes::default();

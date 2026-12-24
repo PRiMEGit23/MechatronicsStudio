@@ -17,7 +17,7 @@ are not linked into the studio, and their licenses apply to them alone.
 
 | Program | License | Role |
 |---|---|---|
-| SolidCraft | MIT / Apache-2.0 | CAD engine and desktop CAD |
+| Mechatronics Studio | MIT / Apache-2.0 | CAD engine and desktop CAD |
 | CalculiX (ccx) | GPL-2.0 | FEA solver |
 | Gmsh | GPL-2.0-or-later | meshing (run as `gmsh` program) |
 | ngspice | BSD-3-Clause (+ some public-domain parts) | circuit simulation |

@@ -5,7 +5,7 @@
 
 pub use solidcore_ops::hlr::*;
 
-/// Worker threads for the kernel's hidden lines, named `solidcraft-hlr`. The browser build has
+/// Worker threads for the kernel's hidden lines, named `mstudio-hlr`. The browser build has
 /// none: there the work runs on the calling thread.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Threads;
@@ -15,7 +15,7 @@ impl Workers for Threads {
     fn run(&self, count: usize, work: &(dyn Fn() + Sync)) -> bool {
         std::thread::scope(|scope| {
             let started: Vec<_> =
-                (0..count).filter_map(|_| std::thread::Builder::new().name("solidcraft-hlr".into()).spawn_scoped(scope, work).ok()).collect();
+                (0..count).filter_map(|_| std::thread::Builder::new().name("mstudio-hlr".into()).spawn_scoped(scope, work).ok()).collect();
             let any = !started.is_empty();
             for worker in started {
                 // A worker that panicked lost its items, which the kernel reports as an error.
@@ -74,9 +74,9 @@ mod tests {
     /// On a 2:1 view a bound doubles, and an analytic curve stays analytic.
     #[test]
     fn an_accuracy_on_paper_scales_with_the_view() {
-        use solidcore_record::Vec2;
         use mstudio_geom::drawing_view::{NamedView, ViewFrame};
         use mstudio_geom::section::CurveAccuracy;
+        use solidcore_record::Vec2;
         let frame = ViewFrame::new(NamedView::Front.basis(), "2:1".parse().unwrap(), Vec2::new(50.0, 10.0), Vec2::new(210.0, 148.5)).unwrap();
         let bounded = CurveAccuracy::Bounded { max_deviation_mm: 0.01 };
         assert_eq!(super::accuracy_on_paper(&frame, bounded), CurveAccuracy::Bounded { max_deviation_mm: 0.02 });

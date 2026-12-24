@@ -1,5 +1,5 @@
 //! A drawing's image file on paper (W38e, #5425): a PNG or JPEG decoded once, then stretched over
-//! its paper rectangle onto whatever pixel grid a writer asks for (`solidcraft_geom::paper::Pictures`).
+//! its paper rectangle onto whatever pixel grid a writer asks for (`mstudio_geom::paper::Pictures`).
 //!
 //! - Only PNG and JPEG, told by their bytes, and only whole files. The size is read from the
 //!   header and refused over [`MAX_IMAGE_PIXELS`] before anything is decoded.

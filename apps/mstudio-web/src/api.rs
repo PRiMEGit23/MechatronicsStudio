@@ -5,8 +5,8 @@ use std::rc::Rc;
 use std::sync::mpsc::{Receiver, Sender, TryRecvError};
 use std::time::Duration;
 
-use serde_json::{Value, json};
 use mstudio_control::ControlRequest;
+use serde_json::{Value, json};
 use wasm_bindgen::{JsValue, closure::Closure};
 
 const MAX_PENDING: usize = 256;
@@ -84,7 +84,7 @@ impl Api {
             js_sys::Reflect::set(&object, &name.into(), &function)?;
         }
         let window = web_sys::window().ok_or_else(|| error("no window"))?;
-        js_sys::Reflect::set(&window, &"solidcraft".into(), &object)?;
+        js_sys::Reflect::set(&window, &"mstudio".into(), &object)?;
         Ok(api)
     }
 
@@ -94,12 +94,12 @@ impl Api {
             Err(message) => return js_sys::Promise::reject(&error(&message)),
         };
         if self.pending.borrow().len() >= MAX_PENDING {
-            return js_sys::Promise::reject(&error("too many pending SolidCraft requests (maximum 256)"));
+            return js_sys::Promise::reject(&error("too many pending Mechatronics Studio requests (maximum 256)"));
         }
         js_sys::Promise::new(&mut |resolve, reject| {
             let (request, reply) = ControlRequest::new(method, params.clone());
             if self.sender.send(request).is_err() {
-                let _ = reject.call1(&JsValue::UNDEFINED, &error("SolidCraft is not running"));
+                let _ = reject.call1(&JsValue::UNDEFINED, &error("Mechatronics Studio is not running"));
                 return;
             }
             self.pending.borrow_mut().push(Pending { reply, resolve, reject });
@@ -115,11 +115,11 @@ impl Api {
                     if reply.get("ok").and_then(Value::as_bool) == Some(true) {
                         js_sys::JSON::parse(&reply.get("result").unwrap_or(&Value::Null).to_string())
                     } else {
-                        Err(error(reply.get("error").and_then(Value::as_str).unwrap_or("SolidCraft request failed")))
+                        Err(error(reply.get("error").and_then(Value::as_str).unwrap_or("Mechatronics Studio request failed")))
                     }
                 }
                 Err(TryRecvError::Empty) => return true,
-                Err(TryRecvError::Disconnected) => Err(error("SolidCraft request dropped")),
+                Err(TryRecvError::Disconnected) => Err(error("Mechatronics Studio request dropped")),
             };
             completed.push((pending.resolve.clone(), pending.reject.clone(), result));
             false

@@ -3,11 +3,11 @@
 mod annular_samples;
 
 use crate::Session;
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_doc::{Document, FeatureKind, PlaneRef};
 use mstudio_geom::prelude::*;
 use mstudio_kernel::api::record::Vec3;
+use serde_json::Value;
 use std::f64::consts::PI;
 
 fn run(s: &mut Session, command: &str, params: Value) -> Value {
@@ -24,10 +24,7 @@ fn check(s: &mut Session, want: f64, hole: bool, height: f64) {
     assert!(!state.bodies.iter().any(|b| b.body.classify_point(Vec3::new(5.0, 5.0, height + 1.0)).unwrap() == mstudio_kernel::PointClass::Inside));
     if hole {
         assert!(
-            !state
-                .bodies
-                .iter()
-                .any(|b| b.body.classify_point(Vec3::new(20.0, 15.0, height - 1.0)).unwrap() == mstudio_kernel::PointClass::Inside)
+            !state.bodies.iter().any(|b| b.body.classify_point(Vec3::new(20.0, 15.0, height - 1.0)).unwrap() == mstudio_kernel::PointClass::Inside)
         );
     }
 }
@@ -81,9 +78,7 @@ fn generated_face_profiles_keep_exact_links_live_after_edit_and_reopen() {
         let area = 1500.0 - if hole { 25.0 * PI } else { 0.0 };
         check(&mut s, area * 35.0, hole, 35.0);
         let edited = s.model.state();
-        assert!(
-            edited.bodies.iter().any(|body| body.body.classify_point(Vec3::new(49.0, 5.0, 34.0)).unwrap() == mstudio_kernel::PointClass::Inside)
-        );
+        assert!(edited.bodies.iter().any(|body| body.body.classify_point(Vec3::new(49.0, 5.0, 34.0)).unwrap() == mstudio_kernel::PointClass::Inside));
         assert!(
             !edited.bodies.iter().any(|body| body.body.classify_point(Vec3::new(51.0, 5.0, 34.0)).unwrap() == mstudio_kernel::PointClass::Inside)
         );
@@ -1168,7 +1163,7 @@ fn offset_face_moves_a_wall_in_past_a_tiny_notch_beside_a_plug() {
 }
 
 /// #22808: timing benchmark for moving the top face of a periodic spline extrusion with a
-/// rounded top edge (`cargo test --release -p solidcraft-engine bench_issue_22808_offset_face_rounded_spline -- --ignored --nocapture`).
+/// rounded top edge (`cargo test --release -p mstudio-engine bench_issue_22808_offset_face_rounded_spline -- --ignored --nocapture`).
 #[test]
 #[ignore = "timing benchmark for #22808"]
 fn bench_issue_22808_offset_face_rounded_spline() {

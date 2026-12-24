@@ -1,8 +1,8 @@
 use std::collections::BTreeSet;
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_render::job::{Admission, CancelToken, CpuHost, ImageHost, ImageRequest, ImageTask, ImageWork, JobId, JobOptions};
+use serde_json::Value;
 
 use super::{GPU_ONLY, RUNTIME_ONLY, RenderChecked, RenderRequest, RenderStarted};
 use crate::Session;
@@ -310,12 +310,7 @@ impl mstudio_render::job::ImageExecutor for NumericalGpu {
         descriptor.profiles[0].features.extend([mstudio_render::RenderFeature::Progressive, mstudio_render::RenderFeature::Hdri]);
         Ok(descriptor)
     }
-    fn admit(
-        &self,
-        scene: &mstudio_render::ProductScene,
-        request: &ImageRequest,
-        options: JobOptions,
-    ) -> mstudio_render::job::Result<Admission> {
+    fn admit(&self, scene: &mstudio_render::ProductScene, request: &ImageRequest, options: JobOptions) -> mstudio_render::job::Result<Admission> {
         options.validate()?;
         mstudio_render::job::admit(scene, &ImageRequest { environment: None, textures: None, ..request.clone() })
     }

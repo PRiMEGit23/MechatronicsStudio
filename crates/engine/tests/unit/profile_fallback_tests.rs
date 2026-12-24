@@ -4,9 +4,9 @@
 //! trimmed into the outline. The feature falls back to the best match and warns; it no longer
 //! fails and takes its body (and everything after it) with it.
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::MeshGeom;
+use serde_json::Value;
 
 use crate::Session;
 

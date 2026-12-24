@@ -347,7 +347,9 @@ pub fn draw(app: &mut SolveApp, ui: &mut egui::Ui) {
     ui_kit::text(ui, "Outputs", ui_kit::Text::Heading("Outputs"));
     let mut out = None;
     ui.horizontal_wrapped(|ui| {
-        for (label, id) in [("Gerbers + drill", "fab"), ("BOM + pick-and-place", "bom"), ("Netlist", "net"), ("Ask the AI team to source parts", "ai")] {
+        for (label, id) in
+            [("Gerbers + drill", "fab"), ("BOM + pick-and-place", "bom"), ("Netlist", "net"), ("Ask the AI team to source parts", "ai")]
+        {
             if ui_kit::button(ui, label, ui_kit::Button::Normal).clicked() {
                 out = Some(id);
             }
@@ -388,7 +390,11 @@ fn fabrication(s: &mut State) {
                 "{} files in {}{}",
                 files.len() + 1,
                 dir.display(),
-                if drc.is_empty() { ". Rule check clean.".to_string() } else { format!(". {} rule-check findings: fix them before ordering.", drc.len()) }
+                if drc.is_empty() {
+                    ". Rule check clean.".to_string()
+                } else {
+                    format!(". {} rule-check findings: fix them before ordering.", drc.len())
+                }
             ),
             !drc.is_empty(),
         ),
@@ -528,7 +534,11 @@ fn push_3d(app: &mut SolveApp) {
     let n = made.len();
     let s = st(app);
     s.pushed = made;
-    say(s, format!("The board and {} parts are in the model at {:?} mm (top face up, +Z). Check fit tests them against the enclosure.", n - 1, o), false);
+    say(
+        s,
+        format!("The board and {} parts are in the model at {:?} mm (top face up, +Z). Check fit tests them against the enclosure.", n - 1, o),
+        false,
+    );
 }
 
 fn size_from_body(app: &mut SolveApp) {
@@ -575,15 +585,33 @@ fn check_fit(app: &mut SolveApp) {
         Ok(v) => {
             let mut lines = Vec::new();
             for o in v["overlaps"].as_array().into_iter().flatten() {
-                lines.push(format!("{} hits {} ({:.1} mm³)", o["a"].as_str().unwrap_or(""), o["b"].as_str().unwrap_or(""), o["volume_mm3"].as_f64().unwrap_or(0.0)));
+                lines.push(format!(
+                    "{} hits {} ({:.1} mm³)",
+                    o["a"].as_str().unwrap_or(""),
+                    o["b"].as_str().unwrap_or(""),
+                    o["volume_mm3"].as_f64().unwrap_or(0.0)
+                ));
             }
             for o in v["near"].as_array().into_iter().flatten() {
-                lines.push(format!("{} is {:.2} mm from {}", o["a"].as_str().unwrap_or(""), o["distance_mm"].as_f64().unwrap_or(0.0), o["b"].as_str().unwrap_or("")));
+                lines.push(format!(
+                    "{} is {:.2} mm from {}",
+                    o["a"].as_str().unwrap_or(""),
+                    o["distance_mm"].as_f64().unwrap_or(0.0),
+                    o["b"].as_str().unwrap_or("")
+                ));
             }
             let n = lines.len();
             let s = st(app);
             s.fit = lines;
-            say(s, if n == 0 { "The board and its parts clear the rest of the model by 1 mm or more.".into() } else { format!("{n} places clash or come closer than 1 mm.") }, n > 0);
+            say(
+                s,
+                if n == 0 {
+                    "The board and its parts clear the rest of the model by 1 mm or more.".into()
+                } else {
+                    format!("{n} places clash or come closer than 1 mm.")
+                },
+                n > 0,
+            );
         }
         Err(e) => say(st(app), e, true),
     }
@@ -741,7 +769,13 @@ fn schematic(s: &mut State, ui: &mut egui::Ui) {
                         if !f.is_empty() && !l.name.to_lowercase().contains(&f) && !l.value.to_lowercase().contains(&f) {
                             continue;
                         }
-                        if ui_kit::button(ui, l.name, if s.tool == Tool::Place && s.lib == i { ui_kit::Button::SmallSelected } else { ui_kit::Button::Small }).clicked() {
+                        if ui_kit::button(
+                            ui,
+                            l.name,
+                            if s.tool == Tool::Place && s.lib == i { ui_kit::Button::SmallSelected } else { ui_kit::Button::Small },
+                        )
+                        .clicked()
+                        {
                             s.tool = Tool::Place;
                             s.lib = i;
                         }
@@ -809,7 +843,9 @@ fn sch_canvas(s: &mut State, ui: &mut egui::Ui, size: Vec2) {
         }
     }
     let hover = resp.hover_pos().map(|p| snap(sch_world(s, rect, p)));
-    let keys = ui.input(|i| (i.key_pressed(egui::Key::R), i.key_pressed(egui::Key::Delete) || i.key_pressed(egui::Key::Backspace), i.key_pressed(egui::Key::Escape)));
+    let keys = ui.input(|i| {
+        (i.key_pressed(egui::Key::R), i.key_pressed(egui::Key::Delete) || i.key_pressed(egui::Key::Backspace), i.key_pressed(egui::Key::Escape))
+    });
     let typing = ui.ctx().egui_wants_keyboard_input();
     // Editing.
     if resp.clicked_by(egui::PointerButton::Primary)
@@ -921,7 +957,9 @@ fn sch_canvas(s: &mut State, ui: &mut egui::Ui, size: Vec2) {
             s.dirty = true;
         }
     }
-    if !typing && keys.1 && s.tool == Tool::Select
+    if !typing
+        && keys.1
+        && s.tool == Tool::Select
         && let Some(i) = s.sel.take().filter(|i| *i < s.d.parts.len())
     {
         s.d.parts.remove(i);
@@ -1014,10 +1052,12 @@ fn draw_symbol(painter: &egui::Painter, s: &State, rect: Rect, part: &Part, stro
             line([g, 0.0], [2.0 * g, 0.0]);
             for k in 0..4 {
                 let c = -g + 0.635 + k as f64 * 1.27;
-                let arc: Vec<P> = (0..=8).map(|i| {
-                    let a = std::f64::consts::PI * i as f64 / 8.0;
-                    [c - 0.635 * a.cos(), -0.635 * a.sin()]
-                }).collect();
+                let arc: Vec<P> = (0..=8)
+                    .map(|i| {
+                        let a = std::f64::consts::PI * i as f64 / 8.0;
+                        [c - 0.635 * a.cos(), -0.635 * a.sin()]
+                    })
+                    .collect();
                 poly(&arc);
             }
         }
@@ -1076,7 +1116,13 @@ fn draw_symbol(painter: &egui::Painter, s: &State, rect: Rect, part: &Part, stro
                     let align = if part.rot == 2 { if dir[0] < 0.0 { egui::Align2::RIGHT_CENTER } else { egui::Align2::LEFT_CENTER } } else { align };
                     painter.text(tr(anchor), align, name, small.clone(), stroke.color);
                 }
-                painter.text(tr([(off[0] + inner[0]) / 2.0, off[1] - 0.5]), egui::Align2::CENTER_BOTTOM, &num, small.clone(), stroke.color.gamma_multiply(0.7));
+                painter.text(
+                    tr([(off[0] + inner[0]) / 2.0, off[1] - 0.5]),
+                    egui::Align2::CENTER_BOTTOM,
+                    &num,
+                    small.clone(),
+                    stroke.color.gamma_multiply(0.7),
+                );
             }
         }
         Kind::Switch => {
@@ -1220,10 +1266,7 @@ fn properties(s: &mut State, ui: &mut egui::Ui) {
 
 fn kicad_default_dir() -> String {
     let c = if cfg!(windows) {
-        vec![
-            PathBuf::from(r"C:\Program Files\KiCad\9.0\share\kicad\footprints"),
-            PathBuf::from(r"C:\Program Files\KiCad\8.0\share\kicad\footprints"),
-        ]
+        vec![PathBuf::from(r"C:\Program Files\KiCad\9.0\share\kicad\footprints"), PathBuf::from(r"C:\Program Files\KiCad\8.0\share\kicad\footprints")]
     } else {
         vec![PathBuf::from("/usr/share/kicad/footprints"), PathBuf::from("/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints")]
     };
@@ -1341,7 +1384,13 @@ fn pcb(s: &mut State, ui: &mut egui::Ui) {
                 }
                 ui.strong("Rules (mm)");
                 let r = &mut s.d.rules;
-                for (label, v) in [("Clearance", &mut r.clearance), ("Min track", &mut r.track), ("Via", &mut r.via), ("Via drill", &mut r.via_drill), ("Edge", &mut r.edge)] {
+                for (label, v) in [
+                    ("Clearance", &mut r.clearance),
+                    ("Min track", &mut r.track),
+                    ("Via", &mut r.via),
+                    ("Via drill", &mut r.via_drill),
+                    ("Edge", &mut r.edge),
+                ] {
                     let mut t = format!("{v}");
                     if field(ui, label, &mut t) {
                         *v = num(&t, *v);
@@ -1408,7 +1457,13 @@ fn pcb_canvas(s: &mut State, ui: &mut egui::Ui, size: Vec2) {
     let hover = resp.hover_pos().map(|p| psnap(pcb_world(s, rect, p)));
     let raw_hover = resp.hover_pos().map(|p| pcb_world(s, rect, p));
     let (key_r, key_f, key_v, key_esc, key_del) = ui.input(|i| {
-        (i.key_pressed(egui::Key::R), i.key_pressed(egui::Key::F), i.key_pressed(egui::Key::V), i.key_pressed(egui::Key::Escape), i.key_pressed(egui::Key::Delete))
+        (
+            i.key_pressed(egui::Key::R),
+            i.key_pressed(egui::Key::F),
+            i.key_pressed(egui::Key::V),
+            i.key_pressed(egui::Key::Escape),
+            i.key_pressed(egui::Key::Delete),
+        )
     });
     let typing = ui.ctx().egui_wants_keyboard_input();
     let width = num(&s.width, s.d.rules.track).max(0.05);
@@ -1523,10 +1578,17 @@ fn pcb_canvas(s: &mut State, ui: &mut egui::Ui, size: Vec2) {
     for (net, l) in &s.d.board.pours {
         let c = if *l == 0 { Color32::from_rgba_unmultiplied(200, 70, 60, 40) } else { Color32::from_rgba_unmultiplied(70, 120, 220, 40) };
         painter.add(egui::Shape::convex_polygon(outline.clone(), c, Stroke::NONE));
-        painter.text(outline[0] + vec2(6.0, -6.0), egui::Align2::LEFT_BOTTOM, format!("{net} pour, {}", if *l == 0 { "top" } else { "bottom" }), egui::FontId::proportional(11.0), c.gamma_multiply(5.0));
+        painter.text(
+            outline[0] + vec2(6.0, -6.0),
+            egui::Align2::LEFT_BOTTOM,
+            format!("{net} pour, {}", if *l == 0 { "top" } else { "bottom" }),
+            egui::FontId::proportional(11.0),
+            c.gamma_multiply(5.0),
+        );
     }
     let z = s.pcb_zoom;
-    let layer_c = |l: u8, a: f32| if l == 0 { Color32::from_rgb(200, 64, 52).gamma_multiply(a) } else { Color32::from_rgb(64, 112, 210).gamma_multiply(a) };
+    let layer_c =
+        |l: u8, a: f32| if l == 0 { Color32::from_rgb(200, 64, 52).gamma_multiply(a) } else { Color32::from_rgb(64, 112, 210).gamma_multiply(a) };
     let active = s.layer;
     for l in [1 - active, active] {
         let a = if l == active { 1.0 } else { 0.55 };
@@ -1537,7 +1599,11 @@ fn pcb_canvas(s: &mut State, ui: &mut egui::Ui, size: Vec2) {
         }
     }
     for p in &pads {
-        let c = if p.drill > 0.0 { Color32::from_rgb(212, 175, 90) } else { layer_c(if p.top { 0 } else { 1 }, if (p.top as u8 == 1) == (active == 0) { 1.0 } else { 0.55 }) };
+        let c = if p.drill > 0.0 {
+            Color32::from_rgb(212, 175, 90)
+        } else {
+            layer_c(if p.top { 0 } else { 1 }, if (p.top as u8 == 1) == (active == 0) { 1.0 } else { 0.55 })
+        };
         let ctr = pcb_screen(s, rect, p.at);
         let sz = vec2(p.size[0] as f32 * z, p.size[1] as f32 * z);
         if p.round {
@@ -1549,7 +1615,13 @@ fn pcb_canvas(s: &mut State, ui: &mut egui::Ui, size: Vec2) {
             painter.circle_filled(ctr, p.drill as f32 * z / 2.0, Color32::from_rgb(18, 20, 22));
         }
         if z > 10.0 && !p.net.is_empty() {
-            painter.text(ctr, egui::Align2::CENTER_CENTER, &p.net, egui::FontId::proportional((z * 0.35).clamp(7.0, 12.0)), Color32::from_white_alpha(170));
+            painter.text(
+                ctr,
+                egui::Align2::CENTER_CENTER,
+                &p.net,
+                egui::FontId::proportional((z * 0.35).clamp(7.0, 12.0)),
+                Color32::from_white_alpha(170),
+            );
         }
     }
     for v in &s.d.vias {
@@ -1565,12 +1637,26 @@ fn pcb_canvas(s: &mut State, ui: &mut egui::Ui, size: Vec2) {
         let r = Rect::from_two_pos(pcb_screen(s, rect, [at[0] - h[0], at[1] - h[1]]), pcb_screen(s, rect, [at[0] + h[0], at[1] + h[1]]));
         let silk = if top { Color32::from_rgb(235, 235, 225) } else { Color32::from_rgb(150, 170, 210) };
         let sel = s.sel == Some(i);
-        painter.rect_stroke(r, 0.0, Stroke::new(if sel { 2.0 } else { 1.0 }, if sel { Color32::from_rgb(242, 178, 41) } else { silk }), egui::StrokeKind::Middle);
-        painter.text(r.center_top() + vec2(0.0, -1.0), egui::Align2::CENTER_BOTTOM, &p.refdes, egui::FontId::proportional((z * 0.9).clamp(8.0, 16.0)), silk);
+        painter.rect_stroke(
+            r,
+            0.0,
+            Stroke::new(if sel { 2.0 } else { 1.0 }, if sel { Color32::from_rgb(242, 178, 41) } else { silk }),
+            egui::StrokeKind::Middle,
+        );
+        painter.text(
+            r.center_top() + vec2(0.0, -1.0),
+            egui::Align2::CENTER_BOTTOM,
+            &p.refdes,
+            egui::FontId::proportional((z * 0.9).clamp(8.0, 16.0)),
+            silk,
+        );
     }
     if s.rats {
         for (_, a, b) in s.d.ratsnest(&nl) {
-            painter.line_segment([pcb_screen(s, rect, a), pcb_screen(s, rect, b)], Stroke::new(1.0, Color32::from_rgba_unmultiplied(240, 230, 120, 160)));
+            painter.line_segment(
+                [pcb_screen(s, rect, a), pcb_screen(s, rect, b)],
+                Stroke::new(1.0, Color32::from_rgba_unmultiplied(240, 230, 120, 160)),
+            );
         }
     }
     for (_, at) in &s.drc {
@@ -1651,7 +1737,8 @@ fn bom(s: &mut State, ui: &mut egui::Ui) {
     if let Some(i) = clicked {
         s.bom_sel = Some(i);
         let l = &lines[i];
-        s.bom_edit = [l.mpn.clone(), l.manufacturer.clone(), l.supplier_pn.clone(), if l.price > 0.0 { format!("{}", l.price) } else { String::new() }];
+        s.bom_edit =
+            [l.mpn.clone(), l.manufacturer.clone(), l.supplier_pn.clone(), if l.price > 0.0 { format!("{}", l.price) } else { String::new() }];
     }
     if let Some(i) = s.bom_sel.filter(|i| *i < lines.len()) {
         ui.separator();

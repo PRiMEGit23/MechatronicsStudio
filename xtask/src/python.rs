@@ -541,7 +541,8 @@ pub fn wheel_entries(root: &Path, version: &str, platform: &str, cli: Option<(&s
     files.push((format!("{info}/WHEEL"), wheel_meta.into_bytes(), false));
     files.push((
         format!("{info}/entry_points.txt"),
-        b"[console_scripts]\nmechatronics-studio = mechatronics_studio._cli:main\nmechatronics-studio-session = mechatronics_studio.__main__:main\n".to_vec(),
+        b"[console_scripts]\nmechatronics-studio = mechatronics_studio._cli:main\nmechatronics-studio-session = mechatronics_studio.__main__:main\n"
+            .to_vec(),
         false,
     ));
     let mut record = String::new();

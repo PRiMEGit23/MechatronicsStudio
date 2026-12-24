@@ -1,4 +1,4 @@
-# SolidCraft command reference for agents
+# Mechatronics Studio command reference for agents
 
 These are the shapes of the commands a part build needs, so an agent rarely has to call `list_commands`. The worked example at the end runs in CI (`skill_reference_example_builds_as_documented` in `crates/mcp/src/tests.rs`).
 
@@ -138,13 +138,13 @@ After `set_parameter L=120` the volume is 35335.2 mm³, and the holes stay in th
 
 ## Command scripts: the same commands from a shell
 
-Without an MCP session, put the commands in a file and run it with `solidcraft-cli`. The file has a batch's shape, `{"commands":[{"command":ID,"params":{...}}]}`: the worked example above is a whole script.
+Without an MCP session, put the commands in a file and run it with `mstudio-cli`. The file has a batch's shape, `{"commands":[{"command":ID,"params":{...}}]}`: the worked example above is a whole script.
 
 ```
-solidcraft-cli eval plate.json                                  # build and measure, write nothing
-solidcraft-cli run plate.json --out plate.step --save plate.mstudio  # build, then write the files
-solidcraft-cli run --in plate.mstudio --param L=120 --out long.step  # the saved design at another value
-solidcraft-cli commands --id solid.extrude                      # one command's parameters and schema
+mstudio-cli eval plate.json                                  # build and measure, write nothing
+mstudio-cli run plate.json --out plate.step --save plate.mstudio  # build, then write the files
+mstudio-cli run --in plate.mstudio --param L=120 --out long.step  # the saved design at another value
+mstudio-cli commands --id solid.extrude                      # one command's parameters and schema
 ```
 
 - **Check:** `eval` prints what `measure` returns. Compare `volume_mm3` and `faces` with your expected values before you write a file.

@@ -263,10 +263,12 @@ fn icon(p: &egui::Painter, d: Department, c: Pos2, s: Stroke) {
         }
         Department::Studio => {
             // A swoosh of a class-A surface with its highlight line.
-            let top: Vec<(f32, f32)> = (0..=16).map(|i| {
-                let u = i as f32 / 16.0;
-                (-11.0 + 22.0 * u, 6.0 - 12.0 * u * u * (3.0 - 2.0 * u) + 2.0 * (u * std::f32::consts::PI).sin())
-            }).collect();
+            let top: Vec<(f32, f32)> = (0..=16)
+                .map(|i| {
+                    let u = i as f32 / 16.0;
+                    (-11.0 + 22.0 * u, 6.0 - 12.0 * u * u * (3.0 - 2.0 * u) + 2.0 * (u * std::f32::consts::PI).sin())
+                })
+                .collect();
             poly(p, c, &top, false, s);
             let low: Vec<(f32, f32)> = top.iter().map(|(x, y)| (*x, *y + 5.0)).collect();
             poly(p, c, &low, false, Stroke::new(s.width, s.color.gamma_multiply(0.55)));
@@ -365,10 +367,12 @@ fn icon(p: &egui::Painter, d: Department, c: Pos2, s: Stroke) {
         Department::Systems => {
             // A bent tube with a flange, over a ply stack.
             poly(p, c, &[(-11.0, -6.0), (2.0, -6.0)], false, s);
-            let arc: Vec<(f32, f32)> = (0..=8).map(|i| {
-                let a = -std::f32::consts::FRAC_PI_2 + std::f32::consts::FRAC_PI_2 * i as f32 / 8.0;
-                (2.0 + 6.0 * a.cos(), 0.0 + 6.0 * a.sin())
-            }).collect();
+            let arc: Vec<(f32, f32)> = (0..=8)
+                .map(|i| {
+                    let a = -std::f32::consts::FRAC_PI_2 + std::f32::consts::FRAC_PI_2 * i as f32 / 8.0;
+                    (2.0 + 6.0 * a.cos(), 0.0 + 6.0 * a.sin())
+                })
+                .collect();
             poly(p, c, &arc, false, s);
             poly(p, c, &[(8.0, 0.0), (8.0, 3.0)], false, s);
             poly(p, c, &[(-11.0, -9.0), (-11.0, -3.0)], false, s);

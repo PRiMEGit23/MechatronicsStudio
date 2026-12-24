@@ -1,8 +1,8 @@
-//! Opt-in end-to-end entry point: use the real SolidCraft command session, not fixture JSON.
-use serde_json::{Value, json};
+//! Opt-in end-to-end entry point: use the real Mechatronics Studio command session, not fixture JSON.
 use mstudio_engine::Session;
 use mstudio_gpu::{path, wavefront};
 use mstudio_render::job::{CpuHost, JobId, Phase};
+use serde_json::{Value, json};
 use std::{error::Error, fs, path::Path, sync::Arc, time::Duration};
 
 fn check_executor(session: &mut Session, params: &Value, expected: &str) -> Result<Value, Box<dyn Error>> {
@@ -104,8 +104,8 @@ fn main() -> Result<(), Box<dyn Error>> {
         return Err(format!("render did not complete: {:?}", done.error).into());
     }
     let status = session.execute("render.status", &json!({"job":id}))?;
-    let png = out.join("solidcraft-v2-image-job.png");
-    let exr = out.join("solidcraft-v2-image-job.exr");
+    let png = out.join("mstudio-v2-image-job.png");
+    let exr = out.join("mstudio-v2-image-job.exr");
     session.execute("render.export", &json!({"job":id,"path":png}))?;
     session.execute("render.export", &json!({"job":id,"path":exr,"format":"exr"}))?;
     let frame = work.frame()?.ok_or("completed job has no frame")?;

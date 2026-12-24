@@ -17,7 +17,7 @@
 )] // test
 use solidcore::math::det;
 
-#[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
+#[path = "../../solidcore/tests/support/mstudio_fixes.rs"]
 mod mstudio_fixes;
 
 mod common;
@@ -69,7 +69,7 @@ fn operand() -> Record {
 }
 
 /// The volume the rounds remove from the same peg built with the top's cone in one face (its
-/// end circle extruded and joined on its own, no projected split): the solidcraft-cli fillet
+/// end circle extruded and joined on its own, no projected split): the mstudio-cli fillet
 /// rig's `measured.volume_mm3` before and after, 8291.612193903850 - 8277.104337962608.
 const ONE_FACE_REMOVES: f64 = 14.507_855_941_242;
 

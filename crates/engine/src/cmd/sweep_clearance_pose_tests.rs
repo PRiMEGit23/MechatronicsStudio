@@ -380,7 +380,7 @@ fn random_joint_sweeps_match_the_reference() {
     }
 }
 
-/// Positions posed, before and after: `cargo test -p solidcraft-engine --lib
+/// Positions posed, before and after: `cargo test -p mstudio-engine --lib
 /// cmd::sweep_clearance::pose_tests -- --ignored --nocapture`.
 #[test]
 #[ignore = "bench: prints the poses before and after"]

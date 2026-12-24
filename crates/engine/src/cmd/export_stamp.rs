@@ -1,8 +1,8 @@
-//! An export's provenance stamp (`solidcraft_io::export_stamp`): the stamp for the design as it is
+//! An export's provenance stamp (`mstudio_io::export_stamp`): the stamp for the design as it is
 //! now, the line a drawing export draws for it, and `file.verify_export`, which checks a stamped
 //! export against a design file.
 //!
-//! The stamp's design fingerprint is the design file's ([`solidcraft_io::design_content_sha256`])
+//! The stamp's design fingerprint is the design file's ([`mstudio_io::design_content_sha256`])
 //! when the design has no unsaved changes and its file is as it was opened or saved, so an export
 //! of a saved design matches that file exactly; otherwise it is the fingerprint of what saving now
 //! would write, so it matches the file once saved. The signer is named only when the newest
@@ -10,13 +10,13 @@
 //! as signed. Signing itself is unchanged (the desktop app's Save, with GnuPG); the browser stamps
 //! but cannot sign.
 
-use serde_json::Value;
 use mstudio_doc::drawing::Drawing;
 use mstudio_geom::paper::text::Font;
 use mstudio_geom::paper::{Group, Item, ObjectKind};
 use mstudio_io::export_stamp::{ExportStamp, StampedKind};
 use mstudio_io::{DesignStampFacts, ProvenanceStatus};
 use mstudio_kernel::api::record::Vec2;
+use serde_json::Value;
 
 use super::CommandSpec;
 use crate::params::bad;
@@ -132,8 +132,7 @@ fn verify(s: &mut Session, p: &Value) -> Result<Value> {
         Some(design) => design.to_owned(),
         None => s.path.clone().ok_or_else(|| bad(VERIFY, "the design has no file yet: give `design`"))?,
     };
-    let bytes =
-        mstudio_io::vfs::read(&path, mstudio_io::export_stamp::MAX_STAMPED_BYTES).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
+    let bytes = mstudio_io::vfs::read(&path, mstudio_io::export_stamp::MAX_STAMPED_BYTES).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
     let (kind, stamp) = mstudio_io::export_stamp::read(&bytes).ok_or_else(|| bad(VERIFY, format!("{path}: not a PDF, SVG or STEP file")))?;
     let facts = mstudio_io::design_stamp_facts_file(&design).map_err(|e| EngineError::Other(format!("{design}: {e}")))?;
     let mut signature = match &facts.provenance {

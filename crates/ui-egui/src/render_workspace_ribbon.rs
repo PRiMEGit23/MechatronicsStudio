@@ -2,9 +2,9 @@
 //! menus, search and pinned job controls. Direct engine JSON APIs are unchanged.
 use super::{cpu, inspector, library, setups, studio};
 use crate::SolveApp;
-use serde_json::json;
 use mstudio_engine::render::job::Phase;
 use mstudio_engine::{CommandInfo, CommandSpec};
+use serde_json::json;
 
 fn is_job_action(id: &str) -> bool {
     matches!(

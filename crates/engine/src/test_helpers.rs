@@ -5,9 +5,9 @@
 #![allow(dead_code)]
 
 use cad_values::Vec3;
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_doc::{Document, FeatureKind, MeshData};
+use serde_json::Value;
 
 use crate::Session;
 
@@ -16,7 +16,7 @@ pub(crate) struct Folder(pub std::path::PathBuf);
 
 impl Folder {
     pub(crate) fn new(name: &str) -> Folder {
-        let dir = mstudio_io::vfs::temp_dir().join(format!("solidcraft-{name}-{}", std::process::id()));
+        let dir = mstudio_io::vfs::temp_dir().join(format!("mstudio-{name}-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         Folder(dir)
     }
@@ -35,7 +35,7 @@ impl Drop for Folder {
 /// to `canvas.insert` and `canvas.decal` as a file, never as text.
 pub(crate) fn image_file(bytes: &[u8]) -> String {
     static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
-    let dir = mstudio_io::vfs::temp_dir().join(format!("solidcraft-test-images-{}", std::process::id()));
+    let dir = mstudio_io::vfs::temp_dir().join(format!("mstudio-test-images-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join(format!("{}.img", NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
     std::fs::write(&path, bytes).unwrap();

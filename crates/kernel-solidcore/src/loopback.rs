@@ -115,7 +115,7 @@ pub(crate) fn unhold(body: Body) -> Body {
 }
 
 /// The loopback kernel as the composition root hands it to the router
-/// ([`solidcraft_kernel_api::HeldKernel`]): each operation it takes runs solidcore's on its own
+/// ([`mstudio_kernel_api::HeldKernel`]): each operation it takes runs solidcore's on its own
 /// form of the bodies and holds the result, so a registered kernel's whole path (the router
 /// asking it, the result held, its history renumbered) is exercised on solidcore's results.
 #[derive(Debug, Default)]
@@ -586,11 +586,7 @@ impl mstudio_kernel_api::HeldKernel for LoopbackKernel {
         Self::held(crate::morph_surface(Self::own(target)?, Self::own(base)?, base_face, Self::own(control)?, control_face, &options))
     }
 
-    fn split_body(
-        &self,
-        body: &dyn HeldBody,
-        tool: &mstudio_kernel_api::HeldSplitTool<'_>,
-    ) -> Option<Result<Vec<Arc<dyn HeldBody>>, BackendError>> {
+    fn split_body(&self, body: &dyn HeldBody, tool: &mstudio_kernel_api::HeldSplitTool<'_>) -> Option<Result<Vec<Arc<dyn HeldBody>>, BackendError>> {
         Self::held_each(crate::split_body(Self::own(body)?, &Self::tool(tool)?))
     }
 
@@ -779,7 +775,7 @@ impl mstudio_kernel_api::HeldKernel for LoopbackKernel {
 }
 
 /// The loopback kernel's version, as it tags the bodies it stores
-/// ([`solidcraft_kernel_api::HeldBody::store`]).
+/// ([`mstudio_kernel_api::HeldBody::store`]).
 const VERSION: &str = concat!("loopback (mstudio-kernel ", env!("CARGO_PKG_VERSION"), ")");
 
 /// The body the loopback kernel stored as `stored` ([`HeldBody::store`]: solidcore's native file
@@ -801,7 +797,7 @@ struct Loopback {
 
 impl Loopback {
     /// The loopback's own form of `body`, made only of what solidcore's adapter exports
-    /// ([`solidcraft_kernel_api::Backend::export`]: the record and the history over its operands)
+    /// ([`mstudio_kernel_api::Backend::export`]: the record and the history over its operands)
     /// and imported again, as another kernel imports a body it is handed: a body of its own,
     /// sharing nothing with `body` but what the kernel interface carried (no forms, caches, face
     /// sources, rounds or faces left unproved). Everything the loopback answers and makes after is
@@ -1293,7 +1289,7 @@ mod tests {
     }
 
     /// Exact face and edge queries of a held body (solidcore's
-    /// [`solidcraft_kernel_api::Queries::query_of`]) read the loopback's own form, as solidcore's:
+    /// [`mstudio_kernel_api::Queries::query_of`]) read the loopback's own form, as solidcore's:
     /// the same faces at a point and the same edge points, with no record made.
     #[test]
     fn a_held_body_answers_exact_queries_on_its_own_form_with_no_record() {

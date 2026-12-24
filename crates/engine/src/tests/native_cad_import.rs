@@ -2,8 +2,8 @@
 //! component named after the file (#1426), with the `up` and `names` options (#1312). A FreeCAD
 //! file's feature history is rebuilt as features in that component unless `history: solids`.
 
-use serde_json::Value;
 use mstudio_derive::json;
+use serde_json::Value;
 
 use super::run;
 use crate::*;
@@ -316,7 +316,7 @@ fn a_rebuilt_history_that_cannot_be_inserted_falls_back_to_solids() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// `reader` chooses how a FreeCAD or Rhino file's solids are read: by default (`solidcraft`)
+/// `reader` chooses how a FreeCAD or Rhino file's solids are read: by default (`mstudio`)
 /// cadmpeg's STEP writer restates them and the Import feature keeps that STEP text, as before the
 /// records route; `cadmpeg` reads cadmpeg's model straight into records, with no STEP text. Both
 /// bring the same block, through `file.insert_step` and `doc.open`; another word is refused.
@@ -348,7 +348,7 @@ fn the_reader_option_chooses_the_step_route_or_the_records() {
 }
 
 /// Two separate 10 × 20 × 30 mm boxes, the second 100 mm along x, as manifold solid B-reps
-/// (186) in an IGES file, as SolidCraft's IGES export writes them: two solids, 12000 mm³
+/// (186) in an IGES file, as Mechatronics Studio's IGES export writes them: two solids, 12000 mm³
 /// together, spanning 0..110 × 0..20 × 0..30.
 fn two_boxes_iges() -> Vec<u8> {
     use cad_values::Vec3;
@@ -361,8 +361,8 @@ fn two_boxes_iges() -> Vec<u8> {
     crate::kernel::iges_export_bodies(&bodies, &Default::default()).unwrap().into_bytes()
 }
 
-/// `reader` chooses how an IGES file is read, as for a STEP file: by default (`solidcraft`)
-/// SolidCraft's IGES reader restates it as STEP and the Import feature keeps that STEP text;
+/// `reader` chooses how an IGES file is read, as for a STEP file: by default (`mstudio`)
+/// Mechatronics Studio's IGES reader restates it as STEP and the Import feature keeps that STEP text;
 /// `cadmpeg` decodes it with cadmpeg's IGES decoder straight into records, with no STEP text.
 /// Both bring the two boxes, through `file.insert_step` and `doc.open`.
 #[test]
@@ -392,9 +392,9 @@ fn the_reader_option_chooses_the_iges_reader() {
 
 /// The program a STEP or IGES file names is read the same with either reader, so the window makes
 /// the same stand-up offer: the reply's `system`, and `exporter` and `exporter_up`, which say a
-/// SolidWorks file has Y up and SolidCraft's own Z up (another program says nothing). STEP: the
+/// SolidWorks file has Y up and Mechatronics Studio's own Z up (another program says nothing). STEP: the
 /// FILE_NAME preprocessor version and originating system, or FILE_DESCRIPTION, written here; IGES:
-/// the global section's native system ID (field 5), written over SolidCraft's at the same width.
+/// the global section's native system ID (field 5), written over Mechatronics Studio's at the same width.
 #[test]
 fn either_reader_names_the_program_and_its_up_axis() {
     let dir = std::env::temp_dir().join(format!("mstudio-native-cad-producer-{}", std::process::id()));
@@ -404,14 +404,14 @@ fn either_reader_names_the_program_and_its_up_axis() {
     run(&mut source, "solid.box", json!({"length": 10, "width": 40, "height": 5}));
     run(&mut source, "file.export", json!({"path": step.to_string_lossy()}));
     let text = std::fs::read_to_string(&step).unwrap();
-    let (named, described) = ("'SolidCraft','SolidCraft'", "FILE_DESCRIPTION((");
+    let (named, described) = ("'Mechatronics Studio','Mechatronics Studio'", "FILE_DESCRIPTION((");
     assert!(text.contains(named) && text.contains(described), "{text}");
     let iges = String::from_utf8(two_boxes_iges()).unwrap();
-    let native = "10HSolidCraft,19H";
+    let native = "0H,19HMechatronics Studio,";
     assert!(iges.contains(native), "{iges}");
     let mut files = Vec::new();
     for (preprocessor, system, description, want) in [
-        ("SolidCraft", "SolidCraft", "", ("SolidCraft", Some(("z", "SolidCraft")))),
+        ("Mechatronics Studio", "Mechatronics Studio", "", ("Mechatronics Studio", Some(("z", "Mechatronics Studio")))),
         ("SwSTEP 2.0", "SolidWorks 2021", "", ("SolidWorks 2021", Some(("y", "SolidWorks")))),
         ("Example CAD", "Example CAD", "SolidWorks export", ("Example CAD", Some(("y", "SolidWorks")))),
         ("Example CAD", "Example CAD", "", ("Example CAD", None)),
@@ -421,11 +421,11 @@ fn either_reader_names_the_program_and_its_up_axis() {
         files.push(("step", header, want));
     }
     for (system, want) in [
-        ("SolidCraft", ("SolidCraft", Some(("z", "SolidCraft")))),
+        ("Mechatronics Studio", ("Mechatronics Studio", Some(("z", "Mechatronics Studio")))),
         ("SolidWorks", ("SolidWorks", Some(("y", "SolidWorks")))),
         ("ExampleCAD", ("ExampleCAD", None)),
     ] {
-        files.push(("igs", iges.replacen(native, &format!("10H{system},19H"), 1), want));
+        files.push(("igs", iges.replacen(native, &format!("0H,{:<23}", format!("{}H{system},", system.len())), 1), want));
     }
     for (k, (ext, contents, (system, up))) in files.into_iter().enumerate() {
         let path = dir.join(format!("part{k}.{ext}"));
@@ -516,7 +516,7 @@ fn file_export_writes_rhino_and_it_reads_back() {
         for reader in ["mstudio", "cadmpeg"] {
             let mut back = Session::default();
             run(&mut back, "file.insert_step", json!({"path": path, "reader": reader}));
-            // SolidCraft's own Rhino reader leaves the cylinder's mesh out; cadmpeg's brings it in
+            // Mechatronics Studio's own Rhino reader leaves the cylinder's mesh out; cadmpeg's brings it in
             // as a mesh body spanning the cylinder (radius 6 mm, 15 mm high, at x = 80 mm).
             let mut want = exact_boxes();
             let mut mesh_volume = 0.0;
@@ -573,7 +573,7 @@ fn rhino_and_freecad_export_check_their_format() {
     let e = s.execute("file.export", &json!({"path": step, "format": "3dm"})).unwrap_err().to_string();
     assert!(e.contains("disagrees with the path's extension"), "{e}");
     assert!(!std::path::Path::new(&step).exists());
-    // The other way round, a format SolidCraft writes itself, named, is written whatever the
+    // The other way round, a format Mechatronics Studio writes itself, named, is written whatever the
     // extension, as an explicit format always was: STEP under a Rhino name.
     let rhino = dir.join("part.3dm").to_string_lossy().to_string();
     assert_eq!(run(&mut s, "file.export", json!({"path": rhino, "format": "step"}))["format"], "Step");
@@ -606,11 +606,11 @@ fn all_boxes() -> Vec<[i64; 6]> {
     want
 }
 
-/// `file.export` writes STEP and IGES with SolidCraft's own writers unless `writer: cadmpeg`
-/// asks for cadmpeg's. Each file, by either writer, reads back through SolidCraft's reader (and a
+/// `file.export` writes STEP and IGES with Mechatronics Studio's own writers unless `writer: cadmpeg`
+/// asks for cadmpeg's. Each file, by either writer, reads back through Mechatronics Studio's reader (and a
 /// STEP file through cadmpeg's too) with every body where the design shows it, the volume the
 /// design's dimensions give and the cylinder in its colour. The default writes the same file as
-/// `writer: solidcraft`, which is not cadmpeg's.
+/// `writer: mstudio`, which is not cadmpeg's.
 #[test]
 fn file_export_writes_step_and_iges_with_either_writer() {
     let (dir, _) = file("step-writer", "unused", b"");
@@ -628,7 +628,7 @@ fn file_export_writes_step_and_iges_with_either_writer() {
             let out = run(&mut s, "file.export", p);
             assert_eq!(out["format"], if ext == "step" { "Step" } else { "Iges" }, "{out}");
             let text = std::fs::read_to_string(&path).unwrap();
-            // cadmpeg's writers name themselves in the file's header; SolidCraft's do not.
+            // cadmpeg's writers name themselves in the file's header; Mechatronics Studio's do not.
             assert_eq!(text.contains("cadmpeg"), writer.is_some_and(|w| w.trim().eq_ignore_ascii_case("cadmpeg")), "{ext} {writer:?}");
             texts.push(text);
             let readers: &[&str] = if ext == "step" { &["mstudio", "cadmpeg"] } else { &["mstudio"] };
@@ -663,14 +663,14 @@ fn file_export_writes_step_and_iges_with_either_writer() {
                 );
             }
         }
-        // The default and `solidcraft` write the same file but for the header's time stamp.
+        // The default and `mstudio` write the same file but for the header's time stamp.
         let body = |t: &str| t.split_once("DATA;").or_else(|| t.split_once("S      1")).map(|(_, b)| b.to_string()).unwrap_or_default();
         assert_eq!(body(&texts[0]).lines().count(), body(&texts[1]).lines().count(), "{ext}");
     }
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// `writer` is for STEP and IGES only, and takes solidcraft or cadmpeg; anything else is refused
+/// `writer` is for STEP and IGES only, and takes mstudio or cadmpeg; anything else is refused
 /// before a file is written.
 #[test]
 fn the_writer_option_is_refused_where_it_does_not_apply() {

@@ -53,7 +53,7 @@ fn view_dxf_cancellation_at_each_stage_preserves_the_destination_and_document() 
             }
         }
     }
-    let dir = std::env::temp_dir().join(format!("solidcraft-dxf-cancel-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-dxf-cancel-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("drawing.dxf");
     let mut s = sample();
@@ -1066,7 +1066,7 @@ mod sectioned_side_by_side {
         let (o, x, y, z) = ([-30, 0, 0], [-20, 0, 0], [-30, 10, 0], [-30, 0, 10]);
         let stl = format!("solid tetra\n{}{}{}{}endsolid tetra\n", facet([o, y, x]), facet([o, x, z]), facet([o, z, y]), facet([x, y, z]));
         // The mesh body is named after its file: the same name in every session, each file in its own folder.
-        let dir = std::env::temp_dir().join(format!("solidcraft-dxf-sectioned-{}-{}", std::process::id(), MADE.fetch_add(1, Ordering::Relaxed)));
+        let dir = std::env::temp_dir().join(format!("mstudio-dxf-sectioned-{}-{}", std::process::id(), MADE.fetch_add(1, Ordering::Relaxed)));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("Tetra.stl");
         std::fs::write(&path, stl).unwrap();

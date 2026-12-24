@@ -8,7 +8,7 @@
 //! `w(z) = sqrt(9 - (z - z_axis)^2)` (3 below the axis), its corners mitred, so
 //! V = integral of (34 + 2w)(24 + 2w) dz over 0..10 + d.
 //!
-//! With SolidCraft's flags (183 `UpstreamFixes`, among them the fork's cliff-overflow
+//! With Mechatronics Studio's flags (183 `UpstreamFixes`, among them the fork's cliff-overflow
 //! and side-edge run-on fixes), every depth builds. Below the floor the rails meet the
 //! side edges' lines past the moved side edges' lower ends; each rail's search runs the
 //! side edge on along its line as far as the rail's base surface's domain is extended
@@ -19,7 +19,7 @@
 //! widened interval, and the put-back was refused as the fork's since 779cb9b. -9 now
 //! builds the fork's 2fc375f body (6 faces), with the closed form's volume to 8e-12: the
 //! shrink keeps the rounds' exact trims (WR-700), where the fork's 1006.320632128887
-//! through SolidCraft's capi is 4.8e-9 over it.
+//! through Mechatronics Studio's capi is 4.8e-9 over it.
 //!
 //! On the default kernel the depths below the floor build too (#13841): the rounds' rails
 //! on the walls lie below the floor there, so each round leaves its wall across the floor's
@@ -243,7 +243,7 @@ fn default_kernel_builds_the_depths_below_the_floor() {
     }
 }
 
-/// SolidCraft's `UpstreamFixes` preset.
+/// Mechatronics Studio's `UpstreamFixes` preset.
 fn mstudio_flags(k: &mut Kernel) {
     k.fixes.fillet_chamfer_cone_on_arc = true;
     k.fixes.fillet_knife_edge_rounds = true;

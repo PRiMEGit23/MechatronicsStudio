@@ -2,11 +2,11 @@
 //! so the edge is found by that name wherever a change of the body takes it, and no other edge
 //! is taken for it when it is split or gone: the sketch fails, naming the projection it lost.
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::prelude::*;
 use mstudio_kernel::api::record::{Vec2, Vec3};
 use mstudio_sketch::{CurveKind, Link, LinkSource, Shape};
+use serde_json::Value;
 
 use crate::Session;
 

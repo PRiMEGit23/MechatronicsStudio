@@ -1,10 +1,10 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 use cad_values::Vec2;
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_doc::frame::Anchor;
 use mstudio_geom::prelude::*;
+use serde_json::Value;
 use std::f64::consts::PI;
 
 use crate::Session;
@@ -6828,10 +6828,8 @@ fn rotate_step_saves_and_reopens() {
     run(&mut s, "frame.rotate_member", json!({"face": face, "angle": "30 deg"}));
     let reopened = Session::new(mstudio_doc::Document::from_json(&s.doc.to_json()).unwrap());
     let (a, b) = (turn_step(&s), turn_step(&reopened));
-    let (
-        mstudio_doc::FeatureKind::FrameMemberTurn { member: ma, angle: aa },
-        mstudio_doc::FeatureKind::FrameMemberTurn { member: mb, angle: ab },
-    ) = (&a.kind, &b.kind)
+    let (mstudio_doc::FeatureKind::FrameMemberTurn { member: ma, angle: aa }, mstudio_doc::FeatureKind::FrameMemberTurn { member: mb, angle: ab }) =
+        (&a.kind, &b.kind)
     else {
         panic!("not a turn");
     };
@@ -10234,11 +10232,9 @@ fn check_cope(s: &Session, member: &str, out: &Value, stock: (f64, f64, f64), ma
     for k in 0..16 {
         let at = radial(rho, TAU * f64::from(k) / 16.0);
         let t = cope_station(axis, at, mates);
-        for (dt, want) in [
-            (-0.1, mstudio_kernel::PointClass::Outside),
-            (0.0, mstudio_kernel::PointClass::OnBoundary),
-            (0.1, mstudio_kernel::PointClass::Inside),
-        ] {
+        for (dt, want) in
+            [(-0.1, mstudio_kernel::PointClass::Outside), (0.0, mstudio_kernel::PointClass::OnBoundary), (0.1, mstudio_kernel::PointClass::Inside)]
+        {
             let p = combine(&[(1.0, origin), (t + dt, axis), (1.0, at)]);
             let got = body.classify_point(cad_values::Vec3::new(p[0], p[1], p[2])).unwrap();
             assert_eq!(got, want, "{member} at {p:?}, {dt:+} mm from the cut");
@@ -10987,7 +10983,7 @@ fn a_mounting_plate_places_on_a_patterned_copy_of_a_frame_member() {
     assert!(s.model.state().body("CopyPlate2").is_none());
 }
 
-/// The last Frame Member's record of its members' ends ([`solidcraft_doc::ModelState::member_ends`]).
+/// The last Frame Member's record of its members' ends ([`mstudio_doc::ModelState::member_ends`]).
 fn member_ends(s: &Session) -> Vec<mstudio_doc::frame_corners::MemberEnds> {
     let fid = s.doc.features.iter().rev().find(|f| matches!(f.kind, mstudio_doc::FeatureKind::FrameMember { .. })).unwrap().id;
     s.model.state().member_ends(fid).to_vec()

@@ -1,9 +1,9 @@
 ---
 name: mstudio-modeling
-description: Use when building a new part, enclosure, bracket, plate, flange or any other 3D solid in SolidCraft through its MCP server (tools such as batch, execute, measure, screenshot), or when a SolidCraft session is using many tool calls or tokens.
+description: Use when building a new part, enclosure, bracket, plate, flange or any other 3D solid in Mechatronics Studio through its MCP server (tools such as batch, execute, measure, screenshot), or when a Mechatronics Studio session is using many tool calls or tokens.
 ---
 
-# SolidCraft modeling
+# Mechatronics Studio modeling
 
 ## Overview
 Work the part out as numbers first. Then build it in a few large `batch` calls, and check each stage with `measure` against values you computed yourself. A clean build takes 3-4 build batches, about 10-13 calls with the checks. Command shapes, plane axes, ids, reply sizes and known traps are in `reference.md` next to this file, so you do not need to explore the command catalog.
@@ -13,7 +13,7 @@ When you can run Python and the part needs loops, computed positions or NumPy, s
 
 ```python
 import numpy as np
-import solidcraft as sc
+import mechatronics_studio as ms
 
 with sc.session() as d:
     d.cmd.solid.box(length=60, width=40, height=8, body_name="Plate")
@@ -23,14 +23,14 @@ with sc.session() as d:
     print(d.changes())  # + Plate: vol 18596.8142  bbox [0, 0, 0]..[60, 40, 8]  faces 12
 ```
 
-It runs SolidCraft's CLI: an installed SolidCraft app (`SolidCraft --cli`) or `solidcraft-cli` on `PATH`, the same minor version or newer; without one it downloads its own version's CLI once. `sc.find("fillet")` lists command ids with their parameters. More: docs/python-api.md.
+It runs Mechatronics Studio's CLI: an installed Mechatronics Studio app (`Mechatronics Studio --cli`) or `mstudio-cli` on `PATH`, the same minor version or newer; without one it downloads its own version's CLI once. `sc.find("fillet")` lists command ids with their parameters. More: docs/python-api.md.
 
 ## Before the first call
-1. In SolidCraft's own chat or any MCP client, call `skill_reference {"skill":"mstudio-modeling"}`. From a shell with no MCP session, run `solidcraft-cli skill mstudio-modeling reference.md` and read its "Command scripts" section. Elsewhere, read `reference.md`.
+1. In Mechatronics Studio's own chat or any MCP client, call `skill_reference {"skill":"mstudio-modeling"}`. From a shell with no MCP session, run `mstudio-cli skill mstudio-modeling reference.md` and read its "Command scripts" section. Elsewhere, read `reference.md`.
 2. Run `inspect_design {"measure":false,"sketches":false}`, even when you think the session is empty.
-   - The SolidCraft server's instructions end with `Backend: connected to the SolidCraft app` when it drives the user's open app, and with `Backend: headless` otherwise.
+   - The Mechatronics Studio server's instructions end with `Backend: connected to the Mechatronics Studio app` when it drives the user's open app, and with `Backend: headless` otherwise.
    - If the design has timeline features, ask before calling `new_design` or `open`, because both discard unsaved work. You can also build into the open design.
-3. The user's current selection comes with every reply; when they say 'this', 'these' or 'the selected', use it. It is a text block at the end of a reply (`[Selected in SolidCraft right now: ...]`), left out when nothing is selected; faces and edges come with the names and indices the tools take.
+3. The user's current selection comes with every reply; when they say 'this', 'these' or 'the selected', use it. It is a text block at the end of a reply (`[Selected in Mechatronics Studio right now: ...]`), left out when nothing is selected; faces and edges come with the names and indices the tools take.
 4. Write a plan:
    - the parameters
    - the placement: centre the part on the origin so patterns and mirrors can work from the planes

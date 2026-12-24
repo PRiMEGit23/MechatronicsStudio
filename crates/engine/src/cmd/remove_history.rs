@@ -20,8 +20,8 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
-use serde_json::Value;
 use mstudio_doc::{BodyName, Document, FeatureKind, Model, ModelBody};
+use serde_json::Value;
 
 use super::CommandSpec;
 use crate::params::{bad, str_};
@@ -78,7 +78,7 @@ pub(super) fn freeze(s: &Session, body: &ModelBody) -> Result<Frozen> {
         let faces = (0..body.body.face_count()).map(Some).collect();
         return Ok(Frozen { payload, faces, names, component });
     }
-    let exported = mstudio_kernel::step_export_with_face_ids(&[&body.body], "SolidCraft base body")?;
+    let exported = mstudio_kernel::step_export_with_face_ids(&[&body.body], "Mechatronics Studio base body")?;
     let step: std::sync::Arc<str> = exported.text.into();
     let imported = mstudio_kernel::step_import_shared(&step)?;
     let [read] = imported.bodies.as_slice() else {

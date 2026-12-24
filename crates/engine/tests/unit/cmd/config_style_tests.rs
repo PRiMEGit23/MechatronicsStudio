@@ -1,8 +1,8 @@
 use crate::Session;
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_doc::config::{Column, ConfigFaceTarget};
 use mstudio_geom::prelude::*;
+use serde_json::Value;
 fn run(s: &mut Session, command: &str, params: Value) -> Value {
     s.execute(command, &params).unwrap_or_else(|error| panic!("{command} {params}: {error}"))
 }
@@ -276,7 +276,7 @@ fn a_row_can_pick_between_alternative_features_and_a_later_feature_still_finds_t
 /// insertion; the table holds at most `MAX_ROWS` (2000) rows and says so when a row would pass it.
 #[test]
 fn a_catalogue_of_hundreds_of_rows_inserts_any_row_and_the_limit_is_stated() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-config-rows-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-config-rows-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("bar.mstudio");
     let mut part = crate::session();

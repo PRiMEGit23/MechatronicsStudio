@@ -1,5 +1,5 @@
 //! The Help menu (the ? button on the application bar): Documentation (the online book), About
-//! SolidCraft (version, commit, build date, licences, attributions, fonts), the keyboard shortcuts
+//! Mechatronics Studio (version, commit, build date, licences, attributions, fonts), the keyboard shortcuts
 //! (read only), Messages (every status message of the run, #2763), and Report an Issue, which
 //! opens a local editable report draft.
 
@@ -8,7 +8,7 @@ use crate::ui_kit;
 use crate::ui_kit::BackingTooltipExt as _;
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
-/// Mechatronics Studio's own version (`mechatronics/VERSION`); [`VERSION`] is the SolidCraft it is built on.
+/// Mechatronics Studio's own version (`mechatronics/VERSION`); [`VERSION`] is the Mechatronics Studio it is built on.
 pub const STUDIO_VERSION: &str = include_str!("../../../mechatronics/VERSION");
 static BUILD: std::sync::OnceLock<(&'static str, &'static str)> = std::sync::OnceLock::new();
 
@@ -30,8 +30,8 @@ pub fn build_date() -> &'static str {
 }
 /// The user and developer guide (docs/book, published by .github/workflows/pages.yml).
 pub const DOCS_URL: &str = "https://docs.mstudio.invalid/";
-const ATTRIBUTION: &str = include_str!(concat!(env!("OUT_DIR"), "/package-inputs/ATTRIBUTION.md"));
-/// ATTRIBUTION.md as Markdown, parsed once: its tables run to a thousand rows (#7776).
+const ATTRIBUTION: &str = include_str!(concat!(env!("OUT_DIR"), "/package-inputs/THIRD_PARTY_LICENSES.md"));
+/// THIRD_PARTY_LICENSES.md as Markdown, parsed once: its tables run to a thousand rows (#7776).
 static ATTRIBUTION_BLOCKS: std::sync::LazyLock<Vec<crate::update::Block>> = std::sync::LazyLock::new(|| crate::update::parse_markdown(ATTRIBUTION));
 use mstudio_engine::licences::{LICENSE_APACHE, LICENSE_MIT, NOTICE, THIRD_PARTY};
 
@@ -85,7 +85,7 @@ fn policy_line_for(policy: &crate::policy::Policy) -> String {
     format!("\nPolicy: managed; locks {}", if locked.is_empty() { "nothing".to_string() } else { locked.join(", ") })
 }
 
-/// Whether this build has a Help menu item at all: Install solidcraft-cli command is macOS only,
+/// Whether this build has a Help menu item at all: Install mstudio-cli command is macOS only,
 /// and the Mac App Store build has no Check for Updates (the store updates it,
 /// [`crate::update::STORE_BUILD`]).
 pub fn listed(item: &str) -> bool {
@@ -144,7 +144,7 @@ pub fn run(app: &mut SolveApp, ctx: &egui::Context, item: &str) {
 /// The Connect AI assistants window: the assistants found when it opened, each with its state.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ConnectView {
-    /// The `solidcraft-cli` written into the assistants' files, or why there is none.
+    /// The `mstudio-cli` written into the assistants' files, or why there is none.
     pub cli: Option<String>,
     pub problem: Option<String>,
     pub assistants: Vec<mstudio_engine::agent_setup::Assistant>,
@@ -152,7 +152,7 @@ pub struct ConnectView {
     pub result: Option<(String, bool)>,
 }
 
-/// The `solidcraft-cli` beside this program, as the path to write into an assistant's settings.
+/// The `mstudio-cli` beside this program, as the path to write into an assistant's settings.
 #[cfg(not(target_arch = "wasm32"))]
 fn lasting_cli() -> Result<String, String> {
     use mstudio_engine::agent_setup as setup;
@@ -168,7 +168,7 @@ fn lasting_cli() -> Result<String, String> {
 }
 
 /// Look for the assistants on this computer now (the same detection as the start-up
-/// registration and `solidcraft-cli mcp setup`), writing nothing.
+/// registration and `mstudio-cli mcp setup`), writing nothing.
 fn connect_view(result: Option<(String, bool)>) -> ConnectView {
     use mstudio_engine::agent_setup as setup;
     match lasting_cli() {
@@ -180,7 +180,7 @@ fn connect_view(result: Option<(String, bool)>) -> ConnectView {
     }
 }
 
-/// Add the `solidcraft` server to one assistant, then look again so every row is current.
+/// Add the `mstudio` server to one assistant, then look again so every row is current.
 fn connect_one(view: &ConnectView, client: &'static str, file: &std::path::Path) -> ConnectView {
     use mstudio_engine::agent_setup as setup;
     let name = crate::ai_connect::client_name(client);
@@ -211,67 +211,62 @@ fn connect(app: &mut SolveApp, ctx: &egui::Context) {
         return;
     };
     let mut picked: Option<(&'static str, std::path::PathBuf)> = None;
-    let (closed, action) =
-        ui_kit::Window::new(egui::Id::unique("sc_connect_assistants"), "help", mstudio_ui_text::tr_label("Connect AI assistants"))
-            .cards(2.0)
-            .actions("", "ui.close", None)
-            .show(ctx, true, |ui| {
-                if let Some(problem) = &view.problem {
-                    ui_kit::text(ui, problem, ui_kit::Text::Error("connect_problem"));
-                    return;
-                }
-                ui_kit::text(ui, tr!("help.connect_found_note"), ui_kit::Text::Note("connect_note"));
-                let columns = [
-                    ui_kit::Column::new(tr!("help.connect_assistant"), 1.0).flex(),
-                    ui_kit::Column::new(tr!("help.connect_state"), 1.0).flex(),
-                    ui_kit::Column::new("", 1.0).flex(),
-                ];
-                ui_kit::table_fitted(ui, "connect_assistants", &columns, tr!("help.connect_none"), |ui, table| {
-                    table.headers(ui, |_, _| false);
-                    for (i, a) in view.assistants.iter().enumerate() {
-                        let name = crate::ai_connect::client_name(a.client);
-                        let path = a.file.display().to_string();
-                        table.row(ui, &i.to_string(), false, |row| {
-                            row.cell(|ui| ui_kit::text(ui, name, ui_kit::Text::Cell).backing_on_hover_text(&path));
-                            let state = state_label(&a.state);
-                            row.cell(|ui| {
-                                let r = ui_kit::text(ui, &state, ui_kit::Text::Cell);
-                                if let mstudio_engine::agent_setup::State::Unreadable(why) = &a.state {
-                                    r.backing_on_hover_text(why);
-                                }
-                            });
-                            row.cell(|ui| {
-                                if a.state.connectable() {
-                                    let b = ui_kit::button(ui, tr!("help.connect_action"), ui_kit::Button::Normal).backing_on_hover_text(&path);
-                                    crate::scenario::publish_target(&format!("connect:{}:{i}", a.client), b.rect);
-                                    if b.clicked() {
-                                        picked = Some((a.client, a.file.clone()));
-                                    }
-                                }
-                            });
+    let (closed, action) = ui_kit::Window::new(egui::Id::unique("sc_connect_assistants"), "help", mstudio_ui_text::tr_label("Connect AI assistants"))
+        .cards(2.0)
+        .actions("", "ui.close", None)
+        .show(ctx, true, |ui| {
+            if let Some(problem) = &view.problem {
+                ui_kit::text(ui, problem, ui_kit::Text::Error("connect_problem"));
+                return;
+            }
+            ui_kit::text(ui, tr!("help.connect_found_note"), ui_kit::Text::Note("connect_note"));
+            let columns = [
+                ui_kit::Column::new(tr!("help.connect_assistant"), 1.0).flex(),
+                ui_kit::Column::new(tr!("help.connect_state"), 1.0).flex(),
+                ui_kit::Column::new("", 1.0).flex(),
+            ];
+            ui_kit::table_fitted(ui, "connect_assistants", &columns, tr!("help.connect_none"), |ui, table| {
+                table.headers(ui, |_, _| false);
+                for (i, a) in view.assistants.iter().enumerate() {
+                    let name = crate::ai_connect::client_name(a.client);
+                    let path = a.file.display().to_string();
+                    table.row(ui, &i.to_string(), false, |row| {
+                        row.cell(|ui| ui_kit::text(ui, name, ui_kit::Text::Cell).backing_on_hover_text(&path));
+                        let state = state_label(&a.state);
+                        row.cell(|ui| {
+                            let r = ui_kit::text(ui, &state, ui_kit::Text::Cell);
+                            if let mstudio_engine::agent_setup::State::Unreadable(why) = &a.state {
+                                r.backing_on_hover_text(why);
+                            }
                         });
-                    }
-                });
-                if let Some((said, error)) = &view.result {
-                    ui_kit::text(
-                        ui,
-                        said,
-                        if *error { ui_kit::Text::Error("connect_result") } else { ui_kit::Text::Report("connect_result", false) },
-                    );
-                }
-                if let Some(cli) = &view.cli {
-                    ui.add_space(mstudio_theme::Tokens::get().space_8);
-                    ui_kit::text(ui, tr!("help.connect_other"), ui_kit::Text::Heading("connect_other"));
-                    ui_kit::text(ui, tr!("help.connect_other_note"), ui_kit::Text::Note("connect_other_note"));
-                    let snippet = mstudio_engine::agent_setup::snippet(cli);
-                    ui_kit::read_only_text(ui, &snippet);
-                    let copy = ui_kit::button(ui, tr!("ui.copy"), ui_kit::Button::Normal);
-                    crate::scenario::publish_target("connect:copy_snippet", copy.rect);
-                    if copy.clicked() {
-                        ctx.copy_text(snippet);
-                    }
+                        row.cell(|ui| {
+                            if a.state.connectable() {
+                                let b = ui_kit::button(ui, tr!("help.connect_action"), ui_kit::Button::Normal).backing_on_hover_text(&path);
+                                crate::scenario::publish_target(&format!("connect:{}:{i}", a.client), b.rect);
+                                if b.clicked() {
+                                    picked = Some((a.client, a.file.clone()));
+                                }
+                            }
+                        });
+                    });
                 }
             });
+            if let Some((said, error)) = &view.result {
+                ui_kit::text(ui, said, if *error { ui_kit::Text::Error("connect_result") } else { ui_kit::Text::Report("connect_result", false) });
+            }
+            if let Some(cli) = &view.cli {
+                ui.add_space(mstudio_theme::Tokens::get().space_8);
+                ui_kit::text(ui, tr!("help.connect_other"), ui_kit::Text::Heading("connect_other"));
+                ui_kit::text(ui, tr!("help.connect_other_note"), ui_kit::Text::Note("connect_other_note"));
+                let snippet = mstudio_engine::agent_setup::snippet(cli);
+                ui_kit::read_only_text(ui, &snippet);
+                let copy = ui_kit::button(ui, tr!("ui.copy"), ui_kit::Button::Normal);
+                crate::scenario::publish_target("connect:copy_snippet", copy.rect);
+                if copy.clicked() {
+                    ctx.copy_text(snippet);
+                }
+            }
+        });
     if let Some((client, file)) = picked {
         app.help.connect = Some(connect_one(&view, client, &file));
     }
@@ -287,7 +282,7 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context, anchor: egui::Pos2) {
         let mut items = Vec::new();
         for (id, label, icon) in [
             ("docs", "Documentation", "library"),
-            ("about", "About SolidCraft", "help"),
+            ("about", "About Mechatronics Studio", "help"),
             ("updates", tr!("update.check_for_updates"), "update"),
             ("shortcuts", "Keyboard Shortcuts", "list"),
             ("messages", "Messages…", "list"),
@@ -336,14 +331,14 @@ fn about(app: &mut SolveApp, ctx: &egui::Context) {
     if !app.help.about {
         return;
     }
-    let (closed, action) = ui_kit::Window::new(egui::Id::unique("sc_about"), "help", mstudio_ui_text::tr_label("About SolidCraft"))
+    let (closed, action) = ui_kit::Window::new(egui::Id::unique("sc_about"), "help", mstudio_ui_text::tr_label("About Mechatronics Studio"))
         .cards(2.0)
         .actions("", "ui.close", None)
         .show(ctx, true, |ui| {
-            ui_kit::text(ui, &tr!("help.build", version = &format!("{} (SolidCraft {VERSION})", STUDIO_VERSION.trim()), commit = commit(), date = build_date()), ui_kit::Text::Report("version", false));
+            ui_kit::text(ui, &tr!("help.build", version = &format!("{} (core {VERSION})", STUDIO_VERSION.trim()), commit = commit(), date = build_date()), ui_kit::Text::Report("version", false));
             ui_kit::text(
                 ui,
-                "Mechatronics Studio: CAD for mechatronics, with its engineering departments built in. Built on SolidCraft, open-source parametric 3D CAD in Rust. Licensed MIT OR Apache-2.0.",
+                "Mechatronics Studio: CAD for mechatronics, with its engineering departments built in. Built on open-source parametric 3D CAD in Rust; see Attributions. Licensed MIT OR Apache-2.0.",
                 ui_kit::Text::Note("description"),
             );
             crate::policy::note(app, ui, "about:managed");
@@ -401,7 +396,7 @@ mod tests {
     #[test]
     fn the_attributions_read_as_formatted_text_not_raw_markdown() {
         use crate::update::{Block, Span};
-        // #7776: every table line of ATTRIBUTION.md is a row, every `|---|` line marks a header,
+        // #7776: every table line of THIRD_PARTY_LICENSES.md is a row, every `|---|` line marks a header,
         // and no `#`, `**` or `|` is left in what reads as running text.
         let lines: Vec<&str> = ATTRIBUTION.lines().map(str::trim).filter(|l| l.starts_with('|')).collect();
         let rules = lines.iter().filter(|l| l.chars().all(|c| matches!(c, '-' | ':' | '|' | ' '))).count();

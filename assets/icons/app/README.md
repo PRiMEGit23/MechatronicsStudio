@@ -1,11 +1,11 @@
-# SolidCraft app icon
+# Mechatronics Studio app icon
 
-The SolidCraft app icon: its sources (`shared/source`, `macos/source`) and the platform exports
-built from them (`linux`, `macos/exports`, `windows`).
+The Mechatronics Studio app icon: its source (`shared/source`) and the platform exports
+built from it (`linux`, `windows`).
 
 ## Licence
 
-The app icon is part of SolidCraft's branding, under the SolidCraft Brand Licence
-([LICENSE-BRAND](../../../LICENSE-BRAND)), not MIT OR Apache-2.0. Use it as part of SolidCraft;
+The app icon is part of Mechatronics Studio's branding, under the Mechatronics Studio Brand Licence
+([THIRD_PARTY_LICENSES.md](../../../THIRD_PARTY_LICENSES.md)), not MIT OR Apache-2.0. Use it as part of Mechatronics Studio;
 using it for anything else, including a fork published under another name, needs the maintainers'
-written permission first. ATTRIBUTION.md lists every file with its licence.
+written permission first. THIRD_PARTY_LICENSES.md lists every file with its licence.

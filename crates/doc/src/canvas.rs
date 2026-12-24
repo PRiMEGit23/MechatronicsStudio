@@ -3,9 +3,9 @@
 //! reopens without the original. The design holds its bytes, never text.
 
 use cad_values::{Plane, Vec2, Vec3};
-use serde::{Deserialize, Serialize};
 use mstudio_geom::prelude::*;
 use mstudio_image_orientation as image_orientation;
+use serde::{Deserialize, Serialize};
 
 use crate::PlaneRef;
 

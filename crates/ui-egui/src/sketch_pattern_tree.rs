@@ -1,7 +1,7 @@
 //! Sketch patterns are children of their sketch, rather than separate timeline features.
 
-use serde_json::json;
 use mstudio_engine::{Sel, sketch::SketchPatternKind};
+use serde_json::json;
 
 use crate::{
     SolveApp,

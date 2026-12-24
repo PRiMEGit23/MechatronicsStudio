@@ -14,13 +14,13 @@ use crate::dialogs::tool_body::{ToolBody, render};
 use crate::selection::SelectionExt as _;
 use crate::tool_form::Field;
 use cad_values::Vec3;
-use serde_json::{Value, json};
 use mstudio_engine::Sel;
 use mstudio_engine::doc::expr::Kind as ValueKind;
 use mstudio_engine::doc::joints::{self, JointKind};
 use mstudio_engine::doc::{Mat, apply_point, apply_vector, is_identity, mat_inverse, mat_mul, rigid};
 use mstudio_engine::geom::Aabb3;
 use mstudio_engine::geom::prelude::*;
+use serde_json::{Value, json};
 
 use crate::SolveApp;
 use crate::dialogs::{Dialog, Kind};
@@ -638,9 +638,7 @@ fn compute_constraint(app: &SolveApp, places: &[Vec<u64>]) -> MoveConstraint {
     for &(_, occ_id, ref why) in &blocked {
         let grounded = doc.occurrences.iter().any(|o| o.id == occ_id && o.grounded);
         if grounded || s.held_by_rigid_group(occ_id).is_some() {
-            return MoveConstraint::FullyConstrained {
-                reason: mstudio_ui_text::format("dialog.move_constraint_fixed", &[("reason", why.as_str())]),
-            };
+            return MoveConstraint::FullyConstrained { reason: mstudio_ui_text::format("dialog.move_constraint_fixed", &[("reason", why.as_str())]) };
         }
     }
 
@@ -672,11 +670,8 @@ fn compute_constraint(app: &SolveApp, places: &[Vec<u64>]) -> MoveConstraint {
         .filter(|j| !j.suppressed && (j.a.occurrence == summary_occ || j.b.occurrence == summary_occ))
         .map(|j| j.name.as_str())
         .collect();
-    let by = if joint_names.is_empty() {
-        mstudio_ui_text::tr_by_id("dialog.move_constraint_joints_fallback").to_string()
-    } else {
-        joint_names.join(", ")
-    };
+    let by =
+        if joint_names.is_empty() { mstudio_ui_text::tr_by_id("dialog.move_constraint_joints_fallback").to_string() } else { joint_names.join(", ") };
     let dof_str = dof.to_string();
     MoveConstraint::ComplexConstrained { reason: mstudio_ui_text::format("dialog.move_constraint_complex", &[("dof", &dof_str), ("joints", &by)]) }
 }
@@ -1138,9 +1133,9 @@ fn sel_point(app: &SolveApp, d: &Dialog, s: Option<&Sel>) -> Option<Vec3> {
         Sel::Edge { body, index, point } => {
             // As every pick reads the placed model: one that cannot be placed has no bodies here.
             let st = match d.editing {
-                Some((id, _)) => std::sync::Arc::new(
-                    mstudio_engine::doc::world_state(&app.session.doc, &app.session.model.state_before(id)).unwrap_or_default(),
-                ),
+                Some((id, _)) => {
+                    std::sync::Arc::new(mstudio_engine::doc::world_state(&app.session.doc, &app.session.model.state_before(id)).unwrap_or_default())
+                }
                 None => crate::open_meshing::session_world(&app.session),
             };
             // The centre is found where the body was modelled; the picked point is where it stands.
@@ -1365,18 +1360,14 @@ pub(crate) fn keeps_axes(app: &SolveApp, d: &Dialog) -> bool {
 /// before it, so a pole the bodies are moved away from is still found.
 pub(crate) fn axes_through(app: &SolveApp, editing: Option<u64>, bodies: &[String]) -> Vec<u64> {
     let world = match editing {
-        Some(id) => {
-            std::sync::Arc::new(mstudio_engine::doc::world_state(&app.session.doc, &app.session.model.state_before(id)).unwrap_or_default())
-        }
+        Some(id) => std::sync::Arc::new(mstudio_engine::doc::world_state(&app.session.doc, &app.session.model.state_before(id)).unwrap_or_default()),
         None => crate::open_meshing::session_world(&app.session),
     };
     let boxes: Vec<_> = bodies.iter().filter_map(|n| world.body(n).map(|b| b.mesh().bounds())).collect();
     let mut through = Vec::new();
     for c in &world.construct {
         let mstudio_engine::doc::construct::ConstructGeom::Axis { origin, dir } = c.geom else { continue };
-        if fixed_points_axis(app, c.feature)
-            && !through.contains(&c.feature)
-            && boxes.iter().any(|b| mstudio_kernel::line_meets_box(b, origin, dir))
+        if fixed_points_axis(app, c.feature) && !through.contains(&c.feature) && boxes.iter().any(|b| mstudio_kernel::line_meets_box(b, origin, dir))
         {
             through.push(c.feature);
         }

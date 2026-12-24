@@ -1,6 +1,6 @@
 //! Transient CPU image controls; engine commands own file capture and admission.
-use serde_json::{Value, json};
 use mstudio_engine::render::job::{CpuBudget, RaytraceEnvironmentOptions, ReflectionBody, ReflectionMode};
+use serde_json::{Value, json};
 
 use super::hdr;
 use crate::{SolveApp, ui_kit};
@@ -85,9 +85,8 @@ pub(super) fn image_limits(app: &SolveApp) -> mstudio_engine::render::RenderLimi
         limits.max_dimension = limits.max_dimension.min(u64::from(mstudio_engine::render::job::MAX_OUTPUT_DIMENSION));
         limits.max_pixels = limits.max_pixels.min(mstudio_engine::render::job::MAX_OUTPUT_PIXELS);
     }
-    let sampling =
-        mstudio_engine::render::job::cpu_camera_sampling(options.progressive, app.render_workspace.view.studio.adaptive, options.budget)
-            .unwrap_or(options.progressive);
+    let sampling = mstudio_engine::render::job::cpu_camera_sampling(options.progressive, app.render_workspace.view.studio.adaptive, options.budget)
+        .unwrap_or(options.progressive);
     if let Some(progressive) = sampling {
         let work = u64::from(progressive.samples_per_pixel.max(1)).saturating_mul(scale).saturating_mul(scale);
         limits.max_pixels = limits.max_pixels.min(options.budget.limits().max_camera_samples / work.max(1));

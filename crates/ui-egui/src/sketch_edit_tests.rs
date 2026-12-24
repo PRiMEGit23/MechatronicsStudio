@@ -224,8 +224,8 @@ fn ribbon_edit_sketch_offers_a_choice_without_a_unique_selection() {
 
 #[test]
 fn ribbon_edit_sketch_uses_the_owner_of_selected_sketch_geometry() {
-    use serde_json::json;
     use mstudio_engine::Sel;
+    use serde_json::json;
     let (mut h, ids) = two_finished_sketches();
     h.app.session.selection =
         vec![Sel::ExternalSketchCurve { sketch: ids[1], id: "l1".into() }, Sel::ExternalSketchPoint { sketch: ids[1], id: "p1".into() }];
@@ -253,8 +253,8 @@ fn ribbon_edit_sketch_handles_an_empty_design_without_running_a_command() {
 /// Leaving a sketch any way leaves the camera exactly where it is; entering still faces the plane.
 mod exit_keeps_view {
     use crate::scenario::Harness;
-    use serde_json::json;
     use mstudio_viewport::Camera;
+    use serde_json::json;
 
     /// Start a sketch on XY from the iso view, then orbit and pan into a 3D view of the user's own.
     fn sketching_in_3d() -> (Harness, Camera) {
@@ -437,8 +437,8 @@ mod view_corner {
 mod exit_view_preference {
     use crate::prefs::SketchExitView;
     use crate::scenario::Harness;
-    use serde_json::json;
     use mstudio_viewport::Camera;
+    use serde_json::json;
 
     /// A sketch on XY started from the iso view with `choice` set, and that iso view.
     fn sketching(choice: SketchExitView) -> (Harness, Camera) {
@@ -568,8 +568,8 @@ mod exit_view_preference {
 /// before when Extrude closes, by OK, Cancel or Esc. Both are off by default: the view stays.
 mod extrude_view_preference {
     use crate::scenario::Harness;
-    use serde_json::json;
     use mstudio_viewport::{Camera, StandardView};
+    use serde_json::json;
 
     /// A finished sketch on XY, seen from the top, with the two preferences set; and that view.
     fn from_the_top(isometric: bool, back: bool) -> (Harness, Camera) {
@@ -727,8 +727,8 @@ fn extrude_from_an_open_used_sketch_picks_its_new_profile() {
 #[test]
 fn several_features_from_one_used_sketch_with_apply() {
     use crate::dialogs::Kind;
-    use serde_json::json;
     use mstudio_engine::Sel;
+    use serde_json::json;
     let shown = |h: &crate::scenario::Harness, sketch| mstudio_engine::view::sketch_shown(&h.app.session, sketch);
     for last in ["OK", "Escape"] {
         let mut h = crate::scenario::Harness::new();
@@ -839,8 +839,8 @@ fn several_features_from_one_used_sketch_with_apply() {
 #[test]
 fn extrude_opened_with_nothing_selected_keeps_the_sketch_of_its_first_profile_shown() {
     use crate::dialogs::Kind;
-    use serde_json::json;
     use mstudio_engine::Sel;
+    use serde_json::json;
     let shown = |h: &crate::scenario::Harness, sketch| mstudio_engine::view::sketch_shown(&h.app.session, sketch);
     let profile_at = |h: &crate::scenario::Harness, sketch, x: f64, y: f64| {
         crate::open_meshing::session_world(&h.app.session)
@@ -1337,8 +1337,8 @@ fn closing_the_sketch_owner_finishes_before_removing_its_runtime_identity() {
 #[cfg(not(target_arch = "wasm32"))]
 #[test]
 fn starting_a_sketch_in_another_window_changes_only_the_destination_camera() {
-    use serde_json::json;
     use mstudio_viewport::{Camera, ViewSpec};
+    use serde_json::json;
     let mut app = SolveApp::new(mstudio_engine::Session::default(), Default::default());
     app.preferences.look_at_anim = false;
     app.preferences.sketch_exit_view = crate::prefs::SketchExitView::Previous;
@@ -1382,8 +1382,8 @@ fn a_full_view_set_refuses_an_invisible_sketch_fallback_atomically() {
 
 #[test]
 fn malformed_explicit_sketch_view_is_never_replaced_by_a_fallback() {
-    use serde_json::json;
     use mstudio_engine::schema::ParamCheck;
+    use serde_json::json;
     for check in [ParamCheck::Off, ParamCheck::Warn, ParamCheck::Strict] {
         for view in [json!("1"), json!(-1), json!(1.5)] {
             let mut session = mstudio_engine_app::session();
@@ -1923,8 +1923,7 @@ fn sheet_sketch_drawing_view_owner_is_distinct_from_the_sheet_tile_id() {
     use serde_json::json;
     let (mut app, drawing, sheet, tile) = sheet_sketch_app();
     app.run("solid.box", json!({"length":10,"width":20,"height":5})).unwrap();
-    let made =
-        app.run("drawing.view.base", json!({"sheet":mstudio_engine::doc::ids::encode(sheet),"position_mm":[100,100],"scale":"1:1"})).unwrap();
+    let made = app.run("drawing.view.base", json!({"sheet":mstudio_engine::doc::ids::encode(sheet),"position_mm":[100,100],"scale":"1:1"})).unwrap();
     let view = mstudio_engine::doc::ids::decode(made["view"].as_str().unwrap()).unwrap();
     // Setup only: the sheet shown is the selection receiver, so a picked drawing view lives in
     // session.selection (the per-sheet sheet_selection map is no longer read).
@@ -2091,8 +2090,8 @@ fn ownerless_sheet_sketch_does_not_receive_hosted_tool_input() {
 /// it picked first or with nothing picked, not the later sketch's.
 #[test]
 fn extrude_from_an_edited_sketch_takes_its_profile_not_a_later_sketchs() {
-    use serde_json::json;
     use mstudio_engine::Sel;
+    use serde_json::json;
     for picked in [false, true] {
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
@@ -2146,9 +2145,9 @@ fn extrude_from_an_edited_sketch_with_two_profiles_waits_for_a_pick() {
 #[test]
 fn finish_sketch_adds_the_spline_still_being_placed() {
     use crate::scenario::Harness;
-    use serde_json::json;
     use mstudio_engine::doc::Document;
     use mstudio_engine::sketch::CurveKind;
+    use serde_json::json;
 
     // The line type of the end point is not what decides it, so the last click lands on the
     // end of a solid line and on the end of a construction line.

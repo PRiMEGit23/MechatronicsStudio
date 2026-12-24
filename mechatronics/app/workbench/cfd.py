@@ -3,7 +3,7 @@
 Writes a complete simpleFoam case (blockMesh background box + snappyHexMesh around the STL,
 k-omega SST, inlet velocity along +X), and runs it when OpenFOAM is on PATH. Without OpenFOAM it
 still writes the case so it can be run on another machine (e.g. WSL / Docker `openfoam/openfoam*`).
-Export the STL from SolidCraft first (export tool, format stl, units mm -> scaled to m here).
+Export the STL from Mechatronics Studio first (export tool, format stl, units mm -> scaled to m here).
 """
 from __future__ import annotations
 
@@ -25,12 +25,12 @@ def _w(case: Path, rel: str, cls: str, body: str):
 def cfd_case(stl_path: str, case_dir: str, velocity_m_s: float = 5.0, domain_scale: float = 4.0,
              bbox_mm: list[float] | None = None, cell_size_mm: float | None = None,
              refine_level: int = 2, iterations: int = 500, run_solver: bool = True) -> dict:
-    """bbox_mm: the part's [xmin,ymin,zmin,xmax,ymax,zmax] from SolidCraft `measure` (needed to size the domain)."""
+    """bbox_mm: the part's [xmin,ymin,zmin,xmax,ymax,zmax] from Mechatronics Studio `measure` (needed to size the domain)."""
     stl = Path(stl_path)
     if not stl.exists():
         return {"ok": False, "error": f"STL not found: {stl}"}
     if not bbox_mm or len(bbox_mm) != 6:
-        return {"ok": False, "error": "pass bbox_mm from SolidCraft measure (part bounding box in mm)"}
+        return {"ok": False, "error": "pass bbox_mm from Mechatronics Studio measure (part bounding box in mm)"}
     case = Path(case_dir)
     (case / "constant" / "triSurface").mkdir(parents=True, exist_ok=True)
     shutil.copy(stl, case / "constant" / "triSurface" / "part.stl")

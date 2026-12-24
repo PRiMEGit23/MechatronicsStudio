@@ -2,10 +2,10 @@
 //! point (#3423), the grip points the catch and the Catch Direction combo follows.
 
 use cad_values::Vec3;
-use serde_json::json;
 use mstudio_engine::Sel;
 use mstudio_engine::doc::FeatureKind;
 use mstudio_engine::geom::prelude::*;
+use serde_json::json;
 
 use crate::dialogs::Kind;
 use crate::dialogs_plastic::{Pl, hook_dirs};

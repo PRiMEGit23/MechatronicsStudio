@@ -1,11 +1,11 @@
 //! Native CAD rotor and receiver sharing a calibrated directional flux pass.
-use serde_json::json;
 use mstudio_engine::{Session, product_scene};
 use mstudio_gpu::wavefront;
 use mstudio_render::{
     ProductScene,
     job::{CancelToken, ImageHost, ImageRequest, JobId, JobOptions, Phase},
 };
+use serde_json::json;
 use std::{error::Error, fs, path::Path, time::Duration};
 fn map(p: &Path) -> Result<Vec<f32>, Box<dyn Error>> {
     let bytes = fs::read(p)?;

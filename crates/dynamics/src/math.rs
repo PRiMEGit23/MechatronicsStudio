@@ -1,8 +1,8 @@
 //! Rotations for the solver: a 3×3 matrix and a unit quaternion.
 
-use serde::{Deserialize, Serialize};
 use mstudio_geom::prelude::*;
 use mstudio_kernel_api::Vec3;
+use serde::{Deserialize, Serialize};
 
 /// A 3×3 matrix, row-major (`m[row][col]`); acts on column vectors.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]

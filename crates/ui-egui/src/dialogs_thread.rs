@@ -7,7 +7,7 @@
 //! One thread model, the document's ([`threads`]): a thread is its series, an item of the thread
 //! service's catalogue ([`ThreadItem`]), and its designation as the service reads it. Both dialogs
 //! list the catalogue's series under its groups; every size, class, limit of size and drill they
-//! show is the service's (`solidcraft_kernel::threads`), and a face's size comes from automatic
+//! show is the service's (`mstudio_kernel::threads`), and a face's size comes from automatic
 //! sizing in the series chosen. The last series, Custom, lists no sizes: in either dialog its
 //! Profile, Diameter, Pitch and Angle rows make the designation the service writes
 //! ([`CustomRows`]).
@@ -18,12 +18,12 @@ use std::collections::VecDeque;
 use std::rc::Rc;
 use std::thread::LocalKey;
 
-use serde_json::{Value, json};
 use mstudio_engine::doc::thread_forms::{self as threads, ClassLimitsMm, ScrewThread, SteepFlank, ThreadHand, ThreadTip};
 use mstudio_engine::doc::{Document, Expr, Feature, FeatureKind, ThreadLimit, ThreadRunout};
 use mstudio_engine::{Sel, Session};
 use mstudio_kernel::threads as kernel_threads;
 use mstudio_kernel::threads::{CatalogueItem, CustomProfile, ThreadGroup, ThreadItem, ThreadProfile, ThreadSide, ThreadUnit, TipStandard};
+use serde_json::{Value, json};
 
 use crate::dialogs::{Dialog, HoleOpts, Kind, edge_sel, face_sel, object_point, plane_sel, put};
 use crate::selection::{Accept, EDGES, FACES, PLANES, SelInput};
@@ -1718,9 +1718,9 @@ mod contribution_tests {
         dialogs::{Dialog, Kind, apply_commands},
     };
     use cad_values::Vec3;
-    use serde_json::json;
     use mstudio_engine::geom::MeshGeom;
     use mstudio_engine::{Sel, Session};
+    use serde_json::json;
     fn hole() -> (SolveApp, Dialog) {
         let mut app = SolveApp::new(Session::default(), Services::default());
         app.run("solid.box", json!({"length":20,"width":20,"height":10,"body_name":"Plate"})).unwrap();
@@ -2251,16 +2251,14 @@ mod contribution_tests {
             assert_eq!(reopened.doc.to_json(), saved);
             if designation.ends_with(" 1/4") {
                 let mut doc = Document::from_json(&saved).unwrap();
-                let mstudio_engine::doc::FeatureKind::Hole { diameter, .. } =
-                    &mut doc.feature_mut(result["feature"].as_u64().unwrap()).unwrap().kind
+                let mstudio_engine::doc::FeatureKind::Hole { diameter, .. } = &mut doc.feature_mut(result["feature"].as_u64().unwrap()).unwrap().kind
                 else {
                     panic!("not Hole")
                 };
                 *diameter = format!("{} mm", drill + 0.03).as_str().into();
                 let reopened = Session::new(Document::from_json(&doc.to_json()).unwrap());
                 let state = crate::open_meshing::session_world(&reopened);
-                let c =
-                    mstudio_engine::kernel::cylinder_face_at(&state.bodies[0].body, Vec3::new(40.0 + (drill + 0.03) / 2.0, 40.0, 10.0)).unwrap();
+                let c = mstudio_engine::kernel::cylinder_face_at(&state.bodies[0].body, Vec3::new(40.0 + (drill + 0.03) / 2.0, 40.0, 10.0)).unwrap();
                 assert!((2.0 * c.radius - drill - 0.03).abs() < 1e-8);
             }
         }

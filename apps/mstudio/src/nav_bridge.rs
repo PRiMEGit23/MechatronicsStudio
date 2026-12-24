@@ -3,7 +3,7 @@
 //! it supports, so the device emulates no mouse and the pointer stays the user's.
 //!
 //! The device app listens on `127.0.0.1:<port>`; with Preferences › Navigation › "Navigate with a
-//! device app" on (off by default), SolidCraft connects to it, says hello and reads one JSON
+//! device app" on (off by default), Mechatronics Studio connects to it, says hello and reads one JSON
 //! object per line (docs/3d-mouse.md). A device the app says it reads is left to it by the 3D
 //! mouse reader ([`Claim`]), so the view doesn't move twice.
 //!
@@ -22,11 +22,11 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
 use egui::Context;
-use serde_json::{Value, json};
 use mstudio_ui_egui::SolveApp;
 use mstudio_ui_egui::space_mouse::{
     BRIDGE_VIEWS, ButtonSet, Buttons, CapTravel, bridge_device, bridge_step, cap_shares_frame, device_app_views, drag_travel,
 };
+use serde_json::{Value, json};
 
 /// The longest line read; a longer one is skipped to its end.
 const MAX_LINE: usize = 4096;
@@ -239,9 +239,9 @@ impl Lines {
     }
 }
 
-/// What SolidCraft says first, so the device app knows which program it is driving.
+/// What Mechatronics Studio says first, so the device app knows which program it is driving.
 fn hello() -> Value {
-    json!({"t": "hello", "app": "solidcraft", "version": env!("CARGO_PKG_VERSION")})
+    json!({"t": "hello", "app": "mstudio", "version": env!("CARGO_PKG_VERSION")})
 }
 
 /// Reads one connection until the device app closes it, it fails, or the preferences no longer
@@ -334,7 +334,7 @@ impl NavBridge {
     pub fn start(ctx: &Context) -> Self {
         let shared = Arc::new(Mutex::new(Shared::default()));
         let (worker_ctx, worker_state) = (ctx.clone(), Arc::clone(&shared));
-        if let Err(error) = std::thread::Builder::new().name("solidcraft-nav-bridge".into()).spawn(move || reader(worker_ctx, worker_state)) {
+        if let Err(error) = std::thread::Builder::new().name("mstudio-nav-bridge".into()).spawn(move || reader(worker_ctx, worker_state)) {
             log::warn!("navigation bridge: reader could not start: {error}");
         }
         Self { shared, last_frame: None, travelling: false }
@@ -668,7 +668,7 @@ mod tests {
         let mut hello_line = String::new();
         BufReader::new(server.try_clone().unwrap()).read_line(&mut hello_line).unwrap();
         let hello: Value = serde_json::from_str(&hello_line).unwrap();
-        assert_eq!((hello["t"].as_str(), hello["app"].as_str()), (Some("hello"), Some("solidcraft")));
+        assert_eq!((hello["t"].as_str(), hello["app"].as_str()), (Some("hello"), Some("mstudio")));
         server
             .write_all(b"{\"t\":\"hello\",\"server\":\"MAKMOUSE\",\"device\":\"MAKMOUSE\"}\n{\"t\":\"axis\",\"x\":2,\"y\":1}\n{\"t\":\"view\",\"name\":\"top\"}\n")
             .unwrap();

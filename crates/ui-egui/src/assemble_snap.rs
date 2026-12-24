@@ -4,7 +4,7 @@
 //! brings them within a few pixels: centre to centre, centre to middle, corner to corner. A
 //! centre whose round edge or face has an axis also slides onto another part's parallel axis
 //! (a pin over a hole). The points are the ones point inputs already snap to
-//! (`solidcraft_engine::snap`), so a hole's centre is the same point here as in Move or Measure.
+//! (`mstudio_engine::snap`), so a hole's centre is the same point here as in Move or Measure.
 //!
 //! Only the drag's translation changes: the frame still runs `occurrence.drag`, so a snapped drop
 //! is captured in the drag's one undo step. The snap bar (the mode's options panel) turns each
@@ -137,7 +137,7 @@ pub fn gather(app: &SolveApp, path: &[u64], group: &[Vec<u64>], body: &str, face
 
 /// The snap for a frame that would move the dragged placement (now at `world`) by `delta`, seen
 /// through `proj` looking along `view`: the kinds the snap bar has on, picked on screen by
-/// `solidcraft_viewport::point_snap` within [`REACH`].
+/// `mstudio_viewport::point_snap` within [`REACH`].
 pub fn snap(points: &Points, kinds: Kinds, proj: &Proj, view: Vec3, world: &Mat, delta: Vec3) -> Option<Snapped> {
     if !kinds.any() || points.own.is_empty() {
         return None;

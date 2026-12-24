@@ -1,14 +1,14 @@
-//! solidcore's adapter to SolidCraft's kernel interface ([`solidcraft_kernel_api::Backend`]).
+//! solidcore's adapter to Mechatronics Studio's kernel interface ([`mstudio_kernel_api::Backend`]).
 //!
-//! The one adapter SolidCraft maintains, and the default. Each operation is the call this crate
+//! The one adapter Mechatronics Studio maintains, and the default. Each operation is the call this crate
 //! made before the interface existed, unchanged: the router (`crates/kernel`) sends every
 //! operation here, so results are the same bytes as calling those functions directly.
 //!
 //! solidcore's error is [`KernelError`] itself, so the words a user reads can't change; it sorts
-//! into [`solidcraft_kernel_api::BackendError`] for anything that compares kernels.
+//! into [`mstudio_kernel_api::BackendError`] for anything that compares kernels.
 
-use solidcore_record::brep::Brep;
 use mstudio_kernel_api::{Backend, BackendId, ExactBody, ExactExported, Exported, OpKind, Support};
+use solidcore_record::brep::Brep;
 
 mod affine;
 mod curves;
@@ -88,8 +88,8 @@ impl Backend for Solidcore {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use solidcore_record::Vec3;
     use mstudio_kernel_api::BackendError;
+    use solidcore_record::Vec3;
 
     #[test]
     fn errors_keep_their_words_both_ways() {

@@ -129,16 +129,25 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context, fallback: Rect) {
         let rect = Rect::from_min_size(pos2(free.center().x - size.x / 2.0, floor.min(free.bottom() - 14.0) - size.y), size);
         shield(app, 0, Some(rect));
         shield(app, 1, None);
-        egui::Area::new(Id::unique("mech_prompt_pill")).order(egui::Order::Middle).interactable(!passing_drag(app, ctx)).fixed_pos(rect.min).show(ctx, |ui| {
-            let (r, resp) = ui.allocate_exact_size(size, Sense::click());
-            let fill = if resp.hovered() { t.hover } else { t.toolbar };
-            ui.painter().rect(r, CornerRadius::same(17), fill, Stroke::new(1.0, t.border), StrokeKind::Inside);
-            ui.painter().circle_filled(pos2(r.left() + 18.0, r.center().y), 4.0, t.accent);
-            ui.painter().text(pos2(r.left() + 30.0, r.center().y), Align2::LEFT_CENTER, "Ask the team", FontId::proportional(t.font_button), t.text);
-            if resp.clicked() {
-                bar(app).collapsed = false;
-            }
-        });
+        egui::Area::new(Id::unique("mech_prompt_pill")).order(egui::Order::Middle).interactable(!passing_drag(app, ctx)).fixed_pos(rect.min).show(
+            ctx,
+            |ui| {
+                let (r, resp) = ui.allocate_exact_size(size, Sense::click());
+                let fill = if resp.hovered() { t.hover } else { t.toolbar };
+                ui.painter().rect(r, CornerRadius::same(17), fill, Stroke::new(1.0, t.border), StrokeKind::Inside);
+                ui.painter().circle_filled(pos2(r.left() + 18.0, r.center().y), 4.0, t.accent);
+                ui.painter().text(
+                    pos2(r.left() + 30.0, r.center().y),
+                    Align2::LEFT_CENTER,
+                    "Ask the team",
+                    FontId::proportional(t.font_button),
+                    t.text,
+                );
+                if resp.clicked() {
+                    bar(app).collapsed = false;
+                }
+            },
+        );
         return;
     }
     let width = (free.width() - 48.0).clamp(MIN_W, MAX_W);
@@ -152,216 +161,235 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context, fallback: Rect) {
     // The answer card above the bar.
     card(app, ctx, rect);
 
-    egui::Area::new(Id::unique("mech_prompt_bar")).order(egui::Order::Middle).interactable(!passing_drag(app, ctx)).fixed_pos(rect.min).show(ctx, |ui| {
-        ui.set_width(width);
-        let painter = ui.painter().clone();
-        painter.rect(rect, CornerRadius::same(16), t.toolbar, Stroke::new(1.0, t.border), StrokeKind::Inside);
-        let busy = app.agent_chat.state() == State::Busy;
+    egui::Area::new(Id::unique("mech_prompt_bar")).order(egui::Order::Middle).interactable(!passing_drag(app, ctx)).fixed_pos(rect.min).show(
+        ctx,
+        |ui| {
+            ui.set_width(width);
+            let painter = ui.painter().clone();
+            painter.rect(rect, CornerRadius::same(16), t.toolbar, Stroke::new(1.0, t.border), StrokeKind::Inside);
+            let busy = app.agent_chat.state() == State::Busy;
 
-        // the text box
-        let text_rect = Rect::from_min_max(rect.min + vec2(16.0, 10.0), pos2(rect.right() - 16.0, rect.bottom() - 44.0));
-        let id = Id::unique("mech_prompt_text");
-        // Enter sends (Shift+Enter is a new line): take the key before the text box sees it.
-        let focused = ui.memory(|m| m.has_focus(id));
-        let enter = focused && ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Enter));
-        let mut child = ui.new_child(egui::UiBuilder::new().max_rect(text_rect).id_salt("mech_prompt_text_ui"));
-        let hint = if busy { "The team is working. Type to queue the next message…" } else { "Ask the engineering team to do something" };
-        let mut text = std::mem::take(&mut bar(app).text);
-        // The kit's composer editor: unframed, growing, its hint on one row.
-        let response = ui_kit::assistant_input(&mut child, id, &mut text, hint);
-        bar(app).text = text;
-        if ui.input(|i| i.key_pressed(egui::Key::Escape)) && response.has_focus() {
-            response.surrender_focus();
-        }
+            // the text box
+            let text_rect = Rect::from_min_max(rect.min + vec2(16.0, 10.0), pos2(rect.right() - 16.0, rect.bottom() - 44.0));
+            let id = Id::unique("mech_prompt_text");
+            // Enter sends (Shift+Enter is a new line): take the key before the text box sees it.
+            let focused = ui.memory(|m| m.has_focus(id));
+            let enter = focused && ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Enter));
+            let mut child = ui.new_child(egui::UiBuilder::new().max_rect(text_rect).id_salt("mech_prompt_text_ui"));
+            let hint = if busy { "The team is working. Type to queue the next message…" } else { "Ask the engineering team to do something" };
+            let mut text = std::mem::take(&mut bar(app).text);
+            // The kit's composer editor: unframed, growing, its hint on one row.
+            let response = ui_kit::assistant_input(&mut child, id, &mut text, hint);
+            bar(app).text = text;
+            if ui.input(|i| i.key_pressed(egui::Key::Escape)) && response.has_focus() {
+                response.surrender_focus();
+            }
 
-        // the row of controls
-        let row_y = rect.bottom() - 26.0;
-        let mut x = rect.left() + 14.0;
-        let round = |ui: &mut egui::Ui, center: Pos2, r: f32, tip: &str, on: bool| -> egui::Response {
-            let br = Rect::from_center_size(center, vec2(r * 2.0, r * 2.0));
-            let resp = ui.interact(br, ui.scope_id().with(("mech_prompt_btn", tip)), Sense::click()).on_hover_text(tip);
-            let fill = if on { t.accent.gamma_multiply(0.18) } else if resp.hovered() { t.hover } else { Color32::TRANSPARENT };
-            ui.painter().circle(center, r, fill, Stroke::new(1.0, if on { t.accent } else { t.border }));
-            resp
-        };
-        // + attach
-        let c = pos2(x + 15.0, row_y);
-        let files = app.agent_chat.attachment_count();
-        let plus = round(ui, c, 15.0, if files > 0 { "Files to send (click to add more)" } else { "Attach files" }, files > 0);
-        painter.line_segment([c - vec2(6.0, 0.0), c + vec2(6.0, 0.0)], Stroke::new(1.8, t.text));
-        painter.line_segment([c - vec2(0.0, 6.0), c + vec2(0.0, 6.0)], Stroke::new(1.8, t.text));
-        if files > 0 {
-            painter.circle_filled(c + vec2(11.0, -11.0), 7.0, t.accent);
-            painter.text(c + vec2(11.0, -11.0), Align2::CENTER_CENTER, files.to_string(), FontId::proportional(t.font_badge), t.on_accent);
-        }
-        if plus.clicked() {
-            crate::agent_chat::choose_attachment(app);
-        }
-        x += 38.0;
-        // shield: how the team works, and what goes with a message
-        let c = pos2(x + 15.0, row_y);
-        let shield_open = bar(app).menu == Some(Menu::Shield);
-        let shield = round(ui, c, 15.0, "How the team works, and what goes with a message", shield_open);
-        let sh = [(-6.0, -7.0), (0.0, -9.0), (6.0, -7.0), (6.0, 0.0), (0.0, 8.0), (-6.0, 0.0), (-6.0, -7.0)];
-        painter.add(egui::Shape::line(sh.iter().map(|(a, b)| c + vec2(*a, *b)).collect(), Stroke::new(1.6, t.text)));
-        painter.add(egui::Shape::line(vec![c + vec2(-2.5, -0.5), c + vec2(-0.5, 2.0), c + vec2(3.0, -3.0)], Stroke::new(1.6, t.text)));
-        if shield.clicked() {
-            bar(app).menu = if shield_open { None } else { Some(Menu::Shield) };
-        }
-        let shield_rect = shield.rect;
-
-        // right side: send, mic, model chip
-        let mut rx = rect.right() - 14.0;
-        let c = pos2(rx - 16.0, row_y);
-        let empty = bar(app).text.trim().is_empty() && files == 0;
-        let send_tip = if busy && empty { "Stop" } else { "Send (Enter)" };
-        let send_r = Rect::from_center_size(c, vec2(32.0, 32.0));
-        let send = ui.interact(send_r, ui.scope_id().with("mech_prompt_send"), Sense::click()).on_hover_text(send_tip);
-        let fill = if busy && empty {
-            t.hover
-        } else if empty {
-            t.border
-        } else if send.hovered() {
-            t.accent.gamma_multiply(1.1)
-        } else {
-            t.accent
-        };
-        painter.circle_filled(c, 16.0, fill);
-        if busy && empty {
-            painter.rect_filled(Rect::from_center_size(c, vec2(10.0, 10.0)), 2.0, t.text);
-        } else {
-            let ink = if empty { t.text_dim } else { t.on_accent };
-            painter.line_segment([c + vec2(0.0, 7.0), c + vec2(0.0, -7.0)], Stroke::new(2.2, ink));
-            painter.add(egui::Shape::line(vec![c + vec2(-6.0, -1.0), c + vec2(0.0, -7.0), c + vec2(6.0, -1.0)], Stroke::new(2.2, ink)));
-        }
-        let mut do_send = enter;
-        if send.clicked() {
-            if busy && empty {
-                crate::agent_chat::cancel(app);
-            } else {
-                do_send = true;
-            }
-        }
-        rx -= 40.0;
-        // mic
-        #[cfg(windows)]
-        {
-            let c = pos2(rx - 15.0, row_y);
-            let on = bar(app).listening.is_some();
-            let mic = round(ui, c, 15.0, if on { "Listening… speak, then pause" } else { "Speak your prompt (Windows speech recognition)" }, on);
-            let ink = if on { t.accent } else { t.text };
-            painter.rect_stroke(Rect::from_center_size(c - vec2(0.0, 2.5), vec2(6.0, 10.0)), 3.0, Stroke::new(1.6, ink), StrokeKind::Middle);
-            painter.add(egui::Shape::line(
-                (0..=10).map(|i| {
-                    let a = std::f32::consts::PI * i as f32 / 10.0;
-                    c + vec2(-6.0 * a.cos(), 1.0 + 5.0 * a.sin())
-                }).collect(),
-                Stroke::new(1.6, ink),
-            ));
-            painter.line_segment([c + vec2(0.0, 6.0), c + vec2(0.0, 9.0)], Stroke::new(1.6, ink));
-            if mic.clicked() && !on {
-                start_speech(app);
-            }
-            rx -= 38.0;
-        }
-        // model chip
-        let chat = &app.agent_chat;
-        let running = matches!(chat.state(), State::Ready | State::Busy);
-        let model_name = chat
-            .models
-            .iter()
-            .find(|m| m.id == chat.model)
-            .map(|m| m.name.clone())
-            .filter(|n| !n.is_empty())
-            .unwrap_or_else(|| if chat.model.is_empty() { "Model".to_owned() } else { chat.model.clone() });
-        let short: String = if model_name.chars().count() > 22 { format!("{}…", model_name.chars().take(21).collect::<String>()) } else { model_name };
-        let font = FontId::proportional(t.font_button);
-        let label_w = painter.layout_no_wrap(short.clone(), font.clone(), t.text).size().x;
-        let state_txt = if running { "On" } else { "Off" };
-        let chip_w = label_w + 62.0;
-        let chip = Rect::from_center_size(pos2(rx - chip_w / 2.0, row_y), vec2(chip_w, 30.0));
-        let model_open = bar(app).menu == Some(Menu::Model);
-        let chip_resp = ui.interact(chip, ui.scope_id().with("mech_prompt_model"), Sense::click()).on_hover_text("Choose the model");
-        painter.rect(
-            chip,
-            CornerRadius::same(15),
-            if model_open || chip_resp.hovered() { t.hover } else { Color32::TRANSPARENT },
-            Stroke::new(1.0, t.border),
-            StrokeKind::Inside,
-        );
-        // a chip icon
-        let ic = pos2(chip.left() + 15.0, row_y);
-        painter.rect_stroke(Rect::from_center_size(ic, vec2(9.0, 9.0)), 1.5, Stroke::new(1.4, t.text), StrokeKind::Middle);
-        for d in [-2.5_f32, 2.5] {
-            for (a, b) in [((d, -4.5), (d, -7.0)), ((d, 4.5), (d, 7.0)), ((-4.5, d), (-7.0, d)), ((4.5, d), (7.0, d))] {
-                painter.line_segment([ic + vec2(a.0, a.1), ic + vec2(b.0, b.1)], Stroke::new(1.2, t.text));
-            }
-        }
-        painter.text(pos2(chip.left() + 28.0, row_y), Align2::LEFT_CENTER, &short, font.clone(), t.text);
-        painter.text(
-            pos2(chip.right() - 10.0, row_y),
-            Align2::RIGHT_CENTER,
-            state_txt,
-            FontId::proportional(t.font_small),
-            if running { t.accent } else { t.text_dim },
-        );
-        if chip_resp.clicked() {
-            bar(app).menu = if model_open { None } else { Some(Menu::Model) };
-            if !running {
-                crate::agent_chat::connect(app, ctx);
-            }
-        }
-        let chip_rect = chip;
-
-        // context use, under the bar on the right
-        if let Some(u) = &app.agent_chat.usage
-            && let Some(used) = u.input_tokens
-        {
-            let s = match u.context_window {
-                Some(w) if w > 0 => format!("Context: {} / {}", short_tokens(used), short_tokens(w)),
-                _ => format!("Context: {}", short_tokens(used)),
+            // the row of controls
+            let row_y = rect.bottom() - 26.0;
+            let mut x = rect.left() + 14.0;
+            let round = |ui: &mut egui::Ui, center: Pos2, r: f32, tip: &str, on: bool| -> egui::Response {
+                let br = Rect::from_center_size(center, vec2(r * 2.0, r * 2.0));
+                let resp = ui.interact(br, ui.scope_id().with(("mech_prompt_btn", tip)), Sense::click()).on_hover_text(tip);
+                let fill = if on {
+                    t.accent.gamma_multiply(0.18)
+                } else if resp.hovered() {
+                    t.hover
+                } else {
+                    Color32::TRANSPARENT
+                };
+                ui.painter().circle(center, r, fill, Stroke::new(1.0, if on { t.accent } else { t.border }));
+                resp
             };
-            painter.text(pos2(rect.right() - 6.0, rect.bottom() + 12.0), Align2::RIGHT_CENTER, s, FontId::proportional(t.font_small), t.text_dim);
-        }
-        // collapse
-        let cr = Rect::from_center_size(pos2(rect.center().x, rect.top() - 0.0), vec2(36.0, 10.0));
-        let col = ui.interact(cr, ui.scope_id().with("mech_prompt_collapse"), Sense::click()).on_hover_text("Make the box small");
-        painter.rect_filled(Rect::from_center_size(cr.center(), vec2(28.0, 4.0)), 2.0, if col.hovered() { t.text_dim } else { t.border });
-        if col.clicked() {
-            bar(app).collapsed = true;
-        }
-        if let Some((msg, at)) = bar(app).note.clone() {
-            if at.elapsed().as_secs() < 5 {
-                painter.text(pos2(rect.left() + 8.0, rect.bottom() + 12.0), Align2::LEFT_CENTER, msg, FontId::proportional(t.font_small), t.text_dim);
+            // + attach
+            let c = pos2(x + 15.0, row_y);
+            let files = app.agent_chat.attachment_count();
+            let plus = round(ui, c, 15.0, if files > 0 { "Files to send (click to add more)" } else { "Attach files" }, files > 0);
+            painter.line_segment([c - vec2(6.0, 0.0), c + vec2(6.0, 0.0)], Stroke::new(1.8, t.text));
+            painter.line_segment([c - vec2(0.0, 6.0), c + vec2(0.0, 6.0)], Stroke::new(1.8, t.text));
+            if files > 0 {
+                painter.circle_filled(c + vec2(11.0, -11.0), 7.0, t.accent);
+                painter.text(c + vec2(11.0, -11.0), Align2::CENTER_CENTER, files.to_string(), FontId::proportional(t.font_badge), t.on_accent);
+            }
+            if plus.clicked() {
+                crate::agent_chat::choose_attachment(app);
+            }
+            x += 38.0;
+            // shield: how the team works, and what goes with a message
+            let c = pos2(x + 15.0, row_y);
+            let shield_open = bar(app).menu == Some(Menu::Shield);
+            let shield = round(ui, c, 15.0, "How the team works, and what goes with a message", shield_open);
+            let sh = [(-6.0, -7.0), (0.0, -9.0), (6.0, -7.0), (6.0, 0.0), (0.0, 8.0), (-6.0, 0.0), (-6.0, -7.0)];
+            painter.add(egui::Shape::line(sh.iter().map(|(a, b)| c + vec2(*a, *b)).collect(), Stroke::new(1.6, t.text)));
+            painter.add(egui::Shape::line(vec![c + vec2(-2.5, -0.5), c + vec2(-0.5, 2.0), c + vec2(3.0, -3.0)], Stroke::new(1.6, t.text)));
+            if shield.clicked() {
+                bar(app).menu = if shield_open { None } else { Some(Menu::Shield) };
+            }
+            let shield_rect = shield.rect;
+
+            // right side: send, mic, model chip
+            let mut rx = rect.right() - 14.0;
+            let c = pos2(rx - 16.0, row_y);
+            let empty = bar(app).text.trim().is_empty() && files == 0;
+            let send_tip = if busy && empty { "Stop" } else { "Send (Enter)" };
+            let send_r = Rect::from_center_size(c, vec2(32.0, 32.0));
+            let send = ui.interact(send_r, ui.scope_id().with("mech_prompt_send"), Sense::click()).on_hover_text(send_tip);
+            let fill = if busy && empty {
+                t.hover
+            } else if empty {
+                t.border
+            } else if send.hovered() {
+                t.accent.gamma_multiply(1.1)
             } else {
-                bar(app).note = None;
+                t.accent
+            };
+            painter.circle_filled(c, 16.0, fill);
+            if busy && empty {
+                painter.rect_filled(Rect::from_center_size(c, vec2(10.0, 10.0)), 2.0, t.text);
+            } else {
+                let ink = if empty { t.text_dim } else { t.on_accent };
+                painter.line_segment([c + vec2(0.0, 7.0), c + vec2(0.0, -7.0)], Stroke::new(2.2, ink));
+                painter.add(egui::Shape::line(vec![c + vec2(-6.0, -1.0), c + vec2(0.0, -7.0), c + vec2(6.0, -1.0)], Stroke::new(2.2, ink)));
             }
-        }
-
-        if do_send {
-            let text = std::mem::take(&mut bar(app).text);
-            if !text.trim().is_empty() || app.agent_chat.attachment_count() > 0 {
-                let before = app.agent_chat.items.len();
-                crate::agent_chat::send(app, ctx, text);
-                let b = bar(app);
-                b.since = Some(before);
-                b.card_closed = false;
-                b.menu = None;
+            let mut do_send = enter;
+            if send.clicked() {
+                if busy && empty {
+                    crate::agent_chat::cancel(app);
+                } else {
+                    do_send = true;
+                }
             }
-        }
+            rx -= 40.0;
+            // mic
+            #[cfg(windows)]
+            {
+                let c = pos2(rx - 15.0, row_y);
+                let on = bar(app).listening.is_some();
+                let mic = round(ui, c, 15.0, if on { "Listening… speak, then pause" } else { "Speak your prompt (Windows speech recognition)" }, on);
+                let ink = if on { t.accent } else { t.text };
+                painter.rect_stroke(Rect::from_center_size(c - vec2(0.0, 2.5), vec2(6.0, 10.0)), 3.0, Stroke::new(1.6, ink), StrokeKind::Middle);
+                painter.add(egui::Shape::line(
+                    (0..=10)
+                        .map(|i| {
+                            let a = std::f32::consts::PI * i as f32 / 10.0;
+                            c + vec2(-6.0 * a.cos(), 1.0 + 5.0 * a.sin())
+                        })
+                        .collect(),
+                    Stroke::new(1.6, ink),
+                ));
+                painter.line_segment([c + vec2(0.0, 6.0), c + vec2(0.0, 9.0)], Stroke::new(1.6, ink));
+                if mic.clicked() && !on {
+                    start_speech(app);
+                }
+                rx -= 38.0;
+            }
+            // model chip
+            let chat = &app.agent_chat;
+            let running = matches!(chat.state(), State::Ready | State::Busy);
+            let model_name = chat
+                .models
+                .iter()
+                .find(|m| m.id == chat.model)
+                .map(|m| m.name.clone())
+                .filter(|n| !n.is_empty())
+                .unwrap_or_else(|| if chat.model.is_empty() { "Model".to_owned() } else { chat.model.clone() });
+            let short: String =
+                if model_name.chars().count() > 22 { format!("{}…", model_name.chars().take(21).collect::<String>()) } else { model_name };
+            let font = FontId::proportional(t.font_button);
+            let label_w = painter.layout_no_wrap(short.clone(), font.clone(), t.text).size().x;
+            let state_txt = if running { "On" } else { "Off" };
+            let chip_w = label_w + 62.0;
+            let chip = Rect::from_center_size(pos2(rx - chip_w / 2.0, row_y), vec2(chip_w, 30.0));
+            let model_open = bar(app).menu == Some(Menu::Model);
+            let chip_resp = ui.interact(chip, ui.scope_id().with("mech_prompt_model"), Sense::click()).on_hover_text("Choose the model");
+            painter.rect(
+                chip,
+                CornerRadius::same(15),
+                if model_open || chip_resp.hovered() { t.hover } else { Color32::TRANSPARENT },
+                Stroke::new(1.0, t.border),
+                StrokeKind::Inside,
+            );
+            // a chip icon
+            let ic = pos2(chip.left() + 15.0, row_y);
+            painter.rect_stroke(Rect::from_center_size(ic, vec2(9.0, 9.0)), 1.5, Stroke::new(1.4, t.text), StrokeKind::Middle);
+            for d in [-2.5_f32, 2.5] {
+                for (a, b) in [((d, -4.5), (d, -7.0)), ((d, 4.5), (d, 7.0)), ((-4.5, d), (-7.0, d)), ((4.5, d), (7.0, d))] {
+                    painter.line_segment([ic + vec2(a.0, a.1), ic + vec2(b.0, b.1)], Stroke::new(1.2, t.text));
+                }
+            }
+            painter.text(pos2(chip.left() + 28.0, row_y), Align2::LEFT_CENTER, &short, font.clone(), t.text);
+            painter.text(
+                pos2(chip.right() - 10.0, row_y),
+                Align2::RIGHT_CENTER,
+                state_txt,
+                FontId::proportional(t.font_small),
+                if running { t.accent } else { t.text_dim },
+            );
+            if chip_resp.clicked() {
+                bar(app).menu = if model_open { None } else { Some(Menu::Model) };
+                if !running {
+                    crate::agent_chat::connect(app, ctx);
+                }
+            }
+            let chip_rect = chip;
 
-        // menus
-        match bar(app).menu {
-            Some(Menu::Model) => model_menu(app, ctx, chip_rect),
-            Some(Menu::Shield) => shield_menu(app, ctx, shield_rect),
-            None => {}
-        }
-    });
+            // context use, under the bar on the right
+            if let Some(u) = &app.agent_chat.usage
+                && let Some(used) = u.input_tokens
+            {
+                let s = match u.context_window {
+                    Some(w) if w > 0 => format!("Context: {} / {}", short_tokens(used), short_tokens(w)),
+                    _ => format!("Context: {}", short_tokens(used)),
+                };
+                painter.text(pos2(rect.right() - 6.0, rect.bottom() + 12.0), Align2::RIGHT_CENTER, s, FontId::proportional(t.font_small), t.text_dim);
+            }
+            // collapse
+            let cr = Rect::from_center_size(pos2(rect.center().x, rect.top() - 0.0), vec2(36.0, 10.0));
+            let col = ui.interact(cr, ui.scope_id().with("mech_prompt_collapse"), Sense::click()).on_hover_text("Make the box small");
+            painter.rect_filled(Rect::from_center_size(cr.center(), vec2(28.0, 4.0)), 2.0, if col.hovered() { t.text_dim } else { t.border });
+            if col.clicked() {
+                bar(app).collapsed = true;
+            }
+            if let Some((msg, at)) = bar(app).note.clone() {
+                if at.elapsed().as_secs() < 5 {
+                    painter.text(
+                        pos2(rect.left() + 8.0, rect.bottom() + 12.0),
+                        Align2::LEFT_CENTER,
+                        msg,
+                        FontId::proportional(t.font_small),
+                        t.text_dim,
+                    );
+                } else {
+                    bar(app).note = None;
+                }
+            }
+
+            if do_send {
+                let text = std::mem::take(&mut bar(app).text);
+                if !text.trim().is_empty() || app.agent_chat.attachment_count() > 0 {
+                    let before = app.agent_chat.items.len();
+                    crate::agent_chat::send(app, ctx, text);
+                    let b = bar(app);
+                    b.since = Some(before);
+                    b.card_closed = false;
+                    b.menu = None;
+                }
+            }
+
+            // menus
+            match bar(app).menu {
+                Some(Menu::Model) => model_menu(app, ctx, chip_rect),
+                Some(Menu::Shield) => shield_menu(app, ctx, shield_rect),
+                None => {}
+            }
+        },
+    );
 }
 
 fn menu_frame(ctx: &egui::Context, id: &str, anchor: Rect, width: f32, add: impl FnOnce(&mut egui::Ui)) -> Rect {
     let t = mstudio_theme::Tokens::get();
-    let area = egui::Area::new(Id::unique(id)).order(egui::Order::Foreground).pivot(Align2::LEFT_BOTTOM).fixed_pos(pos2(anchor.left(), anchor.top() - 6.0));
+    let area =
+        egui::Area::new(Id::unique(id)).order(egui::Order::Foreground).pivot(Align2::LEFT_BOTTOM).fixed_pos(pos2(anchor.left(), anchor.top() - 6.0));
     area.show(ctx, |ui| {
         egui::Frame::new()
             .fill(t.toolbar)

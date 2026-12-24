@@ -4,7 +4,7 @@
 //! share run. An application refuses a tongue whose flat does not lie clear in its hole from
 //! these; the pieces' common part comes from its planar booleans.
 //!
-//! Not upstream (SolidCraft's tongue check, `crates/doc`'s `refuse_overlaps` and `meeting`, moved
+//! Not upstream (Mechatronics Studio's tongue check, `crates/doc`'s `refuse_overlaps` and `meeting`, moved
 //! into the kernel so the layers above compute no geometry, docs/layers.md §1).
 //!
 //! Deviations: none (no upstream counterpart). No recursion. [`shared_edge_ways`] reads each pair
@@ -325,7 +325,7 @@ mod tests {
     /// Counts the work on a development of many pieces: two runs of cells side by side, the
     /// second a cell on, that share the sides of the cells they have in common. Prints the pairs
     /// of lines the predicate was asked about, before the sweep and after.
-    /// `cargo test --profile profiling -p solidcraft-feature-sheet-metal --lib -- --ignored --nocapture shared_edges_count`
+    /// `cargo test --profile profiling -p mstudio-feature-sheet-metal --lib -- --ignored --nocapture shared_edges_count`
     #[test]
     #[ignore = "prints counts; run by hand"]
     fn shared_edges_count_before_and_after_on_a_long_unfolding() {

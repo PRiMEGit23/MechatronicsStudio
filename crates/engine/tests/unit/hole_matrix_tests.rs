@@ -11,14 +11,14 @@
 //!
 //! Ratchet: cases that fail today are listed in `tests/hole_matrix/known_failures.txt`. A listed
 //! case that passes fails the test (take it off the list), and so does an unlisted one that fails.
-//! `HOLE_MATRIX_BLESS=1 cargo test -p solidcraft-engine hole_matrix` rewrites the list.
+//! `HOLE_MATRIX_BLESS=1 cargo test -p mstudio-engine hole_matrix` rewrites the list.
 
 use mstudio_geom::prelude::*;
 use std::f64::consts::PI;
 
 use cad_values::Vec3;
-use serde_json::Value;
 use mstudio_derive::json;
+use serde_json::Value;
 
 use crate::Session;
 

@@ -18,9 +18,9 @@ mod send;
 
 use std::io::Cursor;
 
-use serde_json::{Value, json};
 use mstudio_doc::Document;
 use mstudio_io::{DesignContainerReader, Format};
+use serde_json::{Value, json};
 
 use super::CommandSpec;
 use super::print_face;
@@ -87,7 +87,7 @@ pub static COMMANDS: &[CommandSpec] = &[
             "reuse_import?: bool (STEP/IGES: reuse an unchanged import from the local saved-model cache, default true; false recomputes without reading or writing the cache; → import_reused: bool, content_sha256: exact source digest. A design whose file keeps no model this build takes: false rebuilds it without reading or writing the model this build kept for it); ",
             "history?: features|solids for a FreeCAD file (see file.insert_step); ",
             "reader?: mstudio|cadmpeg for a STEP, IGES, FreeCAD or Rhino file (see file.insert_step); ",
-            "body_index?: zero-based body occurrence of a .step/.stp file, in the reader's order (SolidCraft reader only; see file.insert_step); ",
+            "body_index?: zero-based body occurrence of a .step/.stp file, in the reader's order (Mechatronics Studio reader only; see file.insert_step); ",
             "geometry?: meshes|exact for an OpenUSD file (see file.insert_mesh); ",
             "for a KiCad PCB: thickness?: board thickness in mm (default from the board); ",
             "components?: bool (default true); ",
@@ -98,8 +98,8 @@ pub static COMMANDS: &[CommandSpec] = &[
             "representation?: mesh|brep (the board itself; default brep: a solid whose faces can be picked); ",
             "read_only?: bool (a design: saving to its own file is refused, file.save_as keeps the changes elsewhere; read_only: true sets a clean already-open tab read-only when reused, or opens a separate tab if it has unsaved edits); ",
             "linked_bodies?: all|folder (a design saved without the bodies of its linked designs and STEP files, file.save's `linked_bodies: false`: which linked files are read for them as it opens; default all; folder: only files in the design's own folder or below it, and the other links have no bodies until component.update_links reads them; warnings name each link not read); ",
-            "verify?: bool (default false: a design's signature is checked and reported, `signature`) → open_elsewhere: {host, user, app, opened} when another SolidCraft has the design open (its lock file is fresh); ",
-            "newer_file: {format, reads_up_to, unknown_changes, not_understood, notice} and warnings when a newer SolidCraft saved it: it opens all the same, and what this version can't read is named there and kept by saving",
+            "verify?: bool (default false: a design's signature is checked and reported, `signature`) → open_elsewhere: {host, user, app, opened} when another Mechatronics Studio has the design open (its lock file is fresh); ",
+            "newer_file: {format, reads_up_to, unknown_changes, not_understood, notice} and warnings when a newer Mechatronics Studio saved it: it opens all the same, and what this version can't read is named there and kept by saving",
         )),
     CommandSpec::new("file.revert_saved", "Revert to Saved", crate::checked!("file.revert_saved", revert_saved))
         .any_part()
@@ -129,8 +129,8 @@ pub static COMMANDS: &[CommandSpec] = &[
             "up?: z|y (default z: the file's axes are kept; y: the file has Y up, so the import's component is turned a quarter turn about X, Y becoming Z → stand_up: its occurrence); ",
             "names?: auto|solid|product|instance (default auto: keep meaningful solid names, replace placeholders with the nearest named product, else instance; solid: the solid's own name; product: the part's name; instance: the occurrence's name, else the product's); ",
             "history?: features|solids for a FreeCAD file (default features: its sketches and the Pad, Pocket, Revolution, Groove, Fillet, Chamfer and primitive features that use them are rebuilt as features in the new component, when every one can be and they build what the file holds → features_added, history: \"features\"; else, or with solids, the file's solids come in as an Import feature, and a warning says why the history was not rebuilt; with features, the file's sketches then come in beside the solids as editable sketches → features_added, history: \"sketches\"; a file with no solid or surface, only sketches, brings its sketches alone in the new component, with no bodies and a warning that it has no solids → features_added, history: \"sketches\"; with solids, such a file is refused, saying so); ",
-            "reader?: mstudio|cadmpeg for a .step/.stp, .igs/.iges, FreeCAD or Rhino file (default mstudio: SolidCraft's own STEP or IGES reader, which keeps the STEP text (an IGES file restated as STEP), a FreeCAD or Rhino file's solids restated as STEP by cadmpeg's STEP writer first; cadmpeg: cadmpeg's model read straight into B-rep records, with no STEP text in between, a STEP or IGES file decoded by cadmpeg's STEP or IGES decoder, to compare the two; `flatten` works with either); ",
-            "body_index?: zero-based STEP body occurrence in the reader's order, counting a body that cannot be read and each placement of a repeated part (.step/.stp, SolidCraft reader only); only that body is converted, with its placement and product names, and the design keeps the choice; an index past the last body, or a file or reader that cannot select, is refused; default: every body; ",
+            "reader?: mstudio|cadmpeg for a .step/.stp, .igs/.iges, FreeCAD or Rhino file (default mstudio: Mechatronics Studio's own STEP or IGES reader, which keeps the STEP text (an IGES file restated as STEP), a FreeCAD or Rhino file's solids restated as STEP by cadmpeg's STEP writer first; cadmpeg: cadmpeg's model read straight into B-rep records, with no STEP text in between, a STEP or IGES file decoded by cadmpeg's STEP or IGES decoder, to compare the two; `flatten` works with either); ",
+            "body_index?: zero-based STEP body occurrence in the reader's order, counting a body that cannot be read and each placement of a repeated part (.step/.stp, Mechatronics Studio reader only); only that body is converted, with its placement and product names, and the design keeps the choice; an index past the last body, or a file or reader that cannot select, is refused; default: every body; ",
             "matrix?: [12 or 16 numbers] (where the new component's occurrence sits in the active component, after `up`: a rigid row-major 3x4 rotation-and-translation or 4x4 matrix, flat or as rows, as occurrence.move takes it, its translation column (entries 4, 8 and 12) numbers or length expressions: one that names a parameter is kept, and the import follows the parameter when it changes (a grounded one stays); a scale, shear or mirror is refused before the file is read); ",
             "tolerance? (see occurrence.move; envelope?: \"box\" (also add the import's envelope, a hidden box around every body it placed, in its component, as solid.bounding_solid with `component` makes it → envelope: the body; inspect.clearance and inspect.interference check it instead of the parts with `envelopes: true`)",
             "link?: bool (default true: keep a STEP source link for Update Links; false keeps an independent copy; without a disk path the web app keeps a copy); ",
@@ -242,7 +242,7 @@ pub static COMMANDS: &[CommandSpec] = &[
         .noundo()
         .contract(&EXPORT_CONTRACT)
         .output(crate::schema::output_schema_for::<crate::schema::file::FileExportResult>)
-        .params("path; format?: stl|stla|obj|step|3mf|3mf-tagged|glb|usd|3dm|urdf|mjcf|sdf|json, or plugin_id.entry for an installed exporter plugin (plugin.list exporters), which writes the whole design with options?: the slot's declared options (output files: a .zip path keeps the archive, otherwise path is a folder; overwrite?: bool, default false, permits replacing files in that folder; reply files lists written paths; default from extension; an extension SolidCraft doesn't write goes to the exporter plugin that claims it; mjcf: the whole assembly as a MuJoCo model, as file.export_mjcf, named by format (a `.xml` path alone is not MJCF); sdf: a Gazebo model folder (model.config, model.sdf, meshes/, textures/), as file.export_sdf (the path is the folder, a `.sdf` ending dropped; name?, static?, gravity?, model_uris?, quality?); docs/sdf.md; 3mf-tagged: 3MF whose triangles carry their B-rep face, at full precision, for meshing and analysis tools; docs/formats/3mf-face-tags.md; obj: the colours of the bodies go in a material library (`.mtl`) written next to the mesh file; glb: binary glTF in metres with Y up, each body placed and named, its colours, metallic, roughness and opacity as materials (a look that is not opaque is alpha blended), and the Glass a render setup gives a body as glTF transmission; Glass with subsurface scattering, Glass two setups give a body differently, or a body a render setup gives an image texture, is refused; urdf: the whole assembly as a robot, with STL meshes written next to it, or where mesh_prefix points with place_meshes; docs/urdf.md; 3dm: Rhino 8, written by cadmpeg: each body where the design shows it (no components), named and in its colour, as its exact shape when every face is planar and every edge straight, else as its mesh, with warnings for what the file leaves out; fcstd is refused, as cadmpeg cannot write a new FreeCAD file yet); bodies?: [names] (JSON, URDF and MJCF export the complete design); writer?: mstudio|cadmpeg (STEP and IGES only, refused for the other formats; default solidcraft: SolidCraft's own writers; cadmpeg: written from the design by cadmpeg, STEP AP242 with the components and colours but no solid names, IGES 5.3 with each body where the design shows it, named and coloured; warnings say what the file leaves out); urdf only: mesh_prefix? (before each mesh file name, e.g. package://robot/meshes/), place_meshes? (default false: the meshes next to the .urdf whatever mesh_prefix says; true: written where mesh_prefix points, its folder made), effort? (default 1000), velocity? (default 10), mimic? (default false; true: motion links as <mimic>), images?: bool (URDF and OpenUSD, default false, true for OpenUSD with purpose: distribution; true: each shown canvas and decal is written as a textured quad, its image next to the URDF or, for OpenUSD, in the .usdz package, a .usda or .usdc file leaving them out with a warning; an OpenUSD export of chosen bodies writes none, with a warning); quality?: standard|fine|finest (STL, OBJ, 3MF, GLB, OpenUSD, Rhino, URDF and SDF: how closely the mesh follows curved faces, a chord tolerance of 2e-4, 5e-5 or 1e-5 of each body's size; default standard); chord?: mm, 0.001 to 1000 (instead of quality, for the same formats: one chord tolerance for every body; coarser gives fewer triangles); objects?: body|component (3MF only: one object per body, the default, or one object for each placed component with two or more bodies, with those bodies as its parts, so a slicer loads them as one object with parts); lay_on_print_faces?: bool (STL and 3MF only, default false: each body with a print face (body.print_face) is written laid on it, as a slicer export lays it → print_faces: the bodies laid, warnings: each body that has a print face but was written as it lies); solids?: body|face (ASCII STL, format stla only, default body: face writes one `solid <name>` block per B-rep face, named by the face's persistent name, for CFD meshers; docs/formats/stl-face-solids.md); physics?: bool (OpenUSD only, default false: true also writes the joints, gears and racks as PhysX couplings of their joints, the grounded placements, each placement as a rigid body and each component's mass as OpenUSD physics, for a simulator, for the whole design with its components only, else none with a warning; a jointed placement moved without capturing the move is written where its joints place it, with a warning); render_setup?: name (OpenUSD only, default none: the saved render setup whose image textures (base colour, roughness, metallic, and a normal map the file can show as the renderer does) a .usdz package holds on each body's mesh; a .usda or .usdc file is written without them, with a warning; and the optics it gives bodies, written as glass in every encoding: the index of refraction, and full transmission on the MaterialX OpenPBR shader); purpose?: interchange|distribution (OpenUSD only, default interchange: each body's exact shape beside its mesh, for another CAD program; distribution: meshes only, with the pictures shown on the model, for a viewer or a game engine); exact_brep?: bool (OpenUSD only, default true for interchange, false for distribution: each body's exact shape beside its mesh); a given images or exact_brep overrides the purpose's default; urdf, mjcf and sdf: expand_linked?: bool (default false: each linked component stays one welded block; true: the links, joints, motion links, joint dynamics and mass overrides of the designs linked components name are read through the folders you may use and put in the robot, every element named behind its placement path, a design that cannot be read, links back to one being expanded or is nested more than 8 levels deep staying welded with its reason in report; SDF: implies kinematics), pose?: current|reference (default current: the file's joints as the design has them now; reference: every joint at its zero moved into its limits; a URDF always has its joints at their zero, so it is the same file), stamp?: bool (STEP with SolidCraft's own writer only, default false: true adds the design's provenance stamp to the header's FILE_DESCRIPTION, for file.verify_export; the reply then holds stamp: {design, design_hash, provenance_head?, signer?, signer_fingerprint?, version}); kinematics?: bool (sdf only, default false: true writes every link and joint of the assembly, limits and dynamics, in model.sdf instead of one link, each copy of a sub-assembly with joints of its own, each mesh once, the decals on their links, as File > Export SDF Model does; static then defaults to false; not with bodies) → report: {expanded, skipped, welded}: the joints that came out of expanded linked designs, the joints left out with their reasons, and the components held as one welded block"),
+        .params("path; format?: stl|stla|obj|step|3mf|3mf-tagged|glb|usd|3dm|urdf|mjcf|sdf|json, or plugin_id.entry for an installed exporter plugin (plugin.list exporters), which writes the whole design with options?: the slot's declared options (output files: a .zip path keeps the archive, otherwise path is a folder; overwrite?: bool, default false, permits replacing files in that folder; reply files lists written paths; default from extension; an extension Mechatronics Studio doesn't write goes to the exporter plugin that claims it; mjcf: the whole assembly as a MuJoCo model, as file.export_mjcf, named by format (a `.xml` path alone is not MJCF); sdf: a Gazebo model folder (model.config, model.sdf, meshes/, textures/), as file.export_sdf (the path is the folder, a `.sdf` ending dropped; name?, static?, gravity?, model_uris?, quality?); docs/sdf.md; 3mf-tagged: 3MF whose triangles carry their B-rep face, at full precision, for meshing and analysis tools; docs/formats/3mf-face-tags.md; obj: the colours of the bodies go in a material library (`.mtl`) written next to the mesh file; glb: binary glTF in metres with Y up, each body placed and named, its colours, metallic, roughness and opacity as materials (a look that is not opaque is alpha blended), and the Glass a render setup gives a body as glTF transmission; Glass with subsurface scattering, Glass two setups give a body differently, or a body a render setup gives an image texture, is refused; urdf: the whole assembly as a robot, with STL meshes written next to it, or where mesh_prefix points with place_meshes; docs/urdf.md; 3dm: Rhino 8, written by cadmpeg: each body where the design shows it (no components), named and in its colour, as its exact shape when every face is planar and every edge straight, else as its mesh, with warnings for what the file leaves out; fcstd is refused, as cadmpeg cannot write a new FreeCAD file yet); bodies?: [names] (JSON, URDF and MJCF export the complete design); writer?: mstudio|cadmpeg (STEP and IGES only, refused for the other formats; default mstudio: Mechatronics Studio's own writers; cadmpeg: written from the design by cadmpeg, STEP AP242 with the components and colours but no solid names, IGES 5.3 with each body where the design shows it, named and coloured; warnings say what the file leaves out); urdf only: mesh_prefix? (before each mesh file name, e.g. package://robot/meshes/), place_meshes? (default false: the meshes next to the .urdf whatever mesh_prefix says; true: written where mesh_prefix points, its folder made), effort? (default 1000), velocity? (default 10), mimic? (default false; true: motion links as <mimic>), images?: bool (URDF and OpenUSD, default false, true for OpenUSD with purpose: distribution; true: each shown canvas and decal is written as a textured quad, its image next to the URDF or, for OpenUSD, in the .usdz package, a .usda or .usdc file leaving them out with a warning; an OpenUSD export of chosen bodies writes none, with a warning); quality?: standard|fine|finest (STL, OBJ, 3MF, GLB, OpenUSD, Rhino, URDF and SDF: how closely the mesh follows curved faces, a chord tolerance of 2e-4, 5e-5 or 1e-5 of each body's size; default standard); chord?: mm, 0.001 to 1000 (instead of quality, for the same formats: one chord tolerance for every body; coarser gives fewer triangles); objects?: body|component (3MF only: one object per body, the default, or one object for each placed component with two or more bodies, with those bodies as its parts, so a slicer loads them as one object with parts); lay_on_print_faces?: bool (STL and 3MF only, default false: each body with a print face (body.print_face) is written laid on it, as a slicer export lays it → print_faces: the bodies laid, warnings: each body that has a print face but was written as it lies); solids?: body|face (ASCII STL, format stla only, default body: face writes one `solid <name>` block per B-rep face, named by the face's persistent name, for CFD meshers; docs/formats/stl-face-solids.md); physics?: bool (OpenUSD only, default false: true also writes the joints, gears and racks as PhysX couplings of their joints, the grounded placements, each placement as a rigid body and each component's mass as OpenUSD physics, for a simulator, for the whole design with its components only, else none with a warning; a jointed placement moved without capturing the move is written where its joints place it, with a warning); render_setup?: name (OpenUSD only, default none: the saved render setup whose image textures (base colour, roughness, metallic, and a normal map the file can show as the renderer does) a .usdz package holds on each body's mesh; a .usda or .usdc file is written without them, with a warning; and the optics it gives bodies, written as glass in every encoding: the index of refraction, and full transmission on the MaterialX OpenPBR shader); purpose?: interchange|distribution (OpenUSD only, default interchange: each body's exact shape beside its mesh, for another CAD program; distribution: meshes only, with the pictures shown on the model, for a viewer or a game engine); exact_brep?: bool (OpenUSD only, default true for interchange, false for distribution: each body's exact shape beside its mesh); a given images or exact_brep overrides the purpose's default; urdf, mjcf and sdf: expand_linked?: bool (default false: each linked component stays one welded block; true: the links, joints, motion links, joint dynamics and mass overrides of the designs linked components name are read through the folders you may use and put in the robot, every element named behind its placement path, a design that cannot be read, links back to one being expanded or is nested more than 8 levels deep staying welded with its reason in report; SDF: implies kinematics), pose?: current|reference (default current: the file's joints as the design has them now; reference: every joint at its zero moved into its limits; a URDF always has its joints at their zero, so it is the same file), stamp?: bool (STEP with Mechatronics Studio's own writer only, default false: true adds the design's provenance stamp to the header's FILE_DESCRIPTION, for file.verify_export; the reply then holds stamp: {design, design_hash, provenance_head?, signer?, signer_fingerprint?, version}); kinematics?: bool (sdf only, default false: true writes every link and joint of the assembly, limits and dynamics, in model.sdf instead of one link, each copy of a sub-assembly with joints of its own, each mesh once, the decals on their links, as File > Export SDF Model does; static then defaults to false; not with bodies) → report: {expanded, skipped, welded}: the joints that came out of expanded linked designs, the joints left out with their reasons, and the components held as one welded block"),
     // One command per format, so each File › Export item can have a key of its own; started
     // from a key or command search, the app opens the save picker (the mesh dialog for STL and
     // 3MF). Each takes `file.export`'s parameters for its format, without `format`.
@@ -251,7 +251,7 @@ pub static COMMANDS: &[CommandSpec] = &[
         .noundo()
         .contract(&EXPORT_STEP_CONTRACT)
         .output(crate::schema::output_schema_for::<crate::schema::file::ExportResult>)
-        .params("path; bodies?: [names] (default: every body; a design with components then exports as a STEP assembly); face_names?: {body: {persistent_face_name: export_name}}; stamp?: bool (default false: the header as before; true: the design's provenance stamp as extra FILE_DESCRIPTION strings, solidcraft:design-hash=<hex> and the like, for file.verify_export, and stamp in the reply); for an assembly, list the placed bodies for flat export → {path, bytes, format, warnings?, skipped?}: STEP, whatever the path's extension"),
+        .params("path; bodies?: [names] (default: every body; a design with components then exports as a STEP assembly); face_names?: {body: {persistent_face_name: export_name}}; stamp?: bool (default false: the header as before; true: the design's provenance stamp as extra FILE_DESCRIPTION strings, mstudio:design-hash=<hex> and the like, for file.verify_export, and stamp in the reply); for an assembly, list the placed bodies for flat export → {path, bytes, format, warnings?, skipped?}: STEP, whatever the path's extension"),
     CommandSpec::new("file.stl_to_step", "Convert STL to STEP", crate::checked!("file.stl_to_step", stl_to_step))
         .any_part()
         .icon("export")
@@ -441,14 +441,14 @@ pub(super) fn import_cache() -> Option<mstudio_io::ImportCache> {
         return Some(mstudio_io::ImportCache::new(dir.into()));
     }
     if cfg!(test) {
-        return Some(mstudio_io::ImportCache::new(std::env::temp_dir().join(format!("solidcraft-test-imports-{}", std::process::id()))));
+        return Some(mstudio_io::ImportCache::new(std::env::temp_dir().join(format!("mstudio-test-imports-{}", std::process::id()))));
     }
     // The stable per-user data folder is adopted across app-id updates with the other data.
     crate::recovery::data_dir().map(|dir| mstudio_io::ImportCache::new(dir.join("imports")))
 }
 
 /// Keep the STEP imports of the designs this process opens, once converted and checked, in its
-/// import cache ([`import_cache`], [`solidcraft_io::ImportCache::step_store`]): a design that holds
+/// import cache ([`import_cache`], [`mstudio_io::ImportCache::step_store`]): a design that holds
 /// a STEP file then opens without reading it again while its bytes, the import's settings, the
 /// kernel and the evaluation source are the same, even when the file kept no model cache. For the
 /// app and the CLI at start, after the kernel is chosen; `MSTUDIO_NO_MODEL_CACHE` keeps none.
@@ -546,7 +546,7 @@ pub(crate) fn names_form(v: &Value) -> Option<mstudio_io::StepNames> {
 
 /// What `reader` says when it is neither reader, as `step_options` and the command schemas have it.
 pub(crate) const READER_MESSAGE: &str =
-    "`reader` must be \"mstudio\" (SolidCraft's own STEP and IGES readers) or \"cadmpeg\" (cadmpeg's model read into records)";
+    "`reader` must be \"mstudio\" (Mechatronics Studio's own STEP and IGES readers) or \"cadmpeg\" (cadmpeg's model read into records)";
 
 /// What `geometry` says when it is neither choice, as `usd_geometry` and the command schemas have it.
 pub(crate) const GEOMETRY_MESSAGE: &str =
@@ -583,10 +583,10 @@ pub(super) struct StepOptions {
     flatten: bool,
     /// `reader: "cadmpeg"`: the file is read by cadmpeg into records, a STEP or IGES file by
     /// cadmpeg's STEP or IGES decoder and a FreeCAD or Rhino file's solids straight from cadmpeg's
-    /// model; `mstudio` (the default) is SolidCraft's own STEP or IGES reader (for FreeCAD and
+    /// model; `mstudio` (the default) is Mechatronics Studio's own STEP or IGES reader (for FreeCAD and
     /// Rhino, of the STEP that cadmpeg's writer restates them as).
     reader: mstudio_io::StepReader,
-    /// `body_index`: read only this zero-based body occurrence of a STEP file (SolidCraft reader).
+    /// `body_index`: read only this zero-based body occurrence of a STEP file (Mechatronics Studio reader).
     body_index: Option<usize>,
     /// Write each leaf product and each assembly node as its own `.mstudio` under `split_folder`.
     split_to_files: bool,
@@ -601,7 +601,7 @@ pub(super) struct StepOptions {
     /// ordinary import leaves the design's and components' metadata alone).
     seed_metadata: bool,
     /// `pmi: true`: the STEP file's semantic PMI comes in as model annotations
-    /// (`annotation::add_step_pmi`). SolidCraft's own reader only.
+    /// (`annotation::add_step_pmi`). Mechatronics Studio's own reader only.
     pmi: bool,
 }
 
@@ -652,7 +652,7 @@ fn step_options(p: &Value, cmd: &str) -> Result<StepOptions> {
         Some(_) => return Err(bad(cmd, crate::schema::insert_step::PMI_MESSAGE)),
     };
     if pmi && reader != mstudio_io::StepReader::MStudio {
-        return Err(bad(cmd, "`pmi` is read by SolidCraft's own STEP reader: leave `reader` out or set it to mstudio"));
+        return Err(bad(cmd, "`pmi` is read by Mechatronics Studio's own STEP reader: leave `reader` out or set it to mstudio"));
     }
     Ok(StepOptions {
         y_up,
@@ -672,7 +672,7 @@ fn step_options(p: &Value, cmd: &str) -> Result<StepOptions> {
 }
 
 const BODY_INDEX_NUMBER_MESSAGE: &str = "`body_index` must be a whole number, 0 or more";
-const BODY_INDEX_FILE_MESSAGE: &str = "`body_index` selects a body of a STEP file read by SolidCraft's own reader";
+const BODY_INDEX_FILE_MESSAGE: &str = "`body_index` selects a body of a STEP file read by Mechatronics Studio's own reader";
 
 /// The selection of a staged read of a raw STEP file, checked as the open or insert will check it.
 pub fn staged_step_body_index(p: &Value, cmd: &str) -> Result<Option<usize>> {
@@ -705,13 +705,14 @@ fn with_memory_warning(mut reply: Value, warning: Option<String>) -> Value {
 }
 
 /// Which way is up in a STEP or IGES file, from the program its header names: `("y", name)` for
-/// an exporter whose files have Y up, `("z", name)` for SolidCraft's own (its STEP and IGES exports both name it), else `None`. Only
+/// an exporter whose files have Y up, `("z", name)` for Mechatronics Studio's own (its STEP and IGES exports both name it), else `None`. Only
 /// SolidWorks is listed as Y up: its STEP and IGES writers are well known to keep that program's
 /// Y-up front view, and its name is in FILE_NAME (originating system, preprocessor version) and
 /// often FILE_DESCRIPTION. Programs we aren't sure of stay unknown, so the file is only offered.
 fn exporter_up(import: &mstudio_kernel::StepImport) -> Option<(&'static str, &'static str)> {
-    if import.system.trim().starts_with("SolidCraft") {
-        return Some(("z", "SolidCraft"));
+    let system = import.system.trim();
+    if system.starts_with("Mechatronics Studio") || system.starts_with(mstudio_io::legacy_import::OLD_PRODUCT) {
+        return Some(("z", "Mechatronics Studio"));
     }
     let named = [&import.system, &import.preprocessor, &import.description].iter().any(|h| h.to_ascii_lowercase().contains("solidworks"));
     named.then_some(("y", "SolidWorks"))
@@ -1003,7 +1004,7 @@ fn next_group_name(doc: &Document) -> String {
 }
 
 /// The options of a STEP `doc.open` that change the imported design, as the import cache keys
-/// them ([`solidcraft_io::ImportCache::key`]).
+/// them ([`mstudio_io::ImportCache::key`]).
 fn import_key_options(options: &StepOptions) -> Value {
     let mut key =
         json!({"y_up": options.y_up, "names": format!("{:?}", options.names), "folder": options.folder, "reader": format!("{:?}", options.reader)});
@@ -1018,12 +1019,7 @@ fn import_key_options(options: &StepOptions) -> Value {
 
 /// Cache only a fresh open, never a live design, insert, or later edit. Read the source once:
 /// the bytes hashed here are exactly the bytes imported on a miss.
-fn open_step(
-    path: &str,
-    p: &Value,
-    cache: Option<&mstudio_io::ImportCache>,
-    validation: mstudio_kernel::Validation,
-) -> Result<(Session, Value)> {
+fn open_step(path: &str, p: &Value, cache: Option<&mstudio_io::ImportCache>, validation: mstudio_kernel::Validation) -> Result<(Session, Value)> {
     let profiled = mstudio_profile::enabled().then(mstudio_profile::mark);
     let options = step_options(p, "doc.open")?;
     check_step_body_index(path, &options, "doc.open")?;
@@ -1073,7 +1069,7 @@ fn open_step(
 
 /// Cache an opened import. While SMLib's check of its parts runs on (after the design shows),
 /// the write waits for it on a thread of its own, so the cached import says what the check found
-/// ([`solidcraft_io::ImportCache::write_after`]).
+/// ([`mstudio_io::ImportCache::write_after`]).
 pub(super) fn write_import_cache(
     cache: &mstudio_io::ImportCache,
     key: String,
@@ -1349,7 +1345,7 @@ struct ExactInserted {
     stand_up: Option<u64>,
 }
 
-/// Add an OpenUSD file's exact geometry ([`solidcraft_io::UsdGeometry::Exact`]) as an Import
+/// Add an OpenUSD file's exact geometry ([`mstudio_io::UsdGeometry::Exact`]) as an Import
 /// feature keeping records, in a new component named after the file, as a FreeCAD or Rhino file
 /// read by cadmpeg comes in: its prims a product tree, a prim placed again another occurrence.
 /// The file says which axis is up (Y when it says nothing), and a Y-up file is turned to Z up
@@ -1358,8 +1354,8 @@ struct ExactInserted {
 fn add_usd_exact(s: &mut Session, path: &str, name: Option<&str>, y_up: Option<bool>, origin: bool) -> Result<Value> {
     let profiled = mstudio_profile::enabled().then(mstudio_profile::mark);
     let bytes = mstudio_io::limits::read(path, mstudio_io::limits::Kind::Step).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
-    let (sf, file_y_up) = mstudio_io::usd_import_feature(&bytes, path, mstudio_io::StepNames::default())
-        .map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
+    let (sf, file_y_up) =
+        mstudio_io::usd_import_feature(&bytes, path, mstudio_io::StepNames::default()).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
     let options = StepOptions {
         y_up: y_up.unwrap_or(file_y_up),
         names: mstudio_io::StepNames::default(),
@@ -1417,7 +1413,7 @@ fn mesh_up(p: &Value, path: &str, cmd: &str) -> Result<Option<bool>> {
 }
 
 /// `units` for an STL, OBJ or PLY file: the unit its coordinates are in (one of
-/// `solidcraft_doc::point_cloud::UNITS`, the same as a point cloud's), which they are scaled from
+/// `mstudio_doc::point_cloud::UNITS`, the same as a point cloud's), which they are scaled from
 /// to millimetres as the file is read. The design keeps the millimetre mesh and not the unit, so
 /// importing again is how a different unit is tried. A 3MF or glTF file states its own.
 fn mesh_units(p: &Value, path: &str, cmd: &str) -> Result<Option<(&'static str, f64)>> {
@@ -1801,8 +1797,7 @@ struct KicadRead {
 fn read_board(path: &str, options: &mstudio_io::KicadOptions, paths: &KicadPaths) -> Result<KicadRead> {
     let board_path = mstudio_io::kicad_board_path(std::path::Path::new(path)).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
     let board_path = board_path.to_string_lossy().into_owned();
-    let bytes =
-        mstudio_io::vfs::read(&board_path, mstudio_io::MAX_KICAD_BYTES).map_err(|e| EngineError::Other(format!("{board_path}: {e}")))?;
+    let bytes = mstudio_io::vfs::read(&board_path, mstudio_io::MAX_KICAD_BYTES).map_err(|e| EngineError::Other(format!("{board_path}: {e}")))?;
     board_from_bytes(board_path, bytes, options, paths)
 }
 
@@ -1834,8 +1829,7 @@ fn board_from_bytes(board_path: String, bytes: Vec<u8>, options: &mstudio_io::Ki
             e.to_string()
         })
     };
-    let imported =
-        mstudio_io::read_kicad(&bytes, &board_path, options, &mut load).map_err(|e| EngineError::Other(format!("{board_path}: {e}")))?;
+    let imported = mstudio_io::read_kicad(&bytes, &board_path, options, &mut load).map_err(|e| EngineError::Other(format!("{board_path}: {e}")))?;
     Ok(KicadRead { imported, board_path, bytes, refused: refused_folders.take() })
 }
 
@@ -2011,13 +2005,10 @@ impl KicadPaths {
         let board = std::path::Path::new(board_path);
         let upper = board.extension().is_some_and(|e| e.to_str().is_some_and(|e| e.eq_ignore_ascii_case("kicad_pcb") && e != "kicad_pcb"));
         let names = if upper { ["KICAD_PRO", "kicad_pro"] } else { ["kicad_pro", "KICAD_PRO"] };
-        let project = names
-            .iter()
-            .map(|extension| board.with_extension(extension).to_string_lossy().into_owned())
-            .find(|path| mstudio_io::vfs::is_file(path));
-        let bytes = project.map(|project| {
-            mstudio_io::vfs::check_design_path(&project, Some(board_path)).and_then(|()| mstudio_io::vfs::read(&project, 16 << 20))
-        });
+        let project =
+            names.iter().map(|extension| board.with_extension(extension).to_string_lossy().into_owned()).find(|path| mstudio_io::vfs::is_file(path));
+        let bytes = project
+            .map(|project| mstudio_io::vfs::check_design_path(&project, Some(board_path)).and_then(|()| mstudio_io::vfs::read(&project, 16 << 20)));
         Self { project: bytes.and_then(std::result::Result::ok).map(|bytes| kicad_project_variables_of(&bytes)).unwrap_or_default(), ..self.clone() }
     }
 
@@ -2363,8 +2354,8 @@ fn open(s: &mut Session, p: &Value) -> Result<Value> {
     if p.get("tab").is_some_and(|v| !v.is_null() && v.as_u64().is_none()) {
         return Err(bad("doc.open", "`tab` must be a whole number, 0 or more"));
     }
-    // A file SolidCraft does not read itself opens with the installed importer that claims its
-    // extension; `format` picks an importer even for a file SolidCraft reads.
+    // A file Mechatronics Studio does not read itself opens with the installed importer that claims its
+    // extension; `format` picks an importer even for a file Mechatronics Studio reads.
     let format = str_(p, "format");
     if format.is_some() || !reads_natively(path) {
         if let Some(importer) = crate::plugin::importer_for(s, path, format)? {
@@ -2586,7 +2577,7 @@ fn open(s: &mut Session, p: &Value) -> Result<Value> {
     // compare again. A model taken as it is is compared when its rebuild ends
     // ([`Session::settle_recheck`]).
     let compare = !rebuild && !kept_taken;
-    // Nor with a model saved while its checks ran ([`solidcraft_doc::SavedModel::is_unchecked`]).
+    // Nor with a model saved while its checks ran ([`mstudio_doc::SavedModel::is_unchecked`]).
     let reply = opened_design(s, opened, path, read_only, disk, checked, linked, file.stale.as_ref().filter(|m| compare && !m.is_unchecked()))?;
     if let Some(keep) = keep {
         keep.write(s);
@@ -2728,7 +2719,7 @@ fn open_drawing_file(s: &mut Session, p: &Value, path: &str) -> Result<Value> {
 
 /// Whether running `command` with `params` runs an installed importer plugin's code:
 /// `file.import` always does; `doc.open` does for a file an installed, enabled importer opens
-/// (one SolidCraft doesn't read itself, or any file with `format`). Reads manifests only.
+/// (one Mechatronics Studio doesn't read itself, or any file with `format`). Reads manifests only.
 pub fn runs_plugin_importer(s: &Session, command: &str, params: &Value) -> bool {
     if command.eq_ignore_ascii_case("file.import") {
         return true;
@@ -2769,7 +2760,7 @@ pub fn runs_plugin_exporter(s: &Session, command: &str, params: &Value) -> bool 
     }
 }
 
-/// SolidCraft opens this file with its own readers (a design, drawing, CAD, mesh or point cloud file).
+/// Mechatronics Studio opens this file with its own readers (a design, drawing, CAD, mesh or point cloud file).
 fn reads_natively(path: &str) -> bool {
     let extension = std::path::Path::new(path).extension().and_then(|e| e.to_str()).unwrap_or_default().to_ascii_lowercase();
     super::drawing_import_command(path).is_some()
@@ -2780,7 +2771,7 @@ fn reads_natively(path: &str) -> bool {
         || mstudio_io::is_drawing_path(path)
 }
 
-/// For SolidCraft's own lock file (`.~<design>.lock`, #5467): what it is and which design to open,
+/// For Mechatronics Studio's own lock file (`.~<design>.lock`, #5467): what it is and which design to open,
 /// with the computer that has that design open while the lock is fresh (#22924). `None` for any
 /// other file, one only named like a lock, or a path this caller may not read.
 fn lock_file_advice(path: &str) -> Option<EngineError> {
@@ -2790,8 +2781,8 @@ fn lock_file_advice(path: &str) -> Option<EngineError> {
     let lock = mstudio_io::design_lock::read(&file.with_file_name(name))?;
     let now = mstudio_io::design_lock::now_secs();
     let held = !lock.is_stale(now) && !matches!(lock.status(now), mstudio_io::design_lock::LockStatus::Stale(_));
-    let holder = if held { format!(" (open in SolidCraft on {})", lock.host) } else { String::new() };
-    Some(EngineError::Other(format!("{path}: this is SolidCraft's lock file for {name}{holder}. Open {name} instead.")))
+    let holder = if held { format!(" (open in Mechatronics Studio on {})", lock.host) } else { String::new() };
+    Some(EngineError::Other(format!("{path}: this is Mechatronics Studio's lock file for {name}{holder}. Open {name} instead.")))
 }
 
 /// Whether `path`, one the caller may read, names nothing at all: not a file that is there and
@@ -2804,7 +2795,7 @@ fn nothing_at(path: &str) -> bool {
 }
 
 /// Why a file read as a design could not be: with a design's own extension, what the reader said;
-/// with any other, that SolidCraft does not open that kind of file (#18465). A file of another
+/// with any other, that Mechatronics Studio does not open that kind of file (#18465). A file of another
 /// CAD program reaches the design reader because nothing else claims it, and its words about a
 /// "design container" or an environment resource say nothing of that. An importer plugin can add
 /// support for the format (Preferences › Plugins) (#19238). A path that names no file is said to
@@ -2828,20 +2819,17 @@ fn unreadable_design(path: &str, reason: &str) -> EngineError {
     }
     let kind = if extension.is_empty() { "this file".to_string() } else { format!(".{extension} files") };
     EngineError::Other(format!(
-        "{path}: SolidCraft can't open {kind}; export STEP (or another format it opens) from the program that made it, or an importer plugin can add this format (Preferences › Plugins) ({reason})"
+        "{path}: Mechatronics Studio can't open {kind}; export STEP (or another format it opens) from the program that made it, or an importer plugin can add this format (Preferences › Plugins) ({reason})"
     ))
 }
 
 /// Read the design file at `path` for `doc.open`, under its file's name if it has none of its own.
 /// With `show`, for a window: a signed file's model cache is read too, to show
-/// ([`solidcraft_io::DesignFile::shown`]).
+/// ([`mstudio_io::DesignFile::shown`]).
 fn read_design(s: &mut Session, path: &str, verify: bool, show: bool) -> Result<mstudio_io::DesignFile> {
     let preview = s.open_preview.take();
-    let file = if show {
-        mstudio_io::read_design_file_to_show(path, preview, verify)
-    } else {
-        mstudio_io::read_design_file_once(path, preview, verify)
-    };
+    let file =
+        if show { mstudio_io::read_design_file_to_show(path, preview, verify) } else { mstudio_io::read_design_file_once(path, preview, verify) };
     let mut file = file.map_err(|e| unreadable_design(path, &e.to_string()))?;
     if let Some(stem) = default_name_for(&file.doc.name, path) {
         file.doc.name = stem;
@@ -3130,9 +3118,9 @@ fn other_file_kind(path: &str) -> Option<&'static str> {
     } else if mstudio_io::is_point_cloud_path(path) {
         Some("a point cloud")
     } else if mstudio_io::is_drawing_path(path) {
-        Some("a SolidCraft drawing")
+        Some("a Mechatronics Studio drawing")
     } else if mstudio_io::is_template_path(path) {
-        Some("a SolidCraft drawing template")
+        Some("a Mechatronics Studio drawing template")
     } else {
         None
     }
@@ -3254,7 +3242,7 @@ fn write_file(
 
 /// Report a requested model cache missing from the file just written. Inspecting the
 /// container directory avoids decoding the large model a second time (#18815). `skip_reason`:
-/// why [`solidcraft_doc::Model::saved_if_checked`] skipped building a cache when the save began
+/// why [`mstudio_doc::Model::saved_if_checked`] skipped building a cache when the save began
 /// (taken beforehand, since a background check may have ended since, #20133).
 fn missing_save_cache(
     s: &Session,
@@ -3316,7 +3304,7 @@ fn partial_save_cache_note(s: &Session, cache: bool, reader: Option<&DesignConta
 }
 
 /// The part of [`partial_save_cache_note`] for features with errors left out of the cache: a
-/// failing feature is kept with its error ([`solidcraft_doc::FeatureResult::failure_saved`]), except
+/// failing feature is kept with its error ([`mstudio_doc::FeatureResult::failure_saved`]), except
 /// a kernel panic and a repair's report.
 fn errored_cache_note(s: &Session) -> Option<String> {
     let mut errored = s.model.results.iter().filter(|r| r.error.is_some() && !r.failure_saved());
@@ -3441,8 +3429,14 @@ fn write_bytes(
                 _ => return Err(bad("file.save", "format must be container or json")),
             }
         } else {
-            let save =
-                mstudio_io::ProvenanceSave { source: None, chain: &chain, author: None, tool: Some("SolidCraft"), note: None, created: None };
+            let save = mstudio_io::ProvenanceSave {
+                source: None,
+                chain: &chain,
+                author: None,
+                tool: Some("Mechatronics Studio"),
+                note: None,
+                created: None,
+            };
             s.design_container_signed(Some(path), compression, preview, cache, &save).map_err(|e| EngineError::Other(format!("{path}: {e}")))?
         }
     } else {
@@ -3476,11 +3470,7 @@ fn write_bytes(
     } else {
         mstudio_io::safe_write::write_design_atomic(std::path::Path::new(path), &bytes).map_err(|e| {
             // A refused write already names the file.
-            if mstudio_io::safe_write::is_write_denied(&e) {
-                EngineError::Other(e.to_string())
-            } else {
-                EngineError::Other(format!("{path}: {e}"))
-            }
+            if mstudio_io::safe_write::is_write_denied(&e) { EngineError::Other(e.to_string()) } else { EngineError::Other(format!("{path}: {e}")) }
         })?
     };
     super::component_link::forget_file_digests(measure_written(to_write).as_deref());
@@ -3509,7 +3499,7 @@ fn write_bytes(
         param_warnings: Vec::new(),
         signature,
     };
-    // A newer SolidCraft's file keeps what this version can't read, and its format number. What
+    // A newer Mechatronics Studio's file keeps what this version can't read, and its format number. What
     // couldn't go back, because the design was changed around it, is said.
     if s.doc.newer_file.is_some() {
         let mut lost = mstudio_doc::newer_file::not_kept(&s.doc);
@@ -3561,7 +3551,7 @@ fn write_signed_container(
         source: Some(mstudio_io::SignatureSource::OpenPgp(&signer)),
         chain,
         author: None,
-        tool: Some("SolidCraft"),
+        tool: Some("Mechatronics Studio"),
         note: None,
         created: Some(mstudio_io::design_lock::now_secs()),
     };
@@ -3638,7 +3628,7 @@ fn signature_report(report: &mstudio_io::ProvenanceReport) -> SignatureReport {
         mstudio_io::ProvenanceStatus::NotCovered => ("not_covered", None),
         mstudio_io::ProvenanceStatus::Invalid(why) => ("invalid", Some(why.clone())),
         mstudio_io::ProvenanceStatus::Unsupported(version) => {
-            ("unsupported", Some(format!("a newer SolidCraft wrote this signature (format {version})")))
+            ("unsupported", Some(format!("a newer Mechatronics Studio wrote this signature (format {version})")))
         }
     };
     let records = report
@@ -4125,21 +4115,12 @@ impl Session {
             // copied only when its name (the SHA-256 of its content), length and CRC-32 match what
             // this save writes, so the file reads back the same either way.
             None => match self.reuse_container().as_deref() {
-                Some(bytes) => mstudio_io::write_design_container_reusing(
-                    &design,
-                    compression,
-                    preview.as_ref(),
-                    geometry.as_ref(),
-                    thumbnail.as_deref(),
-                    bytes,
-                ),
-                None => mstudio_io::write_design_container_with_thumbnail(
-                    &design,
-                    compression,
-                    preview.as_ref(),
-                    geometry.as_ref(),
-                    thumbnail.as_deref(),
-                ),
+                Some(bytes) => {
+                    mstudio_io::write_design_container_reusing(&design, compression, preview.as_ref(), geometry.as_ref(), thumbnail.as_deref(), bytes)
+                }
+                None => {
+                    mstudio_io::write_design_container_with_thumbnail(&design, compression, preview.as_ref(), geometry.as_ref(), thumbnail.as_deref())
+                }
             },
         }
     }
@@ -4232,7 +4213,7 @@ fn rolled_back_feature_needs_body_names(f: &mstudio_doc::Feature) -> bool {
 /// its parts or a feature's check still runs, the save does not wait for it (#20133): it keeps
 /// the model as it stands, marked unchecked, which no build takes as the design's model but a
 /// window shows at once while it rebuilds the design
-/// ([`solidcraft_doc::Model::saved_unchecked`]).
+/// ([`mstudio_doc::Model::saved_unchecked`]).
 fn saved_geometry(s: &Session, design: &Document) -> Option<mstudio_doc::SavedModel> {
     if s.active_sketch.is_some() || !s.pending_moves.is_empty() || s.model.state().bodies.is_empty() {
         return None;
@@ -4240,7 +4221,7 @@ fn saved_geometry(s: &Session, design: &Document) -> Option<mstudio_doc::SavedMo
     s.model.saved_if_checked(design).or_else(|| s.model.saved_unchecked(design))
 }
 
-/// [`saved_geometry`] without waiting for the imports' checks ([`solidcraft_doc::Model::saved_now`]).
+/// [`saved_geometry`] without waiting for the imports' checks ([`mstudio_doc::Model::saved_now`]).
 pub(super) fn saved_geometry_now(s: &Session, design: &Document) -> Option<(mstudio_doc::SavedModel, mstudio_doc::PendingChecks)> {
     if s.active_sketch.is_some() || !s.pending_moves.is_empty() || s.model.state().bodies.is_empty() {
         return None;
@@ -4565,7 +4546,7 @@ fn export_to(
 }
 
 /// The STEP text `bytes` with the design's provenance stamp in its FILE_DESCRIPTION
-/// (`solidcraft_io::export_stamp`), and the stamp as the reply reports it.
+/// (`mstudio_io::export_stamp`), and the stamp as the reply reports it.
 fn stamp_step(s: &Session, cmd: &str, bytes: Vec<u8>) -> Result<(Vec<u8>, Option<crate::schema::export_stamp::StampReport>)> {
     let stamp = super::export_stamp::design_stamp(s).map_err(|why| bad(cmd, format!("the provenance stamp could not be made: {why}")))?;
     let text = String::from_utf8(bytes).map_err(|e| EngineError::Other(e.to_string()))?;
@@ -4667,7 +4648,7 @@ fn write_export_file(path: &str, bytes: &[u8]) -> Result<()> {
 }
 
 /// For a design with Certify Geometry on: proves the unchecked blend faces of the bodies an exact
-/// export writes (`bodies`, or every body) ([`solidcraft_kernel::Body::prove`], which answers at
+/// export writes (`bodies`, or every body) ([`mstudio_kernel::Body::prove`], which answers at
 /// once for a body with none), with one warning for each body with faces the proof could not
 /// hold, written as they were built. Nothing is refused: the geometry is what was built either
 /// way. With the setting off (the default) nothing is proved and the bodies are written as
@@ -4696,7 +4677,7 @@ fn prove_for_export(s: &Session, bodies: &[String]) -> Result<Vec<String>> {
 
 #[cfg(test)]
 thread_local! {
-    /// How many bodies an export on this thread asked [`solidcraft_kernel::Body::prove`] about.
+    /// How many bodies an export on this thread asked [`mstudio_kernel::Body::prove`] about.
     static EXPORT_PROOFS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
@@ -4761,8 +4742,7 @@ fn write_laid(
     let laid = print_face::lay_on_print_faces(s, &mut state, bodies, parts);
     let thumbnail = export_thumbnail(s, format, bodies);
     let mut laid = laid;
-    let (bytes, notes) =
-        mstudio_io::export_with_parts_noted(&state, bodies, parts, format, &name, &s.doc.metadata, quality, thumbnail.as_deref())?;
+    let (bytes, notes) = mstudio_io::export_with_parts_noted(&state, bodies, parts, format, &name, &s.doc.metadata, quality, thumbnail.as_deref())?;
     laid.warnings.extend(notes);
     write_export_file(path, &bytes)?;
     Ok((bytes.len(), laid))
@@ -4820,7 +4800,7 @@ fn export(s: &mut Session, p: &Value) -> Result<Value> {
     let cmd = "file.export";
     let path = path_arg(p, cmd)?;
     // An installed exporter id takes precedence over native file-name formats such as `part.step`.
-    // Without a named format, only extensions SolidCraft does not write go to a plugin.
+    // Without a named format, only extensions Mechatronics Studio does not write go to a plugin.
     let named = str_(p, "format");
     let exporter = match named {
         Some(format) if format.contains('.') => crate::plugin::exporters(s).into_iter().find(|e| e.id == format),
@@ -4874,7 +4854,7 @@ fn export(s: &mut Session, p: &Value) -> Result<Value> {
         }
     };
     let exact_brep = usd_flag("exact_brep")?;
-    // STEP and IGES: SolidCraft's own writer unless `writer: cadmpeg` asks for cadmpeg's.
+    // STEP and IGES: Mechatronics Studio's own writer unless `writer: cadmpeg` asks for cadmpeg's.
     let writer = crate::schema::file::export_writer(p.get("writer"), format).map_err(|e| bad(cmd, e))?;
     let stamp = crate::schema::file::step_stamp(p.get("stamp"), format, writer).map_err(|e| bad(cmd, e))?.unwrap_or(false);
     // Refused before URDF, MJCF and SDF go their own way, so none writes its file unlaid.
@@ -4919,7 +4899,7 @@ fn export(s: &mut Session, p: &Value) -> Result<Value> {
 
 /// `hierarchy` (GLB only, not read for the other formats): true, the default, writes each
 /// occurrence as a named node holding its part's bodies; false writes every body under the root
-/// in world coordinates, as SolidCraft 0.40 did.
+/// in world coordinates, as Mechatronics Studio 0.40 did.
 fn hierarchy(p: &Value, cmd: &str, format: Format) -> Result<bool> {
     match p.get("hierarchy") {
         _ if format != Format::Glb => Ok(true),
@@ -4933,7 +4913,10 @@ fn hierarchy(p: &Value, cmd: &str, format: Format) -> Result<bool> {
 fn export_with_plugin(s: &mut Session, cmd: &str, path: &str, exporter: &crate::plugin::FormatSlot, p: &Value) -> Result<Value> {
     for key in ["bodies", "quality", "chord", "objects", "lay_on_print_faces", "mesh_prefix", "effort", "velocity"] {
         if p.get(key).is_some_and(|v| !v.is_null()) {
-            return Err(bad(cmd, format!("`{key}` is for SolidCraft's own formats; an exporter plugin writes the whole design with its `options`")));
+            return Err(bad(
+                cmd,
+                format!("`{key}` is for Mechatronics Studio's own formats; an exporter plugin writes the whole design with its `options`"),
+            ));
         }
     }
     let options = p.get("options").filter(|o| !o.is_null()).cloned().unwrap_or_else(|| json!({}));
@@ -5211,7 +5194,7 @@ fn shown_decals(doc: &mstudio_doc::Document, st: &mstudio_doc::ModelState, warni
             warnings.push(format!("decal `{}`: {e}: exported where its own centre, width and angle place it", c.name));
         }
         if c.opacity < 1.0 {
-            warnings.push(format!("decal `{}` is partly transparent in SolidCraft: exported opaque", c.name));
+            warnings.push(format!("decal `{}` is partly transparent in Mechatronics Studio: exported opaque", c.name));
         }
         let image = exported_image(c, warnings);
         let m = doc.component_transform(owner);
@@ -5223,7 +5206,7 @@ fn shown_decals(doc: &mstudio_doc::Document, st: &mstudio_doc::ModelState, warni
 
 /// `c`'s picture as an export writes it: its own bytes, or, when its orientation turns or mirrors
 /// it, the pixels as it shows them, as a PNG. A reader that ignores the EXIF tag would show the
-/// bytes on their side on a quad of the shape SolidCraft shows (#19112). The picture is read under
+/// bytes on their side on a quad of the shape Mechatronics Studio shows (#19112). The picture is read under
 /// the limits the view reads it with (`image::load_from_memory`'s defaults), so a picture the view
 /// shows is exported upright. One that can't be turned is written as stored, with a warning.
 fn exported_image(c: &mstudio_doc::canvas::Canvas, warnings: &mut Vec<String>) -> Vec<u8> {
@@ -5359,7 +5342,7 @@ fn export_sdf(s: &Session, cmd: &str, path: &str, p: &Value) -> Result<Value> {
         bodies,
         decals,
         component_decals,
-        description: format!("Exported by SolidCraft from the design {}", s.doc.name),
+        description: format!("Exported by Mechatronics Studio from the design {}", s.doc.name),
     };
     let pkg = if kinematic {
         warnings.extend(held.iter().map(|name| held_warning(name)));
@@ -5704,7 +5687,7 @@ fn export_urdf(s: &Session, cmd: &str, path: &str, p: &Value) -> Result<Value> {
         mstudio_io::vfs::check(t).map_err(|e| EngineError::Other(format!("{t}: {e}")))?;
     }
     if !pkg.meshes.is_empty() && mstudio_io::safe_write::is_document_portal_grant_parent(&folder) {
-        return Err(bad(cmd, "Save the URDF in Documents or give SolidCraft access to the export folder so it can write the meshes."));
+        return Err(bad(cmd, "Save the URDF in Documents or give Mechatronics Studio access to the export folder so it can write the meshes."));
     }
     if folder != dir && !pkg.meshes.is_empty() {
         let at = folder.to_string_lossy();
@@ -5983,7 +5966,7 @@ mod tests {
     /// refused with the design left as it was.
     #[test]
     fn revert_saved_reads_the_design_again_from_its_file() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-revert-saved-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-revert-saved-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("block.mstudio").to_string_lossy().to_string();
         let mut s = Session::default();
@@ -6007,7 +5990,7 @@ mod tests {
 
     #[test]
     fn revert_saved_preserves_read_only() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-revert-ro-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-revert-ro-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("locked.mstudio").to_string_lossy().to_string();
@@ -6026,7 +6009,7 @@ mod tests {
 
     #[test]
     fn save_all_saves_dirty_saved_session_and_skips_untitled_read_only_and_changed() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-save-all-cmd-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-save-all-cmd-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("part.mstudio").to_string_lossy().to_string();
@@ -6069,7 +6052,7 @@ mod tests {
     #[test]
     fn an_agent_reads_the_models_of_kicads_library_beside_the_board_it_opened() {
         use mstudio_io::vfs::{PathScope, scoped};
-        let base = std::env::temp_dir().join(format!("solidcraft-kicad-library-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("mstudio-kicad-library-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         let (project, library, elsewhere) = (base.join("project"), base.join("kicad").join("3dmodels"), base.join("elsewhere"));
         for dir in [&project, &library, &elsewhere] {
@@ -6123,7 +6106,7 @@ mod tests {
     /// variables (`${KIPRJMOD}/..` is the usual one).
     #[test]
     fn a_models_path_may_use_the_projects_text_variables() {
-        let base = std::env::temp_dir().join(format!("solidcraft-kicad-project-vars-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("mstudio-kicad-project-vars-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         let (project, library) = (base.join("hw").join("board"), base.join("hw").join("lib"));
         for dir in [&project, &library] {
@@ -6158,7 +6141,7 @@ Shape { geometry Box { size 2 2 2 } }",
     /// filesystem has `BOARD.KICAD_PRO` there, not `BOARD.kicad_pro` (#26309).
     #[test]
     fn an_uppercase_project_supplies_its_variables_to_its_board() {
-        let base = std::env::temp_dir().join(format!("solidcraft-kicad-upper-project-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("mstudio-kicad-upper-project-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         let (project, library) = (base.join("hw"), base.join("hw").join("lib"));
         for dir in [&project, &library] {
@@ -6221,7 +6204,7 @@ Shape { geometry Box { size 2 2 2 } }",
     /// model that names the variable has such a warning.
     #[test]
     fn a_long_variable_name_does_not_make_the_warnings_grow() {
-        let base = std::env::temp_dir().join(format!("solidcraft-kicad-long-variable-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("mstudio-kicad-long-variable-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         std::fs::create_dir_all(&base).unwrap();
         let board = base.join("board.kicad_pcb");
@@ -6277,7 +6260,7 @@ Shape { geometry Box { size 2 2 2 } }",
     #[test]
     fn a_step_import_reports_its_profile_while_the_profiler_records() {
         let _serial = crate::schema::diagnostics::PROFILE_TESTS.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        let dir = std::env::temp_dir().join(format!("solidcraft-import-profile-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-import-profile-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("block.step").to_string_lossy().to_string();
         let mut s = Session::default();
@@ -6326,7 +6309,7 @@ Shape { geometry Box { size 2 2 2 } }",
 
     #[test]
     fn step_exports_shared_face_labels_and_refuses_missing_references_before_writing() {
-        let path = std::env::temp_dir().join(format!("solidcraft-named-faces-{}.step", std::process::id()));
+        let path = std::env::temp_dir().join(format!("mstudio-named-faces-{}.step", std::process::id()));
         let mut s = Session::default();
         s.execute("solid.box", &json!({"length": 10, "width": 20, "height": 30, "body_name": "Air"})).unwrap();
         let faces = s.execute("model.faces", &json!({"body": "Air"})).unwrap();
@@ -6400,7 +6383,7 @@ Shape { geometry Box { size 2 2 2 } }",
     /// persistent name, from the triangles the plain export writes; the default is unchanged.
     #[test]
     fn stl_with_one_solid_per_face_names_each_face_and_keeps_the_triangles() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-stl-faces-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-stl-faces-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let at = |n: &str| dir.join(n).to_string_lossy().to_string();
         let mut s = Session::default();
@@ -6427,7 +6410,7 @@ Shape { geometry Box { size 2 2 2 } }",
     /// Per-face solids need ASCII: binary STL, other formats and other values are refused.
     #[test]
     fn stl_solids_per_face_is_refused_for_binary_and_other_formats() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-stl-faces-refused-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-stl-faces-refused-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let at = |n: &str| dir.join(n).to_string_lossy().to_string();
         let mut s = Session::default();
@@ -6448,7 +6431,7 @@ Shape { geometry Box { size 2 2 2 } }",
 
     #[test]
     fn stl_to_step_exports_a_solid_without_changing_the_open_design() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-stl-to-step-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-stl-to-step-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let input = dir.join("box.stl");
         let output = dir.join("box.step");
@@ -6474,7 +6457,7 @@ Shape { geometry Box { size 2 2 2 } }",
 
     #[test]
     fn stl_to_step_failure_preserves_the_open_design_and_existing_output() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-stl-to-step-invalid-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-stl-to-step-invalid-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let input = dir.join("invalid.stl");
         let output = dir.join("invalid.step");
@@ -6506,7 +6489,7 @@ Shape { geometry Box { size 2 2 2 } }",
     #[test]
     fn every_placement_of_a_part_exports_its_first_placements_triangles_moved() {
         use mstudio_geom::prelude::*;
-        let dir = std::env::temp_dir().join(format!("solidcraft-placed-copies-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-placed-copies-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("copies.3mf").to_string_lossy().to_string();
         let mut s = Session::default();
@@ -6777,7 +6760,7 @@ Shape { geometry Box { size 2 2 2 } }",
     /// and `bodies` exports only those named.
     #[test]
     fn a_glb_export_holds_each_body_where_the_assembly_places_it() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-glb-placed-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-glb-placed-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = |n: &str| dir.join(n).to_string_lossy().to_string();
         let mut s = Session::default();
@@ -6820,7 +6803,7 @@ Shape { geometry Box { size 2 2 2 } }",
     /// the same mesh. `hierarchy: false` writes the bodies flat under the root, as 0.40 did.
     #[test]
     fn a_glb_export_places_a_moved_part_through_its_node() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-glb-moved-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-glb-moved-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = |n: &str| dir.join(n).to_string_lossy().to_string();
         let mut s = Session::default();
@@ -6882,7 +6865,7 @@ Shape { geometry Box { size 2 2 2 } }",
     /// stays as it was.
     #[test]
     fn a_glb_export_writes_looks_and_glass_and_refuses_what_it_cannot_hold() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-glb-looks-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-glb-looks-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("block.glb").to_string_lossy().to_string();
         let mut s = Session::default();
@@ -6971,7 +6954,7 @@ Shape { geometry Box { size 2 2 2 } }",
     /// whatever the path's extension, as `file.export` does with `format`, and says so.
     #[test]
     fn each_format_has_an_export_command_of_its_own() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-export-per-format-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-export-per-format-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let at = |n: &str| dir.join(n).to_string_lossy().to_string();
@@ -7038,7 +7021,7 @@ Shape { geometry Box { size 2 2 2 } }",
 
     #[test]
     fn reopening_import_reuses_only_unchanged_untouched_results() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-reuse-import-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-reuse-import-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let cache_dir = dir.join("imports");
@@ -7123,7 +7106,7 @@ Shape { geometry Box { size 2 2 2 } }",
     /// the import is fresh or reused from the cache, and whatever an earlier open asked for (#15870).
     #[test]
     fn a_reused_import_has_a_folder_exactly_when_asked() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-reuse-import-folder-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-reuse-import-folder-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let cache = mstudio_io::ImportCache::new(dir.join("imports"));
         // One cylinder placed twice: an assembly, so `folder: true` makes a folder for its Import feature.
@@ -7145,7 +7128,7 @@ Shape { geometry Box { size 2 2 2 } }",
     #[test]
     fn import_digest_is_of_original_bytes_for_open_and_insert() {
         use sha2::{Digest, Sha256};
-        let dir = std::env::temp_dir().join(format!("solidcraft-import-digest-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-import-digest-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("part.step").to_string_lossy().to_string();
         let mut source = Session::default();
@@ -7172,7 +7155,7 @@ Shape { geometry Box { size 2 2 2 } }",
     /// (Save As Mesh too); standard is what the export always gave; anything else is refused.
     #[test]
     fn a_mesh_export_follows_round_faces_more_closely_at_a_finer_quality() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-mesh-quality-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-mesh-quality-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let mut s = Session::default();
         s.execute("solid.box", &json!({"length": 200, "width": 100, "height": 5})).unwrap();
@@ -7262,7 +7245,7 @@ Shape { geometry Box { size 2 2 2 } }",
     /// the design named after its first file, its file, and nothing unsaved; undo keeps the name.
     #[test]
     fn a_save_run_on_a_copy_and_adopted_matches_saving_directly() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-adopt-save-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-adopt-save-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let mut direct = Session::default();
         direct.execute("solid.box", &json!({"length": 10, "width": 10, "height": 10})).unwrap();
@@ -7287,7 +7270,7 @@ Shape { geometry Box { size 2 2 2 } }",
 
     #[test]
     fn preparing_a_host_save_leaves_the_existing_file_and_backup_alone() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-prepare-host-save-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-prepare-host-save-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("Bracket.mstudio");
         let mut s = Session::default();
@@ -7313,7 +7296,7 @@ Shape { geometry Box { size 2 2 2 } }",
     /// leaves nothing unsaved again. A hidden body is a change too.
     #[test]
     fn a_change_made_while_a_copy_saves_stays_unsaved() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-adopt-changed-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-adopt-changed-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("Bracket.mstudio");
         for hide in [false, true] {
@@ -7339,7 +7322,7 @@ Shape { geometry Box { size 2 2 2 } }",
     /// writes it back to that same file (container format), never to a new `.mstudio` beside it.
     #[test]
     fn saving_an_opened_legacy_design_keeps_its_name() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-legacy-ext-save-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-legacy-ext-save-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let old = dir.join("Bracket.mstudio");
@@ -7368,7 +7351,7 @@ Shape { geometry Box { size 2 2 2 } }",
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    /// A design a newer SolidCraft saved opens through the command agents and the app use: the
+    /// A design a newer Mechatronics Studio saved opens through the command agents and the app use: the
     /// reply warns, what it can't read shows as that feature's error, work goes on around it, and
     /// saving keeps the feature and the file's number in both encodings.
     #[test]
@@ -7398,7 +7381,7 @@ Shape { geometry Box { size 2 2 2 } }",
             assert_eq!(
                 first,
                 format!(
-                    "Saved by a newer SolidCraft (format {}, this version reads up to {}). If something's missing, update.",
+                    "Saved by a newer Mechatronics Studio (format {}, this version reads up to {}). If something's missing, update.",
                     mstudio_doc::format::FORMAT + 1,
                     mstudio_doc::format::FORMAT
                 )
@@ -7427,7 +7410,7 @@ Shape { geometry Box { size 2 2 2 } }",
     /// `overwrite`, which replaces it; a design opened read-only only saves to another file.
     #[test]
     fn a_save_over_a_file_changed_on_disk_or_opened_read_only_is_refused() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-changed-on-disk-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-changed-on-disk-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let a = dir.join("Bracket.mstudio");
         let a_str = a.to_string_lossy().to_string();
@@ -7499,7 +7482,7 @@ Shape { geometry Box { size 2 2 2 } }",
     #[test]
     fn a_save_into_a_folder_that_refuses_it_says_so() {
         use std::os::unix::fs::PermissionsExt;
-        let dir = std::env::temp_dir().join(format!("solidcraft-save-refused-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-save-refused-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let a = dir.join("Bracket.mstudio");
         let a_str = a.to_string_lossy().to_string();
@@ -7531,7 +7514,7 @@ Shape { geometry Box { size 2 2 2 } }",
     /// is captured (then the file has it) or reverted (then the design is as saved).
     #[test]
     fn a_move_not_captured_is_unsaved_and_saving_waits_for_it() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-pending-move-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-pending-move-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("two.mstudio").to_string_lossy().to_string();
         let mut s = Session::default();
@@ -8164,7 +8147,7 @@ Shape { geometry Box { size 2 2 2 } }",
         path
     }
 
-    /// A model saved while the checks of its features ran ([`solidcraft_doc::Model::saved_unchecked`])
+    /// A model saved while the checks of its features ran ([`mstudio_doc::Model::saved_unchecked`])
     /// is written as another build's: no build takes it as the design's model, so a script's open
     /// evaluates the design, while a window shows it at once and rebuilds the design beside
     /// itself. The rebuild is never compared with it: a body the checks would have changed is
@@ -8404,7 +8387,7 @@ Shape { geometry Box { size 2 2 2 } }",
     /// `cache: false` are unchanged; an ordinary cache is silent (#18815).
     #[test]
     fn saving_a_failed_feature_reports_missing_cache_without_losing_the_design() {
-        let path = std::env::temp_dir().join(format!("solidcraft-cache-error-{}.mstudio", std::process::id()));
+        let path = std::env::temp_dir().join(format!("mstudio-cache-error-{}.mstudio", std::process::id()));
         let mut s = Session::default();
         s.execute("solid.box", &json!({"length":20,"width":20,"height":20,"name":"Block"})).unwrap();
         s.execute("solid.box", &json!({"length":5,"width":5,"height":5,"corner":[0,0,15],"operation":"cut","name":"Pocket"})).unwrap();
@@ -8447,7 +8430,7 @@ Shape { geometry Box { size 2 2 2 } }",
     /// cache and still reports `cache_not_saved` naming the failing feature (#18815).
     #[test]
     fn saving_when_all_features_fail_reports_missing_cache() {
-        let path = std::env::temp_dir().join(format!("solidcraft-cache-all-error-{}.mstudio", std::process::id()));
+        let path = std::env::temp_dir().join(format!("mstudio-cache-all-error-{}.mstudio", std::process::id()));
         let mut s = Session::default();
         s.execute("solid.box", &json!({"length":20,"width":20,"height":20,"name":"Block"})).unwrap();
         s.execute("solid.fillet", &json!({"edges":[[10,0,20]],"radius":1,"name":"Round"})).unwrap();
@@ -8622,7 +8605,7 @@ Shape { geometry Box { size 2 2 2 } }",
     fn ordinary_save_refusals_name_the_requested_command_while_a_form_is_active() {
         let mut session = Session::default();
         session.execute("form.prototype.create", &json!({"size":8,"levels":0})).unwrap();
-        let path = std::env::temp_dir().join(format!("solidcraft-active-form-save-{}.mstudio", std::process::id()));
+        let path = std::env::temp_dir().join(format!("mstudio-active-form-save-{}.mstudio", std::process::id()));
         let form = session.forms_prototype.as_ref().unwrap().definition();
         for command in ["file.save", "file.save_as"] {
             let error = session.execute(command, &json!({"path":path})).unwrap_err();
@@ -8646,7 +8629,7 @@ Shape { geometry Box { size 2 2 2 } }",
         for body in &world.bodies {
             body.mesh();
         }
-        let path = std::env::temp_dir().join(format!("solidcraft-cache-opt-in-{}.mstudio", std::process::id()));
+        let path = std::env::temp_dir().join(format!("mstudio-cache-opt-in-{}.mstudio", std::process::id()));
         for command in ["file.save", "file.save_as"] {
             for cache in [None, Some(true), Some(false), None] {
                 let mut params = json!({"path":path});
@@ -8747,7 +8730,7 @@ Shape { geometry Box { size 2 2 2 } }",
                 .collect::<Vec<_>>()
         };
         let bytes = session.design_container(mstudio_io::DesignCompression::Fast, false, true).unwrap();
-        let path = std::env::temp_dir().join(format!("solidcraft-roundtrip-{}.mstudio", std::process::id()));
+        let path = std::env::temp_dir().join(format!("mstudio-roundtrip-{}.mstudio", std::process::id()));
         std::fs::write(&path, &bytes).unwrap();
         let mut reopened = Session::default();
         reopened.execute("doc.open", &json!({"path": path})).unwrap();
@@ -8766,10 +8749,8 @@ Shape { geometry Box { size 2 2 2 } }",
         // The save as a whole also draws the design's picture, which does mesh.
         let bytes = session.design_container(mstudio_io::DesignCompression::Fast, false, true).unwrap();
         assert!(mstudio_io::read_design_geometry(&bytes).is_some());
-        assert!(
-            mstudio_io::read_design_geometry(&session.design_container(mstudio_io::DesignCompression::Fast, false, false).unwrap()).is_none()
-        );
-        let path = std::env::temp_dir().join(format!("solidcraft-saved-model-{}.mstudio", std::process::id()));
+        assert!(mstudio_io::read_design_geometry(&session.design_container(mstudio_io::DesignCompression::Fast, false, false).unwrap()).is_none());
+        let path = std::env::temp_dir().join(format!("mstudio-saved-model-{}.mstudio", std::process::id()));
         std::fs::write(&path, &bytes).unwrap();
         let mut reopened = Session::default();
         reopened.execute("doc.open", &json!({"path":path})).unwrap();
@@ -8794,7 +8775,7 @@ Shape { geometry Box { size 2 2 2 } }",
 
     #[test]
     fn mesh_import_explicit_crease_normals_are_undoable_and_survive_cached_reopen() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-mesh-normals-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-mesh-normals-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("fold.obj");
         std::fs::write(&path, "v 0 0 0\nv 1 0 0\nv 0 1 0\nv 0 -0.8660254037844386 0.5\nf 1 2 3\nf 2 1 4\n").unwrap();
@@ -8829,7 +8810,7 @@ Shape { geometry Box { size 2 2 2 } }",
 
     #[test]
     fn mesh_import_zero_crease_restores_legacy_flat_shading_and_survives_reopen() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-obj-flat-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-obj-flat-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let vertices = "v 0 0 0\nv 1 0 0\nv 0 1 0\nv 0 -0.8660254037844386 0.5\n";
         let faces = "f 1 2 3\nf 2 1 4\n";
@@ -8889,7 +8870,7 @@ Shape { geometry Box { size 2 2 2 } }",
     /// through would pair A (0, 0, 0) with D (2, 0, 0) instead of E (2, 1, 0) (#26924).
     #[test]
     fn mesh_data_pairs_each_fan_diagonal_with_the_vertices_it_names() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-obj-fan-diagonals-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-obj-fan-diagonals-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let obj = dir.join("fan.obj");
         std::fs::write(&obj, "v 0 0 0\nv 1 0 0\nv 1 1 0\nv 2 0 0\nv 2 1 0\nv 3 0 0\nf 1 2 3\nf 1 4 5 6\n").unwrap();
@@ -8949,7 +8930,7 @@ Shape { geometry Box { size 2 2 2 } }",
     /// too, was evaluated again on opening.
     #[test]
     fn a_design_with_a_mesh_body_keeps_its_saved_model() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-mesh-cache-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-mesh-cache-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let stl = dir.join("tetra.stl");
         let facets = [
@@ -9023,7 +9004,7 @@ Shape { geometry Box { size 2 2 2 } }",
         assert!(per_feature * 2 < sheet, "each later feature adds {per_feature} bytes, the sheet is {sheet}");
         // Taken from the file as saved: the sheet is the one evaluated.
         let sheets = many.model.state().surface_sheets.clone();
-        let path = std::env::temp_dir().join(format!("solidcraft-sheet-cache-{}.mstudio", std::process::id()));
+        let path = std::env::temp_dir().join(format!("mstudio-sheet-cache-{}.mstudio", std::process::id()));
         std::fs::write(&path, many.design_container(mstudio_io::DesignCompression::Fast, false, true).unwrap()).unwrap();
         let mut reopened = Session::default();
         reopened.execute("doc.open", &json!({"path":path})).unwrap();
@@ -9262,7 +9243,7 @@ Shape { geometry Box { size 2 2 2 } }",
     }
 
     fn name_dir(tag: &str) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!("solidcraft-name-{tag}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-name-{tag}-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         dir
     }
@@ -9359,7 +9340,11 @@ Shape { geometry Box { size 2 2 2 } }",
         assert_eq!(links.len(), 1, "{links:?}");
         assert!(links[0].ends_with("bracket.mstudiopart"), "{links:?}");
         let saved = mstudio_io::read_design(&std::fs::read(&assembly).unwrap()).unwrap();
-        assert_eq!(saved.links.values().map(|l| l.path.as_str()).collect::<Vec<_>>(), ["bracket.mstudiopart"], "kept relative to the assembly's folder");
+        assert_eq!(
+            saved.links.values().map(|l| l.path.as_str()).collect::<Vec<_>>(),
+            ["bracket.mstudiopart"],
+            "kept relative to the assembly's folder"
+        );
         let world = opened.world_state().unwrap();
         assert_eq!(world.bodies.len(), 1, "the part's body");
         std::fs::remove_dir_all(dir).unwrap();
@@ -9421,7 +9406,7 @@ Shape { geometry Box { size 2 2 2 } }",
 
     /// #4907: after Save As the open design *is* the new file — tab, browser and the name stored
     /// in the file — whenever its name didn't come from its current file: a sample's name, or a
-    /// file renamed outside SolidCraft or named by someone else. A plain Save never renames.
+    /// file renamed outside Mechatronics Studio or named by someone else. A plain Save never renames.
     #[test]
     fn save_as_names_a_borrowed_name_after_the_new_file() {
         let dir = name_dir("borrowed");
@@ -9442,7 +9427,7 @@ Shape { geometry Box { size 2 2 2 } }",
         let mut reopened = Session::default();
         reopened.execute("doc.open", &json!({"path":path})).unwrap();
         assert_eq!(reopened.doc.name, "Bracket v2");
-        // A file whose stored name is not its own (renamed outside SolidCraft, or saved by a
+        // A file whose stored name is not its own (renamed outside Mechatronics Studio, or saved by a
         // version before #1710): Save As names the design after the new file, while a plain
         // Save to the file it has leaves the name alone.
         let odd = dir.join("renamed.mstudio");
@@ -9535,7 +9520,7 @@ Shape { geometry Box { size 2 2 2 } }",
     fn watched_open_reports_progress_and_stops_when_cancelled() {
         use mstudio_doc::progress::{Progress, watch};
         use std::sync::Arc;
-        let dir = std::env::temp_dir().join(format!("solidcraft-watched-open-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-watched-open-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("three.mstudio").to_string_lossy().to_string();
         let mut s = Session::default();
@@ -9567,7 +9552,7 @@ Shape { geometry Box { size 2 2 2 } }",
     #[test]
     fn a_design_opened_a_feature_at_a_time_is_the_one_doc_open_opens() {
         use super::open_steps::OpenSteps;
-        let dir = std::env::temp_dir().join(format!("solidcraft-open-steps-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-open-steps-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("steps.mstudio").to_string_lossy().to_string();
         let step = mstudio_kernel::STEP_CYLINDER_SEAM_PATH;
@@ -9637,7 +9622,7 @@ Shape { geometry Box { size 2 2 2 } }",
     fn a_design_opened_a_feature_at_a_time_is_checked_under_the_sessions_mode() {
         use super::open_steps::OpenSteps;
         use mstudio_kernel::Validation;
-        let dir = std::env::temp_dir().join(format!("solidcraft-open-steps-mode-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-open-steps-mode-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("steps.mstudio").to_string_lossy().to_string();
         let mut s = Session::default();
@@ -9742,7 +9727,7 @@ Shape { geometry Box { size 2 2 2 } }",
                 self.entries.lock().unwrap().insert(key.to_owned(), bytes.to_vec());
             }
         }
-        let dir = std::env::temp_dir().join(format!("solidcraft-kept-step-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-kept-step-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         // A design whose one feature imports a block `length` long and a post, saved without a model cache.
         let design = |length: f64| {
@@ -9830,7 +9815,7 @@ Shape { geometry Box { size 2 2 2 } }",
             }
         }
 
-        let dir = std::env::temp_dir().join(format!("solidcraft-step-cache-22667-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-step-cache-22667-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let cache_dir = dir.join("cache");
         std::fs::create_dir_all(&cache_dir).unwrap();
@@ -9963,7 +9948,7 @@ Shape { geometry Box { size 2 2 2 } }",
         use sha2::Digest as _;
         use std::time::Instant;
 
-        let dir = std::env::temp_dir().join(format!("solidcraft-step-bench-22667-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-step-bench-22667-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let cache_dir = dir.join("cache");
         std::fs::create_dir_all(&cache_dir).unwrap();
@@ -10043,7 +10028,7 @@ Shape { geometry Box { size 2 2 2 } }",
     /// and calling `mark_saved`, leaving the session clean and `document.close` unblocked (#29330).
     #[test]
     fn file_save_pins_before_writing_and_leaves_document_clean() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-file-save-pins-clean-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-file-save-pins-clean-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("saved.mstudio").to_string_lossy().to_string();
 
@@ -10076,7 +10061,7 @@ Shape { geometry Box { size 2 2 2 } }",
     /// (adopting save-time normalizations), while still keeping concurrent edits dirty (#29330).
     #[test]
     fn adopt_save_keeps_session_clean_after_save_time_pinning_and_preserves_concurrent_edits() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-adopt-save-pins-clean-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-adopt-save-pins-clean-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("adopted.mstudio").to_string_lossy().to_string();
 

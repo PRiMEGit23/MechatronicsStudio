@@ -5,10 +5,10 @@ use mstudio_geom::prelude::*;
 use std::f64::consts::{FRAC_PI_2, TAU};
 
 use cad_values::Vec3;
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::Mesh;
 use mstudio_kernel::{DISPLAY_ANGLE, FaceSurface, face_surface};
+use serde_json::Value;
 
 use crate::Session;
 
@@ -162,7 +162,7 @@ fn a_torus_exports_a_closed_oriented_mesh_at_both_seams() {
     use std::collections::BTreeMap;
     let mut s = crate::session();
     run(&mut s, "solid.torus", json!({"major":20,"minor":2,"center":[100,-40,30],"body_name":"Ring"}));
-    let path = std::env::temp_dir().join(format!("solidcraft-torus-seams-{}.stl", std::process::id()));
+    let path = std::env::temp_dir().join(format!("mstudio-torus-seams-{}.stl", std::process::id()));
     run(&mut s, "file.export", json!({"path":path.to_string_lossy()}));
     let bytes = std::fs::read(&path).unwrap();
     let _ = std::fs::remove_file(&path);

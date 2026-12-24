@@ -3,8 +3,8 @@
 use std::collections::BTreeMap;
 
 use cad_values::{Loop2, Plane, Region2, Vec2, Vec3};
-use serde::{Deserialize, Serialize};
 use mstudio_geom::prelude::*;
+use serde::{Deserialize, Serialize};
 
 use crate::expr::{Kind, Value};
 use crate::{DocError, Document, Expr, Feature, FeatureKind, ModelState, Result};

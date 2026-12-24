@@ -4,7 +4,7 @@
 //! Rust panic: the panic hook never runs and the next start only found "an unclean exit". An
 //! unhandled-exception filter now writes, before the process goes, a small JSON file with the
 //! exception code, the faulting module and the offset into it, and a minidump, next to the run's
-//! crash journal (`solidcraft_engine::crash::native_paths`). The next start puts both into the
+//! crash journal (`mstudio_engine::crash::native_paths`). The next start puts both into the
 //! unclean exit's report, with the startup step the journal says the app was in.
 //!
 //! Installing an exception filter and asking the system which module holds an address have no
@@ -47,7 +47,7 @@ const STATUS_ACCESS_VIOLATION: u32 = 0xC000_0005;
 const STATUS_IN_PAGE_ERROR: u32 = 0xC000_0006;
 const STATUS_STACK_OVERFLOW: u32 = 0xC000_00FD;
 
-/// Catch native crashes from now on (after `solidcraft_engine::crash::install`; nothing without it).
+/// Catch native crashes from now on (after `mstudio_engine::crash::install`; nothing without it).
 pub fn install() {
     let Some((info, dump)) = mstudio_engine::crash::native_paths() else { return };
     let wide = |p: &Path| p.as_os_str().encode_wide().chain([0]).collect::<Vec<u16>>();
@@ -276,7 +276,7 @@ mod tests {
         let v: serde_json::Value = serde_json::from_slice(&std::fs::read(info).unwrap()).unwrap();
         assert_eq!(v["code"], "0xC0000005", "{v}");
         assert_eq!(v["detail"], "read of 0x0000000000000010", "{v}");
-        assert!(v["module"].as_str().unwrap().to_lowercase().contains("solidcraft"), "the fault is in the test binary: {v}");
+        assert!(v["module"].as_str().unwrap().to_lowercase().contains("mstudio"), "the fault is in the test binary: {v}");
         let dump = sessions.iter().find(|p| p.extension().is_some_and(|e| e == "dmp")).expect("a minidump");
         assert_eq!(std::fs::read(dump).unwrap().get(..4), Some(&b"MDMP"[..]));
         // The next start reports it.
@@ -285,7 +285,7 @@ mod tests {
         let reports = mstudio_engine::crash::list(&dir);
         assert_eq!(reports.len(), 1, "{reports:?}");
         let r = mstudio_engine::crash::read(&dir, &reports[0].id).unwrap();
-        assert!(r["message"].as_str().unwrap().contains("EXCEPTION_ACCESS_VIOLATION (0xC0000005) in solidcraft"), "{r}");
+        assert!(r["message"].as_str().unwrap().contains("EXCEPTION_ACCESS_VIOLATION (0xC0000005) in mstudio"), "{r}");
         assert!(r["message"].as_str().unwrap().contains("during startup (device creation"), "{r}");
         assert!(r.get("minidump_path").is_some(), "{r}");
         let _ = std::fs::remove_dir_all(&dir);

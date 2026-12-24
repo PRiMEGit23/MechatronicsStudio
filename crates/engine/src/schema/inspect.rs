@@ -419,8 +419,8 @@ pub enum ThreadHand {
 }
 
 /// A series of the thread catalogue, by its key (`iso_metric_coarse`, `unc`): an item of the
-/// thread service's catalogue (`solidcraft_kernel::threads::ThreadItem`). Its schema is the
-/// service's own list ([`solidcraft_kernel::threads::items`]): every item's key, in the
+/// thread service's catalogue (`mstudio_kernel::threads::ThreadItem`). Its schema is the
+/// service's own list ([`mstudio_kernel::threads::items`]): every item's key, in the
 /// catalogue's order, under the catalogue's name for it, the last a custom thread off the
 /// standards' lists.
 #[derive(Clone, Copy, Debug, Serialize)]

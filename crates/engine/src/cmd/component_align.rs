@@ -3,9 +3,9 @@
 //! without modifying shared component geometry across other instances.
 
 use cad_values::Vec3;
-use serde_json::{Value, json};
 use mstudio_doc::{IDENTITY, mat_inverse, mat_mul, rigid};
 use mstudio_geom::prelude::*;
+use serde_json::{Value, json};
 
 use super::{occurrence, occurrence_path, valid_position};
 use crate::params::{bad, vec3};
@@ -177,9 +177,8 @@ pub(super) fn align(s: &mut Session, p: &Value) -> Result<Value> {
         }
     }
 
-    let plane = |key: &str| -> Result<Option<mstudio_doc::PlaneRef>> {
-        p.get(key).map(|v| super::super::features::plane_param(s, Some(v), cmd)).transpose()
-    };
+    let plane =
+        |key: &str| -> Result<Option<mstudio_doc::PlaneRef>> { p.get(key).map(|v| super::super::features::plane_param(s, Some(v), cmd)).transpose() };
     let (from_plane, to_plane) = (plane("from_plane")?, plane("to_plane")?);
     let (vals, _) = s.doc.param_values();
     let (from, from_normal) = world_pick(s, p, "from", "from_face", &from_plane, &vals, cmd)?;

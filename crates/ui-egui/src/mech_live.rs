@@ -303,9 +303,8 @@ fn scan(app: &mut SolveApp) {
     }
     s.scanned = true;
     if s.catalog.is_none() {
-        s.catalog = catalog_path()
-            .and_then(|f| std::fs::read_to_string(f).ok())
-            .and_then(|t| serde_json::from_str::<HashMap<String, Value>>(&t).ok());
+        s.catalog =
+            catalog_path().and_then(|f| std::fs::read_to_string(f).ok()).and_then(|t| serde_json::from_str::<HashMap<String, Value>>(&t).ok());
     }
     if st(app).catalog.is_none() {
         return say(app, "The boards' indicator data is not installed (the parts library's indicators.json).", true);
@@ -537,9 +536,7 @@ fn step(app: &mut SolveApp) {
                 }
                 "matrix" => {
                     b.matrix = ev["v"].as_array().map(|rows| {
-                        rows.iter()
-                            .map(|r| r.as_array().into_iter().flatten().map(|x| x.as_u64().unwrap_or(0).min(9) as u8).collect())
-                            .collect()
+                        rows.iter().map(|r| r.as_array().into_iter().flatten().map(|x| x.as_u64().unwrap_or(0).min(9) as u8).collect()).collect()
                     });
                 }
                 "serial" => {
@@ -696,7 +693,13 @@ fn update_looks(app: &mut SolveApp) {
                     Drive::Act => {
                         // busy while booting, then the odd flicker (more while a program runs)
                         let slot = ms / 60 + bi as u64 * 7 + li as u64;
-                        let busy = if t < 6.0 { 2 } else if b.running { 5 } else { 9 };
+                        let busy = if t < 6.0 {
+                            2
+                        } else if b.running {
+                            5
+                        } else {
+                            9
+                        };
                         pseudo(slot).is_multiple_of(busy).then_some(l.lit)
                     }
                     Drive::Heartbeat => {
@@ -727,8 +730,10 @@ fn update_looks(app: &mut SolveApp) {
                     Drive::Matrix(r, c) => match &b.matrix {
                         Some(m) => m.get(*r).and_then(|row| row.get(*c)).and_then(|v| scale(l.lit, *v as f32 / 9.0)),
                         None => {
-                            let rows = b.leds.iter().filter_map(|x| if let Drive::Matrix(r, _) = x.drive { Some(r + 1) } else { None }).max().unwrap_or(5);
-                            let cols = b.leds.iter().filter_map(|x| if let Drive::Matrix(_, c) = x.drive { Some(c + 1) } else { None }).max().unwrap_or(5);
+                            let rows =
+                                b.leds.iter().filter_map(|x| if let Drive::Matrix(r, _) = x.drive { Some(r + 1) } else { None }).max().unwrap_or(5);
+                            let cols =
+                                b.leds.iter().filter_map(|x| if let Drive::Matrix(_, c) = x.drive { Some(c + 1) } else { None }).max().unwrap_or(5);
                             heart(*r, *c, rows, cols, t).then_some(l.lit)
                         }
                     },
@@ -781,7 +786,8 @@ fn table(ui: &mut egui::Ui, id: &str, headers: &[&str], rows: &[Vec<String>], pi
                     }
                 });
                 // The cells' text takes the pointer (its tooltip), so a click on the text picks the row too.
-                let on_row = ui.input(|input| input.pointer.primary_clicked() && input.pointer.interact_pos().is_some_and(|p| response.rect.contains(p)))
+                let on_row = ui
+                    .input(|input| input.pointer.primary_clicked() && input.pointer.interact_pos().is_some_and(|p| response.rect.contains(p)))
                     && ui.ctx().layer_id_at(ui.input(|input| input.pointer.interact_pos()).unwrap_or_default()) == Some(ui.layer_id());
                 if response.clicked() || cell_clicked || on_row {
                     clicked = Some(i);
@@ -1009,12 +1015,7 @@ fn board_section(app: &mut SolveApp, ui: &mut egui::Ui, i: usize) {
         let b = &mut st(app).boards[i];
         ui_kit::checkbox(ui, "Triggered (the sensor sees something)", &mut b.sensor);
     }
-    let led_names: Vec<String> = st(app).boards[i]
-        .leds
-        .iter()
-        .take(12)
-        .map(|l| l.body.trim_start_matches("LED ").to_owned())
-        .collect();
+    let led_names: Vec<String> = st(app).boards[i].leds.iter().take(12).map(|l| l.body.trim_start_matches("LED ").to_owned()).collect();
     if !led_names.is_empty() {
         note(ui, &format!("LEDs: {}{}", led_names.join(", "), if st(app).boards[i].leds.len() > 12 { " …" } else { "" }));
     }
@@ -1060,7 +1061,8 @@ fn links_section(app: &mut SolveApp, ui: &mut egui::Ui) {
             let pa = pin_labels(&s.boards[s.link_a.0]);
             let pb = pin_labels(&s.boards[s.link_b.0]);
             if let (Some(a), Some(b)) = (pa.get(s.link_a.1), pb.get(s.link_b.1)) {
-                let l = Link { a: s.boards[s.link_a.0].component.clone(), pin_a: a.clone(), b: s.boards[s.link_b.0].component.clone(), pin_b: b.clone() };
+                let l =
+                    Link { a: s.boards[s.link_a.0].component.clone(), pin_a: a.clone(), b: s.boards[s.link_b.0].component.clone(), pin_b: b.clone() };
                 s.links.push(l);
                 save(app);
                 say(app, "Connected.", false);
@@ -1085,9 +1087,11 @@ fn connect_selected(app: &mut SolveApp) {
     let list = run(app, "component.list", json!({"compact": true, "bodies": true})).unwrap_or(Value::Null);
     let mut ends = Vec::new();
     for body in &bodies {
-        let comp = list["components"].as_array().into_iter().flatten().find(|c| {
-            c["bodies"].as_array().into_iter().flatten().any(|b| b.as_str() == Some(body.as_str()))
-        });
+        let comp = list["components"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .find(|c| c["bodies"].as_array().into_iter().flatten().any(|b| b.as_str() == Some(body.as_str())));
         let Some(comp) = comp else { continue };
         let name = comp["name"].as_str().unwrap_or("").to_owned();
         let pin_body = strip_copy(body);

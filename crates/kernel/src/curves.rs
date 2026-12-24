@@ -1,5 +1,5 @@
-//! The router's curves and fitting ([`solidcraft_kernel_api::Curves`]), as
-//! `solidcraft_kernel::curves`: free curves queried, fit and control splines checked and fitted,
+//! The router's curves and fitting ([`mstudio_kernel_api::Curves`]), as
+//! `mstudio_kernel::curves`: free curves queried, fit and control splines checked and fitted,
 //! pcurves evaluated, point lists matched.
 // The stub build answers without reading the arguments.
 #![cfg_attr(not(feature = "solidcore"), allow(unused_variables))]
@@ -244,7 +244,7 @@ pub fn point_at_arc_length(curve: &Curve, interval: Option<[f64; 2]>, from_end: 
 }
 
 /// `curve` at the parameter `t`, differentiated as far as `order` asks; `None` where it has no
-/// such value there (see [`solidcraft_kernel_api::Curves::curve_at`]).
+/// such value there (see [`mstudio_kernel_api::Curves::curve_at`]).
 pub fn curve_at(curve: &Curve, t: f64, order: CurveOrder) -> Result<Option<CurveAt>, CurveRefused> {
     match which(OpKind::Curves) {
         #[cfg(feature = "solidcore")]

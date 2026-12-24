@@ -2631,7 +2631,7 @@ fn redistribute_inner_loops(
         {
             true
         } else {
-            // (the SolidCraft fork's work count)
+            // (the Mechatronics Studio fork's work count)
             k.work_counters.add_loop_classified();
             let target = if classify_to_original { face } else { new_face };
             let other = if classify_to_original { new_face } else { face };

@@ -2,13 +2,13 @@
 use crate::raster;
 use cad_values::Vec3;
 use egui::{ColorImage, Event, PointerButton, Pos2, Rect, TextureId, vec2};
-use serde_json::json;
 use mstudio_engine::Sel;
 use mstudio_engine::geom::prelude::*;
 use mstudio_ui_egui::{
     scenario::{self, Harness},
     viewport,
 };
+use serde_json::json;
 use std::collections::HashMap;
 
 fn bearing(kind: &str) -> (Harness, u64) {

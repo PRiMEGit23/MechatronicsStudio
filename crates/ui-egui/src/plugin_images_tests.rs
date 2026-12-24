@@ -7,7 +7,7 @@ const SEAT: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 6
 
 fn package(tag: &str, files: &[(&str, &str)]) -> std::path::PathBuf {
     mstudio_look::install_tables();
-    let dir = std::env::temp_dir().join(format!("solidcraft-plugin-images-{}-{tag}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-plugin-images-{}-{tag}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     for (rel, text) in files {
         let path = dir.join(rel);

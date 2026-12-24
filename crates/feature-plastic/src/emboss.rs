@@ -24,8 +24,6 @@ mod strip;
 mod wall;
 
 use cad_values::{Loop2, Plane, Region2, Seg2, Vec2, Vec3};
-use solidcore_record::brep::history::Change;
-use solidcore_record::brep::{Brep, Curve, Curve2, Frame, Surface};
 use mstudio_kernel::Body;
 use mstudio_kernel::api::forms as form;
 use mstudio_kernel::api::topology::TopoLoop;
@@ -34,6 +32,8 @@ use mstudio_kernel::offset::Surf;
 use mstudio_kernel::{KernelError, Result, guard};
 use mstudio_math::numbered::{NumberedLoop, NumberedRegion};
 use mstudio_math::prelude::*;
+use solidcore_record::brep::history::Change;
+use solidcore_record::brep::{Brep, Curve, Curve2, Frame, Surface};
 
 fn fail(s: &str) -> KernelError {
     KernelError::Invalid(format!("cylinder emboss: {s}"))
@@ -105,7 +105,7 @@ fn wall_angles(body: &Body, face: usize, o: Vec3, axis: Vec3, radial: Vec3, tang
 }
 
 /// The body's record, for the queries below (a mesh body has none).
-/// The point of `curve` at the parameter `t`, from the kernel ([`solidcraft_kernel::curves::curve_at`]):
+/// The point of `curve` at the parameter `t`, from the kernel ([`mstudio_kernel::curves::curve_at`]):
 /// `None` where it has none there, refused where the kernel cannot evaluate the curve.
 fn curve_point(curve: &Curve, t: f64) -> std::result::Result<Option<Vec3>, mstudio_kernel::curves::CurveRefused> {
     Ok(mstudio_kernel::curves::curve_at(curve, t, mstudio_kernel::curves::CurveOrder::Point)?.map(|a| a.point()))
@@ -125,7 +125,7 @@ fn brep_face_count(body: &Body) -> Result<usize> {
 }
 
 /// The analytic surface face `face` of `body` lies on, with its outward side, from the body's
-/// exact surface and side ([`Body::face_exact`], [`Body::face_sense`]): what [`solidcraft_kernel::offset::surf_of`] reads
+/// exact surface and side ([`Body::face_exact`], [`Body::face_sense`]): what [`mstudio_kernel::offset::surf_of`] reads
 /// from the record, without the record.
 pub(crate) fn face_surf(body: &Body, face: usize) -> Option<Surf> {
     mstudio_kernel::api::brep_values::surf_from(&body.face_exact(face)?.surface, body.face_sense(face)?)
@@ -3225,10 +3225,9 @@ mod tests {
         ];
         let outside = mstudio_kernel::cylinder(Vec3::ZERO, Vec3::Z, 10., 20.).unwrap();
         let hole = mstudio_kernel::cylinder(-Vec3::Z, Vec3::Z, 8., 22.).unwrap();
-        let tube =
-            mstudio_kernel::boolean(&mstudio_kernel::cylinder(Vec3::ZERO, Vec3::Z, 12., 20.).unwrap(), &hole, mstudio_kernel::BoolOp::Cut)
-                .unwrap()
-                .unwrap();
+        let tube = mstudio_kernel::boolean(&mstudio_kernel::cylinder(Vec3::ZERO, Vec3::Z, 12., 20.).unwrap(), &hole, mstudio_kernel::BoolOp::Cut)
+            .unwrap()
+            .unwrap();
         let bore = Plane::new(Vec3::Y * 8., -Vec3::X, Vec3::Z).unwrap();
         for (body, sketch, r, inward) in [(&outside, plane(), 10., false), (&tube, bore, 8., true)] {
             let before = volume(body);
@@ -3409,13 +3408,9 @@ mod tests {
         )
         .unwrap()
         .unwrap();
-        let cup = mstudio_kernel::boolean(
-            &cup,
-            &mstudio_kernel::cylinder(Vec3::Z * 4., Vec3::Z, 10., 16.).unwrap(),
-            mstudio_kernel::BoolOp::Union,
-        )
-        .unwrap()
-        .unwrap();
+        let cup = mstudio_kernel::boolean(&cup, &mstudio_kernel::cylinder(Vec3::Z * 4., Vec3::Z, 10., 16.).unwrap(), mstudio_kernel::BoolOp::Union)
+            .unwrap()
+            .unwrap();
         let bore = Plane::new(Vec3::Y * 12., -Vec3::X, Vec3::Z).unwrap();
         let low =
             Region2 { outer: Loop2::polygon(&[Vec2::new(-2., 10.), Vec2::new(2., 10.), Vec2::new(2., 15.), Vec2::new(-2., 15.)]), holes: vec![] };
@@ -3493,10 +3488,9 @@ mod tests {
         )
         .unwrap()
         .unwrap();
-        let grooved =
-            mstudio_kernel::boolean(&mstudio_kernel::cylinder(Vec3::ZERO, Vec3::Z, 10., 30.).unwrap(), &ring, mstudio_kernel::BoolOp::Cut)
-                .unwrap()
-                .unwrap();
+        let grooved = mstudio_kernel::boolean(&mstudio_kernel::cylinder(Vec3::ZERO, Vec3::Z, 10., 30.).unwrap(), &ring, mstudio_kernel::BoolOp::Cut)
+            .unwrap()
+            .unwrap();
         // The profile reaches only the lower wall, so it needs no pick; one reaching both does.
         let low_wall = emboss_cylinder(&grooved, &plane(), &[profile()], 1.).unwrap();
         assert!((volume(&low_wall) - volume(&grooved) - 21.).abs() < 1e-6 * 20.);
@@ -3517,9 +3511,8 @@ mod tests {
         )
         .unwrap()
         .unwrap();
-        let slotted = mstudio_kernel::boolean(&slotted, &slot(Vec3::new(8., -1., -1.), Vec3::new(20., 1., 21.)), mstudio_kernel::BoolOp::Cut)
-            .unwrap()
-            .unwrap();
+        let slotted =
+            mstudio_kernel::boolean(&slotted, &slot(Vec3::new(8., -1., -1.), Vec3::new(20., 1., 21.)), mstudio_kernel::BoolOp::Cut).unwrap().unwrap();
         assert_eq!(slotted.shell_count(), 1);
         let on_face = emboss_cylinder_at(&slotted, Vec3::new(0., 10., 10.), &plane(), &[profile()], 1.).unwrap();
         assert!((volume(&on_face) - volume(&slotted) - 21.).abs() < 1e-6 * 20.);

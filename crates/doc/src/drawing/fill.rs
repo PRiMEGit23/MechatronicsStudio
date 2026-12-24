@@ -7,13 +7,13 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use cad_values::{Region2, Vec2};
-use serde::{Deserialize, Serialize, Serializer};
-use serde_json::Value;
 use mstudio_geom::paper::{Group, Item, ObjectKind, Scene};
 use mstudio_geom::prelude::*;
 use mstudio_kernel::api::record::profile::line_family::MAX_DASHES;
 use mstudio_kernel::hatch::MAX_FAMILIES;
 use mstudio_sketch::{CurveKind, Profile, find_profiles_checked};
+use serde::{Deserialize, Serialize, Serializer};
+use serde_json::Value;
 
 use super::hatch::{MAX_DESCRIPTION_CHARS, MAX_NAME_BYTES, Pattern};
 use super::{Drawing, Owner, require};

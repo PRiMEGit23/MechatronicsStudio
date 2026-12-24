@@ -2,8 +2,8 @@
 //! Targets use definition/feature/occurrence identity, never a captured mesh ordinal.
 //! Frames are definition-local millimetres; no paths or device objects are saved.
 use crate::{DocError, Result, render_resources::HdrId};
-use serde::{Deserialize, Serialize};
 use mstudio_render::job::textures::PlanarFrame;
+use serde::{Deserialize, Serialize};
 use std::{collections::BTreeSet, fmt};
 
 pub const MAX_SURFACE_BINDINGS: usize = 128;

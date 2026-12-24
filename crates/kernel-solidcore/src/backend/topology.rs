@@ -45,8 +45,8 @@ impl Topologies for Solidcore {
 
 #[cfg(test)]
 mod tests {
-    use solidcore_record::Vec3;
     use mstudio_kernel_api::{FaceLoop, Topologies, TopologyCounts};
+    use solidcore_record::Vec3;
 
     use crate::backend::Solidcore;
 

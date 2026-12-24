@@ -1,8 +1,8 @@
 //! `assembly.stability` against closed forms: a box chassis on its four bottom corners, the
 //! same with a payload that moves the centre of mass, and inputs it must refuse.
 
-use serde_json::Value;
 use mstudio_derive::json;
+use serde_json::Value;
 
 use crate::Session;
 

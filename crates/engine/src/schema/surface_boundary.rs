@@ -3,12 +3,12 @@
 
 use std::borrow::Cow;
 
+use mstudio_geom::fill::{MAX_CROWN, MIN_CROWN};
+use mstudio_kernel::{Continuity, MAX_CHAIN_CURVES, MAX_EDGE_PICKS, MAX_TANGENT_STRENGTH, MIN_TANGENT_STRENGTH};
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer};
 use serde_json::{Value, json};
-use mstudio_geom::fill::{MAX_CROWN, MIN_CROWN};
-use mstudio_kernel::{Continuity, MAX_CHAIN_CURVES, MAX_EDGE_PICKS, MAX_TANGENT_STRENGTH, MIN_TANGENT_STRENGTH};
 
 use super::check::whole;
 use super::types::{FeatureCommon, IdOrName, OperationParam, Point3, feature_common, present};

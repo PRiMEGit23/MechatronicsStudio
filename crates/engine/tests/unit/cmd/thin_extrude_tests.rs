@@ -1,9 +1,9 @@
 //! Thin Extrude (#721): walls along sketch curves, their volumes worked out by hand (a wall's
 //! area times its height).
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::prelude::*;
+use serde_json::Value;
 
 use crate::Session;
 

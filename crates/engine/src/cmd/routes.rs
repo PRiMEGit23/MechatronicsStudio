@@ -5,9 +5,9 @@
 //! deleted, suppressed, reparented or replaced leaves the anchor broken, named by its
 //! index, and the route is never silently shortened or re-bound to another copy.
 
-use serde_json::Value;
 use mstudio_doc::routes::{CableRoute, RouteAnchor};
 use mstudio_geom::Vec3Geom;
+use serde_json::Value;
 
 use crate::params::{bad, unique_reference, vec3};
 use crate::schema::route_check::RouteAnchorParam;
@@ -187,17 +187,15 @@ fn make_anchor(s: &Session, given: &RouteAnchorParam, cmd: &str) -> Result<Route
         (0, at, direction)
     } else {
         let placement = s.shown_occurrence_placement(&path).map_err(|e| bad(cmd, e.to_string()))?;
-        let inverse = mstudio_doc::mat_inverse(&placement.world)
-            .ok_or_else(|| bad(cmd, "cannot convert `point` into the occurrence's local coordinates"))?;
+        let inverse =
+            mstudio_doc::mat_inverse(&placement.world).ok_or_else(|| bad(cmd, "cannot convert `point` into the occurrence's local coordinates"))?;
         let local = Some(mstudio_doc::apply_point(&inverse, at))
             .filter(|p| p.is_finite())
             .ok_or_else(|| bad(cmd, "cannot convert `point` into the occurrence's local coordinates"))?;
         (placement.component, local, direction.map(|d| turned(&inverse, d)))
     };
     let direction = direction
-        .map(|d| {
-            mstudio_feature_route::shape::unit_direction(d).ok_or_else(|| bad(cmd, "an anchor's `direction` must be [x, y, z] of some length"))
-        })
+        .map(|d| mstudio_feature_route::shape::unit_direction(d).ok_or_else(|| bad(cmd, "an anchor's `direction` must be [x, y, z] of some length")))
         .transpose()?;
     let sources = s.doc.route_sources(&path);
     if let Some(source) = sources.iter().find(|source| !source.is_known()) {
@@ -329,11 +327,8 @@ impl Session {
             // for a part of the route the design no longer has.
             let points: Option<Vec<Vec3>> = route.anchors.iter().map(|anchor| anchor_at(self, anchor, true).ok()).collect();
             let Some(points) = points else { continue };
-            let line = if bends.corners.is_empty() {
-                points
-            } else {
-                mstudio_feature_route::centreline(&points, &bends.corners, STEPS).unwrap_or(points)
-            };
+            let line =
+                if bends.corners.is_empty() { points } else { mstudio_feature_route::centreline(&points, &bends.corners, STEPS).unwrap_or(points) };
             out.push((route.name.clone(), line));
         }
         out

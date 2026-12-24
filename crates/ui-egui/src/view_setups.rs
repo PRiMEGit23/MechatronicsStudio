@@ -1,8 +1,8 @@
 //! App-wide templates describe the arrangement of live views without recording design data.
 
+use mstudio_views::{EMPTY, MAX_POPOUTS, MAX_VIEWS, Tiles, WindowArrangement, WindowLevel, WindowOptions, WindowPlacement};
 use serde::Serialize;
 use serde_json::{Value, json};
-use mstudio_views::{EMPTY, MAX_POPOUTS, MAX_VIEWS, Tiles, WindowArrangement, WindowLevel, WindowOptions, WindowPlacement};
 
 use crate::{SolveApp, documents, view_windows};
 

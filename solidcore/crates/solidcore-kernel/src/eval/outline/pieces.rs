@@ -12,9 +12,9 @@
 //! - Lines on one line become the stretches they cover together, and any other piece given twice
 //!   is kept once ([`drop_coincident`]); [`near`] tells whether a point lies on a piece.
 //!
-//! Not upstream: SolidCraft's whole-body projection (`crates/doc/src/project.rs`, MIT OR
+//! Not upstream: Mechatronics Studio's whole-body projection (`crates/doc/src/project.rs`, MIT OR
 //! Apache-2.0, upstream #19386 and #19413), moved into the kernel so that the
-//! application computes no geometry (docs/layers.md §1). The arithmetic is SolidCraft's, step for
+//! application computes no geometry (docs/layers.md §1). The arithmetic is Mechatronics Studio's, step for
 //! step: a vector's length is `hypot`, and a division divides each coordinate.
 //!
 //! Deviations: none (no upstream counterpart).

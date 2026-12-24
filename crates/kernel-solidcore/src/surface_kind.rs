@@ -1,15 +1,15 @@
 //! What surface a face lies on (plane, cylinder, cone, sphere, torus), for construction
 //! geometry: axes through round faces, centres of spheres and tori.
 
+use mstudio_geom::UnitVec3;
+use mstudio_geom::prelude::*;
+use mstudio_kernel_api::HeldSurface;
 pub use solidcore_ops::axial_section::AxialPiece;
 use solidcore_ops::axial_section::Revolved;
 use solidcore_ops::eval_surface::ExactSurface as RecordSurfaceEval;
 use solidcore_ops::face_surface::{Exact, FaceSurface as ExactSurface};
 use solidcore_record::Vec3;
 use solidcore_record::brep::{Brep, Curve, Face, Surface};
-use mstudio_geom::UnitVec3;
-use mstudio_geom::prelude::*;
-use mstudio_kernel_api::HeldSurface;
 
 use crate::offset::{Surf, surf_of};
 use crate::{Body, KernelError, Result};
@@ -110,7 +110,7 @@ fn label_kind(surface: &Surface) -> FaceSurfaceKind {
 pub use mstudio_kernel_api::body_values::FaceLabel;
 
 /// The label of face `face` of `b` ([`FaceLabel`]). A body another kernel holds gives it
-/// ([`solidcraft_kernel_api::HeldBody::face_surface`]) with no record read when its kernel
+/// ([`mstudio_kernel_api::HeldBody::face_surface`]) with no record read when its kernel
 /// answers; a body solidcore holds reads its record's label (a plane given by a frame or by
 /// three points).
 pub fn face_label(b: &Body, face: usize) -> FaceLabel {

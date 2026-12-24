@@ -1,41 +1,41 @@
-//! SolidCraft headless command line.
+//! Mechatronics Studio headless command line.
 //!
 //! ```text
-//! solidcraft-cli run <script.json|-|design.mstudio|part.step|mesh.3mf> [--in design|part.step|mesh.3mf] [--out FILE]... [--save FILE] [--quiet] [--results] [--timings] [--profile] [--json-out FILE] [--allow-errors]
+//! mstudio-cli run <script.json|-|design.mstudio|part.step|mesh.3mf> [--in design|part.step|mesh.3mf] [--out FILE]... [--save FILE] [--quiet] [--results] [--timings] [--profile] [--json-out FILE] [--allow-errors]
 //!                    [--param-check off|warn|strict] [--quality standard|fine|finest | --chord MM] [--script-relative]
 //!                    [--param NAME=EXPR]... [--params-file FILE.json]
-//! solidcraft-cli eval <script.json|design.mstudio|part.step> [--in design.mstudio|part.step] [--json-out FILE] [--allow-errors] (alias: inspect) measurements as JSON
-//! solidcraft-cli check <design.mstudio|script.json> [--drawing ID|NAME] [--sheet ID|NAME] [--json-out FILE] Check Drawing on its drawings; exit 1 on findings
-//! solidcraft-cli script <design.mstudio> [--out script.json]     the design's history as a command script
-//! solidcraft-cli textconv <design.mstudio|design.json|drawing.mstudiodwg|template.mstudiodwgt> a design, drawing or template file as text, for git diff
-//! solidcraft-cli export-snapshot <design.mstudio> --out snapshot.json [--param NAME=VALUE]... [--tolerance MM | --relative-tolerance SHARE] [--body NAME]... [--suppress ID]... [--edits edits.json] [--record]
+//! mstudio-cli eval <script.json|design.mstudio|part.step> [--in design.mstudio|part.step] [--json-out FILE] [--allow-errors] (alias: inspect) measurements as JSON
+//! mstudio-cli check <design.mstudio|script.json> [--drawing ID|NAME] [--sheet ID|NAME] [--json-out FILE] Check Drawing on its drawings; exit 1 on findings
+//! mstudio-cli script <design.mstudio> [--out script.json]     the design's history as a command script
+//! mstudio-cli textconv <design.mstudio|design.json|drawing.mstudiodwg|template.mstudiodwgt> a design, drawing or template file as text, for git diff
+//! mstudio-cli export-snapshot <design.mstudio> --out snapshot.json [--param NAME=VALUE]... [--tolerance MM | --relative-tolerance SHARE] [--body NAME]... [--suppress ID]... [--edits edits.json] [--record]
 //!                                                             the exchange snapshot analysis tools read (docs/formats/exchange-snapshot.md)
-//! solidcraft-cli bench-open <design.mstudio | part.step> [--parse-only] [--save OUT.mstudio] [--display LEVEL [--edit NAME EXPR]] [--ops script.json] loading timings as JSON lines
-//! solidcraft-cli bench-agent [--scale F] [--save F] [--script-out F] a ~1,300-body design built command by command, timed
-//! solidcraft-cli bench-assistant --connect 127.0.0.1:PORT [--token T] --base-url URL --model NAME [--tasks 1,2,5] [--repeat N]
+//! mstudio-cli bench-open <design.mstudio | part.step> [--parse-only] [--save OUT.mstudio] [--display LEVEL [--edit NAME EXPR]] [--ops script.json] loading timings as JSON lines
+//! mstudio-cli bench-agent [--scale F] [--save F] [--script-out F] a ~1,300-body design built command by command, timed
+//! mstudio-cli bench-assistant --connect 127.0.0.1:PORT [--token T] --base-url URL --model NAME [--tasks 1,2,5] [--repeat N]
 //!                                 [--timeout-s 300] [--json out.json] [--markdown out.md]
 //!                                                             the standard Assistant model test (#4851) on a running app
-//! solidcraft-cli snapshot <script.json|design> [--in design|part.step] --out shot.png [--width W] [--height H] [--view iso|front|top|…|NAME | --camera JSON] [--no-grid] [--no-axes] [--transparent] [--quality LEVEL]
+//! mstudio-cli snapshot <script.json|design> [--in design|part.step] --out shot.png [--width W] [--height H] [--view iso|front|top|…|NAME | --camera JSON] [--no-grid] [--no-axes] [--transparent] [--quality LEVEL]
 //!                                                             [--body NAME:opacity=0.3,color=#rrggbb]... [--tool NAME]... [--section z=27] [--param NAME=EXPR]... [--params-file FILE.json]
-//! solidcraft-cli exec [--in design.mstudio|part.step] [--save FILE] <command> [json-params] run one command on an empty design or --in
-//! solidcraft-cli commands [FILTER] [--schemas]              the command registry as JSON, with --schemas each command's JSON Schemas
-//! solidcraft-cli recipe <recipe.json>                         translate an oracle recipe to a script
-//! solidcraft-cli oracle <case-dir>...                         replay recipes and compare with expected.json
-//! solidcraft-cli kernel-cases [--json] [--dumps=DIR] [--validation=MODE] <case-dir>... the kernel regression rig (tests/kernel-cases)
-//! solidcraft-cli mcp [--headless] [--in design|script] [--connect HOST:PORT [--token T]] [--allow-path DIR]... [--allow-any-path] [--require-allow-path]
+//! mstudio-cli exec [--in design.mstudio|part.step] [--save FILE] <command> [json-params] run one command on an empty design or --in
+//! mstudio-cli commands [FILTER] [--schemas]              the command registry as JSON, with --schemas each command's JSON Schemas
+//! mstudio-cli recipe <recipe.json>                         translate an oracle recipe to a script
+//! mstudio-cli oracle <case-dir>...                         replay recipes and compare with expected.json
+//! mstudio-cli kernel-cases [--json] [--dumps=DIR] [--validation=MODE] <case-dir>... the kernel regression rig (tests/kernel-cases)
+//! mstudio-cli mcp [--headless] [--in design|script] [--connect HOST:PORT [--token T]] [--allow-path DIR]... [--allow-any-path] [--require-allow-path]
 //!                    [--param-check off|warn|strict] [--render-gpu] [--compact] [--structured] [--all-tools] [--step-mode]
 //!                    [--http 127.0.0.1:PORT [--http-token-file FILE] [--http-info-file FILE]]
 //!                                                             MCP server on stdio or local loopback Streamable HTTP (docs/mcp.md)
-//! solidcraft-cli mcp setup [--dry-run] [--client NAME] [--live] (alias: mcp install) add it to OpenCode, Claude Desktop, Claude Code, Cursor
-//! solidcraft-cli plugin check <folder|plugin.zip> [--json]    what Install and a call would refuse, with fixes
-//! solidcraft-cli plugin test <folder|plugin.zip> [--json] [--out DIR] [--require-cases]  run the plugin's tests/*.json on the real host
-//! solidcraft-cli licences                                     SolidCraft's licence and the third-party licences
-//! solidcraft-cli icon --out F.png|F.ico [--size N]             the app icon (packaging; drawn, not a file)
+//! mstudio-cli mcp setup [--dry-run] [--client NAME] [--live] (alias: mcp install) add it to OpenCode, Claude Desktop, Claude Code, Cursor
+//! mstudio-cli plugin check <folder|plugin.zip> [--json]    what Install and a call would refuse, with fixes
+//! mstudio-cli plugin test <folder|plugin.zip> [--json] [--out DIR] [--require-cases]  run the plugin's tests/*.json on the real host
+//! mstudio-cli licences                                     Mechatronics Studio's licence and the third-party licences
+//! mstudio-cli icon --out F.png|F.ico [--size N]             the app icon (packaging; drawn, not a file)
 //!
 //! --plugin-limits FILE.json (local sessions only)              user plugin resource ceilings; connected desktops use their own preferences
 //! --plugins-dir DIR (local sessions only)                     installed plugins (default: the app's own)
 //! --keep-plugin-approvals (local sessions only)               keep plugin approvals between runs, in the plugins folder's grant store
-//! --debug (with any command)                                  SolidCraft's debug log on stderr (or RUST_LOG=LEVEL)
+//! --debug (with any command)                                  Mechatronics Studio's debug log on stderr (or RUST_LOG=LEVEL)
 //! --max-file-size SIZE (with any command)                     read STEP and design files up to SIZE (2GB, 1500MB; at most 16GB)
 //! ```
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
@@ -60,8 +60,8 @@ mod textconv;
 
 use std::process::ExitCode;
 
-use serde_json::{Value, json};
 use mstudio_viewport::app_icon;
+use serde_json::{Value, json};
 
 use mstudio_engine::Session;
 use mstudio_engine::view::Guides;
@@ -109,10 +109,9 @@ const USAGE_ORACLE: &str = "  mstudio-cli oracle <case-dir>... [--json]\n";
 /// `kernel-cases`'s lines in the usage.
 const USAGE_KERNEL_CASES: &str = "  mstudio-cli kernel-cases <case-dir>... [--json] [--dumps=DIR] [--export=DIR] [--validation=each_step|each_feature|off] [--certify=on|off]\n      (the kernel regression rig, tests/kernel-cases, on SMLib; --dumps: each case's\n       failing SMLib calls leave their inputs for replay in DIR/<area>-<case>; --export: each case's\n       kernel operations, input records and expected values for solidcore's rig, in DIR/<area>/<case>.json; --validation: when SMLib's\n       full check runs (diagnostics.validation), default each_feature;\n       --certify=off: the cases built as designs with Certify Geometry off are, for comparison; default on)\n";
 /// `fuzz`'s lines in the usage.
-const USAGE_FUZZ: &str =
-    "  mstudio-cli fuzz [--from N] [--count N] [--jobs J] [--timeout S] [--steps N] [--minimise] [--out DIR] [--report FILE]\n";
+const USAGE_FUZZ: &str = "  mstudio-cli fuzz [--from N] [--count N] [--jobs J] [--timeout S] [--steps N] [--minimise] [--out DIR] [--report FILE]\n";
 /// `mcp`'s lines in the usage.
-const USAGE_MCP: &str = "  mstudio-cli mcp [--headless] [--in design.mstudio|script.json] [--connect 127.0.0.1:PORT [--token T]] [--allow-path DIR]... [--allow-any-path] [--require-allow-path]\n                     [--param-check off|warn|strict] [--render-gpu] [--compact] [--structured] [--all-tools] [--step-mode]\n                     [--http 127.0.0.1:PORT [--http-token-file FILE] [--http-info-file FILE]]\n      (--http ADDR: serve MCP Streamable HTTP on a loopback address (127.0.0.1:PORT, 127.0.0.1:0, or [::1]:PORT;\n       non-loopback addresses are refused) so multiple local clients share one warm session; requires Authorization:\n       Bearer <token> supplied via --http-token-file / MSTUDIO_MCP_TOKEN, or generated from OS entropy and\n       written to --http-info-file FILE as {\"url\", \"token\", \"pid\"} (0600 on Unix; on Windows place it in a\n       user-private directory); generated tokens are never printed to stderr)\n      (--compact, MSTUDIO_MCP_COMPACT=1 or the app's Preferences › AI (with --connect): compact tool output for\n       agents: inspect_design summarises sketches and takes `sketches` by name and a `bodies` filter, and tool JSON\n       is not pretty-printed; off by default)\n      (--structured: every tool result also carries its reply as data, structuredContent {result, notes?}, for\n       programs that call the tools, such as a Python client; chat clients leave it off; off by default)\n      (tools/list gives the core tools: find_commands and call_command, which reach every command, with batch, measure,\n       inspect_design, body_topology, screenshot, skill_reference and pending (plus the six assistant_* tools when connected to the\n       desktop app for external clients); every other tool still answers by name. --all-tools or\n       MSTUDIO_MCP_ALL_TOOLS=1 lists them all)\n      (--step-mode or MSTUDIO_MCP_STEP_MODE=1: execute, call_command and batch add `delta`, what each command did\n       to the design, unless a call says delta: false; for local models, where checking every step costs time, not\n       tokens; off by default)\n  mstudio-cli mcp setup [--dry-run] [--client opencode|claude-desktop|claude-code|cursor] [--live]\n      (adds a `solidcraft` server, with this program's path, to each installed AI client; --live adds `solidcraft-live` for the running app; alias: mcp install)\n";
+const USAGE_MCP: &str = "  mstudio-cli mcp [--headless] [--in design.mstudio|script.json] [--connect 127.0.0.1:PORT [--token T]] [--allow-path DIR]... [--allow-any-path] [--require-allow-path]\n                     [--param-check off|warn|strict] [--render-gpu] [--compact] [--structured] [--all-tools] [--step-mode]\n                     [--http 127.0.0.1:PORT [--http-token-file FILE] [--http-info-file FILE]]\n      (--http ADDR: serve MCP Streamable HTTP on a loopback address (127.0.0.1:PORT, 127.0.0.1:0, or [::1]:PORT;\n       non-loopback addresses are refused) so multiple local clients share one warm session; requires Authorization:\n       Bearer <token> supplied via --http-token-file / MSTUDIO_MCP_TOKEN, or generated from OS entropy and\n       written to --http-info-file FILE as {\"url\", \"token\", \"pid\"} (0600 on Unix; on Windows place it in a\n       user-private directory); generated tokens are never printed to stderr)\n      (--compact, MSTUDIO_MCP_COMPACT=1 or the app's Preferences › AI (with --connect): compact tool output for\n       agents: inspect_design summarises sketches and takes `sketches` by name and a `bodies` filter, and tool JSON\n       is not pretty-printed; off by default)\n      (--structured: every tool result also carries its reply as data, structuredContent {result, notes?}, for\n       programs that call the tools, such as a Python client; chat clients leave it off; off by default)\n      (tools/list gives the core tools: find_commands and call_command, which reach every command, with batch, measure,\n       inspect_design, body_topology, screenshot, skill_reference and pending (plus the six assistant_* tools when connected to the\n       desktop app for external clients); every other tool still answers by name. --all-tools or\n       MSTUDIO_MCP_ALL_TOOLS=1 lists them all)\n      (--step-mode or MSTUDIO_MCP_STEP_MODE=1: execute, call_command and batch add `delta`, what each command did\n       to the design, unless a call says delta: false; for local models, where checking every step costs time, not\n       tokens; off by default)\n  mstudio-cli mcp setup [--dry-run] [--client opencode|claude-desktop|claude-code|cursor] [--live]\n      (adds a `mstudio` server, with this program's path, to each installed AI client; --live adds `mstudio-live` for the running app; alias: mcp install)\n";
 /// The plugin operations' lines in the usage. The macro holds one text for each operation, so
 /// `plugin --help` prints both and an operation's own `--help` prints its own lines alone
 /// (#19237): what the operation does, its arguments and its exit codes.
@@ -149,7 +148,7 @@ const USAGE_BENCH_EDIT: &str = "  mstudio-cli bench-edit <script.json|recipe.jso
 /// `save-stress`'s lines in the usage: the file saved over and over.
 const USAGE_SAVE_STRESS: &str = "  mstudio-cli save-stress <path> <rounds>\n";
 /// The flags every command takes, at the end of the top-level usage.
-const USAGE_DEBUG: &str = "  --debug, with any command: what SolidCraft logs (why a body has no display plan, why a save left its\n      model cache out), on stderr; RUST_LOG=error|warn|info|debug|trace sets one level for every crate\n  --max-file-size SIZE, with any command: read STEP and import files and design files up to SIZE for this run\n      (for example 2GB or 1500MB; at most 16GB; the defaults are 512 MB and 256 MB, and a smaller SIZE keeps them)\n";
+const USAGE_DEBUG: &str = "  --debug, with any command: what Mechatronics Studio logs (why a body has no display plan, why a save left its\n      model cache out), on stderr; RUST_LOG=error|warn|info|debug|trace sets one level for every crate\n  --max-file-size SIZE, with any command: read STEP and import files and design files up to SIZE for this run\n      (for example 2GB or 1500MB; at most 16GB; the defaults are 512 MB and 256 MB, and a smaller SIZE keeps them)\n";
 
 const USAGE_PLUGIN_LIMITS: &str = "  --plugin-limits FILE.json, with local commands: user ceilings {max_fuel, max_memory_mib, max_host_calls, max_deadline_ms}; defaults 100000000000 / 128 MiB / 256 calls / 30000 ms, invocation defaults remain 10000000 / 64 MiB / 256 calls / 5000 ms of guest time. With mcp use --headless; connected desktops keep their own preferences.\n";
 
@@ -193,7 +192,7 @@ const COMMANDS: &[Command] = &[
 ///
 /// MStudio.app ships one engine binary under two names: its `Contents/MacOS/mstudio-cli`
 /// starts the same executable with `--cli` (packaging/macos/package.sh). A process started under
-/// the CLI's own name runs the CLI too, as the standalone `solidcraft-cli` binary does.
+/// the CLI's own name runs the CLI too, as the standalone `mstudio-cli` binary does.
 pub fn invoked_as_cli() -> bool {
     let mut args = std::env::args_os();
     let program = args.next();
@@ -203,7 +202,7 @@ pub fn invoked_as_cli() -> bool {
 /// The path that runs this CLI again: what `mcp setup` writes into clients' settings, and what
 /// `fuzz` starts its children with.
 ///
-/// The macOS app bundle's `solidcraft-cli` starts the app's own executable with `--cli`; there the
+/// The macOS app bundle's `mstudio-cli` starts the app's own executable with `--cli`; there the
 /// path to run again is that launcher beside the app, not the app's executable, which would open
 /// the window.
 pub fn program() -> Result<std::path::PathBuf, String> {
@@ -226,12 +225,12 @@ pub fn program() -> Result<std::path::PathBuf, String> {
     }
 }
 
-/// Whether `program` is the CLI's own name, `solidcraft-cli` (or `mstudio-cli.exe`).
+/// Whether `program` is the CLI's own name, `mstudio-cli` (or `mstudio-cli.exe`).
 fn is_cli_name(program: &std::ffi::OsStr) -> bool {
     std::path::Path::new(program).file_stem().is_some_and(|stem| stem.eq_ignore_ascii_case("mstudio-cli"))
 }
 
-/// Runs the command this process's arguments name, as `solidcraft-cli` does.
+/// Runs the command this process's arguments name, as `mstudio-cli` does.
 /// The kernels besides solidcore this binary is built with, for `MSTUDIO_KERNEL` to choose
 /// from: the composition root's list (`docs/design/kernel-layer.md` §3, "Only the composition root
 /// names a kernel"), for the window and the CLI alike. None in the builds we ship; the probe
@@ -319,7 +318,7 @@ pub fn run() -> ExitCode {
     mstudio_engine_app::install();
     mstudio_engine::io::set_source_commit(COMMIT);
     let mut args: Vec<String> = std::env::args().skip(1).collect();
-    // The app bundle's `solidcraft-cli` starts the app's own executable with `--cli`, so one
+    // The app bundle's `mstudio-cli` starts the app's own executable with `--cli`, so one
     // binary serves both the window and the CLI.
     if args.first().is_some_and(|arg| arg == "--cli") {
         args.remove(0);
@@ -550,8 +549,7 @@ fn plugin_limits(args: &mut Vec<String>) -> Result<(), String> {
     {
         return Err("--plugin-limits controls local sessions; use mcp --headless or change the connected desktop's Preferences > Plugins".into());
     }
-    let bytes =
-        mstudio_engine::io::vfs::read(&path, mstudio_engine::plugin::MAX_MANIFEST_BYTES).map_err(|e| format!("--plugin-limits: {e}"))?;
+    let bytes = mstudio_engine::io::vfs::read(&path, mstudio_engine::plugin::MAX_MANIFEST_BYTES).map_err(|e| format!("--plugin-limits: {e}"))?;
     // Windows editors and PowerShell 5.1 may write a UTF-8 BOM in this user settings file.
     let bytes = bytes.strip_prefix(&[0xef, 0xbb, 0xbf]).unwrap_or(&bytes);
     let limits: mstudio_engine::plugin::HostLimits = serde_json::from_slice(bytes).map_err(|e| format!("--plugin-limits: {e}"))?;
@@ -684,14 +682,14 @@ fn read_script_json(path: &str) -> Result<Value, String> {
 }
 
 /// Whether the file at `path` may be run as a command script or an oracle recipe: only a `.json`
-/// file. A file named as a design (`.mstudio`, `.mstudio`) or anything else is never run as
+/// file. A file named as a design (`.mstudio`) or anything else is never run as
 /// commands, whatever it holds, so a preview of a design someone sent runs none of its commands.
 fn script_path(path: &str) -> Result<(), String> {
     let ext = std::path::Path::new(path).extension().and_then(|e| e.to_str()).unwrap_or_default();
     if ext.eq_ignore_ascii_case("json") {
         Ok(())
     } else if mstudio_engine::io::is_design_ext(ext) {
-        Err(format!("{path}: not a SolidCraft design (a command script or recipe runs only from a .json file)"))
+        Err(format!("{path}: not a Mechatronics Studio design (a command script or recipe runs only from a .json file)"))
     } else {
         Err(format!("{path}: neither a design nor a .json command script or recipe"))
     }
@@ -775,11 +773,7 @@ fn settle_import_checks_before(s: &mut Session, next: Next) {
     s.settle_import_checks();
 }
 
-fn read_session(
-    path: &str,
-    check: mstudio_engine::schema::ParamCheck,
-    validation: mstudio_engine::kernel::Validation,
-) -> Result<Session, String> {
+fn read_session(path: &str, check: mstudio_engine::schema::ParamCheck, validation: mstudio_engine::kernel::Validation) -> Result<Session, String> {
     // Designs with a newer format or cyclic links still open. Keep stdout for the caller.
     let warn = |warning: &str| mstudio_engine::note!("{path}: warning: {warning}");
     let mut s = Session::default();
@@ -832,14 +826,14 @@ fn script_of(v: Value) -> Result<Value, String> {
     if v.get("features").is_some() && v.get("commands").is_none() { recipe::to_script(&v) } else { Ok(v) }
 }
 
-/// `run --save FILE` over a design another SolidCraft has open (a fresh lock beside it, #16199):
+/// `run --save FILE` over a design another Mechatronics Studio has open (a fresh lock beside it, #16199):
 /// the save goes ahead as before, and stderr says who has it open, since that app goes on
 /// showing the design it opened and its next `file.save` is refused.
 fn warn_if_open_elsewhere(path: &str) {
     use mstudio_engine::io::design_lock;
     if let Some(lock) = design_lock::held_elsewhere(std::path::Path::new(path), design_lock::now_secs()) {
         mstudio_engine::note!(
-            "{path}: warning: open in SolidCraft {} by {} on {}; saved all the same, and that window still shows the design it opened",
+            "{path}: warning: open in Mechatronics Studio {} by {} on {}; saved all the same, and that window still shows the design it opened",
             lock.app,
             lock.user,
             lock.host
@@ -923,9 +917,7 @@ fn parse_param_check(cmd: &str, args: &[String]) -> Result<mstudio_engine::schem
     match flag(args, "--param-check") {
         None if args.iter().any(|a| a == "--param-check") => Err(format!("{cmd}: --param-check wants off, warn or strict")),
         None => Ok(mstudio_engine::schema::ParamCheck::Off),
-        Some(v) => {
-            mstudio_engine::schema::ParamCheck::parse(v).ok_or_else(|| format!("{cmd}: --param-check wants off, warn or strict, not `{v}`"))
-        }
+        Some(v) => mstudio_engine::schema::ParamCheck::parse(v).ok_or_else(|| format!("{cmd}: --param-check wants off, warn or strict, not `{v}`")),
     }
 }
 
@@ -1144,7 +1136,7 @@ fn cmd_run(args: &[String]) -> Result<(), String> {
     // A feature that fails leaves the bodies as they were before it (a parameter change can
     // break a feature without failing the command that made it): writing them would hand out
     // the wrong part with success, so fail the run unless asked to write it anyway.
-    // A feature only a newer SolidCraft can build isn't a broken design: saving the design keeps it
+    // A feature only a newer Mechatronics Studio can build isn't a broken design: saving the design keeps it
     // and hands out no part. Exporting bodies without it would, so that still stops. Likewise a
     // feature whose reference `component.update_links` just lost: the design keeps it, failed, so
     // it can be reselected there (the update warned about it), while body files are not written.
@@ -1467,11 +1459,7 @@ fn export_chord(cmd: &str, args: &[String]) -> Result<Option<f64>, String> {
     }
     match flag(args, "--chord") {
         Some(raw) => raw.parse::<f64>().ok().filter(|&mm| mstudio_engine::io::MeshQuality::from_chord(mm).is_some()).map(Some).ok_or_else(|| {
-            format!(
-                "{cmd}: --chord must be a number of mm from {} to {}, not `{raw}`",
-                mstudio_engine::io::MIN_CHORD,
-                mstudio_engine::io::MAX_CHORD
-            )
+            format!("{cmd}: --chord must be a number of mm from {} to {}, not `{raw}`", mstudio_engine::io::MIN_CHORD, mstudio_engine::io::MAX_CHORD)
         }),
         None => Ok(None),
     }
@@ -1515,7 +1503,7 @@ fn lost_text(name: &str, error: &str) -> String {
 
 /// Every failing timeline feature, one per line, as an error that says `what_now` (what the
 /// command did about it); Ok when none fails. `run` and `eval` fail on this one rule (#11225).
-/// With `skip_newer_features`, a feature from a newer SolidCraft that this build can't rebuild
+/// With `skip_newer_features`, a feature from a newer Mechatronics Studio that this build can't rebuild
 /// doesn't count.
 fn timeline_ok(s: &Session, skip_newer_features: bool, lost: &[String], what_now: &str) -> Result<(), String> {
     let newer = |id: u64| {
@@ -1669,7 +1657,7 @@ fn with_schemas(s: &mut Session, list: Value) -> Result<Value, String> {
     Ok(Value::Array(out))
 }
 
-/// Runs `solidcraft-cli eval` (and its `inspect` alias), opening the input design or script with the requested `--validation` mode and reporting both `inspect.measure` and `document.inspect`.
+/// Runs `mstudio-cli eval` (and its `inspect` alias), opening the input design or script with the requested `--validation` mode and reporting both `inspect.measure` and `document.inspect`.
 fn cmd_eval(args: &[String]) -> Result<(), String> {
     let json_out = json_out(args)?;
     known_args(
@@ -1758,7 +1746,7 @@ fn cmd_script(args: &[String]) -> Result<(), String> {
 }
 
 /// `export-snapshot`: a design file evaluated at the given parameter values and written as the
-/// exchange snapshot's JSON (solidcraft-exchange).
+/// exchange snapshot's JSON (mstudio-exchange).
 fn cmd_export_snapshot(args: &[String]) -> Result<(), String> {
     use mstudio_exchange::{BodyName, Edit, FeatureId, Options, Override, Tolerance};
     known_args(
@@ -1882,8 +1870,7 @@ fn install_renderer() {
         Ok(mstudio_engine::capture::Picture { rgba, renderer })
     }));
     mstudio_engine::capture::install_sequence(std::sync::Arc::new(|scene, w, h| {
-        Ok(mstudio_gpu::env::headless_sequence(scene, w, h)?
-            .map(|seq| Box::new(CliSequence(seq)) as Box<dyn mstudio_engine::capture::Sequence>))
+        Ok(mstudio_gpu::env::headless_sequence(scene, w, h)?.map(|seq| Box::new(CliSequence(seq)) as Box<dyn mstudio_engine::capture::Sequence>))
     }));
 }
 
@@ -1973,7 +1960,7 @@ fn cmd_snapshot(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
-/// The app icon: the SolidCraft logo, drawn in code on a transparent background
+/// The app icon: the Mechatronics Studio logo, drawn in code on a transparent background
 /// (so packages need no committed image). `.ico` holds the Windows sizes as PNGs.
 fn cmd_icon(args: &[String]) -> Result<(), String> {
     let out = flag(args, "--out").ok_or("icon needs --out FILE.png or FILE.ico")?;
@@ -2077,7 +2064,7 @@ fn cmd_exec(args: &[String]) -> Result<(), String> {
 }
 
 /// `mcp setup`: add the server to each installed AI client, with the path that runs this CLI
-/// again ([`program`]): under a package's launcher (`solidcraft --cli`) that is the launcher, not
+/// again ([`program`]): under a package's launcher (`mstudio --cli`) that is the launcher, not
 /// the app's executable, which would open the window (#29089).
 fn cmd_mcp_setup(args: &[String]) -> Result<(), String> {
     use mstudio_engine::agent_setup as setup;
@@ -2164,7 +2151,7 @@ fn parse_mcp_http_args(args: &[String]) -> Result<Option<McpHttpArgs>, String> {
 /// MCP server on stdio or local loopback Streamable HTTP (`--http`): headless (optionally starting
 /// from a design or script) or bridged to a running app's control port. On stdio, stdout carries
 /// only protocol messages. Files the agent's tool calls reach are confined to
-/// `solidcraft_mcp::agent_scope` unless `--allow-any-path` is given.
+/// `mstudio_mcp::agent_scope` unless `--allow-any-path` is given.
 fn cmd_mcp(args: &[String]) -> Result<(), String> {
     if matches!(args.first().map(String::as_str), Some("setup" | "install")) {
         return cmd_mcp_setup(&args[1..]);
@@ -2187,7 +2174,7 @@ fn cmd_mcp(args: &[String]) -> Result<(), String> {
     install_renderer();
     let options = mstudio_mcp::Options::from_args_and_env(args).map_err(|e| format!("mcp: {e}"))?;
     if options.compact {
-        mstudio_engine::note!("solidcraft mcp: compact output (inspect_design summarises sketches; tool JSON is not pretty-printed)");
+        mstudio_engine::note!("mstudio mcp: compact output (inspect_design summarises sketches; tool JSON is not pretty-printed)");
     }
     let allowed: Vec<std::path::PathBuf> = flags(args, "--allow-path").into_iter().map(std::path::PathBuf::from).collect();
     let scope = (!args.iter().any(|a| a == "--allow-any-path")).then(|| mstudio_mcp::agent_scope(allowed.iter().cloned()));
@@ -2196,7 +2183,7 @@ fn cmd_mcp(args: &[String]) -> Result<(), String> {
         // agent with nothing it asked for stops the start rather than serving a scope it didn't mean.
         let ignored: Vec<&mstudio_engine::io::vfs::RejectedRoot> = s.rejected().iter().filter(|r| allowed.contains(&r.path)).collect();
         for r in &ignored {
-            mstudio_engine::note!("solidcraft mcp: allow-path {} ignored: {}", r.path.display(), r.reason);
+            mstudio_engine::note!("mstudio mcp: allow-path {} ignored: {}", r.path.display(), r.reason);
         }
         if !allowed.is_empty()
             && args.iter().any(|a| a == "--require-allow-path")
@@ -2211,14 +2198,14 @@ fn cmd_mcp(args: &[String]) -> Result<(), String> {
     if let Some(s) = &scope {
         let roots: Vec<String> = s.roots().iter().map(|r| r.display().to_string()).collect();
         mstudio_engine::note!(
-            "solidcraft mcp: files limited to {} and the folders of designs opened or saved here (--allow-path DIR adds one, --allow-any-path lifts the limit)",
+            "mstudio mcp: files limited to {} and the folders of designs opened or saved here (--allow-path DIR adds one, --allow-any-path lifts the limit)",
             roots.join(", ")
         );
         let design_dir = flag(args, "--in")
             .and_then(|p| std::path::Path::new(p).parent())
             .map(|d| if d.as_os_str().is_empty() { std::path::Path::new(".") } else { d });
         if let Some(why) = design_dir.and_then(mstudio_engine::io::vfs::design_folder_refusal) {
-            mstudio_engine::note!("solidcraft mcp: the design's folder is left out because {why}; add it with --allow-path if you mean it");
+            mstudio_engine::note!("mstudio mcp: the design's folder is left out because {why}; add it with --allow-path if you mean it");
         }
     }
     let backend: Box<dyn mstudio_mcp::Backend> = match (flag(args, "--connect"), flag(args, "--in")) {
@@ -2231,7 +2218,7 @@ fn cmd_mcp(args: &[String]) -> Result<(), String> {
             let mut remote = mstudio_mcp::Remote::new(addr, flag(args, "--token")).with_param_check(param_check);
             if let Err(e) = remote.try_connect() {
                 mstudio_engine::note!(
-                    "solidcraft mcp: no SolidCraft app at {addr} yet ({e}); start it with `solidcraft --control {port}` \
+                    "mstudio mcp: no Mechatronics Studio app at {addr} yet ({e}); start it with `mstudio --control {port}` \
                      (or MSTUDIO_CONTROL_PORT={port}), tool calls connect once it runs"
                 );
             }
@@ -2247,9 +2234,9 @@ fn cmd_mcp(args: &[String]) -> Result<(), String> {
         (None, None) => {
             let auto = !args.iter().any(|a| a == "--headless");
             if auto && let Some(port) = discover_app() {
-                mstudio_engine::note!("solidcraft mcp: bridged to the running app at 127.0.0.1:{port} (--headless starts a session of its own)");
+                mstudio_engine::note!("mstudio mcp: bridged to the running app at 127.0.0.1:{port} (--headless starts a session of its own)");
                 if render_gpu {
-                    mstudio_engine::note!("solidcraft mcp: --render-gpu is ignored while bridged to the running app");
+                    mstudio_engine::note!("mstudio mcp: --render-gpu is ignored while bridged to the running app");
                 }
                 Box::new(mstudio_mcp::Remote::new(&format!("127.0.0.1:{port}"), flag(args, "--token")).with_param_check(param_check))
             } else {
@@ -2295,23 +2282,22 @@ fn serve_mcp_http(
     let url = mstudio_mcp::http::endpoint_url(local_addr);
     let _info_guard = match &http.info_file {
         Some(path) => Some(
-            mstudio_mcp::http::write_info_file(path, &url, &http.token, std::process::id())
-                .map_err(|e| format!("mcp: {}: {e}", path.display()))?,
+            mstudio_mcp::http::write_info_file(path, &url, &http.token, std::process::id()).map_err(|e| format!("mcp: {}: {e}", path.display()))?,
         ),
         None => None,
     };
-    mstudio_engine::note!("solidcraft mcp: listening on {url} (loopback only, Bearer auth required)");
+    mstudio_engine::note!("mstudio mcp: listening on {url} (loopback only, Bearer auth required)");
     match &http.token_source {
         mstudio_mcp::http::TokenSource::File(path) => {
-            mstudio_engine::note!("solidcraft mcp: bearer token loaded from {}", path.display());
+            mstudio_engine::note!("mstudio mcp: bearer token loaded from {}", path.display());
         }
         mstudio_mcp::http::TokenSource::Env => {
-            mstudio_engine::note!("solidcraft mcp: bearer token loaded from {}", mstudio_mcp::http::TOKEN_ENV);
+            mstudio_engine::note!("mstudio mcp: bearer token loaded from {}", mstudio_mcp::http::TOKEN_ENV);
         }
         mstudio_mcp::http::TokenSource::Generated => {}
     }
     if let Some(path) = &http.info_file {
-        mstudio_engine::note!("solidcraft mcp: connection info written to {}", path.display());
+        mstudio_engine::note!("mstudio mcp: connection info written to {}", path.display());
     }
     let config = mstudio_mcp::http::HttpConfig::new(http.token);
     mstudio_mcp::Server::new(backend)
@@ -2556,8 +2542,8 @@ pub(crate) fn cmd_bench_open(args: &[String]) -> Result<(), String> {
 #[cfg(test)]
 #[allow(clippy::unwrap_used, clippy::expect_used)]
 mod tests {
-    use serde_json::json;
     use mstudio_engine::Session;
+    use serde_json::json;
 
     use super::{
         MCP_SWITCH_FLAGS, MCP_VALUED_FLAGS, SCRIPT_ON_A_DESIGN, eval_problems, export_chord, known_args, measure_ok, one_positional, parse_exec_args,
@@ -2599,15 +2585,15 @@ mod tests {
     fn a_design_saved_with_its_model_is_opened_without_evaluating() {
         // The profiler is process-wide and kernel-case tests switch it on: hold it for this test.
         let _profiler = super::kernel_cases::profiler_lock();
-        let path = Temp(std::env::temp_dir().join(format!("solidcraft-read-session-{}.mstudio", std::process::id())));
+        let path = Temp(std::env::temp_dir().join(format!("mstudio-read-session-{}.mstudio", std::process::id())));
         let mut built = mstudio_engine_app::session();
         built.execute("solid.box", &json!({"length": 10, "width": 20, "height": 30})).unwrap();
         built.execute("solid.fillet", &json!({"edges": [[10, 20, 15]], "radius": 2})).unwrap();
         built.execute("file.save_as", &json!({"path": path.0.to_string_lossy()})).unwrap();
         let bytes = std::fs::read(&path.0).unwrap();
         assert!(mstudio_engine::io::read_design_geometry(&bytes).is_some(), "the save keeps the model");
-        let s = read_session(&path.0.to_string_lossy(), mstudio_engine::schema::ParamCheck::Off, mstudio_engine::kernel::Validation::default())
-            .unwrap();
+        let s =
+            read_session(&path.0.to_string_lossy(), mstudio_engine::schema::ParamCheck::Off, mstudio_engine::kernel::Validation::default()).unwrap();
         assert_eq!(s.model.last_recomputed, 0, "opened from the model the file keeps");
         let volume =
             |s: &Session| s.world_state().unwrap().bodies.iter().map(|b| mstudio_engine::kernel::measure(&b.body).unwrap().volume).sum::<f64>();
@@ -2618,8 +2604,8 @@ mod tests {
         // beside switch it on to count their own work, and a design opened meanwhile was
         // evaluated (this test failed only with the whole library running).
         let _asked = super::profiling::asked_for_test();
-        let s = read_session(&path.0.to_string_lossy(), mstudio_engine::schema::ParamCheck::Off, mstudio_engine::kernel::Validation::default())
-            .unwrap();
+        let s =
+            read_session(&path.0.to_string_lossy(), mstudio_engine::schema::ParamCheck::Off, mstudio_engine::kernel::Validation::default()).unwrap();
         assert!(s.model.last_recomputed > 0, "evaluated while profiling");
         assert_eq!(volume(&s).to_bits(), volume(&built).to_bits());
     }
@@ -2628,7 +2614,7 @@ mod tests {
     /// found every run, not only when the check ended before the report was written (#5727).
     #[test]
     fn a_step_file_loads_with_its_import_check_ended() {
-        let path = Temp(std::env::temp_dir().join(format!("solidcraft-load-step-{}.step", std::process::id())));
+        let path = Temp(std::env::temp_dir().join(format!("mstudio-load-step-{}.step", std::process::id())));
         // A cached import would come back checked: this read must make its own check.
         mstudio_engine::use_import_cache_dir(std::env::temp_dir().join(format!("mstudio-cli-test-imports-{}", std::process::id())));
         let mut built = mstudio_engine_app::session();
@@ -2654,7 +2640,7 @@ mod tests {
     #[test]
     fn a_step_file_is_measured_while_its_import_check_runs() {
         use std::time::{Duration, Instant};
-        let path = Temp(std::env::temp_dir().join(format!("solidcraft-measure-step-{}.step", std::process::id())));
+        let path = Temp(std::env::temp_dir().join(format!("mstudio-measure-step-{}.step", std::process::id())));
         // A cached import would come back checked: this read must make its own check.
         mstudio_engine::use_import_cache_dir(std::env::temp_dir().join(format!("mstudio-cli-test-imports-{}", std::process::id())));
         let mut built = mstudio_engine_app::session();
@@ -2693,8 +2679,8 @@ mod tests {
     /// the design they save does not rebuild in full every time it opens.
     #[test]
     fn a_design_saved_after_a_step_insert_waits_for_its_check_and_keeps_its_model() {
-        let step = Temp(std::env::temp_dir().join(format!("solidcraft-save-checked-{}.step", std::process::id())));
-        let design = Temp(std::env::temp_dir().join(format!("solidcraft-save-checked-{}.{}", std::process::id(), mstudio_engine::io::DESIGN_EXT)));
+        let step = Temp(std::env::temp_dir().join(format!("mstudio-save-checked-{}.step", std::process::id())));
+        let design = Temp(std::env::temp_dir().join(format!("mstudio-save-checked-{}.{}", std::process::id(), mstudio_engine::io::DESIGN_EXT)));
         // A cached import would come back checked: this insert must make its own check.
         mstudio_engine::use_import_cache_dir(std::env::temp_dir().join(format!("mstudio-cli-test-imports-{}", std::process::id())));
         let mut built = mstudio_engine_app::session();
@@ -2904,8 +2890,8 @@ mod dispatch_tests {
 
     #[test]
     fn the_window_is_not_the_cli() {
-        assert!(!is_cli_name(OsStr::new("solidcraft")));
-        assert!(!is_cli_name(OsStr::new("SolidCraft")));
+        assert!(!is_cli_name(OsStr::new("mstudio")));
+        assert!(!is_cli_name(OsStr::new("Mechatronics Studio")));
         assert!(!is_cli_name(OsStr::new("")));
     }
 

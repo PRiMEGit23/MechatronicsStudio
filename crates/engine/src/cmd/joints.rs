@@ -1,4 +1,4 @@
-//! Joints between occurrences (`solidcraft_doc::joints`): Joint Origin, Joint, As-built Joint,
+//! Joints between occurrences (`mstudio_doc::joints`): Joint Origin, Joint, As-built Joint,
 //! Rigid Group, Drive Joints, Motion Link, limits, and Interference. Every change re-solves the
 //! joint graph and moves the occurrences it places; the session re-solves after any edit too,
 //! so joints follow the geometry their origins snap to.
@@ -7,12 +7,12 @@ use mstudio_geom::prelude::*;
 use std::collections::{BTreeMap, BTreeSet};
 
 use cad_values::Vec3;
-use serde_json::{Value, json};
 use mstudio_doc::expr::{self, Kind};
 use mstudio_doc::joints::cam::{self, Cam, CamProfile, Follower};
 use mstudio_doc::joints::{self, Coupling, Joint, JointDynamics, JointExprs, JointKind, JointOrigin, MotionLink, NamedOrigin, Size, Snap, XRef};
 use mstudio_doc::{Document, ModelState};
 use mstudio_geom::Aabb3;
+use serde_json::{Value, json};
 
 use super::CommandSpec;
 use crate::params::{bad, bool_, direction3, num, str_, unique_reference, vec3};
@@ -850,9 +850,8 @@ fn picked_placement(s: &Session, v: &Value, world: Option<Vec3>, cmd: &str) -> R
 pub(crate) fn in_first_placement(s: &Session, v: &Value, path: &[u64], cmd: &str) -> Result<Value> {
     let placed = s.doc.path_placement(path).map(|(_, m)| m).ok_or_else(|| bad(cmd, "that occurrence path is not in the design"))?;
     let first = joints::occurrence_world(&s.doc, path.last().copied().unwrap_or(0));
-    let to_first = mstudio_doc::mat_inverse(&placed)
-        .map(|inv| mstudio_doc::mat_mul(&first, &inv))
-        .ok_or_else(|| bad(cmd, "invalid occurrence placement"))?;
+    let to_first =
+        mstudio_doc::mat_inverse(&placed).map(|inv| mstudio_doc::mat_mul(&first, &inv)).ok_or_else(|| bad(cmd, "invalid occurrence placement"))?;
     let point = |v: &mut Value| {
         if let Some(p) = vec3(v) {
             let p = mstudio_doc::apply_point(&to_first, p);

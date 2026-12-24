@@ -37,7 +37,7 @@ pub(crate) fn cancelled() -> bool {
 }
 
 /// Write `bytes` to a new file at `path` and flush it, a piece at a time: a watched write
-/// ([`solidcraft_kernel::watch`]) reports how far it is (`report`) and stops when cancelled. A write
+/// ([`mstudio_kernel::watch`]) reports how far it is (`report`) and stops when cancelled. A write
 /// that fails or is cancelled removes the file it made; a name it could not create (`create_new`
 /// refuses anything already there) is left as it is.
 /// `like`: the permissions of the file it will replace. The new file takes them before a byte is
@@ -942,7 +942,7 @@ mod tests {
     /// A new, empty folder of its own for one test (nothing in it is removed).
     fn fresh_dir(tag: &str) -> PathBuf {
         let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
-        let d = std::env::temp_dir().join(format!("solidcraft-safe-write-{tag}-{}-{nanos}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("mstudio-safe-write-{tag}-{}-{nanos}", std::process::id()));
         fs::create_dir_all(&d).unwrap();
         d
     }
@@ -1433,7 +1433,7 @@ mod tests {
     }
 
     fn dir(tag: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("solidcraft-safe-write-{tag}-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("mstudio-safe-write-{tag}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&d);
         fs::create_dir_all(&d).unwrap();
         d
@@ -1996,7 +1996,7 @@ mod rename_retry_tests {
     #[test]
     fn native_windows_rename_preserves_old_bytes_until_a_reader_releases_delete_sharing() {
         use std::os::windows::fs::OpenOptionsExt;
-        let directory = std::env::temp_dir().join(format!("solidcraft-rename-reader-release-{}", std::process::id()));
+        let directory = std::env::temp_dir().join(format!("mstudio-rename-reader-release-{}", std::process::id()));
         fs::create_dir(&directory).unwrap();
         let old = directory.join("image.png");
         let pending = directory.join("completed.tmp");
@@ -2032,7 +2032,7 @@ mod rename_retry_tests {
     #[test]
     fn a_reader_holding_the_target_for_a_while_delays_the_replace_without_failing_it() {
         use std::os::windows::fs::OpenOptionsExt;
-        let directory = std::env::temp_dir().join(format!("solidcraft-rename-slow-reader-{}", std::process::id()));
+        let directory = std::env::temp_dir().join(format!("mstudio-rename-slow-reader-{}", std::process::id()));
         let _ = fs::remove_dir_all(&directory);
         fs::create_dir(&directory).unwrap();
         let path = directory.join("library.json");
@@ -2054,7 +2054,7 @@ mod rename_retry_tests {
     #[cfg(windows)]
     #[test]
     fn a_read_only_target_fails_at_once_and_says_so() {
-        let directory = std::env::temp_dir().join(format!("solidcraft-rename-read-only-{}", std::process::id()));
+        let directory = std::env::temp_dir().join(format!("mstudio-rename-read-only-{}", std::process::id()));
         let _ = fs::remove_dir_all(&directory);
         fs::create_dir(&directory).unwrap();
         let path = directory.join("render.png");
@@ -2078,7 +2078,7 @@ mod rename_retry_tests {
     #[test]
     fn persistent_native_lock_is_an_error_without_destroying_or_bypassing_the_target() {
         use std::os::windows::fs::OpenOptionsExt;
-        let directory = std::env::temp_dir().join(format!("solidcraft-rename-persistent-reader-{}", std::process::id()));
+        let directory = std::env::temp_dir().join(format!("mstudio-rename-persistent-reader-{}", std::process::id()));
         fs::create_dir(&directory).unwrap();
         let path = directory.join("image.exr");
         fs::write(&path, b"old whole raw master").unwrap();

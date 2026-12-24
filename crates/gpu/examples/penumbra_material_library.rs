@@ -1,6 +1,4 @@
-//! Experimental one-setup material library for editable opaque SolidCraft CAD bodies.
-use serde::Deserialize;
-use serde_json::{Value, json};
+//! Experimental one-setup material library for editable opaque Mechatronics Studio CAD bodies.
 use mstudio_engine::{
     Session,
     doc::{apply_point, apply_vector, render_resources::HdrId, render_surface::SurfaceSource},
@@ -16,6 +14,8 @@ use mstudio_render::{
     },
     texture_input::MapRole,
 };
+use serde::Deserialize;
+use serde_json::{Value, json};
 use std::{error::Error, fs, io::Write, path::Path, sync::Arc, time::Duration};
 type R<T> = Result<T, Box<dyn Error>>;
 const SETUP: &str = "Penumbra Material Library";

@@ -5,9 +5,9 @@
 //! faces lie on one surface with one outward side. The kernel interface reads the record's
 //! surfaces into these (`brep_values::surf_from`).
 //!
-//! Moved from SolidCraft's kernel interface (`brep_values`, before that solidcore's adapter
+//! Moved from Mechatronics Studio's kernel interface (`brep_values`, before that solidcore's adapter
 //! `offset`) operation for operation: dot, cross and length are [`crate::vector`]'s and
-//! normalizing is [`UnitVec3::new`]'s, which SolidCraft's tests pin bit for bit to the maths the
+//! normalizing is [`UnitVec3::new`]'s, which Mechatronics Studio's tests pin bit for bit to the maths the
 //! surfaces were written on; the cone's `tan` is [`det::tan`].
 
 use crate::forms::Axes;

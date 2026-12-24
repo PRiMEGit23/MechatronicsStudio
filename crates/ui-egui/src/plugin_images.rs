@@ -6,7 +6,7 @@
 //!
 //! The file is read once, when the plugins are listed, from the package folder only: no network,
 //! no path outside the folder, no link, at most 64 KiB. It must be an icon in the app's own SVG
-//! subset (`solidcraft_ui_kit::icons`), the check the built-in icons pass: a 64 by 64 view box,
+//! subset (`mstudio_ui_kit::icons`), the check the built-in icons pass: a 64 by 64 view box,
 //! absolute paths, circles, groups, masks and clips, and colours that name the icon palette's
 //! roles (or `currentColor`), so it is drawn in the theme's colours like the app's icons. Text,
 //! images, scripts, styles, links and references to other files are not in the subset, so such a
@@ -17,8 +17,8 @@ use std::collections::BTreeMap;
 use std::hash::{Hash, Hasher};
 use std::path::Path;
 
-use serde_json::Value;
 use mstudio_engine::plugin::images;
+use serde_json::Value;
 
 pub(crate) use images::{KEY, referenced, valid_path};
 

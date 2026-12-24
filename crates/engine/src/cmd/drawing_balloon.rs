@@ -1,22 +1,22 @@
 //! `drawing.balloon.add`, `.edit`, `.delete`, `.repair` and `.inspect` (W26, #3874; B5, #4892): a balloon on a
 //! saved view of the open drawing, pointing at a placed part by an edge of it, a new name for the
 //! edge when it is lost, and where it stands with the model now. The edge is picked as a
-//! dimension's is and saved by name ([`solidcraft_doc::Document::edge_reference`]); its path is the
+//! dimension's is and saved by name ([`mstudio_doc::Document::edge_reference`]); its path is the
 //! part the balloon numbers, and a repair keeps it. Adding, editing and repairing are one undo step
 //! of the drawing each, and none of the commands evaluates the model.
 //!
 //! The number it shows is its row's item in the parts list it reads
-//! ([`solidcraft_doc::drawing::Drawing::parts_list_for`]), worked out on each read and never saved,
+//! ([`mstudio_doc::drawing::Drawing::parts_list_for`]), worked out on each read and never saved,
 //! by the one rule the sheet draws it with ([`balloon_rows`]).
 
 use std::sync::Arc;
 
-use serde_json::Value;
 use mstudio_doc::bom::Unlisted;
 use mstudio_doc::drawing::OnSheet;
 use mstudio_doc::drawing::balloon::{Balloon, RowRead, balloon_rows};
 use mstudio_doc::drawing::dimension::{EdgePick, ModelEdge, Reference};
 use mstudio_doc::ids;
+use serde_json::Value;
 
 use super::CommandSpec;
 use super::drawing_dimension::{Slot, repair_reference, status_words};

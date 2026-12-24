@@ -8,9 +8,9 @@
 //! face's surface; a sketch curve is one patch per segment swept along the direction (a line a
 //! plane strip, an arc swept square to its sketch a cylinder strip, any other segment its exact
 //! rational Bézier extruded), an open curve's ends continued by lines past the body. SMLib cuts
-//! the faces where the patches meet them ([`solidcraft_smlib::Brep::split_faces`]), its own
+//! the faces where the patches meet them ([`mstudio_smlib::Brep::split_faces`]), its own
 //! intersection curves trimmed to each face, and slices a body with one patch
-//! ([`solidcraft_smlib::Brep::split_body`]); the history is SMLib's own.
+//! ([`mstudio_smlib::Brep::split_body`]); the history is SMLib's own.
 //!
 //! Which side of a tool a point is on is its offset along the normal of the nearest patch
 //! ([`ToolSide`]): each patch's surface is prepared once (its projection grid kept), never per
@@ -20,20 +20,20 @@
 use mstudio_geom::prelude::*;
 use std::f64::consts::TAU;
 
+use mstudio_geom::Aabb3;
+use mstudio_geom::bspline::HPoint;
 use solidcore_ops::eval_curve::ExactCurve;
 use solidcore_ops::eval_surface::ExactSurface;
 use solidcore_ops::eval_surface::Starts;
 use solidcore_record::brep::{self, Frame, Surface};
 use solidcore_record::{Plane, Seg2, Vec2, Vec3};
-use mstudio_geom::Aabb3;
-use mstudio_geom::bspline::HPoint;
 
 use crate::body::Body;
 use crate::history::{EdgeOrigin, FaceOrigin, History};
 use crate::{KernelError, PathSeg, Result, guard, record};
 
 /// What splits the faces: a plane, another body's face, sketch curves swept, or curves in space
-/// swept ([`solidcraft_kernel_api::SplitTool`] over solidcore's body).
+/// swept ([`mstudio_kernel_api::SplitTool`] over solidcore's body).
 pub type SplitTool<'a> = mstudio_kernel_api::SplitTool<'a, Body>;
 
 use mstudio_kernel_api::SpaceSeg;
@@ -1257,7 +1257,7 @@ fn whole_sheet(sheet: &Body, face: usize) -> Result<Vec<usize>> {
 
 /// `body` cut in two by the faces `faces` of the surface body `sheet` as they are (a smooth sheet
 /// of several faces, or a whole one, bounded where they end), its sides those of `sheet`'s face
-/// `face`: SMLib's slice by the sheet ([`solidcraft_smlib::Brep::split_body_by_sheet`]). A sheet that does not
+/// `face`: SMLib's slice by the sheet ([`mstudio_smlib::Brep::split_body_by_sheet`]). A sheet that does not
 /// cross the body cuts nothing.
 fn split_by_sheet(body: &Body, sheet: &Body, face: usize, faces: &[usize]) -> Result<Vec<Body>> {
     let picked: Vec<(usize, bool)> = faces.iter().map(|f| (*f, false)).collect();

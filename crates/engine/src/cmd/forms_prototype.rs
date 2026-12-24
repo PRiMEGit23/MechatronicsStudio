@@ -4,9 +4,9 @@ use super::CommandSpec;
 use crate::forms_prototype::validation::validity_checks;
 use crate::schema::{TypedContract, forms_prototype as params, output_schema_for};
 use crate::{EngineError, Result, Session};
-use serde_json::{Value, json};
 #[cfg(test)]
 use mstudio_geom::prelude::*;
+use serde_json::{Value, json};
 
 mod blend;
 mod pipe;
@@ -1745,7 +1745,7 @@ mod tests {
     fn blender_surface_export_evaluates_refinement_matching_profiles_and_staged_forms_without_finishing() {
         use mstudio_kernel::api::Vec3;
         let path = std::env::temp_dir().join(format!(
-            "solidcraft-form-surfaces-{}-{}.blend",
+            "mstudio-form-surfaces-{}-{}.blend",
             std::process::id(),
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()
         ));
@@ -1808,7 +1808,7 @@ mod tests {
         use mstudio_feature_forms::primitives::Parameters;
         use mstudio_kernel::api::Vec3;
         let folder = std::env::temp_dir().join(format!(
-            "solidcraft-blend-{}-{}",
+            "mstudio-blend-{}-{}",
             std::process::id(),
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()
         ));
@@ -5509,7 +5509,7 @@ mod tests {
         let patch = NurbsSurface::new([3, 3], [knots.clone(), knots], &points, &[1.0; 49]).unwrap();
         assert!(patch.eval(0.1, 0.2).unwrap().z > patch.eval(0.5, 0.5).unwrap().z + 0.05);
         let body = crate::kernel::nurbs_sheet(&patch).unwrap();
-        let step = crate::kernel::step_export(&[&body], "SolidCraft").unwrap();
+        let step = crate::kernel::step_export(&[&body], "Mechatronics Studio").unwrap();
         let id = s
             .doc_mut()
             .add_feature(

@@ -20,7 +20,7 @@ path = "src/main.rs"
 mstudio-ui-kit = { workspace = true }
 mstudio-ui-intent = { workspace = true }
 mstudio-theme = { workspace = true }
-# SolidCraft's look: icons, glyphs, IBM Plex faces and the built-in themes the theme panel lists.
+# Mechatronics Studio's look: icons, glyphs, IBM Plex faces and the built-in themes the theme panel lists.
 mstudio-look = { workspace = true }
 mstudio-ui-text = { workspace = true }
 egui = { workspace = true }

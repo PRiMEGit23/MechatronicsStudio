@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replay recipes against prebuilt SolidCraft CLIs, then export numeric evidence.
+"""Replay recipes against prebuilt Mechatronics Studio CLIs, then export numeric evidence.
 
 Run on Linux with GNU time and nice. Build separately, stop competing workloads,
 and supply neutral public IDs in the config; paths resolve beside that config.
@@ -202,7 +202,7 @@ def figures(path):
         out["bounds"] = []
         for body in bodies:
             bounds = body["bbox"]
-            # SolidCraft eval emits min/max XYZ arrays.
+            # Mechatronics Studio eval emits min/max XYZ arrays.
             require(isinstance(bounds["min"], list) and isinstance(bounds["max"], list))
             require(len(bounds["min"]) == len(bounds["max"]) == 3)
             out["bounds"].append(bounds["min"] + bounds["max"])

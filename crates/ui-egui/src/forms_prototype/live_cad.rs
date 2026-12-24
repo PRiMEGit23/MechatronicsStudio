@@ -348,12 +348,8 @@ fn compute_context(mut definition: mstudio_engine::doc::forms::Definition, toler
         definition.profile = Some(Box::new(profile));
         let profile = definition.profile.as_ref().ok_or("Form Surface preview lost its source")?;
         let display = profile.display_with_body(&state, &definition.cage, &definition.placement, tolerance).map_err(|e| e.to_string())?;
-        let frames = mstudio_engine::doc::forms::SelectionFrames::from_profile(
-            &definition,
-            &display.patch,
-            display.patch_roots.as_deref(),
-            &display.guides,
-        );
+        let frames =
+            mstudio_engine::doc::forms::SelectionFrames::from_profile(&definition, &display.patch, display.patch_roots.as_deref(), &display.guides);
         let mut exact = ExactSelection::new(display.patch, definition.clone(), display.patch_roots.as_deref()).with_guides(display.guides);
         exact.frames = Arc::new(frames);
         let (mesh, index) = indexed_mesh(display.mesh)?;
@@ -1370,20 +1366,14 @@ mod tests {
         diagnostics::prepare(&mut app, &ctx);
         diagnostics::flush_source_for_test(&mut app, &ctx).unwrap();
         assert!(
-            diagnostics::source_for_test(&app)
-                .unwrap()
-                .check(&mstudio_engine::schema::forms_prototype::Validate { tolerance: Some(0.01) })
-                .is_err()
+            diagnostics::source_for_test(&app).unwrap().check(&mstudio_engine::schema::forms_prototype::Validate { tolerance: Some(0.01) }).is_err()
         );
         app.session.execute("form.prototype.tool.apply", &json!({})).unwrap();
         assert!(diagnostics::source_for_test(&app).is_none(), "Apply changes eligibility even without a source revision increment");
         diagnostics::prepare(&mut app, &ctx);
         diagnostics::flush_source_for_test(&mut app, &ctx).unwrap();
         assert!(
-            diagnostics::source_for_test(&app)
-                .unwrap()
-                .check(&mstudio_engine::schema::forms_prototype::Validate { tolerance: Some(0.01) })
-                .is_ok()
+            diagnostics::source_for_test(&app).unwrap().check(&mstudio_engine::schema::forms_prototype::Validate { tolerance: Some(0.01) }).is_ok()
         );
     }
     #[cfg(not(target_arch = "wasm32"))]
@@ -1636,9 +1626,7 @@ mod tests {
         assert_eq!(*computed.exact.definition, definition);
         assert!(computed.exact.body.is_surface());
         assert!(computed.exact.faces.contains(&ExactFaceOwner::Face(wall_owner)));
-        let mstudio_engine::doc::forms::SelectionGuides::Subdivision(curves) = &computed.exact.guides else {
-            panic!("{:?}", computed.exact.guides)
-        };
+        let mstudio_engine::doc::forms::SelectionGuides::Subdivision(curves) = &computed.exact.guides else { panic!("{:?}", computed.exact.guides) };
         let first = definition.cage.points.len();
         assert!(curves.iter().any(|curve| curve.edge == [first, first + 1]));
         let points = computed.exact.points.as_ref().unwrap();
@@ -1664,9 +1652,7 @@ mod tests {
             let computed = compute_context(definition.clone(), 0.01, Some(context)).unwrap();
             assert!(computed.exact.body.is_surface(), "the support solid and its unrelated faces must not leak into edited-skin selection");
             assert_eq!(computed.exact.body.face_count(), computed.report.patches);
-            let mstudio_engine::doc::forms::SelectionGuides::Native(routes) = &computed.exact.guides else {
-                panic!("{:?}", computed.exact.guides)
-            };
+            let mstudio_engine::doc::forms::SelectionGuides::Native(routes) = &computed.exact.guides else { panic!("{:?}", computed.exact.guides) };
             assert_eq!(routes.edges.len(), definition.cage.edges().unwrap().len());
             assert_eq!(computed.exact.points.as_ref().unwrap().len(), definition.cage.points.len());
             assert_eq!(computed.exact.faces.len(), computed.exact.body.face_count());

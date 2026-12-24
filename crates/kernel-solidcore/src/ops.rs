@@ -2,9 +2,9 @@
 //! from each other join without any intersection work, their records side by side.
 
 use crate::placement::Rigid;
+use mstudio_geom::prelude::*;
 use solidcore_record::Vec3;
 use solidcore_record::brep::part;
-use mstudio_geom::prelude::*;
 
 use crate::body::Body;
 use crate::history::{BodyHistory, History};

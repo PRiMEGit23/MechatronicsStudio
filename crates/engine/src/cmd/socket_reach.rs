@@ -5,9 +5,9 @@
 //! contact's volume blocks the socket. Nothing is added to the design.
 
 use cad_values::Vec3;
-use serde_json::{Value, json};
 use mstudio_geom::prelude::*;
 use mstudio_kernel::affine;
+use serde_json::{Value, json};
 
 use super::CommandSpec;
 use crate::params::{bad, bool_, num, string_list};

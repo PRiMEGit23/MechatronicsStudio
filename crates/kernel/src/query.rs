@@ -1,4 +1,4 @@
-//! The router's exact record queries ([`solidcraft_kernel_api::Queries`]): a body's record made
+//! The router's exact record queries ([`mstudio_kernel_api::Queries`]): a body's record made
 //! ready ([`Query`]) answers where its edges run, where a point lies on its faces and which way
 //! they face, how far a point is from an edge, which faces a ray meets, and its outline.
 

@@ -2,9 +2,9 @@
 #[path = "support/four_bar.rs"]
 mod four_bar;
 
-use serde_json::json;
 use mstudio_geom::prelude::*;
 use mstudio_kernel::api::record::Vec2;
+use serde_json::json;
 
 #[test]
 fn angular_drag_keeps_the_horizontal_construction_line() {

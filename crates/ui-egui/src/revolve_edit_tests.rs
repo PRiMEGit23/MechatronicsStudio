@@ -1,10 +1,10 @@
 use crate::dialogs::{Dialog, Kind, apply_commands};
 use crate::scenario::Harness;
 use cad_values::Vec3;
-use serde_json::{Value, json};
 use mstudio_engine::Sel;
 use mstudio_engine::doc::{AxisRef, FeatureKind};
 use mstudio_engine::geom::prelude::*;
+use serde_json::{Value, json};
 
 fn make(h: Harness, axis: Value) -> Harness {
     make_params(h, axis, json!({}))

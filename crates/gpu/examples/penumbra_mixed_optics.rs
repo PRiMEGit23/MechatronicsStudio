@@ -1,8 +1,8 @@
 //! Native combined texture and refractive transport test; experimental only.
-use serde_json::{Value, json};
 use mstudio_engine::Session;
 use mstudio_gpu::wavefront;
 use mstudio_render::job::{CpuHost, JobId, Phase};
+use serde_json::{Value, json};
 use std::{error::Error, fs, path::Path, time::Duration};
 
 fn capture(s: &mut Session, params: &Value, out: &Path, name: &str) -> Result<(), Box<dyn Error>> {

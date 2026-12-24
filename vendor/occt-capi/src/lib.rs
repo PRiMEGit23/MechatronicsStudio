@@ -1,5 +1,5 @@
 //! Open CASCADE (OCCT) behind a small C ABI, the `occt_capi` module, and a safe Rust face on the
-//! part of it SolidCraft's opt-in OCCT adapter uses (`solidcraft-kernel`'s `backend-occt`).
+//! part of it Mechatronics Studio's opt-in OCCT adapter uses (`mstudio-kernel`'s `backend-occt`).
 //!
 //! The module is a separate shared library (`libocct_capi.so`, `.dylib`, `occt_capi.dll`) that
 //! holds OCCT; Rust links it dynamically and never touches an OCCT header. That keeps the module

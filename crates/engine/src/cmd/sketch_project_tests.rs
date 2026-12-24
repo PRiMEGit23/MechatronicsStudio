@@ -1,6 +1,6 @@
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::prelude::*;
+use serde_json::Value;
 
 use crate::Session;
 
@@ -519,7 +519,7 @@ fn auto_project_can_be_turned_off() {
 /// next design started or opened in the session (`doc.recover` replaces the session the same way).
 #[test]
 fn auto_project_off_holds_for_designs_started_and_opened() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-auto-project-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-auto-project-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("box.mstudio");
@@ -1309,9 +1309,7 @@ fn a_broken_projected_arc_follows_its_moving_centre() {
         let left = pieces_of(&sk, &projected);
         assert_eq!(left.len(), if delete_anchor { 1 } else { 2 }, "{left:?}");
         for piece in left {
-            let mstudio_sketch::CurveKind::Arc { c, a, b } = sk.curves[sk.curve_index(&piece).unwrap()].kind else {
-                panic!("{piece} is not an arc")
-            };
+            let mstudio_sketch::CurveKind::Arc { c, a, b } = sk.curves[sk.curve_index(&piece).unwrap()].kind else { panic!("{piece} is not an arc") };
             let c = sk.point(c).unwrap();
             assert!((c.x - 8.0).abs() < 1e-6 && (c.y - 4.0).abs() < 1e-6, "{piece} keeps the source's centre: {c:?}");
             for end in [sk.point(a).unwrap(), sk.point(b).unwrap()] {
@@ -2284,9 +2282,7 @@ fn projection_fidelity_refreshes_a_split_fit_spline_after_source_edit_and_reload
             .curves
             .iter()
             .map(|c| {
-                let mstudio_sketch::CurveKind::Spline { pts, control: true, nurbs: Some(nurbs), .. } = &c.kind else {
-                    panic!("not an exact spline")
-                };
+                let mstudio_sketch::CurveKind::Spline { pts, control: true, nurbs: Some(nurbs), .. } = &c.kind else { panic!("not an exact spline") };
                 nurbs.check(pts.len(), 3).unwrap();
                 pts.iter().map(|p| sk.point(*p).unwrap()).collect()
             })
@@ -2767,8 +2763,7 @@ fn a_face_engraved_with_text_projects_its_letters_exactly_and_extrudes() {
         .curves
         .iter()
         .filter(|c| {
-            c.link.is_some()
-                && matches!(c.kind, mstudio_sketch::CurveKind::Spline { control: true, .. } | mstudio_sketch::CurveKind::Conic { .. })
+            c.link.is_some() && matches!(c.kind, mstudio_sketch::CurveKind::Spline { control: true, .. } | mstudio_sketch::CurveKind::Conic { .. })
         })
         .count();
     assert!(pieces > 100, "{pieces}");
@@ -2801,8 +2796,7 @@ fn a_face_sketch_saved_with_fitted_letters_reopens_and_builds_the_same() {
         .curves
         .iter()
         .filter(|c| {
-            c.link.is_some()
-                && matches!(c.kind, mstudio_sketch::CurveKind::Spline { control: true, .. } | mstudio_sketch::CurveKind::Conic { .. })
+            c.link.is_some() && matches!(c.kind, mstudio_sketch::CurveKind::Spline { control: true, .. } | mstudio_sketch::CurveKind::Conic { .. })
         })
         .count();
     assert!(pieces > 0, "{pieces}");
@@ -4302,10 +4296,7 @@ fn a_tilted_whole_body_projection_is_the_exact_outline() {
         let straight = record.edges.iter().filter(|e| matches!(e.curve, mstudio_kernel::api::record::brep::Curve::Line { .. })).count();
         let walls = (0..record.faces.len())
             .filter(|f| {
-                matches!(
-                    mstudio_kernel::face_surface(&state.body("Plate").unwrap().body, *f),
-                    Some(mstudio_kernel::FaceSurface::Cylinder { .. })
-                )
+                matches!(mstudio_kernel::face_surface(&state.body("Plate").unwrap().body, *f), Some(mstudio_kernel::FaceSurface::Cylinder { .. }))
             })
             .count();
         let conics = curves.iter().filter(|k| matches!(k, CurveKind::Conic { .. })).count();
@@ -4736,7 +4727,7 @@ fn projected_references_can_start_as_construction() {
 /// name says nothing of the patch), so the sketch still builds once finished.
 #[test]
 fn a_face_of_an_imported_mesh_projects_its_flat_patch() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-project-mesh-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-project-mesh-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let stl = dir.join("box.stl");
     let mut src = Session::default();
@@ -4776,7 +4767,7 @@ fn a_face_of_an_imported_mesh_projects_its_flat_patch() {
 /// not be taken for a circle seen at a slant (an ellipse); a tessellated circle still is one.
 #[test]
 fn a_mesh_face_keeps_its_straight_sides_on_a_slanted_plane() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-project-mesh-slant-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-project-mesh-slant-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let mut src = Session::default();
     run(&mut src, "solid.box", json!({"length": 20, "width": 10, "height": 5, "body_name": "box"}));
@@ -5305,8 +5296,7 @@ fn projected_top() -> (Session, u64, String, String) {
         .iter()
         .enumerate()
         .find(|(i, c)| {
-            c.link.is_some()
-                && matches!(sk.curve_link_geom(*i), Some(mstudio_sketch::LinkGeom::Line(a, b)) if a.y.abs() < 1e-9 && b.y.abs() < 1e-9)
+            c.link.is_some() && matches!(sk.curve_link_geom(*i), Some(mstudio_sketch::LinkGeom::Line(a, b)) if a.y.abs() < 1e-9 && b.y.abs() < 1e-9)
         })
         .unwrap()
         .1
@@ -5535,8 +5525,7 @@ fn a_sketch_on_a_filleted_spline_walls_top_face_gets_the_rim_as_one_spline() {
     let ss = st.sketches.last().unwrap();
     let body = st.bodies.iter().find(|b| b.name == "Blob").unwrap();
     let record = body.body.record();
-    let on_top =
-        |e: &mstudio_kernel::api::record::brep::Edge| e.vertices.iter().all(|v| (record.vertices[*v as usize].point[2] - 10.0).abs() < 1e-6);
+    let on_top = |e: &mstudio_kernel::api::record::brep::Edge| e.vertices.iter().all(|v| (record.vertices[*v as usize].point[2] - 10.0).abs() < 1e-6);
     let rim = record.edges.iter().find(|e| on_top(e) && !matches!(e.curve, mstudio_kernel::api::record::brep::Curve::Line { .. })).unwrap();
     let curve = mstudio_kernel::record_curve(rim.parameters()).unwrap();
     let [t0, t1] = rim.interval;
@@ -5623,7 +5612,7 @@ fn a_filleted_spline_walls_rim_is_the_profiles_offset_as_one_compact_spline() {
     assert!(n <= rim_points, "the projection holds {n} points, the rim {rim_points}");
 }
 
-/// `fillet-rim-sketch-0.51.2.mstudio`, saved by the released SolidCraft 0.51.2: the filleted blob, a
+/// `fillet-rim-sketch-0.51.2.mstudio`, saved by the released Mechatronics Studio 0.51.2: the filleted blob, a
 /// sketch Top on its top face holding the rim as the two splines s1 and s2 (the budget split the
 /// rail), and Extrude2, a 3 mm boss on the profile named by exactly those curves. The rim is read
 /// as one spline now; the saved sketch keeps it in its two pieces, cut where they met, so the

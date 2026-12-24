@@ -1,9 +1,9 @@
 //! The OCCT adapter's row of the kernel support matrix (`docs/kernel-support.md`): every case of
 //! the operations it takes, built through the router on solidcore and on Open CASCADE (the
-//! router's choice, `solidcraft_kernel::foreign`), graded
+//! router's choice, `mstudio_kernel::foreign`), graded
 //! against its closed-form volume and area and by the shared check.
 //!
-//! `cargo run --release -p solidcraft-kernel --features backend-occt --example occt_matrix`
+//! `cargo run --release -p mstudio-kernel --features backend-occt --example occt_matrix`
 //! (add `-- --json <file>` for the full results). Only builds with the feature have it.
 //!
 //! A case passes on a kernel when the kernel builds it, the shared check passes the result, and
@@ -188,12 +188,7 @@ fn cases() -> Vec<Case> {
             build: || some(mstudio_kernel::torus(v(1.0, 2.0, 3.0), 10.0, 0.5)),
             answer: Answer::Solid { volume: 5.0 * PI * PI, area: Some(20.0 * PI * PI) },
         },
-        Case {
-            op: "torus",
-            name: "minor above major",
-            build: || some(mstudio_kernel::torus(v(0.0, 0.0, 0.0), 1.0, 2.0)),
-            answer: Answer::Refused,
-        },
+        Case { op: "torus", name: "minor above major", build: || some(mstudio_kernel::torus(v(0.0, 0.0, 0.0), 1.0, 2.0)), answer: Answer::Refused },
         Case {
             op: "extrude",
             name: "a 4×3 rectangle, 5 up",
@@ -276,11 +271,7 @@ fn cases() -> Vec<Case> {
             op: "boolean",
             name: "a through hole: 10 cube less an r 2 cylinder",
             build: || {
-                mstudio_kernel::boolean(
-                    &cube(0.0, 10.0)?,
-                    &mstudio_kernel::cylinder(v(5.0, 5.0, -1.0), v(0.0, 0.0, 1.0), 2.0, 12.0)?,
-                    BoolOp::Cut,
-                )
+                mstudio_kernel::boolean(&cube(0.0, 10.0)?, &mstudio_kernel::cylinder(v(5.0, 5.0, -1.0), v(0.0, 0.0, 1.0), 2.0, 12.0)?, BoolOp::Cut)
             },
             answer: Answer::Solid { volume: 1000.0 - 40.0 * PI, area: Some(600.0 + 32.0 * PI) },
         },
@@ -335,11 +326,7 @@ fn cases() -> Vec<Case> {
             op: "fillet",
             name: "the four top edges of a 10 cube, r 1 (mitred)",
             build: || {
-                some(mstudio_kernel::fillet(
-                    &cube(0.0, 10.0)?,
-                    &[v(5.0, 0.0, 10.0), v(10.0, 5.0, 10.0), v(5.0, 10.0, 10.0), v(0.0, 5.0, 10.0)],
-                    1.0,
-                ))
+                some(mstudio_kernel::fillet(&cube(0.0, 10.0)?, &[v(5.0, 0.0, 10.0), v(10.0, 5.0, 10.0), v(5.0, 10.0, 10.0), v(0.0, 5.0, 10.0)], 1.0))
             },
             // A mitred frame: each side takes ∫(l − 2u) dA over the section, u its distance in
             // from the edge; ∫u dA = 1/2 − (π/4)(1 − 4/(3π)) = 5/6 − π/4 at r 1.
@@ -368,10 +355,7 @@ fn cases() -> Vec<Case> {
             op: "fillet",
             name: "one edge of a 10 cube, r 1, as the Fillet feature rounds it",
             build: || {
-                some(
-                    mstudio_kernel::fillet_removing(&cube(0.0, 10.0)?, &[v(5.0, 0.0, 10.0)], 1.0, mstudio_kernel::FilletTurn::Mitre)
-                        .map(|(b, _)| b),
-                )
+                some(mstudio_kernel::fillet_removing(&cube(0.0, 10.0)?, &[v(5.0, 0.0, 10.0)], 1.0, mstudio_kernel::FilletTurn::Mitre).map(|(b, _)| b))
             },
             answer: Answer::Solid { volume: 1000.0 - e1v, area: Some(600.0 - e1a) },
         },

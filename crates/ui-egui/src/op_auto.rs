@@ -22,8 +22,8 @@
 //!   ([`crate::dialogs::targets`]). An Emboss with no Target Face takes only shown bodies: when
 //!   some bodies are hidden, the window names the shown ones as its `targets` ([`scope_targets`]).
 
-use serde_json::Value;
 use mstudio_engine::Addition;
+use serde_json::Value;
 
 use crate::SolveApp;
 use crate::dialogs::{Dialog, Kind};
@@ -111,7 +111,7 @@ const DETACHED: usize = 2;
 #[derive(Clone, Copy)]
 enum Check {
     /// The window chooses: what the material does, and the Join when it joins
-    /// ([`solidcraft_engine::Ahead::addition`]). `inside`: tell material inside a body.
+    /// ([`mstudio_engine::Ahead::addition`]). `inside`: tell material inside a body.
     Choose { inside: bool },
     /// A Join the window keeps: evaluated ahead for OK.
     Join,
@@ -250,10 +250,9 @@ impl OpCheck {
         let progress = std::sync::Arc::new(mstudio_engine::doc::progress::Progress::default());
         let watching = progress.clone();
         let spawned = std::thread::Builder::new().name("operation check".into()).spawn(move || {
-            let found = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                mstudio_engine::doc::progress::watch(watching, || run(ahead, &job, check))
-            }))
-            .unwrap_or((None, None));
+            let found =
+                std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| mstudio_engine::doc::progress::watch(watching, || run(ahead, &job, check))))
+                    .unwrap_or((None, None));
             let _ = tx.send(found);
         });
         match spawned {

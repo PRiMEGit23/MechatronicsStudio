@@ -3,8 +3,8 @@
 //! Edge Limit, Mirror holes and Centre plate. Plate mm: x across the section, y up it, from the
 //! profile's centre.
 use crate::dialogs_end_plate::{mm, set_field};
-use serde_json::{Value, json};
 use mstudio_engine::doc::{Document, expr};
+use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::f64::consts::{FRAC_1_SQRT_2, FRAC_PI_2, PI};
 
@@ -203,8 +203,8 @@ pub(crate) fn through(section: &[Vec<[f64; 2]>], a: [f64; 2], b: [f64; 2]) -> bo
 
 /// The nearest points of two slot centre segments (a round hole's is a point), and how far apart
 /// they are: where they cross, that point and 0; else nearest at an end of one of them. By the
-/// kernel's queries ([`solidcraft_kernel::affine::segment_crossings`],
-/// [`solidcraft_kernel::points::polyline_2d_closest_point`]).
+/// kernel's queries ([`mstudio_kernel::affine::segment_crossings`],
+/// [`mstudio_kernel::points::polyline_2d_closest_point`]).
 fn closest(a: [[f64; 2]; 2], b: [[f64; 2]; 2]) -> ([f64; 2], [f64; 2], f64) {
     use cad_values::{Seg2, Vec2};
     use mstudio_kernel::{affine, points};

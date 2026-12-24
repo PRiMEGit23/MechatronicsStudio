@@ -12,7 +12,7 @@ struct Scratch(PathBuf);
 
 impl Scratch {
     fn new() -> Self {
-        let dir = std::env::temp_dir().join(format!("solidcraft-run-results-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let dir = std::env::temp_dir().join(format!("mstudio-run-results-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         std::fs::create_dir(&dir).unwrap();
         Self(dir)
     }
@@ -308,7 +308,10 @@ fn eval_and_inspect_reject_invalid_options_before_script_execution_or_reporting(
         (&["--out", "part.step"][..], "doesn't take --out"),
         (&["--unknown"][..], "doesn't take --unknown"),
         // `eval edit.json part.mstudio` measured the script on an empty design: the design goes after --in.
-        (&["part.mstudio"][..], "takes one script or design, and `part.mstudio` is a second one; to run a script on a design, give the design with --in"),
+        (
+            &["part.mstudio"][..],
+            "takes one script or design, and `part.mstudio` is a second one; to run a script on a design, give the design with --in",
+        ),
         (&["part.mstudio", "--params-file", "missing.json"][..], "takes one script or design, and `part.mstudio` is a second one"),
     ];
     for command in ["eval", "inspect"] {
@@ -373,7 +376,7 @@ fn unknown_pending_concepts_preserve_the_open_design_and_output_files() {
             // It opens, and the reply says what it is.
             let reply = session.execute("doc.open", &json!({"path": source})).unwrap();
             let notice = reply["newer_file"]["notice"].as_str().unwrap().to_string();
-            assert!(notice.contains("experimental-card") && notice.starts_with("Saved by a newer SolidCraft"), "{notice}");
+            assert!(notice.contains("experimental-card") && notice.starts_with("Saved by a newer Mechatronics Studio"), "{notice}");
             assert_eq!(reply["warnings"][0], notice.as_str());
             assert_eq!(session.doc.name, "Experimental");
 
@@ -386,7 +389,7 @@ fn unknown_pending_concepts_preserve_the_open_design_and_output_files() {
                 let output = cli().args(["run", "--in"]).arg(&source).arg("--save").arg(&destination).output().unwrap();
                 let error = String::from_utf8_lossy(&output.stderr);
                 assert_eq!(output.status.code(), Some(0), "{error}");
-                assert!(error.contains("warning: Saved by a newer SolidCraft") && error.contains("experimental-card"), "{error}");
+                assert!(error.contains("warning: Saved by a newer Mechatronics Studio") && error.contains("experimental-card"), "{error}");
                 // Saved, it still says it has the change, and opens the same way.
                 let saved = io::read_design(&std::fs::read(&destination).unwrap()).unwrap();
                 assert!(saved.format_pending.iter().any(|name| name == "experimental-card"));
@@ -420,11 +423,11 @@ fn the_cli_opens_a_newer_design_and_saving_keeps_what_it_cant_read() {
     let output = cli().args(["eval"]).arg(&source).output().unwrap();
     let error = String::from_utf8_lossy(&output.stderr);
     assert_eq!(output.status.code(), Some(0), "{error}");
-    assert!(error.contains("warning: Saved by a newer SolidCraft") && error.contains("Lattice1"), "{error}");
+    assert!(error.contains("warning: Saved by a newer Mechatronics Studio") && error.contains("Lattice1"), "{error}");
     let reply: Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(reply["body_count"], 1);
     assert!(reply["newer_file"]["not_understood"][0].as_str().unwrap().contains("gyroid_lattice"), "{reply}");
-    assert!(reply["warnings"][0].as_str().unwrap().starts_with("Saved by a newer SolidCraft"), "{reply}");
+    assert!(reply["warnings"][0].as_str().unwrap().starts_with("Saved by a newer Mechatronics Studio"), "{reply}");
 
     for extension in ["json", "mstudio"] {
         let destination = dir.0.join(format!("saved.{extension}"));
@@ -709,7 +712,7 @@ fn legacy_extension_and_format_tag_still_open() {
     assert_eq!(body_count(&resaved), 2);
     let reopened = mstudio_engine::io::read_design(&std::fs::read(&resaved).unwrap()).unwrap();
     assert!(reopened.to_json().contains("\"mstudio/"));
-    // `.mstudio` (before `.mstudio`) opens as `--in` and as the design to evaluate; `.mstudio` too.
+    // `.mstudio` opens as `--in` and as the design to evaluate.
     let current = dir.0.join("current.mstudio");
     json_output(cli().args(["run", "--in"]).arg(&resaved).arg(dir.script()).arg("--save").arg(&current).output().unwrap());
     assert_eq!(body_count(&current), 3);
@@ -961,12 +964,7 @@ fn render_preserves_typed_raster_and_legacy_runtime_controls() {
         let script = render_setup_script(&dir, job.clone());
         let out = dir.0.join("raster.png");
         let mut command = cli();
-        command
-            .arg("render")
-            .arg(&script)
-            .args(["--setup", "Portable setup", "--out"])
-            .arg(&out)
-            .env("MSTUDIO_GPU", "must-not-be-read-for-raster");
+        command.arg("render").arg(&script).args(["--setup", "Portable setup", "--out"]).arg(&out).env("MSTUDIO_GPU", "must-not-be-read-for-raster");
         if job.is_null() {
             command.arg("--transparent");
         }
@@ -1208,7 +1206,7 @@ fn plugin_approvals_are_kept_between_runs_only_when_asked() {
     }
 }
 
-/// `run --save` over a design another SolidCraft has open (#16199): the save still happens, and
+/// `run --save` over a design another Mechatronics Studio has open (#16199): the save still happens, and
 /// stderr names who has it open. A stale lock (its app is gone) and no lock say nothing.
 #[test]
 fn run_save_warns_when_another_mstudio_has_the_design_open() {

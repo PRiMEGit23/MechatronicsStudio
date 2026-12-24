@@ -6,8 +6,8 @@ use crate::ui_kit::nav_bar_layout::{BarLayout, measure};
 use crate::ui_kit::{self, NavigationEdge, NavigationKind};
 use crate::{SolveApp, viewport::NavMode};
 use egui::{Rect, vec2};
-use serde_json::json;
 use mstudio_theme::Tokens;
+use serde_json::json;
 
 /// What the current canvas lets the camera do: a flat sheet page or a finished render cannot
 /// orbit or pick, the Render workspace has its own caps, and the model has the full set.

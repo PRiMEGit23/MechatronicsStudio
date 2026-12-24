@@ -81,7 +81,7 @@ fn assert_outside_is_infinite(k: &Kernel, b: &Brep, faces: usize, cylinder: bool
     );
 }
 
-/// Makes one primitive with the entry SolidCraft uses, checks it
+/// Makes one primitive with the entry Mechatronics Studio uses, checks it
 /// ([`assert_outside_is_infinite`], and the exact `volume`) and returns the searches for
 /// the infinite region its making ran.
 fn searches(
@@ -127,7 +127,7 @@ fn a_box_or_a_cylinder_made_alone_searches_for_its_infinite_region_once() {
                 PI * 16.0 * 14.0,
             ),
         );
-        assert_eq!(counts, (1, 1), "SolidCraft's fixes: {solidcraft}");
+        assert_eq!(counts, (1, 1), "Mechatronics Studio's fixes: {mstudio}");
     }
 }
 
@@ -151,7 +151,7 @@ fn a_thin_or_far_cylinder_searches_at_each_closure() {
             cylinder(Point3::new(10.0, 20.0, -1.0), 5e-4),
             cylinder(Point3::new(600.0, 0.0, 0.0), 14.0),
         );
-        assert_eq!(counts, (2, 2), "SolidCraft's fixes: {solidcraft}");
+        assert_eq!(counts, (2, 2), "Mechatronics Studio's fixes: {mstudio}");
     }
 }
 
@@ -195,7 +195,7 @@ fn a_box_added_to_a_b_rep_that_holds_another_searches_at_its_closure() {
 }
 
 /// A box far larger than its tolerance serves, 1000 x 1e7 x 4e7 in a B-rep of tolerance
-/// 1e-9, is stitched as every stitch is: two searches, with SolidCraft's fixes and
+/// 1e-9, is stitched as every stitch is: two searches, with Mechatronics Studio's fixes and
 /// without, and its infinite region is the one outside it.
 #[test]
 fn a_box_far_larger_than_its_tolerance_serves_searches_at_each_closure() {

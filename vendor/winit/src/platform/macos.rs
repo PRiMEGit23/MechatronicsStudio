@@ -111,7 +111,7 @@ pub trait WindowExtMacOS {
     /// Sets whether or not the window has shadow.
     fn set_has_shadow(&self, has_shadow: bool);
 
-    /// SolidCraft: hides or shows the close, minimise and zoom buttons of an open window.
+    /// Mechatronics Studio: hides or shows the close, minimise and zoom buttons of an open window.
     fn set_titlebar_buttons_hidden(&self, hidden: bool);
 
     /// Group windows together by using the same tabbing identifier.

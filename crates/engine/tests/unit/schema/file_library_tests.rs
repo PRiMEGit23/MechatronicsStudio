@@ -1,5 +1,5 @@
-use serde_json::Value;
 use mstudio_derive::json;
+use serde_json::Value;
 
 use super::{FileTransferParams, FileTransferResult, FileTrashParams, FileTrashResult};
 use crate::Session;
@@ -84,7 +84,8 @@ fn replies_match_the_output_schema() {
 
     // The same command with a key it does not take: the file is still copied, and the warning is
     // part of the reply the schema describes.
-    let warned = run(&mut s, "file.copy", json!({"path": at("Renamed.mstudio"), "destination": at("Second.mstudio"), "destinaton": at("Second.mstudio")}));
+    let warned =
+        run(&mut s, "file.copy", json!({"path": at("Renamed.mstudio"), "destination": at("Second.mstudio"), "destinaton": at("Second.mstudio")}));
     matches(&warned);
     assert!(warned["param_warnings"].as_array().is_some_and(|w| w.iter().any(|w| w.as_str().is_some_and(|w| w.contains("destinaton")))), "{warned}");
 

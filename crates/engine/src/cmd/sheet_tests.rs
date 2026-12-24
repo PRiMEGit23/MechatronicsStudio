@@ -1,9 +1,9 @@
 use mstudio_geom::prelude::*;
 use std::f64::consts::{FRAC_1_SQRT_2, FRAC_PI_2, PI};
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_io::DxfShape;
+use serde_json::Value;
 
 use super::Vec3;
 use crate::Session;
@@ -475,8 +475,10 @@ fn multiple_profile_intersect_keeps_tool_union_for_solids_and_sheet_groups() {
                 .iter()
                 .any(|b| b.body.classify_point(cad_values::Vec3::new(50.0, 25.0, 1.0)).unwrap() == mstudio_kernel::PointClass::Inside)
         );
-        assert!(state.bodies.iter().any(|b| b.name == "Control"
-            && b.body.classify_point(cad_values::Vec3::new(205.0, 5.0, 5.0)).unwrap() == mstudio_kernel::PointClass::Inside));
+        assert!(
+            state.bodies.iter().any(|b| b.name == "Control"
+                && b.body.classify_point(cad_values::Vec3::new(205.0, 5.0, 5.0)).unwrap() == mstudio_kernel::PointClass::Inside)
+        );
     }
 }
 
@@ -4582,7 +4584,7 @@ fn retained_depth_check(s: &mut Session, want: f64, z0: f64, z1: f64) {
 }
 
 fn depth_step_reopen(s: &mut Session, suffix: &str, want: f64, inside: cad_values::Vec3, outside: cad_values::Vec3) {
-    let path = std::env::temp_dir().join(format!("solidcraft-depth-intersect-{suffix}-{}.step", std::process::id()));
+    let path = std::env::temp_dir().join(format!("mstudio-depth-intersect-{suffix}-{}.step", std::process::id()));
     run(s, "file.export", json!({"path":path.to_string_lossy()}));
     let mut imported = Session::default();
     run(&mut imported, "doc.open", json!({"path":path.to_string_lossy()}));
@@ -4973,10 +4975,7 @@ fn partial_depth_intersect_curved_to_object_preserves_current_trimmed_cap_footpr
         assert_eq!(body.classify_point(Vec3::new(21.0, 21.0, 1.5)).unwrap(), mstudio_kernel::PointClass::Outside);
     }
     let cold = Session::new(mstudio_doc::Document::from_json(&s.doc.to_json()).unwrap());
-    assert_eq!(
-        cold.model.state().body(&name).unwrap().body.classify_point(Vec3::new(25.0, 25.0, 0.5)).unwrap(),
-        mstudio_kernel::PointClass::Outside
-    );
+    assert_eq!(cold.model.state().body(&name).unwrap().body.classify_point(Vec3::new(25.0, 25.0, 0.5)).unwrap(), mstudio_kernel::PointClass::Outside);
     let dxf = run(&mut s, "sheet.export_dxf", json!({"body":name}))["dxf"].as_str().unwrap().to_string();
     assert!(dxf_has_layer(&dxf, "POCKET_TOP_Z1.000000_TO_2.500000_MM"));
     let outline = dxf_outline_only(&dxf);
@@ -4986,11 +4985,8 @@ fn partial_depth_intersect_curved_to_object_preserves_current_trimmed_cap_footpr
     run(&mut outline_import, "sketch.finish", json!({}));
     run(&mut outline_import, "solid.extrude", json!({"distance":1,"profiles":[{"point":[21,21]}]}));
     assert!((volume(&mut outline_import) - (100.0 - 4.0 * std::f64::consts::PI)).abs() < 0.01);
-    assert_eq!(
-        outline_import.model.state().bodies[0].body.classify_point(Vec3::new(25.0, 25.0, 0.5)).unwrap(),
-        mstudio_kernel::PointClass::Outside
-    );
-    let path = std::env::temp_dir().join(format!("solidcraft-current-trim-cap-{}.step", std::process::id()));
+    assert_eq!(outline_import.model.state().bodies[0].body.classify_point(Vec3::new(25.0, 25.0, 0.5)).unwrap(), mstudio_kernel::PointClass::Outside);
+    let path = std::env::temp_dir().join(format!("mstudio-current-trim-cap-{}.step", std::process::id()));
     run(&mut s, "file.export", json!({"path":path.to_string_lossy(),"bodies":[name]}));
     let mut imported = Session::default();
     run(&mut imported, "doc.open", json!({"path":path.to_string_lossy()}));
@@ -7251,8 +7247,7 @@ fn corner_reliefs_of_the_rule_reach_the_part_the_flat_pattern_and_the_dxf() {
         } else {
             let corner = Vec2::new(c + 4.0, c + 4.0);
             let read = mstudio_io::read_dxf(&dxf).unwrap_or_default();
-            let at_corner =
-                |g: &mstudio_io::Geom2| matches!(g, mstudio_io::Geom2::Line(a, b) if a.dist(corner) < 1e-6 || b.dist(corner) < 1e-6);
+            let at_corner = |g: &mstudio_io::Geom2| matches!(g, mstudio_io::Geom2::Line(a, b) if a.dist(corner) < 1e-6 || b.dist(corner) < 1e-6);
             assert!(arcs.is_empty() && read.iter().any(at_corner), "{arcs:?}");
         }
         // Unfold and refold keep it, and a cut made folded still goes through: a Ø20 hole in the base.
@@ -7305,7 +7300,7 @@ fn trimmed_corner(c: (f64, f64), dirs: [(f64, f64); 2], s0: f64) -> (f64, f64) {
 }
 
 /// What a corner relief 8 mm across takes from the flat at a corner of [`rhombus_sheet`] whose
-/// edges meet at `deg`, by hand, from the relief's definition (`solidcraft_feature_sheet_metal::Corner`): it
+/// edges meet at `deg`, by hand, from the relief's definition (`mstudio_feature_sheet_metal::Corner`): it
 /// is centered where the two bends' zones' center lines cross, and cut from every piece of the
 /// flat it reaches, none of them first. Measured in from each edge, and along each edge from the
 /// corner (T 2, R 1, K 0.5, gap g 0.5, the flanges at 90°, α = `deg`), the flat round the corner
@@ -9291,10 +9286,7 @@ fn fold_refuses_a_new_fixed_point_off_the_sheet_and_keeps_only_its_side() {
     run(&mut s, "sheet.fold", json!({"points": [[40, 0, 2.5], [40, 60, 2.5]], "fixed": [90, 30, 2.5], "name": "Fold1"}));
     assert!(run(&mut s, "timeline.inspect", json!({"feature": "Fold1"}))["warning"].is_null());
     let kept = s.doc.features.last().map(|f| f.kind.clone());
-    assert!(
-        matches!(kept, Some(mstudio_doc::FeatureKind::SheetFold { fixed: None, stays: Some(mstudio_doc::FoldSide::Right), .. })),
-        "{kept:?}"
-    );
+    assert!(matches!(kept, Some(mstudio_doc::FeatureKind::SheetFold { fixed: None, stays: Some(mstudio_doc::FoldSide::Right), .. })), "{kept:?}");
     run(&mut s, "parameters.change", json!({"name": "w", "expression": "80 mm"}));
     let fold = run(&mut s, "timeline.inspect", json!({"feature": "Fold1"}));
     assert!(fold["error"].is_null(), "{fold}");
@@ -10725,10 +10717,7 @@ fn a_flange_on_a_mirrored_sheet_copy_is_picked_by_its_rims_name_and_lands_on_the
     // `end0` with `end1`, `bend.end0` with `bend.end1`.)
     assert_eq!(names_at(&s), before);
     let inside = |s: &Session, name: &str, p: [f64; 3]| {
-        s.model
-            .state()
-            .body(name)
-            .is_some_and(|b| b.body.classify_point(Vec3::new(p[0], p[1], p[2])).unwrap() == mstudio_kernel::PointClass::Inside)
+        s.model.state().body(name).is_some_and(|b| b.body.classify_point(Vec3::new(p[0], p[1], p[2])).unwrap() == mstudio_kernel::PointClass::Inside)
     };
     assert!(inside(&s, copy, [-50.0, 59.0, 8.0]) && !inside(&s, copy, [-50.0, 59.0, -8.0]));
     assert!(!inside(&s, "Body1", [50.0, 59.0, 8.0]), "the source has no flange on its back edge");
@@ -12004,10 +11993,8 @@ fn flange_segments_stored_bounds_outside_the_partition_are_refused() {
                 let mstudio_doc::FeatureKind::SheetFlange { edges, .. } = &mut f.kind else { continue };
                 for e in edges.iter_mut() {
                     if !e.segments.is_empty() {
-                        e.segments = list
-                            .iter()
-                            .map(|&(from, to)| mstudio_doc::FlangeSegment { from, to, angle: None, height: None, flip: None })
-                            .collect();
+                        e.segments =
+                            list.iter().map(|&(from, to)| mstudio_doc::FlangeSegment { from, to, angle: None, height: None, flip: None }).collect();
                     }
                 }
             }

@@ -189,7 +189,8 @@ fn visible(state: &State) -> Vec<usize> {
     let cats = categories(&state.families);
     let cat = cats.get(state.category).filter(|c| *c != "All").cloned();
     let words: Vec<String> = state.query.to_lowercase().split_whitespace().map(str::to_owned).collect();
-    state.families
+    state
+        .families
         .iter()
         .enumerate()
         .filter(|(_, f)| cat.as_deref().is_none_or(|c| f["category"].as_str() == Some(c)))
@@ -236,7 +237,10 @@ pub fn draw(app: &mut SolveApp, ui: &mut egui::Ui) {
         ui_kit::text(ui, &msg, ui_kit::Text::Report("mech-fasteners-status", bad));
     }
     if st(app).from_kernel_only {
-        note(ui, "Showing the kernel's standard fasteners only: the full catalogue (lock nuts, inserts, standoffs, clips, rivets …) comes with the engineering install.");
+        note(
+            ui,
+            "Showing the kernel's standard fasteners only: the full catalogue (lock nuts, inserts, standoffs, clips, rivets …) comes with the engineering install.",
+        );
     }
 
     // ---- find
@@ -297,7 +301,8 @@ pub fn draw(app: &mut SolveApp, ui: &mut egui::Ui) {
         row(ui, "Length", |ui| {
             ui_kit::dropdown(ui, "mech-fast-len", &mut st_.length, &refs);
             if kernel.is_some() {
-                ui_kit::checkbox(ui, "From the hole", &mut st_.auto_length).on_hover_text("Seated in a hole, take the shortest standard length that engages the thread 1.5 d.");
+                ui_kit::checkbox(ui, "From the hole", &mut st_.auto_length)
+                    .on_hover_text("Seated in a hole, take the shortest standard length that engages the thread 1.5 d.");
             }
         });
     }
@@ -360,7 +365,10 @@ pub fn draw(app: &mut SolveApp, ui: &mut egui::Ui) {
     // ---- place
     heading(ui, "Place");
     ui.horizontal_wrapped(|ui| {
-        if ui_kit::button(ui, "Insert at selected holes", ui_kit::Button::Primary).on_hover_text("Select hole walls or rims (Ctrl-click several), then insert one in each.").clicked() {
+        if ui_kit::button(ui, "Insert at selected holes", ui_kit::Button::Primary)
+            .on_hover_text("Select hole walls or rims (Ctrl-click several), then insert one in each.")
+            .clicked()
+        {
             insert(app, true);
         }
         if ui_kit::button(ui, "Insert at origin", ui_kit::Button::Normal).clicked() {
@@ -383,7 +391,10 @@ pub fn draw(app: &mut SolveApp, ui: &mut egui::Ui) {
                 ui_kit::dropdown(ui, "mech-fast-fit", &mut st_.fit, FITS);
             });
         }
-        if ui_kit::button(ui, "Cut hole at the selected point", ui_kit::Button::Normal).on_hover_text("Click a face where the hole goes, then cut. Through all unless a depth is given.").clicked() {
+        if ui_kit::button(ui, "Cut hole at the selected point", ui_kit::Button::Normal)
+            .on_hover_text("Click a face where the hole goes, then cut. Through all unless a depth is given.")
+            .clicked()
+        {
             let (_, params) = options[st(app).hole_kind].clone();
             cut_hole(app, params);
         }
@@ -469,7 +480,11 @@ fn insert(app: &mut SolveApp, at_holes: bool) {
                 for seat in r["seats"].as_array().into_iter().flatten() {
                     let v = |k: &str| -> [f64; 3] {
                         let a = seat[k].as_array().cloned().unwrap_or_default();
-                        [a.first().and_then(Value::as_f64).unwrap_or(0.0), a.get(1).and_then(Value::as_f64).unwrap_or(0.0), a.get(2).and_then(Value::as_f64).unwrap_or(0.0)]
+                        [
+                            a.first().and_then(Value::as_f64).unwrap_or(0.0),
+                            a.get(1).and_then(Value::as_f64).unwrap_or(0.0),
+                            a.get(2).and_then(Value::as_f64).unwrap_or(0.0),
+                        ]
                     };
                     let (p, mut zx, x) = (v("point"), v("normal"), v("x_dir"));
                     if flip {
@@ -617,7 +632,13 @@ fn bom(app: &mut SolveApp) {
                     .map(|k| vec![s(&k["count"]), s(&k["family"]).replace('_', " "), s(&k["size"]), s(&k["length"]), s(&k["thread"])]),
             );
             for c in r["consolidation_candidates"].as_array().into_iter().flatten().filter(|c| c["safe_verified"].as_bool() == Some(true)) {
-                rows.push(vec![String::new(), format!("Could use {}", s(&c["to_sku"])), String::new(), String::new(), format!("instead of {}", s(&c["from_sku"]))]);
+                rows.push(vec![
+                    String::new(),
+                    format!("Could use {}", s(&c["to_sku"])),
+                    String::new(),
+                    String::new(),
+                    format!("instead of {}", s(&c["from_sku"])),
+                ]);
             }
             let total = r["total_fasteners"].as_u64().unwrap_or(0);
             parts.push(format!("{total} kernel fastener{}, {} different", if total == 1 { "" } else { "s" }, s(&r["unique_skus"])));

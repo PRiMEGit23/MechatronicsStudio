@@ -2,7 +2,7 @@
 //! dimension line (or arc) with arrowheads, and the value centred on it; radius and diameter
 //! leaders with R / Ø, angles as an arc between the two lines, arc lengths with the arc mark,
 //! driven (reference) dimensions in parentheses in a muted colour. The geometry comes from
-//! `solidcraft_sketch::dim_layout`.
+//! `mstudio_sketch::dim_layout`.
 //!
 //! A click selects a dimension (Delete removes it), a drag moves its text (and so the offset of
 //! its dimension line), a double-click (or one click with the Dimension tool) edits its value
@@ -21,11 +21,11 @@ use std::sync::Arc;
 
 use cad_values::Vec2;
 use egui::{FontId, Pos2, Rect, Shape, Stroke, vec2};
-use serde_json::json;
 use mstudio_engine::Sel;
 use mstudio_engine::sketch::{
     ConstraintKind, DimFrame, chain_centres, default_text, default_text_offset, dim_frame_at, dim_layout_reaching, dim_reach,
 };
+use serde_json::json;
 
 use crate::SolveApp;
 use crate::viewport::Proj;
@@ -645,10 +645,7 @@ fn radial_curve_default(app: &SolveApp, entities: &[String]) -> Option<bool> {
 /// constraint, return that constraint's id. Zero or multiple radial dimensions return `None`.
 pub(crate) fn single_radial_dimension(sk: &mstudio_engine::sketch::Sketch, curve_id: &str) -> Option<String> {
     let curve_idx = sk.curve_index(curve_id)?;
-    if !matches!(
-        sk.curves.get(curve_idx)?.kind,
-        mstudio_engine::sketch::CurveKind::Circle { .. } | mstudio_engine::sketch::CurveKind::Arc { .. }
-    ) {
+    if !matches!(sk.curves.get(curve_idx)?.kind, mstudio_engine::sketch::CurveKind::Circle { .. } | mstudio_engine::sketch::CurveKind::Arc { .. }) {
         return None;
     }
     let mut matches = sk.constraints.iter().filter_map(|k| match k.kind {

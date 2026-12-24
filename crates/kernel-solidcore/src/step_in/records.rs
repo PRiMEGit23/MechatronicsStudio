@@ -45,7 +45,7 @@ pub struct ImportRecords {
     /// The program that wrote the file, when it says.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub system: String,
-    /// Records already canonicalised by SolidCraft's own kernel (such as a linked design's
+    /// Records already canonicalised by Mechatronics Studio's own kernel (such as a linked design's
     /// evaluated bodies): validated structurally and geometrically and restored directly with
     /// [`crate::Body::from_record`] without an SMLib round-trip, keeping exact face numbering.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -253,7 +253,7 @@ const MAX_MESH_TRIANGLES: usize = 2_000_000;
 
 /// The pcurves an importer gives the shared assembly stage for edge uses with no closed form:
 /// SMLib's own, as a STEP import's are. Readers outside the kernel (cadmpeg's neutral model, in
-/// `solidcraft-io`) pass this, so only the kernel uses SMLib.
+/// `mstudio-io`) pass this, so only the kernel uses SMLib.
 pub fn import_trims() -> &'static (dyn solidcore_ops::pcurve::Trims + Sync) {
     &mstudio_smlib::pcurves::SmlibImportTrims
 }
@@ -558,7 +558,7 @@ pub fn records_import_shared_with_workers(records: &ImportRecords, workers: usiz
     Ok(imp)
 }
 
-/// Build [`SharedRecords`] and its ready [`StepImport`] directly from SolidCraft's own evaluated
+/// Build [`SharedRecords`] and its ready [`StepImport`] directly from Mechatronics Studio's own evaluated
 /// B-rep bodies (e.g. a linked design), registering the import in the recent-reads cache so the
 /// timeline evaluates it without re-parsing or re-importing through SMLib.
 ///
@@ -856,7 +856,7 @@ fn checked_record_brep(r: &RecordBody) -> std::result::Result<&Brep, String> {
     Ok(brep)
 }
 
-/// A native SolidCraft record restored directly without an SMLib round-trip, keeping exact face
+/// A native Mechatronics Studio record restored directly without an SMLib round-trip, keeping exact face
 /// numbering. Records from a file are still hostile input and pass structural and geometric checks.
 fn native_part_of(r: &RecordBody) -> std::result::Result<Part, String> {
     if let (None, Some(mesh)) = (&r.brep, &r.mesh) {

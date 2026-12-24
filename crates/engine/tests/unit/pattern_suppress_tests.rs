@@ -1,9 +1,9 @@
 //! A pattern of a suppressed feature has nothing to copy (#42): its copies go too, and the
 //! pattern says so.
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::prelude::*;
+use serde_json::Value;
 
 use crate::Session;
 
@@ -52,8 +52,7 @@ fn enclosure_datums_follow_wall_height_and_board_depth_with_material_proofs() {
             s.doc.features.iter().find(|feature| feature.name == name && matches!(feature.kind, mstudio_doc::FeatureKind::Sketch { .. })).unwrap();
         assert!((s.model.state().sketch(feature.id).unwrap().plane.origin.z - z).abs() < 1e-6);
     }
-    let usb =
-        s.doc.features.iter().find(|feature| feature.name == "USB" && matches!(feature.kind, mstudio_doc::FeatureKind::Sketch { .. })).unwrap();
+    let usb = s.doc.features.iter().find(|feature| feature.name == "USB" && matches!(feature.kind, mstudio_doc::FeatureKind::Sketch { .. })).unwrap();
     assert!((s.model.state().sketch(usb.id).unwrap().plane.origin.y + 35.5).abs() < 1e-6);
     let assert_material = |session: &Session| {
         let state = session.world_state().unwrap();

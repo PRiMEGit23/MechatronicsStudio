@@ -1,5 +1,5 @@
 //! Snap points (#5912): while a point input that takes them is active (Move's From and To,
-//! Measure), hovering an edge, a face or a sketch curve wakes the points it offers (`solidcraft_engine::snap`):
+//! Measure), hovering an edge, a face or a sketch curve wakes the points it offers (`mstudio_engine::snap`):
 //! a hole's centre, an edge's middle and ends, a face's centre. Woken points are drawn as small
 //! glyphs and picked like vertices from further away, so a centre in empty space can be clicked.
 //! Sketch tools that place points take them too (#11229): a 2D tool's point lands on the

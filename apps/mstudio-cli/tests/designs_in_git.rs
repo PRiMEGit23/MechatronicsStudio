@@ -1,4 +1,4 @@
-//! Designs kept in Git (#626). `solidcraft-cli textconv` prints a design file as text for
+//! Designs kept in Git (#626). `mstudio-cli textconv` prints a design file as text for
 //! `git diff`, and it never stops the diff for a file it can read.
 
 use std::path::{Path, PathBuf};
@@ -11,7 +11,7 @@ struct Scratch(PathBuf);
 
 impl Scratch {
     fn new(name: &str) -> Scratch {
-        let dir = std::env::temp_dir().join(format!("solidcraft-designs-in-git-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-designs-in-git-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         Scratch(dir)
@@ -54,7 +54,7 @@ fn textconv_prints_a_json_design_as_saved_and_a_container_as_text() {
     let output = textconv(&[&dir.file("plate.mstudio", &container)]);
     assert!(output.status.success() && output.stderr.is_empty(), "{}", says(&output));
     let text = String::from_utf8(output.stdout).unwrap();
-    assert!(text.starts_with("# SolidCraft container {") && text.contains("\n# document.json\n{\n"), "{text}");
+    assert!(text.starts_with("# Mechatronics Studio container {") && text.contains("\n# document.json\n{\n"), "{text}");
 }
 
 /// A file textconv can read but not show prints one line with its size and SHA-256 and exits 0, so
@@ -119,13 +119,8 @@ fn textconv_takes_one_file_whatever_its_name() {
 #[test]
 fn a_closed_pipe_does_not_stop_textconv() {
     let design = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/action_matrix/designs/pi-case-0.8.mstudio");
-    let mut child = Command::new(env!("CARGO_BIN_EXE_mstudio-cli"))
-        .arg("textconv")
-        .arg(&design)
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .unwrap();
+    let mut child =
+        Command::new(env!("CARGO_BIN_EXE_mstudio-cli")).arg("textconv").arg(&design).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
     drop(child.stdout.take());
     let output = child.wait_with_output().unwrap();
     assert!(output.status.success() && output.stderr.is_empty(), "{}", says(&output));

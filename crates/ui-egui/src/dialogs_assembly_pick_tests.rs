@@ -223,7 +223,7 @@ fn the_placements_are_walked_once_not_once_per_body() {
     assert!(before >= 30 * after, "{before} walks before, {after} after");
 }
 
-/// Prints the counts of the table in the ticket: `cargo test -p solidcraft-ui-egui --lib
+/// Prints the counts of the table in the ticket: `cargo test -p mstudio-ui-egui --lib
 /// placed_geometry_pick_bench -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measure, not a check"]

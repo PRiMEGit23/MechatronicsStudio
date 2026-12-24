@@ -49,7 +49,7 @@ impl Report {
 
 /// The registry flags. CI splits the check so the fast repository job never builds the app:
 /// that job passes `--no-registry` (catalog coverage only), and the job that already built
-/// `solidcraft-cli` passes `--cli <binary>` (everything, command labels included). With neither
+/// `mstudio-cli` passes `--cli <binary>` (everything, command labels included). With neither
 /// the registry is read through `cargo run`, as before. A registry that cannot be read still
 /// fails the check; only an explicit `--no-registry` skips it.
 pub fn run(root: &Path, args: &[&str]) -> Result<(), String> {
@@ -185,7 +185,7 @@ fn read(root: &Path, locale: &str) -> Result<Map<String, Value>, String> {
 
 /// Command labels the English catalog cannot translate, mapped to the commands that use them.
 ///
-/// The registry is read through `solidcraft-cli commands` so the report comes from the real
+/// The registry is read through `mstudio-cli commands` so the report comes from the real
 /// command table, never from a copy of it.
 fn labels_needing_translation(known: &[&str], commands: Vec<Value>) -> BTreeMap<String, Vec<String>> {
     let mut out: BTreeMap<String, Vec<String>> = BTreeMap::new();
@@ -284,7 +284,7 @@ mod tests {
     fn catalog_root() -> std::path::PathBuf {
         use std::sync::atomic::{AtomicUsize, Ordering};
         static NEXT: AtomicUsize = AtomicUsize::new(0);
-        let root = std::env::temp_dir().join(format!("solidcraft-i18n-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let root = std::env::temp_dir().join(format!("mstudio-i18n-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         std::fs::create_dir_all(root.join(DIR)).unwrap();
         std::fs::write(root.join(DIR).join("en.json"), "{\"cmd.known\":\"Known\"}\n").unwrap();
         root

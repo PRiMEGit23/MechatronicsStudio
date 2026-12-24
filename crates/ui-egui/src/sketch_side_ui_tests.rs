@@ -3,9 +3,9 @@
 
 use crate::scenario::Harness;
 use cad_values::{Plane, Vec3};
-use serde_json::json;
 use mstudio_engine::doc::{FeatureKind, PlaneRef};
 use mstudio_engine::geom::prelude::*;
+use serde_json::json;
 
 fn sketch_from(yaw: f64, pitch: f64, name: &str) -> (Harness, Vec3, Plane) {
     let mut h = Harness::new();

@@ -13,12 +13,12 @@ use std::borrow::Cow;
 use std::collections::BTreeMap;
 
 use cad_values::Vec3;
+use mstudio_doc::plastic::{PlasticRule, PlasticValues};
+use mstudio_geom::Vec3Geom as _;
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
-use mstudio_doc::plastic::{PlasticRule, PlasticValues};
-use mstudio_geom::Vec3Geom as _;
 
 use super::check::whole;
 use super::config::NameList;

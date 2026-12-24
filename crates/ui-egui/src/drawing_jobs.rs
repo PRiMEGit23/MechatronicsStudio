@@ -80,11 +80,11 @@ pub fn tick(app: &mut SolveApp) -> bool {
 mod tests {
     use std::sync::Arc;
 
-    use serde_json::json;
     use mstudio_engine::doc::drawing::view::{View, ViewKind, ViewPlace};
     use mstudio_engine::doc::drawing_view::{ViewDirection, ViewOverrides};
     use mstudio_engine::drawing_scene;
     use mstudio_engine::geom::drawing_view::NamedView;
+    use serde_json::json;
 
     /// Ticked until nothing is being drawn, the window ends at the sheet built at once, byte for
     /// byte, its dimension read too, with the design and its undo steps as they were.

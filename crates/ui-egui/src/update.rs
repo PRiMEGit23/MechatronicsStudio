@@ -6,7 +6,7 @@
 //!
 //! A launcher (ArtCraft Launcher) can manage this copy: `MSTUDIO_MANAGED_BY=<its name>`, or its
 //! `installed.json` records this installation. The checks run as before, but the window only says
-//! to update SolidCraft in that launcher: no Update now, no AppImage replacement, no Download.
+//! to update Mechatronics Studio in that launcher: no Update now, no AppImage replacement, no Download.
 //!
 //! The request is the only thing sent: no identifiers, no usage data. A short timeout keeps it
 //! from hanging, a failed check (offline, rate limited) stays silent and is retried later, and
@@ -35,9 +35,9 @@ use mstudio_theme::Tokens;
 pub const STORE_BUILD: bool = cfg!(feature = "mas");
 
 /// The repository releases come from.
-pub const REPO: &str = "tangency-labs/solidcraft";
+pub const REPO: &str = "PRiMEGit23/MechatronicsStudio";
 /// The one request an update check makes.
-pub const LATEST_API: &str = "https://api.github.com/repos/tangency-labs/solidcraft/releases/latest";
+pub const LATEST_API: &str = "https://api.github.com/repos/PRiMEGit23/MechatronicsStudio/releases/latest";
 /// Where Download goes when no package fits this installation.
 pub const RELEASES_PAGE: &str = "upstream release latest";
 /// Release pages and assets must be on GitHub, under this repository. The repository moved to the
@@ -45,8 +45,8 @@ pub const RELEASES_PAGE: &str = "upstream release latest";
 /// links GitHub redirects keep the old one).
 const RELEASE_PREFIXES: [&str; 2] = ["upstream", "upstream"];
 
-/// A release page or asset URL: github.com, one of the two owners, exactly `solidcraft`, then
-/// `/releases/` (the trailing slash rules out look-alike names such as `solidcraft-evil`).
+/// A release page or asset URL: github.com, one of the two owners, exactly `mstudio`, then
+/// `/releases/` (the trailing slash rules out look-alike names such as `mstudio-evil`).
 fn is_release_url(url: &str) -> bool {
     RELEASE_PREFIXES.iter().any(|p| url.starts_with(p))
 }
@@ -81,7 +81,7 @@ pub use mstudio_engine::plugin::github::{FetchError, HttpGet};
 
 // ---- versions ---------------------------------------------------------------------------------
 
-/// A version as SolidCraft's tags and builds spell it: `0.10.0`, `v0.11.0-rc.1`,
+/// A version as Mechatronics Studio's tags and builds spell it: `0.10.0`, `v0.11.0-rc.1`,
 /// `0.9.0-nightly.20261014.36.1`.
 pub fn parse_version(v: &str) -> Option<semver::Version> {
     let v = v.trim();
@@ -138,7 +138,7 @@ pub fn is_test_version(v: &str) -> bool {
 
 // ---- installations ----------------------------------------------------------------------------
 
-/// How this copy of SolidCraft was installed: decides which file Download fetches and whether
+/// How this copy of Mechatronics Studio was installed: decides which file Download fetches and whether
 /// the system's package manager is the way to update.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum InstallKind {
@@ -161,7 +161,7 @@ pub enum InstallKind {
     /// Installed by the `.msi` for all users (under Program Files, or in the folder the installer
     /// recorded).
     WindowsMsi,
-    /// Installed by the `.msi` just for this user (`%LocalAppData%\Programs\SolidCraft` by default,
+    /// Installed by the `.msi` just for this user (`%LocalAppData%\Programs\Mechatronics Studio` by default,
     /// recorded under HKCU): updates run in that per-user context, with no administrator.
     WindowsMsiPerUser,
     /// The portable `.zip`, unpacked somewhere.
@@ -183,7 +183,7 @@ pub struct Probe<'a> {
     /// The running executable.
     pub exe: Option<PathBuf>,
     pub exists: &'a dyn Fn(&Path) -> bool,
-    /// Where the Windows installer put SolidCraft (`HKLM\Software\MechatronicsStudio`, `InstallDir`): a
+    /// Where the Windows installer put Mechatronics Studio (`HKLM\Software\MechatronicsStudio`, `InstallDir`): a
     /// folder chosen in its wizard can be anywhere, not only under Program Files (#1870).
     pub msi_dir: Option<PathBuf>,
     /// The same record for a "just for me" install (`HKCU\Software\MechatronicsStudio`, `InstallDir`).
@@ -213,7 +213,7 @@ pub fn detect(p: &Probe) -> InstallKind {
             }
             if exe.starts_with("/usr") {
                 // nfpm installs both packages under /usr; dpkg keeps a file list per package.
-                if (p.exists)(Path::new("/var/lib/dpkg/info/solidcraft.list")) {
+                if (p.exists)(Path::new("/var/lib/dpkg/info/mstudio.list")) {
                     return InstallKind::Deb;
                 }
                 if (p.exists)(Path::new("/var/lib/rpm")) || (p.exists)(Path::new("/usr/lib/sysimage/rpm")) {
@@ -246,10 +246,10 @@ pub fn detect(p: &Probe) -> InstallKind {
     }
 }
 
-/// The SolidCraft Snap is running: `SNAP` is set and `SNAP_NAME`, when set, is ours. SolidCraft
+/// The Mechatronics Studio Snap is running: `SNAP` is set and `SNAP_NAME`, when set, is ours. Mechatronics Studio
 /// started from a terminal inside another snap (a confined editor) sees that snap's variables.
 pub(crate) fn is_snap(env: &dyn Fn(&str) -> Option<String>) -> bool {
-    env("SNAP").is_some() && env("SNAP_NAME").is_none_or(|n| n.starts_with("solidcraft"))
+    env("SNAP").is_some() && env("SNAP_NAME").is_none_or(|n| n.starts_with("mstudio"))
 }
 
 /// `path` is inside `dir` (Windows paths: case-insensitive).
@@ -291,7 +291,7 @@ pub fn this_install() -> InstallKind {
     }
 }
 
-/// The folder the Windows installer recorded (solidcraft.wxs writes it for upgrades), if any:
+/// The folder the Windows installer recorded (mstudio.wxs writes it for upgrades), if any:
 /// under HKLM for an all-users install (`machine`), under HKCU for a "just for me" one.
 #[cfg(windows)]
 fn msi_install_dir(machine: bool) -> Option<PathBuf> {
@@ -314,8 +314,8 @@ pub const MANAGED_ENV: &str = "MSTUDIO_MANAGED_BY";
 /// The ArtCraft Launcher's name, shown when its install record (not the variable) says it manages this copy.
 const LAUNCHER_NAME: &str = "ArtCraft Launcher";
 
-/// The key the launcher files SolidCraft under in its `installed.json`.
-const LAUNCHER_APP_ID: &str = "solidcraft";
+/// The key the launcher files Mechatronics Studio under in its `installed.json`.
+const LAUNCHER_APP_ID: &str = "mstudio";
 
 /// The longest manager name shown (the variable is untrusted text).
 const MAX_MANAGER_NAME: usize = 64;
@@ -339,7 +339,7 @@ fn same_or_inside(a: &Path, b: &Path, ignore_case: bool) -> bool {
     !b.is_empty() && !b.ends_with(':') && (a == b || a.strip_prefix(&b).is_some_and(|rest| rest.starts_with('/')))
 }
 
-/// Whether the launcher's `installed.json` (`bytes`) records this installation: its `solidcraft`
+/// Whether the launcher's `installed.json` (`bytes`) records this installation: its `mstudio`
 /// entry's `path` (the exe, the AppImage, the `.app`, or the folder of an unpacked tarball) is one
 /// of `places` or contains one.
 pub fn record_matches(bytes: &[u8], places: &[PathBuf], ignore_case: bool) -> bool {
@@ -442,7 +442,7 @@ impl InstallKind {
     /// Release builds check; development builds, the browser app and the Flatpak (no network
     /// permission; Flatpak updates it) don't.
     pub fn checks(&self) -> bool {
-        // Mechatronics Studio does not look for SolidCraft releases.
+        // Mechatronics Studio does not look for Mechatronics Studio releases.
         let _ = self;
         false
     }
@@ -451,10 +451,8 @@ impl InstallKind {
     pub fn update_command(&self, asset: Option<&str>) -> Option<String> {
         match self {
             InstallKind::Flatpak(id) => Some(format!("flatpak update {id}")),
-            InstallKind::Snap { store: true } => Some("sudo snap refresh solidcraft".into()),
-            InstallKind::Snap { store: false } => {
-                Some(format!("sudo snap install --dangerous ./{}", asset.unwrap_or("mstudio-linux-x86_64.snap")))
-            }
+            InstallKind::Snap { store: true } => Some("sudo snap refresh mstudio".into()),
+            InstallKind::Snap { store: false } => Some(format!("sudo snap install --dangerous ./{}", asset.unwrap_or("mstudio-linux-x86_64.snap"))),
             InstallKind::Deb => Some(format!("sudo apt install ./{}", asset.unwrap_or("mstudio-linux-x86_64.deb"))),
             InstallKind::Rpm => Some(format!("sudo dnf install ./{}", asset.unwrap_or("mstudio-linux-x86_64.rpm"))),
             _ => None,
@@ -574,7 +572,7 @@ impl Release {
             })
             .collect();
         Ok(Release {
-            name: Some(s("name")).filter(|n| !n.trim().is_empty()).unwrap_or_else(|| format!("SolidCraft {tag}")),
+            name: Some(s("name")).filter(|n| !n.trim().is_empty()).unwrap_or_else(|| format!("Mechatronics Studio {tag}")),
             tag,
             notes,
             page,
@@ -628,7 +626,7 @@ pub struct Memo {
 }
 
 impl Memo {
-    /// An automatic check is due. `launch`: no automatic check has run since SolidCraft started,
+    /// An automatic check is due. `launch`: no automatic check has run since Mechatronics Studio started,
     /// so one is due whatever the daily schedule says (someone who started yesterday's version
     /// this morning hears about today's release at the next start). GitHub's rate limit always
     /// holds. A clock set back by more than a day counts as due.
@@ -723,7 +721,7 @@ pub struct Updater {
     job: Option<(Receiver<Result<install::Outcome, String>>, Arc<install::Progress>)>,
     /// The last one-click update's result.
     pub installed: Option<Result<install::Outcome, String>>,
-    /// A program for the host to start as SolidCraft exits (restart, installer).
+    /// A program for the host to start as Mechatronics Studio exits (restart, installer).
     launch: Option<(PathBuf, Vec<String>)>,
     /// The host should drop process-local graphics fallback overrides for this restart.
     graphics_restart: bool,
@@ -1001,7 +999,7 @@ fn poll_install(app: &mut SolveApp) {
     }
     match &result {
         Ok(install::Outcome::Installer(program, args)) => {
-            // The installer replaces this program: start it once SolidCraft has closed. On
+            // The installer replaces this program: start it once Mechatronics Studio has closed. On
             // Windows the installer is followed by the new version (see install::relaunch_after).
             app.updater.launch = Some(match std::env::current_exe() {
                 #[cfg(windows)]
@@ -1061,7 +1059,7 @@ pub fn take_graphics_restart(app: &mut SolveApp) -> bool {
     std::mem::take(&mut app.updater.graphics_restart) && app.updater.launch.is_some()
 }
 
-/// For the host, as SolidCraft exits: the program to start (the new version, an installer).
+/// For the host, as Mechatronics Studio exits: the program to start (the new version, an installer).
 pub fn take_launch(app: &mut SolveApp) -> Option<(PathBuf, Vec<String>)> {
     app.updater.launch.take()
 }
@@ -1288,7 +1286,7 @@ enum State {
     Downloading,
     /// The update is installed and waits for a restart.
     Restart,
-    /// An installer is waiting for SolidCraft to close.
+    /// An installer is waiting for Mechatronics Studio to close.
     Started,
     /// A verified macOS disk image waits for Quit and update before Finder opens.
     ReadyDmg,

@@ -1,5 +1,5 @@
 //! A body's display plan in the form the viewport evaluates on the GPU. The kernel hands its plan
-//! out as plain data the viewport reads ([`solidcraft_kernel::api::TessPlan`]), so
+//! out as plain data the viewport reads ([`mstudio_kernel::api::TessPlan`]), so
 //! [`crate::ModelBody::gpu_plan_at`] shares the cached [`crate::ModelBody::display_plan_at`]
 //! allocation directly without cloning it.
 

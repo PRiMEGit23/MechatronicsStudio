@@ -146,7 +146,7 @@ pub struct Shown {
     pub path: Vec<u64>,
     /// Its definition's body name.
     pub body: String,
-    /// It is placed through a reference occurrence ([`solidcraft_doc::Document::reference_occurrences`]).
+    /// It is placed through a reference occurrence ([`mstudio_doc::Document::reference_occurrences`]).
     pub reference: bool,
 }
 
@@ -361,7 +361,7 @@ pub struct DrawnView {
 }
 
 /// What a flat pattern view writes along its bend lines (RFC 0025 §4.6): the text of each bend
-/// that has a shown bend note in the model, by the bend's number ([`solidcraft_doc::Document::flat_bend_notes`]),
+/// that has a shown bend note in the model, by the bend's number ([`mstudio_doc::Document::flat_bend_notes`]),
 /// and the drawing's font and language, so a change to any of them draws the view again.
 #[derive(Clone, Debug, PartialEq)]
 pub struct FlatNotes {
@@ -402,7 +402,7 @@ impl DrawnView {
     }
 }
 
-/// [`solidcraft_doc::Document::flat_bend_notes`] of `body` in `s`'s design, kept on each thread for
+/// [`mstudio_doc::Document::flat_bend_notes`] of `body` in `s`'s design, kept on each thread for
 /// the last few (design, model state) pairs: a sheet asks for it for each flat view every time it is
 /// read, and finding a note's bend folds the sheet. A body without notes asks nothing.
 fn flat_bend_notes(s: &Session, body: &str) -> Vec<(usize, String)> {
@@ -560,7 +560,7 @@ impl<'a> ViewSessions<'a> {
         Choice { configuration: choice.configuration.filter(|row| !own(row)), study_evaluates, ..choice }
     }
 
-    /// Whether the design is still in its active row ([`solidcraft_doc::Document::configuration_matches`]):
+    /// Whether the design is still in its active row ([`mstudio_doc::Document::configuration_matches`]):
     /// asked once, the first time a view needs it.
     pub fn matches(&self) -> bool {
         *self.matches.get_or_init(|| self.placed.doc.configuration_matches())
@@ -612,7 +612,7 @@ impl<'a> ViewSessions<'a> {
         }
     }
 
-    /// What `read` (a resolver: [`solidcraft_doc::Document::resolve_dimensions`], `resolve_notes`
+    /// What `read` (a resolver: [`mstudio_doc::Document::resolve_dimensions`], `resolve_notes`
     /// or `resolve_balloons`) gives for `records` of `d`, each its id and its view's, each read on
     /// the session its view draws from ([`ViewSessions::of_view`]), in `records`' order. One call per
     /// state of the assembly, so each body's names are worked out once per state, not per record.
@@ -1120,13 +1120,11 @@ fn sectioned_reusing(set: &ShownSet, cut: &Cut, earlier: &[EarlierCut]) -> std::
     let reused: Vec<Option<SectionCut>> = to_cut.iter().map(|body| earlier.iter().find(|e| e.of(body)).map(|e| e.outcome.clone())).collect();
     let fresh: Vec<&ModelBody> = to_cut.iter().zip(&reused).filter(|(_, r)| r.is_none()).map(|(body, _)| *body).collect();
     let mut cut_now = match &planes {
-        Ok(planes) if fresh.len() > 1 => {
-            mstudio_kernel::map_with_local_pools(&fresh, crate::mesh_lines::WORKERS, |&body| Ok(cut_one(body, planes)))
-                .into_iter()
-                .map(|r| r.unwrap_or_else(|e| SectionCut::Failed(e.to_string())))
-                .collect::<Vec<_>>()
-                .into_iter()
-        }
+        Ok(planes) if fresh.len() > 1 => mstudio_kernel::map_with_local_pools(&fresh, crate::mesh_lines::WORKERS, |&body| Ok(cut_one(body, planes)))
+            .into_iter()
+            .map(|r| r.unwrap_or_else(|e| SectionCut::Failed(e.to_string())))
+            .collect::<Vec<_>>()
+            .into_iter(),
         Ok(planes) => fresh.iter().map(|&body| cut_one(body, planes)).collect::<Vec<_>>().into_iter(),
         Err(_) => Vec::new().into_iter(),
     };

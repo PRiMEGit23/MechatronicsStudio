@@ -14,9 +14,9 @@ struct SurfaceState {
     alpha_mode: wgpu::CompositeAlphaMode,
     width: u32,
     height: u32,
-    /// SolidCraft: the window's size in pixels, which `width`/`height` may be clamped down from.
+    /// Mechatronics Studio: the window's size in pixels, which `width`/`height` may be clamped down from.
     requested: (u32, u32),
-    /// SolidCraft: `width / requested.0` (1 unless clamped); egui is drawn at this scale so the
+    /// Mechatronics Studio: `width / requested.0` (1 unless clamped); egui is drawn at this scale so the
     /// whole window still fits in the smaller surface.
     scale: f32,
     resizing: bool,
@@ -352,7 +352,7 @@ impl Painter {
     ) {
         profiling::function_scope!();
 
-        // SolidCraft: no unwraps, and a window larger than the device's largest texture (a
+        // Mechatronics Studio: no unwraps, and a window larger than the device's largest texture (a
         // transient size while a window moves between monitors of different scale, or a window
         // spanning several monitors) gets a surface clamped to it instead of a validation panic.
         let (Some(render_state), Some(surface_state)) = (
@@ -574,7 +574,7 @@ impl Painter {
             queue: &render_state.queue,
             commands_submitted: false,
         };
-        // SolidCraft: a minimized native window may retain a clamped 1x1 surface.
+        // Mechatronics Studio: a minimized native window may retain a clamped 1x1 surface.
         if let Some(effect) = &render_state.renderer.read().frame_compositor {
             let extent = window.inner_size();
             if extent.width == 0 || extent.height == 0 {
@@ -633,7 +633,7 @@ impl Painter {
                 None
             }
         };
-        // SolidCraft: acquire the drawable before preparing callbacks. Preparation can
+        // Mechatronics Studio: acquire the drawable before preparing callbacks. Preparation can
         // cache GPU resources whose initialization is recorded into `encoder` (such as
         // the viewport's tessellated vertices). If acquisition skips this frame, dropping
         // that encoder leaves the cached resources uninitialized on every later frame.
@@ -645,7 +645,7 @@ impl Painter {
                 });
 
         // Upload all resources for the GPU.
-        // SolidCraft: a clamped surface draws the whole window at a smaller scale.
+        // Mechatronics Studio: a clamped surface draws the whole window at a smaller scale.
         let screen_descriptor = renderer::ScreenDescriptor {
             size_in_pixels: [surface_state.width, surface_state.height],
             pixels_per_point: pixels_per_point * surface_state.scale,
@@ -722,7 +722,7 @@ impl Painter {
                     (texture_view, Some(&target_view))
                 });
 
-            // SolidCraft: the pass owner selects offscreen composition once, never in render's loop.
+            // Mechatronics Studio: the pass owner selects offscreen composition once, never in render's loop.
             let composed = self.options.msaa_samples == 1
                 && self.options.depth_stencil_format.is_none()
                 && renderer.frame_compositor.as_ref().is_some_and(|effect| {
@@ -823,7 +823,7 @@ impl Painter {
 
         // Ensure that the queue guard does not do unnecessary work when dropped
         render_queue_guard.commands_submitted = true;
-        // SolidCraft: caches become valid only after the producer encoder was submitted.
+        // Mechatronics Studio: caches become valid only after the producer encoder was submitted.
         if let Some(effect) = &render_state.renderer.read().frame_compositor {
             effect.submitted();
         }

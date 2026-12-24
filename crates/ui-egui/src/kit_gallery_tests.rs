@@ -1,4 +1,4 @@
-//! SolidCraft's specimens of the kit: the elements drawn from SolidCraft's data (its menus
+//! Mechatronics Studio's specimens of the kit: the elements drawn from Mechatronics Studio's data (its menus
 //! from `context_menu`, the history strip and browser of a sample design, the continuity rows
 //! of its surface dialogs) and the boards that need a running app. The kit's own gallery,
 //! drawn from plain data, is `ui_kit::gallery`; these are checked with its `check_elements`.
@@ -518,7 +518,7 @@ fn file_view_application_evidence_in_both_themes_and_widths() {
     use std::collections::HashMap;
     let output_dir = std::path::PathBuf::from(std::env::var("MSTUDIO_FILE_EVIDENCE").expect("set MSTUDIO_FILE_EVIDENCE"));
     std::fs::create_dir_all(&output_dir).unwrap();
-    let fixture_dir = std::env::temp_dir().join(format!("solidcraft-file-evidence-{}", std::process::id()));
+    let fixture_dir = std::env::temp_dir().join(format!("mstudio-file-evidence-{}", std::process::id()));
     std::fs::create_dir_all(&fixture_dir).unwrap();
     let path = fixture_dir.join("sample-plate.mstudio");
     let fixture = path.to_string_lossy().to_string();

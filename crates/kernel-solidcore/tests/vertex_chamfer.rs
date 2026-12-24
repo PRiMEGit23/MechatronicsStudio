@@ -9,9 +9,9 @@
 // The adapter's own tests and examples, written against the router's name for it.
 extern crate mstudio_kernel_solidcore as mstudio_kernel;
 
-use solidcore_record::{Loop2, Plane, Region2, Seg2, Vec2, Vec3};
 use mstudio_kernel::history::{Change, FaceOrigin};
 use mstudio_kernel::{Body, BoolOp, PointClass, boolean, box_solid, chamfer_vertices, extrude};
+use solidcore_record::{Loop2, Plane, Region2, Seg2, Vec2, Vec3};
 
 fn v(x: f64, y: f64, z: f64) -> Vec3 {
     Vec3::new(x, y, z)

@@ -1,8 +1,8 @@
 //! Exercise the actual feature editor, including frames rendered before OK.
 use crate::scenario::Harness;
-use serde_json::{Value, json};
 use mstudio_engine::doc::{Extent, FeatureKind};
 use mstudio_engine::geom::MeshGeom;
+use serde_json::{Value, json};
 
 fn make(params: Value) -> Harness {
     make_in(Harness::new(), params)

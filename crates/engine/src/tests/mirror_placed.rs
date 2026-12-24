@@ -2,10 +2,10 @@
 //! inserted design) mirrors each body where it is shown. Before, it mirrored the component's own
 //! geometry and put the copy in the active component, so the copy lost the placement.
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_kernel::api::record::Vec3;
 use mstudio_kernel::services::tess::EvaluateMesh as _;
+use serde_json::Value;
 
 use super::run;
 use crate::*;
@@ -135,7 +135,7 @@ fn a_copy_goes_beside_its_source_in_that_component() {
 /// keeps mirroring them (their copies vanished: the names led to the second insert's components).
 #[test]
 fn inserting_the_same_file_again_keeps_the_mirrored_copies() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-mirror-placed-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-mirror-placed-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("nested.step").to_string_lossy().replace('\\', "/");
     let mut s = Session::default();
@@ -383,7 +383,7 @@ fn a_cut_added_after_a_mirror_finds_its_copies_readied() {
 /// insert again gives the same solids, and meshing them was as slow as meshing the copies.
 #[test]
 fn an_insert_after_a_mirror_keeps_its_meshes_through_a_drag() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-mirror-insert-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-mirror-insert-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("insert.step").to_string_lossy().replace('\\', "/");
     let mut part = Session::default();
@@ -486,8 +486,7 @@ fn a_joint_drive_keeps_a_combined_mirror_inside_the_part_it_moves() {
             run(&mut s, "component.activate", json!({"component": component}));
         }
         run(&mut s, "solid.mirror", json!({"bodies": ["ArmBody"], "plane": "YZ", "combine": true}));
-        let placed =
-            s.doc.features.iter().any(|f| matches!(&f.kind, mstudio_doc::FeatureKind::Mirror { placements, .. } if !placements.is_empty()));
+        let placed = s.doc.features.iter().any(|f| matches!(&f.kind, mstudio_doc::FeatureKind::Mirror { placements, .. } if !placements.is_empty()));
         assert!(placed, "the mirror keeps the placement it picked the body at");
         if inside {
             run(

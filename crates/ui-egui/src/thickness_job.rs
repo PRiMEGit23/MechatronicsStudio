@@ -1,7 +1,7 @@
 //! A Thickness analysis measuring the shown bodies beside the window (T-4815): on a large design
 //! the measuring takes seconds, and on the window's thread it froze the app. While a Thickness
 //! analysis is on and a shown solid body has no measurement yet, [`tick`] starts a worker
-//! ([`solidcraft_engine::Session::start_thickness_job`]); the view colours each body as it is
+//! ([`mstudio_engine::Session::start_thickness_job`]); the view colours each body as it is
 //! done. The work is a row of the operations panel (bodies done of how many) whose X, like Esc,
 //! stops it: the bodies done stay coloured, and running the analysis again measures the rest.
 

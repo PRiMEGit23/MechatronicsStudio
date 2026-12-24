@@ -881,7 +881,7 @@ fn a_corner_where_two_half_circles_meet_at_both_ends_reads_the_end_picked() {
         ("reversed", include_str!("../../../../tests/step-regressions/block_hole_two_half_arc_rims_reversed.step")),
     ];
     for (which, text) in files {
-        let dir = std::env::temp_dir().join(format!("solidcraft-half-arcs-{which}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-half-arcs-{which}-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let step = dir.join("block.step");
         std::fs::write(&step, text).unwrap();
@@ -914,7 +914,7 @@ fn a_corner_where_two_half_circles_meet_at_both_ends_reads_the_end_picked() {
 /// side: 40, to within the vertex's offset. A point nowhere near a vertex is still refused.
 #[test]
 fn a_corner_is_found_at_any_exact_end_of_its_edges_when_the_vertex_sits_off_them() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-vertex-off-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-vertex-off-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let step = dir.join("block.step");
     std::fs::write(&step, include_str!("../../../../tests/step-regressions/block_vertex_off_its_edges.step")).unwrap();
@@ -944,7 +944,7 @@ fn a_corner_is_found_at_any_exact_end_of_its_edges_when_the_vertex_sits_off_them
 /// length between its two front corners reads its 8 mm; the block's corner still reads 40.
 #[test]
 fn an_exact_corner_of_another_body_inside_an_imported_vertex_tolerance_is_that_bodys() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-vertex-near-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-vertex-near-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let step = dir.join("block.step");
     std::fs::write(&step, include_str!("../../../../tests/step-regressions/block_vertex_off_its_edges.step")).unwrap();
@@ -2760,7 +2760,7 @@ fn each_slot_reaches_its_own_reference() {
 fn a_read_stays_out_of_the_document() {
     let (mut s, drawing, dimension) = read_once();
     run(&mut s, "drawing.open", json!({"drawing": ids::encode(drawing)}));
-    let path = std::env::temp_dir().join(format!("solidcraft-last-good-read-{}.json", std::process::id()));
+    let path = std::env::temp_dir().join(format!("mstudio-last-good-read-{}.json", std::process::id()));
     run(&mut s, "file.save_as", json!({"path": path}));
     let (doc, steps) = (s.doc.clone(), s.undo.len());
     inspect_of(&mut s, dimension);
@@ -2829,7 +2829,7 @@ fn background_saves_and_autosaves_keep_the_last_good_value() {
     let (s, drawing, dimension) = read_once();
     let last_good = |doc: &mstudio_doc::Document| doc.drawing(drawing).unwrap().dimension(dimension).unwrap().last_good;
     assert_eq!(last_good(&s.scratch().design()), Some(80.0));
-    let dir = std::env::temp_dir().join(format!("solidcraft-last-good-autosave-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-last-good-autosave-{}", std::process::id()));
     let mut saver = crate::recovery::Autosaver::new(&dir, std::time::Duration::from_secs(3600)).unwrap();
     assert!(saver.save(&s).unwrap());
     drop(saver);
@@ -2844,7 +2844,7 @@ fn background_saves_and_autosaves_keep_the_last_good_value() {
 #[test]
 fn opening_a_design_starts_with_no_last_good_values() {
     let (mut s, _, _) = read_once();
-    let path = std::env::temp_dir().join(format!("solidcraft-last-good-open-{}.json", std::process::id()));
+    let path = std::env::temp_dir().join(format!("mstudio-last-good-open-{}.json", std::process::id()));
     std::fs::write(&path, mstudio_io::write_design(&s.doc).unwrap()).unwrap();
     run(&mut s, "doc.open", json!({"path": path}));
     let _ = std::fs::remove_file(&path);

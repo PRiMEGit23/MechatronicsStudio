@@ -6,8 +6,8 @@
 //! a picture of a tool body inside a translucent target is the picture the window would show
 //! with the same appearances assigned, and a script can do the same thing without the options.
 
-use serde_json::{Value, json};
 use mstudio_engine::Session;
+use serde_json::{Value, json};
 
 /// How see-through the bodies around a `--tool` are drawn: enough to read the tool through them,
 /// solid enough to keep the shape of the material it meets.
@@ -17,7 +17,7 @@ pub const TARGET_OPACITY: f64 = 0.3;
 /// so a cut's tool looks in a picture the way the preview looks in the window.
 pub const TOOL_COLOR: &str = "#e8542c";
 
-/// The colour of a body with no appearance of its own ([`solidcraft_engine::view::colors::BODY`]),
+/// The colour of a body with no appearance of its own ([`mstudio_engine::view::colors::BODY`]),
 /// as `appearance.assign` takes it. Giving a body an opacity means giving it a look, and a look
 /// carries a colour: this keeps the one it is already drawn in.
 fn default_body_hex() -> String {

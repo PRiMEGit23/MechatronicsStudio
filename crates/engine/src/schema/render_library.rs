@@ -14,16 +14,16 @@
 //! in the type and required in the schema, so the handler keeps its message. The handlers read
 //! every key in every call, whatever the other keys are, so the types do too.
 
-use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
-use serde::de::{DeserializeOwned, Error as _};
-use serde::{Deserialize, Deserializer, Serialize};
-use serde_json::{Map, Value};
 use mstudio_doc::physical_material::ValidatedCard;
 use mstudio_doc::render_resources::HdrId;
 use mstudio_doc::render_settings::RenderSetup;
 use mstudio_render::job::StudioLighting;
 use mstudio_render::job::textures::PlanarFrame;
 use mstudio_render::stage::Stage;
+use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
+use serde::de::{DeserializeOwned, Error as _};
+use serde::{Deserialize, Deserializer, Serialize};
+use serde_json::{Map, Value};
 
 use super::appearance::AppearanceAssignResult;
 use super::check::whole;

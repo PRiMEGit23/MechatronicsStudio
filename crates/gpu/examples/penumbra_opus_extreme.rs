@@ -1,9 +1,9 @@
 //! OPUS Extreme staged derivative, not a reconstruction of OPUS IV.
-//! Real SolidCraft CAD bodies, explicit plan, bounded render, native exports.
-use serde_json::{Value, json};
+//! Real Mechatronics Studio CAD bodies, explicit plan, bounded render, native exports.
 use mstudio_engine::Session;
 use mstudio_gpu::wavefront;
 use mstudio_render::job::{CpuHost, JobId, Phase};
+use serde_json::{Value, json};
 use std::{
     error::Error,
     fs,

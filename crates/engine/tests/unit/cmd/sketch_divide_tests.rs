@@ -1,11 +1,11 @@
 //! `sketch.point.divide` (#8969): points dividing sketch curves into equal lengths, held at their
 //! shares of the length as the curves change.
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::Vec2Geom as _;
 use mstudio_kernel::api::record::Vec2;
 use mstudio_sketch::{ConstraintKind, CurveKind, Sketch};
+use serde_json::Value;
 
 use crate::Session;
 

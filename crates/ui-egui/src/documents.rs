@@ -7,9 +7,9 @@
 
 use crate::i18n::LocaleNames as _;
 use egui::Rect;
-use serde_json::{Value, json};
 use mstudio_engine::Session;
 use mstudio_viewport::Camera;
+use serde_json::{Value, json};
 
 use crate::SolveApp;
 use crate::design_tab_prefs::DesignTabPrefs;
@@ -1836,8 +1836,7 @@ pub fn view_close_empty(app: &mut SolveApp, ordinal: usize) -> bool {
 /// Show an open view beside the active view. With no id, start another Model view.
 pub fn view_beside(app: &mut SolveApp, id: Option<u64>, edge: mstudio_views::Edge) -> Option<u64> {
     let shown = app.docs.views.active().clone();
-    if !shown.kind.can_tile() || (app.docs.views.is_tiled() && app.docs.views.tiles().is_some_and(|tiles| tiles.len() >= mstudio_views::MAX_TILES))
-    {
+    if !shown.kind.can_tile() || (app.docs.views.is_tiled() && app.docs.views.tiles().is_some_and(|tiles| tiles.len() >= mstudio_views::MAX_TILES)) {
         return None;
     }
     let id = match id {
@@ -2035,8 +2034,7 @@ pub(crate) fn view_command(app: &mut SolveApp, command: &str, v: Value) -> Resul
 }
 
 pub(crate) fn set_compass(app: &mut SolveApp, request: Value) -> Result<Value, String> {
-    let options: mstudio_engine::schema::tab_views::ViewCompassParams =
-        serde_json::from_value(request.clone()).map_err(|error| error.to_string())?;
+    let options: mstudio_engine::schema::tab_views::ViewCompassParams = serde_json::from_value(request.clone()).map_err(|error| error.to_string())?;
     if !app.docs.views.set_compass(options.view, options.on) {
         return Err("no_such_3d_view".into());
     }
@@ -2589,7 +2587,7 @@ pub(crate) fn tab_for_path(app: &SolveApp, path: &str) -> Option<u64> {
     app.docs.slots.iter().flatten().find(|s| s.session.path.as_deref().is_some_and(|p| same_path(p, path))).map(|s| s.tab)
 }
 
-/// Whether two saved paths name one design file: [`vfs::same_file`](solidcraft_engine::io::vfs::same_file),
+/// Whether two saved paths name one design file: [`vfs::same_file`](mstudio_engine::io::vfs::same_file),
 /// shared with the engine's file commands (#27594).
 pub(crate) use mstudio_engine::io::vfs::same_file as same_path;
 
@@ -2905,9 +2903,7 @@ fn read_params<T: serde::de::DeserializeOwned>(command: &str, p: &Value) -> Resu
 /// `document.list` and `document.activate`: the window answers them for every design tab, as the
 /// engine, with one design, cannot. Ids are the ones `document.revision` gives.
 pub(crate) fn command(app: &mut SolveApp, id: &str, p: &Value) -> Result<Value, String> {
-    use mstudio_engine::schema::documents::{
-        DocumentActivateParams, DocumentActivateResult, DocumentListParams, DocumentListResult, OpenDocument,
-    };
+    use mstudio_engine::schema::documents::{DocumentActivateParams, DocumentActivateResult, DocumentListParams, DocumentListResult, OpenDocument};
     let reply = |value: Result<Value, serde_json::Error>| value.map_err(|e| format!("{id}: {e}"));
     if id == "document.list" {
         let DocumentListParams {} = read_params(id, p)?;
@@ -3467,7 +3463,7 @@ fn release_slot_if_idle(app: &mut SolveApp, idx: usize) {
     }
 }
 
-/// Retry [`solidcraft_engine::Session::release_background_forms`] on background tab `tab` when it
+/// Retry [`mstudio_engine::Session::release_background_forms`] on background tab `tab` when it
 /// becomes idle after an Assistant turn or background job finishes.
 pub(crate) fn release_background_forms_for_tab(app: &mut SolveApp, tab: u64) {
     if tab == 0 {
@@ -3485,7 +3481,7 @@ pub(crate) fn release_background_forms_for_tab(app: &mut SolveApp, tab: u64) {
     release_slot_if_idle(app, idx);
 }
 
-/// Retry [`solidcraft_engine::Session::release_background_forms`] across every parked background
+/// Retry [`mstudio_engine::Session::release_background_forms`] across every parked background
 /// tab that is now idle.
 pub(crate) fn release_idle_background_forms(app: &mut SolveApp) {
     for idx in 0..app.docs.slots.len() {
@@ -4104,7 +4100,7 @@ pub fn control(app: &mut SolveApp, p: &Value) -> Value {
     })
 }
 
-/// Where SolidCraft's tab strip publishes its parts (scripts and scenarios use these names).
+/// Where Mechatronics Studio's tab strip publishes its parts (scripts and scenarios use these names).
 const TAB_HANDLES: crate::app_bar::TabHandles<'static> = crate::app_bar::TabHandles {
     tab: "tab:design:",
     close: "tab:close:",
@@ -5144,7 +5140,7 @@ pub(crate) fn preferred_tab_width(ctx: &egui::Context) -> f32 {
     ctx.data(|data| data.get_temp::<f32>(id)).unwrap_or(f32::INFINITY)
 }
 
-/// Where SolidCraft's document tab strip keeps its state.
+/// Where Mechatronics Studio's document tab strip keeps its state.
 pub(crate) fn tab_strip_id(viewport: egui::ViewportId) -> egui::Id {
     egui::Id::unique(("sc_doc_tabs", viewport))
 }
@@ -5577,7 +5573,7 @@ mod tests {
         assert!(title_commands(&mut a).is_empty(), "unchanged frames send no command");
         a.session.execute("component.rename", &json!({"component": 0, "name": "Bracket"})).unwrap();
         assert_eq!(title_commands(&mut a), ["Bracket * — Mechatronics Studio"]);
-        let path = std::env::temp_dir().join(format!("solidcraft-window-title-{}.mstudio", std::process::id()));
+        let path = std::env::temp_dir().join(format!("mstudio-window-title-{}.mstudio", std::process::id()));
         let path = path.to_string_lossy().into_owned();
         a.session.execute("file.save", &json!({"path": path})).unwrap();
         let saved = a.session.doc.name.clone();
@@ -5650,7 +5646,7 @@ mod tests {
     #[test]
     fn reopening_saved_design_preserves_dirty_session_and_view() {
         let mut a = super::SolveApp::new(mstudio_engine::Session::default(), Default::default());
-        let path = std::env::temp_dir().join(format!("solidcraft-reopen-{}.mstudio", std::process::id()));
+        let path = std::env::temp_dir().join(format!("mstudio-reopen-{}.mstudio", std::process::id()));
         let path = path.to_string_lossy().into_owned();
         a.session.execute("file.save", &serde_json::json!({"path": path})).unwrap();
         a.session.execute("solid.box", &serde_json::json!({"length": 10, "width": 12, "height": 14})).unwrap();
@@ -6262,7 +6258,7 @@ mod tests {
     /// although it was never saved as a design. Changed, it asks again.
     #[test]
     fn an_opened_step_file_closes_without_asking_until_it_is_changed() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-close-step-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-close-step-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let step = dir.join("Block.step");
         let mut maker = mstudio_engine_app::session();
@@ -6759,7 +6755,7 @@ mod tests {
     /// one that can't be read says so and opens nothing. Dropped elsewhere they do what they did.
     #[test]
     fn files_dropped_on_the_tab_bar_open_in_new_tabs_there() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-tab-drop-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-tab-drop-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let plate = dir.join("plate.mstudio");
         let mut saved = mstudio_engine_app::session();
@@ -6855,7 +6851,7 @@ mod tests {
     /// past the last tab it goes at the end, and a place that is no whole number is refused.
     #[test]
     fn doc_open_with_a_tab_place_opens_a_new_tab_there() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-tab-open-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-tab-open-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let mut paths = Vec::new();
         for name in ["first", "last"] {
@@ -6892,7 +6888,7 @@ mod tests {
     /// after the active tab where `new_tab` alone would put it.
     #[test]
     fn doc_open_with_a_tab_place_and_new_tab_opens_at_the_place() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-tab-and-new-tab-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-tab-and-new-tab-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("first.mstudio");
         let mut s = mstudio_engine_app::session();
@@ -7976,12 +7972,12 @@ mod tests {
     /// preference is off.
     #[test]
     fn a_design_gets_its_remembered_views_back_when_the_preference_is_on() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-documents-views-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-documents-views-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
         h.app.preferences.show_design_view_switcher = true;
-        let path = std::env::temp_dir().join("solidcraft-remembered.scd").to_string_lossy().into_owned();
+        let path = std::env::temp_dir().join("mstudio-remembered.scd").to_string_lossy().into_owned();
         h.app.session.path = Some(path.clone());
         h.app.run("sketch.create", json!({"plane": "XY", "name": "Sketch1"})).unwrap();
         h.frames(2);
@@ -8526,7 +8522,7 @@ mod tests {
 
         let mut a = app();
         a.preferences.save_prompt_one_at_a_time = true;
-        let file = std::env::temp_dir().join(format!("solidcraft-quit-save-{}.mstudio", std::process::id()));
+        let file = std::env::temp_dir().join(format!("mstudio-quit-save-{}.mstudio", std::process::id()));
         let _ = std::fs::remove_file(&file);
         a.run("solid.box", json!({"length": 10, "width": 10, "height": 10})).unwrap();
         a.run("file.save_as", json!({"path": file.to_string_lossy()})).unwrap();
@@ -8568,7 +8564,7 @@ mod tests {
     /// reason said, and the launch after that reopens normally again.
     #[test]
     fn reopen_plan_skips_what_killed_the_last_session() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-reopen-plan-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-reopen-plan-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("part.mstudio");
@@ -8611,7 +8607,7 @@ mod tests {
         assert!(!a.quit_requested && a.docs.quitting.is_none() && a.session.is_dirty());
 
         // A picked file: saved, then quit.
-        let file = std::env::temp_dir().join(format!("solidcraft-quit-saveas-{}.mstudio", std::process::id()));
+        let file = std::env::temp_dir().join(format!("mstudio-quit-saveas-{}.mstudio", std::process::id()));
         let _ = std::fs::remove_file(&file);
         let to = file.to_string_lossy().to_string();
         a.services.pick_save = Some(Box::new(move |_: &str, _: &[&str]| Box::pin(std::future::ready(Some(to.clone())))));

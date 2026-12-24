@@ -1,9 +1,9 @@
 //! Independent, additive Opus V stations. Dimensions are millimetres.
-use serde_json::json;
 use mstudio_geom::{Aabb3, Mesh, MeshGeom, Vec3Geom};
 use mstudio_kernel_api::Vec3;
 use mstudio_render::{ProductMesh, ProductScene, job::JobOptions, transmission::Transmission};
 use mstudio_viewport::{Camera, surface::OpaqueSurface};
+use serde_json::json;
 use std::{error::Error, f64::consts::TAU, sync::Arc};
 
 type R<T> = Result<T, Box<dyn Error>>;

@@ -1,6 +1,6 @@
 //! Drawing commands (#3890, K4): make, list, open, close and delete a design's drawings, and read
 //! and change the open drawing's own settings. A drawing lives in its design's file
-//! ([`solidcraft_doc::Document::drawings`]); while one is open, the drawing commands change it and
+//! ([`mstudio_doc::Document::drawings`]); while one is open, the drawing commands change it and
 //! the model's wait ([`super::Part`]). Each change of a drawing is one undo step of that drawing,
 //! and evaluates no model, but a view of another configuration it measures evaluates a copy of the
 //! design; the design is unchanged. Making and deleting one are steps of the model, whose list of
@@ -10,7 +10,6 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::sync::Arc;
 
-use serde_json::{Value, json};
 use mstudio_doc::bom::{self, Tree};
 use mstudio_doc::drawing::balloon::balloons_by_row;
 use mstudio_doc::drawing::length_format::{DEFAULT_DENOMINATOR, LengthFormat};
@@ -23,6 +22,7 @@ use mstudio_geom::cell::Warning;
 use mstudio_geom::drawing_view::ProjectedSide;
 use mstudio_geom::paper::line::LineGroup;
 use mstudio_sketch::PaperFonts;
+use serde_json::{Value, json};
 
 use super::CommandSpec;
 use super::design_link::{absolute, link_presence, same_file, stored};
@@ -322,15 +322,16 @@ fn template_named(cmd: &str, from: &str) -> Result<Drawing> {
         return made.map_err(|e| bad(cmd, e.to_string()));
     }
     if !template_path(from) {
-        return Err(bad(cmd, format!("no template `{from}`: a built-in's name (drawing.template.list) or a .mstudiodwgt, .mstudiodwg or .json template file")));
+        return Err(bad(
+            cmd,
+            format!("no template `{from}`: a built-in's name (drawing.template.list) or a .mstudiodwgt, .mstudiodwg or .json template file"),
+        ));
     }
     // A container holds its images beside the record, up to a design file's size.
     let bytes = mstudio_io::vfs::read(from, mstudio_io::MAX_DESIGN_BYTES).map_err(|e| bad(cmd, format!("template `{from}`: {e}")))?;
     // A container (a template with a logo keeps its image as a part), or JSON text.
     let read = if mstudio_io::is_design_container(&bytes) {
-        mstudio_io::read_drawing(&bytes)
-            .map_err(|e| e.to_string())
-            .and_then(|made| template::check(&made).map(|()| made).map_err(|e| e.to_string()))
+        mstudio_io::read_drawing(&bytes).map_err(|e| e.to_string()).and_then(|made| template::check(&made).map(|()| made).map_err(|e| e.to_string()))
     } else {
         std::str::from_utf8(&bytes).map_err(|e| e.to_string()).and_then(|text| template::read(text).map_err(|e| e.to_string()))
     };

@@ -2,9 +2,9 @@
 //! commands (`select.set`, `selection.get`).
 
 use cad_values::Vec3;
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::MeshGeom;
+use serde_json::Value;
 
 use crate::{EngineError, Sel, Session};
 
@@ -636,7 +636,7 @@ fn redefine_rejects_sheet_exports_before_they_touch_any_files() {
     run(&mut s, "sketch.finish", json!({}));
     run(&mut s, "sheet.flange", json!({"name": "Plate"}));
     let doc = s.doc.clone();
-    let base = std::env::temp_dir().join(format!("solidcraft-redefine-export-{}", std::process::id()));
+    let base = std::env::temp_dir().join(format!("mstudio-redefine-export-{}", std::process::id()));
     std::fs::create_dir_all(&base).unwrap();
     for command in ["sheet.export_dxf", "sheet.export_bend_table"] {
         for existing in [false, true] {
@@ -3450,9 +3450,10 @@ fn select_edge_loop_takes_the_rim_of_a_pocket_from_one_edge() {
     let wall = (0..record.faces.len())
         .find(|&f| {
             f != top
-                && record.faces[f].loops.iter().any(
-                    |l| matches!(l, mstudio_kernel::api::record::brep::Loop::Edges { edges } if edges.iter().any(|u| u.edge as usize == picked)),
-                )
+                && record.faces[f]
+                    .loops
+                    .iter()
+                    .any(|l| matches!(l, mstudio_kernel::api::record::brep::Loop::Edges { edges } if edges.iter().any(|u| u.edge as usize == picked)))
         })
         .unwrap();
     drop(state);
@@ -3942,7 +3943,7 @@ fn remove_history_freezes_valid_body_as_native_records_with_zero_warnings_on_reo
 
 #[test]
 fn remove_history_squashes_unlinked_inserted_step_import_in_place() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-rm-hist-step-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-rm-hist-step-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let step_path = dir.join("box.step");
     let box_body = mstudio_kernel::box_solid(Vec3::ZERO, Vec3::new(10.0, 10.0, 10.0)).unwrap();
@@ -4005,7 +4006,7 @@ fn remove_history_squashes_unlinked_inserted_step_import_in_place() {
 
 #[test]
 fn remove_history_keeps_step_fallback_when_body_fails_smlib_check() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-rm-hist-bad-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-rm-hist-bad-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let step_path = dir.join("block.step");
     std::fs::write(&step_path, include_str!("../../../../tests/step-regressions/block_edge_off_its_face.step")).unwrap();
@@ -4033,7 +4034,7 @@ fn remove_history_keeps_step_fallback_when_body_fails_smlib_check() {
 
 #[test]
 fn remove_history_does_not_replace_import_in_place_when_intermediate_feature_reads_its_topology() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-rm-hist-midref-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-rm-hist-midref-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let step_path = dir.join("box.step");
     let box_body = mstudio_kernel::box_solid(Vec3::ZERO, Vec3::new(10.0, 10.0, 10.0)).unwrap();
@@ -4099,7 +4100,7 @@ fn timeline_folders_stop_at_what_a_design_file_holds() {
 /// in `inspect.measure` and `assembly.mass_properties` with zero timeline errors or warnings.
 #[test]
 fn reordering_a_later_linked_subassembly_earlier_keeps_body_names_and_pattern_copies() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-reorder-link-pattern-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-reorder-link-pattern-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let save_part = |name: &str| {
@@ -4499,7 +4500,7 @@ fn package_without_history_keeps_each_body_as_brep_or_mesh_and_the_assembly() {
     // A mesh body is in it, so the joints stay out unless asked for, and the reply says so.
     assert!(out.left_out.iter().any(|l| l.contains("joints")), "{:?}", out.left_out);
 
-    let dir = std::env::temp_dir().join(format!("solidcraft-flatten-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-flatten-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("flat.mstudio");
@@ -4715,7 +4716,7 @@ fn each_action_computes_only_the_features_it_changes() {
         assert_eq!(step(&mut s, id, params.clone()), 0, "{id} {params}");
     }
     // (g) Saved with its model and opened again: nothing is evaluated.
-    let path = std::env::temp_dir().join(format!("solidcraft-each-action-{}.mstudio", std::process::id()));
+    let path = std::env::temp_dir().join(format!("mstudio-each-action-{}.mstudio", std::process::id()));
     run(&mut s, "file.save", json!({"path": path}));
     let mut reopened = Session::default();
     run(&mut reopened, "doc.open", json!({"path": path}));

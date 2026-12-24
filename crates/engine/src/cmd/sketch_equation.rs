@@ -5,9 +5,9 @@
 //! A `z(t)` formula (#12662) makes it a 3D curve instead, drawn as a 3D sketch curve (a wire) of
 //! x(t), y(t) and z(t) in a 3D sketch, usable as a sweep or pipe path.
 
-use serde_json::{Value, json};
 use mstudio_doc::sketch_equation::{self, DEFAULT_TOLERANCE, EquationFit, EquationFit3};
 use mstudio_sketch::{EquationCurve, Sketch, VariableUnit};
+use serde_json::{Value, json};
 
 use super::sketch::{edit, mark_construction};
 use super::{CommandSpec, in_sketch};

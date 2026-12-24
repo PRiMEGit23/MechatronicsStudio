@@ -6,8 +6,8 @@
 //! had when the field was made (see [`SurfaceSheet::perforation_holes`]). On a flat panel it is a
 //! cylinder through the thickness; a bend made after the field runs through it and bends it with
 //! the sheet; a hole on a tab a cut left of a zone rides flat with the tab's panel. What each hole
-//! takes out, and which go into the solid, is solidcore's ([`solidcraft_feature_sheet_metal::hole_masses`],
-//! [`solidcraft_feature_sheet_metal::cut_holes`]): here the sheet's panels, their material in the flat and its
+//! takes out, and which go into the solid, is solidcore's ([`mstudio_feature_sheet_metal::hole_masses`],
+//! [`mstudio_feature_sheet_metal::cut_holes`]): here the sheet's panels, their material in the flat and its
 //! bends' zones are gathered for it, and its refusals are worded.
 
 use std::collections::HashSet;
@@ -23,7 +23,7 @@ pub(crate) const MODEL_MARGIN: f64 = 0.01;
 
 /// The most holes one sheet's solid takes cut into it (#732). A round hole is two walls of four edges
 /// and an edge on each cap, twelve edges as the faces use them, and the kernel's sew takes 500 000
-/// (`solidcraft_kernel::sew`), with room left for the sheet's own faces.
+/// (`mstudio_kernel::sew`), with room left for the sheet's own faces.
 pub(crate) const MAX_CUT_HOLES: usize = 40_000;
 
 /// A hole of a perforation field cut into the solid (`cut: model`): the field's feature, the
@@ -40,7 +40,7 @@ pub(crate) struct ModelledHole {
 
 /// The holes of `sk`'s fields that go into its solid (#732), in the flat of `dev`: each hole of a
 /// field cut into the solid that lies in a flat panel's material clear of every bend's zone
-/// (solidcore's [`solidcraft_feature_sheet_metal::cut_holes`] says which). One on a loose piece stays out, as
+/// (solidcore's [`mstudio_feature_sheet_metal::cut_holes`] says which). One on a loose piece stays out, as
 /// one on a bend does: the solid adds the piece whole after its panels. Refused: holes of two such
 /// fields that meet, and one that meets a region of `keep_out` (a bead's footprint).
 pub(crate) fn modelled_holes(sk: &SurfaceSheet, dev: &Development, keep_out: &[Region2]) -> Result<Vec<ModelledHole>> {

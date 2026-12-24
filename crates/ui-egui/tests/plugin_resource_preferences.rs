@@ -2,8 +2,8 @@
 use crate::raster;
 
 use egui::{ColorImage, Event, Key, Modifiers, PointerButton, TextureId};
-use serde_json::json;
 use mstudio_ui_egui::scenario::{self, Harness};
+use serde_json::json;
 use std::collections::HashMap;
 
 type Textures = HashMap<TextureId, ColorImage>;

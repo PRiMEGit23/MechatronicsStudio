@@ -1,10 +1,10 @@
-//! #2878: SolidCraft's oracle 81-fillet-spline-radius, a 40 x 30 x 20 box whose top front edge
+//! #2878: Mechatronics Studio's oracle 81-fillet-spline-radius, a 40 x 30 x 20 box whose top front edge
 //! is rounded by a clamped cubic radius law (2, 5, 1.5, 4, 1, 3 from x = 0), and its action
 //! matrix's draft of the front face's neighbours (the bottom and both ends, 2 degrees, the
 //! front's plane y = 0 neutral, pulled along -y). It built at 8ddce9016 and was refused once
 //! the exact extension replaced the fitted one: the round's rational B-spline face, extended
 //! Ruled past its end, could not reach the local operation's margin. In its own test binary:
-//! SolidCraft's fixes are process-wide (`session::set_fixes`).
+//! Mechatronics Studio's fixes are process-wide (`session::set_fixes`).
 
 #![allow(
     clippy::unwrap_used,
@@ -14,7 +14,7 @@
 )] // test, its closed forms independent of the kernel
 use solidcore::math::det;
 
-#[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
+#[path = "../../solidcore/tests/support/mstudio_fixes.rs"]
 mod mstudio_fixes;
 
 mod common;
@@ -25,7 +25,7 @@ use common::{edge_at, vertex_at};
 use solidcore_ops::{draft, fillet_variable, make_box, session, Body, CheckLevel};
 use solidcore_record::brep::Brep as Record;
 
-/// SolidCraft's fixes.
+/// Mechatronics Studio's fixes.
 fn mstudio_fixes() {
     session::set_thread_fixes(mstudio_fixes::mstudio_fix_names()).unwrap();
 }

@@ -3,10 +3,10 @@
 //! `crates/doc/src/eval_tab_slot.rs`; every refusal made before evaluation (design 11.1) is in
 //! [`check`], which every writer of the feature runs.
 
-use serde_json::{Map, Value, json};
 use mstudio_doc::dogbone::DogboneSide;
 use mstudio_doc::expr::Kind;
 use mstudio_doc::{Expr, FeatureKind, ModelState, TabSlotRelief};
+use serde_json::{Map, Value, json};
 
 use super::CommandSpec;
 use super::features::{add_feature, check_expr};

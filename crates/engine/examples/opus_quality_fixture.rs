@@ -1,12 +1,12 @@
 //! Prepare an explicitly shaded OPUS copy and physical CPU/GPU reference setups.
 //! No render is started. Geometry and the original OPUS Master setup are retained.
-use serde_json::{Value, json};
 use mstudio_engine::{
     Session,
     doc::{Document, FeatureKind, MeshData, render_settings::RenderSetup},
 };
 use mstudio_geom::prelude::*;
 use mstudio_kernel::api::record::Vec3;
+use serde_json::{Value, json};
 use std::{error::Error, fs, path::PathBuf, sync::Arc};
 
 fn require(condition: bool, message: &str) -> Result<(), Box<dyn Error>> {

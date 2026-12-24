@@ -85,8 +85,7 @@ impl Presenter<'_> {
                     // Reserve the trailing button's actual translated width, then fill the rest with the picks.
                     let (r, clear) = ui
                         .with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            let clear =
-                                (!picks.is_empty()).then(|| crate::button(ui, mstudio_ui_text::tr_by_id("ui.clear"), crate::Button::Small));
+                            let clear = (!picks.is_empty()).then(|| crate::button(ui, mstudio_ui_text::tr_by_id("ui.clear"), crate::Button::Small));
                             (crate::selection_field(ui, &picks.join(", "), crate::Selection { active: false, filled: !picks.is_empty() }), clear)
                         })
                         .inner;

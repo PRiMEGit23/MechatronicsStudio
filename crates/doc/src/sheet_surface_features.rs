@@ -561,7 +561,7 @@ impl SurfaceSheet {
         Ok(source)
     }
 
-    /// Changes the corner shared by two bend joints, as [`solidcraft_feature_sheet_metal::Corner`] keys
+    /// Changes the corner shared by two bend joints, as [`mstudio_feature_sheet_metal::Corner`] keys
     /// reliefs. The caller resolves saved source-edge identities to `joints` in the current
     /// build. `covering_joint` is one of those bends, never a panel name or pick index.
     /// An empty gap uses the rule's gap. Full overlap follows the sheet's thickness; partial
@@ -1287,7 +1287,7 @@ impl SurfaceSheet {
     /// either side of its sharp (one turning away from the material) moves its flange `spread`
     /// further out than that, toward the other flange. The slit is the rule's gap wide and as much
     /// wider as takes up that move of both flanges, so that laid flat they still lie the gap
-    /// apart (the kernel's [`solidcraft_feature_sheet_metal::flat::inside_corner_slit`]). A corner the panel's
+    /// apart (the kernel's [`mstudio_feature_sheet_metal::flat::inside_corner_slit`]). A corner the panel's
     /// material fills (a corner of the outline) is closed as before (see `close_corners`). The
     /// edges as the slits leave them, in order: an end at a corner slit moves to where the slit
     /// cuts the edge's line; every other end, and an edge with neither, stays as it was.
@@ -1351,7 +1351,7 @@ impl SurfaceSheet {
 
     /// The straight stretch of free edge `e`'s panel's outline or holes that `e` lies on once
     /// the slits of [`SurfaceSheet::slit_inside_corners`] have cut it, through `e`'s middle,
-    /// running its way (the kernel's [`solidcraft_feature_sheet_metal::flat::stretch_through`]).
+    /// running its way (the kernel's [`mstudio_feature_sheet_metal::flat::stretch_through`]).
     fn slit_edge(&self, e: &FreeEdge) -> Option<FreeEdge> {
         let region = &self.sheet.panels.get(e.panel)?.region;
         let [a, b] = mstudio_feature_sheet_metal::flat::stretch_through(&region.outer, &region.holes, e.a, e.b)?;
@@ -7094,7 +7094,7 @@ mod tests {
 
     /// The lookups `corner_join_sources` makes on a tray and a box, before and after #28141, then its
     /// wall time per call on each: the scan as it was and as it is, alternated `RUNS` times. Run with
-    /// `cargo test --profile profiling -p solidcraft-doc --lib sheet_surface_features::tests::bench_corner -- --ignored --nocapture`.
+    /// `cargo test --profile profiling -p mstudio-doc --lib sheet_surface_features::tests::bench_corner -- --ignored --nocapture`.
     #[test]
     #[ignore = "benchmark; run with --ignored --nocapture"]
     fn bench_corner_join_source_lookups() {

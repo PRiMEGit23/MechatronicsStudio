@@ -1,10 +1,10 @@
 //! Offset Curve (`surface.offset_curve`, #22414): a curve at a distance from an edge of a face, or
 //! from a curve lying on it, measured along the face, added to the active sketch as a linked 3D
 //! curve (as Isoparametric Curve and Intersection Curve add theirs). The geometry is the kernel's
-//! (`solidcraft_kernel::offset_on_face`), reached through the link's resolution in the document.
+//! (`mstudio_kernel::offset_on_face`), reached through the link's resolution in the document.
 
-use serde_json::Value;
 use mstudio_sketch::{LinkKind, LinkSource};
+use serde_json::Value;
 
 use super::sketch_project::{one_link, source};
 use super::{CommandSpec, in_sketch};

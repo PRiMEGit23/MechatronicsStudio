@@ -2,9 +2,9 @@
 //! brings the model up to date in the drag's one undo step, and the grab stays on the geometry.
 
 use cad_values::Vec2;
-use serde_json::{Value, json};
 use mstudio_engine::Sel;
 use mstudio_engine::geom::prelude::*;
+use serde_json::{Value, json};
 
 use crate::scenario::Harness;
 use crate::test_support::play;

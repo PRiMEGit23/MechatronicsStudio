@@ -11,13 +11,13 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use serde_json::{Value, json};
 use mstudio_mcp::{Headless, Server};
+use serde_json::{Value, json};
 
 static NEXT: AtomicUsize = AtomicUsize::new(0);
 
 /// Whether pictures can be drawn here; installs the renderer the CLI installs, so the MCP
-/// `screenshot` in this process draws as `solidcraft-cli mcp` does.
+/// `screenshot` in this process draws as `mstudio-cli mcp` does.
 fn gpu() -> bool {
     match mstudio_viewport_gpu::capture::shared(mstudio_gpu::env::policy().unwrap_or_else(|e| panic!("{e}"))) {
         Ok(c) => {
@@ -71,7 +71,7 @@ struct Scratch(PathBuf);
 
 impl Scratch {
     fn new() -> Self {
-        let dir = std::env::temp_dir().join(format!("solidcraft-snapshot-camera-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let dir = std::env::temp_dir().join(format!("mstudio-snapshot-camera-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         std::fs::create_dir(&dir).unwrap();
         Self(dir)
     }
@@ -412,7 +412,7 @@ fn without_transparent_a_snapshot_stays_opaque() {
 
 /// `hardware` (and `software`) never fall to the CPU rasterizer: without such an adapter the
 /// snapshot fails, naming the policy, and writes nothing; with one it says it was drawn on the GPU.
-/// `auto` lands where `solidcraft-cli gpu` says it does.
+/// `auto` lands where `mstudio-cli gpu` says it does.
 #[test]
 fn a_strict_policy_never_falls_to_the_cpu() {
     let dir = Scratch::new();

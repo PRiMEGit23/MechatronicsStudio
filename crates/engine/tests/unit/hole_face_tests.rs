@@ -3,9 +3,9 @@
 //! where it was put and says so instead of sliding to the face's nearest point.
 
 use cad_values::Vec3;
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::Vec3Geom;
+use serde_json::Value;
 
 use crate::Session;
 
@@ -2366,10 +2366,14 @@ fn ring_sector_with_tangent_countersink(eps: f64, inward_plane_normal: bool, fli
     );
     {
         let state = s.model.state();
-        let has_outer_radius =
-            state.body("SectorBody").unwrap().body.record().faces.iter().any(
-                |f| matches!(f.surface, mstudio_kernel::api::record::brep::Surface::Cylinder { radius, .. } if (radius - r_out).abs() < 1e-10),
-            );
+        let has_outer_radius = state
+            .body("SectorBody")
+            .unwrap()
+            .body
+            .record()
+            .faces
+            .iter()
+            .any(|f| matches!(f.surface, mstudio_kernel::api::record::brep::Surface::Cylinder { radius, .. } if (radius - r_out).abs() < 1e-10));
         assert!(has_outer_radius, "eps = {eps:e}: outer cylindrical face did not keep radius {r_out}");
     }
     let base_vol = body_volume(&mut s, "SectorBody");

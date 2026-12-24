@@ -1,9 +1,9 @@
 //! In Assemble mode (#28099) a right-button drag on a free part spins it about its centre; outside
 //! it the right button keeps the camera.
 use cad_values::Vec3;
-use serde_json::{Value, json};
 use mstudio_engine::doc::apply_point;
 use mstudio_engine::geom::prelude::*;
+use serde_json::{Value, json};
 
 use crate::scenario::Harness;
 

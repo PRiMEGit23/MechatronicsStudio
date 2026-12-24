@@ -1,8 +1,8 @@
-//! Layout checks over every toolbar command, headless (see `solidcraft_ui_egui::scenario`):
+//! Layout checks over every toolbar command, headless (see `mstudio_ui_egui::scenario`):
 //! each command's dialog opens at the right edge within its width limits, and every window fits on screen.
 
-use serde_json::{Value, json};
 use mstudio_ui_egui::scenario::{Harness, check, rect_of};
+use serde_json::{Value, json};
 
 /// A box body (its sketch finished) to give feature dialogs something to work on.
 fn harness() -> Harness {

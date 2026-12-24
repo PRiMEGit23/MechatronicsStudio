@@ -3,9 +3,9 @@
 //! engine already accepts centre refs (`c1.center`) and midpoint refs, so these pin the
 //! acceptance criteria the reporter's manual tool path needed.
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_kernel::api::record::Vec2;
+use serde_json::Value;
 
 use crate::Session;
 

@@ -18,8 +18,8 @@ fn cube_written(codec: cadmpeg_registry::Format, target: &str) -> Vec<u8> {
     out
 }
 
-/// A 10 × 20 × 30 mm box called "Block" as SolidCraft's own IGES export writes it: its global
-/// section names the file `box.igs` (field 4) and the program `SolidCraft` (field 5).
+/// A 10 × 20 × 30 mm box called "Block" as Mechatronics Studio's own IGES export writes it: its global
+/// section names the file `box.igs` (field 4) and the program `Mechatronics Studio` (field 5).
 fn box_iges() -> Vec<u8> {
     use mstudio_kernel::api::Vec3;
     let block = mstudio_kernel::box_solid(Vec3::ZERO, Vec3::new(10.0, 20.0, 30.0)).unwrap();
@@ -88,15 +88,15 @@ fn the_staged_writer_is_solidcore_cadirs() {
     let block = mstudio_kernel::box_solid(Vec3::ZERO, Vec3::new(10.0, 20.0, 30.0)).unwrap();
     let record = mstudio_kernel::brep_record(&block).unwrap();
     let (mut staged_model, mut direct) = (Model::default(), Model::default());
-    let w = export_build::write_body(&mut staged_model, &record, "solidcraft:part-1", Some("box")).unwrap();
-    let d = solidcore_cadir::write_body(&mut direct, &record, "solidcraft:part-1", Some("box")).unwrap();
+    let w = export_build::write_body(&mut staged_model, &record, "mstudio:part-1", Some("box")).unwrap();
+    let d = solidcore_cadir::write_body(&mut direct, &record, "mstudio:part-1", Some("box")).unwrap();
     assert_eq!(staged_model, direct);
     assert_eq!((&w.body, &w.regions, &w.faces, &w.edges), (&d.body, &d.regions, &d.faces, &d.edges));
     assert_eq!((w.faces.iter().flatten().count(), w.edges.iter().flatten().count()), (6, 12));
     let mut bad = record.clone();
     bad.faces.clear();
-    let words = solidcore_cadir::write_body(&mut Model::default(), &bad, "solidcraft:part-2", None).unwrap_err().to_string();
-    assert_eq!(export_build::write_body(&mut Model::default(), &bad, "solidcraft:part-2", None).unwrap_err(), words);
+    let words = solidcore_cadir::write_body(&mut Model::default(), &bad, "mstudio:part-2", None).unwrap_err().to_string();
+    assert_eq!(export_build::write_body(&mut Model::default(), &bad, "mstudio:part-2", None).unwrap_err(), words);
 }
 
 #[test]
@@ -153,7 +153,7 @@ fn an_iges_box_reads_as_one_solid() {
     let bytes = box_iges();
     let imported = import(&bytes, Format::Iges, &ImportOptions::new("box.igs")).unwrap();
     assert_one_box(&imported, 6000.0, "box.igs");
-    assert_eq!(imported.records.system, "SolidCraft");
+    assert_eq!(imported.records.system, "Mechatronics Studio");
     // A caller's own reading of the global section names the writer.
     let options = ImportOptions { iges_system: |_| "named by the caller".into(), ..ImportOptions::new("box.iges") };
     assert_eq!(import(&bytes, Format::Iges, &options).unwrap().records.system, "named by the caller");
@@ -168,7 +168,7 @@ fn an_iges_file_name_that_is_not_utf8_keeps_the_program() {
     bytes[start..start + 7].copy_from_slice(&[0xa5, 0x44, 0xb6, 0x62, b'.', b'i', b'g']);
     let imported = import(&bytes, Format::Iges, &ImportOptions::new("box.igs")).unwrap();
     assert_one_box(&imported, 6000.0, "box.igs");
-    assert_eq!(imported.records.system, "SolidCraft");
+    assert_eq!(imported.records.system, "Mechatronics Studio");
 }
 
 /// An OpenUSD layer's cube: one solid of 1000 mm³, up the way the layer says.
@@ -240,8 +240,8 @@ fn a_body_not_read_is_refused_with_why() {
 }
 
 // The reading of a decoded model into records, moved here from `crates/io` with the reader: the
-// records compared with the STEP route (cadmpeg's STEP writer, then SolidCraft's STEP reader) and
-// with SolidCraft's own STEP reader, assemblies, colours, hidden layers, parts given as triangles,
+// records compared with the STEP route (cadmpeg's STEP writer, then Mechatronics Studio's STEP reader) and
+// with Mechatronics Studio's own STEP reader, assemblies, colours, hidden layers, parts given as triangles,
 // and the check of the figures a file states. STEP files are decoded by cadmpeg's STEP codec, as
 // `staged::step_records` reads them.
 
@@ -258,7 +258,7 @@ const KNOB_FCSTD: &[u8] = include_bytes!("../../io/src/native_cad/fixtures/knob.
 const PLATE_FCSTD: &[u8] = include_bytes!("../../io/src/native_cad/fixtures/plate.FCStd");
 
 /// The route a FreeCAD or Rhino file takes by default (the STEP route), on the neutral model, to
-/// compare with the records: cadmpeg's STEP writer (AP214), then SolidCraft's STEP reader. Returns the
+/// compare with the records: cadmpeg's STEP writer (AP214), then Mechatronics Studio's STEP reader. Returns the
 /// import, or why there is none, and the writer's losses.
 fn by_step_text(ir: &cadmpeg_ir::document::CadIr) -> (Result<mstudio_kernel::StepImport, String>, Vec<String>) {
     use cadmpeg_ir::codec::write::{EncodeInput, target::TargetRequest};
@@ -376,7 +376,7 @@ fn records_build_the_bodies_the_step_route_built() {
     assert!(differ.is_empty(), "parts whose bodies differ between the two routes: {differ:?}");
 }
 
-/// An assembly read through cadmpeg's STEP decoder has the product tree SolidCraft's own STEP
+/// An assembly read through cadmpeg's STEP decoder has the product tree Mechatronics Studio's own STEP
 /// reader gives it: the same products nested the same way, each placed in its parent, with its
 /// bodies, and each body under its products' names and its occurrence's. A part used twice is
 /// two bodies, one at each placement.
@@ -569,7 +569,7 @@ fn coloured_washer() -> String {
     format!("{}{styles}{}", &text[..at], &text[at..])
 }
 
-/// A STEP file's colours read through cadmpeg come in as SolidCraft's reader brings them in: the
+/// A STEP file's colours read through cadmpeg come in as Mechatronics Studio's reader brings them in: the
 /// body's colour and its name, and each face's own colour, opacity and name, a pre-defined
 /// colour's name being its own.
 #[test]
@@ -740,7 +740,7 @@ fn triangles_on_a_hidden_layer_come_in_hidden() {
     }
 }
 
-/// Names come in trimmed, as SolidCraft's STEP reader trims them: a product written with a
+/// Names come in trimmed, as Mechatronics Studio's STEP reader trims them: a product written with a
 /// trailing space ("Guma NR 60ShA černá ", as a real assembly writes one) is the same product to
 /// both readers.
 #[test]

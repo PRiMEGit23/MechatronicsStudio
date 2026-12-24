@@ -1796,7 +1796,7 @@ pub struct PlaneSized {
 pub struct ViewListParams {}
 
 /// A named view, as `view.list` gives it. Only its schema is described here: the reply carries
-/// the design's own [`solidcraft_doc::NamedView`] values.
+/// the design's own [`mstudio_doc::NamedView`] values.
 #[derive(Debug, Serialize, JsonSchema)]
 pub struct ViewEntry {
     /// The view's name.

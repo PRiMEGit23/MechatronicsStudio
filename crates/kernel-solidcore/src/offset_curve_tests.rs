@@ -2,10 +2,10 @@
 //! spline extrusion (all developable: the offset unrolled) and a sphere (along its meridians), the
 //! deviation reported on a ruled loft, the cut at a face's boundary, and the refusals.
 
+use mstudio_geom::prelude::*;
 use solidcore_ops::eval_curve::ExactCurve;
 use solidcore_ops::eval_surface::ExactSurface;
 use solidcore_record::{Loop2, Plane, Region2, Seg2, Vec2, Vec3, brep};
-use mstudio_geom::prelude::*;
 use std::f64::consts::{PI, TAU};
 
 use crate::*;

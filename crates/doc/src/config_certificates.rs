@@ -1,8 +1,8 @@
 //! Certificates are producer identities, never a nearest-surface selection.
 use crate::{DocError, Document, FeatureKind, ModelBody, Result, SolvedSketch};
-use serde::{Deserialize, Serialize};
 use mstudio_geom::prelude::*;
 use mstudio_kernel::api::{Seg2, Vec2, Vec3};
+use serde::{Deserialize, Serialize};
 
 fn valid_signature(outer: &[String], holes: &[Vec<String>]) -> bool {
     let valid = |ids: &[String]| {
@@ -416,9 +416,7 @@ impl<'a> ExactSketchCurves<'a> {
             if curve.construction
                 || !matches!(
                     curve.kind,
-                    mstudio_sketch::CurveKind::Line { .. }
-                        | mstudio_sketch::CurveKind::Arc { .. }
-                        | mstudio_sketch::CurveKind::Circle { .. }
+                    mstudio_sketch::CurveKind::Line { .. } | mstudio_sketch::CurveKind::Arc { .. } | mstudio_sketch::CurveKind::Circle { .. }
                 )
             {
                 continue;

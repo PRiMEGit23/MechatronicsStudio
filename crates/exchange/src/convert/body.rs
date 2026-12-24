@@ -1,6 +1,6 @@
 //! A body: its welded mesh, and its faces, edges and corners as the kernel's record and the
 //! naming know them. Nothing is reconstructed: the weld gives each edge's mesh vertices, the
-//! record (`solidcraft_kernel::brep_record`, in the body's own face, edge and vertex order) each
+//! record (`mstudio_kernel::brep_record`, in the body's own face, edge and vertex order) each
 //! edge's corners and the NURBS nets, the naming every name.
 
 use cad_values::Vec3;
@@ -35,8 +35,7 @@ pub(crate) fn body(doc: &Document, b: &ModelBody, tolerance: Tolerance, mass: bo
         Tolerance::Relative(r) => (b.body.size() * r).max(MIN_TOLERANCE_MM),
         Tolerance::Absolute(a) => a,
     };
-    let (mesh, paths, edge_faces) =
-        mstudio_io::tagged_mesh_with_edges(&b.body, tol).map_err(|e| Error::Invalid(format!("body {}: {e}", b.name)))?;
+    let (mesh, paths, edge_faces) = mstudio_io::tagged_mesh_with_edges(&b.body, tol).map_err(|e| Error::Invalid(format!("body {}: {e}", b.name)))?;
     let face_count = mesh.faces as usize;
     if face_count > budget.faces || mesh.triangles.len() > budget.triangles {
         return Err(Error::Limit(format!(

@@ -1,6 +1,6 @@
 [package]
 name = "mstudio-cadmpeg"
-description = "SolidCraft's one boundary to cadmpeg (RFC 0021): FreeCAD, Rhino, OpenUSD and IGES files read into B-rep records and SolidCraft's own types, with no cadmpeg type in its API"
+description = "Mechatronics Studio's one boundary to cadmpeg (RFC 0021): FreeCAD, Rhino, OpenUSD and IGES files read into B-rep records and Mechatronics Studio's own types, with no cadmpeg type in its API"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

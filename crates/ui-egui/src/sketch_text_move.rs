@@ -1,8 +1,8 @@
 //! Move/Copy changes the text source, never independent generated outlines.
 use crate::dialogs::tool_body::ToolBody;
 use crate::{SolveApp, dialogs::Kind, selection::SelInput};
-use serde_json::{Value, json};
 use mstudio_engine::{Sel, doc::expr::Kind as ValueKind, sketch::LinkKind};
+use serde_json::{Value, json};
 
 #[derive(Clone, Debug)]
 pub struct TextMove {

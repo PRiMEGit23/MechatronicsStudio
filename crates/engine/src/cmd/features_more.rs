@@ -1,12 +1,12 @@
 //! Rib, Web, Emboss, Dome, Replace Face, Align and Remove.
 
 use cad_values::Vec3;
-use serde_json::Value;
 use mstudio_doc::expr::Kind;
 use mstudio_doc::{AlignFrame, FeatureKind};
 use mstudio_doc::{BodyName, Expr, SketchId};
 use mstudio_doc::{Dir, DomeShape, FacePick, Position};
 use mstudio_geom::prelude::*;
+use serde_json::Value;
 
 use super::CommandSpec;
 use super::features::{
@@ -440,7 +440,7 @@ fn placement_expr(s: &Session, p: &Value, key: &str, kind: Kind) -> Result<Optio
 }
 
 impl EmbossPlacement {
-    /// `regions` as the feature will lay them on its face (`solidcraft_doc::emboss_placement`),
+    /// `regions` as the feature will lay them on its face (`mstudio_doc::emboss_placement`),
     /// with the values the inputs give now. A bare length reads in the design's unit, as it is
     /// saved.
     fn place(&self, s: &Session, regions: Vec<cad_values::Region2>) -> Result<Vec<cad_values::Region2>> {
@@ -500,9 +500,9 @@ fn check_emboss_positions(s: &Session, sketch: u64, body: &mstudio_doc::ModelBod
 /// is often one ring of faces tangent to each other (flats joined by rounds), and a pick anywhere
 /// on it stands for the ring. The face the text lies on is the one an Emboss with no face finds: a
 /// flat face holding every profile ([`flat_face_holding_profiles`]), else the cylinder wall the
-/// sketch is tangent to ([`solidcraft_feature_plastic::emboss::infer_cylinder_emboss`]); the ring is the kernel's
-/// ([`solidcraft_kernel::tangent_face_chain_of_faces`]), across edges smooth within
-/// [`solidcraft_geom::TANGENT_CHAIN`], as a tangent chain of faces is shown.
+/// sketch is tangent to ([`mstudio_feature_plastic::emboss::infer_cylinder_emboss`]); the ring is the kernel's
+/// ([`mstudio_kernel::tangent_face_chain_of_faces`]), across edges smooth within
+/// [`mstudio_geom::TANGENT_CHAIN`], as a tangent chain of faces is shown.
 ///
 /// [`RingPick::Keep`] keeps the pick as it is: the text lies on the picked face, or on a face off
 /// its ring, or on none; the picked face is flat and square to the sketch's normal (the text is
@@ -624,9 +624,9 @@ fn infer_emboss_selection(
 const FLAT_FACE_POINTS_MAX: usize = 20_000;
 
 /// The flat face of `body` that holds every profile, with a point of a profile on it: a face in
-/// the sketch's `plane` (the kernel's [`solidcraft_kernel::Body::face_square_level`], at the
+/// the sketch's `plane` (the kernel's [`mstudio_kernel::Body::face_square_level`], at the
 /// face's own tolerance) that every sampled point of every profile's outline and holes lies on
-/// (one call of [`solidcraft_kernel::Body::classify_points_with_normals`] naming that face). The
+/// (one call of [`mstudio_kernel::Body::classify_points_with_normals`] naming that face). The
 /// kernel decides both; this only chooses which face to ask about. A stopgap until Emboss chooses
 /// its target in one place (#21423).
 ///
@@ -1024,7 +1024,7 @@ fn edge_mid(st: &mstudio_doc::ModelState, at: Vec3) -> Option<Vec3> {
 const EDGE_FLOOR_LARGEST: f64 = 1e100;
 
 /// A floor under the distance [`edge_mid`] measures from `at` to each edge of `body`: the lesser
-/// of its two boxes' floors ([`solidcraft_doc::kernel::Body::edge_point_bounds`], one of which
+/// of its two boxes' floors ([`mstudio_doc::kernel::Body::edge_point_bounds`], one of which
 /// holds every point its edges are sampled at, so every segment, between two points of one
 /// record, lies in one of them). `None` (the body is read) without them or without a floor.
 fn edge_floor(body: &mstudio_doc::kernel::Body, at: Vec3) -> Option<f64> {

@@ -1,4 +1,4 @@
-//! The router's planar helpers ([`solidcraft_kernel_api::Planar`]), as `solidcraft_kernel::planar`:
+//! The router's planar helpers ([`mstudio_kernel_api::Planar`]), as `mstudio_kernel::planar`:
 //! the arcs a sketch tool draws from its picks, the circle a curve drawn as short lines lies on, the side of a sketch curve a region lies on, the turn
 //! between two path directions, a frame section's corners, paper strokes and the runs a round-joined
 //! line is stroked in, where a board's drilled hole reaches, whether a path runs through a

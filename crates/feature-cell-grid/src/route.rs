@@ -1,5 +1,5 @@
-//! The cell grid as the rest of SolidCraft calls it: the crate's planner, a refusal as
-//! [`solidcraft_kernel::KernelError::Invalid`] with the planner's words.
+//! The cell grid as the rest of Mechatronics Studio calls it: the crate's planner, a refusal as
+//! [`mstudio_kernel::KernelError::Invalid`] with the planner's words.
 
 use crate::api::CellGridLimits;
 use crate::data::{CellGridPlan, CellGridSpec, GridCell, SketchCell};
@@ -22,18 +22,18 @@ pub fn default_cell_grid() -> CellGridSpec {
 }
 
 /// The cells of the grid `spec` over `field` (nested closed loops: a field, a keep-out inside it,
-/// and so on). A refusal is [`solidcraft_kernel::KernelError::Invalid`] with the planner's words.
+/// and so on). A refusal is [`mstudio_kernel::KernelError::Invalid`] with the planner's words.
 pub fn plan_cell_grid(field: &[Loop2], spec: &CellGridSpec) -> Result<CellGridPlan> {
     crate::plan(field, spec).map_err(refused)
 }
 
 /// The cells of a grid of the sketched cell `cell` over `field`, nested as for [`plan_cell_grid`].
-/// A refusal is [`solidcraft_kernel::KernelError::Invalid`] with the planner's words.
+/// A refusal is [`mstudio_kernel::KernelError::Invalid`] with the planner's words.
 pub fn plan_sketch_cell_grid(field: &[Loop2], cell: &SketchCell, spec: &CellGridSpec) -> Result<CellGridPlan> {
     crate::plan_sketch(field, cell, spec).map_err(refused)
 }
 
-/// The opening of `cell` as regions. A refusal is [`solidcraft_kernel::KernelError::Invalid`] with the
+/// The opening of `cell` as regions. A refusal is [`mstudio_kernel::KernelError::Invalid`] with the
 /// planner's words.
 pub fn cell_regions(cell: &GridCell) -> Result<Vec<Region2>> {
     cell.regions().map_err(refused)

@@ -9,7 +9,7 @@
 //! about the component's origin. Occurrences of one part (a reused component, #19468) write its
 //! mesh once and their body nodes all point at it, since the mesh is in the component's frame.
 //! Without `hierarchy`, every body is a node of the root in world coordinates under its world
-//! name, as SolidCraft 0.40 wrote it.
+//! name, as Mechatronics Studio 0.40 wrote it.
 //!
 //! A look that is not opaque is alpha blended (#5296). Glass a render setup gives a body is
 //! written with glTF's transmission, IOR and volume extensions, and dispersion and a thin film
@@ -18,10 +18,10 @@
 
 use std::collections::BTreeMap;
 
-use serde_json::{Value, json};
 use mstudio_doc::render_optics::{OpticalBoundary, OpticalMaterial};
 use mstudio_doc::{Document, Mat, ModelState};
 use mstudio_geom::Mesh;
+use serde_json::{Value, json};
 
 use crate::{IoError, MeshQuality, Result, display_mesh_at, selected};
 
@@ -733,7 +733,7 @@ pub(crate) fn glb(name: &str, tree: &[GlbNode], bodies: &[GlbBody], materials: &
     let root = json!({"name": name, "children": children[0], "rotation": [-half, 0.0, 0.0, half], "scale": [0.001, 0.001, 0.001]});
     nodes.insert(0, root);
     let mut gltf = json!({
-        "asset": {"version": "2.0", "generator": concat!("SolidCraft ", env!("CARGO_PKG_VERSION"))},
+        "asset": {"version": "2.0", "generator": concat!("Mechatronics Studio ", env!("CARGO_PKG_VERSION"))},
         "scene": 0,
         "scenes": [{"name": name, "nodes": [0]}],
         "nodes": nodes,

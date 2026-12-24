@@ -1,10 +1,10 @@
 //! MCP resource templates (`resources/templates/list`, `resources/read`) and autocompletion
-//! (`completion/complete`) over SolidCraft's active design, command catalog and bundled skills.
+//! (`completion/complete`) over Mechatronics Studio's active design, command catalog and bundled skills.
 
 use std::collections::BTreeSet;
 
-use serde_json::{Value, json};
 use mstudio_mcp_server::{Contents, Reference};
+use serde_json::{Value, json};
 
 use crate::backend::Backend;
 use crate::skill_reference;
@@ -41,19 +41,19 @@ pub(crate) fn templates() -> Vec<Value> {
         json!({
             "uriTemplate": COMMAND_TEMPLATE,
             "name": "Command",
-            "description": "Documentation and input/output JSON schemas for one SolidCraft engine command",
+            "description": "Documentation and input/output JSON schemas for one Mechatronics Studio engine command",
             "mimeType": "application/json",
         }),
         json!({
             "uriTemplate": SKILL_TEMPLATE,
             "name": "Skill document",
-            "description": "Bundled SolidCraft skill guide or reference document",
+            "description": "Bundled Mechatronics Studio skill guide or reference document",
             "mimeType": "text/markdown",
         }),
     ]
 }
 
-/// Read a URI matching one of SolidCraft's resource templates.
+/// Read a URI matching one of Mechatronics Studio's resource templates.
 /// Returns `None` when the URI does not match a template or names a missing target (`-32002`).
 pub(crate) fn read_template(backend: &mut dyn Backend, uri: &str) -> Option<Result<Contents, String>> {
     if let Some(raw_name) = uri.strip_prefix("mstudio://body/") {

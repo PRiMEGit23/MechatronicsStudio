@@ -1,7 +1,7 @@
-//! macOS Finder icons for SolidCraft designs: the picture a desktop save keeps in the design.
+//! macOS Finder icons for Mechatronics Studio designs: the picture a desktop save keeps in the design.
 //!
 //! A Quick Look thumbnail extension (`MStudio.app/Contents/PlugIns`). Finder asks it for a
-//! design's icon; it reads `cache/thumbnail.png` with `solidcraft-design-preview`, which never
+//! design's icon; it reads `cache/thumbnail.png` with `mstudio-design-preview`, which never
 //! opens the model, and has Core Graphics scale the picture into the icon. A design without a
 //! picture (a browser download, a design saved before its model was evaluated) keeps the generic
 //! design icon. The system caches the icon until the file changes.
@@ -25,6 +25,7 @@ mod provider {
     use std::ptr::{self, NonNull};
 
     use block2::{DynBlock, RcBlock};
+    use mstudio_design_preview::Picture;
     use objc2::rc::Retained;
     use objc2::runtime::Bool;
     use objc2::{ClassType, define_class};
@@ -32,7 +33,6 @@ mod provider {
     use objc2_core_graphics::{CGColorRenderingIntent, CGContext, CGDataProvider, CGImage, CGInterpolationQuality};
     use objc2_foundation::NSError;
     use objc2_quick_look_thumbnailing::{QLFileThumbnailRequest, QLThumbnailProvider, QLThumbnailReply};
-    use mstudio_design_preview::Picture;
 
     use crate::macos;
 
@@ -40,7 +40,7 @@ mod provider {
         // SAFETY: QLThumbnailProvider has no subclassing requirements beyond overriding
         // `provideThumbnailForFileRequest:completionHandler:`, and the class adds no ivars or Drop.
         #[unsafe(super(QLThumbnailProvider))]
-        #[name = "SolidCraftThumbnailProvider"]
+        #[name = "MStudioThumbnailProvider"]
         pub struct ThumbnailProvider;
 
         impl ThumbnailProvider {

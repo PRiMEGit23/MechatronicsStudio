@@ -1,6 +1,5 @@
 use cad_values::Vec2;
 use egui::{Stroke, vec2};
-use serde_json::{Value, json};
 use mstudio_engine::doc::Document;
 use mstudio_engine::doc::drawing::{Drawing, fold::Axonometry, view::Beside};
 use mstudio_engine::doc::ids::encode;
@@ -11,6 +10,7 @@ use mstudio_engine::geom::paper::Scene;
 use mstudio_engine::render::VisualStyle;
 use mstudio_theme::Tokens;
 use mstudio_ui_text::tr_by_id;
+use serde_json::{Value, json};
 
 use crate::{SolveApp, drawing_sheet_page::Marks, ui_kit};
 

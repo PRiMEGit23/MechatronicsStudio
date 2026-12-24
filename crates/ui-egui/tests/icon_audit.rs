@@ -5,8 +5,8 @@
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
-use serde_json::{Value, json};
 use mstudio_ui_egui::{icon_svg, scenario::Harness, workspace};
+use serde_json::{Value, json};
 
 /// A harness whose feature windows don't choose their operation (`auto_operation`): this test
 /// opens every window only to look at its icons, and each choice would run a Join on the design.
@@ -418,10 +418,8 @@ fn requested_menu_icons_have_artwork_and_match_manifest() {
     }
     let mut h = harness();
     h.app.home.open = false;
-    h.app.services.install_app = Some(mstudio_ui_egui::install::InstallApp {
-        offer: Box::new(|| Some(mstudio_ui_egui::install::Offer::Prompt)),
-        prompt: Box::new(|| {}),
-    });
+    h.app.services.install_app =
+        Some(mstudio_ui_egui::install::InstallApp { offer: Box::new(|| Some(mstudio_ui_egui::install::Offer::Prompt)), prompt: Box::new(|| {}) });
     h.app.preferences.radial_context_menu = true;
     assert_eq!(h.call("ui.icon_audit", json!({"reset":true}))["ok"], true);
     h.app.session.run_script(&mstudio_engine::sample::script()).unwrap();
@@ -576,7 +574,7 @@ fn requested_menu_icons_have_artwork_and_match_manifest() {
     png.extend(400u32.to_be_bytes());
     png.extend(200u32.to_be_bytes());
     png.extend([8, 6, 0, 0, 0, 0, 0, 0, 0]);
-    let data = std::env::temp_dir().join(format!("solidcraft-icon-audit-{}.png", std::process::id()));
+    let data = std::env::temp_dir().join(format!("mstudio-icon-audit-{}.png", std::process::id()));
     std::fs::write(&data, &png).unwrap();
     let data = data.to_string_lossy().into_owned();
     let canvas = h.app.run("canvas.insert", json!({"path": data, "plane": "XY", "width": 80})).unwrap()["canvas"].clone();

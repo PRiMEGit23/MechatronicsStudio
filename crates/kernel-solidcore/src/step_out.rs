@@ -1,4 +1,4 @@
-//! STEP (ISO 10303-21) export of SolidCraft bodies: AP242 product structure, assemblies, names,
+//! STEP (ISO 10303-21) export of Mechatronics Studio bodies: AP242 product structure, assemblies, names,
 //! colours and layers, written by solidcore-step ([`solidcore_step::write::product`]) from each body's
 //! record and paint.
 
@@ -39,7 +39,7 @@ pub struct StepHeader {
     pub time_stamp: String,
     pub author: String,
     pub organization: String,
-    /// FILE_DESCRIPTION text; `SolidCraft model` when empty.
+    /// FILE_DESCRIPTION text; `Mechatronics Studio model` when empty.
     pub description: String,
 }
 
@@ -59,16 +59,16 @@ pub struct StepExport {
     pub vertex_ids: Vec<Vec<u64>>,
 }
 
-/// The header solidcore-step writes: SolidCraft as the program and system that wrote the file.
+/// The header solidcore-step writes: Mechatronics Studio as the program and system that wrote the file.
 fn product_header(h: &StepHeader) -> product::Header {
     product::Header {
         file_name: h.file_name.clone(),
         time_stamp: h.time_stamp.clone(),
         author: h.author.clone(),
         organization: h.organization.clone(),
-        description: if h.description.is_empty() { "SolidCraft model".into() } else { h.description.clone() },
-        preprocessor_version: "SolidCraft".into(),
-        originating_system: "SolidCraft".into(),
+        description: if h.description.is_empty() { "Mechatronics Studio model".into() } else { h.description.clone() },
+        preprocessor_version: "Mechatronics Studio".into(),
+        originating_system: "Mechatronics Studio".into(),
     }
 }
 
@@ -162,9 +162,9 @@ pub fn step_export_bodies_with_pmi(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use mstudio_geom::prelude::*;
     use solidcore_record::Vec3;
     use solidcore_step::p21;
-    use mstudio_geom::prelude::*;
 
     #[test]
     fn exported_face_ids_find_the_same_faces_after_import() {

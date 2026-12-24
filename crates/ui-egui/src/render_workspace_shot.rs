@@ -2,9 +2,9 @@
 use super::{RenderSelection, Stage, inspector};
 use crate::{SolveApp, ui_kit};
 use egui::{Rect, pos2, vec2};
-use serde_json::{Value, json};
 use mstudio_engine::doc::render_settings::{RenderSettings, RenderSetup, largest_accepted_size};
 use mstudio_theme::Tokens;
+use serde_json::{Value, json};
 
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Frame {

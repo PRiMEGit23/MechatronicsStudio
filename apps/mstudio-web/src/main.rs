@@ -1,6 +1,6 @@
-//! SolidCraft in the browser.
+//! Mechatronics Studio in the browser.
 //!
-//! Runs the same [`solidcraft_ui_egui::SolveApp`] as the desktop app through eframe's web runner
+//! Runs the same [`mstudio_ui_egui::SolveApp`] as the desktop app through eframe's web runner
 //! (wgpu: WebGPU where available, WebGL2 otherwise). Build with `trunk build --release` from this
 //! directory (output in `dist/web`). URL flags: `?webgl` forces WebGL2 (remembered until
 //! `?webgpu`), `?sample` opens the sample part, `?embed=editor` runs it as an editing embed in a
@@ -307,8 +307,8 @@ mod web {
     use crate::keep;
     use crate::space_mouse::SpaceMouse;
 
-    const CANVAS_ID: &str = "solidcraft_canvas";
-    const LOADING_ID: &str = "solidcraft_loading";
+    const CANVAS_ID: &str = "mstudio_canvas";
+    const LOADING_ID: &str = "mstudio_loading";
     /// The viewport scene's depth buffer, a 32-bit float one (no stencil): WebGPU and WebGL2 both
     /// have it, and the viewport draws it with reversed depth, whose precision follows the
     /// distance from the eye (#1434). egui's own pass has none: the scene is drawn offscreen.
@@ -809,10 +809,11 @@ mod web {
                 return;
             }
             // A clean active tab leaves the previous owner's dirty design recoverable.
-            let owner =
-                self.autosaved.as_ref().filter(|_| !self.app.session.is_dirty()).and_then(|(uid, _, _)| {
-                    mstudio_ui_egui::documents::open_sessions(&self.app).into_iter().find(|s| s.uid == *uid && s.is_dirty())
-                });
+            let owner = self
+                .autosaved
+                .as_ref()
+                .filter(|_| !self.app.session.is_dirty())
+                .and_then(|(uid, _, _)| mstudio_ui_egui::documents::open_sessions(&self.app).into_iter().find(|s| s.uid == *uid && s.is_dirty()));
             let session = owner.unwrap_or(&self.app.session);
             let per_design = self.app.preferences.keep_unsaved_in_browser;
             let desired = (!per_design && !self.autosave_discard && session.is_dirty()).then(|| autosave_revision(session));
@@ -1282,7 +1283,7 @@ mod web {
             let _ = ui_kit::Window::new(egui::Id::unique("sc_browser_recovery"), "restore", self.app.tr_label("Recover unsaved design?"))
                 .required()
                 .show_body(ctx, |ui| {
-                    ui.label(self.app.tr_label("SolidCraft closed before these designs were saved. Their last autosave can be opened."));
+                    ui.label(self.app.tr_label("Mechatronics Studio closed before these designs were saved. Their last autosave can be opened."));
                     ui.label(&name);
                     ui.horizontal(|ui| {
                         let restore = ui_kit::button(ui, self.app.tr_label("Recover"), ui_kit::Button::Normal);
@@ -1332,16 +1333,15 @@ mod web {
             let Some(pending) = self.form_restoring.as_ref() else { return };
             let (done, total) = pending.opening.progress();
             let mut cancel = false;
-            let _ =
-                ui_kit::Window::new(egui::Id::unique("sc_browser_form_recovery"), "restore", mstudio_ui_egui::tr!(self.app, "file_load.opening"))
-                    .required()
-                    .show_body(ctx, |ui| {
-                        ui.horizontal(|ui| {
-                            ui.spinner();
-                            ui.label(format!("{done} / {total}"));
-                        });
-                        cancel = ui_kit::button(ui, mstudio_ui_egui::tr!(self.app, "ui.cancel"), ui_kit::Button::Normal).clicked();
+            let _ = ui_kit::Window::new(egui::Id::unique("sc_browser_form_recovery"), "restore", mstudio_ui_egui::tr!(self.app, "file_load.opening"))
+                .required()
+                .show_body(ctx, |ui| {
+                    ui.horizontal(|ui| {
+                        ui.spinner();
+                        ui.label(format!("{done} / {total}"));
                     });
+                    cancel = ui_kit::button(ui, mstudio_ui_egui::tr!(self.app, "ui.cancel"), ui_kit::Button::Normal).clicked();
+                });
             let Some(mut pending) = self.form_restoring.take() else { return };
             if cancel {
                 return;
@@ -1454,7 +1454,7 @@ mod web {
 
         /// Set up the UI fonts for the live language, keeping fetched script fonts as fallbacks
         /// (Chinese leads a Chinese UI, Korean a Korean one; see
-        /// [`solidcraft_ui_egui::fonts::install_web_script_fonts`]).
+        /// [`mstudio_ui_egui::fonts::install_web_script_fonts`]).
         fn apply_fonts(&mut self, ctx: &egui::Context) {
             let effective = mstudio_ui_text::effective_language(&self.app.preferences.language);
             if self.cjk_bytes.is_none() && self.chinese_bytes.is_none() && self.korean_bytes.is_none() {
@@ -1661,7 +1661,7 @@ mod web {
         let drawn = app.set_wgpu_split(rs, DEPTH_BITS, 0, requested);
         // The scene's counts (with its depth buffer), less those WebGL would draw at 1x.
         app.msaa_supported = mstudio_ui_egui::gpu::scene_sample_choices(backend, supported);
-        log::info!("SolidCraft graphics: {backend:?}, MSAA {drawn}x (saved {}x)", app.preferences.msaa);
+        log::info!("Mechatronics Studio graphics: {backend:?}, MSAA {drawn}x (saved {}x)", app.preferences.msaa);
     }
 
     /// Fetch font bytes asynchronously through the browser.
@@ -1704,7 +1704,7 @@ mod web {
                     create.instance_descriptor.backends = eframe::wgpu::Backends::GL;
                 }
                 // Indirect draws that start at an instance, where the browser has them: instanced
-                // meshes are drawn a call per pipeline (`solidcraft_viewport_gpu::INDIRECT_DRAWS`).
+                // meshes are drawn a call per pipeline (`mstudio_viewport_gpu::INDIRECT_DRAWS`).
                 let base = create.device_descriptor.clone();
                 create.device_descriptor = std::sync::Arc::new(move |adapter| {
                     let mut d = mstudio_viewport_gpu::window_device_request(adapter, base(adapter));
@@ -1831,7 +1831,7 @@ mod web {
                         let pointer_stream = crate::pointer_stream::install(&window, &mouse_canvas, &cc.egui_ctx);
                         crate::pen_detection::install(&mut app, &window, &cc.egui_ctx);
                         let wheel_samples = crate::wheel_samples::install(&window);
-                        let api = Api::install(sender, cc.egui_ctx.clone()).map_err(|e| format!("SolidCraft browser API: {e:?}"))?;
+                        let api = Api::install(sender, cc.egui_ctx.clone()).map_err(|e| format!("Mechatronics Studio browser API: {e:?}"))?;
                         let font_language = app.preferences.language.clone();
                         let linked = crate::linked::Download::start(launch.open.as_deref(), &cc.egui_ctx);
                         let full_url = window.location().href().ok().and_then(|value| url::Url::parse(&value).ok()).map(|url| launch.full_app_url(url));
@@ -1888,9 +1888,9 @@ mod web {
             if let Some(el) = document.get_element_by_id(LOADING_ID) {
                 match result {
                     Ok(()) => dismiss_loading(el),
-                    Err(e) => {
-                        el.set_inner_html(&format!("<p>SolidCraft failed to start: {e:?}</p><p>A browser with WebGPU or WebGL2 is required.</p>"))
-                    }
+                    Err(e) => el.set_inner_html(&format!(
+                        "<p>Mechatronics Studio failed to start: {e:?}</p><p>A browser with WebGPU or WebGL2 is required.</p>"
+                    )),
                 }
             }
         });

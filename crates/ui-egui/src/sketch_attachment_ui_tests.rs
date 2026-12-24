@@ -1,7 +1,7 @@
 use crate::scenario::Harness;
-use serde_json::{Value, json};
 use mstudio_engine::doc::{FaceAttachmentStatus, FeatureKind, PlaneRef};
 use mstudio_engine::geom::prelude::*;
+use serde_json::{Value, json};
 
 fn picked_sketch() -> (Harness, u64) {
     let mut h = Harness::new();

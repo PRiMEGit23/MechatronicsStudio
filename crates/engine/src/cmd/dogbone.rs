@@ -1,9 +1,9 @@
 //! Dogbone reliefs: round bites a router's bit cuts into inside corners so that square parts
 //! seat in them (`solid.dogbone`).
-use serde_json::Value;
 use mstudio_doc::dogbone::{DogboneSide, DogboneStyle, MAX_LENGTH};
 use mstudio_doc::expr::Kind;
 use mstudio_doc::{BodyName, Dir, FacePick, FeatureKind, Position};
+use serde_json::Value;
 
 use super::CommandSpec;
 use crate::params::{bad, req_expr, str_};

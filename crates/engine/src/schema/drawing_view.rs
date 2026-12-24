@@ -1,6 +1,6 @@
 //! Contracts and result types for the commands in `cmd/drawing_view.rs`.
 //!
-//! The view's own settings are `solidcraft_doc::drawing_view::ViewSettings`, which a saved view
+//! The view's own settings are `mstudio_doc::drawing_view::ViewSettings`, which a saved view
 //! (W12) keeps too. The contract lists the same fields, each read by that type's own reader, and
 //! `the_contract_lists_the_view_settings` keeps the two lists the same. A saved view's own
 //! settings (`ViewOverrides`) are read and changed through `drawing.view.inspect` and
@@ -9,9 +9,6 @@
 use std::borrow::Cow;
 
 use cad_values::Seg2;
-use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
-use serde::{Deserialize, Serialize};
-use serde_json::{Value, json};
 use mstudio_doc::drawing::cutting_line::{ArrowSide, SectionKind};
 use mstudio_doc::drawing::fold::Axonometry;
 use mstudio_doc::drawing::view::{Beside, DetailBoundary, Diagonal, QuarterTurn, ViewPlace};
@@ -22,6 +19,9 @@ use mstudio_geom::paper::line::LineGroup;
 use mstudio_geom::paper::{MAX_DASH_MM, ObjectKind};
 use mstudio_geom::section::CurveAccuracy;
 use mstudio_render::VisualStyle;
+use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
 
 use crate::drawing_view::{CHORD_MM, CHORD_RANGE, Stats};
 
@@ -1750,12 +1750,12 @@ impl JsonSchema for SceneResult {
     }
 }
 
-/// A paper scene's schema ([`solidcraft_geom::paper::Scene`]): its groups of `kinds`, each holding
+/// A paper scene's schema ([`mstudio_geom::paper::Scene`]): its groups of `kinds`, each holding
 /// strokes, and fills, pictures, text and its fonts too when it is a `whole_sheet`'s.
 pub(super) fn paper_scene_schema<S: JsonSchema>(generator: &mut SchemaGenerator, kinds: &[ObjectKind], whole_sheet: bool) -> Schema {
     let point = json!({"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2});
     let segment = generator.subschema_for::<S>();
-    // A dashed stroke's pattern, as `solidcraft_geom::paper::Dashes` checks it; a solid one has none.
+    // A dashed stroke's pattern, as `mstudio_geom::paper::Dashes` checks it; a solid one has none.
     let dashes = json!({
         "type": "object",
         "properties": {

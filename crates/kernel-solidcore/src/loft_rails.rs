@@ -17,9 +17,9 @@
 //! those of an arc or a spline against it (#12512); a station's control points then go straight
 //! between the sections' and its weights with them, so the weights need not agree either.
 
-use solidcore_record::{Plane, Seg2, Vec3};
 use mstudio_geom::bspline::{CurveN, HPoint};
 use mstudio_geom::prelude::*;
+use solidcore_record::{Plane, Seg2, Vec3};
 
 use crate::sweep_path::RailFit;
 use crate::{KernelError, Result};

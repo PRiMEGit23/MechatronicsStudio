@@ -3,8 +3,8 @@
 //! command runs on a copy of the session on a worker; the design waits for it like it waits for
 //! a file picker, and the outcome is taken up as running the command here would have left it.
 
-use serde_json::Value;
 use mstudio_engine::Session;
+use serde_json::Value;
 use std::sync::mpsc::{Receiver, Sender, TryRecvError};
 
 use crate::SolveApp;
@@ -1593,7 +1593,7 @@ mod tests {
             r"\\server\share\My Part.mstudio",
             "/home/user/My Designs/part.mstudio",
             "/Users/alice/Downloads/Flute key.mstudio",
-            "/tmp/solidcraft/Bracket.mstudio",
+            "/tmp/mstudio/Bracket.mstudio",
             "part.step",
         ] {
             assert_eq!(crate::display_user_path(native), native, "{native}");
@@ -2105,7 +2105,7 @@ mod tests {
     /// main runs, which the head still runs for a headless app; "save worker" is the head's. Each
     /// round compares the two files entry by entry.
     ///
-    /// `cargo test --profile profiling -p solidcraft-ui-egui --lib save_job::tests::agent_save_holds_the_window -- --ignored --exact --nocapture --test-threads=1`
+    /// `cargo test --profile profiling -p mstudio-ui-egui --lib save_job::tests::agent_save_holds_the_window -- --ignored --exact --nocapture --test-threads=1`
     #[test]
     #[ignore = "a measurement, in the profiling profile"]
     fn agent_save_holds_the_window() {

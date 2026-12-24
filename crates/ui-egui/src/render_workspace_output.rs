@@ -3,8 +3,8 @@
 use super::{ImageMethod, cpu, library, materials, setups, studio};
 use crate::ui_kit::BackingTooltipExt as _;
 use crate::{SolveApp, ui_kit};
-use serde_json::{Value, json};
 use mstudio_engine::doc::Document;
+use serde_json::{Value, json};
 use std::sync::{Arc, Weak};
 
 #[path = "render_ui/appearance.rs"]
@@ -1118,14 +1118,7 @@ fn quality_summary(app: &SolveApp, width: u32, height: u32, samples: u32, depth:
     )
 }
 
-fn cpu_quality_summary(
-    app: &SolveApp,
-    width: u32,
-    height: u32,
-    samples: u32,
-    seed: u32,
-    budget: mstudio_engine::render::job::CpuBudget,
-) -> String {
+fn cpu_quality_summary(app: &SolveApp, width: u32, height: u32, samples: u32, seed: u32, budget: mstudio_engine::render::job::CpuBudget) -> String {
     tr!(
         "render.cpu_quality_summary",
         width = &width.to_string(),
@@ -1554,8 +1547,7 @@ pub(super) fn apply_quality(app: &mut SolveApp, plan: &Value) -> Result<(), Stri
     let denoise = plan["gpu_options"]["denoise"].as_bool().ok_or(tr!("render.error_denoise_setting"))?;
     if !(1..=mstudio_engine::render::job::MAX_SAMPLES_PER_PIXEL).contains(&samples)
         || !(1..=u32::from(mstudio_engine::render::job::MAX_PATH_DEPTH)).contains(&depth)
-        || mstudio_engine::render::job::GPU_PATH_LIMITS.fit(u64::from(width), u64::from(height), None)
-            != Some((u64::from(width), u64::from(height)))
+        || mstudio_engine::render::job::GPU_PATH_LIMITS.fit(u64::from(width), u64::from(height), None) != Some((u64::from(width), u64::from(height)))
     {
         return Err(tr!("render.error_quality_bounds").into());
     }

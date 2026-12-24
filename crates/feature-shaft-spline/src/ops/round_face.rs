@@ -6,9 +6,9 @@
 //! A recipe of kernel calls (`crate::round_face`): the kernel gives the map into the
 //! seat's frame and the size of every probe, and reads the answers; this module converts the seat
 //! ([`crate::convert::round_face`]), makes each probe (a ring or a disc extruded over its
-//! stretch, [`solidcraft_kernel::extrude_planar_regions`]), intersects it with the body
-//! ([`solidcraft_kernel::boolean`]), moves the piece into the seat's frame
-//! ([`solidcraft_kernel::transform_matrix`]) and hands its exact box ([`Body::exact_bounds`]) back. It computes
+//! stretch, [`mstudio_kernel::extrude_planar_regions`]), intersects it with the body
+//! ([`mstudio_kernel::boolean`]), moves the piece into the seat's frame
+//! ([`mstudio_kernel::transform_matrix`]) and hands its exact box ([`Body::exact_bounds`]) back. It computes
 //! no geometric quantity. The body is only read: every probe meets a copy.
 //!
 //! A seat is the record's [`SeatFrame`] with the round face's radius beside it.

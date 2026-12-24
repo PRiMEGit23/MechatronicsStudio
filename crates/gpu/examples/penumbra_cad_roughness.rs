@@ -1,8 +1,8 @@
 //! Native CAD control trial: change only the optical finish of a cylinder.
-use serde_json::json;
 use mstudio_engine::Session;
 use mstudio_gpu::wavefront;
 use mstudio_render::job::{CpuHost, JobId};
+use serde_json::json;
 use std::{error::Error, fs, time::Duration};
 
 fn main() -> Result<(), Box<dyn Error>> {

@@ -9,8 +9,6 @@ license.workspace = true
 workspace = true
 
 [dependencies]
-# Format tags an earlier release wrote, read as today's (mstudio_format::legacy).
-mstudio-format = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 zip = { workspace = true }

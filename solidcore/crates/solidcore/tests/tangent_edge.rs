@@ -49,7 +49,7 @@ use solidcore::topology::{edge, face, EdgeId, EdgeuseId, FaceId, VertexId};
 use solidcore::{Brep, Kernel};
 use std::f64::consts::{FRAC_PI_2, PI};
 
-/// Half a degree: SolidCraft's smooth-edge angle.
+/// Half a degree: Mechatronics Studio's smooth-edge angle.
 const SMOOTH: f64 = 0.5 * PI / 180.0;
 
 fn pick(k: &Kernel, b: &Brep, q: Point3) -> EdgeId {

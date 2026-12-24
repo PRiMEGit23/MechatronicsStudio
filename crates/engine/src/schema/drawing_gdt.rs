@@ -3,11 +3,11 @@
 
 use std::borrow::Cow;
 
+use mstudio_geom::gdt::{Characteristic, MaterialModifier, Standard};
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
-use mstudio_geom::gdt::{Characteristic, MaterialModifier, Standard};
 
 use super::drawing_dimension::{DimensionIdParam, EdgeParam, FaceParam};
 use super::drawing_view::ViewIdParam;

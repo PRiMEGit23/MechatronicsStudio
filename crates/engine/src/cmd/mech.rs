@@ -18,7 +18,9 @@ pub struct MechResult {}
 const CONTRACT: crate::schema::TypedContract<MechParams> = crate::schema::TypedContract::new();
 
 fn in_app(_s: &mut crate::Session, _p: &serde_json::Value) -> crate::Result<serde_json::Value> {
-    Err(crate::EngineError::Other("this Engineering command runs in Mechatronics Studio's window; a headless session has no engineering panels".into()))
+    Err(crate::EngineError::Other(
+        "this Engineering command runs in Mechatronics Studio's window; a headless session has no engineering panels".into(),
+    ))
 }
 
 macro_rules! mech {
@@ -37,7 +39,12 @@ macro_rules! mech {
 pub static COMMANDS: &[CommandSpec] = &[
     mech!("mech.parts", "Parts Library", "ms_parts", "Show the electronics and mechatronics parts library (drag a part into the view)"),
     mech!("mech.wiring", "Wiring", "ms_wiring", "Show or hide the Wiring panel: wire list, connectors, checks"),
-    mech!("mech.route_wire", "Route Wire", "ms_route", "Route the wires of the selected wire's connector pair through the faces selected in the view"),
+    mech!(
+        "mech.route_wire",
+        "Route Wire",
+        "ms_route",
+        "Route the wires of the selected wire's connector pair through the faces selected in the view"
+    ),
     mech!("mech.wires_3d", "Show 3D Wires", "ms_wires3d", "Draw the routed wires in their colours in the design"),
     mech!("mech.harness_docs", "Harness Documents", "ms_harness_docs", "Write the cut list, BOM, connection diagram and checks"),
     mech!("mech.simulate", "Simulate", "ms_simulate", "Show or hide the Simulate panel: stress analysis of a part"),

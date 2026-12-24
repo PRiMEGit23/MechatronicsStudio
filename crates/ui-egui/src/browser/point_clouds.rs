@@ -6,9 +6,9 @@
 //! much of the cloud lies at each value, over what the other filters keep. The live edits of
 //! one opening are one undo step.
 
-use serde_json::{Value, json};
 use mstudio_engine::doc::point_cloud::{COORDINATES, ColorBy, Filter, Keep, MAX_FILTERS, Names, PLAIN, PointCloud, UNITS, Up, byte, label_color};
 use mstudio_engine::view::POINT_CLOUDS_FOLDER;
+use serde_json::{Value, json};
 
 use super::{Actions, Row, Rows, Spec, is_open, node_row, rows_start_open, toggle, toggle_folder};
 use crate::SolveApp;
@@ -595,7 +595,7 @@ mod tests {
     fn a_cloud_has_a_menu_and_a_card_that_closes() {
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
-        let dir = std::env::temp_dir().join(format!("solidcraft-browser-cloud-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-browser-cloud-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("scan.xyz");
         std::fs::write(
@@ -650,7 +650,7 @@ mod tests {
     fn a_filter_gone_from_under_a_play_ends_the_play() {
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
-        let dir = std::env::temp_dir().join(format!("solidcraft-browser-play-gone-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-browser-play-gone-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = layered_segments(&dir);
         let id = h.app.run("pointcloud.insert", json!({"path": path.to_string_lossy()})).unwrap()["cloud"].as_u64().unwrap();
@@ -674,7 +674,7 @@ mod tests {
     fn a_filter_track_draws_snaps_steps_frames_and_plays() {
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
-        let dir = std::env::temp_dir().join(format!("solidcraft-browser-track-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-browser-track-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = layered_segments(&dir);
         let id = h.app.run("pointcloud.insert", json!({"path": path.to_string_lossy()})).unwrap()["cloud"].as_u64().unwrap();

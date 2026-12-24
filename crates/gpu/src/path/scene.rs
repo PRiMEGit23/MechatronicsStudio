@@ -1,9 +1,9 @@
 //! Sixteen-bin SAH BVH and immutable scene upload packing. World geometry is rebased around the camera target for f32.
 #[path = "planar_patches.rs"]
 mod planar_patches;
+use mstudio_geom::prelude::*;
 use rayon::prelude::*;
 use sha2::{Digest, Sha256};
-use mstudio_geom::prelude::*;
 use std::collections::HashMap;
 
 use mstudio_kernel_api::Vec3;

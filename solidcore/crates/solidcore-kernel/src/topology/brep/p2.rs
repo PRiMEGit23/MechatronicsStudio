@@ -826,7 +826,7 @@ pub enum NotifyArg {
 }
 
 /// What [`ArenaNotifyState::seed`] has visited, for the tests of the callers that must not
-/// seed a whole B-rep for each edit they make (solidcraft#15786). Compiled only for tests.
+/// seed a whole B-rep for each edit they make (upstream#15786). Compiled only for tests.
 #[cfg(test)]
 pub(crate) mod seeded {
     use std::sync::atomic::{AtomicU64, Ordering::Relaxed};

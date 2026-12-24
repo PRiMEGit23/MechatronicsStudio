@@ -4,11 +4,11 @@
 //! after the marker (a line of text cut into a block), each of these ran that feature's boolean
 //! on the window thread, and the window froze until it was done.
 //!
-//! The command is evaluated on a copy of the session ([`solidcraft_engine::Session::ahead`]),
+//! The command is evaluated on a copy of the session ([`mstudio_engine::Session::ahead`]),
 //! which leaves what it computes in the evaluation cache the session shares. Done within the
 //! app's wait ([`crate::dialogs::APPLY_AT_ONCE`]), the command just runs; otherwise the window
 //! goes on, saying it computes, and the command runs for real once the evaluation is in, taking
-//! the features it evaluated ([`solidcraft_engine::Session::prime`]) rather than computing them
+//! the features it evaluated ([`mstudio_engine::Session::prime`]) rather than computing them
 //! again. Commands asked for meanwhile wait their turn; a marker moved again
 //! replaces the move still waiting, so a drag computes where it ends rather than every slot it
 //! crossed. A parameter changed in the Parameters dialog and a configuration activated in the

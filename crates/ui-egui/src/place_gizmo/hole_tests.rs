@@ -2,9 +2,9 @@
 //! its grab offset; a click on one takes the hole out; the depth arrow stands clear of them.
 
 use cad_values::Vec3;
-use serde_json::json;
 use mstudio_engine::Sel;
 use mstudio_engine::geom::prelude::*;
+use serde_json::json;
 
 use crate::scenario::{Harness, handle_at};
 

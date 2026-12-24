@@ -4,10 +4,10 @@
 //! hovering one draws the axis or centre as construction geometry.
 
 use cad_values::Vec3;
-use serde_json::{Value, json};
 use mstudio_engine::Sel;
 use mstudio_engine::doc::{AxisRef, FeatureKind, PatternKind, PlaneRef};
 use mstudio_engine::geom::prelude::*;
+use serde_json::{Value, json};
 
 use crate::dialogs::Kind;
 use crate::scenario::Harness;

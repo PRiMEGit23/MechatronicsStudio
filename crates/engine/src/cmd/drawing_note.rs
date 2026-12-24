@@ -1,12 +1,11 @@
 //! `drawing.note.add`, `.edit`, `.delete` and `.inspect` (W19e, #4896): a note on a sheet, a view, or an edge or
 //! corner of a view's model, and where it stands with the model now. What it points at is picked as
-//! a dimension's is and saved by name ([`solidcraft_doc::Document::edge_reference`]). Adding and
+//! a dimension's is and saved by name ([`mstudio_doc::Document::edge_reference`]). Adding and
 //! editing are one undo step of the drawing each, and none of the commands evaluates the model. A
 //! note is deleted by `drawing.note.delete`, or as a drawing's other objects are (`selection.delete`).
 
 use std::sync::Arc;
 
-use serde_json::Value;
 use mstudio_doc::bom::Tree;
 use mstudio_doc::drawing::dimension::{ModelPoint, Reference, Status};
 use mstudio_doc::drawing::fields::{FieldState, Values, no_field};
@@ -18,6 +17,7 @@ use mstudio_geom::paper::Scene;
 use mstudio_geom::paper::line::LineKind;
 use mstudio_kernel::api::Vec2;
 use mstudio_sketch::PaperFonts;
+use serde_json::Value;
 
 use super::CommandSpec;
 use super::drawing_dimension::{alone_scene, status_words};

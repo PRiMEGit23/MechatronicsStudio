@@ -686,7 +686,7 @@ fn a_flexible_occurrence_of_a_linked_design_has_its_cam() {
     let mut made = cam_on_base();
     tappet(&mut made, h, tip);
     run(&mut made, "joint.cam", json!({"a": "Cam", "b": "Tappet", "profile": {"sketch": "CamSketch"}}));
-    let dir = std::env::temp_dir().join(format!("solidcraft-linked-cam-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-linked-cam-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("press.mstudio");

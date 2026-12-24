@@ -1,5 +1,5 @@
 //! Regenerate the document icons' exports from their SVG masters (`assets/icons/documents/source`):
-//! the icon a file manager shows for a SolidCraft Part, Assembly, Drawing or Drawing Template file.
+//! the icon a file manager shows for a Mechatronics Studio Part, Assembly, Drawing or Drawing Template file.
 //! Packaging copies these files; nothing renders them at run time.
 //!
 //! Each master is drawn at every size the platforms ask for:

@@ -1,5 +1,5 @@
-//! The router's blend sections ([`solidcraft_kernel_api::sections::Sections`]), as
-//! `solidcraft_kernel::sections`: the frames of a cross-section given by its points, and which
+//! The router's blend sections ([`mstudio_kernel_api::sections::Sections`]), as
+//! `mstudio_kernel::sections`: the frames of a cross-section given by its points, and which
 //! open sections of a blend to turn round.
 
 use mstudio_kernel_api::OpKind;

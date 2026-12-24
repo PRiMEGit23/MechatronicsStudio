@@ -1,12 +1,12 @@
-//! The record evaluator's tests (`solidcraft_geom::brep`), with solidcore's checks as the oracle,
+//! The record evaluator's tests (`mstudio_geom::brep`), with solidcore's checks as the oracle,
 //! and the record motions' ([`crate::placement`]) and face flux's ([`crate::face_flux`]).
 use crate::placement;
 use crate::services::brep::{eval, form};
+use mstudio_geom::prelude::*;
+use mstudio_kernel_api::Projections as _;
 use solidcore_ops::{label, pcurve, record_check as check};
 use solidcore_record::Vec3;
 use solidcore_record::brep::*;
-use mstudio_geom::prelude::*;
-use mstudio_kernel_api::Projections as _;
 use std::f64::consts::{FRAC_PI_2, TAU};
 
 fn segment(a: f64, b: f64) -> Curve2 {
@@ -1494,14 +1494,14 @@ fn many_whole_edges_of_a_big_net_pay_for_the_merge_from_one_budget() {
     assert_eq!(nets, solidcore_ops::spline_projection::NET_WORK - reads);
 }
 
-/// geom's B-spline segments ([`solidcraft_geom::bspline::segment`]) with the kernel's curve
+/// geom's B-spline segments ([`mstudio_geom::bspline::segment`]) with the kernel's curve
 /// evaluator as the oracle.
 mod segments {
-    use solidcore_record::Vec3;
-    use solidcore_record::brep::Curve;
     use mstudio_geom::bspline::{self, HPoint};
     use mstudio_geom::prelude::*;
     use mstudio_kernel_services::brep::eval::CurveEval;
+    use solidcore_record::Vec3;
+    use solidcore_record::brep::Curve;
 
     /// A small deterministic generator for test data.
     struct Lcg(u64);
@@ -1580,20 +1580,20 @@ mod segments {
     }
 }
 
-/// The record evaluator (`solidcraft_kernel_services::brep::eval`) against solidcore's through
+/// The record evaluator (`mstudio_kernel_services::brep::eval`) against solidcore's through
 /// `solidcore_ops` ([`solidcore_ops::eval_surface::ExactSurface`], [`solidcore_ops::eval_curve::ExactCurve`])
 /// on random records of every kind: the gate before callers move. Run by hand
-/// (`cargo test -p solidcraft-kernel-solidcore --release differential -- --ignored --nocapture`);
+/// (`cargo test -p mstudio-kernel-solidcore --release differential -- --ignored --nocapture`);
 /// prints, per kind and quantity, the cases whose outcome differs (one gives a value, the other
 /// none), the largest relative difference and how many differ at all.
 mod differential {
+    use mstudio_geom::prelude::*;
+    use mstudio_kernel_services::brep::eval as svc;
+    use mstudio_kernel_services::brep::normal_section as svc_section;
     use solidcore_ops::eval_curve::ExactCurve;
     use solidcore_ops::eval_surface::{self as ops, ExactSurface};
     use solidcore_record::Vec3;
     use solidcore_record::brep::{Curve, Frame, Surface};
-    use mstudio_geom::prelude::*;
-    use mstudio_kernel_services::brep::eval as svc;
-    use mstudio_kernel_services::brep::normal_section as svc_section;
     use std::collections::BTreeMap;
 
     struct Rng(u64);

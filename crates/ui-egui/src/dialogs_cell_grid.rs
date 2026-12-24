@@ -9,13 +9,13 @@ use crate::{
     selection::{BODIES, PROFILES, SelInput, SelectionExt as _},
 };
 use cad_values::Vec3;
-use serde_json::{Map, Value, json};
 use mstudio_engine::{
     Sel,
     doc::{CellGridMode, Direction, FeatureKind, ProfileSel, expr::Kind as ValueKind},
     geom::Vec3Geom as _,
 };
 use mstudio_feature_cell_grid::data::{CellShape, Clip, DotGrid};
+use serde_json::{Map, Value, json};
 
 /// The command's keywords, in the order of the choice rows.
 const SHAPES: [&str; 7] = ["hexagon", "square", "triangle", "circle", "polygon", "sketch", "voronoi"];

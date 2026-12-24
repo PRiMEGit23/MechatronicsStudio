@@ -6,9 +6,9 @@ use crate::dialogs::tool_body::ToolBody;
 use crate::tool_form::Field;
 use cad_values::Vec3;
 use egui::{Pos2, Stroke};
-use serde_json::{Value, json};
 use mstudio_engine::doc::{IDENTITY, Mat, apply_point, mat_inverse, mat_mul};
 use mstudio_engine::{Sel, Session};
+use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
 use super::{Hover, body_of, capital, movable, num, pt, sel_items, snap_of};

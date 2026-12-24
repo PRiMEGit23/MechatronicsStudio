@@ -4,17 +4,17 @@
 use mstudio_geom::prelude::*;
 use std::path::PathBuf;
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_doc::{Mat, joints, mat_mul};
 use mstudio_io::urdf::{CollisionGeom, Step, UrdfModel, UrdfOptions, UrdfPackage};
+use serde_json::Value;
 
 use crate::Session;
 
 include!("urdf_test_helpers.rs");
 
 pub(super) fn temp(tag: &str) -> PathBuf {
-    let d = mstudio_io::vfs::temp_dir().join(format!("solidcraft-urdf-{tag}-{}", std::process::id()));
+    let d = mstudio_io::vfs::temp_dir().join(format!("mstudio-urdf-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     let _ = std::fs::create_dir_all(&d);
     d
@@ -70,7 +70,7 @@ fn urdf_writes_decals_as_textured_visuals() {
     assert!(link_b.contains(r#"<mesh filename="t-B-Logo.dae"/>"#) && link_b.contains(r#"<mesh filename="t-B.stl"/>"#), "{xml}");
     let dae = std::fs::read_to_string(d.join("t-B-Logo.dae")).unwrap();
     assert!(dae.contains("<init_from>t-B-Logo.png</init_from>"), "{dae}");
-    // The front quad is the decal as SolidCraft shows it, in B's frame, in metres, 0.2 mm off the
+    // The front quad is the decal as Mechatronics Studio shows it, in B's frame, in metres, 0.2 mm off the
     // face along its normal; the back quad as far the other way.
     let positions: Vec<f64> = dae
         .split(r#"<float_array id="decal-positions-array" count="24">"#)
@@ -94,9 +94,9 @@ fn urdf_writes_decals_as_textured_visuals() {
     assert!(corners[..4].iter().all(|p| (p[2] - 10.2).abs() < 1e-9) && corners[4..].iter().all(|p| (p[2] - 9.8).abs() < 1e-9), "{corners:?}");
 }
 
-/// A photo stored on its side with an EXIF orientation is exported as SolidCraft shows it
+/// A photo stored on its side with an EXIF orientation is exported as Mechatronics Studio shows it
 /// (#19112): its picture is written upright, as a PNG, on a quad of the upright shape, so a reader
-/// that ignores the tag shows it as SolidCraft does.
+/// that ignores the tag shows it as Mechatronics Studio does.
 #[test]
 fn urdf_writes_a_turned_photo_decal_upright() {
     let mut s = two_cubes();
@@ -241,7 +241,7 @@ fn urdf_forward_kinematics_match_the_assembly() {
             let p = package(&s);
             let what = format!("{kind} (B grounded: {b_grounded})");
             assert_fk(&p.model, &s, &what);
-            // The same URDF follows SolidCraft to other values.
+            // The same URDF follows Mechatronics Studio to other values.
             run(&mut s, "joint.drive", json!({"joint": "J", "values": second}));
             assert_fk(&p.model, &s, &what);
             let moving = p.model.joints.iter().filter(|j| j.step != Step::Fixed).count();
@@ -379,9 +379,7 @@ fn urdf_ignores_uncaptured_moves_of_jointed_occurrences() {
 fn urdf_keeps_uncaptured_moves_when_the_joint_is_broken() {
     let mut s = two_cubes();
     joint(&mut s, "revolute", "Turn", Value::Null);
-    let Some(f) = s.doc.features.iter().rev().find(|f| matches!(f.kind, mstudio_doc::FeatureKind::Box { .. })).map(|f| f.id) else {
-        panic!("box")
-    };
+    let Some(f) = s.doc.features.iter().rev().find(|f| matches!(f.kind, mstudio_doc::FeatureKind::Box { .. })).map(|f| f.id) else { panic!("box") };
     run(&mut s, "timeline.suppress", json!({"feature": f, "suppressed": true}));
     let d = temp("pending-broken");
     let path = d.join("k.urdf");
@@ -603,9 +601,7 @@ fn urdf_skips_a_joint_with_an_error() {
     let mut s = two_cubes();
     joint(&mut s, "revolute", "Turn", Value::Null);
     // Snap the joint to a face that then goes away.
-    let Some(f) = s.doc.features.iter().rev().find(|f| matches!(f.kind, mstudio_doc::FeatureKind::Box { .. })).map(|f| f.id) else {
-        panic!("box")
-    };
+    let Some(f) = s.doc.features.iter().rev().find(|f| matches!(f.kind, mstudio_doc::FeatureKind::Box { .. })).map(|f| f.id) else { panic!("box") };
     run(&mut s, "timeline.suppress", json!({"feature": f, "suppressed": true}));
     let p = package(&s);
     assert!(has_warning(&p, "joint `Turn` is skipped"), "{:?}", p.warnings);
@@ -814,8 +810,7 @@ fn a_chain_reached_from_its_b_side_keeps_each_values_dynamics() {
 #[test]
 fn hand_edited_dynamics_are_ignored_with_a_warning() {
     let mut s = hinge();
-    let bad =
-        mstudio_doc::joints::JointDynamics { effort: Some(f64::NAN), velocity: Some(-1.0), damping: Some(f64::INFINITY), friction: Some(-2.0) };
+    let bad = mstudio_doc::joints::JointDynamics { effort: Some(f64::NAN), velocity: Some(-1.0), damping: Some(f64::INFINITY), friction: Some(-2.0) };
     if let Some(j) = s.doc_mut().assembly.joints.first_mut() {
         j.dynamics = vec![Some(bad); 5];
     }
@@ -1815,7 +1810,7 @@ fn file_export_urdf_takes_the_mesh_chord() {
 // Robot exports read back as any URDF reader reads them. Each design is exported with
 // `file.export` as the desktop dialog does it (motion links as `<mimic>`), the written file is
 // read with a general XML reader, and the expected values are worked out by hand, never taken
-// from SolidCraft's output. What a simulator does with the file is checked through the numbers it
+// from Mechatronics Studio's output. What a simulator does with the file is checked through the numbers it
 // reads: the pendulum's period from the written inertia, a free slide from the joint's axis and
 // dynamics, and where a dropped ball first touches each collision shape.
 

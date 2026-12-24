@@ -1,5 +1,5 @@
-//! The router's points and picks ([`solidcraft_kernel_api::Points`]), as
-//! `solidcraft_kernel::points`: distances and centroids of points, a polyline's closest point,
+//! The router's points and picks ([`mstudio_kernel_api::Points`]), as
+//! `mstudio_kernel::points`: distances and centroids of points, a polyline's closest point,
 //! stored picks checked against their face or edge, and flush contacts between bodies.
 // The stub build answers without reading the arguments.
 #![cfg_attr(not(feature = "solidcore"), allow(unused_variables))]

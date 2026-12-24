@@ -12,8 +12,8 @@ use crate::browser;
 use crate::context_menu::{self, Target};
 use crate::ui_kit::Item;
 use crate::{Services, SolveApp};
-use serde_json::json;
 use mstudio_engine::Session;
+use serde_json::json;
 
 /// Every English text `label()` can be asked to translate.
 fn english_texts() -> BTreeSet<String> {
@@ -110,10 +110,7 @@ fn every_menu_label_is_in_the_english_catalog() {
     // Linked components offer source-file actions absent from the sample design.
     let linked = app.session.execute("component.create", &json!({"name": "Linked part"})).expect("linked component");
     let component = linked["component"].as_u64().expect("component id");
-    app.session
-        .doc_mut()
-        .links
-        .insert(component, mstudio_engine::doc::DesignLink { path: "part.mstudio".into(), feature: 0, ..Default::default() });
+    app.session.doc_mut().links.insert(component, mstudio_engine::doc::DesignLink { path: "part.mstudio".into(), feature: 0, ..Default::default() });
     take(&app, &mut seen);
     assert!(seen.contains("Open Linked Design"));
 

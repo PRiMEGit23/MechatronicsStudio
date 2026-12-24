@@ -1,5 +1,5 @@
-//! The router's exchange helpers ([`solidcraft_kernel_api::Exchange`]), as
-//! `solidcraft_kernel::step_string` and `solidcraft_kernel::step_brep_with_forms`, and the model
+//! The router's exchange helpers ([`mstudio_kernel_api::Exchange`]), as
+//! `mstudio_kernel::step_string` and `mstudio_kernel::step_brep_with_forms`, and the model
 //! cache's read of a stored body, [`decode_native_body`], which hands a body another kernel stored
 //! back to that kernel. CADIR
 //! (cadmpeg's neutral CAD model) is not the kernel's: `crates/cadmpeg` reads and writes it

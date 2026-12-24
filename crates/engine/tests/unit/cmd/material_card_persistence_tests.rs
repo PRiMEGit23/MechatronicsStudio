@@ -1,6 +1,6 @@
 use crate::{Session, doc::Document, product_scene};
-use serde_json::Value;
 use mstudio_derive::json;
+use serde_json::Value;
 use std::sync::Arc;
 
 fn card() -> Value {
@@ -148,7 +148,7 @@ fn format20_and_21_materials_without_cards_keep_their_optical_look() {
     let s = fixture();
     for format in [20, 21] {
         let mut saved = serde_json::to_value(&*s.doc).unwrap();
-        saved["format"] = json!(format!("solidcraft/{format}"));
+        saved["format"] = json!(format!("mstudio/{format}"));
         saved.as_object_mut().unwrap().remove("format_pending");
         let loaded = Document::from_json(&saved.to_string()).unwrap();
         assert_eq!(loaded.user_materials, s.doc.user_materials, "format {format}");
@@ -166,7 +166,7 @@ fn scalar_catalog_refuses_card_export_without_creating_or_replacing_files_or_his
         }
     }
     let unique = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-    let file = ProbeFile(std::env::temp_dir().join(format!("solidcraft-card-refusal-{}-{unique}.json", std::process::id())));
+    let file = ProbeFile(std::env::temp_dir().join(format!("mstudio-card-refusal-{}-{unique}.json", std::process::id())));
     let mut s = crate::session();
     s.execute("material.create", &json!({"name":"Card only","density_g_cm3":0.8,"physical_card":card()})).unwrap();
     s.mark_saved();

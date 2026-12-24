@@ -6,8 +6,8 @@ use mstudio_geom::prelude::*;
 use std::f64::consts::{PI, TAU};
 
 use cad_values::Vec3;
-use serde_json::Value;
 use mstudio_derive::json;
+use serde_json::Value;
 
 use crate::Session;
 
@@ -653,7 +653,7 @@ fn a_sphere_face_reports_its_radius() {
 /// A plate with holes through STEP: the holes come back as cylinders, and measure the same.
 #[test]
 fn step_round_trip_of_a_plate_with_holes() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-measure-1392-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-measure-1392-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("Plate.step");
     let mut s = Session::default();
@@ -878,7 +878,7 @@ fn tetra_stl(open: bool) -> String {
 
 #[test]
 fn a_watertight_mesh_keeps_its_volume_and_an_open_mesh_has_none() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-measure-open-mesh-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-measure-open-mesh-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let mut s = Session::default();

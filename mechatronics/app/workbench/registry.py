@@ -271,7 +271,7 @@ def build_workbench_tools(project_root: Callable[[], Path]) -> list[ToolSpec]:
           "trade studies and decisions into docs/Design_Package.html.", obj({"title": S}),
           lambda title="": report.design_package(project_root(), title), "docs", kind="edit"),
         # ---- FEA / CFD ----
-        T("fea_static", "Linear static FEA (Gmsh C3D10 + CalculiX) of a STEP exported from SolidCraft. "
+        T("fea_static", "Linear static FEA (Gmsh C3D10 + CalculiX) of a STEP exported from Mechatronics Studio. "
           "fixed/load_region pick nodes by bounding-box side or box. force_n is the TOTAL force [Fx,Fy,Fz] N. "
           "Returns max von Mises MPa, max displacement mm, safety factor vs yield.",
           obj({"step_path": S, "material": S, "fixed": SEL, "load_region": SEL, "force_n": VEC3,
@@ -300,8 +300,8 @@ def build_workbench_tools(project_root: Callable[[], Path]) -> list[ToolSpec]:
           "radius_mm (reach). Writes a new mesh JSON and re-checks quality.",
           obj({"mesh_json": S, "handles": {"type": "array"}, "fixed": {"type": "array"}, "radius_mm": N}, ["mesh_json", "handles"]),
           lambda mesh_json, **k: _prep_morph(P(mesh_json), **k), "fea", kind="other"),
-        T("cfd_case", "OpenFOAM simpleFoam case around an STL exported from SolidCraft (experimental). "
-          "bbox_mm from SolidCraft measure. Runs if OpenFOAM is installed, else writes the case.",
+        T("cfd_case", "OpenFOAM simpleFoam case around an STL exported from Mechatronics Studio (experimental). "
+          "bbox_mm from Mechatronics Studio measure. Runs if OpenFOAM is installed, else writes the case.",
           obj({"stl_path": S, "case_dir": S, "velocity_m_s": N, "bbox_mm": {"type": "array", "items": N},
                "cell_size_mm": N, "refine_level": I, "iterations": I, "run_solver": B},
               ["stl_path", "case_dir", "bbox_mm"]),
@@ -312,7 +312,7 @@ def build_workbench_tools(project_root: Callable[[], Path]) -> list[ToolSpec]:
           obj({"netlist": S, "name": S}, ["netlist"]),
           lambda netlist, name="circuit": spice.spice_run(netlist, name, P("sim")), "spice", needs_approval=True),
         T("kicad_board_outline", "Create a KiCad board (.kicad_pcb) with a rounded-rectangle outline and M3 "
-          "mounting holes, sized from the SolidCraft enclosure. holes [[x,y],...] mm from lower-left.",
+          "mounting holes, sized from the Mechatronics Studio enclosure. holes [[x,y],...] mm from lower-left.",
           obj({"path": S, "width_mm": N, "height_mm": N, "corner_radius_mm": N,
                "holes": {"type": "array", "items": {"type": "array", "items": N}}, "thickness_mm": N, "title": S},
               ["path", "width_mm", "height_mm"]),
@@ -341,7 +341,7 @@ def build_workbench_tools(project_root: Callable[[], Path]) -> list[ToolSpec]:
           obj({"project_dir": S, "env": S, "port": S}, ["project_dir", "env"]),
           lambda project_dir, env, port="": firmware.pio_upload(P(project_dir), env, port), "firmware",
           needs_approval=True),
-        T("urdf_check", "Check a URDF exported from SolidCraft: tree, inertials, joint limits, mesh files.",
+        T("urdf_check", "Check a URDF exported from Mechatronics Studio: tree, inertials, joint limits, mesh files.",
           obj({"urdf_path": S}, ["urdf_path"]), lambda urdf_path: ros2.urdf_check(P(urdf_path)), "ros2", kind="read"),
         T("colcon_build", "Build a ROS 2 workspace with colcon.", obj({"workspace": S, "packages": {"type": "array", "items": S}}, ["workspace"]),
           lambda workspace, packages=None: ros2.colcon_build(P(workspace), packages), "ros2", needs_approval=True),

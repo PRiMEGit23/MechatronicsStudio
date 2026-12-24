@@ -1,7 +1,7 @@
 //! Lists the format changes of each family of files versioned by `src/format.rs`: designs in
 //! `src/format/`, drawings in `src/drawing/format/` (#3890). One file per change, in `v<N>/` once a
 //! release fixed its number, else in `pending/` (see `src/format/pending/README.md`). The lists are
-//! generated (`solidcraft_format::build`) so that a change adds a file and never edits a line
+//! generated (`mstudio_format::build`) so that a change adds a file and never edits a line
 //! another change also edits.
 
 use std::path::PathBuf;

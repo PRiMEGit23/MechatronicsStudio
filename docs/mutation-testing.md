@@ -1,6 +1,6 @@
 # Mutation testing
 
-SolidCraft runs on solidcore. The tests that have to catch kernel regressions are the ones that don't depend on the kernel: the reference tests
+Mechatronics Studio runs on solidcore. The tests that have to catch kernel regressions are the ones that don't depend on the kernel: the reference tests
 ([docs/oracle.md](oracle.md)) and the engine's command tests. The reference for what the kernel
 builds is the kernel-cases ladder (`tests/kernel-cases/ladder/`,
 [docs/kernel-ladder.md](kernel-ladder.md)).
@@ -27,7 +27,7 @@ the black-box suites would miss once the kernel is swapped.
 cargo install cargo-mutants --locked
 CARGO_TARGET_DIR=$PWD/target cargo mutants --in-place \
   -f crates/kernel-solidcore/src/measure.rs \
-  --test-package solidcraft-cli --test-package solidcraft-engine \
+  --test-package mstudio-cli --test-package mstudio-engine \
   --baseline skip --timeout 900 --build-timeout 900
 ```
 

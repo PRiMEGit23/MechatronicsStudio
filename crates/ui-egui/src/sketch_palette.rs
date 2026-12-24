@@ -19,9 +19,9 @@ use crate::i18n::LocaleNames as _;
 use crate::ui_kit::BackingTooltipExt as _;
 use std::cell::Cell;
 
+use mstudio_engine::Sel;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use mstudio_engine::Sel;
 
 use crate::SolveApp;
 use mstudio_theme::Tokens;

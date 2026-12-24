@@ -1,17 +1,17 @@
 //! Compare Bodies: two versions of one part laid over each other. Both are measured, each
 //! surface's distance to the other is sampled, and the places where only one of them has
 //! material are found, measured and, on request, coloured. The places are found from the
-//! surfaces ([`solidcraft_geom::compare`]), so bodies that share almost every face compare as
+//! surfaces ([`mstudio_geom::compare`]), so bodies that share almost every face compare as
 //! well as any; each place's volume, centre and box are then measured exactly, on the pieces of
 //! the two cuts a − b and b − a that lie there, as `inspect.measure` measures a body.
 
 use std::time::Duration;
 
-use serde_json::Value;
 use mstudio_geom::Aabb3;
 use mstudio_geom::compare::{self, CompareOptions, Side};
 use mstudio_geom::prelude::*;
 use mstudio_kernel::api::record::Vec3;
+use serde_json::Value;
 
 use super::CommandSpec;
 use crate::params::bad;
@@ -196,7 +196,7 @@ impl RegionMeasure {
 const CUT_TIME_LIMIT: Duration = Duration::from_secs(30);
 
 /// The work each exact cut may do, in the kernel's checks for a stop
-/// ([`solidcraft_kernel::within_polls`]: a count of work, never of time, so a cut stops at the same
+/// ([`mstudio_kernel::within_polls`]: a count of work, never of time, so a cut stops at the same
 /// point on every machine): [`CUT_BUDGET_BASE`] and [`CUT_BUDGET_PER_FACE`] for each face of the
 /// two bodies. A deterministic upper bound, under [`CUT_TIME_LIMIT`], which is the practical one:
 /// how many checks a boolean makes a second is not measured.
@@ -309,7 +309,7 @@ fn within_time<R>(limit: Duration, f: impl FnOnce() -> R) -> (R, bool) {
             .then(|| {
                 let timer = timer.clone();
                 std::thread::Builder::new()
-                    .name("solidcraft-cut-timer".into())
+                    .name("mstudio-cut-timer".into())
                     .stack_size(64 << 10)
                     .spawn_scoped(scope, move || {
                         // Woken when `f` ends (its sender dropped), else stops it at the limit.
@@ -343,11 +343,10 @@ fn cut_pieces(from: &mstudio_kernel::Body, tool: &mstudio_kernel::Body, limits: 
     let ((made, spent), late) = within_time(limits.time, || {
         mstudio_kernel::within_polls(limits.checks, || -> std::result::Result<Vec<Measured>, String> {
             // SMLib's check of the difference runs here: one it refuses is not measured.
-            let rest = mstudio_kernel::validating(mstudio_kernel::Validation::EachStep, || {
-                mstudio_kernel::boolean(from, tool, mstudio_kernel::BoolOp::Cut)
-            })
-            .0
-            .map_err(|e| e.to_string())?;
+            let rest =
+                mstudio_kernel::validating(mstudio_kernel::Validation::EachStep, || mstudio_kernel::boolean(from, tool, mstudio_kernel::BoolOp::Cut))
+                    .0
+                    .map_err(|e| e.to_string())?;
             let Some(rest) = rest else { return Ok(Vec::new()) };
             rest.lumps()
                 .map_err(|e| e.to_string())?
@@ -383,7 +382,7 @@ fn overlap(piece: &Aabb3, region: &Aabb3, pad: f64) -> f64 {
 /// Each region's exact measure: the pieces of the cut on its side (a − b for material only `a`
 /// has, b − a for material only `b` has), each given to the region of that side whose box holds
 /// most of it, summed. When a side's cut fails (`Failed`, `OverBudget`, or `OverTime`), its
-/// regions fall back to the line-sampled volume estimate computed by `solidcraft_geom::compare`
+/// regions fall back to the line-sampled volume estimate computed by `mstudio_geom::compare`
 /// (`MeasureKind::Sampled`) when finite and positive; cancelled cuts and regions without a cut
 /// piece stay `Unmeasured`. Each side's cut runs on its own, so one failing leaves the other's
 /// exact measures intact.
@@ -724,8 +723,7 @@ fn color_regions(s: &mut Session, c: &compare::Comparison, names: [&String; 2], 
     let st = s.model.state();
     // Where each face of the two bodies is, as the design file names and finds it. A body placed
     // by an occurrence is coloured where it is defined, if at all.
-    let found: Vec<_> =
-        names.iter().map(|n| st.body(n).map(|b| (mstudio_doc::naming::face_spots(b), mstudio_doc::naming::face_names(b)))).collect();
+    let found: Vec<_> = names.iter().map(|n| st.body(n).map(|b| (mstudio_doc::naming::face_spots(b), mstudio_doc::naming::face_names(b)))).collect();
     let mut picks: Vec<(String, Vec3, Option<String>, Look)> = Vec::new();
     // Smallest region first, so the largest one's colour is the one that stays.
     for r in c.regions.iter().rev() {

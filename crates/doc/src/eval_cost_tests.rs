@@ -15665,7 +15665,7 @@ mod plan_mesh_once_tests {
     /// the reference mesh and the plan, then the whole (both made, then the plan mesh) end to end.
     /// Each side meshes a set of bodies of its own (records not shared, so neither finds the other's
     /// meshes in the kernel's recent meshes), and every pass makes every mesh again.
-    /// `cargo test -p solidcraft-doc --lib eval::cost_tests::plan_mesh_once_tests::bench_plan_mesh_at_normal -- --ignored --nocapture`
+    /// `cargo test -p mstudio-doc --lib eval::cost_tests::plan_mesh_once_tests::bench_plan_mesh_at_normal -- --ignored --nocapture`
     #[test]
     #[ignore = "bench: prints the meshes evaluated and the time taken before and after"]
     fn bench_plan_mesh_at_normal() {
@@ -16046,7 +16046,7 @@ pub(in crate::eval) mod construction_state {
     }
 
     /// Bodies placed by an evaluation of root datums on placed parts, before and after #28144.
-    /// `cargo test -p solidcraft-doc --lib eval::cost_tests::construction_state -- --ignored --nocapture`
+    /// `cargo test -p mstudio-doc --lib eval::cost_tests::construction_state -- --ignored --nocapture`
     #[test]
     #[ignore = "bench: prints the bodies placed before and after"]
     fn bench_root_datums_on_placed_parts() {

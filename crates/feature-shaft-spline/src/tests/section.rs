@@ -191,7 +191,7 @@ fn an_outline_that_is_no_profile_is_refused_as_data() {
 
 /// A spline of a degree higher than a profile segment holds is never refused: it becomes Bezier
 /// pieces a profile holds, within the tolerance, and the loop still closes. Up to the highest
-/// degree the kernel's curves have ([`solidcraft_kernel::curves::spline_max_degree()`]): past it the kernel holds
+/// degree the kernel's curves have ([`mstudio_kernel::curves::spline_max_degree()`]): past it the kernel holds
 /// no such curve, and the knots and control points are not a spline.
 #[test]
 fn a_spline_of_a_high_degree_becomes_pieces_a_profile_holds() {

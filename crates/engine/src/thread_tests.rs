@@ -5,9 +5,9 @@ use mstudio_geom::prelude::*;
 use std::f64::consts::PI;
 
 use cad_values::Vec3;
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_kernel::api::record::brep::Surface;
+use serde_json::Value;
 
 use crate::Session;
 
@@ -3626,8 +3626,7 @@ fn grouped_thread_faces_keep_automatic_sizes_in_one_feature_through_reopen_and_u
             assert_eq!(st.threads.len(), 2);
             assert_eq!(st.threads.iter().map(|t| (t.body.as_str(), t.designation.as_str())).collect::<Vec<_>>(), [("Small", "M8"), ("Large", "M20")]);
             assert!(st.threads.iter().all(|t| t.feature == feature));
-            let mstudio_doc::FeatureKind::Thread { face, additional_faces, target_bodies, .. } = &session.doc.feature(feature).unwrap().kind
-            else {
+            let mstudio_doc::FeatureKind::Thread { face, additional_faces, target_bodies, .. } = &session.doc.feature(feature).unwrap().kind else {
                 panic!("expected one grouped Thread feature");
             };
             assert_eq!(face.0, Vec3::new(4.0, 0.0, 2.0));
@@ -5459,7 +5458,7 @@ fn scale_threads_undo_redo_param_edit_and_cached_reopen() {
     assert!(redo_warn.contains("Pin") && redo_warn.contains("M8"), "redo warning `{redo_warn}`");
 
     // Cached container save/reopen.
-    let dir = std::env::temp_dir().join(format!("solidcraft-scale-threads-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-scale-threads-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("scaled.mstudio");

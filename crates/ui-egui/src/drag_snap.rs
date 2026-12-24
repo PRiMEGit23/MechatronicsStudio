@@ -9,8 +9,8 @@ use std::cell::{Cell, RefCell};
 
 use cad_values::Vec2;
 use egui::Stroke;
-use serde_json::{Value, json};
 use mstudio_engine::sketch::{ConstraintKind, CurveKind, Sketch};
+use serde_json::{Value, json};
 
 use crate::SolveApp;
 use crate::viewport::Proj;

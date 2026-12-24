@@ -226,7 +226,7 @@ fn filters_narrow_the_list_and_a_weld_that_does_not_exist_is_refused() {
 
 #[test]
 fn a_path_takes_the_file_and_its_ending_the_format() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-weld-export-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-weld-export-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let mut s = welded();

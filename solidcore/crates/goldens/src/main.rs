@@ -14,7 +14,7 @@
 //!          --jobs N (-j; default 1, 0 = all cores)   # units in N child processes (`goldens::jobs`)
 //!          --report-dir <dir>  --no-report   # where `--jobs` keeps its unit times
 //! cargo run -p goldens -- --ssi-corpus [--tol 1e-6|default] [--jobs N] [glob]
-//! cargo run -p goldens -- --solidcraft-cases [glob]
+//! cargo run -p goldens -- --mstudio-cases [glob]
 //! cargo run -p goldens -- --step-corpus [--constructor] [--jobs N] [glob]
 //! ```
 //! Exit status: 0 no failures, 1 any failure, 2 usage / harness setup error.
@@ -30,7 +30,7 @@ const USAGE: &str = "usage: goldens [--unit <id>]... [--all] (--goldens [--bless
        [--seeds N] [--filter <substr>] [--dump-smb <dir>] [--soundness] [--jobs N] [--report-dir <dir>] [--no-report]
        goldens --list [--seeds N]
        goldens --ssi-corpus [--tol 1e-6|default] [--jobs N] [--report-dir <dir>] [--no-report] [case-glob]
-       goldens --solidcraft-cases [--report-dir <dir>] [--no-report] [case-glob]
+       goldens --mstudio-cases [--report-dir <dir>] [--no-report] [case-glob]
        goldens --step-corpus [--constructor] [--jobs N] [--report-dir <dir>] [--no-report] [file-glob]";
 
 /// Default child processes of `--ssi-corpus` and `--step-corpus`.
@@ -90,7 +90,7 @@ fn parse_args() -> Result<Args, String> {
             "--report-dir" => a.report_dir = Some(PathBuf::from(val("--report-dir")?)),
             "--no-report" => a.no_report = true,
             "--ssi-corpus" => a.ssi_corpus = true,
-            "--solidcraft-cases" => a.mstudio_cases = true,
+            "--mstudio-cases" => a.mstudio_cases = true,
             "--step-corpus" => a.step_corpus = true,
             "--constructor" => a.constructor = true,
             "--tol" => a.tol = Some(val("--tol")?),

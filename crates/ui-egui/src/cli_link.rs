@@ -1,6 +1,6 @@
-//! `solidcraft-cli` on PATH for a macOS app bundle (a DMG install has no installer step): a
+//! `mstudio-cli` on PATH for a macOS app bundle (a DMG install has no installer step): a
 //! symlink in `/opt/homebrew/bin` or `/usr/local/bin` to the CLI inside the bundle, made quietly at
-//! launch when one of them is writable, or from Help > Install solidcraft-cli command, which asks
+//! launch when one of them is writable, or from Help > Install mstudio-cli command, which asks
 //! for an administrator password when it must. A file that is not our symlink is never replaced.
 
 use std::path::{Path, PathBuf};
@@ -25,7 +25,7 @@ pub enum Plan {
     Skip,
 }
 
-/// Whether `target` is a CLI inside some SolidCraft app bundle (an older or moved bundle's link
+/// Whether `target` is a CLI inside some Mechatronics Studio app bundle (an older or moved bundle's link
 /// is ours to refresh).
 fn ours(target: &Path) -> bool {
     let s = target.to_string_lossy();
@@ -92,7 +92,7 @@ fn link_in(_dirs: &[&str], _cli: &Path) -> Option<PathBuf> {
 }
 
 /// At launch: best effort, silent. Does nothing off macOS, outside a bundle, or when
-/// `solidcraft-cli` is already on PATH from somewhere else.
+/// `mstudio-cli` is already on PATH from somewhere else.
 pub fn install_on_launch() {
     if !cfg!(target_os = "macos") {
         return;
@@ -104,7 +104,7 @@ pub fn install_on_launch() {
     link_in(DIRS, &cli);
 }
 
-/// Help > Install solidcraft-cli command: the same, then with an administrator prompt into
+/// Help > Install mstudio-cli command: the same, then with an administrator prompt into
 /// `/usr/local/bin` when no folder is writable. A message for the status line, and whether it failed.
 pub fn install_from_menu() -> (String, bool) {
     if !cfg!(target_os = "macos") {
@@ -117,7 +117,7 @@ pub fn install_from_menu() -> (String, bool) {
         return (format!("mstudio-cli is available as {}", l.display()), false);
     }
     let Some(script) = admin_script(&cli) else {
-        return ("The app's path has characters the installer cannot quote; move SolidCraft to /Applications.".into(), true);
+        return ("The app's path has characters the installer cannot quote; move Mechatronics Studio to /Applications.".into(), true);
     };
     match std::process::Command::new("osascript").args(["-e", &script]).output() {
         Ok(o) if o.status.success() => ("mstudio-cli is available as /usr/local/bin/mstudio-cli".into(), false),

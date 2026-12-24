@@ -139,8 +139,8 @@ fn issue_460_closed_shell_by_round_set() {
 }
 
 /// upstream #15108: a 40 x 30 x 20 box centred at `c`, all twelve edges
-/// rounded r5 and shelled 2 inward with the top open, with the options SolidCraft's
-/// `smlib_shell` passes and SolidCraft's fix set: every opt-in fix. Returns the shell's
+/// rounded r5 and shelled 2 inward with the top open, with the options Mechatronics Studio's
+/// `smlib_shell` passes and Mechatronics Studio's fix set: every opt-in fix. Returns the shell's
 /// volume.
 fn shell_15108(c: [f64; 3]) -> f64 {
     let mut k = Kernel {
@@ -166,7 +166,7 @@ fn shell_15108(c: [f64; 3]) -> f64 {
         .unwrap_or_else(|e| panic!("centre {c:?}: the shell fails: {e:?}"));
     solidcore::topology::integrity::check(&r).unwrap();
     assert!(brep_is_manifold_solid(&r).unwrap(), "centre {c:?}");
-    // the check SolidCraft runs on every result (`CheckLevel::All`)
+    // the check Mechatronics Studio runs on every result (`CheckLevel::All`)
     let check = check_brep(&mut k, &mut r, CheckLevel::Level2).unwrap();
     assert!(
         check.is_valid(),
@@ -208,7 +208,7 @@ fn issue_15108_open_shell_of_a_rounded_box_is_independent_of_position() {
 
 /// #16983: a 40 x 20 x 10 box with a 3 x 10 rib along its back face (y 0..3, z 10..20),
 /// the rib's two top edges rounded r0.75, shelled `t` inward open at the bottom, with
-/// SolidCraft's fix set (as [`shell_15108`]). Returns the shell's volume.
+/// Mechatronics Studio's fix set (as [`shell_15108`]). Returns the shell's volume.
 fn shell_ribbed_box(t: f64) -> f64 {
     let mut k = Kernel {
         fixes: UpstreamFixes::all(),
@@ -245,7 +245,7 @@ fn shell_ribbed_box(t: f64) -> f64 {
         .unwrap_or_else(|e| panic!("wall {t}: the shell fails: {e:?}"));
     solidcore::topology::integrity::check(&r).unwrap();
     assert!(brep_is_manifold_solid(&r).unwrap(), "wall {t}");
-    // the check SolidCraft runs on every result (`CheckLevel::All`)
+    // the check Mechatronics Studio runs on every result (`CheckLevel::All`)
     let check = check_brep(&mut k, &mut r, CheckLevel::Level2).unwrap();
     assert!(
         check.is_valid(),
@@ -347,7 +347,7 @@ fn issue_18801_branch_extinction_requires_crossed_exposed_planes() {
     }
 }
 
-/// solidcraft#22785: a Ø4.8 x 4.8 boss on a 60 x 40 x 25 block, its side tangent to the
+/// upstream#22785: a Ø4.8 x 4.8 boss on a 60 x 40 x 25 block, its side tangent to the
 /// block's +X side or `inside` it by up to twice the contact tolerance, shelled closed with
 /// walls of 2.4 and 3, as thick as the boss's radius or more. The boss is narrower than twice
 /// the wall and stays solid (#19072), as it does 0.0001 further in. Its take-off left the
@@ -399,11 +399,11 @@ fn issue_22785_a_boss_tangent_to_the_outer_edge_stays_solid_in_a_closed_shell() 
     }
 }
 
-/// The angle of a cylinder's seam off +X, in degrees, as SolidCraft builds a cylinder (its
+/// The angle of a cylinder's seam off +X, in degrees, as Mechatronics Studio builds a cylinder (its
 /// kernel's `SEAM_ANGLE`, 0.6131 rad): off the axes, where faces placed on a grid would cut it.
 const SEAM_ANGLE_DEG: f64 = 0.6131 * 180.0 / PI;
 
-/// solidcraft#22787: the boss of #22785 overhanging the block's +X side by `over`, 1e-6 and
+/// upstream#22787: the boss of #22785 overhanging the block's +X side by `over`, 1e-6 and
 /// the contact tolerance 1e-5, shelled closed with walls of 0.5 and 1, thinner than the boss's
 /// radius. The join leaves the boss's foot circle touching the top face's outer edge at one
 /// vertex within the contact tolerance, and the offsets of the side and of the boss keep that
@@ -415,7 +415,7 @@ const SEAM_ANGLE_DEG: f64 = 0.6131 * 180.0 / PI;
 /// and height 4.8, from the block's cavity up to 4.8 - t above the top. The block's side wall
 /// trims the boss's cavity by its overhang: a lens under 1e-7 mm^3.
 ///
-/// The boss is turned so that its seam lies where SolidCraft puts a cylinder's, 0.6131 rad
+/// The boss is turned so that its seam lies where Mechatronics Studio puts a cylinder's, 0.6131 rad
 /// off +X ([`SEAM_ANGLE_DEG`]), away from the touch.
 #[test]
 fn issue_22787_a_boss_overhanging_the_outer_edge_by_the_contact_tolerance_shells() {

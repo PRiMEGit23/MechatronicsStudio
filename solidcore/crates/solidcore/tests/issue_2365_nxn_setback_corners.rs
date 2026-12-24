@@ -1,4 +1,4 @@
-//! solidcore#2365 (SolidCraft rig, jyviko's review): a corner set back through
+//! solidcore#2365 (Mechatronics Studio rig, jyviko's review): a corner set back through
 //! `AddSetBackVertex` and `SetSetBackDist` on the N x N corner builds its setback, as
 //! before smlib#125's port. The fork's dc757a6
 //! deletes the N x N corners' setback paths, which left these corners refused
@@ -9,20 +9,20 @@
 //! ([`FilletCornerType::NByTwo`]), the setback set on it read as the fill asked: its patch
 //! meets the rounds tangentially (the N x N patch was up to 4.71 degrees off). Its six fill
 //! patches are marked as the N x N patch's six were. The G2 cases' volumes come within
-//! 0.007 % of the rig's (SolidCraft's G2 patch), where the N x N patch was up to 0.08 % off.
+//! 0.007 % of the rig's (Mechatronics Studio's G2 patch), where the N x N patch was up to 0.08 % off.
 //! A setback too short for the fill to stay convex is refused with the one that builds
 //! (`NoRoom`, 3.5 on r3 rounds: 3.5595), where the N x N corner built a patch.
 //!
-//! The seven cases are SolidCraft's kernel-rig cases that built before the port (their
-//! entries are in `tests/kernel_cases/`; six build here, the r3 one is refused), driven as SolidCraft's `round_edges` drives the
+//! The seven cases are Mechatronics Studio's kernel-rig cases that built before the port (their
+//! entries are in `tests/kernel_cases/`; six build here, the r3 one is refused), driven as Mechatronics Studio's `round_edges` drives the
 //! session: circular rounds per edge, each set-back vertex marked (`add_set_back_vertex`)
 //! before the corners are made, then `set_corner_setback` on the vertex's corner, and with
-//! a G2 corner the corner's patch marked (`set_mark_corner_patches`) for SolidCraft to
-//! replace; then `StitchAndOrient`. The fixes are SolidCraft's preset. The values are
+//! a G2 corner the corner's patch marked (`set_mark_corner_patches`) for Mechatronics Studio to
+//! replace; then `StitchAndOrient`. The fixes are Mechatronics Studio's preset. The values are
 //! those the same calls give on the Setback (solidcore#2933), every one: counts, the
 //! patch's faces and the volume to 1e-9. The rig's values are the N x N corner's (013's
-//! filled corner) or SolidCraft's G2 patch's, so here the corner's own Setback fill is
-//! checked: its six faces marked, and the body's faces the rig's less SolidCraft's one G2
+//! filled corner) or Mechatronics Studio's G2 patch's, so here the corner's own Setback fill is
+//! checked: its six faces marked, and the body's faces the rig's less Mechatronics Studio's one G2
 //! patch plus these six. Where the cut takes the whole patch away (`...-outside-setback`)
 //! the volume is the rig's measured value.
 #![allow(
@@ -32,7 +32,7 @@
     clippy::indexing_slicing
 )] // test helpers
 
-#[path = "support/solidcraft_fixes.rs"]
+#[path = "support/mstudio_fixes.rs"]
 mod mstudio_fixes;
 
 use solidcore::blend::blend_refusal::{BlendRefusal, SetbackTooShortWhy};
@@ -51,7 +51,7 @@ use solidcore::topology::brep::p5::{stitch_and_orient, StitchAndOrientOptions};
 use solidcore::topology::{edge, EdgeId, VertexId};
 use solidcore::{Brep, Kernel, SolidError};
 
-/// SolidCraft's whole preset (`support/solidcraft_fixes.rs`). That includes
+/// Mechatronics Studio's whole preset (`support/mstudio_fixes.rs`). That includes
 /// `closed_smooth_pole_tangent_limit`, which the rig run also turned on. Every value here
 /// is unchanged under it.
 fn mstudio_fixes() -> Kernel {
@@ -124,7 +124,7 @@ fn counts(b: &Brep) -> (usize, usize, usize) {
     )
 }
 
-/// SolidCraft's `blend_edges` with circular rounds: the edges at `at` rounded `radius`, the
+/// Mechatronics Studio's `blend_edges` with circular rounds: the edges at `at` rounded `radius`, the
 /// vertex at `corner` marked a set-back vertex and its corner set back `setback`; with
 /// `mark`, the corner's patch marked. Refused: the error noted.
 fn round_set_back(
@@ -263,7 +263,7 @@ fn ladder_013_corner_setback_builds_its_setback() {
 
 /// ladder 07-fillets/015-corner-g2-patch and fillets/9-fillet-corner-r5-curvature-default-
 /// setback (the same calls): three r5 rounds at the box corner, the G2 corner's default
-/// setback 1.5 r = 7.5, its patch marked (rig, with SolidCraft's G2 patch in place of the
+/// setback 1.5 r = 7.5, its patch marked (rig, with Mechatronics Studio's G2 patch in place of the
 /// marked faces: V 47370.105567, 10 faces, 24 edges).
 #[test]
 fn ladder_015_and_9_g2_corner_patch_is_marked() {
@@ -280,7 +280,7 @@ fn ladder_015_and_9_g2_corner_patch_is_marked() {
 
 /// fillets/every-box-corner-three-edges-r3-curvature-setback-3-5: a 40 x 30 x 20 box's
 /// corner (40, 30, 20), three r3 rounds, the G2 corner set back 3.5 (rig: V 23830.420377,
-/// 10 faces, 24 edges, SolidCraft's G2 patch). The Setback's G1 fill stays convex only from
+/// 10 faces, 24 edges, Mechatronics Studio's G2 patch). The Setback's G1 fill stays convex only from
 /// a setback of 3.5595: 3.5 is refused (`NoRoom`), naming it, where the N x N corner built
 /// a patch (V 23826.811198). The refusal carries it as data
 /// (`SetbackTooShort { why: ConvexFill }`, upstream #13913), and a setback of
@@ -289,7 +289,7 @@ fn ladder_015_and_9_g2_corner_patch_is_marked() {
 /// Windows (upstream #14813) names 3.563, the next grid step (1.018): the
 /// platform's `hypot`, `cos` and `sin` round the fill's convexity programme differently in its
 /// last bits. Other targets keep the 3.5595 pin. Windows checks that the named setback is on
-/// the search's grid and that a setback of it builds a valid body, as SolidCraft's app tests
+/// the search's grid and that a setback of it builds a valid body, as Mechatronics Studio's app tests
 /// do since #19449.
 #[test]
 fn every_box_corner_r3_setback_3_5_is_refused_naming_the_setback_that_builds() {
@@ -446,7 +446,7 @@ fn ladder_019_concave_corner_g2_patch_is_marked() {
 /// `(faces, edges, vertices)` of a body, and whether it is a closed solid.
 type Sheet = ((usize, usize, usize), bool);
 
-/// SolidCraft's G2 corners asked as the blend corner's open Setback instead: each set-back
+/// Mechatronics Studio's G2 corners asked as the blend corner's open Setback instead: each set-back
 /// vertex marked, `set_set_back_fill(vertex, setback, ease, open = true)` before the corners
 /// are made, the patches marked. The corner is the Setback; the fill's patches (6 faces)
 /// are made and marked only for a G2 fill, which an ease (`ease > 0`) or curvature-continuous

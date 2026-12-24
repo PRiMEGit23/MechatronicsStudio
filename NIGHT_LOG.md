@@ -11,13 +11,18 @@ Builds use 2 jobs (`CARGO_BUILD_JOBS=2`). Each task: build + tests green, commit
 | 1b | Rename b: exe and release names | done (before the night) | c079f969 | |
 | 1c | Rename c: env vars, registry, data folders + first-start move | done (before the night) | 9ddd2bac | |
 | 1d | Rename d: link scheme, file extensions, format ids | done | 8bfae323 | 31,955 Rust lib tests pass, 36 known failures, no new ones; 49 Python tests pass |
-| 1e | Rename e: MCP names, plugin keys, skills, Python package | done | df39b7b3 | About 31,950 Rust library tests pass, no new failures; 49 Python engine tests and 6 package tests pass (3 skipped); four geometry integration failures being compared with the original code |
+| 1e | Rename e: MCP names, plugin keys, skills, Python package | done | df39b7b3 | About 31,950 Rust library tests pass, no new failures; 49 Python engine tests and 6 package tests pass (3 skipped); four geometry integration tests fail, and fail the same way on the original code (see below) |
+| 1f, 2 | Rename f: docs, translations, branding, licences, README | done | PHASEF | Full check: 37 failures came from the rename, all fixed and rerun. Last run: clippy clean, 15,398 tests pass in the engine, doc, CLI and xtask suites; the 10 failures were known or need `python3`, which this PC does not have |
 
 ## Decisions
 
 - Extensions: `.mstudio-drawing` is not possible (browser file pickers refuse `-`), so `.mstudiopart`, `.mstudioasm`, `.mstudiodwg`, `.mstudiodwgt`.
 - Option B (owner): `crates/format` has an empty hook; the old-name table lives only in `crates/io/src/legacy_import/`.
 - Phase g, unclear `sc_` names (owner): rename only user-visible uses (settings keys, config files, log/error text, shipped asset file names, crash reports); internal shader/render identifiers stay ("internal, kept").
+
+- Frozen hash seeds (owner): values kept, commented in the code, allow-listed in the final name check (`crates/doc/src/lineage.rs`, `crates/engine/src/plugin.rs`).
+- macOS icon (owner): `assets/icons/app/macos/` deleted; it held the only macOS file with the old name (`Assets.car`). The other macOS packaging files do not carry the old name and stay, but `packaging/macos/package.sh` and `mas.sh` no longer work without the icon.
+- `xtask` checks adapted to this fork (owner): the skills point at `.github/workflows-upstream`, the `.claude/skills` link is back, and `ui-containers` allows three named fork files (`FORK_HOSTS`).
 
 ## To do, found along the way
 
@@ -27,7 +32,7 @@ Builds use 2 jobs (`CARGO_BUILD_JOBS=2`). Each task: build + tests green, commit
 - Phase g: `sc_encode`, `sc_backdrop`, `sc_clamp`, `sc_repeat`, `sc_state*` are names plugin authors use in their shaders. Kept (renaming breaks existing plugins). NEEDS REVIEW.
 - Phase g, clear old names: `sc-eng-team` / `sc-eng-studio` / `sc-eng-workbench-mcp` (scripts, pyproject, `~/sc-eng-team`), `sc-plugin`, `sc-agent`, `SC_TEAM`.
 - Phase e: `python/` tests need `cargo xtask python` first (generated bindings); pytest is not installed here.
-- Hash seeds stay frozen: `solidcraft-mesh-reconstruction-v6`, `solidcraft-mesh-untessellate-v1` (`crates/doc/src/lineage.rs`) and `solidcraft-plugin-approval-v1` (`crates/engine/src/plugin.rs`). Renaming the first two would break face references in saved designs. They are old names outside `legacy_import`. NEEDS REVIEW.
+- Hash seeds stay frozen: `solidcraft-mesh-reconstruction-v6`, `solidcraft-mesh-untessellate-v1` (`crates/doc/src/lineage.rs`) and `solidcraft-plugin-approval-v1` (`crates/engine/src/plugin.rs`). Renaming the first two would break face references in saved designs. Settled by the owner: kept.
 
 ## Found in phase e
 
@@ -52,3 +57,19 @@ Builds use 2 jobs (`CARGO_BUILD_JOBS=2`). Each task: build + tests green, commit
 - `target` was cleaned (99 GB freed). `target/mechatronics-stage` was kept, since `run-dev.cmd` uses it. The release program has to be built again before `run-dev.cmd` works; it was already missing before this clean.
 - The check scripts now look at free space before every build: under 30 GB they clean, and if it is still low they stop and write it here. After each phase commit the changed crates are cleaned, or everything when `target` is over 40 GB.
 - At about 11:36 the overnight scripts in the temp folder and the base worktree's `target` were deleted by a manual disk cleanup (owner). The scripts were rebuilt from the session transcript and now live in `C:\Users\Admin\mstudio-overnight`, the folder for all working files from now on. The project and backups were not affected.
+
+## Found in phase f
+
+- Real bugs, all from the rename, fixed: drawing PDF export was refused (a space in the PDF's Info keys); old recovery lock files were never cleaned up on Windows; the "app is not running" message named a command that does not exist; on Linux the app listed itself as a slicer.
+- Throwaway test keys and signatures (GnuPG, minisign) were made again under the new name; the drawing symbols font carried the old name inside the file and was rewritten.
+- `cargo xtask lists` still fails for a reason of the fork, not the rename: arrays in `mech_panels.rs` and `mech_rail.rs` are in panel order, not sorted.
+- Slip: a cleanup command meant for the working folder ran in `C:\Users\Admin` and tried to delete a folder named `gh` there. The home folder's change time shows nothing was removed; the one stray file written there was deleted.
+
+## Geometry tests that already failed before the rename
+
+Run on the original SolidCraft 0.59.0 code on this PC: same tests, same messages.
+
+- `unit::boolean_regression_tests::crossed_hollow_twisted_vanes_join`
+- `unit::boolean_regression_tests::two_sided_revolve_cut_tangent_to_a_bore_matches_the_other_order`
+- `unit::loft_sheet_tests::a_loft_between_sections_sharing_an_edge_on_their_planes_common_line_is_a_wedge`
+- `naming_corpus` (design `regressions/fuzz_seed_158_shell`)

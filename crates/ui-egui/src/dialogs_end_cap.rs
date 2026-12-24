@@ -7,11 +7,11 @@ use crate::{
     dialogs::{Kind, shown_expr},
     selection::{PLANAR_FACES, SelInput},
 };
-use serde_json::{Map, Value, json};
 use mstudio_engine::{
     Sel,
     doc::{FeatureKind, end_cap::Direction, expr::Kind as ValueKind},
 };
+use serde_json::{Map, Value, json};
 
 #[derive(Clone, Debug)]
 pub struct EndCap {

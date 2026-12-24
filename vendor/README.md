@@ -1,31 +1,31 @@
 # Vendored third-party crates
 
-Copies of third-party crates that SolidCraft builds with local fixes, wired in with
+Copies of third-party crates that Mechatronics Studio builds with local fixes, wired in with
 `[patch.crates-io]` in the workspace `Cargo.toml`. They keep their own licence; changed lines
-are marked `SolidCraft:` in the source.
+are marked `Mechatronics Studio:` in the source.
 
 ## egui 0.37.0 (MIT OR Apache-2.0, Emil Ernerfeldt and contributors)
 
 `vendor/egui` is egui's whole repository at tag 0.37.0 (commit `841a328ba2`, https://github.com/emilk/egui),
-added with `git subtree add --squash`, so SolidCraft can carry its own changes to egui, eframe and
-egui-wgpu. Nothing of it is reorganised: SolidCraft's changes, listed below and marked `SolidCraft:`
+added with `git subtree add --squash`, so Mechatronics Studio can carry its own changes to egui, eframe and
+egui-wgpu. Nothing of it is reorganised: Mechatronics Studio's changes, listed below and marked `Mechatronics Studio:`
 in the source, and the images left out (below) are the only difference from upstream, so a
 `git subtree pull` of a newer egui meets nothing but them. It keeps its own licences (both texts are
-in it), tooling and rules: SolidCraft's checks do not apply to it, and the workspace excludes
+in it), tooling and rules: Mechatronics Studio's checks do not apply to it, and the workspace excludes
 `vendor/`.
 
-Every egui crate SolidCraft builds is patched to it in the workspace `Cargo.toml`: `ecolor`,
+Every egui crate Mechatronics Studio builds is patched to it in the workspace `Cargo.toml`: `ecolor`,
 `eframe`, `egui`, `egui-wgpu`, `egui-winit`, `egui_glow`, `emath`, `epaint` and
 `epaint_default_fonts`. egui's own crates build and test there, for example
 `cargo test --manifest-path vendor/egui/Cargo.toml -p egui -p eframe --lib`.
 
 ### Images upstream keeps in Git LFS
 
-The vendored tree is plain files; SolidCraft uses no Git LFS. Upstream keeps some images in Git
+The vendored tree is plain files; Mechatronics Studio uses no Git LFS. Upstream keeps some images in Git
 LFS (screenshot-test references, demo and media pictures, example screenshots, and the `images`
 example's `ferris.gif`), and a subtree import brings them as LFS pointer files whose contents only
 egui's own LFS storage has. They are left out of `vendor/egui`, with the `filter=lfs` lines of its
-`.gitattributes`. None is in a crate SolidCraft builds; the images those crates use
+`.gitattributes`. None is in a crate Mechatronics Studio builds; the images those crates use
 (`crates/eframe/data`, `crates/egui/assets`) are plain files upstream too. Without them egui's
 screenshot tests have nothing to compare against and its `images` example does not build.
 
@@ -44,19 +44,19 @@ git grep -l 'git-lfs.github.com/spec' -- vendor/egui   # prints nothing
 `GIT_LFS_SKIP_SMUDGE=1` keeps Git LFS, where it is installed, from fetching the images while the
 pull checks them out.
 
-Conflicts can only come from SolidCraft's own changes and the images left out. Land the pull request
+Conflicts can only come from Mechatronics Studio's own changes and the images left out. Land the pull request
 that does this with a merge commit, not a squash or a rebase: `git subtree` finds the last import by
-its squash commit, and a squash merge rewrites it away. SolidCraft's changes can go back to a fork
+its squash commit, and a squash merge rewrites it away. Mechatronics Studio's changes can go back to a fork
 of egui the same way, with `git subtree split --prefix=vendor/egui` or `git subtree push
 --prefix=vendor/egui <egui fork> <branch>`.
 
-The shared viewport crate `solidcraft-viewport-egui` draws through egui-wgpu and relies on the
+The shared viewport crate `mstudio-viewport-egui` draws through egui-wgpu and relies on the
 fixes below (above all, the drawable acquired before paint callbacks are prepared: without it the
 cached offscreen picture is never drawn). Another workspace that uses that crate patches the egui
 crates to this tree the same way, with
 `[patch.crates-io] egui-wgpu = { path = ".../vendor/egui/crates/egui-wgpu" }` and the same for the others.
 
-SolidCraft changes to egui and eframe:
+Mechatronics Studio changes to egui and eframe:
 - `crates/egui/src/context.rs`, `crates/epaint/src/mutex.rs`: a `Context` read taken on a thread
   that already holds a read of the same context goes ahead of a waiting writer
   (`RwLock::read_recursive`). parking_lot holds new readers back behind a waiting writer, so a
@@ -64,7 +64,7 @@ SolidCraft changes to egui and eframe:
   window for good when a worker's `request_repaint` came between the two reads
   (#21091). The context tracks the locks each thread holds for this.
   `Context::record_nested_locks` reports nested ones so tests can keep them out; it builds only
-  with the `lock_nesting_report` feature (`crates/egui/Cargo.toml`), which SolidCraft's crates
+  with the `lock_nesting_report` feature (`crates/egui/Cargo.toml`), which Mechatronics Studio's crates
   enable from their dev-dependencies. epaint's `RwLock::is_locked_exclusive` lets the egui test
   see the writer queue. Tests:
   `a_nested_read_does_not_wait_on_a_waiting_writer` (egui) and
@@ -76,7 +76,7 @@ SolidCraft changes to egui and eframe:
   `App::repaint_on_window_event` / `App::repaint_on_device_event` let a native app answer
   `Some(false)` to process a winit event without painting. The motion is still delivered with
   the next frame. Tests: `pointer_motion_repaints_unless_asked_not_to` (egui) and
-  `the_app_can_override_the_repaint_an_event_asks_for` (eframe). SolidCraft only: the two hooks
+  `the_app_can_override_the_repaint_an_event_asks_for` (eframe). Mechatronics Studio only: the two hooks
   are asked about the root viewport's events alone, since the event does not name its window;
   another window's events keep eframe's answer.
 - `crates/egui/src/context.rs`, `crates/egui/src/lib.rs`: `Context::widget_hits_at(pos)`, the
@@ -88,7 +88,7 @@ SolidCraft changes to egui and eframe:
   the file always holds one whole save. Two windows saving at once each truncated and wrote the
   same file, and a shorter save left the tail of a longer one behind it (#4164). A rename the
   system refuses is tried again for up to 150 ms (Windows refuses while another process has the
-  file open). `lib.rs` re-exports `save_to_disk`, hidden, for SolidCraft's tests
+  file open). `lib.rs` re-exports `save_to_disk`, hidden, for Mechatronics Studio's tests
   (`settings_saved_at_once_from_two_windows_stay_whole` in `apps/mstudio/src/startup.rs`).
 - `crates/eframe/src/epi.rs`, `crates/eframe/src/native/run.rs`,
   `crates/eframe/src/native/winit_integration.rs`: `NativeOptions::event_loop_ready` hands the app
@@ -121,31 +121,31 @@ SolidCraft changes to egui and eframe:
   `with_native_owner(ViewportId)` names the viewport whose native window owns this one, and
   egui-winit's `create_window_with_owner` creates the window with that live owner (winit's
   `WindowAttributes::with_owned_by`, below). eframe's wgpu runner keeps an owned viewport pending
-  until its owner's window exists, and a changed owner recreates the window. SolidCraft's pop-out
+  until its owner's window exists, and a changed owner recreates the window. Mechatronics Studio's pop-out
   panels and views name the main window, so on Windows they stay above it and minimise with it
   (#20963, `crates/ui-kit/src/window_chrome.rs`). egui has no way to name an owner window.
 
 - `crates/egui/src/widgets/text_edit/{builder.rs,mod.rs}`, `crates/egui/src/widgets/mod.rs`,
   `crates/egui/src/atomics/container_atom.rs`, `crates/egui/src/lib.rs`: a vertically centred
   `TextEdit` lifts its single row of text so the middle of a capital's ink lands in the middle of
-  the field, not the middle of the font's row box (SolidCraft #23381). A row box is not where
+  the field, not the middle of the font's row box (upstream#23381). A row box is not where
   capitals sit: the ascent exceeds the cap height and a descent hangs below the baseline, so
   centring the row box puts the text low in the frame — 1.5 pt with egui's own font. The lift
   comes from `cap_ink_rise`; it lays out one fixed probe glyph, so it follows the font, its size
   and the pixels-per-point, and the baseline never moves while one types. `galley_cap_ink_rise`
   applies it to a laid-out galley (zero for multi-row galleys, which centre as a block); both are
-  exported for SolidCraft's ui-kit to centre hand-drawn pills the same way. The atom layout
+  exported for Mechatronics Studio's ui-kit to centre hand-drawn pills the same way. The atom layout
   applies the lift to every [`AtomKind::Text`] atom whose cross-axis alignment is centred, so
   `TextEdit`'s hint, prefix and suffix atoms share its lifted baseline and centred labels in
   other atom containers read centred too. Only `Align::Center` rows are touched; top- and
   bottom-aligned edits are unchanged. Tests: `crates/egui/tests/text_edit_centering.rs`.
 
-The SolidCraft 3D view uses `repaint_on_pointer_move` to skip frames for pointer motion that
+The Mechatronics Studio 3D view uses `repaint_on_pointer_move` to skip frames for pointer motion that
 changes nothing it draws (`viewport::follow_pointer_without_frame` in `crates/ui-egui`). The
 motion queued over those frames is joined by the app, in its raw input hook
 (`window_chrome::collapse_pointer_motion` in `crates/ui-kit`), not by egui-winit.
 
-SolidCraft changes to egui-wgpu (paths relative to `crates/egui-wgpu`; these lived in a
+Mechatronics Studio changes to egui-wgpu (paths relative to `crates/egui-wgpu`; these lived in a
 separate copy at `vendor/egui-wgpu` before egui was vendored as a whole):
 - `src/lib.rs`, `src/winit.rs`: a window larger than the device's largest texture gets a surface
   clamped to it (`clamp_surface_extent`, aspect ratio kept) and egui is drawn at the matching
@@ -170,7 +170,7 @@ and test targets are dropped (their sources are not vendored); the new gesture m
 tests stay in `src/platform_impl/linux/wayland/seat/pointer/pointer_gesture.rs`
 (`cargo test -p winit --lib -- pointer_gesture`).
 
-SolidCraft changes:
+Mechatronics Studio changes:
 - `src/platform_impl/linux/wayland/seat/pointer/pointer_gesture.rs` (new): bind
   `zwp_pointer_gestures_v1` (versions 1..=3) when the compositor has it, create one pinch
   gesture object per pointer and destroy it before the pointer is released, and turn
@@ -196,7 +196,7 @@ SolidCraft changes:
   (`set_quiet_window_move`): a process-wide switch with which Windows' modal move and size loop
   (`WM_ENTERSIZEMOVE` … `WM_EXITSIZEMOVE`, entered when the title bar is dragged) no longer makes
   the app render once per move step. It is off by default, which is winit's own behaviour, so
-  anything built on this copy is unchanged until it opts in; SolidCraft turns it on only when
+  anything built on this copy is unchanged until it opts in; Mechatronics Studio turns it on only when
   Preferences > Layout's `windows_smooth_window_drag` is on (off by default). It is read at each
   message, so a change applies at once, and a paint or a move held back before it is turned off is
   still sent when the loop ends. With it on, while the window only moves (its size unchanged):
@@ -222,7 +222,7 @@ SolidCraft changes:
   boundary and its size drifted (#9336). Same behaviour as rust-windowing/winit#4341 (winit 0.31
   only; the 0.30 backport rust-windowing/winit#4637 was closed), except that the maximized path
   stays as it was. On this path a size the application writes through the `InnerSizeWriter` of
-  `ScaleFactorChanged` is not applied; nothing in SolidCraft writes one. The version query in
+  `ScaleFactorChanged` is not applied; nothing in Mechatronics Studio writes one. The version query in
   `dark_mode.rs` passes the structure size to `RtlGetVersion`, as its documentation requires,
   since this choice depends on the build number it returns. eframe 0.37 requires
   winit 0.30, so this cannot come from a newer winit.
@@ -261,7 +261,7 @@ SolidCraft changes:
 - `src/platform_impl/windows/event_loop.rs`, `util.rs`, `mod.rs`, `src/platform/windows.rs`
   (`set_touchpad_wheels`): a process-wide switch, off by default, which is winit's own behaviour.
   Windows sends a precision touchpad's two-finger scroll as the wheel messages a mouse sends, so
-  winit reported it as lines, and in the SolidCraft presets it zoomed (vertical) or did nothing
+  winit reported it as lines, and in the Mechatronics Studio presets it zoomed (vertical) or did nothing
   (horizontal) (#15353). On, the event loop thread is registered with
   `RegisterTouchpadCapableThread` (looked up by name; absent or failing means off), touchpad
   `WM_POINTER` contacts go to `DefWindowProc` instead of becoming touches, and a touchpad's wheel
@@ -295,10 +295,10 @@ SolidCraft changes:
 
 ## occt-capi (MIT OR Apache-2.0; Open CASCADE itself LGPL-2.1-only WITH OCCT-exception-1.0)
 
-`vendor/occt-capi` is the Open CASCADE (OCCT) C ABI module behind `solidcraft-kernel`'s opt-in
+`vendor/occt-capi` is the Open CASCADE (OCCT) C ABI module behind `mstudio-kernel`'s opt-in
 `backend-occt` feature, an experiment that checks the kernel interface fits a second kernel
 (`docs/kernel-support.md`). Its build files and two shim files come from text-to-cad-rs
 (`crates/occt-capi-sys`); `vendor/occt-capi/README.md` says which and what changed. It is not a
-`[patch]`: `solidcraft-kernel` depends on it by path, only with the feature, and no build we ship
+`[patch]`: `mstudio-kernel` depends on it by path, only with the feature, and no build we ship
 turns that on. OCCT is downloaded and built into the module at build time and is never stored here;
 the licence terms are in `vendor/occt-capi/README.md`.

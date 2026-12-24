@@ -5,10 +5,10 @@
 //! The window thread still owns the design. What leaves it is the computing:
 //! - **Design changes** (`engine.execute` of a modelling command, `engine.batch`,
 //!   `engine.script`) are evaluated ahead on a copy of the session
-//!   ([`solidcraft_engine::Session::ahead`]), as the history marker and undo are
+//!   ([`mstudio_engine::Session::ahead`]), as the history marker and undo are
 //!   ([`crate::deferred`]); a batch's steps that leave the design as it is (a measure, a save) are
 //!   passed over there and run here at their turn. What that computes is kept
-//!   ([`solidcraft_engine::doc::KeptResults`]); once it is in, the request runs here for real, as
+//!   ([`mstudio_engine::doc::KeptResults`]); once it is in, the request runs here for real, as
 //!   it always did (undo step, recovery autosave, crash journal, agent cursor, reply), and finds
 //!   every feature it computed there, whatever the bounded evaluation cache dropped meanwhile.
 //!   One design change computes at a time; later ones wait their turn, in order.
@@ -31,7 +31,7 @@
 //! still waiting its turn is answered as cancelled without running, and one computing off the
 //! window thread is stopped as Stop stops it. Its worker is told to stop too: the evaluation
 //! skips the features it has not reached, and the kernel starts no further boolean
-//! ([`solidcraft_engine::doc::progress`]); what it computed after that is not kept. One running
+//! ([`mstudio_engine::doc::progress`]); what it computed after that is not kept. One running
 //! on the window thread can't be cancelled.
 //!
 //! In a configured native host, Form CAD reads share an immutable producer input and a bounded
@@ -479,9 +479,7 @@ fn plugin_error_value(error: &mstudio_engine::EngineError) -> Option<Value> {
         mstudio_engine::plugin::HostError::InvalidInput { field, reason } => {
             Some(json!({"kind": "invalid_input", "plugin": failure.plugin, "field": field, "reason": reason}))
         }
-        mstudio_engine::plugin::HostError::Unsupported { reason } => {
-            Some(json!({"kind": "unsupported", "plugin": failure.plugin, "reason": reason}))
-        }
+        mstudio_engine::plugin::HostError::Unsupported { reason } => Some(json!({"kind": "unsupported", "plugin": failure.plugin, "reason": reason})),
         _ => None,
     }
 }
@@ -2764,10 +2762,8 @@ mod tests {
         let occ = h.app.session.doc.occurrences[0].clone();
         let mut moved = occ.transform;
         moved[3][0] += 25.0;
-        h.app.session.drag_preview = Some(mstudio_engine::DragPreview {
-            design: std::sync::Arc::clone(&h.app.session.doc),
-            moves: [(occ.id, moved)].into_iter().collect(),
-        });
+        h.app.session.drag_preview =
+            Some(mstudio_engine::DragPreview { design: std::sync::Arc::clone(&h.app.session.doc), moves: [(occ.id, moved)].into_iter().collect() });
         let expected_edges = h.app.run("model.edges", json!({"body": "Body1"})).unwrap();
         let expected_faces = h.app.run("model.faces", json!({"body": "Body1"})).unwrap();
         assert!(expected_faces["faces"][0]["centroid"][0].as_f64().unwrap() >= 25.0, "preview shift applied: {expected_faces}");

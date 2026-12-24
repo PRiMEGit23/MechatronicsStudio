@@ -24,9 +24,9 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use serde_json::{Map, Value, json};
 use mstudio_engine::Sel;
 use mstudio_engine::plugin::conditions::{FieldConditions, InputConditions, validate_conditions, visible_values};
+use serde_json::{Map, Value, json};
 
 use crate::selection::{Accept, SelInput};
 
@@ -114,13 +114,7 @@ struct PanelPick {
 }
 
 /// Panels use the same single-target selection control and viewport picker as entry forms.
-pub(crate) fn start_panel_picking(
-    app: &mut SolveApp,
-    plugin: String,
-    approval: String,
-    entry: String,
-    event: mstudio_engine::plugin::ui::UiEvent,
-) {
+pub(crate) fn start_panel_picking(app: &mut SolveApp, plugin: String, approval: String, entry: String, event: mstudio_engine::plugin::ui::UiEvent) {
     if app.tool.is_some() || app.dialog.as_ref().is_some_and(|dialog| !matches!(dialog.kind, crate::dialogs::Kind::PluginPick { .. })) {
         return;
     }
@@ -1917,8 +1911,7 @@ fn open_entry_at(app: &mut SolveApp, p: usize, e: usize, source: Option<String>)
 /// Open an entry's normal form with stored parameters. Shared by ui.start, deferred guest
 /// requests and future panel row actions (#19516); no plugin code runs here.
 pub(crate) fn open_form(app: &mut SolveApp, plugin_id: &str, entry_name: &str, values: &Value) -> Result<(), String> {
-    let guard =
-        mstudio_engine::schema::plugin::FormGuard { document_id: app.session.document_id.clone(), revision: app.session.design_revision() };
+    let guard = mstudio_engine::schema::plugin::FormGuard { document_id: app.session.document_id.clone(), revision: app.session.design_revision() };
     open_form_with_guard(app, plugin_id, entry_name, values, guard)
 }
 
@@ -1938,11 +1931,7 @@ fn open_form_with_guard(
         .find_map(|(p, plugin)| {
             (plugin.id == plugin_id && shown(app, plugin))
                 .then(|| {
-                    plugin
-                        .entries
-                        .iter()
-                        .position(|e| e.name == entry_name && e.kind == mstudio_engine::plugin::EntryKind::Command)
-                        .map(|e| (p, e))
+                    plugin.entries.iter().position(|e| e.name == entry_name && e.kind == mstudio_engine::plugin::EntryKind::Command).map(|e| (p, e))
                 })
                 .flatten()
         })

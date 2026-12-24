@@ -14,9 +14,9 @@
 
 use std::collections::HashMap;
 
-use serde::{Deserialize, Serialize};
 use mstudio_geom::prelude::*;
 use mstudio_kernel::api::record::Vec3;
+use serde::{Deserialize, Serialize};
 
 use crate::linalg::{self, Mat};
 use crate::model::{CEILING_CONSTRAINTS, Result, Sketch, SketchError, in_range3};

@@ -1,8 +1,7 @@
-//! Opt-in local Forms editing experiment, inside SolidCraft's normal viewport shell.
+//! Opt-in local Forms editing experiment, inside Mechatronics Studio's normal viewport shell.
 use crate::gpu::{Frame, GpuScene, SceneSlot};
 use crate::{SolveApp, viewport::Proj};
 use egui::{Pos2, Sense, Stroke};
-use serde_json::json;
 use mstudio_engine::forms_prototype::{FormTargetSpace, FormTransformStamp};
 use mstudio_engine::geom::Mesh;
 use mstudio_engine::geom::prelude::*;
@@ -10,6 +9,7 @@ use mstudio_kernel::api::Vec3;
 use mstudio_theme::Tokens;
 use mstudio_viewport::Camera;
 use mstudio_viewport_egui::ViewportCallback;
+use serde_json::json;
 use std::collections::BTreeSet;
 use std::hash::{Hash, Hasher};
 use std::sync::{Arc, Mutex};
@@ -427,10 +427,7 @@ pub(crate) fn validation_prepared(
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-pub(crate) fn validation_preparation_error<'a>(
-    app: &'a SolveApp,
-    current: &mstudio_engine::forms_prototype::validation::Stamp,
-) -> Option<&'a str> {
+pub(crate) fn validation_preparation_error<'a>(app: &'a SolveApp, current: &mstudio_engine::forms_prototype::validation::Stamp) -> Option<&'a str> {
     diagnostics::preparation_error_for(app, current)
 }
 
@@ -1418,7 +1415,7 @@ fn viewport_frame(app: &SolveApp, proj: &Proj, ppp: f32, key: u64) -> Frame {
     let slot = app.forms_prototype.slot.clone();
     let [sketch, highlight, preview] = app.forms_prototype.overlay_slots.clone();
     let mut empty_hash = std::collections::hash_map::DefaultHasher::new();
-    "solidcraft-forms-empty-overlays".hash(&mut empty_hash);
+    "mstudio-forms-empty-overlays".hash(&mut empty_hash);
     let empty_key = empty_hash.finish();
     let eye = app.cam.eye();
     let rect = proj.rect;
@@ -2935,8 +2932,7 @@ mod tests {
             h.app.cam.pitch = 0.9;
             h.app.cam.fov = 0.0;
             live_cad::install_for_test(&mut h.app);
-            let descriptors =
-                mstudio_engine::forms_prototype::insertion_curves(&h.app.session, controls::tolerance(&h.app).unwrap(), &[]).unwrap();
+            let descriptors = mstudio_engine::forms_prototype::insertion_curves(&h.app.session, controls::tolerance(&h.app).unwrap(), &[]).unwrap();
             curves::install_for_test(&mut h.app, Ok(descriptors));
             h.frames(3);
             let source = h.app.session.forms_prototype.as_ref().unwrap().inspect();

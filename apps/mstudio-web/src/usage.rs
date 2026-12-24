@@ -1,4 +1,4 @@
-//! Sends a usage statistics request with `fetch` (`solidcraft_ui_egui::usage_stats`): to its
+//! Sends a usage statistics request with `fetch` (`mstudio_ui_egui::usage_stats`): to its
 //! endpoints only (`allowed_url`), without cookies or credentials. The answer comes on the channel; the page never
 //! waits on it.
 
@@ -14,8 +14,7 @@ use crate::files::err;
 
 pub fn post(r: HttpRequest, done: Sender<Reply>) {
     spawn_local(async move {
-        let reply =
-            if mstudio_ui_egui::usage_stats::allowed_url(&r.url) { send(&r).await } else { Err("not the usage statistics endpoint".into()) };
+        let reply = if mstudio_ui_egui::usage_stats::allowed_url(&r.url) { send(&r).await } else { Err("not the usage statistics endpoint".into()) };
         let _ = done.send(reply);
     });
 }

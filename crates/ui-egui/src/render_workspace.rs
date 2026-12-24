@@ -6,7 +6,6 @@ use std::hash::{Hash, Hasher};
 use std::sync::{Arc, Mutex};
 
 use egui::Sense;
-use serde_json::json;
 use mstudio_engine::doc::render_settings::RenderSetup;
 #[cfg(test)]
 use mstudio_engine::render::job::LightingPreset;
@@ -16,6 +15,7 @@ use mstudio_engine::render::{
     ScratchLayout,
 };
 use mstudio_viewport::Camera;
+use serde_json::json;
 
 use crate::SolveApp;
 use crate::gpu::{Frame, GpuScene, SceneSlot};
@@ -2326,8 +2326,7 @@ fn cache_preview_frame(app: &mut SolveApp, ctx: &egui::Context, info: &PreviewIn
             let (width, height) = if scale == 1 {
                 (info.frame.width, info.frame.height)
             } else {
-                mstudio_engine::render::job::supersampled_dimensions(info.frame.width, info.frame.height, scale)
-                    .map_err(|error| error.to_string())?
+                mstudio_engine::render::job::supersampled_dimensions(info.frame.width, info.frame.height, scale).map_err(|error| error.to_string())?
             };
             options.validate_image_with_budget(width, height, captured.request.cpu_budget()).map_err(|error| error.to_string())?;
             captured_image_limits(&captured.request)
@@ -3184,11 +3183,7 @@ fn preview_upload_plan(scene: &ProductScene, limit: usize) -> Result<PreviewUplo
 /// The meshes drawn as instances of a shared mesh: placed copies ([`Placement`]) of a mesh that
 /// two or more bodies are drawn from, in one look (no face looks) and visible; a PBR body only
 /// where `pbr_ok` says its shared mesh can be drawn so (smooth, with unit-able normals).
-fn instanced_bodies(
-    scene: &ProductScene,
-    placements: &[Option<Placement>],
-    pbr_ok: &dyn Fn(&Arc<mstudio_engine::geom::Mesh>) -> bool,
-) -> Vec<bool> {
+fn instanced_bodies(scene: &ProductScene, placements: &[Option<Placement>], pbr_ok: &dyn Fn(&Arc<mstudio_engine::geom::Mesh>) -> bool) -> Vec<bool> {
     let eligible = |b: &mstudio_engine::render::ProductMesh, p: &Option<Placement>| {
         let Some((source, _)) = p else { return false };
         let pbr = b.surface.is_some() && b.transmission.is_none();
@@ -3275,7 +3270,7 @@ fn gpu_scene(scene: &ProductScene) -> Result<(u64, GpuScene), String> {
 }
 
 /// A product mesh as a placed copy of a shared mesh: the shared mesh and the move that places it
-/// ([`solidcraft_engine::product_scene::placements`]).
+/// ([`mstudio_engine::product_scene::placements`]).
 pub type Placement = (Arc<mstudio_engine::geom::Mesh>, mstudio_engine::doc::Mat);
 
 /// Bodies in one product block: an edit rebuilds the blocks of the bodies whose geometry it
@@ -3830,13 +3825,7 @@ pub fn show(app: &mut SolveApp, ui: &mut egui::Ui) {
         app.viewport.hover = None;
     }
     let background = preview_background(app);
-    mstudio_viewport_egui::paint_background(
-        ui.painter(),
-        viewport,
-        background.viewport_top,
-        background.viewport_middle,
-        background.viewport_bottom,
-    );
+    mstudio_viewport_egui::paint_background(ui.painter(), viewport, background.viewport_top, background.viewport_middle, background.viewport_bottom);
     if live::has_picture(app) && (!tiled(app) || live::picking_current(app)) {
         live::paint(app, ui, rect);
         if live::picking_current(app) {
@@ -3869,13 +3858,7 @@ fn paint_product_feedback(app: &mut SolveApp, ui: &mut egui::Ui, rect: egui::Rec
 fn paint_product_kind(app: &mut SolveApp, ui: &mut egui::Ui, rect: egui::Rect, camera: Camera, image: Option<egui::Rect>, feedback: bool) {
     let background = preview_background(app);
     if !feedback {
-        mstudio_viewport_egui::paint_background(
-            ui.painter(),
-            rect,
-            background.viewport_top,
-            background.viewport_middle,
-            background.viewport_bottom,
-        );
+        mstudio_viewport_egui::paint_background(ui.painter(), rect, background.viewport_top, background.viewport_middle, background.viewport_bottom);
     }
     let result = (|| -> Result<(), String> {
         if app.viewport.gpu.is_none() {

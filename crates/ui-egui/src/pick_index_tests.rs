@@ -1,6 +1,6 @@
 use egui::{Rect, pos2, vec2};
-use serde_json::json;
 use mstudio_engine::geom::prelude::*;
+use serde_json::json;
 
 use crate::SolveApp;
 use crate::viewport::{Hit, pick, pick_all, projection};
@@ -36,8 +36,7 @@ fn a_large_mesh_is_indexed_on_the_worker_and_a_small_one_in_the_frame() {
     use cad_values::Vec3;
     let positions = vec![Vec3::ZERO, Vec3::X, Vec3::Y];
     let small = std::sync::Arc::new(mstudio_engine::geom::Mesh { positions: positions.clone(), triangles: vec![[0, 1, 2]], ..Default::default() });
-    let large =
-        std::sync::Arc::new(mstudio_engine::geom::Mesh { positions, triangles: vec![[0, 1, 2]; 4 * super::AT_ONCE], ..Default::default() });
+    let large = std::sync::Arc::new(mstudio_engine::geom::Mesh { positions, triangles: vec![[0, 1, 2]; 4 * super::AT_ONCE], ..Default::default() });
     let indexes = super::PickIndexes::default();
     assert!(indexes.of(&small).is_some(), "a small mesh is indexed in the frame that asks");
     let gate = indexes.gate();
@@ -149,7 +148,7 @@ fn indexes_follow_the_model_state() {
     assert!(app.viewport.pick_index.len() <= 5);
 }
 
-/// Timing, not a check (`cargo test --release -p solidcraft-ui-egui --lib pick_timing -- --ignored
+/// Timing, not a check (`cargo test --release -p mstudio-ui-egui --lib pick_timing -- --ignored
 /// --nocapture`; `MSTUDIO_BENCH_MESH=part.stl` adds 25 placements of that mesh): picks over a
 /// grid of a 1400 × 900 view, scanning every triangle and edge versus through the indexes, on many
 /// curved bodies, on one body with many curved faces, and on eight layers of bodies seen from
@@ -203,9 +202,8 @@ fn pick_timing_on_curved_models() {
         app.set_origin_shown(false);
         (app.cam.yaw, app.cam.pitch) = (0.6, pitch);
         let st = app.session.world_state().unwrap();
-        app.cam.fit(&mstudio_engine::render::view_bounds(
-            &st.bodies.iter().fold(mstudio_engine::geom::Aabb3::EMPTY, |a, b| a.union(&b.mesh_bounds())),
-        ));
+        app.cam
+            .fit(&mstudio_engine::render::view_bounds(&st.bodies.iter().fold(mstudio_engine::geom::Aabb3::EMPTY, |a, b| a.union(&b.mesh_bounds()))));
         let (tris, segs) = st
             .bodies
             .iter()
@@ -240,7 +238,7 @@ fn pick_timing_on_curved_models() {
 
 /// Timing, not a check: mouse moves over a large sketch being edited, with no tool, with Trim and
 /// with Extend (`MSTUDIO_BENCH_SKETCH=out/testdaten/hover-circles.json cargo test --release -p
-/// solidcraft-ui-egui --lib sketch_hover_timing -- --ignored --nocapture`; the scripts and how
+/// mstudio-ui-egui --lib sketch_hover_timing -- --ignored --nocapture`; the scripts and how
 /// they are made are in `out/testdaten/README.md`). Each move is one whole UI frame, as the window
 /// runs it; the profile lookup under the cursor and the Trim piece are also timed on their own.
 #[test]

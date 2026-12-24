@@ -1,12 +1,12 @@
-//! The theme system's glue on the token contract (`solidcraft_theme`): a theme file applied for its base with its icon
+//! The theme system's glue on the token contract (`mstudio_theme`): a theme file applied for its base with its icon
 //! palette, its per-tab surfaces resolved, faded and published each frame, the blur it offers, and the 3D view's
 //! colours preference. Theme files themselves are `theme_files`, their options `theme_options`.
 
 use std::collections::BTreeMap;
 
 use egui::Color32;
-use serde::{Deserialize, Serialize};
 use mstudio_theme::{AccentRamp, Custom, Environment, Fade, PublishedTab, Surfaces, TabAccent, Tokens, set_custom, set_published};
+use serde::{Deserialize, Serialize};
 
 #[derive(Clone)]
 struct PreparedTheme {
@@ -185,8 +185,8 @@ pub struct FilePalette {
     pub icons: Option<crate::icon_svg::Palette>,
 }
 
-/// Apply a theme file's palettes ([`solidcraft_theme::set_custom`] and the icon renderer's), or the built-in ones (`None`). Returns
-/// whether that changed anything (the visuals follow on the next [`solidcraft_theme::apply`]). The app applies a theme
+/// Apply a theme file's palettes ([`mstudio_theme::set_custom`] and the icon renderer's), or the built-in ones (`None`). Returns
+/// whether that changed anything (the visuals follow on the next [`mstudio_theme::apply`]). The app applies a theme
 /// through this only: `set_custom` alone would keep the previous theme's icon colours.
 pub fn set_file_palette(file: Option<FilePalette>) -> bool {
     let tokens = set_custom(file.map(|f| Custom { dark: f.dark, tokens: f.tokens }));
@@ -277,7 +277,7 @@ impl ViewportTheme {
         }
     }
 
-    /// The view's own dark or light, or `None` to draw it as the window ([`solidcraft_theme::set_viewport_dark`]).
+    /// The view's own dark or light, or `None` to draw it as the window ([`mstudio_theme::set_viewport_dark`]).
     pub fn dark(self) -> Option<bool> {
         match self {
             ViewportTheme::Theme => None,
@@ -287,7 +287,7 @@ impl ViewportTheme {
     }
 }
 
-/// From saved preferences: an unknown value is Theme, as [`solidcraft_theme::ColorVision`]'s is Off.
+/// From saved preferences: an unknown value is Theme, as [`mstudio_theme::ColorVision`]'s is Off.
 impl<'de> Deserialize<'de> for ViewportTheme {
     fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
         let v = serde_json::Value::deserialize(d)?;

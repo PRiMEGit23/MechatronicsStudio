@@ -1,7 +1,7 @@
 //! tangency-labs/solidcore#1818 under WR-344's mated extended edges (always on):
 //! a ruled loft from a 40 x 40 square at z = 0 to a circle r 15 at z = 60 (four curves a
 //! section, `create_skin_primitive`), shelled 1 inward open at its top with extended convex
-//! edges, merged results and the offset solid made (as SolidCraft's `smlib_shell` calls
+//! edges, merged results and the offset solid made (as Mechatronics Studio's `smlib_shell` calls
 //! `SmApiShellBrepFull`).
 //!
 //! Pinned upstream refuses the shell: the merge fails with `SM_ERR` (1001) in
@@ -27,7 +27,7 @@ use solidcore::math::det;
 
 #[path = "support/offset_fixture.rs"]
 mod offset_fixture;
-#[path = "support/solidcraft_fixes.rs"]
+#[path = "support/mstudio_fixes.rs"]
 mod mstudio_fixes;
 
 use offset_fixture::{offset_full, planar_faces_at, volume, Notifications};
@@ -183,11 +183,11 @@ fn assert_sound(k: &mut Kernel, mut wall: Brep, label: &str) {
     );
 }
 
-/// SolidCraft's fixes (`support/solidcraft_fixes.rs`): the same sound body, with loop-gap closure unconditional.
+/// Mechatronics Studio's fixes (`support/mstudio_fixes.rs`): the same sound body, with loop-gap closure unconditional.
 #[test]
 fn mstudio_fixes_shell_the_square_to_circle_loft() {
     let (mut k, result) = shell(&mstudio_fixes(), true);
-    assert_sound(&mut k, result.result.unwrap(), "SolidCraft fixes");
+    assert_sound(&mut k, result.result.unwrap(), "Mechatronics Studio fixes");
 }
 
 /// The control: the circle-to-circle loft (a cone frustum, here a cylinder r 15) shells

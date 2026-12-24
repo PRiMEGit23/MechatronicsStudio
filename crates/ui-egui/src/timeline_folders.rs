@@ -13,8 +13,8 @@
 use crate::ui_kit::BackingTooltipExt as _;
 use std::collections::{HashMap, HashSet};
 
-use serde_json::json;
 use mstudio_engine::doc::{Document, TimelineGroup};
+use serde_json::json;
 
 use crate::SolveApp;
 use crate::timeline_fold::{Folder, History, Strip};
@@ -462,8 +462,8 @@ mod tests {
     /// depth, so there are no joints for its folder or for the joints chip after the history.
     #[test]
     fn an_import_holds_its_sub_assemblies_with_one_rigid_group() {
-        use serde_json::json;
         use mstudio_engine::Session;
+        use serde_json::json;
         let run = |s: &mut Session, command: &str, params: serde_json::Value| s.execute(command, &params).unwrap();
         // Outer holds a plate and Inner, placed twice: the file nests Inner in Outer.
         let mut s = mstudio_engine_app::session();
@@ -473,7 +473,7 @@ mod tests {
         run(&mut s, "solid.box", json!({"length": 10, "width": 10, "height": 10, "body_name": "Block"}));
         run(&mut s, "component.activate", json!({"component": "Outer"}));
         run(&mut s, "occurrence.copy", json!({"component": "Inner", "translate": [0, 0, 30]}));
-        let dir = std::env::temp_dir().join(format!("solidcraft-timeline-folders-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-timeline-folders-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("nested.step").to_string_lossy().to_string();
         run(&mut s, "file.export", json!({"path": path}));

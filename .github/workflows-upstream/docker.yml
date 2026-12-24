@@ -19,9 +19,9 @@ on:
     branches: [main]
     # The image holds the web app only: documentation, test data and the GitHub bots' scripts can't
     # change it, so a push touching only those builds nothing (edge stays at the last code change).
-    # ATTRIBUTION.md is the exception among the Markdown files: the app embeds it (Help, About).
+    # THIRD_PARTY_LICENSES.md is the exception among the Markdown files: the app embeds it (Help, About).
     # The last matching pattern wins.
-    paths: ["**", "!docs/**", "!**/*.md", "ATTRIBUTION.md", "!tests/**", "!scripts/claim/**", "!scripts/triage/**"]
+    paths: ["**", "!docs/**", "!**/*.md", "THIRD_PARTY_LICENSES.md", "!tests/**", "!scripts/claim/**", "!scripts/triage/**"]
   release:
     types: [published]
   pull_request:
@@ -104,8 +104,8 @@ jobs:
             type=edge,branch=main,enable=${{ inputs.tag == '' }}
             type=ref,event=pr
           labels: |
-            org.opencontainers.image.title=SolidCraft (web)
-            org.opencontainers.image.description=SolidCraft, open-source parametric CAD, in the browser: the web app served by nginx on port 8080
+            org.opencontainers.image.title=Mechatronics Studio (web)
+            org.opencontainers.image.description=Mechatronics Studio, open-source parametric CAD, in the browser: the web app served by nginx on port 8080
             org.opencontainers.image.licenses=MIT OR Apache-2.0
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Build for the smoke test

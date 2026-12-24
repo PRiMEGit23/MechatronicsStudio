@@ -415,7 +415,7 @@ mod tests {
         check(docs, &Repo { exists: &exists, roots: &roots, commands: &commands })
     }
 
-    const SKILL: &str = "---\nname: solidcraft-a\ndescription: Use when a.\n---\n# A\n";
+    const SKILL: &str = "---\nname: mstudio-a\ndescription: Use when a.\n---\n# A\n";
 
     fn router(table: &str) -> Doc {
         doc("AGENTS.md", &format!("# Router\n\n| Working on | Read |\n|---|---|\n{table}\n"))
@@ -457,25 +457,23 @@ mod tests {
             router("| a | `skills/mstudio-a/SKILL.md` |\n| d | `.agents/skills/mstudio-d/SKILL.md` |"),
             doc("skills/mstudio-a/SKILL.md", SKILL),
             doc(".agents/skills/mstudio-d/SKILL.md", &format!("{dev}See `.agents/skills/mstudio-d/SKILL.md` and skills/mstudio-a.")),
-            doc("skills/README.md", "| [`solidcraft-a`](solidcraft-a/SKILL.md) | a |\n"),
-            doc(".agents/skills/README.md", "| [`solidcraft-d`](solidcraft-d/SKILL.md) | d |\n"),
+            doc("skills/README.md", "| [`mstudio-a`](mstudio-a/SKILL.md) | a |\n"),
+            doc(".agents/skills/README.md", "| [`mstudio-d`](mstudio-d/SKILL.md) | d |\n"),
         ];
         let files = ["skills/mstudio-a/SKILL.md", ".agents/skills/mstudio-d/SKILL.md", "skills/README.md", ".agents/skills/README.md"];
         assert_eq!(problems(&docs, &files), Vec::<String>::new());
         // A dev skill cited at its old place, a README that misses one, and one name in both folders.
         let docs = [
-            router(
-                "| a | `skills/mstudio-a/SKILL.md` |\n| d | `.agents/skills/mstudio-d/SKILL.md` |\n| a2 | `.agents/skills/mstudio-a/SKILL.md` |",
-            ),
-            doc("skills/mstudio-a/SKILL.md", "---\nname: solidcraft-a\ndescription: Use when a.\n---\nSee skills/mstudio-d.\n"),
+            router("| a | `skills/mstudio-a/SKILL.md` |\n| d | `.agents/skills/mstudio-d/SKILL.md` |\n| a2 | `.agents/skills/mstudio-a/SKILL.md` |"),
+            doc("skills/mstudio-a/SKILL.md", "---\nname: mstudio-a\ndescription: Use when a.\n---\nSee skills/mstudio-d.\n"),
             doc(".agents/skills/mstudio-d/SKILL.md", &dev),
             doc(".agents/skills/mstudio-a/SKILL.md", SKILL),
-            doc("skills/README.md", "| [`solidcraft-a`](solidcraft-a/SKILL.md) | a |\n"),
-            doc(".agents/skills/README.md", "| [`solidcraft-d`](solidcraft-d/SKILL.md) | d |\n"),
+            doc("skills/README.md", "| [`mstudio-a`](mstudio-a/SKILL.md) | a |\n"),
+            doc(".agents/skills/README.md", "| [`mstudio-d`](mstudio-d/SKILL.md) | d |\n"),
         ];
         let p = problems(&docs, &[&files[..], &[".agents/skills/mstudio-a/SKILL.md"]].concat());
         assert!(p.contains(&"skills/mstudio-a/SKILL.md: `skills/mstudio-d` does not exist".to_string()), "{p:?}");
-        assert!(p.contains(&".agents/skills/README.md: the table does not list solidcraft-a".to_string()), "{p:?}");
+        assert!(p.contains(&".agents/skills/README.md: the table does not list mstudio-a".to_string()), "{p:?}");
         assert!(p.iter().any(|m| m.contains("also in the other skill folder")), "{p:?}");
     }
 
@@ -534,8 +532,7 @@ mod tests {
 
     #[test]
     fn a_skill_that_does_not_exist_is_reported() {
-        let docs =
-            [router("| a | `skills/mstudio-a/SKILL.md` |\n| b | `skills/mstudio-b/SKILL.md` |"), doc("skills/mstudio-a/SKILL.md", SKILL)];
+        let docs = [router("| a | `skills/mstudio-a/SKILL.md` |\n| b | `skills/mstudio-b/SKILL.md` |"), doc("skills/mstudio-a/SKILL.md", SKILL)];
         let p = problems(&docs, &["skills/mstudio-a/SKILL.md"]);
         assert!(p.contains(&"AGENTS.md: `skills/mstudio-b` does not exist".to_string()), "{p:?}");
         assert!(p.contains(&"AGENTS.md: the router table lists skills/mstudio-b/SKILL.md, which has no SKILL.md".to_string()), "{p:?}");
@@ -567,20 +564,19 @@ mod tests {
 
     #[test]
     fn front_matter_must_match_the_folder() {
-        let docs =
-            [router("| a | `skills/mstudio-a/SKILL.md` |"), doc("skills/mstudio-a/SKILL.md", "---\nname: other\ndescription: \"\"\n---\n")];
+        let docs = [router("| a | `skills/mstudio-a/SKILL.md` |"), doc("skills/mstudio-a/SKILL.md", "---\nname: other\ndescription: \"\"\n---\n")];
         let p = problems(&docs, &["skills/mstudio-a/SKILL.md"]);
         assert_eq!(
             p,
             [
-                "skills/mstudio-a/SKILL.md: front matter name `other` is not the folder name `solidcraft-a`",
+                "skills/mstudio-a/SKILL.md: front matter name `other` is not the folder name `mstudio-a`",
                 "skills/mstudio-a/SKILL.md: front matter has no description"
             ]
         );
         assert_eq!(front_matter("no front matter"), None);
         assert_eq!(
-            front_matter("---\r\nname: solidcraft-a\r\ndescription: Windows checkout\r\n---\r\n"),
-            Some(("solidcraft-a".into(), "Windows checkout".into()))
+            front_matter("---\r\nname: mstudio-a\r\ndescription: Windows checkout\r\n---\r\n"),
+            Some(("mstudio-a".into(), "Windows checkout".into()))
         );
     }
 
@@ -610,7 +606,7 @@ mod tests {
         let crlf = |t: &str| t.replace('\n', "\r\n");
         std::fs::write(root.join("AGENTS.md"), crlf("# Router\n\n| a | `skills/mstudio-a/SKILL.md` |\n")).unwrap();
         std::fs::write(root.join("skills/mstudio-a/SKILL.md"), crlf(&skill)).unwrap();
-        std::fs::write(root.join("skills/README.md"), crlf("| [`solidcraft-a`](solidcraft-a/SKILL.md) | a |\n")).unwrap();
+        std::fs::write(root.join("skills/README.md"), crlf("| [`mstudio-a`](mstudio-a/SKILL.md) | a |\n")).unwrap();
         std::fs::create_dir_all(root.join(".agents/skills")).unwrap();
         std::fs::write(root.join(".agents/skills/README.md"), crlf("# Dev skills\n")).unwrap();
         // The discovery link as a checkout without symlinks writes it.
@@ -625,10 +621,7 @@ mod tests {
     fn mentions_are_found() {
         assert_eq!(command_mentions("run cargo xtask ci, cargo xtask lists --fix; `cargo xtask`"), ["ci", "lists"]);
         assert_eq!(skill_mentions("skills/a-b/SKILL.md, ~/.claude/skills/x, skills/<name>, skills/README.md."), ["skills/a-b", "skills/README.md"]);
-        assert_eq!(
-            skill_mentions("`.agents/skills/mstudio-x/SKILL.md`, x.agents/skills/y, skills/z"),
-            [".agents/skills/mstudio-x", "skills/z"]
-        );
+        assert_eq!(skill_mentions("`.agents/skills/mstudio-x/SKILL.md`, x.agents/skills/y, skills/z"), [".agents/skills/mstudio-x", "skills/z"]);
     }
 
     /// The real AGENTS.md and skills pass, so a broken citation fails `cargo test -p xtask`.

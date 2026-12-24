@@ -3,9 +3,9 @@
 //! round face), and, at sketch points, into the part unless Flip is on.
 
 use cad_values::Vec3;
-use serde_json::json;
 use mstudio_engine::doc::FeatureKind;
 use mstudio_engine::geom::prelude::*;
+use serde_json::json;
 
 use crate::scenario::Harness;
 

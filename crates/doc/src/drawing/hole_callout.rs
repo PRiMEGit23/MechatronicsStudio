@@ -72,11 +72,11 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use cad_values::Vec3;
-use serde::{Deserialize, Serialize};
 use mstudio_feature_holes::ops::bore_copies;
 use mstudio_geom::prelude::*;
 use mstudio_kernel::PointClass;
 use mstudio_kernel::affine;
+use serde::{Deserialize, Serialize};
 
 use super::dimension::DIAMETER_SIGN;
 use crate::display_units::NumberFormat;
@@ -1687,8 +1687,7 @@ fn start_level(
     let mut start_t: Option<f64> = None;
     for g in group {
         for n in mstudio_kernel::face_neighbours(&b.body, *g).into_iter().filter(|n| !bores.contains(n)) {
-            let surface =
-                mstudio_kernel::face_surface(&b.body, n).ok_or("the face a hole starts on lies on no plane, cylinder, sphere or cone")?;
+            let surface = mstudio_kernel::face_surface(&b.body, n).ok_or("the face a hole starts on lies on no plane, cylinder, sphere or cone")?;
             let levels = mstudio_kernel::meeting_levels_on_axis(&surface, on, dir).ok_or("a bore's direction is degenerate")?;
             let hit = levels
                 .into_iter()
@@ -2374,7 +2373,7 @@ mod tests {
         assert_eq!(text(&c, &style("mm", 2, "de")).unwrap(), ["2× M8 ↧ 14.00", "Ø6.75 DURCH", "⌴ Ø14.00 ↧ 4.00"]);
     }
 
-    /// BTUSALLC/solidcraft issue 19: the class after the size, then `-LH` (ISO 965-1, ASME B1.1).
+    /// THIRD_PARTY_LICENSES.md#source-16 issue 19: the class after the size, then `-LH` (ISO 965-1, ASME B1.1).
     #[test]
     fn a_threads_class_and_hand_follow_its_size() {
         let mut c = callout(1, Extent::Blind { depth: 15.0 }, Form::Simple);
@@ -2390,7 +2389,7 @@ mod tests {
         assert_eq!(designation("M8", None, Some(ThreadHand::Right)), "M8");
     }
 
-    /// BTUSALLC/solidcraft issue 20: the thread's designation is the catalogue's, however typed.
+    /// THIRD_PARTY_LICENSES.md#source-16 issue 20: the thread's designation is the catalogue's, however typed.
     #[test]
     fn a_metric_thread_is_shown_by_its_standard_designation() {
         let shown = |t: &str| crate::tapped_thread(t).ok().map(|t| t.designation);
@@ -2400,7 +2399,7 @@ mod tests {
         assert_eq!(shown("M8x1.25").as_deref(), Some("M8"), "coarse: no pitch (ISO 261)");
     }
 
-    /// BTUSALLC/solidcraft issue 20: an angle with decimals of its own; a small length never 0;
+    /// THIRD_PARTY_LICENSES.md#source-16 issue 20: an angle with decimals of its own; a small length never 0;
     /// the numbers and the diameter sign as a dimension's on the same sheet, in any language.
     #[test]
     fn angles_and_small_lengths_read_as_a_drawing_writes_them() {

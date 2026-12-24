@@ -11,11 +11,11 @@
 pub(super) mod ink;
 
 use cad_values::{Vec2, Vec3};
-use serde_json::{Value, json};
 use mstudio_geom::prelude::*;
 use mstudio_sketch::{
     Axis, CurveKind, OriginPlane, PointExprs3, WireConstraintKind, WireEnd, WireFrame, WirePick, WirePoint, WireSpace, WireTrimOutcome,
 };
+use serde_json::{Value, json};
 
 use super::sketch::edit;
 use super::sketch_store;
@@ -195,7 +195,7 @@ fn in_sketch_3d(s: &Session) -> std::result::Result<(), String> {
 
 /// `sketch.break` on a drawn 3D line or arc (#23110): each place in `at`, on the sketch plane,
 /// picks the point of the curve that lies over it (the nearest, seen along the plane's normal),
-/// and [`solidcraft_sketch::Sketch::break_drawn_wire_over`] splits the curve there. The pieces are
+/// and [`mstudio_sketch::Sketch::break_drawn_wire_over`] splits the curve there. The pieces are
 /// joined end to end, as curves drawn that way are. Returns the pieces' ids in order.
 pub(super) fn break_drawn(s: &mut Session, p: &Value, cmd: &str, wire: &str, at: &[Vec2]) -> Result<(Vec<String>, Value)> {
     let id = sketch_store::target(s, p, cmd)?;
@@ -220,8 +220,7 @@ pub(super) fn break_drawn(s: &mut Session, p: &Value, cmd: &str, wire: &str, at:
 fn wire_frame_for(s: &Session, id: u64, cmd: &str) -> Result<WireFrame> {
     let world_plane = s.world_state()?.sketch(id).map(|ss| ss.plane).ok_or_else(|| bad(cmd, "the sketch has no plane"))?;
     let component_to_world = owner_frame(s, id, cmd)?;
-    let world_to_component =
-        mstudio_doc::mat_inverse(&component_to_world).ok_or_else(|| bad(cmd, "the sketch owner placement is not invertible"))?;
+    let world_to_component = mstudio_doc::mat_inverse(&component_to_world).ok_or_else(|| bad(cmd, "the sketch owner placement is not invertible"))?;
     let component_plane = mstudio_kernel::api::record::Plane {
         origin: mstudio_doc::apply_point(&world_to_component, world_plane.origin),
         x: mstudio_doc::apply_vector(&world_to_component, world_plane.x),
@@ -455,7 +454,7 @@ fn arc3d(s: &mut Session, p: &Value) -> Result<Value> {
 }
 
 /// `sketch.blend_curve3d` (#7831): one curve from end `a` of a 3D curve to end `b` of another,
-/// tangent to both ([`solidcraft_sketch::Sketch::blend_wire_ends`] has the construction). Its
+/// tangent to both ([`mstudio_sketch::Sketch::blend_wire_ends`] has the construction). Its
 /// ends are joined to the ends it was made on: to drawn curves as any drawn curve is, and to a
 /// model edge included in the sketch with a Coincident to that edge's end, so the blend stays on
 /// both when the sketch is solved.
@@ -919,7 +918,7 @@ fn off_traces<'a>(doc: &mstudio_doc::Document, id: u64, mut wires: impl Iterator
     }
 }
 
-/// [`solidcraft_sketch::Sketch::join_drawn_ends`] for curves `ids`, leaving out the joins to a
+/// [`mstudio_sketch::Sketch::join_drawn_ends`] for curves `ids`, leaving out the joins to a
 /// motion trace's curve (a solve would move it, and the motion would put it back).
 pub(super) fn join_in(sk: &mut mstudio_sketch::Sketch, doc: &mstudio_doc::Document, id: u64, ids: &[String]) -> Result<Vec<String>> {
     // A sketch's curves drawn before 3D constraints are joined with the first one drawn after.
@@ -941,7 +940,7 @@ pub(super) fn join_in(sk: &mut mstudio_sketch::Sketch, doc: &mstudio_doc::Docume
 
 /// `sketch.fillet` on corners of drawn 3D lines (#21319), for the bends of a tube path: each
 /// corner `{a, b}` of two drawn 3D lines that share an end point is rounded with a 3D arc in
-/// the plane of the two lines ([`solidcraft_sketch::Sketch::fillet_drawn_lines`]). The first
+/// the plane of the two lines ([`mstudio_sketch::Sketch::fillet_drawn_lines`]). The first
 /// arc carries the radius dimension, with a parameter of its own, and the others are equal to
 /// it. `None` when no corner names two drawn 3D lines, for the planar command (which refuses
 /// every other 3D curve).
@@ -1180,8 +1179,7 @@ pub(super) fn dimension_3d(s: &mut Session, p: &Value, cmd: &str) -> Result<Opti
         mstudio_doc::FeatureKind::Sketch { plane, .. } => super::sketch::face::anchor(plane),
         _ => None,
     });
-    mstudio_doc::project::refresh_links_at(&doc, &vals, &st, &plane, &mut solved, attachment, Some(&frame))
-        .map_err(|e| bad(cmd, e.to_string()))?;
+    mstudio_doc::project::refresh_links_at(&doc, &vals, &st, &plane, &mut solved, attachment, Some(&frame)).map_err(|e| bad(cmd, e.to_string()))?;
     if solved.links.iter().any(|link| link.lost) {
         return Err(bad(cmd, "a linked reference is lost; repair it before measuring a new 3D dimension"));
     }

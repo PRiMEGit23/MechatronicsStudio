@@ -5,11 +5,11 @@ use crate::schema::features::FeatureResult;
 use crate::schema::rotate_member::RotateMemberParams;
 use crate::schema::{Contract, TypedContract, output_schema_for};
 use crate::{Result, Session};
-use serde_json::{Value, json};
 use mstudio_doc::expr::Expr;
 use mstudio_doc::{FeatureKind, PlaneRef, end_cap};
 use mstudio_geom::PlaneGeom;
 use mstudio_kernel::{ParallelTurnError, turn_to_parallel};
+use serde_json::{Value, json};
 
 const CONTRACT: TypedContract<RotateMemberParams> = TypedContract::new();
 
@@ -85,8 +85,7 @@ fn parallel_angle(s: &Session, plane: &PlaneRef, member: &end_cap::Member, targe
         ParallelTurnError::NotALine => line_err(),
         ParallelTurnError::AlongAxis => bad(cmd, "That line runs along the member: its sides are already parallel to it"),
     })?;
-    let current =
-        mstudio_doc::frame::member_turns(&s.doc, &vals, member.feature).get(&member.line).map_or(0.0, |(_, radians)| half_turns(*radians));
+    let current = mstudio_doc::frame::member_turns(&s.doc, &vals, member.feature).get(&member.line).map_or(0.0, |(_, radians)| half_turns(*radians));
     let degrees = (current + delta).to_degrees();
     if !degrees.is_finite() {
         return Err(bad(cmd, "the turn is out of range"));

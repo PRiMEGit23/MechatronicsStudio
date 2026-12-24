@@ -2,7 +2,7 @@
 //! view of a design with a note, reply to it, attach pictures, and close it as done or not done,
 //! with a reason ([review markups](../../../../docs/review-markups.md)).
 //!
-//! The markups are a set of their own beside the design (`solidcraft_io::markups`): every write
+//! The markups are a set of their own beside the design (`mstudio_io::markups`): every write
 //! is one step on the set as it stands on the disk, under its lock. Only a markup's pictures are
 //! the design's: `markup.image` puts each picture's bytes in the design as an entry of its own
 //! (`Document::markup_images`, saved as a part of the container the way a canvas's image is), one

@@ -1,5 +1,5 @@
 //! "Certify geometry" as the kernel layer carries it ([`Rigor`], [`Certainty`] in
-//! `solidcraft-kernel-api`): whether the work a design runs proves the bounds of the
+//! `mstudio-kernel-api`): whether the work a design runs proves the bounds of the
 //! approximations it builds (a blend's net, a corner patch, an offset sheet) or decides them by
 //! sampling the exact definition, the design's choice (`Document::certify_geometry`). With
 //! [`Rigor::Fast`] the blends are built several times faster, and the faces so built come back
@@ -12,7 +12,7 @@
 //! The evaluation installs the rigor around a design's work with [`with_rigor`], as it installs
 //! its validation mode ([`crate::validating`]); the worker threads the kernel starts run under the
 //! same rigor ([`crate::par`]), and each kernel the router reaches is told it
-//! ([`solidcraft_kernel_api::runtime::Runtime::set_thread_rigor`]). Outside [`with_rigor`] every
+//! ([`mstudio_kernel_api::runtime::Runtime::set_thread_rigor`]). Outside [`with_rigor`] every
 //! call is [`Rigor::Certified`].
 //!
 //! Which rigor a design's work runs with is the application's policy ([`follow_designs`]): until
@@ -238,7 +238,7 @@ impl crate::Body {
     /// Proves the body's unchecked faces, `faces` of them (record face indices) or every one,
     /// certified whatever this thread's rigor: what an export, a check on request and a feature
     /// run again certified ask before they read the body as proved. The kernel holding the body
-    /// answers ([`solidcraft_kernel_api::HeldBody::check`]); for solidcore's own, its proof. Each
+    /// answers ([`mstudio_kernel_api::HeldBody::check`]); for solidcore's own, its proof. Each
     /// face looked at comes back [`Certainty::Proved`] (within its stated bound),
     /// [`Certainty::Checked`] (within a looser bound) or [`Certainty::Unchecked`] (not proved).
     /// Nothing about the body changes and nothing is refused. A body with no unchecked face
@@ -408,8 +408,8 @@ mod tests {
     /// same shell, to the sheets' tolerance.
     #[test]
     fn a_shell_built_fast_has_its_walls_unchecked_taken_and_proved_on_request() {
-        use solidcore_record::{Loop2, Plane, Vec2, Vec3};
         use mstudio_geom::PlaneGeom as _;
+        use solidcore_record::{Loop2, Plane, Vec2, Vec3};
         let sq = Loop2::polygon(&[Vec2::new(-20.0, -20.0), Vec2::new(20.0, -20.0), Vec2::new(20.0, 20.0), Vec2::new(-20.0, 20.0)]);
         let loft = crate::loft(&[(Plane::XY, sq), (Plane::XY.offset(40.0), Loop2::circle(Vec2::ZERO, 10.0))]).unwrap();
         let top = Vec3::new(0.0, 0.0, 40.0);

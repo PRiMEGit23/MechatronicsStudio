@@ -231,7 +231,7 @@ fn stitched_hemisphere_quarters_thickened_out() {
 // normal side. Each face's own offset edge then ends where the other's does, but leaves it
 // in between (by up to 0.032 at a thickness of 2), and the mated edge is the intersection of
 // the two offset surfaces. The shell kept each face's own edge because the intersection's
-// ends matched it, and SolidCraft's thicken by 2 or -2 refused the result as not closed.
+// ends matched it, and Mechatronics Studio's thicken by 2 or -2 refused the result as not closed.
 //
 // The volume is graded against a reference built without the kernel: each face's offset
 // solid is the union of its normal segments, of volume
@@ -461,7 +461,7 @@ fn hood_corner(k: &mut Kernel) -> Brep {
     sheet
 }
 
-/// SolidCraft's thicken (`smlib_thicken`, not symmetric): `SmApiShellBrepFull` with an
+/// Mechatronics Studio's thicken (`smlib_thicken`, not symmetric): `SmApiShellBrepFull` with an
 /// offset solid, extended convex edges, merged results and merged sheet side walls.
 fn thicken_hood_corner(d: f64) -> (Kernel, Brep) {
     let mut k = kernel();

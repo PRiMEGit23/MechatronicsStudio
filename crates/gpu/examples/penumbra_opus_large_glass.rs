@@ -1,5 +1,4 @@
 //! Original recovered Opus polished-glass geometry under isolated studio lighting.
-use serde_json::{Value, json};
 use mstudio_engine::{Session, product_scene};
 use mstudio_geom::MeshGeom;
 use mstudio_gpu::wavefront;
@@ -10,6 +9,7 @@ use mstudio_render::{
     transmission::Transmission,
 };
 use mstudio_viewport::surface::OpaqueSurface;
+use serde_json::{Value, json};
 use std::{
     error::Error,
     fs,

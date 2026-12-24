@@ -335,11 +335,10 @@ fn run_worker(
         }
         repaint.request_repaint();
     };
-    let mut session =
-        match mstudio_engine::plugin::ScreenSession::start(&package.manifest, &package.component, file.as_deref(), Default::default()) {
-            Ok(session) => session,
-            Err(error) => return fail(error.to_string()),
-        };
+    let mut session = match mstudio_engine::plugin::ScreenSession::start(&package.manifest, &package.component, file.as_deref(), Default::default()) {
+        Ok(session) => session,
+        Err(error) => return fail(error.to_string()),
+    };
     drop(package);
     let period = Duration::from_secs_f64(1.0 / f64::from(rate));
     let mut next = Instant::now();

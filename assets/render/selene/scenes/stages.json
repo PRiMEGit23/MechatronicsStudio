@@ -3,7 +3,7 @@
     "schema_version": "0.1.0",
     "language": "en",
     "status": "specified_unbound",
-    "authorship": "Original SolidCraft prepared-demo authoring specifications. The separately pinned native source is documented in source-lock.json; these semantic resources remain unbound.",
+    "authorship": "Original Mechatronics Studio prepared-demo authoring specifications. The separately pinned native source is documented in source-lock.json; these semantic resources remain unbound.",
     "provenance_id": "ORIGINAL-2026-10-CATALOG",
     "source_lock": "../source-lock.json",
     "source_state": "pinned_native",
@@ -21,7 +21,7 @@
       },
       {
         "path": "studio-presets.json",
-        "sha256": "175e117fe286da592b982a69472aec7a001d10a707d002b189a745dd2f77cd53"
+        "sha256": "2034e73461c8a645cba329267dcaff6b355371de85a42fefe1579762a4094bcb"
       },
       {
         "path": "quality-presets.json",
@@ -51,7 +51,7 @@
       "use": "Apparent solar diameter context; inherited 0.53-degree value remains an approximate authoring default, not a calibrated lunar ephemeris."
     },
     "native_opaque_compiler_policy": "prepare.py compile is restricted to reviewed native BODY selections for roles with kind=appearance, owner=subject and opaque_proxy_allowed=true. Stage geometry, framing, interaction regions, layered dust, optics and emitters are not compiled by that tool.",
-    "source_snapshot_sha256": "1b0df486f30da157db27a33e0b5ed67f13d527d4dfdc6c334717a1df4e5b8677"
+    "source_snapshot_sha256": "19122ca32cb64ca07eda67cc5445ba9a52c69a281168ed131b766c5ceaeaebc0"
   },
   "items": [
     {

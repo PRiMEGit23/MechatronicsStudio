@@ -384,8 +384,7 @@ pub(super) fn wire_line(w: &mstudio_sketch::Wire) -> Result<Option<PieceData>> {
         && let [a, b] = w.fit.as_slice()
     {
         mstudio_feature_frames::frames_route::stock_line(*a, *b)
-    } else if let [mstudio_sketch::WireCurve { curve: mstudio_kernel::api::record::brep::Curve::Line { start, end }, interval }] =
-        w.exact.as_slice()
+    } else if let [mstudio_sketch::WireCurve { curve: mstudio_kernel::api::record::brep::Curve::Line { start, end }, interval }] = w.exact.as_slice()
     {
         mstudio_feature_frames::frames_route::stock_retained_line(Vec3::from(*start), Vec3::from(*end), *interval)
     } else {

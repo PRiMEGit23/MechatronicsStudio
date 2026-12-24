@@ -1,4 +1,4 @@
-Install SolidCraft
+Install Mechatronics Studio
 
 Drag MStudio.app onto Applications.
 

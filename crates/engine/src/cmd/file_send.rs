@@ -7,8 +7,8 @@
 //! It takes a [`TargetKind`], and slicers are the only kind there is; a later Send to App would add
 //! one (see `slicers::TargetKind`) and send through this same function.
 
-use serde_json::{Value, json};
 use mstudio_io::Format;
+use serde_json::{Value, json};
 
 use super::easyprint::{Exported, export_bodies};
 use super::export_laid_to;
@@ -198,7 +198,7 @@ mod tests {
     /// A "PrusaSlicer 3" whose launcher logs what it is started with, and a `busctl` that says the
     /// slicer is not up for the first `cold` looks and is up after that.
     fn setup(tag: &str, cold: u32) -> (std::path::PathBuf, Slicer, String) {
-        let root = std::env::temp_dir().join(format!("solidcraft-send-{tag}-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("mstudio-send-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let launcher_dir = root.join("slic3r-app-launcher");
         std::fs::create_dir_all(&launcher_dir).unwrap();

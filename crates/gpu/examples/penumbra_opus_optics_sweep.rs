@@ -1,5 +1,4 @@
 //! Isolated render of a reconstructed native Opus motion study.
-use serde_json::{Value, json};
 use mstudio_geom::{Aabb3, MeshGeom};
 use mstudio_gpu::wavefront;
 use mstudio_kernel_api::Vec3;
@@ -9,6 +8,7 @@ use mstudio_render::{
     transmission::Transmission,
 };
 use mstudio_viewport::surface::OpaqueSurface;
+use serde_json::{Value, json};
 use std::{error::Error, fs, path::Path, time::Duration};
 fn scene(meshes: Vec<ProductMesh>) -> ProductScene {
     let bounds = meshes.iter().fold(Aabb3::EMPTY, |b, m| b.union(&m.mesh.bounds()));

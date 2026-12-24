@@ -597,7 +597,7 @@ pub fn draft_for(app: &SolveApp, dialog: Option<&dialogs::Dialog>, error: Option
     // More than the details show of it, so a rebuild shows the same.
     draft.origin = Origin::View { error: error.map(|e| limited(e, 8000)) };
     // The failed operation exactly as the command API takes it: the attached design plus this
-    // command replays the failure (`solidcraft-cli run replay.json --in design.mstudio`).
+    // command replays the failure (`mstudio-cli run replay.json --in design.mstudio`).
     if error.is_some()
         && let Some(d) = dialog
     {
@@ -607,19 +607,19 @@ pub fn draft_for(app: &SolveApp, dialog: Option<&dialogs::Dialog>, error: Option
     draft
 }
 
-/// A draft from a crash report (`solidcraft_engine::crash`): what happened, where, the command
+/// A draft from a crash report (`mstudio_engine::crash`): what happened, where, the command
 /// and how to replay it. The design stays on this computer; the draft says how to share it.
 pub fn crash_draft(report: &serde_json::Value) -> Draft {
-    use serde::Deserialize as _;
     use mstudio_engine::crash::ProcessExit;
+    use serde::Deserialize as _;
 
     let s = |k: &str| report.get(k).and_then(serde_json::Value::as_str).unwrap_or("?").to_string();
     let kind = report.get("kind").and_then(serde_json::Value::as_str);
     let what = match kind {
         Some("command_panic") => "An internal error stopped a command (the design was left unchanged)",
         Some("kernel_panic_recovered") => "The geometry kernel hit an internal error (caught; the operation failed)",
-        Some("device_lost_recovered") => "The graphics device was lost and SolidCraft made a new one (nothing closed)",
-        Some("unclean_exit") => "An earlier SolidCraft session ended without recording a clean exit",
+        Some("device_lost_recovered") => "The graphics device was lost and Mechatronics Studio made a new one (nothing closed)",
+        Some("unclean_exit") => "An earlier Mechatronics Studio session ended without recording a clean exit",
         _ => "Mechatronics Studio hit an internal error",
     };
     let detection = if kind == Some("unclean_exit") {
@@ -1162,8 +1162,8 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context) {
 mod tests {
     #![allow(clippy::unwrap_used, clippy::panic)]
     use super::*;
-    use serde_json::json;
     use mstudio_engine::{Sel, Session};
+    use serde_json::json;
 
     fn app() -> SolveApp {
         SolveApp::new(Session::default(), Default::default())
@@ -1730,8 +1730,7 @@ mod tests {
 
     #[test]
     fn crash_draft_marks_later_detection_without_losing_native_evidence() {
-        let message =
-            "SolidCraft 0.3.2 (started 2026-10-01T10:00:00Z) crashed with ACCESS_VIOLATION (0xc0000005) in driver.dll+0x1234 between commands";
+        let message = "Mechatronics Studio 0.3.2 (started 2026-10-01T10:00:00Z) crashed with ACCESS_VIOLATION (0xc0000005) in driver.dll+0x1234 between commands";
         let frame = "0xc0000005 ACCESS_VIOLATION at driver.dll+0x1234";
         let report = json!({
             "kind": "unclean_exit", "count": 2, "first_seen": "2026-10-12T16:23:41Z",
@@ -1812,7 +1811,7 @@ mod tests {
             let ticket = ticket::new_ticket(&mut app, &draft, None);
             let out = ticket::outgoing(&draft, &ticket);
             assert!(ticket.form.title.ends_with('…'));
-            assert_eq!(out.ticket["body"], format!("An earlier SolidCraft session ended without recording a clean exit{suffix}."));
+            assert_eq!(out.ticket["body"], format!("An earlier Mechatronics Studio session ended without recording a clean exit{suffix}."));
         }
     }
 
@@ -2097,8 +2096,8 @@ mod tests {
     fn design_file_stems_are_safe_file_names() {
         assert_eq!(form::design_file_stem("Battery Caddy"), "Battery Caddy");
         assert_eq!(form::design_file_stem("a/b\\c:d*e?f\"g<h>i|j"), "a_b_c_d_e_f_g_h_i_j");
-        assert_eq!(form::design_file_stem("  ..  "), "solidcraft-design");
-        assert_eq!(form::design_file_stem(""), "solidcraft-design");
+        assert_eq!(form::design_file_stem("  ..  "), "mstudio-design");
+        assert_eq!(form::design_file_stem(""), "mstudio-design");
         assert_eq!(form::design_file_stem(&"x".repeat(200)).len(), 80);
     }
 
@@ -2953,7 +2952,7 @@ mod tests {
                     json!({"device_code":"dev-1","user_code":"WDJB-MJHT","verification_uri":format!("{}/device", tickets::api::server()),"interval":1,"expires_in":600})
                 }
                 ("POST", "/api/device/token") => json!({"access_token":"tkt_secret_token_123","token_type":"Bearer"}),
-                ("GET", "/api/apps") => json!({"apps":[{"slug":"solidcraft","name":"SolidCraft"},{"slug":"pcbcraft","name":"PCBCraft"}]}),
+                ("GET", "/api/apps") => json!({"apps":[{"slug":"mstudio","name":"Mechatronics Studio"},{"slug":"pcbcraft","name":"PCBCraft"}]}),
                 ("POST", "/api/tickets") => json!({"id": 42}),
                 ("POST", "/api/drafts") => {
                     json!({"draft_id":"d1","draft_secret":"sec","upload_token":"tdu_draft_token","url":format!("{}/draft/d1#sec", tickets::api::server()),"expires_at":"x","max_bytes":524288000,"max_files":20})
@@ -3004,7 +3003,7 @@ mod tests {
         let mut session = serde_json::Map::new();
         session.insert("session_start".into(), json!("opened"));
         payload::Evidence {
-            system: "SolidCraft 1.0\nTarget: x86_64-linux\n".into(),
+            system: "Mechatronics Studio 1.0\nTarget: x86_64-linux\n".into(),
             system_fields: serde_json::Map::new(),
             app_version: "1.0".into(),
             os: "linux x86_64".into(),
@@ -3026,7 +3025,7 @@ mod tests {
     }
 
     fn form() -> payload::Form {
-        payload::Form { app: "solidcraft".into(), title: "Fillet fails".into(), description: "It refused".into(), ..Default::default() }
+        payload::Form { app: "mstudio".into(), title: "Fillet fails".into(), description: "It refused".into(), ..Default::default() }
     }
 
     fn temp_dir(tag: &str) -> std::path::PathBuf {
@@ -3037,17 +3036,17 @@ mod tests {
     fn ticket_report_payload_carries_only_the_ticked_boxes() {
         let evidence = evidence_with_design();
         let ticks = payload::Ticks { system: false, repro: false, log: true, screenshot: false, design: false, crash: false };
-        let out = payload::build(&form(), ticks, &evidence, "solidcraft test");
+        let out = payload::build(&form(), ticks, &evidence, "mstudio test");
         let t = &out.ticket;
         assert!(t.get("system").is_none() && t.get("appVersion").is_none() && t.get("os").is_none(), "system info unticked: {t}");
         assert!(t.get("repro").is_none(), "the failed operation unticked: {t}");
         assert_eq!(out.files.iter().map(|f| f.kind.as_str()).collect::<Vec<_>>(), ["log"]);
         assert_eq!(t["consent"]["kinds"], json!(["log"]));
-        assert_eq!((t["consent"]["via"].as_str(), t["consent"]["client"].as_str()), (Some("dialog"), Some("solidcraft test")));
-        assert_eq!((t["app"].as_str(), t["type"].as_str(), t["title"].as_str()), (Some("solidcraft"), Some("bug"), Some("Fillet fails")));
+        assert_eq!((t["consent"]["via"].as_str(), t["consent"]["client"].as_str()), (Some("dialog"), Some("mstudio test")));
+        assert_eq!((t["app"].as_str(), t["type"].as_str(), t["title"].as_str()), (Some("mstudio"), Some("bug"), Some("Fillet fails")));
 
         let all = payload::Ticks { system: true, repro: true, log: true, screenshot: true, design: true, crash: true };
-        let out = payload::build(&form(), all, &evidence, "solidcraft test");
+        let out = payload::build(&form(), all, &evidence, "mstudio test");
         assert_eq!(out.ticket["system"]["text"], json!(evidence.system), "the exact text the dialog shows");
         let failing = &out.ticket["repro"]["failing"];
         assert_eq!(
@@ -3064,7 +3063,7 @@ mod tests {
     fn ticket_report_never_includes_the_design_unless_its_box_is_ticked() {
         assert!(!payload::Ticks::default().design, "the design box is off by default");
         let evidence = evidence_with_design();
-        let out = payload::build(&form(), payload::Ticks::default(), &evidence, "solidcraft test");
+        let out = payload::build(&form(), payload::Ticks::default(), &evidence, "mstudio test");
         let ticket = out.ticket.to_string();
         assert!(!ticket.contains("SecretBracket") && !out.ticket["consent"]["kinds"].as_array().unwrap().contains(&json!("design")));
         for f in &out.files {
@@ -3072,7 +3071,7 @@ mod tests {
             assert!(!f.bytes.windows(6).any(|w| w == b"SECRET"), "{} carries the design", f.name);
         }
         let ticked = payload::Ticks { design: true, ..Default::default() };
-        let out = payload::build(&form(), ticked, &evidence, "solidcraft test");
+        let out = payload::build(&form(), ticked, &evidence, "mstudio test");
         let design = out.files.iter().find(|f| f.kind == "design").unwrap();
         assert_eq!((design.name.as_str(), design.bytes.as_slice()), ("SecretBracket.mstudio", &b"SECRET-DESIGN-BYTES"[..]));
 
@@ -3124,7 +3123,7 @@ mod tests {
             id: "a1".into(),
             ticks: payload::Ticks { design: true, ..Default::default() },
             kind: payload::Kind::Bug,
-            app: "solidcraft".into(),
+            app: "mstudio".into(),
         });
         // Test change: the owner's call (2026-12-05) is that an agent's report follows the person's
         // saved choice too, so the agent's draft now starts with the box as they left it.
@@ -3449,8 +3448,7 @@ mod tests {
         // The dialog is now the Thanks box, with the link.
         assert!(h.widget(mstudio_ui_text::tr_by_id("report.thanks")).is_some(), "Thanks is shown");
         assert!(
-            h.widget(mstudio_ui_text::tr_by_id("report.copy_link")).is_some()
-                && h.widget(mstudio_ui_text::tr_by_id("report.open_again")).is_some()
+            h.widget(mstudio_ui_text::tr_by_id("report.copy_link")).is_some() && h.widget(mstudio_ui_text::tr_by_id("report.open_again")).is_some()
         );
         assert!(crate::scenario::handle_at("dialog:ok").is_none(), "no Send any more");
         assert_eq!(ticket::title_or_default("", ""), mstudio_ui_text::tr_by_id("report.default_title"));
@@ -3509,8 +3507,7 @@ mod tests {
         assert!(matches!(h.app.tickets.outcome, Some(tickets::Outcome::Failed(_))));
         assert!(h.widget(mstudio_ui_text::tr_by_id("report.error_title")).is_some(), "the error is shown");
         assert!(
-            h.widget(mstudio_ui_text::tr_by_id("report.retry")).is_some()
-                && h.widget(mstudio_ui_text::tr_by_id("report.copy_details")).is_some()
+            h.widget(mstudio_ui_text::tr_by_id("report.retry")).is_some() && h.widget(mstudio_ui_text::tr_by_id("report.copy_details")).is_some()
         );
         assert_eq!(requests.lock().unwrap().iter().filter(|r| r.url.ends_with("/api/drafts")).count(), 1);
     }
@@ -3534,7 +3531,7 @@ mod tests {
         cancel_capture(&mut app);
         ctx.run_ui(Default::default(), |ui| show(&mut app, ui.ctx())).drop_without_applying_deltas();
         let t = app.issue_report.draft.as_ref().unwrap().ticket.as_ref().unwrap();
-        assert!(t.ticks == payload::Ticks::default() && t.form.app == "solidcraft" && !t.from_failure && t.form.title.is_empty());
+        assert!(t.ticks == payload::Ticks::default() && t.form.app == "mstudio" && !t.from_failure && t.form.title.is_empty());
         app.issue_report.draft = None;
 
         // From a failed operation: the title, the description template and the failed command.
@@ -3584,7 +3581,7 @@ mod tests {
             let draft = draft_for(app, None, Some(error));
             let t = ticket::new_ticket(app, &draft, None);
             let all = payload::Ticks { system: true, repro: true, log: true, screenshot: true, design: true, crash: true };
-            payload::build(&t.form, all, &t.evidence, "solidcraft test").ticket["repro"]["failing"].clone()
+            payload::build(&t.form, all, &t.evidence, "mstudio test").ticket["repro"]["failing"].clone()
         };
         let as_json = |c: &mstudio_engine::kernel::ErrorCode| json!({"call": c.call, "kind": c.kind, "operation": c.operation});
 
@@ -3987,7 +3984,7 @@ mod tests {
         fields.insert("renderer".into(), json!("GPU"));
         fields.insert("gpu".into(), json!("Microsoft Basic Render Driver (Dx12, Cpu)"));
         fields.insert("graphics_api".into(), json!("dx12"));
-        let mut text = "SolidCraft 0.51.0\nRenderer: GPU, Microsoft Basic Render Driver (Dx12, Cpu)\nGraphics API: dx12\n".to_string();
+        let mut text = "Mechatronics Studio 0.51.0\nRenderer: GPU, Microsoft Basic Render Driver (Dx12, Cpu)\nGraphics API: dx12\n".to_string();
         ticket::crashed_system(&report, &mut fields, &mut text);
         assert_eq!(fields["gpu"], json!("Intel(R) UHD Graphics 620 (Vulkan, IntegratedGpu)"));
         assert_eq!(fields["graphics_api"], json!("vulkan"));
@@ -3997,7 +3994,7 @@ mod tests {
         assert_eq!(fields["reported_from"]["gpu"], json!("Microsoft Basic Render Driver (Dx12, Cpu)"));
         assert_eq!(
             text,
-            "SolidCraft 0.51.0\n\
+            "Mechatronics Studio 0.51.0\n\
              Renderer: GPU, Intel(R) UHD Graphics 620 (Vulkan, IntegratedGpu), driver Intel Corporation 31.0.101.2111 (the run that crashed)\n\
              Graphics API: vulkan (the run that crashed)\n\
              Reported from: GPU, Microsoft Basic Render Driver (Dx12, Cpu), dx12\n",

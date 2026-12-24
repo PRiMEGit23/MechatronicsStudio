@@ -85,13 +85,13 @@ pub(crate) struct State {
     app_delegate: Retained<ApplicationDelegate>,
 
     window: Retained<WinitWindow>,
-    /// SolidCraft: the windows this one owns (`WindowAttributes::with_owned_by`).
+    /// Mechatronics Studio: the windows this one owns (`WindowAttributes::with_owned_by`).
     owned_windows: RefCell<Vec<Weak<NSWindow>>>,
-    /// SolidCraft: the owned windows this one took off the screen when it was minimized.
+    /// Mechatronics Studio: the owned windows this one took off the screen when it was minimized.
     owned_hidden: RefCell<Vec<Weak<NSWindow>>>,
-    /// SolidCraft: this window's top left corner when its owned windows last moved with it.
+    /// Mechatronics Studio: this window's top left corner when its owned windows last moved with it.
     owned_anchor: Cell<Option<NSPoint>>,
-    /// SolidCraft: the owned windows that share this window's full-screen space, each with the
+    /// Mechatronics Studio: the owned windows that share this window's full-screen space, each with the
     /// collection behaviour it had before (`owned_windows_join_full_screen`).
     owned_in_full_screen: RefCell<Vec<(Weak<NSWindow>, NSWindowCollectionBehavior)>>,
 
@@ -175,7 +175,7 @@ declare_class!(
             trace_scope!("windowDidResize:");
             // NOTE: WindowEvent::Resized is reported in frameDidChange.
             self.emit_move_event();
-            // SolidCraft: a resize that moves the top left corner moves the owned windows too.
+            // Mechatronics Studio: a resize that moves the top left corner moves the owned windows too.
             self.move_owned_windows();
         }
 
@@ -198,7 +198,7 @@ declare_class!(
         fn window_did_move(&self, _: Option<&AnyObject>) {
             trace_scope!("windowDidMove:");
             self.emit_move_event();
-            // SolidCraft: the windows this one owns move with it.
+            // Mechatronics Studio: the windows this one owns move with it.
             self.move_owned_windows();
         }
 
@@ -221,7 +221,7 @@ declare_class!(
         #[method(windowDidBecomeKey:)]
         fn window_did_become_key(&self, _: Option<&AnyObject>) {
             trace_scope!("windowDidBecomeKey:");
-            // SolidCraft: the windows this one owns come forward with it.
+            // Mechatronics Studio: the windows this one owns come forward with it.
             self.raise_owned_windows();
             // TODO: center the cursor if the window had mouse grab when it
             // lost focus
@@ -231,14 +231,14 @@ declare_class!(
         #[method(windowDidMiniaturize:)]
         fn window_did_miniaturize(&self, _: Option<&AnyObject>) {
             trace_scope!("windowDidMiniaturize:");
-            // SolidCraft: the windows this one owns leave the screen with it.
+            // Mechatronics Studio: the windows this one owns leave the screen with it.
             self.hide_owned_windows();
         }
 
         #[method(windowDidDeminiaturize:)]
         fn window_did_deminiaturize(&self, _: Option<&AnyObject>) {
             trace_scope!("windowDidDeminiaturize:");
-            // SolidCraft: and they come back with it.
+            // Mechatronics Studio: and they come back with it.
             self.show_owned_windows();
         }
 
@@ -261,7 +261,7 @@ declare_class!(
         #[method(windowWillEnterFullScreen:)]
         fn window_will_enter_fullscreen(&self, _: Option<&AnyObject>) {
             trace_scope!("windowWillEnterFullScreen:");
-            // SolidCraft: the windows this one owns go into its full-screen space with it.
+            // Mechatronics Studio: the windows this one owns go into its full-screen space with it.
             self.owned_windows_join_full_screen();
 
             self.ivars().maximized.set(self.is_zoomed());
@@ -325,7 +325,7 @@ declare_class!(
             trace_scope!("windowDidEnterFullScreen:");
             self.ivars().initial_fullscreen.set(false);
             self.ivars().in_fullscreen_transition.set(false);
-            // SolidCraft: the way into full screen is not passed on to the owned windows.
+            // Mechatronics Studio: the way into full screen is not passed on to the owned windows.
             self.ivars().owned_anchor.set(Some(self.top_left()));
             // They show in this window's space now, above it.
             self.owned_windows_join_full_screen();
@@ -339,7 +339,7 @@ declare_class!(
         #[method(windowDidExitFullScreen:)]
         fn window_did_exit_fullscreen(&self, _: Option<&AnyObject>) {
             trace_scope!("windowDidExitFullScreen:");
-            // SolidCraft: nor is the way back out of it.
+            // Mechatronics Studio: nor is the way back out of it.
             self.ivars().owned_anchor.set(Some(self.top_left()));
             // The owned windows are ordinary windows again, above this one on the desktop.
             self.owned_windows_leave_full_screen();
@@ -371,7 +371,7 @@ declare_class!(
         #[method(windowDidFailToEnterFullScreen:)]
         fn window_did_fail_to_enter_fullscreen(&self, _: Option<&AnyObject>) {
             trace_scope!("windowDidFailToEnterFullScreen:");
-            // SolidCraft: there is no full-screen space for the owned windows to share.
+            // Mechatronics Studio: there is no full-screen space for the owned windows to share.
             self.owned_windows_leave_full_screen();
             self.ivars().in_fullscreen_transition.set(false);
             self.ivars().target_fullscreen.replace(None);
@@ -717,7 +717,7 @@ fn new_window(
 }
 
 impl WindowDelegate {
-    /// SolidCraft: put the windows this one owns right above it, as an owner does on the other
+    /// Mechatronics Studio: put the windows this one owns right above it, as an owner does on the other
     /// platforms. An owned window is not attached as a child window: AppKit keeps a child on its
     /// parent's screen, so one dragged to another screen jumped back when the drag ended, and one
     /// opened on another screen did not come forward with its parent.
@@ -732,7 +732,7 @@ impl WindowDelegate {
         }
     }
 
-    /// SolidCraft: a full-screen window has a space of its own, and raising an ordinary window
+    /// Mechatronics Studio: a full-screen window has a space of its own, and raising an ordinary window
     /// from there takes the user out of it, to the space that window is in. While this window
     /// is full screen, the windows it owns are full-screen auxiliary windows instead: raised
     /// with it (`raise_owned_windows`), they show in its space, above it, as a child window
@@ -762,7 +762,7 @@ impl WindowDelegate {
         }
     }
 
-    /// SolidCraft: see `owned_windows_join_full_screen`.
+    /// Mechatronics Studio: see `owned_windows_join_full_screen`.
     fn owned_windows_leave_full_screen(&self) {
         let joined = std::mem::take(&mut *self.ivars().owned_in_full_screen.borrow_mut());
         for (window, before) in joined {
@@ -772,14 +772,14 @@ impl WindowDelegate {
         }
     }
 
-    /// SolidCraft: this window is full screen, or on its way in or out.
+    /// Mechatronics Studio: this window is full screen, or on its way in or out.
     fn in_full_screen(&self) -> bool {
         self.ivars().in_fullscreen_transition.get()
             || self.ivars().is_simple_fullscreen.get()
             || self.window().styleMask().contains(NSWindowStyleMask::FullScreen)
     }
 
-    /// SolidCraft: the windows this one owns that are on the screen. The borrow ends before
+    /// Mechatronics Studio: the windows this one owns that are on the screen. The borrow ends before
     /// AppKit is called with them: ordering a window calls back into its delegate.
     fn owned_windows_on_screen(&self) -> Vec<Retained<NSWindow>> {
         let mut owned = self.ivars().owned_windows.borrow_mut();
@@ -787,13 +787,13 @@ impl WindowDelegate {
         owned.iter().filter_map(Weak::load).filter(|window| window.isVisible() && !window.isMiniaturized()).collect()
     }
 
-    /// SolidCraft: this window's top left corner, in AppKit's screen coordinates.
+    /// Mechatronics Studio: this window's top left corner, in AppKit's screen coordinates.
     fn top_left(&self) -> NSPoint {
         let frame = self.window().frame();
         NSPoint::new(frame.origin.x, frame.origin.y + frame.size.height)
     }
 
-    /// SolidCraft: the windows this one owns move with it, by what its top left corner moved,
+    /// Mechatronics Studio: the windows this one owns move with it, by what its top left corner moved,
     /// as AppKit moves a child window with its parent: a resize that keeps that corner leaves
     /// them where they are. They keep the place the user gives them, on any screen, since only
     /// this window's own moves are passed on. A full-screen transition is not such a move.
@@ -812,7 +812,7 @@ impl WindowDelegate {
         }
     }
 
-    /// SolidCraft: a minimized owner takes the windows it owns off the screen, as an owner does
+    /// Mechatronics Studio: a minimized owner takes the windows it owns off the screen, as an owner does
     /// on Windows and as AppKit does for a child window. They are remembered, so only those
     /// come back (`show_owned_windows`).
     fn hide_owned_windows(&self) {
@@ -823,7 +823,7 @@ impl WindowDelegate {
         *self.ivars().owned_hidden.borrow_mut() = shown.iter().map(|window| Weak::new(&**window)).collect();
     }
 
-    /// SolidCraft: the owner is back from the Dock: so are the windows it took with it, right
+    /// Mechatronics Studio: the owner is back from the Dock: so are the windows it took with it, right
     /// above it and without taking the keyboard from it.
     fn show_owned_windows(&self) {
         let hidden = std::mem::take(&mut *self.ivars().owned_hidden.borrow_mut());
@@ -845,7 +845,7 @@ impl WindowDelegate {
         let window = new_window(app_delegate, &attrs, mtm)
             .ok_or_else(|| os_error!(OsError::CreationError("couldn't create `NSWindow`")))?;
 
-        // SolidCraft: an owned window is registered with its owner, which raises it
+        // Mechatronics Studio: an owned window is registered with its owner, which raises it
         // (`raise_owned_windows`). An explicit parent window keeps winit's child window.
         #[cfg(feature = "rwh_06")]
         let owner = attrs.owned_by.as_ref().filter(|_| attrs.parent_window.is_none());
@@ -1994,7 +1994,7 @@ impl WindowExtMacOS for WindowDelegate {
         self.window().setHasShadow(has_shadow)
     }
 
-    // SolidCraft: the buttons `with_titlebar_buttons_hidden` hides at creation, at any time.
+    // Mechatronics Studio: the buttons `with_titlebar_buttons_hidden` hides at creation, at any time.
     fn set_titlebar_buttons_hidden(&self, hidden: bool) {
         for titlebar_button in &[
             #[allow(deprecated)]

@@ -1,5 +1,5 @@
-use solidcore_record::Vec3;
 use mstudio_geom::prelude::*;
+use solidcore_record::Vec3;
 
 use super::{Change, EdgeOrigin, EdgeProv, FaceOrigin, FaceProv, History, Side};
 use crate::history::BodyHistory;

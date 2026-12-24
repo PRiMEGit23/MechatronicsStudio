@@ -1,9 +1,9 @@
-//! The sweeps against their closed forms (moved from SolidCraft's `crates/smlib` sweep tests):
+//! The sweeps against their closed forms (moved from Mechatronics Studio's `crates/smlib` sweep tests):
 //! each case's volume (relative 1e-9, or within the tolerance its walls are approximated to),
 //! a refused draft corner's reason, a planar sheet's one face. Then the arcs of a profile on one
 //! circle: the queries and the join an application's one-wall rule is built on, and their
 //! refusals. They run under the rig's fix set
-//! (SolidCraft's preset, `solidcraft_fixes.rs`), as SolidCraft's rig ran them: with every fix off, a quarter
+//! (Mechatronics Studio's preset, `mstudio_fixes.rs`), as Mechatronics Studio's rig ran them: with every fix off, a quarter
 //! torus's volume is 1.3e-9 off its closed form.
 // TODO(d0b44726f): the cases with arcs (extrude_circle*, sweep_circle_*, loft_two_circles,
 // planar_faces_with_a_hole, the joins) take the kernel's arcs as exact circles, at bound 0 by
@@ -20,7 +20,7 @@
 )]
 use solidcore::math::det;
 
-#[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
+#[path = "../../solidcore/tests/support/mstudio_fixes.rs"]
 mod mstudio_fixes;
 
 mod common;
@@ -532,7 +532,7 @@ fn run(op: &Op) -> solidcore_ops::Result<Body> {
     }
 }
 
-/// The rig's fix set, SolidCraft's preset (`solidcraft_fixes.rs`), on the calling thread's
+/// The rig's fix set, Mechatronics Studio's preset (`mstudio_fixes.rs`), on the calling thread's
 /// kernel. The setting is thread-local, so every test thread sets it: a `Once` would give the
 /// rig's set to the first thread only.
 fn rig_fixes() {
@@ -737,7 +737,7 @@ fn screw_sweep_meets_a_coaxial_cylinder_along_exact_helices() {
     );
 }
 
-/// #22577: a thread's V along a whole rod, pitch 1.25 at SolidCraft's tolerance (a
+/// #22577: a thread's V along a whole rod, pitch 1.25 at Mechatronics Studio's tolerance (a
 /// ten-thousandth of the pitch). 1000 turns are within the turns' bound but take more spans
 /// than the kernel allows (eight a half turn at this tolerance), and the refusal is the
 /// kernel's, with its reason, not a bare argument error.
@@ -1177,7 +1177,7 @@ fn holes_touching_at_a_tangent_point_extrude_to_a_valid_solid() {
         join_arcs(&pieces, Join::Open, JOIN).unwrap()
     };
     let c = |i: usize| p[i].clone();
-    // The arcs on one circle joined as SolidCraft joins them (one wall per circle): the outer
+    // The arcs on one circle joined as Mechatronics Studio joins them (one wall per circle): the outer
     // loop, the r 59.2 hole (a whole circle), the two slits and, in the second slit's loop
     // (which runs round the r 3.5 hole from the point it touches), the r 3.5 circle.
     let profile = [
@@ -1595,7 +1595,7 @@ fn slanted_profile() -> Vec<Curve> {
 
 /// The slanted profile swept along the path of #24492's last run, 1 mm above the profile's top
 /// at y = -97, z = 262: along +x from x = -233.719 to x = -204, drawn as one line or (`split`)
-/// as the 7.719 mm lead SolidCraft's sweep along edges adds before a corner and the 22 mm edge
+/// as the 7.719 mm lead Mechatronics Studio's sweep along edges adds before a corner and the 22 mm edge
 /// after it, then a quarter circle of radius 10 about (-204, -87, 262) as a rational B-spline (so
 /// the path is no chain of lines and arcs and takes the curve sweep). Then what lies behind the
 /// corner's mitre is taken away: the plane through the corner (-226, -97, 262) and the ends of
@@ -1676,7 +1676,7 @@ fn slanted_sweep_cut_back(split: bool) -> Body {
 /// parameter speed jumped 2.85 times at the hidden knot: smooth in space, creased in their own
 /// UV. The mitre crosses the crease at x = -226; on the top face (z = 261) its trim ended on the
 /// crease with a near-kink there, and SMLib's check refused it (test 13, a radius of curvature of
-/// 1.8e-5 against 1e-4). In SolidCraft the same crease refused the slanted wall's trim.
+/// 1.8e-5 against 1e-4). In Mechatronics Studio the same crease refused the slanted wall's trim.
 ///
 /// Split or not, the path is the same line and arc, so both are the same solid, and that solid
 /// is known in closed form. The profile (area A = 27 x 12.3 - 50 = 282.1, its centroid at
@@ -2742,7 +2742,7 @@ fn a_loft_whose_net_turns_back_across_uneven_sections_is_valid() {
 /// The sections of tangency-labs/solidcore#3457 on the planes x = 0, 100, 200 and 300, each
 /// in the sketch frame (y, z): a circle of radius 40, an upright ellipse (half axes 25 across,
 /// 80 up), a flat slot (arc centres at y = -50 and 50, width 70) and a small upright ellipse
-/// (10 across, 30 up), each ellipse as four conic quarters. They are matched as SolidCraft
+/// (10 across, 30 up), each ellipse as four conic quarters. They are matched as Mechatronics Studio
 /// matches them ([`match_loft_sections`]): every section in four segments, the slot's corners
 /// paired with the ellipses' quarter points, and lofted cubic across them. One interior row
 /// of the skin's control net, along the sections, turned back on itself, though no line
@@ -3417,7 +3417,7 @@ fn built(got: &Result<(Body, [Affine; 3], SweepRoute), Error>) -> String {
 /// (tangency-labs/solidcore#3294: 3.6 in, R3 corners; upstream #23824: a
 /// rectangle 2.1 or 3 each side of a path with R2 corners). Round each corner the section's
 /// part past the corner's centre turns back through the walls beside it: no solid, so the
-/// sweep is refused, also by the curve sweep alone (SolidCraft's route round a closed path).
+/// sweep is refused, also by the curve sweep alone (Mechatronics Studio's route round a closed path).
 #[test]
 fn a_section_reaching_past_a_closed_paths_corner_centres_is_refused() {
     rig_fixes();
@@ -4137,7 +4137,7 @@ fn smooth_sections_beside_a_cornered_one_are_matched_at_its_corners() {
 }
 
 /// The cubic Béziers (one a span) of the centripetal Catmull-Rom spline through `fit`, its
-/// ends mirrored (`P(-1) = 2 P(0) - P(1)`), as SolidCraft's 3D sketch spline hands a path to
+/// ends mirrored (`P(-1) = 2 P(0) - P(1)`), as Mechatronics Studio's 3D sketch spline hands a path to
 /// the sweep: between `P1` and `P2` the points `P1`, `P1 + m1 h / 3`, `P2 - m2 h / 3`, `P2`,
 /// with the knots `t(i+1) = t(i) + |P(i+1) - P(i)|^(1/2)`, `h = t2 - t1` and
 /// `m1 = (P1 - P0) / (t1 - t0) - (P2 - P0) / (t2 - t0) + (P2 - P1) / (t2 - t1)` (`m2` the same

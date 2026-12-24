@@ -952,7 +952,7 @@ fn records_from_bodies_checks_a_ready_record_once_not_again() {
 }
 
 /// A and B: the old path and the new one on the same bodies, times printed (profiling profile,
-/// never release). `cargo test -p solidcraft-kernel --lib --profile profiling -- --ignored
+/// never release). `cargo test -p mstudio-kernel --lib --profile profiling -- --ignored
 /// import_path_bench --nocapture`
 #[test]
 #[ignore = "bench: prints times"]

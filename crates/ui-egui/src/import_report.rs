@@ -7,9 +7,9 @@
 //! feature it mapped or could not) are shown as a folding outline under the lines. The report can
 //! be copied or saved, and the last one stays open from Plugins › Last import report… after OK.
 
-use serde_json::Value;
 use mstudio_engine::plugin::{LossReport, LossSeverity};
 use mstudio_ui_text::tr_by_id;
+use serde_json::Value;
 
 use crate::{SolveApp, ui_kit};
 
@@ -260,8 +260,8 @@ fn save(app: &mut SolveApp) {
         let Some(path) = path else { return };
         let as_json = std::path::Path::new(&path).extension().is_some_and(|e| e.eq_ignore_ascii_case("json"));
         // Through `vfs`, like every other save: the web app hands it out as a download.
-        let written = if as_json { json } else { Ok(text) }
-            .and_then(|body| mstudio_engine::io::vfs::write(&path, body.as_bytes()).map_err(|e| e.to_string()));
+        let written =
+            if as_json { json } else { Ok(text) }.and_then(|body| mstudio_engine::io::vfs::write(&path, body.as_bytes()).map_err(|e| e.to_string()));
         match written {
             Ok(()) => app.set_localized_status(tr!("import_report.saved", path = crate::display_user_path(&path)), false),
             Err(error) => app.set_localized_status(save_failed_status(&error), true),
@@ -292,10 +292,8 @@ fn draw_outline(ui: &mut egui::Ui, nodes: &[Node]) {
             }
         }
     }
-    let columns = [
-        ui_kit::Column::new(mstudio_ui_text::tr_by_id("Name"), 1.0).flex(),
-        ui_kit::Column::new(mstudio_ui_text::tr_by_id("Value"), 2.0).flex(),
-    ];
+    let columns =
+        [ui_kit::Column::new(mstudio_ui_text::tr_by_id("Name"), 1.0).flex(), ui_kit::Column::new(mstudio_ui_text::tr_by_id("Value"), 2.0).flex()];
     ui_kit::report_list(ui, "import_report_outline", ui_kit::table_row_height() * 8.0, &columns, "", |ui, table| rows(ui, table, nodes, "root"));
 }
 

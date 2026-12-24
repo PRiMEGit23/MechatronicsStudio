@@ -1,10 +1,10 @@
 use super::*;
 use crate::scenario::Harness;
 use crate::viewport::NavMode;
-use serde_json::json;
 use mstudio_viewport::StandardView;
+use serde_json::json;
 
-/// SolidCraft's default navigation bar measured on `canvas` with `caps`.
+/// Mechatronics Studio's default navigation bar measured on `canvas` with `caps`.
 fn default_bar(canvas: Rect, caps: crate::navigation::NavCaps) -> Rect {
     crate::navigation_slots::install();
     crate::ui_kit::nav_bar_layout::measure(canvas, &Default::default(), |slot| caps.shows(slot), |_| 0.0).rect

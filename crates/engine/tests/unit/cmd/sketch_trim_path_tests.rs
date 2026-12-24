@@ -1,11 +1,11 @@
 //! `sketch.trim.path`: dragging across curves trims each piece the path crosses, as clicking it
 //! with `sketch.trim` would, in one undo step.
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::prelude::*;
 use mstudio_kernel::api::record::Vec2;
 use mstudio_sketch::Shape;
+use serde_json::Value;
 
 use crate::Session;
 

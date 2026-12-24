@@ -1,4 +1,4 @@
-//! A design as the model `crates/cadmpeg` writes ([`solidcraft_cadmpeg::ExportModel`]): what needs
+//! A design as the model `crates/cadmpeg` writes ([`mstudio_cadmpeg::ExportModel`]): what needs
 //! the design, its evaluated model and io's own meshing and mass measurement is resolved here into
 //! plain values; the boundary crate builds cadmpeg's neutral model from them.
 //!

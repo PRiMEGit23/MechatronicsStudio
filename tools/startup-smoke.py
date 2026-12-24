@@ -36,7 +36,7 @@ def free_port() -> int:
 
 
 def run_case(app: str, name: str, extra: dict, own: bool) -> tuple[bool, str, float]:
-    root = pathlib.Path(tempfile.mkdtemp(prefix="solidcraft-startup-"))
+    root = pathlib.Path(tempfile.mkdtemp(prefix="mstudio-startup-"))
     try:
         home = root / "home"
         crashes = root / "crashes"

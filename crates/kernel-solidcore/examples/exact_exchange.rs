@@ -1,9 +1,9 @@
 //! How long a body takes to cross a kernel boundary: through STEP text (solidcore's writer, then
 //! its reader, as an adapter without the exact exchange takes a body across) against in memory as
-//! an exact body (`solidcraft_kernel::exact`). Each case is a threaded shaft as the thread
+//! an exact body (`mstudio_kernel::exact`). Each case is a threaded shaft as the thread
 //! feature makes one, or a plain body; each crossing runs `RUNS` times and the best is printed.
 //!
-//! `cargo run --release -p solidcraft-kernel-solidcore --example exact_exchange [major pitch turns]...`
+//! `cargo run --release -p mstudio-kernel-solidcore --example exact_exchange [major pitch turns]...`
 //! (default: M20 x 2.5 over 40 mm, M30 x 1.5 over 100 mm).
 
 // The adapter's own tests and examples, written against the router's name for it.
@@ -11,8 +11,8 @@ extern crate mstudio_kernel_solidcore as mstudio_kernel;
 
 use std::time::Instant;
 
-use solidcore_record::{Loop2, Plane, Region2, Vec2, Vec3};
 use mstudio_kernel::{Body, BoolOp, exact, measure_mass, step_export, step_import};
+use solidcore_record::{Loop2, Plane, Region2, Vec2, Vec3};
 
 const RUNS: usize = 3;
 

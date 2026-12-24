@@ -47,7 +47,7 @@ jobs:
             v[0-9]*.[0-9]*.[0-9]*) ;;
             *) echo "::error::Unexpected tag '$TAG'"; exit 1 ;;
           esac
-          if ! gh api "repos/microsoft/winget-pkgs/contents/manifests/b/bherbruck/SolidCraft" --silent; then
+          if ! gh api "repos/microsoft/winget-pkgs/contents/manifests/b/PRiMEGit23/MechatronicsStudio" --silent; then
             echo "$PACKAGE_ID isn't in winget-pkgs yet: nothing to update."
             exit 0
           fi
@@ -70,8 +70,8 @@ jobs:
         run: |
           base="https://github.com/${GITHUB_REPOSITORY}/releases/download/$TAG"
           "$RUNNER_TEMP/komac" update "$PACKAGE_ID" --version "$VERSION" \
-            --urls "$base/solidcraft-$VERSION-windows-x64.msi" \
-                   "$base/solidcraft-$VERSION-windows-x86.msi" \
-                   "$base/solidcraft-$VERSION-windows-arm64.msi" \
+            --urls "$base/mstudio-$VERSION-windows-x64.msi" \
+                   "$base/mstudio-$VERSION-windows-x86.msi" \
+                   "$base/mstudio-$VERSION-windows-arm64.msi" \
             --release-notes-url "https://github.com/${GITHUB_REPOSITORY}/releases/tag/$TAG" \
             --submit

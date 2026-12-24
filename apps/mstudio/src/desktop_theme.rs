@@ -8,8 +8,8 @@
 //! own: the first reading, then the portal's `SettingChanged` signal; where the signal can't be
 //! had, a reading every few seconds. Without a portal it asks `gsettings` instead, on the same
 //! thread. The window reads the last answer with an atomic load
-//! (`solidcraft_ui_egui::Services::desktop_dark`), and the decision from the raw values is
-//! `solidcraft_ui_egui::prefs::desktop_prefers_dark`.
+//! (`mstudio_ui_egui::Services::desktop_dark`), and the decision from the raw values is
+//! `mstudio_ui_egui::prefs::desktop_prefers_dark`.
 
 use std::io::Read;
 use std::sync::Arc;

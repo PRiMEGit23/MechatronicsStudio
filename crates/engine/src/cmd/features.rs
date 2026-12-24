@@ -1,7 +1,6 @@
 //! Solid feature commands: extrude, revolve, fillet, chamfer, primitives, combine, move.
 
 use cad_values::Vec3;
-use serde_json::{Value, json};
 use mstudio_doc::construct::{DatumItem, GeoRef, ObjectAt};
 use mstudio_doc::{
     AxisRef, Direction, Expr, Extent, FeatureKind, LoftConnector, LoftConnectorPoint, LoftEndLeave, LoftTip, OffsetEdges, Operation, PointExpr,
@@ -10,6 +9,7 @@ use mstudio_doc::{
 use mstudio_doc::{BodyName, FeatureName, ObjectRef, SketchId, SplitSheet};
 use mstudio_doc::{Dir, FacePick, Position};
 use mstudio_geom::prelude::*;
+use serde_json::{Value, json};
 
 use super::CommandSpec;
 use crate::params::{
@@ -759,8 +759,8 @@ fn auto_operation_in(s: &Session, p: &Value, st: &mstudio_doc::ModelState, frame
     }
 }
 
-/// The box outside which [`solidcraft_kernel::Body::classify_point`] never finds `body`'s
-/// material: its exact box grown by twice its record's tolerance, as [`solidcraft_kernel::apart`]
+/// The box outside which [`mstudio_kernel::Body::classify_point`] never finds `body`'s
+/// material: its exact box grown by twice its record's tolerance, as [`mstudio_kernel::apart`]
 /// takes it. `None` (classify every point) for a mesh body, whose box is its triangles' and
 /// whose parity test can count a point outside an open mesh as inside, for a body another
 /// kernel holds, and when the box cannot be measured.
@@ -1259,23 +1259,16 @@ pub(super) fn add_feature_in(s: &mut Session, p: &Value, kind: FeatureKind, worl
             if !edges.is_empty() =>
         {
             let st = s.model.state();
-            (
-                mstudio_doc::edge_refs(&st, body, &mstudio_doc::plain(edges)),
-                mstudio_doc::edge_names_for(&st, body, &mstudio_doc::plain(edges)),
-            )
+            (mstudio_doc::edge_refs(&st, body, &mstudio_doc::plain(edges)), mstudio_doc::edge_names_for(&st, body, &mstudio_doc::plain(edges)))
         }
         // Sheet metal edges are named by the sheet model.
         FeatureKind::SheetFlange { edges, body, .. } => {
             let points: Vec<_> = edges.iter().map(|e| e.point).collect();
-            (
-                Vec::new(),
-                mstudio_doc::sheet::sheet_edge_names_for(&s.doc, &s.model.state(), body, s.active_component, &mstudio_doc::plain(&points)),
-            )
+            (Vec::new(), mstudio_doc::sheet::sheet_edge_names_for(&s.doc, &s.model.state(), body, s.active_component, &mstudio_doc::plain(&points)))
         }
-        FeatureKind::SheetHem { edges, body, .. } => (
-            Vec::new(),
-            mstudio_doc::sheet::sheet_edge_names_for(&s.doc, &s.model.state(), body, s.active_component, &mstudio_doc::plain(edges)),
-        ),
+        FeatureKind::SheetHem { edges, body, .. } => {
+            (Vec::new(), mstudio_doc::sheet::sheet_edge_names_for(&s.doc, &s.model.state(), body, s.active_component, &mstudio_doc::plain(edges)))
+        }
         // A hole's reference edges (#37) are edges of the body it is drilled into.
         FeatureKind::Hole { position, references, .. } if !references.is_empty() => {
             let edges: Vec<Vec3> = references.iter().map(|r| r.edge.0).collect();
@@ -1768,7 +1761,7 @@ fn extrude_from(s: &mut Session, p: &Value, grouped: Option<FaceProfile>) -> Res
     add_feature(s, &p, kind)
 }
 
-/// The bodies an extrude To Object from `sketch` runs to ([`solidcraft_doc::to_object_body`]),
+/// The bodies an extrude To Object from `sketch` runs to ([`mstudio_doc::to_object_body`]),
 /// as a Join's default targets: the first side's, then the second side's (Two Sides), each when
 /// it is one of the active component's shown solid bodies, once. `extent` is in world
 /// coordinates, as the command took it.
@@ -2034,7 +2027,7 @@ pub(super) fn default_extrude_profiles(s: &Session, sketch: u64) -> ProfileSel {
 /// The material among a sketch's profiles, by even-odd nesting: a loop inside an outline is its
 /// hole, a loop inside that hole material again. Each profile has the profiles directly inside it
 /// as holes, so the number of holes around a point of a profile's material is its nesting depth.
-/// A profile marked in `gaps` ([`solidcraft_sketch::enclosed_gaps`]) is never material; one past
+/// A profile marked in `gaps` ([`mstudio_sketch::enclosed_gaps`]) is never material; one past
 /// the end of `gaps` is not a gap.
 pub(super) fn material_profiles<'a>(ps: &'a [mstudio_sketch::Profile], gaps: &[bool]) -> Vec<&'a mstudio_sketch::Profile> {
     ps.iter()
@@ -3272,7 +3265,7 @@ pub(super) fn edge_points(s: &Session, p: &Value, cmd: &str) -> Result<EdgePicks
         // count. Directions come from the polylines' end chords, which lean off a curve's
         // tangent: within about 45° of opposite counts as carrying on (edges at a real corner are
         // far from opposite). The pieces a seam splits one edge into are one edge, decided from
-        // the exact record ([`solidcraft_doc::ModelBody::whole_edge`]): on a large body a short
+        // the exact record ([`mstudio_doc::ModelBody::whole_edge`]): on a large body a short
         // piece is a single chord, which can lean far from the curve's tangent (#24659).
         let nearest = hit.near.iter().map(|(d, ..)| *d).fold(f64::INFINITY, f64::min);
         let mut meeting: Vec<Option<Vec3>> = Vec::new();
@@ -3364,7 +3357,7 @@ pub(super) fn edge_points(s: &Session, p: &Value, cmd: &str) -> Result<EdgePicks
 
 /// Whether edges `meeting` of `b`, which meet at `at`, all lie on one tangent chain, the one a
 /// fillet or chamfer with tangent propagation blends whole
-/// ([`solidcraft_doc::ModelBody::blend_chain`]). The chain is walked from the exact middle of the
+/// ([`mstudio_doc::ModelBody::blend_chain`]). The chain is walked from the exact middle of the
 /// edge whose middle lies farthest from `at`: inside that edge, clear of the vertex they share.
 fn one_tangent_chain(b: &mstudio_doc::ModelBody, at: Vec3, meeting: &[usize]) -> bool {
     if meeting.len() < 2 {
@@ -4401,7 +4394,7 @@ pub(crate) fn copy_pairs_for(s: &Session, id: u64, sources: &[String]) -> Option
 
 /// Copy each source body's body-level appearance and collision shape onto its copies created by
 /// feature `id`. Physical material is inherited dynamically via
-/// [`solidcraft_doc::Document::resolved_body_material`], so copies only carry an entry in
+/// [`mstudio_doc::Document::resolved_body_material`], so copies only carry an entry in
 /// `doc.materials` when explicitly overridden; re-seeding a copy clears any stale override from
 /// its previous seed so it and its downstream copies inherit from the new seed.
 pub(super) fn copy_keeps_appearance_for(
@@ -5452,7 +5445,7 @@ fn mirror(s: &mut Session, p: &Value) -> Result<Value> {
 
 /// Copies are made of what the bodies they were made from are: each takes its source's body and
 /// face appearances, unless it has its own (kept under its name from before). Physical material is
-/// inherited dynamically via [`solidcraft_doc::Document::resolved_body_material`]. The copies are
+/// inherited dynamically via [`mstudio_doc::Document::resolved_body_material`]. The copies are
 /// the bodies feature `reply` made, in the order of `sources`, as
 /// [`super::print_face::copies_keep_print_faces`] takes them.
 fn copies_keep_looks(s: &mut Session, reply: &Value, sources: &[String]) -> Result<()> {
@@ -7132,12 +7125,7 @@ pub(super) fn hole_needs_through_recess_check(kind: &FeatureKind) -> bool {
 
 /// Refuse a through-all counterbore or countersink head clearance that reaches or passes the far
 /// exit face of the material it cuts (#9088).
-pub(super) fn check_hole_through_recess(
-    s: &Session,
-    before: &mstudio_doc::ModelState,
-    feature: &mstudio_doc::Feature,
-    cmd: &str,
-) -> Result<()> {
+pub(super) fn check_hole_through_recess(s: &Session, before: &mstudio_doc::ModelState, feature: &mstudio_doc::Feature, cmd: &str) -> Result<()> {
     mstudio_doc::hole_through_recess_check(&s.doc, before, feature).map_err(|e| bad(cmd, e.to_string()))
 }
 
@@ -7267,11 +7255,7 @@ fn hole_reference_params(s: &Session, p: &Value, cmd: &str) -> Result<Vec<mstudi
                 axes.push(e);
             }
             let [x, y]: [mstudio_doc::Expr; 2] = axes.try_into().map_err(|_| bad(cmd, "`references` offset"))?;
-            out.push(mstudio_doc::HoleReference {
-                edge: Position(edge),
-                distance: "0".into(),
-                circle: Some(mstudio_doc::CircleOffset { x, y }),
-            });
+            out.push(mstudio_doc::HoleReference { edge: Position(edge), distance: "0".into(), circle: Some(mstudio_doc::CircleOffset { x, y }) });
             continue;
         }
         let edge = r
@@ -7314,11 +7298,7 @@ fn hidden_body_picked_at(s: &Session, p: Vec3, shown: &[String]) -> Option<Strin
 }
 
 /// The body, among those `keep` takes, with the face nearest `p` within its pick tolerance.
-fn body_with_face_at(
-    st: &mstudio_doc::ModelState,
-    p: Vec3,
-    keep: impl Fn(&mstudio_doc::ModelBody) -> bool,
-) -> Option<&mstudio_doc::ModelBody> {
+fn body_with_face_at(st: &mstudio_doc::ModelState, p: Vec3, keep: impl Fn(&mstudio_doc::ModelBody) -> bool) -> Option<&mstudio_doc::ModelBody> {
     st.bodies
         .iter()
         .filter(|b| !b.body.is_mesh() && keep(b))
@@ -7340,7 +7320,7 @@ fn body_with_face_at(
 
 /// Whether no face of a body whose display mesh has the box `bounds` is within `tolerance` of `p`.
 ///
-/// `true` when `p` lies outside the box ([`solidcraft_doc::ModelBody::mesh_bounds`]) grown by
+/// `true` when `p` lies outside the box ([`mstudio_doc::ModelBody::mesh_bounds`]) grown by
 /// the tolerance and a margin. `false` (read every triangle) for a point, box or tolerance that
 /// is not finite, an empty box and values past 1e60.
 ///
@@ -7971,16 +7951,11 @@ pub(crate) fn loft_shape_params(p: &Value, cmd: &str, count: usize) -> Result<(V
     Ok((connectors, leave))
 }
 
-/// What the app draws to edit a loft's shape (#16528, [`solidcraft_doc::loft_handles`]): for the
+/// What the app draws to edit a loft's shape (#16528, [`mstudio_doc::loft_handles`]): for the
 /// loft `command` (`solid.loft` or `surface.loft`) would make with `params`, worked out on a
 /// scratch copy of the session, so a dialog's preview and an existing feature's parameters both
 /// give it. Nothing in `s` changes.
-pub(crate) fn loft_handles(
-    s: &Session,
-    command: &str,
-    params: &Value,
-    at: Option<&mstudio_doc::LoftHandleAt>,
-) -> Result<mstudio_doc::LoftHandles> {
+pub(crate) fn loft_handles(s: &Session, command: &str, params: &Value, at: Option<&mstudio_doc::LoftHandleAt>) -> Result<mstudio_doc::LoftHandles> {
     let mut scratch = s.scratch();
     let kind = match command {
         "solid.loft" => loft_kind(&mut scratch, params)?,
@@ -8634,7 +8609,7 @@ mod move_in_sketch_tests;
 mod extrude_convention_tests;
 
 /// `solid.fillet corner?: rolling|g2`: the default keeps the rolling ball's sphere corner, `g2`
-/// sets the corner back and fills it with the G2 patch (`solidcraft_kernel::fillet_g2_corners`),
+/// sets the corner back and fills it with the G2 patch (`mstudio_kernel::fillet_g2_corners`),
 /// with `setbacks` naming its distance, and an unknown word is refused.
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
@@ -8929,7 +8904,7 @@ mod corner_tests {
         assert_eq!(mitres(&mut s, "T", 100.0, 60.0, 30.0), 4);
     }
 
-    /// T-4834's design, saved by SolidCraft 0.56.0: a 100 x 100 x 50 square tube (walls 10), its
+    /// T-4834's design, saved by Mechatronics Studio 0.56.0: a 100 x 100 x 50 square tube (walls 10), its
     /// top face's edges rounded r 5 with that release's `turn: auto` and its bottom face's with
     /// the mitre. It opens with the top fillet's turn as `swept`, the turn `auto` was, and so
     /// rebuilds as it did: 4 tori at the top's inside corners, its outside corners and the bottom

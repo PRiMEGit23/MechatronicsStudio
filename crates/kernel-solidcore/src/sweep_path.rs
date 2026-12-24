@@ -4,8 +4,8 @@
 //! SMLib's controlled sweeps skin through ([`crate::smlib_sweeps`]). A solid along points is
 //! SMLib's sweep along the lines between them ([`sweep_path_with`]).
 
-use solidcore_record::{Plane, Region2, Seg2, Vec2, Vec3};
 use mstudio_geom::prelude::*;
+use solidcore_record::{Plane, Region2, Seg2, Vec2, Vec3};
 
 use crate::body::Body;
 use crate::numbered::NumberedLoop;
@@ -253,7 +253,7 @@ pub(crate) fn controlled_stations(
     };
     let f0 = *f.first().ok_or_else(bad)?;
     // Twist and scale act about the path where it leaves the profile (its start tangent): the
-    // same axis whatever plane the profile was drawn on (solidcraft#12337). Where the profile is
+    // same axis whatever plane the profile was drawn on (upstream#12337). Where the profile is
     // square to the path this is its normal, pointing the way the path leaves it.
     let axis = t0.normalized().ok_or_else(|| KernelError::Invalid("sweep frame".into()))?;
     if ctl.orientation == SweepOrientation::Parallel {
@@ -589,7 +589,7 @@ mod tests {
     }
 
     /// The twist turns the profile about the path, whichever plane it was drawn on
-    /// (solidcraft#12337): a line along Y swept 40 along X with a quarter turn is the same
+    /// (upstream#12337): a line along Y swept 40 along X with a quarter turn is the same
     /// helicoid strip drawn on the XY plane (the path's plane) as on the YZ plane (square to the
     /// path): its far end stands along Z, and its area is the strip's,
     /// 40 ∫₀²⁰ √(1 + (kr)²) dr with k = (π/2)/40, which is 875.9.

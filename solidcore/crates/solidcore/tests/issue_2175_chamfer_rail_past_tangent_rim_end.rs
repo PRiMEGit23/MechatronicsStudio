@@ -104,7 +104,7 @@ fn body(k: &mut Kernel) -> Brep {
 }
 
 /// distance * tan(a / 2), a the angle between the directions into the faces at the
-/// edge's midpoint (SolidCraft's chamfer setback to radius).
+/// edge's midpoint (Mechatronics Studio's chamfer setback to radius).
 fn chamfer_radius(k: &Kernel, b: &mut Brep, e: EdgeId, distance: f64) -> f64 {
     let u0 = edge::blend_edgeuse(k, b, e).unwrap().unwrap();
     let u1 = eu1::radial(b, u0).unwrap().unwrap();
@@ -121,7 +121,7 @@ fn chamfer_radius(k: &Kernel, b: &mut Brep, e: EdgeId, distance: f64) -> f64 {
     distance * ((1.0 - c) / (1.0 + c)).sqrt()
 }
 
-/// The chamfer 0.5 of the rim edge ending at the bottom face, as SolidCraft drives it.
+/// The chamfer 0.5 of the rim edge ending at the bottom face, as Mechatronics Studio drives it.
 /// `Err` holds the error info code; `Ok` the face count after stitching and whether the
 /// result is a manifold solid.
 fn chamfer(k: &mut Kernel) -> Result<(usize, bool), i32> {
@@ -154,7 +154,7 @@ fn chamfer(k: &mut Kernel) -> Result<(usize, bool), i32> {
     Ok((b.face_list().len(), is_manifold_solid(&b).unwrap()))
 }
 
-/// SolidCraft's fixes: every `UpstreamFixes` field on.
+/// Mechatronics Studio's fixes: every `UpstreamFixes` field on.
 fn mstudio_kernel() -> Kernel {
     let mut k = Kernel::new(&KernelOptions::default());
     let mut f = UpstreamFixes::default();
@@ -231,7 +231,7 @@ fn refusal(k: &mut Kernel) -> String {
 /// the face, so the End refuses the chamfer on both kernels (`ROLLS_INTO_SMOOTH_END`).
 /// Before, the back-face rail's run was one interior run on the default kernel, judged a
 /// wrap (`NoRoomReason::RailLeavesFace`), and two pieces split by its parameter seam on
-/// SolidCraft's, passed over.
+/// Mechatronics Studio's, passed over.
 #[test]
 fn both_kernels_refuse_the_chamfer_at_its_smooth_end() {
     let mut k = mstudio_kernel();

@@ -1,11 +1,11 @@
 //! solidcore's mesh fitting and repair ([`MeshFit`]): solidcore-ops' `mesh_fit` calls, their
 //! values copied into kernel-api's and their errors kept in solidcore's words.
 
+use mstudio_kernel_api::MeshFit;
+use mstudio_kernel_api::mesh_fit::{MeshFitError, MeshReconstruction, MeshRepair, MeshRepairReport, ReconstructionKind};
 use solidcore_ops::Error;
 use solidcore_ops::mesh_fit;
 use solidcore_record::Vec3;
-use mstudio_kernel_api::MeshFit;
-use mstudio_kernel_api::mesh_fit::{MeshFitError, MeshReconstruction, MeshRepair, MeshRepairReport, ReconstructionKind};
 
 use super::Solidcore;
 

@@ -13,8 +13,8 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, Weak};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use serde::{Deserialize, Serialize};
 use mstudio_doc::{Document, drawing};
+use serde::{Deserialize, Serialize};
 
 use crate::forms_prototype::draft::{self, Draft};
 use crate::{EngineError, Result, Session};
@@ -26,7 +26,7 @@ pub fn default_dir() -> Option<PathBuf> {
     use mstudio_io::vfs::long_names;
     // Tests never touch the user's real recovery folder.
     if cfg!(test) {
-        return Some(mstudio_io::vfs::temp_dir().join(format!("solidcraft-test-recovery-{}", std::process::id())));
+        return Some(mstudio_io::vfs::temp_dir().join(format!("mstudio-test-recovery-{}", std::process::id())));
     }
     if let Some(d) = mstudio_geom::env::var_os("RECOVERY_DIR").filter(|d| !d.is_empty()) {
         return Some(long_names(Path::new(&d)));
@@ -50,7 +50,7 @@ pub fn default_dir() -> Option<PathBuf> {
     Some(dir)
 }
 
-/// SolidCraft's per-user data folder (the recovery folder's parent unless
+/// Mechatronics Studio's per-user data folder (the recovery folder's parent unless
 /// `MSTUDIO_RECOVERY_DIR` moves that): `%LOCALAPPDATA%\MechatronicsStudio`,
 /// `~/Library/Application Support/MechatronicsStudio`, or `$XDG_DATA_HOME/mechatronics-studio`
 /// (`~/.local/share/mechatronics-studio`).
@@ -65,7 +65,7 @@ pub fn data_dir() -> Option<PathBuf> {
     }
 }
 
-/// SolidCraft's per-user cache folder, for files it can make again (Home's pictures, files sent to
+/// Mechatronics Studio's per-user cache folder, for files it can make again (Home's pictures, files sent to
 /// a slicer): `%LOCALAPPDATA%\MechatronicsStudio`, `~/Library/Caches/MechatronicsStudio`, or
 /// `$XDG_CACHE_HOME/mechatronics-studio` (`~/.cache/mechatronics-studio`). Unlike the system's temporary folder, it
 /// is still there after a restart.
@@ -134,7 +134,7 @@ fn read_entry(path: &Path) -> Option<Entry> {
     serde_json::from_slice(&bytes).ok()
 }
 
-/// An entry's design: `<id>.mstudio`, or `<id>.mstudio` for an autosave an earlier release wrote (compatibility shim, docs/compatibility.md).
+/// An entry's design: `<id>.mstudio`, or an older extension for an autosave an earlier release wrote (compatibility shim, docs/compatibility.md).
 fn design_file(dir: &Path, id: &str) -> PathBuf {
     design_exts().map(|ext| file(dir, id, ext)).find(|p| p.is_file()).unwrap_or_else(|| file(dir, id, mstudio_io::DESIGN_EXT))
 }
@@ -143,11 +143,11 @@ fn file(dir: &Path, id: &str, ext: &str) -> PathBuf {
     dir.join(format!("{id}.{ext}"))
 }
 
-/// Marker written into SolidCraft's own recovery lock files so startup cleanup never deletes
+/// Marker written into Mechatronics Studio's own recovery lock files so startup cleanup never deletes
 /// unrelated `.lock` files in a shared or custom recovery folder (#25571).
-const LOCK_MARKER: &[u8] = b"solidcraft-recovery-lock\n";
+const LOCK_MARKER: &[u8] = b"mstudio-recovery-lock\n";
 
-/// Whether `id` matches SolidCraft's own `<unix_secs>-<pid>-<seq>` recovery lock naming.
+/// Whether `id` matches Mechatronics Studio's own `<unix_secs>-<pid>-<seq>` recovery lock naming.
 fn is_recovery_lock_id(id: &str) -> bool {
     let mut parts = id.split('-');
     let Some(ts) = parts.next() else { return false };
@@ -161,7 +161,7 @@ fn lock_is_available(lock: File) -> bool {
     lock.try_lock().is_ok() && lock.unlock().is_ok()
 }
 
-/// Whether `p` is an unheld SolidCraft-owned recovery lock file with no matching `.json` entry.
+/// Whether `p` is an unheld Mechatronics Studio-owned recovery lock file with no matching `.json` entry.
 ///
 /// Unrecognized `.lock` files (foreign names, unrecognized bytes, or symlinks) are left untouched
 /// so pointing `MSTUDIO_RECOVERY_DIR` at a shared folder never deletes another tool's locks
@@ -185,10 +185,14 @@ fn is_stale_owned_lock(p: &Path) -> bool {
     if lock.try_lock().is_err() {
         return false;
     }
-    let mut buf = Vec::with_capacity(LOCK_MARKER.len() + 1);
-    let owned = lock.metadata().is_ok_and(|m| m.is_file() && m.len() == LOCK_MARKER.len() as u64)
-        && (&lock).take(LOCK_MARKER.len() as u64 + 1).read_to_end(&mut buf).is_ok()
-        && buf == LOCK_MARKER;
+    // A lock an earlier release left holds that release's marker.
+    // Read through the locked handle: Windows refuses another handle's reads while the lock is held.
+    let markers = [LOCK_MARKER, mstudio_io::legacy_import::OLD_RECOVERY_LOCK];
+    let longest = markers.iter().map(|m| m.len()).max().unwrap_or(0) as u64;
+    let mut buf = Vec::new();
+    let owned = lock.metadata().is_ok_and(|m| m.is_file() && m.len() <= longest)
+        && (&lock).take(longest + 1).read_to_end(&mut buf).is_ok()
+        && markers.contains(&buf.as_slice());
     let unlocked = lock.unlock().is_ok();
     owned && unlocked
 }
@@ -922,7 +926,7 @@ mod tests {
     use serde_json::json;
 
     fn dir(tag: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("solidcraft-recovery-{tag}-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("mstudio-recovery-{tag}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&d);
         d
     }
@@ -1489,7 +1493,7 @@ mod tests {
         fs::remove_dir_all(&d).unwrap();
     }
 
-    /// #25571: startup recovery cleanup removes only unheld SolidCraft-owned lock files and
+    /// #25571: startup recovery cleanup removes only unheld Mechatronics Studio-owned lock files and
     /// leaves unrelated `.lock` files (including empty files, foreign payloads, and symlinks)
     /// untouched.
     #[test]
@@ -1527,10 +1531,10 @@ mod tests {
         drop(stale);
         assert!(stale_lock.is_file());
 
-        // Starting another Autosaver sweeps only the stale SolidCraft-owned lock.
+        // Starting another Autosaver sweeps only the stale Mechatronics Studio-owned lock.
         let next = Autosaver::new(&d, Duration::ZERO).unwrap();
-        assert!(!stale_lock.exists(), "stale SolidCraft lock should be removed");
-        assert!(live_lock.is_file(), "live SolidCraft lock must remain");
+        assert!(!stale_lock.exists(), "stale Mechatronics Studio lock should be removed");
+        assert!(live_lock.is_file(), "live Mechatronics Studio lock must remain");
         assert_eq!(fs::read(&foreign_text).unwrap(), b"other-tool pid=42\n");
         assert_eq!(fs::read(&foreign_empty).unwrap(), b"");
         assert_eq!(fs::read(&foreign_numeric).unwrap(), b"foreign numeric lock");
@@ -1649,7 +1653,7 @@ mod tests {
 
     /// Wall time of a recovery copy of a design holding a large import, alternated in one process:
     /// with the copy it replaces to copy the STEP from (this change), and without it (every copy
-    /// before). `MSTUDIO_BENCH_STEP=<file.step> cargo test --profile profiling -p solidcraft-engine
+    /// before). `MSTUDIO_BENCH_STEP=<file.step> cargo test --profile profiling -p mstudio-engine
     /// --lib recovery::tests::bench_recovery_copy_of_a_large_import -- --ignored --nocapture`
     #[test]
     #[ignore]

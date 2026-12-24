@@ -2,9 +2,9 @@
 //! values. The same three designs are the command-line examples in the pull request.
 
 use cad_values::Vec3;
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::prelude::*;
+use serde_json::Value;
 
 use crate::Session;
 

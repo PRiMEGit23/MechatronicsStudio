@@ -1,4 +1,4 @@
-//! SolidCraft native, versioned binary geometry. No STEP conversion or display meshes.
+//! Mechatronics Studio native, versioned binary geometry. No STEP conversion or display meshes.
 //! Exact: a decoded body is the encoded one, number for number, for the same producer.
 use crate::{Body, KernelError, Result, guard};
 use solidcore_record::native::{self as file, Runtime, Saved};
@@ -53,7 +53,7 @@ pub fn encode_native_body(body: &Body) -> Result<Vec<u8>> {
 /// ([`encode_held`]).
 pub(crate) const HELD_MAGIC: &[u8; 8] = b"SCHELD01";
 
-/// What the kernel holding `body` stores it as ([`solidcraft_kernel_api::HeldBody::store`]),
+/// What the kernel holding `body` stores it as ([`mstudio_kernel_api::HeldBody::store`]),
 /// with its name; `None` for a body solidcore holds, or a kernel that stores none (the record
 /// is stored then). A kernel's failure to store is logged and the record stored.
 fn held_store(body: &Body) -> Option<(&'static str, mstudio_kernel_api::StoredBody)> {
@@ -213,7 +213,7 @@ pub(crate) fn decode_record_body(bytes: &[u8], make: fn(solidcore_record::brep::
     })
 }
 
-/// An SMLib body as a kernel body: SMLib's export mapped by `solidcraft_smlib` (canonical order,
+/// An SMLib body as a kernel body: SMLib's export mapped by `mstudio_smlib` (canonical order,
 /// radians, pcurves) is the body's record ([`Body::from_smlib_record`]).
 pub fn body_from_smlib(brep: &mstudio_smlib::Brep) -> Result<Body> {
     let _span = mstudio_profile::span("kernel", "body_from_smlib");
@@ -254,7 +254,7 @@ pub(crate) fn smlib_body_ordered(body: &Body) -> Result<(mstudio_smlib::Brep, Op
 }
 
 /// The shared trusted import for an ordinary boolean, with its record numbering.
-/// [`solidcraft_smlib::Brep::boolean_tagged`] reads the operand to make the tagged copy it
+/// [`mstudio_smlib::Brep::boolean_tagged`] reads the operand to make the tagged copy it
 /// consumes (solidcore#3359). An export or a failed-boolean check can edit its argument:
 /// run either on a disposable copy, including the numbering fallback for an incomplete import.
 pub(crate) fn smlib_operand_ordered(body: &Body) -> Result<(std::sync::Arc<mstudio_smlib::Brep>, Option<mstudio_smlib::history::Order>)> {
@@ -285,7 +285,7 @@ fn operand_ordered(
 /// `body` in SMLib as a boolean's operand with the solids it keeps apart where they touch along
 /// an edge sharing that edge again. Its numbering comes from the export, which maps each shared
 /// edge to its record pieces. The record keeps one copy of such an edge and its vertices per
-/// solid; SMLib gets them shared, as its own boolean made them (`solidcraft_smlib::Brep::from_record_touching`). As copies, a third
+/// solid; SMLib gets them shared, as its own boolean made them (`mstudio_smlib::Brep::from_record_touching`). As copies, a third
 /// body's one edge or vertex there could not be related to both, and the boolean failed
 /// (#14419). `None` where the record has no such copies, or SMLib refuses them shared (logged):
 /// [`smlib_body_ordered`] is then the operand.
@@ -306,25 +306,20 @@ pub(crate) fn smlib_shared_operand_ordered(body: &Body) -> Result<Option<(mstudi
 
 /// `record` in SMLib, imported as given (SMLib's own form; a record it refuses is an error that
 /// names why), with where each of SMLib's faces and edges is in the record's order.
-pub(crate) fn smlib_record_ordered(
-    record: &solidcore_record::brep::Brep,
-) -> Result<(mstudio_smlib::Brep, Option<mstudio_smlib::history::Order>)> {
+pub(crate) fn smlib_record_ordered(record: &solidcore_record::brep::Brep) -> Result<(mstudio_smlib::Brep, Option<mstudio_smlib::history::Order>)> {
     smlib_record_ordered_with(record, false)
 }
 
 /// [`smlib_record_ordered`], keeping the record's shell order as proven where `enclosing_first`
-/// ([`solidcraft_smlib::Brep::from_record_enclosing_first`]).
+/// ([`mstudio_smlib::Brep::from_record_enclosing_first`]).
 pub(crate) fn smlib_record_ordered_with(
     record: &solidcore_record::brep::Brep,
     enclosing_first: bool,
 ) -> Result<(mstudio_smlib::Brep, Option<mstudio_smlib::history::Order>)> {
     let _span = mstudio_profile::span("kernel", "smlib_record_ordered");
-    let brep = if enclosing_first {
-        mstudio_smlib::Brep::from_record_enclosing_first(record, true)
-    } else {
-        mstudio_smlib::Brep::from_record(record, true)
-    }
-    .map_err(|e| crate::smlib_error("SMLib", e))?;
+    let brep =
+        if enclosing_first { mstudio_smlib::Brep::from_record_enclosing_first(record, true) } else { mstudio_smlib::Brep::from_record(record, true) }
+            .map_err(|e| crate::smlib_error("SMLib", e))?;
     let order = numbering(record, &brep);
     Ok((brep, order))
 }
@@ -479,9 +474,9 @@ mod smlib_import_tests;
 #[cfg(test)]
 mod tests {
     use super::*;
+    use mstudio_geom::prelude::*;
     use serde_json::Value;
     use solidcore_record::Vec3;
-    use mstudio_geom::prelude::*;
     use std::sync::Arc;
 
     #[test]

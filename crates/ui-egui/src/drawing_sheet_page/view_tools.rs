@@ -3,7 +3,6 @@
 //! so Delete, Escape and Select All work on it through the shared paths.
 use cad_values::Vec2;
 use egui::{Align2, PointerButton, Rect, Stroke, pos2};
-use serde_json::json;
 use mstudio_engine::{
     Sel,
     doc::{drawing::Drawing, ids::encode},
@@ -11,6 +10,7 @@ use mstudio_engine::{
     geom::{Aabb2, paper::ObjectKind},
 };
 use mstudio_theme::Tokens;
+use serde_json::json;
 
 use super::{HOVER_BAND, OnScreen};
 use crate::{SolveApp, drawing_workspace};

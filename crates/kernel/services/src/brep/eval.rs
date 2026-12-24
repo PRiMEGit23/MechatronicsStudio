@@ -14,8 +14,8 @@ use crate::plan_glue::partials::{Partials, tabulate, trig_derivative};
 use crate::plan_glue::uv::{self, Domain};
 use crate::plan_glue::{EvalCurve, EvalSurface, MAX_EVAL_KNOTS, MAX_EVAL_POINTS, from_kernel, from_kernel3, to_kernel};
 use cad_values::Vec3;
-use solidcore_record::brep::MAX_SPLINE_DEGREE;
 use mstudio_math::prelude::*;
+use solidcore_record::brep::MAX_SPLINE_DEGREE;
 use std::f64::consts::{FRAC_PI_2, TAU};
 
 /// Why a record's point could not be had: the record is malformed or out of bounds (`Invalid`),

@@ -1,10 +1,10 @@
 //! Complete headless image-job workflow through the same engine commands as the UI/MCP.
-use serde_json::{Value, json};
 use mstudio_engine::{
     Session,
     doc::render_settings::{RenderJob, RenderSetup},
     render::job::{CpuHost, JobId, NativeMemoryPolicy, Phase, ToneMap},
 };
+use serde_json::{Value, json};
 
 /// Only explicit runtime CLI flags are stored here. A typed setup owns these
 /// values even when a supplied flag happens to match the saved value.
@@ -169,8 +169,7 @@ fn render(session: &mut Session, mut params: Value, fit_camera: bool, out: &str,
             camera
         } else {
             let mut camera = RenderSetup::default().camera;
-            camera
-                .fit(&mstudio_engine::render::view_bounds(&mstudio_engine::product_scene::extract(session).map_err(|e| e.to_string())?.bounds));
+            camera.fit(&mstudio_engine::render::view_bounds(&mstudio_engine::product_scene::extract(session).map_err(|e| e.to_string())?.bounds));
             camera
         };
         params["settings"]["camera"] = json!(camera);

@@ -18,8 +18,8 @@ class AppRunCli(unittest.TestCase):
         (self.appdir / "usr/bin").mkdir(parents=True)
         (self.appdir / "usr/share/applications").mkdir(parents=True)
         shutil.copy(ROOT / "packaging/linux/AppRun", self.appdir / "AppRun")
-        (self.appdir / "usr/share/applications/io.tangencylabs.mstudio.desktop").write_text("[Desktop Entry]\nExec=solidcraft\n")
-        for name in ("solidcraft", "mstudio-cli"):
+        (self.appdir / "usr/share/applications/io.tangencylabs.mstudio.desktop").write_text("[Desktop Entry]\nExec=mstudio\n")
+        for name in ("mstudio", "mstudio-cli"):
             p = self.appdir / "usr/bin" / name
             p.write_text(f"#!/bin/sh\necho {name} \"$@\"\n")
             p.chmod(0o755)
@@ -38,7 +38,7 @@ class AppRunCli(unittest.TestCase):
         return subprocess.run([str(self.appdir / "AppRun"), *args], env=env, capture_output=True, text=True, check=True).stdout.strip()
 
     def test_wrapper_runs_the_bundled_cli(self):
-        self.assertEqual(self.run_apprun("a"), "solidcraft a")
+        self.assertEqual(self.run_apprun("a"), "mstudio a")
         self.assertTrue(self.wrapper.is_file())
         out = subprocess.run([str(self.wrapper), "mcp", "setup"], env=self.env, capture_output=True, text=True, check=True).stdout.strip()
         self.assertEqual(out, "mstudio-cli mcp setup")
@@ -62,7 +62,7 @@ class AppRunCli(unittest.TestCase):
         lines = r.stderr.strip().splitlines()
         self.assertEqual(len(lines), 1, r.stderr)
         self.assertIn(f"no longer at {self.image}", lines[0])
-        self.assertIn("open SolidCraft once from where it is now", lines[0])
+        self.assertIn("open Mechatronics Studio once from where it is now", lines[0])
 
     def test_a_file_that_is_not_ours_is_left_alone(self):
         self.wrapper.parent.mkdir(parents=True)
@@ -102,7 +102,7 @@ class AppRunCli(unittest.TestCase):
         src.mkdir(parents=True)
         (src / "io.tangencylabs.mstudio.png").write_bytes(b"\x89PNG\r\n\x1a\n")
         (self.appdir / "usr/share/applications/io.tangencylabs.mstudio.desktop").write_text(
-            "[Desktop Entry]\nExec=solidcraft\nIcon=io.tangencylabs.mstudio\n"
+            "[Desktop Entry]\nExec=mstudio\nIcon=io.tangencylabs.mstudio\n"
         )
         self.run_apprun()
         desk = (self.home / ".local/share/applications/io.tangencylabs.mstudio.desktop").read_text()
@@ -114,7 +114,7 @@ class AppRunCli(unittest.TestCase):
     def test_generated_entry_carries_the_marker(self):
         self.run_apprun()
         entry = (self.home / ".local/share/applications/io.tangencylabs.mstudio.desktop").read_text()
-        self.assertIn("X-SolidCraft-Generated=true", entry)
+        self.assertIn("X-MStudio-Generated=true", entry)
         self.assertIn(f'Exec="{self.image}" %F', entry)
 
     def test_workshop_links_get_a_hidden_entry_of_their_own(self):
@@ -123,13 +123,13 @@ class AppRunCli(unittest.TestCase):
         linux = ROOT / "assets/platforms/linux"
         shipped = (linux / "io.tangencylabs.mstudio.desktop").read_text()
         handler = (linux / "io.tangencylabs.mstudio.workshop-links.desktop").read_text()
-        self.assertIn("Exec=solidcraft %f\n", shipped)
+        self.assertIn("Exec=mstudio %f\n", shipped)
         self.assertNotIn("x-scheme-handler", shipped)
-        self.assertIn("Exec=solidcraft --open-url %u\n", handler)
+        self.assertIn("Exec=mstudio --open-url %u\n", handler)
         self.assertIn("NoDisplay=true\n", handler)
         self.assertIn("StartupWMClass=io.tangencylabs.mstudio\n", shipped)
         self.assertNotIn("StartupWMClass=", handler)
-        self.assertIn("MimeType=x-scheme-handler/solidcraft;\n", handler)
+        self.assertIn("MimeType=x-scheme-handler/mstudio;\n", handler)
         apps = self.appdir / "usr/share/applications"
         (apps / "io.tangencylabs.mstudio.desktop").write_text(shipped)
         (apps / "io.tangencylabs.mstudio.workshop-links.desktop").write_text(handler)
@@ -140,8 +140,8 @@ class AppRunCli(unittest.TestCase):
         self.assertNotIn("x-scheme-handler", entry)
         links = (installed / "io.tangencylabs.mstudio.workshop-links.desktop").read_text()
         self.assertIn(f'Exec="{self.image}" --open-url %u\n', links)
-        self.assertIn("x-scheme-handler/solidcraft;", links)
-        self.assertIn("X-SolidCraft-Generated=true", links)
+        self.assertIn("x-scheme-handler/mstudio;", links)
+        self.assertIn("X-MStudio-Generated=true", links)
         self.assertNotIn("TryExec", links)
         self.assertIn("StartupWMClass=io.tangencylabs.mstudio\n", entry)
         self.assertNotIn("StartupWMClass=", links)
@@ -175,7 +175,7 @@ class AppRunCli(unittest.TestCase):
         after = entry.read_text()
         self.assertIn(str(moved), after)
         self.assertNotIn(str(self.image), after)
-        self.assertIn("X-SolidCraft-Generated=true", after)
+        self.assertIn("X-MStudio-Generated=true", after)
 
 
 if __name__ == "__main__":

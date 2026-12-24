@@ -4,10 +4,10 @@ use std::f64::consts::{FRAC_PI_4, TAU};
 use std::time::Instant;
 
 use cad_values::Vec2;
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::prelude::*;
 use mstudio_sketch::{ConstraintKind, Curve, CurveKind, LinkSource, Shape, Sketch};
+use serde_json::Value;
 
 use super::{
     CHAIN_MEETS, CLOSING_TRIES, END_CELL, ENDPOINT_JOIN, TOL, chain, coincident_points, copy_through, find_point, involved_points, offset_leaves_out,
@@ -3149,8 +3149,7 @@ fn three_point_circle_keeps_snapped_points() {
     assert_eq!(ids(&r["constraints"]).len(), 3, "{r}");
     let sk = sketch(&s);
     let ci = sk.curve_index(&c).unwrap();
-    let on_circle =
-        |sk: &mstudio_sketch::Sketch, p: usize, c: usize| sk.constraints.iter().any(|k| k.kind == ConstraintKind::PointOnCurve { p, c });
+    let on_circle = |sk: &mstudio_sketch::Sketch, p: usize, c: usize| sk.constraints.iter().any(|k| k.kind == ConstraintKind::PointOnCurve { p, c });
     let (start, tip) = (sk.resolve_point(&format!("{l}.start")).unwrap(), sk.resolve_point(&format!("{v}.end")).unwrap());
     // The midpoint snap holds its point at the line's midpoint, and the circle keeps it too.
     let mid = sk
@@ -3556,7 +3555,7 @@ fn text_takes_a_font_and_edit_text_keeps_or_changes_it() {
 fn a_relative_font_path_is_read_from_the_design_folder_not_the_working_folder() {
     // The repository's BIZ UDPGothic "I" is 17.6385 mm² at 10 mm; the built-in "I" is 13.5557 mm² (see the font test above).
     let source = concat!(env!("OUT_DIR"), "/package-inputs/assets/fonts/biz-udp-gothic/BIZUDPGothic-Regular.ttf");
-    let dir = std::env::temp_dir().join(format!("solidcraft-text-font-folder-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-text-font-folder-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(dir.join("fonts")).unwrap();
     std::fs::copy(source, dir.join("fonts/Bold.ttf")).unwrap();
@@ -8675,13 +8674,9 @@ fn trim_and_extend_3d_previews_match_execution() {
     assert_eq!(trim_pv.first().copied(), Some(mstudio_kernel::api::record::Vec3::new(60.0, 0.0, 40.0)));
     assert_eq!(trim_pv.last().copied(), Some(mstudio_kernel::api::record::Vec3::new(100.0, 0.0, 40.0)));
 
-    let ext_pv = crate::cmd::extend_wire_preview(
-        &s,
-        sid,
-        &line,
-        mstudio_sketch::WirePick::World(mstudio_kernel::api::record::Vec3::new(95.0, 0.0, 40.0)),
-    )
-    .expect("extend preview for 3D wire");
+    let ext_pv =
+        crate::cmd::extend_wire_preview(&s, sid, &line, mstudio_sketch::WirePick::World(mstudio_kernel::api::record::Vec3::new(95.0, 0.0, 40.0)))
+            .expect("extend preview for 3D wire");
     assert_eq!(ext_pv.first().copied(), Some(mstudio_kernel::api::record::Vec3::new(100.0, 0.0, 40.0)));
     assert_eq!(ext_pv.last().copied(), Some(mstudio_kernel::api::record::Vec3::new(130.0, 0.0, 40.0)));
 

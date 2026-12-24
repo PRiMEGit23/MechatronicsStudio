@@ -208,7 +208,7 @@ fn the_top_front_round_follows_the_top() {
 }
 
 /// `SmApiBrepCopy` of `b` whose caller names the copy's objects in key domain `domain`
-/// (`NamingScheme::Caller`, as SolidCraft's bodies and the difftest's SolidCraft cases are).
+/// (`NamingScheme::Caller`, as Mechatronics Studio's bodies and the difftest's Mechatronics Studio cases are).
 fn caller_named_copy(k: &mut Kernel, b: &Brep, domain: u64) -> Brep {
     let key = |entity, domain: u64| {
         let r = p3::topology_ref(0, entity);
@@ -549,8 +549,8 @@ fn a_small_hole_into_the_rim_round_follows_the_top_up() {
     assert!(near(got, want, 1e-9), "volume {got}, want {want}");
 }
 
-/// #18277's script as SolidCraft runs it: the same part, but the hole off the cylinder's
-/// seam. SolidCraft starts a cylinder's circle 0.6131 rad round from +X and puts the hole at
+/// #18277's script as Mechatronics Studio runs it: the same part, but the hole off the cylinder's
+/// seam. Mechatronics Studio starts a cylinder's circle 0.6131 rad round from +X and puts the hole at
 /// +X; here the seam stays at +X and the hole goes round by -0.6131 rad (and to two more
 /// places), and its tool stops at the top (z 2 to 3) as the script's does. The round's
 /// seam then stays in the face, and splits each of its rails into two edges at the seam's
@@ -628,7 +628,7 @@ fn feature_on_the_rim_round_moved(feature: Brep, k: &mut Kernel, distance: f64) 
 fn a_boss_standing_on_the_rim_round_follows_the_top_up() {
     let want = rim_rounded_volume(20.0, 62.0, 2.0) + PI * 4.0 * 3.0;
     assert!(near(want, 77_843.736, 1e-8), "the closed form {want}");
-    // on the round's seam (at +X), and turned off it: SolidCraft's script, whose cylinders
+    // on the round's seam (at +X), and turned off it: Mechatronics Studio's script, whose cylinders
     // start their circles 0.6131 rad round from +X, and a quarter turn
     for at in [0.0, -0.6131, PI / 2.0] {
         let mut k = Kernel::default();
@@ -694,7 +694,7 @@ fn lens(r: f64, y: f64) -> f64 {
 fn bottom_moved_past_two_pins(y: f64, d: f64) {
     let r = 0.07;
     let section = 2.0 * PI * r * r - lens(r, y);
-    // the kernel SolidCraft runs (every fix on)
+    // the kernel Mechatronics Studio runs (every fix on)
     let mut k = Kernel {
         fixes: solidcore::kernel::UpstreamFixes::all(),
         ..Kernel::default()
@@ -797,7 +797,7 @@ fn a_bottom_moved_in_with_one_touching_pins_side_parts_the_pins() {
         (want - 15.844_005_530_6).abs() < 1e-9,
         "the closed form {want}"
     );
-    // the kernel SolidCraft runs (every fix on)
+    // the kernel Mechatronics Studio runs (every fix on)
     let mut k = Kernel {
         fixes: solidcore::kernel::UpstreamFixes::all(),
         ..Kernel::default()

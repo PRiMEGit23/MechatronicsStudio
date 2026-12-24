@@ -5,10 +5,10 @@
 use std::sync::Arc;
 
 use cad_values::Plane;
-use serde::{Deserialize, Deserializer, Serialize};
 use mstudio_geom::drawing_view::{Invalid, NamedView, Scale, basis_looking};
 use mstudio_geom::paper::line::LineGroup;
 use mstudio_render::VisualStyle;
+use serde::{Deserialize, Deserializer, Serialize};
 
 /// The most of its reference parts a view shows, as a percent.
 pub const MAX_REFERENCE_SHOWN_PERCENT: f64 = 100.0;

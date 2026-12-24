@@ -11,10 +11,10 @@
 use std::collections::BTreeSet;
 use std::f64::consts::PI;
 
-use serde_json::Value;
 use mstudio_doc::joints::JointKind;
 use mstudio_dynamics as dyn_;
 use mstudio_dynamics::{Coord, DamperForce, Force, Model, StopLaw};
+use serde_json::Value;
 
 use super::{CMD, Mapping};
 use crate::cmd::joints::joint_id;

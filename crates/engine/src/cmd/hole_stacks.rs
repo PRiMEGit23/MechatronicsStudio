@@ -1,7 +1,7 @@
 //! Hole stacks: the places a rivet, bolt or pin can pass through two or more touching bodies
 //! (`inspect.hole_stacks`). Each body's bores — its round holes and obround slots, with the
 //! wall extents a countersink or chamfer extends — and the stacks across them come from the
-//! kernel through [`solidcraft_feature_holes::hole_stacks_route::hole_stacks`], read from the exact faces of the bodies'
+//! kernel through [`mstudio_feature_holes::hole_stacks_route::hole_stacks`], read from the exact faces of the bodies'
 //! records; this is the command layer: names, parameters, the standard-parts exclusion and
 //! the caps.
 

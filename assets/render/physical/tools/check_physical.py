@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run physical-data checks and optional read-only native card admission.
 
-The optional --cli must point to a trusted existing SolidCraft CLI executable.
+The optional --cli must point to a trusted existing Mechatronics Studio CLI executable.
 It only runs material.properties.validate in fresh CLI processes; it never runs
 material.create, material.assign, opens a user's document or writes a native design.
 Evidence stays under ignored target/. This is not aggregate workspace CI.
@@ -30,7 +30,7 @@ def digest_file(path):
 def snapshot():
     paths=[p for p in physical.PACK.rglob('*') if p.is_file() and '__pycache__' not in p.parts]
     paths += [physical.ROOT/p for p in ('docs/render-materials/materials.json','assets/render/starter/materials/manifest.json',
-                                      'crates/doc/src/physical_material.rs','crates/engine/src/cmd/material_properties.rs','ATTRIBUTION.md')]
+                                      'crates/doc/src/physical_material.rs','crates/engine/src/cmd/material_properties.rs','THIRD_PARTY_LICENSES.md')]
     return {p.relative_to(physical.ROOT).as_posix():digest_file(p) for p in sorted(paths)}
 
 

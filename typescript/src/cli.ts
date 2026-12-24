@@ -1,5 +1,5 @@
 // Finding `mstudio-cli`, the program every session talks to, in the order the Python client
-// uses (python/src/solidcraft/_mcp.py, _download.py): $MSTUDIO_CLI, the one downloaded earlier
+// uses (python/src/mechatronics_studio/_mcp.py, _download.py): $MSTUDIO_CLI, the one downloaded earlier
 // for this package's version, one on PATH of the same minor version or newer, then a download of
 // this version's own from the GitHub release, checked against its SHA256SUMS.txt. The cache folder
 // is the Python client's, so the two share one download.
@@ -9,15 +9,15 @@ import { homedir, platform, arch } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 
-export const REPO = "tangency-labs/solidcraft";
+export const REPO = "PRiMEGit23/MechatronicsStudio";
 const EXE = platform() === "win32" ? "mstudio-cli.exe" : "mstudio-cli";
-export const HINT = "install SolidCraft from mstudio.invalid or set MSTUDIO_CLI to the path of mstudio-cli";
+export const HINT = "install Mechatronics Studio from mstudio.invalid or set MSTUDIO_CLI to the path of mstudio-cli";
 
-export class SolidCraftError extends Error {
-  override name = "SolidCraftError";
+export class MechatronicsStudioError extends Error {
+  override name = "MechatronicsStudioError";
 }
 
-/** The SolidCraft version the generated bindings came from (`0.52.0`), or "" without them. */
+/** The Mechatronics Studio version the generated bindings came from (`0.52.0`), or "" without them. */
 export async function packageVersion(): Promise<string> {
   try {
     const m = (await import("./generated/commands.ts")) as { VERSION?: string };
@@ -35,7 +35,7 @@ export function cacheDir(version: string): string {
       : platform() === "darwin"
         ? join(home, "Library", "Caches")
         : process.env.XDG_CACHE_HOME || join(home, ".cache");
-  return join(base, "solidcraft", "cli", version);
+  return join(base, "mstudio", "cli", version);
 }
 
 /** This platform's release archives that hold `mstudio-cli`, best first (as the Python client). */
@@ -44,7 +44,7 @@ export function assetNames(version: string): string[] {
   switch (platform()) {
     case "linux": {
       const cpu = a === "x64" ? "x86_64" : a === "arm64" ? "aarch64" : "";
-      return cpu ? [`mstudio-cli-${version}-linux-${cpu}.tar.gz`, `solidcraft-${version}-linux-${cpu}.tar.gz`] : [];
+      return cpu ? [`mstudio-cli-${version}-linux-${cpu}.tar.gz`, `mstudio-${version}-linux-${cpu}.tar.gz`] : [];
     }
     case "darwin": {
       const cpu = a === "x64" ? "x86_64" : a === "arm64" ? "aarch64" : "";
@@ -52,10 +52,10 @@ export function assetNames(version: string): string[] {
     }
     case "win32": {
       const cpu = a === "x64" ? "x64" : a === "arm64" ? "arm64" : "";
-      return cpu ? [`mstudio-cli-${version}-windows-${cpu}.zip`, `solidcraft-${version}-windows-${cpu}-portable.zip`] : [];
+      return cpu ? [`mstudio-cli-${version}-windows-${cpu}.zip`, `mstudio-${version}-windows-${cpu}-portable.zip`] : [];
     }
     case "freebsd":
-      return [`mstudio-cli-${version}-freebsd-x86_64.tar.gz`, `solidcraft-${version}-freebsd-x86_64.tar.gz`];
+      return [`mstudio-cli-${version}-freebsd-x86_64.tar.gz`, `mstudio-${version}-freebsd-x86_64.tar.gz`];
     default:
       return [];
   }
@@ -88,30 +88,30 @@ export function checksums(text: string): Record<string, string> {
 
 async function download(version: string): Promise<string> {
   const names = assetNames(version);
-  if (!names.length) throw new SolidCraftError(`the SolidCraft ${version} release has no mstudio-cli for ${platform()} ${arch()}`);
+  if (!names.length) throw new MechatronicsStudioError(`the Mechatronics Studio ${version} release has no mstudio-cli for ${platform()} ${arch()}`);
   const base = (process.env.MSTUDIO_DOWNLOAD_URL || `https://github.com/${REPO}/releases/download/v${version}`).replace(/\/$/, "");
-  const sumsRes = await fetch(`${base}/SHA256SUMS.txt`, { headers: { "User-Agent": "solidcraft-typescript" } });
-  if (!sumsRes.ok) throw new SolidCraftError(`cannot download ${base}/SHA256SUMS.txt: HTTP ${sumsRes.status}`);
+  const sumsRes = await fetch(`${base}/SHA256SUMS.txt`, { headers: { "User-Agent": "mstudio-typescript" } });
+  if (!sumsRes.ok) throw new MechatronicsStudioError(`cannot download ${base}/SHA256SUMS.txt: HTTP ${sumsRes.status}`);
   const sums = checksums(await sumsRes.text());
   const name = names.find((n) => n in sums);
-  if (!name) throw new SolidCraftError(`the SolidCraft ${version} release lists none of ${names.join(", ")} in SHA256SUMS.txt`);
+  if (!name) throw new MechatronicsStudioError(`the Mechatronics Studio ${version} release lists none of ${names.join(", ")} in SHA256SUMS.txt`);
   const folder = cacheDir(version);
   mkdirSync(folder, { recursive: true });
-  process.stderr.write(`solidcraft: downloading mstudio-cli ${version}, once; it is kept in ${folder}\n`);
-  const res = await fetch(`${base}/${name}`, { headers: { "User-Agent": "solidcraft-typescript" } });
-  if (!res.ok) throw new SolidCraftError(`cannot download ${base}/${name}: HTTP ${res.status}`);
+  process.stderr.write(`mstudio: downloading mstudio-cli ${version}, once; it is kept in ${folder}\n`);
+  const res = await fetch(`${base}/${name}`, { headers: { "User-Agent": "mstudio-typescript" } });
+  if (!res.ok) throw new MechatronicsStudioError(`cannot download ${base}/${name}: HTTP ${res.status}`);
   const bytes = new Uint8Array(await res.arrayBuffer());
   const got = createHash("sha256").update(bytes).digest("hex");
-  if (got !== sums[name]) throw new SolidCraftError(`${name} does not match the release's SHA256SUMS.txt (expected ${sums[name]}, got ${got}); it was not run`);
+  if (got !== sums[name]) throw new MechatronicsStudioError(`${name} does not match the release's SHA256SUMS.txt (expected ${sums[name]}, got ${got}); it was not run`);
   const tmp = mkdtempSync(join(folder, ".download."));
   try {
     const archive = join(tmp, name);
     await Bun.write(archive, bytes);
     // bsdtar (macOS, Windows 10+) and GNU tar both read .tar.gz; bsdtar reads .zip too.
     const r = spawnSync("tar", ["-xf", archive, "-C", tmp], { stdio: "inherit" });
-    if (r.status !== 0) throw new SolidCraftError(`cannot unpack ${name} (tar exited with ${r.status})`);
+    if (r.status !== 0) throw new MechatronicsStudioError(`cannot unpack ${name} (tar exited with ${r.status})`);
     const found = findFile(tmp, EXE);
-    if (!found) throw new SolidCraftError(`${name} holds no ${EXE}`);
+    if (!found) throw new MechatronicsStudioError(`${name} holds no ${EXE}`);
     chmodSync(found, 0o755);
     renameSync(found, join(folder, EXE));
   } finally {
@@ -146,8 +146,8 @@ export async function locateCli(): Promise<{ path: string; from: string }> {
     if (got && (!want || got[0] > want[0] || (got[0] === want[0] && got[1] >= want[1]))) return { path: found, from: "found on PATH" };
     skipped = `${found} (found on PATH) is ${r.status === 0 ? r.stdout.trim() : "not runnable"}; `;
   }
-  if (!version) throw new SolidCraftError(`mstudio-cli not found; ${skipped}${HINT}`);
+  if (!version) throw new MechatronicsStudioError(`mstudio-cli not found; ${skipped}${HINT}`);
   if (["1", "true", "yes"].includes((process.env.MSTUDIO_NO_DOWNLOAD ?? "").trim().toLowerCase()))
-    throw new SolidCraftError(`mstudio-cli not found and MSTUDIO_NO_DOWNLOAD is set; ${skipped}${HINT}`);
+    throw new MechatronicsStudioError(`mstudio-cli not found and MSTUDIO_NO_DOWNLOAD is set; ${skipped}${HINT}`);
   return { path: await download(version), from: "downloaded for this version" };
 }

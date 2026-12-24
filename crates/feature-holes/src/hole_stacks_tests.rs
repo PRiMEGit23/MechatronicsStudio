@@ -1085,7 +1085,7 @@ mod parity {
     }
 
     /// Prints the counts before and after on a realistic input:
-    /// `cargo test --profile profiling -p solidcraft-feature-holes --lib -- --ignored --nocapture hole_stacks`.
+    /// `cargo test --profile profiling -p mstudio-feature-holes --lib -- --ignored --nocapture hole_stacks`.
     #[test]
     #[ignore = "bench: prints comparison counts"]
     fn bench_hole_stacks_comparison_counts() {

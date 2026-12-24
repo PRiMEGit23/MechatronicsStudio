@@ -17,7 +17,6 @@
 //! same fields ([`fields`]) on a [`Draft`] of their own: one editor for both.
 
 use cad_values::{Seg2, Vec2};
-use serde_json::{Value, json};
 use mstudio_engine::doc::drawing::gdt::{Controls, choices};
 use mstudio_engine::doc::ids;
 use mstudio_engine::drawing_scene::{self, SheetObject};
@@ -27,6 +26,7 @@ use mstudio_engine::geom::paper::{Group, Item, ObjectKind, Scene};
 use mstudio_engine::geom::prelude::*;
 use mstudio_kernel::hlr::Source;
 use mstudio_theme::Tokens;
+use serde_json::{Value, json};
 
 use super::close_panel;
 use crate::{
@@ -143,9 +143,7 @@ impl Draft {
     pub(crate) fn problem(&self, standard: Standard) -> Option<String> {
         match self.kind {
             Kind::Frame => self.frame(standard).err(),
-            Kind::Datum => {
-                mstudio_engine::doc::drawing::gdt::check_letters(&self.letters).err().map(|e| crate::i18n::tr_diagnostic(&e.to_string()))
-            }
+            Kind::Datum => mstudio_engine::doc::drawing::gdt::check_letters(&self.letters).err().map(|e| crate::i18n::tr_diagnostic(&e.to_string())),
         }
         .or_else(|| self.refused.clone())
     }

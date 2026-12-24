@@ -8,10 +8,10 @@
 //! the preview draws.
 
 use cad_values::Vec3;
-use serde_json::{Value, json};
 use mstudio_engine::Session;
 use mstudio_engine::doc::{FeatureKind, PlaneRef};
 use mstudio_engine::geom::prelude::*;
+use serde_json::{Value, json};
 
 fn run(s: &mut Session, command: &str, params: Value) -> Value {
     s.execute(command, &params).unwrap_or_else(|e| panic!("{command} {params}: {e}"))

@@ -3,8 +3,8 @@
 //! refuses unless the caller says the user agreed (`consent`). The host does the HTTP and opens the
 //! answer; see [`crate::easyprint`].
 
-use serde_json::{Value, json};
 use mstudio_io::Format;
+use serde_json::{Value, json};
 
 use crate::easyprint::{self, MAX_BYTES};
 use crate::params::{bad, bool_, str_, string_list};

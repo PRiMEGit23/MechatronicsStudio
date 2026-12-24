@@ -1423,7 +1423,7 @@ pub fn ball_corner_edge_geom(
             }
         }
     }
-    // Not the fork's (SolidCraft #19583): three contacts whose triangle is not one patch (a
+    // Not the fork's (Mechatronics Studio #19583): three contacts whose triangle is not one patch (a
     // side too long, at a corner as sharp as a regular tetrahedron's or sharper) are fanned
     // about the point of the ball equally far from the three, which faces the vertex: the
     // three triangles (centre, i, i + 1), on the same sphere, each far side a shorter arc.

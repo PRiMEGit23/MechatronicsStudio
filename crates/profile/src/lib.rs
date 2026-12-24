@@ -1,4 +1,4 @@
-//! Where SolidCraft spends its time: nested, timed spans on every thread, for SMLib's C API
+//! Where Mechatronics Studio spends its time: nested, timed spans on every thread, for SMLib's C API
 //! calls (timed by the C API itself), kernel operations, feature evaluation, commands and the
 //! stages of a STEP or IGES import.
 //!
@@ -78,7 +78,7 @@ impl Report {
         rows
     }
 
-    /// Self time per category, the most first: where the time went (SMLib or SolidCraft).
+    /// Self time per category, the most first: where the time went (SMLib or Mechatronics Studio).
     pub fn by_category(&self) -> Vec<(&'static str, Duration)> {
         let mut out: Vec<(&'static str, Duration)> = Vec::new();
         for r in &self.rows {
@@ -595,7 +595,7 @@ mod imp {
             Ok(())
         };
         sep(w)?;
-        serde_json::to_writer(&mut *w, &json!({"ph": "M", "name": "process_name", "pid": 1, "tid": 0, "args": {"name": "SolidCraft"}}))?;
+        serde_json::to_writer(&mut *w, &json!({"ph": "M", "name": "process_name", "pid": 1, "tid": 0, "args": {"name": "Mechatronics Studio"}}))?;
         for (tid, name) in &threads {
             sep(w)?;
             serde_json::to_writer(&mut *w, &json!({"ph": "M", "name": "thread_name", "pid": 1, "tid": tid, "args": {"name": name}}))?;

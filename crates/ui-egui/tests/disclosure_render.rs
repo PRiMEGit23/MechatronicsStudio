@@ -2,13 +2,13 @@
 use crate::raster;
 
 use egui::{ColorImage, Rect, TextureId};
-use serde_json::json;
 use mstudio_engine::panels::LogicalRect;
 use mstudio_ui_egui::{
     panel_runtime::HostSection,
     scenario::{self, Harness},
     ui_kit::LayoutMode,
 };
+use serde_json::json;
 use std::collections::HashMap;
 
 fn panel<'a>(h: &'a Harness, id: &str) -> &'a HostSection {
@@ -228,9 +228,7 @@ fn stand_up_memory_controls_apply_and_forget_with_visible_evidence() {
     let reveal = |h: &mut Harness, handles: &[&str]| {
         for _ in 0..32 {
             let page = scenario::rect_of("dialog:page_body").unwrap();
-            if handles
-                .iter()
-                .all(|name| scenario::handle_at(name).is_some_and(|at| page.shrink(mstudio_theme::Tokens::get().space_16).contains(at)))
+            if handles.iter().all(|name| scenario::handle_at(name).is_some_and(|at| page.shrink(mstudio_theme::Tokens::get().space_16).contains(at)))
             {
                 return;
             }
@@ -302,7 +300,7 @@ fn stand_up_memory_controls_apply_and_forget_with_visible_evidence() {
     let path = dir.join("plate.step").to_string_lossy().to_string();
     h.app.run("solid.box", json!({"length":10,"width":40,"height":5})).unwrap();
     h.app.run("file.export", json!({"path":path})).unwrap();
-    let text = std::fs::read_to_string(&path).unwrap().replace("'SolidCraft','SolidCraft'", "'SolidCraft','Example CAD'");
+    let text = std::fs::read_to_string(&path).unwrap().replace("'Mechatronics Studio','Mechatronics Studio'", "'Mechatronics Studio','Example CAD'");
     std::fs::write(&path, text).unwrap();
     h.app.open_path_with(&path, &Default::default()).unwrap();
     assert!(h.app.stand_up.is_some());

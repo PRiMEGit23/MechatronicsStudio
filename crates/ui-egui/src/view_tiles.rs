@@ -14,7 +14,7 @@
 //! on); the cards stand in for it while they are drawn ([`crate::documents::with_view_look`]), so
 //! a tile needs no code of its own for orbiting, picking or analysing. A press inside a view makes
 //! it the focused one. Every view reaches the GPU as a tile of its own
-//! ([`solidcraft_viewport_egui::TileCallback`]).
+//! ([`mstudio_viewport_egui::TileCallback`]).
 
 use egui::{CornerRadius, Pos2, Rect, Sense, Stroke, StrokeKind, UiBuilder, pos2, vec2};
 use mstudio_theme::Tokens;

@@ -6,8 +6,8 @@
 use super::*;
 use crate::scenario::Harness;
 use crate::test_support::play;
-use serde_json::Value;
 use mstudio_engine::doc::SolvedSketch;
+use serde_json::Value;
 use std::cell::Cell;
 
 thread_local! {

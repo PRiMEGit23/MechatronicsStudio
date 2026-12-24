@@ -1607,7 +1607,7 @@ pub enum TabBadge {
     NotCovered,
     /// A record does not verify.
     Invalid,
-    /// A newer SolidCraft's record format.
+    /// A newer Mechatronics Studio's record format.
     Unsupported,
 }
 

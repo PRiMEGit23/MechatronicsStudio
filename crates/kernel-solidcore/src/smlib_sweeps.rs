@@ -17,8 +17,8 @@
 //! revolutions); the face in the start plane is the start cap, the one in the end plane (or,
 //! where the sweep has no end plane, the planar face left over) the end cap.
 
-use solidcore_record::{Plane, Region2, Seg2, Vec3};
 use mstudio_geom::prelude::*;
+use solidcore_record::{Plane, Region2, Seg2, Vec3};
 
 use crate::body::Body;
 use crate::numbered::{NumberedLoop, NumberedRegion};
@@ -129,10 +129,10 @@ pub(crate) fn refuse(what: &str) -> KernelError {
 mod imp {
     use std::collections::BTreeSet;
 
-    use solidcore_ops::sweep::Curve as SkinCurve;
-    use solidcore_ops::sweep::railed::{RailFit as SkinFit, RailLoft, SpaceRailSection as SkinSection};
     use mstudio_smlib::Brep;
     use mstudio_smlib::sweeps::{Affine, Curve, DraftCorner, Ends, SweepFrame};
+    use solidcore_ops::sweep::Curve as SkinCurve;
+    use solidcore_ops::sweep::railed::{RailFit as SkinFit, RailLoft, SpaceRailSection as SkinSection};
 
     use solidcore_record::{Loop2, Vec2};
 
@@ -619,9 +619,7 @@ mod imp {
                 RecordCurve::RationalSpline { homogeneous, .. } if homogeneous.iter().all(|h| h[3] > 0.0) => {
                     homogeneous.iter().for_each(|h| bounds.add(Vec3::new(h[0] / h[3], h[1] / h[3], h[2] / h[3])))
                 }
-                _ => {
-                    bounds = mstudio_geom::Aabb3 { min: Vec3::new(-f64::MAX, -f64::MAX, -f64::MAX), max: Vec3::new(f64::MAX, f64::MAX, f64::MAX) }
-                }
+                _ => bounds = mstudio_geom::Aabb3 { min: Vec3::new(-f64::MAX, -f64::MAX, -f64::MAX), max: Vec3::new(f64::MAX, f64::MAX, f64::MAX) },
             }
             // A line by its ends; a curve searched from eight samples a knot span.
             let samples = match e.parameters() {

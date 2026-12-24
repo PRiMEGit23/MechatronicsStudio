@@ -27,7 +27,7 @@ pub struct Gate {
 
 /// Path-selected checks. This mirrors CI's path filters: keep it in step with them.
 /// - `i18n --check`: ci.yml's `repo-checks` job runs the catalog check, and its `tests` job the
-///   command-label check when solidcraft-cli, solidcraft-ui-egui or xtask changes.
+///   command-label check when mstudio-cli, mstudio-ui-egui or xtask changes.
 /// - `kernel-cases --coverage`: kernel-rig.yml's build job, when `COVERAGE` in
 ///   scripts/ci/kernel_rig_plan.py matches (the command registry or the cases).
 /// - `plugin-examples`: ci.yml's `wasm` job, for the plugin guide and its examples.
@@ -142,7 +142,7 @@ fn plan(paths: Option<&[String]>, all: bool) -> Vec<(&'static Gate, bool, String
         .collect()
 }
 
-/// A built solidcraft-cli in the target directory: `profile`'s, when there is one.
+/// A built mstudio-cli in the target directory: `profile`'s, when there is one.
 fn built_cli(profile: &str) -> Option<PathBuf> {
     let target = std::env::var_os("CARGO_TARGET_DIR").map(PathBuf::from).unwrap_or_else(|| crate::root().join("target"));
     let p = target.join(profile).join(format!("mstudio-cli{}", std::env::consts::EXE_SUFFIX));
@@ -406,7 +406,7 @@ mod tests {
     /// A step takes the next number, passes its value on, and a failure names the step.
     #[test]
     fn a_step_is_numbered_and_a_failure_names_it() {
-        let file = std::env::temp_dir().join(format!("solidcraft-ci-status-{}.json", std::process::id()));
+        let file = std::env::temp_dir().join(format!("mstudio-ci-status-{}.json", std::process::id()));
         let mut p = Progress { total: 3, done: 0, status_file: Some(file.clone()) };
         assert_eq!(p.step("first", || Ok::<_, String>(7)), Ok(7));
         assert_eq!(std::fs::read_to_string(&file).unwrap(), status_line(1, 3, "first", "ok", 0));
@@ -415,7 +415,7 @@ mod tests {
         assert_eq!(std::fs::read_to_string(&file).unwrap(), status_line(2, 3, "second", "failed", 0));
         std::fs::remove_file(&file).ok();
         // A status file that cannot be written does not fail the step.
-        let mut p = Progress { total: 1, done: 0, status_file: Some(std::env::temp_dir().join("solidcraft-no-such-folder").join("ci.json")) };
+        let mut p = Progress { total: 1, done: 0, status_file: Some(std::env::temp_dir().join("mstudio-no-such-folder").join("ci.json")) };
         assert_eq!(p.step("only", || Ok::<_, String>(())), Ok(()));
     }
 

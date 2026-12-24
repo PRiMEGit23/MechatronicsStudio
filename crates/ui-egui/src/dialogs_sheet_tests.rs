@@ -1,6 +1,6 @@
 use crate::test_support::run_all;
-use serde_json::json;
 use mstudio_engine::Session;
+use serde_json::json;
 
 use super::*;
 use crate::Services;
@@ -281,7 +281,7 @@ fn german_flat_export_status_keeps_a_stitch_diagnostic_file_name() {
     app.preferences.language = "de".into();
     let _language = mstudio_ui_text::scope("de");
     app.run("sheet.flange", json!({"sketch": "Base"})).unwrap();
-    let dir = std::env::temp_dir().join(format!("solidcraft-flat-status-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-flat-status-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("Stitch result `A` remains open (boundary edges: 2).csv").to_string_lossy().into_owned();
     let chosen = path.clone();
@@ -652,7 +652,7 @@ fn bend_table_picker_writes_the_current_body() {
         app.run("sheet.flange", json!({"sketch": "Base"})).unwrap();
         app.run("sheet.flange", json!({"edges": [[50, 0, 2.5]], "height": 20})).unwrap();
         let body = app.session.model.state().surface_sheets[0].body.clone();
-        let path = std::env::temp_dir().join(format!("solidcraft-bend-table-{}.csv", std::process::id()));
+        let path = std::env::temp_dir().join(format!("mstudio-bend-table-{}.csv", std::process::id()));
         let output = path.to_string_lossy().into_owned();
         let chosen = output.clone();
         app.services.pick_save = Some(Box::new(move |_, extensions| {
@@ -3040,8 +3040,7 @@ fn then_with_segments_is_refused_with_a_message() {
     );
     // The guide says the same, so an agent meets the words here and there.
     assert!(
-        mstudio_engine::doc::develop::SHEETMETAL_REFERENCE
-            .contains("a split edge takes no `then`; bend each segment's far edge in its own feature"),
+        mstudio_engine::doc::develop::SHEETMETAL_REFERENCE.contains("a split edge takes no `then`; bend each segment's far edge in its own feature"),
         "the guide carries the refusal"
     );
     // Without segments the chain still goes.
@@ -3334,8 +3333,7 @@ fn a_flange_from_a_profile_sketch_offers_edit_profile_sketch_in_its_menus() {
     assert!(item.is_none_or(|i| !i.enabled), "a plain flange has no profile sketch");
     // The viewport's menu on a face the flange made.
     let body = app.session.model.state().bodies[0].name.clone();
-    let faces =
-        crate::open_meshing::session_world(&app.session).body(&body).map(|b| mstudio_engine::doc::naming::face_names(b).len()).unwrap_or(0);
+    let faces = crate::open_meshing::session_world(&app.session).body(&body).map(|b| mstudio_engine::doc::naming::face_names(b).len()).unwrap_or(0);
     let state = app.session.model.state();
     let model_body = state.body(&body).expect("the sheet body");
     let face = (0..faces).find(|&i| crate::context_menu::face_feature(&app, model_body, i) == Some(lip)).expect("a face of the flange");

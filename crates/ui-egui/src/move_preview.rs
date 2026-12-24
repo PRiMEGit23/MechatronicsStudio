@@ -13,9 +13,9 @@ use mstudio_engine::geom::prelude::*;
 use std::sync::Arc;
 
 use cad_values::Vec3;
-use serde_json::Value;
 use mstudio_engine::doc::{Document, IDENTITY, Mat, apply_point, apply_vector, expr::Kind, mat_inverse, mat_mul, rigid};
 use mstudio_engine::geom::{Aabb3, Mesh};
+use serde_json::Value;
 
 use crate::{
     SolveApp,
@@ -215,8 +215,7 @@ impl MovePreview {
                 let key = params.get("feature").and_then(|v| v.as_str().map(str::to_string).or_else(|| v.as_u64().map(|id| id.to_string())))?;
                 // Copies can use a captured placement or legacy local geometry, neither
                 // necessarily where today's source mesh is shown. Evaluate the saved move.
-                if app.session.doc.find_feature(&key).is_some_and(|f| matches!(&f.kind, mstudio_engine::doc::FeatureKind::Move { copy: true, .. }))
-                {
+                if app.session.doc.find_feature(&key).is_some_and(|f| matches!(&f.kind, mstudio_engine::doc::FeatureKind::Move { copy: true, .. })) {
                     return None;
                 }
                 params.get("params")?

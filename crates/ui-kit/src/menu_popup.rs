@@ -158,8 +158,7 @@ fn width(ctx: &Context, items: &[Item], screen: Rect) -> f32 {
             .take(MAX_ROWS)
             .filter(|item| !item.is_sep() && item.detail.is_none())
             .map(|item| {
-                let label =
-                    fonts.layout_no_wrap(mstudio_ui_text::tr_label(&item.label).to_string(), FontId::proportional(t.font_label), t.form_ink);
+                let label = fonts.layout_no_wrap(mstudio_ui_text::tr_label(&item.label).to_string(), FontId::proportional(t.font_label), t.form_ink);
                 let key = fonts.layout_no_wrap(
                     if item.shortcut == "current" { "".into() } else { item.shortcut.clone() },
                     FontId::monospace(t.font_small),

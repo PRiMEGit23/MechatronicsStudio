@@ -2,10 +2,10 @@
 
 use crate::support;
 
-use serde_json::json;
 use mstudio_engine::geom::prelude::*;
 use mstudio_engine::sketch::{ConstraintKind, WireConstraintKind};
 use mstudio_ui_egui::scenario::Harness;
+use serde_json::json;
 
 fn setup() -> Harness {
     support::sketch_lines(&[[[10, 10], [30, 10]], [[35, 15], [35, 40]]], Some(false))

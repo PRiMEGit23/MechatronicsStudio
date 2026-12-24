@@ -18,7 +18,7 @@ import zlib
 
 ROOT = Path(__file__).resolve().parents[2]
 MODEL = ROOT / 'assets/render/selene/models/SELENE-functional.mstudio'
-MODEL_SHA = '3bd2bfa1c6336394c4a4208d30b52c80d06658a3bd7ea57cc93b774411d1bd68'
+MODEL_SHA = '3b15111bdcff7a1ff8cbdd63e0d961246c70489c3625779b1d1bfd17f4e430e4'
 EXPORT = ROOT / 'assets/render/selene/exports/SELENE-studio-4k.png'
 MANIFEST = ROOT / 'assets/render/selene/scenes/studio-hero.json'
 

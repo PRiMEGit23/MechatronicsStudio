@@ -1,11 +1,11 @@
 //! solidcore's body-making operations ([`Modelling`]): each the call this crate made before the
 //! interface existed.
 
-use solidcore_record::brep::history::FaceProv;
-use solidcore_record::{Loop2, Plane, Region2, Vec3};
 use mstudio_kernel_api::assembly::Assembly;
 use mstudio_kernel_api::{Axis2, BoolOp, ChamferSide, ExtrudeSides, FilletTurn, Modelling, Primitive, RevolveSides, Taper, TrimKeep};
 use mstudio_kernel_api::{Helix, PathSpan, PointPath, RailFit, SweepOptions};
+use solidcore_record::brep::history::FaceProv;
+use solidcore_record::{Loop2, Plane, Region2, Vec3};
 
 use crate::SplitTool;
 

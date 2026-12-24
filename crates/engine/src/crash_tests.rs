@@ -43,7 +43,7 @@ fn child() {
         if mode == "signal" {
             let (info, _) = native_paths().unwrap();
             let mut frames = vec![json!("libAGXMetalG13X.dylib+0x1A2B3C"), json!(42), json!("x".repeat(5000))];
-            frames.extend((0..100).map(|i| json!(format!("solidcraft+0x{i:X} frame{i}"))));
+            frames.extend((0..100).map(|i| json!(format!("mstudio+0x{i:X} frame{i}"))));
             let v = json!({"signal": "SIGSEGV", "number": 11, "code": "SIGSEGV", "name": "segmentation fault",
                 "detail": "read of 0x0000000000000010 (SEGV_MAPERR)", "address": "0x0000000201A2B3C0",
                 "module": "/System/Library/Extensions/AGXMetalG13X.bundle/Contents/MacOS/libAGXMetalG13X.dylib",
@@ -648,9 +648,9 @@ fn an_idle_unclean_exit_of_another_version_is_not_reported() {
     let mut messages: Vec<String> = list(&d).into_iter().map(|s| s.message).collect();
     messages.sort();
     assert_eq!(messages.len(), 3, "{messages:?}");
-    assert!(messages.iter().any(|m| m.starts_with("SolidCraft 9.9.8") && m.contains("while running `solid.fillet`")), "{messages:?}");
-    assert!(messages.iter().any(|m| m.starts_with("SolidCraft 9.9.8") && m.contains("during startup (device creation")), "{messages:?}");
-    assert!(messages.iter().any(|m| m.starts_with("SolidCraft 9.9.9") && m.contains("between commands")), "{messages:?}");
+    assert!(messages.iter().any(|m| m.starts_with("Mechatronics Studio 9.9.8") && m.contains("while running `solid.fillet`")), "{messages:?}");
+    assert!(messages.iter().any(|m| m.starts_with("Mechatronics Studio 9.9.8") && m.contains("during startup (device creation")), "{messages:?}");
+    assert!(messages.iter().any(|m| m.starts_with("Mechatronics Studio 9.9.9") && m.contains("between commands")), "{messages:?}");
     let _ = fs::remove_dir_all(&d);
     // Each on its own, as they would share the report above (the signature leaves out numbers):
     // a run with no startup step recorded never got up, so it did not end idle; and a journal
@@ -665,7 +665,7 @@ fn an_idle_unclean_exit_of_another_version_is_not_reported() {
         fs::write(&p, lines.join("\n")).unwrap();
         unclean_exit(&d, &build(), &p);
         let messages: Vec<String> = list(&d).into_iter().map(|s| s.message).collect();
-        assert!(messages.len() == 1 && messages[0].starts_with("SolidCraft 9.9.8"), "{name}: {messages:?}");
+        assert!(messages.len() == 1 && messages[0].starts_with("Mechatronics Studio 9.9.8"), "{name}: {messages:?}");
         let _ = fs::remove_dir_all(&d);
     }
 }
@@ -792,7 +792,8 @@ fn a_copy_keeps_its_command_if_the_live_journal_rebases() {
     let base = ComputeBase::Journal { generation: 100, bytes: prefix.len() as u64 };
     fs::write(&path, format!("{prefix}{}\n", json!({"phase":"opening file","ms":50}))).unwrap();
 
-    let record = |id, thread| json!({"base":base,"commands":[],"running":{"command":id,"params":{"path":"private.mstudio"}},"thread":thread}).to_string();
+    let record =
+        |id, thread| json!({"base":base,"commands":[],"running":{"command":id,"params":{"path":"private.mstudio"}},"thread":thread}).to_string();
     fs::write(path.with_extension("compute-1"), record("file.export", "export")).unwrap();
     fs::write(path.with_extension("compute-2"), record("doc.open", "file-load")).unwrap();
     fs::write(path.with_extension("compute-3"), "{\"running\":").unwrap();
@@ -951,7 +952,7 @@ fn a_crash_signal_is_reported_with_its_thread_and_its_walk_up_the_stack() {
     assert_eq!(bt[3], "libAGXMetalG13X.dylib+0x1A2B3C");
     // Frames that aren't text are dropped, long ones cut, and only so many kept.
     assert_eq!(bt[4], format!("{}… (5000 bytes)", "x".repeat(300)));
-    assert_eq!(bt[5], "solidcraft+0x0 frame0");
+    assert_eq!(bt[5], "mstudio+0x0 frame0");
     assert_eq!(bt.len(), 3 + MAX_FRAMES, "{bt:?}");
     assert!(v.get("minidump_path").is_none(), "{v}");
     let _ = fs::remove_dir_all(&d);
@@ -994,7 +995,7 @@ fn graphics_failures_are_told_apart_from_other_crashes() {
     assert!(graphics_failure(&json!({"kind": "unclean_exit", "native": {"module": "C:\\Windows\\System32\\DriverStore\\igvk64.dll"}})));
     assert!(graphics_failure(&json!({"kind": "unclean_exit", "native": {"module": "C:\\Windows\\System32\\nvoglv64.dll"}})));
     assert!(!graphics_failure(&json!({"kind": "unclean_exit", "startup_phase": {"step": "design"}})));
-    assert!(!graphics_failure(&json!({"kind": "unclean_exit", "native": {"module": "C:\\Program Files\\SolidCraft\\mstudio.exe"}})));
+    assert!(!graphics_failure(&json!({"kind": "unclean_exit", "native": {"module": "C:\\Program Files\\Mechatronics Studio\\mstudio.exe"}})));
     assert!(!graphics_failure(&json!({"kind": "unclean_exit"})));
     assert!(!graphics_failure(&json!({"kind": "command_panic", "startup_phase": {"step": "device creation"}})));
 }

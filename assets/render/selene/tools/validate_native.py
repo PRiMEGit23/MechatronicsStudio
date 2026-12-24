@@ -4,7 +4,7 @@
 This tool only reads the input file and drives the in-memory copy. It never saves,
 exports, patches native JSON, or changes the source. A report lists actual native
 observations, tolerances and scope. Missing parts, unchecked pairs and timeouts
-cannot become passes. Python 3.11 standard library; SolidCraft is the CAD runtime.
+cannot become passes. Python 3.11 standard library; Mechatronics Studio is the CAD runtime.
 """
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ from bearings import bearing_specs
 from prepare import inspect_native
 
 PACKAGE = Path(__file__).resolve().parents[1]
-SOURCE_SHA256 = "1b0df486f30da157db27a33e0b5ed67f13d527d4dfdc6c334717a1df4e5b8677"
+SOURCE_SHA256 = "19122ca32cb64ca07eda67cc5445ba9a52c69a281168ed131b766c5ceaeaebc0"
 WHEELS = [f"Wheel axis {s}:{x}" for s in (-1, 1) for x in (-90, 0, 90)]
 HINGES = [f"SELENE suspension hinge {s}:{x}" for s in (-1, 1) for x in (-90, 0, 90)]
 PRIMARY = WHEELS[:1] + [

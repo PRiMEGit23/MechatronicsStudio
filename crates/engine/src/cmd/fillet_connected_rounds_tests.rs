@@ -1,7 +1,7 @@
 use std::cell::Cell;
 
-use serde_json::Value;
 use mstudio_derive::json;
+use serde_json::Value;
 
 use super::*;
 use crate::Session;
@@ -312,7 +312,7 @@ fn a_refused_fillet_carries_the_kernel_calls_code() {
 /// could be shown inside the body", kind 0, `NoRoom`); solidcore classes only its own errors, so
 /// the class is `unclassed`, in the command's error and in the timeline JSON, in full and in
 /// short. (The
-/// kernel's classes reach the code through the same copy: `solidcraft_kernel::failure`'s tests.)
+/// kernel's classes reach the code through the same copy: `mstudio_kernel::failure`'s tests.)
 #[test]
 fn a_failures_class_reaches_the_timeline_json() {
     let mut s = Session::default();
@@ -836,7 +836,7 @@ fn edge_points_before(s: &Session, p: &Value, cmd: &str) -> Result<EdgePicks> {
         // count. Directions come from the polylines' end chords, which lean off a curve's
         // tangent: within about 45° of opposite counts as carrying on (edges at a real corner are
         // far from opposite). The pieces a seam splits one edge into are one edge, decided from
-        // the exact record ([`solidcraft_doc::ModelBody::whole_edge`]): on a large body a short
+        // the exact record ([`mstudio_doc::ModelBody::whole_edge`]): on a large body a short
         // piece is a single chord, which can lean far from the curve's tangent (#24659).
         let nearest = hit.near.iter().map(|(d, ..)| *d).fold(f64::INFINITY, f64::min);
         let mut meeting: Vec<Option<Vec3>> = Vec::new();

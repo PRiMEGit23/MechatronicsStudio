@@ -1,5 +1,5 @@
 //! A kernel the composition root hands the router ([`register`], [`install`]): its bodies are held
-//! in its own form ([`solidcraft_kernel_api::HeldBody`]) and read through the kernel interface
+//! in its own form ([`mstudio_kernel_api::HeldBody`]) and read through the kernel interface
 //! alone, so a kernel built outside this tree makes bodies with no type the router names
 //! (`docs/design/kernel-layer.md` §12, "Decoupling stages").
 //!
@@ -8,7 +8,7 @@
 //! kernel registered, and is counted ([`fallbacks`]). Builds we ship register none.
 //!
 //! The choice itself and the counts are kept in the kernel interface
-//! ([`solidcraft_kernel_api::asked`]): solidcore's adapter asks the kernel from inside its own
+//! ([`mstudio_kernel_api::asked`]): solidcore's adapter asks the kernel from inside its own
 //! operations, and it cannot depend on this crate.
 
 use std::sync::Arc;
@@ -46,7 +46,7 @@ pub fn choose(name: Option<&str>, compiled: &[Arc<dyn HeldKernel>]) -> Option<Ar
 
 /// The environment variable that routes single operations to a kernel, winning over
 /// [`KERNEL_ENV`]: `MSTUDIO_KERNEL_ROUTE=fillet=probe,boolean=solidcore` (`*` for every other
-/// operation; see [`solidcraft_kernel_api::route::Route`]).
+/// operation; see [`mstudio_kernel_api::route::Route`]).
 pub const ROUTE_ENV: &str = "MSTUDIO_KERNEL_ROUTE";
 
 /// The environment variable that says what happens to an operation the route sends to a kernel
@@ -101,7 +101,7 @@ pub fn install(compiled: Vec<Arc<dyn HeldKernel>>) -> Option<&'static str> {
     install_with(compiled, None, None, None)
 }
 
-/// [`install`], with a kernel, a route and a fallback given on the command line (`solidcraft-cli
+/// [`install`], with a kernel, a route and a fallback given on the command line (`mstudio-cli
 /// --kernel NAME --kernel-route SPEC --kernel-fallback refuse ...`): the kernel named there wins
 /// over [`KERNEL_ENV`], the route given there goes over [`ROUTE_ENV`]'s, operation by operation,
 /// and the fallback named there wins over [`FALLBACK_ENV`].
@@ -159,7 +159,7 @@ pub fn install_with(compiled: Vec<Arc<dyn HeldKernel>>, kernel: Option<&str>, ro
 /// The answer to `ask` of the kernel the route asks first for the modelling operation `what`
 /// (its name). `None` when no kernel is asked, or when it does not take the operation, or fails or
 /// panics (logged): solidcore runs it then, the fallback counted
-/// ([`solidcraft_kernel_api::asked::fell_back`]). `Some(Err(..))` when the kernel did not make it
+/// ([`mstudio_kernel_api::asked::fell_back`]). `Some(Err(..))` when the kernel did not make it
 /// and the run refuses solidcore's answer instead ([`Fallback::Refuse`],
 /// [`crate::KernelError::Refused`]).
 #[cfg(feature = "solidcore")]
@@ -242,7 +242,7 @@ impl Operand<'_> {
 /// when no kernel is asked for it (solidcore runs it, nothing to count); `Some(Ok(operands))`
 /// with each body as the kernel holds it; and when one is not its body and it does not import it
 /// (a kernel that imports nothing, or failed to), solidcore runs the operation counted as a
-/// fallback ([`solidcraft_kernel_api::asked::Outcome::NotHeld`]): `Some(Err(..))` if the run
+/// fallback ([`mstudio_kernel_api::asked::Outcome::NotHeld`]): `Some(Err(..))` if the run
 /// refuses solidcore's answer ([`Fallback::Refuse`], [`crate::KernelError::Refused`]), else `None`.
 #[cfg(feature = "solidcore")]
 pub(crate) fn holds_all<'a>(bodies: &[&'a crate::Body], what: &str) -> Option<crate::Result<Vec<Operand<'a>>>> {
@@ -283,7 +283,7 @@ pub(crate) fn holds<'a>(body: &'a crate::Body, what: &str) -> Option<crate::Resu
 
 /// `body` as `kernel` holds it for operation `what`: its own body, or imported from its record
 /// (`adopt::import`) the first time an operation sends it there, counted
-/// ([`solidcraft_kernel_api::asked::Outcome::Imported`]) and timed. `Ok(None)` when it is not its
+/// ([`mstudio_kernel_api::asked::Outcome::Imported`]) and timed. `Ok(None)` when it is not its
 /// own and the kernel imports nothing; an error (logged) when the import failed.
 #[cfg(feature = "solidcore")]
 pub(crate) fn operand<'a>(body: &'a crate::Body, kernel: &dyn HeldKernel, what: &str) -> Result<Option<Operand<'a>>, String> {
@@ -320,7 +320,7 @@ thread_local! {
 
 /// Solidcore's run of operation `what` (`run`). When the kernel the route asked failed it just
 /// before ([`ask`]) and solidcore refuses it too, both refuse it: counted as that
-/// ([`solidcraft_kernel_api::asked::refused_too`]), not as a fallback. When solidcore makes it,
+/// ([`mstudio_kernel_api::asked::refused_too`]), not as a fallback. When solidcore makes it,
 /// the fallback stands; so does one whose rerun never comes here.
 #[cfg(feature = "solidcore")]
 pub(crate) fn reran<T>(what: &str, run: impl FnOnce() -> crate::Result<T>) -> crate::Result<T> {

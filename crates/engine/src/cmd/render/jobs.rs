@@ -4,14 +4,14 @@ use crate::schema::render_jobs::{
 };
 use crate::schema::render_start::{Checked, Denoising, GpuChecked, IndirectClamp, RenderChecked, RenderStarted, RuntimeChecked};
 use crate::{Result, Session, params::bad, render_jobs::job_error};
-use serde::Deserialize;
-use serde_json::{Value, json};
 use mstudio_doc::render_resources::{CpuHdrEnvironment, GpuHdrEnvironment};
 use mstudio_doc::render_settings::{RenderJob, RenderSetup};
 use mstudio_render::{
     RenderOperation, RenderRequest,
     job::{ErrorCode, ImageRequest, Integrator, JobError, JobId, Phase, RaytraceOptions},
 };
+use serde::Deserialize;
+use serde_json::{Value, json};
 use std::{
     collections::VecDeque,
     sync::{Arc, Mutex, OnceLock},
@@ -852,8 +852,8 @@ pub(crate) fn prepare_with_metadata(
                 if environment.expected_sha256.is_none() {
                     capture_cache_counters().hdr_file_misses.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
                 }
-                let bytes = mstudio_io::vfs::read(&environment.path, mstudio_render::lighting::MAX_HDR_BYTES)
-                    .map_err(|e| bad(command, e.to_string()))?;
+                let bytes =
+                    mstudio_io::vfs::read(&environment.path, mstudio_render::lighting::MAX_HDR_BYTES).map_err(|e| bad(command, e.to_string()))?;
                 if environment.expected_sha256.is_some_and(|id| id != mstudio_doc::render_resources::HdrId::of(&bytes)) {
                     return Err(bad(command, "HDR file changed since selection; inspect and select it again"));
                 }
@@ -1123,11 +1123,7 @@ pub(crate) fn prepare_with_metadata(
 // Explicit Penumbra Final may use a final-only tiled executor, which does not
 // publish uniformly sampled provisional frames. Legacy and Preview selections
 // still require their previously advertised progressive feature.
-fn requests_progressive_frames(
-    explicit_penumbra: bool,
-    mode: mstudio_render::RenderMode,
-    executors: &[mstudio_render::ExecutorDescriptor],
-) -> bool {
+fn requests_progressive_frames(explicit_penumbra: bool, mode: mstudio_render::RenderMode, executors: &[mstudio_render::ExecutorDescriptor]) -> bool {
     use mstudio_render::{EXPERIMENTAL_WAVEFRONT_V2_ID, RenderMode, RenderOperation};
     !(explicit_penumbra
         && mode == RenderMode::Final
@@ -1761,8 +1757,7 @@ pub(super) fn export(s: &mut Session, params: &Value) -> Result<Value> {
     let denoise_mask = frame.denoise_mask_info().map(|info| retyped("render.export", info)).transpose()?;
     // Replace atomically without reading an arbitrarily large previous target into memory.
     // Design saves retain their independent backup policy.
-    let result =
-        if input.overwrite { mstudio_io::write_atomic(path, bytes, false) } else { mstudio_io::safe_write::create_atomic(path, bytes) };
+    let result = if input.overwrite { mstudio_io::write_atomic(path, bytes, false) } else { mstudio_io::safe_write::create_atomic(path, bytes) };
     result.map_err(|e| bad("render.export", format!("could not export completed {}: {e}", input.format.extension())))?;
     let reply = ImageExported {
         job: Job(job),
@@ -1914,8 +1909,8 @@ mod capture_cache_tests {
         s.execute("solid.box", &json!({"length":10,"width":10,"height":10,"body_name":"Part"})).unwrap();
 
         let nonce = SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-        let tex_path = TempFile(std::env::temp_dir().join(format!("solidcraft-cache-tex-{}-{nonce}.png", std::process::id())));
-        let hdr_path = TempFile(std::env::temp_dir().join(format!("solidcraft-cache-hdr-{}-{nonce}.hdr", std::process::id())));
+        let tex_path = TempFile(std::env::temp_dir().join(format!("mstudio-cache-tex-{}-{nonce}.png", std::process::id())));
+        let hdr_path = TempFile(std::env::temp_dir().join(format!("mstudio-cache-hdr-{}-{nonce}.hdr", std::process::id())));
         std::fs::write(&tex_path.0, encode_rgb_png(1, 1, &[200, 50, 25])).unwrap();
         std::fs::write(&hdr_path.0, make_hdr(4, 2, [128, 64, 32, 130])).unwrap();
 

@@ -3,8 +3,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use cad_values::Vec3;
-use serde::{Deserialize, Serialize};
 use mstudio_geom::Mesh;
+use serde::{Deserialize, Serialize};
 pub mod edit;
 pub mod fitting;
 pub mod hierarchy;

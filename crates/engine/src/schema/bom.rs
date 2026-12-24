@@ -10,13 +10,13 @@
 use std::borrow::Cow;
 use std::collections::BTreeMap;
 
+use mstudio_doc::bom::View;
+use mstudio_doc::metadata::MAX_KEYS;
+use mstudio_doc::{BomType, ComponentNameSplit};
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Map, Value};
-use mstudio_doc::bom::View;
-use mstudio_doc::metadata::MAX_KEYS;
-use mstudio_doc::{BomType, ComponentNameSplit};
 
 use super::check::whole;
 use super::motion::require;
@@ -197,7 +197,7 @@ fn free_properties<'de, D: Deserializer<'de>>(d: D) -> Result<Option<Entries>, D
 
 fn values_schema(_: &mut SchemaGenerator) -> Schema {
     json_schema!({
-        "description": "Several properties at once, {key: value, …}, at most 256 keys: SolidCraft's keys (the ones `document.metadata`'s `properties` lists) and `bom_type`, which take text, or a reverse-DNS key such as `com.example.tool`, which takes an object. Each key reads its value as the parameter of the same name does (`part_number`, `bom_type`, …): for a text key, empty text or null removes it; for `bom_type` it means `normal`.",
+        "description": "Several properties at once, {key: value, …}, at most 256 keys: Mechatronics Studio's keys (the ones `document.metadata`'s `properties` lists) and `bom_type`, which take text, or a reverse-DNS key such as `com.example.tool`, which takes an object. Each key reads its value as the parameter of the same name does (`part_number`, `bom_type`, …): for a text key, empty text or null removes it; for `bom_type` it means `normal`.",
         "type": "object",
         "maxProperties": MAX_KEYS
     })

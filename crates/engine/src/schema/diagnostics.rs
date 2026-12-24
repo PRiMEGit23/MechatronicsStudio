@@ -10,7 +10,7 @@ use serde_json::{Map, Value, json};
 
 /// List this computer's crash reports, newest first. They stay on this computer and are never
 /// sent anywhere. Read one with `diagnostics.crash_report`; reproduce one with
-/// `solidcraft-cli crashes replay <id>`.
+/// `mstudio-cli crashes replay <id>`.
 #[derive(Debug, Deserialize, JsonSchema)]
 #[schemars(deny_unknown_fields)]
 pub struct CrashReportsParams {
@@ -388,7 +388,7 @@ pub(crate) static PROFILE_TESTS: std::sync::Mutex<()> = std::sync::Mutex::new(()
 #[path = "diagnostics_tests.rs"]
 mod tests;
 
-/// File a problem report on tickets.mstudio.invalid for the person using SolidCraft, as the report
+/// File a problem report on tickets.mstudio.invalid for the person using Mechatronics Studio, as the report
 /// dialog would: the app gathers system info, the failed operation, the log and a screenshot,
 /// sends them as a draft and opens it in the person's browser to review and file. Ask the person
 /// first. Their design and crash dumps are never sent on an agent's word: asking for them shows
@@ -404,7 +404,7 @@ pub struct ReportIssueParams {
     /// bug (default), feature or question.
     #[serde(default, rename = "type")]
     pub kind: Option<ReportKind>,
-    /// The app the ticket is for, by slug. Default: solidcraft.
+    /// The app the ticket is for, by slug. Default: mstudio.
     #[serde(default)]
     pub app: Option<String>,
     /// Attach system info (version, commit, OS, GPU). Default: true.

@@ -25,13 +25,13 @@
 
 use cad_values::{Plane, Vec2, Vec3};
 use egui::Pos2;
-use serde_json::{Value, json};
 use mstudio_engine::Sel;
 use mstudio_engine::doc::annotations::AnnotationPlane;
 use mstudio_engine::drawing_scene;
 use mstudio_engine::geom::gdt::{self as rules, Standard, Style};
 use mstudio_engine::geom::prelude::*;
 use mstudio_theme::Tokens;
+use serde_json::{Value, json};
 
 use crate::SolveApp;
 use crate::dialogs::{Dialog, Kind as DialogKind, tool_body::ToolBody};

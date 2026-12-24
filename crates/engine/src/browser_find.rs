@@ -5,9 +5,9 @@
 
 use std::collections::HashMap;
 
+use mstudio_doc::{Feature, FeatureKind};
 use schemars::JsonSchema;
 use serde::Serialize;
-use mstudio_doc::{Feature, FeatureKind};
 
 use crate::occurrences::OccurrencePlacement;
 use crate::{Sel, Session};

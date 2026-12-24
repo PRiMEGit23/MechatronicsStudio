@@ -11,8 +11,8 @@
 //! read. `drawing.update` (#4892) lets a
 //! deferred drawing draw from the model as it is now.
 
-use serde_json::Value;
 use mstudio_doc::ids;
+use serde_json::Value;
 
 use super::CommandSpec;
 use crate::drawing_scene::{BalloonState, CMD, DimensionState, NoteState, TableState};

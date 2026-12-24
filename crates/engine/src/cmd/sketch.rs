@@ -1,13 +1,13 @@
 //! Sketch commands: create/edit/finish sketches, draw curves, constraints and dimensions.
 
 use cad_values::{Plane, Vec2, Vec3};
-use serde_json::{Value, json};
 use mstudio_doc::{FeatureKind, PlaneRef, expr::Kind};
 use mstudio_geom::prelude::*;
 use mstudio_sketch::{
     Analysis, Budget, ConstraintKind, CurveKind, Hold, PointExprs, Sketch, SolveReport, TwoCircles, axis_supports, line_on_support, mirror_target,
     seed_distance, solve, solve_with,
 };
+use serde_json::{Value, json};
 
 use super::drawing_dimension::tolerance_in;
 use super::{CommandSpec, in_sketch};
@@ -3838,7 +3838,7 @@ pub(super) fn dof_now(sk: &Sketch) -> usize {
 
 /// A constraint just added that removes no degree of freedom (`before` → the edit's `info`) is
 /// redundant or a conflict. Redundant when it held where the sketch was before it was added
-/// (`residual`, see [`solidcraft_sketch::constraint_residual`]): what it asks for is already
+/// (`residual`, see [`mstudio_sketch::constraint_residual`]): what it asks for is already
 /// implied by other constraints, and the solver satisfies it with them. Returns the
 /// constraints that determine it (as "id (Name)"), or `None` when it removes a degree of
 /// freedom. A conflict is refused; the caller's edit is rolled back by returning the error.
@@ -3890,7 +3890,7 @@ pub(super) fn keep_redundant(p: &Value, cmd: &str, by: &[String]) -> Result<()> 
 }
 
 /// The residual of the constraint `id` where the sketch is now (see
-/// [`solidcraft_sketch::constraint_residual`]).
+/// [`mstudio_sketch::constraint_residual`]).
 pub(super) fn residual_of(sk: &Sketch, id: &str) -> Option<f64> {
     sk.constraints.iter().position(|c| c.id == id).and_then(|ci| mstudio_sketch::constraint_residual(sk, ci))
 }
@@ -5583,8 +5583,7 @@ fn dimension_result(s: &mut Session, p: &Value) -> Result<DimensionResult> {
             && let Some(factor) = Some(want / cur).filter(|f| f.is_finite() && (f - 1.0).abs() > 1e-9)
         {
             if let Some(big) = sk.scaled_for_first_dimension(factor, &k, scale_about_origin).filter(|big| {
-                sk.links.is_empty()
-                    || mstudio_sketch::measure_dimension(big, &k).is_some_and(|v| (v - want).abs() <= mstudio_sketch::CONSISTENT)
+                sk.links.is_empty() || mstudio_sketch::measure_dimension(big, &k).is_some_and(|v| (v - want).abs() <= mstudio_sketch::CONSISTENT)
             }) {
                 *sk = big;
                 scaled = Some(factor);
@@ -5774,7 +5773,7 @@ fn solved_measure(s: &Session, p: &Value, cmd: &str, id: &str) -> Option<(f64, &
 }
 
 /// The type of a dimension between `a` and `b` (two points or a line's ends). `auto` takes it
-/// from where the text is placed ([`solidcraft_sketch::linear_axis`], the rule a drawing's
+/// from where the text is placed ([`mstudio_sketch::linear_axis`], the rule a drawing's
 /// Dimension tool shares); with no text it stays the distance between them; other types are
 /// returned unchanged.
 fn auto_orientation(ty: &str, a: Vec2, b: Vec2, text_at: Option<Vec2>) -> &str {
@@ -6419,7 +6418,7 @@ fn seg2_to_record_curve(seg: &cad_values::Seg2) -> Option<(mstudio_kernel::api::
 }
 
 /// Compute the model-space detach offset along the exact curve `ci` starting at endpoint `pi`,
-/// capped at half the curve's real arc length via `solidcraft_kernel::curves`.
+/// capped at half the curve's real arc length via `mstudio_kernel::curves`.
 fn real_curve_detach_offset(sk: &Sketch, ci: usize, pi: usize, target_mm: f64) -> Option<Vec2> {
     let (start, end) = sk.curves.get(ci)?.kind.ends()?;
     if pi != start && pi != end {

@@ -1,5 +1,5 @@
-//! SolidCraft's macOS menu bar: its entries as kit menu items
-//! (`solidcraft_ui_egui::window_chrome::native_menu`), each with a command id or a `ui.*` id, run
+//! Mechatronics Studio's macOS menu bar: its entries as kit menu items
+//! (`mstudio_ui_egui::window_chrome::native_menu`), each with a command id or a `ui.*` id, run
 //! through the same actions as the application bar's File menu (`toolbar::FileAction`).
 //!
 //! Entries that are control actions use their ids and do the same there: `app.quit`,
@@ -13,13 +13,13 @@
 //! The menu bar itself is macOS's; the entries and their ids build everywhere, so their tests run
 //! on every system.
 
-use serde_json::{Value, json};
 use mstudio_ui_egui::{
     SolveApp,
     toolbar::FileAction,
     ui_kit::Item,
     window_chrome::native_menu::{self, MenuBar},
 };
+use serde_json::{Value, json};
 
 /// The Open Recent submenu, refilled when the recent designs change.
 const RECENT: &str = "menu.file.recent";
@@ -199,8 +199,7 @@ fn menu_bar(app: &SolveApp, recent: &[String]) -> MenuBar {
     ]);
     file.extend(EXPORTS.iter().map(|(label, action)| item(app.tr_label(label), action)));
     file.extend([Item::sep(), item(app.tr_label("Design Properties"), &DESIGN_PROPERTIES)]);
-    let edit =
-        vec![item(mstudio_ui_egui::tr!(app, "ui.undo"), &FileAction::Undo), item(mstudio_ui_egui::tr!(app, "ui.redo"), &FileAction::Redo)];
+    let edit = vec![item(mstudio_ui_egui::tr!(app, "ui.undo"), &FileAction::Undo), item(mstudio_ui_egui::tr!(app, "ui.redo"), &FileAction::Redo)];
     let window = vec![item(app.tr_label("Agent Chat"), &FileAction::AgentChat)];
     // The Mac App Store build has no Check for Updates (`update::STORE_BUILD`).
     let help = HELP

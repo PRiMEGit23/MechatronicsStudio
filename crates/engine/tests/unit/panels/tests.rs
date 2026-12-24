@@ -1559,10 +1559,7 @@ fn arrangement_comparison_ignores_generated_names_but_keeps_order_geometry_and_t
         assert!(!arrangements_equal(&layout, &different));
     }
     backend
-        .execute(
-            "panel.move",
-            &mstudio_derive::json!({"target":command_target("two"),"destination":{"type":"join_tab","section":"s-one","index":1}}),
-        )
+        .execute("panel.move", &mstudio_derive::json!({"target":command_target("two"),"destination":{"type":"join_tab","section":"s-one","index":1}}))
         .unwrap();
     let tabs = backend.service.layout().clone();
     let mut reversed = renamed_arrangement(&tabs);
@@ -1729,13 +1726,11 @@ fn every_panel_command_has_strict_input_output_contracts_and_hostile_field_rejec
         let mut backend = command_ready_backend();
         let before = backend.service.inspect();
         let catalogue = backend.catalogue.state().clone();
-        for junk in
-            [mstudio_derive::json!(false), mstudio_derive::json!([]), mstudio_derive::json!(["bad"]), mstudio_derive::json!("bad"), {
-                let mut value = input.clone();
-                value["unknown"] = mstudio_derive::json!(true);
-                value
-            }]
-        {
+        for junk in [mstudio_derive::json!(false), mstudio_derive::json!([]), mstudio_derive::json!(["bad"]), mstudio_derive::json!("bad"), {
+            let mut value = input.clone();
+            value["unknown"] = mstudio_derive::json!(true);
+            value
+        }] {
             assert!(!contract.check(&junk).is_empty(), "{id}: {junk}");
             assert_eq!(commands::parse_command(id, &junk).unwrap_err().rule, Rule::Schema, "{id}");
             assert!(backend.execute(id, &junk).is_err(), "{id}");
@@ -2129,8 +2124,7 @@ fn command_target_resolution_never_guesses_a_multi_instance_or_mismatched_target
         )
         .unwrap();
     backend.execute("panel.focus", &mstudio_derive::json!({"id":"fixture.application"})).unwrap();
-    for target in [mstudio_derive::json!({"type":"workspace","id":"fixture.workspace"}), mstudio_derive::json!({"type":"section","id":"s-one"})]
-    {
+    for target in [mstudio_derive::json!({"type":"workspace","id":"fixture.workspace"}), mstudio_derive::json!({"type":"section","id":"s-one"})] {
         assert_eq!(backend.execute("panel.focus", &mstudio_derive::json!({"target":target})).unwrap_err().rule, Rule::Schema);
     }
     assert!(backend.execute("panel.focus", &mstudio_derive::json!({"target":command_target("one"),"id":"one"})).is_err());
@@ -2215,10 +2209,7 @@ fn saved_layout_names_ignore_case_and_replacement_preserves_the_named_slot() {
     backend.execute("layout.apply", &mstudio_derive::json!({"name":"bENCH SETUP"})).unwrap();
     assert_eq!(backend.service.layout(), &changed);
     assert_ne!(backend.service.layout(), &original);
-    assert_eq!(
-        backend.execute("layout.save", &mstudio_derive::json!({"name":"fIXTURE DEFAULT","replace":true})).unwrap_err().rule,
-        Rule::Capability
-    );
+    assert_eq!(backend.execute("layout.save", &mstudio_derive::json!({"name":"fIXTURE DEFAULT","replace":true})).unwrap_err().rule, Rule::Capability);
     assert_eq!(backend.catalogue.state().preset_kind("FIXTURE DEFAULT").unwrap(), Some(commands::PresetKind::BuiltIn));
     let catalogue = backend.catalogue.state().clone();
     assert_eq!(
@@ -2438,9 +2429,8 @@ fn contextual_panel_commands_without_live_focus_refuse_without_effects_including
         assert!(reason.detail.contains("live panel host keyboard context"));
         let reason = backend.batch(&[mstudio_derive::json!({"command":action.command_id()})]).unwrap_err();
         assert_eq!(reason.rule, Rule::Availability);
-        let reason = backend
-            .batch(&[mstudio_derive::json!({"command":action.command_id()}), mstudio_derive::json!({"command":"layout.get"})])
-            .unwrap_err();
+        let reason =
+            backend.batch(&[mstudio_derive::json!({"command":action.command_id()}), mstudio_derive::json!({"command":"layout.get"})]).unwrap_err();
         assert_eq!(reason.rule, Rule::Capability);
         assert_eq!(backend.service.inspect(), before);
         assert_eq!(backend.catalogue.state(), &catalogue);
@@ -2705,10 +2695,9 @@ fn catalogue_staging_cannot_publish_a_plan_after_an_external_revision_change() {
             self.catalogue.publish(prepared);
         }
     }
-    for (command, args) in [
-        ("panel.close", mstudio_derive::json!({"target":command_target("one")})),
-        ("layout.save", mstudio_derive::json!({"name":"Stale save"})),
-    ] {
+    for (command, args) in
+        [("panel.close", mstudio_derive::json!({"target":command_target("one")})), ("layout.save", mstudio_derive::json!({"name":"Stale save"}))]
+    {
         let backend = command_ready_backend();
         let registry = backend.service.registry().clone();
         let shared = Rc::new(RefCell::new(backend.service));
@@ -3679,8 +3668,7 @@ mod catalogue_consumer {
         for _ in 0..34 {
             deep = mstudio_derive::json!({"future":deep});
         }
-        for hostile in [deep, mstudio_derive::json!(vec![serde_json::Value::Null; 8193]), mstudio_derive::json!("x".repeat(MAX_ENVELOPE_BYTES))]
-        {
+        for hostile in [deep, mstudio_derive::json!(vec![serde_json::Value::Null; 8193]), mstudio_derive::json!("x".repeat(MAX_ENVELOPE_BYTES))] {
             value["retained_data"]["future"] = hostile;
             let hostile = serde_json::to_vec(&value).unwrap();
             assert!(CatalogueState::hydrate(&snapshot(&[], &[("Saved", &hostile, None)], &[], &[]), &registry).is_err());
@@ -4355,10 +4343,7 @@ fn command_drag_activation_is_atomic_and_background_join_keeps_destination_activ
     let mut backend = command_ready_backend();
     let before = backend.service.inspect();
     backend
-        .execute(
-            "panel.move",
-            &mstudio_derive::json!({"target":command_target("two"),"destination":{"type":"join_tab","section":"s-one","index":1}}),
-        )
+        .execute("panel.move", &mstudio_derive::json!({"target":command_target("two"),"destination":{"type":"join_tab","section":"s-one","index":1}}))
         .unwrap();
     assert_eq!(backend.service.layout().section(&section("s-one")).unwrap().active, id("one"));
     let revision = backend.service.inspect().revision;

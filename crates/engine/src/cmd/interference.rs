@@ -5,17 +5,17 @@
 //! clear without a boolean. The pairs left are intersected exactly and measured, in parallel on
 //! desktop (one after another in the browser), the slowest first, under a time budget: pairs not
 //! finished when it runs out are listed as not checked rather than holding the call. The shared
-//! part is measured as `solidcraft_kernel::measure` measures it (its mass properties alone). A
+//! part is measured as `mstudio_kernel::measure` measures it (its mass properties alone). A
 //! pair whose bodies have not changed or moved since a call answered it is answered as it was,
 //! without its contact test or boolean ([`PairCache`]).
 
 use std::collections::HashMap;
 use std::sync::{Arc, OnceLock};
 
-use serde_json::Value;
 use mstudio_geom::Aabb3;
 use mstudio_kernel::Body;
 use mstudio_kernel::profile::KernelTimes;
+use serde_json::Value;
 
 use crate::params::{bad, num, string_list};
 use crate::schema::clearance::{Overlap, OverlapBounds, Unchecked};
@@ -37,7 +37,7 @@ pub(super) const OPEN_BODY_NOT_CHECKED: &str =
 /// Most pairs listed under `slowest`.
 const SLOWEST: usize = 8;
 
-/// Per-body cached `(volume, bbox)` from [`solidcraft_kernel::measure_mass`], indexed by body
+/// Per-body cached `(volume, bbox)` from [`mstudio_kernel::measure_mass`], indexed by body
 /// index so bodies participating in multiple overlapping pairs are measured at most once.
 pub(crate) type MassSlot = OnceLock<Option<(f64, Aabb3)>>;
 
@@ -77,7 +77,7 @@ struct Done {
 const MAX_CACHED: usize = 2 * MAX_INTERFERENCE_PAIRS;
 
 /// A pair in [`PairCache`]: the two bodies' geometry where they stand
-/// ([`solidcraft_doc::ModelBody::geometry_key`]), in the pair's order, and the rest a pair's answer
+/// ([`mstudio_doc::ModelBody::geometry_key`]), in the pair's order, and the rest a pair's answer
 /// is made of: whether one of the two is an envelope, and whether each is an open body.
 type PairKey = (u64, u64, [bool; 3]);
 
@@ -585,14 +585,14 @@ struct OverlapOps<FChecked, FUnchecked, FMeasure, FCheckedBounds, FUncheckedBoun
 ///    first order fails. A checked result is measured with `measure` and checked against
 ///    `check_checked_bounds`.
 /// 2. When both checked orders fail and `check_disjoint` is `true`, certifies whether the bodies'
-///    interiors are disjoint (`solidcraft_kernel::interiors_disjoint`), returning
+///    interiors are disjoint (`mstudio_kernel::interiors_disjoint`), returning
 ///    [`OverlapOutcome::Empty`] when certified.
 /// 3. When both checked orders still fail, retries the checked intersection in recentered and
 ///    rigidly rotated local frames ([`super::clearance::retry_reframed_intersect`]) to resolve
 ///    pose-dependent radial-sector or seam failures.
 /// 4. When a checked order failed solely because SMLib's `CheckLevel::All` rejected the temporary
 ///    overlap solid while both operands passed SMLib's check
-///    ([`solidcraft_kernel::is_result_only_check_refusal`]), retries that order under
+///    ([`mstudio_kernel::is_result_only_check_refusal`]), retries that order under
 ///    `Validation::Off` and accepts the temporary measurement only when `accept_unchecked_volume`
 ///    holds and [`unchecked_overlap_invalid`] certifies its volume, area, bounding box, and
 ///    centroid against both operands. Otherwise returns [`OverlapOutcome::Unchecked`] with the
@@ -754,10 +754,8 @@ pub(crate) fn fallback_unchecked_overlap(
         errs,
         |swapped| {
             let (first, second) = if swapped { (b, a) } else { (a, b) };
-            mstudio_kernel::validating(mstudio_kernel::Validation::Off, || {
-                mstudio_kernel::boolean(first, second, mstudio_kernel::BoolOp::Intersect)
-            })
-            .0
+            mstudio_kernel::validating(mstudio_kernel::Validation::Off, || mstudio_kernel::boolean(first, second, mstudio_kernel::BoolOp::Intersect))
+                .0
         },
         measure,
         accept_unchecked_volume,
@@ -776,8 +774,7 @@ fn try_unchecked_fallback<T>(
     check_unchecked_bounds: impl Fn(&mstudio_kernel::MassMeasure) -> Option<String>,
     is_cancelled: impl Fn() -> bool,
 ) -> UncheckedFallback {
-    let orders =
-        [(false, mstudio_kernel::is_result_only_check_refusal(first_err)), (true, mstudio_kernel::is_result_only_check_refusal(second_err))];
+    let orders = [(false, mstudio_kernel::is_result_only_check_refusal(first_err)), (true, mstudio_kernel::is_result_only_check_refusal(second_err))];
     for (swapped, recoverable) in orders {
         if !recoverable {
             continue;
@@ -807,7 +804,7 @@ fn cached_mass(cache: &[MassSlot], idx: usize, body: &Body) -> Option<(f64, Aabb
     }
 }
 
-/// [`impossible_overlap`] reusing per-body [`solidcraft_kernel::measure_mass`] results in `masses`.
+/// [`impossible_overlap`] reusing per-body [`mstudio_kernel::measure_mass`] results in `masses`.
 pub(crate) fn impossible_overlap_cached(
     m: &mstudio_kernel::MassMeasure,
     (a_idx, a): (usize, &Body),
@@ -849,7 +846,7 @@ fn unchecked_overlap_invalid(m: &mstudio_kernel::MassMeasure, a: &Body, b: &Body
 /// Verifies a claimed whole-body overlap (`volume >= 0.999 * min(va, vb)`) via exact point
 /// classification: if the boolean claims that essentially all of the smaller body sits inside the
 /// other body, at least one sampled interior point of the smaller body must not classify strictly
-/// [`solidcraft_kernel::PointClass::Outside`] the enclosing body.
+/// [`mstudio_kernel::PointClass::Outside`] the enclosing body.
 ///
 /// Catches false whole-body containment when a body sits inside a pocket or hole of another body
 /// while leaving genuine whole-body embeddings (including 99.9%+ partial embeddings and non-convex
@@ -1038,7 +1035,7 @@ fn run_ordered(jobs: Vec<Job>, masses: Arc<[MassSlot]>, budget: std::time::Durat
     let mut threads = 0;
     for _ in 0..want {
         let (jobs, masses, next, stop, tx) = (jobs.clone(), masses.clone(), next.clone(), stop.clone(), tx.clone());
-        let spawned = mstudio_kernel::kernel_thread("solidcraft-interference").spawn(move || {
+        let spawned = mstudio_kernel::kernel_thread("mstudio-interference").spawn(move || {
             let should_stop = || stop.load(Ordering::Relaxed) || web_time::Instant::now() >= deadline;
             while !should_stop() {
                 let k = next.fetch_add(1, Ordering::Relaxed);

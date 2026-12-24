@@ -1,7 +1,7 @@
 use std::collections::BTreeSet;
 
-use serde_json::Value;
 use mstudio_derive::json;
+use serde_json::Value;
 
 use super::{SplitBodyParams, SplitFaceParams};
 use crate::Session;
@@ -276,8 +276,7 @@ fn bent_sheet() -> Session {
 /// The volumes of the bodies made from `Cube`, smallest first.
 fn cube_parts(s: &Session) -> Vec<f64> {
     let st = s.model.state();
-    let mut v: Vec<f64> =
-        st.bodies.iter().filter(|b| b.name.starts_with("Cube")).map(|b| mstudio_kernel::measure(&b.body).unwrap().volume).collect();
+    let mut v: Vec<f64> = st.bodies.iter().filter(|b| b.name.starts_with("Cube")).map(|b| mstudio_kernel::measure(&b.body).unwrap().volume).collect();
     v.sort_by(f64::total_cmp);
     v
 }

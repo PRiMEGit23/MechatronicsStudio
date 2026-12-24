@@ -478,7 +478,7 @@ fn same_bodies(a: &[(bool, usize, f64, [f64; 6])], b: &[(bool, usize, f64, [f64;
         })
 }
 
-/// An IGES file read by either reader: by SolidCraft's the Import feature keeps the file restated
+/// An IGES file read by either reader: by Mechatronics Studio's the Import feature keeps the file restated
 /// as STEP text, by cadmpeg's (its IGES decoder) the records the neutral model was read into,
 /// with no STEP text in between, as a STEP file read by cadmpeg is kept.
 fn read_iges(bytes: &[u8], file: &str, reader: crate::StepReader) -> crate::StepFeature {
@@ -488,7 +488,7 @@ fn read_iges(bytes: &[u8], file: &str, reader: crate::StepReader) -> crate::Step
     match reader {
         crate::StepReader::MStudio => {
             assert!(step.starts_with("ISO-10303-21"), "{file}: the feature keeps the IGES file restated as STEP");
-            assert!(records.is_none(), "{file}: no records with SolidCraft's reader");
+            assert!(records.is_none(), "{file}: no records with Mechatronics Studio's reader");
         }
         crate::StepReader::Cadmpeg => {
             assert!(step.is_empty(), "{file}: no STEP text in between");
@@ -508,11 +508,11 @@ struct KnownSolid {
 }
 
 /// Three manifold solid B-reps (186) of known size, each with its name and the first two with a
-/// colour (314), as SolidCraft's IGES export writes them: a 10 × 20 × 30 mm box (V = 6000,
+/// colour (314), as Mechatronics Studio's IGES export writes them: a 10 × 20 × 30 mm box (V = 6000,
 /// A = 2(200 + 300 + 600) = 2200), a cylinder of radius 5 and height 12 on the XY plane
 /// (V = 300π, A = 2π·5·12 + 2·25π = 170π) and a ball of radius 10 at (50, 0, 0) (V = 4000π/3,
 /// A = 400π). Each colour definition is made as IGES 5.3 (4.77) has it, which cadmpeg's decoder
-/// requires and SolidCraft's export does not yet write: its status a definition (use flag 02),
+/// requires and Mechatronics Studio's export does not yet write: its status a definition (use flag 02),
 /// and its empty name left out rather than written as a zero-length Hollerith string (`0H`).
 fn known_solids_iges() -> (String, [KnownSolid; 3]) {
     use cad_values::Vec3;
@@ -525,11 +525,8 @@ fn known_solids_iges() -> (String, [KnownSolid; 3]) {
         KnownSolid { name: "Pin", color: Some([0.0, 0.0, 1.0]), volume: 300.0 * PI, area: 170.0 * PI, bbox: [25.0, -5.0, 0.0, 35.0, 5.0, 12.0] },
         KnownSolid { name: "Ball", color: None, volume: 4000.0 * PI / 3.0, area: 400.0 * PI, bbox: [40.0, -10.0, -10.0, 60.0, 10.0, 10.0] },
     ];
-    let bodies: Vec<mstudio_kernel::ExportBody> = [&block, &pin, &ball]
-        .iter()
-        .zip(&known)
-        .map(|(body, k)| mstudio_kernel::ExportBody { name: k.name.into(), body, color: k.color })
-        .collect();
+    let bodies: Vec<mstudio_kernel::ExportBody> =
+        [&block, &pin, &ball].iter().zip(&known).map(|(body, k)| mstudio_kernel::ExportBody { name: k.name.into(), body, color: k.color }).collect();
     let header = mstudio_kernel::StepHeader { file_name: "solids.igs".into(), ..Default::default() };
     let text = mstudio_kernel::iges_export_bodies(&bodies, &header).unwrap();
     let text: String = text
@@ -551,7 +548,7 @@ fn known_solids_iges() -> (String, [KnownSolid; 3]) {
 }
 
 /// IGES solids come in with their names, colours, volumes, areas and boxes through either reader,
-/// the reader chosen as for STEP: SolidCraft's keeps the STEP it restates the file as, cadmpeg's
+/// the reader chosen as for STEP: Mechatronics Studio's keeps the STEP it restates the file as, cadmpeg's
 /// IGES decoder the records.
 #[test]
 fn iges_solids_keep_their_names_colours_and_sizes_with_either_reader() {
@@ -588,7 +585,7 @@ const IGES_CASES: [&str; 7] = [
     "3972-iges-two-separate-closed-boxes",
 ];
 
-/// Each IGES kernel case read by SolidCraft's reader builds what the case expects (its bodies,
+/// Each IGES kernel case read by Mechatronics Studio's reader builds what the case expects (its bodies,
 /// faces, area, volume and, where given, box). cadmpeg's IGES decoder (0.6.12) projects none of
 /// these hand-written trimmed surfaces (144): it takes a composite curve's pieces and a trimmed
 /// surface's carrier only when their directory entries mark them physically dependent, and does
@@ -666,13 +663,13 @@ fn the_cadmpeg_iges_reader_refuses_what_is_not_iges() {
     assert!(cadmpeg_step_records(iges.as_bytes(), "solids.step").is_err(), "IGES contents are not STEP");
 }
 
-/// A 10 × 20 × 30 mm box as SolidCraft's STEP export writes it, its header saying it is from
+/// A 10 × 20 × 30 mm box as Mechatronics Studio's STEP export writes it, its header saying it is from
 /// `description` (FILE_DESCRIPTION), `preprocessor` and `system` (FILE_NAME's preprocessor version
 /// and originating system), each written as it stands between the quotes.
 fn box_step(description: &str, preprocessor: &str, system: &str) -> String {
     let block = mstudio_kernel::box_solid(cad_values::Vec3::ZERO, cad_values::Vec3::new(10.0, 20.0, 30.0)).unwrap();
     let text = mstudio_kernel::step_export(&[&block], "").unwrap();
-    let (described, named) = ("FILE_DESCRIPTION(('SolidCraft model')", "'SolidCraft','SolidCraft'");
+    let (described, named) = ("FILE_DESCRIPTION(('Mechatronics Studio model')", "'Mechatronics Studio','Mechatronics Studio'");
     assert!(text.contains(described) && text.contains(named), "{text}");
     text.replacen(described, &format!("FILE_DESCRIPTION(('{description}')"), 1).replacen(named, &format!("'{preprocessor}','{system}'"), 1)
 }
@@ -684,7 +681,7 @@ fn named_box_iges(name: &str) -> String {
     mstudio_kernel::iges_export_bodies(&[body], &header).unwrap()
 }
 
-/// The same box as SolidCraft's IGES export writes it, its global section's native system ID
+/// The same box as Mechatronics Studio's IGES export writes it, its global section's native system ID
 /// (field 5) `native` as a Hollerith string (left out when empty). The global section is
 /// rewritten whole: its fields run on from line to line, 72 columns each.
 fn box_iges(native: &str) -> String {
@@ -692,10 +689,10 @@ fn box_iges(native: &str) -> String {
     let section = |l: &str| l.get(72..73).unwrap_or("").to_string();
     let global: String = text.lines().filter(|l| section(l) == "G").map(|l| l[..72].trim_end()).collect();
     // Field 4 (the file name) then field 5 (the native system ID) then 6 (the preprocessor).
-    let field = "7Hbox.igs,10HSolidCraft,19H";
+    let field = "7Hbox.igs,19HMechatronics Studio,28H";
     assert!(global.contains(field), "{global}");
     let holl = if native.is_empty() { String::new() } else { format!("{}H{native}", native.len()) };
-    let global: Vec<char> = global.replacen(field, &format!("7Hbox.igs,{holl},19H"), 1).chars().collect();
+    let global: Vec<char> = global.replacen(field, &format!("7Hbox.igs,{holl},28H"), 1).chars().collect();
     let mut out = String::new();
     let mut lines = 0;
     for l in text.lines() {
@@ -714,14 +711,17 @@ fn box_iges(native: &str) -> String {
     out
 }
 
-/// The program that wrote a STEP file is read by the cadmpeg route as SolidCraft's reader reads
+/// The program that wrote a STEP file is read by the cadmpeg route as Mechatronics Studio's reader reads
 /// it, so a file from a Y-up program is offered the same stand-up: the originating system and
 /// preprocessor version of FILE_NAME and the FILE_DESCRIPTION text, from the headers written here,
 /// a doubled quote, an escaped character and an `ENDSEC;` inside a string included.
 #[test]
 fn both_readers_name_the_program_that_wrote_a_step_file() {
     let cases = [
-        (("SolidCraft model", "SolidCraft", "SolidCraft"), ("SolidCraft model", "SolidCraft", "SolidCraft")),
+        (
+            ("Mechatronics Studio model", "Mechatronics Studio", "Mechatronics Studio"),
+            ("Mechatronics Studio model", "Mechatronics Studio", "Mechatronics Studio"),
+        ),
         (("Part", "SwSTEP 2.0", "SolidWorks 2021"), ("Part", "SwSTEP 2.0", "SolidWorks 2021")),
         (("SolidWorks export", "Example CAD", "Example CAD"), ("SolidWorks export", "Example CAD", "Example CAD")),
         (("Part", "Example CAD", "Example CAD"), ("Part", "Example CAD", "Example CAD")),
@@ -763,7 +763,7 @@ fn keyword_text_in_a_header_comment_does_not_hide_the_header_end() {
 }
 
 /// Every STEP file of the conformance set and the import kernel cases: its header read alone is
-/// the header SolidCraft's parser reads with the whole file.
+/// the header Mechatronics Studio's parser reads with the whole file.
 #[test]
 fn a_step_header_read_alone_is_the_whole_files() {
     let mut files: Vec<std::path::PathBuf> = Vec::new();
@@ -788,7 +788,7 @@ fn a_step_header_read_alone_is_the_whole_files() {
 }
 
 /// The program that wrote an IGES file (its global section's native system ID) is read by the
-/// cadmpeg route, from the cards cadmpeg keeps, as SolidCraft's reader reads it: a Y-up program,
+/// cadmpeg route, from the cards cadmpeg keeps, as Mechatronics Studio's reader reads it: a Y-up program,
 /// another one, a name with a backslash and spaces around it (ASCII without control characters, a
 /// backslash a space, trimmed), one that runs on to the next line, and none.
 #[test]
@@ -858,7 +858,7 @@ fn hostile_headers_never_panic_either_reader() {
 
 /// A header followed by one line longer than the bytes read for it (a file written without line
 /// breaks after its first) is read, and so is one where the limit splits a UTF-8 character: the
-/// program is the one SolidCraft's reader names from the whole file.
+/// program is the one Mechatronics Studio's reader names from the whole file.
 #[test]
 fn a_step_header_before_a_long_line_is_read() {
     let text = box_step("Part", "SwSTEP 2.0", "SolidWorks 2021");
@@ -977,7 +977,7 @@ fn a_placed_parts_centre_is_checked_in_its_own_coordinates() {
 }
 
 // Export through cadmpeg. Expected boxes, volumes, names and colours come from the designs'
-// own dimensions and looks; nothing is taken from SolidCraft's output.
+// own dimensions and looks; nothing is taken from Mechatronics Studio's output.
 
 /// A box `size` with its corner at `at`, as a new body in component `component`.
 fn add_box(doc: &mut mstudio_doc::Document, at: cad_values::Vec3, size: [f64; 3], component: u64) {
@@ -1082,7 +1082,7 @@ fn galvanometer_solids() -> Vec<(i64, [i64; 6])> {
 }
 
 /// A 10 × 20 × 30 mm box exports to Rhino as an exact solid, named after the body, and reads back
-/// through both of SolidCraft's Rhino readers as that box, with nothing reported lost.
+/// through both of Mechatronics Studio's Rhino readers as that box, with nothing reported lost.
 #[test]
 fn a_box_exports_to_rhino_and_reads_back() {
     let mut doc = mstudio_doc::Document::new("Block");
@@ -1104,7 +1104,7 @@ fn a_box_exports_to_rhino_and_reads_back() {
     }
 }
 
-/// A body's look is its colour in the Rhino file, sRGB as SolidCraft keeps it (a Rhino colour is
+/// A body's look is its colour in the Rhino file, sRGB as Mechatronics Studio keeps it (a Rhino colour is
 /// the bytes themselves); a cylinder, whose round faces cadmpeg's Rhino writer cannot write
 /// exactly yet, is written as its mesh, with warnings naming it, and that mesh spans the
 /// cylinder: radius 6 mm, 15 mm high, at x = 80 mm.
@@ -1120,7 +1120,7 @@ fn rhino_export_keeps_colours_and_writes_a_cylinder_as_its_mesh() {
     let cylinder = &names[1];
     assert!(warnings.iter().any(|w| w.starts_with(&format!("{cylinder}: written as its mesh only"))), "{warnings:?}");
     assert!(warnings.iter().any(|w| w.starts_with(&format!("{cylinder}: written as a mesh without its name or colour"))), "{warnings:?}");
-    // The box reads back through SolidCraft's readers. The mesh is not a solid: SolidCraft's own
+    // The box reads back through Mechatronics Studio's readers. The mesh is not a solid: Mechatronics Studio's own
     // Rhino reader leaves it out, and cadmpeg's brings it in as a mesh body spanning the cylinder.
     for reader in READERS {
         let sf = read(&bytes, "parts.3dm", reader);
@@ -1239,9 +1239,9 @@ fn box_and_cylinder() -> (mstudio_doc::Document, Vec<(i64, [i64; 6])>) {
     (doc, want)
 }
 
-/// cadmpeg writes STEP (AP242 edition 1, as SolidCraft's own writer declares) and IGES 5.3 from
+/// cadmpeg writes STEP (AP242 edition 1, as Mechatronics Studio's own writer declares) and IGES 5.3 from
 /// the design: a box with a coloured cylinder, and the galvanometer (a part placed twice). Each
-/// file reads back through SolidCraft's own reader and through cadmpeg's, every solid with the
+/// file reads back through Mechatronics Studio's own reader and through cadmpeg's, every solid with the
 /// volume and box the design's dimensions give, the cylinder in its colour. STEP keeps the
 /// assembly: each needle under Galvanometer › Frame › Needle; IGES has none here, so its bodies
 /// are where the design shows them, with a warning.
@@ -1260,7 +1260,7 @@ fn cadmpeg_writes_step_and_iges_that_both_readers_read_back() {
             assert_eq!(unnamed, format == crate::Format::Step, "{label} {file}: {warnings:?}");
             assert_eq!(warnings.len(), usize::from(flattened) + usize::from(unnamed), "{label} {file}: {warnings:?}");
             let ours = crate::step_import_feature_read(&bytes, file, crate::StepNames::default(), crate::StepReader::MStudio).unwrap();
-            assert_eq!(solids(&ours), want, "{label} {file}: SolidCraft's reader");
+            assert_eq!(solids(&ours), want, "{label} {file}: Mechatronics Studio's reader");
             let theirs = match format {
                 crate::Format::Step => {
                     crate::step_import_feature_read(&bytes, file, crate::StepNames::default(), crate::StepReader::Cadmpeg).unwrap()
@@ -1273,7 +1273,7 @@ fn cadmpeg_writes_step_and_iges_that_both_readers_read_back() {
                 assert!(ours.import.schema.contains("AP242_MANAGED_MODEL_BASED_3D_ENGINEERING_MIM_LF"), "{}", ours.import.schema);
             }
             let ours: Vec<_> = ours.import.bodies.iter().map(|b| (colour_of(b), b.path.clone(), body_box(b))).collect();
-            for (reader, bodies) in [("SolidCraft", ours), ("cadmpeg", theirs)] {
+            for (reader, bodies) in [("Mechatronics Studio", ours), ("cadmpeg", theirs)] {
                 if !assembly {
                     // Names need not survive a writer: the cylinder is the body with its box.
                     let cylinder = bodies
@@ -1363,10 +1363,7 @@ fn a_part_given_as_triangles_comes_in_as_a_mesh_body() {
 fn a_broken_mesh_record_is_left_out_with_why() {
     let super::RecordsRead { records, .. } = cadmpeg_step_records(TETRAHEDRON_PART.as_bytes(), "tetrahedron.step").unwrap();
     for (breaking, why) in [
-        (
-            Box::new(|m: &mut mstudio_kernel::RecordMesh| m.triangles[0][0] = 99) as Box<dyn Fn(&mut mstudio_kernel::RecordMesh)>,
-            "names a vertex",
-        ),
+        (Box::new(|m: &mut mstudio_kernel::RecordMesh| m.triangles[0][0] = 99) as Box<dyn Fn(&mut mstudio_kernel::RecordMesh)>, "names a vertex"),
         (Box::new(|m: &mut mstudio_kernel::RecordMesh| m.positions[0][0] = f64::NAN), "not finite"),
         (Box::new(|m: &mut mstudio_kernel::RecordMesh| m.positions.resize(1_000_001, [0.0; 3])), "at most"),
         (Box::new(|m: &mut mstudio_kernel::RecordMesh| m.triangles.clear()), "at most"),
@@ -1381,7 +1378,7 @@ fn a_broken_mesh_record_is_left_out_with_why() {
 }
 
 /// A part on a layer the file hides (INVISIBILITY naming a PRESENTATION_LAYER_ASSIGNMENT) comes in
-/// hidden, as with SolidCraft's reader; on a layer that is not hidden it comes in shown.
+/// hidden, as with Mechatronics Studio's reader; on a layer that is not hidden it comes in shown.
 #[test]
 fn a_part_on_a_hidden_layer_comes_in_hidden() {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/step-conformance");
@@ -1407,7 +1404,7 @@ fn box_step_with_schema(file_schema_stmt: &str) -> String {
 }
 
 /// cadmpeg's STEP reader accepts STEP files whose `FILE_SCHEMA` header carries a non-OID `{...}`
-/// suffix such as `{UNKNOWN IMPLEMENTATION LEVEL}`, matching SolidCraft's own STEP reader: single
+/// suffix such as `{UNKNOWN IMPLEMENTATION LEVEL}`, matching Mechatronics Studio's own STEP reader: single
 /// entries (`AUTOMOTIVE_DESIGN`, `CONFIG_CONTROL_DESIGN`), multiple entries, lowercase keywords,
 /// comments and multiline headers.
 #[test]

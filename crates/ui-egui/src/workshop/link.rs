@@ -1,4 +1,4 @@
-//! The `mstudio://` link a Workshop page's Open in SolidCraft button carries
+//! The `mstudio://` link a Workshop page's Open in Mechatronics Studio button carries
 //! (workshop docs/link-scheme.md):
 //!
 //! ```text
@@ -26,7 +26,7 @@ pub enum Kind {
     Model,
     /// A plugin package, installed through Install plugin….
     Plugin,
-    /// A parts library from the solidcraft-parts index (`library` in the Workshop index).
+    /// A parts library from the mstudio-parts index (`library` in the Workshop index).
     Part,
 }
 
@@ -64,7 +64,7 @@ pub enum Target {
 pub struct Link {
     pub kind: Kind,
     pub target: Target,
-    /// `None`: the newest version this SolidCraft can run.
+    /// `None`: the newest version this Mechatronics Studio can run.
     pub version: Option<semver::Version>,
 }
 

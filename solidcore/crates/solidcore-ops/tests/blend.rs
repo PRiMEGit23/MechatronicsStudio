@@ -1,4 +1,4 @@
-//! Fillets and chamfers against closed forms (the cases of SolidCraft's `core/blend_tests.rs`,
+//! Fillets and chamfers against closed forms (the cases of Mechatronics Studio's `core/blend_tests.rs`,
 //! on edge, face and vertex indices). Their own test binary: each holds the process kernel for
 //! seconds.
 #![allow(
@@ -10,7 +10,7 @@
 )] // test helpers
 use solidcore::math::det;
 
-#[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
+#[path = "../../solidcore/tests/support/mstudio_fixes.rs"]
 mod mstudio_fixes;
 
 mod common;
@@ -1947,7 +1947,7 @@ fn blends_turn_round_a_shallow_sharp_corner() {
 /// bounded outside by two upright walls that meet in a shallow concave crease: the plane
 /// y = -46 for x < 0, and that plane turned `crease` degrees about the upright line through
 /// (0, -46) for x > 0. Inside it is bounded by y = -38, and it ends at x = +-30. The top meets the
-/// walls at 90 degrees and at 90 - atan(sin(tilt) tan(crease)) degrees. Made as solidcraft-cli
+/// walls at 90 degrees and at 90 - atan(sin(tilt) tan(crease)) degrees. Made as mstudio-cli
 /// makes it: boxes, turned and combined.
 fn crease_plate(t: f64, tilt: f64, crease: f64) -> (Body, [usize; 2]) {
     let (d, c, l) = (46.0, 38.0, 30.0);
@@ -4176,7 +4176,7 @@ fn a_records_procedural_blend_is_certified_once_on_a_kernel() {
 /// A kernel that writes a body to its record reads that record back without certifying its blends
 /// again: every blend face of a body is certified within its bound (docs/definitions-and-certificates.md
 /// §7 inv. 1) and its record rebuilds bit for bit (inv. 9), so the write keeps the certificate a
-/// reader would prove. Each fillet in SolidCraft gave its result back as a record that the next
+/// reader would prove. Each fillet in Mechatronics Studio gave its result back as a record that the next
 /// step (its own check, its bounds) read again, proving the round's net a second and a third time
 /// (T-1613: 1.5 s of a 2 s fillet). The body read back is the one written; a kernel with the memo
 /// off, or one that did not write the record, still certifies each blend.
@@ -4341,10 +4341,10 @@ fn a_records_unchecked_blend_faces_keep_their_uv_trims_on_read() {
 /// A law with a corner rounds its edge as the union of its balls (`docs/generic-blend.md` §3.2,
 /// "Corners in a radius law"): at a peak the two sides' rounds cross and end on their crossing,
 /// at a dip the corner ball's zone lies between them. Each removes its balls' union, integrated
-/// numerically (SolidCraft's `variable_radius_with_a_corner_through_a_middle_point` for the
+/// numerically (Mechatronics Studio's `variable_radius_with_a_corner_through_a_middle_point` for the
 /// peak, the fork's capi cases for the others, as `wr685_law_corners` holds them), to that
 /// test's 1e-4 relative; each keeps the law's radius at its start and is one sound body.
-/// Each case runs on the box as made and on the box read back from its record, as SolidCraft
+/// Each case runs on the box as made and on the box read back from its record, as Mechatronics Studio
 /// hands its bodies to the kernel (#22021): there the pieces' nets lie near their definitions
 /// but not on them, and a dip's zone is still the corner ball's sphere.
 #[test]
@@ -5248,7 +5248,7 @@ fn a_stadium_with_sliver_sides_rounds_its_rim_and_keeps_its_flat_sides() {
 }
 
 /// A plate with a through slot 1.8 wide: its small end arc (radius 0.9) and the straight
-/// next to it, both on the top face, take a 1 mm chamfer together. SolidCraft #22092: the
+/// next to it, both on the top face, take a 1 mm chamfer together. Mechatronics Studio #22092: the
 /// chamfer is wider than the slot is half-wide and the bands meet on the arc's tangent
 /// seams, which refused with "Fillet Corner Error: Unable to Compute Geometry"; the
 /// straight edge alone and the pair at 0.5 mm built. The slot is a run 8 long with a
@@ -5732,7 +5732,7 @@ fn a_setback_too_long_at_a_corner_is_refused_by_the_kernel() {
 /// that cancelled it: by the session as the call returns, asking whether it was cancelled
 /// (`session::run_with`, or `with_body` deciding whether to keep its edit). Any further poll
 /// would be work done after the cancel. `m` is a quarter of the 15,473 polls the fillet made in
-/// its first second, measured on SolidCraft 9a342278 (cancel-timing round 1). Should the fillet
+/// its first second, measured on Mechatronics Studio 9a342278 (cancel-timing round 1). Should the fillet
 /// get fast enough to finish before `m`, this fails with `Ok`: then pick a longer case.
 #[test]
 fn a_cancelled_long_fillet_stops_promptly() {
@@ -5790,9 +5790,9 @@ fn a_cancelled_long_fillet_stops_promptly() {
 
 /// A failure the kernel types as not supported, after the session noted no room with a fit
 /// (or an unsupported vertex), is its own cause: [`solidcore_ops::blend::session_refusal`]
-/// gives it back rather than sizing it from the earlier note (SolidCraft's own mapping made it
+/// gives it back rather than sizing it from the earlier note (Mechatronics Studio's own mapping made it
 /// `TooLarge` before it took ops'). The note is real: a 20 cube's three corner edges rounded
-/// 20, refused naming 19.99 (the case of SolidCraft's `a_cliff_overflow_the_fork_refuses_has_no_room`).
+/// 20, refused naming 19.99 (the case of Mechatronics Studio's `a_cliff_overflow_the_fork_refuses_has_no_room`).
 #[test]
 fn a_kernel_unsupported_after_a_no_room_note_is_its_own_cause() {
     use solidcore::blend::fillet_executive::session::FilletSession;
@@ -6017,7 +6017,7 @@ fn a_round_is_carried_on_between_a_flat_end_and_a_sloped_one() {
 }
 
 /// A block 60 x 25 x 40 at (-30, 0, 0) less a groove of radius 10 about z through the origin,
-/// its top arc and both upright edges chamfered 0.5 (SolidCraft #12316). The top front edges
+/// its top arc and both upright edges chamfered 0.5 (Mechatronics Studio #12316). The top front edges
 /// either side of the groove lie on one line, y = 0, z = 40.
 fn chamfered_groove() -> Body {
     let b = make_box([-30.0, 0.0, 0.0], [60.0, 25.0, 40.0]).unwrap();
@@ -6033,7 +6033,7 @@ fn chamfered_groove() -> Body {
     b
 }
 
-/// The groove's two top front edges chamfered 0.5 together (SolidCraft #12316): the kernel
+/// The groove's two top front edges chamfered 0.5 together (Mechatronics Studio #12316): the kernel
 /// refuses each End at the groove (its side edge is a 0.017 sliver where the groove's chamfers
 /// meet), and both are carried on past it as one prism. Together they build what chamfering
 /// them one after the other builds; main refused them, naming 0.0119.
@@ -6119,7 +6119,7 @@ fn collinear_edges_share_a_run_out_only_as_one_prism() {
     assert_eq!(planned(&tilted, &[l, r], &[0.5, 0.5]), None);
 }
 
-/// The kernel rig's fix set (SolidCraft's preset, `solidcraft_fixes.rs`), as the rig runs its
+/// The kernel rig's fix set (Mechatronics Studio's preset, `mstudio_fixes.rs`), as the rig runs its
 /// entries.
 fn rig_fixes() {
     solidcore_ops::session::set_thread_fixes(mstudio_fixes::mstudio_fix_names()).unwrap();
@@ -8422,7 +8422,7 @@ fn a_half_torus_s_flat_rim_notched_beside_its_seam_rounds_at_every_gap() {
 ///
 /// - The R21 overflows its faces and goes first: its circle about (y, z) = (21, 21) meets
 ///   y = 0 and z = 0 only past the cube, so it takes both faces whole
-///   (`round_wider_than_its_faces` in SolidCraft's `crates/kernel/src/tests.rs`), and with
+///   (`round_wider_than_its_faces` in Mechatronics Studio's `crates/kernel/src/tests.rs`), and with
 ///   them the y edge (on z = 0) and the z edge (on y = 0): those two are dropped, nothing else
 ///   is. The boss
 ///   lies inside that circle (its farthest point, (y, z) = (8, 23), is 13.2 from the centre),
@@ -8792,11 +8792,11 @@ fn chamfers_join_at_a_near_straight_corner_within_their_offsets() {
     }
 }
 
-/// #13911: the inner top outline of the issue's phone case, as SolidCraft passes it to the
+/// #13911: the inner top outline of the issue's phone case, as Mechatronics Studio passes it to the
 /// chamfer: lines, splines and arcs of radius 1.6 only 0.013 long, 17 edges in one closed loop
 /// on the plane z = 9.41 between vertical walls, the case's material outside the loop. At the 8
 /// arc-to-spline vertices the walls meet 3.4e-3 degrees off straight. The record is the body
-/// SolidCraft's trace gives the blend (`tests/data/issue_13911_inner_top_outline.bodies.json.gz`), and the edges are its picks, in
+/// Mechatronics Studio's trace gives the blend (`tests/data/issue_13911_inner_top_outline.bodies.json.gz`), and the edges are its picks, in
 /// its order (record indices, through the record's order).
 const ISSUE_13911_EDGES: [usize; 17] = [
     170, 169, 171, 168, 172, 167, 173, 166, 174, 165, 175, 164, 176, 163, 177, 162, 178,
@@ -8936,7 +8936,7 @@ fn issue_13911_rails(
 /// stand `reach` off the loop at the two heights).
 #[test]
 fn the_inner_top_outline_of_13911_chamfers_and_rounds_at_every_size() {
-    // SolidCraft's fix set: every flag on
+    // Mechatronics Studio's fix set: every flag on
     solidcore_ops::session::set_thread_fixes(mstudio_fixes::mstudio_fix_names()).unwrap();
     let (input, _) = issue_13911_body();
     let before = input.check(CheckLevel::All).unwrap();
@@ -9106,7 +9106,7 @@ fn a_rim_round_across_a_loft_s_creases_is_certified_or_refused() {
     }
 }
 
-/// SolidCraft #17263: a 12.2 x 2.2 bar swept along an arc with its orientation kept (the arc from
+/// Mechatronics Studio #17263: a 12.2 x 2.2 bar swept along an arc with its orientation kept (the arc from
 /// (0, 0, 0) to (30, 0, 0) about (15, 0, 330), dipping to z = 330 - R at its middle, R = hypot(15,
 /// 330)), its lower long edge at y = 0 rounded at 0.2. The faces beside the edge are 2.2 and 12.2
 /// wide; the round was refused as cutting the part in pieces, naming about 0.07, because the middle
@@ -9159,7 +9159,7 @@ fn a_round_on_a_bar_swept_along_a_wide_arc_is_not_refused_as_cutting_the_part() 
 
 /// #17016's exact pre-fillet body: the public report's six superellipse fit-point sections,
 /// lofted and joined to its radius-6 cylinder by the first 20 script commands. The fixture
-/// is the final SCBREP05 cache slice saved by SolidCraft 0.44.1 (e151d5ea6866), preserving
+/// is the final SCBREP05 cache slice saved by Mechatronics Studio 0.44.1 (e151d5ea6866), preserving
 /// the cyclic C2 spline sections and the Boolean's intersection curves without refitting.
 #[test]
 fn a_cylinder_foot_round_rolls_across_the_reported_six_section_loft() {
@@ -9295,7 +9295,7 @@ fn a_round_split_by_rollover_ends_its_last_piece_at_a_closed_edge_s_seam() {
 /// offset continues as itself. The rail-end solve took the cylinder's whole closed turn, wider
 /// than the extension it searches on upstream, and left the extension for the circle's far
 /// side: the round was refused ("Fillet Corner Error: Corner Edge Computation Failure"). Taken
-/// from SolidCraft, where a tub's chamfered outline rounded so on 2026-11-09 and was refused
+/// from Mechatronics Studio, where a tub's chamfered outline rounded so on 2026-11-09 and was refused
 /// after #13538.
 ///
 /// Closed form: every face is one profile in the (inset `d` from the wall, `z`) plane swept
@@ -9519,7 +9519,7 @@ fn corner_round(c: [f64; 2], d1: [f64; 2], d2: [f64; 2], r: f64) -> (f64, f64) {
 
 /// #19724: a frustum about x (radius 24 at x = 0, 36 at x = 48) with a 12 degree rib on it,
 /// whose side leaves the cone at (18, 28.5) 15 degrees off the cone's straight side, the edge
-/// there rounded 1 mm: the body SolidCraft wrote after that round
+/// there rounded 1 mm: the body Mechatronics Studio wrote after that round
 /// (`tests/data/issue_19724_cone_rib_round.bodies.json.gz`), read here with that round as its
 /// net. The rib's two sides are cones of one 12 degree arc span each, whose NURBS forms carry
 /// the rounding of the conversions that made them: their own numbers prove them, the cones
@@ -9528,7 +9528,7 @@ fn corner_round(c: [f64; 2], d1: [f64; 2], d2: [f64; 2], r: f64) -> (f64, f64) {
 /// Rounding the rib's top edge makes an exact round of the `Circle` class between the two
 /// sides, its supports the sides' surfaces. On main its record labelled them cones, and
 /// reading it back refused the body ("a support's analytic surface is not its NURBS form's
-/// parametrisation"), as SolidCraft's measuring did after the issue's round. A support is
+/// parametrisation"), as Mechatronics Studio's measuring did after the issue's round. A support is
 /// now labelled only where reading derives it back from its form, and the body reads back
 /// with its round.
 ///
@@ -9642,7 +9642,7 @@ fn a_round_on_a_short_rib_s_cones_reads_back_from_its_record() {
 
 /// #17616: the issue's sheet-metal part, 3 thick with 2 mm bends: a 90 x 75 base, a three-bend
 /// flange on its back edge, and on its right edge a flange split into an 8 mm and a 50 mm
-/// segment. The record is the body SolidCraft's trace gives the round
+/// segment. The record is the body Mechatronics Studio's trace gives the round
 /// (`tests/data/issue_17616_split_flange_tab.bodies.json.gz`).
 fn issue_17616_body() -> Body {
     let case = concat!(
@@ -9697,7 +9697,7 @@ fn issue_17616_cylinders(b: &Body) -> Vec<Cylinder> {
 /// between the two bends of the split flange, which lie on one cylinder, for removal although
 /// it is kept, and the test expanded one bend's surface onto both, its parameterisation
 /// changing, while the bend kept its UV domain. Its trims dropped off that domain, and the
-/// round was not closed (ops) or its trim was fitted on a third of its edge (SolidCraft's
+/// round was not closed (ops) or its trim was fitted on a third of its edge (Mechatronics Studio's
 /// export: "a UV trim on [0, 0.33], its edge on [0, 1]"). Every bend now keeps its surface.
 #[test]
 fn a_round_overflowing_a_split_flange_s_tab_top_leaves_the_bends_on_their_surfaces() {
@@ -10345,7 +10345,7 @@ fn twisted_tower(turn: f64) -> Body {
 }
 
 /// acid-9's picks: a point on each edge where the sphere meets a twisted face, near both ends
-/// of each face's bottom and top edges (the points of `cad-acid-tests`' `solidcraft/acid.py`,
+/// of each face's bottom and top edges (the points of `cad-acid-tests`' `mstudio/acid.py`,
 /// found there by bisection along the rulings).
 const TOWER_PICKS: [[f64; 3]; 16] = [
     [18.727901831, 20.184356381, 2.388473554],
@@ -10614,7 +10614,7 @@ fn an_unequal_chamfer_of_a_half_capsule_s_outline_is_measured_at_a_right_angle()
 
 /// #17594's slab: the top 1.206 of a hexagonal boss whose six upright corners are rounds of
 /// radius 1 (axes on the circle of radius `HEX_RC` about (0, -69.5), top z = 30.706, bottom
-/// z = 29.5), cut from the imported part as SolidCraft traced it (`b1`).
+/// z = 29.5), cut from the imported part as Mechatronics Studio traced it (`b1`).
 fn hex_slab() -> Body {
     let case = concat!(
         env!("CARGO_MANIFEST_DIR"),
@@ -10670,7 +10670,7 @@ fn a_hex_rim_rounded_at_its_corner_rounds_radius_closes_on_six_spheres() {
         let len = det::hypot(mx, my);
         nearest_edge(&b, [m[0] + mx / len, m[1] + my / len, top])
     };
-    // in SolidCraft's order: the picked side x = 6.928, then its tangent chain outward both
+    // in Mechatronics Studio's order: the picked side x = 6.928, then its tangent chain outward both
     // ways (the order the chain's start and its corners are taken in)
     let rim = [
         side(1),
@@ -11495,7 +11495,7 @@ fn a_round_ends_on_a_side_in_its_cylinders_tangent_plane_at_any_size() {
     }
 }
 
-/// SolidCraft #19967, case 1: the 13 x 24 x 9 block from x = -1 inside the cylinder of radius
+/// Mechatronics Studio #19967, case 1: the 13 x 24 x 9 block from x = -1 inside the cylinder of radius
 /// R = 81.25 about the line x = R, y = 4, which alone bounds it towards x = 0 (no face of the
 /// block touches it); the cylinder's edge on the floor (z = 0) chamfered 2, which
 /// makes a cone of half-angle 45 degrees, rho = R - 2 + z about that line, then the edge
@@ -11666,7 +11666,7 @@ fn a_round_meeting_a_short_rib_s_end_reads_back() {
     read_back(b, "the rim fillet");
 }
 
-/// The cylinder of radius 9.5 about +z, 30 high, its seam at `seam` radians from +x (SolidCraft's
+/// The cylinder of radius 9.5 about +z, 30 high, its seam at `seam` radians from +x (Mechatronics Studio's
 /// `solid.cylinder` extrudes one arc starting at 0.6131), less the notch 20 x 8 x 6 across its top
 /// on the side of `sign` y: the box x -10..10, |y| 5..13, z 26..32.
 fn seamed_notched_cylinder(seam: f64, sign: f64) -> Body {
@@ -11699,7 +11699,7 @@ fn seamed_notched_cylinder(seam: f64, sign: f64) -> Body {
 /// 1 builds wherever the cylinder's seam lies. The blend adds material in the notch's corner and
 /// ends on the cylinder at both ends; near x > 0 its end curve runs from the wall's rail, at
 /// atan(5 / 8.078) = 31.76 degrees, to the floor's, at atan(6 / 7.365) = 39.17 degrees. Where
-/// the seam lies between them (SolidCraft's at 35.13 degrees), the end curve crosses it; the
+/// the seam lies between them (Mechatronics Studio's at 35.13 degrees), the end curve crosses it; the
 /// intersections traced the curve within the cylinder's domain, which ends at its seam, so none
 /// ran from one end to the other, and the blend failed ("failure to calculate intersection of
 /// fillet surface with side face"); traced across the seam, the cut of its UV curve beyond the
@@ -11759,7 +11759,7 @@ fn a_notch_s_round_and_chamfer_end_across_the_cylinder_s_seam() {
     }
 }
 
-/// SolidCraft #21938 helper: verify that blending `base` at `p` with `asked` is refused as
+/// Mechatronics Studio #21938 helper: verify that blending `base` at `p` with `asked` is refused as
 /// `Error::TooLarge` of `want_kind`, matching `want_exact_peak - FitMargin` when given (never
 /// near zero), leaves `base` untouched, and optionally verifies that retrying at the named
 /// `fit` builds a valid solid.
@@ -11827,7 +11827,7 @@ fn assert_open_end_refusal_and_fit(
     fit
 }
 
-/// SolidCraft #21938: r=5 shaft with a flat cut by the plane x = 3 + z tan 8°. Both ends of
+/// Mechatronics Studio #21938: r=5 shaft with a flat cut by the plane x = 3 + z tan 8°. Both ends of
 /// the open arc lie on the bottom cap, so each side edge's far vertex lies back on the
 /// fillet's other face G. Rounds of 4 and 5.05 name the cylinder-rim interior peak
 /// `8 cos 8° / (1 + cos 8°) - FitMargin` (~3.970 mm) and chamfers of 1 and 2 name ~0.977 mm
@@ -11900,7 +11900,7 @@ fn open_shaft_flat_end_refusals_name_the_interior_peak_that_fits() {
     assert!((c1 - c2).abs() < 1e-6, "chamfer fits {c1} vs {c2}");
 }
 
-/// SolidCraft #21938: r=3 boss with a 30° sloped top and a side slot x in [s0, s1]. The side
+/// Mechatronics Studio #21938: r=3 boss with a 30° sloped top and a side slot x in [s0, s1]. The side
 /// edge across the sloped top connects the two endpoints of the open rim arc (both on the
 /// cylinder), so its interior peak is `3 - s0`. Rounds of 2, 2.5 and 3.05 name `3 - s0 -
 /// FitMargin` (1.49 and 0.99 mm) and the 2..2.6 chamfer of 1 names ~0.832 mm instead of
@@ -11968,7 +11968,7 @@ fn open_sloped_boss_end_refusals_name_the_interior_peak_that_fits() {
     }
 }
 
-/// SolidCraft #21938: frustum (r=6 to r=1, height 10) with a 25° sloped top at z = 9 and slot
+/// Mechatronics Studio #21938: frustum (r=6 to r=1, height 10) with a 25° sloped top at z = 9 and slot
 /// x in [0.5, 1]. Round 1.5 builds; round 2.0 names the interior peak (~1.78 mm) instead of
 /// ~9e-13 mm, and retrying at that radius builds a valid solid.
 #[test]
@@ -12157,7 +12157,7 @@ fn delete_fillet_chain_takes_a_single_round_off_a_cube_edge() {
         .is_none());
 }
 
-/// SolidCraft: Delete Face on a round of a box joined to a cylinder with its sides in the
+/// Mechatronics Studio: Delete Face on a round of a box joined to a cylinder with its sides in the
 /// cylinder's tangent planes. The cylinder of radius 12.5 about the z axis runs from z = -5 to
 /// 25, the box from x = -50 to the axis, 25 wide and 18 high, and the half circles where its
 /// top and its bottom meet the cylinder are rounded 3 (each one face, off the cylinder's seam
@@ -12219,12 +12219,12 @@ fn delete_fillet_chain_takes_a_round_off_where_its_end_is_tangent_to_the_cylinde
     }
 }
 
-/// SolidCraft: Delete Face on two separate rounds picked together. The cylinder of radius
+/// Mechatronics Studio: Delete Face on two separate rounds picked together. The cylinder of radius
 /// 12.5 about the z axis runs from z = -5 to 25, the box from x = -50 to the axis, 24 wide
 /// (its sides at y = ±12, so they cut the cylinder) and 18 high, and the arcs where its top and
 /// its bottom meet the cylinder are rounded 3. The two rounds share no edge: each was taken off
 /// alone, but picked together they were read as one chain and refused (`NotOneTangentChain`,
-/// which SolidCraft showed as "select all the round faces").
+/// which Mechatronics Studio showed as "select all the round faces").
 ///
 /// Expected: both go, one closed, valid solid with the sharp body's closed-form volume: the
 /// cylinder and the box less what they share, the part of the cylinder's disc between the
@@ -13612,7 +13612,7 @@ fn a_full_rounds_rail_touched_at_a_point_by_a_third_round_builds() {
     }
 }
 
-/// SolidCraft #1370: a circular-arc swept handle whose flat upper end cap protrudes slightly
+/// Mechatronics Studio #1370: a circular-arc swept handle whose flat upper end cap protrudes slightly
 /// outside a tapered cup cone leaves two mirror-symmetric 3x2 mixed-convexity corners (at +y
 /// and -y) where the concave cone/handle edge meets the convex end-cap rim. At each corner
 /// the concave fillet meets the extended end-cap plane in a curve whose two ends both lie on
@@ -14419,7 +14419,7 @@ fn a_round_of_a_loft_rim_fades_where_the_loft_touches_the_post() {
 /// boss of radius 6 standing on the pocket's end wall at x = `wall` (+-15), its axis upright
 /// through (wall, 0), half inside the pocket, from z = 2 to 8. The boss's cylinder is turned
 /// `seam` degrees about its axis first, which moves its seam and changes no geometry
-/// (solidcraft-cli starts every cylinder's circle at 0.6131 rad, 35.13 degrees). Returns the
+/// (mstudio-cli starts every cylinder's circle at 0.6131 rad, 35.13 degrees). Returns the
 /// plate and the edges of the pocket's floor loop at z = 3: the far end wall's, the two side
 /// walls', and the boss's (one edge, or two where the seam crosses the floor inside the
 /// pocket).
@@ -14478,7 +14478,7 @@ fn pocket_with_bosses(bosses: &[(f64, f64, f64)]) -> (Body, Vec<usize>) {
 const POCKET_WITH_BOSS_AREA: f64 = 10687.0;
 
 /// #23833: the floor of a pocket with a round boss on its end wall, rounded r 1.5. With the
-/// boss's seam inside the pocket at 35.13 degrees (where solidcraft-cli puts it), 6.68 degrees
+/// boss's seam inside the pocket at 35.13 degrees (where mstudio-cli puts it), 6.68 degrees
 /// short of the pocket's corner on the boss, the seam splits the boss's side face, its floor
 /// edge and its top edge in two, and the floor edge's piece between the seam and the corner is
 /// 6 (6.68 degrees) = 0.70 mm long, shorter than the round, and the round was refused (too
@@ -14890,7 +14890,7 @@ impl CapRound {
 }
 
 /// The block of [`capped_tube_across_a_crease`] with its R3 tube rounded r 1 at its foot on
-/// the front, on the slope, or on both: the issue's case 2, read from what SolidCraft 0.53.0
+/// the front, on the slope, or on both: the issue's case 2, read from what Mechatronics Studio 0.53.0
 /// handed the kernel (`data/issue_20980_capped_tube_across_a_crease.smb`). The block's front
 /// y = 0 meets its slope z = 25 + y / 2 in a sharp convex crease along x at z = 25; the tube
 /// lies along x from 20 to 80 on the axis (y, z) = (0.5, 25), capped by half spheres, so its
@@ -15038,7 +15038,7 @@ fn a_capped_tube_s_foot_rounds_across_a_crease_beside_its_cap_s_seam_edge() {
     }
 }
 
-/// SolidCraft #24773: a 4 × 3 pocket with r = 0.5 rounded corners cut 1 mm deep into a
+/// Mechatronics Studio #24773: a 4 × 3 pocket with r = 0.5 rounded corners cut 1 mm deep into a
 /// cylinder of radius 10 along Z has an 8-edge tangent-chain rim whose pocket walls wrap
 /// around +Z and −Z while the outer cylinder stays perpendicular to Z. `chamfer_sides_facing`
 /// must propagate one coherent side around the tangent chain rather than flipping per edge,
@@ -15500,7 +15500,7 @@ fn adjacent_rounds_at_four_edge_step_corner_refuse_as_corner_unsupported() {
     }
 }
 
-/// SolidCraft #24772: a slot cut into a ring using an intersection with a wide planar slab
+/// Mechatronics Studio #24772: a slot cut into a ring using an intersection with a wide planar slab
 /// (±2000 or asymmetric [-500, 3500]) tilted at 60° produces exact-class fillets supported by
 /// that wide plane. Re-importing the filleted body through its record must keep the plane's
 /// exact placement so `adopt_definitions` / `check_exact_net` certifies every face without
@@ -15612,7 +15612,7 @@ fn fillet_on_slot_cut_by_wide_planar_sheet_reimports_and_certifies() {
     }
 }
 
-/// SolidCraft #2797: a 170° revolved frustum (inner cylinder r = 20, outer cone from r = 24 at
+/// Mechatronics Studio #2797: a 170° revolved frustum (inner cylinder r = 20, outer cone from r = 24 at
 /// z = 0 to r = 26 at z = 10) has a straight plane-cone edge at 170°. Asymmetric two-distance
 /// chamfers (1.0 × 0.1, 1.0 × 0.2) and steep distance+angle chamfers (1.0 × 10°) produce a
 /// rational ruled chamfer surface whose rail weights differ ~23-fold; `surface_plane_curve` must
@@ -15766,10 +15766,10 @@ fn two_distance_and_angle_chamfers_on_revolved_plane_cone_edge() {
     }
 }
 
-/// SolidCraft #25576 (the case #19679 left): a sphere r 2 cut flat at z = 1.2 (its rim a circle
+/// Mechatronics Studio #25576 (the case #19679 left): a sphere r 2 cut flat at z = 1.2 (its rim a circle
 /// r 1.6), a notch r 0.19 from z = -0.4 up through the rim, its axis at 1.6 (cos a, sin a), then
 /// R0.22 on the rim (its smooth chain: every edge it is split into) and on the notch's edge on the flat, the notch
-/// built as SolidCraft's cylinder is (its circle from 0.6131 rad). Before the notch the body is a solid of
+/// built as Mechatronics Studio's cylinder is (its circle from 0.6131 rad). Before the notch the body is a solid of
 /// revolution about z, so where the notch lies along the rim cannot change the result: turned
 /// by t about z, the part is the first one turned by t. At a = 6.805 degrees the notch's side
 /// lies beside the sphere's seam meridian and the round failed ("failure to calculate
@@ -15780,7 +15780,7 @@ fn two_distance_and_angle_chamfers_on_revolved_plane_cone_edge() {
 #[allow(clippy::disallowed_methods)] // the test's turn of the picks, not ops geometry
 fn a_cut_sphere_s_rim_rounded_past_a_notch_beside_its_seam_builds_as_turned_elsewhere() {
     all_fixes();
-    // the notch as SolidCraft's `solid.cylinder` makes it: its circle from SEAM_ANGLE
+    // the notch as Mechatronics Studio's `solid.cylinder` makes it: its circle from SEAM_ANGLE
     // (0.6131 rad) about +z, extruded up
     let notch = |axis: [f64; 2]| {
         let circle = Curve::Arc {
@@ -15826,7 +15826,7 @@ fn a_cut_sphere_s_rim_rounded_past_a_notch_beside_its_seam_builds_as_turned_else
                 .unwrap()
                 .unwrap();
         // the issue's two picks, the rim's and the notch's edge on the flat, each with its smooth
-        // chain, as SolidCraft's fillet takes them: the rim is split where the sphere's seam
+        // chain, as Mechatronics Studio's fillet takes them: the rim is split where the sphere's seam
         // crosses it (into a piece 0.00002 long beside the notch, before the turn)
         let rim = at([0.0, -1.6]);
         let picks = [
@@ -15863,10 +15863,10 @@ fn a_cut_sphere_s_rim_rounded_past_a_notch_beside_its_seam_builds_as_turned_else
     }
 }
 
-/// SolidCraft #25576's cones (stress-corpus S2989 and ten more): a frustum r 2 at z = 0 to r 1 at
+/// Mechatronics Studio #25576's cones (stress-corpus S2989 and ten more): a frustum r 2 at z = 0 to r 1 at
 /// z = 3, a notch r 0.12 from z = 2 up through the top's rim, its axis at (cos a, sin a), then
 /// R0.1 on the rim (its smooth chain) and on the notch's edge on the top, the notch built as
-/// SolidCraft's cylinder is (its circle from 0.6131 rad). At a = 6.877 degrees the notch reaches
+/// Mechatronics Studio's cylinder is (its circle from 0.6131 rad). At a = 6.877 degrees the notch reaches
 /// 0.00027 across the cone's seam (y = 0): the end of the notch edge's round on the cone runs
 /// across the seam, traced in two pieces that the seam's join refused to prove one curve, since
 /// the round's surface of revolution had no normal cone ("failure to calculate intersection of
@@ -15958,7 +15958,7 @@ fn a_cones_rim_rounded_past_a_notch_beside_its_seam_builds_as_turned_elsewhere()
     }
 }
 
-/// SolidCraft #27122 (stress-corpus S7545), the cones above past the notch's radius: the same
+/// Mechatronics Studio #27122 (stress-corpus S7545), the cones above past the notch's radius: the same
 /// frustum and Ø0.24 notch, the rim and the notch's edge on the top rounded R0.05 to R0.2. With
 /// the notch beside the cone's seam, R0.13 to R0.16 failed ("Unable to map new Fillet Edge
 /// back to Edge in Target Brep"): the notch edge's round ends on the cone across its seam, and
@@ -15986,7 +15986,7 @@ fn a_cones_rim_rounded_past_a_notch_beside_its_seam_builds_as_turned_elsewhere()
 /// before the round, and the round takes off a little less than the estimate there, whose
 /// corners it overcounts (0.98 of it at R0.1): the section r^2 0.0962363 along the rim's arc
 /// 2 pi - 2 asin(0.06), and (1 - pi/4) r^2 along the notch's edge 0.24 acos(0.06), together
-/// 0.670926 r^2. The issue's table, which SolidCraft measured
+/// 0.670926 r^2. The issue's table, which Mechatronics Studio measured
 /// with the seam turned 20 degrees (0.57.0, main 0625eb1bb3), holds each radius's volume to
 /// its 9 decimals; the radii that built beside the seam (0.05, 0.1, 0.12, 0.2) had the same
 /// volume there too.
@@ -16014,7 +16014,7 @@ fn a_cones_rim_rounded_past_a_notch_beside_its_seam_builds_at_radii_past_the_not
         .unwrap()
     };
     let before = 7.0 * PI - 0.041_661_962_815;
-    // the issue's table, the seam turned 20 degrees (SolidCraft's volumes, mm^3), and whether
+    // the issue's table, the seam turned 20 degrees (Mechatronics Studio's volumes, mm^3), and whether
     // the radius is the issue's own R0.14, which is also built with the seam swept past the end
     let table = [
         (0.05, 21.947_837_542, false),
@@ -17505,7 +17505,7 @@ fn a_rounds_gap_samples_taken_beside_the_check_are_the_checks_own() {
     assert!(body.check(CheckLevel::All).unwrap().is_valid());
 }
 
-/// SolidCraft #26813's body: the cone of radius 100 at z 0 and 50 at z 100, cut by the
+/// Mechatronics Studio #26813's body: the cone of radius 100 at z 0 and 50 at z 100, cut by the
 /// upright flat y = 50, which touches the top rim at (0, 50, 100) only; and the tangent chain
 /// of the flat's edge on the cone, which runs on round the rim there.
 fn cone_with_a_flat_touching_its_rim() -> (Body, Vec<usize>) {
@@ -17602,7 +17602,7 @@ fn touching_flat_rounds_as_derived(r: usize) {
     assert!(report.is_valid(), "r {r}: {report}");
 }
 
-/// SolidCraft #26813: where a flat just touches a cone's top rim, the flat's edge and the
+/// Mechatronics Studio #26813: where a flat just touches a cone's top rim, the flat's edge and the
 /// rim, one tangent chain, round to the body one rolling ball leaves at every radius: the
 /// radii that built another body (1 to 8), were refused as a face narrowing to a point (8, 13,
 /// 14, 17, 18, 20 on one build or another) or failed the result's check (9 to 12, 15, 16, 19).
@@ -18431,7 +18431,7 @@ fn mixed_valence3_saddle_torus_exact_volume() {
 
 /// The upper half of a torus (centre circle radius 500, tube Ø1, turned 90° about Z) with a
 /// Ø0.12 notch 0.25 deep centred on the outer rim of its flat face, and that rim and the notch's
-/// edge on the flat face rounded at 0.05, as SolidCraft builds it (its
+/// edge on the flat face rounded at 0.05, as Mechatronics Studio builds it (its
 /// `issue_871_tests::a_small_round_on_a_large_thin_ring_is_not_refused_as_crossed`). The rim
 /// round ends on the notch's wall. Each trim of an edge use runs over its edge's interval
 /// (Edgeuse test 25, to 100 times the scaled zero of the interval's ends, as the check reads it),
@@ -18539,7 +18539,7 @@ fn a_rim_round_ending_on_a_notch_of_a_large_ring_keeps_its_trims_on_its_edges() 
 /// about (67, -35) the flange's top is rounded into the housing R5: that concave round touches
 /// the ball along the circle z = 17.6 (its ball's centre is at z = 17, 25 from the corner's
 /// centre, so it touches at 20 + (17 - 20) * 20 / 25), and the flange's side y = -35 is the
-/// plane where the ball meets the short side's round. The record is the body SolidCraft's trace
+/// plane where the ball meets the short side's round. The record is the body Mechatronics Studio's trace
 /// gives the round (`tests/data/ticket_4956_housing.bodies.json.gz`).
 fn ticket_4956_housing() -> Body {
     let case = concat!(
@@ -18568,7 +18568,7 @@ fn ticket_4956_housing() -> Body {
 ///
 /// It was ended on a plane through the vertex and both rail ends instead, with a free patch
 /// between that plane's cut and the vertex, 0.63 mm inside the ball, whose trims needed a
-/// 7 mm tolerance: SolidCraft refused the result (a vertex tolerance over 1 mm).
+/// 7 mm tolerance: Mechatronics Studio refused the result (a vertex tolerance over 1 mm).
 #[test]
 fn a_round_ending_where_a_ball_runs_on_smoothly_past_its_side_edge_ends_on_the_ball() {
     rig_fixes();
@@ -19014,7 +19014,7 @@ fn chamfer_ends_at_a_pole_of_a_narrow_sphere_slice() {
     }
 }
 
-/// solidcraft#28695: a 16.5 mm thick slab bounded by two large-radius cylinders (R ≈ 937.5 mm
+/// upstream#28695: a 16.5 mm thick slab bounded by two large-radius cylinders (R ≈ 937.5 mm
 /// and R ≈ 980.19 mm) at imported STEP tolerance (`zone_tol_3d = 1e-5`, from STEP uncertainty
 /// `2e-5`) fillets cleanly along the bottom edge across radii that fit its faces (`9.3..16.0 mm`).
 /// Previously `end_sections_fit` checked a trailing tangent stub against `approx_tol` (`4e-5`)

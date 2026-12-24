@@ -13,12 +13,22 @@ const NEW: &str = "mstudio";
 const DESIGN_EXTENSIONS: [(&str, &str); 4] = [("sc", "mstudio"), ("scprt", "mstudiopart"), ("scasm", "mstudioasm"), (OLD, "mstudio")];
 const OTHER_EXTENSIONS: [(&str, &str); 2] = [("scdwg", "mstudiodwg"), ("scdwgt", "mstudiodwgt")];
 /// Every old extension and today's, designs first.
-const ALL_EXTENSIONS: [(&str, &str); 6] = [DESIGN_EXTENSIONS[0], DESIGN_EXTENSIONS[1], DESIGN_EXTENSIONS[2], DESIGN_EXTENSIONS[3], OTHER_EXTENSIONS[0], OTHER_EXTENSIONS[1]];
+const ALL_EXTENSIONS: [(&str, &str); 6] =
+    [DESIGN_EXTENSIONS[0], DESIGN_EXTENSIONS[1], DESIGN_EXTENSIONS[2], DESIGN_EXTENSIONS[3], OTHER_EXTENSIONS[0], OTHER_EXTENSIONS[1]];
 /// The old design extensions alone, newest first.
 pub const OLD_DESIGN_EXTENSIONS: [&str; 4] = [DESIGN_EXTENSIONS[0].0, DESIGN_EXTENSIONS[1].0, DESIGN_EXTENSIONS[2].0, DESIGN_EXTENSIONS[3].0];
 
 /// The content type an earlier release signed its provenance manifests under.
 pub const OLD_PROVENANCE_CONTENT_TYPE: &str = "application/vnd.solidcraft.provenance-manifest+cbor";
+
+/// The product name earlier releases wrote into the STEP and IGES files they exported.
+pub const OLD_PRODUCT: &str = "SolidCraft";
+
+/// The command-line programs of earlier releases, as an AI client's settings may still name them.
+pub const OLD_PROGRAMS: [&str; 2] = [OLD, "solidcraft-cli"];
+
+/// What earlier releases wrote into the recovery lock files they own.
+pub const OLD_RECOVERY_LOCK: &[u8] = b"solidcraft-recovery-lock\n";
 
 /// The key earlier releases kept the preferences under in the app's storage.
 pub const OLD_PREFS_KEY: &str = "solidcraft.prefs";
@@ -62,9 +72,34 @@ pub fn plugin_json(text: &[u8]) -> Option<Vec<u8>> {
     text.contains(&old).then(|| text.replace(&old, &format!("\"x-{NEW}-")).into_bytes())
 }
 
+/// The metadata block of an exported drawing or picture, with the stamp an earlier release wrote
+/// (`<sc:design-hash>` in its own namespace) spelled as today's.
+pub fn stamp_elements(text: &str) -> std::borrow::Cow<'_, str> {
+    if !text.contains("urn:solidcraft:export-stamp:1") {
+        return text.into();
+    }
+    text.replace("urn:solidcraft:export-stamp:1", crate::export_stamp::NAMESPACE)
+        .replace("<sc:", "<ms:")
+        .replace("</sc:", "</ms:")
+        .replace("xmlns:sc=", "xmlns:ms=")
+        .into()
+}
+
+/// The `key=value` of a stamp entry an earlier release wrote into a STEP file's description.
+pub fn stamp_entry(entry: &str) -> Option<&str> {
+    entry.strip_prefix(OLD)?.strip_prefix(':')
+}
+
 /// Fill in `mstudio_format::legacy`'s hook (once; later calls do nothing).
 pub fn install() {
-    mstudio_format::legacy::install(Legacy { tag, extension, link, plugin_json, old_design_extensions: &OLD_DESIGN_EXTENSIONS, old_extensions: &ALL_EXTENSIONS });
+    mstudio_format::legacy::install(Legacy {
+        tag,
+        extension,
+        link,
+        plugin_json,
+        old_design_extensions: &OLD_DESIGN_EXTENSIONS,
+        old_extensions: &ALL_EXTENSIONS,
+    });
 }
 
 #[cfg(test)]

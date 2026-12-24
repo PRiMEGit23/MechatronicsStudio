@@ -86,14 +86,13 @@ pub fn pick_command(app: &mut SolveApp, p: &Value) -> Result<Value, String> {
         ),
     };
     let clouds_on = mstudio_engine::point_cloud_pick::clouds_requested(p)?;
-    let cloud_radius = match p.get("cloud_radius") {
-        None | Some(Value::Null) => mstudio_engine::point_cloud_pick::DEFAULT_CLOUD_RADIUS_MM,
-        Some(v) => {
-            v.as_f64().filter(|x| x.is_finite() && (0.0..=mstudio_engine::point_cloud_pick::MAX_CLOUD_RADIUS_MM).contains(x)).ok_or_else(|| {
-                format!("view.pick: `cloud_radius` must be a number from 0 to {}", mstudio_engine::point_cloud_pick::MAX_CLOUD_RADIUS_MM)
-            })?
-        }
-    };
+    let cloud_radius =
+        match p.get("cloud_radius") {
+            None | Some(Value::Null) => mstudio_engine::point_cloud_pick::DEFAULT_CLOUD_RADIUS_MM,
+            Some(v) => v.as_f64().filter(|x| x.is_finite() && (0.0..=mstudio_engine::point_cloud_pick::MAX_CLOUD_RADIUS_MM).contains(x)).ok_or_else(
+                || format!("view.pick: `cloud_radius` must be a number from 0 to {}", mstudio_engine::point_cloud_pick::MAX_CLOUD_RADIUS_MM),
+            )?,
+        };
     let all = p.get("all").and_then(Value::as_bool).unwrap_or(false);
     let include_ghosted = p.get("include_ghosted").and_then(Value::as_bool).unwrap_or(false);
     // `bodies` (#24499): only these of the shown bodies, as the headless picker takes them (a name

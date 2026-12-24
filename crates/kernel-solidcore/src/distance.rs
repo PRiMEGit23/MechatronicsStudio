@@ -14,12 +14,12 @@ use mstudio_geom::prelude::*;
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
+use mstudio_geom::mesh_distance::{MeshClosest, TriangleSet};
+use mstudio_geom::{Aabb3, Mesh};
 use solidcore_ops::eval_curve::ExactCurve;
 use solidcore_ops::eval_surface::ExactSurface;
 use solidcore_record::Vec3;
 use solidcore_record::brep::Curve;
-use mstudio_geom::mesh_distance::{MeshClosest, TriangleSet};
-use mstudio_geom::{Aabb3, Mesh};
 
 use crate::body::{Body, PointClass};
 use crate::surface_kind::{FaceSurface, surface_of};

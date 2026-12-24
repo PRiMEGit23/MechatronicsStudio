@@ -1297,10 +1297,7 @@ fn agents_section(app: &mut SolveApp, ui: &mut egui::Ui) {
                                                     }
                                                 })
                                             });
-                                            mstudio_ui_registry::publish_target(
-                                                &format!("prefs:ai_opt:{}:{}", entry.id, option.id),
-                                                response.rect,
-                                            );
+                                            mstudio_ui_registry::publish_target(&format!("prefs:ai_opt:{}:{}", entry.id, option.id), response.rect);
                                             let query = crate::ui_kit::settings_search::query(ui);
                                             if let Some(hit) = option_values.iter().find(|val| val.to_lowercase() == query).or_else(|| {
                                                 option_values.iter().find(|val| crate::ui_kit::settings_search::texts_hit(ui, &[val.as_str()]))
@@ -2102,7 +2099,7 @@ mod card_tests {
                 AgentConfig {
                     id: "acp-current".into(),
                     name: "Current fixture".into(),
-                    command: "solidcraft-fixture-agent --acp".into(),
+                    command: "mstudio-fixture-agent --acp".into(),
                     ..Default::default()
                 },
                 AgentConfig {
@@ -2264,12 +2261,7 @@ mod card_tests {
         }));
         // An ACP default keeps the API fixture noncurrent; baseline capability polling is unchanged.
         h.app.preferences.agents = vec![
-            AgentConfig {
-                id: "acp-public".into(),
-                name: "Public ACP".into(),
-                command: "solidcraft-fixture-agent --acp".into(),
-                ..Default::default()
-            },
+            AgentConfig { id: "acp-public".into(), name: "Public ACP".into(), command: "mstudio-fixture-agent --acp".into(), ..Default::default() },
             AgentConfig {
                 id: "api-public".into(),
                 name: "Public endpoint".into(),
@@ -2375,7 +2367,7 @@ mod card_tests {
         h.frames(3);
         assert_eq!(h.app.agent_chat.settings.add.as_ref().unwrap().error, refused, "the message stays while the fields do");
         // Typing the command takes the refusal away before Add is clicked again.
-        h.app.agent_chat.settings.add.as_mut().unwrap().command = "solidcraft-fixture-agent --acp".into();
+        h.app.agent_chat.settings.add.as_mut().unwrap().command = "mstudio-fixture-agent --acp".into();
         h.frames(3);
         assert_eq!(h.app.agent_chat.settings.add.as_ref().unwrap().error, None, "the message was about the empty command, which is gone");
         // The message is about the fields Add ran with (#641): the same fields again are refused again.
@@ -2416,7 +2408,7 @@ mod card_tests {
         assert!(h.app.agent_chat.settings.add.as_ref().unwrap().error.is_some());
         let add = h.app.agent_chat.settings.add.as_mut().unwrap();
         add.name = "Local fixture".into();
-        add.command = "solidcraft-fixture-agent --acp".into();
+        add.command = "mstudio-fixture-agent --acp".into();
         h.frames(3);
         h.step(&json!({"click":{"handle":"ai_add:add"}})).unwrap();
         assert!(h.app.agent_chat.settings.add.is_none());
@@ -3145,8 +3137,8 @@ mod card_tests {
         reveal_card_action(&mut h, "prefs:ai_visible_models:antigravity-custom").unwrap();
         h.step(&json!({"click":{"handle":"prefs:ai_visible_models:antigravity-custom"}})).unwrap();
         h.frames(3);
-        let popup_rect = mstudio_ui_registry::rect_of("prefs:ai_visible_models_popup:antigravity-custom")
-            .expect("visible models popup should publish its rect");
+        let popup_rect =
+            mstudio_ui_registry::rect_of("prefs:ai_visible_models_popup:antigravity-custom").expect("visible models popup should publish its rect");
         assert!(popup_rect.width() <= 340.0, "popup must stay bounded instead of spanning the screen: {popup_rect:?}");
     }
 

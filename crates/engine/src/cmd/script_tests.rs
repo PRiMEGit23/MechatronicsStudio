@@ -3,8 +3,8 @@
 
 use std::collections::BTreeMap;
 
-use serde_json::Value;
 use mstudio_derive::json;
+use serde_json::Value;
 
 use crate::Session;
 
@@ -468,7 +468,7 @@ fn a_form_replays_from_its_script_and_its_inspect_result() {
 fn the_script_is_written_to_a_file_that_replays() {
     let mut s = Session::default();
     plate(&mut s);
-    let dir = std::env::temp_dir().join(format!("solidcraft-script-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-script-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("repro.json");
     let r = run(&mut s, "timeline.export_script", json!({"path": path.to_string_lossy()}));
@@ -890,7 +890,7 @@ fn a_changed_standard_part_is_refused() {
 /// any component.
 #[test]
 fn a_linked_design_replays_and_copies() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-link-script-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-link-script-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let source = dir.join("part.mstudio");
     let mut u = Session::default();
@@ -935,7 +935,7 @@ fn a_reordered_features_only_timeline_still_exports() {
 /// file's place so a replay from another folder reads the same file.
 #[test]
 fn a_linked_design_names_its_file_by_its_place() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-link-place-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-link-place-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let source = dir.join("part.mstudio");
     let mut u = Session::default();

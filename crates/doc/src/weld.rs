@@ -1,7 +1,7 @@
 //! Saved weld graphics: manufacturing settings and optional symbols, never features or bodies.
 use crate::weld_tolerance::{Band, Deviation, Family, Joint, Level, Sizes, tolerance};
-use serde::{Deserialize, Serialize};
 use mstudio_feature_weld::symbol_drawing::{MAX_DIMENSION_MM, MIN_DIMENSION_MM, Weld};
+use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 pub const MAX_WELDS: usize = 1000;
 /// The longest id or system name a point's [`PickSource`] holds, in bytes.

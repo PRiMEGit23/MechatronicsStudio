@@ -1,10 +1,10 @@
 //! STEP files written by other CAD systems: Y up (`up`) and the names of the bodies (`names`)
 //! on `file.insert_step` and `doc.open`.
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_kernel::api::record::Vec3;
 use mstudio_kernel::{ExportBody, ExportProduct, StepHeader, box_solid, step_export_bodies, step_export_products};
+use serde_json::Value;
 
 use super::run;
 use crate::*;
@@ -14,7 +14,7 @@ use crate::*;
 /// named after the last feature that made them (`Cut-Extrude3`), and the posts are two
 /// occurrences of one part. As written the frame spans x 0..40, y 0..34, z 0..20.
 fn frame_file(tag: &str) -> String {
-    let dir = std::env::temp_dir().join(format!("solidcraft-step-options-{tag}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-step-options-{tag}-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let plate = box_solid(Vec3::ZERO, Vec3::new(40.0, 4.0, 20.0)).unwrap();
     let post = box_solid(Vec3::ZERO, Vec3::new(4.0, 30.0, 4.0)).unwrap();
@@ -69,7 +69,7 @@ fn total_volume(s: &mut Session) -> f64 {
 /// keeps the body, as the file does, rather than dropping it.
 #[test]
 fn a_step_body_the_file_marks_invisible_comes_in_hidden() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-step-hidden-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-step-hidden-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let body = box_solid(Vec3::ZERO, Vec3::new(10.0, 10.0, 10.0)).unwrap();
     let products = vec![ExportProduct {
@@ -259,7 +259,7 @@ fn the_bodies_are_named_after_the_solid_the_product_or_the_instance() {
 /// A synthetic surface export with two separate bodies labelled `NONE`, whose face labels
 /// carry the useful name. The duplicate label exercises normal body-name disambiguation.
 fn face_labelled_surface_file() -> String {
-    let dir = std::env::temp_dir().join(format!("solidcraft-step-face-labels-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-step-face-labels-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let bodies: Vec<_> = (0..2).map(|i| box_solid(Vec3::new(i as f64 * 4.0, 0.0, 0.0), Vec3::new(i as f64 * 4.0 + 2.0, 3.0, 4.0)).unwrap()).collect();
     let exported: Vec<_> = bodies.iter().map(|body| ExportBody { name: "NONE".into(), body, color: None }).collect();
@@ -362,16 +362,16 @@ fn automatic_part_names_and_assembly_survive_reopening() {
 
 #[test]
 fn step_replies_include_originating_system() -> std::result::Result<(), Box<dyn std::error::Error>> {
-    let dir = std::env::temp_dir().join(format!("solidcraft-step-system-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-step-system-{}", std::process::id()));
     std::fs::create_dir_all(&dir)?;
     let path = dir.join("box.step");
     let mut source = Session::default();
     source.execute("solid.box", &json!({"length": 10, "width": 40, "height": 5}))?;
     source.execute("file.export", &json!({"path": path.to_string_lossy()}))?;
     let text = std::fs::read_to_string(&path)?;
-    assert!(text.contains("'SolidCraft','SolidCraft'"));
-    for system in ["SolidCraft", "Example CAD"] {
-        std::fs::write(&path, text.replace("'SolidCraft','SolidCraft'", &format!("'SolidCraft','{system}'")))?;
+    assert!(text.contains("'Mechatronics Studio','Mechatronics Studio'"));
+    for system in ["Mechatronics Studio", "Example CAD"] {
+        std::fs::write(&path, text.replace("'Mechatronics Studio','Mechatronics Studio'", &format!("'Mechatronics Studio','{system}'")))?;
         for command in ["file.insert_step", "doc.open"] {
             let reply = Session::default().execute(command, &json!({"path": path.to_string_lossy()}))?;
             assert_eq!(reply.get("system").and_then(Value::as_str), Some(system), "{command}: {reply}");
@@ -381,21 +381,21 @@ fn step_replies_include_originating_system() -> std::result::Result<(), Box<dyn 
     Ok(())
 }
 
-/// A header naming SolidWorks says the file has Y up; SolidCraft's own says Z; anything else
+/// A header naming SolidWorks says the file has Y up; Mechatronics Studio's own says Z; anything else
 /// says nothing (synthetic headers only).
 #[test]
 fn step_replies_name_a_y_up_exporter() -> std::result::Result<(), Box<dyn std::error::Error>> {
-    let dir = std::env::temp_dir().join(format!("solidcraft-step-exporter-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-step-exporter-{}", std::process::id()));
     std::fs::create_dir_all(&dir)?;
     let path = dir.join("box.step");
     let mut source = Session::default();
     source.execute("solid.box", &json!({"length": 10, "width": 40, "height": 5}))?;
     source.execute("file.export", &json!({"path": path.to_string_lossy()}))?;
     let text = std::fs::read_to_string(&path)?;
-    let header = "'SolidCraft','SolidCraft'";
+    let header = "'Mechatronics Studio','Mechatronics Studio'";
     assert!(text.contains(header));
     for (preprocessor, system, want) in [
-        ("SolidCraft", "SolidCraft", Some(("z", "SolidCraft"))),
+        ("Mechatronics Studio", "Mechatronics Studio", Some(("z", "Mechatronics Studio"))),
         ("SolidWorks 2021", "SolidWorks 2021", Some(("y", "SolidWorks"))),
         ("Example CAD", "SOLIDWORKS 2019", Some(("y", "SolidWorks"))),
         ("Example CAD", "Example CAD", None),
@@ -516,7 +516,7 @@ fn a_timeline_edit_cannot_change_the_imported_step_body_index() {
 /// A file with independent products keeps each selected product below the import component.
 #[test]
 fn an_indexed_step_body_keeps_its_named_root_component() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-step-options-independent-roots-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-step-options-independent-roots-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("independent.step");
     let left = box_solid(Vec3::ZERO, Vec3::new(2.0, 3.0, 4.0)).unwrap();

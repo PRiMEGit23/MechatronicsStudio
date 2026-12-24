@@ -1,7 +1,7 @@
 //! `textconv` prints a design file as text for `git diff` (#626). Git runs it on each side of a diff
-//! when `.gitattributes` gives the design files the `solidcraft` diff driver and git config sets
+//! when `.gitattributes` gives the design files the `mstudio` diff driver and git config sets
 //! `diff.mstudio.textconv` (the user guide's "Designs in Git" section). The text comes from
-//! [`solidcraft_engine::io::design_text`], which says what it shows and leaves out.
+//! [`mstudio_engine::io::design_text`], which says what it shows and leaves out.
 //!
 //! Git stops the whole diff when this command fails. So a file it can read but not show prints one
 //! line with its size and SHA-256 and exits 0. That covers a file over the design file limit, one

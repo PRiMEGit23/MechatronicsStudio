@@ -16,7 +16,7 @@ use crate::eval::{Model, ModelBody};
 /// route, so every design built there keeps its bytes.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DesignKernel {
-    /// The route ([`solidcraft_kernel::route_spelling`]): each operation not on solidcore by
+    /// The route ([`mstudio_kernel::route_spelling`]): each operation not on solidcore by
     /// name, `*` for the kernel asked first for the rest.
     #[serde(default)]
     pub route: BTreeMap<String, String>,

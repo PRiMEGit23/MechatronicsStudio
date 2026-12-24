@@ -1,6 +1,6 @@
 //! Opt-in WebHID discovery and bounded tap correlation. Never writes device reports.
-use serde::Deserialize;
 use mstudio_ui_egui::pen_detection::Capabilities;
+use serde::Deserialize;
 use std::collections::BTreeMap;
 
 #[derive(Default, Deserialize)]

@@ -2164,10 +2164,11 @@ fn cpu_denoise_production_guides_use_exact_body_and_material_bypass_policy() {
             }
             2 | 3 => {
                 for body in &mut source.meshes {
-                    body.surface =
-                        Some(OpaqueSurface::new(Vec3::new(0.4, 0.6, 0.8), 0.0, 0.5, 1.5).unwrap().with_clear_coat(
-                            mstudio_viewport::clear_coat::ClearCoat::new(1.0, if case == 2 { 0.045 } else { 0.1 }, 1.5).unwrap(),
-                        ));
+                    body.surface = Some(
+                        OpaqueSurface::new(Vec3::new(0.4, 0.6, 0.8), 0.0, 0.5, 1.5)
+                            .unwrap()
+                            .with_clear_coat(mstudio_viewport::clear_coat::ClearCoat::new(1.0, if case == 2 { 0.045 } else { 0.1 }, 1.5).unwrap()),
+                    );
                 }
             }
             4 => {

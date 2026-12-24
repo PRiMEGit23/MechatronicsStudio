@@ -1,9 +1,9 @@
 //! STEP export regressions found by round-tripping the robustness designs: faces the writer
 //! merges must keep their whole surface, so the body reads back as the same solid.
 
-use serde_json::{Value, json};
 use mstudio_engine::Session;
 use mstudio_kernel::{measure, step_export, step_import};
+use serde_json::{Value, json};
 
 fn run(s: &mut Session, script: Value) {
     for c in script.as_array().into_iter().flatten() {

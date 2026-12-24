@@ -1,8 +1,8 @@
 //! Actual GPU production smoke coverage of every authored starter surface and
 //! native composition. Not a visual certification or all-pairs material matrix.
 use super::*;
-use serde_json::json;
 use mstudio_render::job::{JobId, Phase};
+use serde_json::json;
 
 #[test]
 fn all_authored_surfaces_and_native_studios_render_from_saved_exact_bindings() {

@@ -19,8 +19,8 @@ use std::cell::LazyCell;
 use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
 
 use cad_values::{Plane, Vec3};
-use serde::{Deserialize, Serialize};
 use mstudio_geom::Aabb3;
+use serde::{Deserialize, Serialize};
 
 use mstudio_sketch::linalg;
 
@@ -6119,7 +6119,7 @@ mod tests {
     }
 
     /// The grouping's work before and after on large inputs (counts, not times):
-    /// `cargo test -p solidcraft-doc --lib loop_groups_bench -- --ignored --nocapture`.
+    /// `cargo test -p mstudio-doc --lib loop_groups_bench -- --ignored --nocapture`.
     #[test]
     #[ignore]
     fn loop_groups_bench() {

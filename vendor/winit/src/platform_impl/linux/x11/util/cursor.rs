@@ -64,7 +64,7 @@ impl XConnection {
             None => return self.create_empty_cursor(),
         };
 
-        // SolidCraft: a missing or broken Xcursor theme can leave the bidirectional
+        // Mechatronics Studio: a missing or broken Xcursor theme can leave the bidirectional
         // resize names (including cursor-icon's alternatives) unresolved. Try the
         // corresponding X11 core font names last, so a working theme retains priority.
         let legacy_resize = match cursor {

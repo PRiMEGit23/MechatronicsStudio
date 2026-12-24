@@ -1,4 +1,4 @@
-//! SolidCraft's environment variables, read in one place.
+//! Mechatronics Studio's environment variables, read in one place.
 //!
 //! Every variable is `MSTUDIO_<NAME>`.
 

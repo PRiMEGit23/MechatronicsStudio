@@ -3,9 +3,9 @@
 use std::collections::BTreeMap;
 
 use cad_values::Vec3;
-use serde::{Deserialize, Serialize};
 use mstudio_render::{BackendId, RenderFormat, RenderLimits, RenderMode};
 use mstudio_viewport::{Camera, UpAxis, ViewFrame};
+use serde::{Deserialize, Serialize};
 
 pub use crate::render_job::{CpuJob, GpuJob, RenderJob, SkyEnvironment};
 use crate::{DocError, Result};
@@ -398,8 +398,7 @@ mod tests {
                 outer_half_angle_radians: 0.5,
             });
             assert!(point.validate().is_err());
-            let area =
-                mstudio_render::job::AreaLight { center: [coordinate, 0.0, 0.0], u: [1.0, 0.0, 0.0], v: [0.0, 1.0, 0.0], radiance: [1.0; 3] };
+            let area = mstudio_render::job::AreaLight { center: [coordinate, 0.0, 0.0], u: [1.0, 0.0, 0.0], v: [0.0, 1.0, 0.0], radiance: [1.0; 3] };
             assert!(area.validate().is_err());
             let frame = mstudio_render::job::textures::PlanarFrame { origin: [coordinate, 0.0, 0.0], u: [1.0, 0.0, 0.0], v: [0.0, 1.0, 0.0] };
             assert!(frame.validate().is_err());
@@ -1077,8 +1076,8 @@ mod tests {
 #[cfg(test)]
 mod cpu_budget_tests {
     use super::*;
-    use serde_json::json;
     use mstudio_render::job::{CpuBudget, CpuProgressiveOptions};
+    use serde_json::json;
 
     #[test]
     fn inactive_area_tuning_roundtrips_without_leaking_into_runtime_options() {
@@ -1300,8 +1299,8 @@ fn saved_cpu_aging_is_optional_bounded_and_preserves_stable_targets_without_runt
 #[cfg(test)]
 mod cpu_adaptive_saved_tests {
     use super::*;
-    use serde_json::json;
     use mstudio_render::job::{CpuBudget, CpuProgressiveOptions};
+    use serde_json::json;
     #[test]
     fn saved_cpu_adaptive_intent_roundtrips_offline_and_pays_pilots_inside_the_existing_profile() {
         let setup: RenderSetup = serde_json::from_value(json!({"width":128,"height":64,

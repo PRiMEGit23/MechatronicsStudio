@@ -1,5 +1,5 @@
 //! Contract and reply types for `solid.loft.handles` and `surface.loft.handles` in
-//! `cmd/loft_handles.rs` (#16528): the reply is [`solidcraft_doc::LoftHandles`], described here for
+//! `cmd/loft_handles.rs` (#16528): the reply is [`mstudio_doc::LoftHandles`], described here for
 //! its schema.
 
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
@@ -127,7 +127,7 @@ pub struct LoftHandleEnd {
     pub side: Option<[f64; 3]>,
 }
 
-/// The reply of `solid.loft.handles` and `surface.loft.handles` ([`solidcraft_doc::LoftHandles`]):
+/// The reply of `solid.loft.handles` and `surface.loft.handles` ([`mstudio_doc::LoftHandles`]):
 /// points and directions where the viewport draws them, through the placement the loft's
 /// component is shown at.
 #[derive(Debug, Serialize, JsonSchema)]

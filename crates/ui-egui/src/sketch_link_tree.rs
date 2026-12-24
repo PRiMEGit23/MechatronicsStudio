@@ -3,10 +3,10 @@
 //! is not current, an eye that hides it, and a menu to update, freeze, remove or break it. The
 //! rows read the stored document and run commands.
 
-use serde_json::json;
 use mstudio_engine::Sel;
 use mstudio_engine::sketch::{Link, LinkKind, LinkSource};
 use mstudio_theme::Tokens;
+use serde_json::json;
 
 use crate::{
     SolveApp,

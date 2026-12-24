@@ -2,9 +2,9 @@
 //! error, and the sketch always stays sound (it solves, every point is finite, nothing
 //! degenerate is left behind).
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::prelude::*;
+use serde_json::Value;
 
 use crate::Session;
 

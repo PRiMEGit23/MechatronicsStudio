@@ -1,6 +1,6 @@
+use mstudio_derive::json;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
-use mstudio_derive::json;
 
 use super::CornerJoinParams;
 use super::{
@@ -1116,7 +1116,7 @@ fn bend_table_replies_match_the_output_schema() {
     assert_eq!(json["format"], "json");
     assert_eq!(serde_json::from_str::<Value>(json["text"].as_str().unwrap_or_default()).ok(), Some(flat));
     // To a file: the reply names it, and the file holds the text.
-    let path = mstudio_io::vfs::temp_dir().join(format!("solidcraft-bend-table-{}.csv", std::process::id()));
+    let path = mstudio_io::vfs::temp_dir().join(format!("mstudio-bend-table-{}.csv", std::process::id()));
     let path = path.to_string_lossy().to_string();
     let written = table(&mut s, json!({"format": null, "path": path}));
     assert_eq!((written.get("text"), &written["path"], &written["format"]), (None, &json!(path), &json!("csv")), "{written}");
@@ -1157,7 +1157,7 @@ fn export_dxf_replies_match_the_output_schema() {
         assert!(drawing.contains("SECTION") && drawing.contains("ENDSEC"), "{p}: {drawing}");
     }
     // To a file: the reply names it, and the file holds the drawing.
-    let path = mstudio_io::vfs::temp_dir().join(format!("solidcraft-export-dxf-{}.dxf", std::process::id()));
+    let path = mstudio_io::vfs::temp_dir().join(format!("mstudio-export-dxf-{}.dxf", std::process::id()));
     let path = path.to_string_lossy().to_string();
     let r = quiet(&mut s, "sheet.export_dxf", json!({"path": path}));
     assert!(conforms(schema, schema, &r), "{r} doesn't match {schema}");
@@ -1169,7 +1169,7 @@ fn export_dxf_replies_match_the_output_schema() {
     assert!(conforms(schema, schema, &r), "{r} doesn't match {schema}");
     let files = r["files"].as_array().cloned().unwrap_or_default();
     assert_eq!(files.as_slice(), &[json!({"body": body, "dxf": text.clone(), "bends": rows})], "{r}");
-    let stem = mstudio_io::vfs::temp_dir().join(format!("solidcraft-export-dxf-{}-all", std::process::id()));
+    let stem = mstudio_io::vfs::temp_dir().join(format!("mstudio-export-dxf-{}-all", std::process::id()));
     let stem = stem.to_string_lossy().to_string();
     let r = quiet(&mut s, "sheet.export_dxf", json!({"per_body": true, "path": stem}));
     assert!(conforms(schema, schema, &r), "{r} doesn't match {schema}");

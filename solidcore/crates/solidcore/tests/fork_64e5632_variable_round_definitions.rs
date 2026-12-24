@@ -1,4 +1,4 @@
-//! The SolidCraft fork's tangency-labs/smlib@64e5632 and 8f145ee (#2273, smlib#79 step 7):
+//! The Mechatronics Studio fork's tangency-labs/smlib@64e5632 and 8f145ee (#2273, smlib#79 step 7):
 //! a variable round whose balls exist over the variable radius solver's stations is its
 //! definition (WR-698).
 //!
@@ -437,7 +437,7 @@ fn grade(k: &mut Kernel, law: &Law, size: f64, off: Option<&dyn Fn(Point3) -> f6
     g
 }
 
-/// The kernel SolidCraft runs: every fix on.
+/// The kernel Mechatronics Studio runs: every fix on.
 fn mstudio_kernel() -> Kernel {
     let mut k = Kernel::new(&KernelOptions::default());
     let mut f = UpstreamFixes::default();

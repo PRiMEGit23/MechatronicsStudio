@@ -1,8 +1,8 @@
 //! How the cost of a frame and of cheap commands grows with the number of bodies (#3044): a
 //! design with many bodies must not make every frame or every click slower per body squared.
 
-use serde_json::json;
 use mstudio_engine::geom::MeshGeom;
+use serde_json::json;
 
 use crate::scenario::Harness;
 

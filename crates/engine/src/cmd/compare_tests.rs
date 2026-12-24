@@ -1,7 +1,7 @@
 use std::time::Duration;
 
-use serde_json::Value;
 use mstudio_derive::json;
+use serde_json::Value;
 
 use crate::Session;
 
@@ -188,7 +188,7 @@ fn a_part_and_its_step_round_trips_are_identical() {
     run(&mut s, "solid.box", json!({"length": 40, "width": 30, "height": 10, "body_name": "Part"}));
     run(&mut s, "solid.cylinder", json!({"diameter": 8, "height": 10, "base": [20, 15, 0], "operation": "cut", "targets": ["Part"]}));
     run(&mut s, "solid.fillet", json!({"edges": [[40, 15, 10]], "radius": 3}));
-    let dir = std::env::temp_dir().join(format!("solidcraft-compare-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-compare-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("part.step");
     run(&mut s, "file.export", json!({"path": path, "bodies": ["Part"]}));
@@ -516,8 +516,7 @@ fn a_cancelled_cut_does_not_fall_back_to_sampled() {
     let mesh_tol = mstudio_kernel::MeshTolerance::chord(0.0025);
     let mesh_a = a.body.mesh(&mesh_tol).unwrap();
     let mesh_b = b.body.mesh(&mesh_tol).unwrap();
-    let c =
-        mstudio_geom::compare::compare(&mesh_a, &mesh_b, &mstudio_geom::compare::CompareOptions::default(), &mstudio_geom::compare::serial);
+    let c = mstudio_geom::compare::compare(&mesh_a, &mesh_b, &mstudio_geom::compare::CompareOptions::default(), &mstudio_geom::compare::serial);
     assert_eq!(c.regions.len(), 2, "{:?}", c.regions);
     let stop = mstudio_kernel::Stop::new();
     stop.stop();

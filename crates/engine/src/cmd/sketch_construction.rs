@@ -2,9 +2,9 @@
 //! analytic solutions.
 
 use cad_values::{Seg2, Vec2};
-use serde_json::{Value, json};
 use mstudio_geom::prelude::*;
 use mstudio_sketch::{ConstraintKind, CurveKind, Sketch};
+use serde_json::{Value, json};
 
 use super::sketch::{CONNECT_TOL, add_c, curve_ref, edit, ids_of, line_or_axis_ref, line_pts, req_parg, result, untie_offset_corners};
 use super::{CommandSpec, in_sketch};

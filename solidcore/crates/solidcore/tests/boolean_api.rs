@@ -7,7 +7,7 @@
 #![allow(clippy::unwrap_used)] // test helpers
 use solidcore::math::det;
 
-#[path = "support/solidcraft_fixes.rs"]
+#[path = "support/mstudio_fixes.rs"]
 mod mstudio_fixes;
 
 use solidcore::boolean::api_brep::{boolean_difference, boolean_intersection, boolean_union};
@@ -447,7 +447,7 @@ fn boolean_sources_name_no_smlib_symbol_in_a_string() {
 
 // ---- a body minus an exact copy of itself ----------------------------------------------
 
-/// SolidCraft's fix list (`support/solidcraft_fixes.rs`).
+/// Mechatronics Studio's fix list (`support/mstudio_fixes.rs`).
 fn rig_kernel() -> Kernel {
     Kernel {
         fixes: mstudio_fixes::mstudio_fixes(),
@@ -456,7 +456,7 @@ fn rig_kernel() -> Kernel {
 }
 
 /// `b` with the tolerances a STEP file carries (0.01 on the body and every face, edge and
-/// vertex), as SolidCraft imports one.
+/// vertex), as Mechatronics Studio imports one.
 fn with_step_tolerances(k: &Kernel, mut b: Brep) -> Brep {
     use solidcore::topology::brep::{p1, p2};
     p2::set_tolerance(k, &mut b, 0.01, true, true).unwrap();
@@ -480,12 +480,12 @@ fn faces_left_by_own_copy(k: &mut Kernel, b: Brep) -> usize {
 /// tolerance is half that and upstream's capture distance 2000 times it, 10 mm, which
 /// captured vertices of the 30 mm part up to 10 mm apart into one proto vertex, and the cut
 /// by its own copy kept faces. The capture stays below half the nearest two vertices'
-/// distance, and nothing is left: with SolidCraft's fix list and with the default kernel
+/// distance, and nothing is left: with Mechatronics Studio's fix list and with the default kernel
 /// (every `UpstreamFixes` flag off), since the rule is no longer a flag.
 #[test]
 fn a_part_with_step_tolerances_minus_itself_is_empty() {
     for (kernel, mut k) in [
-        ("SolidCraft's fixes", rig_kernel()),
+        ("Mechatronics Studio's fixes", rig_kernel()),
         ("the default kernel", Kernel::default()),
     ] {
         let p = Point3::new;

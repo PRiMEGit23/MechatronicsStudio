@@ -1,6 +1,6 @@
 //! The Parameters row menu's Move up / Move down actions reorder user parameters (#1187).
-use serde_json::json;
 use mstudio_ui_egui::scenario::Harness;
+use serde_json::json;
 
 fn order(h: &mut Harness) -> Vec<String> {
     let v = h.app.session.execute("parameters.list", &json!({"filter": "user"})).unwrap();

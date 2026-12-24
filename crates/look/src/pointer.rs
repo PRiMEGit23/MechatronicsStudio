@@ -4,7 +4,7 @@ use egui::{Color32, FontId, Pos2, Shape, Stroke, vec2};
 pub fn agent() -> Color32 {
     mstudio_theme::Tokens::get().icons.agent
 }
-/// [`Glyphs::pointer`](solidcraft_ui_kit::icons::glyphs::Glyphs::pointer): the agent pointer and its label, tip at `p`.
+/// [`Glyphs::pointer`](mstudio_ui_kit::icons::glyphs::Glyphs::pointer): the agent pointer and its label, tip at `p`.
 pub fn paint(painter: &egui::Painter, p: Pos2) {
     let ic = mstudio_theme::Tokens::get().icons;
     // An arrow pointer, tip at `p`.

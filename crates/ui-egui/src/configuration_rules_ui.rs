@@ -3,8 +3,8 @@ use crate::SolveApp;
 use crate::ui_kit;
 use crate::ui_kit::BackingTooltipExt as _;
 use egui::Ui;
-use serde_json::{Value, json};
 use mstudio_engine::doc::config::{Column, ConfigRule, RuleCondition, RuleEffect, RuleOperator};
+use serde_json::{Value, json};
 
 #[derive(Clone, Debug)]
 pub struct Editor {
@@ -287,13 +287,10 @@ pub(super) fn show(ui: &mut Ui, app: &mut SolveApp, error: &mut Option<String>, 
                 ];
                 ui_kit::table_custom(ui, "configuration_preview", &columns, tr!("manage.empty"), |ui, table| {
                     table.headers(ui, |_, _| false);
-                    for ((key, label), open) in [
-                        ("styles", tr!("render.appearances")),
-                        ("trace", mstudio_ui_text::tr_label("Rules")),
-                        ("parameters", tr!("ui.parameters")),
-                    ]
-                    .into_iter()
-                    .zip(&mut editor.preview_bands)
+                    for ((key, label), open) in
+                        [("styles", tr!("render.appearances")), ("trace", mstudio_ui_text::tr_label("Rules")), ("parameters", tr!("ui.parameters"))]
+                            .into_iter()
+                            .zip(&mut editor.preview_bands)
                     {
                         let entries: Vec<_> = preview[key]
                             .as_array()

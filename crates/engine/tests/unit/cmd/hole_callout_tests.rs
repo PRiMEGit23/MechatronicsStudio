@@ -1,13 +1,13 @@
-//! Hole callouts follow the model's Hole features (#7605). The parts are made with SolidCraft's
+//! Hole callouts follow the model's Hole features (#7605). The parts are made with Mechatronics Studio's
 //! own commands and checked against hand-worked values: a 100 x 60 x 40 bearing block with a
 //! 50 x 40 x 5 pocket, a Ø35 bore through from the pocket floor and Ø6.6 counterbored holes; a
 //! flange with 6 Ø9 holes at sketch points; an M8 tapped blind hole; plates moved, edited, in
 //! sheet metal and in a part placed twice.
 
 use cad_values::Vec3;
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_kernel::PointClass;
+use serde_json::Value;
 
 use crate::Session;
 
@@ -504,7 +504,7 @@ fn a_tapped_hole_takes_every_thread_the_hole_feature_takes() {
     assert_eq!(lines(&unc), ["1/4-20 UNC ↧ 12.00"]);
 }
 
-/// BTUSALLC/solidcraft issue 19: the Hole feature's saved hand and tolerance class are part of the
+/// THIRD_PARTY_LICENSES.md#source-16 issue 19: the Hole feature's saved hand and tolerance class are part of the
 /// thread's designation (ISO 965-1: `M22x1-6H`, then `-LH` for a left-hand thread; ASME B1.1:
 /// `1/4-20 UNC-2B`, `-LH` likewise), read from the feature, never typed into the callout.
 #[test]
@@ -557,7 +557,7 @@ fn a_tapped_holes_class_and_left_hand_are_in_its_callout() {
     assert_eq!(lines(&callout(&mut s, "UL")), ["1/4-20 UNC-2B-LH ↧ 15.00"]);
 }
 
-/// BTUSALLC/solidcraft issue 20: a thread by its standard designation however it was typed (ISO
+/// THIRD_PARTY_LICENSES.md#source-16 issue 20: a thread by its standard designation however it was typed (ISO
 /// 965-1 writes `M8x1`, and a coarse thread without its pitch, `M8`); a countersink's angle in
 /// degrees with decimals of its own, not the lengths'; a small hole never reads 0.
 #[test]

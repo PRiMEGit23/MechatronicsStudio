@@ -1,4 +1,4 @@
-//! The router's placement maths ([`solidcraft_kernel_api::Affine`]), as `solidcraft_kernel::affine`:
+//! The router's placement maths ([`mstudio_kernel_api::Affine`]), as `mstudio_kernel::affine`:
 //! affine maps as row-vector matrices, points, axes and lines through them, reaches along a
 //! direction, parallelograms on a plane, and the planar angle and curve helpers placement reads.
 //!

@@ -18,7 +18,7 @@
 //!   **language** is the content's, a BCP 47 tag chosen when the drawing is made, whatever the
 //!   interface's is. **Properties** follow [`Metadata`]'s rules.
 //! - The **font** its text is set in: a font family's name, never a file, so the drawing travels
-//!   (none: the built-in font; [`solidcraft_sketch::check_family`]).
+//!   (none: the built-in font; [`mstudio_sketch::check_family`]).
 //! - **Views** of its designs on its sheets, base and projected ([`view`]), and the **projection**
 //!   (first or third angle) every projected view follows.
 //! - **Dimensions** on its views, each measuring named corners or edges of the view's model
@@ -56,14 +56,14 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use cad_values::Vec2;
-use serde::{Deserialize, Serialize};
-use serde_json::Value;
 use mstudio_geom::Aabb2;
 use mstudio_geom::cell::Projection;
 use mstudio_geom::drawing_sheet::{self, DrawingBorderProfile};
 use mstudio_geom::paper::line::LineGroup;
 use mstudio_geom::revision::RevisionRecord;
 use mstudio_geom::title_block::{TitleBlock, TitleBlockLayout};
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
 
 use crate::format::{CheckNumbers as _, DRAWING};
 use crate::ids::{self, IdSource};
@@ -254,7 +254,7 @@ pub struct Drawing {
     /// Imported or original pattern snapshots; names need not be unique.
     #[serde(default, skip_serializing_if = "Vec::is_empty", serialize_with = "fill::serialize_patterns")]
     pub patterns: Vec<Arc<PatternSnapshot>>,
-    /// Set when a newer SolidCraft saved the file this came from.
+    /// Set when a newer Mechatronics Studio saved the file this came from.
     #[serde(skip)]
     pub newer_file: Option<Arc<NewerDrawing>>,
     /// Repairs made while opening this drawing, prefixed with the sheet name.
@@ -575,7 +575,7 @@ impl Drawing {
         let header = crate::json_budget::peek_header(&DRAWING, s, false, false)?;
         if DRAWING.newer(header.version, header.applied.as_deref()).is_some() || DRAWING.needs_upgrade(header.version, header.applied.as_deref()) {
             let v = crate::json_budget::from_str_bounded(s, crate::json_budget::MAX_VALUE_MEMORY_BYTES)
-                .map_err(|e| DocError::Invalid(format!("not a SolidCraft drawing: {e}")))?;
+                .map_err(|e| DocError::Invalid(format!("not a Mechatronics Studio drawing: {e}")))?;
             return Self::read_value(v, Some(s));
         }
         Self::check_raw_streaming(s)?;
@@ -649,7 +649,7 @@ impl Drawing {
         if let Some(err) = error {
             return Err(err);
         }
-        res.map_err(|e| DocError::Invalid(format!("not a SolidCraft drawing: {e}")))?;
+        res.map_err(|e| DocError::Invalid(format!("not a Mechatronics Studio drawing: {e}")))?;
         if let Some(raw) = sketches {
             let val = crate::json_budget::from_str_bounded(raw.get(), 64 << 20).map_err(damaged)?;
             let mut wrapper = serde_json::Map::new();
@@ -744,7 +744,7 @@ impl Drawing {
             .and_then(|()| Self::decode_record(v))
             .map_err(|why| {
                 DocError::Invalid(format!(
-                    "this drawing was saved by a newer SolidCraft (format {}, this version reads up to {}) and this version can't read it: {why}. Update SolidCraft to open it",
+                    "this drawing was saved by a newer Mechatronics Studio (format {}, this version reads up to {}) and this version can't read it: {why}. Update Mechatronics Studio to open it",
                     file.format, file.reads_up_to
                 ))
             })?;

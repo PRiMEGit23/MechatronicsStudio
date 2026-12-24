@@ -2,7 +2,6 @@
 
 use std::{fmt, marker::PhantomData};
 
-use serde::{Deserialize, Serialize};
 use mstudio_render::{
     job::{
         CpuBudget, CpuProgressiveOptions, DenoiseSettings, DirectionalLightOptions, JobOptions, LightingPreset, PunctualLightOptions,
@@ -11,6 +10,7 @@ use mstudio_render::{
     lighting::environment::SkyGradient,
 };
 use mstudio_viewport::Camera;
+use serde::{Deserialize, Serialize};
 
 use crate::{
     DocError, Result,

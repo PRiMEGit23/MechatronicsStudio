@@ -452,7 +452,7 @@ fn exact_class(k: &Kernel, surface: &Surface, tolerance: f64) -> Result<Option<E
 /// The most pieces [`beyond_surface`] proves a quadric over before it gives up.
 const BEYOND_PIECES: usize = 256;
 
-/// (not in the fork, solidcraft#18252) Whether every point of `extent`, grown by
+/// (not in the fork, upstream#18252) Whether every point of `extent`, grown by
 /// `tolerance` on every side, lies past `surface` on the side away from the material of a
 /// face moved onto it. `surface` must be a plane, cone, cylinder or sphere proved on its
 /// implicit equation ([`exact_class`]). Its side is read at `at` from the face's outward
@@ -2467,7 +2467,7 @@ fn exact_bits(c: &Exact) -> Option<Vec<u64>> {
 /// bits. Kept by the operation (the offset executive, from its local surfaces being set
 /// until its relations are cleared), never across operations.
 ///
-/// (not in the fork, solidcraft#18252) With them, the edges and vertices of the recesses the
+/// (not in the fork, upstream#18252) With them, the edges and vertices of the recesses the
 /// move covers (`covered_recess`): a moved face's edges with such a recess, and their ends,
 /// have no image, so they ask for no reach.
 #[derive(Debug, Clone, Default)]
@@ -2485,7 +2485,7 @@ impl EdgeBounds {
         self.covered_vertices.clear();
     }
 
-    /// (solidcraft#18252) Notes `edges` and `vertices` as covered by the move: they have no
+    /// (upstream#18252) Notes `edges` and `vertices` as covered by the move: they have no
     /// image and ask for no reach.
     pub(super) fn cover(
         &mut self,
@@ -3221,7 +3221,7 @@ pub fn local_extension_reach(
 /// [`local_extension_reach`] where the move leaves out the faces `bands` (each with its two
 /// neighbours: a band the move closes, `set_eliminated_bands`): across an edge onto such a
 /// band, the surface met is the band's other neighbour's, which the face's new surface meets
-/// directly once the band is gone (solidcraft#19904).
+/// directly once the band is gone (upstream#19904).
 ///
 /// # Errors
 ///
@@ -3305,7 +3305,7 @@ pub fn local_extension_reach_across(
                 Some(vu) => crate::topology::vertexuse::vertex(b, vu)?,
                 None => None,
             };
-            // (solidcraft#18252) a corner of a recess the move covers has no image
+            // (upstream#18252) a corner of a recess the move covers has no image
             let start = start.filter(|v| !bounds.covers_vertex(*v));
             if let Some(vertex) = start {
                 let at = Corner {
@@ -3341,7 +3341,7 @@ pub fn local_extension_reach_across(
                 None => other_face,
             };
             let other_moved = radial.is_some() && is_moved(other_face);
-            // where both surfaces stay they meet at the edge: nothing to reach; (solidcraft#18252)
+            // where both surfaces stay they meet at the edge: nothing to reach; (upstream#18252)
             // nor at an edge between a moved face and a recess the move covers, which has no
             // image
             if !(own_moved || other_moved) || bounds.covers_edge(e) {
@@ -3617,7 +3617,7 @@ pub fn local_extension_reach_across(
                                 let piece =
                                     |over, mid, dt| quadric_pair_piece(k, over, mid, dt, a, c);
                                 match pieces(&piece, bounds, pair, surfaces.as_deref()) {
-                                    // (solidcraft#18252) a moved quadric that passes the
+                                    // (upstream#18252) a moved quadric that passes the
                                     // kept one beside it near an end of their edge: said so
                                     Err(err) if reach_uncertified(&err) => {
                                         let (start, end) = edge::start_end_vertices(b, e)?;
@@ -3852,7 +3852,7 @@ fn reach_uncertified(e: &SolidError) -> bool {
     )
 }
 
-/// (not in the fork, solidcraft#18252) Of the two faces of an edge whose surfaces `sides`
+/// (not in the fork, upstream#18252) Of the two faces of an edge whose surfaces `sides`
 /// (the moved one's new surface, the kept one's own) have no certified meeting along it, the
 /// refusal that says why, where one is proved: exactly one of them moves, and their surfaces
 /// have no common point within more than the B-rep tolerance of one of the edge's `ends`
@@ -3894,7 +3894,7 @@ fn side_misses_face(
     Ok(None)
 }
 
-/// (not in the fork, solidcraft#18252) The reason a corner of a plane and two quadrics, the
+/// (not in the fork, upstream#18252) The reason a corner of a plane and two quadrics, the
 /// `three` surfaces of `faces` at `vertex`, has no proved meeting, where one is shown: one
 /// quadric moves and the other stays, and the two have no common point near the vertex
 /// ([`side_misses_face`]). `None` otherwise: the corner is refused as
@@ -3924,7 +3924,7 @@ fn corner_refusal(
     side_misses_face(b, [first, second], &[Some(vertex)], is_moved)
 }
 
-/// (not in the fork, solidcraft#18252) The reason a corner of two planes and a cone or
+/// (not in the fork, upstream#18252) The reason a corner of two planes and a cone or
 /// cylinder, the `three` surfaces of `faces` at `vertex` (`p`), whose planes' line is proved
 /// apart from the quadric ([`CornerMeeting::Nowhere`] on a line `line` says exists), has
 /// nowhere to go: the quadric's face stays, a plane's face moves, its old plane crossed the
@@ -4117,7 +4117,7 @@ fn corner(
                     let meeting = corner_with_quadric(p, x, y, q, at.tangent_sine, at.tolerance);
                     match meeting {
                         CornerMeeting::Within(reach) => Some(reach),
-                        // (solidcraft#18252) the planes' line apart from the quadric at a
+                        // (upstream#18252) the planes' line apart from the quadric at a
                         // corner of three faces: a moved plane that passes a kept wall
                         // there is refused naming the wall, where that is proved
                         CornerMeeting::Nowhere
@@ -4255,7 +4255,7 @@ fn corner(
                                         quadric::Section::corner(p, plane.point, plane.raw);
                                     let meeting =
                                         quadric::meet(k, a, c, section, section, Ivl::from(0.0))?;
-                                    // (solidcraft#18252) none: the corner's own reason,
+                                    // (upstream#18252) none: the corner's own reason,
                                     // where one is proved
                                     let Some(meeting) = meeting else {
                                         let named =
@@ -6556,7 +6556,7 @@ mod tests {
         assert_eq!(pair(&b50, &r50), both(None));
     }
 
-    /// Cones a few roundings off one axis or one slope (#13722: SolidCraft's offset of a split
+    /// Cones a few roundings off one axis or one slope (#13722: Mechatronics Studio's offset of a split
     /// cylinder's band, axis `(2.3245e-16, 1.6354e-16, 1)`, and of a cone isogrid's, slope
     /// −0.22499999999999998 against −0.22499999999999995) are one surface or apart within a
     /// ball reaching the face and running far past any body. Cones a real angle off (an axis

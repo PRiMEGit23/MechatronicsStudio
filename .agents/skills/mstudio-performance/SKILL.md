@@ -1,6 +1,6 @@
 ---
 name: mstudio-performance
-description: "Use when a SolidCraft change is slow, blocks the window, runs long work, or must build for the browser. Covers keeping the window thread free, measuring a speed-up, the wasm build and what may be JavaScript or Python."
+description: "Use when a Mechatronics Studio change is slow, blocks the window, runs long work, or must build for the browser. Covers keeping the window thread free, measuring a speed-up, the wasm build and what may be JavaScript or Python."
 ---
 
 # Performance, threads and wasm
@@ -12,7 +12,7 @@ description: "Use when a SolidCraft change is slow, blocks the window, runs long
 - Test it: `crates/ui-egui/src/apply_off_thread_tests.rs` drives a long feature through the harness; never depend on wall-clock timing in a test.
 
 ## Measure before you claim a speed-up
-- Profile first. Time with `solidcraft-cli` from `main` and from your branch, alternating runs, after the load is low. On a shared machine check `cut -d' ' -f1 /proc/loadavg` and wait while it is over 24; build with `nice`.
+- Profile first. Time with `mstudio-cli` from `main` and from your branch, alternating runs, after the load is low. On a shared machine check `cut -d' ' -f1 /proc/loadavg` and wait while it is over 24; build with `nice`.
 - Report medians with the range, the machine, and the cases. The pattern to follow is `docs/perf.md`: what was slow, why, the result, and proof that nothing changed (same bodies, volumes, areas and triangle counts).
 - A speed-up never skips work on a mesh's box: decide with the exact bounds (`Body::exact_bounds`, grown by the record's tolerance as `apart` in `crates/kernel-solidcore/src/ops.rs` does). A mesh is for display, export, previews and mesh bodies.
 - A speed-up of kernel code goes in `solidcore/` with its root cause, per `solidcore/AGENTS.md`; do not grow `crates/kernel`. Report a slow case with its file under the `kernel-perf` label (CONTRIBUTING.md, "Where help is wanted most").
@@ -22,5 +22,5 @@ description: "Use when a SolidCraft change is slow, blocks the window, runs long
 ## The browser build
 - Everything below the apps must build for `wasm32-unknown-unknown`: `cargo xtask wasm` checks every library crate and the web app, and is part of `cargo xtask ci`. Do not add a dependency that cannot.
 - Application code is Rust only. The browser requires two pieces of JavaScript: the service worker `apps/mstudio-web/sw.js` and the small inline scripts in `apps/mstudio-web/index.html`. Keep them minimal; `cargo xtask web-offline-test` covers the service worker.
-- Python 3.11+ is allowed only for asset authoring, lint and review tools (`assets/AGENTS.md`), never as an application dependency. The one other exception is the Python client in `python/` (docs/python-api.md): standard library only, it runs in the user's own Python and drives `solidcraft-cli mcp`; the app never ships or imports Python.
+- Python 3.11+ is allowed only for asset authoring, lint and review tools (`assets/AGENTS.md`), never as an application dependency. The one other exception is the Python client in `python/` (docs/python-api.md): standard library only, it runs in the user's own Python and drives `mstudio-cli mcp`; the app never ships or imports Python.
 - Design notes for the browser runtime: `docs/browser-api.md`.

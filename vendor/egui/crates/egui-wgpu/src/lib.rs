@@ -553,7 +553,7 @@ pub fn parse_vendor_id(vendor_id: u32) -> &'static str {
     }
 }
 
-/// SolidCraft: the surface size for a window of `width` x `height` pixels on a device whose
+/// Mechatronics Studio: the surface size for a window of `width` x `height` pixels on a device whose
 /// textures are at most `max_side` on a side, and the scale it is drawn at. A window that fits is
 /// unchanged (scale 1); a larger one shrinks uniformly, keeping its aspect ratio, so the image
 /// the compositor stretches back over the window is not distorted. Never zero on a side.

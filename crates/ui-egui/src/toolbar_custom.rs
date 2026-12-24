@@ -17,8 +17,8 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use serde_json::{Value, json};
 use mstudio_engine::{CommandSpec, command_specs};
+use serde_json::{Value, json};
 
 use crate::ui_kit::Item;
 use crate::{SolveApp, ui_kit};
@@ -782,62 +782,61 @@ pub fn window(app: &mut SolveApp, ctx: &egui::Context) {
     // published positions instead of shifting them after egui measures the taller content.
     let origin =
         egui::pos2((ctx.content_rect().center().x - t.form_card_width).max(ctx.content_rect().left()), ctx.content_rect().top() + t.space_24 * 2.0);
-    let (closed, action) =
-        ui_kit::Window::new(egui::Id::unique("sc_toolbar_customize"), "settings", mstudio_ui_text::tr_label("Customize Toolbar"))
-            .placed(egui::Align2::LEFT_TOP, origin)
-            .cards(2.0)
-            .actions("", "ui.close", None)
-            .show_with_left(
-                ctx,
-                true,
-                |ui| {
-                    ui_kit::text(ui, &tr!("toolbar.customize_note", tab = app.tr_label(&tab)), ui_kit::Text::Note("customize"));
-                    egui::ScrollArea::vertical()
-                        .max_height(
-                            (ctx.content_rect().height() - mstudio_theme::Tokens::get().control_height * 8.0)
-                                .min(mstudio_theme::Tokens::get().control_height * 20.0),
-                        )
-                        .show(ui, |ui| {
-                            for (panel, cmds, n) in panel_lists_for(app, &tab) {
-                                if cmds.is_empty() {
-                                    continue;
-                                }
-                                ui_kit::section(ui, panel, app.tr_label(panel), true, |ui| {
-                                    let shown = buttons(app, &tab, panel, &cmds, n);
-                                    for c in &cmds {
-                                        let mut on = shown.iter().any(|b| b.id == c.id) || pinned_on(app, &tab, c.id).is_some();
-                                        ui.horizontal(|ui| {
-                                            let r = ui_kit::checkbox_icon(ui, app.tr_command(c.id, c.label), row_icon(app, c), &mut on);
-                                            crate::scenario::publish_handle(&format!("customize:{}", c.id), r.rect.center());
-                                            if r.changed() {
-                                                changes.push((c.id, on));
-                                            }
-                                            // Small: an icon cell of the panel's gallery instead of a large button.
-                                            if on {
-                                                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                                                    let mut small = in_gallery(app, &tab, panel, c.id);
-                                                    let r = ui_kit::checkbox(ui, mstudio_ui_text::tr_label("Small"), &mut small);
-                                                    crate::scenario::publish_handle(&format!("customize:small:{}", c.id), r.rect.center());
-                                                    if r.changed() {
-                                                        sizes.push((c.id, small));
-                                                    }
-                                                });
-                                            }
-                                        });
-                                    }
-                                });
+    let (closed, action) = ui_kit::Window::new(egui::Id::unique("sc_toolbar_customize"), "settings", mstudio_ui_text::tr_label("Customize Toolbar"))
+        .placed(egui::Align2::LEFT_TOP, origin)
+        .cards(2.0)
+        .actions("", "ui.close", None)
+        .show_with_left(
+            ctx,
+            true,
+            |ui| {
+                ui_kit::text(ui, &tr!("toolbar.customize_note", tab = app.tr_label(&tab)), ui_kit::Text::Note("customize"));
+                egui::ScrollArea::vertical()
+                    .max_height(
+                        (ctx.content_rect().height() - mstudio_theme::Tokens::get().control_height * 8.0)
+                            .min(mstudio_theme::Tokens::get().control_height * 20.0),
+                    )
+                    .show(ui, |ui| {
+                        for (panel, cmds, n) in panel_lists_for(app, &tab) {
+                            if cmds.is_empty() {
+                                continue;
                             }
-                        });
-                },
-                |ui| {
-                    let reset = ui_kit::button(ui, mstudio_ui_text::tr_label("Reset Toolbar"), ui_kit::Button::Normal);
-                    crate::scenario::publish_target("customize:reset", reset.rect);
-                    reset_tab |= reset.clicked();
-                    let reset_all = ui_kit::button(ui, tr!(app, "toolbar.reset_all_tabs"), ui_kit::Button::Normal);
-                    crate::scenario::publish_target("customize:reset_all", reset_all.rect);
-                    ask_all |= reset_all.clicked();
-                },
-            );
+                            ui_kit::section(ui, panel, app.tr_label(panel), true, |ui| {
+                                let shown = buttons(app, &tab, panel, &cmds, n);
+                                for c in &cmds {
+                                    let mut on = shown.iter().any(|b| b.id == c.id) || pinned_on(app, &tab, c.id).is_some();
+                                    ui.horizontal(|ui| {
+                                        let r = ui_kit::checkbox_icon(ui, app.tr_command(c.id, c.label), row_icon(app, c), &mut on);
+                                        crate::scenario::publish_handle(&format!("customize:{}", c.id), r.rect.center());
+                                        if r.changed() {
+                                            changes.push((c.id, on));
+                                        }
+                                        // Small: an icon cell of the panel's gallery instead of a large button.
+                                        if on {
+                                            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                                                let mut small = in_gallery(app, &tab, panel, c.id);
+                                                let r = ui_kit::checkbox(ui, mstudio_ui_text::tr_label("Small"), &mut small);
+                                                crate::scenario::publish_handle(&format!("customize:small:{}", c.id), r.rect.center());
+                                                if r.changed() {
+                                                    sizes.push((c.id, small));
+                                                }
+                                            });
+                                        }
+                                    });
+                                }
+                            });
+                        }
+                    });
+            },
+            |ui| {
+                let reset = ui_kit::button(ui, mstudio_ui_text::tr_label("Reset Toolbar"), ui_kit::Button::Normal);
+                crate::scenario::publish_target("customize:reset", reset.rect);
+                reset_tab |= reset.clicked();
+                let reset_all = ui_kit::button(ui, tr!(app, "toolbar.reset_all_tabs"), ui_kit::Button::Normal);
+                crate::scenario::publish_target("customize:reset_all", reset_all.rect);
+                ask_all |= reset_all.clicked();
+            },
+        );
     for (id, on) in changes {
         if on {
             if let Err(e) = pin(app, &tab, id) {
@@ -866,13 +865,12 @@ fn confirm_reset_all(app: &mut SolveApp, ctx: &egui::Context) {
     if !app.toolbar_custom.confirm_reset_all {
         return;
     }
-    let (closed, action) =
-        ui_kit::Confirm::new(egui::Id::unique("sc_toolbar_reset_confirm"), "restore", mstudio_ui_text::tr_label("Reset Toolbar"))
-            .tone(ui_kit::Tone::Warning)
-            .actions(tr!(app, "toolbar.reset"), "Cancel", None)
-            .show(ctx, true, |ui| {
-                ui_kit::text(ui, tr!(app, "toolbar.reset_all_tabs_confirm"), ui_kit::Text::Report("reset", false));
-            });
+    let (closed, action) = ui_kit::Confirm::new(egui::Id::unique("sc_toolbar_reset_confirm"), "restore", mstudio_ui_text::tr_label("Reset Toolbar"))
+        .tone(ui_kit::Tone::Warning)
+        .actions(tr!(app, "toolbar.reset"), "Cancel", None)
+        .show(ctx, true, |ui| {
+            ui_kit::text(ui, tr!(app, "toolbar.reset_all_tabs_confirm"), ui_kit::Text::Report("reset", false));
+        });
     match action {
         ui_kit::Action::Ok => {
             app.toolbar_custom.confirm_reset_all = false;

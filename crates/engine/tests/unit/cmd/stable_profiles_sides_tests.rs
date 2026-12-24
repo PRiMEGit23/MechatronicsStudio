@@ -3,9 +3,9 @@
 //! drawn side lying on the face's projected outline is named after the projected curve) saves no
 //! sides for that loop, so the design opens again; a design an older build saved with such sides
 //! opens again too (#28092).
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_doc::{FeatureKind, ProfileSel};
+use serde_json::Value;
 
 use crate::Session;
 
@@ -17,7 +17,7 @@ fn run(s: &mut Session, id: &str, p: Value) -> Value {
 }
 
 fn temp_design(tag: &str) -> (std::path::PathBuf, String) {
-    let dir = std::env::temp_dir().join(format!("solidcraft-stable-sides-{tag}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-stable-sides-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("design.mstudio").to_string_lossy().to_string();

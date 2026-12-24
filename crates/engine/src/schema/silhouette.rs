@@ -12,11 +12,11 @@
 
 use std::borrow::Cow;
 
+use mstudio_doc::NamedView;
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Value, json};
-use mstudio_doc::NamedView;
 
 use super::check::{located, whole};
 use super::types::{CameraParam, not_blank_pattern};

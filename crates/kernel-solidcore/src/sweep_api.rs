@@ -1,5 +1,5 @@
 //! Sweep and loft inputs between this crate's types and the kernel interface's plain data
-//! ([`solidcraft_kernel_api::sweep`]): copies field for field, so a path or option set comes back
+//! ([`mstudio_kernel_api::sweep`]): copies field for field, so a path or option set comes back
 //! exactly as it went.
 
 use mstudio_kernel_api::{PathSpan, PointPiece, SweepOptions};

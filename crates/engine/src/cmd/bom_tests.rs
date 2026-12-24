@@ -1,6 +1,6 @@
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_doc::bom::{self, Bom, Group, Mass, Request, Tree, Unknown, View};
+use serde_json::Value;
 
 use crate::Session;
 
@@ -13,7 +13,7 @@ fn run(s: &mut Session, id: &str, p: Value) -> Value {
 
 /// A folder of its own for one test's files.
 fn scratch(name: &str) -> std::path::PathBuf {
-    let dir = std::env::temp_dir().join(format!("solidcraft-bom-{}-{name}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-bom-{}-{name}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir
@@ -418,7 +418,7 @@ fn a_components_refusals_speak_of_part_properties() {
     let bogus = refusal(&mut s, json!({"component": "Pin", "values": {"bogus": "x"}}));
     assert!(
         bogus.ends_with(
-            "`bogus` is not a part property: SolidCraft's are project, part_number, revision, author, organization, description, \
+            "`bogus` is not a part property: Mechatronics Studio's are project, part_number, revision, author, organization, description, \
              material, finish, license, bom_type, bom_quantity, virtual; another tool's data goes under a reverse-DNS key such as \
              `com.example.tool`"
         ),
@@ -1907,7 +1907,7 @@ fn all_levels_numbers_and_counts_three_levels_deep() {
     let all = run(&mut s, "assembly.bom", json!({"levels": "all"}));
     assert_eq!(deep(&all), [deep_row("1", "A-1", "normal", 2, 2), deep_row("1.1", "B-1", "normal", 3, 6), deep_row("1.1.1", "C-1", "normal", 2, 12)]);
     assert_eq!(all["total_occurrences"], 20);
-    let dir = std::env::temp_dir().join(format!("solidcraft-bom-all-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-bom-all-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("all.csv");
     run(&mut s, "assembly.bom", json!({"levels": "all", "path": path.to_str().unwrap()}));

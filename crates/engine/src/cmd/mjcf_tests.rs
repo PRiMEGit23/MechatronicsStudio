@@ -4,9 +4,9 @@
 
 use std::collections::BTreeMap;
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_io::MjcfPackage;
+use serde_json::Value;
 
 use super::urdf_tests::{M4, fan, hinge, joint, link, m4_apply, m4_mul, m4_rot, m4_shift, occ, run, temp, tool_frame, two_cubes};
 use crate::Session;

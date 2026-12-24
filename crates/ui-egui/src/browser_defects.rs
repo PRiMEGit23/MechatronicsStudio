@@ -1,5 +1,5 @@
 //! A body or component whose geometry came in from an import with flaws: the warning mark at
-//! the end of its Browser row and what its tooltip says (`solidcraft_doc::import_defects`).
+//! the end of its Browser row and what its tooltip says (`mstudio_doc::import_defects`).
 use std::collections::{BTreeMap, BTreeSet};
 
 use mstudio_engine::doc::import_defects;

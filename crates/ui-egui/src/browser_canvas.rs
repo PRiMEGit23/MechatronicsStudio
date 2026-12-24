@@ -6,8 +6,8 @@
 
 use cad_values::{Plane, Vec2};
 use egui::{Pos2, Stroke, vec2};
-use serde_json::{Value, json};
 use mstudio_engine::geom::prelude::*;
+use serde_json::{Value, json};
 
 use crate::SolveApp;
 use crate::ui_kit;
@@ -848,8 +848,7 @@ pub(crate) fn panel(app: &mut SolveApp, ctx: &egui::Context) {
                 }
                 let (mut op, mut flip) = (c.opacity, c.flip);
                 let mut changed =
-                    ui_kit::row(ui, mstudio_ui_text::tr_label("Opacity"), |ui| ui_kit::slider(ui, &mut op, 0.0..=1.0, Default::default()))
-                        .changed();
+                    ui_kit::row(ui, mstudio_ui_text::tr_label("Opacity"), |ui| ui_kit::slider(ui, &mut op, 0.0..=1.0, Default::default())).changed();
                 if ui_kit::checkbox_row(ui, "flip", mstudio_ui_text::tr_label("Flip"), flip) {
                     flip = !flip;
                     changed = true;
@@ -863,14 +862,12 @@ pub(crate) fn panel(app: &mut SolveApp, ctx: &egui::Context) {
                 }
                 let (mut x, mut y, mut w, mut ang, mut op, mut flip) = (c.center.x, c.center.y, c.width, c.angle.to_degrees(), c.opacity, c.flip);
                 let mut changed = false;
-                changed |=
-                    ui_kit::row(ui, mstudio_ui_text::tr_label("Center X"), |ui| ui_kit::length_field(ui, &mut x, &units, decimals)).changed();
-                changed |=
-                    ui_kit::row(ui, mstudio_ui_text::tr_label("Center Y"), |ui| ui_kit::length_field(ui, &mut y, &units, decimals)).changed();
+                changed |= ui_kit::row(ui, mstudio_ui_text::tr_label("Center X"), |ui| ui_kit::length_field(ui, &mut x, &units, decimals)).changed();
+                changed |= ui_kit::row(ui, mstudio_ui_text::tr_label("Center Y"), |ui| ui_kit::length_field(ui, &mut y, &units, decimals)).changed();
                 changed |= ui_kit::row(ui, mstudio_ui_text::tr_label("Width"), |ui| ui_kit::length_field(ui, &mut w, &units, decimals)).changed();
                 changed |= ui_kit::row(ui, mstudio_ui_text::tr_label("Angle"), |ui| ui_kit::angle_field(ui, &mut ang)).changed();
-                changed |= ui_kit::row(ui, mstudio_ui_text::tr_label("Opacity"), |ui| ui_kit::slider(ui, &mut op, 0.0..=1.0, Default::default()))
-                    .changed();
+                changed |=
+                    ui_kit::row(ui, mstudio_ui_text::tr_label("Opacity"), |ui| ui_kit::slider(ui, &mut op, 0.0..=1.0, Default::default())).changed();
                 if ui_kit::checkbox_row(ui, "flip", mstudio_ui_text::tr_label("Flip"), flip) {
                     flip = !flip;
                     changed = true;
@@ -1504,8 +1501,8 @@ fn on_image([bl, br, _, tl]: [Vec2; 4], p: Vec2) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use serde_json::json;
     use mstudio_engine::geom::prelude::*;
+    use serde_json::json;
 
     fn canvas(h: &mut crate::scenario::Harness) -> u64 {
         let mut image = image::RgbaImage::from_pixel(400, 200, image::Rgba([255, 255, 255, 255]));

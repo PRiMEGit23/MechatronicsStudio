@@ -2201,7 +2201,7 @@ fn a_typed_fraction_or_mixed_number_is_its_value() {
     assert_eq!(parse_number("2,5"), Some(2.5));
 }
 
-/// Lengths shown in a design unit as SolidCraft shows them: `scale` units per millimetre,
+/// Lengths shown in a design unit as Mechatronics Studio shows them: `scale` units per millimetre,
 /// `decimals` places, a bare number read in that unit.
 struct DisplayUnits {
     scale: f64,

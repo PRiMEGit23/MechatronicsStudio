@@ -11,10 +11,10 @@ use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
 
 use egui::{Pos2, vec2};
-use serde_json::json;
 use mstudio_engine::browser_find::{self, Kind, MAX_PATTERN_CHARS, Pattern, Search};
 use mstudio_engine::doc::{Document, FeatureKind, ModelState};
 use mstudio_engine::{Sel, Session};
+use serde_json::json;
 
 use crate::SolveApp;
 use crate::ui_kit::{BackingTooltipExt as _, Item};
@@ -491,11 +491,7 @@ pub(crate) fn results(app: &mut SolveApp, ui: &mut egui::Ui) {
         ui.spacing_mut().item_spacing.x = t.space_12;
         if let Some(hid) = hid {
             let key = if hid == 1 { "ui.browser_search_hid_one" } else { "ui.browser_search_hid_other" };
-            crate::ui_kit::text(
-                ui,
-                &mstudio_ui_text::format(key, &[("count", &hid.to_string())]),
-                crate::ui_kit::Text::Note("browser_search_hid"),
-            );
+            crate::ui_kit::text(ui, &mstudio_ui_text::format(key, &[("count", &hid.to_string())]), crate::ui_kit::Text::Note("browser_search_hid"));
             let r = crate::ui_kit::text_button(ui, tr!("ui.undo"), true);
             crate::scenario::publish_handle("browser:search:undo", r.rect.center());
             if r.clicked() {

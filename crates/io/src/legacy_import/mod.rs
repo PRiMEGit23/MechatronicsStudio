@@ -10,7 +10,10 @@ mod registry;
 
 pub use dir::{APP_ID, PREVIOUS_APP_IDS, adopt_legacy_dir, legacy_flatpak_paths};
 pub use folders::{data_folder_moves, move_folder};
-pub use names::{OLD_DESIGN_EXTENSIONS, OLD_MCP_SERVERS, OLD_PREFS_KEY, OLD_PROVENANCE_CONTENT_TYPE, install, settings};
+pub use names::{
+    OLD_DESIGN_EXTENSIONS, OLD_MCP_SERVERS, OLD_PREFS_KEY, OLD_PRODUCT, OLD_PROGRAMS, OLD_PROVENANCE_CONTENT_TYPE, OLD_RECOVERY_LOCK, install,
+    settings, stamp_elements, stamp_entry,
+};
 #[cfg(windows)]
 pub use registry::{migrate_registry, registry_moves};
 

@@ -6,8 +6,8 @@
 use std::collections::{BTreeSet, HashMap};
 
 use cad_values::Vec3;
-use serde_json::{Map, Value};
 use mstudio_doc::Mat;
+use serde_json::{Map, Value};
 
 use super::{Plan, drive_with_contact, explode_moves, exploded_at, motion_plan, sample_count, view_index};
 use crate::capture::{self, Renderer, Sequence, SequenceRenderer, SlotMotion};

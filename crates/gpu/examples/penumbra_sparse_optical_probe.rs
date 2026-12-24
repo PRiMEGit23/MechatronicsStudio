@@ -3,14 +3,14 @@ mod core {
 }
 mod certificate {
     use super::core::V3;
-    #[cfg(test)]
-    use robust::{Coord3D, orient3d};
     use mstudio_geom::Vec3Geom;
     use mstudio_kernel_api::Vec3;
     use mstudio_render::{
         job::{CancelToken, ErrorCode, JobError, Result},
         optical_boundary::{ContactIndex, forbidden_contact},
     };
+    #[cfg(test)]
+    use robust::{Coord3D, orient3d};
     use std::collections::{BTreeMap, BTreeSet};
 
     pub(super) const MAX_FACES: usize = 128;

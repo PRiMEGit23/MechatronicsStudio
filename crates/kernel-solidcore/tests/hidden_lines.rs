@@ -6,10 +6,10 @@ extern crate mstudio_kernel_solidcore as mstudio_kernel;
 use mstudio_geom::prelude::*;
 use std::f64::consts::{FRAC_PI_3, PI};
 
-use solidcore_record::brep;
-use solidcore_record::{Seg2, Vec2, Vec3};
 use mstudio_kernel::hlr::{Line, Options, Placement, Source, View, Visibility, hidden_lines, prepare};
 use mstudio_kernel::*;
+use solidcore_record::brep;
+use solidcore_record::{Seg2, Vec2, Vec3};
 
 const TOLERANCE: f64 = 1e-3;
 

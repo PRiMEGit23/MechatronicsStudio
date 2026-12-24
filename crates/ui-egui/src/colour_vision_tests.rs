@@ -321,7 +321,7 @@ fn groups(t: &Tokens) -> Vec<Group> {
             &[("figure_ground", t.figure_ground), ("figure_face_top", t.figure_face_top)],
         ),
         // Badge text and selected-card marks use these exact pairs; WCAG ratios are also
-        // guarded by solidcraft_theme's preferences_foreground_pairs_hold_small_text_contrast.
+        // guarded by mstudio_theme's preferences_foreground_pairs_hold_small_text_contrast.
         group("Preferences warning badge", &[("pref_note", t.pref_note)], &[("pref_note_fill", t.pref_note_fill)]),
         group("Preferences success badge", &[("pref_ok", t.pref_ok)], &[("pref_ok_fill", t.pref_ok_fill)]),
         group("Preferences selected marks", &[("pref_on_accent", t.pref_on_accent)], &[("figure_accent", t.figure_accent)]),
@@ -424,7 +424,7 @@ fn groups(t: &Tokens) -> Vec<Group> {
     ];
     // Tab fills and small-text inks have distinct jobs: compare each with its actual
     // grounds, rather than with the same-hue fill/ink. WCAG text ratios are also guarded
-    // in solidcraft_theme's tab_accents_hold_wcag_small_text_contrast_in_both_themes.
+    // in mstudio_theme's tab_accents_hold_wcag_small_text_contrast_in_both_themes.
     for (name, ink_name, ink, soft_name, soft) in [
         ("sketch tab text", "sketch_ink", t.sketch_ink, "sketch_soft", t.sketch_soft),
         ("surface tab text", "surface_ink", t.surface_ink, "surface_soft", t.surface_soft),
@@ -1231,7 +1231,7 @@ fn saved_preferences_load_the_mode_and_a_bad_one_loads_as_off() {
         assert_eq!(v["color_vision"], mode.id());
         assert_eq!(serde_json::from_value::<Prefs>(v).unwrap(), p);
     }
-    // A value this version doesn't know (a later SolidCraft's mode, a hand edit) is Off, and the
+    // A value this version doesn't know (a later Mechatronics Studio's mode, a hand edit) is Off, and the
     // rest of the preferences still load.
     for bad in [json!("achromat"), json!("PROTAN"), json!(""), json!(3), json!(null), json!(true), json!({"protan": 1}), json!(["tritan"])] {
         let p: Prefs = serde_json::from_value(json!({"theme": "light", "color_vision": bad})).unwrap();

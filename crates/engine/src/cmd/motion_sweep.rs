@@ -9,9 +9,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use cad_values::Vec3;
-use serde_json::Value;
 use mstudio_doc::Document;
 use mstudio_doc::joints::JointKind;
+use serde_json::Value;
 
 use super::analysis::{MAX_BUDGET_S, checked_pairs, part_place};
 use super::contact_sweep::{ContactGeometry, Gap, MemberKey, member_pair, ran_out};

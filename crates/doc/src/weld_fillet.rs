@@ -1,6 +1,6 @@
 //! Fillet welds (T244): one weld's beads along joints picked on one part, or among separate
 //! parts (T289), as one body of their own, built by the kernel's exact bead through
-//! solidcraft-kernel's [`bead`] calls. The parts are only read.
+//! mstudio-kernel's [`bead`] calls. The parts are only read.
 //!
 //! - A joint is picked as an edge (a point on it), or as two faces (a point on each): the bead
 //!   lies between them, along every edge they share.
@@ -477,7 +477,7 @@ fn angle_notices(weld: &FilletWeld, size: Size, sagitta: f64, angles: &[JointAng
 }
 
 /// Whether the bead `run` of `part` lies in a T joint ([`is_tee`]), read at the middle of its edge
-/// on its exact curve ([`solidcraft_kernel::edge_middle`]).
+/// on its exact curve ([`mstudio_kernel::edge_middle`]).
 fn run_is_tee(part: &Body, run: &Run) -> bool {
     let Some(faces) = run.faces else { return false };
     let Ok(Some(p)) = mstudio_kernel::edge_middle(part, run.edge) else { return false };

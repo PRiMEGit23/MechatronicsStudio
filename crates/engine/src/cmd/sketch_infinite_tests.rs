@@ -2,11 +2,11 @@
 //! across the whole view, a boundary along its whole line, never trimmed, filleted or in a
 //! profile.
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::prelude::*;
 use mstudio_kernel::api::record::Vec2;
 use mstudio_sketch::{ConstraintKind, CurveKind, Sketch};
+use serde_json::Value;
 
 use crate::Session;
 
@@ -205,9 +205,7 @@ fn construction_lines_with_a_length_are_segments_held_by_a_dimension() {
         assert!(((b - a).len() - 25.0).abs() < 1e-6, "{mode}: {:?}", b - a);
         assert!((b - a).normalized().unwrap().dist(expected) < 1e-6, "{mode} towards {near}: {:?}", b - a);
         assert_eq!(out["constraints"].as_array().unwrap().len(), 2, "{mode}: direction and length");
-        assert!(
-            sk.constraints.iter().any(|k| matches!(k.kind, mstudio_sketch::ConstraintKind::Length { value, .. } if (value - 25.0).abs() < 1e-9))
-        );
+        assert!(sk.constraints.iter().any(|k| matches!(k.kind, mstudio_sketch::ConstraintKind::Length { value, .. } if (value - 25.0).abs() < 1e-9)));
     }
     // The length is a dimension: it follows its parameter, and the line keeps its direction.
     run(&mut s, "parameters.add", json!({"name": "rib", "expression": "40 mm"}));

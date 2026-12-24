@@ -15,7 +15,7 @@
 //! a region needs; [`clip`] bounds that with its budget. A named pattern of families, its
 //! presets and its file format belong to the application that draws it.
 //!
-//! Not upstream (SolidCraft's drawing hatcher, its pattern model left in SolidCraft,
+//! Not upstream (Mechatronics Studio's drawing hatcher, its pattern model left in Mechatronics Studio,
 //! docs/layers.md §1).
 
 mod budget;

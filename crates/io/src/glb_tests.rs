@@ -880,7 +880,7 @@ fn bodies_that_differ_keep_their_own_meshes() {
     assert_eq!(nodes, vec![0, 0, 1, 2]);
 }
 
-/// Without `hierarchy` an assembly is written as SolidCraft 0.40 wrote it: every body a node of the
+/// Without `hierarchy` an assembly is written as Mechatronics Studio 0.40 wrote it: every body a node of the
 /// root under its world name, its mesh where the world has it, and no occurrence nodes.
 #[test]
 fn without_hierarchy_an_assembly_is_flat_in_world_coordinates() {
@@ -930,12 +930,8 @@ fn reused_curved_collar_keeps_two_meshes() {
         doc.feature_mut(id).unwrap().component = part;
     }
     for i in 1..3 {
-        doc.add_occurrence(
-            part,
-            0,
-            mstudio_doc::rigid(Vec3::new(500.0 * i as f64, 0.0, 0.0), Vec3::ZERO, Vec3::Y, (17.0 * i as f64).to_radians()),
-        )
-        .unwrap();
+        doc.add_occurrence(part, 0, mstudio_doc::rigid(Vec3::new(500.0 * i as f64, 0.0, 0.0), Vec3::ZERO, Vec3::Y, (17.0 * i as f64).to_radians()))
+            .unwrap();
     }
     let mut model = Model::new();
     model.evaluate(&doc);

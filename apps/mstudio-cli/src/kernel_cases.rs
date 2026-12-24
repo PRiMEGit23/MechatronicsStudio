@@ -4,8 +4,8 @@
 //! outcome, one closed valid solid per body, the expected counts). One kernel per run; kernels
 //! are never compared with each other. See tests/kernel-cases/README.md.
 
-use serde_json::{Value, json};
 use mstudio_engine::geom::prelude::*;
+use serde_json::{Value, json};
 
 use crate::oracle::{ABS_FRAC, Checks, REL_TOL, totals, v3};
 use crate::{read_json, recipe};
@@ -258,8 +258,7 @@ const SEAM_ANGLE_DEG: f64 = 1.0;
 /// with how many seams and stations clear there were. An error where the seams can't be measured.
 fn curvature_jumps(body: &mstudio_engine::kernel::Body, near: [f64; 3], within: f64, clear: f64) -> Result<Value, String> {
     use cad_values::Vec3;
-    let tol =
-        mstudio_engine::kernel::ContinuityTolerances { gap_mm: 1e-3, angle_deg: SEAM_ANGLE_DEG, curvature_per_mm: 0.0, ..Default::default() };
+    let tol = mstudio_engine::kernel::ContinuityTolerances { gap_mm: 1e-3, angle_deg: SEAM_ANGLE_DEG, curvature_per_mm: 0.0, ..Default::default() };
     let report = mstudio_engine::kernel::seam_diagnostics(body, &[], SEAM_SAMPLES, tol).map_err(|e| e.to_string())?;
     let at = Vec3::new(near[0], near[1], near[2]);
     let seams: Vec<_> = report
@@ -794,12 +793,7 @@ fn flat_pattern_checks(c: &mut Checks, want: &Value, results: &[Value], rel: f64
 
 /// [`check_case_in`], and with `export` the case's corpus entry written under it
 /// ([`crate::kernel_cases_export`]).
-fn check_case(
-    dir: &str,
-    dumps: Option<&std::path::Path>,
-    validation: mstudio_engine::kernel::Validation,
-    export: Option<&std::path::Path>,
-) -> Value {
+fn check_case(dir: &str, dumps: Option<&std::path::Path>, validation: mstudio_engine::kernel::Validation, export: Option<&std::path::Path>) -> Value {
     let mut capture = export.map(|_| crate::kernel_cases_export::Capture::default());
     let out = check_case_in(dir, dumps, validation, capture.as_mut());
     if let (Some(root), Some(capture)) = (export, capture)
@@ -831,7 +825,7 @@ fn check_case_in(
         }
     };
     out["sources"] = want["sources"].clone();
-    // A capability SolidCraft doesn't have yet (no command or parameter for it): recorded as a
+    // A capability Mechatronics Studio doesn't have yet (no command or parameter for it): recorded as a
     // case so the gap is visible, never run against a stand-in.
     if let Some(missing) = want["missing"].as_str() {
         out["status"] = json!("unsupported");

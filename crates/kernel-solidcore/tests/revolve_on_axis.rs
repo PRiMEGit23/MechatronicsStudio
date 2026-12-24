@@ -6,9 +6,9 @@
 // The adapter's own tests and examples, written against the router's name for it.
 extern crate mstudio_kernel_solidcore as mstudio_kernel;
 
-use solidcore_record::{Loop2, Plane, Region2, Seg2, Vec2, Vec3};
 use mstudio_geom::MeshGeom;
 use mstudio_kernel::{BoolOp, boolean, box_solid, measure, revolve};
+use solidcore_record::{Loop2, Plane, Region2, Seg2, Vec2, Vec3};
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
 const R: f64 = 3.0;

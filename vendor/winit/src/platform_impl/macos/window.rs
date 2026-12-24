@@ -49,7 +49,7 @@ impl Window {
         self.delegate.get_on_main(|delegate| f(delegate))
     }
 
-    /// SolidCraft: the delegate, for a window this one owns to register with it.
+    /// Mechatronics Studio: the delegate, for a window this one owns to register with it.
     #[inline]
     pub(crate) fn delegate(&self, mtm: MainThreadMarker) -> &WindowDelegate {
         self.delegate.get(mtm)

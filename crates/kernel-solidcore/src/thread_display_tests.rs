@@ -1,10 +1,10 @@
 //! Issue 1289: the display mesh of a modelled screw thread (helical B-spline flanks).
 
 use crate::services::tess::EvaluateMesh as _;
-use solidcore_record::Vec3;
-use solidcore_tess::TessPlan;
 use mstudio_geom::Mesh;
 use mstudio_geom::prelude::*;
+use solidcore_record::Vec3;
+use solidcore_tess::TessPlan;
 
 use std::f64::consts::{PI, TAU};
 

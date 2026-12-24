@@ -3,25 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-  <title>SolidCraft</title>
+  <title>Mechatronics Studio</title>
   <meta name="description" content="Open-source parametric CAD built in Rust. Desktop, browser, and MCP for AI agents.">
   <meta name="robots" content="noindex">
   <link rel="canonical" href="https://mstudio.invalid/">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="SolidCraft">
-  <meta property="og:title" content="SolidCraft: try it in your browser">
+  <meta property="og:site_name" content="Mechatronics Studio">
+  <meta property="og:title" content="Mechatronics Studio: try it in your browser">
   <meta property="og:description" content="Open-source parametric CAD built in Rust. Desktop, browser, and MCP for AI agents.">
   <meta property="og:url" content="https://app.mstudio.invalid/">
   <meta property="og:image" content="https://docs.mstudio.invalid/og.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
-  <meta property="og:image:alt" content="SolidCraft: open-source parametric CAD built in Rust">
+  <meta property="og:image:alt" content="Mechatronics Studio: open-source parametric CAD built in Rust">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="SolidCraft: try it in your browser">
+  <meta name="twitter:title" content="Mechatronics Studio: try it in your browser">
   <meta name="twitter:description" content="Open-source parametric CAD built in Rust. Desktop, browser, and MCP for AI agents.">
   <meta name="twitter:image" content="https://docs.mstudio.invalid/og.png">
-  <meta name="twitter:image:alt" content="SolidCraft: open-source parametric CAD built in Rust">
-  <link data-trunk rel="rust" data-bin="solidcraft-web" data-cargo-profile-release="web-release" data-wasm-opt="z" data-weak-refs />
+  <meta name="twitter:image:alt" content="Mechatronics Studio: open-source parametric CAD built in Rust">
+  <link data-trunk rel="rust" data-bin="mstudio-web" data-cargo-profile-release="web-release" data-wasm-opt="z" data-weak-refs />
   <!-- The Forms compute worker runs the app's own wasm (src/compute_worker.rs). -->
   <link data-trunk rel="copy-file" href="compute-worker.js" />
   <link data-trunk rel="copy-file" href="../../assets/fonts/biz-udp-gothic/BIZUDPGothic-Regular.ttf" data-target-path="fonts" />
@@ -55,8 +55,8 @@
   <link data-trunk rel="copy-file" href="../../assets/icons/app/linux/exports/hicolor/512x512/apps/io.tangencylabs.mstudio.png" data-target-path="icons/512x512" />
 </head>
 <body>
-  <canvas id="solidcraft_canvas"></canvas>
-  <div id="solidcraft_loading" role="status"><img src="loading-logo.svg" alt=""><span class="sr-only">Loading SolidCraft&hellip;</span></div>
+  <canvas id="mstudio_canvas"></canvas>
+  <div id="mstudio_loading" role="status"><img src="loading-logo.svg" alt=""><span class="sr-only">Loading Mechatronics Studio&hellip;</span></div>
   <script>
     // Offline use and updates (sw.js; written into release builds by `cargo xtask web-offline`).
     if ("serviceWorker" in navigator) {
@@ -88,8 +88,8 @@
     }
     // Install as an app: the browser's offer can come before the app runs, so it is kept here for
     // the app's File ▸ Install app… item (src/install.rs). Installed, the browser makes no more offers.
-    addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); window.solidcraftInstall = e; });
-    addEventListener("appinstalled", () => { window.solidcraftInstall = null; });
+    addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); window.mstudioInstall = e; });
+    addEventListener("appinstalled", () => { window.mstudioInstall = null; });
   </script>
 </body>
 </html>

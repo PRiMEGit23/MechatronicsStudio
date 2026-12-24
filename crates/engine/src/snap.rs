@@ -11,13 +11,13 @@
 //! [`snap_points_from`] also says where each point came from ([`SnapSource`]): the face, its
 //! outward normal and the edge, so a tool can keep the point by name and turn a frame to the face.
 
-use serde::Serialize;
 use mstudio_geom::UnitVec3;
 use mstudio_geom::prelude::*;
 use mstudio_kernel::api::eval::{CurveEval as _, RecordEval as _};
 use mstudio_kernel::api::record::Vec3;
 use mstudio_kernel::api::record::brep::{Brep, Curve, Loop};
 use mstudio_kernel::{Body, EdgeCircle};
+use serde::Serialize;
 
 use crate::cmd::Shape;
 use crate::{Sel, Session};
@@ -167,7 +167,7 @@ fn edge_points(s: &Session, sel: &Sel) -> Vec<(Vec3, SnapKind)> {
 }
 
 /// Where a picked edge's body runs one piece of an edge on into the next
-/// ([`solidcraft_kernel::running_on_vertices`]), as its display edges' ends there.
+/// ([`mstudio_kernel::running_on_vertices`]), as its display edges' ends there.
 fn running_on_points(s: &Session, sel: &Sel) -> Vec<Vec3> {
     let Sel::Edge { body, .. } = sel else { return Vec::new() };
     let Ok(st) = s.world_state() else { return Vec::new() };

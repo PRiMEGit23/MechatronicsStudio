@@ -1,19 +1,19 @@
 //! Contracts and result types for the commands in `cmd/drawing_dimension.rs` (#4896, W19d).
 //!
 //! What a dimension measures is given as a command picks it (a point, or an edge's index) and
-//! saved by name ([`solidcraft_doc::Document::edge_reference`]); its kind, direction, reading and
+//! saved by name ([`mstudio_doc::Document::edge_reference`]); its kind, direction, reading and
 //! text place are read by the saved record's own types, so the command and a file read the same
 //! words.
 
 use std::borrow::Cow;
 
+use mstudio_doc::MAX_PLACEMENT_DEPTH;
+use mstudio_doc::drawing::dimension::{CornerPick, EdgePick, LinePick, MAX_CHAIN_POINTS, MAX_SET_TARGETS, TextPlace};
+use mstudio_doc::drawing::measure::{LinearDirection, Reading, SilhouetteSide};
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Map, Value};
-use mstudio_doc::MAX_PLACEMENT_DEPTH;
-use mstudio_doc::drawing::dimension::{CornerPick, EdgePick, LinePick, MAX_CHAIN_POINTS, MAX_SET_TARGETS, TextPlace};
-use mstudio_doc::drawing::measure::{LinearDirection, Reading, SilhouetteSide};
 
 use super::Point2;
 use super::drawing_view::ViewIdParam;

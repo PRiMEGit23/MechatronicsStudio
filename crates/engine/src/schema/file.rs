@@ -7,12 +7,12 @@
 use std::borrow::Cow;
 use std::path::PathBuf;
 
+use mstudio_doc::point_cloud::{MAX_POINTS, UNITS};
+use mstudio_io::Format;
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Map, Value};
-use mstudio_doc::point_cloud::{MAX_POINTS, UNITS};
-use mstudio_io::Format;
 
 use super::check::whole;
 use super::types::{StringList, not_blank_pattern};
@@ -44,7 +44,7 @@ pub enum ObjectsParam {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
 pub enum ExportWriter {
-    /// SolidCraft's own STEP and IGES writers (the default).
+    /// Mechatronics Studio's own STEP and IGES writers (the default).
     Mstudio,
     /// cadmpeg's, from the design written into its neutral model.
     Cadmpeg,
@@ -76,7 +76,7 @@ pub(crate) fn usd_purpose(value: Option<&Value>, format: Format) -> Result<Optio
     Ok(Some(purpose))
 }
 
-/// `writer` as `file.export` reads it for `format`: `None` when left out (SolidCraft's own writer);
+/// `writer` as `file.export` reads it for `format`: `None` when left out (Mechatronics Studio's own writer);
 /// refused for a format other than STEP and IGES, and for any other word.
 pub(crate) fn export_writer(value: Option<&Value>, format: Format) -> Result<Option<ExportWriter>, String> {
     let writer = match value {
@@ -463,10 +463,10 @@ pub struct ExportParams {
     /// The format: stl, stla, obj, step, 3mf, 3mf-tagged, glb, usd, 3dm, urdf, mjcf, sdf or json,
     /// or a file name whose extension names it (a `.xml` path alone is not MJCF), or an installed
     /// exporter plugin as `plugin_id.entry` (`plugin.list`'s `exporters`). Default: from the path's
-    /// extension; an extension SolidCraft does not write goes to the exporter plugin that claims it.
+    /// extension; an extension Mechatronics Studio does not write goes to the exporter plugin that claims it.
     #[serde(default)]
     pub format: Option<String>,
-    /// An exporter plugin's options, as its slot declares them. Refused for SolidCraft's own
+    /// An exporter plugin's options, as its slot declares them. Refused for Mechatronics Studio's own
     /// formats. Default: the slot's defaults.
     #[serde(default)]
     pub options: Option<serde_json::Map<String, Value>>,
@@ -517,7 +517,7 @@ pub struct ExportParams {
     /// GLB only: true writes each component occurrence as a node named after it, holding its
     /// part's bodies in the part's frame, so a viewer can move each part on its own; false writes
     /// every body directly under the root in world coordinates, named as the model names it (as
-    /// SolidCraft 0.40 did). Default: true. Not read for the other formats.
+    /// Mechatronics Studio 0.40 did). Default: true. Not read for the other formats.
     #[serde(default)]
     pub hierarchy: Option<bool>,
     /// ASCII STL (`stla`) only: `face` writes one named solid for each B-rep face, as
@@ -542,7 +542,7 @@ pub struct ExportParams {
     /// Default: none, each body written with its look.
     #[serde(default)]
     pub render_setup: Option<String>,
-    /// STEP and IGES only: which program writes the file. Default: solidcraft, SolidCraft's own
+    /// STEP and IGES only: which program writes the file. Default: mstudio, Mechatronics Studio's own
     /// writers; cadmpeg writes it from the design through cadmpeg's neutral model (STEP AP242 with
     /// the components, IGES 5.3 with each body where the design shows it), with warnings for what
     /// it leaves out. Refused for the other formats.
@@ -573,7 +573,7 @@ pub struct ExportParams {
     /// (every joint at its zero, moved into its limits). Default: current.
     #[serde(default)]
     pub pose: Option<RobotPose>,
-    /// STEP (SolidCraft's own writer) only: add the design's provenance stamp to the header's
+    /// STEP (Mechatronics Studio's own writer) only: add the design's provenance stamp to the header's
     /// FILE_DESCRIPTION, for `file.verify_export`. Default: false, the header as before; refused
     /// for the other formats.
     #[serde(default)]
@@ -601,13 +601,13 @@ fn export_required(schema: &mut Schema) {
     super::motion::require(schema, "path");
 }
 
-/// `stamp` as `file.export` reads it: STEP with SolidCraft's own writer only.
+/// `stamp` as `file.export` reads it: STEP with Mechatronics Studio's own writer only.
 pub(crate) fn step_stamp(value: Option<&Value>, format: Format, writer: Option<ExportWriter>) -> Result<Option<bool>, String> {
     match value {
         None | Some(Value::Null) => Ok(None),
         Some(Value::Bool(false)) => Ok(Some(false)),
         Some(Value::Bool(true)) if format == Format::Step && writer != Some(ExportWriter::Cadmpeg) => Ok(Some(true)),
-        Some(Value::Bool(true)) if format == Format::Step => Err("`stamp` is for SolidCraft's own STEP writer, not cadmpeg's".into()),
+        Some(Value::Bool(true)) if format == Format::Step => Err("`stamp` is for Mechatronics Studio's own STEP writer, not cadmpeg's".into()),
         Some(Value::Bool(true)) => Err("`stamp` is for STEP here; a drawing's PDF, SVG and PNG take it in drawing.export".into()),
         Some(_) => Err("`stamp` must be true or false".into()),
     }
@@ -1137,7 +1137,7 @@ pub enum HistoryParam {
 }
 
 /// `reader` of `doc.open` and `file.insert_step`: which reader reads a STEP, IGES, FreeCAD or
-/// Rhino file, `mstudio` (SolidCraft's own STEP or IGES reader, which keeps the STEP text; a
+/// Rhino file, `mstudio` (Mechatronics Studio's own STEP or IGES reader, which keeps the STEP text; a
 /// FreeCAD or Rhino file restated as STEP by cadmpeg's writer first) or `cadmpeg` (cadmpeg's
 /// model read straight into B-rep records: a STEP or IGES file decoded by cadmpeg's STEP or IGES
 /// decoder), read as the handler reads it.
@@ -1160,7 +1160,7 @@ impl JsonSchema for ReaderParam {
     }
     fn json_schema(_: &mut SchemaGenerator) -> Schema {
         json_schema!({
-            "description": "mstudio (the default) is SolidCraft's own STEP or IGES reader, which keeps the STEP text (an IGES file is restated as STEP; a FreeCAD or Rhino file is restated as STEP by cadmpeg's STEP writer first); cadmpeg reads cadmpeg's model straight into B-rep records, with no STEP text in between (a STEP or IGES file decoded by cadmpeg's STEP or IGES decoder), to compare the two. Matching ignores case and surrounding spaces.",
+            "description": "mstudio (the default) is Mechatronics Studio's own STEP or IGES reader, which keeps the STEP text (an IGES file is restated as STEP; a FreeCAD or Rhino file is restated as STEP by cadmpeg's STEP writer first); cadmpeg reads cadmpeg's model straight into B-rep records, with no STEP text in between (a STEP or IGES file decoded by cadmpeg's STEP or IGES decoder), to compare the two. Matching ignores case and surrounding spaces.",
             "type": "string",
             "enum": ["mstudio", "cadmpeg"]
         })
@@ -1231,7 +1231,7 @@ fn kicad_representation_schema(_: &mut SchemaGenerator) -> Schema {
     kicad_option_schema("representation")
 }
 
-/// Open a file as the design: a SolidCraft design (`.mstudio`, or a `.mstudio` design from an
+/// Open a file as the design: a Mechatronics Studio design (`.mstudio`, or a design with an older extension from an
 /// earlier release), a `.dxf` or `.svg` drawing (a new, unsaved design with an XY sketch, with
 /// the units and defaults of `sketch.insert_dxf` and `sketch.insert_svg`), a STEP, IGES,
 /// FreeCAD, Rhino, 3MF, STL, OBJ or glTF file (a new design holding the file as a component
@@ -1266,15 +1266,15 @@ pub struct OpenParams {
     #[serde(default)]
     pub folder: Option<bool>,
     /// For a FreeCAD file only (ignored for other files): its sketches and features rebuilt as
-    /// SolidCraft features, or only its solids as one Import feature. Default: features.
+    /// Mechatronics Studio features, or only its solids as one Import feature. Default: features.
     #[serde(default)]
     pub history: Option<HistoryParam>,
     /// For a STEP (`.step`, `.stp`), IGES (`.igs`, `.iges`), FreeCAD or Rhino file (ignored for
     /// other files): which reader reads it.
-    /// Default: solidcraft.
+    /// Default: mstudio.
     #[serde(default)]
     pub reader: Option<ReaderParam>,
-    /// For a STEP file (`.step`, `.stp`) read by SolidCraft's own reader: import only the body
+    /// For a STEP file (`.step`, `.stp`) read by Mechatronics Studio's own reader: import only the body
     /// occurrence with this zero-based index, in the reader's order. A body that cannot be read
     /// keeps its index, and each placement of a repeated part has an index of its own. An index
     /// past the last, or a file or reader that cannot select, is refused. Default: every body.
@@ -1327,7 +1327,7 @@ pub struct OpenParams {
     #[serde(default)]
     pub verify: Option<bool>,
     /// An installed importer plugin to open the file with, as `plugin_id.entry` (see `plugin.list`'s
-    /// `importers`). Default: SolidCraft's own reader when it reads the file, else the installed
+    /// `importers`). Default: Mechatronics Studio's own reader when it reads the file, else the installed
     /// importer that claims its extension.
     #[serde(default)]
     pub format: Option<String>,
@@ -1380,14 +1380,14 @@ pub struct OpenParams {
     pub tab: Option<u64>,
 }
 
-/// Another SolidCraft that has the design open, from its lock file.
+/// Another Mechatronics Studio that has the design open, from its lock file.
 #[derive(Debug, Serialize, JsonSchema)]
 pub struct OpenElsewhere {
     /// The computer's name.
     pub host: String,
     /// The user's name.
     pub user: String,
-    /// The SolidCraft version that holds the lock.
+    /// The Mechatronics Studio version that holds the lock.
     pub app: String,
     /// When it opened the design (Unix seconds).
     pub opened: u64,
@@ -1407,10 +1407,10 @@ pub struct OpenedDesign {
     /// Only with `read_only`: true.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub read_only: Option<bool>,
-    /// Only when another SolidCraft has the design open (its lock file is fresh).
+    /// Only when another Mechatronics Studio has the design open (its lock file is fresh).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub open_elsewhere: Option<OpenElsewhere>,
-    /// Only when a newer SolidCraft saved the design: it opened all the same, and what this
+    /// Only when a newer Mechatronics Studio saved the design: it opened all the same, and what this
     /// version can't read is named here and kept by saving.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub newer_file: Option<NewerFileReport>,
@@ -1516,7 +1516,7 @@ pub struct GpgKeyInfo {
     pub on_card: bool,
 }
 
-/// What `doc.open` says about a design a newer SolidCraft saved.
+/// What `doc.open` says about a design a newer Mechatronics Studio saved.
 #[derive(Debug, Serialize, JsonSchema)]
 pub struct NewerFileReport {
     /// The design file format it was saved in.
@@ -1655,7 +1655,7 @@ pub struct OpenedFile {
 #[derive(Debug, Serialize, JsonSchema)]
 #[serde(untagged)]
 pub enum OpenResult {
-    /// A SolidCraft design.
+    /// A Mechatronics Studio design.
     Design(OpenedDesign),
     /// A `.dxf` or `.svg` drawing.
     Drawing(OpenedDrawing),

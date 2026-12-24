@@ -1,7 +1,7 @@
 {
-  "name": "solidcraft",
+  "name": "mstudio",
   "version": "0.0.0",
-  "description": "SolidCraft from TypeScript: parametric parts as TSX that build real SolidCraft designs (.mstudio) with editable history",
+  "description": "Mechatronics Studio from TypeScript: parametric parts as TSX that build real Mechatronics Studio designs (.mstudio) with editable history",
   "type": "module",
   "license": "MIT OR Apache-2.0",
   "repository": {
@@ -11,7 +11,7 @@
   },
   "homepage": "https://mstudio.invalid",
   "bin": {
-    "solidcraft-ts": "./src/bin.ts"
+    "mstudio-ts": "./src/bin.ts"
   },
   "exports": {
     ".": "./src/index.ts",

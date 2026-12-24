@@ -2,12 +2,12 @@
 
 use crate::ui_kit::{Status, StatusTip};
 use egui::{Rect, pos2};
-use serde_json::{Value, json};
 use mstudio_engine::doc::{
     FeatureKind, FeatureResult, PlaneRef, SketchId,
     construct::{AxisDef, PointDef},
     kernel::{ImportReport, IssueKind},
 };
+use serde_json::{Value, json};
 
 use mstudio_engine::schema::edit::PlaybackAction;
 
@@ -624,8 +624,7 @@ pub(crate) fn feature_of_sel(doc: &Document, sel: &mstudio_engine::Sel) -> Optio
         Sel::Feature { id } => Some(*id),
         Sel::Plane { name, feature } | Sel::Axis { name, feature } | Sel::ConstructionPoint { name, feature } => {
             let same_kind = |f: &mstudio_engine::doc::Feature| {
-                f.kind.is_construction()
-                    && std::mem::discriminant(&mstudio_engine::browser_find::construction_sel(f)) == std::mem::discriminant(sel)
+                f.kind.is_construction() && std::mem::discriminant(&mstudio_engine::browser_find::construction_sel(f)) == std::mem::discriminant(sel)
             };
             match feature {
                 // The picked feature by its id (#28984).
@@ -1051,7 +1050,7 @@ pub(crate) fn import_warning_status(app: &SolveApp, reply: &Value) -> Option<Str
 /// The window shows a design's results without waiting for SMLib's check of the bodies its last
 /// features keep: the checks end beside the window, and a check that refuses a feature's bodies
 /// fails that feature, as it would have failed had the evaluation waited
-/// ([`solidcraft_engine::Session::set_background_checks`]). A frame is asked for while a check
+/// ([`mstudio_engine::Session::set_background_checks`]). A frame is asked for while a check
 /// runs, so its outcome lands within a frame of its end.
 pub(crate) fn tick_feature_checks(app: &mut SolveApp, ctx: &egui::Context) {
     app.session.set_background_checks(true);
@@ -1066,7 +1065,7 @@ pub(crate) fn tick_feature_checks(app: &mut SolveApp, ctx: &egui::Context) {
 const OPEN_REBUILD_IDLE: f32 = 1.5;
 
 /// A design that opened as another build's saved model is the user's at once, while this build
-/// rebuilds it beside the window ([`solidcraft_engine::Session::settle_recheck`]): started once
+/// rebuilds it beside the window ([`mstudio_engine::Session::settle_recheck`]): started once
 /// the window has been idle a moment (no input, no file being read or saved), so it never
 /// competes with what the user does first, and taken on an idle frame too. The running rebuild
 /// asks for no frames: it wakes the window once when it ends, and a body that came out
@@ -1568,14 +1567,14 @@ impl BarResults {
     }
 }
 
-/// The History Play control's names: SolidCraft's commands that play and stop History, and
+/// The History Play control's names: Mechatronics Studio's commands that play and stop History, and
 /// "Play from the start" while Play starts over (#10798).
 pub(crate) fn play_labels(app: &SolveApp) -> crate::ui_kit::PlayLabels<'static> {
     let play = if play_starts_over(app) { tr!("ui.history_play_from_start") } else { tr!("cmd.timeline_play") };
     crate::ui_kit::PlayLabels { play, stop: tr!("cmd.timeline_stop") }
 }
 
-/// The bar as SolidCraft describes it; the strip sets the marker's slot and the step count.
+/// The bar as Mechatronics Studio describes it; the strip sets the marker's slot and the step count.
 fn bar(app: &SolveApp, floating: bool) -> history_bar::Bar<'static> {
     let t = Tokens::get();
     history_bar::Bar {
@@ -1712,7 +1711,7 @@ fn click_feature(app: &mut SolveApp, order: &[u64], id: u64, modifiers: egui::Mo
     }
 }
 
-/// SolidCraft's entries of the bar: its features, and its folded runs, folders, joints and trays.
+/// Mechatronics Studio's entries of the bar: its features, and its folded runs, folders, joints and trays.
 struct BarSteps<'a> {
     app: &'a mut SolveApp,
     history: &'a crate::timeline_fold::History,
@@ -1887,8 +1886,8 @@ pub(crate) fn find_in_browser(app: &mut SolveApp, ids: &[u64]) {
 
 #[cfg(test)]
 mod tests {
-    use serde_json::json;
     use mstudio_engine::doc::{FeatureKind, PlaneRef};
+    use serde_json::json;
 
     use crate::scenario::Harness;
 
@@ -2685,11 +2684,7 @@ mod tests {
         assert_eq!(h.app.session.doc.marker, Some(0), "back to the start first");
         assert_eq!(h.app.session.model.state().bodies.len(), 0);
         assert!(h.app.timeline_playback.is_some());
-        assert_eq!(
-            super::play_labels(&h.app).play,
-            mstudio_ui_text::tr_by_id("cmd.timeline_play"),
-            "away from the end, Play is Play History again"
-        );
+        assert_eq!(super::play_labels(&h.app).play, mstudio_ui_text::tr_by_id("cmd.timeline_play"), "away from the end, Play is Play History again");
         h.frames(10);
         assert_eq!(h.app.session.doc.marker, Some(0), "leave time to see the start");
         h.frames(40);

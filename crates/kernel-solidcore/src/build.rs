@@ -2,8 +2,8 @@
 //! through SMLib ([`crate::smlib_sweeps`]); a profile face as its schema 4 record
 //! ([`planar_face_record`]).
 
-use solidcore_record::{Loop2, Plane, Region2, Seg2, Vec2, Vec3};
 use mstudio_geom::prelude::*;
+use solidcore_record::{Loop2, Plane, Region2, Seg2, Vec2, Vec3};
 
 pub use solidcore_ops::prism::{symmetric_offset_intervals, symmetric_offset_probe_points};
 
@@ -171,7 +171,7 @@ fn whole_side_pieces(pieces: &NumberedRegion, one_curve: &dyn Fn(&Seg2, &Seg2) -
     swept
 }
 
-/// `t` carries on from `s` in the same straight line (solidcraft-math's, under its old path).
+/// `t` carries on from `s` in the same straight line (mstudio-math's, under its old path).
 pub use mstudio_math::numbered::continues_straight;
 
 /// Choose the per-profile axis sign whose positive rotation follows the sketch normal.

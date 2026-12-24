@@ -6,8 +6,8 @@
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
 
-use serde_json::Value;
 use mstudio_derive::json;
+use serde_json::Value;
 
 use crate::Session;
 
@@ -56,7 +56,7 @@ fn run(s: &mut Session, id: &str, p: Value) -> Value {
 }
 
 fn scratch(case: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("solidcraft-link-reads-{case}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-link-reads-{case}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir
@@ -232,7 +232,7 @@ fn a_shared_source_that_fails_fails_every_link_alike() {
 }
 
 /// Bench B of #27260, in the dev profile (the counts are the same in any profile):
-/// `cargo test -p solidcraft-engine --lib bench_update_links_of_many_links -- --ignored --nocapture`
+/// `cargo test -p mstudio-engine --lib bench_update_links_of_many_links -- --ignored --nocapture`
 /// Update Links of `L` links over five plate files that all changed, the first ten of them pinned,
 /// on the old paths and the new ones. The counts are what it measures; the times are only
 /// indicative.
@@ -326,7 +326,7 @@ fn thinned_sc_bytes(source: &Session) -> Vec<u8> {
 
 #[test]
 fn thinned_cache_linked_design_load_matches_full_and_skips_reevaluation() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-thinned-link-adopt-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-thinned-link-adopt-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
 
@@ -616,8 +616,8 @@ mod digests_keep {
     use std::path::{Path, PathBuf};
     use std::time::{Duration, UNIX_EPOCH};
 
-    use serde_json::Value;
     use mstudio_derive::json;
+    use serde_json::Value;
 
     use super::super::{
         DIGESTS_SIZE, DigestCache, DigestEntry, FILE_DIGEST_TEST_LOCK, FILE_HASH_COMPUTED, FileDigests, LruCache, absolute, clear_file_digests,
@@ -873,8 +873,8 @@ mod digests_keep {
     fn a_written_file_goes_under_every_name_and_other_files_stay() {
         let at = |tick: u64, len: u64| (UNIX_EPOCH + Duration::from_millis(tick), len);
         let written = absolute(Path::new("edge-28206/design.mstudio"));
-        let names =
-            ["design.mstudio", "hard-link.mstudio", "same-length.mstudio", "other-length.mstudio", "other-time.mstudio"].map(|n| absolute(&Path::new("edge-28206").join(n)));
+        let names = ["design.mstudio", "hard-link.mstudio", "same-length.mstudio", "other-length.mstudio", "other-time.mstudio"]
+            .map(|n| absolute(&Path::new("edge-28206").join(n)));
         let stamps = [at(5, 40), at(5, 40), at(1, 40), at(5, 41), at(9, 7)];
         let mut cache = new_cache();
         for (name, stamp) in names.iter().zip(stamps) {
@@ -1114,7 +1114,7 @@ mod digests_keep {
         assert!(after >= 3 && before >= 100 * after, "{before} -> {after}");
     }
 
-    /// `cargo test -p solidcraft-engine --lib cmd::component_link::reads_tests::digests_keep::bench -- --ignored --nocapture`
+    /// `cargo test -p mstudio-engine --lib cmd::component_link::reads_tests::digests_keep::bench -- --ignored --nocapture`
     #[test]
     #[ignore = "prints the counts; run by hand"]
     fn bench() {

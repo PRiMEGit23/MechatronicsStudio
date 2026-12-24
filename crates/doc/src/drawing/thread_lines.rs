@@ -16,7 +16,7 @@
 //!   where the view drew no crest, it draws nothing.
 //!
 //! Lines are in the view's plane coordinates ([`Plane::to_local`]), as a view's other lines, for
-//! [`ViewFrame::seg_to_paper`](solidcraft_geom::drawing_view::ViewFrame::seg_to_paper). A view's
+//! [`ViewFrame::seg_to_paper`](mstudio_geom::drawing_view::ViewFrame::seg_to_paper). A view's
 //! paper map turns nothing, so an angle in the plane is the same angle on paper.
 
 use std::f64::consts::{PI, TAU};

@@ -1,5 +1,5 @@
 //! `drawing.table.add`, `.edit` and `.delete` (#3874): a parts list or a revision table saved on a
-//! sheet of the open drawing. Its definition is the record's ([`solidcraft_doc::drawing::table`]).
+//! sheet of the open drawing. Its definition is the record's ([`mstudio_doc::drawing::table`]).
 //! Each is one undo step of the drawing, and none evaluates the model. `drawing.table.inspect` says
 //! where a table sits and what it shows, laid out as the sheet draws it
 //! ([`crate::drawing_table_paper`]), or why it can't be.
@@ -12,7 +12,6 @@
 use std::sync::Arc;
 
 use cad_values::Vec2;
-use serde_json::Value;
 use mstudio_doc::drawing::table::{Corner, Kind, MassFormat, PartsList, Place, SheetTable};
 use mstudio_doc::drawing::{Drawing, OnSheet, SheetComponent};
 use mstudio_doc::ids;
@@ -20,6 +19,7 @@ use mstudio_geom::Aabb2;
 use mstudio_geom::cell::Warning;
 use mstudio_geom::table::BALLOONED;
 use mstudio_sketch::PaperFonts;
+use serde_json::Value;
 
 use super::CommandSpec;
 use crate::drawing_scene::sheet_id;

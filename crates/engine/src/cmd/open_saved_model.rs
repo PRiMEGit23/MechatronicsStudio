@@ -478,7 +478,7 @@ pub(crate) fn keep_saved_model(s: &mut Session, saved: &SavedModel) -> Vec<Strin
     let mut warnings = Vec::new();
     let not_kept = |name: &str, why: &str, how: &str| {
         format!(
-            "{name} came out differently when this version of SolidCraft rebuilt the design ({why}), and its saved shape could not be kept ({how}): it is shown as rebuilt"
+            "{name} came out differently when this version of Mechatronics Studio rebuilt the design ({why}), and its saved shape could not be kept ({how}): it is shown as rebuilt"
         )
     };
     // Each body as saved, frozen once.
@@ -565,7 +565,7 @@ pub(crate) fn keep_saved_model(s: &mut Session, saved: &SavedModel) -> Vec<Strin
     s.trim_undo_history();
     for k in kept {
         warnings.push(format!(
-            "{} came out differently when this version of SolidCraft rebuilt the design ({}). The body as it was saved is kept, as the base feature {}; Undo shows the rebuilt one instead",
+            "{} came out differently when this version of Mechatronics Studio rebuilt the design ({}). The body as it was saved is kept, as the base feature {}; Undo shows the rebuilt one instead",
             k.body, k.why, k.base
         ));
     }
@@ -711,8 +711,7 @@ impl Recheck {
             // numbering without the realign (#13382): a design whose kept model leaves one out is
             // evaluated whole, which realigns it first.
             let kept = against.as_ref().and_then(SavedModel::up_to_first_changed).filter(|kept| !evaluates_an_import_again(&design, kept));
-            let opened =
-                mstudio_doc::progress::watch(watched.clone(), || Session::opened_validating((*design).clone(), kept.as_ref(), validation));
+            let opened = mstudio_doc::progress::watch(watched.clone(), || Session::opened_validating((*design).clone(), kept.as_ref(), validation));
             let realigned = (*opened.doc != *design).then(|| opened.doc.clone());
             let design = opened.doc;
             let model = opened.model;
@@ -933,7 +932,7 @@ impl Session {
             .into_iter()
             .map(|(body, feature, why)| {
                 let feature = self.doc.feature(feature).map_or_else(|| format!("F{feature}"), |f| f.name.clone());
-                format!("{body} ({feature}) came out differently when this version of SolidCraft rebuilt the design ({why}): it is shown as rebuilt")
+                format!("{body} ({feature}) came out differently when this version of Mechatronics Studio rebuilt the design ({why}): it is shown as rebuilt")
             })
             .collect()
     }
@@ -1041,7 +1040,7 @@ mod tests {
         assert!(solves <= 2 * probes, "{solves} solves for {probes} points");
     }
 
-    /// Manual timing up to about 2000 reordered faces (44 x 44 holes): `cargo test --profile ci -p solidcraft-engine
+    /// Manual timing up to about 2000 reordered faces (44 x 44 holes): `cargo test --profile ci -p mstudio-engine
     /// --lib reordered_faces_timing -- --ignored --nocapture`.
     #[test]
     #[ignore = "manual timing of the comparison on a large reordered body"]

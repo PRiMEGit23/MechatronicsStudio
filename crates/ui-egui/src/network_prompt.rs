@@ -8,8 +8,8 @@
 //! Only these user actions ask. Commands run programmatically or by an agent never prompt: they
 //! get the engine's error, and `component.links` reports such a link's `found` as unknown.
 
-use serde_json::Value;
 use mstudio_engine::io::vfs::{Remote, design_path_refusal};
+use serde_json::Value;
 
 use crate::SolveApp;
 use crate::ui_kit;
@@ -209,14 +209,14 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context) {
 #[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 mod tests {
     use super::*;
-    use serde_json::json;
     use mstudio_engine::Session;
     use mstudio_engine::doc::DesignLink;
     use mstudio_engine::io::vfs::{allowing_hosts, file_calls};
+    use serde_json::json;
 
     #[test]
     fn blocked_hosts_matches_component_links_without_disk_io() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-net-prompt-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-net-prompt-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let part = dir.join("part.mstudio");

@@ -19,10 +19,10 @@
 use mstudio_geom::prelude::*;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
+use mstudio_geom::Aabb3;
 use solidcore_ops::cap::{is_face_on_plane, is_point_on_plane};
 use solidcore_record::Vec3;
 use solidcore_record::brep::{Brep, Curve, Frame, Loop, Surface};
-use mstudio_geom::Aabb3;
 
 use crate::assemble::{AFace, AUse, Assembly, Finish};
 use crate::body::Body;
@@ -1676,8 +1676,8 @@ fn delete_fillet_chain(body: &Body, selected: &BTreeSet<usize>) -> Result<Option
 
 #[cfg(test)]
 mod tests {
-    use solidcore_record::Vec3;
     use mstudio_geom::MeshGeom;
+    use solidcore_record::Vec3;
 
     use super::delete_faces;
     use crate::{BoolOp, HalfSpace, boolean, box_solid, chamfer, convex_polyhedron, cylinder, fillet};
@@ -1782,7 +1782,7 @@ mod tests {
     }
 
     fn step_roundtrip(body: &crate::Body) -> crate::Body {
-        let step = crate::step_export(&[body], "SolidCraft").unwrap();
+        let step = crate::step_export(&[body], "Mechatronics Studio").unwrap();
         crate::step_import(&step).unwrap().bodies.remove(0).body
     }
 
@@ -2573,8 +2573,8 @@ mod tests {
 
     /// The body of the profile `(r, z)` turned about the z axis.
     fn turned(profile: &[(f64, f64)]) -> crate::Body {
-        use solidcore_record::{Loop2, Plane, Region2, Vec2};
         use mstudio_geom::PlaneGeom;
+        use solidcore_record::{Loop2, Plane, Region2, Vec2};
         let plane = Plane::new(Vec3::ZERO, Vec3::X, Vec3::Z).unwrap();
         let pts: Vec<Vec2> = profile.iter().map(|&(r, z)| Vec2::new(r, z)).collect();
         let region = Region2 { outer: Loop2::polygon(&pts), holes: vec![] };
@@ -2763,8 +2763,8 @@ mod tests {
 
     /// A r5 post 10 high whose top edge is a r1 round cut by a turned cutter, with the round's face.
     fn post_with_a_round_cut() -> (crate::Body, Vec<usize>) {
-        use solidcore_record::{Loop2, Region2, Seg2, Vec2};
         use mstudio_geom::PlaneGeom;
+        use solidcore_record::{Loop2, Region2, Seg2, Vec2};
         let stock = turned(&[(0.0, 0.0), (5.0, 0.0), (5.0, 12.0), (0.0, 12.0)]);
         let lid = turned(&[(0.0, 10.0), (9.0, 10.0), (9.0, 13.0), (0.0, 13.0)]);
         let post = boolean(&stock, &lid, BoolOp::Cut).unwrap().unwrap();
@@ -3225,8 +3225,8 @@ mod tests {
     /// edge. With `bevel`, a sketched chamfer cuts that edge instead: the right side stops at
     /// (160, `bevel`) and a line runs from there to the round at 40 degrees.
     fn arc_corner_plate(bevel: Option<f64>) -> crate::Body {
-        use solidcore_record::{Loop2, Plane, Region2, Seg2, Vec2};
         use mstudio_geom::PlaneGeom;
+        use solidcore_record::{Loop2, Plane, Region2, Seg2, Vec2};
         let (center, radius) = (Vec2::new(130.0, 67.5), 32.5);
         let at = |t: f64| Vec2::new(center.x + radius * t.cos(), center.y + radius * t.sin());
         let meet = 12.5f64.atan2(30.0);

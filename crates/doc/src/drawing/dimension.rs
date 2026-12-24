@@ -75,11 +75,11 @@ use std::sync::Arc;
 
 use super::measure::{self, AngleFrom, Cone, Cylinder, LinearDirection, Measured, Reading, SilhouetteSide, Sphere};
 use cad_values::{Plane, Seg2, Vec2, Vec3};
-use serde::{Deserialize, Serialize};
 use mstudio_geom::drawing_view::{Invalid, is_paper_coordinate};
 use mstudio_geom::paper::MAX_SIDE_MM;
 use mstudio_geom::prelude::*;
 use mstudio_kernel::api::record::brep::{Curve, Frame};
+use serde::{Deserialize, Serialize};
 
 use super::coverage::{edge_makers, face_maker};
 use super::length_format::{LengthFormat, fractional_inches};

@@ -1,23 +1,23 @@
 //! `shaft_spline.insert`: a spline on a picked shaft, in a picked bore, or both, or with nothing picked a new
-//! splined shaft, its hub, or both, from the kernel's exact tooth outlines (`solidcraft_feature_shaft_spline`), with a
+//! splined shaft, its hub, or both, from the kernel's exact tooth outlines (`mstudio_feature_shaft_spline`), with a
 //! master spline when asked for.
 //!
 //! The command adds ONE feature, `FeatureKind::ShaftSpline` (#17693): it stores the picked faces and every number
 //! as an expression, so the numbers stay parameters, and the rebuild cuts the spline again each time
 //! (`crates/doc`). The checks and the outlines are the kernel's, asked through the doc crate
-//! ([`solidcraft_doc::shaft_spline::plan`]): the command works the expressions out to numbers and asks the same
+//! ([`mstudio_doc::shaft_spline::plan`]): the command works the expressions out to numbers and asks the same
 //! plan first, so it refuses a bad value with the same words the rebuild would give, before anything is added.
 //! It is edited through `timeline.redefine`.
 
 use std::collections::HashMap;
 
 use cad_values::Vec3;
-use serde_json::Value;
 use mstudio_doc::expr::{Kind, is_bare_number};
 use mstudio_doc::shaft_spline::{
     MasterArc, SplineCorner, SplineForm, SplineMake, SplineMaster as MasterKind, SplineNumbers, SplinePlan, ToothOutline, outline_points, plan,
 };
 use mstudio_doc::{Expr, FacePick, FeatureKind};
+use serde_json::Value;
 
 use super::CommandSpec;
 use super::features::add_feature;

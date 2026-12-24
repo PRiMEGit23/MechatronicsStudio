@@ -222,7 +222,7 @@ pub fn png_with(renderer: Option<&Renderer>, scene: &Scene, cam: &Camera, width:
 }
 
 /// [`rgba_with`] on a transparent background: `scene` drawn over black and over white, each
-/// pixel's alpha recovered from the difference ([`solidcraft_viewport::unblend`]). Straight RGBA:
+/// pixel's alpha recovered from the difference ([`mstudio_viewport::unblend`]). Straight RGBA:
 /// alpha 0 where nothing is drawn, 255 on an opaque body, in between on anti-aliased edges,
 /// see-through bodies and faded lines. Any renderer, at the cost of two drawings.
 /// `scene.background` is put back as it was, also on an error.

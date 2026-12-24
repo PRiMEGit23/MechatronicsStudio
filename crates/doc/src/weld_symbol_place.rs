@@ -1,7 +1,7 @@
 //! A weld symbol's place in the 3D view (T309, #18275, RFC 0025): what the weld record saves about
 //! it ([`Placement`]) and where its weld's joint is now ([`weld_tie`]), for the display that draws
 //! the symbol. The points themselves are worked out in
-//! [`solidcraft_feature_weld::symbol_place`].
+//! [`mstudio_feature_weld::symbol_place`].
 //!
 //! - [`Placement`] is what the user chose, saved on the weld record: where along the joint the
 //!   arrow lands, and the elbow's offset from the arrow in the joint's own frame (along the run,
@@ -20,9 +20,9 @@
 //!   weld's point pick saved (a spot's `point`, not the sheet its `area` pick names), else the
 //!   first other pick's, leader from above.
 
-use serde::{Deserialize, Serialize};
 use mstudio_feature_weld::symbol_place as place;
 use mstudio_kernel::{Body, Result};
+use serde::{Deserialize, Serialize};
 
 use crate::weld::{WeldPick, WeldSettings};
 use crate::weld_joints::{DEFAULT_REACH_MM, joint_group, joint_of};

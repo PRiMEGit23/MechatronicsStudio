@@ -11,13 +11,13 @@ use super::flat::Flat;
 use super::strip::{Crossing, Cut, Run, cut_loop, runs_in, trace};
 use super::{Wrap, arr, fail, meets, refusal};
 use cad_values::{Loop2, Plane, Seg2, Vec2, Vec3};
-use solidcore_record::brep::history::{Change, FaceProv};
-use solidcore_record::brep::{Curve, Curve2, Frame, Surface};
 use mstudio_kernel::Body;
 use mstudio_kernel::assemble::{AFace, AUse, Assembly};
 use mstudio_kernel::{KernelError, Result};
 use mstudio_math::numbered::NumberedRegion;
 use mstudio_math::prelude::*;
+use solidcore_record::brep::history::{Change, FaceProv};
+use solidcore_record::brep::{Curve, Curve2, Frame, Surface};
 
 /// A vertex of the profiles' pieces: a loop's corner (region, loop, segment) or a crossing.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

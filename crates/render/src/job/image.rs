@@ -10,9 +10,9 @@ use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
 use cad_values::{Plane, Vec2, Vec3};
-use serde::Serialize;
 use mstudio_color::srgb;
 use mstudio_geom::pixel_grid::{MAX_SIDE_PX, PixelGrid};
+use serde::Serialize;
 
 use super::{CancelToken, ErrorCode, ImageRequest, JobError, Phase, Progress, Result};
 use crate::{FaceAppearance, ProductScene, RenderFormat, RenderMode, RenderOperation, RenderRequest};
@@ -760,12 +760,8 @@ fn look(body: &crate::ProductMesh, look: Option<&FaceAppearance>, role: BodyRole
     }
     let surface = surface.filter(|_| role == BodyRole::Painted);
     let normals = if surface.is_some() {
-        [
-            mstudio_viewport::surface::unit_direction(na),
-            mstudio_viewport::surface::unit_direction(nb),
-            mstudio_viewport::surface::unit_direction(nc),
-        ]
-        .map(|n| n.map_err(|e| invalid(&e.to_string())))
+        [mstudio_viewport::surface::unit_direction(na), mstudio_viewport::surface::unit_direction(nb), mstudio_viewport::surface::unit_direction(nc)]
+            .map(|n| n.map_err(|e| invalid(&e.to_string())))
     } else {
         [Ok(na), Ok(nb), Ok(nc)]
     };

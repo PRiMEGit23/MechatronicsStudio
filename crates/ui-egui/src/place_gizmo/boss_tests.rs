@@ -2,10 +2,10 @@
 //! and moves an existing one from Edit Feature.
 
 use cad_values::Vec3;
-use serde_json::json;
 use mstudio_engine::Sel;
 use mstudio_engine::doc::FeatureKind;
 use mstudio_engine::geom::prelude::*;
+use serde_json::json;
 
 use crate::scenario::Harness;
 

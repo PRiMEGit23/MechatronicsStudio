@@ -1,10 +1,10 @@
 //! Sketch interaction tests: dimension placement, Fix/Unfix, the construction toggle, and
 //! which entity moves when a two-entity constraint is applied.
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::prelude::*;
 use mstudio_sketch::{DimFrame, Sketch, dim_frame, dim_layout};
+use serde_json::Value;
 
 use crate::Session;
 
@@ -2709,7 +2709,7 @@ fn editing_a_mid_timeline_sketch_rebuilds_later_features_once_at_finish() {
         doc.name.clone_from(&before.name);
         doc == before
     };
-    let dir = std::env::temp_dir().join(format!("solidcraft-mid-edit-save-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-mid-edit-save-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     run(&mut s, "sketch.edit", json!({"sketch": id}));
     for y in [20, 30] {
@@ -2880,7 +2880,7 @@ fn cancel_after_undo_of_a_finished_sketch_keeps_its_saved_design_name() {
     run(&mut s, "sketch.rectangle.two_point", json!({"p0": [0, 0], "p1": [100, 50]}));
     run(&mut s, "sketch.finish", json!({}));
 
-    let dir = std::env::temp_dir().join(format!("solidcraft-reopened-cancel-save-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-reopened-cancel-save-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     run(&mut s, "file.save_as", json!({"path": dir.join("Reopened.mstudio").to_string_lossy()}));
     assert_eq!(s.doc.name, "Reopened");
@@ -2909,7 +2909,7 @@ fn saving_shared_history_before_undo_keeps_the_reopened_sketch_cancellable() {
     let steps = &s.undo[entry_anchor - 1..=entry_anchor];
     assert!(std::sync::Arc::ptr_eq(&steps[0].doc, &steps[1].doc), "display-only steps still share their document before Save As");
 
-    let dir = std::env::temp_dir().join(format!("solidcraft-shared-cancel-save-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-shared-cancel-save-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     run(&mut s, "file.save_as", json!({"path": dir.join("Shared.mstudio").to_string_lossy()}));
     assert_eq!(s.doc.name, "Shared");
@@ -3165,7 +3165,7 @@ fn failed_save_keeps_temporary_sketch_history(finish: bool) {
     for command in ["file.save", "file.save_as"] {
         for writer_error in ["compression", "write"] {
             let (mut s, id) = sketch_below_a_solid();
-            let dir = std::env::temp_dir().join(format!("solidcraft-failed-sketch-save-{}-{command}-{writer_error}-{finish}", std::process::id()));
+            let dir = std::env::temp_dir().join(format!("mstudio-failed-sketch-save-{}-{command}-{writer_error}-{finish}", std::process::id()));
             std::fs::create_dir_all(&dir).unwrap();
             run(&mut s, "file.save_as", json!({"path":dir.join("Borrowed.mstudio").to_string_lossy()}));
             assert_eq!(s.doc.name, "Borrowed");

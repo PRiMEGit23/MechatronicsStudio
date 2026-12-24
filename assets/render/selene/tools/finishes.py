@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 
-SOURCE_SHA256 = "1b0df486f30da157db27a33e0b5ed67f13d527d4dfdc6c334717a1df4e5b8677"
+SOURCE_SHA256 = "19122ca32cb64ca07eda67cc5445ba9a52c69a281168ed131b766c5ceaeaebc0"
 
 
 def command(command_id: str, **params: object) -> dict:

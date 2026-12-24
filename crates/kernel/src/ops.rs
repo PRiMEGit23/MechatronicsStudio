@@ -1,4 +1,4 @@
-//! The router's plain body edits whose dispatch moved up, as `solidcraft_kernel::ops`: joining
+//! The router's plain body edits whose dispatch moved up, as `mstudio_kernel::ops`: joining
 //! pieces ([`join_pieces`]) and the rigid transform ([`transform`], also at the crate root). The
 //! rest of the module is solidcore's adapter's, re-exported under the path it always had.
 //! solidcore's version stays the one implementation, and the stub build keeps its stand-ins
@@ -22,7 +22,7 @@ pub fn join_pieces(pieces: Vec<Body>) -> Result<Option<Body>> {
 /// `body` turned by `angle` radians about `axis` through `origin`, then moved by `translate`.
 ///
 /// A body another kernel holds is moved in that kernel when it moves it exactly
-/// ([`solidcraft_kernel_api::HeldBody::moved`]): solidcore's adapter asks the held body, as it
+/// ([`mstudio_kernel_api::HeldBody::moved`]): solidcore's adapter asks the held body, as it
 /// does for every rigid motion, so the router does not ask it again here.
 ///
 /// # Errors

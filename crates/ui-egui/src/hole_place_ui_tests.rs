@@ -7,10 +7,10 @@
 //! section of it.
 
 use cad_values::Vec3;
-use serde_json::json;
 use mstudio_engine::Sel;
 use mstudio_engine::doc::FeatureKind;
 use mstudio_engine::geom::prelude::*;
+use serde_json::json;
 
 use crate::dialogs::Kind;
 use crate::scenario::{Harness, handle_at, rect_of};

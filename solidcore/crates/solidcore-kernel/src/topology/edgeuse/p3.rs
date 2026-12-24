@@ -5928,7 +5928,7 @@ mod tests {
             .fold(0.0, f64::max)
     }
 
-    /// #22596 (`CodeRabbit` on solidcraft#26342): a temporary move's move back proves a changed
+    /// #22596 (`CodeRabbit` on upstream#26342): a temporary move's move back proves a changed
     /// edge twice, first against its trims from before the move away (the round trip), then
     /// against its trims from before the move back, which hold the uses the operation in
     /// between made. Where the first proof raised the edge, the second used to see a tolerance

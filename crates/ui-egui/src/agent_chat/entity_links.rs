@@ -9,10 +9,10 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use cad_values::Vec3;
-use serde_json::json;
 use mstudio_engine::Sel;
 use mstudio_engine::doc::{FeatureKind, apply_point};
 use mstudio_engine::geom::Aabb3;
+use serde_json::json;
 
 use crate::SolveApp;
 

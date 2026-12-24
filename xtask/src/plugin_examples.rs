@@ -2,9 +2,9 @@
 //! real crates and packages in docs/book/plugin-examples, and this keeps the two the same and
 //! builds each crate for wasm32-unknown-unknown as the guide does, against this checkout's WIT.
 //!
-//! The crates are workspaces of their own (a plugin author's crate is not part of SolidCraft),
+//! The crates are workspaces of their own (a plugin author's crate is not part of Mechatronics Studio),
 //! with their own lockfiles. `--run` also wraps each module as a component and runs
-//! `solidcraft-cli plugin test --require-cases` on its package, as the guide's last steps do.
+//! `mstudio-cli plugin test --require-cases` on its package, as the guide's last steps do.
 
 use std::path::{Path, PathBuf};
 
@@ -159,7 +159,7 @@ mod tests {
     static NEXT: AtomicUsize = AtomicUsize::new(0);
 
     fn scratch() -> PathBuf {
-        let path = std::env::temp_dir().join(format!("solidcraft-plugin-examples-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let path = std::env::temp_dir().join(format!("mstudio-plugin-examples-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         std::fs::create_dir(&path).expect("create scratch directory");
         path
     }

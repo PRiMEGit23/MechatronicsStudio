@@ -6,9 +6,9 @@ use super::{
     symmetry::Symmetry,
 };
 use cad_values::Vec3;
-use serde::{Deserialize, Serialize};
 use mstudio_geom::prelude::*;
 use mstudio_geom::tess::SurfaceJet;
+use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
 mod continuation;
@@ -381,14 +381,8 @@ fn measure<F: Fn(f64) -> Result<Target>>(jets: &[SurfaceJet], check: &CheckConte
         } else {
             closest(jet.point, station, check.at)?
         };
-        let convert = |j: &SurfaceJet| mstudio_geom::form_services::form_match::Jet {
-            point: j.point,
-            du: j.du,
-            dv: j.dv,
-            duu: j.duu,
-            duv: j.duv,
-            dvv: j.dvv,
-        };
+        let convert =
+            |j: &SurfaceJet| mstudio_geom::form_services::form_match::Jet { point: j.point, du: j.du, dv: j.dv, duu: j.duu, duv: j.duv, dvv: j.dvv };
         let target = mstudio_geom::form_services::form_match::Target {
             corner: target.corner,
             point: target.point,
@@ -396,8 +390,8 @@ fn measure<F: Fn(f64) -> Result<Target>>(jets: &[SurfaceJet], check: &CheckConte
             normal: target.normal,
             support: convert(&target.support),
         };
-        let [position, tangent, curvature] = mstudio_geom::form_services::form_match::residual(convert(jet), target, config.order, check.diagonal)
-            .map_err(|e| bad(&e.to_string()))?;
+        let [position, tangent, curvature] =
+            mstudio_geom::form_services::form_match::residual(convert(jet), target, config.order, check.diagonal).map_err(|e| bad(&e.to_string()))?;
         out.position_mm = out.position_mm.max(position);
         out.tangent_deg = out.tangent_deg.max(tangent);
         out.curvature_relative = out.curvature_relative.max(curvature);

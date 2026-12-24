@@ -2,9 +2,9 @@
 //! click sets the anchor, the marker's drag sets `locate` or snaps to a dot; off, or with
 //! unfinished values, nothing is drawn.
 
-use serde_json::{Value, json};
 use mstudio_engine::Sel;
 use mstudio_engine::doc::frame::{Anchor, SectionView};
+use serde_json::{Value, json};
 
 use super::*;
 use crate::dialogs_frame::{ANCHORS, Member};

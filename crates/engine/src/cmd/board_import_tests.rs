@@ -1,9 +1,9 @@
 use std::f64::consts::PI;
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_io::{DrillArc, DrillHit, DrillSlot, Drills, Geom2};
 use mstudio_kernel::api::record::{Vec2, Vec3};
+use serde_json::Value;
 
 use super::{Board, Finish, Origin, build_board, trace_steps};
 use crate::Session;
@@ -124,7 +124,7 @@ const CORNER_DRILLS: &str = "M48\nMETRIC\nT1C3.200\n%\nG90\nG05\nT1\nX103.5Y53.5
 /// component behind.
 #[test]
 fn inserting_a_board_from_its_files_is_one_undo_step() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-board-import-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-board-import-{}", std::process::id()));
     let _ = std::fs::create_dir_all(&dir);
     let outline = dir.join("pcb-Edge_Cuts.gm1");
     let drills = dir.join("pcb-PTH.drl");
@@ -182,7 +182,7 @@ fn inserting_a_board_from_its_files_is_one_undo_step() {
 /// says beforehand what will be used. A file named in `outline` is looked up in the set.
 #[test]
 fn a_boards_folder_is_inserted_as_one_set() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-board-set-{}", std::process::id())).join("Treasure");
+    let dir = std::env::temp_dir().join(format!("mstudio-board-set-{}", std::process::id())).join("Treasure");
     let _ = std::fs::create_dir_all(&dir);
     let head = "%FSLAX46Y46*%%MOMM*%";
     let copper = format!("{head}%ADD10R,2X2*%D10*X110000000Y60000000D03*M02*");
@@ -543,7 +543,7 @@ fn an_outline_drawn_in_tiny_steps_is_read_as_its_arcs() {
 
 /// A board file for the tests: a 20 by 10 mm board, 2 mm thick, with one 9 mm track on it.
 fn kicad_board(tag: &str) -> std::path::PathBuf {
-    let dir = std::env::temp_dir().join(format!("solidcraft-pcb-insert-{tag}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-pcb-insert-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("amp.kicad_pcb");

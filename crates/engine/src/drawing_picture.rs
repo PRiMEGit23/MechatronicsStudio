@@ -10,7 +10,7 @@
 //!
 //! A view's group holds its pictures under its lines ([`picture_items`]), and [`ViewPictures`] has
 //! their pixels for a writer: of the parts the view shows, placed by the
-//! [`solidcraft_geom::drawing_view::ViewFrame`] that placed the lines. Nothing is kept between exports:
+//! [`mstudio_geom::drawing_view::ViewFrame`] that placed the lines. Nothing is kept between exports:
 //! each renders again. The sheet page's pictures are drawn a band at a time by the sheet scene's
 //! provider ([`crate::drawing_scene::step`]) and kept with their view's lines. The files and the page
 //! find a view's pictures by one rule ([`view_pictures`]) and draw each the one way ([`PictureRows`]).

@@ -2,9 +2,9 @@
 //! `examples/regressions/` (each script's description says what went wrong).
 
 use cad_values::Vec3;
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::prelude::*;
+use serde_json::Value;
 use std::path::Path;
 
 use crate::Session;
@@ -573,7 +573,7 @@ fn a_flanged_enclosure_s_near_coplanar_walls_merge_and_the_body_is_valid() {
 /// volume and area, and the number of faces the file holds.
 fn read_back(s: &Session, body: &mstudio_kernel::Body) -> (String, usize) {
     assert!(s.model.results.iter().all(|r| r.error.is_none()), "{:?}", s.model.results);
-    let text = mstudio_kernel::step_export(&[body], "SolidCraft").unwrap();
+    let text = mstudio_kernel::step_export(&[body], "Mechatronics Studio").unwrap();
     let imp = mstudio_kernel::step_import(&text).unwrap();
     assert!(imp.warnings.is_empty(), "{:?}", imp.warnings);
     assert_eq!(imp.bodies.len(), 1);
@@ -952,7 +952,7 @@ impl OwnProcess {
 }
 
 /// The spawned child: `MSTUDIO_TEST_OWN_PROCESS` is 32 lowercase hex digits and
-/// `solidcraft-own-process-{nonce}` in the temp dir holds `{parent pid}\n{test}`, with that pid
+/// `mstudio-own-process-{nonce}` in the temp dir holds `{parent pid}\n{test}`, with that pid
 /// this process's parent. A leaked `1`, an empty value, the test name, uppercase hex, or a nonce
 /// whose proof a dead parent left behind is not a child.
 fn is_own_process_child(test: &str) -> bool {
@@ -987,7 +987,7 @@ fn parent_pid() -> Option<u32> {
 }
 
 fn own_process_proof_path(nonce: &str) -> std::path::PathBuf {
-    std::env::temp_dir().join(format!("solidcraft-own-process-{nonce}"))
+    std::env::temp_dir().join(format!("mstudio-own-process-{nonce}"))
 }
 
 /// 32 lowercase hex digits. `/dev/urandom` when it can be read; otherwise the pid, the time and
@@ -1601,8 +1601,7 @@ fn joined_loft_frames_plan_their_display_at_every_quality() {
         let body = &state.body(name).unwrap().body;
         for q in DisplayQuality::ALL {
             for k in 0..=MAX_REFINE {
-                let plan =
-                    body.mesh_plan(&mstudio_kernel::MeshTolerance { chord: q.refined_chord(body.size(), k), angle: Some(q.refined_angle(k)) });
+                let plan = body.mesh_plan(&mstudio_kernel::MeshTolerance { chord: q.refined_chord(body.size(), k), angle: Some(q.refined_angle(k)) });
                 assert!(plan.is_ok(), "{name} at {} + {k}: {:?}", q.id(), plan.err());
             }
         }
@@ -2000,7 +1999,7 @@ fn imported_rotated_face_extrusions_preserve_other_operations_and_bodies() {
     source.execute("solid.extrude", &json!({"distance":4,"operation":"join"})).unwrap();
     // An original public-safe STEP example, with rotated full-face seams and a
     // curved target. No vendor/user design is part of this regression.
-    let path = std::env::temp_dir().join(format!("solidcraft-face-extrusion-{}.step", std::process::id()));
+    let path = std::env::temp_dir().join(format!("mstudio-face-extrusion-{}.step", std::process::id()));
     source.execute("file.export", &json!({"path":path.to_string_lossy()})).unwrap();
     let mut imported = crate::session();
     imported.execute("doc.open", &json!({"path":path.to_string_lossy()})).unwrap();
@@ -2296,8 +2295,7 @@ fn prism_edge_in_a_round_cornered_slab_end_face_joins() {
 fn cut_up_to_the_plate_top_face_opens_the_hole() {
     let mut script: Value = serde_json::from_str(include_str!("../../../../examples/regressions/cut_up_to_face_leaves_skin.json")).unwrap();
     let s = replay_value(&script);
-    let failed =
-        |r: &mstudio_doc::FeatureResult| r.error.as_deref().and_then(mstudio_doc::reselect_parts).map(|(feature, _)| feature.to_string());
+    let failed = |r: &mstudio_doc::FeatureResult| r.error.as_deref().and_then(mstudio_doc::reselect_parts).map(|(feature, _)| feature.to_string());
     assert!(s.model.results.iter().all(|r| r.error.is_none() || failed(r).as_deref() == Some("Extrude13")), "{:?}", s.model.results);
     assert!(s.model.results.iter().any(|r| failed(r).as_deref() == Some("Extrude13")));
     let state = s.model.state();
@@ -2314,8 +2312,7 @@ fn cut_up_to_the_plate_top_face_opens_the_hole() {
     // The same design without the cut.
     script["commands"].as_array_mut().unwrap().pop();
     let before = replay_value(&script);
-    let fine =
-        |s: &Session| s.model.state().body("Body7").unwrap().body.mesh(&mstudio_kernel::MeshTolerance::chord(1e-5)).unwrap().measure().volume;
+    let fine = |s: &Session| s.model.state().body("Body7").unwrap().body.mesh(&mstudio_kernel::MeshTolerance::chord(1e-5)).unwrap().measure().volume;
     let (removed, want) = (fine(&before) - fine(&s), std::f64::consts::PI * 3.04 * 3.04 * 1.2);
     assert!((removed - want).abs() < 0.01, "removed {removed} mm³, want {want}");
 }
@@ -3831,7 +3828,7 @@ fn a_box_filling_a_trough_that_touches_the_bottom_joins() {
 /// and the join and the intersection add up to the cradle and the box. The cut leaves the cradle
 /// apart at y 20 and 70 (two pieces); the intersection fills the box's box. Volumes are SMLib's,
 /// integrated on the exact faces to within 2e-7 of a primitive's closed form
-/// (`solidcraft_smlib::MEASURE_ACCURACY`), the bound below.
+/// (`mstudio_smlib::MEASURE_ACCURACY`), the bound below.
 #[test]
 fn a_box_filling_a_trough_that_touches_the_bottom_cuts_and_intersects() {
     const MEASURED: f64 = 2e-7;
@@ -4161,7 +4158,7 @@ fn own_process_proc_readings_refuse_an_overflowing_number() {
 
 /// A fresh temp dir for one own-process regression run.
 fn own_process_scratch(label: &str) -> std::path::PathBuf {
-    let dir = std::env::temp_dir().join(format!("solidcraft-own-process-test-{label}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-own-process-test-{label}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir
@@ -4174,7 +4171,7 @@ fn own_process_stale_proof_with_a_leaked_nonce_is_not_a_child() {
     let dir = own_process_scratch("stale");
     let nonce = "0123456789abcdef0123456789abcdef";
     for body in [PROBE.to_string(), format!("2147483646\n{PROBE}")] {
-        std::fs::write(dir.join(format!("solidcraft-own-process-{nonce}")), &body).unwrap();
+        std::fs::write(dir.join(format!("mstudio-own-process-{nonce}")), &body).unwrap();
         let mut child = std::process::Command::new(std::env::current_exe().unwrap())
             .args(["--exact", PROBE, "--nocapture", "--test-threads=1"])
             .env("TMPDIR", &dir)

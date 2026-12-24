@@ -9,8 +9,8 @@ use std::collections::BTreeMap;
 use std::rc::Rc;
 
 use egui::RichText;
-use serde_json::{Map, Value, json};
 use mstudio_engine::doc::metadata::{self, BOM_KEYS, FINISH, MATERIAL};
+use serde_json::{Map, Value, json};
 
 use crate::SolveApp;
 use crate::ui_kit;

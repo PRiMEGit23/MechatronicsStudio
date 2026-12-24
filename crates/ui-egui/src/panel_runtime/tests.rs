@@ -55,9 +55,7 @@ fn panel_surface_contrast_covers_actual_light_dark_and_bundled_high_contrast() {
         Color32::from_rgb(channel(source.r(), ground.r()), channel(source.g(), ground.g()), channel(source.b(), ground.b()))
     };
     let inks = |tokens: &mstudio_theme::Tokens| [tokens.text, tokens.text_dim, tokens.form_ink, tokens.form_dim, tokens.dialog_label];
-    for (name, authored) in
-        [("light", mstudio_theme::Tokens::light()), ("dark", mstudio_theme::Tokens::dark()), ("high-contrast", high_contrast)]
-    {
+    for (name, authored) in [("light", mstudio_theme::Tokens::light()), ("dark", mstudio_theme::Tokens::dark()), ("high-contrast", high_contrast)] {
         let ctx = egui::Context::default();
         let _scope = mstudio_theme::scoped_panel_tokens(authored);
         assert!(inks(&authored).iter().all(|ink| ink.a() == 255), "these shipped canonical ink pairs are opaque: {name}");
@@ -4096,12 +4094,7 @@ fn raw_host_perimeter_anchors_survive_source_detach_and_commit_the_exact_preview
                     );
                     assert!(preview.rejection.is_none(), "{preview:?}");
                     assert_eq!(preview.targets.len(), 1);
-                    assert!(output_paints_rect(
-                        &output,
-                        preview.bounds,
-                        Some(mstudio_theme::Tokens::get().form_primary.gamma_multiply(0.12)),
-                        None
-                    ));
+                    assert!(output_paints_rect(&output, preview.bounds, Some(mstudio_theme::Tokens::get().form_primary.gamma_multiply(0.12)), None));
                     let shown = preview.projected.unwrap();
                     assert_eq!(raw.content.runtime.layout().inspect(), before);
                     assert_eq!(raw.content.native.commits, commits);
@@ -14912,8 +14905,7 @@ fn plugin_panels_open_in_the_bottom_dock_at_their_declared_height_until_the_user
     let declared = plugin_table_snapshot().panel;
     assert_eq!(
         super::plugin::instance_for("machining", &declared).unwrap(),
-        super::plugin::instance_for("machining", &mstudio_engine::plugin::ui::PanelSpec { default_height: Some(160.0), ..declared.clone() })
-            .unwrap(),
+        super::plugin::instance_for("machining", &mstudio_engine::plugin::ui::PanelSpec { default_height: Some(160.0), ..declared.clone() }).unwrap(),
         "a changed height keeps the user's placement memory"
     );
 
@@ -15306,10 +15298,7 @@ fn production_browser_and_history_mount_existing_content_once_and_preserve_combi
             assert_eq!(crate::scenario::handle_at(&format!("timeline:{name}")).is_some(), !combined);
         }
         if combined {
-            assert!(
-                rows.iter().any(|row| row.0 == mstudio_ui_text::tr_by_id("ui.history_title")),
-                "combined History keeps its real Browser folder"
-            );
+            assert!(rows.iter().any(|row| row.0 == mstudio_ui_text::tr_by_id("ui.history_title")), "combined History keeps its real Browser folder");
         } else {
             let history = frame.layout.sections.iter().find(|card| card.instance == id("history")).unwrap();
             assert!(history.inline, "Bottom History uses the generic one-row composition");

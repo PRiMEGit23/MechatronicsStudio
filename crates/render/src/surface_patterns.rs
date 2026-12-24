@@ -1,8 +1,8 @@
 //! Original periodic preview fields in an explicit world-space millimetre frame.
 //! Only roughness and shading normals change; geometry and visibility do not.
 use cad_values::Vec3;
-use serde::{Deserialize, Serialize};
 use mstudio_geom::prelude::*;
+use serde::{Deserialize, Serialize};
 use std::f64::consts::TAU;
 
 use crate::job::{ErrorCode, JobError, Result};

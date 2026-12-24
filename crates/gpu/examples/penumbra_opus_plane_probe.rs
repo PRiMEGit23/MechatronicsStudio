@@ -5,13 +5,13 @@ mod core {
 }
 mod certificate {
     use super::core::V3;
-    use robust::{Coord3D, orient3d};
     use mstudio_geom::Vec3Geom;
     use mstudio_kernel_api::Vec3;
     use mstudio_render::{
         job::{CancelToken, ErrorCode, JobError, Result},
         optical_boundary::{ContactIndex, forbidden_contact},
     };
+    use robust::{Coord3D, orient3d};
     use std::collections::{BTreeMap, BTreeSet};
 
     pub(super) const MAX_FACES: usize = 5120;
@@ -428,11 +428,11 @@ mod certificate {
         robust_plane_ids(input, cancel)
     }
 }
-use serde_json::{Value, json};
 use mstudio_engine::{Session, product_scene};
 use mstudio_geom::MeshGeom;
 use mstudio_kernel_api::Vec3;
 use mstudio_render::job::CancelToken;
+use serde_json::{Value, json};
 use std::{error::Error, fs, path::Path, time::Instant};
 
 fn check(tris: &[[[f32; 3]; 3]], cancel: &CancelToken) -> Result<Value, Box<dyn Error>> {

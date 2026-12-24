@@ -1,5 +1,5 @@
-//! The router's mesh fitting and repair ([`solidcraft_kernel_api::MeshFit`]), as
-//! `solidcraft_kernel::mesh_fit`: a closed source triangle mesh fitted as a solid, and a damaged
+//! The router's mesh fitting and repair ([`mstudio_kernel_api::MeshFit`]), as
+//! `mstudio_kernel::mesh_fit`: a closed source triangle mesh fitted as a solid, and a damaged
 //! source mesh repaired toward a closed one, by the kernel that runs the call. Convert Mesh's
 //! Standard method and its Repair option call them; the stub build refuses both.
 // The stub build answers without reading the arguments.

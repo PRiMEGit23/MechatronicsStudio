@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Demo v2/v3: build an electronics enclosure in a running SolidCraft the way a person would,
+"""Demo v2/v3: build an electronics enclosure in a running Mechatronics Studio the way a person would,
 with the parametric steps sent over MCP.
 
 --story pi (default, the 0.8 README demo): a case for a Raspberry Pi 4, from a sketch dimensioned
@@ -12,7 +12,7 @@ model under the pointer.
 Rectangular Pattern dialog, then width and wall changed in the Parameters dialog.
 --story v2: four standoffs from one sketch, then the width changed over MCP.
 
-    solidcraft --control 7878 &
+    mstudio --control 7878 &
     python3 examples/demo/enclosure_ui_mcp.py --port 7878 --cli mstudio-cli [--story v2|v3]
 
 Modelling steps go through the app's UI over its control channel: the pointer glides to a

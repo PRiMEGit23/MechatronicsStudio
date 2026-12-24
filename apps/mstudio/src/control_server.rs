@@ -1,18 +1,18 @@
-//! SolidCraft's control channel: the loopback listeners (the app's port and the agent chat's own
-//! endpoint) with their token files, served by the shared control server (`solidcraft_control`)
-//! with what SolidCraft's requests mean ([`SolidCraft`]).
+//! Mechatronics Studio's control channel: the loopback listeners (the app's port and the agent chat's own
+//! endpoint) with their token files, served by the shared control server (`mstudio_control`)
+//! with what Mechatronics Studio's requests mean ([`Mechatronics Studio`]).
 
 use std::net::TcpListener;
 use std::sync::mpsc::{Sender, channel};
 use std::sync::{Arc, OnceLock};
 
-use serde_json::{Value, json};
 use mstudio_control::server::{self, Hub, Protocol, Summary};
 use mstudio_control::{ControlRequest, auth};
 use mstudio_engine::MAX_LINE;
 use mstudio_engine::control_auth::APP;
 use mstudio_engine::control_pending;
 use mstudio_ui_egui::control_switch;
+use serde_json::{Value, json};
 
 /// Wakes the app's event loop for a control request: the window runner runs the app's logic pass
 /// for it at once, without waiting for the compositor's next frame (#743). The waker arrives when
@@ -44,7 +44,7 @@ impl Wake {
 /// token in each, removed when the app ends unless another launch has written the file since.
 static TOKEN_FILES: std::sync::Mutex<Vec<(std::path::PathBuf, String)>> = std::sync::Mutex::new(Vec::new());
 
-/// What SolidCraft's requests mean to the control server: commands by their ids, batches and
+/// What Mechatronics Studio's requests mean to the control server: commands by their ids, batches and
 /// scripts by their steps, and which ones read, write a file or change the design.
 struct MStudio;
 
@@ -163,7 +163,7 @@ pub fn start(listen_on: auth::Listen, ctx: egui::Context, wake: Wake) -> Result<
     // a launch with its own token or token folder (tests, scripts) leaves control.json alone.
     let lasting = APP.env_token().is_none() && std::env::var_os("MSTUDIO_CONTROL_DIR").is_none();
     let Some(token) = APP.env_token().or_else(mstudio_engine::control_auth::lasting_token) else {
-        mstudio_engine::note!("solidcraft: control server not started: no random token available");
+        mstudio_engine::note!("mstudio: control server not started: no random token available");
         return Err(StartError::Failed("no random token available".into()));
     };
     let listener = match listen_on {
@@ -171,7 +171,7 @@ pub fn start(listen_on: auth::Listen, ctx: egui::Context, wake: Wake) -> Result<
         auth::Listen::Default => auth::bind_with_fallback(APP.default_port, auth::PORT_TRIES),
     };
     let listener = listener.map_err(|e| {
-        mstudio_engine::note!("solidcraft: control server failed to bind 127.0.0.1: {e}");
+        mstudio_engine::note!("mstudio: control server failed to bind 127.0.0.1: {e}");
         match (listen_on, e.kind()) {
             // In use; Windows reports a port another program holds exclusively as denied.
             (auth::Listen::Exact(port), std::io::ErrorKind::AddrInUse | std::io::ErrorKind::PermissionDenied) => StartError::PortTaken(port),
@@ -182,20 +182,20 @@ pub fn start(listen_on: auth::Listen, ctx: egui::Context, wake: Wake) -> Result<
     let (port, stop) =
         listen_on_listener(listener, token.clone(), tx, ctx, false, wake).ok_or_else(|| StartError::Failed("the listener did not start".into()))?;
     if matches!(listen_on, auth::Listen::Default) {
-        mstudio_engine::note!("solidcraft: control channel on the default port 127.0.0.1:{port} (Preferences > Assistant turns it off)");
+        mstudio_engine::note!("mstudio: control channel on the default port 127.0.0.1:{port} (Preferences > Assistant turns it off)");
     }
-    // The discovery file: where `solidcraft-cli mcp` finds this app with no arguments.
+    // The discovery file: where `mstudio-cli mcp` finds this app with no arguments.
     match APP.write_current_port(port) {
         Ok(_) => {
             if let Ok(mut p) = APP_PORT.lock() {
                 *p = Some((port, token.clone()));
             }
         }
-        Err(e) => mstudio_engine::note!("solidcraft: could not write the control discovery file ({e})"),
+        Err(e) => mstudio_engine::note!("mstudio: could not write the control discovery file ({e})"),
     }
     // control.json: the port and the lasting token, where `mstudio-mcp` finds this app.
     if lasting && let Err(e) = mstudio_engine::control_auth::write_control_json(port, &token) {
-        mstudio_engine::note!("solidcraft: could not write control.json ({e})");
+        mstudio_engine::note!("mstudio: could not write control.json ({e})");
     }
     let stop = Box::new(move || {
         stop.stop();
@@ -211,7 +211,7 @@ pub fn start(listen_on: auth::Listen, ctx: egui::Context, wake: Wake) -> Result<
                 files.retain(|(p, _)| *p != path);
             }
         }
-        mstudio_engine::note!("solidcraft: control channel on 127.0.0.1:{port} closed");
+        mstudio_engine::note!("mstudio: control channel on 127.0.0.1:{port} closed");
     });
     Ok(control_switch::Started { port, requests: rx, stop })
 }
@@ -222,13 +222,13 @@ pub fn start(listen_on: auth::Listen, ctx: egui::Context, wake: Wake) -> Result<
 /// requests go to `tx`, where the chat's gate reads them; one may wait long for the user's Allow.
 pub fn listen_agent(tx: Sender<ControlRequest>, ctx: egui::Context, wake: &Wake) -> Option<u16> {
     let Some(token) = server::new_token() else {
-        mstudio_engine::note!("solidcraft: agent chat endpoint not started: no random token available");
+        mstudio_engine::note!("mstudio: agent chat endpoint not started: no random token available");
         return None;
     };
     let listener = match TcpListener::bind(("127.0.0.1", 0)) {
         Ok(l) => l,
         Err(e) => {
-            mstudio_engine::note!("solidcraft: control server failed to bind 127.0.0.1: {e}");
+            mstudio_engine::note!("mstudio: control server failed to bind 127.0.0.1: {e}");
             return None;
         }
     };
@@ -250,27 +250,27 @@ fn listen_on_listener(
     match APP.token_path(port) {
         Some(path) => match APP.write_token_file(&path, &token) {
             Ok(()) => {
-                mstudio_engine::note!("solidcraft: control server listening on 127.0.0.1:{port} (token in {})", path.display());
+                mstudio_engine::note!("mstudio: control server listening on 127.0.0.1:{port} (token in {})", path.display());
                 if let Ok(mut files) = TOKEN_FILES.lock() {
                     files.push((path, token.clone()));
                 }
             }
             Err(e) => mstudio_engine::note!(
-                "solidcraft: control server listening on 127.0.0.1:{port}, but its token file {} could not be written ({e}); \
+                "mstudio: control server listening on 127.0.0.1:{port}, but its token file {} could not be written ({e}); \
                  clients need MSTUDIO_CONTROL_TOKEN",
                 path.display()
             ),
         },
         None => {
             mstudio_engine::note!(
-                "solidcraft: control server listening on 127.0.0.1:{port}; no data folder for its token, clients need MSTUDIO_CONTROL_TOKEN"
+                "mstudio: control server listening on 127.0.0.1:{port}; no data folder for its token, clients need MSTUDIO_CONTROL_TOKEN"
             )
         }
     }
     match hub(ctx, wake).listen_stoppable(listener, token, tx, patient) {
         Ok(stop) => Some((port, stop)),
         Err(e) => {
-            mstudio_engine::note!("solidcraft: control server not started: {e}");
+            mstudio_engine::note!("mstudio: control server not started: {e}");
             None
         }
     }

@@ -8,8 +8,8 @@
 
 use std::f64::consts::FRAC_PI_2;
 
-use solidcore_record::{Loop2, Plane, Region2, Vec2, Vec3};
 use mstudio_geom::prelude::*;
+use solidcore_record::{Loop2, Plane, Region2, Vec2, Vec3};
 
 use crate::{PathSeg, sweep};
 

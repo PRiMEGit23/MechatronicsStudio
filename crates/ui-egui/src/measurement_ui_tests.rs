@@ -1,9 +1,9 @@
 //! World-axis component dimensions use the same endpoints as the displayed measurement.
 use crate::dialogs::Kind;
 use crate::scenario::Harness;
-use serde_json::{Value, json};
 use mstudio_engine::Sel;
 use mstudio_engine::geom::prelude::*;
+use serde_json::{Value, json};
 
 fn result(h: &Harness) -> &Value {
     match &h.app.dialog.as_ref().unwrap().kind {

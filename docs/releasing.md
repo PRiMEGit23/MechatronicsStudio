@@ -1,4 +1,4 @@
-# Releasing SolidCraft
+# Releasing Mechatronics Studio
 
 Releases are deliberate operations that an agent can complete end to end. Development lands
 on `main`; pushing the selected commit to `release` builds all packages and creates a **draft**
@@ -8,17 +8,17 @@ version bump and no patch release for every merge.
 
 ## Names and deployment
 
-Every release asset, binary, installer product name and package uses the SolidCraft name
-(`solidcraft-<version>-linux-<arch>.AppImage`, `solidcraft-<version>-windows-x64.msi`,
-`solidcraft-cli` archives, …). The old name survives only in the shims listed in
+Every release asset, binary, installer product name and package uses the Mechatronics Studio name
+(`mstudio-<version>-linux-<arch>.AppImage`, `mstudio-<version>-windows-x64.msi`,
+`mstudio-cli` archives, …). The old name survives only in the shims listed in
 [compatibility.md](compatibility.md) (the end-of-life Flatpak refs of the old Linux app ID, the legacy `.zsync` and `.flatpakrepo`
 copies, the deprecated old-name CLI alias); keep them until that document says they can go. Do not
 rewrite published assets, checksums, tags or historical release notes of earlier versions.
 
-The raw `SolidCraft-<version>-windows-x64.exe` (about 400 MB uncompressed) is no longer published,
+The raw `Mechatronics Studio-<version>-windows-x64.exe` (about 400 MB uncompressed) is no longer published,
 from 0.58.0 on. From 0.54 the updater updates a standalone `.exe` from the same `mstudio.exe` in
 `mstudio-windows-x64-portable.zip`, and reads the raw `.exe` only from older releases that have
-no zip; keep that fallback. SolidCraft 0.53 and older look only for the raw `.exe`, so their
+no zip; keep that fallback. Mechatronics Studio 0.53 and older look only for the raw `.exe`, so their
 Download button opens the release page: those installs download a newer version once by hand
 (the `.msi`, or the portable zip's `mstudio.exe`). The 0.58.0 release notes say so.
 
@@ -31,7 +31,7 @@ README links and the in-app update check, which picks them by name (`crates/ui-e
 [updates and privacy](book/src/guide/updates.md)).
 
 Project Pages publishes the documentation, browser app and published-release Flatpak
-repository under `/solidcraft/`. Do not add a separate owner-site publisher or permanent
+repository under `/mstudio/`. Do not add a separate owner-site publisher or permanent
 old-name Pages/Flatpak aliases. GitHub repository redirects are separate from Pages hosting;
 verify the new project URLs after deployment.
 
@@ -86,7 +86,7 @@ deployment. The stable Flatpak repository is not automatically updated with nigh
    `cargo update --workspace --offline` to refresh the workspace packages' versions in
    `Cargo.lock` (it changes only our own crates, never dependency versions, and needs no
    network). Inspect the diff: only `version = ` lines of workspace crates should change.
-   SolidCraft does not currently implement `cargo xtask version set`.
+   Mechatronics Studio does not currently implement `cargo xtask version set`.
 3. Fix the file format numbers: run `scripts/fold-format-pending.sh`. It moves the pending
    format changes of designs (`crates/doc/src/format/pending/*.rs`) and of drawings
    (`crates/doc/src/drawing/format/pending/*.rs`) into each one's next `v<N>/` folder, so the
@@ -121,7 +121,7 @@ fast-forward fails, inspect and resolve the divergence through the normal review
 Find the `release.yml` Actions run for the recorded SHA and `release` branch, and monitor that
 specific run. The workflow builds Linux (both architectures, including Flatpak), macOS,
 Windows, FreeBSD, and web packages. Once every required job succeeds it creates a draft
-`SolidCraft v<version>` with the artifacts, `SHA256SUMS.txt`, install notes, and generated changes.
+`Mechatronics Studio v<version>` with the artifacts, `SHA256SUMS.txt`, install notes, and generated changes.
 
 The Flatpak is not required. A failed Flatpak job (a Flathub outage, an aarch64 failure) leaves
 that bundle out of the draft: the run shows the Flatpak job red and a "Flatpak left out" warning,
@@ -129,7 +129,7 @@ and every other package is staged as usual. To add the Flatpak while the release
 re-run the run's failed jobs:
 
 ```sh
-gh run rerun <run-id> --repo tangency-labs/solidcraft --failed
+gh run rerun <run-id> --repo PRiMEGit23/MechatronicsStudio --failed
 ```
 
 That rebuilds the Flatpak and runs the release job again, which replaces the draft's asset set
@@ -234,7 +234,7 @@ another branch is rejected. A rerun must still use an unpublished, untagged vers
 
 For a one-off build of any branch, tag, SHA or pull request, without a release: `test-build.yml`
 builds on Blacksmith, unsigned, in about ten minutes, and keeps the result as a workflow artifact
-for 7 days (`solidcraft-<shortsha>-<platform>`).
+for 7 days (`mstudio-<shortsha>-<platform>`).
 
 - Actions > Test build > Run workflow: a `ref` (default `main`) and a platform (`windows-portable`,
   `linux-appimage`, `macos-dmg` or `all`), or `gh workflow run test-build.yml -f ref=<ref> -f platform=<platform>`.
@@ -272,7 +272,7 @@ architecture's previous build in the repository and imports the bundles the rele
 
 ## Snap package and Snap Store
 
-Every release and nightly attaches `solidcraft-<version>-linux-<arch>.snap` for x86_64 and
+Every release and nightly attaches `mstudio-<version>-linux-<arch>.snap` for x86_64 and
 aarch64 (`packaging/linux/snap-pack.sh`, manifest `packaging/linux/snap/snapcraft.yaml`). Like the
 Flatpak, it repackages the Linux job's tarball. The `snap` job installs it with `--dangerous`,
 starts the confined app on headless X11 and Wayland (`packaging/linux/snap-smoke.py`), models a
@@ -291,25 +291,25 @@ without it they are skipped and the `.snap` files are still attached to the rele
 To enable the Snap Store once (owner):
 
 1. Sign in at <https://snapcraft.io> with an Ubuntu One account and register the name at
-   <https://snapcraft.io/register-snap> (or `snapcraft login` then `snapcraft register solidcraft`).
+   <https://snapcraft.io/register-snap> (or `snapcraft login` then `snapcraft register mstudio`).
 2. On a machine with snapcraft (`sudo snap install snapcraft --classic`), export upload-only
    credentials for this snap:
 
    ```sh
-   snapcraft export-login --snaps=solidcraft \
+   snapcraft export-login --snaps=mstudio \
      --channels=edge,candidate,stable \
      --acls=package_access,package_push,package_update,package_release \
-     --expires=2027-10-01 solidcraft-store-credentials.txt
+     --expires=2027-10-01 mstudio-store-credentials.txt
    ```
 
 3. Store them as the repository secret and delete the file:
 
    ```sh
-   gh secret set SNAPCRAFT_STORE_CREDENTIALS -R bherbruck/solidcraft < solidcraft-store-credentials.txt
-   rm solidcraft-store-credentials.txt
+   gh secret set SNAPCRAFT_STORE_CREDENTIALS -R THIRD_PARTY_LICENSES.md#source-17 < mstudio-store-credentials.txt
+   rm mstudio-store-credentials.txt
    ```
 
-4. Optional: fill in the store listing at <https://snapcraft.io/solidcraft/listing> (the icon,
+4. Optional: fill in the store listing at <https://snapcraft.io/mstudio/listing> (the icon,
    summary and description come from the snap; add screenshots and the category "Art and design").
 5. The next nightly fills `edge` and the next release fills `candidate`, then `stable` on
    publication. To fill `stable` from an already published release right away, download its
@@ -317,11 +317,11 @@ To enable the Snap Store once (owner):
 
 Renew the credentials before `--expires` by repeating steps 2 and 3. The snap uses strict
 confinement and only plugs that connect automatically, apart from `removable-media`, which users
-connect with `sudo snap connect solidcraft:removable-media` (getting-started.md).
+connect with `sudo snap connect mstudio:removable-media` (getting-started.md).
 
 ## WinGet (Windows Package Manager)
 
-SolidCraft is not in [winget-pkgs](https://github.com/microsoft/winget-pkgs) yet: its first
+Mechatronics Studio is not in [winget-pkgs](https://github.com/microsoft/winget-pkgs) yet: its first
 version, as `bherbruck.MechatronicsStudio`, has to be submitted and merged there once (by hand, with
 Komac or `wingetcreate`) before `winget install bherbruck.MechatronicsStudio` finds it. A first
 submission, for 0.21.0, is already open as
@@ -332,25 +332,25 @@ package is listed. After that first version, publishing a non-prerelease
 GitHub release runs `winget.yml`, which uses [Komac](https://github.com/russellbanks/Komac)
 (a pinned, checksum-verified binary) to open a pull request at microsoft/winget-pkgs from the
 owner's fork `bherbruck/winget-pkgs`. It submits the three versioned MSIs
-(`solidcraft-<version>-windows-{x64,x86,arm64}.msi`, never the fixed-name copies), reads their
+(`mstudio-<version>-windows-{x64,x86,arm64}.msi`, never the fixed-name copies), reads their
 product codes, links the release notes and keeps the other fields from the previous version's
 manifest. The winget-pkgs bots validate it and a moderator merges it, usually within a day or two.
 
 The job does nothing, successfully, while the `WINGET_TOKEN` repository secret is missing or
 before the package's first version is merged into winget-pkgs. Like `snap-store.yml`, a
 publication made with `GITHUB_TOKEN` doesn't trigger it: then run
-`gh workflow run winget.yml -R bherbruck/solidcraft -f tag=v<version>`.
+`gh workflow run winget.yml -R THIRD_PARTY_LICENSES.md#source-17 -f tag=v<version>`.
 
 To enable it once (owner):
 
 1. Create a **classic** personal access token at <https://github.com/settings/tokens/new>
    (Settings > Developer settings > Personal access tokens > Tokens (classic)): note
-   "solidcraft winget", an expiry such as one year, and only the **`public_repo`** scope.
+   "mstudio winget", an expiry such as one year, and only the **`public_repo`** scope.
    Fine-grained tokens can't open pull requests on microsoft/winget-pkgs.
 2. Store it as the repository secret (paste the token when asked):
 
    ```sh
-   gh secret set WINGET_TOKEN -R bherbruck/solidcraft
+   gh secret set WINGET_TOKEN -R THIRD_PARTY_LICENSES.md#source-17
    ```
 
 3. Keep the fork `bherbruck/winget-pkgs` (Komac pushes its branches there). Its default branch
@@ -374,24 +374,24 @@ previous manifest, so later updates should keep both entries; check the next one
 
 When the token expires, create a new one the same way and run step 2 again. If a release was
 published while the secret was missing or expired, submit it afterwards with
-`gh workflow run winget.yml -R bherbruck/solidcraft -f tag=v<version>`.
+`gh workflow run winget.yml -R THIRD_PARTY_LICENSES.md#source-17 -f tag=v<version>`.
 
 ## Python packages
 
 `release.yml`'s `python` job builds the Python client's one wheel (`python/`,
 [python-api.md](python-api.md)), `py3-none-any` with no binary, and the CLI archives the client
 downloads on first use, with `packaging/python/wheels.sh`. Every desktop package carries the
-launcher as `solidcraft-cli` (one engine binary per package), so the package jobs write the real CLI
+launcher as `mstudio-cli` (one engine binary per package), so the package jobs write the real CLI
 alone. On Windows the launcher starts `mstudio.exe --cli`, which delay-loads `opengl32.dll`, so it
-runs on Server Core too; the real CLI is signed with the other binaries as `solidcraft-cli-full.exe`
+runs on Server Core too; the real CLI is signed with the other binaries as `mstudio-cli-full.exe`
 and zipped alone as `mstudio-cli.exe`.
 
 | Package job | CLI archive |
 |---|---|
-| `packaging/linux/package.sh` | `solidcraft-cli-<version>-linux-<arch>.tar.gz` |
-| `packaging/freebsd/package.sh` | `solidcraft-cli-<version>-freebsd-x86_64.tar.gz` |
-| `packaging/windows/package.ps1` | `solidcraft-cli-<version>-windows-<arch>.zip` |
-| the macOS jobs | `solidcraft-cli-<version>-macos-<arch>.zip`, as it is |
+| `packaging/linux/package.sh` | `mstudio-cli-<version>-linux-<arch>.tar.gz` |
+| `packaging/freebsd/package.sh` | `mstudio-cli-<version>-freebsd-x86_64.tar.gz` |
+| `packaging/windows/package.ps1` | `mstudio-cli-<version>-windows-<arch>.zip` |
+| the macOS jobs | `mstudio-cli-<version>-macos-<arch>.zip`, as it is |
 
 `wheels.sh` copies the Linux, FreeBSD and Windows archives and generates the bindings from the
 Linux x86_64 one.
@@ -410,7 +410,7 @@ a full release: flipping the pre-release to a release (or publishing one as a re
 wheels to PyPI with no manual run, and the flip doesn't upload to TestPyPI again. A pre-release
 never goes to PyPI. Like `winget.yml`, an event made with `GITHUB_TOKEN` (every nightly) doesn't
 trigger it, so flip the release as yourself;
-to upload one by hand, run `gh workflow run pypi.yml -R tangency-labs/solidcraft --ref v<version> -f tag=v<version>`
+to upload one by hand, run `gh workflow run pypi.yml -R PRiMEGit23/MechatronicsStudio --ref v<version> -f tag=v<version>`
 (from the tag: the environments deploy from `v*` tags only, step 2).
 A release with no wheels uploads nothing. PyPI refuses to replace a file it already has, so a
 version is uploaded once; the upload skips files PyPI already has, so running it again after a
@@ -418,8 +418,8 @@ partial upload sends only the missing ones.
 
 The workflow does nothing until the owner turns it on, once:
 
-1. Create the `solidcraft` project's trusted publisher on <https://pypi.org/manage/account/publishing/>
-   (a "pending publisher" before the first upload): owner `tangency-labs`, repository `solidcraft`,
+1. Create the `mstudio` project's trusted publisher on <https://pypi.org/manage/account/publishing/>
+   (a "pending publisher" before the first upload): owner `tangency-labs`, repository `mstudio`,
    workflow `pypi.yml`, environment `pypi`. Do the same on <https://test.pypi.org> with environment
    `testpypi`.
 2. Create the repository environments `pypi` and `testpypi` (Settings > Environments), and under
@@ -429,9 +429,9 @@ The workflow does nothing until the owner turns it on, once:
    dispatch a changed `pypi.yml` from it and publish under the project's name. A release event runs
    from its tag, so releases are unaffected. Requiring a reviewer on `pypi` adds a manual approval
    before each upload.
-3. Set the repository variable: `gh variable set PYTHON_PUBLISH -R tangency-labs/solidcraft --body true`.
+3. Set the repository variable: `gh variable set PYTHON_PUBLISH -R PRiMEGit23/MechatronicsStudio --body true`.
 
-A platform wheel holds the whole `solidcraft-cli`. PyPI's default limit is 100 MB per file, and the
+A platform wheel holds the whole `mstudio-cli`. PyPI's default limit is 100 MB per file, and the
 macOS binary may come close to it: the `python` job's log lists every wheel's size. If one
 is over the limit, ask PyPI for a larger limit for the project
 (<https://github.com/pypi/support>), and upload the wheels again with `pypi.yml` once it is granted.
@@ -505,9 +505,9 @@ through the API, so they never go into a secret. Every upload gets the run numbe
 
 When the `SIGNPATH_API_TOKEN` secret (the API token of the SignPath CI user) exists, the release
 workflow's Windows jobs Authenticode-sign through [SignPath Foundation](https://signpath.org)
-(organization `fa603ff4-c702-404b-8588-a524371c7a4e`, project `solidcraft`). Each architecture
+(organization `fa603ff4-c702-404b-8588-a524371c7a4e`, project `mstudio`). Each architecture
 sends two signing requests: `mstudio.exe`, `mstudio-cli.exe` (the launcher) and
-`solidcraft-cli-full.exe` (the real CLI) first, so the MSI, the portable zip, the plain `.exe` and
+`mstudio-cli-full.exe` (the real CLI) first, so the MSI, the portable zip, the plain `.exe` and
 the CLI zip are made from signed binaries, then the MSI. Each
 request uploads the files as a workflow artifact, SignPath fetches and signs it, and the job checks
 that every file came back signed. Without the secret (forks) the jobs build unsigned as before.
@@ -515,11 +515,11 @@ that every file came back signed. Without the secret (forks) the jobs build unsi
 - **Policy:** `test-signing` (a self-signed test certificate) unless the dispatch input
   `signpath_signing_policy` or the repository variable `SIGNPATH_SIGNING_POLICY` says otherwise.
   Switch to the real certificate with `gh variable set SIGNPATH_SIGNING_POLICY -b release-signing
-  -R tangency-labs/solidcraft` once SignPath has issued it. Requests under `release-signing` wait
+  -R PRiMEGit23/MechatronicsStudio` once SignPath has issued it. Requests under `release-signing` wait
   for approval in SignPath; the workflow waits up to an hour for each.
 - **Artifact configuration:** `packaging/windows/signpath-artifact-configuration.xml`. When it
   changes, paste the new version into the SignPath project's artifact configuration when it lands.
-- **Test-sign without publishing:** `gh workflow run release.yml -R tangency-labs/solidcraft --ref
+- **Test-sign without publishing:** `gh workflow run release.yml -R PRiMEGit23/MechatronicsStudio --ref
   <branch> -f draft=false`, then check the Windows jobs' summaries and the `release-assets`
   artifact.
 - SignPath only signs runs whose jobs all ran on GitHub-hosted runners. Every release job now
@@ -528,16 +528,16 @@ that every file came back signed. Without the secret (forks) the jobs build unsi
 
 ## Homebrew tap
 
-macOS users install with `brew install --cask tangency-labs/tap/solidcraft` from the tap repository
-[tangency-labs/homebrew-tap](https://github.com/tangency-labs/homebrew-tap) (`Casks/solidcraft.rb`).
+macOS users install with `brew install --cask tap/mstudio` from the tap repository
+[tangency-labs/homebrew-tap](https://github.com/tangency-labs/homebrew-tap) (`Casks/mstudio.rb`).
 Homebrew's own cask repository only takes signed and notarized apps, so the tap stays until the
 macOS signing work lands.
 
 After publishing a stable release, bump the cask: set `version`, and the `sha256` of
-`solidcraft-<version>-macos-aarch64.dmg` under `on_arm` and of
-`solidcraft-<version>-macos-x86_64.dmg` under `on_intel` (their lines in the release's
-`SHA256SUMS.txt`), run `brew style Casks/solidcraft.rb`, and push to the tap's `main`. The cask's
-`livecheck` follows the latest GitHub release, so `brew livecheck --cask tangency-labs/tap/solidcraft`
+`mstudio-<version>-macos-aarch64.dmg` under `on_arm` and of
+`mstudio-<version>-macos-x86_64.dmg` under `on_intel` (their lines in the release's
+`SHA256SUMS.txt`), run `brew style Casks/mstudio.rb`, and push to the tap's `main`. The cask's
+`livecheck` follows the latest GitHub release, so `brew livecheck --cask tap/mstudio`
 shows when the tap is behind. Skip prereleases and nightlies.
 
 ## Update signing
@@ -547,7 +547,7 @@ matches the release's `SHA256SUMS.txt`, fetched over HTTPS. That protects agains
 tampered downloads in transit, but not against someone who can upload release assets. Signing
 the checksum list closes that gap: once `PUBLIC_KEY` in `crates/ui-egui/src/update/install.rs`
 is set, the app also requires `SHA256SUMS.txt.minisig`, a [minisign](https://jedisct1.github.io/minisign/)
-signature by that key whose trusted comment names the release (`SolidCraft v<version>`), and
+signature by that key whose trusted comment names the release (`Mechatronics Studio v<version>`), and
 refuses to update in place otherwise. The release workflow signs the list when the
 `UPDATE_SIGNING_KEY` secret exists, and fails when the app expects signatures but the secret is
 missing.
@@ -565,7 +565,7 @@ To turn it on once (owner):
    means a new key and an app release that carries it; a leaked key means the same, quickly):
 
    ```sh
-   gh secret set UPDATE_SIGNING_KEY -R bherbruck/solidcraft < mstudio-update.key
+   gh secret set UPDATE_SIGNING_KEY -R THIRD_PARTY_LICENSES.md#source-17 < mstudio-update.key
    ```
 
 3. Put the public key (the second line of `mstudio-update.pub`, starting with `RW`) into

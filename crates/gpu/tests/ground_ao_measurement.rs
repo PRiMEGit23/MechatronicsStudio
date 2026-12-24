@@ -2,13 +2,13 @@
 //! Run explicitly with --ignored, WGPU_BACKEND and MSTUDIO_GPU=hardware|software.
 //! MSTUDIO_BENCH_OUTPUT_DIR is the folder for JSON evidence. Not a CI speed threshold.
 #![cfg(not(target_arch = "wasm32"))]
-use serde_json::json;
 use mstudio_engine::geom::Aabb3;
 use mstudio_geom::MeshGeom;
 use mstudio_gpu as gpu;
 use mstudio_kernel_api::Vec3;
 use mstudio_viewport::Camera;
 use mstudio_viewport_gpu::view::{Frame, GpuScene, GpuTarget, Renderer};
+use serde_json::json;
 use std::{
     sync::Arc,
     time::{Duration, Instant},
@@ -248,10 +248,6 @@ fn comparison_frame(scene: GpuScene, cam: &Camera, width: u32, height: u32, key:
 }
 
 fn receiver(sc: &mut GpuScene, b: Aabb3, cam: &Camera, radius: f64) {
-    sc.ground_ao = mstudio_viewport_gpu::view::GroundAo::new(
-        mstudio_render::view_bounds(&b),
-        b.min.z - 0.001 * (1.0 + b.diagonal()),
-        cam.up,
-        radius as f32,
-    );
+    sc.ground_ao =
+        mstudio_viewport_gpu::view::GroundAo::new(mstudio_render::view_bounds(&b), b.min.z - 0.001 * (1.0 + b.diagonal()), cam.up, radius as f32);
 }

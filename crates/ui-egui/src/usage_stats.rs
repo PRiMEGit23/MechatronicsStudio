@@ -5,7 +5,7 @@
 //! installation id, the version, operating system, architecture and platform, the minutes with
 //! input in the window, and per source (`ui`, `agent`, `script`) how often each command changed the
 //! design (`operations`) and each tool or dialog was started (`tools`), by registered command id
-//! (`solidcraft_engine::usage` says what counts), how often each failed by kind of error, how long
+//! (`mstudio_engine::usage` says what counts), how often each failed by kind of error, how long
 //! each took and how long each tool or dialog stayed open, all in a few fixed buckets. Never
 //! parameters, error messages, design names, file paths, geometry or plugin data.
 //!
@@ -107,7 +107,7 @@ pub struct Report {
     pub tools: Counts,
     /// Commands that failed, by source, id and kind of error.
     pub failed: Failures,
-    /// How long operations and failures took (`solidcraft_engine::usage::compute_bucket`).
+    /// How long operations and failures took (`mstudio_engine::usage::compute_bucket`).
     pub compute_ms: Buckets,
     /// How long tools and dialogs stayed open, until applied or cancelled ([`dialog_bucket`]).
     pub dialog_s: Dialogs,
@@ -122,7 +122,7 @@ pub struct Day {
     pub tools: Counts,
     /// Commands that failed, by source, id and kind of error.
     pub failed: Failures,
-    /// How long operations and failures took (`solidcraft_engine::usage::compute_bucket`).
+    /// How long operations and failures took (`mstudio_engine::usage::compute_bucket`).
     pub compute_ms: Buckets,
     /// How long tools and dialogs stayed open, until applied or cancelled ([`dialog_bucket`]).
     pub dialog_s: Dialogs,

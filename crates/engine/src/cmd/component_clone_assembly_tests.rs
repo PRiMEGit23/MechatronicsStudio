@@ -321,8 +321,8 @@ fn second_copy_has_unique_names_and_keeps_global_contact_switches_unchanged() {
 
 #[test]
 fn paste_new_internal_motion_study_drives_only_the_copied_assembly_and_reopens() {
-    use serde_json::Value;
     use mstudio_derive::json;
+    use serde_json::Value;
     fn run(s: &mut crate::Session, command: &str, params: Value) -> Value {
         s.execute(command, &params).unwrap_or_else(|e| panic!("{command}: {e}"))
     }

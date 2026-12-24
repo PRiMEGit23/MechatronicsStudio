@@ -175,11 +175,7 @@ fn select_finds_a_renamed_body_and_a_lost_screenshot_frame_gives_the_list_back()
     h.frames(3);
     h.app.run("select.clear", json!({})).unwrap();
     select(&mut h.app, &m);
-    assert!(
-        matches!(h.app.session.selection.as_slice(), [mstudio_engine::Sel::Face { body, .. }] if body == "Lid"),
-        "{:?}",
-        h.app.session.selection
-    );
+    assert!(matches!(h.app.session.selection.as_slice(), [mstudio_engine::Sel::Face { body, .. }] if body == "Lid"), "{:?}", h.app.session.selection);
     // A screenshot whose frame never comes is given up, and the list and card come back.
     let view = h.app.viewport.rect.unwrap();
     app_shoot(&mut h, view, m.id);
@@ -339,8 +335,7 @@ fn a_screenshot_is_cut_to_the_view_and_attached() {
     assert_eq!(mstudio_engine::io::markups::image_kind(&bytes), Some("png"));
     let temp = mstudio_engine::io::vfs::temp_dir();
     let left = std::fs::read_dir(&temp).into_iter().flatten().flatten().any(|e| {
-        e.file_name().to_string_lossy().ends_with(&format!("-{}.png", shot.token))
-            && e.file_name().to_string_lossy().starts_with("solidcraft-review-")
+        e.file_name().to_string_lossy().ends_with(&format!("-{}.png", shot.token)) && e.file_name().to_string_lossy().starts_with("mstudio-review-")
     });
     assert!(!left, "the screenshot's passing file is removed");
     // Cut to the view: the window's own bar is left out.

@@ -52,12 +52,12 @@ Vias: ~1 A per 0.3 mm via (1 oz plating) — stitch ≥ 2 vias per amp on power 
 - Connector keying and silkscreen pin-1 / signal names on every connector; polarity marks on caps/diodes.
 - Fiducials (3×) if assembly service is used; keep SMD parts on one side for cheap PCBA.
 
-## 5. KiCad handoff from SolidCraft
-1. In SolidCraft, sketch the board outline on the enclosure mounting plane using the parameters `pcb_w`, `pcb_h`, `pcb_corner_r`, `pcb_hole_inset` (default 4 mm).
+## 5. KiCad handoff from Mechatronics Studio
+1. In Mechatronics Studio, sketch the board outline on the enclosure mounting plane using the parameters `pcb_w`, `pcb_h`, `pcb_corner_r`, `pcb_hole_inset` (default 4 mm).
 2. Export the outline as **DXF (mm, R12/R2000)** → KiCad **Edge.Cuts** via *File → Import → Graphics*, origin at mounting-hole 1, line width 0.1 mm.
 3. Export the surrounding enclosure + connectors keep-out as **STEP** → place in KiCad 3D viewer / use as reference for connector positions and component height limits (`max_component_h`).
 4. Mounting holes in KiCad: `MountingHole_3.2mm_M3_Pad` at the exact CAD coordinates (export a CSV of hole centers from `measure`).
-5. After layout, export the board **STEP** from KiCad back into SolidCraft and run an interference check against the enclosure.
+5. After layout, export the board **STEP** from KiCad back into Mechatronics Studio and run an interference check against the enclosure.
 6. Deliverables to fab: Gerbers + drill (Excellon), BOM CSV, CPL/position file, fab notes (1.6 mm, 1/2 oz, HASL-LF or ENIG, green/black mask).
 
 ## 6. Netlist CSV format used by this agent

@@ -1,4 +1,4 @@
-//! Measurements on the anchors of SolidCraft cable and hose routes. The engine places the
+//! Measurements on the anchors of Mechatronics Studio cable and hose routes. The engine places the
 //! anchors and checks against parts; this crate computes only on the placed points.
 
 pub mod shape;

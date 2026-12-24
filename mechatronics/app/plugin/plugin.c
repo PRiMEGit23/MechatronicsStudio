@@ -1,9 +1,9 @@
-// Mechatronics plugin for SolidCraft — a thin, generic bridge between SolidCraft's panels and the
+// Mechatronics plugin for Mechatronics Studio — a thin, generic bridge between Mechatronics Studio's panels and the
 // local engineering engine (sc-eng-team), through the folder the user grants as "bridge".
 //
 //   view   (read)  : show the latest panel data          <bridge>/panels/<panel>.tsv
 //   sync   (edit)  : write the design summary for the engine, then show the latest panel data
-//   other  (edit)  : run the SolidCraft commands the engine queued in <bridge>/pre/<entry>.tsv
+//   other  (edit)  : run the Mechatronics Studio commands the engine queued in <bridge>/pre/<entry>.tsv
 //                    (with {job} replaced by this run's job id), then write the request
 //                    <bridge>/requests/<job>-<entry>.json for the engine, then show the latest data
 //
@@ -55,7 +55,7 @@ static panel_plugin_string_t ps(const char *s) { panel_plugin_string_t r; r.ptr 
 static const char *err_text(craft_plugin_types_plugin_error_t *e) {
   switch (e->tag) {
     case CRAFT_PLUGIN_TYPES_PLUGIN_ERROR_PERMISSION_DENIED: return "permission denied (grant the bridge folder in Preferences > Plugins)";
-    case CRAFT_PLUGIN_TYPES_PLUGIN_ERROR_COMMAND_FAILED: return "a SolidCraft command failed";
+    case CRAFT_PLUGIN_TYPES_PLUGIN_ERROR_COMMAND_FAILED: return "a Mechatronics Studio command failed";
     case CRAFT_PLUGIN_TYPES_PLUGIN_ERROR_LIMIT_EXCEEDED: return "a plugin limit was exceeded";
     case CRAFT_PLUGIN_TYPES_PLUGIN_ERROR_INVALID_INPUT: return "invalid input";
     case CRAFT_PLUGIN_TYPES_PLUGIN_ERROR_CANCELLED: return "cancelled";
@@ -157,7 +157,7 @@ static void render_panel(const char *panel) {
 static void render_all(void) { for (int i = 0; i < PANEL_COUNT; i++) render_panel(PANEL_IDS[i]); }
 
 // ---------------------------------------------------------------- commands
-// Runs one SolidCraft command; appends {"command":..., "ok":bool, "result"|"error":...} to out.
+// Runs one Mechatronics Studio command; appends {"command":..., "ok":bool, "result"|"error":...} to out.
 static void run_command(const char *cmd, size_t cmdlen, const char *args, sb_t *out) {
   panel_plugin_string_t c; panel_plugin_string_dup_n(&c, cmd, cmdlen);
   panel_plugin_string_t a = ps(args);

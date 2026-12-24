@@ -5,9 +5,9 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use serde_json::{Value, json};
 use mstudio_engine::Session;
 use mstudio_engine::doc::{ModelBody, ModelState, SavedModel};
+use serde_json::{Value, json};
 
 fn corpus() -> Vec<PathBuf> {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/corpus");
@@ -479,8 +479,8 @@ fn a_design_saved_before_names_were_pinned_opens_pinned_and_unchanged() {
     let unpinned = mstudio_engine_app::session_new(doc);
     let design = unpinned.design();
     let saved = unpinned.model.saved(&design).unwrap();
-    let bytes = mstudio_engine::io::write_design_container_with_cache(&design, mstudio_engine::io::DesignCompression::Fast, None, Some(&saved))
-        .unwrap();
+    let bytes =
+        mstudio_engine::io::write_design_container_with_cache(&design, mstudio_engine::io::DesignCompression::Fast, None, Some(&saved)).unwrap();
     let path = temp("unpinned");
     std::fs::write(&path, &bytes).unwrap();
     let file = path.to_string_lossy().to_string();

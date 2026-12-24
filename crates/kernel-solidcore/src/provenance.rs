@@ -11,8 +11,8 @@
 use mstudio_geom::prelude::*;
 use std::collections::BTreeSet;
 
-use solidcore_record::{Plane, Region2, Seg2, Vec2, Vec3};
 use mstudio_geom::{Aabb3, Mesh};
+use solidcore_record::{Plane, Region2, Seg2, Vec2, Vec3};
 
 use crate::Result;
 use crate::body::Body;
@@ -375,8 +375,8 @@ pub fn compose(prov: &mut History, operand: usize, tool: &[FaceOrigin]) {
 
 #[cfg(test)]
 mod tests {
-    use solidcore_record::Vec3;
     use mstudio_geom::prelude::*;
+    use solidcore_record::Vec3;
 
     use super::{Change, FaceOrigin, trace};
     use crate::{BoolOp, boolean, box_solid, cylinder};

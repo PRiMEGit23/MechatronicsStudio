@@ -1,8 +1,8 @@
 //! An infinite line (#1359) is drawn across the whole view and picked along its whole line,
 //! and the Sketch Palette's Infinite mode draws one.
 
-use serde_json::json;
 use mstudio_engine::geom::prelude::*;
+use serde_json::json;
 
 use crate::scenario::Harness;
 use crate::viewport::{Hit, pick, projection};

@@ -4,7 +4,7 @@ The separate [explicit normalization API](render-texture-normalization.md) handl
 admitted high-precision/color/orientation conversions. The strict utility described
 below retains its existing refusals; normalization does not enable texture rendering.
 
-`solidcraft_render::texture_input` is an independent input utility for #900, coordinated
+`mstudio_render::texture_input` is an independent input utility for #900, coordinated
 with #792 and #813. It accepts in-memory PNG/JPEG bytes and supplies completed RGBA8
 pixels. It does not change a document, read files, assign materials, add a resource-pack
 format, schedule work, upload GPU data or advertise PBR/triplanar support.
@@ -55,7 +55,7 @@ claim unsupported HDRI/PBR output.
 ## Licensed-file probe (2026-10-14)
 
 Files were downloaded outside the checkout for validation only, from the public API
-with an identifying SolidCraft User-Agent. No assets are bundled by this change.
+with an identifying Mechatronics Studio User-Agent. No assets are bundled by this change.
 [Poly Haven assets are CC0](https://polyhaven.com/license); live API integration has
 separate credit/identity conditions. These results are input checks, not shaded images:
 
@@ -68,7 +68,7 @@ separate credit/identity conditions. These results are input checks, not shaded 
 The refusals are deliberate evidence of remaining normalization work, not successful
 wood integration. Provider MD5 values were checked against selected downloads and local
 SHA-256 receipts retained with source/license/retrieval metadata. Neither is a claim of
-publisher authentication. Shipped assets would require per-file ATTRIBUTION.md entries;
+publisher authentication. Shipped assets would require per-file THIRD_PARTY_LICENSES.md entries;
 private/user resources need their own portable provenance records. Reuse the maintainer's
 starter set when available rather than introduce a competing set.
 

@@ -10,10 +10,10 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
-use serde_json::Value;
 use mstudio_engine::Session;
 use mstudio_engine::doc::progress::Progress;
 use mstudio_engine::doc::{Document, Mat};
+use serde_json::Value;
 
 use crate::SolveApp;
 use crate::dialogs::Kind;

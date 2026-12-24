@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "assets/render/selene/tools"))
 from validate_native import NativeMcp, digest, require
 
-MODEL_HASH = "3bd2bfa1c6336394c4a4208d30b52c80d06658a3bd7ea57cc93b774411d1bd68"
+MODEL_HASH = "3b15111bdcff7a1ff8cbdd63e0d961246c70489c3625779b1d1bfd17f4e430e4"
 
 
 class RenderMcp(NativeMcp):

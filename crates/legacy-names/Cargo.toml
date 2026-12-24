@@ -1,0 +1,9 @@
+[package]
+name = "legacy-names"
+description = "The hook through which readers ask for today's spelling of format tags, extensions and links from before the app's rename (no dependencies, names no app)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true

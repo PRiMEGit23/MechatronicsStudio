@@ -1,5 +1,5 @@
 //! Convert to Sheet Metal (#6748): a body's faces as a sheet of panels, rolls
-//! among them, laid out flat by `solidcraft-feature-sheet-metal`. No face is fixed: every face of the sheet
+//! among them, laid out flat by `mstudio-feature-sheet-metal`. No face is fixed: every face of the sheet
 //! is a panel like any other, and the flat is drawn in the largest one's plane.
 //!
 //! Convert takes every face of the body, a solid's or a surface body's, less the faces the user
@@ -179,7 +179,7 @@ pub struct SurfaceConversion {
     pub rule_radius: f64,
     /// The widest gap (mm) the rule can have at the body's corners where two flanges stand apart
     /// and close, without cutting the body's flanges back: the least over those corners, where the
-    /// body's flanges lie within it of the corner's mitre line (see [`solidcraft_feature_sheet_metal::flat::rip_gap_limit`]). None where
+    /// body's flanges lie within it of the corner's mitre line (see [`mstudio_feature_sheet_metal::flat::rip_gap_limit`]). None where
     /// no corner closed, or one's flanges are not straight-sided.
     pub own_gap: Option<f64>,
     /// Where Recognize cut flanges back, each as `at` shows it: the corners whose flanges stand
@@ -271,7 +271,7 @@ impl Shape {
         !matches!(self, Shape::Plane { .. })
     }
 
-    /// Where the face puts its panel's frame (see `solidcraft_feature_sheet_metal::fold`): a plane's
+    /// Where the face puts its panel's frame (see `mstudio_feature_sheet_metal::fold`): a plane's
     /// parameters are its frame's x and y, toward the material its z; a cylinder's or a cone's
     /// axis is its frame's z, its angle measured from x.
     fn frame(&self) -> Option<Rigid3> {
@@ -658,13 +658,9 @@ fn to_sharp(r: &Region2, source: &RegionOrigins, (a, z): (Vec2, Vec2), by: f64, 
     }
     let band = Region2 { outer: band_loop.ccw(), holes: Vec::new() };
     let band_source = RegionOrigins { outer: tags, holes: Vec::new() };
-    let joined = mstudio_kernel::planar_regions_boolean_with_history(
-        std::slice::from_ref(r),
-        std::slice::from_ref(&band),
-        mstudio_kernel::BoolOp::Union,
-        tol,
-    )
-    .map_err(|e| e.to_string())?;
+    let joined =
+        mstudio_kernel::planar_regions_boolean_with_history(std::slice::from_ref(r), std::slice::from_ref(&band), mstudio_kernel::BoolOp::Union, tol)
+            .map_err(|e| e.to_string())?;
     let joined = crate::sheet_surface::compose_regions(joined, std::slice::from_ref(source), &[band_source], &mut observer);
     let Regions { geometry, mut origins } = joined;
     match <[Region2; 1]>::try_from(geometry) {
@@ -743,7 +739,7 @@ pub(crate) fn extent_across(r: &Region2, line: (Vec2, Vec2)) -> Option<(f64, f64
 /// (see [`crate::sheet_surface_cuts::holds`]). A line's crossing is found in closed form, and an
 /// arc's, in pieces between its circle's points furthest to either side of the line, along each
 /// of which it only nears the line or only leaves it; any other curve's by
-/// [`solidcraft_feature_sheet_metal::crossings`], each crossing of its chords followed onto the curve itself.
+/// [`mstudio_feature_sheet_metal::crossings`], each crossing of its chords followed onto the curve itself.
 pub(crate) fn crossings_across(r: &Region2, (p, u): (Vec2, Vec2)) -> Vec<f64> {
     use std::f64::consts::PI;
     let n = u.perp();
@@ -3031,7 +3027,7 @@ struct ClosedCorners {
 /// a flanged sheet's, its rips the rule's `gap` wide: only a corner the body left open closes, and
 /// the body's flanges stand some way apart there already. A rip of the rule's gap cuts each flange
 /// back from the corner's mitre line by a length that grows with the gap (see
-/// [`solidcraft_feature_sheet_metal::Lap::cuts`]), so a gap wider than the body's own cuts the body's
+/// [`mstudio_feature_sheet_metal::Lap::cuts`]), so a gap wider than the body's own cuts the body's
 /// flanges back, and a gap the body's own to within `tol` would leave a step of that size where the
 /// cut meets the flange's end, a sliver no face is built from. The gap is the body's own where it
 /// lies within `tol` of it (the cut moves a flange's end by less than `tol`: the geometry's own
@@ -3076,17 +3072,17 @@ fn close_body_corners(
 /// the two walls would both take the square at that corner. The panel is slit along the corner's
 /// bisector, past where the bends' tangent lines on it cross, the rule's `gap` wide and as much
 /// wider as the walls lie further out laid flat than unfolded about their sharps (the kernel's
-/// [`solidcraft_feature_sheet_metal::flat::inside_corner_slit`]); each bend ends where the slit's
+/// [`mstudio_feature_sheet_metal::flat::inside_corner_slit`]); each bend ends where the slit's
 /// side facing its wall crosses it, and the wall is cut back along that side's line carried on
-/// across the bend ([`solidcraft_feature_sheet_metal::flat::slit_side_across`]). Settled, each
+/// across the bend ([`mstudio_feature_sheet_metal::flat::slit_side_across`]). Settled, each
 /// bend's zone ends along its panels' outlines there (see `settle`): the walls part as they rise,
 /// the corner opening into a V, as #11903's flat with its slits drawn folds up. A rip that closed
 /// the corner between the walls goes. Walls standing apart at the corner, each ending on the
 /// other's inner face, have lines that stop short of it, the sheet's thickness or less: the square
 /// of the panel between their ends goes with the slit (the kernel's
-/// [`solidcraft_feature_sheet_metal::flat::opening_corner_apart`]), and each wall runs on to the
+/// [`mstudio_feature_sheet_metal::flat::opening_corner_apart`]), and each wall runs on to the
 /// corner before it is cut, as walls meeting there do
-/// ([`solidcraft_feature_sheet_metal::flat::wall_to_corner`]): the corner is cut as theirs is.
+/// ([`mstudio_feature_sheet_metal::flat::wall_to_corner`]): the corner is cut as theirs is.
 ///
 /// The rips gone, in order; each corner cut, with its panel; and the area the walls and the
 /// squares between them gave up.
@@ -3196,8 +3192,7 @@ fn cut_opening_corners(model: &mut Sheet, panel_origins: &mut [RegionOrigins], g
                     }
                     None => (wall.clone(), worigins),
                 };
-                let Some(beyond) =
-                    mstudio_feature_sheet_metal::flat::wall_beyond_slit(&grown.outer, an.origin, an.dir, *wside, along, slant, at_end)
+                let Some(beyond) = mstudio_feature_sheet_metal::flat::wall_beyond_slit(&grown.outer, an.origin, an.dir, *wside, along, slant, at_end)
                 else {
                     continue;
                 };
@@ -3973,7 +3968,7 @@ fn most_material(among: impl Iterator<Item = (usize, Rigid3)>, area: impl Fn(usi
 /// still lie in it: a rounding of the places, which the maker computed alike.
 const IN_FLAT: f64 = 1e-9;
 
-/// What the development of `sheet` lays its flat out from (see `solidcraft_feature_sheet_metal::develop`):
+/// What the development of `sheet` lays its flat out from (see `mstudio_feature_sheet_metal::develop`):
 /// the panel the flat was taken from (see [`made_flat`]), a roll's too, at the flat's origin; and
 /// each planar panel placed (`places`) in the plane of the flat `flat`, facing its way, at the
 /// chart position its place puts it in. A panel whose material a cut took keeps its place, and
@@ -4543,7 +4538,7 @@ fn pushed(plane: &Plane, seg: &Seg2, id: &str, width: f64, flip: bool, (z0, z1):
 
 /// The surfaces of a contour flange's profile `segs` drawn `depth` into the material from the
 /// face the surfaces are (see [`SurfaceSheet::contour`]), through the kernel's
-/// [`solidcraft_feature_sheet_metal::offset_contour`]: each line shifted, each arc's radius changed, end to
+/// [`mstudio_feature_sheet_metal::offset_contour`]: each line shifted, each arc's radius changed, end to
 /// end again, the material on the right of the travel or on the left when `flip`. Its refusals
 /// are worded here.
 fn offset_profile(segs: &[Seg2], depth: f64, thickness: f64, flip: bool) -> Result<Vec<Seg2>> {
@@ -4811,11 +4806,7 @@ impl SurfaceSheet {
         // Two pieces that meet anywhere but where one runs on into the next would put the sheet's
         // material where it has some already.
         for (i, a) in segs.iter().enumerate() {
-            if segs
-                .iter()
-                .skip(i + 2)
-                .any(|b| !mstudio_feature_sheet_metal::crossings(std::slice::from_ref(a), std::slice::from_ref(b)).is_empty())
-            {
+            if segs.iter().skip(i + 2).any(|b| !mstudio_feature_sheet_metal::crossings(std::slice::from_ref(a), std::slice::from_ref(b)).is_empty()) {
                 return err("a contour flange's profile crosses itself");
             }
         }
@@ -5039,11 +5030,7 @@ impl SurfaceSheet {
     /// centroid, volume, the area its walls add to the body's faces less the area it opens in
     /// them, and its inertia about its centroid at unit density. Refused: a placement that scales
     /// or shears, and the holes `hole_masses` refuses.
-    fn visit_perforation_holes(
-        &self,
-        placement: &crate::Mat,
-        mut visit: impl FnMut(Vec3, f64, f64, mstudio_geom::inertia::Tensor3),
-    ) -> Result<()> {
+    fn visit_perforation_holes(&self, placement: &crate::Mat, mut visit: impl FnMut(Vec3, f64, f64, mstudio_geom::inertia::Tensor3)) -> Result<()> {
         if self.perforations.is_empty() {
             return Ok(());
         }
@@ -5064,12 +5051,7 @@ impl SurfaceSheet {
         }
         let rotation = [0, 1, 2].map(|r| [0, 1, 2].map(|c| placement[c][r]));
         for hole in crate::sheet_surface_perforation::hole_masses(self)? {
-            visit(
-                crate::apply_point(placement, hole.centroid),
-                hole.volume,
-                hole.area,
-                mstudio_geom::inertia::transformed(&hole.inertia, &rotation),
-            );
+            visit(crate::apply_point(placement, hole.centroid), hole.volume, hole.area, mstudio_geom::inertia::transformed(&hole.inertia, &rotation));
         }
         Ok(())
     }
@@ -5365,8 +5347,7 @@ impl SurfaceSheet {
             let frame = frames.get(l.panel).copied().flatten().ok_or_else(|| DocError::Invalid("a loose piece's panel has no place".into()))?;
             let plane = Plane::new(frame.shift, frame.x, frame.y).ok_or_else(|| DocError::Invalid("a loose piece's panel has no plane".into()))?;
             let piece = mstudio_kernel::extrude_planar_regions(&plane, std::slice::from_ref(&l.region), 0.0, self.thickness)?;
-            body = mstudio_kernel::boolean(&body, &piece, mstudio_kernel::BoolOp::Union)?
-                .ok_or_else(|| DocError::Invalid("a loose piece".into()))?;
+            body = mstudio_kernel::boolean(&body, &piece, mstudio_kernel::BoolOp::Union)?.ok_or_else(|| DocError::Invalid("a loose piece".into()))?;
             names = crate::sheet::carried(&names, &body);
         }
         let (body, names) = self.recessed_named(body, names, &frames)?;

@@ -1,6 +1,6 @@
 //! Model annotations (RFC 0025): annotation planes, and feature control frames and datum features on
 //! them, attached to faces and edges by persistent name. The records are
-//! [`solidcraft_doc::annotations`]'; the grammar is #7362's ([`solidcraft_geom::gdt`]), and the rules
+//! [`mstudio_doc::annotations`]'; the grammar is #7362's ([`mstudio_geom::gdt`]), and the rules
 //! and replies follow `drawing.gdt.*` (`cmd/drawing_gdt.rs`), with `plane` in place of `view`.
 //!
 //! Dimensions on a plane are sketch dimensions, with their tolerance (`sketch.dimension`,
@@ -12,7 +12,6 @@
 //! the model lost) never deletes or changes it: `annotation.list` says what needs attention, and a
 //! lost reference reads lost.
 
-use serde_json::Value;
 use mstudio_doc::annotations::{AnnotationPlane, ModelControls, ModelDatum, ModelFrame, PlaneSource, check_name, is_size_dimension};
 use mstudio_doc::drawing::dimension::{EdgePick, Status};
 use mstudio_doc::drawing::gdt::{Attention, check_letters, choices};
@@ -20,6 +19,7 @@ use mstudio_doc::expr::Expr;
 use mstudio_doc::{Document, PlaneRef};
 use mstudio_geom::gdt::{Characteristic, DatumReference, Feature, Standard, Zone, ZoneShape};
 use mstudio_kernel::api::record::{Plane, Vec3};
+use serde_json::Value;
 
 use super::CommandSpec;
 use super::drawing_dimension::status_words;

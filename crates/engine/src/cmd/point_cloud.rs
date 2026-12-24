@@ -1,11 +1,11 @@
 //! Point clouds (#5151): scanned points (PLY, PCD, E57, XYZ, PTS or ASC files) kept in the design
 //! as a reference to model from. They are drawn as points and never become bodies.
 
-use serde_json::Value;
 use mstudio_doc::Mat;
 use mstudio_doc::point_cloud::{
     ColorBy, Colors, Complex, Filter, Keep, MAX_COORD, MAX_FILTERS, MAX_NAMES, MAX_POINTS, POINT_SIZE, PointCloud, Points, UNITS, Up, unit_scale,
 };
+use serde_json::Value;
 
 use super::CommandSpec;
 use crate::params::{bad, bool_, str_};
@@ -478,11 +478,7 @@ fn list(s: &mut Session, _: &Value) -> Result<Value> {
                     },
                 })
                 .collect(),
-            color_range: mstudio_doc::point_cloud_distribution::color_range(
-                c,
-                &mstudio_doc::point_cloud_distribution::Geometry::of(c),
-                &c.filters,
-            ),
+            color_range: mstudio_doc::point_cloud_distribution::color_range(c, &mstudio_doc::point_cloud_distribution::Geometry::of(c), &c.filters),
             height_range: c.height_range_now(),
             height_auto: c.height_range.is_none(),
             bounds: bounds(c),
@@ -494,8 +490,8 @@ fn list(s: &mut Session, _: &Value) -> Result<Value> {
 
 #[cfg(test)]
 mod tests {
-    use serde_json::json;
     use mstudio_doc::point_cloud::ColorBy;
+    use serde_json::json;
 
     use crate::Session;
 
@@ -523,7 +519,7 @@ mod tests {
     }
 
     fn dir(test: &str) -> std::path::PathBuf {
-        let d = std::env::temp_dir().join(format!("solidcraft-pointcloud-{test}-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("mstudio-pointcloud-{test}-{}", std::process::id()));
         std::fs::create_dir_all(&d).unwrap();
         d
     }

@@ -1,11 +1,11 @@
 //! Canvases (reference images on planes) and decals (images on planar faces).
 
 use cad_values::{Plane, Vec2, Vec3};
-use serde_json::{Value, json};
 use mstudio_doc::PlaneRef;
 use mstudio_doc::canvas::{Canvas, CanvasAnchor, MAX_CANVAS_BYTES};
 use mstudio_geom::prelude::*;
 use mstudio_render::image_orientation::{header, shown};
+use serde_json::{Value, json};
 
 use super::CommandSpec;
 use crate::params::{bad, bool_, num, str_, vec2};
@@ -678,8 +678,8 @@ mod outline_tests;
 #[cfg(test)]
 mod tests {
     use cad_values::Vec3;
-    use serde_json::json;
     use mstudio_geom::PlaneGeom as _;
+    use serde_json::json;
 
     use crate::Session;
     use crate::tests::image_file;
@@ -911,9 +911,8 @@ mod tests {
         check(&s);
         s.execute("body.rename", &json!({"body": "Plate", "name": "Board"})).unwrap();
         check(&s);
-        let on = |body: &str| {
-            s.doc.canvases.iter().filter(|c| mstudio_doc::face_anchor::plane_face_anchor(&c.plane).unwrap().target.body == body).count()
-        };
+        let on =
+            |body: &str| s.doc.canvases.iter().filter(|c| mstudio_doc::face_anchor::plane_face_anchor(&c.plane).unwrap().target.body == body).count();
         assert_eq!((on("Board"), on("Plate")), (1, 1), "only the canvas on the renamed body itself changes");
         s.execute("edit.undo", &json!({})).unwrap();
         check(&s);

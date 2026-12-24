@@ -1,9 +1,9 @@
 use super::build_scene;
 use crate::{Services, SolveApp};
 use cad_values::Vec3;
-use serde_json::json;
 use mstudio_engine::geom::{Vec2Geom as _, Vec3Geom as _};
 use mstudio_engine::{Session, doc, kernel};
+use serde_json::json;
 
 #[test]
 fn a_finished_sketch_on_a_face_draws_a_halo_under_its_own_curves_only() {
@@ -1505,10 +1505,9 @@ fn rectangle_hover_distinguishes_an_external_sketch_without_projecting_it() {
         }
         h.step(&json!({"move":{"world":[17,-4,0]}})).unwrap();
         h.frames(2);
-        for (sketch, y, colour) in [
-            (reference, -10.0, mstudio_theme::Tokens::get().sketch_projected),
-            (working, 10.0, mstudio_theme::Tokens::get().hover_profile_edge),
-        ] {
+        for (sketch, y, colour) in
+            [(reference, -10.0, mstudio_theme::Tokens::get().sketch_projected), (working, 10.0, mstudio_theme::Tokens::get().hover_profile_edge)]
+        {
             let [x, screen_y] = h.at(&json!({"world":[7,y,0]})).unwrap();
             h.step(&json!({"move":[x,screen_y]})).unwrap();
             h.frames(2);

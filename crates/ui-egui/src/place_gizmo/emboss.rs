@@ -248,7 +248,7 @@ thread_local! {
 /// found once for a solved sketch: the search through its curves is too slow for every hook of
 /// every frame.
 ///
-/// [`select_profiles`]: solidcraft_engine::doc::select_profiles
+/// [`select_profiles`]: mstudio_engine::doc::select_profiles
 fn every_profile(drawn: &std::sync::Arc<SolvedSketch>) -> Option<Vec<Region2>> {
     EVERY.with_borrow_mut(|kept| {
         if !kept.as_ref().is_some_and(|(of, _)| std::sync::Arc::ptr_eq(of, drawn)) {

@@ -7,12 +7,12 @@ use crate::schema::end_plate::{
 };
 use crate::schema::{Contract, TypedContract, output_schema_for};
 use crate::{Result, Session};
-use serde_json::{Value, json};
 use mstudio_doc::end_plate::{self, Chamfers, CheckLevel, End, FacePlate, Hole, Plate, PlateNums, TiltAxis};
 use mstudio_doc::expr::Kind;
 use mstudio_doc::{Expr, FeatureKind, PlaneRef, end_cap, frame};
 use mstudio_geom::prelude::*;
 use mstudio_kernel::api::Vec3;
+use serde_json::{Value, json};
 
 const CONTRACT: TypedContract<EndPlateParams> = TypedContract::new();
 const INSPECT_CONTRACT: TypedContract<InspectParams> = TypedContract::new();
@@ -72,7 +72,7 @@ fn taken_ends(s: &Session, except: Option<u64>) -> Vec<(String, end_cap::Member,
         .collect()
 }
 
-/// `a` · `b`: how far `b` reaches along `a` (the kernel's [`solidcraft_kernel::affine::distance_along`]).
+/// `a` · `b`: how far `b` reaches along `a` (the kernel's [`mstudio_kernel::affine::distance_along`]).
 fn along(a: Vec3, b: Vec3) -> f64 {
     mstudio_kernel::affine::distance_along([0.0; 3], a.into(), b.into())
 }

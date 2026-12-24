@@ -3,8 +3,8 @@
 
 use cad_values::Vec2;
 use egui::{Pos2, Stroke};
-use serde_json::{Value, json};
 use mstudio_engine::geom::prelude::*;
+use serde_json::{Value, json};
 
 use crate::SolveApp;
 use crate::tool_modifiers::{Audit, Binding, Match, ModAction, ModifierCombo, Scope, ToolModifiers, Trigger};

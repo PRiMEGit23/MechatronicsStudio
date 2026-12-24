@@ -1,4 +1,4 @@
-//! The speed and quality gate (#26304): the rig's cases run on two builds of `solidcraft-cli`,
+//! The speed and quality gate (#26304): the rig's cases run on two builds of `mstudio-cli`,
 //! this change's and its base's (`main`), and the change fails on a case it made **dramatically**
 //! slower or worse. Without it, a change that made an operation 10 times slower merged green
 //! whenever its answer stayed right (#25995, one of 15 reported in one month).
@@ -966,7 +966,7 @@ fn base_tree(perf_base: &Path, rev: &str) -> Result<PathBuf, String> {
 }
 
 /// The CLI a build just made in `release` (a `target/profiling` folder). Cargo links the binary it
-/// built in `deps/` to `solidcraft-cli` beside it, and on Windows that link fails without an error
+/// built in `deps/` to `mstudio-cli` beside it, and on Windows that link fails without an error
 /// while a process runs the old one (an MCP server, an app): `mstudio-cli.exe` is then the old
 /// build. The newer of the two is the one just built, so the gate never compares a stale CLI.
 fn fresh_exe(release: &Path) -> String {
@@ -985,7 +985,7 @@ fn fresh_exe(release: &Path) -> String {
     pick.to_string_lossy().to_string()
 }
 
-/// `cargo build --profile profiling -p solidcraft-cli` in `dir` (the release profile without
+/// `cargo build --profile profiling -p mstudio-cli` in `dir` (the release profile without
 /// LTO, as CI's rig and nightly build it: the same optimised code, without the link that alone
 /// takes over 10 minutes and 10 GB), into `target` when given, and the CLI it made. The path is the one Cargo reports for the build, so a target directory set elsewhere
 /// (`CARGO_TARGET_DIR`, a Cargo config) is followed and an old binary in `target/profiling` is never
@@ -1008,7 +1008,7 @@ fn build(dir: &Path, target: Option<&Path>) -> Result<String, String> {
     Ok(fresh_exe(release))
 }
 
-/// The `solidcraft-cli` executable a build made, from Cargo's JSON messages (`compiler-artifact`).
+/// The `mstudio-cli` executable a build made, from Cargo's JSON messages (`compiler-artifact`).
 fn built_exe(messages: &str) -> Option<String> {
     messages
         .lines()
@@ -1079,7 +1079,7 @@ mod tests {
         compare("a/x", pr, base, &runs(pr), &runs(base))
     }
 
-    /// A stand-in for `solidcraft-cli kernel-cases --json`: prints one result whose time is the
+    /// A stand-in for `mstudio-cli kernel-cases --json`: prints one result whose time is the
     /// next number of `times` (the last one repeats) and whose other fields are `rest` (a JSON
     /// object), counting its runs in a file beside it.
     #[cfg(unix)]

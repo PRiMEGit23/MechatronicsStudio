@@ -6,9 +6,9 @@ extern crate mstudio_kernel_solidcore as mstudio_kernel;
 use mstudio_geom::prelude::*;
 use std::f64::consts::PI;
 
-use solidcore_record::{Loop2, Plane, Region2, Seg2, Vec2, Vec3};
 use mstudio_kernel::history::FaceOrigin;
 use mstudio_kernel::*;
+use solidcore_record::{Loop2, Plane, Region2, Seg2, Vec2, Vec3};
 
 const RADIUS: f64 = 24.0;
 const CENTRE: f64 = -10.0;

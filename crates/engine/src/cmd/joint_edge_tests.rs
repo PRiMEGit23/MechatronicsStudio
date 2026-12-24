@@ -156,15 +156,9 @@ fn a_corner_whose_other_edge_is_gone_asks_again() {
             .as_u64()
             .unwrap();
     let st = s.model.state();
-    let snap = mstudio_doc::joints::edge_snap(
-        &s.doc,
-        &st,
-        0,
-        Vec3::new(20.0, 0.0, 5.0),
-        Some(Vec3::new(20.0, 10.0, 5.0)),
-        Some(Vec3::new(1.0, 0.0, 5.0)),
-    )
-    .unwrap_or_else(|e| panic!("{e}"));
+    let snap =
+        mstudio_doc::joints::edge_snap(&s.doc, &st, 0, Vec3::new(20.0, 0.0, 5.0), Some(Vec3::new(20.0, 10.0, 5.0)), Some(Vec3::new(1.0, 0.0, 5.0)))
+            .unwrap_or_else(|e| panic!("{e}"));
     let mstudio_doc::joints::Snap::Edge { pick, edge, face: Some(face), corner: Some(_), axis } = snap else { panic!("{snap:?}") };
     // The top face, and a face of the boss (a feature with faces on the plate) that no face
     // answers to: the edge the pick lies on would take that name's place.

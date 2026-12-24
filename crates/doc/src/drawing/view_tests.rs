@@ -3,11 +3,11 @@ use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use cad_values::Vec3;
-use serde_json::{Value, json};
 use mstudio_geom::cell::Projection;
 use mstudio_geom::drawing_sheet::{self, Orientation, PaperSize};
 use mstudio_geom::drawing_view::NamedView;
 use mstudio_geom::paper::line::LineGroup;
+use serde_json::{Value, json};
 
 use super::*;
 use crate::drawing::cutting_line::{ArrowSide, CuttingLine, SectionKind};

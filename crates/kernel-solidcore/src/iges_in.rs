@@ -15,7 +15,7 @@ mod assembly;
 /// Largest IGES file we read by default.
 pub const MAX_IGES_BYTES: usize = 512 << 20;
 
-/// The largest IGES text [`translate`] reads, in bytes; `solidcraft_io::limits` keeps it at the
+/// The largest IGES text [`translate`] reads, in bytes; `mstudio_io::limits` keeps it at the
 /// limit in force (Preferences › General › Largest file to open, or `--max-file-size`), so
 /// the reader reads every file the size check let through (#20304).
 static MAX_BYTES: AtomicUsize = AtomicUsize::new(MAX_IGES_BYTES);
@@ -1529,7 +1529,7 @@ fn translate(bytes: &[u8], decode: &dyn Fn(&[u8]) -> String) -> std::result::Res
     // The global section's native system ID (field 5) is the file's originating system.
     let native = header_system(&f.native_system).replace('\'', "''");
     let mut s = format!(
-        "ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('IGES import'),'2;1');\nFILE_NAME('','',(''),(''),'SolidCraft IGES','{}','');\nFILE_SCHEMA(('AUTOMOTIVE_DESIGN'));\nENDSEC;\nDATA;\n",
+        "ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('IGES import'),'2;1');\nFILE_NAME('','',(''),(''),'Mechatronics Studio IGES','{}','');\nFILE_SCHEMA(('AUTOMOTIVE_DESIGN'));\nENDSEC;\nDATA;\n",
         native.trim()
     );
     for (i, l) in t.o.lines.iter().enumerate() {

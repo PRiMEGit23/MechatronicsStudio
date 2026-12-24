@@ -1,17 +1,17 @@
 //! Every body the naming corpus's designs build, through the exact exchange and back
-//! (`solidcraft_kernel::exact`), against the same body through STEP text (solidcore's writer,
+//! (`mstudio_kernel::exact`), against the same body through STEP text (solidcore's writer,
 //! then its reader): how many come back with the faces, edges, volume and area they had, how
 //! many each way refuses, and the time each takes.
 //!
-//! `cargo run --release -p solidcraft-cli --example exact_corpus` (the corpus of
+//! `cargo run --release -p mstudio-cli --example exact_corpus` (the corpus of
 //! `tests/naming_corpus.rs`, without the oracle recipes, which need the CLI binary).
 
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-use serde_json::{Value, json};
 use mstudio_engine::Session;
 use mstudio_kernel::{Body, exact, measure_mass, step_export, step_import};
+use serde_json::{Value, json};
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")

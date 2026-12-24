@@ -1,6 +1,6 @@
 //! A CADIR document's product structure as an import's product tree: each occurrence a node
 //! placed in its parent, and each body of the definition an occurrence uses placed where that
-//! occurrence puts it, as SolidCraft's STEP reader places an assembly's bodies (one body per
+//! occurrence puts it, as Mechatronics Studio's STEP reader places an assembly's bodies (one body per
 //! placed use, in world coordinates; each node's transform relative to its parent).
 //!
 //! A part used twice is two bodies, at its two placements: the second a copy of the first
@@ -270,7 +270,7 @@ impl Walk<'_, '_> {
 
 /// A definition's name: its label, else its name in the file, else its part number.
 fn product_name(d: &ProductDefinition) -> String {
-    // Trimmed, as SolidCraft's STEP reader trims a product's name ("Guma NR 60ShA černá " is
+    // Trimmed, as Mechatronics Studio's STEP reader trims a product's name ("Guma NR 60ShA černá " is
     // "Guma NR 60ShA černá").
     [&d.label, &d.source_name, &d.part_number].into_iter().flatten().map(|n| n.trim()).find(|n| !n.is_empty()).unwrap_or_default().to_string()
 }
@@ -287,7 +287,7 @@ fn local(o: &Occurrence) -> Result<Transform, &'static str> {
     Ok(t)
 }
 
-/// `t` as SolidCraft's column-major 4 × 4.
+/// `t` as Mechatronics Studio's column-major 4 × 4.
 pub(crate) fn column_major(t: &Transform) -> M4 {
     let r = t.rows();
     let mut m = IDENTITY;

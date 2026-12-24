@@ -4,9 +4,9 @@
 //! `inspect.analysis` says which or turns it off.
 
 use cad_values::Vec3;
-use serde_json::{Value, json};
 use mstudio_feature_fabrication::overhang::{Settings, report_body};
 use mstudio_geom::prelude::*;
+use serde_json::{Value, json};
 
 use super::CommandSpec;
 use crate::params::{bad, bool_, direction3, num, str_, vec3};
@@ -468,7 +468,7 @@ const MAX_THICKNESS_POINTS: usize = 400_000;
 /// in about a second on ordinary parts and never grinds through a large design: the points it
 /// cannot afford are left unmeasured, and the result says how many and why.
 ///
-/// Closed-form rays ([`solidcraft_kernel::query::Query::ray_known`]), counted as the faces they
+/// Closed-form rays ([`mstudio_kernel::query::Query::ray_known`]), counted as the faces they
 /// are tested against (each ray is tested against every face of its body) plus
 /// [`THICKNESS_RAY_COST`] for the ray itself. About a microsecond each.
 pub(crate) const THICKNESS_FACE_TESTS: usize = 1_000_000;
@@ -961,15 +961,15 @@ fn display_values(mesh: &mstudio_geom::Mesh, thickness: &[f64], face: &[u32]) ->
 /// face's exact outward normal there, reversed ([`inward_normals`]). The thickness is how far
 /// along it the ray meets the body's surface again, on the exact faces:
 /// - by the kernel's closed-form ray against planes, cylinders, cones and spheres
-///   ([`solidcraft_kernel::query::Query::ray_known`]), where it answers for every face the ray
+///   ([`mstudio_kernel::query::Query::ray_known`]), where it answers for every face the ray
 ///   may meet. A meeting on another face the position is on too, with the ray still on that face
 ///   halfway there, is the ray running along the face (from a hole's rim down its wall), not
 ///   meeting it: the next meeting is the one;
 /// - by the kernel's general ray fire from just inside the face
-///   ([`solidcraft_kernel::Body::fire_rays`]), where a face the closed form cannot answer for (a
+///   ([`mstudio_kernel::Body::fire_rays`]), where a face the closed form cannot answer for (a
 ///   torus, a spline, a blend) may lie on the ray;
 /// - and where that ray would start on the surface (it runs along a face), by every hit along the
-///   ray ([`solidcraft_kernel::Body::face_hits_by_ray`]).
+///   ray ([`mstudio_kernel::Body::face_hits_by_ray`]).
 ///
 /// The points are taken in [`measuring_order`], spread over every face, until the budget is
 /// spent: the rest are left unmeasured (NaN) and counted in `over_budget`. A position with no
@@ -1094,10 +1094,10 @@ fn measure_thickness(b: &mstudio_doc::ModelBody, mesh: std::sync::Arc<mstudio_ge
 
 /// The way into the material at each of `chosen`, positions of `positions` on face `face[i]` of
 /// body `b`: that face's exact outward unit normal there, reversed. It is read from the face's
-/// own surface at the point's parameters ([`solidcraft_kernel::query::Query::face_uv`] within
-/// `near` mm, [`solidcraft_kernel::query::Query::face_normal`]); a point the face cannot place so
+/// own surface at the point's parameters ([`mstudio_kernel::query::Query::face_uv`] within
+/// `near` mm, [`mstudio_kernel::query::Query::face_normal`]); a point the face cannot place so
 /// is asked of the kernel's point classification
-/// ([`solidcraft_kernel::Body::classify_points_with_normals`], a face's points at once), which
+/// ([`mstudio_kernel::Body::classify_points_with_normals`], a face's points at once), which
 /// also decides where the point lies in the body and costs far more. None where it has none (a
 /// pole, an apex, a point the kernel does not place on its face).
 fn inward_normals(
@@ -1137,7 +1137,7 @@ fn inward_normals(
                 }
             }
             // One point the face has no normal at (a pole) refuses them all: each on its own
-            // ([`solidcraft_kernel::Body::face_normal_at`]).
+            // ([`mstudio_kernel::Body::face_normal_at`]).
             Err(_) => {
                 for (&i, p) in at.iter().zip(points) {
                     if let Ok(Some(n)) = b.body.face_normal_at(*f as usize, p) {

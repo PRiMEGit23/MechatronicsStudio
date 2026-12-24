@@ -2,9 +2,9 @@
 //! 40 × 30 × 20 box at the origin, a cylinder, a sphere and a torus.
 
 use cad_values::{Plane, Vec3};
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::prelude::*;
+use serde_json::Value;
 
 use crate::Session;
 use crate::view::{construction_axes, construction_planes, construction_points};
@@ -2201,7 +2201,7 @@ fn a_pasted_move_carries_its_own_copy_of_the_pole() {
 /// gives it faces (Convert Mesh), and a pick in empty space keeps the plain message.
 #[test]
 fn plane_tangent_on_a_mesh_body_says_it_has_no_faces() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-mesh-tangent-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-mesh-tangent-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let stl = dir.join("cube.stl");
@@ -2224,7 +2224,7 @@ fn plane_tangent_on_a_mesh_body_says_it_has_no_faces() {
 /// picked point, with the facet's normal.
 #[test]
 fn plane_tangent_on_a_converted_mesh_facet() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-mesh-converted-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-mesh-converted-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let stl = dir.join("cyl.stl");

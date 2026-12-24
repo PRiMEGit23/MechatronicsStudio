@@ -1,10 +1,10 @@
 #![allow(clippy::unwrap_used, clippy::panic)]
 //! #2424: curves start at the ends of an associated offset spline, and follow them.
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_doc::Document;
 use mstudio_geom::prelude::*;
 use mstudio_sketch::{ConstraintKind, CurveKind, Sketch};
+use serde_json::Value;
 
 use crate::Session;
 

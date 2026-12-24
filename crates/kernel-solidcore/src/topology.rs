@@ -98,9 +98,9 @@ pub fn renumber_history(h: &HeldHistory, result: &Numbering, topology: BodyTopol
 #[cfg(test)]
 mod tests {
     use super::*;
+    use mstudio_kernel_api::{HeldEdge, HeldFace, HeldLoop, HeldRegion, HeldShell, HeldTopology};
     use solidcore_record::Vec3;
     use solidcore_record::brep::Brep;
-    use mstudio_kernel_api::{HeldEdge, HeldFace, HeldLoop, HeldRegion, HeldShell, HeldTopology};
 
     /// `t` as another kernel might give it: its own ids (not the record's indices) and its lists
     /// in another order.
@@ -227,18 +227,12 @@ mod tests {
                 None => crate::surface_kind::held_label(&self.0, face),
             }))
         }
-        fn face_plane(
-            &self,
-            face: u64,
-        ) -> Option<std::result::Result<Option<mstudio_kernel_api::HeldPlane>, mstudio_kernel_api::BackendError>> {
+        fn face_plane(&self, face: u64) -> Option<std::result::Result<Option<mstudio_kernel_api::HeldPlane>, mstudio_kernel_api::BackendError>> {
             let face = usize::try_from(face.checked_sub(17)? / 1_000_003).ok()?;
             let arr = |v: Vec3| [v.x, v.y, v.z];
             Some(Ok(self.0.planar_face(face).map(|p| mstudio_kernel_api::HeldPlane { origin: arr(p.origin), x: arr(p.x), y: arr(p.y) })))
         }
-        fn edge_curve(
-            &self,
-            edge: u64,
-        ) -> Option<std::result::Result<Box<dyn mstudio_kernel_api::HeldCurve>, mstudio_kernel_api::BackendError>> {
+        fn edge_curve(&self, edge: u64) -> Option<std::result::Result<Box<dyn mstudio_kernel_api::HeldCurve>, mstudio_kernel_api::BackendError>> {
             let edge = usize::try_from(edge.checked_sub(17)? / 1_000_003).ok()?;
             self.0.edge_curve(edge).map(|c| Ok(Box::new(Curved(c)) as Box<dyn mstudio_kernel_api::HeldCurve>))
         }

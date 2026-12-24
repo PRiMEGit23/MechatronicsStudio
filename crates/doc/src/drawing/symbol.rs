@@ -29,13 +29,13 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::ops::RangeInclusive;
 
 use cad_values::Seg2;
-use serde::{Deserialize, Serialize};
 use mstudio_geom::Aabb2;
 use mstudio_geom::cell::{Content, HAlign, Part, Source, check_label};
 use mstudio_geom::drawing_view::is_paper_coordinate;
 use mstudio_geom::paper::line::LineKind;
 use mstudio_geom::paper::{self, MAX_SIDE_MM};
 use mstudio_geom::prelude::*;
+use serde::{Deserialize, Serialize};
 
 use super::by_id::Record;
 use super::dimension::Lookup;

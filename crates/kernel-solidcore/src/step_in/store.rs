@@ -520,7 +520,7 @@ fn decode_breps<'a>(breps: impl IntoIterator<Item = &'a Vec<u8>>) -> Vec<Result<
     let breps: Vec<&[u8]> = breps.into_iter().map(Vec::as_slice).collect();
     crate::par::map_on_threads(&breps, super::parallel::workers(), |brep| {
         #[cfg(test)]
-        if std::thread::current().name() == Some("solidcraft-each") {
+        if std::thread::current().name() == Some("mstudio-each") {
             DECODED_ON_HELPERS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         }
         crate::decode_native_body(brep)

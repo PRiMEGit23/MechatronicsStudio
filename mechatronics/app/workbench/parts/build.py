@@ -1,4 +1,4 @@
-"""A small language for library parts, turned into SolidCraft command scripts.
+"""A small language for library parts, turned into Mechatronics Studio command scripts.
 
 Conventions every part follows, so parts drop into an assembly predictably:
   * millimetres; the part sits on the XY plane (its underside at z = 0), its leads or pins go below;

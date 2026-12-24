@@ -14,8 +14,8 @@ use crate::{cargo, root};
 struct TestBin {
     label: String,
     /// nextest's binary id, which the known-failing and quarantine lists name tests by:
-    /// `solidcraft-kernel` for a library, `solidcraft-cli::naming_corpus` for an integration
-    /// test, `solidcraft::bin/mstudio` for a binary.
+    /// `mstudio-kernel` for a library, `mstudio-cli::naming_corpus` for an integration
+    /// test, `mstudio::bin/mstudio` for a binary.
     id: String,
     exe: String,
     dir: String,
@@ -112,10 +112,8 @@ pub fn run(cargo_args: &[&str], test_args: &[&str], side: Vec<(String, Command)>
 /// ui-egui test that drives a progressive render. libtest knows no test groups, so without this
 /// they run with every test thread at once, beside the other binaries on the GPU (#9040). Each
 /// entry is the binary's id, the libtest filter, and whether the filter names one test exactly.
-const GPU_PATH: [(&str, &str, bool); 2] = [
-    ("mstudio-gpu", "path::", false),
-    ("mstudio-ui-egui", "render_workspace::tests::progressive_image_controls_route_to_the_registered_host", true),
-];
+const GPU_PATH: [(&str, &str, bool); 2] =
+    [("mstudio-gpu", "path::", false), ("mstudio-ui-egui", "render_workspace::tests::progressive_image_controls_route_to_the_registered_host", true)];
 
 /// The test arguments a caller may pass and still have the `gpu-path` tests run apart: flags that
 /// take no value and select no tests by name.
@@ -337,8 +335,8 @@ fn binary_id(package: &str, kind: &str, name: &str) -> String {
     }
 }
 
-/// The package name in a cargo package id: `path+file:///…/crates/engine#solidcraft-engine@0.45.0`,
-/// or `path+file:///…/solidcraft-cli#0.45.0` where the folder has the package's name.
+/// The package name in a cargo package id: `path+file:///…/crates/engine#mstudio-engine@0.45.0`,
+/// or `path+file:///…/mstudio-cli#0.45.0` where the folder has the package's name.
 fn package_name(package_id: &str) -> String {
     let (url, fragment) = package_id.split_once('#').unwrap_or((package_id, ""));
     match fragment.split_once('@') {
@@ -575,7 +573,7 @@ mod tests {
     fn binary_ids_match_nextest() {
         assert_eq!(binary_id("mstudio-kernel", "lib", "mstudio_kernel"), "mstudio-kernel");
         assert_eq!(binary_id("mstudio-cli", "test", "naming_corpus"), "mstudio-cli::naming_corpus");
-        assert_eq!(binary_id("solidcraft", "bin", "solidcraft"), "mstudio::bin/mstudio");
+        assert_eq!(binary_id("mstudio", "bin", "mstudio"), "mstudio::bin/mstudio");
         assert_eq!(package_name("path+file:///w/crates/engine#mstudio-engine@0.45.0"), "mstudio-engine");
         assert_eq!(package_name("path+file:///w/apps/mstudio-cli#0.45.0"), "mstudio-cli");
     }

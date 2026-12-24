@@ -1,4 +1,4 @@
-//! The command registry. Ids are SolidCraft's own dotted ids (`solid.extrude`,
+//! The command registry. Ids are Mechatronics Studio's own dotted ids (`solid.extrude`,
 //! `sketch.rectangle.two_point`); the toolbar placement (`tab`, `panel`) follows the familiar
 //! Design workspace layout.
 
@@ -317,9 +317,9 @@ pub(crate) use measure_sel::shape_of;
 pub(crate) use measure_shape::Shape;
 pub(crate) use point_cloud::filters as point_cloud_filters;
 pub(crate) use script::step_params;
+pub(crate) mod mech;
 mod package_flatten;
 mod panels;
-pub(crate) mod mech;
 mod parameter_sweep;
 mod parameters;
 mod plastic;
@@ -786,7 +786,7 @@ fn all_command_specs() -> &'static [&'static CommandSpec] {
     ALL.get_or_init(gather_command_specs)
 }
 
-/// The command families that live in crates of their own (crates/engine-*), as `solidcraft_engine_app::install`
+/// The command families that live in crates of their own (crates/engine-*), as `mstudio_engine_app::install`
 /// hands them over: each family's key and its commands. Set once, before the first lookup.
 static FAMILIES: std::sync::OnceLock<Vec<(&'static str, &'static [CommandSpec])>> = std::sync::OnceLock::new();
 
@@ -795,7 +795,7 @@ static FAMILIES: std::sync::OnceLock<Vec<(&'static str, &'static [CommandSpec])>
 const FAMILY_KEYS: &[&str] = &["cam"];
 
 /// Hands the engine the commands of the families that live in crates of their own. Call it
-/// through `solidcraft_engine_app::install()`, first thing in every program: the engine can't
+/// through `mstudio_engine_app::install()`, first thing in every program: the engine can't
 /// name those crates. Test binaries get the call when they load, from engine-app's `test-support`
 /// feature (dev-dependencies only). A second call with the same families does nothing.
 ///

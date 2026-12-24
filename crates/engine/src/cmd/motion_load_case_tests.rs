@@ -1,15 +1,15 @@
 //! `motion.load_case` against hand-worked numbers: peaks and envelopes, the rigid groups, poses and
 //! frames, the files, and inputs it must refuse. The first part is the summaries on plain numbers;
 //! the second runs the command on small assemblies. The mechanics (cuts, wrenches, bolt groups)
-//! are tested with them in `solidcraft_dynamics::loads`.
+//! are tested with them in `mstudio_dynamics::loads`.
 
 use std::f64::consts::TAU;
 
-use serde_json::{Value, json};
 use mstudio_doc::IDENTITY;
 use mstudio_doc::joints::{JointOrigin, Snap};
 use mstudio_dynamics::Mat3;
 use mstudio_kernel::api::Vec3;
+use serde_json::{Value, json};
 
 use super::math;
 use super::{Edge, PartFrame, Pose, axis_of, body_now, faces_of, reach, settings_of};
@@ -455,7 +455,7 @@ fn a_bolt_group_at_the_weld_shares_the_weight() {
 fn a_load_case_is_written_as_json_and_as_csv() {
     let mut s = Session::default();
     hanging(&mut s);
-    let dir = mstudio_io::vfs::temp_dir().join(format!("solidcraft-load-case-{}", std::process::id()));
+    let dir = mstudio_io::vfs::temp_dir().join(format!("mstudio-load-case-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let ring = json!([{"interface": "Weld", "positions": [[30, 30, -100], [-30, -30, -100]]}]);
     // JSON: the result with every instant, though the reply has none.

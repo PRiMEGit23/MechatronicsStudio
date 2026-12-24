@@ -1,6 +1,6 @@
 [package]
 name = "occt-capi"
-description = "Open CASCADE (OCCT) behind a small C ABI module, linked dynamically, for SolidCraft's opt-in OCCT kernel adapter (mstudio-kernel's backend-occt feature)"
+description = "Open CASCADE (OCCT) behind a small C ABI module, linked dynamically, for Mechatronics Studio's opt-in OCCT kernel adapter (mstudio-kernel's backend-occt feature)"
 version = "0.1.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"

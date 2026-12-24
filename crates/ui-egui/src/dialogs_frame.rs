@@ -9,7 +9,6 @@
 use crate::dialogs::tool_body::{PickLayout, ToolBody, picks_range, render};
 use crate::tool_form::Field;
 use cad_values::Vec2;
-use serde_json::{Map, Value, json};
 use mstudio_engine::doc::expr::Kind as ValueKind;
 use mstudio_engine::doc::frame::{self, Anchor, CornerType, MemberProfile, SectionView, TrimEnd, TrimMemberRef, TrimTarget};
 use mstudio_engine::doc::frame_corners::CORNER_TOL;
@@ -17,6 +16,7 @@ use mstudio_engine::doc::{FeatureKind, PlaneRef, ProfileSel};
 use mstudio_engine::geom::prelude::*;
 use mstudio_engine::sketch::CurveKind;
 use mstudio_engine::{Sel, Session};
+use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
 
 use crate::SolveApp;

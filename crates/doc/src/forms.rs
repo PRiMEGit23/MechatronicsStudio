@@ -1,8 +1,8 @@
 //! Editable Forms source data and conversion through the existing kernel boundary.
 use crate::{DocError, Result};
-use serde::{Deserialize, Serialize};
 use mstudio_feature_forms::{Cage, primitives::Parameters};
 use mstudio_geom::prelude::*;
+use serde::{Deserialize, Serialize};
 
 mod association;
 mod capping;
@@ -365,10 +365,7 @@ fn fitted_source(definition: &Definition, tolerance: f64) -> Result<FittedSource
     let sheets = fitted_sheets(&mut fit, tolerance)?;
     Ok(FittedSource { fit, sheets, trimmed_roots: false, quad_caps: Vec::new() })
 }
-fn filter_evaluator_patches(
-    fit: &mut mstudio_feature_forms::fitting::Fit,
-    hierarchy: &mstudio_feature_forms::hierarchy::Hierarchy,
-) -> Result<()> {
+fn filter_evaluator_patches(fit: &mut mstudio_feature_forms::fitting::Fit, hierarchy: &mstudio_feature_forms::hierarchy::Hierarchy) -> Result<()> {
     let owners = hierarchy.layout().map_err(|e| DocError::Invalid(e.to_string()))?.owners;
     for ((patch, root), chart) in
         std::mem::take(&mut fit.patches).into_iter().zip(std::mem::take(&mut fit.patch_roots)).zip(std::mem::take(&mut fit.charts))
@@ -1364,9 +1361,8 @@ mod tests {
     }
 
     fn assert_surface_guides_are_triangle_edges(mesh: &mstudio_geom::Mesh) {
-        let point_key = |point: mstudio_kernel::api::Vec3| {
-            [point.x, point.y, point.z].map(|coordinate| if coordinate == 0.0 { 0 } else { coordinate.to_bits() })
-        };
+        let point_key =
+            |point: mstudio_kernel::api::Vec3| [point.x, point.y, point.z].map(|coordinate| if coordinate == 0.0 { 0 } else { coordinate.to_bits() });
         let edge_key = |a, b| {
             let mut key = [point_key(a), point_key(b)];
             key.sort();
@@ -1633,9 +1629,7 @@ mod tests {
         ambiguous.edges[outer].origins.push(crate::kernel::history::EdgeOrigin::Edge { operand: 1, edge: 0 });
         assert!(map(&ambiguous).is_err(), "the known operation has exactly one operand");
         let mut rewritten = patch_edge.clone();
-        let mstudio_kernel::api::record::brep::Curve::RationalSpline { knots, .. } = rewritten.form.as_mut().unwrap() else {
-            panic!("rational rim")
-        };
+        let mstudio_kernel::api::record::brep::Curve::RationalSpline { knots, .. } = rewritten.form.as_mut().unwrap() else { panic!("rational rim") };
         for knot in knots {
             *knot *= 2.0;
         }

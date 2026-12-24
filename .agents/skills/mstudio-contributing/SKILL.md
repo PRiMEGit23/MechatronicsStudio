@@ -1,9 +1,9 @@
 ---
 name: mstudio-contributing
-description: Use when someone wants to contribute code or documentation to SolidCraft, from setting up a fork and choosing an issue through submitting a pull request and responding to review.
+description: Use when someone wants to contribute code or documentation to Mechatronics Studio, from setting up a fork and choosing an issue through submitting a pull request and responding to review.
 ---
 
-# Contribute to SolidCraft
+# Contribute to Mechatronics Studio
 
 Read [CONTRIBUTING.md](../../../CONTRIBUTING.md), [AGENTS.md](../../../AGENTS.md) (the router
 to the other skills), the [contributor book page](../../../docs/book/src/dev/contributing.md),
@@ -16,13 +16,13 @@ not modelling a part through MCP.
 The PR workflow in detail: `.agents/skills/mstudio-file-pr/SKILL.md` (writing it), `.agents/skills/mstudio-babysit-pr/SKILL.md` (CI and review), `.agents/skills/mstudio-full-stop/SKILL.md` (end to end), `.agents/skills/mstudio-takeover/SKILL.md` and `.agents/skills/mstudio-modernize/SKILL.md` (other people's and old PRs).
 
 - **Look at what is open first.** Pull the whole list, drafts included:
-  `gh pr list -R tangency-labs/solidcraft --state open --limit 500` and
-  `gh issue list -R tangency-labs/solidcraft --state open --limit 500`. Look for the same issue, the same
+  `gh pr list -R PRiMEGit23/MechatronicsStudio --state open --limit 500` and
+  `gh issue list -R PRiMEGit23/MechatronicsStudio --state open --limit 500`. Look for the same issue, the same
   feature under another number, and PRs that change the files you will change
   (`gh pr list ... --json number,title,files`). If someone has it, comment on their PR or issue
   instead of opening a second one: two PRs for one change cannot both land.
-- **Search before you start.** Scan ALL issues and PRs, open and closed, for similar work (`gh issue list` and `gh pr list --state all --search`). New features are discussed on Discord, then get an issue. Kernel functionality goes in `solidcore/`; a feature's own math goes in a SolidCraft feature crate that calls the kernel through `kernel-api` (CONTRIBUTING.md, "Kernel work goes in solidcore/"); work begun before 0.40 is ported onto today's code first.
-- **Claim with a draft PR.** `gh pr list -R tangency-labs/solidcraft --state open --search "#N"`; if none,
+- **Search before you start.** Scan ALL issues and PRs, open and closed, for similar work (`gh issue list` and `gh pr list --state all --search`). New features are discussed on Discord, then get an issue. Kernel functionality goes in `solidcore/`; a feature's own math goes in a Mechatronics Studio feature crate that calls the kernel through `kernel-api` (CONTRIBUTING.md, "Kernel work goes in solidcore/"); work begun before 0.40 is ported onto today's code first.
+- **Claim with a draft PR.** `gh pr list -R PRiMEGit23/MechatronicsStudio --state open --search "#N"`; if none,
   branch from the latest `origin/main`, `git commit --allow-empty -m "claim: #N"`, push, and open a
   draft PR titled `<summary> (#N)`. The lowest-numbered open PR for an issue wins; close yours if it
   lost. The bot assigns you and labels the issue `in progress`. Do not claim by editing files; comment
@@ -162,8 +162,8 @@ at each step: what you found, what comes next, and what needs their decision.
 Explain that changes go to their own copy on GitHub. After approval, run:
 
 ```sh
-gh repo fork tangency-labs/solidcraft --clone
-cd solidcraft
+gh repo fork PRiMEGit23/MechatronicsStudio --clone
+cd mstudio
 git remote -v
 ```
 
@@ -188,22 +188,22 @@ fails, inspect the divergence and preserve existing work; do not reset it away.
 ## 3. Choose an unclaimed task together
 
 Ask about their interests and show a few issues that fit the available resources.
-Kernel and geometry tasks are fine: kernel operations go in `solidcore/`, and a feature's own math goes in a SolidCraft feature crate (CONTRIBUTING.md, "Kernel work goes in solidcore/").
+Kernel and geometry tasks are fine: kernel operations go in `solidcore/`, and a feature's own math goes in a Mechatronics Studio feature crate (CONTRIBUTING.md, "Kernel work goes in solidcore/").
 Fetch the whole open list, including drafts, before narrowing it:
 
 ```sh
-gh issue list -R tangency-labs/solidcraft --state open --limit 500
-gh pr list -R tangency-labs/solidcraft --state open --limit 500 --json number,title,files
-gh issue list -R tangency-labs/solidcraft --state open --label 'good first issue' --search '-label:"in progress"' --limit 100
-gh issue list -R tangency-labs/solidcraft --state open --label 'help wanted' --search '-label:"in progress"' --limit 100
+gh issue list -R PRiMEGit23/MechatronicsStudio --state open --limit 500
+gh pr list -R PRiMEGit23/MechatronicsStudio --state open --limit 500 --json number,title,files
+gh issue list -R PRiMEGit23/MechatronicsStudio --state open --label 'good first issue' --search '-label:"in progress"' --limit 100
+gh issue list -R PRiMEGit23/MechatronicsStudio --state open --label 'help wanted' --search '-label:"in progress"' --limit 100
 ```
 
 Let the person choose. Set `N` to that issue's number, then inspect its discussion,
 assignee and linked PRs; check similar work under other numbers and overlapping files:
 
 ```sh
-gh issue view "$N" -R tangency-labs/solidcraft --comments
-gh pr list -R tangency-labs/solidcraft --state open --search "#$N"
+gh issue view "$N" -R PRiMEGit23/MechatronicsStudio --comments
+gh pr list -R PRiMEGit23/MechatronicsStudio --state open --search "#$N"
 ```
 
 If it is already claimed, choose another task with the person. Do not open a
@@ -220,7 +220,7 @@ git fetch upstream
 git switch -c "fix-$N" upstream/main
 git commit --allow-empty -m "claim: #$N"
 git push -u origin "fix-$N"
-gh pr create --repo tangency-labs/solidcraft --head "FORK_OWNER:fix-$N" --base main --draft --title "SUMMARY (#$N)" --body-file /tmp/solidcraft-pr-body.md
+gh pr create --repo PRiMEGit23/MechatronicsStudio --head "FORK_OWNER:fix-$N" --base main --draft --title "SUMMARY (#$N)" --body-file /tmp/mstudio-pr-body.md
 ```
 
 Write the body file first, describing the intended fix and referencing `Fixes #N`.
@@ -238,8 +238,8 @@ prove a bug test fails before the fix and passes after it.
 Use the affected crate and test module in commands such as:
 
 ```sh
-cargo test --profile ci -p solidcraft-engine --lib -- tests::feature_inputs_are_parameters
-cargo clippy -p solidcraft-engine --all-targets -- -D warnings
+cargo test --profile ci -p mstudio-engine --lib -- tests::feature_inputs_are_parameters
+cargo clippy -p mstudio-engine --all-targets -- -D warnings
 cargo xtask fmt --check
 cargo xtask ci
 ```
@@ -279,13 +279,13 @@ screenshots, before and after where there was a before. Other changes need no me
 For model output without a display, run:
 
 ```sh
-solidcraft-cli snapshot script.json --out /tmp/solidcraft-result.png
+mstudio-cli snapshot script.json --out /tmp/mstudio-result.png
 ```
 
 For UI behaviour, launch the desktop app with a free control port:
 
 ```sh
-cargo run --release -p solidcraft -- --sample --control 7878
+cargo run --release -p mstudio -- --sample --control 7878
 ```
 
 Follow [the control protocol](../../../docs/control-protocol.md): connect to
@@ -294,7 +294,7 @@ lines. Put the real token in the first request's top-level `token` field:
 
 ```json
 {"id":1,"token":"TOKEN","method":"ui.inspect","params":{}}
-{"id":2,"method":"ui.screenshot","params":{"path":"/tmp/solidcraft-result.png"}}
+{"id":2,"method":"ui.screenshot","params":{"path":"/tmp/mstudio-result.png"}}
 ```
 
 Use `engine.execute` for commands and `ui.start` plus `ui.click` for interactive
@@ -311,7 +311,7 @@ validation and any evidence or limitations. Show them to the person before
 updating the PR. After their approval, mark the draft ready:
 
 ```sh
-gh pr ready PR_NUMBER -R tangency-labs/solidcraft
+gh pr ready PR_NUMBER -R PRiMEGit23/MechatronicsStudio
 ```
 
 Explain that a maintainer reviews the change and adds `approved-for-ci` to start
@@ -322,7 +322,7 @@ merge or rerun an unchanged failing check without evidence of infrastructure tro
 
 ## Cloud sandbox
 
-Without a display, use `solidcraft-cli snapshot` for model evidence or launch the
+Without a display, use `mstudio-cli snapshot` for model evidence or launch the
 app under `Xvfb :99` with `DISPLAY=:99` for UI evidence. With limited disk or CPU,
 prefer a documentation or small isolated task, targeted tests and existing build
 artifacts; explain any missing checks. Preserve work before temporary storage

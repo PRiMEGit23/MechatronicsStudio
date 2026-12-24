@@ -156,7 +156,7 @@ pub enum ProvenanceStatus {
     /// A record, link, signature or manifest is malformed or does not verify. The file may still
     /// open; the provenance cannot be trusted.
     Invalid(String),
-    /// A newer SolidCraft wrote the entry, in a format this build does not read.
+    /// A newer Mechatronics Studio wrote the entry, in a format this build does not read.
     Unsupported(u64),
 }
 
@@ -670,7 +670,7 @@ pub(super) fn verify_with_contents<R: Read + Seek>(reader: &mut PackageReader<R>
         Err(why) => return invalid_report(format!("the entry is not a version {VERSION} provenance log: {why}")),
     };
     if mstudio_format::legacy::current_tag(&envelope.kind) != KIND {
-        return invalid_report("the entry is not a SolidCraft provenance log".to_owned());
+        return invalid_report("the entry is not a Mechatronics Studio provenance log".to_owned());
     }
     let content = match read_content(reader) {
         Ok(content) => content,
@@ -1047,9 +1047,9 @@ mod tests {
     use super::*;
     use crate::{read_design, write_design_container};
     use ed25519_dalek::Signer as DalekSigner;
+    use mstudio_doc::Document;
     use pgp::ser::Serialize as PgpSerialize;
     use rand::SeedableRng;
-    use mstudio_doc::Document;
     use std::collections::BTreeMap;
     use std::io::{Cursor, Write};
 
@@ -1115,7 +1115,7 @@ mod tests {
             let mut rng = rand::rngs::StdRng::seed_from_u64(seed);
             let mut params = pgp::composed::SecretKeyParamsBuilder::default();
             params.key_type(key_type.clone()).can_certify(false).can_sign(true);
-            params.primary_user_id("SolidCraft Test <test@solidcraft.invalid>".into());
+            params.primary_user_id("Mechatronics Studio Test <test@mstudio.invalid>".into());
             if subkey {
                 params.subkey(pgp::composed::SubkeyParamsBuilder::default().key_type(key_type).can_sign(true).build().unwrap());
             }
@@ -1412,18 +1412,18 @@ mod tests {
         out
     }
 
-    /// A key and a detached signature made by GnuPG 2.5 with an Ed25519 key, over
+    /// A key and a detached signature made by GnuPG 2.4 with an Ed25519 key, over
     /// [`GNUPG_MANIFEST`]. The test proves signatures made by GnuPG (the tool a smartcard uses),
     /// not only by the software signer above.
-    const GNUPG_KEY: &str = "9833046af51ed316092b06010401da470f010107409364c141ee4008c6ed8f3b302141e4f3450d6eea7ed026f2f676239e8a2a66b9b429536f6c696443726166742054657374203c7465737440736f6c696463726166742e696e76616c69643e88af0413160a0057162104900d0fc44f3044c168362cb200187b908ed1dab405026af51ed31b14800000000004000e6d616e75322c322e352b312e31322c302c33021b03050b0908070202220206150a09080b020416020301021e07021780000a091000187b908ed1dab4fb2a00ff6926fd5ff3f0d9d8ccef340f691b1666b2bc7207527b790ad086a22964a8db0300ff7c02f0fe395e622cae1bf20e1904af348f962f598cc66ddf3427a5432b0b510b";
-    const GNUPG_SIGNATURE: &str = "8891040016080039162104900d0fc44f3044c168362cb200187b908ed1dab405026af51ed41b14800000000004000e6d616e75322c322e352b312e31322c302c33000a091000187b908ed1dab408ad0100b35fc19bc33b819684c916ea412de843e9600932a90e339dbc671fad2c7be0bb00fd164d7e30302521a6936a6ac8f6e002fdaf9b5e12ed389de32e62c214a20c6601";
-    const GNUPG_MANIFEST: &[u8] = b"solidcraft-provenance openpgp test manifest 2026-11";
+    const GNUPG_KEY: &str = "9833046b2d508716092b06010401da470f01010740fdfcad556be194fe4b445ff8f3271a4033ab691b424500f475a61ef17e415b0cb42f4d6563686174726f6e6963732053747564696f2054657374203c74657374406d73747564696f2e696e76616c69643e88900413160a003816210492dc6248b2fadd8f1c53c2e58d8cee6a0928eeac05026b2d5087021b03050b0908070206150a09080b020416020301021e01021780000a09108d8cee6a0928eeacbcdb00fe26009fc06c3182cfaf48840f8dd7d1dd8e6d289e243adf9e10e02d9003911d1d00ff520245b12b3e23da67459554ce55b88e06e09e57167b6dd9ab5c3980915fdb06";
+    const GNUPG_SIGNATURE: &str = "88750400160a001d16210492dc6248b2fadd8f1c53c2e58d8cee6a0928eeac05026b2d5088000a09108d8cee6a0928eeaccb6a00ff41a03cff8b52a099a1c0be51d7ea7c15b29c39d11ba543fd358544be74f36d7c0100acf8d3357b81369d9933b09cf4235f940d1a7daa8815ab2aaa6a0ae59b6b3c06";
+    const GNUPG_MANIFEST: &[u8] = b"mstudio-provenance openpgp test manifest 2026-11";
 
     #[test]
     fn gnupg_ed25519_detached_signature_verifies() {
         let (fingerprint, user_id) = verify_openpgp(&hex_bytes(GNUPG_KEY), &hex_bytes(GNUPG_SIGNATURE), GNUPG_MANIFEST).unwrap();
-        assert_eq!(fingerprint, "900D0FC44F3044C168362CB200187B908ED1DAB4");
-        assert_eq!(user_id.as_deref(), Some("SolidCraft Test <test@solidcraft.invalid>"));
+        assert_eq!(fingerprint, "92DC6248B2FADD8F1C53C2E58D8CEE6A0928EEAC");
+        assert_eq!(user_id.as_deref(), Some("Mechatronics Studio Test <test@mstudio.invalid>"));
     }
 
     #[test]
@@ -1456,7 +1456,7 @@ mod tests {
         match &record.signer {
             ProvenanceSigner::OpenPgp { fingerprint, user_id } => {
                 assert_eq!(fingerprint.len(), 40, "a v4 fingerprint is 40 hex digits");
-                assert_eq!(user_id.as_deref(), Some("SolidCraft Test <test@solidcraft.invalid>"));
+                assert_eq!(user_id.as_deref(), Some("Mechatronics Studio Test <test@mstudio.invalid>"));
             }
             other => panic!("expected an OpenPGP signer, got {other:?}"),
         }
@@ -1470,7 +1470,7 @@ mod tests {
         let chain = reader.provenance_chain().unwrap();
         let summary = summarize_chain(&chain).unwrap();
         assert_eq!(summary.records, 1);
-        assert!(summary.signer.as_deref().is_some_and(|signer| signer.contains("SolidCraft Test")), "{:?}", summary.signer);
+        assert!(summary.signer.as_deref().is_some_and(|signer| signer.contains("Mechatronics Studio Test")), "{:?}", summary.signer);
     }
 
     #[test]
@@ -1550,11 +1550,11 @@ mod tests {
 
     #[test]
     fn a_signed_container_reports_its_provenance_entry_without_reading_it() {
-        let path = std::env::temp_dir().join(format!("solidcraft-signed-entry-{}.mstudio", std::process::id()));
+        let path = std::env::temp_dir().join(format!("mstudio-signed-entry-{}.mstudio", std::process::id()));
         std::fs::write(&path, signed(&Document::new("Plate"), &TestSigner::new(7), &ProvenanceChain::default())).unwrap();
         assert!(crate::has_design_provenance(&path.to_string_lossy()));
         let _ = std::fs::remove_file(&path);
-        let unsigned = std::env::temp_dir().join(format!("solidcraft-unsigned-entry-{}.mstudio", std::process::id()));
+        let unsigned = std::env::temp_dir().join(format!("mstudio-unsigned-entry-{}.mstudio", std::process::id()));
         std::fs::write(&unsigned, write_design_container(&Document::new("Plate")).unwrap()).unwrap();
         assert!(!crate::has_design_provenance(&unsigned.to_string_lossy()));
         let _ = std::fs::remove_file(&unsigned);
@@ -1565,7 +1565,7 @@ mod tests {
     /// (when asked) its check, which matches the check of the file on its own.
     #[test]
     fn reading_a_design_once_gives_its_model_signature_records_and_check() {
-        let path = std::env::temp_dir().join(format!("solidcraft-read-once-signed-{}.mstudio", std::process::id()));
+        let path = std::env::temp_dir().join(format!("mstudio-read-once-signed-{}.mstudio", std::process::id()));
         let bytes = signed(&Document::new("Plate"), &TestSigner::new(7), &ProvenanceChain::default());
         std::fs::write(&path, &bytes).unwrap();
         let shown = path.to_string_lossy().into_owned();
@@ -1578,7 +1578,7 @@ mod tests {
         let quiet = crate::read_design_file_once(&shown, None::<fn(crate::DesignPreview)>, false).unwrap();
         assert!(quiet.signed && quiet.report.is_none(), "no check unless asked");
         let _ = std::fs::remove_file(&path);
-        let unsigned = std::env::temp_dir().join(format!("solidcraft-read-once-unsigned-{}.mstudio", std::process::id()));
+        let unsigned = std::env::temp_dir().join(format!("mstudio-read-once-unsigned-{}.mstudio", std::process::id()));
         std::fs::write(&unsigned, write_design_container(&Document::new("Plate")).unwrap()).unwrap();
         let file = crate::read_design_file_once(&unsigned.to_string_lossy(), None::<fn(crate::DesignPreview)>, true).unwrap();
         assert!(!file.signed && file.chain.is_none() && file.report.is_none());

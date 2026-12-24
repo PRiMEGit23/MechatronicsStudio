@@ -4,14 +4,14 @@
 //! chosen target frame.
 //!
 //! All fitting, residual, projection, orthonormal frame, and rigid matrix math lives in
-//! `solidcraft_feature_mesh_fit::scan_frame` and is invoked through `solidcraft_feature_mesh_fit::ops::scan_align`.
+//! `mstudio_feature_mesh_fit::scan_frame` and is invoked through `mstudio_feature_mesh_fit::ops::scan_align`.
 
 use cad_values::Vec3;
-use serde_json::Value;
 use mstudio_doc::joints::AxisRef;
 use mstudio_doc::{IDENTITY, Mat, mat_inverse, mat_mul};
 use mstudio_feature_mesh_fit::ops::scan_align::{DEFAULT_TOL, DirectionInput, Frame3D, PlaneInput, compose_column_major, solve_alignment};
 use mstudio_geom::PlaneGeom;
+use serde_json::Value;
 
 use super::CommandSpec;
 use crate::params::{bad, direction3, vec3};
@@ -510,9 +510,9 @@ mod overlap_tests;
 #[cfg(test)]
 mod tests {
     use cad_values::Vec3;
-    use serde_json::{Value, json};
     use mstudio_doc::point_cloud::{ColorBy, Colors, Complex, PointCloud, Points};
     use mstudio_geom::prelude::*;
+    use serde_json::{Value, json};
 
     use crate::Session;
 
@@ -719,7 +719,7 @@ mod tests {
     fn nested_mesh_occurrence_respects_parent_transform_grounding_and_undo() {
         let mut s = Session::default();
         // Write a tiny valid ASCII STL box (0..10 in X, 0..10 in Y, 0..10 in Z) tilted by moving its occurrence.
-        let dir = std::env::temp_dir().join(format!("solidcraft-scan-align-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-scan-align-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let stl = dir.join("scan_box.stl");
         let tri = |a: [f64; 3], b: [f64; 3], c: [f64; 3]| {
@@ -892,7 +892,7 @@ mod tests {
 
     #[test]
     fn save_reopen_and_cloud_reload_preserve_aligned_placement() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-scan-align-persist-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-scan-align-persist-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let ply_path = dir.join("fixture_scan.ply");
         let write_ply = |extra: bool| {

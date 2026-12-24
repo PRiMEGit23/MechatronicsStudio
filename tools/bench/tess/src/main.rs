@@ -1,5 +1,5 @@
-//! meshbake FILE.nb [--mode display|export] [--no-dev] : mesh one body with SolidCraft's mesher (`Body::mesh_plan`) and
-//! solidcore-tess's (`solidcraft_kernel::services::tess::plan`), grade each, print JSON lines. `MB_ONLY=solidcraft|solidcore-tess` runs one.
+//! meshbake FILE.nb [--mode display|export] [--no-dev] : mesh one body with Mechatronics Studio's mesher (`Body::mesh_plan`) and
+//! solidcore-tess's (`mstudio_kernel::services::tess::plan`), grade each, print JSON lines. `MB_ONLY=mstudio|solidcore-tess` runs one.
 use mstudio_kernel::api::record::brep::Brep;
 use mstudio_kernel::query::FaceSurface;
 use std::collections::HashMap;
@@ -274,18 +274,18 @@ fn main() {
     surf_kinds.dedup();
     println!("{}", serde_json::json!({"kind": "kinds", "body": name, "kinds": surf_kinds}));
 
-    // --- mesher: SolidCraft kernel
+    // --- mesher: Mechatronics Studio kernel
     let only = std::env::var("MB_ONLY").ok().filter(|o| !o.is_empty());
-    for which in ["solidcraft", "solidcore-tess"] {
+    for which in ["mstudio", "solidcore-tess"] {
         if only.as_deref().is_some_and(|o| o != which) {
             continue;
         }
         let run = |which: &str| -> Result<(M, f64, usize), String> {
             let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| -> Result<(M, usize), String> {
-                if which == "solidcraft" {
+                if which == "mstudio" {
                     let b = &body;
                     let plan = b.mesh_plan(&sc_tol).map_err(|e| e.to_string())?;
-                    // Before the one mesher, SolidCraft's plan evaluates to a mesh; after, it is
+                    // Before the one mesher, Mechatronics Studio's plan evaluates to a mesh; after, it is
                     // solidcore-tess's plan and evaluates to a mesh and its refused faces.
                     #[cfg(old_geom_tess)]
                     let mesh = plan.evaluate();

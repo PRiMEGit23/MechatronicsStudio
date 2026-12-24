@@ -1,6 +1,6 @@
 """Expose the engineering workbench as a stdio MCP server (standard library only).
 
-For external MCP clients (Claude Code, OpenCode, Cursor …) that drive SolidCraft through
+For external MCP clients (Claude Code, OpenCode, Cursor …) that drive Mechatronics Studio through
 `mstudio-cli mcp` and want the same FEA / SPICE / KiCad / PlatformIO / URDF tools:
 
     {"mcpServers": {"sc-workbench": {"command": "python", "args": ["-m", "workbench.mcp_server",
@@ -43,7 +43,7 @@ def main(argv=None):
                 "capabilities": {"tools": {"listChanged": False}},
                 "serverInfo": {"name": "sc-workbench", "version": "0.1.0"},
                 "instructions": f"Engineering workbench. Paths are relative to {root}. Export parts from "
-                                "SolidCraft into that folder first (STEP for FEA, STL for CFD, URDF for ROS 2)."}})
+                                "Mechatronics Studio into that folder first (STEP for FEA, STL for CFD, URDF for ROS 2)."}})
         elif method == "tools/list":
             send({"jsonrpc": "2.0", "id": mid, "result": {"tools": [
                 {"name": t.name, "description": t.description, "inputSchema": t.parameters} for t in tools.values()]}})

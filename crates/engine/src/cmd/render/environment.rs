@@ -1,11 +1,11 @@
 //! Runtime environment inputs. Captures bytes through the caller's scoped VFS.
 use crate::{Result, params::bad};
-use serde::Deserialize;
 use mstudio_doc::render_resources::{HdrId, HdrResources};
 use mstudio_render::lighting::{
     MAX_HDR_BYTES,
     environment::{EnvironmentResource, EnvironmentSource, SkyGradient},
 };
+use serde::Deserialize;
 use std::sync::Arc;
 
 pub(super) const CONTRACT: crate::schema::TypedContract<crate::schema::render::EnvironmentParams> = crate::schema::TypedContract::new();

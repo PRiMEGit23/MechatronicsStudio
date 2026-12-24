@@ -3,9 +3,9 @@
 //! OK adds it to the design, or updates the design's rule of that name, as for any rule. The
 //! design keeps its own copy, so it builds the same where the profile has no such rule.
 
-use serde::{Deserialize, Serialize, de};
 use mstudio_engine::doc::sheet::{AngleDisplay, BendReliefShape, ReliefShape, SheetRule, UnfoldMethod};
 use mstudio_engine::doc::{DocError, Document, expr};
+use serde::{Deserialize, Serialize, de};
 use std::collections::BTreeMap;
 
 use crate::dialogs::{Dialog, Kind};

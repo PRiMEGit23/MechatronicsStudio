@@ -1,11 +1,11 @@
 ---
 name: mstudio-crash-safety
-description: "Use when writing or reviewing non-test Rust in SolidCraft, handling design files, command parameters or control-channel input, calling the kernel, or investigating a crash report. A crash loses someone's work, so this outranks feature work."
+description: "Use when writing or reviewing non-test Rust in Mechatronics Studio, handling design files, command parameters or control-channel input, calling the kernel, or investigating a crash report. A crash loses someone's work, so this outranks feature work."
 ---
 
 # Never crash
 
-People trust SolidCraft with their designs. This outranks feature work.
+People trust Mechatronics Studio with their designs. This outranks feature work.
 
 ## In non-test code
 - No `unwrap()`, `expect()`, `panic!`, `unreachable!`, `todo!` or `unimplemented!`. Every production crate root carries `#![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]`; `cargo xtask ci` runs clippy with `-D warnings`.
@@ -14,7 +14,7 @@ People trust SolidCraft with their designs. This outranks feature work.
   - Windows only: `apps/mstudio/src/native_crash.rs` (the exception filter that records crashes inside native code such as graphics drivers), `apps/mstudio/src/native_frame.rs` (the window procedure that answers the resize-border hit test of the window without OS decorations, and gives its class the icon the taskbar falls back on) and `apps/mstudio/src/space_mouse/windows_hid.rs` (asks Plug and Play which HID interfaces are 3D mice, so no other device is sent anything)
 - Errors are `Result<T, E>` through the crate's error type and `?`. An unfinished feature returns an error ("not supported yet: ..."); it never panics.
 - Input-derived numbers are hostile (command parameters, design files, control-channel input): `get()` not `[i]`, finite checks, caps on sizes and loop counts.
-- Kernel calls run under `solidcraft_kernel::guard` (`crates/kernel`), which turns a panic into an internal error. Only `crates/kernel` uses `solidcore` beyond `solidcore-record`.
+- Kernel calls run under `mstudio_kernel::guard` (`crates/kernel`), which turns a panic into an internal error. Only `crates/kernel` uses `solidcore` beyond `solidcore-record`.
 - Last resort: `Session::execute` runs every command under `catch_unwind`; an escaped panic restores the design and reports `EngineError::Internal`. Do not rely on it.
 - Files are written with `crates/io/src/safe_write.rs` (temporary file, flush, one rename), so a crash leaves the old file or the new one.
 
@@ -23,8 +23,8 @@ People trust SolidCraft with their designs. This outranks feature work.
 - A crash report's `design.mstudio` and `replay.json` are the test's starting point. Put the test in the area's existing test file (see `.agents/skills/mstudio-tests/SKILL.md`).
 
 ## When someone says the app crashed
-The desktop app writes every panic and every unclean exit to a local crash folder, with the design and the commands that reproduce it (`solidcraft_engine::crash`, `docs/crash-reports.md`). Look there first:
-- `solidcraft-cli crashes`, `solidcraft-cli crashes show <id>`, `solidcraft-cli crashes replay <id>`
+The desktop app writes every panic and every unclean exit to a local crash folder, with the design and the commands that reproduce it (`mstudio_engine::crash`, `docs/crash-reports.md`). Look there first:
+- `mstudio-cli crashes`, `mstudio-cli crashes show <id>`, `mstudio-cli crashes replay <id>`
 - the `diagnostics.crash_reports` command, or the MCP `crash_reports` tool
 
 Crashes and data loss are taken first, including in kernel code, which lives in `solidcore/` (CONTRIBUTING.md, "Kernel work goes in solidcore/").

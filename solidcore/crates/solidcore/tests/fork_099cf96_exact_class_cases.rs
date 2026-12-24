@@ -1,4 +1,4 @@
-//! The SolidCraft fork's tangency-labs/smlib@099cf96 (the first commit of smlib#77, #2244):
+//! The Mechatronics Studio fork's tangency-labs/smlib@099cf96 (the first commit of smlib#77, #2244):
 //! constant rounds whose rolling ball's centre line (the spine, where the faces' offsets by
 //! the radius meet) is a rational curve, so the round is an exact rational surface, and one
 //! whose spine is not, which is a B-spline within the fillet's tolerance.
@@ -28,7 +28,7 @@
 //! builds `sphere_plane` (its End at a smooth vertex, as the fork since smlib#124) and, on
 //! the default kernel with the exact classes but no other fix, builds the pipes (traced, and
 //! failing a validity test), so neither profile has these marks now. Since #2864 the ball's
-//! half rim's round runs on across the sphere's seam into the whole rim. With SolidCraft's
+//! half rim's round runs on across the sphere's seam into the whole rim. With Mechatronics Studio's
 //! current section fixes, a fitted round is a
 //! `ProceduralBlend` (#2274): check its definition's ball contact to 1e-9, and its stored net
 //! against the unchanged fitted tolerance. The historical 1.47e-3 mark describes the

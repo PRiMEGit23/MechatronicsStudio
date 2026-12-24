@@ -105,7 +105,7 @@ macro_rules! sketch_preferences {
             sketch_align_points: bool = false, PAGE_SKETCH;
             /// A shape drawn in a sketch gets all its dimensions at once: the typed values, and every
             /// other size the shape has at its size as drawn (`sketch.draw.dimensioned` with `as_drawn`).
-            /// Shapes `solidcraft_engine::dimension_roles` doesn't list are drawn as before.
+            /// Shapes `mstudio_engine::dimension_roles` doesn't list are drawn as before.
             sketch_auto_dimensions: bool = false, PAGE_SKETCH;
             /// With `sketch_auto_dimensions`: new shapes are also placed from the sketch origin until they
             /// are fully constrained (`sketch.draw.dimensioned` with `locate`). A shape already anchored to

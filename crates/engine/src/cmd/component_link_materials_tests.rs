@@ -4,8 +4,8 @@
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
 
-use serde_json::Value;
 use mstudio_derive::json;
+use serde_json::Value;
 
 use crate::Session;
 
@@ -59,7 +59,7 @@ fn run(s: &mut Session, command: &str, params: Value) -> Value {
 }
 
 fn folder(case: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("solidcraft-link-materials-{case}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-link-materials-{case}-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     dir
 }
@@ -102,12 +102,7 @@ fn change_sources(sources: &[PathBuf], parts: &mut [Session]) {
 /// duplicate copy of the one its design gave it, as designs from before #21182 hold them.
 fn shared_material_assembly(sources: &[PathBuf], links: usize) -> (Session, Vec<u64>) {
     let mut s = Session::default();
-    s.doc_mut().user_materials.push(mstudio_doc::UserMaterial {
-        name: "Custom alloy".into(),
-        density: 9.0,
-        appearance: None,
-        physical_card: None,
-    });
+    s.doc_mut().user_materials.push(mstudio_doc::UserMaterial { name: "Custom alloy".into(), density: 9.0, appearance: None, physical_card: None });
     let comps: Vec<u64> = (0..links)
         .map(|i| {
             let file = &sources[i % sources.len()];
@@ -174,7 +169,7 @@ fn median(times: &[f64]) -> f64 {
 }
 
 /// Bench B (of #27260), in the dev profile the tests use:
-/// `cargo test -p solidcraft-engine --lib bench_update_links_with_linked_materials -- --ignored --nocapture`
+/// `cargo test -p mstudio-engine --lib bench_update_links_with_linked_materials -- --ignored --nocapture`
 /// Update Links of `L` links that share linked materials, on the old paths and the new ones. The
 /// counts are what the change saves. The times are only indicative: each round updates fresh
 /// assemblies after an unmeasured update of the same sources has filled the global caches

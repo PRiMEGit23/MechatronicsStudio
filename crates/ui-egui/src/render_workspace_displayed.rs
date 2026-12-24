@@ -2,8 +2,8 @@
 //! Fixed metadata only: the receipt owns no textures, pixels, handles, hashes or history.
 
 use egui::{Context, Painter, Rect};
-use serde::Serialize;
 use mstudio_engine::render::job::{FrameInfo, JobId, PreviewInfo, adaptive::AdaptivePreview};
+use serde::Serialize;
 
 use crate::SolveApp;
 

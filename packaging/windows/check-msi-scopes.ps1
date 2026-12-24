@@ -3,7 +3,7 @@
   Build the MSI around stand-in binaries and install it both ways: for all users and just for me.
 
 .DESCRIPTION
-  A check of solidcraft.wxs on a Windows machine where the caller is an administrator (the
+  A check of mstudio.wxs on a Windows machine where the caller is an administrator (the
   packaging-lint workflow's Windows job). It needs no Rust build: the two executables are copies
   of a system program, which is enough for Windows Installer.
 
@@ -29,7 +29,7 @@ param(
   [string] $Out = 'target/msi-scopes',
   [switch] $FromRelease,
   [switch] $Ui,
-  # solidcraft.wxs as main has it: its ICE findings are the baseline.
+  # mstudio.wxs as main has it: its ICE findings are the baseline.
   [string] $BaselineWxs,
   [ValidateSet('x64', 'x86', 'arm64')] [string] $Arch = 'x64'
 )
@@ -54,18 +54,18 @@ New-Item -ItemType Directory -Force -Path (Join-Path $Stage 'icons') | Out-Null
 foreach ($kind in 'part', 'assembly', 'drawing', 'drawing-template') {
   Copy-Item (Join-Path $Root "assets/icons/documents/windows/exports/$kind.ico") (Join-Path $Stage 'icons')
 }
-$Icon = Join-Path $Root 'assets/icons/app/windows/exports/solidcraft.ico'
+$Icon = Join-Path $Root 'assets/icons/app/windows/exports/mstudio.ico'
 
 function Build-Msi([string] $Version, [string] $Wxs, [string] $Name) {
   $msi = Join-Path $Out $Name
   $sortable = (($Version -split '\.') | ForEach-Object { $_.PadLeft(5, '0') }) -join '.'
   & wix build $Wxs -arch $Arch -ext WixToolset.UI.wixext -ext WixToolset.Util.wixext `
-    -culture en-US -loc (Join-Path $Root 'assets/platforms/windows/solidcraft.en-us.wxl') `
+    -culture en-US -loc (Join-Path $Root 'assets/platforms/windows/mstudio.en-us.wxl') `
     -d "Version=$Version" -d "DisplayVersion=$Version" -d "SortableVersion=$sortable" -d "BinDir=$Stage" -d "IconPath=$Icon" -o $msi 2>&1 | Out-Host
   if ($LASTEXITCODE -ne 0) { throw "wix build $Name failed ($LASTEXITCODE)" }
   return $msi
 }
-$Wxs = Join-Path $Root 'assets/platforms/windows/solidcraft.wxs'
+$Wxs = Join-Path $Root 'assets/platforms/windows/mstudio.wxs'
 $V1 = Build-Msi '99.0.1' $Wxs 'v1.msi'
 $V2 = Build-Msi '99.0.2' $Wxs 'v2.msi'
 $V3 = Build-Msi '99.0.3' $Wxs 'v3.msi'
@@ -124,7 +124,7 @@ $WordCount = Invoke-Com $si 'Property' 'GetProperty' @(15)
 Write-Output "==> Summary: Word Count = $WordCount (bit 8 clear: Windows asks for elevation as it always did)"
 Check (($WordCount -band 8) -eq 0) 'Word Count keeps elevation for the default per-machine install'
 foreach ($q in @(
-    "SELECT ``Property``, ``Value`` FROM ``Property`` WHERE ``Property``='ALLUSERS' OR ``Property``='MSIINSTALLPERUSER' OR ``Property``='SolidcraftScope' OR ``Property``='REINSTALLMODE'",
+    "SELECT ``Property``, ``Value`` FROM ``Property`` WHERE ``Property``='ALLUSERS' OR ``Property``='MSIINSTALLPERUSER' OR ``Property``='MstudioScope' OR ``Property``='REINSTALLMODE'",
     'SELECT `Component`, `Directory_`, `Condition`, `KeyPath` FROM `Component`',
     'SELECT `Root`, `Key`, `Name`, `Value`, `Component_` FROM `Registry`',
     'SELECT `Environment`, `Name`, `Value`, `Component_` FROM `Environment`',
@@ -149,11 +149,11 @@ function Invoke-Msi([string[]] $Arguments, [string] $What) {
   Write-Host "==> msiexec $($Arguments -join ' ')  ->  $($p.ExitCode)  ($What)"
   return $p.ExitCode
 }
-$MachineDir = if ($Arch -eq 'x86') { "${env:ProgramFiles(x86)}\SolidCraft" } else { "$env:ProgramFiles\SolidCraft" }
-$UserDir = "$env:LOCALAPPDATA\Programs\SolidCraft"
-$MachineMenu = "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\SolidCraft.lnk"
-$UserMenu = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\SolidCraft.lnk"
-# The installed SolidCraft versions in one Windows Installer context: 4 all users, 2 this user
+$MachineDir = if ($Arch -eq 'x86') { "${env:ProgramFiles(x86)}\Mechatronics Studio" } else { "$env:ProgramFiles\Mechatronics Studio" }
+$UserDir = "$env:LOCALAPPDATA\Programs\Mechatronics Studio"
+$MachineMenu = "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Mechatronics Studio.lnk"
+$UserMenu = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Mechatronics Studio.lnk"
+# The installed Mechatronics Studio versions in one Windows Installer context: 4 all users, 2 this user
 # (unmanaged). Windows lists both in Programs and Features, and keeps a per-user product's
 # uninstall entry under HKLM too, so the context is what tells them apart.
 function Get-Installed([int] $Context) {
@@ -161,7 +161,7 @@ function Get-Installed([int] $Context) {
   $found = @()
   foreach ($product in @(Invoke-Com $Installer 'ProductsEx' 'GetProperty' @('', '', $Context))) {
     if ($null -eq $product) { continue }
-    if ((Invoke-Com $product 'InstallProperty' 'GetProperty' @('ProductName')) -eq 'SolidCraft') {
+    if ((Invoke-Com $product 'InstallProperty' 'GetProperty' @('ProductName')) -eq 'Mechatronics Studio') {
       $found += Invoke-Com $product 'InstallProperty' 'GetProperty' @('VersionString')
     }
   }
@@ -178,9 +178,9 @@ function Assert-Machine([string] $Version) {
   Check (Test-Path "$MachineDir\mstudio.exe") "all users: $MachineDir\mstudio.exe"
   Check (Test-Path "$MachineDir\mstudio-cli.exe") 'all users: mstudio-cli.exe'
   Check (Test-Path $MachineMenu) 'all users: Start menu shortcut in ProgramData'
-  Check ((Get-Command-Value 'HKLM:\Software\Classes\solidcraft\shell\open\command') -like '*--open-url*') 'all users: mstudio:// under HKLM\Software\Classes'
-  Check ((Get-Command-Value 'HKLM:\Software\Classes\.sc') -eq 'Solidcraft.Design') 'all users: .mstudio under HKLM\Software\Classes'
-  foreach ($type in @(@('.mstudiopart', 'Solidcraft.Part', 'part'), @('.mstudioasm', 'Solidcraft.Assembly', 'assembly'), @('.mstudiodwg', 'Solidcraft.Drawing', 'drawing'), @('.mstudiodwgt', 'Solidcraft.DrawingTemplate', 'drawing-template'))) {
+  Check ((Get-Command-Value 'HKLM:\Software\Classes\mstudio\shell\open\command') -like '*--open-url*') 'all users: mstudio:// under HKLM\Software\Classes'
+  Check ((Get-Command-Value 'HKLM:\Software\Classes\.sc') -eq 'Mstudio.Design') 'all users: .mstudio under HKLM\Software\Classes'
+  foreach ($type in @(@('.mstudiopart', 'Mstudio.Part', 'part'), @('.mstudioasm', 'Mstudio.Assembly', 'assembly'), @('.mstudiodwg', 'Mstudio.Drawing', 'drawing'), @('.mstudiodwgt', 'Mstudio.DrawingTemplate', 'drawing-template'))) {
     Check ((Get-Command-Value "HKLM:\Software\Classes\$($type[0])") -eq $type[1]) "all users: $($type[0]) under HKLM\Software\Classes"
     Check ((Get-Command-Value "HKLM:\Software\Classes\$($type[1])\DefaultIcon") -like "*\icons\$($type[2]).ico*") "all users: $($type[1]) shows its own icon"
   }
@@ -191,7 +191,7 @@ function Assert-Machine([string] $Version) {
 }
 function Assert-NoMachine {
   Check (-not (Test-Path "$MachineDir\mstudio.exe")) 'no all-users files'
-  Check (-not (Test-Path 'HKLM:\Software\Classes\solidcraft')) 'no mstudio:// under HKLM'
+  Check (-not (Test-Path 'HKLM:\Software\Classes\mstudio')) 'no mstudio:// under HKLM'
   Check (-not (Test-Path 'HKLM:\Software\MechatronicsStudio')) 'no HKLM\Software\MechatronicsStudio'
   Check ((Get-PathEntries 'Machine' $MachineDir) -eq 0) 'not on the system PATH'
   Check ((Get-Installed 4).Count -eq 0) 'no all-users product'
@@ -200,9 +200,9 @@ function Assert-User([string] $Version) {
   Check (Test-Path "$UserDir\mstudio.exe") "just for me: $UserDir\mstudio.exe"
   Check (Test-Path "$UserDir\mstudio-cli.exe") 'just for me: mstudio-cli.exe'
   Check (Test-Path $UserMenu) "just for me: Start menu shortcut in the user's profile"
-  Check ((Get-Command-Value 'HKCU:\Software\Classes\solidcraft\shell\open\command') -like '*--open-url*') 'just for me: mstudio:// under HKCU\Software\Classes'
-  Check ((Get-Command-Value 'HKCU:\Software\Classes\.sc') -eq 'Solidcraft.Design') 'just for me: .mstudio under HKCU\Software\Classes'
-  foreach ($type in @(@('.mstudiopart', 'Solidcraft.Part', 'part'), @('.mstudioasm', 'Solidcraft.Assembly', 'assembly'), @('.mstudiodwg', 'Solidcraft.Drawing', 'drawing'), @('.mstudiodwgt', 'Solidcraft.DrawingTemplate', 'drawing-template'))) {
+  Check ((Get-Command-Value 'HKCU:\Software\Classes\mstudio\shell\open\command') -like '*--open-url*') 'just for me: mstudio:// under HKCU\Software\Classes'
+  Check ((Get-Command-Value 'HKCU:\Software\Classes\.sc') -eq 'Mstudio.Design') 'just for me: .mstudio under HKCU\Software\Classes'
+  foreach ($type in @(@('.mstudiopart', 'Mstudio.Part', 'part'), @('.mstudioasm', 'Mstudio.Assembly', 'assembly'), @('.mstudiodwg', 'Mstudio.Drawing', 'drawing'), @('.mstudiodwgt', 'Mstudio.DrawingTemplate', 'drawing-template'))) {
     Check ((Get-Command-Value "HKCU:\Software\Classes\$($type[0])") -eq $type[1]) "just for me: $($type[0]) under HKCU\Software\Classes"
     Check ((Get-Command-Value "HKCU:\Software\Classes\$($type[1])\DefaultIcon") -like "*\icons\$($type[2]).ico*") "just for me: $($type[1]) shows its own icon"
   }
@@ -214,9 +214,9 @@ function Assert-User([string] $Version) {
 }
 function Assert-NoUser {
   Check (-not (Test-Path "$UserDir\mstudio.exe")) 'no per-user files'
-  Check (-not (Test-Path 'HKCU:\Software\Classes\solidcraft')) 'no mstudio:// under HKCU'
+  Check (-not (Test-Path 'HKCU:\Software\Classes\mstudio')) 'no mstudio:// under HKCU'
   Check (-not (Test-Path 'HKCU:\Software\Classes\.sc')) 'no .mstudio under HKCU'
-  Check (-not (Test-Path 'HKCU:\Software\Classes\Solidcraft.Design')) 'no Solidcraft.Design under HKCU'
+  Check (-not (Test-Path 'HKCU:\Software\Classes\Mstudio.Design')) 'no Mstudio.Design under HKCU'
   Check (-not (Test-Path 'HKCU:\Software\Classes\.scprt')) 'no .mstudiopart under HKCU'
   Check (-not (Test-Path $UserMenu)) "no Start menu shortcut in the user's profile"
   Check (-not (Test-Path 'HKCU:\Software\MechatronicsStudio')) 'no HKCU\Software\MechatronicsStudio'
@@ -284,9 +284,9 @@ $r = [ordered]@{ user = [Security.Principal.WindowsIdentity]::GetCurrent().Name 
 $r.admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 $p = Start-Process msiexec -ArgumentList '/i', 'C:\sc-scope-test\v1.msi', '/qn', 'ALLUSERS=2', 'MSIINSTALLPERUSER=1', '/l*v', 'C:\sc-scope-test\user-install.log' -Wait -PassThru
 $r.perUserExit = $p.ExitCode
-$r.perUserExe = Test-Path "$env:SystemDrive\Users\$([Environment]::UserName)\AppData\Local\Programs\SolidCraft\mstudio.exe"
-$r.perUserHandler = Test-Path 'HKCU:\Software\Classes\solidcraft\shell\open\command'
-$r.machineHandler = Test-Path 'HKLM:\Software\Classes\solidcraft'
+$r.perUserExe = Test-Path "$env:SystemDrive\Users\$([Environment]::UserName)\AppData\Local\Programs\Mechatronics Studio\mstudio.exe"
+$r.perUserHandler = Test-Path 'HKCU:\Software\Classes\mstudio\shell\open\command'
+$r.machineHandler = Test-Path 'HKLM:\Software\Classes\mstudio'
 $p = Start-Process msiexec -ArgumentList '/x', 'C:\sc-scope-test\v1.msi', '/qn', 'ALLUSERS=2', 'MSIINSTALLPERUSER=1' -Wait -PassThru
 $r.perUserUninstallExit = $p.ExitCode
 # The default (all users) still needs an administrator: without one it must fail, not install.
@@ -362,7 +362,7 @@ public static class Win {
   function Save-Window([string] $Name) {
     Start-Sleep -Milliseconds 1500
     $h = Wait-Window
-    if ($h -eq [IntPtr]::Zero) { throw 'no "SolidCraft Setup" window' }
+    if ($h -eq [IntPtr]::Zero) { throw 'no "Mechatronics Studio Setup" window' }
     [Win]::SetForegroundWindow($h) | Out-Null
     $r = New-Object Win+RECT
     [Win]::GetWindowRect($h, [ref] $r) | Out-Null
@@ -374,7 +374,7 @@ public static class Win {
     $g.Dispose(); $bmp.Dispose()
     Write-Output "  saved $Name.png ($w x $hgt)"
   }
-  function Send([string] $Keys) { $h = Wait-Window; if ($h -eq [IntPtr]::Zero) { throw 'no "SolidCraft Setup" window' }; [Win]::SetForegroundWindow($h) | Out-Null; $shell.SendKeys($Keys) }
+  function Send([string] $Keys) { $h = Wait-Window; if ($h -eq [IntPtr]::Zero) { throw 'no "Mechatronics Studio Setup" window' }; [Win]::SetForegroundWindow($h) | Out-Null; $shell.SendKeys($Keys) }
 
   # A first install through the wizard, choosing "just for me".
   $p = Start-Process msiexec -ArgumentList '/i', "`"$V1`"", 'WIXUI_EXITDIALOGOPTIONALCHECKBOX=0', '/l*v', "`"$(Join-Path $Out 'ui-install.log')`"" -PassThru

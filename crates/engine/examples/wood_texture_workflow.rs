@@ -1,10 +1,10 @@
 //! Original public-command wood fixture and cold offline CPU render acceptance.
-use serde_json::json;
 use mstudio_engine::{
     Session,
     doc::Document,
     render::job::{CpuHost, Phase},
 };
+use serde_json::json;
 use std::{error::Error, fs, path::Path, time::Duration};
 
 fn render(document: Document, output: &Path) -> Result<(), Box<dyn Error>> {
@@ -39,7 +39,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let provenance = if let Some(source) = source {
         serde_json::from_slice::<serde_json::Value>(&fs::read(source.join("provenance.json"))?)?
     } else {
-        json!({"author":"SolidCraft contributors","source":"Original SURF-027 procedural wood illustration; repository ATTRIBUTION.md","license":"MIT OR Apache-2.0"})
+        json!({"author":"Mechatronics Studio contributors","source":"Original SURF-027 procedural wood illustration; repository THIRD_PARTY_LICENSES.md","license":"MIT OR Apache-2.0"})
     };
     fs::create_dir(output)?;
     let mut session = Session::default();

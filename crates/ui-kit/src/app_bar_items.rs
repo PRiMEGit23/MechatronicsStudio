@@ -372,7 +372,7 @@ impl Layout {
         }
         items.push(Placement { id: "separator:2".into(), zone: Zone::Start, shown: true });
         for id in ["donate", "discord", "assistant", "search", "settings", "help", "report", "version"] {
-            // Mechatronics Studio: SolidCraft's community pills and its bug reporter stay hidden.
+            // Mechatronics Studio: Mechatronics Studio's community pills and its bug reporter stay hidden.
             let shown = !matches!(id, "donate" | "discord" | "report");
             items.push(Placement { id: id.into(), zone: Zone::End, shown });
         }

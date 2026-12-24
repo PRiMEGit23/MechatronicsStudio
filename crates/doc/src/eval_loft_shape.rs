@@ -10,10 +10,10 @@
 
 use std::collections::BTreeMap;
 
-use serde::{Deserialize, Serialize};
 use mstudio_geom::prelude::*;
 use mstudio_kernel as kernel;
 use mstudio_kernel::api::{Loop2, Plane, Seg2, Vec2, Vec3};
+use serde::{Deserialize, Serialize};
 
 use super::{ModelState, SolvedSketch};
 use crate::config::ExactSketchCurves;

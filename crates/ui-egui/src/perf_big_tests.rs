@@ -449,7 +449,7 @@ fn interactions(h: &mut Harness, scope: &'static str, out: &mut Vec<Timing>) {
 
 /// Saved copies of the robot (with and without its evaluated model), made once per scale.
 fn designs(scale: f64) -> (std::path::PathBuf, std::path::PathBuf, f64, usize) {
-    let dir = std::env::temp_dir().join(format!("solidcraft-perf-big-{}", (scale * 1000.0).round() as u64));
+    let dir = std::env::temp_dir().join(format!("mstudio-perf-big-{}", (scale * 1000.0).round() as u64));
     let _ = std::fs::create_dir_all(&dir);
     let (cached, plain) = (dir.join("robot.mstudio"), dir.join("robot-nocache.mstudio"));
     let mut s = mstudio_engine_app::session();

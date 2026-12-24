@@ -39,7 +39,6 @@ use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use cad_values::{Plane, Vec2, Vec3};
-use serde::{Deserialize, Serialize};
 use mstudio_geom::cell::{Projection, check_label};
 use mstudio_geom::drawing_break::{Band, BreakMap, MAX_BREAKS};
 use mstudio_geom::drawing_detail::Boundary;
@@ -48,6 +47,7 @@ use mstudio_geom::drawing_view::{NamedView, ProjectedSide, Scale, is_paper_coord
 use mstudio_geom::paper::MAX_SIDE_MM;
 use mstudio_geom::paper::line::LineGroup;
 use mstudio_render::VisualStyle;
+use serde::{Deserialize, Serialize};
 
 use super::cutting_line::CuttingLine;
 use super::dimension::{DimensionKind, ModelEdge, check_edge};

@@ -1,4 +1,4 @@
-//! The SolidCraft document: user and model parameters, and a parametric timeline of features
+//! The Mechatronics Studio document: user and model parameters, and a parametric timeline of features
 //! (sketches, extrudes, revolves, fillets, primitives, combines…). Evaluating the timeline with
 //! the kernel produces the model (bodies and solved sketches). Evaluation is incremental: a
 //! feature is recomputed only when it, a parameter it uses, or an earlier feature changed.
@@ -335,6 +335,9 @@ pub use eval::world_state_reusing;
 pub use eval::{KeptEvaluation, STEP_EVALUATION_BYTES, StepEvaluationLedger, step_evaluation_bytes};
 pub use expr::Expr;
 pub use feature_geometry::restored_thread_pick;
+pub use mstudio_feature_sheet_metal as develop;
+pub use mstudio_kernel as kernel;
+pub use mstudio_sketch as sketch;
 pub use names::BodyName;
 pub use names::FeatureId;
 pub use names::FeatureName;
@@ -357,9 +360,6 @@ pub use shaft_spline::SplineMaster;
 pub use shaft_spline::SplineNumbers;
 pub use shaft_spline::SplinePlan;
 pub use shaft_spline::SplineRefusal;
-pub use mstudio_feature_sheet_metal as develop;
-pub use mstudio_kernel as kernel;
-pub use mstudio_sketch as sketch;
 
 #[derive(Debug, Clone, PartialEq, thiserror::Error)]
 pub enum DocError {

@@ -1,6 +1,6 @@
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_doc::drawing::dimension::{MAX_CHAIN_POINTS, MAX_SET_TARGETS};
+use serde_json::Value;
 
 use super::{AddParams, DimensionSet, EditParams, InspectParams, NUMBERED_SLOTS, RepairParams, SlotParam, TargetsSet};
 use crate::schema::check::Contract;

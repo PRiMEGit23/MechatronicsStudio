@@ -3,8 +3,8 @@
 //! and the saved form all read the same [`ViewSet`]. A view change reaches the app through
 //! `documents::apply_view`, the one place that knows what a kind means for the window.
 
-use serde_json::{Value, json};
 use mstudio_viewport::ViewSpec;
+use serde_json::{Value, json};
 
 use crate::tiles::{Edge, Placement, Preset, Rect, Tiles};
 

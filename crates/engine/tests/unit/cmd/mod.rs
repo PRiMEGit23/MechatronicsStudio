@@ -1,9 +1,9 @@
-//! Tests of `solidcraft_engine::cmd` that need only its public API.
+//! Tests of `mstudio_engine::cmd` that need only its public API.
 
 #[allow(unused_imports)]
 pub use mstudio_engine::cmd::*;
 
-/// [`solidcraft_engine::cmd::command_specs`], with every command family installed first (a test
+/// [`mstudio_engine::cmd::command_specs`], with every command family installed first (a test
 /// that lists the commands before making a session would otherwise see the lookup panic).
 #[allow(dead_code)]
 pub(crate) fn command_specs() -> Vec<&'static CommandSpec> {
@@ -11,7 +11,7 @@ pub(crate) fn command_specs() -> Vec<&'static CommandSpec> {
     mstudio_engine::cmd::command_specs()
 }
 
-/// [`solidcraft_engine::cmd::find_command`], with every command family installed first.
+/// [`mstudio_engine::cmd::find_command`], with every command family installed first.
 #[allow(dead_code)]
 pub(crate) fn find_command(id: &str) -> Option<&'static CommandSpec> {
     mstudio_engine_app::install();

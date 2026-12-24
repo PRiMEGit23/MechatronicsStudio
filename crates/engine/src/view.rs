@@ -149,7 +149,7 @@ pub mod colors {
 }
 
 /// The colours a headless scene is drawn in. [`Palette::DEFAULT`] is [`colors`], the light
-/// theme's look, which `solidcraft-cli snapshot`, MCP screenshots and thumbnails keep; the app
+/// theme's look, which `mstudio-cli snapshot`, MCP screenshots and thumbnails keep; the app
 /// passes its theme's for `ui.render` and its CPU viewport, so they match the window. Only these
 /// defaults change: a body's appearance and a face's own look are the design's, drawn as they are.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -214,7 +214,7 @@ impl Palette {
         analysis: AnalysisColors::DEFAULT,
     };
 
-    /// Built-in dark theme viewport palette (matching `solidcraft_theme`'s dark viewport tokens).
+    /// Built-in dark theme viewport palette (matching `mstudio_theme`'s dark viewport tokens).
     pub const DARK: Palette = Palette {
         background: (Rgb(46, 52, 64), Rgb(46, 52, 64)),
         background_middle: None,
@@ -305,7 +305,7 @@ pub fn shown_point_clouds(s: &Session) -> impl Iterator<Item = &mstudio_doc::poi
 }
 
 /// [`bounds`] without meshing anything: a body not meshed yet counts with its outline
-/// ([`solidcraft_kernel::Body::outline_bounds`]), which a face curving out past all of its edges
+/// ([`mstudio_kernel::Body::outline_bounds`]), which a face curving out past all of its edges
 /// can exceed. Frames a design whose bodies are still being meshed.
 pub fn unmeshed_bounds(s: &Session) -> Result<Aabb3> {
     bounds_by(s, false, |body| body.cached_mesh().map(|m| m.bounds()).unwrap_or_else(|| body.outline_bounds()), true)
@@ -859,7 +859,7 @@ pub fn sketch_lines_with_sampler(
 }
 
 /// [`sketch_lines_with_sampler`] for a sketch given a colour of its own (#18115), `own`, which
-/// the caller reads from the design ([`solidcraft_doc::Document::sketch_color`]): the model's
+/// the caller reads from the design ([`mstudio_doc::Document::sketch_color`]): the model's
 /// solved copy may still hold an older one, as a colour rebuilds nothing.
 pub fn sketch_lines_in_own_color(
     sk: &Sketch,
@@ -1857,7 +1857,7 @@ pub fn sketch_shown(s: &Session, id: u64) -> bool {
     sketch_shown_in(s, id, None)
 }
 
-/// Is a component sketch drawn at another placement of its component ([`solidcraft_doc::SketchCopy`])?
+/// Is a component sketch drawn at another placement of its component ([`mstudio_doc::SketchCopy`])?
 /// As [`sketch_shown`] says for the placement it is drawn at, with that placement's own eye and
 /// Sketches folder in place of those of the drawn one.
 pub fn sketch_shown_at(s: &Session, id: u64, path: &[u64]) -> bool {
@@ -2009,11 +2009,7 @@ pub fn construction_plane_faces(s: &Session) -> Vec<(String, String, Vec<usize>)
 
 /// The face anchor a plane's definition reaches: its own, its base's (offset, turned, flipped,
 /// moved through a point) or, through a construction plane it is built on, that plane's.
-fn plane_face_anchor<'a>(
-    doc: &'a mstudio_doc::Document,
-    plane: &'a mstudio_doc::PlaneRef,
-    depth: usize,
-) -> Option<&'a mstudio_doc::FaceAnchor> {
+fn plane_face_anchor<'a>(doc: &'a mstudio_doc::Document, plane: &'a mstudio_doc::PlaneRef, depth: usize) -> Option<&'a mstudio_doc::FaceAnchor> {
     use mstudio_doc::PlaneRef;
     match plane {
         PlaneRef::Face { anchor, .. } => anchor.as_deref(),
@@ -2093,7 +2089,7 @@ mod tests {
     use super::*;
 
     /// Headless pictures show appearances as the viewport does: a body's colour and faces with
-    /// looks of their own (the picture itself: `solidcraft-gpu`'s capture tests).
+    /// looks of their own (the picture itself: `mstudio-gpu`'s capture tests).
     #[test]
     fn snapshot_scene_carries_appearances() {
         let mut s = Session::default();
@@ -2219,7 +2215,7 @@ mod tests {
     }
 
     /// A section cuts the headless scene: the clip plane and the cap colour, and the outline
-    /// where the plane cuts each body (the picture: `solidcraft-gpu`'s capture tests).
+    /// where the plane cuts each body (the picture: `mstudio-gpu`'s capture tests).
     #[test]
     fn the_section_cuts_the_scene() {
         let mut s = Session::default();
@@ -2403,7 +2399,7 @@ mod tests {
 
     /// A post standing on a plate, cut through: the post's cut is its own (blue) cap down to the
     /// plate, whichever body came first; the plate's top (the same plane as the post's bottom,
-    /// seen through the cut) does not show through it (the viewport: `solidcraft-gpu`'s depth tests).
+    /// seen through the cut) does not show through it (the viewport: `mstudio-gpu`'s depth tests).
     #[test]
     fn cpu_picture_a_body_standing_on_another_keeps_its_own_cap() {
         let plate = ("solid.box", json!({"length": 80, "width": 50, "height": 10, "body_name": "Plate"}));

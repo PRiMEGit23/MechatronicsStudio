@@ -272,7 +272,7 @@ impl DesktopNativeAdapter {
             Some((shown, viewport)) if shown == instance => *viewport,
             _ => {
                 state.drop_startup = None;
-                next_viewport_id(("solidcraft-panel-drop", instance))
+                next_viewport_id(("mstudio-panel-drop", instance))
             }
         };
         state.drop = Some((instance.clone(), viewport));
@@ -463,5 +463,5 @@ fn has_os_window(ctx: &egui::Context, viewport: egui::ViewportId) -> bool {
 fn next_viewport_id(seed: impl std::hash::Hash + std::fmt::Debug) -> egui::ViewportId {
     static NEXT_VIEWPORT: AtomicU64 = AtomicU64::new(0);
     let generation = NEXT_VIEWPORT.fetch_add(1, Ordering::Relaxed);
-    egui::ViewportId::from_hash_of(("solidcraft-panel-window", seed, generation))
+    egui::ViewportId::from_hash_of(("mstudio-panel-window", seed, generation))
 }

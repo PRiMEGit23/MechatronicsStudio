@@ -1,7 +1,7 @@
 #![allow(clippy::unwrap_used)]
 
-use serde_json::Value;
 use mstudio_derive::json;
+use serde_json::Value;
 
 use crate::Session;
 
@@ -52,9 +52,7 @@ fn finger_joint_patterns_have_matching_ends_and_one_extra_segment() {
     assert!((removed_a - expected_a).abs() < expected_a * 1e-5, "{removed_a} vs {expected_a}");
     assert!((removed_b - expected_b).abs() < expected_b * 1e-5, "{removed_b} vs {expected_b}");
     assert!(
-        mstudio_kernel::boolean(&state.body("A").unwrap().body, &state.body("B").unwrap().body, mstudio_kernel::BoolOp::Intersect)
-            .unwrap()
-            .is_none()
+        mstudio_kernel::boolean(&state.body("A").unwrap().body, &state.body("B").unwrap().body, mstudio_kernel::BoolOp::Intersect).unwrap().is_none()
     );
 }
 
@@ -110,9 +108,7 @@ fn finger_joint_inversion_and_edge_offset_keep_three_pairs_and_exact_geometry() 
     assert!((removed_a - expected_a).abs() < expected_a * 1e-5, "{removed_a} vs {expected_a}");
     assert!((removed_b - expected_b).abs() < expected_b * 1e-5, "{removed_b} vs {expected_b}");
     assert!(
-        mstudio_kernel::boolean(&state.body("A").unwrap().body, &state.body("B").unwrap().body, mstudio_kernel::BoolOp::Intersect)
-            .unwrap()
-            .is_none()
+        mstudio_kernel::boolean(&state.body("A").unwrap().body, &state.body("B").unwrap().body, mstudio_kernel::BoolOp::Intersect).unwrap().is_none()
     );
 }
 
@@ -126,9 +122,7 @@ fn finger_joint_accepts_crossing_blocks_with_a_small_extra_overhang() {
 
     let state = s.model.state();
     assert!(
-        mstudio_kernel::boolean(&state.body("A").unwrap().body, &state.body("B").unwrap().body, mstudio_kernel::BoolOp::Intersect)
-            .unwrap()
-            .is_none()
+        mstudio_kernel::boolean(&state.body("A").unwrap().body, &state.body("B").unwrap().body, mstudio_kernel::BoolOp::Intersect).unwrap().is_none()
     );
 }
 
@@ -138,9 +132,7 @@ fn finger_joint_defaults_to_zero_clearance() {
     run(&mut s, "solid.finger_joint", &json!({"bodies":["A","B"],"count":2,"name":"Joint"}));
     let state = s.model.state();
     assert!(
-        mstudio_kernel::boolean(&state.body("A").unwrap().body, &state.body("B").unwrap().body, mstudio_kernel::BoolOp::Intersect)
-            .unwrap()
-            .is_none()
+        mstudio_kernel::boolean(&state.body("A").unwrap().body, &state.body("B").unwrap().body, mstudio_kernel::BoolOp::Intersect).unwrap().is_none()
     );
 }
 
@@ -223,9 +215,7 @@ fn finger_joint_null_options_keep_their_defaults() {
     let mut s = crossing_blocks();
     run(&mut s, "solid.finger_joint", &json!({"bodies":["A","B"],"clearance":null,"edge_offset":null,"inverted":null}));
     let kind = &s.doc.features.last().unwrap().kind;
-    assert!(
-        matches!(kind, mstudio_doc::FeatureKind::FingerJoint { clearance, edge_offset: None, inverted: false, .. } if clearance.as_str() == "0")
-    );
+    assert!(matches!(kind, mstudio_doc::FeatureKind::FingerJoint { clearance, edge_offset: None, inverted: false, .. } if clearance.as_str() == "0"));
     no_overlap_after(&s);
 }
 
@@ -277,9 +267,7 @@ fn finger_joint_rejects_bad_counts_and_ambiguous_intersections() {
 fn no_overlap_after(s: &Session) {
     let state = s.model.state();
     assert!(
-        mstudio_kernel::boolean(&state.body("A").unwrap().body, &state.body("B").unwrap().body, mstudio_kernel::BoolOp::Intersect)
-            .unwrap()
-            .is_none()
+        mstudio_kernel::boolean(&state.body("A").unwrap().body, &state.body("B").unwrap().body, mstudio_kernel::BoolOp::Intersect).unwrap().is_none()
     );
 }
 
@@ -589,9 +577,7 @@ fn finger_joint_multiple_bodies_only_joins_each_later_body_to_the_anchor() {
     let mut sequential = three_axis_joint();
     let state = combined.model.state();
     assert!(
-        mstudio_kernel::boolean(&state.body("B").unwrap().body, &state.body("C").unwrap().body, mstudio_kernel::BoolOp::Intersect)
-            .unwrap()
-            .is_some()
+        mstudio_kernel::boolean(&state.body("B").unwrap().body, &state.body("C").unwrap().body, mstudio_kernel::BoolOp::Intersect).unwrap().is_some()
     );
 
     run(&mut combined, "solid.finger_joint", &json!({"bodies":["A","B","C"],"count":2}));

@@ -3,8 +3,8 @@
 
 use std::path::{Path, PathBuf};
 
-use serde_json::Value;
 use mstudio_derive::json;
+use serde_json::Value;
 
 use super::{Design, analyse};
 use crate::Session;
@@ -14,7 +14,7 @@ fn run(s: &mut Session, id: &str, p: Value) -> Value {
 }
 
 fn folder(case: &str) -> PathBuf {
-    let dir = mstudio_io::vfs::temp_dir().join(format!("solidcraft-where-used-{case}-{}", std::process::id()));
+    let dir = mstudio_io::vfs::temp_dir().join(format!("mstudio-where-used-{case}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(dir.join("parts")).unwrap();
     std::fs::create_dir_all(dir.join("asm")).unwrap();
@@ -125,7 +125,11 @@ fn a_diamond_lists_each_design_once_after_what_it_links() {
     assert!(at("sub.mstudio") < at("master.mstudio") && at("sub2.mstudio") < at("master.mstudio") && at("master.mstudio") < at("top.mstudio"), "{r}");
     let parents = r["parents"].as_array().unwrap();
     let depth = |name: &str| parents.iter().find(|p| leaf(&p["path"]) == name).map(|p| p["depth"].clone()).unwrap();
-    assert_eq!((depth("sub.mstudio"), depth("sub2.mstudio"), depth("master.mstudio"), depth("top.mstudio")), (json!(1), json!(1), json!(2), json!(2)), "{r}");
+    assert_eq!(
+        (depth("sub.mstudio"), depth("sub2.mstudio"), depth("master.mstudio"), depth("top.mstudio")),
+        (json!(1), json!(1), json!(2), json!(2)),
+        "{r}"
+    );
     assert_eq!(parents.len(), 4, "no design twice: {r}");
 }
 

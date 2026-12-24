@@ -2095,12 +2095,7 @@ fn legacy_sheet_subjects_are_accepted_only_when_the_drawing_is_unambiguous() {
     run(&mut s, "sketch.point", json!({"point":[5,7]}));
     run(&mut s, "sketch.finish", json!({}));
     let legacy = crate::ViewContext::new(
-        vec![crate::ViewDescriptor {
-            id: 2,
-            kind: mstudio_views::ViewKind::Sheet,
-            window: 0,
-            subject: made["sheet"].as_str().map(str::to_string),
-        }],
+        vec![crate::ViewDescriptor { id: 2, kind: mstudio_views::ViewKind::Sheet, window: 0, subject: made["sheet"].as_str().map(str::to_string) }],
         2,
         vec![2],
     )
@@ -3382,9 +3377,7 @@ fn sheet_next_slots_keep_tangent_caps_and_drawing_local_undo() {
         assert!(sketch.points[a].pos.dist(centres[0]) < 1e-7 && sketch.points[b].pos.dist(centres[1]) < 1e-7);
         let middle = sketch.resolve_point(result["middle"].as_str().unwrap()).unwrap();
         assert!(sketch.points[middle].pos.dist((centres[0] + centres[1]) * 0.5) < 1e-7);
-        assert!(
-            sketch.constraints.iter().any(|c| matches!(c.kind, mstudio_sketch::ConstraintKind::Midpoint { p, l } if p == middle && l == axis))
-        );
+        assert!(sketch.constraints.iter().any(|c| matches!(c.kind, mstudio_sketch::ConstraintKind::Midpoint { p, l } if p == middle && l == axis)));
         let accepted = sketch.clone();
         let arcs: Vec<_> = sketch
             .curves

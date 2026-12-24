@@ -8,12 +8,12 @@
 //! looks the face up once for every point near the cursor.
 
 use cad_values::{Vec2, Vec3};
-use serde_json::{Value, json};
 use mstudio_engine::Sel;
 use mstudio_engine::doc::FeatureKind;
 use mstudio_engine::geom::Aabb3;
 use mstudio_engine::geom::prelude::*;
 use mstudio_engine::sketch::{CurveKind, LinkKind, SPoint};
+use serde_json::{Value, json};
 
 use crate::dialogs::Kind;
 use crate::scenario::Harness;

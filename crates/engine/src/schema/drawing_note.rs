@@ -4,11 +4,11 @@
 
 use std::borrow::Cow;
 
+use mstudio_geom::cell::{Content, HAlign, Part, Source};
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
-use mstudio_geom::cell::{Content, HAlign, Part, Source};
 
 use super::drawing_dimension::{ArrowResult, CandidateResult, CornerParam, EdgeParam};
 use super::drawing_sheet::sheet_ref;

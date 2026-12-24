@@ -16,8 +16,8 @@ use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
 use cad_values::Vec3;
-use serde_json::{Value, json};
 use mstudio_engine::geom::{Mesh, Vec3Geom};
+use serde_json::{Value, json};
 
 use crate::SolveApp;
 use crate::context_menu::act;

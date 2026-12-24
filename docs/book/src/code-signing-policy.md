@@ -2,8 +2,8 @@
 
 ## What is signed
 
-SolidCraft is built from the public source in
-tangency-labs/solidcraft (upstream) by the release workflow,
+Mechatronics Studio is built from the public source in
+PRiMEGit23/MechatronicsStudio (upstream) by the release workflow,
 and published by Tangency Labs.
 
 - **macOS:** the app is signed with Tangency Labs' Apple Developer ID and notarized by Apple.
@@ -17,14 +17,14 @@ Only files built by the release workflow from this repository are ever signed.
 
 ## Who maintains it
 
-SolidCraft is maintained by [Brennen Herbruck](https://github.com/bherbruck) at Tangency Labs.
+Mechatronics Studio is maintained by [Brennen Herbruck](https://github.com/bherbruck) at Tangency Labs.
 Contributions from others land through pull requests that are reviewed before they merge, and
 every release is approved by hand before it is published. Multi-factor authentication is required
 on the accounts that publish releases.
 
 ## Privacy
 
-SolidCraft sends nothing about you or your designs unless you ask it to, with two exceptions, both
+Mechatronics Studio sends nothing about you or your designs unless you ask it to, with two exceptions, both
 of which you can turn off:
 
 - **The update check** asks GitHub whether a newer release exists, at start and once a day. See
@@ -35,7 +35,7 @@ of which you can turn off:
   file names, parameters, error messages or anything you type. Turn them off in
   **Preferences › Privacy**, with `DO_NOT_TRACK=1` or `MSTUDIO_NO_TELEMETRY=1`, or by your
   organization's policy `UsageStatistics`
-  ([Managing SolidCraft in an organization](guide/managed-deployment.md)). The full list of what
+  ([Managing Mechatronics Studio in an organization](guide/managed-deployment.md)). The full list of what
   is sent is in Privacy (upstream docs/privacy.md).
 
 Features that reach the network otherwise, such as sending a problem report or the Assistant

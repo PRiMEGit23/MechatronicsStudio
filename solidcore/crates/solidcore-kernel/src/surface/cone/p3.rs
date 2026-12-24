@@ -1482,7 +1482,7 @@ fn parallel_walls_in_contact(
 // solve's empty-result branch: it explicitly writes EXTERIOR before returning
 // SM_ERR. No UV coordinate is fabricated or consumed on that branch.
 // Start-plane transform errors still propagate (see the module Deviations), which
-// is what the SolidCraft fork does (tangency-labs/smlib dfc7cb6, `SER` unless
+// is what the Mechatronics Studio fork does (tangency-labs/smlib dfc7cb6, `SER` unless
 // `STEPInversionAnswered`; WR-662).
 fn intersection_inversion(
     cone: &Cone,

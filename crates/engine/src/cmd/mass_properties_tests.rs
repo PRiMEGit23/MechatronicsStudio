@@ -3,8 +3,8 @@
 
 use std::f64::consts::PI;
 
-use serde_json::Value;
 use mstudio_derive::json;
+use serde_json::Value;
 
 use super::MassBody;
 use crate::Session;
@@ -450,7 +450,7 @@ fn nested_repeated_subassembly_reports_canonical_paths_warnings_and_mass() {
 }
 
 /// Build a closed B-rep body whose portable record decodes cleanly (`is_closed() == true`) but
-/// fails `solidcraft_kernel::measure_mass`, mirroring an invalid imported solid.
+/// fails `mstudio_kernel::measure_mass`, mirroring an invalid imported solid.
 fn unmeasurable_closed_body() -> mstudio_kernel::Body {
     let body = crate::cmd::view_pick::tests::body_without_solidcore_form();
     assert!(!body.is_surface(), "body must still report as topologically closed");
@@ -531,7 +531,7 @@ fn about_point(inertia: &Tensor, mass: f64, d: [f64; 3]) -> Tensor {
 
 /// A closed mesh body (a cube of 5e-5 mm) so small that its mesh encloses less than the 1e-12 mm³
 /// an inertia is worked out from: it measures as a closed solid of tiny mass, but
-/// `solidcraft_io::mass_properties` finds no usable closed mesh for it (inertia unknown).
+/// `mstudio_io::mass_properties` finds no usable closed mesh for it (inertia unknown).
 fn tiny_mesh_body(corner: Vec3) -> mstudio_kernel::Body {
     let e = 5e-5;
     let p = |x: f64, y: f64, z: f64| corner + Vec3::new(x * e, y * e, z * e);

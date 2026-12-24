@@ -1,11 +1,11 @@
 //! End-to-end saved-job selection with actual CAD texture and coat resources.
-use serde_json::{Value, json};
 use mstudio_engine::{
     Session,
     render_preparation::{Kind, finish_retained, prepare},
 };
 use mstudio_gpu::{path, wavefront};
 use mstudio_render::job::{CancelToken, CpuHost, JobId, Phase};
+use serde_json::{Value, json};
 use std::{error::Error, fs, path::Path, sync::Arc, time::Duration};
 type R<T> = Result<T, Box<dyn Error>>;
 const SHOT: &str = "Penumbra Material Library";

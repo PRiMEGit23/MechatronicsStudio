@@ -29,10 +29,10 @@ use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
 use cad_values::Vec3;
-use serde::{Deserialize, Serialize};
 use mstudio_geom::drawing_view::is_paper_coordinate;
 use mstudio_geom::paper::MAX_SIDE_MM;
 use mstudio_geom::table::Ballooned;
+use serde::{Deserialize, Serialize};
 
 use super::by_id::Record;
 use super::dimension::{Lookup, ModelEdge, Status, check_edge};

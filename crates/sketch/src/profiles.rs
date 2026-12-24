@@ -13,8 +13,8 @@ use std::f64::consts::TAU;
 use std::sync::{Arc, OnceLock};
 
 use cad_values::{Loop2, MAX_BEZIER_DEGREE, Region2, Seg2, Vec2, Vec3};
-use serde::{Deserialize, Serialize};
 use mstudio_geom::{Aabb2, Aabb3, Bvh, Ring};
+use serde::{Deserialize, Serialize};
 
 use crate::model::{CurveKind, Sketch};
 use crate::shape::{Shape, intersections_within};
@@ -4086,7 +4086,7 @@ mod tests {
     }
 
     /// An infinite or huge box spans more cells than an `i64` holds; it is checked against all
-    /// shapes instead of wrapping the count and filling memory (solidcraft#5020).
+    /// shapes instead of wrapping the count and filling memory (upstream#5020).
     /// The island cache bounds itself by each loop's weight: the curves a loop keeps as
     /// alternates of its pieces (#20503) are held too, so they count.
     #[test]

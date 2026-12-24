@@ -3,13 +3,13 @@
 //! (`geom::cell`), widths from `paper_lines`, which measures what the runs are set from.
 
 use cad_values::Vec2;
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::paper::text::TextRun;
 use mstudio_geom::paper::{Item, ObjectKind};
 use mstudio_geom::prelude::*;
 use mstudio_geom::title_block::CellLayout;
 use mstudio_sketch::paper_lines;
+use serde_json::Value;
 
 use super::*;
 use crate::Session;
@@ -189,7 +189,7 @@ fn a_logo_cell_keeps_its_label_and_draws_no_value() {
     typed(&mut s, json!({"legal_owner": "Acme Ltd"}));
     let texts = |s: &Session| runs(s, sheet).into_iter().map(|r| r.text).collect::<Vec<_>>();
     assert!(texts(&s).iter().any(|t| t == "Acme Ltd") && texts(&s).iter().any(|t| t == "Legal owner"));
-    let dir = std::env::temp_dir().join(format!("solidcraft-title-block-text-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-title-block-text-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("logo.png");
     std::fs::write(&file, crate::drawing_pictures::tests::png(320, 80)).unwrap();

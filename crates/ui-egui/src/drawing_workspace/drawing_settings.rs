@@ -4,9 +4,9 @@
 //! once. File › Drawing Settings…, the Browser's drawing row and `ui.start` of `drawing.set` open it;
 //! `engine.execute` of `drawing.set` never does.
 
-use serde_json::{Value, json};
 use mstudio_engine::doc::drawing::{Drawing, Updates};
 use mstudio_engine::geom::{cell::Projection, paper::line::LineGroup};
+use serde_json::{Value, json};
 
 use crate::SolveApp;
 use crate::ui_kit;

@@ -1,8 +1,8 @@
 //! Public-safe 10/40/20/42 mm linkage, matching the reported one-degree-of-freedom sketch.
-use serde_json::json;
 use mstudio_engine::Session;
 use mstudio_geom::prelude::*;
 use mstudio_kernel::api::record::Vec2;
+use serde_json::json;
 
 pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 

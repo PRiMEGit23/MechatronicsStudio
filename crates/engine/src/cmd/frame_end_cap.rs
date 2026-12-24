@@ -5,8 +5,8 @@ use crate::schema::end_cap::{Direction, EndCapParams};
 use crate::schema::features::FeatureResult;
 use crate::schema::{Contract, TypedContract, output_schema_for};
 use crate::{Result, Session};
-use serde_json::{Value, json};
 use mstudio_doc::{FeatureKind, end_cap};
+use serde_json::{Value, json};
 
 const CONTRACT: TypedContract<EndCapParams> = TypedContract::new();
 

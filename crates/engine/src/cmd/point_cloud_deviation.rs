@@ -3,13 +3,13 @@
 //! changes nothing in it: no placement, no colour, no undo step.
 //!
 //! Each distance is the kernel's closest-point solve on the exact surfaces, edges and vertices
-//! ([`solidcraft_kernel::point_closest`]), never a tessellation, so the result does not depend on
+//! ([`mstudio_kernel::point_closest`]), never a tessellation, so the result does not depend on
 //! how finely the body is drawn. A sign comes from the kernel's exact point classification
-//! ([`solidcraft_kernel::Body::classify_points`]), and only for a body that encloses a volume.
+//! ([`mstudio_kernel::Body::classify_points`]), and only for a body that encloses a volume.
 
 use cad_values::Vec3;
-use serde_json::Value;
 use mstudio_kernel::{Members, PointClass};
+use serde_json::Value;
 
 use super::CommandSpec;
 use crate::params::bad;
@@ -346,7 +346,7 @@ mod tests {
 
     /// A binary PLY of `points` in a fresh temporary folder; its path.
     fn ply(test: &str, points: &[[f32; 3]]) -> String {
-        let dir = std::env::temp_dir().join(format!("solidcraft-pointcloud-deviation-{test}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-pointcloud-deviation-{test}-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let mut b = format!(
             "ply\nformat binary_little_endian 1.0\nelement vertex {}\nproperty float x\nproperty float y\nproperty float z\nend_header\n",

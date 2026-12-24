@@ -61,7 +61,7 @@ mod tests {
 
     #[test]
     fn recovery_leave_intents_and_reload_identity_are_separate_between_channels() {
-        for key in ["solidcraft.recovery.left.0", "solidcraft.recovery.page"] {
+        for key in ["mstudio.recovery.left.0", "mstudio.recovery.page"] {
             assert_ne!(name_in("", key), name_in("rc", key));
             assert_ne!(name_in("rc", key), name_in("edge", key));
         }

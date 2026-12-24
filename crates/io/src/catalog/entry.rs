@@ -1,9 +1,9 @@
 //! A library entry and its rules: what it holds, its identity and its revision. The single-file
 //! catalog and the library folder (`crate::library`) both read and write entries through these.
 use crate::{IoError, Result};
+use mstudio_doc::{UserMaterial, appearance::Look, valid_density};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use mstudio_doc::{UserMaterial, appearance::Look, valid_density};
 
 pub(crate) fn invalid(message: impl Into<String>) -> IoError {
     IoError::Invalid(message.into())

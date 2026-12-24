@@ -1,8 +1,8 @@
 //! Exact, immutable opaque image bytes owned by a design. Interpretation belongs
 //! to each saved map role; provenance is bounded inert text, never a permission grant.
 use crate::{DocError, Result, render_resources::HdrId};
-use serde::{Deserialize, Serialize, de::DeserializeSeed, ser::SerializeStruct};
 use mstudio_render::texture_input::{MapRole, TextureSource};
+use serde::{Deserialize, Serialize, de::DeserializeSeed, ser::SerializeStruct};
 use std::{collections::BTreeMap, fmt, sync::Arc};
 
 pub const MAX_TEXTURE_RESOURCES: usize = 32;
@@ -420,7 +420,11 @@ mod tests {
         crate::SURF_027_BASE_COLOR.to_vec()
     }
     fn provenance() -> TextureProvenance {
-        TextureProvenance { author: "SolidCraft contributors".into(), source: "original test asset".into(), license: "MIT OR Apache-2.0".into() }
+        TextureProvenance {
+            author: "Mechatronics Studio contributors".into(),
+            source: "original test asset".into(),
+            license: "MIT OR Apache-2.0".into(),
+        }
     }
     fn resource() -> TextureResource {
         TextureResource::new(image(), provenance()).unwrap()

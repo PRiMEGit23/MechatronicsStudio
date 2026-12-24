@@ -346,7 +346,7 @@ fn quoted_path(text: &str) -> Option<(&str, &str)> {
     None
 }
 
-/// The next word still belongs to the path (`Files\SolidCraft\mstudio.exe+0x10`).
+/// The next word still belongs to the path (`Files\Mechatronics Studio\mstudio.exe+0x10`).
 fn extend_path<'a>(token: &str, after: &'a str) -> Option<(String, &'a str)> {
     if path_finished(token) {
         return None;
@@ -531,7 +531,7 @@ mod tests {
             "backtrace": [
                 "at C:\\Windows\\System32\\ntdll.dll+0x1234",
                 "at C:\\Users\\ada\\AppData\\Local\\mstudio\\driver.dll+0x20",
-                "at C:\\Program Files\\SolidCraft\\mstudio.exe+0x10",
+                "at C:\\Program Files\\Mechatronics Studio\\mstudio.exe+0x10",
                 "driver.dll+0x1234",
                 "at C:\\Users\\ada\\Private Alpha Beta Gamma Delta Epsilon Zeta Eta\\driver.dll+0x20 (address 0x120)"
             ]
@@ -549,7 +549,7 @@ mod tests {
     fn a_saved_unknown_command_is_absent_from_the_public_summary() {
         let report = json!({
             "kind": "unclean_exit",
-            "message": format!("SolidCraft ended without a clean exit while running `{CANARY}`"),
+            "message": format!("Mechatronics Studio ended without a clean exit while running `{CANARY}`"),
             "location": format!("unclean exit in {CANARY}"),
             "command": {"command": CANARY}
         });

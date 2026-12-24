@@ -85,7 +85,7 @@ fn reduction_reports_actual_count_for_a_noisy_mesh() {
 
 #[test]
 fn reduction_uses_source_component_and_its_placements() {
-    let path = std::env::temp_dir().join(format!("solidcraft-reduce-placed-{}.stl", std::process::id()));
+    let path = std::env::temp_dir().join(format!("mstudio-reduce-placed-{}.stl", std::process::id()));
     let mut source = subdivided_box();
     run(&mut source, "file.save_mesh", json!({"path": path}));
     let mut s = Session::default();
@@ -484,7 +484,7 @@ fn exported_binary_stl_with_a_bore_reconstructs_analytic_faces() {
     run(&mut s, "sketch.circle.center", json!({"center":[10,10],"radius":4}));
     run(&mut s, "sketch.finish", json!({}));
     run(&mut s, "solid.extrude", json!({"sketch":"Section","profiles":[{"point":[30,10]}],"distance":15,"body_name":"Bracket"}));
-    let path = std::env::temp_dir().join(format!("solidcraft-mesh-convert-{}.stl", std::process::id()));
+    let path = std::env::temp_dir().join(format!("mstudio-mesh-convert-{}.stl", std::process::id()));
     run(&mut s, "file.save_mesh", json!({"path":path}));
     run(&mut s, "doc.open", json!({"path":path}));
     let name = s.model.state().bodies[0].name.clone();
@@ -506,7 +506,7 @@ fn exported_binary_stl_with_a_bore_reconstructs_analytic_faces() {
 fn reconstruct_rebuilds_a_meshed_cone_on_a_cone() {
     let mut s = Session::default();
     run(&mut s, "solid.cone", json!({"base":[0,0,0],"axis":[0,0,1],"radius":10,"top_radius":5,"height":12,"operation":"new","body_name":"Cone"}));
-    let path = std::env::temp_dir().join(format!("solidcraft-mesh-reconstruct-{}.stl", std::process::id()));
+    let path = std::env::temp_dir().join(format!("mstudio-mesh-reconstruct-{}.stl", std::process::id()));
     run(&mut s, "file.save_mesh", json!({"path":path}));
     run(&mut s, "doc.open", json!({"path":path}));
     std::fs::remove_file(&path).unwrap();
@@ -576,9 +576,9 @@ fn stl_export_is_closed_where_faces_meet() {
 #[test]
 fn save_mesh_rejects_unknown_format_and_slicer_without_writing() {
     let mut s = imported_box();
-    // Its own file name: `save_mesh_writes_stl_and_3mf` writes `solidcraft-save-mesh-<pid>.stl`, and
+    // Its own file name: `save_mesh_writes_stl_and_3mf` writes `mstudio-save-mesh-<pid>.stl`, and
     // sharing it made this one fail when the two ran together.
-    let path = std::env::temp_dir().join(format!("solidcraft-save-mesh-rejected-{}.stl", std::process::id()));
+    let path = std::env::temp_dir().join(format!("mstudio-save-mesh-rejected-{}.stl", std::process::id()));
     let _ = std::fs::remove_file(&path);
     for params in
         [json!({"path":path,"format":"nope"}), json!({"path":path,"slicer":"no such slicer anywhere"}), json!({"path":path,"slicer":"/bin/sh"})]
@@ -593,7 +593,7 @@ fn save_mesh_writes_stl_and_3mf() {
     let mut s = imported_box();
     let dir = std::env::temp_dir();
     for (ext, format) in [("stl", None), ("3mf", None), ("dat", Some("3mf"))] {
-        let path = dir.join(format!("solidcraft-save-mesh-{}.{ext}", std::process::id()));
+        let path = dir.join(format!("mstudio-save-mesh-{}.{ext}", std::process::id()));
         let mut params = json!({"path": path});
         if let Some(f) = format {
             params["format"] = json!(f);
@@ -633,7 +633,7 @@ pub(crate) static CHOSEN_PROGRAMS: std::sync::Mutex<()> = std::sync::Mutex::new(
 fn save_mesh_with_a_chosen_program_writes_the_file_where_asked_and_sends_it_there() {
     use std::os::unix::fs::PermissionsExt;
     let _turn = CHOSEN_PROGRAMS.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-    let dir = std::env::temp_dir().join(format!("solidcraft-save-mesh-send-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-save-mesh-send-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let (script, seen, out) = (dir.join("fake-slicer"), dir.join("seen"), dir.join("part.stl"));
@@ -679,7 +679,7 @@ fn save_mesh_accepts_the_path_of_a_listed_appimage_and_refuses_the_others() {
     use crate::slicers::{Slicer, TEST_DETECTED, test_support::fake_program};
     let _turn = CHOSEN_PROGRAMS.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let _reset = MadeUp;
-    let dir = std::env::temp_dir().join(format!("solidcraft-save-mesh-listed-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-save-mesh-listed-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let seen = dir.join("seen");
@@ -758,7 +758,7 @@ fn save_mesh_to_a_cold_prusaslicer_3(tag: &str, start: f64, look: f64) {
     use std::time::{Duration, Instant};
     let _turn = CHOSEN_PROGRAMS.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let _reset = MadeUp;
-    let dir = std::env::temp_dir().join(format!("solidcraft-save-mesh-{tag}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-save-mesh-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let launcher_dir = dir.join("slic3r-app-launcher");
     std::fs::create_dir_all(&launcher_dir).unwrap();
@@ -816,7 +816,7 @@ fn save_mesh_to_a_cold_prusaslicer_3(tag: &str, start: f64, look: f64) {
 #[test]
 fn unsaved_designs_of_one_name_send_to_different_files_and_one_design_to_one() {
     use std::os::unix::fs::PermissionsExt;
-    let dir = std::env::temp_dir().join(format!("solidcraft-open-in-slicer-uid-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-open-in-slicer-uid-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let script = dir.join("fake-slicer");
@@ -846,7 +846,7 @@ fn unsaved_designs_of_one_name_send_to_different_files_and_one_design_to_one() {
 #[test]
 fn send_to_slicer_names_the_file_as_asked() {
     use std::os::unix::fs::PermissionsExt;
-    let dir = std::env::temp_dir().join(format!("solidcraft-open-in-slicer-name-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-open-in-slicer-name-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let script = dir.join("fake-slicer");
@@ -905,7 +905,7 @@ fn send_to_slicer_refuses_a_name_that_is_not_a_plain_file_name() {
 fn the_first_save_as_changes_the_file_name_once() {
     use std::os::unix::fs::PermissionsExt;
     let _turn = CHOSEN_PROGRAMS.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-    let dir = std::env::temp_dir().join(format!("solidcraft-open-in-slicer-saveas-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-open-in-slicer-saveas-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let script = dir.join("fake-slicer");
@@ -936,7 +936,7 @@ fn send_to_slicer_writes_3mf_and_starts_the_program_with_it() {
     use std::os::unix::fs::PermissionsExt;
     let _turn = CHOSEN_PROGRAMS.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let mut s = imported_box();
-    let dir = std::env::temp_dir().join(format!("solidcraft-open-in-slicer-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-open-in-slicer-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let (script, seen) = (dir.join("fake-slicer"), dir.join("seen"));
@@ -989,7 +989,7 @@ fn send_to_slicer_can_keep_the_file_in_a_folder_numbered_or_replaced() {
     use std::os::unix::fs::PermissionsExt;
     let _turn = CHOSEN_PROGRAMS.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let mut s = imported_box();
-    let dir = std::env::temp_dir().join(format!("solidcraft-slicer-copy-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-slicer-copy-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let script = dir.join("fake-slicer");
@@ -1043,7 +1043,7 @@ fn send_to_slicer_can_keep_the_file_in_a_folder_numbered_or_replaced() {
 fn send_to_slicer_sends_step_to_the_slicers_that_read_it() {
     use std::os::unix::fs::PermissionsExt;
     let _turn = CHOSEN_PROGRAMS.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-    let dir = std::env::temp_dir().join(format!("solidcraft-send-step-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-send-step-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let program = |name: &str| {
@@ -1171,7 +1171,7 @@ fn open_in_easyprint_reports_a_host_that_cannot_start_and_a_model_over_the_limit
 
 fn insert_box_mesh(s: &mut Session, suffix: &str) -> (String, u64) {
     let mut source = imported_box();
-    let path = std::env::temp_dir().join(format!("solidcraft-convert-component-{}-{suffix}.stl", std::process::id()));
+    let path = std::env::temp_dir().join(format!("mstudio-convert-component-{}-{suffix}.stl", std::process::id()));
     run(&mut source, "file.save_mesh", json!({"path":path}));
     let result = run(s, "file.insert_mesh", json!({"path":path,"name":"Mesh 1"}));
     std::fs::remove_file(path).unwrap();
@@ -1232,7 +1232,7 @@ fn conversion_from_another_branch_names_the_component_to_activate() {
 /// then show the solid. Given as `body` and taken from the selection.
 #[test]
 fn a_second_placements_mesh_body_converts_by_the_name_the_world_shows() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-mesh-convert-placed-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-mesh-convert-placed-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let stl = dir.join("cube.stl").to_string_lossy().to_string();
@@ -1463,12 +1463,12 @@ fn converted_face_extrusion_keeps_its_source_bound_profile_across_reopen_and_und
     check(&Session::new(Document::from_json(&s.doc.to_json()).unwrap()), false);
 }
 
-/// #22924: opening the lock file SolidCraft keeps beside an open design says what it is and
+/// #22924: opening the lock file Mechatronics Studio keeps beside an open design says what it is and
 /// which design to open, not that an importer could read it.
 #[test]
 fn open_names_the_design_a_lock_file_belongs_to() {
     use mstudio_io::design_lock;
-    let dir = std::env::temp_dir().join(format!("solidcraft-open-lock-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-open-lock-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let design = dir.join("hemisphere.mstudio");
     let lock = design_lock::lock_path(&design);
@@ -1483,7 +1483,7 @@ fn open_names_the_design_a_lock_file_belongs_to() {
     held.host = "workshop-pc".into();
     design_lock::write(&design, &held).unwrap();
     let error = open();
-    assert!(error.contains("open in SolidCraft on workshop-pc"), "{error}");
+    assert!(error.contains("open in Mechatronics Studio on workshop-pc"), "{error}");
     // Outside the folders the caller may use, the lock is not read to say who holds it.
     let refused = mstudio_io::vfs::scoped(Some(Default::default()), open_any);
     assert!(!refused.contains("workshop-pc"), "{refused}");
@@ -1492,7 +1492,7 @@ fn open_names_the_design_a_lock_file_belongs_to() {
     design_lock::write(&design, &held).unwrap();
     let error = open();
     assert!(!error.contains("workshop-pc"), "{error}");
-    // Another program's file with such a name is not called SolidCraft's.
+    // Another program's file with such a name is not called Mechatronics Studio's.
     let other = dir.join(".~report.xlsx.lock");
     std::fs::write(&other, b"someone").unwrap();
     let error = Session::default().execute("doc.open", &json!({"path": other.to_string_lossy()})).unwrap_err().to_string();
@@ -1505,7 +1505,7 @@ fn open_names_the_design_a_lock_file_belongs_to() {
 /// under its own extension keeps the reader's words, and a design under an odd name still opens.
 #[test]
 fn open_names_an_unsupported_file_instead_of_the_design_readers_complaint() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-open-unsupported-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-open-unsupported-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let write = |name: &str, bytes: &[u8]| {
         let path = dir.join(name);
@@ -1532,7 +1532,7 @@ fn open_names_an_unsupported_file_instead_of_the_design_readers_complaint() {
     let copy = dir.join("design.mstudio.bak");
     std::fs::copy(&design, &copy).unwrap();
     assert!(s.execute("doc.open", &json!({"path": copy.to_string_lossy()})).is_ok());
-    // #28160: a path with no file at it is not found, with or without an extension SolidCraft
+    // #28160: a path with no file at it is not found, with or without an extension Mechatronics Studio
     // knows; it is not a kind of file to export from another program.
     for name in ["gone", "gone.f3d", "gone.mstudio"] {
         let missing = dir.join(name).to_string_lossy().into_owned();
@@ -1549,8 +1549,7 @@ fn open_names_an_unsupported_file_instead_of_the_design_readers_complaint() {
     for name in ["gone.mstudio", "gone.f3d"] {
         let deep = dir.join("no-folder").join(name).to_string_lossy().into_owned();
         let scope = mstudio_io::vfs::PathScope::new([dir.clone()]);
-        let error =
-            mstudio_io::vfs::scoped(Some(scope), || Session::default().execute("doc.open", &json!({"path": deep})).unwrap_err().to_string());
+        let error = mstudio_io::vfs::scoped(Some(scope), || Session::default().execute("doc.open", &json!({"path": deep})).unwrap_err().to_string());
         assert!(error.contains("its folder does not exist") && !error.contains("export STEP"), "{error}");
     }
     std::fs::remove_dir_all(dir).unwrap();

@@ -58,7 +58,7 @@ pub fn model(path: &Path) -> Option<Model> {
 pub fn decode(manifest: &[u8], data: &[u8]) -> Option<Model> {
     let manifest: Manifest = serde_json::from_slice(manifest).ok()?;
     // The build that wrote it doesn't matter here: an older mesh still shows the design's shape.
-    if mstudio_format::legacy::current_tag(&manifest.format) != FORMAT || manifest.meshes.is_empty() || manifest.meshes.len() > MAX_BODIES {
+    if manifest.format != FORMAT || manifest.meshes.is_empty() || manifest.meshes.len() > MAX_BODIES {
         return None;
     }
     let mut bodies = Vec::with_capacity(manifest.meshes.len());

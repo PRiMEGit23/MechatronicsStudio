@@ -7,9 +7,9 @@
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
   <key>CFBundleDisplayName</key>
-  <string>SolidCraft Thumbnail</string>
+  <string>Mechatronics Studio Thumbnail</string>
   <key>CFBundleName</key>
-  <string>SolidCraft Thumbnail</string>
+  <string>Mechatronics Studio Thumbnail</string>
   <key>CFBundleExecutable</key>
   <string>mstudio-thumbnail-extension</string>
   <key>CFBundleIdentifier</key>
@@ -22,7 +22,7 @@
   <string>@SHORT_VERSION@</string>
   <key>CFBundleVersion</key>
   <string>@SHORT_VERSION@</string>
-  <key>SolidCraftVersion</key>
+  <key>MStudioVersion</key>
   <string>@VERSION@</string>
   <key>LSMinimumSystemVersion</key>
   <string>11.0</string>
@@ -31,7 +31,7 @@
     <key>NSExtensionPointIdentifier</key>
     <string>com.apple.quicklook.thumbnail</string>
     <key>NSExtensionPrincipalClass</key>
-    <string>SolidCraftThumbnailProvider</string>
+    <string>MStudioThumbnailProvider</string>
     <key>NSExtensionAttributes</key>
     <dict>
       <key>QLSupportedContentTypes</key>

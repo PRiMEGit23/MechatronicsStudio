@@ -7,12 +7,12 @@ use std::collections::BTreeMap;
 
 use cad_values::Vec3;
 use egui::{Modifiers, Pos2};
-use serde::{Deserialize, Serialize};
-use serde_json::{Value, json};
 pub use mstudio_engine::doc::display_units::{format_length, format_mass, length_number, length_precision, unit_scale};
 use mstudio_engine::doc::drawing::template;
 use mstudio_engine::geom::cell::Projection;
 use mstudio_viewport::Camera;
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
 
 /// The key the apps keep the preferences under in eframe's storage.
 pub const STORAGE_KEY: &str = "mstudio.prefs";
@@ -905,7 +905,7 @@ pub enum Timeline2dUnsuppressMode {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum SectionHatch {
-    /// Each body in its own hatch (`solidcraft_viewport::hatch`): one of the theme's hatch
+    /// Each body in its own hatch (`mstudio_viewport::hatch`): one of the theme's hatch
     /// colours, at its section plane's angle or a quarter turn round, touching bodies never alike.
     /// Also what a value this version doesn't know reads as (`lenient`).
     #[default]
@@ -1164,7 +1164,7 @@ fn same_orientation(a: Camera, b: Camera) -> bool {
 
 /// How the offer to stand a file up is made when its header names no program known to save Y up
 /// (Preferences: "For files from unknown programs", #7717). A file from SolidWorks is asked in the
-/// dialog (only the note when it already stands on Z, unless this is Ask); SolidCraft's own files
+/// dialog (only the note when it already stands on Z, unless this is Ask); Mechatronics Studio's own files
 /// are never offered.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -1457,9 +1457,9 @@ impl SpaceMouseDriver {
     }
 }
 
-/// The default largest STEP/import file, in MB (`solidcraft_io::MAX_STEP_BYTES`).
+/// The default largest STEP/import file, in MB (`mstudio_io::MAX_STEP_BYTES`).
 pub const DEFAULT_STEP_MB: u64 = mstudio_engine::io::limits::FileLimits::DEFAULT.step / mstudio_engine::io::limits::MB;
-/// The default largest design file, in MB (`solidcraft_io::MAX_DESIGN_BYTES`).
+/// The default largest design file, in MB (`mstudio_io::MAX_DESIGN_BYTES`).
 pub const DEFAULT_DESIGN_MB: u64 = mstudio_engine::io::limits::FileLimits::DEFAULT.design / mstudio_engine::io::limits::MB;
 
 /// The file size limits the preferences ask for (Preferences › General › Largest file to open),
@@ -2977,7 +2977,7 @@ pub fn check_msaa(app: &mut SolveApp, requested: u32) {
     app.settings_reset.push(SettingReset::Msaa { requested, reset, supported });
 }
 
-/// A setting put back at start because it would keep SolidCraft from starting.
+/// A setting put back at start because it would keep Mechatronics Studio from starting.
 #[derive(Clone, Debug, PartialEq)]
 pub enum SettingReset {
     /// Anti-aliasing samples the graphics device can't render with.
@@ -3968,7 +3968,7 @@ fn button_jobs_that_read<'de, D: serde::Deserializer<'de>>(
 
 /// Every theme the Theme list offers, as (id, name): Light and Dark first, then the built-in,
 /// imported and plugin theme files together by name, ignoring case (#8637). The kit's list
-/// ([`ui_kit::prefs_appearance_themes::theme_choices`]) with SolidCraft's imported themes.
+/// ([`ui_kit::prefs_appearance_themes::theme_choices`]) with Mechatronics Studio's imported themes.
 fn theme_choices(app: &SolveApp) -> Vec<(String, String)> {
     ui_kit::prefs_appearance_themes::theme_choices(&app.preferences.custom_themes)
 }
@@ -4272,7 +4272,7 @@ fn theme_option_text(text: &crate::theme_files::OptionText, language: &str, fall
     text.get(language).or_else(|| text.get("en")).map(String::as_str).unwrap_or(fallback).to_owned()
 }
 
-/// SolidCraft's name and help (message ids) for the theme system's standard option `id`.
+/// Mechatronics Studio's name and help (message ids) for the theme system's standard option `id`.
 fn standard_option_text(id: &str) -> Option<(&'static str, &'static str)> {
     match id {
         "blur" => Some(("prefs.theme_option_blur", "prefs.theme_option_blur_help")),
@@ -4372,7 +4372,7 @@ fn theme_option_rows<'a>(
         .collect()
 }
 
-/// What the theme options list says, from SolidCraft's catalogs.
+/// What the theme options list says, from Mechatronics Studio's catalogs.
 fn theme_options_text() -> ui_kit::ThemeOptionsText<'static> {
     ui_kit::ThemeOptionsText {
         count: |count| {
@@ -6549,13 +6549,8 @@ mod tests {
             app.space_mouse.drivers = Some(crate::space_mouse::DriversPresent { smed: false, spacenavd: true, direct: true, denied: false });
             app.preferences.space_mouse_in_view = true;
             // Calibrated, so the device's picture and the test model sit side by side where there is room.
-            let axes = std::array::from_fn(|source| mstudio_space_mouse::AxisCalibration {
-                source,
-                reversed: false,
-                rest: 0,
-                dead_zone: 0,
-                full: [350; 2],
-            });
+            let axes =
+                std::array::from_fn(|source| mstudio_space_mouse::AxisCalibration { source, reversed: false, rest: 0, dead_zone: 0, full: [350; 2] });
             app.preferences.space_mouse_calibrations.insert(
                 "hid 046d:c62b".into(),
                 mstudio_space_mouse::Calibration { dead_zone_share: 0.0, kind: mstudio_space_mouse::Kind::ReturnToCenter, axes },
@@ -7510,13 +7505,8 @@ mod tests {
             h.app.home.open = false;
             h.app.preferences.language = catalog.id.to_string();
             h.app.space_mouse.device = Some("hid 046d:c62b".into());
-            let axes = std::array::from_fn(|source| mstudio_space_mouse::AxisCalibration {
-                source,
-                reversed: false,
-                rest: 0,
-                dead_zone: 0,
-                full: [350; 2],
-            });
+            let axes =
+                std::array::from_fn(|source| mstudio_space_mouse::AxisCalibration { source, reversed: false, rest: 0, dead_zone: 0, full: [350; 2] });
             h.app.preferences.space_mouse_calibrations.insert(
                 "hid 046d:c62b".into(),
                 mstudio_space_mouse::Calibration { dead_zone_share: 0.0, kind: mstudio_space_mouse::Kind::ReturnToCenter, axes },
@@ -9088,8 +9078,8 @@ mod tests {
     /// preferences. With a theme file on, the view takes the built-in Light or Dark colours.
     #[test]
     fn the_3d_view_takes_the_light_or_dark_themes_colours() {
-        use serde_json::json;
         use mstudio_theme::{ColorVision, Tokens};
+        use serde_json::json;
         let mut h = crate::scenario::Harness::new();
         for (theme, view, dark, view_dark) in
             [("light", "theme", false, false), ("dark", "light", true, false), ("dark", "dark", true, true), ("light", "dark", false, true)]
@@ -9135,8 +9125,8 @@ mod tests {
     /// the gradient.
     #[test]
     fn the_3d_view_takes_a_background_colour_of_its_own() {
-        use serde_json::json;
         use mstudio_theme::{ColorVision, Tokens};
+        use serde_json::json;
         let mut h = crate::scenario::Harness::new();
         assert_eq!(h.app.preferences.viewport_background, None);
         for (theme, view_dark) in [("light", false), ("dark", true)] {
@@ -9173,9 +9163,9 @@ mod tests {
     #[test]
     fn the_3d_view_takes_a_gradient_of_its_own() {
         use egui::Color32;
-        use serde_json::json;
         use mstudio_theme::Tokens;
         use mstudio_viewport::Rgb;
+        use serde_json::json;
         let mut h = crate::scenario::Harness::new();
         assert_eq!(h.app.preferences.viewport_background_bottom, None);
         let (top, bottom) = ([250, 200, 120], [20, 40, 90]);
@@ -9211,9 +9201,9 @@ mod tests {
     #[test]
     fn the_3d_view_gradient_takes_a_middle_colour() {
         use egui::Color32;
-        use serde_json::json;
         use mstudio_theme::{Tokens, ViewBackground};
         use mstudio_viewport::Rgb;
+        use serde_json::json;
         let mut h = crate::scenario::Harness::new();
         assert_eq!(h.app.preferences.viewport_background_middle, None);
         let (top, middle, bottom) = ([250, 200, 120], [90, 160, 60], [20, 40, 90]);
@@ -9398,8 +9388,8 @@ mod tests {
 
     #[test]
     fn theme_import_reads_through_vfs() {
-        use serde_json::json;
         use mstudio_engine::io::vfs;
+        use serde_json::json;
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
         h.call("ui.prefs", json!({"theme": "dark", "open": "Interface"}));
@@ -9432,8 +9422,8 @@ mod tests {
     /// MCP scopes end with the call, but a followed theme keeps reading on later frames.
     #[test]
     fn scoped_theme_follow_cannot_persist_reads_beyond_the_request() {
-        use serde_json::json;
         use mstudio_engine::io::vfs;
+        use serde_json::json;
         let mut h = crate::scenario::Harness::new();
         let root = h.dir.join("allowed-themes");
         let outside = h.dir.join("private-themes");
@@ -9483,8 +9473,8 @@ mod tests {
     /// A chosen background picture is read again on later frames, like a followed theme.
     #[test]
     fn scoped_background_pictures_cannot_persist_reads_beyond_the_request() {
-        use serde_json::json;
         use mstudio_engine::io::vfs;
+        use serde_json::json;
         let mut h = crate::scenario::Harness::new();
         let root = h.dir.join("allowed-pictures");
         let outside = h.dir.join("private-pictures");
@@ -9538,14 +9528,14 @@ mod tests {
     #[test]
     fn a_followed_theme_file_applies_reloads_keeps_the_last_good_theme_and_the_flag_is_not_saved() {
         use egui::Color32;
-        use serde_json::json;
         use mstudio_theme::Tokens;
+        use serde_json::json;
         let mut h = crate::scenario::Harness::new();
         assert_eq!(h.app.preferences.theme_follow, "", "off by default");
         let out = h.call("ui.prefs", json!({}));
         assert!(out["result"]["theme_followed"].is_null() && out["result"]["theme_follow_error"].is_null(), "{out}");
 
-        let dir = std::env::temp_dir().join(format!("solidcraft-prefs-follow-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-prefs-follow-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("live.json");
         let path = file.to_string_lossy().to_string();
@@ -10931,8 +10921,8 @@ mod tests {
 
     #[test]
     fn theme_files_import_apply_export_save_and_remove() {
-        use serde_json::json;
         use mstudio_theme::{ColorVision, Tokens};
+        use serde_json::json;
         let mut h = crate::scenario::Harness::new();
         let out = h.call("ui.prefs", json!({"theme": "gruvbox-dark-hard"}));
         assert_eq!(out["result"]["theme"], "gruvbox-dark", "{out}");
@@ -10962,10 +10952,8 @@ mod tests {
         h.frames(2);
         assert_eq!((Tokens::get().panel, Tokens::get().text), (egui::Color32::from_rgb(0xff, 0xfd, 0xf0), Tokens::light().text));
         assert_eq!((Tokens::get().control_radius, Tokens::get().radius_xl), (0, 16));
-        let invalid = h.call(
-            "ui.prefs",
-            json!({"theme_import": {"format": "mstudio-theme/1", "name": "Bad", "base": "dark", "radii": {"control_radius": -1}}}),
-        );
+        let invalid = h
+            .call("ui.prefs", json!({"theme_import": {"format": "mstudio-theme/1", "name": "Bad", "base": "dark", "radii": {"control_radius": -1}}}));
         assert!(invalid["error"].as_str().is_some_and(|e| e.contains("radii.control_radius")));
         let out = h.call(
             "ui.prefs",
@@ -11022,8 +11010,8 @@ mod tests {
     /// `vfs`.
     #[test]
     fn theme_export_writes_through_vfs() {
-        use serde_json::json;
         use mstudio_engine::io::vfs;
+        use serde_json::json;
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
         h.call("ui.prefs", json!({"theme": "dark", "open": "Interface"}));
@@ -11197,8 +11185,8 @@ mod tests {
 
     #[test]
     fn render_legacy_memory_admission_applies_to_both_hosts_and_roundtrips() {
-        use serde_json::json;
         use mstudio_engine::render::job::{CpuHost, NativeMemoryPolicy};
+        use serde_json::json;
         let mut app = crate::SolveApp::new(Default::default(), Default::default());
         let cpu = app.session.render_job_host().unwrap().clone();
         let gpu = CpuHost::cooperative();
@@ -11268,8 +11256,8 @@ mod tests {
     /// every test that turns it does, so it turns for the test's thread alone.)
     #[test]
     fn heal_tolerance_defects_is_on_by_default_and_reaches_the_kernel() {
-        use serde_json::json;
         use mstudio_engine::kernel;
+        use serde_json::json;
         let _held = kernel::heal_preference_for_tests(true);
         let mut app = crate::SolveApp::new(mstudio_engine::Session::default(), crate::Services::default());
         assert!(app.preferences.heal_tolerance_defects, "on by default");
@@ -11298,8 +11286,8 @@ mod tests {
     /// each_feature back. A saved unknown mode reads as the default.
     #[test]
     fn validation_defaults_to_each_feature_and_follows_the_command() {
-        use serde_json::json;
         use mstudio_engine::kernel::Validation;
+        use serde_json::json;
         let mut app = crate::SolveApp::new(mstudio_engine::Session::default(), crate::Services::default());
         assert_eq!(app.preferences.validation, Validation::EachFeature);
         assert_eq!(super::lenient(&json!({"validation": "sometimes"})).validation, Validation::EachFeature);
@@ -11442,8 +11430,8 @@ mod tests {
     /// range reads back in range, and General's Restore Defaults puts them back.
     #[test]
     fn the_largest_file_to_open_defaults_raises_and_refuses_out_of_range() {
-        use serde_json::json;
         use mstudio_engine::io::limits::{FileLimits, GB};
+        use serde_json::json;
         let mut h = crate::scenario::Harness::new();
         assert_eq!((h.app.preferences.max_step_file_mb, h.app.preferences.max_design_file_mb), (512, 256));
         assert_eq!(super::file_limits(&h.app.preferences), FileLimits::DEFAULT);
@@ -11476,8 +11464,8 @@ mod tests {
     /// one back as the default, and Sketch's Restore Defaults puts it back.
     #[test]
     fn the_largest_sketch_defaults_raises_and_refuses_out_of_range() {
-        use serde_json::json;
         use mstudio_engine::sketch::limits::{CEILING_POINTS, DEFAULT_POINTS};
+        use serde_json::json;
         let mut h = crate::scenario::Harness::new();
         assert_eq!(h.app.preferences.max_sketch_points, DEFAULT_POINTS);
         let out = h.call("ui.prefs", json!({"max_sketch_points": 50_000}));
@@ -11712,7 +11700,7 @@ mod tests {
     /// Backend edits are saved before restart, with one original recovery choice across edits.
     #[test]
     fn graphics_backend_selection_preserves_recovery_and_other_settings() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-backend-choice-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-backend-choice-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("graphics.json");
         std::fs::write(&path, r#"{"backend":"auto","msaa":4,"adapter":"Named GPU","future":{"keep":true}}"#).unwrap();
@@ -11749,7 +11737,7 @@ mod tests {
     /// A manual legacy backend list survives unrelated edits and remains the recovery choice.
     #[test]
     fn graphics_backend_legacy_choice_is_preserved_until_explicitly_changed() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-backend-legacy-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-backend-legacy-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("graphics.json");
         std::fs::write(&path, r#"{"backend":"dx12,vulkan","msaa":4}"#).unwrap();
@@ -11772,7 +11760,7 @@ mod tests {
     /// Failed writes or invalid API choices cannot update the UI or discard existing settings.
     #[test]
     fn graphics_backend_save_failure_and_invalid_choice_leave_preferences_unchanged() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-backend-write-failure-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-backend-write-failure-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("graphics.json");
         std::fs::create_dir_all(&path).unwrap();
@@ -11802,7 +11790,7 @@ mod tests {
     /// The visible picker uses the same saved preference as ui.prefs and Cancel restores it.
     #[test]
     fn graphics_backend_picker_selects_and_cancels_without_requiring_commands() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-backend-picker-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-backend-picker-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("graphics.json");
         let mut h = crate::scenario::Harness::new();
@@ -11829,7 +11817,7 @@ mod tests {
 
     #[test]
     fn graphics_backend_restart_control_refuses_an_override_or_missing_host_command() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-backend-restart-refusal-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-backend-restart-refusal-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("graphics.json");
         let original = br#"{"backend":"auto","future":{"keep":true}}"#;
@@ -11843,7 +11831,7 @@ mod tests {
         assert_eq!(app.preferences, before, "a rejected combined request changes no preferences");
         assert_eq!(std::fs::read(&path).unwrap(), original);
         assert!(!app.quit_requested);
-        app.services.graphics_restart = Some(("solidcraft".into(), Vec::new()));
+        app.services.graphics_restart = Some(("mstudio".into(), Vec::new()));
         app.services.graphics_backend_override = true;
         assert!(control(&mut app, &combined).is_err());
         assert_eq!(app.preferences, before, "an override refuses before saving the new API");
@@ -11857,7 +11845,7 @@ mod tests {
 
     #[test]
     fn graphics_card_picker_selects_named_cards_and_restores_automatic() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-graphics-picker-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-graphics-picker-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let mut h = crate::scenario::Harness::new();
         h.app.services.graphics_path = Some(dir.join("graphics.json").to_string_lossy().into_owned());
@@ -11876,7 +11864,7 @@ mod tests {
 
     #[test]
     fn graphics_card_preference_persists_cancels_and_resets_without_changing_backend() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-graphics-card-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-graphics-card-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("graphics.json");
         std::fs::write(&path, r#"{"backend":"vulkan","msaa":4}"#).unwrap();
@@ -13088,9 +13076,8 @@ mod tests {
                 assert!(preset.reverse_drag_zoom);
                 assert_eq!(preset.mode(NavButton::Middle, Modifiers::NONE), Some(NavMode::Orbit));
                 assert!(
-                    rows.iter().any(
-                        |(keys, action)| keys.iter().any(|key| key == "Ctrl/Cmd") && action == mstudio_ui_text::tr_by_id("prefs.gesture_zoom")
-                    )
+                    rows.iter()
+                        .any(|(keys, action)| keys.iter().any(|key| key == "Ctrl/Cmd") && action == mstudio_ui_text::tr_by_id("prefs.gesture_zoom"))
                 );
             }
             // NX lists its two-button drags (#22063).
@@ -14416,7 +14403,7 @@ mod tests {
             }
         }
         let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or_default();
-        let scratch = Scratch(std::env::temp_dir().join(format!("solidcraft-template-pref-{}-{stamp}", std::process::id())));
+        let scratch = Scratch(std::env::temp_dir().join(format!("mstudio-template-pref-{}-{stamp}", std::process::id())));
         std::fs::create_dir(&scratch.0).unwrap();
         let dir = scratch.0.clone();
         let file = dir.join("Shop A1.mstudiodwgt").to_string_lossy().into_owned();
@@ -14717,7 +14704,7 @@ mod tests {
     /// A STEP file opened Z-up is offered to be stood up: a quarter turn about X, undoable.
     #[test]
     fn a_y_up_step_file_can_be_stood_up() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-standup-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-standup-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
         let path = dir.join("tall_in_y.step").to_string_lossy().to_string();
         let mut src = SolveApp::new(mstudio_engine::Session::default(), Default::default());
@@ -14726,11 +14713,11 @@ mod tests {
 
         let mut app = SolveApp::new(mstudio_engine::Session::default(), Default::default());
         app.open_path(&path);
-        assert!(app.stand_up.is_none(), "SolidCraft's own exports already have Z up");
+        assert!(app.stand_up.is_none(), "Mechatronics Studio's own exports already have Z up");
         // Another originating system is offered (asked in the dialog, without looking at how the
         // flat box rests).
         let text = std::fs::read_to_string(&path).unwrap();
-        std::fs::write(&path, text.replace("'SolidCraft','SolidCraft'", "'SolidCraft','Example CAD'")).unwrap();
+        std::fs::write(&path, text.replace("'Mechatronics Studio','Mechatronics Studio'", "'Mechatronics Studio','Example CAD'")).unwrap();
         app.preferences.stand_up_unknown = StandUpUnknown::Ask;
         app.open_path(&path);
         let offered = app.stand_up.clone().unwrap_or_default();
@@ -14759,13 +14746,14 @@ mod tests {
     #[test]
     fn stand_up_memory_reopens_changed_files_and_can_be_disabled_or_forgotten() {
         use crate::stand_up::{Answer, Answers};
-        let dir = std::env::temp_dir().join(format!("solidcraft-standup-memory-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-standup-memory-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("plate.step").to_string_lossy().to_string();
         let mut src = SolveApp::new(mstudio_engine::Session::default(), Default::default());
         src.run("solid.box", json!({"length": 10, "width": 40, "height": 5})).unwrap();
         src.run("file.export", json!({"path": path})).unwrap();
-        let text = std::fs::read_to_string(&path).unwrap().replace("'SolidCraft','SolidCraft'", "'SolidCraft','Example CAD'");
+        let text =
+            std::fs::read_to_string(&path).unwrap().replace("'Mechatronics Studio','Mechatronics Studio'", "'Mechatronics Studio','Example CAD'");
         std::fs::write(&path, &text).unwrap();
         let mut app = SolveApp::new(mstudio_engine::Session::default(), Default::default());
         app.preferences.stand_up_unknown = StandUpUnknown::Ask;
@@ -15533,7 +15521,7 @@ mod graphics_preset_tests {
         use egui::accesskit::Role;
         for theme in ["light", "dark"] {
             let mut h = crate::scenario::Harness::new();
-            let dir = std::env::temp_dir().join(format!("solidcraft-graphics-cards-{}-{theme}", std::process::id()));
+            let dir = std::env::temp_dir().join(format!("mstudio-graphics-cards-{}-{theme}", std::process::id()));
             std::fs::create_dir_all(&dir).unwrap();
             let path = dir.join("graphics.json");
             std::fs::write(&path, r#"{"backend":"vulkan","msaa":4}"#).unwrap();
@@ -15869,7 +15857,7 @@ mod perspective_fov_tests {
     }
 }
 
-// SolidCraft's Preferences window drives the kit's settings search; these run the whole app.
+// Mechatronics Studio's Preferences window drives the kit's settings search; these run the whole app.
 #[cfg(test)]
 mod settings_search_tests {
     use crate::ui_kit::settings_search::*;
@@ -16804,7 +16792,7 @@ mod settings_search_tests {
     }
 }
 
-// SolidCraft's Preferences window on the kit's window, footer and colour components.
+// Mechatronics Studio's Preferences window on the kit's window, footer and colour components.
 #[cfg(test)]
 mod kit_use_tests {
     use crate::scenario;
@@ -16948,7 +16936,7 @@ mod appearance_kit_tests {
     use mstudio_theme::ColorVision;
 
     /// The kit's Appearance settings are fields of the preferences' table on the Appearance page,
-    /// with SolidCraft's defaults, stored the same way: what the kit's page writes is what the saved
+    /// with Mechatronics Studio's defaults, stored the same way: what the kit's page writes is what the saved
     /// file and `ui.prefs` held before the page moved into the kit.
     #[test]
     fn the_kits_appearance_settings_are_stored_as_the_preferences_always_were() {
@@ -16957,12 +16945,12 @@ mod appearance_kit_tests {
         for key in FIELDS {
             let page = FIELD_PAGES.iter().find(|(field, _)| field == key).map(|(_, page)| *page);
             assert_eq!(page, Some(Some(PAGE_APPEARANCE)), "{key} is a preference of the Appearance page");
-            assert_eq!(saved.get(*key), kit.get(*key), "{key}: the kit's default is SolidCraft's, stored the same way");
+            assert_eq!(saved.get(*key), kit.get(*key), "{key}: the kit's default is Mechatronics Studio's, stored the same way");
         }
         assert!(!saved.as_object().is_some_and(|o| o.contains_key("appearance")), "no nested key: the fields stay at the top level");
     }
 
-    /// The page reads and writes exactly the shared fields; SolidCraft's own Appearance settings
+    /// The page reads and writes exactly the shared fields; Mechatronics Studio's own Appearance settings
     /// are left as they were.
     #[test]
     fn the_host_reads_and_writes_the_shared_fields_only() {
@@ -16982,7 +16970,7 @@ mod appearance_kit_tests {
         let p = &app.preferences;
         assert_eq!((p.theme.as_str(), p.theme_night.as_str(), p.ui_font.as_str()), ("system", "gruvbox-dark", "Test Sans"));
         assert_eq!((p.color_vision, p.ui_scale), (ColorVision::Tritan, 1.25));
-        assert!(p.logo_accent && p.viewport_background == Some([1, 2, 3]), "SolidCraft's own settings are kept");
+        assert!(p.logo_accent && p.viewport_background == Some([1, 2, 3]), "Mechatronics Studio's own settings are kept");
     }
 
     /// One appearance value this version cannot read costs only that value: the other appearance
@@ -17006,7 +16994,7 @@ mod appearance_kit_tests {
         assert_eq!((p.theme.as_str(), p.theme_day.as_str(), p.theme_night.as_str()), ("light", "light", "gruvbox-dark"));
         // The retired global accent is folded into the theme's own accent option on load.
         assert_eq!((p.ui_font.as_str(), p.color_vision), ("Test Sans", ColorVision::Deutan));
-        assert!(p.logo_accent, "SolidCraft's own Appearance setting loads");
+        assert!(p.logo_accent, "Mechatronics Studio's own Appearance setting loads");
         assert_eq!(p.default_units, "in", "a preference of another page loads");
     }
 }

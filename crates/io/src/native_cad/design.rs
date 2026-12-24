@@ -1,4 +1,4 @@
-//! A FreeCAD design's history rebuilt as SolidCraft features: its sketches, the operations that
+//! A FreeCAD design's history rebuilt as Mechatronics Studio features: its sketches, the operations that
 //! use them (Pad, Pocket, Revolution, Groove, Fillet, Chamfer) and the bodies they build.
 //!
 //! cadmpeg decodes the file at full depth into its neutral model; this module reads that model's
@@ -14,13 +14,13 @@
 use std::collections::HashMap;
 
 use cad_values::{Plane, Vec2, Vec3};
-use serde_json::Value;
 use mstudio_doc::sketch::{ConstraintKind, CurveKind, Sketch};
 use mstudio_doc::{
     AxisRef, Dir, Direction, Document, Expr, Extent, ExtrudeConvention, FeatureKind, Operation, PlaneRef, Position, ProfileSel, RevolveConvention,
     SketchId,
 };
 use mstudio_geom::prelude::*;
+use serde_json::Value;
 
 /// Features read at most (a design with more is imported as solids).
 const MAX_FEATURES: usize = 2000;
@@ -258,8 +258,7 @@ impl Builder {
 
     fn add(&mut self, kind: FeatureKind, name: &str) -> Result<u64, String> {
         // Two sketches (or planes) may not share a name; FreeCAD labels can repeat, so number it.
-        let free =
-            if self.doc.name_clash(&kind, name) { mstudio_doc::copy_name(name, |n| self.doc.name_clash(&kind, n)) } else { name.to_string() };
+        let free = if self.doc.name_clash(&kind, name) { mstudio_doc::copy_name(name, |n| self.doc.name_clash(&kind, n)) } else { name.to_string() };
         self.doc.add_feature(kind, Some(&free)).map_err(|e| format!("{name}: {e}"))
     }
 

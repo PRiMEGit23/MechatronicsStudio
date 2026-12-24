@@ -3,10 +3,10 @@ use mstudio_geom::prelude::*;
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 use cad_values::Vec3;
-use serde_json::{Value, json};
 use mstudio_doc::{BomType, CollisionShape, Document, Mat, PhysicalOverride};
 use mstudio_geom::Aabb3;
 use mstudio_geom::inertia::{self, Tensor3};
+use serde_json::{Value, json};
 
 use crate::params::bad;
 use crate::schema::component::{
@@ -176,7 +176,7 @@ struct Placed {
 
 /// `body` measured where `transform` places it. A rigid placement moves nothing but the centre
 /// and the box: the body's own measurement (worked out once and shared by every placement of it,
-/// [`solidcraft_doc::ModelBody::measure`]) is reused, where measuring each placed copy again took
+/// [`mstudio_doc::ModelBody::measure`]) is reused, where measuring each placed copy again took
 /// three fine tessellations per copy and made Properties of a large assembly take minutes
 /// (#8706). A placement that turns the body off the axes takes its box from the body's exact
 /// bounds placed there. Any other placement (scaled or mirrored) is measured as placed, as before.

@@ -388,14 +388,14 @@ fn a_refused_round_names_a_size_that_builds() {
     eprintln!("issue1557: the named size alone builds in {:?}", start.elapsed());
 }
 
-/// A blend too large reaches SolidCraft's error with ops' reason as ops gives it
-/// ([`solidcore_ops::blend::session_refusal`]), one case per reason a SolidCraft blend of
+/// A blend too large reaches Mechatronics Studio's error with ops' reason as ops gives it
+/// ([`solidcore_ops::blend::session_refusal`]), one case per reason a Mechatronics Studio blend of
 /// boxes and cylinders gives, each the kernel's or ops' own case of that reason
 /// (solidcore's `wr696_fit_sizes.rs`): the L's inner edge past its
 /// wall's top, a square top chamfered across, a bossed can's rim past the boss, both
-/// edges of a narrow end, a cube's corner. The collapsed offset's is solidcraft-kernel's
+/// edges of a narrow end, a cube's corner. The collapsed offset's is mstudio-kernel's
 /// `a_ball_as_wide_as_the_round_it_rolls_on_is_refused_saying_why`. ops' thin wall
-/// (`BreaksThrough`) builds with SolidCraft's fixes, and the rest reach SolidCraft only from
+/// (`BreaksThrough`) builds with Mechatronics Studio's fixes, and the rest reach Mechatronics Studio only from
 /// bodies these shapes do not make. These held before the refusals were ops' too: the case
 /// pins that they still do.
 #[test]
@@ -1134,7 +1134,7 @@ fn knife_edge_chamfers() {
     }
 }
 
-/// The part from SolidCraft #871: a plate with a narrower block on top and a window through both.
+/// The part from Mechatronics Studio #871: a plate with a narrower block on top and a window through both.
 fn part_871() -> Body {
     let (a, b) = (12.74437365538526, 22.69275963366936);
     let at = |lo: [f64; 3], hi: [f64; 3]| make_box(lo, [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]]).unwrap();

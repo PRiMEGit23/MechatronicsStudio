@@ -1,4 +1,4 @@
-"""FEA workbench: STEP (exported from SolidCraft) -> Gmsh 2nd-order tet mesh -> CalculiX linear static.
+"""FEA workbench: STEP (exported from Mechatronics Studio) -> Gmsh 2nd-order tet mesh -> CalculiX linear static.
 
 Boundary conditions are picked geometrically so an LLM can state them without face ids:
   selector string  "x_min" | "x_max" | "y_min" | "y_max" | "z_min" | "z_max"  (nodes on that side
@@ -227,7 +227,7 @@ def fea_static(step_path: str, material: str, fixed: object, load_region: object
             return {"ok": False, "error": f"gmsh not found: {e}", "install": INSTALL_GMSH}
     step = Path(step_path)
     if not step.exists():
-        return {"ok": False, "error": f"STEP not found: {step}. Export it from SolidCraft first (export tool)."}
+        return {"ok": False, "error": f"STEP not found: {step}. Export it from Mechatronics Studio first (export tool)."}
     mat = get_material(material)
     if not mat:
         return {"ok": False, "error": f"unknown material '{material}' (use material_list)"}

@@ -1,5 +1,5 @@
-//! The router's planar fills ([`solidcraft_kernel_api::tessellate::Tessellate`]), as
-//! `solidcraft_kernel::tessellate`: closed planar loops, or the union of planar regions, filled
+//! The router's planar fills ([`mstudio_kernel_api::tessellate::Tessellate`]), as
+//! `mstudio_kernel::tessellate`: closed planar loops, or the union of planar regions, filled
 //! with triangles.
 
 use mstudio_kernel_api::OpKind;

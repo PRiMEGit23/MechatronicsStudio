@@ -1,7 +1,7 @@
 //! Drawing files (`.mstudiodwg`): a drawing kept in a file of its own beside the design it draws, the
 //! Linked design way of working, where a Unified design keeps its drawings in its own `.mstudio`.
 //!
-//! A drawing file is a drawing container ([`solidcraft_io::write_drawing_container`]): its
+//! A drawing file is a drawing container ([`mstudio_io::write_drawing_container`]): its
 //! `drawing.json` names the design it draws as a source with a path, relative to the drawing
 //! file's folder. Opening one (`doc.open`, or `drawing.open_file` on that design) opens the design
 //! it draws with the drawing in it, the source rebound to the design itself, so its views draw as
@@ -13,9 +13,9 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use serde_json::Value;
 use mstudio_doc::drawing::Drawing;
 use mstudio_doc::ids;
+use serde_json::Value;
 
 use super::CommandSpec;
 use super::design_link::{absolute, resolve, same_file, stored};

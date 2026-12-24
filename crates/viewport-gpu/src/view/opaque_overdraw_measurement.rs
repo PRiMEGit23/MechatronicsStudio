@@ -8,8 +8,8 @@
 //! the fragments that nearer faces hide. Each picture's resolved pixels are written next to the
 //! timings, so two builds can be checked to draw the same pictures.
 use super::*;
-use serde_json::json;
 use mstudio_viewport::Camera;
+use serde_json::json;
 use std::{sync::Arc, time::Duration};
 
 const TUBE: f64 = 40.0;

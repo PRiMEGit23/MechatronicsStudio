@@ -11,10 +11,10 @@ use mstudio_kernel::api::eval::{CurveEval as _, RecordEval as _};
 use std::collections::BTreeMap;
 
 use cad_values::{Plane, Vec3};
-use serde::{Deserialize, Serialize};
 use mstudio_kernel::api::record::brep::Curve;
 use mstudio_kernel::datum::DatumRefusal;
 use mstudio_kernel::{self as kernel, FaceSurface};
+use serde::{Deserialize, Serialize};
 
 use crate::eval::{ModelBody, ModelState};
 use crate::expr::{Kind, Value};
@@ -1486,7 +1486,7 @@ fn sketch_chain_ids(st: &ModelState, sketch: u64, curve: &str) -> Result<Vec<Str
 
 /// The order a chain of sketch curves is walked from curve `i` ([`chain_order`] for sketch
 /// curves), as [`cad_geom::chain::tangent_chain_order`] walks it, within
-/// [`solidcraft_geom::TANGENT_CHAIN`] — the angle Fillet's Tangent chain allows — and
+/// [`mstudio_geom::TANGENT_CHAIN`] — the angle Fillet's Tangent chain allows — and
 /// [`point_tolerance`]. Two things differ from the kernel: an `i` the slice has not got is an
 /// error here, where the kernel answers `None`; and a chain that branches, meaning two curves
 /// continue the walk at one point, is refused with a message.

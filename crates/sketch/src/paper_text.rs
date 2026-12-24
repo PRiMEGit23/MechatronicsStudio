@@ -44,12 +44,12 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, OnceLock};
 
 use cad_values::{Loop2, Vec2};
-use sha2::{Digest, Sha256};
 use mstudio_geom::paper::text::{
     Cluster, Embed, Font, FontFlags, FontGlyph, FontMetrics, MAX_FONT_FAMILY, MAX_POSTSCRIPT_NAME, MAX_RUN_GLYPHS, MAX_RUN_TEXT_BYTES, PlacedGlyph,
     TextRun, is_postscript_char,
 };
 use mstudio_geom::prelude::*;
+use sha2::{Digest, Sha256};
 
 use crate::fonts::fallback::{self, Han, Query};
 use crate::fonts::{
@@ -59,9 +59,9 @@ use crate::model::{Result, SketchError};
 use crate::text::{LaidLine, Laying, MAX_TEXT_CHARS, Run, SLANT_DEG, TextMetrics, TextStyle, check_height, check_spacing};
 
 /// Most characters in one text on paper: as many as a note's or a cell's text holds
-/// ([`solidcraft_geom::cell::MAX_TEXT_BYTES`], at least a byte each), so any text a sheet keeps is set.
+/// ([`mstudio_geom::cell::MAX_TEXT_BYTES`], at least a byte each), so any text a sheet keeps is set.
 /// A sketch's text, which becomes sketch curves, keeps [`MAX_TEXT_CHARS`]; text on paper is held by
-/// its scene's records instead ([`solidcraft_geom::paper::MAX_RECORDS`]).
+/// its scene's records instead ([`mstudio_geom::paper::MAX_RECORDS`]).
 pub const MAX_PAPER_TEXT_CHARS: usize = mstudio_geom::cell::MAX_TEXT_BYTES;
 
 /// Most faces kept admitted at once (each holds its file's bytes); past it the table starts again.
@@ -373,7 +373,7 @@ fn flow_fingerprint(run: &TextRun, records: &mut usize) -> Result<[u8; 32]> {
         .filter(|count| *count <= MAX_RECORDS)
         .ok_or_else(|| flow_invalid("aggregate source-flow records exceed the paper bound"))?;
     let mut hash = Sha256::new();
-    hash.update(b"SolidCraft paper text source-flow run v1\0");
+    hash.update(b"Mechatronics Studio paper text source-flow run v1\0");
     hash.update(run.font);
     for value in [run.scale, run.origin.x, run.origin.y, run.angle, run.slant] {
         hash.update(value.to_bits().to_le_bytes());

@@ -27,12 +27,12 @@ use std::sync::Arc;
 
 use cad_values::Vec3;
 use egui::Pos2;
-use serde_json::{Value, json};
 use mstudio_engine::DragPreview;
 use mstudio_engine::doc::joints::JointKind;
 use mstudio_engine::doc::{Document, Mat, ModelState, apply_point, apply_vector, joints, mat_inverse, mat_mul};
 use mstudio_engine::geom::Aabb3;
 use mstudio_engine::geom::prelude::*;
+use serde_json::{Value, json};
 
 use crate::SolveApp;
 use crate::viewport::Proj;
@@ -526,10 +526,10 @@ pub(crate) fn leave(app: &mut SolveApp) {
 #[cfg(test)]
 mod tests {
     use cad_values::Vec3;
-    use serde_json::{Value, json};
     use mstudio_engine::Sel;
     use mstudio_engine::doc::{apply_point, joints};
     use mstudio_engine::geom::prelude::*;
+    use serde_json::{Value, json};
 
     use crate::scenario::Harness;
     use crate::test_support::play;

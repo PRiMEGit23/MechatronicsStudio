@@ -5,11 +5,11 @@
 use std::borrow::Cow;
 
 use cad_values::{Vec2, Vec3};
+use mstudio_doc::{Expr, OffsetEdges, Operation, ThinSide, Touching};
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer};
 use serde_json::{Value, json};
-use mstudio_doc::{Expr, OffsetEdges, Operation, ThinSide, Touching};
 
 use super::check::{keyed, whole};
 use crate::params;
@@ -1418,7 +1418,7 @@ impl JsonSchema for ProfilesParam {
 /// A face given to a command, as `face::face_ref` reads it: a point on the face (`[x, y, z]`,
 /// `{x, y, z}` or `{point}`) or its name as `model.faces` lists it (1 to 512 bytes; the
 /// schema's `maxLength` counts characters, so it can't say bytes). Whether it finds a face is
-/// checked by the handler, which has the design. (Not `solidcraft_doc::FacePick`, the stored
+/// checked by the handler, which has the design. (Not `mstudio_doc::FacePick`, the stored
 /// pick.)
 #[derive(Clone, Debug, PartialEq)]
 pub enum FaceRef {
@@ -1457,7 +1457,7 @@ impl JsonSchema for FaceRef {
 /// edge (`[x, y, z]`, `{x, y, z}` or `{point}`), else `{body, index}` in the body's edge order.
 /// The index is whole-number JSON, as `Value::as_u64` reads it: JSON Schema also counts `1.0`
 /// as an integer, which the reader refuses. Whether it finds an edge is checked by the handler,
-/// which has the design. (Not `solidcraft_doc::EdgeRef`, the stored edge position.)
+/// which has the design. (Not `mstudio_doc::EdgeRef`, the stored edge position.)
 #[derive(Clone, Debug, PartialEq)]
 pub enum EdgeRef {
     Point(Vec3),
@@ -1842,7 +1842,7 @@ fn geo_problem(v: &Value) -> Option<String> {
     }
 }
 
-/// The reference types a saved reference's `type` names (`solidcraft_doc::construct::GeoRef`).
+/// The reference types a saved reference's `type` names (`mstudio_doc::construct::GeoRef`).
 const SAVED_REFS: &[&str] = &[
     "point",
     "datum",
@@ -2121,9 +2121,7 @@ impl<'de> Deserialize<'de> for PlaneAxis {
             return AxisLine::deserialize(v).map(|axis| PlaneAxis(axis.0)).map_err(D::Error::custom);
         }
         let problem = geo_problem(&v).or_else(|| match crate::cmd::geo_form(&v) {
-            Ok(GeoForm::Sketch { part: Some(SketchPart::Curve(_)), .. } | GeoForm::Saved(mstudio_doc::construct::GeoRef::SketchCurve { .. })) => {
-                None
-            }
+            Ok(GeoForm::Sketch { part: Some(SketchPart::Curve(_)), .. } | GeoForm::Saved(mstudio_doc::construct::GeoRef::SketchCurve { .. })) => None,
             _ => Some("a sketch line needs `curve`".to_string()),
         });
         match problem {

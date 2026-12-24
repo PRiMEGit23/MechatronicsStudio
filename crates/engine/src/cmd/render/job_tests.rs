@@ -111,12 +111,7 @@ fn saved_gpu_job_routes_before_dispatch_and_reaches_preflight_and_start_without_
             descriptor.profiles[0].features.extend([mstudio_render::RenderFeature::Progressive, mstudio_render::RenderFeature::Hdri]);
             Ok(descriptor)
         }
-        fn admit(
-            &self,
-            scene: &mstudio_render::ProductScene,
-            request: &ImageRequest,
-            options: JobOptions,
-        ) -> mstudio_render::job::Result<Admission> {
+        fn admit(&self, scene: &mstudio_render::ProductScene, request: &ImageRequest, options: JobOptions) -> mstudio_render::job::Result<Admission> {
             options.validate()?;
             mstudio_render::job::admit(scene, &ImageRequest { environment: None, textures: None, ..request.clone() })
         }
@@ -175,11 +170,7 @@ fn saved_gpu_job_routes_before_dispatch_and_reaches_preflight_and_start_without_
     assert_eq!(sources[0].minimum_distance_mm, 0.002);
     assert_eq!(
         sources[1].cone,
-        Some(mstudio_render::job::SpotConeOptions {
-            emitted_axis: [-4.0, -5.0, -6.0],
-            inner_half_angle_radians: 0.2,
-            outer_half_angle_radians: 0.7
-        })
+        Some(mstudio_render::job::SpotConeOptions { emitted_axis: [-4.0, -5.0, -6.0], inner_half_angle_radians: 0.2, outer_half_angle_radians: 0.7 })
     );
     let saved_lighting = match &saved.job {
         Some(mstudio_doc::render_settings::RenderJob::GpuPath { options, .. }) => options.lighting.unwrap(),
@@ -358,7 +349,7 @@ fn saved_cpu_hdr_reopens_without_source_and_drives_identical_check_start_and_rea
     let mut s = Session::default();
     s.execute("solid.box", &json!({"length":20,"width":20,"height":20})).unwrap();
     let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-    let path = std::env::temp_dir().join(format!("solidcraft-cpu-saved-hdr-{}-{nonce}.hdr", std::process::id()));
+    let path = std::env::temp_dir().join(format!("mstudio-cpu-saved-hdr-{}-{nonce}.hdr", std::process::id()));
     let mut bytes = b"#?RADIANCE\nFORMAT=32-bit_rle_rgbe\nPRIMARIES=0.64 0.33 0.30 0.60 0.15 0.06 0.3127 0.3290\n\n-Y 2 +X 4\n".to_vec();
     for _ in 0..8 {
         bytes.extend_from_slice(&[128, 64, 32, 129]);
@@ -441,12 +432,7 @@ fn additional_executor_routes_by_capability_and_survives_document_adoption() {
             descriptor.profiles[0].features.push(mstudio_render::RenderFeature::Hdri);
             Ok(descriptor)
         }
-        fn admit(
-            &self,
-            scene: &mstudio_render::ProductScene,
-            request: &ImageRequest,
-            options: JobOptions,
-        ) -> mstudio_render::job::Result<Admission> {
+        fn admit(&self, scene: &mstudio_render::ProductScene, request: &ImageRequest, options: JobOptions) -> mstudio_render::job::Result<Admission> {
             options.validate()?;
             // admit_geometry counts source geometry only; this executor renders through the
             // CPU task, which ignores the environment and textures, so budget its pixels and
@@ -750,7 +736,7 @@ fn saved_cpu_progressive_check_start_and_export_preserve_the_exact_final() {
     assert!(status.preview.is_none());
     assert!(handle.preview().unwrap().is_none());
     let frame = handle.frame().unwrap().unwrap();
-    let path = std::env::temp_dir().join(format!("solidcraft-film-final-{}-{}.png", std::process::id(), id.session));
+    let path = std::env::temp_dir().join(format!("mstudio-film-final-{}-{}.png", std::process::id(), id.session));
     s.execute("render.export", &json!({"job":id,"path":path})).unwrap();
     assert_eq!(std::fs::read(&path).unwrap(), frame.png());
     assert_eq!(frame.info.png_sha256.len(), 64);
@@ -788,7 +774,7 @@ fn saved_cpu_output_runs_exports_and_regrades_its_exact_retained_native_master()
     assert_eq!(handle.wait_timeout(std::time::Duration::from_secs(30)).unwrap().progress.phase, Phase::Completed);
     let frame = handle.frame().unwrap().unwrap();
     let master = frame.linear_exr().unwrap().to_vec();
-    let path = std::env::temp_dir().join(format!("solidcraft-cpu-master-{}-{}.exr", std::process::id(), id.session));
+    let path = std::env::temp_dir().join(format!("mstudio-cpu-master-{}-{}.exr", std::process::id(), id.session));
     s.execute("render.export", &json!({"job":id,"path":path,"format":"exr"})).unwrap();
     assert_eq!(std::fs::read(&path).unwrap(), master);
     std::fs::remove_file(path).unwrap();
@@ -881,7 +867,7 @@ fn a_cancelled_progressive_preview_cannot_replace_or_export_over_the_last_comple
     assert!(handle.preview().unwrap().is_none());
     assert!(handle.frame().unwrap().is_none());
     assert!(s.render_jobs.frame(id).is_err());
-    let path = std::env::temp_dir().join(format!("solidcraft-film-cancel-{}-{}.png", std::process::id(), id.session));
+    let path = std::env::temp_dir().join(format!("mstudio-film-cancel-{}-{}.png", std::process::id(), id.session));
     s.execute("render.export", &json!({"job":good,"path":path})).unwrap();
     assert!(s.execute("render.export", &json!({"job":id,"path":path,"overwrite":true})).is_err());
     assert_eq!(std::fs::read(&path).unwrap(), final_frame.png());
@@ -918,7 +904,7 @@ fn replacement_reports_cancelled_jobs_and_export_explains_cancellation() {
     let b = start(&mut s);
     let replacement = s.execute("render.start", &json!({"settings":{"width":16,"height":16},"replace":true})).unwrap();
     assert_eq!(replacement["replaced"], json!([a, b]));
-    let path = std::env::temp_dir().join(format!("solidcraft-replaced-job-{}-{}.png", std::process::id(), good.session));
+    let path = std::env::temp_dir().join(format!("mstudio-replaced-job-{}-{}.png", std::process::id(), good.session));
     s.execute("render.export", &json!({"job":good,"path":path})).unwrap();
     let before = std::fs::read(&path).unwrap();
     for id in [a, b] {
@@ -1035,7 +1021,7 @@ fn unsupported_intent_is_rejected_and_export_preserves_existing_files() {
         assert_eq!(host.admitted_bytes(), 0);
     }
     let id = start(&mut s);
-    let path = std::env::temp_dir().join(format!("solidcraft-job-{}-{}.png", std::process::id(), id.session));
+    let path = std::env::temp_dir().join(format!("mstudio-job-{}-{}.png", std::process::id(), id.session));
     assert!(s.execute("render.export", &json!({"job":id,"path":path})).is_err());
     finish(&host);
     let missing = path.with_file_name("mstudio-render-missing-directory").join("image.png");
@@ -1054,7 +1040,7 @@ fn unsupported_intent_is_rejected_and_export_preserves_existing_files() {
 #[test]
 fn open_close_and_host_replacement_cancel_work_and_reject_old_ids() {
     let (mut s, host) = session();
-    let path = std::env::temp_dir().join(format!("solidcraft-job-open-{}.mstudio", std::process::id()));
+    let path = std::env::temp_dir().join(format!("mstudio-job-open-{}.mstudio", std::process::id()));
     s.execute("file.save", &json!({"path":path})).unwrap();
     let id = start(&mut s);
     let handle = s.render_job_handle(id).unwrap();
@@ -1199,7 +1185,7 @@ fn captured_hdr_input_lights_geometry_after_source_removal_and_preserves_history
     let mut s = Session::default();
     s.set_render_job_host(Some(host.clone())).unwrap();
     let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-    let dir = std::env::temp_dir().join(format!("solidcraft-hdri-{}-{nonce}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-hdri-{}-{nonce}", std::process::id()));
     std::fs::create_dir(&dir).unwrap();
     let source = dir.join("original.hdr");
     s.execute("solid.box", &json!({"length":20,"width":20,"height":20})).unwrap();
@@ -1365,7 +1351,7 @@ fn completed_png_content_identity_matches_status_and_exact_retained_export() {
     assert_eq!(digest.len(), 64);
     assert!(digest.bytes().all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c)));
     let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-    let dir = std::env::temp_dir().join(format!("solidcraft-frame-digest-{}-{nonce}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-frame-digest-{}-{nonce}", std::process::id()));
     std::fs::create_dir(&dir).unwrap();
     let path = dir.join("retained.png");
     assert!(!path.exists());
@@ -1783,7 +1769,7 @@ fn saved_cpu_denoise_reports_its_actual_native_request_and_keeps_regrade_raw() {
     assert_eq!(status_reply["denoise_diagnostics"], json!(report));
     let viewed = s.execute("render.result.view", &json!({"view":"denoise_mask"})).unwrap();
     assert_eq!(viewed, json!({"view":"denoise_mask","job":id}));
-    let path = std::env::temp_dir().join(format!("solidcraft-cpu-guide-mask-{}-{}.png", std::process::id(), id.session));
+    let path = std::env::temp_dir().join(format!("mstudio-cpu-guide-mask-{}-{}.png", std::process::id(), id.session));
     let previous_check = s.param_check;
     s.param_check = crate::schema::ParamCheck::Strict;
     let exported = s.execute("render.export", &json!({"job":id,"path":path,"format":"denoise_mask"})).unwrap();
@@ -1949,7 +1935,7 @@ fn cpu_saved_closed_optics_do_not_broaden_geometry_or_guess_stale_targets() {
 #[test]
 fn cpu_saved_thin_sheet_uses_its_authored_ior_beer_thickness_and_roundtrips_offline() {
     let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-    let dir = std::env::temp_dir().join(format!("solidcraft-cpu-saved-sheet-{}-{nonce}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-cpu-saved-sheet-{}-{nonce}", std::process::id()));
     std::fs::create_dir(&dir).unwrap();
     let source = dir.join("Sheet.obj");
     std::fs::write(&source, "o Sheet\nv -10 -10 0\nv 10 -10 0\nv 10 10 0\nv -10 10 0\nf 1 2 3\nf 1 3 4\n").unwrap();
@@ -2461,7 +2447,7 @@ fn runtime_checked_hdr_keeps_two_stable_glass_targets_and_exact_cpu_options_with
     let options = options.to_runtime(draft.exposure_ev).unwrap();
     draft.exposure_ev = 0.0;
     let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-    let path = std::env::temp_dir().join(format!("solidcraft-stable-glass-hdr-{}-{nonce}.hdr", std::process::id()));
+    let path = std::env::temp_dir().join(format!("mstudio-stable-glass-hdr-{}-{nonce}.hdr", std::process::id()));
     let mut bytes = b"#?RADIANCE\nFORMAT=32-bit_rle_rgbe\nPRIMARIES=0.64 0.33 0.30 0.60 0.15 0.06 0.3127 0.3290\n\n-Y 2 +X 4\n".to_vec();
     for _ in 0..8 {
         bytes.extend_from_slice(&[128, 128, 128, 129]);
@@ -2772,8 +2758,7 @@ fn saved_cpu_coat_survives_builtin_maps_aging_and_guided_filter_without_changing
     let mut s = Session::default();
     s.execute("solid.box", &json!({"body_name":"Panel","corner":[-10,-10,-2],"length":20,"width":20,"height":2})).unwrap();
     s.execute("appearance.assign", &json!({"bodies":["Panel"],"color":[128,64,32],"pbr":{"metallic":0,"roughness":0.5,"dielectric_ior":1}})).unwrap();
-    let camera =
-        mstudio_viewport::Camera { distance: 10.0, yaw: 0.0, pitch: std::f64::consts::FRAC_PI_2, roll: 0.0, fov: 0.0, ..Default::default() };
+    let camera = mstudio_viewport::Camera { distance: 10.0, yaw: 0.0, pitch: std::f64::consts::FRAC_PI_2, roll: 0.0, fov: 0.0, ..Default::default() };
     s.execute(
         "render.coat.bind",
         &json!({"name":"Coat","body_index":0,"body_name":"Panel","expected_revision":s.revision,
@@ -2968,7 +2953,8 @@ fn saved_cpu_atmosphere_incompatibility_is_pure_before_hdr_capture_and_keeps_aut
         [json!({"volume":volume,"denoise":true,"path":{"max_depth":4},"progressive":{"samples_per_pixel":4,"seed":9}}), json!({"volume":volume})]
     {
         options["hdr"] = json!({"resource":"0".repeat(64),"rotation_rad":0,"intensity":1,"samples":16});
-        let params = json!({"settings":{"camera":mstudio_viewport::Camera::default(),"width":4,"height":4,"job":{"method":"cpu_raytrace","options":options}}});
+        let params =
+            json!({"settings":{"camera":mstudio_viewport::Camera::default(),"width":4,"height":4,"job":{"method":"cpu_raytrace","options":options}}});
         let error = s.execute("render.preflight", &params).unwrap_err().to_string();
         assert!(error.contains("Atmosphere"), "{error}");
         assert!(Arc::ptr_eq(&before, &s.doc));
@@ -3376,8 +3362,7 @@ mod native_camera_queue_preparation {
         let model = s.model.state();
         let camera = s.camera;
         let history = (s.revision, s.evaluations, s.undo.len(), s.redo.len());
-        let cameras: [mstudio_viewport::Camera; 32] =
-            s.doc.render.setups.values().map(|setup| setup.camera).collect::<Vec<_>>().try_into().unwrap();
+        let cameras: [mstudio_viewport::Camera; 32] = s.doc.render.setups.values().map(|setup| setup.camera).collect::<Vec<_>>().try_into().unwrap();
         let (mut prepared, worker) = initial(&mut s, json!({}));
         assert!(prepared.is_first() && prepared.owner_matches(&s) && !prepared.committed());
         assert!(s.render_queue_state().job.is_none(), "no scratch or invented preparing job ID");
@@ -3609,12 +3594,7 @@ mod native_camera_queue_preparation {
             fn memory_limit_bytes(&self) -> u64 {
                 self.0
             }
-            fn admit(
-                &self,
-                scene: &mstudio_render::ProductScene,
-                request: &ImageRequest,
-                _: JobOptions,
-            ) -> mstudio_render::job::Result<Admission> {
+            fn admit(&self, scene: &mstudio_render::ProductScene, request: &ImageRequest, _: JobOptions) -> mstudio_render::job::Result<Admission> {
                 mstudio_render::job::admit(scene, request)
             }
             fn begin(
@@ -3841,10 +3821,8 @@ mod native_camera_queue_preparation {
         }
         let (mut s, host) = fixture(2);
         let seen = Arc::new(AtomicBool::new(false));
-        let probe = DropInScope {
-            path: mstudio_io::vfs::temp_dir().join("solidcraft-batch-scope-drop.hdr").to_string_lossy().into_owned(),
-            seen: seen.clone(),
-        };
+        let probe =
+            DropInScope { path: mstudio_io::vfs::temp_dir().join("mstudio-batch-scope-drop.hdr").to_string_lossy().into_owned(), seen: seen.clone() };
         s.set_command_check(Some(Arc::new(move |_, _, _| {
             assert!(!probe.path.is_empty());
             Ok(())
@@ -3888,7 +3866,7 @@ fn tessellated_cpu_sheet_saved_and_prospective_bindings_certify_and_render_witho
     use mstudio_doc::render_optics::{OpticalBoundary, OpticalMaterial, SavedOptics};
     use mstudio_render::job::{ImageRequest, Phase};
     let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-    let directory = std::env::temp_dir().join(format!("solidcraft-cpu-path-tiled-sheets-{}-{nonce}", std::process::id()));
+    let directory = std::env::temp_dir().join(format!("mstudio-cpu-path-tiled-sheets-{}-{nonce}", std::process::id()));
     std::fs::create_dir(&directory).unwrap();
     let mut s = Session::default();
     for (name, offset) in [("SavedSheet", 0), ("DraftSheet", 30)] {
@@ -4102,7 +4080,7 @@ fn cpu_preflight_warns_when_estimated_work_exceeds_profile_budget() {
     let mut s = Session::default();
     s.execute("solid.box", &json!({"length":50,"width":68,"height":1.5,"name":"Plate","body_name":"Plate"})).unwrap();
     let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-    let path = std::env::temp_dir().join(format!("solidcraft-preflight-work-{}-{nonce}.hdr", std::process::id()));
+    let path = std::env::temp_dir().join(format!("mstudio-preflight-work-{}-{nonce}.hdr", std::process::id()));
     let mut bytes = b"#?RADIANCE\nFORMAT=32-bit_rle_rgbe\nPRIMARIES=0.64 0.33 0.30 0.60 0.15 0.06 0.3127 0.3290\n\n-Y 2 +X 4\n".to_vec();
     for _ in 0..8 {
         bytes.extend_from_slice(&[128, 64, 32, 129]);

@@ -1937,7 +1937,7 @@ fn a_cylinder_face_that_winds_150_turns_is_read() {
 /// form that runs on a quarter a span and laps over itself. Written as that spline, it did not
 /// read back: on a surface that passes through each point two or three times, the reader put
 /// both ends of a helix within one turn ("an edge lies 5.999999572564785 mm off the face's
-/// surface", the diameter of SolidCraft's thread_crest_band fixture). The writer now proves the
+/// surface", the diameter of Mechatronics Studio's thread_crest_band fixture). The writer now proves the
 /// form its cylinder a turn at a time and writes CYLINDRICAL_SURFACE, the surface the strip was
 /// read from, with no pcurves, from whichever quarter the strip starts in. The strip's own
 /// radius comes back to a rounding: read off control points that hold it to an ulp or two (the
@@ -3940,7 +3940,7 @@ fn a_nearly_straight_rational_spline_far_from_the_origin_is_not_a_circle() {
     assert!(swept::spline_circle(&broken).is_none());
 }
 
-/// A straight edge of #20805's body, as SolidCraft's STEP export writes it: a rational cubic
+/// A straight edge of #20805's body, as Mechatronics Studio's STEP export writes it: a rational cubic
 /// (weights 1 up to rounding) 3.2 mm long in the plane y = 9.5. It lies within 1e-9 of its size
 /// of a circle of radius about 8.8e8 mm through three of its points, but that arc bows out of
 /// its chord by less than a nanometre: read as that circle, the edge's NURBS form had a control
@@ -4309,10 +4309,10 @@ fn hostile_topology_is_an_error_never_a_panic() {
     }
 }
 
-/// The step-conformance parts (SolidCraft's tests/step-conformance, CC0): every one reads, its
+/// The step-conformance parts (Mechatronics Studio's tests/step-conformance, CC0): every one reads, its
 /// faces facing out of its material; the NURBS cylinder, dome and torus ring, whose faces wind
 /// around a spline closed on itself in u without a seam edge, get one along its boundary column.
-/// The parts live in SolidCraft's tree, where solidcore is vendored; outside it this has nothing
+/// The parts live in Mechatronics Studio's tree, where solidcore is vendored; outside it this has nothing
 /// to read.
 #[test]
 fn step_conformance_parts() {
@@ -4749,8 +4749,8 @@ fn parabola_and_hyperbola_edges_bound_faces() {
     }
 }
 
-/// SolidCraft's own export of a cross-bored rod whose bore rim is a B-spline of 1 399 control
-/// points running back and forth across the bore (tests/step-regressions in SolidCraft, #4598):
+/// Mechatronics Studio's own export of a cross-bored rod whose bore rim is a B-spline of 1 399 control
+/// points running back and forth across the bore (tests/step-regressions in Mechatronics Studio, #4598):
 /// the rim's faces have no closed-form pcurves there, and the refusal names the face rather
 /// than build the folded rim. Ported from step-brep's `tests/issue_2583_topology_first.rs` with
 /// its fixture; step-brep built the rim as written.
@@ -7396,7 +7396,7 @@ fn whole_turn_cone_faces_close_on_their_seam_beside_a_quarter_line() {
 /// spline on the cone). The file's frame puts the wall across five quarters, so its frame is
 /// turned to where the wall starts: the bulge, not a vertex. The seam there touched that edge,
 /// whose fitted pcurve ([`Fitted`], as SMLib fits it) reaches past it: the check failed the face
-/// (an edge near its seam; in SolidCraft the loop came out a turn past the form, 1371 mm³). The
+/// (an edge near its seam; in Mechatronics Studio the loop came out a turn past the form, 1371 mm³). The
 /// same file with its cone's frame in the gap needs no turn.
 #[test]
 fn a_cone_face_whose_turned_frame_starts_inside_an_edge_keeps_its_loop_on_its_form() {
@@ -7578,7 +7578,7 @@ fn hair_step(step: f64, gap: f64, lift: f64, uncertainty: f64) -> p21::Exchange 
 /// states is read again at a quarter of that edge, and a vertex off its edges' curves takes a
 /// tolerance from its gap. 1.5 times the gap was less than the kernel's check asks (it holds a
 /// vertex's gap to half its zone, and its zone is half the record's tolerance), so a gap the
-/// stated tolerance covers failed the check once the solid was read finer, as SolidCraft's own
+/// stated tolerance covers failed the check once the solid was read finer, as Mechatronics Studio's own
 /// export of a bent strip did. Read finer, the gap stays covered up to what the file states; a
 /// gap past a quarter of that is no more covered than as stated, and the check still fails it.
 #[test]

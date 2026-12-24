@@ -40,7 +40,7 @@ pub struct Link {
     pub pref: &'static str,
 }
 
-/// Mechatronics Studio carries none of SolidCraft's donation or community links.
+/// Mechatronics Studio carries none of Mechatronics Studio's donation or community links.
 pub const LINKS: &[Link] = &[];
 
 pub fn by_id(id: &str) -> Option<&'static Link> {

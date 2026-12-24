@@ -1,7 +1,7 @@
-//! The `solidcraft-cli` each desktop package installs beside the app.
+//! The `mstudio-cli` each desktop package installs beside the app.
 //!
 //! A package holds one copy of the engine: this small program starts the app's own executable as
-//! the CLI (`SolidCraft --cli …`), so the package does not carry a second, nearly identical binary
+//! the CLI (`Mechatronics Studio --cli …`), so the package does not carry a second, nearly identical binary
 //! (`packaging/*/package.*`). The CLI-only downloads and the Python client get the real CLI on
 //! every platform.
 //!
@@ -17,7 +17,7 @@ use std::process::ExitCode;
 
 /// The app's executable beside this program.
 #[cfg(unix)]
-const APP: &str = if cfg!(target_os = "macos") { "SolidCraft" } else { "solidcraft" };
+const APP: &str = if cfg!(target_os = "macos") { "Mechatronics Studio" } else { "mstudio" };
 
 /// The app's executable beside this program. `current_exe` can name the PATH symlink a package
 /// installed rather than the launcher itself, so resolve the link first and then look beside the
@@ -36,7 +36,7 @@ fn main() -> ExitCode {
     use std::os::unix::process::CommandExt as _;
 
     let Some(app) = app_beside_this_program() else {
-        let _ = writeln!(std::io::stderr(), "mstudio-cli: SolidCraft is not beside this program ({APP}); install the package again");
+        let _ = writeln!(std::io::stderr(), "mstudio-cli: Mechatronics Studio is not beside this program ({APP}); install the package again");
         return ExitCode::FAILURE;
     };
     // `exec` replaces this process, so the CLI keeps its standard input, output and signals.
@@ -51,7 +51,10 @@ fn main() -> ExitCode {
 
     let app = std::env::current_exe().ok().and_then(|exe| Some(exe.parent()?.join("mstudio.exe"))).filter(|app| app.is_file());
     let Some(app) = app else {
-        let _ = writeln!(std::io::stderr(), "mstudio-cli: SolidCraft is not beside this program (mstudio.exe); install SolidCraft again");
+        let _ = writeln!(
+            std::io::stderr(),
+            "mstudio-cli: Mechatronics Studio is not beside this program (mstudio.exe); install Mechatronics Studio again"
+        );
         return ExitCode::FAILURE;
     };
     // Ctrl+C reaches every program on the console. The app ends on it, as the real CLI does; this
@@ -78,6 +81,6 @@ fn main() -> ExitCode {
 #[cfg(not(any(unix, windows)))]
 fn main() -> ExitCode {
     use std::io::Write as _;
-    let _ = writeln!(std::io::stderr(), "mstudio-cli: this launcher starts the SolidCraft app's CLI on Windows, macOS, Linux and FreeBSD");
+    let _ = writeln!(std::io::stderr(), "mstudio-cli: this launcher starts the Mechatronics Studio app's CLI on Windows, macOS, Linux and FreeBSD");
     ExitCode::FAILURE
 }

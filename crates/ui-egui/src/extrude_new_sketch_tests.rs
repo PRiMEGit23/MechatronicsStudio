@@ -5,10 +5,10 @@
 use std::sync::Arc;
 
 use cad_values::Vec3;
-use serde_json::json;
 use mstudio_engine::Sel;
 use mstudio_engine::doc::FeatureKind;
 use mstudio_engine::geom::PlaneGeom as _;
+use serde_json::json;
 
 use crate::dialogs::Kind;
 use crate::scenario::Harness;

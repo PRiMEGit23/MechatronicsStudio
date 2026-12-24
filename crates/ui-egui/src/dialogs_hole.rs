@@ -493,11 +493,7 @@ mod tests {
         // ISO 2306:1972 drills G 1/4 at 11.8 mm (table 5) and Rp 1/4 at 11.5 mm (table 6).
         for (designation, drill) in [("G 1/4", 11.8), ("Rp 1/4", 11.5), ("1/4-20 UNC", 5.1054)] {
             opts.thread = designation.into();
-            assert_eq!(
-                bore_diameter(&mstudio_engine::doc::Document::new("preview"), "4 mm", &opts, &stale_diameter),
-                Some(drill),
-                "{designation}"
-            );
+            assert_eq!(bore_diameter(&mstudio_engine::doc::Document::new("preview"), "4 mm", &opts, &stale_diameter), Some(drill), "{designation}");
         }
         opts.thread = "invalid".into();
         assert_eq!(bore_diameter(&mstudio_engine::doc::Document::new("preview"), "4 mm", &opts, &stale_diameter), None);
@@ -669,9 +665,7 @@ mod tests {
                     egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(width + 20.0, 700.0))), ..Default::default() },
                     |ui| {
                         ui.set_width(width);
-                        crate::ui_kit::scope(ui, |ui| {
-                            rows(&mstudio_engine::doc::Document::new("preview"), ui, &mut kind, false, &|_, _| Some(10.0))
-                        });
+                        crate::ui_kit::scope(ui, |ui| rows(&mstudio_engine::doc::Document::new("preview"), ui, &mut kind, false, &|_, _| Some(10.0)));
                     },
                 );
                 output.textures_delta.clear();

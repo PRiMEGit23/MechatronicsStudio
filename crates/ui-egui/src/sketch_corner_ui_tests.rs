@@ -101,9 +101,7 @@ fn dialog_curves(h: &crate::scenario::Harness) -> Vec<String> {
         .dialog
         .as_ref()
         .and_then(|d| d.inputs.first())
-        .map(|i| {
-            i.items.iter().filter_map(|x| if let mstudio_engine::Sel::SketchCurve { id, .. } = x { Some(id.clone()) } else { None }).collect()
-        })
+        .map(|i| i.items.iter().filter_map(|x| if let mstudio_engine::Sel::SketchCurve { id, .. } = x { Some(id.clone()) } else { None }).collect())
         .unwrap_or_default()
 }
 
@@ -1117,11 +1115,7 @@ fn centre_circle_clicked_through_a_line_end_stays_on_it() {
     let sk = h.app.session.model.state().sketch(sid).unwrap().sketch.clone();
     let circle = sk.curves.iter().position(|c| matches!(c.kind, CurveKind::Circle { .. })).unwrap();
     let end = sk.resolve_point("l1.end").unwrap();
-    assert!(
-        sk.constraints.iter().any(|k| matches!(k.kind, mstudio_engine::sketch::ConstraintKind::Midpoint { l: 0, .. })),
-        "{:?}",
-        sk.constraints
-    );
+    assert!(sk.constraints.iter().any(|k| matches!(k.kind, mstudio_engine::sketch::ConstraintKind::Midpoint { l: 0, .. })), "{:?}", sk.constraints);
     assert!(
         sk.constraints.iter().any(|k| k.kind == mstudio_engine::sketch::ConstraintKind::PointOnCurve { p: end, c: circle }),
         "the circle stays on the line's end: {:?}",

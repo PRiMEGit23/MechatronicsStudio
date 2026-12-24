@@ -1,10 +1,10 @@
 //! ContactIndex scale qualification over the exact retained FP32 Opus shells.
 //! This is the self-contact phase only; not full topology or optical admission.
-use serde_json::{Value, json};
 use mstudio_engine::{Session, product_scene};
 use mstudio_geom::MeshGeom;
 use mstudio_kernel_api::Vec3;
 use mstudio_render::optical_boundary::forbidden_contact;
+use serde_json::{Value, json};
 use std::{error::Error, fs, path::Path};
 
 fn main() -> Result<(), Box<dyn Error>> {

@@ -10,12 +10,12 @@ pub(super) mod sketch;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use serde_json::Value;
 use mstudio_doc::{ModelBody, ModelState};
 use mstudio_geom::PlaneGeom;
 use mstudio_io::{DxfFile, DxfLayerId, DxfLinetype, DxfShape};
 use mstudio_kernel::api::record::{Plane, Vec2, Vec3};
 use mstudio_viewport::Camera;
+use serde_json::Value;
 
 use super::CommandSpec;
 use crate::mesh_lines::{self, Refused, Stage, View};

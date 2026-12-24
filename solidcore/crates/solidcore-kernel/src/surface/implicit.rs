@@ -5086,7 +5086,7 @@ mod tests {
         }
     }
 
-    /// SolidCraft #26082: `place_on` must verify `evaluates_as` and fall back to
+    /// Mechatronics Studio #26082: `place_on` must verify `evaluates_as` and fall back to
     /// `Reading::AboutAxis` when a stored cylinder or cone placement's `x_axis` is rotated by a
     /// quarter turn (90°, 180°, 270°) from the form's first meridian, rather than returning a
     /// `Cone` whose STEP points and NURBS `base` normals disagree by that rotation. A non-quarter
@@ -5104,7 +5104,7 @@ mod tests {
         let y0 = axis_z.cross(x0);
 
         // Sweep from 90° to 270° in `(x0, y0)`: the form's first meridian lies along `y0`,
-        // 90° from `placement.x_axis()` (`x0`), matching the cylinder support in SolidCraft #26082.
+        // 90° from `placement.x_axis()` (`x0`), matching the cylinder support in Mechatronics Studio #26082.
         for &(start_deg, end_deg) in &[(90.0_f64, 270.0_f64), (180.0, 360.0), (270.0, 360.0)] {
             let mut cyl = Cone::new_cylinder_bounded(
                 origin, x0, y0, radius, start_deg, end_deg, height, false, false, false,

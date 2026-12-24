@@ -1,7 +1,7 @@
 //! Part properties and the bill of materials. `component.metadata` and
 //! `component.metadata.set` read and change a component definition's part number, description,
 //! revision and free properties (shared by every occurrence, saved with the component; the keys
-//! and their checks are `solidcraft_doc::metadata`'s `KEYS` and `PART_ONLY`, the rows a component
+//! and their checks are `mstudio_doc::metadata`'s `KEYS` and `PART_ONLY`, the rows a component
 //! takes); `occurrence.bom_type` lets one occurrence count as another bill of materials type.
 //!
 //! `assembly.bom` presents the rows of a bill of materials view of the design, or of one
@@ -9,16 +9,16 @@
 //! `assembly.bom.item.set` number a view, which saves its item numbers; [`record_item_numbers`]
 //! saves a numbered view's new rows' numbers after each change. The rows and every rule behind
 //! them (bill of materials types, folding, materials, mass, item numbers) are
-//! `solidcraft_doc::bom`'s.
+//! `mstudio_doc::bom`'s.
 
 use std::collections::BTreeMap;
 
-use serde_json::{Map, Value, json};
 use mstudio_doc::bom::{self, Bom, Group, ItemNumbers, MAX_ITEM, Mass, Numbering, Order, Quantity, Request, Row, Tree, Uncounted, View};
 use mstudio_doc::metadata::{
     BOM_KEYS, BOM_QUANTITY, DESCRIPTION, FINISH, MATERIAL, MAX_KEYS, Owner, PART_NUMBER, PART_ONLY, REVISION, check_text, key_list,
 };
 use mstudio_doc::{BomType, ComponentNameSplit};
+use serde_json::{Map, Value, json};
 
 use super::CommandSpec;
 use crate::params::{bad, str_};
@@ -61,7 +61,7 @@ pub static COMMANDS: &[CommandSpec] = &[
          mass; empty or null clears it); bom_quantity?: an expression, what one placement means in a bill of materials: a \
          number of pieces (\"4\") or a length (\"2.5 m\", \"2 * span + 50 mm\"), evaluated with the design's parameters, above \
          0 (empty or null removes it: one piece); virtual?: true|false (a component with no geometry, such as grease or a \
-         label: it can't be the active component or hold bodies, sketches or components); values?: {key: value} (SolidCraft's \
+         label: it can't be the active component or hold bodies, sketches or components); values?: {key: value} (Mechatronics Studio's \
          keys, as document.metadata's properties lists them (material and finish too), bom_type, bom_quantity, virtual, or a reverse-DNS key \
          holding an object); properties?: {name: text, …} (free properties; empty or null removes); name_split?: {separator, left_property, right_property} \
          derives missing drawing properties from the current name, split at the first literal separator (null removes the rule). All or nothing, one undo step \
@@ -202,7 +202,7 @@ fn property(name: &str, value: &Value, cmd: &str) -> Result<Option<String>> {
         Value::Bool(b) => b.to_string(),
         _ => return Err(bad(cmd, format!("property `{shown}` takes text"))),
     };
-    // The same text rule as SolidCraft's keys.
+    // The same text rule as Mechatronics Studio's keys.
     check_text(&format!("property `{shown}`"), &text).map_err(|e| bad(cmd, e.to_string()))?;
     Ok(Some(text))
 }

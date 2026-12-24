@@ -3,11 +3,11 @@
 //! edges become lines, circular edges circles or arcs, anything else a chain of lines.
 
 use cad_values::{Vec2, Vec3};
-use serde_json::{Value, json};
 use mstudio_doc::{EmbossFace, apply_point, mat_inverse, mat_mul};
 use mstudio_geom::Mesh;
 use mstudio_geom::prelude::*;
 use mstudio_kernel::SketchPlane;
+use serde_json::{Value, json};
 
 use crate::params::{bad, str_, vec3};
 use crate::{Result, Session};
@@ -137,11 +137,7 @@ pub(super) fn face_ref(s: &Session, v: &Value, body: Option<&str>, cmd: &str) ->
 
 /// Resolve a single face on this exact model (placed or local). Unlike Offset Face,
 /// Transform Face must know which owner's frame to use before interpreting the motion.
-pub(crate) fn transform_face_owner<'a>(
-    st: &'a mstudio_doc::ModelState,
-    face: &Value,
-    body: Option<&str>,
-) -> Result<&'a mstudio_doc::ModelBody> {
+pub(crate) fn transform_face_owner<'a>(st: &'a mstudio_doc::ModelState, face: &Value, body: Option<&str>) -> Result<&'a mstudio_doc::ModelBody> {
     let cmd = "solid.transform_face";
     let point = match face_ref_form(face).map_err(|why| bad(cmd, why))? {
         FaceRefForm::Name(name) => {

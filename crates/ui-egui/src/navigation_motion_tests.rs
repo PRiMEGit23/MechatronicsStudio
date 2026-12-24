@@ -3,8 +3,8 @@
 //! frame of a drag.
 
 use super::*;
-use serde_json::Value;
 use mstudio_viewport::UpAxis;
+use serde_json::Value;
 
 /// `camera_motion` as it was: it built the whole projection to read its camera.
 fn camera_motion_before(app: &mut SolveApp, rect: Rect, mut params: Value) {
@@ -292,7 +292,7 @@ fn a_camera_motion_no_longer_walks_the_scene() {
     assert_eq!(new, 0, "a camera motion builds no projection");
 }
 
-/// `cargo test -p solidcraft-ui-egui --lib navigation::motion_tests::bench -- --ignored --nocapture`
+/// `cargo test -p mstudio-ui-egui --lib navigation::motion_tests::bench -- --ignored --nocapture`
 #[test]
 #[ignore = "bench: prints the walks of the scene before and after"]
 fn bench_camera_motion_scene_walks() {

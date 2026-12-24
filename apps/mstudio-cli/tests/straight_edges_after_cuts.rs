@@ -10,9 +10,9 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use cad_values::Vec3;
-use serde_json::json;
 use mstudio_engine::Session;
 use mstudio_engine::doc::kernel::{FaceSurface, face_surface};
+use serde_json::json;
 
 fn design() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/action_matrix/designs/crazy-geom-cuts.mstudio")
@@ -27,7 +27,7 @@ fn open(path: &Path) -> Session {
 /// The design built from scratch: saved without cached geometry and opened again.
 fn rebuilt() -> Session {
     let s = open(&design());
-    let dir = std::env::temp_dir().join(format!("solidcraft-straight-edges-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-straight-edges-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("crazy-geom-cuts.json");
     let mut t = s.scratch();

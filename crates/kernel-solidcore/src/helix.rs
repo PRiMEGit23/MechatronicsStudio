@@ -1,8 +1,8 @@
 //! Helical sweeps (coils, springs) and lofts to a point (pyramids, cones).
 
-use solidcore_record::{Loop2, Plane, Region2, Vec2, Vec3};
 use mstudio_geom::Mesh;
 use mstudio_geom::prelude::*;
+use solidcore_record::{Loop2, Plane, Region2, Vec2, Vec3};
 
 use crate::body::Body;
 use crate::{KernelError, Result};
@@ -421,7 +421,7 @@ mod tests {
         assert!(loft_to_point(&pl, &lp, Vec3::new(1.0, 1.0, 0.0)).is_err());
     }
 
-    /// solidcraft#11216: a curved section lofts to a point. The circle gives the cone,
+    /// upstream#11216: a curved section lofts to a point. The circle gives the cone,
     /// pi r^2 h / 3, as one wall (a seam) over the disk.
     #[test]
     fn cone_from_a_circle_to_a_point() {

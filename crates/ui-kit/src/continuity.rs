@@ -1,7 +1,7 @@
-//! The one continuity picker (`solidcraft_panel_layout::continuity`, re-exported here): its table
+//! The one continuity picker (`mstudio_panel_layout::continuity`, re-exported here): its table
 //! of levels, "Position (G0)" to "Smooth curvature change (G4)", and its portable form fields,
 //! plus the desktop row and the hover text in the user's language. A tool body builds its field
-//! with `solidcraft_panel_layout::continuity::field`; a panel drawn straight into a `Ui` uses
+//! with `mstudio_panel_layout::continuity::field`; a panel drawn straight into a `Ui` uses
 //! [`row_ui`].
 
 pub use mstudio_panel_layout::continuity::*;

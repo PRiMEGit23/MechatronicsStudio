@@ -37,7 +37,7 @@ fn keyboard_profiles() -> Result<(), String> {
         .filter(|path| path.extension().is_some_and(|x| x == "json"))
         .collect();
     files.sort();
-    let mut out = String::from("/// The keyboard profiles shipped with SolidCraft.\npub const BUILTIN: &[(&str, &str)] = &[\n");
+    let mut out = String::from("/// The keyboard profiles shipped with Mechatronics Studio.\npub const BUILTIN: &[(&str, &str)] = &[\n");
     for path in files {
         let id = path.file_stem().and_then(|s| s.to_str()).ok_or("profile file name is not UTF-8")?;
         let text = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
@@ -226,7 +226,7 @@ fn scenario_tests() {
 }
 
 /// `$OUT_DIR/locales/<id>.tbl.z`: each catalog as a table of its texts in the order of the English
-/// catalog's sorted ids (`solidcraft_ui_text::numbered`), for messages named by their place
+/// catalog's sorted ids (`mstudio_ui_text::numbered`), for messages named by their place
 /// (`msg!`) and for the catalogs that are embedded without their JSON. A text is stored as it is
 /// shown: a right-to-left catalog's in display order, as `Catalog::shown` gives them.
 fn numbered_tables(

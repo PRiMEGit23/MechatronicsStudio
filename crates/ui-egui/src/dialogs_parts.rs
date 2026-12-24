@@ -4,8 +4,8 @@
 //! seats the same part in each; without one the part goes at the origin. The live preview shows it
 //! placed.
 
-use serde_json::{Value, json};
 use mstudio_engine::{Sel, Session};
+use serde_json::{Value, json};
 
 use crate::SolveApp;
 use crate::dialogs::Kind;

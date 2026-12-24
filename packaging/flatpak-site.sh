@@ -66,7 +66,7 @@ fi
 release_assets="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq '.assets[].name')"
 imported=()
 for arch in x86_64 aarch64; do
-  asset="solidcraft-$version-linux-$arch.flatpak"
+  asset="mstudio-$version-linux-$arch.flatpak"
   if ! printf '%s\n' "$release_assets" | grep -Fxq "$asset"; then
     echo "::warning title=No $arch Flatpak in $tag::$tag has no $asset; the Flatpak repository keeps its previous $arch build, if any, until a release carries one."
     continue
@@ -129,22 +129,22 @@ for arch in x86_64 aarch64; do
     test "$(ostree --repo="$repo_dir" show --print-metadata-key=ostree.endoflife-rebase "$legacy_ref")" = "'$new_ref'"
   done
 done
-flatpak build-update-repo --title="SolidCraft" --comment='Official SolidCraft releases' \
-  --description='Official Flatpak repository for SolidCraft' \
+flatpak build-update-repo --title="Mechatronics Studio" --comment='Official Mechatronics Studio releases' \
+  --description='Official Flatpak repository for Mechatronics Studio' \
   --homepage="https://github.com/$GITHUB_REPOSITORY" --default-branch=stable "$repo_dir"
 test -s "$repo_dir/summary"
-cat >"$site/flatpak/solidcraft.flatpakrepo" <<META
+cat >"$site/flatpak/mstudio.flatpakrepo" <<META
 [Flatpak Repo]
-Title=SolidCraft
-Comment=Official SolidCraft releases
-Description=Official Flatpak repository for SolidCraft
+Title=Mechatronics Studio
+Comment=Official Mechatronics Studio releases
+Description=Official Flatpak repository for Mechatronics Studio
 Url=$base_url/flatpak/repo/
 Homepage=https://github.com/$GITHUB_REPOSITORY
 META
 cat >"$site/flatpak/index.html" <<HTML
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SolidCraft Flatpak repository</title></head><body><main><h1>SolidCraft Flatpak repository</h1><p>Latest published release: <strong>$tag</strong></p><p><a href="solidcraft.flatpakrepo">Add the SolidCraft repository</a></p><p>Flathub provides the required Freedesktop runtime. Add both remotes to the same user installation:</p><pre>flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-flatpak remote-add --user --if-not-exists solidcraft $base_url/flatpak/solidcraft.flatpakrepo
-flatpak install --user solidcraft $published_id
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mechatronics Studio Flatpak repository</title></head><body><main><h1>Mechatronics Studio Flatpak repository</h1><p>Latest published release: <strong>$tag</strong></p><p><a href="mstudio.flatpakrepo">Add the Mechatronics Studio repository</a></p><p>Flathub provides the required Freedesktop runtime. Add both remotes to the same user installation:</p><pre>flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak remote-add --user --if-not-exists mstudio $base_url/flatpak/mstudio.flatpakrepo
+flatpak install --user mstudio $published_id
 flatpak run $published_id</pre></main></body></html>
 HTML
 touch "$site/.nojekyll"

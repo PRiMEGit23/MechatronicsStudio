@@ -1,8 +1,8 @@
 //! Random sequences of sketch commands: nothing panics, every sketch stays evaluable, and the
 //! design survives a save/load round trip.
 
-use serde_json::Value;
 use mstudio_derive::json;
+use serde_json::Value;
 
 use crate::{EngineError, Session};
 

@@ -1,6 +1,5 @@
 use std::sync::Arc;
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_doc::MAX_PLACEMENT_DEPTH;
 use mstudio_doc::drawing::DEFAULT_DPI;
@@ -14,6 +13,7 @@ use mstudio_geom::paper::line::{LineGroup, LineKind};
 use mstudio_geom::paper::{NoPictures, ObjectKind};
 use mstudio_geom::pixel_grid::GridWindow;
 use mstudio_kernel::api::record::Vec3;
+use serde_json::Value;
 
 use super::*;
 use crate::schema::drawing_scene::{SheetPaperScene, SheetSceneResult};
@@ -6748,9 +6748,8 @@ fn automatic_marks_and_notes_refresh_without_losing_each_other() {
     assert_eq!(text_and_tips(group_of(&initial.scene, field)).0, vec!["Sheet 1 of 1".to_string()]);
     let folder = crate::tests::Folder::new("auto-marks-and-logo");
     let path = folder.path("logo.png");
-    let png =
-        mstudio_doc::canvas::base64_decode("iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAADklEQVR4nGP4z8AAQv8BD/kD/YURmXYAAAAASUVORK5CYII=")
-            .unwrap();
+    let png = mstudio_doc::canvas::base64_decode("iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAADklEQVR4nGP4z8AAQv8BD/kD/YURmXYAAAAASUVORK5CYII=")
+        .unwrap();
     std::fs::write(&path, png).unwrap();
     run(&mut s, "drawing.title_block.logo", json!({"cell": "legal_owner", "file": path}));
     let with_logo = settled(&mut s, sheet);
@@ -10381,9 +10380,7 @@ fn four_equal_holes_round_one_circle_get_marks_and_a_bolt_circle() {
     let groups = automatic_scene_groups(&scene, front);
     assert_eq!(groups.len(), 5, "four marks and one bolt circle");
     let (crosses, circles): (Vec<_>, Vec<_>) = groups.iter().partition(|g| {
-        g.items
-            .iter()
-            .all(|i| matches!(i, Item::Stroke { path, .. } if matches!(path.first(), Some(mstudio_kernel::api::record::Seg2::Line { .. }))))
+        g.items.iter().all(|i| matches!(i, Item::Stroke { path, .. } if matches!(path.first(), Some(mstudio_kernel::api::record::Seg2::Line { .. }))))
     });
     assert_eq!((crosses.len(), circles.len()), (4, 1));
     let boxes: Vec<_> = crosses.iter().map(|g| reach(g)).collect();

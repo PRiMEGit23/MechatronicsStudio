@@ -31,7 +31,7 @@ fn status(h: &Harness) -> String {
 }
 
 fn folder(name: &str) -> std::path::PathBuf {
-    let folder = std::env::temp_dir().join(format!("solidcraft-sheet-library-{name}-{}", std::process::id()));
+    let folder = std::env::temp_dir().join(format!("mstudio-sheet-library-{name}-{}", std::process::id()));
     std::fs::create_dir_all(&folder).unwrap();
     folder
 }

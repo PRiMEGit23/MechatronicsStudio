@@ -133,7 +133,7 @@ pub fn host_on_adapter(adapter: &wgpu::Adapter) -> Result<ImageHost> {
     if !viewport_path_backends(info.backend, cfg!(target_os = "windows")).intersects(mstudio_viewport_gpu::select::path_backends()) {
         if cfg!(target_os = "windows") {
             return Err(gpu(format!(
-                "GPU path tracing needs a Vulkan session on Windows; the window uses {:?}. Select Vulkan in Preferences > Graphics > Graphics API and restart SolidCraft, or select a CPU image method",
+                "GPU path tracing needs a Vulkan session on Windows; the window uses {:?}. Select Vulkan in Preferences > Graphics > Graphics API and restart Mechatronics Studio, or select a CPU image method",
                 info.backend
             )));
         }
@@ -185,7 +185,7 @@ fn device_limits(supported: wgpu::Limits) -> Result<wgpu::Limits> {
 fn open_device(adapter: &wgpu::Adapter) -> Result<(wgpu::Device, wgpu::Queue)> {
     let required_limits = device_limits(adapter.limits())?;
     pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor {
-        label: Some("solidcraft progressive path"),
+        label: Some("mstudio progressive path"),
         required_features: mstudio_viewport_gpu::depth_features(adapter),
         required_limits,
         ..Default::default()

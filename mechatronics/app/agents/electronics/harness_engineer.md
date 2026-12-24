@@ -20,7 +20,7 @@ relief per joint. Deliverable: 04_wiring_harness.md table + routing notes; netli
 
 ## Harness tools
 Keep the wire list in the project harness (`harness_add_wire`, `harness_set_connector`), lay each
-connector-to-connector bundle in the model as a SolidCraft route (`harness_plan_route` → CAD
+connector-to-connector bundle in the model as a Mechatronics Studio route (`harness_plan_route` → CAD
 `route.create` with anchors on the parts → `harness_record_route`), then run `harness_check` and fix
 every critical and major finding before `harness_documents`. Routes follow the parts when the
 assembly moves; for moving joints, also run CAD `route.check` with the joint's range and add slack

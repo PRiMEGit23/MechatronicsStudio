@@ -1,12 +1,12 @@
-//! Designs saved by older SolidCraft builds (tests/corpus, see its README) open, are upgraded to
+//! Designs saved by older Mechatronics Studio builds (tests/corpus, see its README) open, are upgraded to
 //! the current format and evaluate (what they rebuild to today is today's, not what the build
 //! that saved them made); damaged and hostile design files never panic.
 
 use mstudio_engine::geom::prelude::*;
 use std::path::{Path, PathBuf};
 
-use serde_json::{Value, json};
 use mstudio_engine::Session;
+use serde_json::{Value, json};
 
 fn corpus() -> Vec<PathBuf> {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/corpus");
@@ -172,8 +172,7 @@ fn flat_face_attachments() -> Vec<(String, String, usize, Option<(u32, bool)>, O
                     .map(|[a, b, c]| (a + b + c) * (1.0 / 3.0));
                 let Some(point) = point else { continue };
                 let point = apply_point(&frame, point);
-                let normal =
-                    body.body.planar_face(index).map(|plane| mstudio_engine::doc::apply_vector(&frame, plane.normal())).unwrap_or_default();
+                let normal = body.body.planar_face(index).map(|plane| mstudio_engine::doc::apply_vector(&frame, plane.normal())).unwrap_or_default();
                 let key = ([normal.x, normal.y, normal.z], normal.dot(point));
                 picks.push((world.clone(), index, key, json!({"face": point, "body": world, "index": index, "path": path})));
             }

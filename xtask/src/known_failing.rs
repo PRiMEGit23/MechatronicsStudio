@@ -10,8 +10,8 @@
 //! "no regression". A process that fails to start or aborts on any attempt is a regression
 //! regardless of the list. The list has the kernel rig's format (`kernel_cases::known_failing`):
 //! one test a line, `<test> <why it fails today>`, sorted, with `<test>` nextest's
-//! `<binary id>::<test name>` (`solidcraft-kernel::tests::...`, or
-//! `solidcraft-cli::action_matrix::action_matrix_sample` for an integration test binary).
+//! `<binary id>::<test name>` (`mstudio-kernel::tests::...`, or
+//! `mstudio-cli::action_matrix::action_matrix_sample` for an integration test binary).
 //!
 //! A flaky test goes on `tests/QUARANTINED_TESTS` (`--quarantine FILE`) instead:
 //! `<test> <issue> <date added> [why]`. It still runs and is reported (in the log and the job
@@ -221,9 +221,9 @@ fn parse_quarantine(text: &str) -> Result<Vec<Quarantined<'_>>, String> {
     for (test, rest) in crate::kernel_cases::known_failing(text)? {
         let mut words = rest.split_whitespace();
         let issue = words.next().unwrap_or("");
-        let number = issue.strip_prefix('#').or_else(|| issue.strip_prefix("upstream"));
+        let number = issue.strip_prefix('#').or_else(|| issue.strip_prefix("upstream#"));
         if !number.is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit())) {
-            return Err(format!("{test}: needs its issue first, `#N` or an issue URL, then the date added (`<test> #N YYYY-MM-DD [why]`)"));
+            return Err(format!("{test}: needs its issue first, `#N` or `upstream#N`, then the date added (`<test> #N YYYY-MM-DD [why]`)"));
         }
         let added = words.next().and_then(parse_date).ok_or_else(|| format!("{test}: needs the date it was added, YYYY-MM-DD, after the issue"))?;
         out.push(Quarantined { test, issue, added });
@@ -655,7 +655,7 @@ Caused by:
         assert_eq!(parse_date("2026-13-01"), None);
         let list = "# flaky\n\
             mstudio-kernel::tests::fails #12 2026-11-01 times out under load\n\
-            mstudio-kernel::tests::passes upstream #13 2026-11-10\n";
+            mstudio-kernel::tests::passes upstream#13 2026-11-10\n";
         let q = parse_quarantine(list).unwrap();
         let report = quarantine_report(&q, &outcomes(REPORT));
         assert_eq!(report.len(), 2, "{report:?}");
@@ -710,10 +710,10 @@ Caused by:
     /// The whole path from files: an empty report after exit 100 fails, a real one passes.
     #[test]
     fn grading_a_report_file_checks_its_shape_and_nextests_exit() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-known-failing-shape-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-known-failing-shape-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let (list, quarantine, junit) = (dir.join("list"), dir.join("quarantine"), dir.join("junit.xml"));
-        std::fs::write(&list, "mstudio-kernel::tests::fails because\nsolidcraft-cli::naming::errors because\n").unwrap();
+        std::fs::write(&list, "mstudio-kernel::tests::fails because\nmstudio-cli::naming::errors because\n").unwrap();
         std::fs::write(&quarantine, "").unwrap();
         let run = |xml: &str, exit: Option<i32>| {
             std::fs::write(&junit, xml).unwrap();

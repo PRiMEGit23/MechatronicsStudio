@@ -10,7 +10,7 @@
 //!
 //! Coordinates are finite within ±1e9; a call takes 2..=[`MAX_ITEMS`] items. Distances are
 //! compared to the kernel's zone tolerance for a model of the pattern's size
-//! ([`solidcraft_kernel::affine::zone_tolerance_for_size`]).
+//! ([`mstudio_kernel::affine::zone_tolerance_for_size`]).
 
 use std::f64::consts::TAU;
 

@@ -299,8 +299,8 @@ impl Cage {
         if self.points.len().saturating_mul(2) > super::MAX_POINTS || self.faces.len().saturating_mul(2) + walls > super::MAX_FACES {
             return Err(bad("thickened cage exceeds the editing budget"));
         }
-        let moved = mstudio_geom::form_services::form_cage::offset_controls(&self.points, &self.faces, distance)
-            .map_err(|error| bad(&error.to_string()))?;
+        let moved =
+            mstudio_geom::form_services::form_cage::offset_controls(&self.points, &self.faces, distance).map_err(|error| bad(&error.to_string()))?;
         let mut out = self.clone();
         let n = self.points.len();
         out.vertex_creases.extend(self.vertex_creases.iter().map(|c| super::VertexCrease { vertex: c.vertex + n, sharpness: c.sharpness }));

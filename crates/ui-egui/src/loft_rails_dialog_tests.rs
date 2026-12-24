@@ -6,9 +6,9 @@ use crate::dialogs::Kind;
 use crate::dialogs_surface::Surf;
 use crate::scenario::Harness;
 use crate::viewport::Hit;
-use serde_json::json;
 use mstudio_engine::Sel;
 use mstudio_engine::doc::{FeatureKind, PathEntry, RailFit, SketchId, SweepRail};
+use serde_json::json;
 
 /// Circles `Base` (z = 0) and `Top` (z = 40) and in `R` on XZ a rail `out` from (10, 0, 0) out to
 /// x = 15 halfway and back to (10, 0, 40); the circles' and the rail's sketch ids.

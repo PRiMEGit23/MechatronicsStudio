@@ -23,9 +23,9 @@ use std::sync::mpsc::Sender;
 use std::sync::{Arc, Weak};
 use std::time::Duration;
 
-use serde_json::{Value, json};
 use mstudio_engine::Session;
 use mstudio_engine::io::vfs;
+use serde_json::{Value, json};
 
 use super::agents;
 use super::backend::ToolStatus;
@@ -287,7 +287,7 @@ fn item_json(index: u64, item: &Item) -> Value {
 }
 
 /// A question that still waits for the person: the Assistant's own (`permission`) or a request of
-/// its tools that SolidCraft holds (`approval`). Listed to be seen, never to be answered.
+/// its tools that Mechatronics Studio holds (`approval`). Listed to be seen, never to be answered.
 fn waiting_json(index: u64, item: &Item) -> Option<Value> {
     match item {
         Item::Approval { id, title, answer: None, .. } => Some(json!({"index": index, "kind": "approval", "id": id, "title": clip(title, 300)})),
@@ -1141,7 +1141,7 @@ mod tests {
     }
 
     fn scratch(name: &str) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!("solidcraft-bridge-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-bridge-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("the scratch folder is made");
         dir

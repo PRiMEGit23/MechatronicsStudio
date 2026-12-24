@@ -2165,7 +2165,7 @@ pub fn classify_curve_surface_xsect_point(
 /// when it cannot; and by a solve that knows its distance tolerance,
 /// `intersection_tolerance`.
 ///
-/// Not upstream (solidcraft#19692): where a line (the curve, or the surface's flat normal
+/// Not upstream (upstream#19692): where a line (the curve, or the surface's flat normal
 /// section) meets the other's osculating circle, its two crossings are one tangent point
 /// only when the chord's midpoint lies on the circle within the solve's distance tolerance
 /// (and within the band, as upstream). Upstream merges them whenever the chord is shorter
@@ -2447,7 +2447,7 @@ pub fn classify_curve_surface_xsect_point_with(
     }
     let tol_3d = curve_tol + surface_tol;
     // the tangent point of a line and a circle is one only on the circle within the
-    // solve's tolerance, never past the band (solidcraft#19692)
+    // solve's tolerance, never past the band (upstream#19692)
     let point_tol = intersection_tolerance.map_or(tol_3d, |tol| tol.min(tol_3d));
     let contact_tol = if topology == [true; 2] {
         contact_tol_3d(k)

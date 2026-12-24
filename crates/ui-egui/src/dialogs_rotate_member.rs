@@ -9,7 +9,6 @@ use crate::{
     tool_form::Field,
 };
 use cad_values::Vec3;
-use serde_json::{Map, Value, json};
 use mstudio_engine::{
     Sel, Session,
     doc::{
@@ -20,6 +19,7 @@ use mstudio_engine::{
     },
     geom::prelude::*,
 };
+use serde_json::{Map, Value, json};
 
 const COMMAND: &str = "frame.rotate_member";
 

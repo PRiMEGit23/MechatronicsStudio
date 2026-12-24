@@ -1,13 +1,13 @@
 //! A planar region extruded along its frame's normal between two levels: the prism the planar
 //! extrusion of `solidcore-ops` joins its pieces from.
 //!
-//! Not upstream: the placement SolidCraft's extrusion of planar regions made (`crate::extrude`
+//! Not upstream: the placement Mechatronics Studio's extrusion of planar regions made (`crate::extrude`
 //! for one region), moved into the kernel (docs/layers.md §1). The solid is the kernel's linear
 //! sweep (`SmApiCreateLinearSweep`) of the region's curves.
 //!
 //! The levels of an extrude's ends on planes at a slant to it ([`level_on_plane`],
 //! [`plane_rise`], [`plane_gap`]), and the planes and sides an extrude's tools are cut between
-//! ([`plane_raised`], [`slab_sides`]), were SolidCraft's extrude From/To code, moved into the
+//! ([`plane_raised`], [`slab_sides`]), were Mechatronics Studio's extrude From/To code, moved into the
 //! kernel the same way (#21934).
 //!
 //! Deviations: none (no upstream counterpart). No recursion; the search over a free-form span

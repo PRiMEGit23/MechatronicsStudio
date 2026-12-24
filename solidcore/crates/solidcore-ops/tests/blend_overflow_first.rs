@@ -1,7 +1,7 @@
 //! The rounds that overflow go first, and the rounds that go second meet them as one blend:
 //! [`solidcore_ops::blend`] hands its second pass the faces its first made (the kernel's
 //! `FilletSession::add_earlier_pass_face`), so a round running on into a first round's end
-//! is not capped at a smooth vertex. On SolidCraft's own inputs (the kernel's issue 2364
+//! is not capped at a smooth vertex. On Mechatronics Studio's own inputs (the kernel's issue 2364
 //! files, its rig's blend-call dumps): the plate (fillets/5158) and the notched block
 //! (fillets/1080). Each value is the kernel's own two-pass build of the same rounds
 //! (`crates/solidcore/tests/issue_2364_alpha1_ends.rs`); with the cap the plate has 2 pi - 16/3
@@ -11,7 +11,7 @@
 
 /// #16735's leak checks on a body read into the kernel: test code measuring geometry, which
 /// this crate itself does not (docs/layers.md §4).
-#[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
+#[path = "../../solidcore/tests/support/mstudio_fixes.rs"]
 mod mstudio_fixes;
 
 #[path = "../../solidcore/tests/support/volume_leak.rs"]
@@ -29,11 +29,11 @@ use solidcore::Vec3;
 use solidcore_ops::{blend, session, Blend, Body, CheckLevel, Corners};
 
 const PLATE: &[u8] =
-    include_bytes!("../../solidcore/tests/data/issue_2364_solidcraft_5158_plate.smb");
+    include_bytes!("../../solidcore/tests/data/issue_2364_mstudio_5158_plate.smb");
 const NOTCHED: &[u8] =
-    include_bytes!("../../solidcore/tests/data/issue_2364_solidcraft_1080_notched_block.smb");
+    include_bytes!("../../solidcore/tests/data/issue_2364_mstudio_1080_notched_block.smb");
 
-/// SolidCraft's rig set at the time of the kernel's check: every fix but those listed.
+/// Mechatronics Studio's rig set at the time of the kernel's check: every fix but those listed.
 fn fixes() {
     let off = ["fillet_round_on_round_as_definition"];
     let on = solidcore::kernel::UpstreamFixes::NAMES
@@ -325,7 +325,7 @@ fn a_bore_near_the_corner_blocks_the_wall_height_certificate() {
 }
 
 /// A round whose G^n section certificate starts with every first span unproved builds within
-/// its work budget (SolidCraft's fuzz `atomic_commands`, seed 2: its body `b27` as the rig's
+/// its work budget (Mechatronics Studio's fuzz `atomic_commands`, seed 2: its body `b27` as the rig's
 /// export gives it, edges 28 and 22 of the five-edge tangent chain at their record indices,
 /// rounded 2.99). Edge 28's face is a 3 mm round already in the body, so the ball's offset tube
 /// is 0.01 across, near the focal distance. Before the certificate kept the offset's

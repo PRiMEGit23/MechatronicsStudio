@@ -234,14 +234,17 @@ pub fn upload_limit(extensions: &[&str]) -> Option<usize> {
 /// packages describe it.
 pub fn save_type(name: &str) -> (&'static str, &'static str, String) {
     // An earlier release's extension is saved as today's.
-    let ext = std::path::Path::new(name).extension().and_then(|e| e.to_str()).map(|e| mstudio_engine::io::legacy_current_extension(&e.to_ascii_lowercase()).into_owned());
+    let ext = std::path::Path::new(name)
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(|e| mstudio_engine::io::legacy_current_extension(&e.to_ascii_lowercase()).into_owned());
     match ext.as_deref() {
         Some("json") => ("Plain JSON design", "application/json", ".json".into()),
-        Some("mstudiopart") => ("SolidCraft Part", "application/octet-stream", ".mstudiopart".into()),
-        Some("mstudioasm") => ("SolidCraft Assembly", "application/octet-stream", ".mstudioasm".into()),
-        Some("mstudiodwg") => ("SolidCraft Drawing", "application/octet-stream", ".mstudiodwg".into()),
-        Some(e) if mstudio_engine::io::is_design_ext(e) => ("SolidCraft design", "application/octet-stream", format!(".{e}")),
-        _ => ("SolidCraft design", "application/octet-stream", format!(".{}", mstudio_engine::io::DESIGN_EXT)),
+        Some("mstudiopart") => ("Mechatronics Studio Part", "application/octet-stream", ".mstudiopart".into()),
+        Some("mstudioasm") => ("Mechatronics Studio Assembly", "application/octet-stream", ".mstudioasm".into()),
+        Some("mstudiodwg") => ("Mechatronics Studio Drawing", "application/octet-stream", ".mstudiodwg".into()),
+        Some(e) if mstudio_engine::io::is_design_ext(e) => ("Mechatronics Studio design", "application/octet-stream", format!(".{e}")),
+        _ => ("Mechatronics Studio design", "application/octet-stream", format!(".{}", mstudio_engine::io::DESIGN_EXT)),
     }
 }
 
@@ -251,7 +254,7 @@ pub fn is_abort(error_name: &str) -> bool {
 }
 
 /// Why a design stored in the browser can't take the name `name` (trimmed), if it can't: a name
-/// with a slash, `.` or `..` (which the browser's storage refuses), or one SolidCraft keeps for its
+/// with a slash, `.` or `..` (which the browser's storage refuses), or one Mechatronics Studio keeps for its
 /// own files: `reserved` (the recovered design) and the kept copies.
 pub fn stored_name_refusal(name: &str, reserved: &[&str]) -> Option<String> {
     if name.is_empty() || name.contains('/') || name.contains('\\') || name.len() > 200 {
@@ -261,7 +264,7 @@ pub fn stored_name_refusal(name: &str, reserved: &[&str]) -> Option<String> {
         return Some(format!("`{name}` is not a file name"));
     }
     if reserved.contains(&name) || crate::keep::parse_name(name).is_some() {
-        return Some(format!("`{name}` is a name SolidCraft keeps for its own files"));
+        return Some(format!("`{name}` is a name Mechatronics Studio keeps for its own files"));
     }
     None
 }
@@ -284,7 +287,7 @@ mod web {
     use super::{HANDLE_MAX_AGE_MS, is_abort, make_id, parse, path, picker_extensions, plan_prune, same_file_repeats, same_name_pairs, save_type};
     use crate::files::{Files, err, read_handle};
 
-    const DB: &str = "solidcraft-disk-handles";
+    const DB: &str = "mstudio-disk-handles";
     const STORE: &str = "handles";
 
     thread_local! {
@@ -692,9 +695,15 @@ mod tests {
     #[test]
     fn a_file_picked_twice_is_listed_once_under_its_newest_entry() {
         // #23033: the same file opened twice from the computer has two handles, so two paths.
-        let recent: Vec<String> = ["/disk/b/Flute key.mstudio", "/opfs/Flute key.mstudio", "/disk/a/Flute key.mstudio", "/disk/c/Other.mstudio", "/disk/d/Flute key.mstudio"]
-            .map(String::from)
-            .into();
+        let recent: Vec<String> = [
+            "/disk/b/Flute key.mstudio",
+            "/opfs/Flute key.mstudio",
+            "/disk/a/Flute key.mstudio",
+            "/disk/c/Other.mstudio",
+            "/disk/d/Flute key.mstudio",
+        ]
+        .map(String::from)
+        .into();
         assert_eq!(
             same_name_pairs(&recent),
             [("b", "a"), ("b", "d"), ("a", "d")].map(|(x, y)| (x.to_string(), y.to_string())),
@@ -716,17 +725,9 @@ mod tests {
 
     #[test]
     fn only_disk_paths_parse() {
-        for not in [
-            "/opfs/a.mstudio",
-            "/downloads/a.step",
-            "/upload/a.step",
-            "/disk/",
-            "/disk/id",
-            "/disk/id/",
-            "/disk//a",
-            "/disk/id/x/y",
-            "a.mstudio",
-        ] {
+        for not in
+            ["/opfs/a.mstudio", "/downloads/a.step", "/upload/a.step", "/disk/", "/disk/id", "/disk/id/", "/disk//a", "/disk/id/x/y", "a.mstudio"]
+        {
             assert_eq!(parse(not), None, "{not}");
         }
     }
@@ -745,15 +746,25 @@ mod tests {
         assert_eq!(route("/downloads/part.step"), WriteTo::Download);
         assert_eq!(route("/upload/part.step"), WriteTo::Memory);
         // The temporary folder (a screenshot without a path, #7192) stays in memory.
-        assert_eq!(route(&format!("{}/solidcraft-shot.png", mstudio_engine::io::vfs::BROWSER_TEMP)), WriteTo::Memory);
+        assert_eq!(route(&format!("{}/mstudio-shot.png", mstudio_engine::io::vfs::BROWSER_TEMP)), WriteTo::Memory);
     }
 
     #[test]
     fn design_saves_require_persistent_routes() {
-        for path in ["/x/y.mstudio", "/upload/part.mstudio", "/tmp/script.mstudio", "/disk/", "/disk/id/folder/part.mstudio", "/opfs/folder/part.mstudio", "/opfs/"] {
+        for path in [
+            "/x/y.mstudio",
+            "/upload/part.mstudio",
+            "/tmp/script.mstudio",
+            "/disk/",
+            "/disk/id/folder/part.mstudio",
+            "/opfs/folder/part.mstudio",
+            "/opfs/",
+        ] {
             assert!(design_save_route(path).is_err(), "{path}");
         }
-        for (path, target) in [("/opfs/part.mstudio", WriteTo::Opfs), ("/downloads/part.mstudio", WriteTo::Download), ("/disk/18f-2a/part.mstudio", WriteTo::Disk)] {
+        for (path, target) in
+            [("/opfs/part.mstudio", WriteTo::Opfs), ("/downloads/part.mstudio", WriteTo::Download), ("/disk/18f-2a/part.mstudio", WriteTo::Disk)]
+        {
             assert_eq!(design_save_route(path), Ok(target));
         }
         // The disk writer must still check whether a syntactically valid handle
@@ -866,9 +877,9 @@ mod tests {
         // A design opened under an older extension keeps it.
         assert_eq!(save_type("Plate.mstudio").2, ".mstudio");
         // A linked design file keeps its extension and says what it holds.
-        assert_eq!(save_type("Plate.MSTUDIOPART"), ("SolidCraft Part", "application/octet-stream", ".mstudiopart".to_string()));
-        assert_eq!(save_type("Frame.mstudioasm"), ("SolidCraft Assembly", "application/octet-stream", ".mstudioasm".to_string()));
-        assert_eq!(save_type("Frame.mstudiodwg"), ("SolidCraft Drawing", "application/octet-stream", ".mstudiodwg".to_string()));
+        assert_eq!(save_type("Plate.MSTUDIOPART"), ("Mechatronics Studio Part", "application/octet-stream", ".mstudiopart".to_string()));
+        assert_eq!(save_type("Frame.mstudioasm"), ("Mechatronics Studio Assembly", "application/octet-stream", ".mstudioasm".to_string()));
+        assert_eq!(save_type("Frame.mstudiodwg"), ("Mechatronics Studio Drawing", "application/octet-stream", ".mstudiodwg".to_string()));
     }
 
     #[test]

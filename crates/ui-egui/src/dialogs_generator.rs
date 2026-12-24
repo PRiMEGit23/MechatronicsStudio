@@ -4,9 +4,9 @@
 //! a choice field to see the code it makes, and insert the part. The dialog only reads the
 //! package; `generator.insert` does the work (docs/formats/generator.md, RFC 0017).
 
-use serde_json::{Value as Json, json};
 use mstudio_engine::generator::code_template::FieldKind;
 use mstudio_engine::generator::{Package, Refusal, RefusalKind, Resolved, installed};
+use serde_json::{Value as Json, json};
 
 use crate::SolveApp;
 use crate::dialogs::Kind;

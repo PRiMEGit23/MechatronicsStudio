@@ -1,10 +1,10 @@
 //! Temporary visual review: rasterise the app's actual egui meshes without WindowServer.
 use egui::{ColorImage, TextureId, pos2, vec2};
-use serde_json::json;
 use mstudio_ui_egui::{
     dialogs::Kind,
     scenario::{self, Harness},
 };
+use serde_json::json;
 use std::collections::HashMap;
 
 fn paint(h: &mut Harness, textures: &mut HashMap<TextureId, ColorImage>, events: Vec<egui::Event>) -> egui::FullOutput {

@@ -3,10 +3,10 @@
 use mstudio_geom::prelude::*;
 use std::sync::Arc;
 
-use serde_json::json;
 use mstudio_engine::Session;
 use mstudio_kernel::api::record::Vec2;
 use mstudio_sketch::{Analysis, ConstraintKind, Sketch, profiling::capture};
+use serde_json::json;
 
 fn session(horizontal: bool) -> (Session, u64, String) {
     let mut s = crate::session();

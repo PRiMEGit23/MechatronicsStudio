@@ -59,14 +59,14 @@ const pr = (number, login = 'other', state = 'open', extra = {}) => ({
   event: 'cross-referenced',
   source: { issue: {
     number, state, pull_request: {}, user: { login },
-    title: 'Work (#7)', body: '', repository: { full_name: 'bherbruck/solidcraft' },
+    title: 'Work (#7)', body: '', repository: { full_name: 'THIRD_PARTY_LICENSES.md#source-17' },
     ...extra,
   } },
 });
 
 function ctx(body, { assignees = [], labels = [], user = 'alice', extra = {} } = {}) {
   return {
-    repo: { owner: 'bherbruck', repo: 'solidcraft' },
+    repo: { owner: 'bherbruck', repo: 'mstudio' },
     payload: {
       issue: {
         number: 7,
@@ -258,7 +258,7 @@ const issue = (number, assignees = ['bob']) => ({
   assignees: assignees.map((login) => ({ login })),
   labels: [{ name: 'in progress' }],
 });
-const repo = { owner: 'bherbruck', repo: 'solidcraft' };
+const repo = { owner: 'bherbruck', repo: 'mstudio' };
 
 test('sweep releases a claim older than 72 h with no PR', async () => {
   const { github, calls } = fake({ issues: [issue(7)], timeline: [labeled(ago(80 * H))] });

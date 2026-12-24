@@ -1,7 +1,7 @@
 //! The graphics device was lost after the window opened: the driver was reset (on Windows a TDR,
 //! "Display driver stopped responding and has recovered") or the GPU went away (#4172). A lost
 //! device can't draw again, so the window can't show anything more, not even a message. The
-//! window device's lost callback marks it (`solidcraft_viewport_gpu::DeviceLost`); the app then closes, keeping unsaved changes
+//! window device's lost callback marks it (`mstudio_viewport_gpu::DeviceLost`); the app then closes, keeping unsaved changes
 //! for recovery as a forced quit does, and starts again ([`restart`]), and the new start says what
 //! happened ([`note`]). A device lost again soon after such a restart starts the next one on the
 //! software renderer, which doesn't depend on the graphics driver.
@@ -152,7 +152,7 @@ fn executable(
     }
 }
 
-/// Start SolidCraft again with the same arguments, the loss stamped at `lost_at` and its `reason`,
+/// Start Mechatronics Studio again with the same arguments, the loss stamped at `lost_at` and its `reason`,
 /// on the software renderer when `software`, naming the designs whose unsaved changes weren't
 /// kept (`unkept`).
 pub fn restart(software: bool, lost_at: u64, reason: &str, unkept: &[String]) {
@@ -178,7 +178,7 @@ pub fn restart(software: bool, lost_at: u64, reason: &str, unkept: &[String]) {
 pub fn end() -> ! {
     // The next start is under way already: an abort below is no crash to start again after.
     crate::watchdog::leaving();
-    let watchdog = std::thread::Builder::new().name("solidcraft-exit".into()).spawn(|| {
+    let watchdog = std::thread::Builder::new().name("mstudio-exit".into()).spawn(|| {
         std::thread::sleep(END_GRACE);
         mstudio_engine::note!("Mechatronics Studio graphics: still closing after the device was lost; aborting");
         std::process::abort();
@@ -260,7 +260,7 @@ mod tests {
             command.get_envs().find(|(k, _)| *k == name).map(|(_, v)| v.map(|v| v.to_string_lossy().into_owned()))
         };
         let long_oom = format!("{} Out of memory", "x".repeat(350));
-        let oom_cmd = super::command(std::path::PathBuf::from("solidcraft"), Vec::new(), false, 1_000, &long_oom, &[]);
+        let oom_cmd = super::command(std::path::PathBuf::from("mstudio"), Vec::new(), false, 1_000, &long_oom, &[]);
         let truncated_reason = env(&oom_cmd, super::REASON_ENV).flatten();
         let oom_flag = env(&oom_cmd, super::OOM_ENV).flatten();
         assert_eq!(oom_flag.as_deref(), Some("1"));
@@ -269,7 +269,7 @@ mod tests {
         let long_note = super::note(false, true, truncated_reason.as_deref(), None);
         assert!(long_note.starts_with("Graphics or system memory ran out"), "{long_note}");
 
-        let driver_cmd = super::command(std::path::PathBuf::from("solidcraft"), Vec::new(), false, 1_000, "Lost: Device lost", &[]);
+        let driver_cmd = super::command(std::path::PathBuf::from("mstudio"), Vec::new(), false, 1_000, "Lost: Device lost", &[]);
         assert_eq!(env(&driver_cmd, super::OOM_ENV), Some(None));
     }
 
@@ -277,7 +277,7 @@ mod tests {
     /// it is deleted as that process closes.
     #[test]
     fn the_next_start_is_told_why_the_device_was_lost() {
-        let exe = std::path::PathBuf::from("solidcraft");
+        let exe = std::path::PathBuf::from("mstudio");
         let args = ["--control".into(), "7979".into()];
         let unkept = ["Bracket: the recovery folder is read-only".to_string()];
         let command = super::command(exe.clone(), args, true, 1_000, "Lost: Device lost\n  (vkQueueSubmit)", &unkept);

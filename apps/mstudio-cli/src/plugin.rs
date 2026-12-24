@@ -1,4 +1,4 @@
-//! `solidcraft-cli plugin check` and `plugin test`: a plugin author's tools.
+//! `mstudio-cli plugin check` and `plugin test`: a plugin author's tools.
 //!
 //! `check` runs the app's `plugin.check`: what Install and a call would refuse, each with its fix.
 //! `test` installs the package into a scratch plugins folder with the app's own installer, stores
@@ -10,11 +10,11 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-use serde::Deserialize;
-use serde_json::{Map, Value, json};
 use mstudio_engine::plugin::check::{Source, TESTS_FOLDER};
 use mstudio_engine::plugin::{EntryKind, FileGrant, Grants, Manifest};
 use mstudio_engine::{EngineError, Session};
+use serde::Deserialize;
+use serde_json::{Map, Value, json};
 
 /// The most test cases one package runs.
 const MAX_CASES: usize = 256;
@@ -212,7 +212,7 @@ fn test(args: &[String]) -> Result<(), String> {
     }
     let (package, source) = mstudio_engine::plugin::check::read(path).map_err(|p| format!("{}: {}", p.field, p.problem))?;
     let scratch = mstudio_engine::io::vfs::temp_dir().join(format!(
-        "solidcraft-plugin-test-{}-{}",
+        "mstudio-plugin-test-{}-{}",
         std::process::id(),
         std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or_default()
     ));

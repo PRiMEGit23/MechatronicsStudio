@@ -1,7 +1,7 @@
 use std::time::Duration;
 
-use serde_json::Value;
 use mstudio_derive::json;
+use serde_json::Value;
 
 use super::{
     Export3mfParams, ExportMeshParams, ExportMjcfParams, ExportParams, ExportSdfParams, ExportStepParams, ExportStlParams, ExportUrdfParams,
@@ -131,7 +131,7 @@ fn open_values_are_read_as_the_handler_reads_them() {
 }
 
 fn dir(tag: &str) -> std::path::PathBuf {
-    let d = std::env::temp_dir().join(format!("solidcraft-open-schemas-{tag}-{}", std::process::id()));
+    let d = std::env::temp_dir().join(format!("mstudio-open-schemas-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     std::fs::create_dir_all(&d).unwrap_or_else(|e| panic!("{e}"));
     d
@@ -231,7 +231,7 @@ fn replies_match_the_output_schema() {
         drawing_file: None,
     };
     matches(output_schema_for::<OpenResult>(), "doc.open", &serde_json::to_value(OpenResult::Design(busy)).unwrap_or_default());
-    // A design a newer SolidCraft saved: the notice and what wasn't read.
+    // A design a newer Mechatronics Studio saved: the notice and what wasn't read.
     let newer = OpenedDesign {
         path: "a.mstudio".into(),
         features: 0,
@@ -244,9 +244,9 @@ fn replies_match_the_output_schema() {
             reads_up_to: 50,
             unknown_changes: vec!["gyroid_lattice".into()],
             not_understood: vec!["feature 3".into()],
-            notice: "Saved by a newer SolidCraft".into(),
+            notice: "Saved by a newer Mechatronics Studio".into(),
         }),
-        warnings: Some(vec!["Saved by a newer SolidCraft".into(), "Not read: feature 3. Saving keeps it.".into()]),
+        warnings: Some(vec!["Saved by a newer Mechatronics Studio".into(), "Not read: feature 3. Saving keeps it.".into()]),
         link_warning: None,
         param_warnings: Vec::new(),
         signature: None,
@@ -294,7 +294,7 @@ fn replies_match_the_output_schema() {
 
 #[test]
 fn bad_calls_say_what_is_wrong_and_write_nothing() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-export-schemas-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-export-schemas-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap_or_else(|e| panic!("{e}"));
     let mut s = crate::session();
@@ -332,7 +332,7 @@ fn bad_calls_say_what_is_wrong_and_write_nothing() {
 
 /// A fresh folder for one test's files.
 fn folder(tag: &str) -> std::path::PathBuf {
-    let dir = std::env::temp_dir().join(format!("solidcraft-export-schema-{tag}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-export-schema-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap_or_else(|e| panic!("{e}"));
     dir

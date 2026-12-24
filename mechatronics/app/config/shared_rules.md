@@ -31,7 +31,7 @@
 SI units; mm for geometry, N·m torque, MPa stress, °C, V/A/W. Write deliverables with
 project_write (Markdown for reports, CSV for data). Paths are project-relative.
 
-### SolidCraft modelling
+### Mechatronics Studio modelling
 Find commands with cad_find_commands. Read cad_skill_reference {"skill":"mstudio-modeling"} once
 per task (also "mstudio-mechanisms", "mstudio-sheetmetal" when relevant). Create driving
 parameters first (`parameters.add` {name, expression:"160 mm"}), build in a few cad_batch calls,

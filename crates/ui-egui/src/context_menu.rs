@@ -17,13 +17,13 @@ use crate::ui_kit::{Container, Item, Menu, MenuAnchor, Surface};
 use egui::{Pos2, Rect};
 #[cfg(test)]
 use egui::{Vec2, pos2, vec2};
-use serde::Serialize;
-use serde_json::{Value, json};
 use mstudio_engine::geom::prelude::*;
 use mstudio_engine::{
     Sel,
     doc::{FeatureKind, ModelBody},
 };
+use serde::Serialize;
+use serde_json::{Value, json};
 
 use crate::SolveApp;
 
@@ -386,7 +386,7 @@ pub struct Rename {
     /// Edited in the browser row itself, not in the floating box.
     pub(crate) inline: bool,
     pub(crate) inline_id: Option<egui::Id>,
-    /// The design it was begun in ([`solidcraft_engine::Session::uid`]): once another design is
+    /// The design it was begun in ([`mstudio_engine::Session::uid`]): once another design is
     /// shown the rename is given up, as the same id there names something else.
     pub(crate) session: u64,
 }
@@ -1052,9 +1052,7 @@ pub(crate) fn face_feature(app: &SolveApp, body: &ModelBody, index: usize) -> Op
     let name = names.get(index)?;
     let id = mstudio_engine::doc::persistent_name::made_by(name)?;
     let owner = app.session.doc.feature(body.feature)?;
-    if matches!(owner.kind, mstudio_engine::doc::FeatureKind::Import { .. } | mstudio_engine::doc::FeatureKind::MeshImport { .. })
-        && id != owner.id
-    {
+    if matches!(owner.kind, mstudio_engine::doc::FeatureKind::Import { .. } | mstudio_engine::doc::FeatureKind::MeshImport { .. }) && id != owner.id {
         return None;
     }
     let doc = &app.session.doc;
@@ -2372,9 +2370,8 @@ fn explode_text(app: &SolveApp) -> Option<Item> {
 /// sketch's curve) becomes normal sketch geometry, which Trim, drags and dimensions change like
 /// any other. Messages already send people here ("use Break Link on it"); text has Explode Text.
 fn break_link(app: &SolveApp, sk: &mstudio_engine::sketch::Sketch, ents: &[String]) -> Option<Item> {
-    let projected = |link: Option<&String>| {
-        link.and_then(|l| sk.link(l)).is_some_and(|l| !matches!(l.source, mstudio_engine::sketch::LinkSource::Text { .. }))
-    };
+    let projected =
+        |link: Option<&String>| link.and_then(|l| sk.link(l)).is_some_and(|l| !matches!(l.source, mstudio_engine::sketch::LinkSource::Text { .. }));
     let linked: Vec<&str> = ents
         .iter()
         .filter_map(|id| match sk.curves.iter().find(|c| &c.id == id) {
@@ -3985,7 +3982,7 @@ pub fn finish_rename(app: &mut SolveApp, text: Option<&str>, commit: bool) -> Re
     Ok(())
 }
 
-/// How the workspace menu shows one of SolidCraft's workspaces ([`Target::Workspace`]): the slug of
+/// How the workspace menu shows one of Mechatronics Studio's workspaces ([`Target::Workspace`]): the slug of
 /// its handle (`workspace:menu:<slug>`), the message ids of its description and of its tab list,
 /// and its accent ramp (`None`: the main accent).
 struct WorkspaceStyle {
@@ -4021,11 +4018,8 @@ fn workspace_rows(list: Vec<Item>) -> Vec<Item> {
         let Some(style) = workspace_style(&item) else { return item };
         item.aliases.push(format!("workspace:menu:{}", style.slug));
         // Translate each tab even when this composed message falls back to English.
-        let tabs = mstudio_ui_text::tr_by_id(style.tabs)
-            .split('·')
-            .map(|label| mstudio_ui_text::tr_label(label.trim()))
-            .collect::<Vec<_>>()
-            .join(" · ");
+        let tabs =
+            mstudio_ui_text::tr_by_id(style.tabs).split('·').map(|label| mstudio_ui_text::tr_label(label.trim())).collect::<Vec<_>>().join(" · ");
         let badge = (item.shortcut == "current").then(|| tr!("ui.workspace_current").to_string());
         item.detail(crate::ui_kit::ItemDetail {
             lines: vec![mstudio_ui_text::tr_by_id(style.description).to_string(), tabs],
@@ -5154,7 +5148,7 @@ mod tests {
     }
 
     /// #20011: in the browser, Firefox takes a Shift+right-click for itself: it opens its own
-    /// menu and never offers the page its context menu event, which no page can stop. SolidCraft
+    /// menu and never offers the page its context menu event, which no page can stop. Mechatronics Studio
     /// must open no menu of its own under the browser's, and the user is told what to do.
     #[test]
     fn a_right_click_the_browser_took_opens_no_menu() {
@@ -5173,7 +5167,7 @@ mod tests {
         assert!(status.contains("browser"), "the user is told why: {status:?}");
     }
 
-    /// #21229: on Windows, `pointerup` opens SolidCraft's menu before the browser confirms whether
+    /// #21229: on Windows, `pointerup` opens Mechatronics Studio's menu before the browser confirms whether
     /// `contextmenu` was swallowed. When post-release confirmation reports `Taken`, the next frame
     /// closes the menu, restores any auto-picked selection, and tells the user why.
     #[test]

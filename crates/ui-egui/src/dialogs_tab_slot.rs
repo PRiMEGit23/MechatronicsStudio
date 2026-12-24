@@ -8,8 +8,8 @@ use crate::{
     selection::{BODIES, SelInput, SelectionExt as _},
     tool_form::{Content, Field, Report},
 };
-use serde_json::{Map, Value, json};
 use mstudio_engine::{Sel, doc::FeatureKind};
+use serde_json::{Map, Value, json};
 
 const CMD: &str = "solid.tab_slot";
 

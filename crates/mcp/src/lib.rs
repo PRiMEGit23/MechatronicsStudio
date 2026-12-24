@@ -1,7 +1,7 @@
-//! SolidCraft MCP server.
+//! Mechatronics Studio MCP server.
 //!
-//! SolidCraft's tools, instructions and resources, served over JSON-RPC 2.0 on stdio by the
-//! shared MCP server (`solidcraft-mcp-server`: the lifecycle, tool schemas and argument checks).
+//! Mechatronics Studio's tools, instructions and resources, served over JSON-RPC 2.0 on stdio by the
+//! shared MCP server (`mstudio-mcp-server`: the lifecycle, tool schemas and argument checks).
 //! Tools map onto the control-channel methods (`engine.execute`, `document.inspect`,
 //! `ui.render`…, see `docs/control-protocol.md`), served either by an in-process headless
 //! [`Headless`] session or by a running app through its loopback control port ([`Remote`]), so a
@@ -38,6 +38,9 @@ pub use backend::Headless;
 pub use backend::Remote;
 #[cfg(not(target_arch = "wasm32"))]
 pub use backend::SubscribeOutcome;
+pub use mstudio_mcp_server::PROTOCOL_VERSION;
+pub use mstudio_mcp_server::ProgressReporter;
+pub use mstudio_mcp_server::SUPPORTED_VERSIONS;
 pub use options::ALL_TOOLS_ENV;
 pub use options::ALL_TOOLS_FLAG;
 pub use options::COMPACT_ENV;
@@ -51,9 +54,6 @@ pub use server::NotificationSink;
 pub use server::Server;
 pub use skill_reference::skill_file;
 pub use skill_reference::skills;
-pub use mstudio_mcp_server::PROTOCOL_VERSION;
-pub use mstudio_mcp_server::ProgressReporter;
-pub use mstudio_mcp_server::SUPPORTED_VERSIONS;
 pub use tools::ASSISTANT_TOOLS;
 pub use tools::CORE_TOOLS;
 pub use tools::CallContext;
@@ -67,7 +67,7 @@ use std::path::PathBuf;
 
 use mstudio_engine::io::vfs::{self, PathScope};
 
-/// The folders `solidcraft-cli mcp` lets its agent read, write and delete in by default: the
+/// The folders `mstudio-cli mcp` lets its agent read, write and delete in by default: the
 /// app's own recovery folder, this server's private scratch folder (screenshots), and each
 /// `allowed` folder (`--allow-path`). The open design's folder joins on every call when it is a
 /// safe one (`vfs::design_folder_refusal`; the server adds it), and stays for the rest of the run
@@ -100,7 +100,7 @@ pub fn agent_scope_with(recovery: Option<PathBuf>, allowed: impl IntoIterator<It
 static SCRATCH_DIR: std::sync::OnceLock<Option<PathBuf>> = std::sync::OnceLock::new();
 
 /// This server's own folder for screenshots it reads back and deletes (`screenshot` without a
-/// `path`): a new `<temp>/solidcraft-mcp-<pid>-<n>` made when the path scope is built, or on the
+/// `path`): a new `<temp>/mstudio-mcp-<pid>-<n>` made when the path scope is built, or on the
 /// first screenshot without a scope. Never reuse an existing folder, which could be someone
 /// else's. It is private to the user on Unix. `<temp>` is spelled with long names (`vfs::temp_dir`),
 /// since the scope refuses short (8.3) ones.

@@ -1,5 +1,5 @@
-//! The router's thread catalogue ([`solidcraft_kernel_api::threads::Threads`]), as
-//! `solidcraft_kernel::threads`: the catalogue of standard threads with the facts of each series,
+//! The router's thread catalogue ([`mstudio_kernel_api::threads::Threads`]), as
+//! `mstudio_kernel::threads`: the catalogue of standard threads with the facts of each series,
 //! the sizes of a series (as a side takes them, by their numbers, the size a cylinder takes), a
 //! thread found by its designation with its dimensions, form and tolerance classes (and the starts,
 //! hand and class the designation gives), its full spelling, the limits of size of one class, the

@@ -12,7 +12,7 @@ GitHub did not start a replacement run. Manual dispatch returned HTTP 422, `Acti
 
 ## Completed full-model acceptance of the preceding native application
 
-The native application built from `106f5d57`, SHA-256 `e09ea35eb164355782c34335129f4be057ecd1a669b22a047246b0d341814211`, opened an isolated copy of the exact SELENE functional master. Source SHA-256: `3bd2bfa1c6336394c4a4208d30b52c80d06658a3bd7ea57cc93b774411d1bd68`.
+The native application built from `106f5d57`, SHA-256 `e09ea35eb164355782c34335129f4be057ecd1a669b22a047246b0d341814211`, opened an isolated copy of the exact SELENE functional master. Source SHA-256: `3b15111bdcff7a1ff8cbdd63e0d961246c70489c3625779b1d1bfd17f4e430e4`.
 
 The model retained 2,116 evaluated bodies, 2,094 originally visible bodies and 2,144,099 visible triangles, without timeline errors or warnings. A complete-geometry 480 × 300, 32-sample GPU pair used the reviewed surface and dielectric assignments. Bloom changed PNG presentation without changing the raw EXR digest: `68c1d403b745c6e9d1c31b5b0bb43e887dfcf9eb669d5115c2b346d73272c4fc`.
 

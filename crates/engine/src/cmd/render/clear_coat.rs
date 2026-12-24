@@ -1,6 +1,5 @@
 //! Request-only coat overrides on immutable captured geometry; no saved appearance changes.
 use crate::{Result, params::bad};
-use serde::Deserialize;
 use mstudio_kernel::api::record::Vec3;
 use mstudio_render::ProductScene;
 use mstudio_viewport::{
@@ -8,6 +7,7 @@ use mstudio_viewport::{
     flakes::FlakeLayer,
     surface::{OpaqueSurface, srgb8_to_linear},
 };
+use serde::Deserialize;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -104,8 +104,8 @@ mod tests {
 mod stable_tests {
     use super::*;
     use crate::Session;
-    use serde_json::json;
     use mstudio_doc::render_coat::{CoatBindings, CoatMaterial, SavedCoat};
+    use serde_json::json;
     use std::sync::Arc;
 
     #[test]

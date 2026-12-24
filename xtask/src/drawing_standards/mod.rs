@@ -268,7 +268,7 @@ struct LiveGathered {
     dxf: Option<PathBuf>,
 }
 
-/// Drive `solidcraft-cli mcp --headless` to inspect a drawing sheet (creating one if needed for a
+/// Drive `mstudio-cli mcp --headless` to inspect a drawing sheet (creating one if needed for a
 /// STEP or part-only design) and optionally export PDF/SVG/DXF.
 fn gather_live(
     cli: &[String],
@@ -432,7 +432,7 @@ fn extract_dimension_kind(dim_val: &Value) -> Option<String> {
     kind.as_object()?.keys().next().cloned()
 }
 
-/// Minimal newline-delimited JSON-RPC client for `solidcraft-cli mcp --headless --structured`.
+/// Minimal newline-delimited JSON-RPC client for `mstudio-cli mcp --headless --structured`.
 struct McpSession {
     child: Child,
     stdin: ChildStdin,

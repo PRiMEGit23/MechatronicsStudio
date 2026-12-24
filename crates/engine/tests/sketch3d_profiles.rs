@@ -1,8 +1,8 @@
 //! Planar 3D sketch loops as profiles (#741): the issue's pyramid repro through the commands —
 //! `sketch.inspect` lists the tilted triangles, and `surface.patch` builds them in their planes.
 
-use serde_json::{Value, json};
 use mstudio_engine::Session;
+use serde_json::{Value, json};
 
 /// Triangle area: base 20, the apex 15 above the centre: ½·20·√325.
 const TRI_AREA: f64 = 180.277_563_773_199_46;

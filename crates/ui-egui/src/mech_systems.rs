@@ -74,13 +74,104 @@ struct PlyMat {
     s: f64,
 }
 const PLY_MATERIALS: &[PlyMat] = &[
-    PlyMat { name: "Carbon/epoxy UD (T300)", e1: 181000.0, e2: 10300.0, g12: 7170.0, nu12: 0.28, t: 0.125, rho: 1.60, xt: 1500.0, xc: 1500.0, yt: 40.0, yc: 246.0, s: 68.0 },
-    PlyMat { name: "Carbon/epoxy woven 3K", e1: 70000.0, e2: 70000.0, g12: 5000.0, nu12: 0.10, t: 0.25, rho: 1.55, xt: 600.0, xc: 570.0, yt: 600.0, yc: 570.0, s: 90.0 },
-    PlyMat { name: "E-glass/epoxy UD", e1: 38600.0, e2: 8270.0, g12: 4140.0, nu12: 0.26, t: 0.15, rho: 1.80, xt: 1062.0, xc: 610.0, yt: 31.0, yc: 118.0, s: 72.0 },
-    PlyMat { name: "E-glass woven", e1: 20000.0, e2: 20000.0, g12: 3000.0, nu12: 0.13, t: 0.20, rho: 1.85, xt: 300.0, xc: 250.0, yt: 300.0, yc: 250.0, s: 50.0 },
-    PlyMat { name: "Aramid/epoxy UD (Kevlar 49)", e1: 76000.0, e2: 5500.0, g12: 2300.0, nu12: 0.34, t: 0.125, rho: 1.38, xt: 1400.0, xc: 235.0, yt: 12.0, yc: 53.0, s: 34.0 },
-    PlyMat { name: "Flax/epoxy UD", e1: 30000.0, e2: 4000.0, g12: 2000.0, nu12: 0.33, t: 0.20, rho: 1.30, xt: 280.0, xc: 120.0, yt: 20.0, yc: 80.0, s: 35.0 },
-    PlyMat { name: "PVC foam core 80 kg/m³, 5 mm", e1: 70.0, e2: 70.0, g12: 27.0, nu12: 0.30, t: 5.0, rho: 0.08, xt: 1.6, xc: 1.0, yt: 1.6, yc: 1.0, s: 1.0 },
+    PlyMat {
+        name: "Carbon/epoxy UD (T300)",
+        e1: 181000.0,
+        e2: 10300.0,
+        g12: 7170.0,
+        nu12: 0.28,
+        t: 0.125,
+        rho: 1.60,
+        xt: 1500.0,
+        xc: 1500.0,
+        yt: 40.0,
+        yc: 246.0,
+        s: 68.0,
+    },
+    PlyMat {
+        name: "Carbon/epoxy woven 3K",
+        e1: 70000.0,
+        e2: 70000.0,
+        g12: 5000.0,
+        nu12: 0.10,
+        t: 0.25,
+        rho: 1.55,
+        xt: 600.0,
+        xc: 570.0,
+        yt: 600.0,
+        yc: 570.0,
+        s: 90.0,
+    },
+    PlyMat {
+        name: "E-glass/epoxy UD",
+        e1: 38600.0,
+        e2: 8270.0,
+        g12: 4140.0,
+        nu12: 0.26,
+        t: 0.15,
+        rho: 1.80,
+        xt: 1062.0,
+        xc: 610.0,
+        yt: 31.0,
+        yc: 118.0,
+        s: 72.0,
+    },
+    PlyMat {
+        name: "E-glass woven",
+        e1: 20000.0,
+        e2: 20000.0,
+        g12: 3000.0,
+        nu12: 0.13,
+        t: 0.20,
+        rho: 1.85,
+        xt: 300.0,
+        xc: 250.0,
+        yt: 300.0,
+        yc: 250.0,
+        s: 50.0,
+    },
+    PlyMat {
+        name: "Aramid/epoxy UD (Kevlar 49)",
+        e1: 76000.0,
+        e2: 5500.0,
+        g12: 2300.0,
+        nu12: 0.34,
+        t: 0.125,
+        rho: 1.38,
+        xt: 1400.0,
+        xc: 235.0,
+        yt: 12.0,
+        yc: 53.0,
+        s: 34.0,
+    },
+    PlyMat {
+        name: "Flax/epoxy UD",
+        e1: 30000.0,
+        e2: 4000.0,
+        g12: 2000.0,
+        nu12: 0.33,
+        t: 0.20,
+        rho: 1.30,
+        xt: 280.0,
+        xc: 120.0,
+        yt: 20.0,
+        yc: 80.0,
+        s: 35.0,
+    },
+    PlyMat {
+        name: "PVC foam core 80 kg/m³, 5 mm",
+        e1: 70.0,
+        e2: 70.0,
+        g12: 27.0,
+        nu12: 0.30,
+        t: 5.0,
+        rho: 0.08,
+        xt: 1.6,
+        xc: 1.0,
+        yt: 1.6,
+        yc: 1.0,
+        s: 1.0,
+    },
 ];
 
 #[derive(Default)]
@@ -267,7 +358,9 @@ fn load(app: &mut SolveApp) {
         .as_array()
         .into_iter()
         .flatten()
-        .map(|x| (x["if"].as_str().unwrap_or("").to_owned(), x["param"].as_str().unwrap_or("").to_owned(), x["expr"].as_str().unwrap_or("").to_owned()))
+        .map(|x| {
+            (x["if"].as_str().unwrap_or("").to_owned(), x["param"].as_str().unwrap_or("").to_owned(), x["expr"].as_str().unwrap_or("").to_owned())
+        })
         .collect();
     s.lines = v["lines"].as_array().into_iter().flatten().filter_map(|x| x.as_str().map(str::to_owned)).collect();
     s.plies = v["plies"]
@@ -297,7 +390,8 @@ fn save(app: &mut SolveApp) {
         "plies": s.plies.iter().map(|(m, a)| json!([m, a])).collect::<Vec<_>>(),
     });
     let dir = systems_dir(app);
-    let _ = std::fs::create_dir_all(&dir).and_then(|_| std::fs::write(dir.join("systems.json"), serde_json::to_string_pretty(&v).unwrap_or_default()));
+    let _ =
+        std::fs::create_dir_all(&dir).and_then(|_| std::fs::write(dir.join("systems.json"), serde_json::to_string_pretty(&v).unwrap_or_default()));
 }
 
 fn refresh_bodies(app: &mut SolveApp) {
@@ -410,7 +504,9 @@ fn knowledge(app: &mut SolveApp, ui: &mut egui::Ui) {
         refresh_params(app);
     }
     let mut sub = st(app).knowledge_tab;
-    ui.push_id("mech-systems-ktabs", |ui| ui_kit::segmented(ui, &mut sub, &["Parameters", "Checks", "Reactions", "Design table", "Templates"], Default::default()));
+    ui.push_id("mech-systems-ktabs", |ui| {
+        ui_kit::segmented(ui, &mut sub, &["Parameters", "Checks", "Reactions", "Design table", "Templates"], Default::default())
+    });
     st(app).knowledge_tab = sub;
     match sub {
         0 => {
@@ -639,7 +735,14 @@ fn templates(app: &mut SolveApp, ui: &mut egui::Ui) {
     }
     let s = st(app);
     let rows: Vec<Vec<String>> = s.templates.iter().map(|(n, _, p)| vec![n.clone(), p.clone()]).collect();
-    if let Some(i) = table(ui, "mech-sys-templates", &["Template", "Parameters"], &rows, s.picked_template, "No templates yet: publish a design with user parameters.") {
+    if let Some(i) = table(
+        ui,
+        "mech-sys-templates",
+        &["Template", "Parameters"],
+        &rows,
+        s.picked_template,
+        "No templates yet: publish a design with user parameters.",
+    ) {
         s.picked_template = Some(i);
         s.t_values = s.templates[i].2.clone();
     }
@@ -717,7 +820,11 @@ fn lex(s: &str) -> Result<Vec<Tok>, String> {
             i += 1;
         } else if ch.is_ascii_digit() || (ch == '.' && c.get(i + 1).is_some_and(char::is_ascii_digit)) {
             let start = i;
-            while i < c.len() && (c[i].is_ascii_digit() || c[i] == '.' || ((c[i] == 'e' || c[i] == 'E') && c.get(i + 1).is_some_and(|n| n.is_ascii_digit() || *n == '-'))) {
+            while i < c.len()
+                && (c[i].is_ascii_digit()
+                    || c[i] == '.'
+                    || ((c[i] == 'e' || c[i] == 'E') && c.get(i + 1).is_some_and(|n| n.is_ascii_digit() || *n == '-')))
+            {
                 if (c[i] == 'e' || c[i] == 'E') && c.get(i + 1) == Some(&'-') {
                     i += 1;
                 }
@@ -997,7 +1104,11 @@ fn route_points(app: &mut SolveApp, name: &str) -> Option<(Vec<[f64; 3]>, Vec<f6
 }
 
 fn tubing(app: &mut SolveApp, ui: &mut egui::Ui) {
-    let action = buttons(ui, &[("Route line", "route"), ("Analyse line", "analyse"), ("Export bend table", "export"), ("Delete line", "delete")], Some("route"));
+    let action = buttons(
+        ui,
+        &[("Route line", "route"), ("Analyse line", "analyse"), ("Export bend table", "export"), ("Delete line", "delete")],
+        Some("route"),
+    );
     {
         let s = st(app);
         text_field(ui, "Line name", &mut s.line_name, "HYD-01");
@@ -1139,7 +1250,10 @@ fn analyse_line(app: &mut SolveApp) {
         ("Developed (cut) length".into(), format!("{length:.1} mm, {bends} bends")),
         ("Tube mass".into(), format!("{:.3} kg", mass_kg)),
         ("Fluid in the line".into(), format!("{:.3} L of {fluid}", volume_l)),
-        ("Working pressure (Barlow, allowable stress)".into(), format!("{working_bar:.0} bar against {p_bar:.0} bar asked: {}", if working_bar >= p_bar { "OK" } else { "TOO LOW" })),
+        (
+            "Working pressure (Barlow, allowable stress)".into(),
+            format!("{working_bar:.0} bar against {p_bar:.0} bar asked: {}", if working_bar >= p_bar { "OK" } else { "TOO LOW" }),
+        ),
         ("Velocity".into(), format!("{v:.2} m/s (Reynolds {re:.0}, {})", if re < 2300.0 { "laminar" } else { "turbulent" })),
         ("Pressure drop".into(), format!("{dp_bar:.3} bar at {flow} L/min")),
     ];
@@ -1262,7 +1376,10 @@ fn laminate(plies: &[(usize, f64)], n: [f64; 3]) -> (Vec<(String, String)>, Vec<
     rows.push(("D11, D22, D66 (bending)".into(), format!("{:.0}, {:.0}, {:.0} N·mm", d[0][0], d[1][1], d[2][2])));
     let bmax = b.iter().flatten().fold(0.0_f64, |m, x| m.max(x.abs()));
     let amax = a.iter().flatten().fold(0.0_f64, |m, x| m.max(x.abs()));
-    rows.push(("Symmetric (B = 0)".into(), if bmax <= 1e-6 * amax * h { "yes".into() } else { "no: it will warp on curing and couple bending with stretch".into() }));
+    rows.push((
+        "Symmetric (B = 0)".into(),
+        if bmax <= 1e-6 * amax * h { "yes".into() } else { "no: it will warp on curing and couple bending with stretch".into() },
+    ));
     rows.push((
         "Balanced (A16 = A26 = 0)".into(),
         if a[0][2].abs() <= 1e-6 * amax && a[1][2].abs() <= 1e-6 * amax { "yes".into() } else { "no: stretching it shears it".into() },
@@ -1315,7 +1432,16 @@ fn laminate(plies: &[(usize, f64)], n: [f64; 3]) -> (Vec<(String, String)>, Vec<
         if n.iter().any(|x| *x != 0.0) && worst.is_finite() {
             rows.push((
                 "First-ply failure (Tsai–Wu)".into(),
-                format!("reserve factor {worst:.2}: {}", if worst >= 1.5 { "OK with a 1.5 margin" } else if worst >= 1.0 { "holds, but under a 1.5 margin" } else { "FAILS" }),
+                format!(
+                    "reserve factor {worst:.2}: {}",
+                    if worst >= 1.5 {
+                        "OK with a 1.5 margin"
+                    } else if worst >= 1.0 {
+                        "holds, but under a 1.5 margin"
+                    } else {
+                        "FAILS"
+                    }
+                ),
             ));
         }
     }
@@ -1402,7 +1528,9 @@ fn composites(app: &mut SolveApp, ui: &mut egui::Ui) {
             ]
         })
         .collect();
-    if let Some(i) = table(ui, "mech-sys-plies", &["Ply", "Material", "Angle", "t mm", "Reserve"], &rows, s.picked_ply, "No plies: add some, or pick a stack.") {
+    if let Some(i) =
+        table(ui, "mech-sys-plies", &["Ply", "Material", "Angle", "t mm", "Reserve"], &rows, s.picked_ply, "No plies: add some, or pick a stack.")
+    {
         s.picked_ply = Some(i);
     }
     if !s.laminate.is_empty() {
@@ -1521,7 +1649,8 @@ fn dmu(app: &mut SolveApp, ui: &mut egui::Ui) {
     if st(app).studies.is_empty()
         && let Ok(v) = run(app, "motion.list", json!({}))
     {
-        st(app).studies = v["studies"].as_array().or_else(|| v.as_array()).into_iter().flatten().filter_map(|x| x["name"].as_str().map(str::to_owned)).collect();
+        st(app).studies =
+            v["studies"].as_array().or_else(|| v.as_array()).into_iter().flatten().filter_map(|x| x["name"].as_str().map(str::to_owned)).collect();
     }
     let studies = st(app).studies.clone();
     let names: Vec<&str> = studies.iter().map(String::as_str).collect();
@@ -1587,7 +1716,10 @@ fn overview(app: &mut SolveApp) {
             rows.push(("Mass".into(), format!("{m:.3} kg")));
         }
         if let Some(c) = v["mass"]["center_of_mass_mm"].as_array() {
-            rows.push(("Centre of mass".into(), c.iter().filter_map(Value::as_f64).map(|x| format!("{x:.1}")).collect::<Vec<_>>().join(", ") + " mm"));
+            rows.push((
+                "Centre of mass".into(),
+                c.iter().filter_map(Value::as_f64).map(|x| format!("{x:.1}")).collect::<Vec<_>>().join(", ") + " mm",
+            ));
         }
         let groups = v["groups"].as_array().map(Vec::len).unwrap_or(0);
         rows.push(("Rigid groups".into(), format!("{groups}")));
@@ -1622,7 +1754,10 @@ fn clash(app: &mut SolveApp) {
             st(app).clashes = rows;
             say(
                 app,
-                format!("{n} clashes{}.", if unchecked > 0 { format!(", {unchecked} pairs not checked (mesh or open bodies)") } else { String::new() }),
+                format!(
+                    "{n} clashes{}.",
+                    if unchecked > 0 { format!(", {unchecked} pairs not checked (mesh or open bodies)") } else { String::new() }
+                ),
                 n > 0,
             );
         }
@@ -1659,7 +1794,11 @@ fn clearance(app: &mut SolveApp) {
             }
             let n = rows.len();
             st(app).clashes = rows;
-            say(app, if n == 0 { format!("Every pair is at least {c} mm apart.") } else { format!("{n} pairs clash or come closer than {c} mm.") }, n > 0);
+            say(
+                app,
+                if n == 0 { format!("Every pair is at least {c} mm apart.") } else { format!("{n} pairs clash or come closer than {c} mm.") },
+                n > 0,
+            );
         }
         Err(e) => say(app, e, true),
     }
@@ -1675,8 +1814,12 @@ fn where_used(app: &mut SolveApp) {
     };
     match run(app, "inspect.where_used", json!({"path": path, "root": root})) {
         Ok(v) => {
-            let rows: Vec<[String; 2]> =
-                v["parents"].as_array().into_iter().flatten().map(|p| [p["depth"].to_string(), p["path"].as_str().unwrap_or("").to_owned()]).collect();
+            let rows: Vec<[String; 2]> = v["parents"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(|p| [p["depth"].to_string(), p["path"].as_str().unwrap_or("").to_owned()])
+                .collect();
             let n = rows.len();
             st(app).where_used = rows;
             say(app, format!("Used in {n} designs under {root}."), false);

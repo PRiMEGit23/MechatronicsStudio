@@ -294,7 +294,7 @@ fn check_samples3(points: &[Vec3], closed: bool) -> Result<()> {
 /// How far the 3D spline through `points` strays from the formulas: the largest distance from the
 /// formulas' points a quarter, a half and three quarters of the way between two samples to the
 /// spline's piece between them. The drawn curve's spline is the centripetal Catmull–Rom curve
-/// through the points ([`solidcraft_geom::catmull_rom::beziers`]).
+/// through the points ([`mstudio_geom::catmull_rom::beziers`]).
 fn deviation3(vals: &BTreeMap<String, Value>, eq: &EquationCurve, (a, b): (f64, f64), points: &[Vec3], d: Defaults) -> Result<f64> {
     let pieces = match points.len() {
         0 | 1 => return Ok(0.0),

@@ -364,14 +364,14 @@ fn a_flat_face_given_its_own_plane_leaves_the_body_unchanged() {
     );
 }
 
-/// Sam-47515301's quarter revolution on #13722, as SolidCraft built it: the profile
+/// Sam-47515301's quarter revolution on #13722, as Mechatronics Studio built it: the profile
 /// `r = B(15, 21, 20, 15)`, `z = 90 t` (a cubic Bézier over `t` in [0, 1]) closed along the
 /// axis and by the caps `z = 0` and `z = 90`, turned 90° about z. Its five faces: the
 /// surface of revolution (no analytic label: a net), the two caps and the two half-planes
 /// at either end of the turn.
 const REVOLVED_QUARTER: &[u8] = include_bytes!("data/issue_13722_revolved_bezier_quarter.smb");
 
-/// [`REVOLVED_QUARTER`], read as SolidCraft reads it.
+/// [`REVOLVED_QUARTER`], read as Mechatronics Studio reads it.
 fn revolved_quarter(k: &mut Kernel) -> Brep {
     let mut attributes = AttributeStore::default();
     let mut records = NotifyRecords::new();

@@ -1,9 +1,9 @@
 use std::path::{Path, PathBuf};
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_io::design_lock::{self, Lock, ProcessState, STALE_SECS};
 use mstudio_io::vfs::{PathScope, scoped};
+use serde_json::Value;
 
 use super::{FileLocksParams, FileLocksResult};
 use crate::schema::tests::{assert_keys, assert_strict_keeps_todays_errors, conforms};
@@ -52,7 +52,7 @@ impl Drop for Sleeper {
 
 /// A fresh folder for one test's files.
 fn folder(tag: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("solidcraft-file-locks-{tag}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-file-locks-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap_or_else(|e| panic!("{e}"));
     dir
@@ -192,7 +192,19 @@ fn the_listing_tells_live_stale_and_unknown_locks_apart() {
 
     let reply = run(json!({"folder": dir.to_string_lossy()}));
     matches_schema(&reply);
-    assert_eq!(designs(&reply), ["Broken.mstudio", "Dead.mstudio", "Elsewhere.mstudio", "Expired.mstudio", "Mine.mstudio", "Older.mstudio", "Recycled.mstudio", "Running.mstudio"]);
+    assert_eq!(
+        designs(&reply),
+        [
+            "Broken.mstudio",
+            "Dead.mstudio",
+            "Elsewhere.mstudio",
+            "Expired.mstudio",
+            "Mine.mstudio",
+            "Older.mstudio",
+            "Recycled.mstudio",
+            "Running.mstudio"
+        ]
+    );
     assert!(reply.get("pruned").is_none() && reply.get("truncated").is_none(), "{reply}");
 
     let status = |design: &str| {

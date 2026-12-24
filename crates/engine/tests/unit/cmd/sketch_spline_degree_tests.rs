@@ -1,10 +1,10 @@
 //! `sketch.spline.control_point` at the degree it is given (#12323): open, and closed into a loop.
 
 use cad_values::Vec2;
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::MeshGeom;
 use mstudio_sketch::{CurveKind, Sketch};
+use serde_json::Value;
 
 use crate::{EngineError, Session};
 

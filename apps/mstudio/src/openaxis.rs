@@ -7,12 +7,12 @@
 //! thread hands that on each frame as a 3D mouse's reading ([`cap_shares_frame`]) and its buttons
 //! to the 3D mouse button jobs ([`buttons_hook`] through [`OpenAxis::buttons`]), so every 3D mouse
 //! preference applies, as it does for the navigation bridge's `motion`. Only the axis stream is
-//! used: the view moves by SolidCraft's own 3D mouse navigation, never by the server's camera.
+//! used: the view moves by Mechatronics Studio's own 3D mouse navigation, never by the server's camera.
 //!
 //! The connection is our own small WebSocket client and MessagePack reader and writer below,
 //! written from the list of messages; no library of the server's maker is used.
 //!
-//! [`buttons_hook`]: solidcraft_ui_egui::space_mouse::buttons_hook
+//! [`buttons_hook`]: mstudio_ui_egui::space_mouse::buttons_hook
 
 use std::io::{ErrorKind, Read, Write};
 use std::net::{Ipv4Addr, Ipv6Addr, SocketAddr, TcpStream};
@@ -114,7 +114,7 @@ impl OpenAxis {
         let stop = Arc::new(AtomicBool::new(false));
         let (worker_shared, worker_stop, worker_ctx) = (Arc::clone(&shared), Arc::clone(&stop), ctx.clone());
         let thread = std::thread::Builder::new()
-            .name("solidcraft-openaxis".into())
+            .name("mstudio-openaxis".into())
             .spawn(move || reader(port, &worker_ctx, &worker_shared, &worker_stop))
             .map_err(|error| log::warn!("OpenAxis: reader could not start: {error}"))
             .ok();
@@ -1023,7 +1023,7 @@ mod tests {
         assert_eq!(keys, ["type", "proto", "client_name", "client_version", "target"]);
         assert_eq!(get(&sent, "type"), &Pack::str("hello"));
         assert_eq!(get(&sent, "proto"), &Pack::str("openaxis/1.0"));
-        assert_eq!(get(&sent, "client_name"), &Pack::str("SolidCraft"));
+        assert_eq!(get(&sent, "client_name"), &Pack::str("Mechatronics Studio"));
         assert_eq!(get(&sent, "client_version"), &Pack::str(env!("CARGO_PKG_VERSION")));
         assert_eq!(get(&sent, "target"), &Pack::Map(vec![(Pack::str("pid"), Pack::str("4639"))]));
         assert_eq!(check_hello(&sent), Ok(()));
@@ -1158,7 +1158,7 @@ mod tests {
         let mut peer = Peer::accept(&listener);
         let hello = peer.hello();
         assert_eq!(get(&hello, "proto").as_str(), Some(PROTO));
-        assert_eq!(get(&hello, "client_name").as_str(), Some("SolidCraft"));
+        assert_eq!(get(&hello, "client_name").as_str(), Some("Mechatronics Studio"));
         let Pack::Map(target) = get(&hello, "target") else { panic!("no target") };
         assert_eq!(get(target, "pid").as_str(), target_pid().as_deref());
         // Nothing else (focus, heartbeats) goes out until the server accepts the hello.

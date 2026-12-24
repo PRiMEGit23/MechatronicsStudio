@@ -216,7 +216,7 @@ impl Page {
     }
 
     /// An elliptic conic piece as an `A` command to its end, on the ellipse the kernel reads the
-    /// conic as ([`solidcraft_kernel::curves::conic_ellipse_arc`]). None for anything else.
+    /// conic as ([`mstudio_kernel::curves::conic_ellipse_arc`]). None for anything else.
     fn elliptic_arc(&self, s: &Seg2) -> Option<String> {
         let Seg2::Conic { a, apex, b, w } = *s else { return None };
         let arc = mstudio_kernel::curves::conic_ellipse_arc(a, apex, b, w)?;

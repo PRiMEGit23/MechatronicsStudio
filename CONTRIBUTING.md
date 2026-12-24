@@ -1,8 +1,8 @@
-# Contributing to SolidCraft
+# Contributing to Mechatronics Studio
 
 Agents: start from the router in [AGENTS.md](AGENTS.md), which points to a short skill in [`.agents/skills/`](.agents/skills/README.md) for each kind of work. This page stays the full human guide.
 
-SolidCraft is an open-source parametric 3D CAD app written in pure Rust.
+Mechatronics Studio is an open-source parametric 3D CAD app written in pure Rust.
 You sketch on a plane, constrain the sketch, turn profiles into solids, and
 change a parameter to watch the timeline rebuild. It runs as a desktop app (Windows, macOS, Linux), in
 the browser (wasm + WebGPU/WebGL2), headless from a CLI, and as an MCP server that AI agents can
@@ -22,19 +22,19 @@ Questions, ideas or want to say what you're working on? Join the [Discord](https
 Kernel work is welcome: booleans, fillets, chamfers, shell, offsets, sweeps and lofts, curves and
 surfaces, STEP/IGES import and export, tessellation. It goes in `solidcore/`, the vendored solidcore
 kernel, following [`solidcore/docs/layers.md`](solidcore/docs/layers.md) and
-`.agents/skills/mstudio-layers/SKILL.md`. SolidCraft's own `crates/kernel`, `crates/smlib` and
+`.agents/skills/mstudio-layers/SKILL.md`. Mechatronics Studio's own `crates/kernel`, `crates/smlib` and
 `crates/geom` only shrink toward the seam (ops, tess, record); please don't grow them.
 
 solidcore is a general kernel, usable by any CAD application the way OCCT is. Only kernel operations
-go in it. The test: **would any CAD app need this operation, or is it one SolidCraft feature?**
+go in it. The test: **would any CAD app need this operation, or is it one Mechatronics Studio feature?**
 
 - **Kernel operations go in solidcore:** B-rep, curves and surfaces, evaluation and measurement,
   intersections, booleans, blends, shells and offsets, sweeps and lofts, sewing and healing,
   tessellation, import and export. B-spline and NURBS curves and surfaces are kernel too, including
   the fitting and evaluation of sketch splines: they stay in solidcore.
-- **Feature and product math goes in SolidCraft crates:** a cam profile, dogbone reliefs, weld
+- **Feature and product math goes in Mechatronics Studio crates:** a cam profile, dogbone reliefs, weld
   symbol marks, shaft spline teeth, a sheet-metal flat pattern, gear and thread tables, and the like.
-  It lives in a SolidCraft crate named for the feature, `crates/feature-<name>` (sheet metal in
+  It lives in a Mechatronics Studio crate named for the feature, `crates/feature-<name>` (sheet metal in
   `crates/feature-sheet-metal`, for example). A feature crate takes its plain values from
   `cad-values`, its maths from the shared `crates/math` (it keeps no maths module of its own), and
   reaches the kernel only through `kernel-api`, which `solidcore-ops` implements. It depends on no
@@ -43,7 +43,7 @@ go in it. The test: **would any CAD app need this operation, or is it one SolidC
 
 The split:
 
-- **SolidCraft** is the application: commands, the timeline, sketches, the UI, file handling, and the
+- **Mechatronics Studio** is the application: commands, the timeline, sketches, the UI, file handling, and the
   feature crates that hold each feature's math. A new feature builds on the operations the kernel
   offers through `kernel-api`.
 - **solidcore** holds the kernel: evaluators, intersections, booleans, blends, shells, sweeps,
@@ -101,14 +101,14 @@ you also need [`trunk`](https://github.com/trunk-rs/trunk)
 ([documentation](https://trunk-rs.github.io/trunk/)).
 
 ```sh
-git clone upstream && cd solidcraft
-cargo run --release -p solidcraft -- --sample      # desktop app with a sample part
+git clone upstream && cd mstudio
+cargo run --release -p mstudio -- --sample      # desktop app with a sample part
 cargo xtask test                                   # unit, engine and UI-scenario tests
 cargo xtask ci                                     # before pushing: runs what your change needs
 ```
 
-SolidCraft is the product, repository, Cargo package and executable name.
-Build the desktop app with `cargo build --release -p solidcraft`, or the CLI with
+Mechatronics Studio is the product, repository, Cargo package and executable name.
+Build the desktop app with `cargo build --release -p mstudio`, or the CLI with
 `cargo build --release -p mstudio-cli`. Run the CLI with
 `cargo run --release -p mstudio-cli -- commands` (or `target/release/mstudio-cli commands`
 after building). The old name appears only in the compatibility shims listed in
@@ -118,7 +118,7 @@ Web: `cd apps/mstudio-web && trunk serve --release`, then open the printed URL (
 opens the sample part, `?webgl` forces WebGL2). Saving and opening files in the browser needs
 HTTPS or localhost, because it uses the Origin Private File System.
 
-Windows from Linux: `cargo xwin build --release --target x86_64-pc-windows-msvc -p solidcraft`.
+Windows from Linux: `cargo xwin build --release --target x86_64-pc-windows-msvc -p mstudio`.
 
 ### NixOS: `nix develop`
 
@@ -128,7 +128,7 @@ loader wgpu renders through, and libdbus-1, which rfd's file dialogs reach xdg-d
 through (a dialog then never appears and the pick returns no path):
 
 ```
-ERROR solidcraft: winit EventLoopError: ... The wayland library could not be loaded
+ERROR mstudio: winit EventLoopError: ... The wayland library could not be loaded
 ERROR eframe::native::run: Exiting because of error: WGPU error: Failed to create surface for any enabled backend: {}
 ERROR rfd::backend::xdg_desktop_portal::portal::libdbus: Can't connect to a portal: libdbus-1.so not found
 ```
@@ -141,10 +141,10 @@ may need a matching [nixGL wrapper](https://github.com/nix-community/nixGL).
 The default development shell retains the Rust/C toolchain already on `PATH`;
 `nix develop .#rust` supplies the pinned toolchain and builds in `target/nix`.
 
-To launch, use `nix run .#solidcraft -- --sample`. To install the app's terminal
-commands, desktop entry and generated icons, use `nix profile install .#solidcraft`.
+To launch, use `nix run .#mstudio -- --sample`. To install the app's terminal
+commands, desktop entry and generated icons, use `nix profile install .#mstudio`.
 `nix build` alone creates a build result; it does not install a launcher in your
-desktop menu. The installed `solidcraft` command runs the wrapped app; `mstudio-cli` is included as
+desktop menu. The installed `mstudio` command runs the wrapped app; `mstudio-cli` is included as
 well. See
 [Nix installation and troubleshooting](docs/nix.md) for remote-flake commands,
 desktop integration and how to distinguish an old executable on `PATH`.
@@ -174,23 +174,23 @@ The [architecture page](docs/architecture.md) has the layer table. The short ver
 
 `cargo xtask layers` fails the build if a lower layer depends on a higher one.
 
-Whether a change belongs in SolidCraft or in SolidCore is decided by
+Whether a change belongs in Mechatronics Studio or in SolidCore is decided by
 [`solidcore/docs/layers.md`](solidcore/docs/layers.md). Its tests: the **kernel** (`solidcore`)
 computes geometry any client could use; **ops** (`solidcore-ops`) is a recipe of kernel calls for a
-workflow any CAD app has, with no geometric quantity of its own; a **feature crate** (SolidCraft)
+workflow any CAD app has, with no geometric quantity of its own; a **feature crate** (Mechatronics Studio)
 holds one feature's math on plain values, uses `crates/math`, and calls the kernel through
-`kernel-api` only; the **app** (SolidCraft's
+`kernel-api` only; the **app** (Mechatronics Studio's
 document, engine and UI) holds state and maps input to commands, with no geometry math.
 
 ## Rules that aren't negotiable
 
-1. **Independent.** SolidCraft is independent. Behaviour is designed from public
+1. **Independent.** Mechatronics Studio is independent. Behaviour is designed from public
    documentation, general CAD conventions and user feedback. Reference tests use analytic values
    and open-source tools. We don't drive, script, automate or extract data from commercial CAD
    products, and we never copy another product's code, icons, artwork, help text, tooltips,
    templates or materials. Command ids are our own (`solid.fillet`).
 2. **No GPL/LGPL/AGPL code, not even reading it.** That rules out OpenCASCADE, FreeCAD
-   (including planegcs), SolveSpace, CadQuery/OCP, LibreCAD and QCAD. SolidCraft is
+   (including planegcs), SolveSpace, CadQuery/OCP, LibreCAD and QCAD. Mechatronics Studio is
    MIT OR Apache-2.0, and its solver and blends are written from the maths. (Running an
    open-source application to get reference values for a test is fine; reading its source is
    not.) Permissive
@@ -200,7 +200,7 @@ document, engine and UI) holds state and maps input to commands, with no geometr
    changes Cargo.lock or a Cargo.toml checks the advisories; see
    [the local command and coverage limits](docs/book/src/dev/testing.md#dependency-advisories).
 3. **Every asset is original or openly licensed and has a row in
-   [ATTRIBUTION.md](ATTRIBUTION.md).** Icons are drawn in code (`crates/ui-egui/src/icons.rs`).
+   [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).** Icons are drawn in code (`crates/ui-egui/src/icons.rs`).
    `cargo xtask assets` enforces this.
 4. **Never crash.** People trust a CAD app with their work.
    - Non-test code never uses `unwrap`, `expect`, `panic!` or indexing on input-derived data.
@@ -255,7 +255,7 @@ in closed form or exact. Draft it as a rig case here, export it with
 that folder's README describes. The mirror workflow pushes the change to
 [tangency-labs/solidcore](https://github.com/tangency-labs/solidcore). `tests/kernel-cases/` takes
 no new cases: its `CASES` list only shrinks (`cargo xtask lists`). App-level cases (what a command
-does, the UI, product rules) stay in SolidCraft, as tests in their area's existing test file or UI
+does, the UI, product rules) stay in Mechatronics Studio, as tests in their area's existing test file or UI
 scenarios.
 
 The naming corpus checks persistent names: every name a corpus design stores still finds a face or
@@ -353,7 +353,7 @@ A pull request that makes an action pass should record it with `cargo xtask acti
 one that makes a passing action fail fails the sample every CI run checks.
 
 **The reference tests** live in [`tests/oracle/`](tests/oracle/), each a `recipe.json`
-in our own format with an `expected.json` beside it. SolidCraft rebuilds the recipe and compares
+in our own format with an `expected.json` beside it. Mechatronics Studio rebuilds the recipe and compares
 body count, volume, area, centre of mass and bounding box (and, where there is a `reference.stl`,
 the surface itself). Expected values are either worked out in closed form
 (`tools/oracle-analytic/`) or computed by building the same recipe in FreeCAD, run as a separate
@@ -362,7 +362,7 @@ program (`tools/freecad-oracle/`); each file says which. The generated
 CI job runs `cargo xtask oracle` during full validation, and on pull requests that reach
 `mstudio-cli`. A case that
 fails because of a known bug names its issue in `expected.json` (`"known_failure": "#123"`);
-never change an expected value to match SolidCraft's output.
+never change an expected value to match Mechatronics Studio's output.
 
 ### Quarantining a flaky test
 
@@ -452,7 +452,7 @@ and a fresh CI run:
   features`). Don't regenerate or edit them in a pull request.
 - **Design format**: one file per change, never an edit to a shared number (above).
 - **New UI strings and attribution rows**: one new file per change, `assets/locales/pending/<slug>.json`
-  and `attribution/pending/<slug>.md`, instead of editing the catalogs or the ATTRIBUTION.md table;
+  and `attribution/pending/<slug>.md`, instead of editing the catalogs or the THIRD_PARTY_LICENSES.md table;
   `cargo xtask fold-pending` folds them on `main` (see the README in each folder). A new English
   message also needs every catalog delivered complete (`COMPLETE` in `crates/ui-egui/src/i18n.rs`:
   today ar, he, ja, vi, and zh) in the same pending file; `cargo xtask i18n --check` reports any gap.
@@ -463,7 +463,7 @@ and a fresh CI run:
    by area (`area:kernel`, `area:sketch`, `area:doc`, `area:ui`, `area:infra`). For anything
    bigger than a bug fix that has no issue yet, open one first. **Claim the issue with a draft
    PR** before you start, so two people don't build the same thing:
-   - Check nobody has it: `gh pr list -R tangency-labs/solidcraft --state open --search "#N"`.
+   - Check nobody has it: `gh pr list -R PRiMEGit23/MechatronicsStudio --state open --search "#N"`.
    - Branch from the latest `main`, commit `git commit --allow-empty -m "claim: #N"`, push, and
      open a **draft** PR titled `<summary> (#N)`, e.g. `Fillet: variable radius along a chain (#123)`.
    - **The lowest-numbered open PR for an issue wins.** If yours lost, close it (or offer to help
@@ -500,7 +500,7 @@ and a fresh CI run:
    runners. On the fork, set two repository variables (Settings, Secrets and variables, Actions,
    Variables): `CI_RUNNER` to `ubuntu-24.04` and `CI_RUNNER_WINDOWS` to `windows-latest`. Then
    open Actions, CI, Run workflow, pick your branch and tick "Also check WebAssembly and RISC-V"
-   (or `gh workflow run ci.yml --ref <branch> -f cross_compile=true -R <you>/solidcraft`). That
+   (or `gh workflow run ci.yml --ref <branch> -f cross_compile=true -R <you>/mstudio`). That
    runs the jobs the merge queue runs, plus the RISC-V build, more slowly than the project's
    runners, so each job's time limit is three times the usual one while `CI_RUNNER` is set.
 4. Reference the issue (`Fixes #12`). In the PR, say what you tested and how. For geometry work, include the measured numbers (and
@@ -571,7 +571,7 @@ Re-run only a job that runner trouble cancelled, with "Re-run failed jobs". Whil
 active, follow an open PR through its status changes; at handoff, clearly identify anything
 still awaiting merge.
 
-Much of SolidCraft so far was written by AI coding agents (Claude) working in parallel, each
+Much of Mechatronics Studio so far was written by AI coding agents (Claude) working in parallel, each
 owning one area, with a human setting direction and reporting bugs. Their working notes are in
 [AGENTS.md](AGENTS.md). Human contributors are just as welcome. Use whatever tools you like, as
 long as the change meets the rules above.
@@ -651,6 +651,6 @@ about 250 KB and a clip under about 1 MB.
 ## Licence
 
 By contributing you agree that your contribution is licensed as MIT OR Apache-2.0, like the rest
-of SolidCraft. A contribution to the branding or the interface icon artwork (`assets/branding`,
+of Mechatronics Studio. A contribution to the branding or the interface icon artwork (`assets/branding`,
 `assets/icons/app`, the SVG masters in `crates/look/icons/design/svg`) is licensed under
-[LICENSE-BRAND](LICENSE-BRAND), which lets the maintainers also license it as MIT OR Apache-2.0. SolidCraft isn't affiliated with any CAD vendor; product names are trademarks of their owners (see NOTICE).
+[THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md), which lets the maintainers also license it as MIT OR Apache-2.0. Mechatronics Studio isn't affiliated with any CAD vendor; product names are trademarks of their owners (see NOTICE).

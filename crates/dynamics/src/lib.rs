@@ -1,4 +1,4 @@
-//! Multibody dynamics for SolidCraft (RFC #9719): rigid bodies with masses and inertias, held
+//! Multibody dynamics for Mechatronics Studio (RFC #9719): rigid bodies with masses and inertias, held
 //! together by joints, moved by gravity, springs, dampers and loads, integrated in time.
 //!
 //! The crate knows nothing of documents or occurrences: a [`Model`] lists bodies (mass,
@@ -34,9 +34,9 @@ pub mod math;
 mod model;
 mod system;
 
-use serde::{Deserialize, Serialize};
 use mstudio_geom::prelude::*;
 use mstudio_kernel_api::Vec3;
+use serde::{Deserialize, Serialize};
 
 pub use endstop::Bound;
 pub use endstop::DamperForce;

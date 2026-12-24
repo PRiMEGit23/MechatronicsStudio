@@ -8,13 +8,13 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
-use serde_json::{Value, json};
 use mstudio_control::client::{CallError, Connection, MAX_REPLY, Request, WaitProgress, outcome};
 use mstudio_engine::control_pending;
 use mstudio_engine::panels::ActionSink;
 use mstudio_engine::panels::commands::LayoutCatalogue;
 use mstudio_engine::schema::ParamCheck;
 use mstudio_mcp_server::ProgressReporter;
+use serde_json::{Value, json};
 
 use super::{Backend, BatchCallError, ChangeEvent, DesignState, Headless, SubscribeOutcome, step_command};
 
@@ -25,7 +25,7 @@ const OPTIONS_TIMEOUT: Duration = Duration::from_secs(2);
 /// How long the app may take to answer `document.revision` when observing design changes.
 const REVISION_TIMEOUT: Duration = Duration::from_secs(2);
 
-/// How long connecting a `control.subscribe` stream may take (matches `solidcraft_control::client`).
+/// How long connecting a `control.subscribe` stream may take (matches `mstudio_control::client`).
 const SUBSCRIBE_CONNECT_TIMEOUT: Duration = Duration::from_millis(800);
 
 /// Default `assistant.wait` duration when `timeout_ms` is omitted.
@@ -45,8 +45,8 @@ fn echoed(v: &Value) -> Option<ParamCheck> {
     v.get("param_check").and_then(Value::as_str).and_then(ParamCheck::parse)
 }
 
-/// A running SolidCraft app reached through its loopback control port
-/// (`solidcraft --control PORT`): the shared control client ([`Connection`]), with the agent's
+/// A running Mechatronics Studio app reached through its loopback control port
+/// (`mstudio --control PORT`): the shared control client ([`Connection`]), with the agent's
 /// folders on every request and the calls checked against their commands' contracts.
 pub struct Remote {
     conn: Connection,
@@ -67,7 +67,7 @@ pub struct Remote {
 
 /// Whether `method` with `params` is a lightweight metadata/status read-only query that may run on
 /// the same connection without waiting behind an earlier pending request. Matches
-/// `SolidCraft::is_read_only` on the control server; design-content inspections (`document.inspect`,
+/// `MStudio::is_read_only` on the control server; design-content inspections (`document.inspect`,
 /// `inspect.measure`, etc.) still wait for an earlier request on the same connection and only run
 /// concurrently when dispatched over a separate `server::side_call` connection.
 pub(crate) fn is_read_only_query(method: &str, params: &Value) -> bool {
@@ -215,7 +215,7 @@ impl Remote {
         if reply.get("error").and_then(Value::as_str) == Some(mstudio_control::auth::TOO_MANY_CONNECTIONS) {
             self.conn.disconnect();
             return Err(CallError::Refused(format!(
-                "the SolidCraft app at {} {}: it is serving as many connections as it takes (each \
+                "the Mechatronics Studio app at {} {}: it is serving as many connections as it takes (each \
                  MCP server, CLI run or script connected to it holds one). Close one of them, or send the call again once one has ended",
                 self.conn.addr(),
                 super::REFUSED_UNRUN
@@ -436,12 +436,12 @@ impl Backend for Remote {
     }
     fn describe(&self) -> String {
         if self.conn.is_connected() {
-            format!("connected to the SolidCraft app at {} (the user watches the viewport)", self.conn.addr())
+            format!("connected to the Mechatronics Studio app at {} (the user watches the viewport)", self.conn.addr())
         } else {
-            // Still "connected to the SolidCraft app": the skills tell bridged from headless by it.
+            // Still "connected to the Mechatronics Studio app": the skills tell bridged from headless by it.
             format!(
-                "connected to the SolidCraft app at {} once it runs (the user watches the viewport). It was not running \
-                 when this server started; until it is (`solidcraft --control {}`), tool calls say so",
+                "connected to the Mechatronics Studio app at {} once it runs (the user watches the viewport). It was not running \
+                 when this server started; until it is (`mstudio --control {}`), tool calls say so",
                 self.conn.addr(),
                 self.conn.port()
             )
@@ -565,7 +565,7 @@ fn subscribe_control_stream(conn: &Connection, mut on_event: Box<dyn FnMut(Chang
     SubscribeOutcome::Subscribed { initial: Some(initial), guard: Box::new(SubscriptionGuard { stop, socket: stream, thread: Some(thread) }) }
 }
 
-/// `solidcraft-cli mcp` with no `--connect`: a headless session while no app runs, which gives
+/// `mstudio-cli mcp` with no `--connect`: a headless session while no app runs, which gives
 /// way to the app the moment one is found, as long as the session has no work of its own yet.
 /// Once it has, it stays headless (the work is not carried over) and every tool result says so.
 pub struct Auto {
@@ -623,9 +623,9 @@ impl Auto {
             return;
         }
         if let Some(port) = (self.discover)() {
-            mstudio_engine::note!("solidcraft mcp: the SolidCraft app is running now; bridged to 127.0.0.1:{port}");
+            mstudio_engine::note!("mstudio mcp: the Mechatronics Studio app is running now; bridged to 127.0.0.1:{port}");
             if self.render_gpu {
-                mstudio_engine::note!("solidcraft mcp: --render-gpu is ignored while bridged to the running app");
+                mstudio_engine::note!("mstudio mcp: --render-gpu is ignored while bridged to the running app");
             }
             self.bridge(port);
             self.headless = None;
@@ -647,7 +647,7 @@ impl Auto {
         let Some(old) = self.remote.as_ref().map(Remote::port) else { return false };
         match (self.discover)() {
             Some(port) if port != old => {
-                mstudio_engine::note!("solidcraft mcp: the SolidCraft app moved from port {old} to {port}; bridged there");
+                mstudio_engine::note!("mstudio mcp: the Mechatronics Studio app moved from port {old} to {port}; bridged there");
                 self.bridge(port);
                 true
             }
@@ -740,7 +740,7 @@ impl Backend for Auto {
         match (&self.remote, &self.headless) {
             (Some(r), _) => r.describe(),
             (None, Some(h)) => format!(
-                "{}, because the SolidCraft app was not running when this server started; if it starts before any design work \
+                "{}, because the Mechatronics Studio app was not running when this server started; if it starts before any design work \
                  is done here, the next call is bridged to it",
                 h.describe()
             ),
@@ -801,8 +801,8 @@ impl Backend for Auto {
     }
     fn notice(&self) -> Option<String> {
         self.headless.as_ref().map(|_| {
-            "Note: this is a headless session because the SolidCraft app was not found; the user cannot see this work. \
-             Ask them to start SolidCraft. While this session has no features, the next call connects to the app; once it \
+            "Note: this is a headless session because the Mechatronics Studio app was not found; the user cannot see this work. \
+             Ask them to start Mechatronics Studio. While this session has no features, the next call connects to the app; once it \
              has work, it stays here."
                 .to_owned()
         })

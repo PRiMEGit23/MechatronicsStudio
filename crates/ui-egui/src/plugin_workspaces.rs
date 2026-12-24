@@ -4,10 +4,10 @@ use std::collections::{BTreeMap, VecDeque};
 use std::rc::Rc;
 use std::sync::mpsc::{Receiver, TryRecvError};
 
-use serde_json::json;
-use sha2::{Digest, Sha256};
 use mstudio_engine::panels::*;
 use mstudio_engine::plugin::ui::{DesignKind, DockZone, WorkspaceSpec};
+use serde_json::json;
+use sha2::{Digest, Sha256};
 
 use crate::{SolveApp, plugins};
 
@@ -284,9 +284,12 @@ fn app_error(key: &str) -> String {
 pub(crate) fn refresh_plugin(app: &mut SolveApp, plugin: &str) -> bool {
     // The active workspace's own hook when it is this plugin's; otherwise its first workspace with
     // an enter hook: hooks only read, and their panel updates reach the panels wherever docked.
-    let workspace = app.plugin_workspaces.active.clone().filter(|w| w.plugin.id == plugin && w.spec.on_enter.is_some()).or_else(|| {
-        app.plugin_workspaces.items.iter().find(|w| w.plugin.id == plugin && w.spec.on_enter.is_some()).cloned()
-    });
+    let workspace = app
+        .plugin_workspaces
+        .active
+        .clone()
+        .filter(|w| w.plugin.id == plugin && w.spec.on_enter.is_some())
+        .or_else(|| app.plugin_workspaces.items.iter().find(|w| w.plugin.id == plugin && w.spec.on_enter.is_some()).cloned());
     let Some(workspace) = workspace else { return false };
     if !app.plugin_workspaces.hooks.iter().any(|h| h.workspace.id == workspace.id && h.entering) {
         queue_hook(app, workspace, true);

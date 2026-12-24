@@ -3,13 +3,13 @@
 //! refresh. Only a Pattern can be a component pattern: the lookup now runs for Patterns alone.
 //!
 //! The bench prints the counts before and after:
-//! `cargo test -p solidcraft-engine --lib refresh_pattern_bench -- --ignored --nocapture`
+//! `cargo test -p mstudio-engine --lib refresh_pattern_bench -- --ignored --nocapture`
 
 use std::cell::Cell;
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_doc::{Document, FeatureKind, Operation, point_expr};
+use serde_json::Value;
 
 use crate::{Session, has_component_pattern};
 

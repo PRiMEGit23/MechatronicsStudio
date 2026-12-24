@@ -25,7 +25,7 @@
 //! compares only neighbours; every comparison the stacks pass makes counts against
 //! [`MAX_CROSSES`], and past it the call refuses rather than go quiet for a long time.
 //!
-//! Not upstream: SolidCraft's hole stacks (upstream #2073, MIT OR Apache-2.0),
+//! Not upstream: Mechatronics Studio's hole stacks (upstream #2073, MIT OR Apache-2.0),
 //! reworked from the display tessellation onto the exact record.
 //!
 //! Deviations: none (no upstream counterpart). No recursion.

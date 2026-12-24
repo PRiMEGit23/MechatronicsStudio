@@ -1,6 +1,6 @@
 //! Model annotations (RFC 0025) as AP242 semantic PMI for a flat STEP export: which datum and
 //! which frame becomes which record. The kernel's STEP writer writes the entities
-//! (`solidcraft_kernel::step_export_bodies_with_pmi`).
+//! (`mstudio_kernel::step_export_bodies_with_pmi`).
 //!
 //! - A datum on a face, or on a Ø or R dimension's cylinder, cone or sphere, becomes a datum
 //!   feature and its datum.
@@ -159,7 +159,7 @@ fn circle_faces(bodies: &[&ModelBody], sketch: &Sketch, curve: usize) -> Result<
 }
 
 /// The like features of the feature whose faces a `n×` Ø or R measures, each by its faces: the
-/// kernel finds them (`solidcraft_kernel::like_features`, whole round holes or bosses of one
+/// kernel finds them (`mstudio_kernel::like_features`, whole round holes or bosses of one
 /// radius and length); the count names how many there are.
 fn like_features(bodies: &[&ModelBody], faces: &[PmiFace], n: u32) -> Result<Vec<Vec<PmiItem>>, String> {
     let Some(first) = faces.first() else { return Err("its feature has no faces".into()) };

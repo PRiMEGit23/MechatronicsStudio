@@ -346,7 +346,7 @@ fn analytic_shells_keep_their_closed_forms() {
     assert!((got - want).abs() <= 1e-8 * want, "torus {got} vs {want}");
 }
 
-/// A planar version of the disappearing rib in SolidCraft #16307: the xz outline
+/// A planar version of the disappearing rib in Mechatronics Studio #16307: the xz outline
 /// of a 20 mm block cut down to z14 beside a 1 mm rib, chamfered 1 mm at its top.
 /// Its area is 20*14 + 1*5 + 1/2 = 285.5 mm2, swept 20 mm along y.
 fn chamfered_rib(k: &mut Kernel) -> Brep {

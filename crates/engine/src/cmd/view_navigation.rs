@@ -1,7 +1,7 @@
 //! Stateless camera commands shared by the view navigators and programmatic callers.
-use serde_json::{Value, json};
 use mstudio_geom::prelude::*;
 use mstudio_viewport::{Camera, StandardView};
+use serde_json::{Value, json};
 
 use super::CommandSpec;
 use crate::params::{bad, direction3, num, req_vec2, req_vec3};

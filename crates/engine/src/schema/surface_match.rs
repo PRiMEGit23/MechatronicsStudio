@@ -3,12 +3,12 @@
 
 use std::borrow::Cow;
 
+use mstudio_kernel::api::record::Vec3;
+use mstudio_kernel::{Construction, Continuity};
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer};
 use serde_json::Value;
-use mstudio_kernel::api::record::Vec3;
-use mstudio_kernel::{Construction, Continuity};
 
 use super::check::whole;
 use super::types::{Point3, StringList, present};

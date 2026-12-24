@@ -1,4 +1,4 @@
-//! The stub build's analytic surfaces of a record's faces, as `solidcraft_kernel::offset` in the
+//! The stub build's analytic surfaces of a record's faces, as `mstudio_kernel::offset` in the
 //! solidcore build: the values and the record's own face edges are kernel-api's; which surface a
 //! face lies on, with its outward side, needs a kernel and is not answered.
 

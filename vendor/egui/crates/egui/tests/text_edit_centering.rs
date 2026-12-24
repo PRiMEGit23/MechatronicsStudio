@@ -1,5 +1,5 @@
-// SolidCraft: a TextEdit centred vertically must put its capitals in the middle of the field,
-// not the middle of the font's row box (SolidCraft #23381).
+// Mechatronics Studio: a TextEdit centred vertically must put its capitals in the middle of the field,
+// not the middle of the font's row box (upstream#23381).
 use egui::{Align2, Context, FontId, Frame, Margin, RawInput, Rect, TextEdit, epaint::Shape, pos2, vec2};
 
 fn ink_and_field(text: &str, align: Align2) -> (f32, f32) {
@@ -162,7 +162,7 @@ fn the_preview_cursor_stands_where_the_caret_lands() {
 
 /// A prefix shares the field's vertical placement: a centred field lifts it together with
 /// its text, and a top-aligned field lifts neither, so an affix never sits on a different
-/// baseline than the text beside it (SolidCraft #23381).
+/// baseline than the text beside it (upstream#23381).
 #[test]
 fn a_prefix_shares_the_field_vertical_placement() {
     let tops = |align: Align2| -> (f32, f32, f32) {

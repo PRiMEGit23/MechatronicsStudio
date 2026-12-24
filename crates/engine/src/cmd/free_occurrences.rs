@@ -1,14 +1,14 @@
 //! Free occurrences (`inspect.free_occurrences`, #24111): the top-level occurrences that are not
 //! grounded and that the joints leave free (`dof > 0`, or no joint at all), each with its nearest
 //! neighbour and whether it is a library fastener that no joint seats. The degrees of freedom
-//! are the joint solve's ([`solidcraft_doc::joints::solve`], as `joint.list` reports them), the
+//! are the joint solve's ([`mstudio_doc::joints::solve`], as `joint.list` reports them), the
 //! neighbours are `inspect.clearance`'s nearest bodies (boxes first, then the exact distance), so
 //! nothing here measures geometry itself. It changes nothing.
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 
-use serde_json::{Value, json};
 use mstudio_doc::Document;
+use serde_json::{Value, json};
 
 use super::CommandSpec;
 use crate::params::{MAX_STRING_LIST, bad};

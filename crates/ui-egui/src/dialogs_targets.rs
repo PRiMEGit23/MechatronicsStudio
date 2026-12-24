@@ -9,10 +9,10 @@
 //! - OK sends what the box holds and nothing else ([`put`]): an edit drops the participants it
 //!   was stored with.
 
-use serde_json::{Value, json};
 use mstudio_engine::doc::{Feature, FeatureKind};
 use mstudio_engine::geom::prelude::*;
 use mstudio_engine::{Sel, Session};
+use serde_json::{Value, json};
 
 use super::{Dialog, Kind, TO_OBJECT, TO_OBJECT2, feature_frame};
 use crate::dialogs_surface::Surf;
@@ -114,7 +114,7 @@ fn join_to_picks(d: &Dialog) -> [Option<Sel>; 2] {
 }
 
 /// The body a To Object pick lies on (the second side's pick when `second`), when a Join may take
-/// it by default ([`solidcraft_engine::joinable_body`]). An edited extrude's own To place carries
+/// it by default ([`mstudio_engine::joinable_body`]). An edited extrude's own To place carries
 /// no body: the engine finds it as the extrude does.
 fn to_pick_body(s: &Session, d: &Dialog, pick: &Sel, second: bool) -> Option<String> {
     match pick {

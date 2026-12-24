@@ -1,6 +1,6 @@
-//! The SolidCraft egui front end.
+//! The Mechatronics Studio egui front end.
 //!
-//! A thin shell over [`solidcraft_engine::Session`]: panels read engine state and act through
+//! A thin shell over [`mstudio_engine::Session`]: panels read engine state and act through
 //! commands ([`SolveApp::run`]). Nothing here owns design data. The layout follows the familiar
 //! parametric-CAD desktop: application bar, a toolbar of workspace tabs and panels, the browser
 //! on the left, the 3D viewport with an axis view and navigation bar, the command dialog on the
@@ -24,19 +24,19 @@ pub mod agent_chat;
 pub mod agent_cursor;
 pub mod agent_label;
 pub mod ai_connect;
-pub mod mechatronics;
-pub mod mech_panels;
-pub mod mech_rail;
-pub mod mech_native;
-pub mod mech_prep;
-pub mod mech_studio;
-pub mod mech_systems;
 pub mod mech_ecad;
 pub mod mech_ecad_model;
 pub mod mech_fasteners;
-pub mod mech_live;
 pub mod mech_icons;
+pub mod mech_live;
+pub mod mech_native;
+pub mod mech_panels;
+pub mod mech_prep;
 pub mod mech_prompt;
+pub mod mech_rail;
+pub mod mech_studio;
+pub mod mech_systems;
+pub mod mechatronics;
 pub use mstudio_ui_kit::app_bar;
 pub(crate) mod assemble_snap;
 #[cfg(feature = "bench-support")]
@@ -555,10 +555,10 @@ pub mod workspace;
 
 use std::sync::mpsc::Receiver;
 
-use serde::{Deserialize, Serialize};
-use serde_json::{Value, json};
 use mstudio_engine::Session;
 use mstudio_viewport::{Camera, CameraAnim, StandardView};
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
 
 pub(crate) use control::ControlRequest;
 
@@ -1206,7 +1206,7 @@ pub struct SolveApp {
     /// Designs just opened whose out-of-date links are in other folders, asking whether to load
     /// them: one question per design, shown while its tab is.
     pub link_folders_prompt: Vec<link_folders_prompt::LinkFoldersPrompt>,
-    /// Links held back by Not now, by design ([`solidcraft_engine::Session::uid`]) and component:
+    /// Links held back by Not now, by design ([`mstudio_engine::Session::uid`]) and component:
     /// not read by themselves, nor asked about again, until their folder is allowed.
     pub link_folders_held: Vec<(u64, u64)>,
     /// Designs left by crashed apps, offered for recovery.
@@ -1268,7 +1268,7 @@ pub struct SolveApp {
     pub msaa_compatibility: bool,
     /// Startup fallback diagnostic, also shown in Graphics preferences.
     pub graphics_fallback: Option<String>,
-    /// Settings put back at start because they kept SolidCraft from starting, one line each,
+    /// Settings put back at start because they kept Mechatronics Studio from starting, one line each,
     /// shown until dismissed (`prefs::show_reset_notice`).
     pub settings_reset: Vec<prefs::SettingReset>,
     /// The last command was a big operation: autosave after it.
@@ -1378,7 +1378,7 @@ pub struct SolveApp {
     pub agent: agent_cursor::AgentCursor,
     /// The agent chat panel (docs/design/in-app-agent-chat.md).
     pub agent_chat: agent_chat::AgentChat,
-    /// Making SolidCraft available to the AI apps installed here ([`ai_connect`]).
+    /// Making Mechatronics Studio available to the AI apps installed here ([`ai_connect`]).
     pub ai_connect: ai_connect::State,
     pub mechatronics: mechatronics::State,
     /// The window's screenshots in flight: control requests' and the issue report's.
@@ -1761,7 +1761,7 @@ impl SolveApp {
 
     /// Translate text using the active language preference: a checked message, `tr!(app, "id")`.
     /// A string id (`app.tr("ui.x")`, from before `tr!`) still reads as [`Self::tr_by_id`] does,
-    /// so older branches keep compiling; new code writes `tr!` (see `solidcraft_ui_text::Key`).
+    /// so older branches keep compiling; new code writes `tr!` (see `mstudio_ui_text::Key`).
     pub fn tr<'a>(&self, msg: impl mstudio_ui_text::Key<'a>) -> &'a str {
         msg.read(mstudio_ui_text::Locale::for_language(&self.preferences.language))
     }
@@ -1783,7 +1783,7 @@ impl SolveApp {
     }
 
     /// The label of the command `id`, from the command's own catalog entry
-    /// (`solidcraft_ui_text::Locale::command`): `label` is its English label, or what it
+    /// (`mstudio_ui_text::Locale::command`): `label` is its English label, or what it
     /// shows in its place.
     pub fn tr_command<'a>(&self, id: &str, label: &'a str) -> &'a str {
         mstudio_ui_text::Locale::for_language(&self.preferences.language).command(id, label)
@@ -3967,9 +3967,9 @@ impl SolveApp {
             if let Some((blend, point)) = blend {
                 return self.edit_feature_at(blend, Some(point));
             }
-            let curved = sel.iter().any(
-                |s| matches!(s, mstudio_engine::Sel::Face { body, index, .. } if dialogs::planar_face(&self.session, body, *index).is_none()),
-            );
+            let curved = sel
+                .iter()
+                .any(|s| matches!(s, mstudio_engine::Sel::Face { body, index, .. } if dialogs::planar_face(&self.session, body, *index).is_none()));
             if curved {
                 return self.start("solid.offset_face");
             }
@@ -4162,9 +4162,7 @@ impl SolveApp {
                 && let [first, second] = self.session.selection.as_slice()
                 && let Some((curve, s, axis, curve_first)) = match (first, second) {
                     (mstudio_engine::Sel::SketchCurve { id: c, sketch: s }, mstudio_engine::Sel::Axis { name, .. }) => Some((c, s, name, true)),
-                    (mstudio_engine::Sel::Axis { name, .. }, mstudio_engine::Sel::SketchCurve { id: c, sketch: s }) => {
-                        Some((c, s, name, false))
-                    }
+                    (mstudio_engine::Sel::Axis { name, .. }, mstudio_engine::Sel::SketchCurve { id: c, sketch: s }) => Some((c, s, name, false)),
                     _ => None,
                 }
                 && s.is_none_or(|sid| Some(sid) == active)
@@ -4755,9 +4753,8 @@ impl SolveApp {
             // (face/edge/vertex) would stay at the pre-drag pose and force a CPU world rebuild;
             // highlight their whole body instead so it moves with the GPU motion table.
             for item in &mut v {
-                if let mstudio_engine::Sel::Face { body, .. }
-                | mstudio_engine::Sel::Edge { body, .. }
-                | mstudio_engine::Sel::Vertex { body, .. } = item
+                if let mstudio_engine::Sel::Face { body, .. } | mstudio_engine::Sel::Edge { body, .. } | mstudio_engine::Sel::Vertex { body, .. } =
+                    item
                 {
                     *item = mstudio_engine::Sel::Body { name: std::mem::take(body) };
                 }
@@ -4914,7 +4911,7 @@ impl SolveApp {
         self.status_is_tool_hint = true;
     }
 
-    /// Tell the user when a newer SolidCraft saved the design or one of its drawings.
+    /// Tell the user when a newer Mechatronics Studio saved the design or one of its drawings.
     /// The status line carries the first notice, and the messages name what could not be read.
     pub(crate) fn say_newer_file(&mut self) {
         let notice = |format: u32, reads: u32, changes: &[String], drawing: Option<&str>| {
@@ -5122,7 +5119,7 @@ impl SolveApp {
         self.open_path_async(path);
     }
 
-    /// Open a chosen file read-only (`solidcraft --read-only`): a design's Save then asks for a new
+    /// Open a chosen file read-only (`mstudio --read-only`): a design's Save then asks for a new
     /// file. A file the format registry imports (STEP, mesh, KiCad, DXF, ...) opens as
     /// [`Self::open_chosen_file`] opens it: it becomes a new, unsaved design, with no file of its own
     /// to protect. Any other file is read as a design, whatever its name (`part.mstudio.bak`), so it opens
@@ -7019,7 +7016,7 @@ struct LogicPassInput {
 
 impl egui::Plugin for LogicPassInput {
     fn debug_name(&self) -> &'static str {
-        "solidcraft_logic_pass_input"
+        "mstudio_logic_pass_input"
     }
 
     fn input_hook(&mut self, _ctx: &egui::Context, input: &mut egui::RawInput) {

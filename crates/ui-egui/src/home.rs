@@ -177,7 +177,7 @@ impl HomeState {
     }
 }
 
-/// A picture of a design, drawn as every file preview is ([`solidcraft_engine::thumbnail`]).
+/// A picture of a design, drawn as every file preview is ([`mstudio_engine::thumbnail`]).
 pub fn thumbnail(s: &Session) -> Option<PreviewImage> {
     render(s).map(|picture| preview_image(&picture))
 }
@@ -239,7 +239,7 @@ thread_local! {
 fn pictures_dir() -> Option<std::path::PathBuf> {
     // Tests never touch the user's real folder.
     #[cfg(test)]
-    let own = TEST_PICTURES.with(|d| d.borrow().clone()).unwrap_or_else(|| std::env::temp_dir().join("SolidCraft").join("thumbnails"));
+    let own = TEST_PICTURES.with(|d| d.borrow().clone()).unwrap_or_else(|| std::env::temp_dir().join("Mechatronics Studio").join("thumbnails"));
     #[cfg(test)]
     let dir = Some(own);
     #[cfg(not(test))]
@@ -490,7 +490,7 @@ fn make_unless(key: &str, stopped: &dyn Fn() -> bool) -> Made {
 }
 
 /// A file Home must not import just to draw its card: a STEP file the machine may not have the
-/// memory to read ([`solidcraft_engine::io::limits::memory_short`]). The same file still opens when asked for.
+/// memory to read ([`mstudio_engine::io::limits::memory_short`]). The same file still opens when asked for.
 fn too_big_for_a_picture(key: &str) -> bool {
     mstudio_engine::io::vfs::len(key).ok().and_then(|size| mstudio_engine::io::limits::memory_short(key, size)).is_some()
 }
@@ -919,7 +919,7 @@ pub fn show(app: &mut SolveApp, ui: &mut egui::Ui) {
     }
 }
 
-/// SolidCraft's rail: Start, New, Open, Recover; the design's own entries; the app's.
+/// Mechatronics Studio's rail: Start, New, Open, Recover; the design's own entries; the app's.
 fn rail(app: &SolveApp) -> Vec<start_page::RailItem<'_, FileAction>> {
     let busy = app.file_picker_busy();
     let design = !crate::documents::active_is_blank(app);
@@ -1611,7 +1611,7 @@ mod tests {
             return;
         }
         let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-        let path = std::env::temp_dir().join(format!("solidcraft-thumb-{}-{nonce}.mstudio", std::process::id()));
+        let path = std::env::temp_dir().join(format!("mstudio-thumb-{}-{nonce}.mstudio", std::process::id()));
         // Deliberately invalid design: a cached recent must not parse/evaluate it.
         let bytes = b"{\"thumbnail_test\":true}";
         std::fs::write(&path, bytes).unwrap();
@@ -1647,7 +1647,7 @@ mod tests {
         let image = decode_thumbnail(png).unwrap();
         assert_eq!(image.picture.size, THUMB);
         let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-        let path = std::env::temp_dir().join(format!("solidcraft-portable-thumb-{}-{nonce}.mstudio", std::process::id()));
+        let path = std::env::temp_dir().join(format!("mstudio-portable-thumb-{}-{nonce}.mstudio", std::process::id()));
         std::fs::write(&path, bytes).unwrap();
         let key = path.to_string_lossy().to_string();
         assert!(cached(&key).is_none());
@@ -1681,7 +1681,7 @@ mod tests {
             return;
         }
         let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-        let own = std::env::temp_dir().join(format!("solidcraft-transparent-pictures-{}-{nonce}", std::process::id()));
+        let own = std::env::temp_dir().join(format!("mstudio-transparent-pictures-{}-{nonce}", std::process::id()));
         TEST_PICTURES.with(|d| *d.borrow_mut() = Some(own.join("pictures")));
         std::fs::create_dir_all(&own).unwrap();
         let blank = mstudio_viewport::png(THUMB[0], THUMB[1], vec![0; THUMB[0] * THUMB[1] * 4]).unwrap();
@@ -1725,9 +1725,9 @@ mod tests {
     #[test]
     fn reading_a_picture_keeps_it_from_the_sweep_of_old_ones() {
         let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-        let own = std::env::temp_dir().join(format!("solidcraft-kept-pictures-{}-{nonce}", std::process::id()));
+        let own = std::env::temp_dir().join(format!("mstudio-kept-pictures-{}-{nonce}", std::process::id()));
         TEST_PICTURES.with(|d| *d.borrow_mut() = Some(own.clone()));
-        let design = std::env::temp_dir().join(format!("solidcraft-kept-thumb-{}-{nonce}.mstudio", std::process::id()));
+        let design = std::env::temp_dir().join(format!("mstudio-kept-thumb-{}-{nonce}.mstudio", std::process::id()));
         std::fs::write(&design, b"design").unwrap();
         let key = design.to_string_lossy().into_owned();
         let png = cache_path(&key).unwrap();
@@ -1760,9 +1760,9 @@ mod tests {
     #[test]
     fn the_first_pass_reads_the_pictures_before_sweeping_old_ones() {
         let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-        let own = std::env::temp_dir().join(format!("solidcraft-swept-pictures-{}-{nonce}", std::process::id()));
+        let own = std::env::temp_dir().join(format!("mstudio-swept-pictures-{}-{nonce}", std::process::id()));
         TEST_PICTURES.with(|d| *d.borrow_mut() = Some(own.clone()));
-        let design = std::env::temp_dir().join(format!("solidcraft-swept-thumb-{}-{nonce}.mstudio", std::process::id()));
+        let design = std::env::temp_dir().join(format!("mstudio-swept-thumb-{}-{nonce}.mstudio", std::process::id()));
         std::fs::write(&design, b"design").unwrap();
         let key = design.to_string_lossy().into_owned();
         let png = cache_path(&key).unwrap();
@@ -1793,7 +1793,7 @@ mod tests {
         session.execute("solid.box", &serde_json::json!({"length":10,"width":20,"height":30})).unwrap();
         let keys: Vec<String> = (0..3)
             .map(|i| {
-                let path = std::env::temp_dir().join(format!("solidcraft-each-thumb-{}-{nonce}-{i}.mstudio", std::process::id()));
+                let path = std::env::temp_dir().join(format!("mstudio-each-thumb-{}-{nonce}-{i}.mstudio", std::process::id()));
                 std::fs::write(&path, b"identity only").unwrap();
                 path.to_string_lossy().into_owned()
             })
@@ -1825,7 +1825,7 @@ mod tests {
             return;
         }
         let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-        let path = std::env::temp_dir().join(format!("solidcraft-import-thumb-{}-{nonce}.step", std::process::id()));
+        let path = std::env::temp_dir().join(format!("mstudio-import-thumb-{}-{nonce}.step", std::process::id()));
         let key = path.to_string_lossy().into_owned();
         let mut part = mstudio_engine_app::session();
         part.execute("solid.box", &serde_json::json!({"length":10,"width":20,"height":30})).unwrap();
@@ -1859,7 +1859,7 @@ mod tests {
     #[test]
     fn a_recent_step_file_too_big_for_the_memory_is_not_imported_for_its_picture() {
         let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-        let path = std::env::temp_dir().join(format!("solidcraft-too-big-{}-{nonce}.step", std::process::id()));
+        let path = std::env::temp_dir().join(format!("mstudio-too-big-{}-{nonce}.step", std::process::id()));
         let key = path.to_string_lossy().into_owned();
         let mut part = Session::default();
         part.execute("solid.box", &serde_json::json!({"length":10,"width":20,"height":30})).unwrap();
@@ -1880,7 +1880,7 @@ mod tests {
             return;
         }
         let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-        let path = std::env::temp_dir().join(format!("solidcraft-fast-thumb-{}-{nonce}.mstudio", std::process::id()));
+        let path = std::env::temp_dir().join(format!("mstudio-fast-thumb-{}-{nonce}.mstudio", std::process::id()));
         let key = path.to_string_lossy().into_owned();
         let mut s = mstudio_engine_app::session();
         s.execute("solid.box", &serde_json::json!({"length":10,"width":20,"height":30})).unwrap();
@@ -1910,7 +1910,7 @@ mod tests {
         part.execute("solid.box", &serde_json::json!({"length":10,"width":20,"height":30})).unwrap();
         let keys: Vec<String> = (0..4)
             .map(|n| {
-                let path = std::env::temp_dir().join(format!("solidcraft-closing-cold-{}-{nonce}-{n}.step", std::process::id()));
+                let path = std::env::temp_dir().join(format!("mstudio-closing-cold-{}-{nonce}-{n}.step", std::process::id()));
                 let key = path.to_string_lossy().into_owned();
                 part.execute("file.export", &serde_json::json!({"path":key})).unwrap();
                 key
@@ -2224,7 +2224,7 @@ mod tests {
     }
 
     /// #5296: the GLB tile writes an assembly's occurrences as named nodes; with the
-    /// `glb_export_hierarchy` preference off it writes the flat file of SolidCraft 0.40.
+    /// `glb_export_hierarchy` preference off it writes the flat file of Mechatronics Studio 0.40.
     #[test]
     fn the_glb_tile_follows_the_hierarchy_preference() {
         let mut h = crate::scenario::Harness::new();
@@ -2278,8 +2278,7 @@ mod tests {
     /// that hides it for this launch while Recover still lists the designs.
     #[test]
     fn file_view_recovery_banner_discards_all_after_asking_and_closes_without_discarding() {
-        let entry =
-            |id: &str, name: &str| mstudio_engine::recovery::Entry { id: id.into(), name: name.into(), path: None, saved_at: 0, features: 3 };
+        let entry = |id: &str, name: &str| mstudio_engine::recovery::Entry { id: id.into(), name: name.into(), path: None, saved_at: 0, features: 3 };
         let mut h = crate::scenario::Harness::new();
         h.app.recoverable = vec![entry("a", "Bracket"), entry("b", "Housing")];
         h.app.home.show(0);

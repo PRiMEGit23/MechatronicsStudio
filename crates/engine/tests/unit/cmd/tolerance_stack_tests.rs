@@ -1,7 +1,7 @@
 //! Analytical verification and hostile-input tests for `inspect.tolerance_stack` (#24699).
 
-use serde_json::Value;
 use mstudio_derive::json;
+use serde_json::Value;
 
 use crate::Session;
 

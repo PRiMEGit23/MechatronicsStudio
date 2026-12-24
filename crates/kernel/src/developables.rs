@@ -1,4 +1,4 @@
-//! The router's developable surfaces ([`solidcraft_kernel_api::Developables`]): a surface's
+//! The router's developable surfaces ([`mstudio_kernel_api::Developables`]): a surface's
 //! chart at a depth, curves of its parameters carried through it, and the cubic pieces that
 //! follow a curve carried into the flat.
 // The stub build answers without reading the arguments.

@@ -1,7 +1,7 @@
 //! The confirmation and notice prompts share the kit's card: header (icon, title, close), body
 //! and pinned footer. Each keeps its answers (buttons, close, Esc, Enter).
-use serde_json::json;
 use mstudio_engine::Sel;
+use serde_json::json;
 
 use crate::scenario::{self, Harness};
 

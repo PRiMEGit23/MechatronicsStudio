@@ -1,6 +1,6 @@
-//! SolidCraft desktop app.
+//! Mechatronics Studio desktop app.
 //!
-//! Usage: `solidcraft [--control <port>] [--sample] [--crash-log] [--safe-mode] [--read-only] [design.mstudio | part.step]`
+//! Usage: `mstudio [--control <port>] [--sample] [--crash-log] [--safe-mode] [--read-only] [design.mstudio | part.step]`
 //!
 //! `--safe-mode` (or `MSTUDIO_SAFE_MODE=1`) starts with default settings, no recovery offer and
 //! the software renderer; see `startup` and docs/book/src/guide/troubleshooting.md.
@@ -13,7 +13,7 @@
 //! `--control <port>` (or `MSTUDIO_CONTROL_PORT`) starts a localhost JSON-lines control
 //! server: `{"id":1,"method":"engine.execute","params":{"command":"solid.box","params":{…}}}`.
 //! Without them the channel still opens, on the default port, unless Preferences turns it off.
-//! See `solidcraft_ui_egui::control` and docs/control-protocol.md.
+//! See `mstudio_ui_egui::control` and docs/control-protocol.md.
 #![cfg_attr(all(target_os = "windows", not(debug_assertions)), windows_subsystem = "windows")]
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 #![deny(unsafe_code)]
@@ -542,7 +542,7 @@ impl eframe::App for App {
             ctx.request_repaint();
             if self.frames == 2 {
                 mark("start page up (first app frame presented)");
-                // A DMG install has no installer step: put solidcraft-cli on PATH, quietly.
+                // A DMG install has no installer step: put mstudio-cli on PATH, quietly.
                 #[cfg(target_os = "macos")]
                 std::thread::spawn(mstudio_ui_egui::cli_link::install_on_launch);
                 // Automation runs (a control port was asked for) leave the user's AI apps alone.
@@ -662,7 +662,7 @@ impl eframe::App for App {
             let _ = handle.join();
         }
         // Before a restart (`Drop for App`) starts the next instance, which would otherwise get
-        // nothing from the 3D mouse driver (`solidcraft_3dx_client::stop`).
+        // nothing from the 3D mouse driver (`mstudio_3dx_client::stop`).
         #[cfg(target_os = "macos")]
         mstudio_3dx_client::stop();
         mstudio_engine::crash::end_session();
@@ -880,13 +880,8 @@ impl App {
         self.recovery.on_software = software;
         let (after_loss, cpu_renderer) = self.recovery.lost.as_ref().map_or((true, software), |l| (l.after_loss, l.cpu_renderer || software));
         mstudio_ui_egui::gpu::log_window_errors(rs);
-        self.gpu = Some(LostWatch {
-            lost: mstudio_ui_egui::gpu::watch_window(rs, 1).lost,
-            after_loss,
-            cpu_renderer,
-            lost_at: None,
-            reason: String::new(),
-        });
+        self.gpu =
+            Some(LostWatch { lost: mstudio_ui_egui::gpu::watch_window(rs, 1).lost, after_loss, cpu_renderer, lost_at: None, reason: String::new() });
         self.recovery.lost = None;
         self.solve.device_replaced();
         let inputs = self.recovery.inputs;
@@ -1334,7 +1329,7 @@ fn services(cc: &eframe::CreationContext<'_>, folder: &DialogFolder) -> Services
         agent_http: Some(std::sync::Arc::new(agent_http)),
         agent_http_stream: Some(std::sync::Arc::new(agent_http_stream)),
         secrets: Some(std::sync::Arc::new(Keychain("Mechatronics Studio agent chat"))),
-        tickets_http: None, // Mechatronics Studio sends no problem reports to SolidCraft's ticket server
+        tickets_http: None, // Mechatronics Studio sends no problem reports to Mechatronics Studio's ticket server
         #[cfg(feature = "usage-stats")]
         usage_http: Some(std::sync::Arc::new(usage_http)),
         ticket_secrets: Some(std::sync::Arc::new(Keychain("Mechatronics Studio tickets"))),
@@ -1513,8 +1508,8 @@ fn easyprint_upload(name: &str, bytes: Vec<u8>, done: std::sync::mpsc::Sender<Re
     }
 }
 
-/// Secrets in the system keychain: API keys (service "SolidCraft agent chat", one entry per
-/// agent) and the ticket server's sign-in (service "SolidCraft tickets").
+/// Secrets in the system keychain: API keys (service "Mechatronics Studio agent chat", one entry per
+/// agent) and the ticket server's sign-in (service "Mechatronics Studio tickets").
 struct Keychain(&'static str);
 
 impl Keychain {
@@ -1722,7 +1717,7 @@ fn backend_preference() -> Option<String> {
 }
 
 /// The viewport scene's sample count, by the rule the web app shares
-/// (`solidcraft_ui_egui::gpu::scene_samples`).
+/// (`mstudio_ui_egui::gpu::scene_samples`).
 fn scene_samples(backend: eframe::wgpu::Backend, samples: u32, supported: &[u32]) -> u32 {
     mstudio_ui_egui::gpu::scene_samples(backend, samples, supported)
 }
@@ -1764,7 +1759,7 @@ fn recovery_msaa(graphics_path: Option<&str>, safe_mode: bool) -> Option<u16> {
 }
 
 /// Windows and Linux: no OS title bar; the application bar is the title bar
-/// (`solidcraft_ui_egui::titlebar`). macOS keeps its traffic lights over the integrated bar.
+/// (`mstudio_ui_egui::titlebar`). macOS keeps its traffic lights over the integrated bar.
 const CUSTOM_TITLEBAR: bool = !cfg!(target_os = "macos");
 
 /// Linux: the window manager's own decorations (server-side, or the compositor's frame) can be
@@ -1810,7 +1805,7 @@ fn app_viewport(custom_titlebar: bool) -> Result<egui::ViewportBuilder, eframe::
 const APP_ID: &str = mstudio_engine::io::APP_ID;
 
 /// Disconnects from the 3D mouse driver when dropped, as `main` returns or a panic unwinds out
-/// of it (`solidcraft_3dx_client::stop`).
+/// of it (`mstudio_3dx_client::stop`).
 #[cfg(target_os = "macos")]
 struct DriverClient;
 
@@ -1839,13 +1834,13 @@ fn main() -> eframe::Result {
     // crates, so a new commit rebuilds only the programs.
     mstudio_engine::io::set_source_commit(mstudio_cli::COMMIT);
     mstudio_ui_egui::help::set_build(mstudio_cli::SHORT_COMMIT, mstudio_cli::BUILD_DATE);
-    // `solidcraft --gpu-probe <api>`: the graphics start-up test's child (`gpu_probe`). It runs
+    // `mstudio --gpu-probe <api>`: the graphics start-up test's child (`gpu_probe`). It runs
     // before anything else: no window, no crash handler, nothing written.
     if std::env::args_os().nth(1).is_some_and(|a| a == gpu_probe::ARG) {
         let rest: Vec<String> = std::env::args_os().skip(2).map(|a| a.to_string_lossy().into_owned()).collect();
         gpu_probe::child(&rest, |backend| wgpu_options(false, backend));
     }
-    // One engine binary serves the window and the CLI: each package's `solidcraft-cli` starts this
+    // One engine binary serves the window and the CLI: each package's `mstudio-cli` starts this
     // program with `--cli` (packaging/*/package.*). The CLI never enters the watchdog: it has no
     // window to lose and no design to restore. On Windows it loads none of the window's libraries
     // (they are delay-loaded, build.rs), so it also runs on Server Core.
@@ -1916,7 +1911,7 @@ fn main() -> eframe::Result {
     // `--theme-file PATH`: follow that theme file for this run without saving it (#7573).
     let mut theme_file: Option<String> = None;
     let mut max_file_size = None;
-    // `--new-instance`: open this launch as its own app even when SolidCraft already runs.
+    // `--new-instance`: open this launch as its own app even when Mechatronics Studio already runs.
     let mut new_instance = false;
     // `--read-only`: the files named open read-only (Save asks for a new file), here or in the
     // window they are handed to.
@@ -1924,7 +1919,7 @@ fn main() -> eframe::Result {
     // An option that shapes the window this launch opens (`--theme-file`, `--view`, ...): such a
     // launch is not a bare launcher click, so it never asks a running window to come forward.
     let mut per_run = false;
-    // `--open-url mstudio://workshop/…`: a Workshop page's Open in SolidCraft link, which the
+    // `--open-url mstudio://workshop/…`: a Workshop page's Open in Mechatronics Studio link, which the
     // system hands over (docs/workshop-links.md). Looked up and asked about in the window.
     // The link is the one argument read then: whatever else the command line holds (text a
     // crafted link may have split into more arguments) is ignored, never taken as options or files.
@@ -1961,7 +1956,7 @@ fn main() -> eframe::Result {
                 per_run = true;
             }
             "--version" | "-V" => {
-                println!("solidcraft {}", env!("CARGO_PKG_VERSION"));
+                println!("mstudio {}", env!("CARGO_PKG_VERSION"));
                 return Ok(());
             }
             "--crash-log" => {
@@ -1979,7 +1974,7 @@ fn main() -> eframe::Result {
             }
             "--help" | "-h" => {
                 println!(
-                    "usage: solidcraft [--control PORT] [--sample] [--theme-file THEME.json] [--crash-log] [--safe-mode] [--new-instance] [--read-only] [--max-file-size SIZE] [--view model|sketch|sheet|render|animation] [--open-url mstudio://workshop/...] [design.mstudio | part.step]"
+                    "usage: mstudio [--control PORT] [--sample] [--theme-file THEME.json] [--crash-log] [--safe-mode] [--new-instance] [--read-only] [--max-file-size SIZE] [--view model|sketch|sheet|render|animation] [--open-url mstudio://workshop/...] [design.mstudio | part.step]"
                 );
                 return Ok(());
             }
@@ -1995,7 +1990,7 @@ fn main() -> eframe::Result {
     if restart.is_some() {
         links.clear();
     }
-    // Files given while SolidCraft already runs open in that window, and this launch ends (#18055).
+    // Files given while Mechatronics Studio already runs open in that window, and this launch ends (#18055).
     // A launch with neither a file nor a link, which is what a taskbar or dock icon runs, asks the
     // running window to come forward and ends the same way (#25693). Not with a control port, the
     // sample or safe mode, which want a window of their own; no answer within a moment starts
@@ -2264,7 +2259,7 @@ fn main() -> eframe::Result {
     // The administrator's policy, read once here: it may turn crash capture off, and the app
     // keeps it below.
     let policy = mstudio_ui_egui::policy::load();
-    // Crashes leave a report in the crash folder (solidcraft_engine::crash, docs/crash-reports.md),
+    // Crashes leave a report in the crash folder (mstudio_engine::crash, docs/crash-reports.md),
     // unless the policy turns them off: then nothing is captured, natively either.
     let crashed = mstudio_engine::crash::default_dir()
         .filter(|_| policy.allows("crash_reports"))
@@ -2308,14 +2303,14 @@ fn main() -> eframe::Result {
         // Kept with the other settings, not in a folder named after the app id. Safe mode reads
         // and writes a scratch copy, leaving the user's settings as they were.
         persistence_path: if safe_mode {
-            let scratch = std::env::temp_dir().join(format!("solidcraft-safe-mode-{}.ron", std::process::id()));
+            let scratch = std::env::temp_dir().join(format!("mstudio-safe-mode-{}.ron", std::process::id()));
             let _ = std::fs::remove_file(&scratch);
             Some(scratch)
         } else {
             settings.as_ref().map(|d| d.join("app.ron"))
         },
         persist_window: !safe_mode,
-        // SolidCraft finds a missing character in the installed fonts itself
+        // Mechatronics Studio finds a missing character in the installed fonts itself
         // (`fonts::add_system_font_fallback`), so eframe's stand-in, which only logs, stays out.
         system_font_fallback: false,
         wgpu_options,
@@ -2427,7 +2422,7 @@ fn main() -> eframe::Result {
             if !native_frame::set_class_icon(creation_window) {
                 mstudio_engine::note!("Mechatronics Studio window: no class icon; the taskbar may show a generic one");
             }
-            // Every window that draws SolidCraft's title bar hands it to Windows: the main
+            // Every window that draws Mechatronics Studio's title bar hands it to Windows: the main
             // window here, a pop-out when it first draws its bar (#13996).
             native_frame::register(&cc.egui_ctx);
             // The OS hit test offers the resize border, at the window's DPI, from the first
@@ -2789,7 +2784,7 @@ fn gpu_setup(app: &mut SolveApp, rs: &eframe::egui_wgpu::RenderState, saved_samp
 /// view is being prepared. The pipelines go in use the frame after it is done. `true` once it is
 /// over: the view has its pipelines, or says it can't draw (the compile failed).
 ///
-/// [`Worker`]: solidcraft_ui_egui::starting::Worker
+/// [`Worker`]: mstudio_ui_egui::starting::Worker
 fn view_step(a: &mut App, ctx: &egui::Context, gpu: &GpuSetup) -> bool {
     use mstudio_ui_egui::starting::{Poll, Worker};
     let gpu_meshing = !a.solve.cpu_meshing;
@@ -2973,7 +2968,9 @@ fn no_window(
         }
     }
     let message = if explicit {
-        format!("Mechatronics Studio could not open its window with WGPU_BACKEND.\n\n{error}\n\nChange or remove WGPU_BACKEND to try another graphics API.")
+        format!(
+            "Mechatronics Studio could not open its window with WGPU_BACKEND.\n\n{error}\n\nChange or remove WGPU_BACKEND to try another graphics API."
+        )
     } else {
         startup::no_window_message(&error.to_string(), settings)
     };
@@ -3054,7 +3051,7 @@ const CHOOSER_XWAYLAND: &str = "file.open.portal_fallback.xwayland";
 /// Whether the chooser that opens is NOT the desktop's own, and why.
 ///
 /// `rfd` opens the file chooser through the XDG desktop portal; when the portal is not there it
-/// falls back to zenity, which opens a window that does not belong to SolidCraft and that the
+/// falls back to zenity, which opens a window that does not belong to Mechatronics Studio and that the
 /// application never mentions. The application has to know that: this decision is what the warning
 /// is built on.
 ///
@@ -3715,8 +3712,8 @@ mod viewport_tests {
     #[test]
     fn fullscreen_bar_starts_at_the_top_and_undo_redo_keep_working() {
         use egui::{Event, PointerButton, Pos2, RawInput, Rect, ViewportId, vec2};
-        use serde_json::json;
         use mstudio_ui_egui::scenario::handle_at;
+        use serde_json::json;
 
         for (zoom, retina) in [(1.0, 1.0), (1.0, 2.0), (1.5, 2.0), (2.0, 2.0)] {
             let ctx = egui::Context::default();
@@ -3837,8 +3834,8 @@ mod msaa_tests {
     /// Safe mode uses default UI settings but edits the real graphics.json for the next start.
     #[test]
     fn safe_mode_preserves_graphics_choices_when_changing_antialiasing() {
-        use serde_json::{Value, json};
         use mstudio_ui_egui::scenario::Harness;
+        use serde_json::{Value, json};
 
         for choice in ["wayland", "x11"] {
             let mut h = Harness::new();
@@ -3876,8 +3873,8 @@ mod msaa_tests {
     /// app started with.
     #[test]
     fn a_recovered_device_takes_the_antialiasing_saved_now() {
-        use serde_json::json;
         use mstudio_ui_egui::scenario::Harness;
+        use serde_json::json;
 
         let mut h = Harness::new();
         let path = h.dir.join("graphics.json");
@@ -3909,8 +3906,8 @@ mod msaa_tests {
     /// unrelated graphics edit (#10116), including on a fresh launch with no saved UI state.
     #[test]
     fn startup_window_system_survives_changing_antialiasing() {
-        use serde_json::{Value, json};
         use mstudio_ui_egui::scenario::Harness;
+        use serde_json::{Value, json};
 
         for choice in ["wayland", "x11", "auto", " wayland ", " x11 "] {
             for stale in [None, Some("auto"), Some("wayland"), Some("x11")] {
@@ -3939,9 +3936,9 @@ mod msaa_tests {
 
     #[test]
     fn first_launch_adopts_the_previous_release_settings() {
-        let d = std::env::temp_dir().join(format!("solidcraft-adopt-settings-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("mstudio-adopt-settings-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
-        let (current, old) = (d.join("solidcraft"), d.join("ai.storyteller.mstudio"));
+        let (current, old) = (d.join("mstudio"), d.join("ai.storyteller.mstudio"));
         std::fs::create_dir_all(&old).unwrap();
         std::fs::write(old.join("graphics.json"), r#"{"msaa":8}"#).unwrap();
         super::adopt_settings(&current, std::slice::from_ref(&old)).unwrap();

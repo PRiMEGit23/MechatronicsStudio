@@ -1,7 +1,7 @@
 //! The Join/New Body test agrees with what the Join makes: one body, or a body in pieces.
 
-use serde_json::Value;
 use mstudio_derive::json;
+use serde_json::Value;
 
 use super::{Addition, addition};
 use crate::Session;

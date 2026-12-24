@@ -16,9 +16,9 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::mpsc::{Receiver, TryRecvError};
 
-use serde_json::Value;
 use mstudio_engine::plugin::github::fetch;
 pub use mstudio_engine::plugin::github::{Offer, latest_url, parse_release};
+use serde_json::Value;
 
 use crate::SolveApp;
 use crate::plugins::Plugin;

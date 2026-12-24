@@ -18,7 +18,7 @@ type GeomPlan = TessPlan;
 /// A plan written out in solidcore-tess's form, for plans built from literal numbers.
 type KernelPlan = mstudio_kernel::services::tess::TessPlan;
 
-/// `plan` as the model hands it to the GPU ([`solidcraft_engine::doc::gpu_plan`]).
+/// `plan` as the model hands it to the GPU ([`mstudio_engine::doc::gpu_plan`]).
 fn gpu_form(plan: &GeomPlan) -> TessPlan {
     mstudio_engine::doc::gpu_plan::gpu_plan(plan)
 }
@@ -615,7 +615,7 @@ fn a_scene_in_one_dispatch_matches_each_body_on_the_cpu() {
 }
 
 /// Display meshing of a 400-hole plate (#303's benchmark): reference mesher, plan, CPU and GPU
-/// evaluation. `cargo test --release -p solidcraft-gpu bench_plate -- --ignored --nocapture`.
+/// evaluation. `cargo test --release -p mstudio-gpu bench_plate -- --ignored --nocapture`.
 #[test]
 #[ignore]
 fn bench_plate() {

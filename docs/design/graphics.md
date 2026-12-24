@@ -113,7 +113,7 @@ check something, it says "we believe" or is left out.
 | D3D12 alone on Windows in Automatic | `startup::window_backends` | in progress ([T-2962](https://tickets.mstudio.invalid/t/2962)) |
 | Start-up probe child process | `apps/mstudio/src/gpu_probe.rs` | in progress |
 | Software after one failed start | `startup::SafeGraphics`, `startup::begin` | on main |
-| Crash recording before graphics | `solidcraft_engine::crash`, `native_crash` | on main |
+| Crash recording before graphics | `mstudio_engine::crash`, `native_crash` | on main |
 | Our own window runner as the default | `apps/mstudio/src/own_runner.rs`, `crates/window-gpu` | on main (R5; `MSTUDIO_WINDOW_RUNNER=eframe` runs eframe's) |
 | Device recovery on our runner | `crates/window-gpu` | planned |
 | Watchdog restart after a hard crash | | in progress |
@@ -155,7 +155,7 @@ Known costs, to watch:
 
 ### 3.3 Start-up probe child process
 
-Before the window and its device exist, the app runs itself as `solidcraft --gpu-probe <api>`.
+Before the window and its device exist, the app runs itself as `mstudio --gpu-probe <api>`.
 The child makes exactly the device the window would get (the same `wgpu_options`), draws a small
 picture off screen and reads it back. If it crashes, hangs past a timeout, or reads back the
 wrong colour, this launch opens on the software renderer and says why over the view, with
@@ -178,7 +178,7 @@ After `FAILED_STARTS_FOR_SAFE_MODE` (2) in a row, full safe mode also uses defau
 
 ### 3.5 Crash recording before graphics
 
-`solidcraft_engine::crash::install` and the native handlers (`native_crash` on Windows,
+`mstudio_engine::crash::install` and the native handlers (`native_crash` on Windows,
 `native_crash_macos`) are installed before the window and device are made, and
 `crash::phase` names the start-up step. A driver crash at device creation is then a crash report at
 the next start, with the faulting module and offset on Windows and macOS, the failed run's GPU and
@@ -272,7 +272,7 @@ session, which the watchdog had to restart. Revisit if, over two releases in a r
 is cheaper and good enough.
 
 **Sketch.**
-- A `solidcraft --gpu-process` child owns the wgpu instance, adapter and device. The app process
+- A `mstudio --gpu-process` child owns the wgpu instance, adapter and device. The app process
   keeps the model, the UI state and the event loop.
 - The window surface: the child renders into a shared texture (DXGI shared handle on Windows,
   IOSurface on macOS, dma-buf on Linux) that the app presents, or the child presents to the app's

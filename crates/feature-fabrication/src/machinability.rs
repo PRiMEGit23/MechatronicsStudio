@@ -1,5 +1,5 @@
 //! What a milling cutter can and cannot do to a body, read from the record's exact faces and
-//! edges (the router's [`solidcraft_kernel::query::Query`]): the inside corners a round cutter leaves, the faces no setup
+//! edges (the router's [`mstudio_kernel::query::Query`]): the inside corners a round cutter leaves, the faces no setup
 //! reaches, and the walls too thin to hold.
 //!
 //! A *setup* is a direction the cutter comes from, along its axis. A face is *reached* from a
@@ -35,7 +35,7 @@
 //! label, and the caller turns it so when the record's NURBS form runs against its label. A
 //! round kept as a blend definition has no label here and is not seen.
 //!
-//! Not upstream: SolidCraft's machinability check (upstream #24119).
+//! Not upstream: Mechatronics Studio's machinability check (upstream #24119).
 //!
 //! Deviations: none (no upstream counterpart). No recursion.
 

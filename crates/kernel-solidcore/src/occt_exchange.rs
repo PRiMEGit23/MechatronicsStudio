@@ -6,7 +6,7 @@
 //! on (`docs/kernel-support.md`).
 //!
 //! Each call here runs its operation on Open CASCADE when that kernel takes it
-//! ([`solidcraft_kernel_api::Backend::supports`]), and gives `None` when it stays on solidcore:
+//! ([`mstudio_kernel_api::Backend::supports`]), and gives `None` when it stays on solidcore:
 //! an operation it doesn't take, or one it answers with [`BackendError::Unsupported`], with
 //! [`BackendError::Exchange`] (a body it can't take, or a result it can't give back as a
 //! record), or with any other failure but a stop. Each is logged with its reason and counted

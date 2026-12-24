@@ -1,9 +1,9 @@
 //! Drawing's entry choices before a sheet is open (D19).
 
 use egui::{Rect, RichText, Sense, Stroke, pos2, vec2};
-use serde_json::{Value, json};
 use mstudio_engine::geom::drawing_sheet::{DrawingBorderProfile, Orientation, PaperSize, Sheet, SheetSize};
 use mstudio_theme::Tokens;
+use serde_json::{Value, json};
 
 use crate::SolveApp;
 use crate::ui_kit::{self, BackingTooltipExt as _, Container, Surface, type_face::RichTextExt as _};
@@ -163,15 +163,18 @@ fn thumbnail(ui: &mut egui::Ui, choice: &Choice) {
 
 fn choose_template(app: &mut SolveApp) {
     let uid = app.session.uid;
-    app.pick_open_for(&mstudio_engine::io::with_old_exts(&[mstudio_engine::io::TEMPLATE_EXT, mstudio_engine::io::DRAWING_EXT, "json"]), move |app, path| {
-        if super::active(app)
-            && app.session.uid == uid
-            && app.session.open_drawing.is_none()
-            && let Some(path) = path
-        {
-            create(app, json!({"template":path}));
-        }
-    });
+    app.pick_open_for(
+        &mstudio_engine::io::with_old_exts(&[mstudio_engine::io::TEMPLATE_EXT, mstudio_engine::io::DRAWING_EXT, "json"]),
+        move |app, path| {
+            if super::active(app)
+                && app.session.uid == uid
+                && app.session.open_drawing.is_none()
+                && let Some(path) = path
+            {
+                create(app, json!({"template":path}));
+            }
+        },
+    );
 }
 
 pub(super) fn show_picker(app: &mut SolveApp, ctx: &egui::Context) {

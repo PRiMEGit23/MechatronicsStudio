@@ -1210,10 +1210,8 @@ fn photon_density_kernel_counts_hash_collisions_once_and_respects_receiver_suppo
     };
     let first = receiver(1.0);
     let second = receiver(2.0);
-    let options = JobOptions {
-        caustics: Some(mstudio_render::job::CausticOptions { photons: 4, radius_mm: 1.0, ..Default::default() }),
-        ..Default::default()
-    };
+    let options =
+        JobOptions { caustics: Some(mstudio_render::job::CausticOptions { photons: 4, radius_mm: 1.0, ..Default::default() }), ..Default::default() };
     let mut task = Task::new(context.clone(), scene, request(2), options, CancelToken::default()).unwrap();
     assert_eq!(task.photons.as_ref().unwrap().progress().done, 0, "setup warm-up cannot consume admitted photon work");
     task.sample = 1;
@@ -2280,8 +2278,7 @@ fn glass_transport_evidence() {
         background: [236, 240, 245],
         transparent_background: false,
     };
-    let lens =
-        std::env::var_os("MSTUDIO_GLASS_DOF").map(|_| mstudio_render::job::ThinLens { aperture_radius_mm: 0.5, focus_distance_mm: 12.0 });
+    let lens = std::env::var_os("MSTUDIO_GLASS_DOF").map(|_| mstudio_render::job::ThinLens { aperture_radius_mm: 0.5, focus_distance_mm: 12.0 });
     let options = JobOptions { samples: 256, max_depth: 16, seed: 1948, lens, ..Default::default() };
     let mut task = Task::new(executor.context.clone(), ProductScene { meshes, bounds }, request, options, CancelToken::default()).unwrap();
     task.environment = 1.0;
@@ -6449,8 +6446,8 @@ fn gpu_host_retains_linear_companion_under_the_same_exact_frame_lease() {
 
 #[test]
 fn engine_exports_raw_master_from_the_exact_completed_job_without_png_conversion() {
-    use serde_json::json;
     use mstudio_render::job::{JobId, Phase};
+    use serde_json::json;
     let Some(executor) = executor() else {
         return;
     };
@@ -6469,7 +6466,7 @@ fn engine_exports_raw_master_from_the_exact_completed_job_without_png_conversion
     assert_eq!(handle.wait_timeout(std::time::Duration::from_secs(30)).unwrap().progress.phase, Phase::Completed);
     let frame = handle.frame().unwrap().unwrap();
     let root = std::env::temp_dir().join(format!(
-        "solidcraft-linear-export-{}-{}",
+        "mstudio-linear-export-{}-{}",
         std::process::id(),
         std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()
     ));
@@ -6803,12 +6800,12 @@ fn adaptive_gpu_checkpoint_target_includes_pilots_without_disabling_final_render
 #[test]
 fn gpu_ui_box_coat_and_color_map_keep_every_raw_sample_finite() {
     use image::ImageEncoder;
-    use serde_json::json;
     use mstudio_render::{
         job::textures::{PlanarFrame, RuntimeTextures, TextureBinding, TextureMap},
         texture_input::MapRole,
     };
     use mstudio_viewport::{clear_coat::ClearCoat, surface::srgb8_to_linear};
+    use serde_json::json;
     let Some(executor) = executor() else { return };
     let mut session = mstudio_engine_app::session();
     session.execute("solid.box", &json!({"length":10,"width":20,"height":5})).unwrap();
@@ -7344,12 +7341,8 @@ fn gpu_punctual_samples_match_independent_cone_boundaries_midpoint_high_low_and_
     let actual = run(near, Vec3::ZERO, true);
     assert_eq!(actual.0, [0.0, 0.0, 0.0, 1.0]);
     assert_eq!(actual.1.near_source, 1_u64 << 32, "near-source counting precedes zero-intensity omission and carries into the high word");
-    let excessive = mstudio_render::job::PunctualLightOptions {
-        position_mm: [0.0, 0.0, 0.002],
-        reference_distance_mm: 1e6,
-        intensity: 64.0,
-        ..punctual_point()
-    };
+    let excessive =
+        mstudio_render::job::PunctualLightOptions { position_mm: [0.0, 0.0, 0.002], reference_distance_mm: 1e6, intensity: 64.0, ..punctual_point() };
     let actual = run(excessive, Vec3::ZERO, false);
     assert_eq!(actual.0, [0.0, 0.0, 0.0, 1.0]);
     assert_eq!(actual.1.radiance_limit, 1);
@@ -7585,11 +7578,7 @@ fn gpu_punctual_volume_connection_matches_independent_hg_and_finite_beer_without
     });
     for cone in [
         None,
-        Some(mstudio_render::job::SpotConeOptions {
-            emitted_axis: [-1.0, 0.0, -2.0],
-            inner_half_angle_radians: 0.2,
-            outer_half_angle_radians: 0.8,
-        }),
+        Some(mstudio_render::job::SpotConeOptions { emitted_axis: [-1.0, 0.0, -2.0], inner_half_angle_radians: 0.2, outer_half_angle_radians: 0.8 }),
     ] {
         let light = mstudio_render::job::PunctualLightOptions { position_mm: [1.0, 0.0, 4.0], cone, ..punctual_point() };
         let options = JobOptions {

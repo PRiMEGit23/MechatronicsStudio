@@ -13,11 +13,11 @@
 //! [`Table::validate`]; its place is on paper ([`is_paper_coordinate`]); at most [`MAX_TABLES`],
 //! listed by id.
 
-use serde::{Deserialize, Serialize};
 use mstudio_geom::cell::{Content, Format, HAlign, Part, Source};
 use mstudio_geom::drawing_view::is_paper_coordinate;
 use mstudio_geom::paper::MAX_SIDE_MM;
 use mstudio_geom::table::{self, BALLOONED, Column, Filter, Heading, Table};
+use serde::{Deserialize, Serialize};
 
 use super::by_id::Record;
 use super::{Drawing, SheetComponent, require};
@@ -146,7 +146,7 @@ impl PartsList {
 
     /// Each row of `list` as a table reads it, each followed by the rows listed under it, with its
     /// values formatted. A length is shown in `units`. A value the row doesn't have is left out, so the
-    /// cell shows [`solidcraft_geom::cell::MISSING`]: a mass not weighed or not known, or a quantity that doesn't add up.
+    /// cell shows [`mstudio_geom::cell::MISSING`]: a mass not weighed or not known, or a quantity that doesn't add up.
     pub fn rows(&self, list: &Bom, units: &str) -> Vec<table::Row> {
         self.rows_with(list, units, &[])
     }

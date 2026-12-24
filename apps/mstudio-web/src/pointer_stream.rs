@@ -1,4 +1,4 @@
-//! The canvas's PointerEvents as they are, source and all (`solidcraft_ui_egui::input_sources`,
+//! The canvas's PointerEvents as they are, source and all (`mstudio_ui_egui::input_sources`,
 //! docs/input-sources.md).
 //!
 //! eframe merges a mouse and a pen into egui's one pointer and turns touches into egui touches

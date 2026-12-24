@@ -9,9 +9,9 @@
 //! along its end tangent, [`DraftCorner::Round`] closes it with an arc about the corner. Where the
 //! corner turns into the offset the offset curves overlap and every rule trims them where they
 //! cross.
+use mstudio_geom::prelude::*;
 use serde::{Deserialize, Serialize};
 use solidcore_record::{Region2, Seg2, Vec2};
-use mstudio_geom::prelude::*;
 
 use crate::Result;
 

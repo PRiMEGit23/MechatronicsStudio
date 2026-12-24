@@ -46,7 +46,7 @@
 //! exactly. It clips with [`Clip::Whole`] or [`Clip::Free`]; [`Clip::Snap`] is refused. See
 //! [`SketchCell`].
 //!
-//! Not upstream: SolidCraft's cell grid planner, a kernel primitive because it computes
+//! Not upstream: Mechatronics Studio's cell grid planner, a kernel primitive because it computes
 //! geometry any client could use (docs/layers.md §1). The field is the kernel's own planar profile
 //! ([`Loop2`]); a curve that is neither a line nor an arc is flattened, as
 //! the kernel has no exact clip of a free-form loop against a cell. No recursion.
@@ -189,8 +189,7 @@ impl GridCell {
         let mut regions: Vec<Region2> = Vec::new();
         let mut holes: Vec<&Loop2> = Vec::new();
         for lp in &self.loops {
-            let area =
-                mstudio_kernel::affine::loop_signed_area(lp).map_err(|e| CellGridError::Field(format!("a cell's loop has no area: {e}")))?;
+            let area = mstudio_kernel::affine::loop_signed_area(lp).map_err(|e| CellGridError::Field(format!("a cell's loop has no area: {e}")))?;
             match area.sign() {
                 Some(true) => regions.push(Region2 { outer: lp.clone(), holes: Vec::new() }),
                 Some(false) => holes.push(lp),

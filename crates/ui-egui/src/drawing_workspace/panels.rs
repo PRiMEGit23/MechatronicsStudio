@@ -1,4 +1,3 @@
-use serde_json::{Value, json};
 use mstudio_engine::doc::drawing::view::SetBy;
 use mstudio_engine::doc::drawing::{
     Drawing, MAX_DPI, MAX_NAME_BYTES, MIN_DPI, Sheet,
@@ -9,6 +8,7 @@ use mstudio_engine::doc::drawing::{
 };
 use mstudio_engine::doc::drawing_view::{Exploded, HiddenBodies, OccurrencePaths, Shows, TangentEdges};
 use mstudio_engine::drawing_view::Filter;
+use serde_json::{Value, json};
 
 use super::view_bodies::{Bodies, Row};
 use mstudio_engine::doc::ids;
@@ -760,24 +760,25 @@ fn parts_list(
             .iter()
             .find(|table| matches!(table.kind, Kind::PartsList(_)) && selected.map_or_else(|| Some(table.sheet) == sheet, |id| table.id == id))
     });
-    let fallback = drawing.and_then(|drawing| {
-        let of =
-            drawing.sheets.iter().find(|candidate| Some(candidate.id) == sheet).and_then(|sheet| sheet.documents).or_else(|| {
-                drawing.sources.first().map(|source| mstudio_engine::doc::drawing::SheetComponent { source: source.id, component: 0 })
-            })?;
-        Some(
-            Kind::PartsList(PartsList {
-                of,
-                view: Default::default(),
-                group: Default::default(),
-                fold: false,
-                purchased_contents: false,
-                mass: MassFormat::default(),
-                hardware: true,
-            })
-            .default_table(),
-        )
-    });
+    let fallback =
+        drawing.and_then(|drawing| {
+            let of =
+                drawing.sheets.iter().find(|candidate| Some(candidate.id) == sheet).and_then(|sheet| sheet.documents).or_else(|| {
+                    drawing.sources.first().map(|source| mstudio_engine::doc::drawing::SheetComponent { source: source.id, component: 0 })
+                })?;
+            Some(
+                Kind::PartsList(PartsList {
+                    of,
+                    view: Default::default(),
+                    group: Default::default(),
+                    fold: false,
+                    purchased_contents: false,
+                    mass: MassFormat::default(),
+                    hardware: true,
+                })
+                .default_table(),
+            )
+        });
     let table = stored.map(|stored| &stored.table).or(fallback.as_ref());
     // A list not drawn yet starts with its hardware rows; one saved says what it has.
     let was = stored.is_none_or(|stored| matches!(&stored.kind, Kind::PartsList(list) if list.hardware));

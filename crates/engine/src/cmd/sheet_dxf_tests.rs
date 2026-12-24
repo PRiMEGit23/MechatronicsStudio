@@ -6,9 +6,9 @@ use mstudio_geom::prelude::*;
 use std::f64::consts::{PI, TAU};
 
 use cad_values::{Seg2, Vec2};
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_io::{DxfEntityWeight, DxfShape, DxfTextRecordKind};
+use serde_json::Value;
 
 use crate::Session;
 
@@ -240,7 +240,7 @@ fn a_spline_cut_out_is_the_splines_it_was() {
 #[test]
 fn a_g4_blend_cut_out_is_one_spline_of_degree_nine_and_closes() {
     // Three sides of a 20 × 20 square, closed on the right by a G4 blend from (40, 20) to (40, 40):
-    // one Bézier of degree 9 over ten control points (solidcraft#5269).
+    // one Bézier of degree 9 over ten control points (upstream#5269).
     let mut s = plate_with(&[]);
     run(&mut s, "sketch.create", json!({"plane": "XY", "name": "Cut"}));
     let mut line =
@@ -405,10 +405,7 @@ fn the_flat_pattern_is_on_layers_by_role_and_inner_contours_come_first() {
     let regions = s.model.state().surface_sheets[0].shown().regions;
     let plate =
         regions.iter().max_by(|a, b| a.area().total_cmp(&b.area())).map(|r| r.outer.clone()).unwrap_or(cad_values::Loop2 { segs: Vec::new() });
-    assert_eq!(
-        on("OUTLINE").len(),
-        mstudio_io::path_shapes(mstudio_io::DxfPath::Closed(&plate), mstudio_io::DxfPathStyle::Exact).unwrap().len(),
-    );
+    assert_eq!(on("OUTLINE").len(), mstudio_io::path_shapes(mstudio_io::DxfPath::Closed(&plate), mstudio_io::DxfPathStyle::Exact).unwrap().len(),);
     assert!(on("OUTLINE").iter().all(|e| e.0 == "LINE" || e.0 == "ARC"), "{:?}", on("OUTLINE").iter().map(|e| &e.0).collect::<Vec<_>>());
     // CUT: what is cut out inside it that is no text: the Ø5 hole as one CIRCLE, the slot's four lines.
     let cut = on("CUT");
@@ -775,7 +772,7 @@ fn each_sheet_body_can_have_a_file_of_its_own() {
     let bend_lines = |f: &Value| entities(f["dxf"].as_str().unwrap_or_default()).iter().filter(|e| layer_of(e) == "BEND_UP").count();
     assert_eq!((bend_lines(&files[0]), bend_lines(&files[1])), (0, 1));
     // With a path, each body is written to a file named after it, beside the path, and no text comes back.
-    let dir = mstudio_io::vfs::temp_dir().join(format!("solidcraft-dxf-per-body-{}", std::process::id()));
+    let dir = mstudio_io::vfs::temp_dir().join(format!("mstudio-dxf-per-body-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap_or_default();
     let path = dir.join("panel.dxf").to_string_lossy().to_string();
@@ -1529,7 +1526,7 @@ mod byte_regressions {
     ];
 
     // The arc-fitted outputs whose last decimals differ on Ubuntu 24.04's glibc 2.39, the math
-    // library of CI's Native Linux tests: captured there in the ci profile (tangency-labs/solidcraft Actions run
+    // library of CI's Native Linux tests: captured there in the ci profile (PRiMEGit23/MechatronicsStudio Actions run
     // 44139450763, after #5321's nine-decimal numbers). The other 40 are the same
     // on both. Keep exact (length, SHA-256) pairs: no numeric normalization or loose tolerance.
     const UBUNTU_MATH_OUTPUTS: [ExpectedOutput; 14] = [
@@ -2097,7 +2094,7 @@ fn a_sheet_with_press_in_hardware_exports_only_the_sheet_and_its_holes() {
     // section (the header holds the time) is the same as the plain sheet's.
     let step = |s: &mut Session, name: &str| {
         // The same file name in a folder of its own: the STEP product is named after the file.
-        let dir = std::env::temp_dir().join(format!("solidcraft-pih-{}-{name}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-pih-{}-{name}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
         let path = dir.join("sheet.step");
         run(s, "file.export_step", json!({"path": path.to_string_lossy()}));

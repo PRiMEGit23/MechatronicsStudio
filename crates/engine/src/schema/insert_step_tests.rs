@@ -1,9 +1,9 @@
 use std::path::{Path, PathBuf};
 
 use cad_values::Vec3;
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_kernel::{ExportBody, ExportProduct, StepHeader, box_solid, step_export_products};
+use serde_json::Value;
 
 use super::{InsertStepParams, StepInserted};
 use crate::Session;
@@ -253,7 +253,7 @@ fn the_shared_shapes_are_the_ones_published() {
 
 /// A fresh directory for one test's STEP files.
 fn folder(tag: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("solidcraft-insert-step-schema-{tag}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-insert-step-schema-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap_or_else(|e| panic!("{e}"));
     dir

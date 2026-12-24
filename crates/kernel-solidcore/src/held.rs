@@ -1,9 +1,9 @@
-//! Bodies another kernel holds in its own form ([`solidcraft_kernel_api::HeldBody`]), and the
+//! Bodies another kernel holds in its own form ([`mstudio_kernel_api::HeldBody`]), and the
 //! count of every read of their record.
 //!
 //! A held body has no record until something reads it ([`crate::Body::record`], or the kernel's
 //! own code reading the body's faces and edges): the first read exports the body
-//! ([`solidcraft_kernel_api::HeldBody::export`]) and the record is kept. Every read is counted
+//! ([`mstudio_kernel_api::HeldBody::export`]) and the record is kept. Every read is counted
 //! by the line that asked ([`record_reads`]), the first one of each body as a conversion, so a
 //! measurement shows which callers still need the record of a body another kernel holds. A
 //! solidcore body is never held: it is its record, and reading it counts nothing.
@@ -13,8 +13,8 @@ use std::panic::Location;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use solidcore_record::brep::Brep;
 use mstudio_kernel_api::HeldBody;
+use solidcore_record::brep::Brep;
 
 /// A held body and its record once made ([`crate::body::RecordCell::Held`]).
 pub(crate) struct HeldCell {
@@ -111,7 +111,7 @@ impl HeldCell {
 }
 
 /// A body brought into a kernel the route asks for an operation on it, a kernel that did not make
-/// it ([`solidcraft_kernel_api::HeldKernel::import`]): the body as that kernel holds it, and the
+/// it ([`mstudio_kernel_api::HeldKernel::import`]): the body as that kernel holds it, and the
 /// operand's own index (its record's, as the router numbers it) of each of that kernel's face and
 /// edge ids, so an operation's history renumbers over the operand exactly.
 #[derive(Debug)]
@@ -400,9 +400,9 @@ pub fn record_reads() -> RecordReads {
 mod tests {
     use super::*;
     use crate::Body;
-    use solidcore_record::Vec3;
     use mstudio_geom::prelude::*;
     use mstudio_kernel_api::{BackendError, BackendId, Exported};
+    use solidcore_record::Vec3;
 
     /// A kernel that holds a solidcore record as its own form and gives it back when asked: the
     /// least a held body can be, so every read of its record is one the router counted.
@@ -487,11 +487,7 @@ mod tests {
         fn counts(&self) -> Option<(usize, usize)> {
             Some((self.faces.len(), self.edges.len()))
         }
-        fn tessellate(
-            &self,
-            _chord: f64,
-            _angle: Option<f64>,
-        ) -> Option<Result<mstudio_kernel_api::HeldMesh, mstudio_kernel_api::BackendError>> {
+        fn tessellate(&self, _chord: f64, _angle: Option<f64>) -> Option<Result<mstudio_kernel_api::HeldMesh, mstudio_kernel_api::BackendError>> {
             let mut m = mstudio_kernel_api::HeldMesh::default();
             for f in 0..self.faces.len() {
                 let Some((axis, at, n)) = self.plane(f) else { continue };
@@ -527,11 +523,7 @@ mod tests {
             }
             Some(Ok(m))
         }
-        fn ray(
-            &self,
-            origin: [f64; 3],
-            direction: [f64; 3],
-        ) -> Option<Result<Vec<mstudio_kernel_api::FaceHit>, mstudio_kernel_api::BackendError>> {
+        fn ray(&self, origin: [f64; 3], direction: [f64; 3]) -> Option<Result<Vec<mstudio_kernel_api::FaceHit>, mstudio_kernel_api::BackendError>> {
             let len = direction.iter().map(|d| d * d).sum::<f64>().sqrt();
             let mut hits = Vec::new();
             for f in 0..self.faces.len() {

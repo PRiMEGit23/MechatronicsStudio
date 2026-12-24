@@ -1,10 +1,10 @@
 #![allow(clippy::unwrap_used, clippy::panic)]
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_doc::{FeatureKind, ProfileSel};
 use mstudio_geom::MeshGeom;
 use mstudio_geom::prelude::*;
 use mstudio_kernel::api::record::Vec3;
+use serde_json::Value;
 
 use crate::Session;
 
@@ -217,8 +217,7 @@ fn drawing_from_an_offset_corner_keeps_the_offset_and_follows_it() {
     let corner = |session: &Session| {
         let state = session.model.state();
         let sk = &state.sketch(sketch).unwrap().sketch;
-        let (mstudio_sketch::CurveKind::Line { b, .. } | mstudio_sketch::CurveKind::Arc { b, .. }) =
-            sk.curves[sk.curve_index(&first).unwrap()].kind
+        let (mstudio_sketch::CurveKind::Line { b, .. } | mstudio_sketch::CurveKind::Arc { b, .. }) = sk.curves[sk.curve_index(&first).unwrap()].kind
         else {
             panic!("a line or an arc")
         };

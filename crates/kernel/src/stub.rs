@@ -23,7 +23,7 @@ pub const NO_KERNEL: &str = "this build has no geometry kernel";
 
 /// The stub's answer to a call whose interface cannot refuse (a predicate, a measure, a list):
 /// `answer`, a value no caller can take for a real one (false, NaN, nothing), counted through
-/// [`solidcraft_kernel_api::asked::fell_back`] as `stub <call>` so the stub build reports how
+/// [`mstudio_kernel_api::asked::fell_back`] as `stub <call>` so the stub build reports how
 /// often it answered without a kernel ([`crate::held_kernel::fallbacks`]). The first of each is
 /// logged.
 pub(crate) fn unanswered<T>(call: &str, answer: T) -> T {
@@ -82,7 +82,7 @@ impl Token {
 }
 
 /// The stub kernel's runtime, called as the router calls a kernel's
-/// ([`solidcraft_kernel_api::runtime::Runtime`]): its tokens are [`Token`], no work of a kernel
+/// ([`mstudio_kernel_api::runtime::Runtime`]): its tokens are [`Token`], no work of a kernel
 /// runs on any thread to stop with, and no call of it fails.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Stub;

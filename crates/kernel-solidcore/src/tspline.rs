@@ -1,4 +1,4 @@
-//! T-spline sheets: a T-spline surface (`solidcraft_geom::tspline`) as a surface body of NURBS
+//! T-spline sheets: a T-spline surface (`mstudio_geom::tspline`) as a surface body of NURBS
 //! faces. A T-mesh without T-junctions becomes one clamped tensor face; otherwise each Bézier
 //! element is a face, and the faces share their edges and vertices — a side that meets two
 //! neighbours is split at the T-point between them — so the sheet is one sewn open shell.
@@ -8,9 +8,9 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
-use solidcore_record::brep as b;
 use mstudio_geom::bspline::{BezierPatch, HPoint, NurbsSurface, SplineError, bezier_segment};
 use mstudio_geom::tspline::TSpline;
+use solidcore_record::brep as b;
 
 use crate::body::Body;
 use crate::surfaces::{Parts, spline_curve, spline_surface, surface_body, uv_line};
@@ -301,10 +301,10 @@ fn patch_faces(patches: &[BezierPatch]) -> Result<Parts> {
 
 #[cfg(test)]
 mod tests {
-    use solidcore_record::Vec3;
     use mstudio_geom::bspline::NurbsSurface;
     use mstudio_geom::prelude::*;
     use mstudio_geom::tspline::{Cut, TSpline};
+    use solidcore_record::Vec3;
 
     use super::tspline_sheet;
     use crate::fuzz::Rng;
@@ -432,11 +432,11 @@ mod tests {
     }
     #[test]
     fn fitted_planar_tensor_sheets_use_regular_supports_with_exact_rational_trims() {
+        use mstudio_feature_forms::primitives::Parameters;
+        use mstudio_geom::bspline::HPoint;
         use solidcore_ops::eval_curve::ExactCurve;
         use solidcore_ops::eval_surface::ExactSurface;
         use solidcore_record::brep::{self as b, Curve2};
-        use mstudio_feature_forms::primitives::Parameters;
-        use mstudio_geom::bspline::HPoint;
         let cage = Parameters { kind: "plane".into(), dimensions: [10.0; 3], segments: [1; 3], ..Default::default() }.build().unwrap();
         let fitted = cage.fit_patches(0.05).unwrap().patches.remove(0);
         let controls = fitted
@@ -595,10 +595,10 @@ mod tests {
 
     #[test]
     fn dissolved_subdivision_cusps_use_exact_pole_charts_and_close_as_cad() {
+        use mstudio_feature_forms::primitives::Parameters;
         use solidcore_ops::eval_curve::ExactCurve;
         use solidcore_ops::eval_surface::ExactSurface;
         use solidcore_record::brep;
-        use mstudio_feature_forms::primitives::Parameters;
         let cube = Parameters { segments: [1; 3], dimensions: [10.0; 3], ..Default::default() }.build().unwrap();
         let cage = cube.dissolve_edge([cube.faces[0][0], cube.faces[0][1]]).unwrap();
         assert!(cage.faces.iter().any(|face| face.len() > 4));
@@ -637,10 +637,10 @@ mod tests {
 
     #[test]
     fn recharted_leaf_trims_keep_original_curves_and_exact_native_pcurves() {
+        use mstudio_feature_forms::primitives::Parameters;
         use solidcore_ops::eval_curve::ExactCurve;
         use solidcore_ops::eval_surface::ExactSurface;
         use solidcore_record::brep;
-        use mstudio_feature_forms::primitives::Parameters;
         let mut cage = Parameters { kind: "face".into(), dimensions: [10.0; 3], segments: [2; 3], ..Default::default() }.build().unwrap();
         cage.points[2].z = 2.0;
         let source = cage.fit_patches(0.05).unwrap().patches.remove(0);

@@ -6,9 +6,9 @@
 
 use crate::dialogs::tool_body::{ToolBody, render};
 use crate::tool_form::{Accessory, Content, Field};
-use serde_json::{Value, json};
 use mstudio_engine::doc::CombineConstraint;
 use mstudio_engine::doc::joints::Constraint;
+use serde_json::{Value, json};
 
 use crate::SolveApp;
 use crate::dialogs_assembly::{SNAPS, SnapPt, picked_snap};

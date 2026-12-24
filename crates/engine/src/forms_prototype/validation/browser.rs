@@ -1,8 +1,8 @@
 //! Wire input for independent Form CAD checks in a browser compute worker.
 use super::{check_fit, check_tolerance, error, initial_reply, params};
 use crate::{Result, Session, doc, schema};
-use serde::{Deserialize, Serialize};
 use mstudio_feature_forms::{Cage, hierarchy::Hierarchy};
+use serde::{Deserialize, Serialize};
 
 const MAX_POINTS: usize = 384;
 const MAX_FACES: usize = 256;

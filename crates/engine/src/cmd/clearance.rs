@@ -2,18 +2,18 @@
 //! come closer than a clearance and where, and each body's nearest neighbours. Pairs are pruned
 //! by bounding boxes grown by the clearance, then by the bodies' meshes (which lie within their
 //! chord tolerance of the faces); distances are measured on the exact faces and edges
-//! ([`solidcraft_kernel::body_distance`]) and overlaps by intersecting the bodies. The pairs
+//! ([`mstudio_kernel::body_distance`]) and overlaps by intersecting the bodies. The pairs
 //! that are left run in parallel. A pair whose bodies have not changed or moved since a call
 //! with the same settings measured it is not measured again ([`PairCache`]).
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::Arc;
 
-use serde_json::Value;
 use mstudio_geom::mesh_distance::{TriangleSet, box_gap};
 use mstudio_geom::prelude::*;
 use mstudio_geom::{Aabb3, Bvh, Mesh, NearestBoxes};
 use mstudio_kernel::{BodyDistance, DistanceShape, KernelFormMask};
+use serde_json::Value;
 
 use super::CommandSpec;
 use crate::params::{bad, num, str_, string_list};
@@ -175,7 +175,7 @@ pub(super) fn skip_keeps_pair(skip: SkipWithin, a: &[u64], b: &[u64]) -> bool {
 const MAX_CACHED: usize = 2 * MAX_PAIRS;
 
 /// Pairs measured before, by the two bodies' geometry where they stood
-/// ([`solidcraft_doc::ModelBody::geometry_key`]) and the settings that shape the result
+/// ([`mstudio_doc::ModelBody::geometry_key`]) and the settings that shape the result
 /// (clearance, smallest overlap, tolerance).
 #[derive(Default)]
 pub(crate) struct PairCache(HashMap<(u64, u64, [u64; 3]), PairResult>);
@@ -1154,8 +1154,7 @@ fn intersect_pair(
 }
 
 fn run_intersect(a: &mstudio_kernel::Body, b: &mstudio_kernel::Body) -> mstudio_kernel::Result<Option<mstudio_kernel::Body>> {
-    mstudio_kernel::validating(mstudio_kernel::Validation::EachStep, || mstudio_kernel::boolean(a, b, mstudio_kernel::BoolOp::Intersect))
-        .0
+    mstudio_kernel::validating(mstudio_kernel::Validation::EachStep, || mstudio_kernel::boolean(a, b, mstudio_kernel::BoolOp::Intersect)).0
 }
 
 /// Outcome of retrying a failed intersection in recentered and/or rigidly rotated local frames.
@@ -1347,7 +1346,7 @@ fn shared_region(a: &DistanceShape, b: &DistanceShape) -> Aabb3 {
     Aabb3 { min: min - g, max: max + g }
 }
 
-/// [`solidcraft_kernel::measure_mass`] of `body` moved by `-at` and back: far from the origin, the
+/// [`mstudio_kernel::measure_mass`] of `body` moved by `-at` and back: far from the origin, the
 /// centre of a thin part loses its precision (its moments are large numbers that nearly cancel).
 fn measure_near_origin(body: &mstudio_kernel::Body, at: cad_values::Vec3) -> mstudio_kernel::Result<mstudio_kernel::MassMeasure> {
     let moved = mstudio_kernel::transform(body, -at, cad_values::Vec3::ZERO, cad_values::Vec3::Z, 0.0)?;
@@ -1381,7 +1380,7 @@ fn nearest_lists(
         _ => f64::INFINITY,
     };
     // The hierarchy leaves out boxes that are not finite, and orders gaps exactly only for a
-    // finite target ([`solidcraft_geom::NearestBoxes`]): with such a box, the full sorted list.
+    // finite target ([`mstudio_geom::NearestBoxes`]): with such a box, the full sorted list.
     let finite = |b: &Aabb3| [b.min, b.max].iter().all(|p| p.is_finite());
     let tree = if boxes.iter().all(|b| b.is_empty() || finite(b)) { Bvh::try_new(boxes.get(..n).unwrap_or(boxes)).ok() } else { None };
     // Each subject's candidates, by box gap.

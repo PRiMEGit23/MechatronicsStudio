@@ -579,13 +579,7 @@ fn recent_row(ui: &mut Ui, width: f32) -> Option<[u8; 3]> {
             };
             let response = ui.interact(rect, ui.scope_id().with(("color_recent", slot)), Sense::click());
             let stroke = if response.hovered() { t.control_border_stroke(t.form_ink) } else { t.control_border_stroke(t.control_border) };
-            ui.painter().rect(
-                rect,
-                t.control_radius,
-                mstudio_theme::srgb([r, g, b].map(|c| f32::from(c) / 255.0)),
-                stroke,
-                egui::StrokeKind::Inside,
-            );
+            ui.painter().rect(rect, t.control_radius, mstudio_theme::srgb([r, g, b].map(|c| f32::from(c) / 255.0)), stroke, egui::StrokeKind::Inside);
             let hex = mstudio_color::hex::format([r, g, b]);
             response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, &hex));
             publish(&format!("color:recent:{slot}"), &response);

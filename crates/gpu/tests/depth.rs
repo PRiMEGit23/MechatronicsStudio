@@ -9,7 +9,6 @@
 // `allow-print-in-tests` covers only #[test] functions and #[cfg(test)] code.
 #![allow(clippy::print_stderr)]
 
-use serde_json::json;
 use mstudio_engine::Session;
 use mstudio_engine::geom::Mesh;
 use mstudio_engine::view::{self, Guides};
@@ -18,6 +17,7 @@ use mstudio_kernel_api::Vec3;
 use mstudio_viewport::{Camera, Rgb, Scene, SceneLine, SceneMesh, StandardView};
 use mstudio_viewport_gpu::GpuError;
 use mstudio_viewport_gpu::capture::{self, Capturer};
+use serde_json::json;
 use std::sync::{Arc, OnceLock};
 
 /// The adapter policy the app's environment names (`MSTUDIO_GPU`).

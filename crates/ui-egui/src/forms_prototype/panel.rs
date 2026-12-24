@@ -23,7 +23,7 @@ pub(super) fn show(app: &mut SolveApp, ui: &mut egui::Ui) {
     let t = Tokens::get();
     let frame = ui_kit::Panel::feature_frame(ui.ctx(), app.ui.layout, crate::frame::Side::Right).inner_margin(t.space_12);
     Container::new(ui.ctx(), Surface::Feature)
-        .edge("solidcraft_forms_panel", Edge::Right)
+        .edge("mstudio_forms_panel", Edge::Right)
         .default_size(t.form_card_width + t.space_24)
         .size_range(t.form_card_width..=t.form_card_width * 1.5)
         .resizable(true)

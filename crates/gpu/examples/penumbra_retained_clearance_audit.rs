@@ -12,10 +12,10 @@ mod core {
     pub(super) type V3 = [f32; 3];
 }
 
-use optical_components::Triangle as Retained;
-use retained_separation::{SeparationBudget, certify_pair, clearance_if_close};
 use mstudio_kernel_api::Vec3;
 use mstudio_render::job::{CancelToken, ErrorCode, JobError};
+use optical_components::Triangle as Retained;
+use retained_separation::{SeparationBudget, certify_pair, clearance_if_close};
 use std::{
     error::Error,
     fs,

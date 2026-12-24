@@ -5,12 +5,12 @@
 use std::borrow::Cow;
 use std::collections::BTreeMap;
 
+use mstudio_doc::appearance::Look;
+use mstudio_doc::pbr_appearance::PbrParameters;
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Value, json};
-use mstudio_doc::appearance::Look;
-use mstudio_doc::pbr_appearance::PbrParameters;
 
 use super::check::whole;
 use super::types::{Point3, StringList};

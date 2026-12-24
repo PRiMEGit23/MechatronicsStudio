@@ -1,9 +1,9 @@
 use crate::Session;
-use serde_json::Value;
 use mstudio_derive::json;
 #[cfg(all(feature = "raytrace-cpu", not(target_arch = "wasm32")))]
 use mstudio_render::job::RaytraceOptions;
 use mstudio_render::job::{CpuHost, DirectionalLightOptions, PunctualLightOptions, RectangleLightOptions};
+use serde_json::Value;
 
 fn params() -> Value {
     let area = RectangleLightOptions {
@@ -44,9 +44,7 @@ fn normalized_twenty_source_preflight_has_one_metadata_authority_and_no_reservat
         reply["retained_request_bytes"],
         json!(
             options.retained_bytes().unwrap()
-                + serde_json::from_value::<mstudio_render::job::ImageRequest>(reply["request"].clone())
-                    .unwrap()
-                    .retained_resource_metadata_bytes()
+                + serde_json::from_value::<mstudio_render::job::ImageRequest>(reply["request"].clone()).unwrap().retained_resource_metadata_bytes()
         )
     );
     assert_eq!(host.admitted_bytes(), 0);

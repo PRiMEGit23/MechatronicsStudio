@@ -1,8 +1,8 @@
 //! The saved configurations offered by interactive Insert Design and Change Configuration.
 //! Reading runs on the file worker; the form chooses parameters for the existing commands.
 
-use serde_json::json;
 use mstudio_engine::doc::config::ConfigTable;
+use serde_json::json;
 
 use crate::ui_kit::BackingTooltipExt as _;
 use crate::{SolveApp, file_load, ui_kit};

@@ -6,8 +6,8 @@
 use crate::ui_kit::BackingTooltipExt as _;
 use std::collections::BTreeMap;
 
-use serde_json::{Value, json};
 use mstudio_engine::{CommandSpec, command_specs};
+use serde_json::{Value, json};
 
 use crate::SolveApp;
 use crate::ui_kit;
@@ -858,7 +858,7 @@ fn profile_picker(app: &mut SolveApp, ui: &mut egui::Ui) {
     }
 }
 
-/// Where a shortcut row's keys come from, when not from SolidCraft's registered keys: the user, or
+/// Where a shortcut row's keys come from, when not from Mechatronics Studio's registered keys: the user, or
 /// the keyboard profile (#15302).
 fn key_source(app: &SolveApp, id: &str) -> Option<String> {
     if app.keymap.custom.contains_key(id) {
@@ -2947,12 +2947,12 @@ mod tests {
     #[test]
     fn a_keyboard_profile_sits_under_the_users_own_keys_and_survives_save_and_switching() {
         let mut a = app();
-        assert_eq!(a.preferences.keyboard_profile, "mstudio", "SolidCraft's keys by default");
+        assert_eq!(a.preferences.keyboard_profile, "mstudio", "Mechatronics Studio's keys by default");
         // Before choosing NX, the user put F8 on Home View.
         bind(&mut a, "view.home", "F8", false).unwrap();
         a.preferences.keyboard_profile = "nx".into();
         assert_eq!(keys(&a, "view.fit"), ["Ctrl+F"], "End went to Isometric View");
-        assert_eq!(keys(&a, "view.isometric"), ["End", "Ctrl+7"], "the profile's key first, SolidCraft's kept");
+        assert_eq!(keys(&a, "view.isometric"), ["End", "Ctrl+7"], "the profile's key first, Mechatronics Studio's kept");
         assert_eq!(command_for(&a, "End"), Some("view.isometric"));
         assert_eq!(keys(&a, "file.save_as"), ["Ctrl+Shift+A", "Ctrl+Shift+S"]);
         assert!(keys(&a, "ui.assistant").is_empty(), "Save As took Ctrl+Shift+A from Assistant");
@@ -2988,7 +2988,7 @@ mod tests {
         crate::toolbar_custom::import(&mut imported, &exported).unwrap();
         assert_eq!(imported.preferences.keyboard_profile, "nx");
         assert_eq!(keys(&imported, "view.fit"), ["F9"]);
-        // Back to SolidCraft: the standard keys, and the user's own keys stay.
+        // Back to Mechatronics Studio: the standard keys, and the user's own keys stay.
         a.preferences.keyboard_profile = "mstudio".into();
         assert_eq!(keys(&a, "view.isometric"), ["Ctrl+7"]);
         assert_eq!(keys(&a, "file.save_as"), ["Ctrl+Shift+S"]);
@@ -3136,7 +3136,7 @@ mod tests {
         let source_of = |a: &SolveApp| row_of(a, "view.isometric", "Isometric View");
         let mut a = app();
         let (plain, _, rows, _) = source_of(&a).unwrap();
-        assert_eq!((plain.as_str(), rows), ("Isometric View", 1), "SolidCraft's own keys say nothing");
+        assert_eq!((plain.as_str(), rows), ("Isometric View", 1), "Mechatronics Studio's own keys say nothing");
         a.preferences.keyboard_profile = "nx".into();
         let (text, x, rows, last) = source_of(&a).unwrap();
         assert_eq!(text, "Isometric View\nFrom NX");
@@ -3168,7 +3168,8 @@ mod tests {
         h.frames(3);
         assert_eq!(h.app.preferences.keyboard_profile, "nx");
         // The note names the key as this platform writes it (the Command key on macOS).
-        let note = format!("{} for Show/Hide Selection is not used: Mechatronics Studio keeps this key for itself.", crate::ui_kit::chord_label("Ctrl+W"));
+        let note =
+            format!("{} for Show/Hide Selection is not used: Mechatronics Studio keeps this key for itself.", crate::ui_kit::chord_label("Ctrl+W"));
         assert!(h.widget(&note).is_some(), "the left-out key is reported: {note}");
         h.app.keymap.filter = "view.fit".into();
         h.frames(3);

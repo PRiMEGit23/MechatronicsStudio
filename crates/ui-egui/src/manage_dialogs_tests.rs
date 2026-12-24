@@ -4,9 +4,9 @@ use crate::{
     scenario::{self, Harness},
     ui_kit::LayoutMode,
 };
-use serde_json::json;
 use mstudio_engine::Sel;
 use mstudio_theme::Tokens;
+use serde_json::json;
 
 fn fixture() -> Harness {
     let mut h = Harness::new();

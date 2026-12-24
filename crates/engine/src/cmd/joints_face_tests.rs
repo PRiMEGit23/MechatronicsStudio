@@ -1,11 +1,11 @@
 //! Joint origins found by their face's name: a part jointed to a hole stays on it, on the same
 //! side and turned the same way, as the design's parameters change.
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_doc::joints::{Snap, XRef};
 use mstudio_geom::prelude::*;
 use mstudio_kernel::api::record::Vec3;
+use serde_json::Value;
 
 use super::tests::{occ, place, run};
 use crate::Session;
@@ -332,7 +332,7 @@ fn secondary_alignment_feedback_named_edges_save_reopen_and_reject_missing_ident
     let frame = mstudio_doc::joints::resolve_origin(&s.doc, &s.model.state(), &s.doc.assembly.joints[0].a).unwrap();
     let x = Vec3::new(frame[0][0], frame[0][1], frame[0][2]);
     assert!(near(x, Vec3::X) || near(x, -Vec3::X));
-    let path = std::env::temp_dir().join(format!("solidcraft-directional-alignment-{}.mstudio", std::process::id()));
+    let path = std::env::temp_dir().join(format!("mstudio-directional-alignment-{}.mstudio", std::process::id()));
     run(&mut s, "file.save", json!({"path":path}));
     run(&mut s, "file.new", json!({}));
     run(&mut s, "doc.open", json!({"path":path}));
@@ -512,8 +512,8 @@ fn secondary_alignment_keeps_motion_values_limits_and_degrees_of_freedom() {
 fn secondary_alignment_invalid_edits_are_atomic() {
     let (mut s, a, b, p) = alignment_boxes();
     run(&mut s, "joint.create", p);
-    let top = mstudio_doc::joints::face_name_at(&s.doc, &s.model.state(), s.doc.find_component("A").unwrap(), Vec3::new(10.0, 10.0, 10.0), false)
-        .unwrap();
+    let top =
+        mstudio_doc::joints::face_name_at(&s.doc, &s.model.state(), s.doc.find_component("A").unwrap(), Vec3::new(10.0, 10.0, 10.0), false).unwrap();
     for alignment in [
         json!({"face": b}),
         json!({"face": "missing"}),
@@ -540,7 +540,7 @@ fn secondary_alignment_invalid_edits_are_atomic() {
 fn secondary_alignment_roundtrips_and_reports_a_lost_reference() {
     let (mut s, _, b, p) = alignment_boxes();
     run(&mut s, "joint.create", p);
-    let path = std::env::temp_dir().join(format!("solidcraft-secondary-alignment-{}.mstudio", std::process::id()));
+    let path = std::env::temp_dir().join(format!("mstudio-secondary-alignment-{}.mstudio", std::process::id()));
     run(&mut s, "file.save", json!({"path": path}));
     run(&mut s, "file.new", json!({}));
     run(&mut s, "doc.open", json!({"path": path}));
@@ -684,7 +684,7 @@ fn a_bracket_on_a_hole_in_thin_plate_stays_on_it_as_the_plate_widens() {
         on_the_hole(&s, w);
     }
     // Saved and opened again, it still follows.
-    let dir = std::env::temp_dir().join(format!("solidcraft-joint-faces-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-joint-faces-{}", std::process::id()));
     let _ = std::fs::create_dir_all(&dir);
     let path = dir.join("tray.json").to_string_lossy().to_string();
     run(&mut s, "file.save", json!({"path": path}));
@@ -860,7 +860,7 @@ fn a_round_origin_saved_without_an_end_takes_the_end_it_took_before() {
         let o: mstudio_doc::joints::NamedOrigin = serde_json::from_value(saved).unwrap_or_else(|e| panic!("{e}"));
         s.doc_mut().assembly.origins.push(o);
     }
-    let dir = std::env::temp_dir().join(format!("solidcraft-joint-end-tie-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-joint-end-tie-{}", std::process::id()));
     let _ = std::fs::create_dir_all(&dir);
     let path = dir.join("plate.json").to_string_lossy().to_string();
     run(&mut s, "file.save", json!({"path": path}));
@@ -1328,7 +1328,7 @@ fn circle_origin_accepts_chamfer_and_countersink_outer_rim() {
 /// existing `insert` joint on the plate's planar face (#22049).
 #[test]
 fn linked_plate_chamfer_keeps_insert_joint_on_plate_face_through_update_links() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-chamfer-link-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-chamfer-link-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let plate_path = dir.join("plate.mstudio");
 

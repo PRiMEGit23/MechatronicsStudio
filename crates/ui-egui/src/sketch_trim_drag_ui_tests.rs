@@ -3,9 +3,9 @@
 //! the one piece under it.
 
 use cad_values::Vec2;
-use serde_json::{Value, json};
 use mstudio_engine::geom::prelude::*;
 use mstudio_engine::sketch::Shape;
+use serde_json::{Value, json};
 
 use crate::scenario::Harness;
 

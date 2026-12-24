@@ -1,7 +1,7 @@
 //! `drawing.dimension.from_model` (#13054): the model's own dimensions in a view of the open
 //! drawing. A sketch's dimension is found on the model at its sketch's solved points, lifted onto
 //! the sketch's plane and picked as `drawing.dimension.add` picks a point
-//! ([`solidcraft_doc::Document::edge_reference`], [`solidcraft_doc::Document::corner_reference`]); an
+//! ([`mstudio_doc::Document::edge_reference`], [`mstudio_doc::Document::corner_reference`]); an
 //! extrude's distance is the distance between its two caps, by name. Each is placed
 //! as `add` places one ([`placed`]) and kept only when it reads the model dimension's own value, so
 //! an edge the sketch didn't make is never taken for one it did. A dimension saves which model
@@ -13,7 +13,6 @@ use std::f64::consts::{FRAC_PI_2, PI};
 use std::sync::Arc;
 
 use cad_values::{Plane, Vec2, Vec3};
-use serde_json::Value;
 use mstudio_doc::drawing::Drawing;
 use mstudio_doc::drawing::coverage::{is_cap, made_by};
 use mstudio_doc::drawing::dimension::{CornerPick, Dimension, DimensionKind, EdgePick, ModelDimension, ModelFace, Status};
@@ -21,6 +20,7 @@ use mstudio_doc::drawing::measure::{LinearDirection, Reading};
 use mstudio_doc::{Feature, FeatureKind, ModelState, SolvedSketch, ids, naming};
 use mstudio_geom::prelude::*;
 use mstudio_sketch::{Constraint, ConstraintKind, CurveKind};
+use serde_json::Value;
 
 use super::CommandSpec;
 use super::drawing_dimension::{NewDimension, Refused, placed};
@@ -233,11 +233,8 @@ fn candidates(s: &Session, request: &FromModelParams, basis: &Plane) -> Result<V
             if !wanted {
                 continue;
             }
-            let lengths = f
-                .kind
-                .inputs()
-                .into_iter()
-                .filter(|(_, _, kind)| matches!(kind, mstudio_doc::expr::Kind::Length | mstudio_doc::expr::Kind::Angle));
+            let lengths =
+                f.kind.inputs().into_iter().filter(|(_, _, kind)| matches!(kind, mstudio_doc::expr::Kind::Length | mstudio_doc::expr::Kind::Angle));
             for (label, _, _) in lengths {
                 let from = ModelSource { kind: SourceKind::Feature, sketch: None, constraint: None, feature: Some(f.id), param: Some(label.into()) };
                 let plan = match &f.kind {

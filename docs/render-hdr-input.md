@@ -1,6 +1,6 @@
 # Bounded Radiance input
 
-`solidcraft_render::lighting` provides a caller-owned cooperative RGBE decoder.
+`mstudio_render::lighting` provides a caller-owned cooperative RGBE decoder.
 This is input preparation only: it enables no environment import command, document
 format, PBR material, lighting capability, GPU upload or image-render backend.
 The existing canvas decoder explicitly accepts PNG/JPEG only, so Cargo feature
@@ -43,5 +43,5 @@ basic finite/range validation of chromaticities here does not prove an invertibl
 or physically meaningful gamut. No gamut conversion is performed by this utility.
 
 The scanline adapter is derived from the permissively licensed `image` codec;
-see ATTRIBUTION.md, NOTICE and THIRD-PARTY-LICENSES.txt. Test images are original
+see THIRD_PARTY_LICENSES.md, NOTICE and THIRD-PARTY-LICENSES.txt. Test images are original
 inline byte fixtures. No commercial-product images or materials are included.

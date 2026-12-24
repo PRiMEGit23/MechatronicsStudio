@@ -125,8 +125,7 @@ pub(super) fn validate_punctual_origins(scene: &ProductScene, origin: Vec3, opti
     if options.caustics.is_none() {
         return Ok(());
     }
-    let closed =
-        |optics: Option<mstudio_render::transmission::Transmission>| optics.is_some_and(|optics| optics.thin_wall_thickness_mm().is_none());
+    let closed = |optics: Option<mstudio_render::transmission::Transmission>| optics.is_some_and(|optics| optics.thin_wall_thickness_mm().is_none());
     if let Some(lighting) = options.lighting {
         for light in lighting.punctual_lights.iter() {
             let parameters = punctual_parameters(light, origin);

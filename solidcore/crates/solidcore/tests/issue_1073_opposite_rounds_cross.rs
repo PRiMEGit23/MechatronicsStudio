@@ -8,7 +8,7 @@
 //! B-rep was built, is retired: the band test is the one test of two bands on a face.)
 #![allow(clippy::unwrap_used, clippy::indexing_slicing, clippy::panic)] // test helpers
 
-#[path = "support/solidcraft_fixes.rs"]
+#[path = "support/mstudio_fixes.rs"]
 mod mstudio_fixes;
 
 use solidcore::blend::fillet_executive::api::{
@@ -24,7 +24,7 @@ use solidcore::topology::brep::p2::is_manifold_solid;
 use solidcore::topology::{edge, vertex, EdgeId};
 use solidcore::{Brep, Kernel, Result, SolidError};
 
-/// SolidCraft's fix list (`support/solidcraft_fixes.rs`), or the pinned SMLib's
+/// Mechatronics Studio's fix list (`support/mstudio_fixes.rs`), or the pinned SMLib's
 /// (`Kernel::default`).
 fn kernel(fixed: bool) -> Kernel {
     if !fixed {

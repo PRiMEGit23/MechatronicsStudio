@@ -1,6 +1,6 @@
 //! Settings an organization's administrator sets for the people who use this computer (#10260).
 //!
-//! On Windows the administrator writes values under `Software\Policies\SolidCraft`, with Group
+//! On Windows the administrator writes values under `Software\Policies\MechatronicsStudio`, with Group
 //! Policy or Intune (the templates are in `packaging/windows/policies/`). On macOS they are a
 //! managed preference of the app's domain ([`MACOS_DOMAIN`]), from a configuration profile or MDM.
 //! On Linux and FreeBSD they are the JSON file [`SYSTEM_FILE`]. A value there is mandatory: it
@@ -12,7 +12,7 @@
 //! computer's managed preferences over the user's), value by value. A value of the wrong type or
 //! outside its range counts as not set. Nothing is written,
 //! nothing is sent anywhere, and a computer without these values behaves as it always has.
-//! Policy is read once, when SolidCraft starts.
+//! Policy is read once, when Mechatronics Studio starts.
 //!
 //! This is not the launcher of `update::managed_by`, which installs and updates a copy.
 
@@ -20,7 +20,7 @@ use crate::SolveApp;
 use std::collections::BTreeMap;
 
 /// The registry key of the mandatory values, under either hive.
-pub const KEY: &str = r"Software\Policies\Mechatronics Studio";
+pub const KEY: &str = r"Software\Policies\MechatronicsStudio";
 
 /// The subkey of [`KEY`] with the recommended values.
 pub const RECOMMENDED: &str = "Recommended";
@@ -56,7 +56,7 @@ enum Kind {
     Switch,
     /// A `REG_SZ`: one of [`crate::prefs::UNITS`].
     Units,
-    /// A `REG_SZ`: `system` or the id of a language SolidCraft has.
+    /// A `REG_SZ`: `system` or the id of a language Mechatronics Studio has.
     Language,
     /// A `REG_DWORD` from 0 to `max`.
     Number { max: u32 },
@@ -150,7 +150,7 @@ pub const THEME_FILE: &str = "ThemeFile";
 /// Features that send data outside the organization, or keep a copy of a design on the
 /// computer, and that its policy can turn off: the policy's value name (`REG_DWORD`, 0 turns the
 /// feature off, 1 leaves it on) and the feature. The host reads `crash_reports` before it installs
-/// crash capture (`solidcraft_engine::crash`).
+/// crash capture (`mstudio_engine::crash`).
 pub const ALLOWS: &[(&str, &str)] =
     &[("AllowCrashReports", "crash_reports"), ("AllowEasyPrint", "easyprint"), ("AllowProblemReports", "problem_reports")];
 
@@ -177,9 +177,9 @@ pub const MAX_FEED_URL: usize = 2048;
 /// The longest organization name shown, in characters; a longer one is cut.
 pub const MAX_NAME: usize = 64;
 
-/// The folder SolidCraft writes its log in (`crate::log_file`), in place of
+/// The folder Mechatronics Studio writes its log in (`crate::log_file`), in place of
 /// `<data folder>/logs`: a `REG_SZ` or `REG_EXPAND_SZ` full path, in which each `%NAME%` is
-/// the environment variable `NAME` of the person running SolidCraft (`%LOCALAPPDATA%`,
+/// the environment variable `NAME` of the person running Mechatronics Studio (`%LOCALAPPDATA%`,
 /// `%USERNAME%`). Mandatory only; it locks nothing.
 pub const LOG_FOLDER: &str = "LogFolder";
 
@@ -195,7 +195,7 @@ pub const MACOS_MANAGED: &str = "/Library/Managed Preferences";
 
 /// The policy file of Linux and FreeBSD: a JSON object like [`FILE_ENV`]'s. A file that anyone
 /// may write is not the administrator's and counts as no policy.
-pub const SYSTEM_FILE: &str = "/etc/solidcraft/policy.json";
+pub const SYSTEM_FILE: &str = "/etc/mstudio/policy.json";
 
 /// A policy file for tests and screenshots: a JSON object of the same value names, with the
 /// recommended ones in a `Recommended` object. A value the registry sets wins, so the variable
@@ -459,7 +459,7 @@ fn log_folder(value: &Value) -> Option<std::path::PathBuf> {
 }
 
 /// `value` as a [`LOG_FOLDER`]: trimmed, each `%NAME%` replaced by `var(NAME)`, then a full
-/// path (a relative one would depend on where SolidCraft was started) without control
+/// path (a relative one would depend on where Mechatronics Studio was started) without control
 /// characters, at most [`MAX_LOG_FOLDER`] bytes; None for anything else. A variable that is
 /// not set or is empty, a lone `%`, or a name with a separator in it is None, not a folder
 /// with `%` in its name: two people would share it.
@@ -600,12 +600,12 @@ impl Policy {
         locked
     }
 
-    /// The administrator set a mandatory value: SolidCraft says it is managed.
+    /// The administrator set a mandatory value: Mechatronics Studio says it is managed.
     pub fn managed(&self) -> bool {
         self.mandatory.any()
     }
 
-    /// The folder the administrator gave for SolidCraft's log, if any.
+    /// The folder the administrator gave for Mechatronics Studio's log, if any.
     pub fn log_folder(&self) -> Option<&std::path::Path> {
         self.mandatory.log_folder.as_deref()
     }
@@ -1198,7 +1198,7 @@ mod tests {
     #[test]
     fn the_log_folder_is_a_full_path_on_one_line_and_anything_else_is_not_set() {
         let folder = |v: Value| layer(&[(LOG_FOLDER, v)]).log_folder;
-        let full = if cfg!(windows) { r"C:\ProgramData\ACME\SolidCraft logs" } else { "/var/log/acme/solidcraft" };
+        let full = if cfg!(windows) { r"C:\ProgramData\ACME\Mechatronics Studio logs" } else { "/var/log/acme/mstudio" };
         assert_eq!(folder(Value::Text(format!("  {full} "))).as_deref(), Some(std::path::Path::new(full)));
         for hostile in [
             Value::Text(String::new()),
@@ -1261,7 +1261,7 @@ mod tests {
     #[test]
     fn the_update_feed_is_one_https_url_without_credentials_and_anything_else_is_not_set() {
         let url = |v: Value| layer(&[(UPDATE_FEED_URL, v)]).update_feed_url;
-        let good = "https://updates.example.org/solidcraft/latest.json";
+        let good = "https://updates.example.org/mstudio/latest.json";
         assert_eq!(url(Value::Text(good.into())).as_deref(), Some(good));
         assert_eq!(url(Value::Text(format!("  {good}\n"))).as_deref(), Some(good), "spaces around it do not matter");
         assert_eq!(url(Value::Text("HTTPS://updates.example.org:8443/a?b=c".into())).as_deref(), Some("HTTPS://updates.example.org:8443/a?b=c"));
@@ -1274,7 +1274,7 @@ mod tests {
             Value::Text(String::new()),
             Value::Text("http://updates.example.org/latest.json".into()),
             Value::Text("ftp://updates.example.org/latest.json".into()),
-            Value::Text("file:///etc/solidcraft/latest.json".into()),
+            Value::Text("file:///etc/mstudio/latest.json".into()),
             Value::Text("/updates/latest.json".into()),
             Value::Text("updates.example.org/latest.json".into()),
             Value::Text("//updates.example.org/latest.json".into()),
@@ -1321,14 +1321,14 @@ mod tests {
     #[test]
     fn the_theme_file_is_one_line_path_and_anything_else_is_not_set() {
         assert_eq!(one(THEME_FILE, Value::Text(r"  C:\ProgramData\ACME\theme.json ".into())), text(r"C:\ProgramData\ACME\theme.json"));
-        assert_eq!(one(THEME_FILE, Value::Text("/etc/solidcraft/acme-theme.json".into())), text("/etc/solidcraft/acme-theme.json"));
+        assert_eq!(one(THEME_FILE, Value::Text("/etc/mstudio/acme-theme.json".into())), text("/etc/mstudio/acme-theme.json"));
         for hostile in [
             Value::Text(String::new()),
             Value::Text("  ".into()),
             Value::Text("a\nb".into()),
             Value::Text("a\u{0}b".into()),
-            Value::Text("\n/etc/solidcraft/theme.json\t".into()),
-            Value::Text("/etc/solidcraft/theme.json\r\n".into()),
+            Value::Text("\n/etc/mstudio/theme.json\t".into()),
+            Value::Text("/etc/mstudio/theme.json\r\n".into()),
             Value::Text("x".repeat(5000)),
             Value::Number(1),
         ] {
@@ -1339,7 +1339,7 @@ mod tests {
     #[test]
     fn the_settings_profile_is_one_line_absolute_path_and_anything_else_is_not_set() {
         let set = |value: Value| layer(&[(SETTINGS_PROFILE, value)]).settings_profiles.into_iter().next();
-        let absolute = if cfg!(windows) { r"C:\ProgramData\ACME\profile.json" } else { "/etc/solidcraft/profile.json" };
+        let absolute = if cfg!(windows) { r"C:\ProgramData\ACME\profile.json" } else { "/etc/mstudio/profile.json" };
         assert!(layer(&[]).settings_profiles.is_empty());
         assert_eq!(set(Value::Text(format!("  {absolute} "))).as_deref(), Some(absolute));
         let wide = format!("{}{}", if cfg!(windows) { r"C:\" } else { "/" }, "é".repeat(crate::theme_files::MAX_FOLLOW_PATH - 3));
@@ -1385,7 +1385,7 @@ mod tests {
         static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let unique = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos());
-        let dir = std::env::temp_dir().join(format!("solidcraft-policy-{name}-{}-{unique}-{nanos}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-policy-{name}-{}-{unique}-{nanos}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         Scratch(dir)
     }
@@ -1911,10 +1911,10 @@ mod tests {
     #[test]
     fn a_theme_file_policy_is_followed_and_cannot_be_stopped_or_changed() {
         use egui::Color32;
-        use serde_json::json;
         use mstudio_theme::Tokens;
+        use serde_json::json;
         crate::i18n::install();
-        let dir = std::env::temp_dir().join(format!("solidcraft-policy-theme-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-policy-theme-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("acme-theme.json");
         let path = file.to_string_lossy().to_string();
@@ -1992,8 +1992,8 @@ mod tests {
 
     #[test]
     fn the_templates_offer_every_policy_the_app_reads() {
-        let admx = include_str!(concat!(env!("OUT_DIR"), "/package-inputs/packaging/windows/policies/solidcraft.admx"));
-        let adml = include_str!(concat!(env!("OUT_DIR"), "/package-inputs/packaging/windows/policies/en-US/solidcraft.adml"));
+        let admx = include_str!(concat!(env!("OUT_DIR"), "/package-inputs/packaging/windows/policies/mstudio.admx"));
+        let adml = include_str!(concat!(env!("OUT_DIR"), "/package-inputs/packaging/windows/policies/en-US/mstudio.adml"));
         for name in LOCKS.iter().map(|lock| lock.policy).chain(ALLOWS.iter().map(|(policy, _)| *policy)).chain([
             LOG_FOLDER,
             ORGANIZATION_NAME,
@@ -2001,8 +2001,8 @@ mod tests {
             UPDATE_CHECK_INTERVAL,
             UPDATE_FEED_URL,
         ]) {
-            assert!(admx.contains(&format!(r#"valueName="{name}""#)), "{name} is missing from solidcraft.admx");
-            assert!(adml.contains(&format!(r#"<string id="{name}">"#)), "{name} is missing from solidcraft.adml");
+            assert!(admx.contains(&format!(r#"valueName="{name}""#)), "{name} is missing from mstudio.admx");
+            assert!(adml.contains(&format!(r#"<string id="{name}">"#)), "{name} is missing from mstudio.adml");
         }
         for lock in LOCKS {
             if let Kind::Choice(ids) = lock.kind {
@@ -2066,7 +2066,7 @@ mod tests {
         #[cfg(all(unix, not(target_os = "macos")))]
         {
             use std::os::unix::fs::PermissionsExt as _;
-            let dir = std::env::temp_dir().join(format!("solidcraft-policy-file-{}", std::process::id()));
+            let dir = std::env::temp_dir().join(format!("mstudio-policy-file-{}", std::process::id()));
             std::fs::create_dir_all(&dir).unwrap();
             let path = dir.join("policy.json");
             std::fs::write(&path, r#"{"UsageStatistics": 0}"#).unwrap();
@@ -2084,9 +2084,9 @@ mod tests {
         let linux = Policy::from_json(include_str!(concat!(env!("OUT_DIR"), "/package-inputs/packaging/linux/policies/policy.json")));
         assert_eq!(linux.locked(), ["check_updates", "usage_statistics"]);
         assert_eq!(linux.organization(), Some("Example Corp"));
-        assert_eq!(linux.update_feed_url(), Some("https://updates.example.org/solidcraft/latest.json"));
-        let admx = include_str!(concat!(env!("OUT_DIR"), "/package-inputs/packaging/windows/policies/solidcraft.admx"));
-        let mobileconfig = include_str!(concat!(env!("OUT_DIR"), "/package-inputs/packaging/macos/policies/solidcraft.mobileconfig"));
+        assert_eq!(linux.update_feed_url(), Some("https://updates.example.org/mstudio/latest.json"));
+        let admx = include_str!(concat!(env!("OUT_DIR"), "/package-inputs/packaging/windows/policies/mstudio.admx"));
+        let mobileconfig = include_str!(concat!(env!("OUT_DIR"), "/package-inputs/packaging/macos/policies/mstudio.mobileconfig"));
         for name in [CHECK_FOR_UPDATES, USAGE_STATISTICS, UPDATE_CHECK_INTERVAL, ORGANIZATION_NAME, UPDATE_FEED_URL] {
             assert!(admx.contains(&format!("valueName=\"{name}\"")), "{name} in the ADMX");
             assert!(mobileconfig.contains(&format!("<key>{name}</key>")), "{name} in the profile");

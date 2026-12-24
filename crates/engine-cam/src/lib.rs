@@ -4,16 +4,16 @@
 //! with a coaxial shaft bore.
 //!
 //! All cam kinematics, offset curve geometry, curvature, and undercutting checks live in the
-//! cam feature crate (`solidcraft_feature_cam`). This command validates parameters, runs its planner,
+//! cam feature crate (`mstudio_feature_cam`). This command validates parameters, runs its planner,
 //! builds the exact closed spline sketch atomically, optionally extrudes and bores the solid, and
 //! returns the kinematic and B-rep measurement report.
 
-use serde_json::{Value, json};
 use mstudio_feature_cam::{
     CamPlan, CamRefusal, CamSpec, CamStage, DEFAULT_SAMPLES_PER_STAGE, LiftLaw, MAX_RADIUS, MAX_SAMPLES_PER_STAGE, MAX_STAGES, MIN_SAMPLES_PER_STAGE,
 };
 use mstudio_kernel::api::Vec2;
 use mstudio_sketch::CurveKind;
+use serde_json::{Value, json};
 
 use mstudio_engine::cmd::CommandSpec;
 use mstudio_engine::cmd::family_support::{active_sketch, read_sketch, sketch_edit};

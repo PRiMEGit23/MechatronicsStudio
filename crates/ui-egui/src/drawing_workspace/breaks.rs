@@ -4,7 +4,6 @@
 
 use cad_values::Vec2;
 use egui::Stroke;
-use serde_json::json;
 use mstudio_engine::doc::drawing::view::ViewBreaks;
 use mstudio_engine::doc::ids;
 use mstudio_engine::drawing_scene::{self, SheetView, Status};
@@ -12,6 +11,7 @@ use mstudio_engine::geom::drawing_break::Band;
 use mstudio_engine::geom::paper::ObjectKind;
 use mstudio_feature_drawing::view_break::same_shortening_axis;
 use mstudio_theme::Tokens;
+use serde_json::json;
 
 use crate::SolveApp;
 use crate::drawing_sheet_page::{OnScreen, active_sheet};

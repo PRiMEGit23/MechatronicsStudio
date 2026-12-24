@@ -1,8 +1,8 @@
 //! Fillets and chamfers where a curved wall runs out into a flat face in a knife edge (#851).
 use crate::services::tess::EvaluateMesh as _;
 use crate::*;
-use solidcore_record::Vec3;
 use mstudio_geom::MeshGeom;
+use solidcore_record::Vec3;
 use std::f64::consts::PI;
 
 const R_WALL: f64 = 21.0;

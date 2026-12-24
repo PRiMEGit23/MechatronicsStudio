@@ -1,6 +1,6 @@
 //! Machinability (`inspect.machinability`, #24119): whether bodies can be milled from a set of
 //! setups, and which cutters their inside corners ask for. Every direction, radius and extent
-//! comes from the kernel through [`solidcraft_feature_fabrication::machinability_body::analyse`], read from the
+//! comes from the kernel through [`mstudio_feature_fabrication::machinability_body::analyse`], read from the
 //! exact faces and edges of each body; this is the command layer: the parameters, the limits the
 //! findings are held to, the grouping of the inside radii by size and the matching of each
 //! radius to the shop's cutters. Read-only: the design is not touched.
@@ -34,8 +34,8 @@
 
 use std::collections::BTreeMap;
 
-use serde_json::Value;
 use mstudio_feature_fabrication::machinability_body as kernel;
+use serde_json::Value;
 
 use super::CommandSpec;
 use crate::params::bad;

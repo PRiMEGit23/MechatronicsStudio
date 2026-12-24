@@ -1146,8 +1146,8 @@ mod tests {
     /// out as covered).
     #[test]
     fn exact_lines_draw_the_edges_the_mesh_draws() {
-        use serde_json::json;
         use mstudio_geom::drawing_view::NamedView::{IsoFrontRight, Top};
+        use serde_json::json;
         let mut block = Session::default();
         run(&mut block, "solid.box", json!({"length": 100, "width": 50, "height": 20, "body_name": "Block"}));
         let mut plate = Session::default();

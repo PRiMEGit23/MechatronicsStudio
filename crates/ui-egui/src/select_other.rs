@@ -28,10 +28,10 @@
 use crate::ui_kit::BackingTooltipExt as _;
 use crate::ui_kit::{Container, Surface};
 use egui::{Align2, FontId, Pos2, Rect, Sense, Stroke, StrokeKind, pos2, vec2};
-use serde_json::{Value, json};
 use mstudio_engine::Sel;
 use mstudio_engine::geom::prelude::*;
 use mstudio_engine::sketch::CurveKind;
+use serde_json::{Value, json};
 use std::collections::HashSet;
 use std::hash::{Hash, Hasher};
 

@@ -1,4 +1,4 @@
-//! The SolidCraft fork's tangency-labs/smlib@ea59e9c (the first commit of smlib#78, #2250):
+//! The Mechatronics Studio fork's tangency-labs/smlib@ea59e9c (the first commit of smlib#78, #2250):
 //! a blend's cross-section of a given order of contact with its faces: 0 the chord, 1 the
 //! ball's circle, 2 the G^n section, between the rolling ball's contact lines.
 //!
@@ -1067,7 +1067,7 @@ fn boss_g2() -> Case {
     }
 }
 
-/// Each order-2 case on the G^n section's own flags and with SolidCraft's fixes.
+/// Each order-2 case on the G^n section's own flags and with Mechatronics Studio's fixes.
 fn assert_order_2(case: &Case) {
     assert_passes(case, &mut Kernel::default());
     assert_passes(case, &mut mstudio_kernel());
@@ -1413,7 +1413,7 @@ fn a_variable_round_s_skin_lies_within_its_tolerance_of_its_balls() {
 /// A variable round pinched to zero radius at one end (#15257 review; the shape of the rig's
 /// `ladder/07-fillets/006-variable-r5-to-zero`): the linear law 4 -> 0 and 0 -> 4 along the
 /// box's top edge (the cubic law with Greville values `[4, 3, 2, 1, 0]` is exactly linear).
-/// Built with SolidCraft's fixes, as the app builds it (the round as its definition
+/// Built with Mechatronics Studio's fixes, as the app builds it (the round as its definition
 /// declines a round whose rails meet at an end, so this one is a B-spline skin the check
 /// measures): it builds, refused by none of the check's refusals, and the skin lies within
 /// the solver's tolerance of its balls (sampled, clear of the ends).

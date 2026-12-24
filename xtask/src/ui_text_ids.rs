@@ -3,7 +3,7 @@
 //!
 //! #20255 made `tr!` the way to read a message and took the string-key `tr("ui.x")` and
 //! `app.tr("ui.x")` away. Branches written before it still use them, and the key form still
-//! compiles (`solidcraft_ui_text::Key`) so that those branches build once they take in `main`.
+//! compiles (`mstudio_ui_text::Key`) so that those branches build once they take in `main`.
 //! This check keeps the old form out of new code. It counts the string-key calls in each Rust
 //! file (`tr("…")`, `tr(&…)`, `.tr("…")`, a path's `::tr("…")`) and fails when a file has more than
 //! it had at the base, so it judges only what a change adds and never the calls already there.
@@ -11,7 +11,7 @@
 //! `git merge-base HEAD origin/main`, else `HEAD~1` (a pull request's or merge group's merge).
 //!
 //! `--add-imports` helps such a branch build after it takes in `main`: #20255 also removed the
-//! `use solidcraft_ui_text::tr;` (and `format as trf`) lines of the files it rewrote, so a file the
+//! `use mstudio_ui_text::tr;` (and `format as trf`) lines of the files it rewrote, so a file the
 //! branch changed can call `tr("…")` with no `tr` in scope. It adds those `use` lines to each Rust
 //! file the branch changed since the base that calls the function without one; `cargo fmt`
 //! merges them. It changes no call.
@@ -182,7 +182,7 @@ fn add_missing_imports(root: &Path, base: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// `source` with `use solidcraft_ui_text::tr;` and `use solidcraft_ui_text::format as trf;` added
+/// `source` with `use mstudio_ui_text::tr;` and `use mstudio_ui_text::format as trf;` added
 /// after its last top-level `use` (or its inner attributes and docs) where it calls that name
 /// as a free function and neither imports nor defines it; `None` when it needs neither.
 fn with_imports(source: &str) -> Option<String> {

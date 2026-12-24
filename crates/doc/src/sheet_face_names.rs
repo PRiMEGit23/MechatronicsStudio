@@ -196,7 +196,7 @@ impl<'a> FaceNamer<'a> {
 }
 
 /// Where the center lines of the zones of the bends `joints` cross in the flat of `dev`: the
-/// middle of their corner's relief (see `solidcraft_feature_sheet_metal`'s corner cut). None where either
+/// middle of their corner's relief (see `mstudio_feature_sheet_metal`'s corner cut). None where either
 /// bend has no zone, or the two run alike.
 fn corner_center(dev: &Development, joints: [usize; 2]) -> Option<Vec2> {
     let line = |j: usize| {

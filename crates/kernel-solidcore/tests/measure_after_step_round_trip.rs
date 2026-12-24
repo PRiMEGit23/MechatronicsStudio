@@ -7,8 +7,8 @@
 // The adapter's own tests and examples, written against the router's name for it.
 extern crate mstudio_kernel_solidcore as mstudio_kernel;
 
-use solidcore_record::Vec3;
 use mstudio_kernel::{BoolOp, boolean, cylinder, measure_mass, step_export, step_import};
+use solidcore_record::Vec3;
 
 #[test]
 fn a_tube_measures_the_same_after_a_step_round_trip() {

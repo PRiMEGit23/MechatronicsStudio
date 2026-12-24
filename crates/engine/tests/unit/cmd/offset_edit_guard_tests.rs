@@ -1,10 +1,10 @@
 #![allow(clippy::unwrap_used, clippy::panic)]
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_doc::{Document, FeatureKind, ProfileSel};
 use mstudio_geom::prelude::*;
 use mstudio_kernel::api::record::Vec2;
 use mstudio_sketch::{CurveKind, Sketch};
+use serde_json::Value;
 
 use crate::{Session, Snapshot};
 

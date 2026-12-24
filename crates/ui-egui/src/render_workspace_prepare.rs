@@ -2,8 +2,8 @@
 //! worker; the window accepts only the already-proved real-session commit.
 use crate::SolveApp;
 use egui::Context;
-use serde_json::{Value, json};
 use mstudio_engine::render_preparation::Kind;
+use serde_json::{Value, json};
 
 pub(crate) fn enabled(app: &SolveApp) -> bool {
     !cfg!(target_arch = "wasm32") && app.apply_off_thread.is_some()
@@ -1272,8 +1272,7 @@ mod native {
             }
             let own = app.session.param_check;
             app.session.param_check = level;
-            let checked =
-                mstudio_engine::io::vfs::scoped(scope, || mstudio_engine::render_preparation::batch::check_cancel(&app.session, &params));
+            let checked = mstudio_engine::io::vfs::scoped(scope, || mstudio_engine::render_preparation::batch::check_cancel(&app.session, &params));
             app.session.param_check = own;
             if checked.map_err(|e| e.to_string())?.is_some() {
                 return Ok(None);
@@ -1328,7 +1327,7 @@ mod native {
                 }
                 // `not run:` is how an app reply says it ran nothing for the request, and a caller
                 // that reads it must not report the call as one that may have run
-                // (solidcraft_control::NOT_RUN, #23754). Without it the MCP server answered "it may
+                // (mstudio_control::NOT_RUN, #23754). Without it the MCP server answered "it may
                 // have run: inspect the design before sending it again" for a batch whose render
                 // step never reached the render host at all, and whose design is unchanged.
                 let mut value = json!({

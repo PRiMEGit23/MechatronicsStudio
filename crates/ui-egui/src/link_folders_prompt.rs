@@ -15,7 +15,7 @@ use crate::ui_kit;
 /// The question waiting for its answer.
 #[derive(Clone, Debug, PartialEq)]
 pub struct LinkFoldersPrompt {
-    /// The design it is about ([`solidcraft_engine::Session::uid`]).
+    /// The design it is about ([`mstudio_engine::Session::uid`]).
     pub session: u64,
     /// The folders, as they are shown and remembered, each once.
     pub folders: Vec<String>,

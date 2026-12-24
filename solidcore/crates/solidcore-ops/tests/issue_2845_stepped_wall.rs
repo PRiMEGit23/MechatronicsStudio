@@ -12,7 +12,7 @@
 )] // test: the closed form uses pi
 use solidcore::math::det;
 
-#[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
+#[path = "../../solidcore/tests/support/mstudio_fixes.rs"]
 mod mstudio_fixes;
 
 mod common;
@@ -87,7 +87,7 @@ fn the_same_on_the_default_kernel() {
 }
 
 /// The case's record body (`fillets/12342-*`): the same L, each face's plane bounded to its
-/// face (x 16..23 for the back face), as SolidCraft writes it; on the kernel rig's fix set.
+/// face (x 16..23 for the back face), as Mechatronics Studio writes it; on the kernel rig's fix set.
 fn recorded_stepped_wall() -> Body {
     session::set_thread_fixes(mstudio_fixes::mstudio_fix_names()).unwrap();
     let path = format!(
@@ -135,7 +135,7 @@ fn the_recorded_wall_s_round_past_the_wall_overflows() {
     }
 }
 
-/// Both rounds past the ledge's 3 mm on the record body (solidcraft#12342, case 2): the wall's
+/// Both rounds past the ledge's 3 mm on the record body (upstream#12342, case 2): the wall's
 /// round is trimmed at its crease ([`trimmed_at_its_crease`]) and the ledge's takes its whole
 /// corner over its 10 mm, the part of it under the wall taken off by the wall's round above.
 /// The two take material in z apart, so their volumes add. It failed with status 1001: the

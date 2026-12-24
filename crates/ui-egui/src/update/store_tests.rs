@@ -29,7 +29,7 @@ fn the_store_build_never_checks_offers_or_installs() {
     let mut h = crate::scenario::Harness::new();
     // Even with a feed, checks turned on and an organization asking for them.
     h.app.preferences.check_updates = true;
-    h.app.updater.feed = Some(std::env::temp_dir().join("solidcraft-store-build-no-feed.json"));
+    h.app.updater.feed = Some(std::env::temp_dir().join("mstudio-store-build-no-feed.json"));
     h.app.policy = crate::policy::Policy::from_json(r#"{"CheckForUpdates": 1}"#);
     assert!(!available(&mut h.app));
     assert!(!crate::help::available(&h.app, "updates"));

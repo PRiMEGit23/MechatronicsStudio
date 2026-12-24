@@ -95,11 +95,8 @@ fn presentation_editor(app: &mut SolveApp, ui: &mut egui::Ui) {
                     &["Reinhard", "ACES fitted"],
                     ui_kit::Segments { compact: true, targets: &["render:tone:reinhard", "render:tone:aces"], ..Default::default() },
                 ) {
-                    app.render_workspace.view.studio.tone_map = if selected == 0 {
-                        mstudio_engine::render::job::ToneMap::Reinhard
-                    } else {
-                        mstudio_engine::render::job::ToneMap::AcesFitted
-                    };
+                    app.render_workspace.view.studio.tone_map =
+                        if selected == 0 { mstudio_engine::render::job::ToneMap::Reinhard } else { mstudio_engine::render::job::ToneMap::AcesFitted };
                 }
             });
         });

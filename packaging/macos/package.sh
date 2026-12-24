@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Build and package SolidCraft for macOS:
+# Build and package Mechatronics Studio for macOS:
 #
-#   $DIST/solidcraft-<version>-macos-<arch>.dmg        MStudio.app (with mstudio-cli and the
+#   $DIST/mstudio-<version>-macos-<arch>.dmg        MStudio.app (with mstudio-cli and the
 #                                                      Quick Look extensions inside) on a
 #                                                      drag-to-Applications DMG with a drawn window
 #                                                      (assets/platforms/macos/dmg)
@@ -21,7 +21,7 @@
 # APPLE_API_KEY_ID, APPLE_API_ISSUER) the app, the DMG and the CLI zip are notarized; the app
 # and the DMG are stapled. Without --sign the app is ad-hoc signed, not notarized: first launch needs
 # right-click > Open.
-# Adapted from PhotoCraft's packaging (storytold/photocraft, Apache-2.0; see ATTRIBUTION.md).
+# Adapted from PhotoCraft's packaging (storytold/photocraft, Apache-2.0; see THIRD_PARTY_LICENSES.md).
 set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
@@ -156,7 +156,7 @@ export CARGO_TARGET_X86_64_APPLE_DARWIN_LINKER="${CARGO_TARGET_X86_64_APPLE_DARW
 SHORT_VERSION="${VERSION%%-*}"
 WORK="$CARGO_TARGET_DIR/macos-package"
 APP="$WORK/MStudio.app"
-DMG="$DIST/solidcraft-$VERSION-macos-$ARCH.dmg"
+DMG="$DIST/mstudio-$VERSION-macos-$ARCH.dmg"
 CLI_ZIP="$DIST/mstudio-cli-$VERSION-macos-$ARCH.zip"
 
 # The architecture name the app's symbol index uses, matching `std::env::consts::ARCH`.
@@ -173,7 +173,7 @@ arch_of() {
 # does not move addresses.
 write_symbols() {
   local target="$1"
-  (cd "$ROOT" && cargo xtask symbols "$CARGO_TARGET_DIR/$target/release/solidcraft" --out "$CARGO_TARGET_DIR/$target/release/mstudio.sym.gz")
+  (cd "$ROOT" && cargo xtask symbols "$CARGO_TARGET_DIR/$target/release/mstudio" --out "$CARGO_TARGET_DIR/$target/release/mstudio.sym.gz")
 }
 
 # The package ships stripped, so the line tables the release profile keeps (for Windows' .pdb)
@@ -186,17 +186,17 @@ if [ -n "$BUILD_ONLY" ]; then
     aarch64-apple-darwin | x86_64-apple-darwin) ;;
     *) echo "unknown --build-only target $BUILD_ONLY" >&2; exit 2 ;;
   esac
-  echo "==> SolidCraft $VERSION for macOS ($BUILD_ONLY, build only)"
-  (cd "$ROOT" && cargo build --release --locked -p solidcraft -p mstudio-cli -p mstudio-quicklook --target "$BUILD_ONLY")
+  echo "==> Mechatronics Studio $VERSION for macOS ($BUILD_ONLY, build only)"
+  (cd "$ROOT" && cargo build --release --locked -p mstudio -p mstudio-cli -p mstudio-quicklook --target "$BUILD_ONLY")
   write_symbols "$BUILD_ONLY"
   exit 0
 fi
 
-echo "==> SolidCraft $VERSION for macOS ($ARCH)"
+echo "==> Mechatronics Studio $VERSION for macOS ($ARCH)"
 if [ "$SKIP_BUILD" = 0 ]; then
   args=()
   for t in "${TARGETS[@]}"; do args+=(--target "$t"); done
-  (cd "$ROOT" && cargo build --release --locked -p solidcraft -p mstudio-cli -p mstudio-quicklook "${args[@]}")
+  (cd "$ROOT" && cargo build --release --locked -p mstudio -p mstudio-cli -p mstudio-quicklook "${args[@]}")
   for t in "${TARGETS[@]}"; do write_symbols "$t"; done
 fi
 
@@ -204,7 +204,7 @@ rm -rf "$WORK"
 mkdir -p "$WORK/bin"
 # The Quick Look extensions (apps/mstudio-quicklook): Finder icons and Space previews of designs.
 EXTENSIONS=(thumbnail preview)
-for bin in solidcraft mstudio-cli mstudio-cli-bundle mstudio-thumbnail-extension mstudio-preview-extension; do
+for bin in mstudio mstudio-cli mstudio-cli-bundle mstudio-thumbnail-extension mstudio-preview-extension; do
   inputs=()
   for t in "${TARGETS[@]}"; do inputs+=("$CARGO_TARGET_DIR/$t/release/$bin"); done
   # lipo skips a missing input without an error, which would ship a one-architecture universal app.
@@ -227,13 +227,13 @@ cp "$WORK/bin/mstudio" "$APP/Contents/MacOS/MStudio"
 # mstudio-cli next to the app, as every other package has it: the agent chat starts it as the
 # agent's MCP server (`mstudio-cli mcp --connect`) and looks for it beside the running program.
 # It is the launcher (apps/mstudio-cli/src/bundle_stub.rs), not a second engine: the launcher
-# starts this app's own executable as the CLI (`SolidCraft --cli …`), so the app holds one copy of
+# starts this app's own executable as the CLI (`Mechatronics Studio --cli …`), so the app holds one copy of
 # the engine (about 0.86 GB) instead of two (about 1.36 GB).
 cp "$WORK/bin/mstudio-cli-bundle" "$APP/Contents/MacOS/mstudio-cli"
 # Apple-compiled layered icon and older-macOS fallback (regeneration: assets/README.md).
 # Keep compiled resources so packaging also works on runners with older Xcode versions.
 cp "$ROOT/assets/icons/app/macos/exports/Assets.car" "$APP/Contents/Resources/Assets.car"
-cp "$ROOT/assets/icons/app/macos/exports/icon.icns" "$APP/Contents/Resources/SolidCraft.icns"
+cp "$ROOT/assets/icons/app/macos/exports/icon.icns" "$APP/Contents/Resources/MStudio.icns"
 # The file types' document icons (CFBundleTypeIconFile and UTTypeIconFile in Info.plist).
 for kind in part:Part assembly:Assembly drawing:Drawing drawing-template:DrawingTemplate; do
   cp "$ROOT/assets/icons/documents/macos/exports/${kind%%:*}.icns" "$APP/Contents/Resources/${kind#*:}.icns"
@@ -241,7 +241,7 @@ done
 # The crash symbol indexes, one per architecture, beside the stripped app (docs/crash-reports.md).
 if [ "$ARCH" = universal ]; then archs=(aarch64 x86_64); else archs=("$(arch_of "${TARGETS[0]}")"); fi
 for arch in "${archs[@]}"; do
-  cp "$CARGO_TARGET_DIR/${arch}-apple-darwin/release/mstudio.sym.gz" "$APP/Contents/Resources/SolidCraft-$arch.sym.gz"
+  cp "$CARGO_TARGET_DIR/${arch}-apple-darwin/release/mstudio.sym.gz" "$APP/Contents/Resources/MStudio-$arch.sym.gz"
 done
 mkdir -p "$APP/Contents/Resources/Licenses"
 copy_docs "$APP/Contents/Resources/Licenses"
@@ -252,7 +252,7 @@ printf 'APPL????' >"$APP/Contents/PkgInfo"
 # Each is a bundle of its own (CFBundlePackageType XPC!) with a sandboxed signature.
 for ext in "${EXTENSIONS[@]}"; do
   name="$(tr '[:lower:]' '[:upper:]' <<<"${ext:0:1}")${ext:1}"
-  appex="$APP/Contents/PlugIns/SolidCraft$name.appex"
+  appex="$APP/Contents/PlugIns/MStudio$name.appex"
   mkdir -p "$appex/Contents/MacOS"
   cp "$WORK/bin/mstudio-$ext-extension" "$appex/Contents/MacOS/mstudio-$ext-extension"
   sed -e "s/@VERSION@/$VERSION/g" -e "s/@SHORT_VERSION@/$SHORT_VERSION/g" \
@@ -278,7 +278,7 @@ if [ -n "$SIGN_IDENTITY" ]; then
   grep -q 'com.apple.security.cs.disable-library-validation' <<<"$info"
 fi
 test -x "$APP/Contents/MacOS/mstudio-cli" || { echo "mstudio-cli is missing from $APP" >&2; exit 1; }
-for appex in "$APP"/Contents/PlugIns/SolidCraft{Thumbnail,Preview}.appex; do
+for appex in "$APP"/Contents/PlugIns/MStudio{Thumbnail,Preview}.appex; do
   # macOS loads an extension only when it is sandboxed.
   info="$(codesign --display --entitlements - --xml "$appex" 2>/dev/null)"
   grep -q 'com.apple.security.app-sandbox' <<<"$info" || { echo "$appex is not sandboxed" >&2; exit 1; }
@@ -286,8 +286,8 @@ done
 if [ "$NOTARIZE" = 1 ]; then
   # Staple the app itself, so a copy dragged out of the DMG opens offline too.
   echo "==> notarizing $APP"
-  ditto -c -k --keepParent "$APP" "$WORK/SolidCraft-app.zip"
-  notarize "$WORK/SolidCraft-app.zip"
+  ditto -c -k --keepParent "$APP" "$WORK/MStudio-app.zip"
+  notarize "$WORK/MStudio-app.zip"
   staple "$APP"
   validate "$APP"
 fi
@@ -304,7 +304,7 @@ rm -f "$DMG"
 "$VENV/bin/dmgbuild" -s "$DMG_ART/settings.py" \
   -D "here=$DMG_ART" -D "app=$APP" -D "readme=$ROOT/assets/platforms/macos/README.txt" \
   -D "icns=$ROOT/assets/icons/app/macos/exports/icon.icns" \
-  SolidCraft "$DMG"
+  Mechatronics Studio "$DMG"
 
 # Check the image as a user gets it: mount it and look inside.
 MNT="$(mktemp -d)"
@@ -317,11 +317,11 @@ test -s "$MNT/.background.tiff"
 plutil -lint "$MNT/MStudio.app/Contents/Info.plist"
 # Check the names Finder/LaunchServices actually use, and the bundle identity.
 for key in CFBundleName CFBundleDisplayName CFBundleExecutable CFBundleIconFile CFBundleIconName; do
-  test "$(/usr/libexec/PlistBuddy -c "Print :$key" "$MNT/MStudio.app/Contents/Info.plist")" = SolidCraft
+  test "$(/usr/libexec/PlistBuddy -c "Print :$key" "$MNT/MStudio.app/Contents/Info.plist")" = Mechatronics Studio
 done
 test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$MNT/MStudio.app/Contents/Info.plist")" = "$MACOS_BUNDLE_ID"
-test -s "$MNT/MStudio.app/Contents/Resources/SolidCraft.icns"
-cmp "$ROOT/assets/icons/app/macos/exports/icon.icns" "$MNT/MStudio.app/Contents/Resources/SolidCraft.icns"
+test -s "$MNT/MStudio.app/Contents/Resources/MStudio.icns"
+cmp "$ROOT/assets/icons/app/macos/exports/icon.icns" "$MNT/MStudio.app/Contents/Resources/MStudio.icns"
 cmp "$ROOT/assets/icons/app/macos/exports/Assets.car" "$MNT/MStudio.app/Contents/Resources/Assets.car"
 cmp "$ROOT/assets/platforms/macos/README.txt" "$MNT/README.txt"
 case "$ARCH" in universal) WANT=(arm64 x86_64) ;; aarch64) WANT=(arm64) ;; *) WANT=(x86_64) ;; esac

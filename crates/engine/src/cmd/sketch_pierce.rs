@@ -1,11 +1,11 @@
 //! Pierce (#3599), `sketch.constraint.pierce`. A point of the sketch being edited is held where a curve of an earlier sketch crosses this sketch's
 //! plane. The constraint keeps the curve in world coordinates; the sketch's links refresh it
-//! (`solidcraft_doc::project::pierced_curve`), so the point follows the other sketch, and the
+//! (`mstudio_doc::project::pierced_curve`), so the point follows the other sketch, and the
 //! solve puts it on the crossing.
 
-use serde_json::Value;
 use mstudio_doc::FeatureKind;
 use mstudio_sketch::ConstraintKind;
+use serde_json::Value;
 
 use super::sketch::{constrain_reply, point_ref};
 use super::sketch_store;

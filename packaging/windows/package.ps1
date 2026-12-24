@@ -1,14 +1,14 @@
 <#
 .SYNOPSIS
-  Build and package SolidCraft for Windows.
+  Build and package Mechatronics Studio for Windows.
 
 .DESCRIPTION
   Produces, in $env:DIST (default: dist/release):
-    solidcraft-<version>-windows-<arch>.msi            installer (WiX v5): all users, or just for me
-    solidcraft-<version>-windows-<arch>-portable.zip   mstudio.exe + mstudio-cli.exe + licences
+    mstudio-<version>-windows-<arch>.msi            installer (WiX v5): all users, or just for me
+    mstudio-<version>-windows-<arch>-portable.zip   mstudio.exe + mstudio-cli.exe + licences
     mstudio-cli-<version>-windows-<arch>.zip        the real CLI alone (the CLI-only download the
                                                        Python client fetches)
-    solidcraft-<version>-windows-policy-templates.zip  solidcraft.admx + en-US/solidcraft.adml for
+    mstudio-<version>-windows-policy-templates.zip  mstudio.admx + en-US/mstudio.adml for
                                                        Intune and Group Policy (x64 job only; the
                                                        templates are the same for every arch)
 
@@ -16,7 +16,7 @@
   The MSI and the portable zip hold one engine: their mstudio-cli.exe is a small launcher that
   starts `mstudio.exe --cli` (apps/mstudio-cli/src/bundle_stub.rs), as on macOS and Linux.
   mstudio.exe delay-loads opengl32.dll, so that also runs on Server Core, which has none.
-  The icon comes from $env:MSTUDIO_ICONS (solidcraft.ico, made by `mstudio-cli icon`), or
+  The icon comes from $env:MSTUDIO_ICONS (mstudio.ico, made by `mstudio-cli icon`), or
   is drawn by the CLI just built when this machine can run it.
 
   Signing happens outside this script (the release workflow sends files to SignPath), so the work
@@ -30,7 +30,7 @@
     dotnet tool install --global wix --version 5.0.2
     wix extension add -g WixToolset.UI.wixext/5.0.2 WixToolset.Util.wixext/5.0.2
 
-  Adapted from PhotoCraft's packaging (storytold/photocraft, Apache-2.0; see ATTRIBUTION.md).
+  Adapted from PhotoCraft's packaging (storytold/photocraft, Apache-2.0; see THIRD_PARTY_LICENSES.md).
 
 .EXAMPLE
   pwsh packaging/windows/package.ps1 -Arch x64
@@ -74,7 +74,7 @@ $Dist = if ($env:DIST) { $env:DIST } else { Join-Path $Root 'dist\release' }
 $TargetDir = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { Join-Path $Root 'target' }
 New-Item -ItemType Directory -Force -Path $Dist | Out-Null
 
-Write-Output "SolidCraft $Version for Windows $Arch ($Target)"
+Write-Output "Mechatronics Studio $Version for Windows $Arch ($Target)"
 
 if (-not $SkipBuild -and $Phase -ne 'package') {
   # Static CRT: no VC++ redistributable needed. Scoped to the target so host build scripts and
@@ -86,7 +86,7 @@ if (-not $SkipBuild -and $Phase -ne 'package') {
   # delay-load opengl32.dll (their build.rs), which the import check below holds them to. Building
   # the CLI in a second invocation without the app compiled most of the workspace again: 20 of the
   # x64 release job's 53 minutes (0.59).
-  Invoke-Native "cargo build app, CLI and launcher ($Target)" { cargo build --release --locked -p solidcraft -p mstudio-cli --bins --target $Target }
+  Invoke-Native "cargo build app, CLI and launcher ($Target)" { cargo build --release --locked -p mstudio -p mstudio-cli --bins --target $Target }
 }
 $Bin = Join-Path $TargetDir "$Target\release"
 $Stage = Join-Path $TargetDir "windows-package\$Arch"
@@ -100,7 +100,7 @@ if ($Phase -ne 'package') {
   Copy-Item (Join-Path $Bin 'mstudio-cli-bundle.exe') (Join-Path $Stage 'mstudio-cli.exe')
   Copy-Item (Join-Path $Bin 'mstudio-cli.exe') (Join-Path $Stage 'mstudio-cli-full.exe')
   foreach ($f in 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE', 'THIRD-PARTY-LICENSES.txt') { Copy-Item (Join-Path $Root $f) $Stage }
-  # The file types' document icons (solidcraft.wxs installs them in the icons folder).
+  # The file types' document icons (mstudio.wxs installs them in the icons folder).
   New-Item -ItemType Directory -Force -Path (Join-Path $Stage 'icons') | Out-Null
   foreach ($kind in 'part', 'assembly', 'drawing', 'drawing-template') {
     Copy-Item (Join-Path $Root "assets/icons/documents/windows/exports/$kind.ico") (Join-Path $Stage 'icons')
@@ -155,22 +155,22 @@ foreach ($exe in 'mstudio.exe', 'mstudio-cli.exe', 'mstudio-cli-full.exe') {
   }
   Write-Output "ok ${exe}: no load-time opengl32.dll import ($($imports.Count) DLLs)"
 }
-& (Join-Path $PSScriptRoot 'check-shortcuts.ps1') -Path (Join-Path $Root 'assets/platforms/windows/solidcraft.wxs')
+& (Join-Path $PSScriptRoot 'check-shortcuts.ps1') -Path (Join-Path $Root 'assets/platforms/windows/mstudio.wxs')
 if ($Phase -eq 'stage') {
   Write-Output "staged for signing: $Stage"
   exit 0
 }
 
-$Icon = if ($env:MSTUDIO_ICONS) { Join-Path $env:MSTUDIO_ICONS 'solidcraft.ico' } else { Join-Path $Root 'assets/icons/app/windows/exports/solidcraft.ico' }
+$Icon = if ($env:MSTUDIO_ICONS) { Join-Path $env:MSTUDIO_ICONS 'mstudio.ico' } else { Join-Path $Root 'assets/icons/app/windows/exports/mstudio.ico' }
 if (-not (Test-Path $Icon)) { throw "Missing package icon: $Icon" }
 
 # ---- MSI ---------------------------------------------------------------------------------------
-$Msi = Join-Path $Dist "solidcraft-$Version-windows-$Arch.msi"
+$Msi = Join-Path $Dist "mstudio-$Version-windows-$Arch.msi"
 if (-not $PortableOnly) {
 Invoke-Native 'wix build' {
-  wix build (Join-Path $Root 'assets/platforms/windows/solidcraft.wxs') -arch $Arch `
+  wix build (Join-Path $Root 'assets/platforms/windows/mstudio.wxs') -arch $Arch `
     -ext WixToolset.UI.wixext -ext WixToolset.Util.wixext `
-    -culture en-US -loc (Join-Path $Root 'assets/platforms/windows/solidcraft.en-us.wxl') `
+    -culture en-US -loc (Join-Path $Root 'assets/platforms/windows/mstudio.en-us.wxl') `
     -d "Version=$MsiVersion" -d "DisplayVersion=$Version" -d "SortableVersion=$SortableVersion" -d "BinDir=$Stage" -d "IconPath=$Icon" `
     -o $Msi
 }
@@ -182,12 +182,12 @@ Remove-Item -Force -ErrorAction SilentlyContinue ([IO.Path]::ChangeExtension($Ms
 }
 
 # ---- portable zip ------------------------------------------------------------------------------
-$Portable = Join-Path $TargetDir "windows-package\solidcraft-$Version-windows-$Arch-portable"
+$Portable = Join-Path $TargetDir "windows-package\mstudio-$Version-windows-$Arch-portable"
 Remove-Item -Recurse -Force $Portable -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $Portable | Out-Null
 Copy-Item (Join-Path $Stage 'mstudio.exe'), (Join-Path $Stage 'mstudio-cli.exe') $Portable
 foreach ($f in 'README.md', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE', 'THIRD-PARTY-LICENSES.txt') { Copy-Item (Join-Path $Root $f) $Portable }
-$Zip = Join-Path $Dist "solidcraft-$Version-windows-$Arch-portable.zip"
+$Zip = Join-Path $Dist "mstudio-$Version-windows-$Arch-portable.zip"
 Remove-Item -Force $Zip -ErrorAction SilentlyContinue
 Compress-Archive -Path $Portable -DestinationPath $Zip
 
@@ -206,33 +206,33 @@ Remove-Item -Force $CliZip -ErrorAction SilentlyContinue
 Compress-Archive -Path $CliDir -DestinationPath $CliZip
 
 # ---- debug symbols (separate asset) ------------------------------------------------------------
-# solidcraft.pdb (profile.release debug = "line-tables-only") maps crash offsets to file and line.
+# mstudio.pdb (profile.release debug = "line-tables-only") maps crash offsets to file and line.
 # It is not in the MSI or the portable zip, so those downloads stay small.
 $Outputs = @()
 if (-not $PortableOnly) {
-  $Pdb = Join-Path $Bin 'solidcraft.pdb'
+  $Pdb = Join-Path $Bin 'mstudio.pdb'
   if (-not (Test-Path $Pdb)) { throw "Missing debug symbols: $Pdb" }
-  $PdbZip = Join-Path $Dist "solidcraft-$Version-windows-$Arch.pdb.zip"
+  $PdbZip = Join-Path $Dist "mstudio-$Version-windows-$Arch.pdb.zip"
   Remove-Item -Force $PdbZip -ErrorAction SilentlyContinue
   Compress-Archive -Path $Pdb -DestinationPath $PdbZip
   $Outputs += $PdbZip
 }
 
-# No raw SolidCraft-<version>-windows-x64.exe since 0.58: standalone .exe installs update from the
+# No raw Mechatronics Studio-<version>-windows-x64.exe since 0.58: standalone .exe installs update from the
 # portable zip's mstudio.exe (docs/releasing.md).
 $Outputs += if ($PortableOnly) { @($Zip, $CliZip) } else { @($Msi, $Zip, $CliZip) }
 
 # ---- administrative templates (x64) ------------------------------------------------------------
-# packaging/windows/policies as it is: the .admx at the top and en-US\solidcraft.adml, the layout
+# packaging/windows/policies as it is: the .admx at the top and en-US\mstudio.adml, the layout
 # PolicyDefinitions uses, so an admin copies the zip's contents in or uploads both files to Intune.
 if ($Arch -eq 'x64' -and -not $PortableOnly) {
   $Policies = Join-Path $Root 'packaging\windows\policies'
-  $Templates = Join-Path $Dist "solidcraft-$Version-windows-policy-templates.zip"
+  $Templates = Join-Path $Dist "mstudio-$Version-windows-policy-templates.zip"
   Remove-Item -Force $Templates -ErrorAction SilentlyContinue
   # Entries written one by one with '/' in their names: Compress-Archive in Windows PowerShell 5.1
-  # (Archive module before 1.2.3) stores 'en-US\solidcraft.adml', which other unzip tools take as
+  # (Archive module before 1.2.3) stores 'en-US\mstudio.adml', which other unzip tools take as
   # one file name with a backslash in it.
-  $Names = 'solidcraft.admx', 'en-US/solidcraft.adml'
+  $Names = 'mstudio.admx', 'en-US/mstudio.adml'
   Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
   $zip = [IO.Compression.ZipFile]::Open($Templates, 'Create')
   try {

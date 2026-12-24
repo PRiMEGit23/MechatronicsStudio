@@ -6,8 +6,6 @@ use std::{
     sync::{Arc, OnceLock},
 };
 
-use serde::Deserialize;
-use serde_json::{Value, json};
 use mstudio_doc::{
     render_resources::{CpuHdrEnvironment, GpuHdrEnvironment, HdrId, HdrResource},
     render_settings::{CpuJob, RenderJob, RenderSetup},
@@ -16,6 +14,8 @@ use mstudio_render::{
     job::{AreaLight, AreaLights, RectangleLightOptions, StudioLighting, Sun},
     texture_input::MapRole,
 };
+use serde::Deserialize;
+use serde_json::{Value, json};
 
 use crate::schema::TypedContract;
 use crate::schema::render_library::{

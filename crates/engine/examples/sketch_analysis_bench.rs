@@ -2,10 +2,10 @@
 
 use std::{error::Error, io::Write, path::PathBuf, sync::Arc, time::Instant};
 
-use serde_json::{Value, json};
 use mstudio_engine::Session;
 use mstudio_kernel::api::record::Vec2;
 use mstudio_sketch::{ConstraintKind, Sketch, profiling::capture};
+use serde_json::{Value, json};
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 

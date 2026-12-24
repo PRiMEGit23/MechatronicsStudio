@@ -18,9 +18,9 @@
 //! The `settings.profile.*` commands reach the profiles; the engine only checks their
 //! parameters, and [`command`] does the rest after `SolveApp::run`.
 
-use serde_json::{Map, Value, json};
 use mstudio_engine::io::vfs;
 use mstudio_engine::{MAX_PROFILE_NAME, profile_name};
+use serde_json::{Map, Value, json};
 
 use crate::ui_kit::BackingTooltipExt as _;
 use crate::{SolveApp, prefs, theme_files, ui_kit};

@@ -8,7 +8,7 @@
 
 use std::path::PathBuf;
 
-/// The kernels the router builds in, and the feature of `solidcraft-kernel` each needs; any
+/// The kernels the router builds in, and the feature of `mstudio-kernel` each needs; any
 /// other name is a kernel the CLI is built with (`kernel-probe`'s probe).
 fn feature(kernel: &str) -> Option<&'static str> {
     match kernel {

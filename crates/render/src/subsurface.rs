@@ -3,8 +3,8 @@
 //! rate in inverse millimetres, not an invented density or surface-opacity hack.
 use super::TransmissionError;
 use cad_values::Vec3;
-use serde::{Deserialize, Serialize};
 use mstudio_geom::prelude::*;
+use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

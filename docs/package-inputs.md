@@ -13,8 +13,8 @@ those inputs from its own `embedded/` directory instead.
 Before packaging or publishing, stage these inputs with the wrapper:
 
 ```sh
-python3 -B scripts/package-inputs.py -- cargo package -p solidcraft-engine
-python3 -B scripts/package-inputs.py -- cargo publish -p solidcraft-engine
+python3 -B scripts/package-inputs.py -- cargo package -p mstudio-engine
+python3 -B scripts/package-inputs.py -- cargo publish -p mstudio-engine
 ```
 
 The wrapper removes staged files when the command finishes, including failures.

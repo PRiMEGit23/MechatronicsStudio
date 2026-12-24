@@ -1,8 +1,8 @@
 use crate::Session;
 use cad_values::{Vec2, Vec3};
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::prelude::*;
+use serde_json::Value;
 
 fn run(s: &mut Session, cmd: &str, params: Value) -> Value {
     s.execute(cmd, &params).unwrap()
@@ -497,7 +497,7 @@ fn perforated_sheet_hole_a_later_fold_runs_through_weighs_as_the_same_hole_cut_a
 }
 
 /// The session's first body's volume, centre and inertia at unit density, integrated by SMLib on
-/// its exact faces (at `solidcraft_smlib::MEASURE_ACCURACY`, 1e-8).
+/// its exact faces (at `mstudio_smlib::MEASURE_ACCURACY`, 1e-8).
 fn exact_mass(s: &Session) -> mstudio_geom::MassProperties {
     let state = s.model.state();
     let m = state.bodies[0].body.smlib().unwrap().mass_properties(1e-8).unwrap();
@@ -783,7 +783,7 @@ fn user_defined_material_sets_the_body_mass() {
 
 /// A design file path in a fresh temporary folder (removed by the caller).
 fn temp_design(tag: &str) -> (std::path::PathBuf, String) {
-    let dir = std::env::temp_dir().join(format!("solidcraft-user-material-{tag}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-user-material-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("design.mstudio").to_string_lossy().to_string();

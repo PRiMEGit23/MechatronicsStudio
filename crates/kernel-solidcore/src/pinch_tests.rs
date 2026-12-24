@@ -3,8 +3,8 @@
 //! along a line give separate shells, and near-tangent numbers from the sketch solver (a
 //! circle 1e-13 mm past the side) behave like exact ones.
 
-use solidcore_record::{Loop2, Plane, Region2, Vec2, Vec3};
 use mstudio_geom::MeshGeom;
+use solidcore_record::{Loop2, Plane, Region2, Vec2, Vec3};
 
 use crate::*;
 

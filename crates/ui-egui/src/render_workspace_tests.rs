@@ -4238,16 +4238,8 @@ fn clicked_setup_save_reload_and_switch_keep_gpu_numeric_intent_without_a_host()
                 lighting: Some(StudioLighting {
                     punctual_lights: Default::default(),
                     directional_lights: mstudio_engine::render::job::DirectionalLights::new(&[
-                        mstudio_engine::render::job::DirectionalLightOptions {
-                            direction: [0.0, 0.0, 2.0],
-                            color: [0.25, 0.5, 1.0],
-                            intensity: 0.0,
-                        },
-                        mstudio_engine::render::job::DirectionalLightOptions {
-                            direction: [3.0, -4.0, 5.0],
-                            color: [0.6, 0.4, 0.2],
-                            intensity: 2.5,
-                        },
+                        mstudio_engine::render::job::DirectionalLightOptions { direction: [0.0, 0.0, 2.0], color: [0.25, 0.5, 1.0], intensity: 0.0 },
+                        mstudio_engine::render::job::DirectionalLightOptions { direction: [3.0, -4.0, 5.0], color: [0.6, 0.4, 0.2], intensity: 2.5 },
                     ])
                     .unwrap(),
                     environment: [0.25, 0.5, 0.75],
@@ -5180,7 +5172,7 @@ fn missing_linear_master_is_never_reconstructed_from_a_finished_png() {
     h.app.render_workspace.view.completed = Some(id);
     h.app.render_workspace.view.studio.export_exr = true;
     assert!(!studio::linear_export_available(&h.app));
-    let temp = std::env::temp_dir().join(format!("solidcraft-missing-linear-{}.exr", std::process::id()));
+    let temp = std::env::temp_dir().join(format!("mstudio-missing-linear-{}.exr", std::process::id()));
     assert!(h.app.session.execute("render.export", &json!({"job":id,"path":temp,"format":"exr"})).is_err());
     assert!(!temp.exists());
     assert_eq!(h.app.session.render_job_handle(id).unwrap().frame().unwrap().unwrap().png(), bytes);
@@ -6198,11 +6190,9 @@ fn render_workspace_pick_filter_rejects_invalid_requests_atomically() {
     let doc = h.app.session.doc.clone();
     // The filter sets the one selection mode (#4255): a component is the innermost placement,
     // the Parts mode, as Render picked before; and the mode reads back as the same filter.
-    for (mode, pick) in [
-        ("body", mstudio_engine::PickMode::Bodies),
-        ("face", mstudio_engine::PickMode::Faces),
-        ("component", mstudio_engine::PickMode::Parts),
-    ] {
+    for (mode, pick) in
+        [("body", mstudio_engine::PickMode::Bodies), ("face", mstudio_engine::PickMode::Faces), ("component", mstudio_engine::PickMode::Parts)]
+    {
         h.app.ui.pick_off = vec!["faces".into()];
         assert_eq!(h.app.run("select.filter", json!({"mode":mode})).unwrap()["mode"], mode);
         assert_eq!(h.app.ui.pick_mode, pick);
@@ -6669,10 +6659,8 @@ fn render_workspace_wear_tree_selects_the_scene_stack_and_counts_layers_in_both_
     for count in 1..=2 {
         h.app.render_workspace.view.studio.aging.push(AgingLayer::preset(AgingKind::Dust)).unwrap();
         h.app.render_workspace.view.dirty = true;
-        let label = mstudio_ui_text::format(
-            if count == 1 { "render.wear_layer_one" } else { "render.wear_layer_count" },
-            &[("count", &count.to_string())],
-        );
+        let label =
+            mstudio_ui_text::format(if count == 1 { "render.wear_layer_one" } else { "render.wear_layer_count" }, &[("count", &count.to_string())]);
         assert_eq!(scene::wear_subtitle(&h.app), label);
         for by_look in [false, true] {
             h.app.run("view.render_browser", json!({"by_look":by_look})).unwrap();
@@ -12967,11 +12955,8 @@ fn atmosphere_numeric_pointer_edit_keeps_proven_light_mute_solo_selection_and_it
     let mut h = cpu_volume_editor_fixture(true, Some(0.001));
     let mut setup = h.app.session.doc.render.setups["Studio"].clone();
     if let Some(mstudio_engine::doc::render_settings::RenderJob::CpuRaytrace { options, .. }) = &mut setup.job {
-        options.lights = Some(vec![mstudio_engine::render::job::DirectionalLightOptions {
-            direction: [0.0, 0.0, 1.0],
-            color: [1.0, 1.0, 1.0],
-            intensity: 2.0,
-        }]);
+        options.lights =
+            Some(vec![mstudio_engine::render::job::DirectionalLightOptions { direction: [0.0, 0.0, 1.0], color: [1.0, 1.0, 1.0], intensity: 2.0 }]);
     }
     h.app.run("render.settings.set", json!({"name":"Studio","set":setup})).unwrap();
     setups::load(&mut h.app);
@@ -14374,8 +14359,7 @@ fn cpu_constant_environment_pointer_indirect_adoption_is_complete_camera_neutral
         ]);
         let filtered_before = image_request(&h.app).unwrap();
         assert_eq!(filtered_before["settings"]["job"]["options"]["lights"], expected_lights);
-        let filtered_setup: mstudio_engine::doc::render_settings::RenderSetup =
-            serde_json::from_value(filtered_before["settings"].clone()).unwrap();
+        let filtered_setup: mstudio_engine::doc::render_settings::RenderSetup = serde_json::from_value(filtered_before["settings"].clone()).unwrap();
         let filtered_sources = mstudio_engine::render_lights::inspect(&filtered_setup).unwrap();
         assert_eq!(filtered_sources.len(), 3);
         assert!(filtered_sources.iter().all(|source| !source.implicit && source.intensity == 0.0));
@@ -15071,8 +15055,8 @@ fn stable_glass_drafts_survive_checked_file_hdr_and_both_request_builder_orders(
         if method == ImageMethod::GpuRaytrace {
             // This executes the real engine capture/Check route against a metadata
             // protocol executor. It never opens a device or qualifies GPU pixels.
-            use serde_json::Value;
             use mstudio_engine::render::{RenderFeature, job};
+            use serde_json::Value;
             struct Capture(Arc<std::sync::Mutex<Option<Value>>>);
             impl job::ImageExecutor for Capture {
                 fn supports_linear_exr(&self) -> bool {

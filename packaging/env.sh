@@ -1,6 +1,6 @@
 # shellcheck shell=bash
 # Shared setup for the packaging scripts. Source it: `. "$(dirname "$0")/../env.sh"`.
-# Adapted from PhotoCraft's packaging (storytold/photocraft, Apache-2.0; see ATTRIBUTION.md).
+# Adapted from PhotoCraft's packaging (storytold/photocraft, Apache-2.0; see THIRD_PARTY_LICENSES.md).
 #
 # Exports:
 #   ROOT                    workspace root
@@ -66,5 +66,5 @@ make_icons() {
     mkdir -p "$out/hicolor/${s}x${s}/mimetypes"
     cp "$ROOT/assets/icons/documents/linux/exports/hicolor/${s}x${s}/mimetypes/"*.png "$out/hicolor/${s}x${s}/mimetypes/" || return
   done
-  cp "$ROOT/assets/icons/app/windows/exports/solidcraft.ico" "$out/solidcraft.ico"
+  cp "$ROOT/assets/icons/app/windows/exports/mstudio.ico" "$out/mstudio.ico"
 }

@@ -2,8 +2,8 @@
 //! This is a source-plane identity, not an angular or distance tolerance. A ray
 //! leaving a plane cannot meet that same plane again at a positive distance.
 use super::{Triangle, invalid, medium_root, reserved};
-use robust::{Coord, Coord3D, orient2d, orient3d};
 use mstudio_render::job::{CancelToken, Result};
+use robust::{Coord, Coord3D, orient2d, orient3d};
 
 #[derive(Eq, PartialEq, Ord, PartialOrd)]
 struct Edge {

@@ -793,7 +793,7 @@ fn edit_round(h: &mut Harness, radius: &str) {
 }
 
 /// Features built so far by this design's models: the window's, its previews', OK's (they
-/// share one evaluation cache, [`solidcraft_engine::doc::EvalCache::built`]).
+/// share one evaluation cache, [`mstudio_engine::doc::EvalCache::built`]).
 fn built(h: &Harness) -> usize {
     h.app.session.model.cache.lock().unwrap().built
 }

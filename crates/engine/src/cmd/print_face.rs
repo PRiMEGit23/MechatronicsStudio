@@ -7,9 +7,9 @@
 //! the slicer arranges them.
 
 use cad_values::Vec3;
-use serde_json::Value;
 use mstudio_doc::{ModelState, PrintFace};
 use mstudio_geom::prelude::*;
+use serde_json::Value;
 
 use super::CommandSpec;
 use crate::params::{bad, str_, string_list};
@@ -460,7 +460,7 @@ mod tests {
 
     /// A file in a fresh folder of the system's temporary folder, for `case`.
     fn temp_file(case: &str) -> String {
-        let dir = std::env::temp_dir().join(format!("solidcraft-print-faces-{case}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-print-faces-{case}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("temporary folder");
         dir.join("block.mstudio").to_string_lossy().into_owned()
@@ -517,7 +517,7 @@ mod tests {
 
     /// `name` in a fresh folder of the system's temporary folder, for `case`.
     fn temp_path(case: &str, name: &str) -> String {
-        let dir = std::env::temp_dir().join(format!("solidcraft-lay-on-print-faces-{case}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-lay-on-print-faces-{case}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("temporary folder");
         dir.join(name).to_string_lossy().into_owned()

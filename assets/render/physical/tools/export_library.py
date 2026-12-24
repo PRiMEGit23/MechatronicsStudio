@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export chosen reference materials through a trusted card-capable SolidCraft CLI.
+"""Export chosen reference materials through a trusted card-capable Mechatronics Studio CLI.
 
 A fresh command-line session creates no geometry or body assignments. The native
 application owns library-v2 serialization and content revisions. All output stays
@@ -112,8 +112,8 @@ def library_command(path: Path) -> dict:
     return {'command': 'library.export', 'params': {
         'path': str(path), 'id': PACK_ID, 'name': 'Physical references - select grade and conditions',
         'format': 'mstudio-library/2', 'overwrite': False,
-        'provenance': {'license': 'MIT OR Apache-2.0', 'author': 'SolidCraft contributors',
-                       'source_url': 'https://github.com/0xlillith/solidcraft/tree/assets/material-physical-properties/assets/render/physical'}}}
+        'provenance': {'license': 'MIT OR Apache-2.0', 'author': 'Mechatronics Studio contributors',
+                       'source_url': 'THIRD_PARTY_LICENSES.md#source-1'}}}
 
 
 def export(cli: Path, plan: dict) -> dict:

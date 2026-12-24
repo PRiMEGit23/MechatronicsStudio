@@ -12,8 +12,8 @@
 
 use crate::ui_kit::BackingTooltipExt as _;
 use egui::{Align2, FontId, Rect, Sense, pos2, vec2};
-use serde_json::json;
 use mstudio_viewport::{Camera, ViewAngles};
+use serde_json::json;
 
 use crate::SolveApp;
 use crate::ui_kit::type_face::RichTextExt as _;

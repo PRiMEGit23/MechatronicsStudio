@@ -1,7 +1,7 @@
-//! The kernel router: SolidCraft's one door to a B-rep kernel (docs/design/kernel-layer.md §1).
+//! The kernel router: Mechatronics Studio's one door to a B-rep kernel (docs/design/kernel-layer.md §1).
 //!
-//! Every app crate calls the kernel through this crate's paths (`solidcraft_kernel::fillet`,
-//! `solidcraft_kernel::Body`, ...). It names no kernel itself: solidcore's adapter, the kernel we
+//! Every app crate calls the kernel through this crate's paths (`mstudio_kernel::fillet`,
+//! `mstudio_kernel::Body`, ...). It names no kernel itself: solidcore's adapter, the kernel we
 //! ship, is `crates/kernel-solidcore`, and the other kernels compiled in reach the app through the
 //! kernel interface (`crates/kernel-api`) and the router's registration (`held_kernel`).
 //!
@@ -39,27 +39,27 @@
 /// panics are it too (solidcore's adapter, re-exported below, names the same type).
 #[cfg(not(feature = "solidcore"))]
 pub use mstudio_kernel_api::error::{KernelError, Result};
-/// The record's history types and their builders, kernel-api's, as `solidcraft_kernel::history`
+/// The record's history types and their builders, kernel-api's, as `mstudio_kernel::history`
 /// as in the solidcore build.
 #[cfg(not(feature = "solidcore"))]
 pub use mstudio_kernel_api::history;
 #[cfg(feature = "solidcore")]
 pub use mstudio_kernel_solidcore::*;
-/// The stub build's bodies built face by face, as `solidcraft_kernel::assemble`.
+/// The stub build's bodies built face by face, as `mstudio_kernel::assemble`.
 #[cfg(not(feature = "solidcore"))]
 pub use stub::assemble;
 /// The stub build's bodies and the operations on them, under the names the solidcore build
 /// re-exports from its adapter, each refused.
 #[cfg(not(feature = "solidcore"))]
 pub use stub::body::*;
-/// The stub build's analytic surfaces of a record's faces, as `solidcraft_kernel::offset`.
+/// The stub build's analytic surfaces of a record's faces, as `mstudio_kernel::offset`.
 #[cfg(not(feature = "solidcore"))]
 pub use stub::offset;
 /// The stub build's sweep path searches, under the names the solidcore build re-exports from its
 /// adapter, each unanswered.
 #[cfg(not(feature = "solidcore"))]
 pub use stub::path::{path_nearest, path_plane_normal};
-/// The stub build's exact record queries, as `solidcraft_kernel::query` as in the solidcore build.
+/// The stub build's exact record queries, as `mstudio_kernel::query` as in the solidcore build.
 #[cfg(not(feature = "solidcore"))]
 pub use stub::query;
 
@@ -106,7 +106,7 @@ pub use modelling::{
     sweep_point_path_with, sweep_whole_sides, sweep_with, swept_volume, thicken, torus, transform_face, trim_keep, wedge,
 };
 
-/// SolidCraft's kernel interface: the trait each kernel's adapter implements, its operations,
+/// Mechatronics Studio's kernel interface: the trait each kernel's adapter implements, its operations,
 /// inputs and errors. The router's own, so the stub build has it too.
 pub use mstudio_kernel_api as api;
 /// A sweep path's segment, kernel-api's `PathSpan` under the name the applications use, in every
@@ -182,18 +182,18 @@ pub mod tessellate;
 pub mod threads;
 
 pub use continuity::{Builds, built_by, continuity_levels};
-pub use runtime::stop_token;
 /// Progress and cancellation for long kernel work, kernel-api's in every build: the same watch the
 /// solidcore adapter's work checks.
 pub use mstudio_kernel_api::watch;
+pub use runtime::stop_token;
 
 use mstudio_kernel_api::OpKind;
 
 /// A kernel compiled into this build.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Which {
-    /// solidcore, through its adapter (`solidcraft_kernel_solidcore::backend::Solidcore`): the
-    /// kernel SolidCraft maintains, and the default.
+    /// solidcore, through its adapter (`mstudio_kernel_solidcore::backend::Solidcore`): the
+    /// kernel Mechatronics Studio maintains, and the default.
     #[cfg(feature = "solidcore")]
     Solidcore,
     /// No kernel: the stub build (`--no-default-features`, `cargo xtask kernel-stub`), which has

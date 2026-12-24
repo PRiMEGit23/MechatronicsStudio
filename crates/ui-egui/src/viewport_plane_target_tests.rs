@@ -1,8 +1,8 @@
 use crate::scenario::Harness;
 use cad_values::Vec3;
-use serde_json::json;
 use mstudio_engine::doc::{FeatureKind, PlaneRef};
 use mstudio_engine::geom::prelude::*;
+use serde_json::json;
 
 /// `ui.at {"plane": …}` gives a point that a click picks that plane at, even where another
 /// origin plane hides the middle of its square (seen from the front right and a little lower

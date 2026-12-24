@@ -4,9 +4,9 @@
 
 use std::collections::BTreeMap;
 
-use serde_json::Value;
 use mstudio_doc::construct::GeoRef;
 use mstudio_doc::{AxisRef, FeatureKind, PlaneRef};
+use serde_json::Value;
 
 use super::CommandSpec;
 use crate::params::{bad, move3, name_or_id_values};
@@ -391,8 +391,8 @@ fn paste(s: &mut Session, p: &Value) -> Result<Value> {
 
 #[cfg(test)]
 mod tests {
-    use serde_json::{Value, json};
     use mstudio_geom::prelude::*;
+    use serde_json::{Value, json};
 
     use crate::Session;
 
@@ -797,7 +797,7 @@ mod tests {
     /// A STEP file of three boxes at x = 0, 30 and 60. With `shared` the three solids carry one
     /// label (`X`), as the parts of many assembly files do; otherwise each has its own.
     fn three_box_step(tag: &str, shared: bool) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!("solidcraft-paste-{tag}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-paste-{tag}-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let mut s = Session::default();
         for (i, label) in ["Aa", "Bb", "Cc"].iter().enumerate() {
@@ -819,7 +819,7 @@ mod tests {
 
     /// An OBJ file of three 10 mm cubes at x = 0, 30 and 60, every object called `X`.
     fn three_cube_obj(tag: &str) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!("solidcraft-paste-{tag}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-paste-{tag}-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let corners = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]];
         let faces =

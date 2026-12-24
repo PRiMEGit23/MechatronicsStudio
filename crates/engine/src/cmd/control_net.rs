@@ -2,8 +2,8 @@
 //! (`model.control_net`) and drawn over the model (`inspect.control_net`). Both read; neither
 //! changes the design or takes an undo step.
 
-use serde_json::Value;
 use mstudio_kernel::api::record::Vec3;
+use serde_json::Value;
 
 use super::CommandSpec;
 use crate::kernel::nets::{FaceNet, GapTrend, KnotCheck, MAX_NET_POINTS, NetCheck, NetDirection, NetRefused, RemovedKnot};
@@ -389,9 +389,7 @@ fn show_nets(s: &mut Session, p: &Value) -> Result<Value> {
     if add {
         // A face picked again is shown once, as this call says.
         let again = |k: &NetPick| {
-            picks
-                .iter()
-                .any(|(f, n)| n.body == k.body && st.body(&k.body).and_then(|b| mstudio_doc::appearance::face_index_at(b, k.at)) == Some(*f))
+            picks.iter().any(|(f, n)| n.body == k.body && st.body(&k.body).and_then(|b| mstudio_doc::appearance::face_index_at(b, k.at)) == Some(*f))
         };
         s.control_nets.retain(|k| !again(k));
     } else {

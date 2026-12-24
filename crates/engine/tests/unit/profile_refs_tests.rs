@@ -1,9 +1,9 @@
 //! Profile picks survive recomputes (#30): picked by index, they are kept by the curves around
 //! them, so a face sketch whose projected outline is rebuilt still extrudes the same region.
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::MeshGeom;
+use serde_json::Value;
 
 use crate::Session;
 

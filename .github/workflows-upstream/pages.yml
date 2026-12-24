@@ -127,7 +127,7 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v4
 
-  # https://app.mstudio.invalid/ is tangency-labs/solidcraft-app's Pages site, which publishes the
+  # https://app.mstudio.invalid/ is PRiMEGit23/mstudio-app's Pages site, which publishes the
   # same web zip as /app/ above. Tell it when the stable release changes, so both addresses move
   # together: its own hourly check runs hours late. It deploys on every push to its main.
   app-site:
@@ -137,7 +137,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       APP_DEPLOY_KEY: ${{ secrets.MSTUDIO_APP_DEPLOY_KEY }}
     steps:
-      - name: Record the stable release in solidcraft-app
+      - name: Record the stable release in mstudio-app
         run: |
           set -euo pipefail
           if [ -z "$APP_DEPLOY_KEY" ]; then
@@ -151,10 +151,10 @@ jobs:
           install -d -m 700 "$RUNNER_TEMP/ssh"
           (umask 077 && printf '%s\n' "$APP_DEPLOY_KEY" > "$RUNNER_TEMP/ssh/app")
           export GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/ssh/app -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new"
-          git clone -q --depth 1 git@github.com:tangency-labs/solidcraft-app.git "$RUNNER_TEMP/app"
+          git clone -q --depth 1 git@github.com:PRiMEGit23/mstudio-app.git "$RUNNER_TEMP/app"
           cd "$RUNNER_TEMP/app"
           if [ "$(cat release.txt 2>/dev/null || true)" = "$stable" ]; then
-            echo "solidcraft-app already has $stable"
+            echo "mstudio-app already has $stable"
             exit 0
           fi
           printf '%s\n' "$stable" > release.txt
@@ -162,4 +162,4 @@ jobs:
           git -c user.name="github-actions[bot]" -c user.email="41898183+github-actions[bot]@users.noreply.github.com" \
             commit -q -m "Release $stable"
           git push -q origin HEAD:main
-          echo "solidcraft-app now deploys $stable"
+          echo "mstudio-app now deploys $stable"

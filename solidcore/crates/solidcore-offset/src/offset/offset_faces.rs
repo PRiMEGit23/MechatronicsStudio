@@ -1,5 +1,5 @@
 //! Not upstream: moving faces of a solid along their normals, the tangent blends on them
-//! following (the SolidCraft fork's `SmOffsetFacesExecutive`, WR-615).
+//! following (the Mechatronics Studio fork's `SmOffsetFacesExecutive`, WR-615).
 //!
 //! Fork: tangency-labs/smlib a96ce9f, 607d617, 758829c and 9504880 (opt-in), `source/SMLib/src/SmOffsetFaces.cpp`,
 //! `source/SMLib/inc/SmOffsetFaces.h` and `SM_AI_FOLLOWED_BLEND` (`SmAttribute.h`). Pinned
@@ -243,7 +243,7 @@ pub const MARK_ONTO: i64 = -16;
 /// across a blend that follows a moved face, while the feature is off
 /// ([`OffsetFacesExecutive::move_onto`]).
 const MARK_STANDS: i64 = -4;
-/// Not in the fork (solidcraft#23043): a picked round, to be put back at a new radius
+/// Not in the fork (upstream#23043): a picked round, to be put back at a new radius
 /// ([`OffsetFacesExecutive::picked_rounds`]), while the features standing beside the moved
 /// faces are off.
 const MARK_PICKED: i64 = -5;
@@ -2808,7 +2808,7 @@ impl OffsetFacesExecutive {
     ) -> Result<()> {
         let tol = b.tolerance();
 
-        // (not in the fork, solidcraft#23043) a picked face that is a clean round is no face
+        // (not in the fork, upstream#23043) a picked face that is a clean round is no face
         // to move: it is taken off and put back at a new radius; every other picked face moves
         let (picked, faces) = self.picked_rounds(k, b, faces, distance, tol)?;
         let faces = faces.as_slice();
@@ -2839,7 +2839,7 @@ impl OffsetFacesExecutive {
         // (not in the fork, #24675) with a plain hole opening on a moved plane, a move that
         // refuses is made again from the body as it was, the holes filled first and drilled
         // again after (`holes`); that failing too, the first refusal stands. (Not with a
-        // picked round, solidcraft#23043: the move without holes knows no picked rounds.)
+        // picked round, upstream#23043: the move without holes knows no picked rounds.)
         if picked.is_empty() && !Self::plain_holes(k, b, faces, tol)?.is_empty() {
             let kept = crate::boolean::merge::p3::copy_brep(k, b, None, None, true, true)?;
             let blends = self.collect(k, b, faces, tol)?;
@@ -2898,7 +2898,7 @@ impl OffsetFacesExecutive {
         self.follow(k, b, blends, how)
     }
 
-    /// Not in the fork (solidcraft#23043): the picked `faces` that are clean rounds, each as
+    /// Not in the fork (upstream#23043): the picked `faces` that are clean rounds, each as
     /// a blend to take off and put back at a new radius, and the other picked faces, which
     /// move as they did before rounds were recognised.
     ///
@@ -3014,7 +3014,7 @@ impl OffsetFacesExecutive {
         Ok((rounds, others))
     }
 
-    /// Not in the fork (solidcraft#23043): the rounds that meet a picked round at its ends,
+    /// Not in the fork (upstream#23043): the rounds that meet a picked round at its ends,
     /// and those that meet them, added to `blends` (the picked rounds are `blends[from..]`)
     /// at the sizes they have. A round whose end is a mitre with another round cannot come
     /// off alone: the two come off together, as a group ([`Self::take_off`]), and go back
@@ -3375,7 +3375,7 @@ impl OffsetFacesExecutive {
     /// is the body as modelled with the blends before the features: a blend put back by the
     /// fillet with a feature standing in its band would have the feature's wall cut it, where
     /// the feature overhangs it. With `rounds`, the distance of [`Self::offset_faces`], the
-    /// faces marked [`MARK_PICKED`] are the picked rounds (solidcraft#23043): found again
+    /// faces marked [`MARK_PICKED`] are the picked rounds (upstream#23043): found again
     /// once the features are off ([`Self::picked_rounds`]) and put back at their new radii
     /// with the blends that follow.
     ///

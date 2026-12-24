@@ -1,9 +1,9 @@
 //! Profiles picked by the curves around them stay the same region when a parameter moves the
 //! sketch, where a pick by point can land in another region.
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::MeshGeom;
+use serde_json::Value;
 
 use crate::Session;
 use mstudio_doc::{FeatureKind, ProfileSel};

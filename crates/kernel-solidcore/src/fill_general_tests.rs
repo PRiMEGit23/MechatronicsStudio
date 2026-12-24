@@ -3,11 +3,11 @@
 //! against the analytic surface the loop was cut from, or against a quadrature of the fitted
 //! surface itself, never against the mesher alone.
 
+use mstudio_geom::prelude::*;
 use solidcore_ops::eval_curve::ExactCurve;
 use solidcore_ops::eval_surface::ExactSurface;
 use solidcore_record::brep::{self as b};
 use solidcore_record::{Loop2, Plane, Region2, Vec2, Vec3};
-use mstudio_geom::prelude::*;
 
 use super::{PATCH_ANGLE_TOL_DEG, PatchReport, PatchSpec, face_tolerance, patch_edges_report};
 use crate::body::Body;
@@ -378,7 +378,7 @@ fn per_edge_continuity_and_hostile_specs() {
 
 /// The seams between `fill` and the faces of `open` beside its edges, in the middle of each
 /// edge (30 % to 70 %): per seam, the largest normal angle (degrees) and jumps of `H₂`, `H₃` and
-/// `H₄` along the direction across the seam (`solidcraft_geom::linkage`), read off the two
+/// `H₄` along the direction across the seam (`mstudio_geom::linkage`), read off the two
 /// faces' own surfaces: the normal curvature, its rate of change and that rate's.
 fn seam_jumps(open: &Body, fill: &Body) -> Vec<[f64; 4]> {
     use mstudio_geom::linkage::surface_jet;
@@ -504,15 +504,15 @@ fn a_corner_of_three_rounds_patched_g3_holds_the_curvature_change_a_g2_patch_doe
     assert!(patch_edges_report(&b, &top, &spec(Continuity::G3)).is_err());
 }
 
-/// The height jets the fill's linkage reads ([`solidcraft_geom::linkage::surface_jet`]), on the
+/// The height jets the fill's linkage reads ([`mstudio_geom::linkage::surface_jet`]), on the
 /// kernel's surface evaluator.
 mod linkage {
-    use solidcore_ops::eval_surface::ExactSurface;
-    use solidcore_record::Vec3;
-    use solidcore_record::brep::{Frame, Surface};
     use mstudio_geom::linkage::surface_jet;
     use mstudio_geom::prelude::*;
     use mstudio_kernel_services::brep::form;
+    use solidcore_ops::eval_surface::ExactSurface;
+    use solidcore_record::Vec3;
+    use solidcore_record::brep::{Frame, Surface};
 
     fn frame() -> Frame {
         Frame { origin: [1.0, -2.0, 0.5], x_axis: [1.0, 0.0, 0.0], y_axis: [0.0, 1.0, 0.0] }

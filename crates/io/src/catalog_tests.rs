@@ -1,6 +1,6 @@
 use super::*;
-use serde_json::{Value, json};
 use mstudio_doc::{UserMaterial, appearance::Look, pbr_appearance::PbrParameters, physical_material::ValidatedCard};
+use serde_json::{Value, json};
 
 fn catalog() -> Catalog {
     let entry = Entry::new(
@@ -253,12 +253,12 @@ fn pinned_v1_bytes_revisions_and_scalar_material_canonical_fields_are_preserved(
     };
     let provenance = Provenance {
         license: "MIT OR Apache-2.0".into(),
-        author: Some("SolidCraft contributors".into()),
+        author: Some("Mechatronics Studio contributors".into()),
         source_url: Some("https://example.invalid/original".into()),
     };
     let entry = Entry::new("user.test", Definition::Material(material), provenance).unwrap();
-    assert_eq!(entry.revision, "3dc003a875463baef587b85b9883f227cb546178317271c60078989bdb86c245");
-    assert_eq!(entry.id, "user.test/material-3dc003a875463bae");
+    assert_eq!(entry.revision, "10ac6fbc22f77b29341a6ba5472e56c89bf168efab1c60643514a2b4908e469d");
+    assert_eq!(entry.id, "user.test/material-10ac6fbc22f77b29");
 }
 
 #[test]

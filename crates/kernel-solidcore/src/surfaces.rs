@@ -18,10 +18,10 @@
 use mstudio_geom::prelude::*;
 use std::collections::BTreeSet;
 
+use mstudio_geom::bspline::{HPoint, NurbsSurface};
 use solidcore_ops::eval_curve::ExactCurve;
 use solidcore_record::brep::{self as b, Brep, Curve2};
 use solidcore_record::{Plane, Region2, Seg2, Vec2, Vec3};
-use mstudio_geom::bspline::{HPoint, NurbsSurface};
 
 use crate::body::Body;
 use crate::history::{Change, EdgeOrigin, EdgeProv, FaceOrigin, FaceProv, History};
@@ -318,7 +318,7 @@ pub fn morph_surface(
     base.require_brep("Morph base surface")?;
     control.require_brep("Morph target surface")?;
     let record = crate::guard("Morph", || {
-        // Closed: the result becomes a record here and SolidCraft checks the feature's body itself
+        // Closed: the result becomes a record here and Mechatronics Studio checks the feature's body itself
         let closed = solidcore_ops::Contract::Closed;
         solidcore_ops::morph::morph_by_surface_with(target.record(), base.record(), base_face, control.record(), control_face, options, closed)
             .map_err(|e| KernelError::Failed(format!("Morph: {e}")))
@@ -4151,7 +4151,7 @@ mod tests {
     /// line at polar angle 0.25, in the seam's plane (two faces, across the seam) and turned 1
     /// rad about Z (one face, off it). The same case thickened out is a kernel case
     /// (`shell/23077-thicken-sphere-patch-across-its-seam*`); this one goes through
-    /// SolidCraft's export, where the refusal was met.
+    /// Mechatronics Studio's export, where the refusal was met.
     ///
     /// Thicken offsets the face along its normals, radially, and closes its sides along them:
     /// thickened from radius R0 to R1 the slab is the cone of half angle α (sin α = a/R, the

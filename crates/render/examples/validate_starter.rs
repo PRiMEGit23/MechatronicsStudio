@@ -7,8 +7,6 @@
 
 use cad_values::Vec3;
 use image::ImageDecoder;
-use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
 use mstudio_geom::prelude::*;
 use mstudio_render::{
     lighting::{DecodedHdr, HdrDecodeTask, HdrSource, HdrTaskPoll},
@@ -22,6 +20,8 @@ use mstudio_render::{
     },
 };
 use mstudio_viewport::surface::unit_direction;
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 use std::{
     error::Error,
     f64::consts::PI,
@@ -420,9 +420,7 @@ fn validate(root: &Path) -> Result<Report> {
     let mut report = Report { schema: "mstudio-native-starter-check/1", ..Default::default() };
     let surfaces: Surfaces = serde_json::from_slice(&read_bounded(root, &format!("{PACK}/materials/manifest.json"), 4 * 1024 * 1024)?)?;
     require(
-        surfaces.schema == "mstudio-authored-surface-manifest/1"
-            && surfaces.generator_version == "1.0.0"
-            && surfaces.license == "MIT OR Apache-2.0",
+        surfaces.schema == "mstudio-authored-surface-manifest/1" && surfaces.generator_version == "1.0.0" && surfaces.license == "MIT OR Apache-2.0",
         "unknown surface manifest",
     )?;
     require(

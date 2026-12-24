@@ -9,8 +9,8 @@ use std::cell::RefCell;
 
 use cad_values::Vec2;
 use egui::{Align2, CursorIcon, FontId, Painter, Pos2, Rect, Stroke, StrokeKind, vec2};
-use serde_json::json;
 use mstudio_engine::sketch::{CurveKind, LinkKind, LinkSource};
+use serde_json::json;
 
 use crate::SolveApp;
 use crate::viewport::{Hit, Proj};

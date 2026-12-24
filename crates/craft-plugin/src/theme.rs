@@ -1,4 +1,4 @@
-//! Capability `themes@0.1`: a plugin adds colour themes to SolidCraft's theme picker. Each theme is
+//! Capability `themes@0.1`: a plugin adds colour themes to Mechatronics Studio's theme picker. Each theme is
 //! a `mstudio-theme/1` file in the plugin's folder, the format an imported theme uses, so the
 //! host reads it with its own reader and lists it after the built-in themes.
 //!
@@ -57,7 +57,7 @@ pub fn check_file(id: &str, bytes: &[u8]) -> Result<()> {
         return Err(HostError::LimitExceeded { limit: format!("{field} is larger than 64 KiB") });
     }
     let value: Value = serde_json::from_slice(bytes).map_err(|error| invalid(&field, format!("not JSON: {error}")))?;
-    if !value.is_object() || value.get("format").and_then(Value::as_str).map(mstudio_format::legacy::current_tag).as_deref() != Some(FORMAT) {
+    if !value.is_object() || value.get("format").and_then(Value::as_str).map(legacy_names::current_tag).as_deref() != Some(FORMAT) {
         return Err(invalid(&field, format!("not a theme file: `format` must be \"{FORMAT}\"")));
     }
     if value.get("name").and_then(Value::as_str).is_none_or(|name| name.trim().is_empty()) {

@@ -1,13 +1,13 @@
-# mstudio:// links only (a Workshop page's Open in SolidCraft button, docs/workshop-links.md).
+# mstudio:// links only (a Workshop page's Open in Mechatronics Studio button, docs/workshop-links.md).
 # Hidden from menus; the visible entry, io.tangencylabs.mstudio.desktop, opens files as before.
 # The link is the one argument the app reads after --open-url; it looks the item up in the signed
 # Workshop index and asks before it opens or installs anything.
 [Desktop Entry]
 Type=Application
-Name=SolidCraft
-Comment=Opens Workshop links in SolidCraft
-Exec=solidcraft --open-url %u
-TryExec=solidcraft
+Name=Mechatronics Studio
+Comment=Opens Workshop links in Mechatronics Studio
+Exec=mstudio --open-url %u
+TryExec=mstudio
 Icon=io.tangencylabs.mstudio
 Terminal=false
 NoDisplay=true

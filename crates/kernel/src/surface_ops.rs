@@ -1,6 +1,6 @@
 //! The router's surface operations on bodies (docs/design/kernel-layer.md §1): for each, the
 //! router asks a registered kernel that holds every operand first, after solidcore's checks of
-//! the inputs (`solidcraft_kernel_solidcore::checks`), and has the adapter adopt what it made;
+//! the inputs (`mstudio_kernel_solidcore::checks`), and has the adapter adopt what it made;
 //! else solidcore runs it.
 //!
 //! Faces taken out or away: [`copy_faces`], [`unstitch`], [`remove_faces`], [`reverse_faces`].

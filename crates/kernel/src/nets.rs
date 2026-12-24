@@ -1,5 +1,5 @@
-//! The router's control nets ([`solidcraft_kernel_api::ControlNets`]), as
-//! `solidcraft_kernel::nets`: the control net of the B-spline surface a face lies on, for a client
+//! The router's control nets ([`mstudio_kernel_api::ControlNets`]), as
+//! `mstudio_kernel::nets`: the control net of the B-spline surface a face lies on, for a client
 //! to show, and the findings on it for a client's hints.
 
 use mstudio_kernel_api::{ControlNets, OpKind};

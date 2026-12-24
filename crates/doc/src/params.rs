@@ -2332,8 +2332,8 @@ pub(crate) mod param_rows_tests {
     use std::collections::{BTreeMap, BTreeSet};
 
     use cad_values::Vec3;
-    use serde_json::json;
     use mstudio_sketch::{Link, Sketch};
+    use serde_json::json;
 
     use super::{ParamRow, thread_size_references};
     use crate::expr::{self, Expr, Kind};

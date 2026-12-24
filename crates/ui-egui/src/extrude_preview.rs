@@ -4,8 +4,8 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use cad_values::{Seg2, Vec3};
-use serde_json::Value;
 use mstudio_engine::{Sel, doc::Document, geom::Aabb3};
+use serde_json::Value;
 
 use crate::{
     SolveApp,
@@ -545,8 +545,7 @@ mod tests {
         let (_, arrow) = crate::canvas::anchor(&harness.app, harness.app.dialog.as_ref().unwrap()).unwrap();
         assert!((arrow.unwrap() - normal).len() < 1e-8);
         let commands = crate::dialogs::apply_commands(&harness.app, harness.app.dialog.as_ref().unwrap()).unwrap();
-        let scene =
-            StraightPreview::default().compute(&harness.app, &commands, Colors::from_tokens(&mstudio_theme::Tokens::get())).unwrap().unwrap();
+        let scene = StraightPreview::default().compute(&harness.app, &commands, Colors::from_tokens(&mstudio_theme::Tokens::get())).unwrap().unwrap();
         let bounds = scene.bounds;
         assert!((bounds.max.x - (base_bounds.max.x + normal.x * 2.0)).abs() < 1e-5, "{bounds:?}");
     }
@@ -610,8 +609,7 @@ mod tests {
             *auto_op = false;
         }
         let commands = crate::dialogs::apply_commands(&harness.app, harness.app.dialog.as_ref().unwrap()).unwrap();
-        let scene =
-            StraightPreview::default().compute(&harness.app, &commands, Colors::from_tokens(&mstudio_theme::Tokens::get())).unwrap().unwrap();
+        let scene = StraightPreview::default().compute(&harness.app, &commands, Colors::from_tokens(&mstudio_theme::Tokens::get())).unwrap().unwrap();
         assert!((mesh_volume(&scene.scene) - 168.).abs() < 1e-5);
         harness.app.dialog = None;
         harness.app.run("sketch.create", json!({"plane":"XY"})).unwrap();

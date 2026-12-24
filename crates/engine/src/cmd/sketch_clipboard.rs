@@ -11,10 +11,10 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use cad_values::Vec2;
-use serde_json::{Value, json};
 use mstudio_doc::Document;
 use mstudio_geom::Aabb2;
 use mstudio_sketch::{ConstraintKind, CurveKind, LinkKind, LinkSource, Sketch};
+use serde_json::{Value, json};
 
 use super::sketch::edit;
 use super::sketch_store;

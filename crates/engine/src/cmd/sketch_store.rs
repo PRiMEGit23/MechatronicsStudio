@@ -4,9 +4,9 @@
 //! (`each_sketch_command_goes_through_the_store`) keeps every sketch read and write in the
 //! commands here, apart from the design's own, each marked `// design-only:`.
 
-use serde_json::Value;
 use mstudio_doc::{Document, FeatureKind};
 use mstudio_sketch::Sketch;
+use serde_json::Value;
 
 use crate::params::bad;
 use crate::{EngineError, Result, Session};
@@ -313,9 +313,9 @@ mod tests {
     mod one_design_copy {
         use std::sync::Arc;
 
-        use serde_json::json;
         use mstudio_doc::Document;
         use mstudio_sketch::Sketch;
+        use serde_json::json;
 
         use crate::tests::doc_copies;
         use crate::{Result, Session};

@@ -1,9 +1,9 @@
 //! Real CAD regression: two matte bodies under a rectangular emitter.
 use super::{filter_if_useful, write_preview_rgba};
-use serde_json::json;
 use mstudio_engine::{Session, product_scene};
 use mstudio_gpu::wavefront;
 use mstudio_render::job::{CancelToken, ImageRequest, JobOptions};
+use serde_json::json;
 use std::{error::Error, fs, path::Path};
 
 pub(super) fn run(executable: &Path, out: &Path) -> Result<(), Box<dyn Error>> {

@@ -232,7 +232,7 @@
       "rel": 1e-08
     },
     "volume_mm3": 9.016945889652078,
-    "what": "a circle of radius 1 swept along a 2 long line and then a tangent arc of radius 0.6 turning 80 deg about (2, 0.6), its profile plane tilted -1e-10 rad off square. The bend is tighter than the profile, so SolidCraft cuts the profile along the bend's axis, turns each side about it and joins them to the straight stretch. Tilted 1e-10, the near side's torus passes 6e-11 off the axis and the first union was refused ('the drop found no foot point'): the drop of a point just past the apex, on the part of the end circle that leaves that face, is rightly bounded to nothing, which was taken as an error."
+    "what": "a circle of radius 1 swept along a 2 long line and then a tangent arc of radius 0.6 turning 80 deg about (2, 0.6), its profile plane tilted -1e-10 rad off square. The bend is tighter than the profile, so Mechatronics Studio cuts the profile along the bend's axis, turns each side about it and joins them to the straight stretch. Tilted 1e-10, the near side's torus passes 6e-11 off the axis and the first union was refused ('the drop found no foot point'): the drop of a point just past the apex, on the part of the end circle that leaves that face, is rightly bounded to nothing, which was taken as an error."
   },
   "expressible": true,
   "operation_expressible": true,
@@ -275,6 +275,6 @@
     "boolean"
   ],
   "ungraded": [],
-  "what": "a circle of radius 1 swept along a 2 long line and then a tangent arc of radius 0.6 turning 80 deg about (2, 0.6), its profile plane tilted -1e-10 rad off square. The bend is tighter than the profile, so SolidCraft cuts the profile along the bend's axis, turns each side about it and joins them to the straight stretch. Tilted 1e-10, the near side's torus passes 6e-11 off the axis and the first union was refused ('the drop found no foot point'): the drop of a point just past the apex, on the part of the end circle that leaves that face, is rightly bounded to nothing, which was taken as an error.",
+  "what": "a circle of radius 1 swept along a 2 long line and then a tangent arc of radius 0.6 turning 80 deg about (2, 0.6), its profile plane tilted -1e-10 rad off square. The bend is tighter than the profile, so Mechatronics Studio cuts the profile along the bend's axis, turns each side about it and joins them to the straight stretch. Tilted 1e-10, the near side's torus passes 6e-11 off the axis and the first union was refused ('the drop found no foot point'): the drop of a point just past the apex, on the part of the end circle that leaves that face, is rightly bounded to nothing, which was taken as an error.",
   "why_not": []
 }

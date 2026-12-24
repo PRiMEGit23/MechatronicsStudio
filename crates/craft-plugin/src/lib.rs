@@ -257,7 +257,7 @@ pub fn capability_version(text: &str) -> Option<(u32, u32)> {
 }
 
 /// Checks a manifest's `capabilities` against [`CAPABILITIES`]. `app` names the host in the
-/// refusal ("update SolidCraft or the plugin").
+/// refusal ("update Mechatronics Studio or the plugin").
 pub fn check_capabilities(requested: &[String], app: &str) -> Result<()> {
     check_capability_declarations(requested, &[])?;
     for capability in requested {
@@ -947,7 +947,7 @@ pub struct Manifest {
     /// `rate_hz`. A screen with frames is `runtime.screen` instead.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub screen: Option<screen::ScreenSpec>,
-    /// Where newer versions are published. SolidCraft before 0.49 refuses the field.
+    /// Where newer versions are published. Mechatronics Studio before 0.49 refuses the field.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub updates: Option<Updates>,
 }
@@ -1534,7 +1534,7 @@ pub fn parse_manifest_with_layouts(
         return Err(HostError::LimitExceeded { limit: "manifest size exceeds 128 KiB".into() });
     }
     // A plugin written for an earlier release annotates its schemas with that release's keys.
-    let text = &*mstudio_format::legacy::current_plugin_json(text);
+    let text = &*legacy_names::current_plugin_json(text);
     // A plugin from before capabilities names its API in `runtime.api`: say so plainly.
     // Read with each schema's declared property order stored beside it: expansion below works on
     // a sorted JSON value, and a schema's order would be alphabetical by then.
@@ -1673,7 +1673,7 @@ pub fn parse_manifest_with_layouts(
         if newer && !manifest.capabilities.iter().any(|capability| capability == "shaders@0.2") {
             return Err(invalid(
                 "capabilities",
-                "tints, shader settings, chosen pictures and state grids need \"shaders@0.2\"; update SolidCraft or the plugin",
+                "tints, shader settings, chosen pictures and state grids need \"shaders@0.2\"; update Mechatronics Studio or the plugin",
             ));
         }
         shader::validate(&manifest.shaders)?;

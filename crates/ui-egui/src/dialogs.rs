@@ -6,7 +6,6 @@ use mstudio_engine::geom::prelude::*;
 use std::hash::{Hash, Hasher};
 
 use cad_values::Vec3;
-use serde_json::{Map, Value, json};
 use mstudio_engine::Sel;
 use mstudio_engine::Session;
 use mstudio_engine::doc::expr::Kind as ValueKind;
@@ -15,6 +14,7 @@ use mstudio_engine::doc::{
     PlaneRef, ProfileSel, ThinSide,
 };
 use mstudio_engine::geom::Aabb3;
+use serde_json::{Map, Value, json};
 
 use crate::SolveApp;
 use crate::selection::{
@@ -2575,7 +2575,7 @@ impl Dialog {
 
     /// The other edges or sketch curves a Plane or Point Along Path runs along when its Tangent
     /// chain is on: the rest of the picked edge's or curve's chain, as the plane walks it
-    /// ([`solidcraft_engine::doc::construct::along_path_chain`]), so the whole path lights up, not
+    /// ([`mstudio_engine::doc::construct::along_path_chain`]), so the whole path lights up, not
     /// only the edge picked (#26900). They are never added to the input.
     fn path_chain_edges(&self, s: &Session) -> Option<std::sync::Arc<[Sel]>> {
         if !matches!(self.kind, Kind::PathPlane { chain: true, .. } | Kind::Construct { chain: Some(true), .. }) {
@@ -3504,7 +3504,7 @@ fn fillet_edges(s: &Session, sel: &Sel, chain: bool) -> Vec<Sel> {
 
 /// What a pick into an input with Tangent Chain on stands for: an edge with every edge that
 /// continues it smoothly as a curve, from the model's exact edges
-/// ([`solidcraft_engine::doc::ModelBody::curve_chain`]), the pick first; anything else alone.
+/// ([`mstudio_engine::doc::ModelBody::curve_chain`]), the pick first; anything else alone.
 fn curve_edges(s: &Session, sel: &Sel) -> Vec<Sel> {
     let mut out = vec![sel.clone()];
     if let Sel::Edge { body, index, .. } = sel
@@ -3527,7 +3527,7 @@ const VERTEX_TOLERANCE: f64 = 1e-6;
 
 /// A picked face's edges but its seams and its smooth joins with a round, which leave nothing to
 /// fillet. The Fillet dialog asks at every frame, so which edges are smooth is remembered with the
-/// body ([`solidcraft_engine::doc::ModelBody::smooth_edges`]).
+/// body ([`mstudio_engine::doc::ModelBody::smooth_edges`]).
 fn face_round_edges(b: &mstudio_engine::doc::ModelBody, face: usize) -> Vec<usize> {
     let m = b.mesh();
     let edges: Vec<usize> = m
@@ -4221,8 +4221,8 @@ fn sketch_curve_edge(s: &Session, sel: &Sel) -> Option<Sel> {
 /// Only a mesh body's face, or a surface of another kind, is judged by the mesh, measured once
 /// per body geometry ([`ModelBody::joint_faces`]).
 ///
-/// [`Body::planar_face`]: solidcraft_engine::kernel::Body::planar_face
-/// [`ModelBody::joint_faces`]: solidcraft_engine::doc::ModelBody::joint_faces
+/// [`Body::planar_face`]: mstudio_engine::kernel::Body::planar_face
+/// [`ModelBody::joint_faces`]: mstudio_engine::doc::ModelBody::joint_faces
 pub fn planar_face(s: &Session, body: &str, face: usize) -> Option<(Vec3, Vec3)> {
     let st = crate::open_meshing::session_world(s);
     let key = (body.to_string(), face);
@@ -4278,7 +4278,7 @@ fn face_plane(b: &mstudio_engine::doc::ModelBody, face: usize) -> Option<(Vec3, 
 /// Only New Sketch's picker asks this; the other inputs keep [`planar_face`]. A stop or re-entry
 /// of the kernel is not kept.
 ///
-/// [`Body::sketch_plane_of_face`]: solidcraft_engine::kernel::Body::sketch_plane_of_face
+/// [`Body::sketch_plane_of_face`]: mstudio_engine::kernel::Body::sketch_plane_of_face
 pub(crate) fn sketch_plane_face(s: &Session, body: &str, face: usize) -> Option<(Vec3, Vec3)> {
     let st = crate::open_meshing::session_world(s);
     let key = (body.to_string(), face);
@@ -5083,7 +5083,7 @@ fn unresolved_coil_axis(d: &Dialog, s: &Session) -> bool {
 
 /// An explicit axis as its dialog holds it, in the world: the origin evaluated with the
 /// parameters (an untouched axis is restored as saved, expressions included:
-/// `solidcraft_engine::frames::to_local`). An origin that cannot be evaluated is kept as saved.
+/// `mstudio_engine::frames::to_local`). An origin that cannot be evaluated is kept as saved.
 pub(crate) fn line_axis_value(s: &Session, frame: &mstudio_engine::doc::Mat, origin: &mstudio_engine::doc::PointExpr, dir: Vec3) -> Value {
     let dir_world = pt(mstudio_engine::doc::apply_vector(frame, dir));
     match s.doc.eval_point(origin) {
@@ -6546,7 +6546,7 @@ fn point_cut_into_body(app: &SolveApp, d: &mut Dialog) {
     }
 }
 
-/// What [`solidcraft_engine::auto_operation`] depends on besides its parameters: the design
+/// What [`mstudio_engine::auto_operation`] depends on besides its parameters: the design
 /// (its revision counts every change, shown bodies too), which design it is, and the active
 /// component the extrude goes into.
 fn auto_operation_key(app: &SolveApp, params: &Value) -> u64 {
@@ -11292,13 +11292,11 @@ pub fn axis_of(app: &SolveApp, sel: &Sel) -> Option<(Vec3, Vec3)> {
             // carries the name (the case-insensitive `find_feature` lookup, as everywhere the
             // order is pinned) and its Origin folder is shown (a disabled folder's axis feeds
             // no preview).
-            n => mstudio_engine::view::construction_axes(&app.session)
-                .into_iter()
-                .find(|(_, an, _, _)| an == n)
-                .map(|(_, _, o, d)| (o, d))
-                .or_else(|| {
+            n => mstudio_engine::view::construction_axes(&app.session).into_iter().find(|(_, an, _, _)| an == n).map(|(_, _, o, d)| (o, d)).or_else(
+                || {
                     if app.session.doc.find_feature(n).is_none() && app.session.construction_visible(n) { app.session.origin_axis(n) } else { None }
-                }),
+                },
+            ),
         },
         Sel::SketchCurve { id, .. } => {
             let st = crate::open_meshing::session_world(&app.session);
@@ -11451,10 +11449,7 @@ fn coil_diameter_from_pick(s: &Session, kind: &mut Kind, sel: &Sel) {
         Sel::Face { body, index, .. } => coil_end_face(s, sel).and_then(|(_, _, d)| d).or_else(|| {
             let st = crate::open_meshing::session_world(s);
             let b = st.body(body)?;
-            match mstudio_engine::kernel::guard("coil face diameter", || Ok(mstudio_engine::kernel::face_surface(&b.body, *index)))
-                .ok()
-                .flatten()?
-            {
+            match mstudio_engine::kernel::guard("coil face diameter", || Ok(mstudio_engine::kernel::face_surface(&b.body, *index))).ok().flatten()? {
                 mstudio_engine::kernel::FaceSurface::Cylinder { radius, .. } => Some(2.0 * radius),
                 _ => None,
             }
@@ -13119,11 +13114,7 @@ pub fn for_feature(app: &SolveApp, id: u64, marker: Option<usize>) -> Option<Dia
                             .map(|(body, index, point)| Sel::Edge { body, index, point })
                     }
                     AxisRef::Model { geo: GeoRef::Edge { at, name: Some(name) } } => {
-                        mstudio_engine::doc::construct::named_edge_pick(&st, *at, name).map(|(body, index, point)| Sel::Edge {
-                            body,
-                            index,
-                            point,
-                        })
+                        mstudio_engine::doc::construct::named_edge_pick(&st, *at, name).map(|(body, index, point)| Sel::Edge { body, index, point })
                     }
                     _ => axis_reference_pick(s, reference, profile_sketch),
                 };

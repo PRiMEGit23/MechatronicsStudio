@@ -5,7 +5,7 @@
     "status": "source_container_inspected_runtime_pending",
     "name": "SELENE improved showcase mechanism acceptance",
     "source_lock": "../source-lock.json",
-    "authorship": "Original acceptance criteria, source-container bindings and analytic planning checks derived from public SolidCraft descriptions and the pinned SychPL native source.",
+    "authorship": "Original acceptance criteria, source-container bindings and analytic planning checks derived from public Mechatronics Studio descriptions and the pinned SychPL native source.",
     "license": "MIT OR Apache-2.0",
     "provenance_id": "ORIGINAL-2026-10-CATALOG",
     "units": {
@@ -17,7 +17,7 @@
     "runtime_scope": "Kinematic mechanism acceptance only. Lunar dynamics, force and torque limits, contact impulses, regolith, grasp/release and capture physics need independent simulation evidence.",
     "reference_resolution": "reference_ids resolve against ../source-lock.json references.",
     "automatic_admission_allowed": false,
-    "source_sha256": "1b0df486f30da157db27a33e0b5ed67f13d527d4dfdc6c334717a1df4e5b8677",
+    "source_sha256": "19122ca32cb64ca07eda67cc5445ba9a52c69a281168ed131b766c5ceaeaebc0",
     "source_path": "../source/SELENE-showcase.mstudio",
     "inspection_date": "2026-10-22",
     "derivative_policy": "The functional derivative intentionally changes selected mechanisms. Its executable checks and result reports are separate; see ../MECHANISMS.md and ../tools/validate_native.py. Do not overwrite source facts with derivative values."
@@ -38,7 +38,7 @@
       },
       "native_evidence": {
         "status": "inspected_container_only",
-        "source_sha256": "1b0df486f30da157db27a33e0b5ed67f13d527d4dfdc6c334717a1df4e5b8677",
+        "source_sha256": "19122ca32cb64ca07eda67cc5445ba9a52c69a281168ed131b766c5ceaeaebc0",
         "bindings": {
           "grounded_occurrence": {
             "id": 1930,
@@ -131,7 +131,7 @@
       },
       "native_evidence": {
         "status": "inspected_container_only",
-        "source_sha256": "1b0df486f30da157db27a33e0b5ed67f13d527d4dfdc6c334717a1df4e5b8677",
+        "source_sha256": "19122ca32cb64ca07eda67cc5445ba9a52c69a281168ed131b766c5ceaeaebc0",
         "bindings": {
           "actuator_occurrences": [
             {
@@ -248,7 +248,7 @@
       },
       "native_evidence": {
         "status": "inspected_container_only",
-        "source_sha256": "1b0df486f30da157db27a33e0b5ed67f13d527d4dfdc6c334717a1df4e5b8677",
+        "source_sha256": "19122ca32cb64ca07eda67cc5445ba9a52c69a281168ed131b766c5ceaeaebc0",
         "bindings": {
           "wing_hinges": [
             {
@@ -711,7 +711,7 @@
       },
       "native_evidence": {
         "status": "inspected_container_only",
-        "source_sha256": "1b0df486f30da157db27a33e0b5ed67f13d527d4dfdc6c334717a1df4e5b8677",
+        "source_sha256": "19122ca32cb64ca07eda67cc5445ba9a52c69a281168ed131b766c5ceaeaebc0",
         "bindings": {
           "driver_joint_id": 9,
           "follower_joint_id": 10,
@@ -767,7 +767,7 @@
       },
       "native_evidence": {
         "status": "inspected_container_only",
-        "source_sha256": "1b0df486f30da157db27a33e0b5ed67f13d527d4dfdc6c334717a1df4e5b8677",
+        "source_sha256": "19122ca32cb64ca07eda67cc5445ba9a52c69a281168ed131b766c5ceaeaebc0",
         "bindings": {
           "wheel_joints": [
             {
@@ -1013,7 +1013,7 @@
       },
       "native_evidence": {
         "status": "inspected_container_only",
-        "source_sha256": "1b0df486f30da157db27a33e0b5ed67f13d527d4dfdc6c334717a1df4e5b8677",
+        "source_sha256": "19122ca32cb64ca07eda67cc5445ba9a52c69a281168ed131b766c5ceaeaebc0",
         "bindings": {
           "track_occurrence": {
             "id": 3434,
@@ -1117,7 +1117,7 @@
       },
       "native_evidence": {
         "status": "inspected_container_only",
-        "source_sha256": "1b0df486f30da157db27a33e0b5ed67f13d527d4dfdc6c334717a1df4e5b8677",
+        "source_sha256": "19122ca32cb64ca07eda67cc5445ba9a52c69a281168ed131b766c5ceaeaebc0",
         "bindings": {
           "driver_joint": {
             "id": 7,
@@ -1245,7 +1245,7 @@
       },
       "native_evidence": {
         "status": "inspected_container_only",
-        "source_sha256": "1b0df486f30da157db27a33e0b5ed67f13d527d4dfdc6c334717a1df4e5b8677",
+        "source_sha256": "19122ca32cb64ca07eda67cc5445ba9a52c69a281168ed131b766c5ceaeaebc0",
         "bindings": {
           "cap_occurrence": {
             "id": 3461,
@@ -1354,7 +1354,7 @@
       },
       "native_evidence": {
         "status": "inspected_container_only",
-        "source_sha256": "1b0df486f30da157db27a33e0b5ed67f13d527d4dfdc6c334717a1df4e5b8677",
+        "source_sha256": "19122ca32cb64ca07eda67cc5445ba9a52c69a281168ed131b766c5ceaeaebc0",
         "bindings": {
           "arm_joints": [
             {
@@ -1557,7 +1557,7 @@
       },
       "native_evidence": {
         "status": "inspected_container_only",
-        "source_sha256": "1b0df486f30da157db27a33e0b5ed67f13d527d4dfdc6c334717a1df4e5b8677",
+        "source_sha256": "19122ca32cb64ca07eda67cc5445ba9a52c69a281168ed131b766c5ceaeaebc0",
         "bindings": {
           "motion_studies": [
             {
@@ -1801,7 +1801,7 @@
       },
       "native_evidence": {
         "status": "inspected_container_only",
-        "source_sha256": "1b0df486f30da157db27a33e0b5ed67f13d527d4dfdc6c334717a1df4e5b8677",
+        "source_sha256": "19122ca32cb64ca07eda67cc5445ba9a52c69a281168ed131b766c5ceaeaebc0",
         "bindings": {
           "available_motion_study_id": 1
         },
@@ -1848,7 +1848,7 @@
       },
       "native_evidence": {
         "status": "inspected_container_only",
-        "source_sha256": "1b0df486f30da157db27a33e0b5ed67f13d527d4dfdc6c334717a1df4e5b8677",
+        "source_sha256": "19122ca32cb64ca07eda67cc5445ba9a52c69a281168ed131b766c5ceaeaebc0",
         "bindings": {
           "hidden_bodies": [
             "Shoulder hydraulic flexible hose",

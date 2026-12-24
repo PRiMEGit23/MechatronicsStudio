@@ -1,7 +1,7 @@
 //! Dimension creation is an editable draft, accepted by the real focused value field.
 use crate::scenario::Harness;
-use serde_json::json;
 use mstudio_engine::geom::prelude::*;
+use serde_json::json;
 
 fn line(end: [f64; 2]) -> Harness {
     crate::dim_view::cancel();
@@ -866,11 +866,8 @@ fn the_sketch_page_switches_dimension_values_to_a_window() {
     let mut h = Harness::new();
     h.call("ui.prefs", json!({"open": "Sketch"}));
     h.frames(4);
-    let handle = format!(
-        "dialog:{}:{}",
-        mstudio_ui_text::tr_by_id("prefs.dimension_values"),
-        mstudio_ui_text::tr_by_id("prefs.dimension_values_window")
-    );
+    let handle =
+        format!("dialog:{}:{}", mstudio_ui_text::tr_by_id("prefs.dimension_values"), mstudio_ui_text::tr_by_id("prefs.dimension_values_window"));
     crate::prefs::reveal_preference(&mut h, &handle);
     h.step(&json!({"click":{"handle": handle}})).unwrap();
     h.frames(2);
@@ -1365,10 +1362,7 @@ fn a_driven_dimension_nothing_fixes_any_more_takes_a_value() {
         sk.constraints
             .iter()
             .find(|c| {
-                matches!(
-                    c.kind,
-                    mstudio_engine::sketch::ConstraintKind::Diameter { .. } | mstudio_engine::sketch::ConstraintKind::Radius { .. }
-                )
+                matches!(c.kind, mstudio_engine::sketch::ConstraintKind::Diameter { .. } | mstudio_engine::sketch::ConstraintKind::Radius { .. })
             })
             .cloned()
             .unwrap()

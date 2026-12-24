@@ -1,6 +1,6 @@
 //! Incremental RGBE scanline adapter for image 0.25.10's Radiance codec.
 //! Row/RLE handling is adapted from its `read_scanline`, `decode_component` and
-//! `decode_old_rle` (MIT OR Apache-2.0; see ATTRIBUTION.md and NOTICE). Metadata still
+//! `decode_old_rle` (MIT OR Apache-2.0; see THIRD_PARTY_LICENSES.md and NOTICE). Metadata still
 //! uses the library. Changes add cooperative steps, checked runs, width validation
 //! and bounded radiance; no third-party asserts or input indexing are retained.
 

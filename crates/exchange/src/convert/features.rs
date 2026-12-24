@@ -222,7 +222,7 @@ pub(crate) fn features(doc: &Document, state: &ModelState, bodies: &[Body]) -> V
                 DocKind::Split { body, .. } => FeatureKind::Split { body: BodyName(body.to_string()) },
                 DocKind::Pattern { bodies: copied, .. } => FeatureKind::Pattern {
                     bodies: names(&plain(copied)),
-                    // SolidCraft's matrices are column-major (`m[3]` the translation).
+                    // Mechatronics Studio's matrices are column-major (`m[3]` the translation).
                     transforms: mstudio_doc::feature_pattern_matrices(doc, state, f)
                         .map(|ms| ms.into_iter().filter(|m| *m != mstudio_doc::IDENTITY).map(|m| Transform(transpose(m))).collect())
                         .unwrap_or_default(),

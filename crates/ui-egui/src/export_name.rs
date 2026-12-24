@@ -307,7 +307,7 @@ mod tests {
         h.app.preferences.export_name = "{source}-{body}".into();
         assert_eq!(offered(&h.app, None, "x"), "Bracket-Bracket", "nothing imported: the design's name");
 
-        let dir = std::env::temp_dir().join(format!("solidcraft-export-source-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-export-source-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("Clamp plate.v2.stl");
         let facet = |a: &str, b: &str, c: &str| format!("facet normal 0 0 0\nouter loop\nvertex {a}\nvertex {b}\nvertex {c}\nendloop\nendfacet\n");

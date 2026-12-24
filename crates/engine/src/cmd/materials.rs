@@ -4,10 +4,10 @@
 //! configuration material cells. The design keeps them, so they are saved and undone like
 //! features.
 
-use serde_json::Value;
 use mstudio_doc::appearance::{Look, library};
 use mstudio_doc::config::Column;
 use mstudio_doc::{DEFAULT_MATERIAL, MATERIALS, MAX_USER_MATERIALS, UserMaterial, valid_density};
+use serde_json::Value;
 
 use super::CommandSpec;
 use super::inspect::color_param;

@@ -460,9 +460,7 @@ fn reader_feature(app: &SolveApp, reader: &str) -> Option<u64> {
         .find(|f| {
             f.param_names.iter().any(|n| n == reader)
                 || match &f.kind {
-                    mstudio_engine::doc::FeatureKind::Sketch { sketch, .. } => {
-                        sketch.constraints.iter().any(|c| c.param.as_deref() == Some(reader))
-                    }
+                    mstudio_engine::doc::FeatureKind::Sketch { sketch, .. } => sketch.constraints.iter().any(|c| c.param.as_deref() == Some(reader)),
                     _ => false,
                 }
         })

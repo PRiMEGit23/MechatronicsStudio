@@ -6,7 +6,7 @@
 //! | Rust | Upstream |
 //! |------|----------|
 //! | [`PrimitiveCreation::create_curve_sweep`] | `CreateCurveSweep` |
-//! | [`PrimitiveCreation::create_curve_sweep_with_placements`], `profile_motions` (private) | `CreateCurveSweep` with the SolidCraft fork's `pOptPlacements` |
+//! | [`PrimitiveCreation::create_curve_sweep_with_placements`], `profile_motions` (private) | `CreateCurveSweep` with the Mechatronics Studio fork's `pOptPlacements` |
 //! | [`PrimitiveCreation::create_swung_primitive`] | `CreateSwungPrimitive` |
 //! | [`PrimitiveCreation::create_skin_from_faces`] | `CreateSkinFromFaces` |
 //! | [`PrimitiveCreation::create_blend_primitive`] | `CreateBlendPrimitive` |
@@ -30,7 +30,7 @@
 //! so the stitch joins its side faces' end edges to their start edges.
 //! Not upstream: an exact path sweep whose face boundary is only approximately
 //! singular refuses, and the closed path is built piece by piece at the true offset.
-//! Not upstream (the SolidCraft fork's tangency-labs/smlib 5d3939e, WR-523, #1450):
+//! Not upstream (the Mechatronics Studio fork's tangency-labs/smlib 5d3939e, WR-523, #1450):
 //! [`PrimitiveCreation::create_curve_sweep_with_placements`] reports the rigid motions
 //! carrying the profile onto the first, middle and last sections.
 //! Not upstream: [`PrimitiveCreation::create_skin_from_faces`] skins sections on
@@ -53,7 +53,7 @@
 //! upright ellipse beside a flat slot, tangency-labs/solidcore#3457), gets knots across the
 //! sections (`refined_across_sections`), so the check accepts its net; the surface is
 //! unchanged, and a skin whose net does not turn back is built as before.
-//! **Statuses pass on** (WR-662; SolidCraft change, tangency-labs/smlib c8f6a31): the
+//! **Statuses pass on** (WR-662; Mechatronics Studio change, tangency-labs/smlib c8f6a31): the
 //! statuses upstream drops here are returned (`SER`).
 
 use super::{
@@ -1302,7 +1302,7 @@ impl PrimitiveCreation {
     }
 
     /// [`create_curve_sweep`](Self::create_curve_sweep) that also reports where it
-    /// placed the profile (the SolidCraft fork's `pOptPlacements`, tangency-labs/smlib
+    /// placed the profile (the Mechatronics Studio fork's `pOptPlacements`, tangency-labs/smlib
     /// 5d3939e, WR-523, #1450): the rigid motions carrying the profile curves as given
     /// onto the sweep's first, middle and last sections (of the first composite; all
     /// share the path and its start frame). The B-rep and faces are the same as
@@ -1368,7 +1368,7 @@ impl PrimitiveCreation {
         if profiles.is_empty() {
             return Err(SolidError::primitive(OP, PrimitiveFailure::NoProfiles));
         }
-        // SolidCraft fork (5d3939e): a scaled sweep's sections are no rigid images of the
+        // Mechatronics Studio fork (5d3939e): a scaled sweep's sections are no rigid images of the
         // profile.
         if opt_placements.is_some() && scale_curve.is_some() {
             return Err(SolidError::invalid_input(
@@ -1399,7 +1399,7 @@ impl PrimitiveCreation {
                 a.brep(brep)?.tolerance(),
                 0.0,
             )?;
-            // SolidCraft fork (5d3939e): where the sweep places the profile, in the space
+            // Mechatronics Studio fork (5d3939e): where the sweep places the profile, in the space
             // it sweeps in (the same for every composite: they share the path and its
             // start frame).
             let mut placed = [Axis2Placement::IDENTITY; 3];
@@ -1508,7 +1508,7 @@ impl PrimitiveCreation {
                 &prepared.path_back
             };
             a.transform_primitive(brep, placement)?;
-            // SolidCraft fork (5d3939e): the motions carrying the profile as given onto
+            // Mechatronics Studio fork (5d3939e): the motions carrying the profile as given onto
             // its first, middle and last sections. A profile point went forward into the
             // sweep's space (to the origin, the path turned onto x, oriented with the path
             // when asked), the sweep placed it, and the result came back: each motion is
@@ -1760,7 +1760,7 @@ fn boundary_only_approximately_singular(
 
 /// The rigid motions carrying the profile as given onto the sweep's sections placed
 /// on `placed` (in the sweep's space), with `back_move` the move back from the path
-/// (the SolidCraft fork's `pOptPlacements` of `CreateCurveSweep`, tangency-labs/smlib
+/// (the Mechatronics Studio fork's `pOptPlacements` of `CreateCurveSweep`, tangency-labs/smlib
 /// 5d3939e): the global system carried forward (profile to the origin, path turned onto
 /// x, oriented when asked), placed, and carried back.
 fn profile_motions(

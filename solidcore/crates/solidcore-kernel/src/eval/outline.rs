@@ -24,7 +24,7 @@
 //! ([`crate::topology::api_projection::project_brep_onto_plane`]), which projects the visible
 //! curves of [`crate::blend::hcr`] onto a plane.
 //!
-//! Not upstream: SolidCraft's whole-body projection (`crates/doc/src/project.rs`, MIT OR
+//! Not upstream: Mechatronics Studio's whole-body projection (`crates/doc/src/project.rs`, MIT OR
 //! Apache-2.0, upstream #19386), moved into the kernel so that the application
 //! computes no geometry (docs/layers.md §1). The arithmetic is the same, step for step.
 //!

@@ -4,19 +4,19 @@
 //! boolean union can't join: their faces would coincide).
 
 use cad_values::{Loop2, Plane, Region2, Seg2, Vec3};
-use solidcore_record::brep::{Curve, Frame, Surface};
 use mstudio_geom::Ring;
 use mstudio_kernel::affine::loop_crosses_itself;
 pub use mstudio_kernel::api::LipRefusal;
 use mstudio_math::prelude::*;
+use solidcore_record::brep::{Curve, Frame, Surface};
 
-use solidcore_record::brep::history::{Change, FaceOrigin, FaceProv};
 use mstudio_kernel::Body;
 use mstudio_kernel::affine::{LoopPlacement, loop_placement};
 use mstudio_kernel::api::topology::{TopoLoop, TopoShell};
 use mstudio_kernel::assemble::{AFace, AUse, Assembly, AssemblyError};
 use mstudio_kernel::offset::Surf;
 use mstudio_kernel::{KernelError, Result, guard};
+use solidcore_record::brep::history::{Change, FaceOrigin, FaceProv};
 
 fn fail(m: &str) -> KernelError {
     KernelError::Failed(format!("raising a band: {m}"))
@@ -90,7 +90,7 @@ fn face_at(body: &Body, at: Vec3) -> Result<(usize, Vec3)> {
 
 /// The face's loop moved `w` into the face (to the left of its edges, as a face's boundary has
 /// its inside on the left), as the kernel moves a closed profile in the face's plane
-/// ([`solidcraft_feature_sheet_metal::ops::offset_closed_contour`]): each line shifted and each arc's radius
+/// ([`mstudio_feature_sheet_metal::ops::offset_closed_contour`]): each line shifted and each arc's radius
 /// changed, the moved pieces meeting again at every corner (at a sharp one beside an arc, where
 /// the moved curves cross).
 fn offset_loop(pieces: &[Piece], n: Vec3, w: f64, tol: f64) -> Result<Vec<Piece>> {

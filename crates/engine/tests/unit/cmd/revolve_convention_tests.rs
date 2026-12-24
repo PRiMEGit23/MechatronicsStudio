@@ -2,10 +2,10 @@
 
 use crate::Session;
 use cad_values::Vec3;
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_doc::{Document, FeatureKind, RevolveConvention};
 use mstudio_geom::prelude::*;
+use serde_json::Value;
 use std::f64::consts::{FRAC_PI_2, PI, SQRT_2};
 
 fn run(s: &mut Session, cmd: &str, p: Value) -> Value {
@@ -327,14 +327,8 @@ fn curved_targets_keep_only_the_material_before_the_post_for_both_axis_signs() {
             for side in if opposed { vec![1.0, -1.0] } else { vec![1.0] } {
                 let probe = Vec3::new(side * 12.0 * (PI / 6.0).cos(), 6.0, -2.5);
                 let arc = &arcs.iter().find(|mb| mb.body.classify_point(probe).unwrap() == mstudio_kernel::PointClass::Inside).unwrap().body;
-                assert_eq!(
-                    arc.classify_point(Vec3::new(-side * 12.0 * (PI / 6.0).cos(), 6.0, -2.5)).unwrap(),
-                    mstudio_kernel::PointClass::Outside
-                );
-                assert_eq!(
-                    arc.classify_point(Vec3::new(side * 12.0 * (PI / 6.0).cos(), -6.0, -2.5)).unwrap(),
-                    mstudio_kernel::PointClass::Outside
-                );
+                assert_eq!(arc.classify_point(Vec3::new(-side * 12.0 * (PI / 6.0).cos(), 6.0, -2.5)).unwrap(), mstudio_kernel::PointClass::Outside);
+                assert_eq!(arc.classify_point(Vec3::new(side * 12.0 * (PI / 6.0).cos(), -6.0, -2.5)).unwrap(), mstudio_kernel::PointClass::Outside);
                 let full = PI * (225.0 - 100.0) * 5.0;
                 let angle = mstudio_kernel::measure(arc).unwrap().volume / full * 360.0;
                 assert!(angle > 60.0 && angle < 90.0, "{angle}");

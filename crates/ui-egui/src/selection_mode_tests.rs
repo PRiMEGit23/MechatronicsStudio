@@ -1,6 +1,6 @@
 use cad_values::Vec3;
-use serde_json::json;
 use mstudio_engine::{PickMode, Sel};
+use serde_json::json;
 
 use crate::scenario::Harness;
 use crate::viewport::Hit;

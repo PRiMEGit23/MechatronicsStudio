@@ -1,10 +1,10 @@
 //! solidcore's runtime ([`Runtime`]): its cancel token, the one its work polls, and the failure
 //! code solidcore-ops' session leaves for the last call that failed on a thread.
 
-use solidcore_ops::cancel::CancelToken;
-use solidcore_ops::{ErrorClass as OpsClass, FailureCode as OpsCode, session};
 use mstudio_kernel_api::Rigor;
 use mstudio_kernel_api::runtime::{ErrorClass, FailureCode, Runtime};
+use solidcore_ops::cancel::CancelToken;
+use solidcore_ops::{ErrorClass as OpsClass, FailureCode as OpsCode, session};
 
 use super::Solidcore;
 

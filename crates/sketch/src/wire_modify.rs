@@ -77,7 +77,7 @@ impl WireFrame {
     }
 }
 
-/// Column-major 4x4 affine point transform, matching `solidcraft_doc::apply_point`.
+/// Column-major 4x4 affine point transform, matching `mstudio_doc::apply_point`.
 fn apply_point(m: &[[f64; 4]; 4], p: Vec3) -> Vec3 {
     Vec3::new(
         m[0][0] * p.x + m[1][0] * p.y + m[2][0] * p.z + m[3][0],
@@ -86,7 +86,7 @@ fn apply_point(m: &[[f64; 4]; 4], p: Vec3) -> Vec3 {
     )
 }
 
-/// Column-major 4x4 affine vector transform, matching `solidcraft_doc::apply_vector`.
+/// Column-major 4x4 affine vector transform, matching `mstudio_doc::apply_vector`.
 fn apply_vector(m: &[[f64; 4]; 4], v: Vec3) -> Vec3 {
     Vec3::new(
         m[0][0] * v.x + m[1][0] * v.y + m[2][0] * v.z,

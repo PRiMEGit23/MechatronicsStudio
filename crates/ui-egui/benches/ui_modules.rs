@@ -5,11 +5,11 @@ use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 use egui::{Event, MouseWheelSource, MouseWheelUnit, TouchPhase};
-use serde::Serialize;
-use serde_json::json;
 use mstudio_engine::Sel;
 use mstudio_ui_egui::scenario::{Harness, rect_of};
 use mstudio_ui_egui::{bench_support, browser};
+use serde::Serialize;
+use serde_json::json;
 
 const WARMUP: usize = 12;
 const SAMPLES: usize = 60;

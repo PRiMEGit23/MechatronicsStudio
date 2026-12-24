@@ -6,10 +6,10 @@
 use std::path::PathBuf;
 
 use cad_values::Vec2;
-use sha2::{Digest, Sha256};
 use mstudio_geom::paper::text::{Embed, Font, TextRun};
 use mstudio_geom::paper::{Group, Item, ObjectKind, Scene};
 use mstudio_geom::prelude::*;
+use sha2::{Digest, Sha256};
 
 use crate::fonts::fallback::{Han, Query};
 use crate::fonts::font_data;
@@ -59,7 +59,7 @@ struct Folder(PathBuf);
 
 impl Folder {
     fn new(name: &str, copies: &[&str]) -> Folder {
-        let folder = std::env::temp_dir().join(format!("solidcraft-fallback-{name}-{}", std::process::id()));
+        let folder = std::env::temp_dir().join(format!("mstudio-fallback-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&folder);
         std::fs::create_dir_all(&folder).unwrap();
         for copy in copies {
@@ -602,7 +602,7 @@ fn hole_callout_symbols_are_searchable_paper_text_without_installed_fonts() {
     let callout = "⌴ Ø12 ↧ 4\n⌵ Ø10 × 90°";
     let style = TextStyle::default();
     let (runs, fonts) = mixed(paper_text_in(&[], callout, None, "", AT, 5.0, 0.0, &style).unwrap().unwrap());
-    let symbols = fonts.iter().find(|font| font.postscript_name == "SolidCraftDrawingSymbols").unwrap();
+    let symbols = fonts.iter().find(|font| font.postscript_name == "MStudioDrawingSymbols").unwrap();
     assert_eq!(symbols.embed, Embed::Subset);
     assert_eq!(symbols.glyphs.len(), 3);
     assert!(symbols.glyphs.values().all(|glyph| !glyph.outline.is_empty()));
@@ -838,7 +838,7 @@ impl Patched {
     fn new(name: &str, patch: impl FnOnce(&mut Vec<u8>)) -> Patched {
         let mut bytes = std::fs::read(repo_font("ibm-plex-mono/IBMPlexMono-Regular.ttf")).unwrap();
         patch(&mut bytes);
-        let dir = std::env::temp_dir().join(format!("solidcraft-paper-fonts-{}-{name}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-paper-fonts-{}-{name}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("patched.ttf"), bytes).unwrap();

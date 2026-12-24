@@ -448,11 +448,8 @@ pub(crate) fn tree_row_with_badges(
         ui.painter().rect_stroke(swatch, radius, t.control_border_stroke(t.control_border), egui::StrokeKind::Inside);
         x += if row.compact { t.space_14 + t.space_6 } else { t.space_16 };
     }
-    let col = if row.selected {
-        mstudio_theme::TabAccent::current(ui.ctx()).ink
-    } else {
-        row.color.unwrap_or(if row.dim { t.text_dim } else { t.text })
-    };
+    let col =
+        if row.selected { mstudio_theme::TabAccent::current(ui.ctx()).ink } else { row.color.unwrap_or(if row.dim { t.text_dim } else { t.text }) };
     let label_display = row_text(row.label, row.name);
     let font = if row.selected { crate::type_face::semibold(t.font_label) } else { FontId::proportional(t.font_label) };
     // The label stops before the badges, which follow it, and the count, status and card edge
@@ -553,11 +550,7 @@ pub(crate) fn tree_row_with_badges(
         1 => Some(if row.fold == Some(true) { mstudio_ui_text::tr_by_id("ui.collapse") } else { mstudio_ui_text::tr_by_id("ui.expand") }),
         2 => Some(if row.eye == Some(true) { mstudio_ui_text::tr_by_id("ui.hide") } else { mstudio_ui_text::tr_by_id("ui.show") }),
         3 if !row.radio_hint.is_empty() => Some(row.radio_hint),
-        3 => Some(if row.radio == Some(true) {
-            mstudio_ui_text::tr_by_id("ui.active_component")
-        } else {
-            mstudio_ui_text::tr_by_id("ui.activate")
-        }),
+        3 => Some(if row.radio == Some(true) { mstudio_ui_text::tr_by_id("ui.active_component") } else { mstudio_ui_text::tr_by_id("ui.activate") }),
         _ => None,
     };
     let state = row.kind_tip.map(mstudio_ui_text::tr_by_id).or(row.tip);

@@ -37,7 +37,7 @@
       "content_available": true,
       "runtime_ready": false,
       "path": "exports/neutral-side-softbox.hdr",
-      "sha256": "09a4ff8376eff857fb1c7181e99bdf69310358e4bcc024af37922ec4361f3156",
+      "sha256": "580c05ee8005e3dcf649d48e94fed6dc77f6f3ed6231dd86de79295f275cc28b",
       "bytes": 70727,
       "dimensions": [
         1024,
@@ -130,7 +130,7 @@
       "content_available": true,
       "runtime_ready": false,
       "path": "exports/white-enveloping-studio.hdr",
-      "sha256": "36bb4ee24d9c5dd98806469b04b226fbe9e46a9d5a86d0f90e9a001ae5ff2854",
+      "sha256": "5a9019e74c5e09592988251d0225a0254090f3ab976ef7d7d4bfd1c15dd009db",
       "bytes": 180031,
       "dimensions": [
         1024,
@@ -223,7 +223,7 @@
       "content_available": true,
       "runtime_ready": false,
       "path": "exports/black-metal-strips.hdr",
-      "sha256": "8bf3c3f915cfaeb8ad6cae3259a6eeb89e1288c7ad47b2b44ed0cc46c29e085a",
+      "sha256": "0487b2961088ed9bedbb4e4f94d510427e4b590242c6ee78c0464e58e3323343",
       "bytes": 61803,
       "dimensions": [
         1024,
@@ -316,7 +316,7 @@
       "content_available": true,
       "runtime_ready": false,
       "path": "exports/hangar-skylight.hdr",
-      "sha256": "d9885e23eb802e5e7a45bb988ccfb332f57f8abf48e5f80145123777d1017fb7",
+      "sha256": "0ce6216a2cad12cf5f98634fef01d64edcbe0bf4b8da9b06aeacca0262e287a0",
       "bytes": 112991,
       "dimensions": [
         1024,
@@ -409,7 +409,7 @@
       "content_available": true,
       "runtime_ready": false,
       "path": "exports/neutral-comparison.hdr",
-      "sha256": "fde48bb84ba1f045ba5fc270ff6ebe4f0a516677e545f6ff3aeeabfb02e45872",
+      "sha256": "5582565c5e1adfc1af6a0179555cbf813b4541396ebb910c2a43efbf483418b2",
       "bytes": 39116,
       "dimensions": [
         1024,
@@ -503,7 +503,7 @@
       "content_available": true,
       "runtime_ready": false,
       "path": "exports/warm-table-window.hdr",
-      "sha256": "27d9bc2eb8b6e658a4038d54901c5047e181f839077e3b9a8f867c8bd8771905",
+      "sha256": "e2610f87c0fee640c0e01e16cd1f3e245598de57aefa809c9d1f3f791710abae",
       "bytes": 120525,
       "dimensions": [
         1024,
@@ -596,7 +596,7 @@
       "content_available": true,
       "runtime_ready": false,
       "path": "exports/showroom-ribbons.hdr",
-      "sha256": "af6f479f9af614b15712fe7f3adf474fa081706d2f12073db6464fee4c1e4395",
+      "sha256": "f9e215d52d2f0765dda2a348379d1f6f844bff895a55b21b40a09ac89c4dea82",
       "bytes": 102314,
       "dimensions": [
         1024,
@@ -689,7 +689,7 @@
       "content_available": true,
       "runtime_ready": false,
       "path": "exports/mechanical-bay.hdr",
-      "sha256": "b6f6cc7d1cde1b0ed709fba7cdc74142ddcec11c93bd46bb44cbffed51fc52a9",
+      "sha256": "559a927b476ce511ea9679b00158c5d94e94c099754554febad654062c076416",
       "bytes": 125662,
       "dimensions": [
         1024,
@@ -782,7 +782,7 @@
       "content_available": true,
       "runtime_ready": false,
       "path": "exports/cnc-overhead.hdr",
-      "sha256": "25fb9b48d497b371d75256cc47704281a54d73a1b3dd80f56fcd8eebe6366597",
+      "sha256": "e0a56b53abd4484b4a054fc3ccf4b31bdf1ecfd570ee64ba6fbf6d905909e530",
       "bytes": 62591,
       "dimensions": [
         1024,
@@ -875,7 +875,7 @@
       "content_available": true,
       "runtime_ready": false,
       "path": "exports/woodshop-window.hdr",
-      "sha256": "e0e764c43c6194ccdd40a8f4dc9943799d6ec2af24858e92411bf17195a812cf",
+      "sha256": "f5f7ba372bc08d1f5f90b8426f646fc9af8b9a292cb550d9c23624eceee075b1",
       "bytes": 128787,
       "dimensions": [
         1024,
@@ -968,7 +968,7 @@
       "content_available": true,
       "runtime_ready": false,
       "path": "exports/garage-door.hdr",
-      "sha256": "27eb8fcbc8be6e4f1c63ae9737de924f2c3683569493ca8e8f11cea1c8eea85d",
+      "sha256": "87393f8412e486597608fa5f3d37a97c4b3c048d2adb5e62255679a3097b297d",
       "bytes": 102098,
       "dimensions": [
         1024,
@@ -1061,7 +1061,7 @@
       "content_available": true,
       "runtime_ready": false,
       "path": "exports/makerspace-worklights.hdr",
-      "sha256": "092595e5c0ba9dbe0b2da8b57a9b0009289e4d8eac652efb9d6472cac4fbb7df",
+      "sha256": "24911de8de3f61b868e9015a21f526c279611722cc2fac64f16236403df98a9a",
       "bytes": 143986,
       "dimensions": [
         1024,
@@ -1154,7 +1154,7 @@
       "content_available": true,
       "runtime_ready": false,
       "path": "exports/home-workbench.hdr",
-      "sha256": "a6be944c2a725519e34b6bf1ef1070c274a644ec9d796d688a2d7e35719b47fd",
+      "sha256": "21025021ec3cd680ae75036679bedb9c4cad02aa77b9e4eb728232a260eeaffe",
       "bytes": 85142,
       "dimensions": [
         1024,
@@ -1247,7 +1247,7 @@
       "content_available": true,
       "runtime_ready": false,
       "path": "exports/esd-bench-neutral.hdr",
-      "sha256": "744fb423871db3605f95adfeaa7160c463afa0deaba93ec03a1eebf58ddf8a99",
+      "sha256": "7e3566ceb79dee9a6293a530542becae2a550cf528881cc31a3ad911761962a9",
       "bytes": 173793,
       "dimensions": [
         1024,
@@ -1340,7 +1340,7 @@
       "content_available": true,
       "runtime_ready": false,
       "path": "exports/sun-free-overcast.hdr",
-      "sha256": "ea07b1d0ef708e8f7887676a1c22fb80c7762a6fce35185def6f76fdb720cf3d",
+      "sha256": "40b09d31ba66827915d9082a51a545d5474197469ac94d6da4609d16bd9087ae",
       "bytes": 39116,
       "dimensions": [
         1024,
@@ -1434,7 +1434,7 @@
       "content_available": true,
       "runtime_ready": false,
       "path": "exports/automotive-turntable.hdr",
-      "sha256": "71ab28ff4664808148b322cb7b0908ae31689eda2986eb89f5ed38cf1f7db022",
+      "sha256": "383f4128d0c8d65c251b298a135d9fe989f53c16b844574bf92221add62f4d15",
       "bytes": 99513,
       "dimensions": [
         1024,
@@ -1527,7 +1527,7 @@
       "content_available": true,
       "runtime_ready": false,
       "path": "exports/paint-inspection-bands.hdr",
-      "sha256": "09fa36d40f67fb06c8d9af7c3b0c9f6977dc4f70a316d16d7dbc3474e47b4b9f",
+      "sha256": "1e09e2dda463a0d34b055de941526b64f7d1cc2811d136c3093504677309ee5b",
       "bytes": 130670,
       "dimensions": [
         1024,
@@ -1621,7 +1621,7 @@
       "content_available": true,
       "runtime_ready": false,
       "path": "exports/assembly-bench-soft.hdr",
-      "sha256": "648772cf8644b21cf93227d0344618ac7bb26490727136a60890c10715747bf4",
+      "sha256": "cef57cd5b03a221ff8326bc32220f1eb650284ddd55f2e98637fbff82d4807ab",
       "bytes": 115819,
       "dimensions": [
         1024,
@@ -1714,7 +1714,7 @@
       "content_available": true,
       "runtime_ready": false,
       "path": "exports/rework-offset-strips.hdr",
-      "sha256": "ebd3aa8277e8907a42318d082ce9703dfa811ae543dc8595974a3b0264cf0716",
+      "sha256": "7cacee9f424139f21e76fda42990d100e588150a650dcc41f3d1b03614134725",
       "bytes": 138006,
       "dimensions": [
         1024,
@@ -1807,7 +1807,7 @@
       "content_available": true,
       "runtime_ready": false,
       "path": "exports/fdm-neutral-inspection.hdr",
-      "sha256": "aefa127830f27e829a86f5e68db223e38bcbcd6401d151fa9d0011d52f7928ae",
+      "sha256": "df4a4c950eec24ff26351518f91546e055c42d65dff1fc67c1d798d9f12d82da",
       "bytes": 105072,
       "dimensions": [
         1024,
@@ -1901,7 +1901,7 @@
       "content_available": true,
       "runtime_ready": false,
       "path": "exports/printed-part-photo.hdr",
-      "sha256": "593b9d1adad30917656095910b039c067de8ab83f4a8744ef5a1fc20c4e67e49",
+      "sha256": "cd54bd07ac597f4cea6b30ddf8dbe30aa9c80340637fcef3dce962919b015fd8",
       "bytes": 120412,
       "dimensions": [
         1024,
@@ -1994,7 +1994,7 @@
       "content_available": true,
       "runtime_ready": false,
       "path": "exports/robot-led-editorial.hdr",
-      "sha256": "476918df9a2ec213f8de03b76ac9794d39e7d25ca56af7e1e5b376db2e22ae58",
+      "sha256": "80d25a2db0e57d7f953ea530bdf9d3fcd7c78eb3caf9475ed9342ffb2cd71fcd",
       "bytes": 126219,
       "dimensions": [
         1024,
@@ -2088,7 +2088,7 @@
       "content_available": true,
       "runtime_ready": false,
       "path": "exports/spacecraft-clean-bay.hdr",
-      "sha256": "8e6f212e5d44f8733cd03451402b9618bf5751e6efda05898e6adc6f617f9a5c",
+      "sha256": "3746700a0362909aeb681c3b6665de9bff498cbb0cdf381bc4996b3e455abaf3",
       "bytes": 145258,
       "dimensions": [
         1024,
@@ -2182,7 +2182,7 @@
       "content_available": true,
       "runtime_ready": false,
       "path": "exports/vacuum-black.hdr",
-      "sha256": "9702e4cfb320b21df354de3c6ff96c127758a99ae0d0cb96e23b5f949d3e65b8",
+      "sha256": "928b94e05a485c7b1cb7b56e9cde3e9f7d8f477650427597a7fc164fb00accbe",
       "bytes": 39116,
       "dimensions": [
         1024,

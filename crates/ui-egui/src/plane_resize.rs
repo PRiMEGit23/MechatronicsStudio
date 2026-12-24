@@ -5,10 +5,10 @@ use std::cell::RefCell;
 
 use cad_values::{Plane, Vec2, Vec3};
 use egui::{CursorIcon, Painter, Pos2, Rect, Stroke, StrokeKind, vec2};
-use serde_json::json;
 use mstudio_engine::Sel;
 use mstudio_engine::geom::prelude::*;
 use mstudio_theme::Tokens;
+use serde_json::json;
 
 use crate::SolveApp;
 use crate::viewport::Proj;

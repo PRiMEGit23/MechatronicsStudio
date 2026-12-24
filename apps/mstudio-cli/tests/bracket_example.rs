@@ -5,8 +5,8 @@ use mstudio_engine::geom::MeshGeom;
 use std::f64::consts::PI;
 
 use cad_values::Vec3;
-use serde_json::Value;
 use mstudio_engine::{Session, io, kernel};
+use serde_json::Value;
 
 fn assert_two_through_holes(session: &Session, stage: &str) {
     let errors: Vec<_> = session.model.results.iter().filter_map(|r| r.error.as_ref().map(|e| (&r.name, e))).collect();

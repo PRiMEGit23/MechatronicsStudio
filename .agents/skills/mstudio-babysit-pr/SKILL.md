@@ -1,6 +1,6 @@
 ---
 name: mstudio-babysit-pr
-description: "Use after pushing a SolidCraft pull request: the local check before each push, waiting for CI and the review bot without flooding the API, reading the results, and fixing real findings."
+description: "Use after pushing a Mechatronics Studio pull request: the local check before each push, waiting for CI and the review bot without flooding the API, reading the results, and fixing real findings."
 ---
 
 # Watching a pull request through CI and review

@@ -71,7 +71,7 @@ impl Assets {
         } else {
             return None;
         };
-        let id = AssetId::try_from(format!("solidcraft:design:texture#{}", map.sha256)).ok()?;
+        let id = AssetId::try_from(format!("mstudio:design:texture#{}", map.sha256)).ok()?;
         let content = AssetContent::Embedded { data: AssetData::new(map.bytes.to_vec())? };
         let asset = Asset::try_new(id.clone(), Some(format!("{}.{extension}", map.sha256)), Some(media.into()), content, None).ok()?;
         assets.push(asset);

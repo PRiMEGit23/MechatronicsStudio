@@ -2,7 +2,7 @@
 //! rolls on, and rolls on across it onto the face beyond.
 //!
 //! Also a convex round that, past a radius, rolls on its edge's faces only past an end of the
-//! edge (SolidCraft's fuzz `atomic_commands` seed 2, body `b27`): refused, naming the radius at
+//! edge (Mechatronics Studio's fuzz `atomic_commands` seed 2, body `b27`): refused, naming the radius at
 //! which it first has a section between the edge's ends, and that radius builds.
 //!
 //! The body is an L step swept 10 along z, its section in the xy plane: a wall x = 0 standing on
@@ -20,7 +20,7 @@
 )] // test
 use solidcore::math::det;
 
-#[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
+#[path = "../../solidcore/tests/support/mstudio_fixes.rs"]
 mod mstudio_fixes;
 
 mod common;
@@ -39,7 +39,7 @@ use solidcore_record::brep::Surface as RecordSurface;
 
 const LENGTH: f64 = 10.0;
 
-/// SolidCraft's fix set (`solidcraft_fixes.rs`, the set SolidCraft runs).
+/// Mechatronics Studio's fix set (`mstudio_fixes.rs`, the set Mechatronics Studio runs).
 fn fixes() {
     session::set_thread_fixes(mstudio_fixes::mstudio_fix_names()).unwrap();
 }
@@ -499,7 +499,7 @@ fn a_convex_round_larger_than_the_round_beyond_is_not_rolled_over() {
 }
 
 /// A concave round between a plane and a boss, past a face that runs on tangentially into the
-/// boss (#15767, the round of SolidCraft #15641's test9 between its arm and its R18 boss). The
+/// boss (#15767, the round of Mechatronics Studio #15641's test9 between its arm and its R18 boss). The
 /// section, in the xy plane and swept 5 along z: a rectangle x -72..0, y -65..-40, joined below
 /// by x -72..-36 down to y -90 and the bottom half of the circle of radius 18 about
 /// B = (-54, -90). The side x = -36 is 25 long and runs into the circle tangentially at
@@ -655,7 +655,7 @@ fn a_round_past_a_side_running_into_a_boss_rolls_onto_the_boss() {
     }
 }
 
-/// The arm and boss with the boss standing (#15767 case 2, SolidCraft #15641's test9): the arm of
+/// The arm and boss with the boss standing (#15767 case 2, Mechatronics Studio #15641's test9): the arm of
 /// [`arm_and_boss`] joined with the boss's cylinder, radius 18 about B = (-54, -90) and 20 tall,
 /// whose foot on the arm's top z = 5 is rounded 5 (the foot round: the torus of tube radius 5
 /// about the circle of radius 23 at z = 10 about B's axis, which touches the top along the
@@ -861,7 +861,7 @@ fn assert_rim_round_builds(r4: f64, d: f64, corpus: bool) {
 /// round before the trace, and the corner's round's rail rolls onto the foot round where it
 /// meets the contact circle, joining it at V. Before, with the corpus's fixes, it was refused
 /// as having no room after the trace ([`Error::NoRoom`], or [`Error::TooLarge`] with its rail
-/// leaving its face; SolidCraft reports the fit 1.476 at r4 = 9), and without them it failed in
+/// leaving its face; Mechatronics Studio reports the fit 1.476 at r4 = 9), and without them it failed in
 /// the trace's rollover (upstream's unimplemented tangent case, status 1001).
 #[test]
 fn a_rim_round_whose_rail_lies_wholly_on_the_foot_round_rolls_onto_it() {
@@ -1002,7 +1002,7 @@ fn a_boss_round_too_large_names_the_size_that_fits_the_boss() {
     }
 }
 
-/// SolidCraft's fuzz `atomic_commands` seed 2: its body `b27` as the rig's export gives it, and
+/// Mechatronics Studio's fuzz `atomic_commands` seed 2: its body `b27` as the rig's export gives it, and
 /// the record's canonical order (edge 28 is at record index 28).
 fn b27() -> (Body, solidcore_ops::Order) {
     use std::io::Read;
@@ -1152,7 +1152,7 @@ fn a_round_partly_between_the_ends_is_not_refused_past_an_end() {
 }
 
 /// The arm and boss of [`arm_and_boss`] with the boss standing 20 tall over the 5 thick arm
-/// (SolidCraft #15641's test9: its boss rises from the arm's base plane past the arm's top face):
+/// (Mechatronics Studio #15641's test9: its boss rises from the arm's base plane past the arm's top face):
 /// the cylinder of radius 18 about B from z = 0 to 20, joined to the arm. `seam_deg`: the angle
 /// about B its seam runs up at, built as a swept circle; `None`: the cylinder `make_cylinder`
 /// makes, whose seam runs up at 0 degrees, through the tangent edge's line (-36, -90), as
@@ -2353,7 +2353,7 @@ fn a_round_whose_balls_bend_back_between_the_ends_is_not_refused_past_an_end() {
     }
 }
 
-/// Where the two lobes of [`two_lobes`] start their circles, as SolidCraft's `solid.cylinder`
+/// Where the two lobes of [`two_lobes`] start their circles, as Mechatronics Studio's `solid.cylinder`
 /// does (`SEAM_ANGLE`, radians from the x axis).
 const LOBE_SEAM: f64 = 0.6131;
 
@@ -2363,7 +2363,7 @@ const LOBES: [([f64; 2], f64); 2] = [([40.0, 0.0], 41.0), ([-20.0, 15.0], 30.0)]
 /// The lobes' height.
 const LOBE_HEIGHT: f64 = 15.0;
 
-/// SolidCraft #17345's figure-8 boss: the two cylinders of [`LOBES`], each a circle starting at
+/// Mechatronics Studio #17345's figure-8 boss: the two cylinders of [`LOBES`], each a circle starting at
 /// [`LOBE_SEAM`] swept 15 along z, joined.
 fn two_lobes() -> Body {
     lobes_seamed([LOBE_SEAM.to_degrees(); 2])
@@ -2545,7 +2545,7 @@ fn seam_reach() -> f64 {
     lo
 }
 
-/// SolidCraft #17345 (#15767): a lone round along the straight edge where two joined cylinders
+/// Mechatronics Studio #17345 (#15767): a lone round along the straight edge where two joined cylinders
 /// meet, the ø60 lobe's seam (35.13 deg about its axis) a little past the edge on that lobe's
 /// wall. Past r = 6.0024 (the closed form's `seam_reach`) the ball's contact on that wall lies
 /// past the seam all along the edge: the face beside the round is the sliver between the edge
@@ -3045,7 +3045,7 @@ fn disc_corner_round_area(big: f64, h: f64, r: f64) -> f64 {
 }
 
 /// #17349's cover, its first fillet (`CornerR18`): R18 on the four straight edges where a disc
-/// of radius 100, seamed at 35.13 deg as SolidCraft seams its cylinders, meets the flats
+/// of radius 100, seamed at 35.13 deg as Mechatronics Studio seams its cylinders, meets the flats
 /// y = +-60. The (80, 60) round's contact on the disc passes its seam, 1.74 deg from the edge.
 /// A round of a blend of several is proposed rolled over a smooth far edge only where its
 /// acceptance after the trace can prove it, which a rail rolled across a seam onto the rest of
@@ -3084,7 +3084,7 @@ fn four_rounds_on_a_seamed_disc_build_across_its_seam() {
     );
 }
 
-/// SolidCraft #18411's part: a block 56.5 x 10 x 27.5 with a pocket 28.2 by 11.8 and 4 deep cut
+/// Mechatronics Studio #18411's part: a block 56.5 x 10 x 27.5 with a pocket 28.2 by 11.8 and 4 deep cut
 /// into its top y = 10, the pocket's two floor edges along z (x = 12.8 and x = 41, y = 6, 11.8
 /// long) rounded R3. Each of those walls keeps a 1 wide flat (y = 9 to 10) above its floor
 /// round, which runs on into it tangentially.
@@ -3198,10 +3198,10 @@ fn assert_pocket_rims_round(xs: &[f64]) {
     );
 }
 
-/// SolidCraft #18411: R2.5 on both rims along z of the pocket in one fillet. The 1 wide flat under
+/// Mechatronics Studio #18411: R2.5 on both rims along z of the pocket in one fillet. The 1 wide flat under
 /// each rim is narrower than the ball reaches, so each round rolls over the flat's smooth lower
 /// edge onto the floor round, the whole length. Each rim alone builds (a lone round, its rollover
-/// decided in closed form); both in one blend were refused as having no room (SolidCraft: "the
+/// decided in closed form); both in one blend were refused as having no room (Mechatronics Studio: "the
 /// largest radius that fits is 1 mm"), because each rolled rail ends on the pocket's end walls,
 /// faces across its floor round's edges.
 #[test]
@@ -3293,7 +3293,7 @@ const SLOT_W: f64 = 1.0;
 const HOLE_FLOOR: f64 = 4.4;
 const BLOCK_TOP: f64 = 8.0;
 
-/// SolidCraft #18830's part: a block 20 x 20 x 8 with a blind hole of radius 2.94 down to
+/// Mechatronics Studio #18830's part: a block 20 x 20 x 8 with a blind hole of radius 2.94 down to
 /// z = 4.4 (a magnet pocket; its cylinder's seam runs along x > 0), and a radial slot 1 wide
 /// cut to the hole's floor at each angle of `slots` (degrees from x), each reaching 0.5 past
 /// the hole with a round end. A slot at 14.8 degrees has its sides at 5 and 24.6 degrees on
@@ -3383,7 +3383,7 @@ fn root_area(big_r: f64, r: f64, h: f64) -> f64 {
     triangle - segment(r, on_side, on_hole) - segment(big_r, on_hole, corner)
 }
 
-/// SolidCraft #18830: R0.5 on both edges where a slot meets the hole, in one fillet, the slot's
+/// Mechatronics Studio #18830: R0.5 on both edges where a slot meets the hole, in one fillet, the slot's
 /// side at 5 degrees past the hole's seam. The 0.26 wide strip of wall between that side and
 /// the seam is narrower than the ball reaches, so that round rolls over the seam onto the rest
 /// of the wall, the whole length. Each edge alone builds (a lone round, decided in closed form);
@@ -4117,7 +4117,7 @@ fn a_fin_top_round_whose_seam_lies_in_the_fin_s_side_stays_refused_at_0_93() {
     assert_eq!(b.volume(1e-9).unwrap().to_bits(), before.to_bits());
 }
 
-/// SolidCraft #15767 (j4py's repro): a bar 32 long along y whose section in the xz plane is the
+/// Mechatronics Studio #15767 (j4py's repro): a bar 32 long along y whose section in the xz plane is the
 /// rectangle x = 0..10, z = 0..7 with its corner (10, 7) rounded R3 (axis x = 7, z = 4), the arc
 /// tangent to the wall x = 10 at z = 4; everything below the plane z = 1.9 + 0.11875 y cut away.
 /// The flat wall's height above the bottom falls from 4 at y = -16 to 0.2 at y = 16.
@@ -4251,7 +4251,7 @@ fn nearest_vertex(b: &Body, want: [f64; 3]) -> f64 {
         .fold(f64::INFINITY, f64::min)
 }
 
-/// SolidCraft #15767 (j4py's repro): the round of the edge between the sloped cut and the wall
+/// Mechatronics Studio #15767 (j4py's repro): the round of the edge between the sloped cut and the wall
 /// x = 10. Its contact on the wall stands `r q` above the cut vertically, and the flat wall is
 /// lower than that from y = (2.1 - r q) / s on (9.204 for r = 1), so from there its contact
 /// line runs on the R3 cylinder across the smooth edge at z = 4, partway along the round's
@@ -4301,7 +4301,7 @@ fn a_round_whose_wall_contact_crosses_a_tangent_edge_partway_rolls_onto_the_cyli
 /// The fit margin: a thousand of the edge's tolerance, 1e-5.
 const NARROWING_FIT_MARGIN: f64 = 1000.0 * 1e-5;
 
-/// SolidCraft #15767 (review of #20757): the app-built [`narrowing_wall`] rounded wider than
+/// Mechatronics Studio #15767 (review of #20757): the app-built [`narrowing_wall`] rounded wider than
 /// its R3 cylinder. The rail leaves the wall across the smooth edge onto the cylinder at the
 /// end face's side edge, but no ball of radius r > 3 touches the convex cylinder there from the
 /// round's side: the cylinder's offset by the ball, `1 - r / 3` times its motion around it,
@@ -4337,7 +4337,7 @@ fn the_app_built_narrowing_wall_wider_than_its_cylinder_stays_refused_naming_the
     }
 }
 
-/// SolidCraft #15767: a round of [`narrowing_wall`] whose rail, rolled onto the R3 cylinder,
+/// Mechatronics Studio #15767: a round of [`narrowing_wall`] whose rail, rolled onto the R3 cylinder,
 /// cannot be rolled (the rollover recovery fails: from r 2 on, past the largest radius
 /// `3.2 q / (1 + q)` = 1.605601 at which the ball, square to the edge at its end y = 16, still
 /// touches the cylinder short of its edge x = 7, z = 7 onto the top) stays refused as too large
@@ -4387,7 +4387,7 @@ fn a_round_whose_rolled_rail_cannot_be_rolled_is_refused_naming_the_radius_on_th
     assert!(report.is_valid(), "{report}");
 }
 
-/// SolidCraft #15767 (review of #20757): a round of [`narrowing_wall_between`] whose rail,
+/// Mechatronics Studio #15767 (review of #20757): a round of [`narrowing_wall_between`] whose rail,
 /// rolled onto the R3 cylinder, nearly reaches the cylinder's far edge onto the top at the end
 /// face: the cut is only 0.01 under the wall's top at y = 16, so the ball of radius 1.5 nearly
 /// fills the end face's 3.01 between the cut and the top. Its end rib on the face turns through
@@ -4418,7 +4418,7 @@ fn a_round_nearly_filling_its_end_face_builds_its_end_rib_through_more_than_a_ha
     }
 }
 
-/// SolidCraft #15767 (review of #20757): [`narrowing_wall`] as SolidCraft builds it
+/// Mechatronics Studio #15767 (review of #20757): [`narrowing_wall`] as Mechatronics Studio builds it
 /// (`data/issue_15767_narrowing_wall_from_the_app.smb`: the same solid, its volume the closed
 /// form, with other entity order, plane parametrisations and edge tolerances). The roll-over
 /// splits the round into the rolled piece and the piece after it, joined by a cross section.
@@ -4452,7 +4452,7 @@ fn the_app_built_narrowing_wall_rounds_with_the_section_on_the_rolled_piece() {
     }
 }
 
-/// SolidCraft #15767 (review of #20757): a round of [`narrowing_wall_between`]`(a, b)` whose
+/// Mechatronics Studio #15767 (review of #20757): a round of [`narrowing_wall_between`]`(a, b)` whose
 /// rail crosses the wall's top edge z = 4 so near the end face y = 16 that its roll-over does
 /// not lie wholly before the end face. The end face's wall is `h = 4 - b` high. In the band
 /// `h / q < r < h q` the rail passes the side edge's top P = (10, 16, 4), yet the ball of the
@@ -5679,7 +5679,7 @@ fn the_rim_oracle_meets_its_closed_forms() {
     );
 }
 
-/// The rim's edges in the order its tangent chain runs (as SolidCraft hands a chain over): round
+/// The rim's edges in the order its tangent chain runs (as Mechatronics Studio hands a chain over): round
 /// the top, and, open, on round its tip at -y, back along the bottom and round the tip at +y.
 /// Which round comes first at each Join follows the order, and both orders are run.
 fn rim_edges(b: &Body, open: bool) -> Vec<usize> {

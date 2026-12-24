@@ -1,11 +1,11 @@
 //! Native opt-in CAD camera and certified receiver. The external optics pass
 //! provides its fixed one-watt fixture map, not any saved project setting.
-use serde_json::{Value, json};
 use mstudio_engine::Session;
 use mstudio_gpu::wavefront;
 #[cfg(target_os = "linux")]
 use mstudio_render::job::{CancelToken, ErrorCode, JobError};
 use mstudio_render::job::{CpuHost, JobId};
+use serde_json::{Value, json};
 #[cfg(target_os = "linux")]
 #[path = "penumbra_caustic_camera/oidn_preview_backend.rs"]
 mod oidn_preview_backend;
@@ -30,11 +30,7 @@ fn write_preview_rgba(path: &Path, pixels: &[[f32; 4]]) -> std::io::Result<()> {
 mod matte_shadow;
 
 #[cfg(target_os = "linux")]
-fn filter_if_useful(
-    preview: &wavefront::MatchedMattePreview,
-    cancel: &CancelToken,
-    executable: &Path,
-) -> mstudio_render::job::Result<Vec<[f32; 4]>> {
+fn filter_if_useful(preview: &wavefront::MatchedMattePreview, cancel: &CancelToken, executable: &Path) -> mstudio_render::job::Result<Vec<[f32; 4]>> {
     cancel.check()?;
     if !matte_shadow::has_resolvable_rgb_variation(preview.master()) {
         return Ok(preview.master().to_vec());

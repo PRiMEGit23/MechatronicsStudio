@@ -26,8 +26,10 @@ pub const TOO_MANY_CONNECTIONS: &str = "too many connections";
 /// name in messages.
 #[derive(Clone, Copy)]
 pub struct App {
-    /// The app's name in messages ("restart SolidCraft").
+    /// The app's name in messages ("restart Mechatronics Studio").
     pub name: &'static str,
+    /// The program's file name, as typed to start it.
+    pub program: &'static str,
     /// The per-user data folder; the token files go in its `control` folder.
     pub data_dir: fn() -> Option<PathBuf>,
     /// The app's environment variable `name` (`CONTROL_DIR`, `CONTROL_TOKEN`), with the app's prefix.
@@ -589,7 +591,8 @@ mod tests {
     use super::*;
 
     /// An app with no data folder and no environment, whose times read `t<seconds>`.
-    const TEST: App = App { name: "TestCraft", data_dir: || None, env: |_| None, utc: |secs| format!("t{secs}"), default_port: 27878 };
+    const TEST: App =
+        App { name: "TestCraft", program: "testcraft", data_dir: || None, env: |_| None, utc: |secs| format!("t{secs}"), default_port: 27878 };
 
     /// #6145: a child that doesn't finish in time is given up on, not waited for forever.
     #[cfg(unix)]
@@ -675,7 +678,7 @@ mod tests {
         assert_eq!(parse_port("0"), None);
         assert_eq!(parse_port("70000"), None);
         assert_eq!(parse_port("nope"), None);
-        let dir = std::env::temp_dir().join(format!("solidcraft-current-port-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-current-port-{}", std::process::id()));
         let path = dir.join("current.port");
         write_port_file_with(&path, 27881, |_| Ok(())).unwrap();
         assert_eq!(parse_port(&std::fs::read_to_string(&path).unwrap()), Some(27881));
@@ -815,6 +818,7 @@ mod tests {
         }
         let scoped = App {
             name: "TestCraft",
+            program: "testcraft",
             data_dir: || TEST_DIR.with(|d| d.borrow().clone()),
             env: |_| None,
             utc: |secs| format!("t{secs}"),
@@ -892,6 +896,7 @@ mod tests {
         }
         let scoped_custom = App {
             name: "TestCraft",
+            program: "testcraft",
             data_dir: || None,
             env: |k| CUSTOM_DIR.with(|d| if k == "CONTROL_DIR" { d.borrow().clone() } else { None }),
             utc: |secs| format!("t{secs}"),

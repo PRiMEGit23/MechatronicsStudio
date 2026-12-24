@@ -1,5 +1,5 @@
 //! The router's offset of faces picked by index ([`offset_faces`]), as
-//! `solidcraft_kernel::surfaces`: the rest of the module is solidcore's adapter's, re-exported
+//! `mstudio_kernel::surfaces`: the rest of the module is solidcore's adapter's, re-exported
 //! under the path it always had. This is not the body's face offset ([`crate::offset_faces`],
 //! the faces nearest some points moved along their normals with their neighbours following): it
 //! offsets the faces picked by index on their own and stitches the offsets within a tolerance.

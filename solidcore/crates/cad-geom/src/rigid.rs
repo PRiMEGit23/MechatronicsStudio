@@ -1,6 +1,6 @@
 //! Rigid motions of the plane, applied exactly to every kind of profile segment, and of space.
 //!
-//! Not upstream (SolidCraft's sheet development, moved here from SolidCraft's `crates/math`).
+//! Not upstream (Mechatronics Studio's sheet development, moved here from Mechatronics Studio's `crates/math`).
 //!
 //! Deviations: none (no upstream counterpart). No recursion.
 

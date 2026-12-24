@@ -2,9 +2,9 @@
 //! centre of mass of bodies.
 
 use cad_values::{Seg2, Vec2, Vec3};
-use serde_json::Value;
 use mstudio_geom::Aabb3;
 use mstudio_geom::prelude::*;
+use serde_json::Value;
 
 use super::CommandSpec;
 use crate::params::{bad, bool_, num, string_list, vec3};
@@ -404,7 +404,7 @@ fn iso_face_at<'a>(s: &Session, st: &'a mstudio_doc::ModelState, at: Vec3) -> Op
 }
 
 /// `inspect.isocurve`: the picked faces' isoparametric curves (`count` each way, exact and cut to
-/// each face's trims, [`solidcraft_doc::ModelBody::iso_lines`]), kept so the viewport draws them.
+/// each face's trims, [`mstudio_doc::ModelBody::iso_lines`]), kept so the viewport draws them.
 /// View state only, like the other analyses: the design and its undo history are untouched.
 fn isocurves(s: &mut Session, p: &Value) -> Result<Value> {
     let cmd = "inspect.isocurve";
@@ -440,9 +440,7 @@ fn isocurves(s: &mut Session, p: &Value) -> Result<Value> {
     if bool_(p, "add").unwrap_or(false) {
         // A face picked again shows its new count, once.
         let again = |k: &crate::IsoPick| {
-            picks
-                .iter()
-                .any(|(f, n)| n.body == k.body && st.body(&k.body).and_then(|b| mstudio_doc::appearance::face_index_at(b, k.at)) == Some(*f))
+            picks.iter().any(|(f, n)| n.body == k.body && st.body(&k.body).and_then(|b| mstudio_doc::appearance::face_index_at(b, k.at)) == Some(*f))
         };
         s.isocurves.retain(|k| !again(k));
     } else {
@@ -457,7 +455,7 @@ impl Session {
     /// The curves Isocurve Analysis shows, for the viewport to draw: those of each face in
     /// [`Session::isocurves`] of a visible body drawn at all ([`Session::display_opacity`]), found
     /// again from its picked point (worked out once per face and count,
-    /// [`solidcraft_doc::ModelBody::iso_lines`]), at display quality `quality` (the one the
+    /// [`mstudio_doc::ModelBody::iso_lines`]), at display quality `quality` (the one the
     /// viewport's window draws at). A pick whose body or face is gone shows nothing.
     pub fn isocurve_lines(&self, quality: mstudio_doc::display_quality::DisplayQuality) -> Vec<std::sync::Arc<[crate::kernel::IsoLine]>> {
         if self.isocurves.is_empty() {
@@ -535,8 +533,8 @@ mod min_radius_tests;
 
 #[cfg(test)]
 mod tests {
-    use serde_json::{Value, json};
     use mstudio_geom::prelude::*;
+    use serde_json::{Value, json};
 
     use crate::Session;
 

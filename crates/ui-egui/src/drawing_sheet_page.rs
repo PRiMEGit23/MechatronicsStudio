@@ -35,7 +35,6 @@ use std::time::Duration;
 
 use cad_values::{Loop2, Region2, Seg2, Vec2};
 use egui::{Color32, Pos2, Rect, Sense, Stroke, pos2, vec2};
-use serde_json::{Value, json};
 use mstudio_engine::drawing_scene::{self, SheetObject, SheetPicture, Status};
 use mstudio_engine::geom::paper::text::TextRun;
 use mstudio_engine::geom::paper::{Clip, Dashes, Group, Item, ObjectKind, Prepared, Scene};
@@ -43,6 +42,7 @@ use mstudio_engine::geom::pixel_grid::{GridWindow, PixelGrid};
 use mstudio_engine::geom::prelude::*;
 use mstudio_engine::geom::{Aabb2, Region2Geom, Seg2Geom};
 use mstudio_viewport::Camera;
+use serde_json::{Value, json};
 
 use crate::SolveApp;
 use crate::ui_kit;
@@ -1436,7 +1436,7 @@ const SMOOTH_TURN_COS: f64 = 0.866;
 const SAME_POINT_PX: f64 = 1e-3;
 
 /// A line through `points` with round caps and round joins, as every writer strokes it
-/// ([`solidcraft_geom::paper`]): egui strokes with butt caps and unlimited miters, so the line is
+/// ([`mstudio_geom::paper`]): egui strokes with butt caps and unlimited miters, so the line is
 /// drawn in the runs the kernel cuts it into at each sharper turn, with a disc one width across at
 /// the ends of every run. A line that closes without a sharp turn is one loop with no ends.
 fn round_line(shapes: &mut Vec<egui::Shape>, points: &[Pos2], closed: bool, stroke: Stroke) {

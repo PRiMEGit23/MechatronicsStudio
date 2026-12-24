@@ -5,10 +5,10 @@
 
 use std::{collections::BTreeMap, fmt};
 
-use serde::{Deserialize, Serialize, de::DeserializeSeed, ser::SerializeStruct};
-use sha2::{Digest, Sha256};
 pub use mstudio_render::lighting::MAX_HDR_BYTES;
 use mstudio_render::lighting::{HdrInfo, HdrSource};
+use serde::{Deserialize, Serialize, de::DeserializeSeed, ser::SerializeStruct};
+use sha2::{Digest, Sha256};
 
 use crate::{DocError, Result};
 

@@ -2,8 +2,8 @@ use mstudio_geom::prelude::*;
 use std::f64::consts::FRAC_PI_2;
 
 use cad_values::Vec3;
-use serde_json::Value;
 use mstudio_derive::json;
+use serde_json::Value;
 
 use crate::Session;
 
@@ -1106,7 +1106,7 @@ fn interference_lists_a_pair_it_could_not_check() {
     // A quarter ring revolved round z through the post, brought in as an imported mesh (an STL
     // of it): a mesh body has no exact surfaces to intersect, so its pair with the post is listed
     // as not checked, with the reason, rather than read as clear.
-    let dir = std::env::temp_dir().join(format!("solidcraft-unchecked-pair-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-unchecked-pair-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let stl = dir.join("arc.stl");
@@ -1397,14 +1397,8 @@ fn post_to_the_roof() -> Session {
 
 /// The post's volume and z range, as the world shows it.
 fn post_extent(s: &mut Session) -> (f64, f64, f64) {
-    let volume = s
-        .model
-        .state()
-        .bodies
-        .iter()
-        .find(|b| b.name == "Post")
-        .and_then(|b| mstudio_kernel::measure(&b.body).ok())
-        .map_or(f64::NAN, |m| m.volume);
+    let volume =
+        s.model.state().bodies.iter().find(|b| b.name == "Post").and_then(|b| mstudio_kernel::measure(&b.body).ok()).map_or(f64::NAN, |m| m.volume);
     let m = run(s, "inspect.measure", json!({"bodies": ["Post"]}));
     let z = |end: &str| m["bodies"][0]["bbox"][end][2].as_f64().unwrap_or(f64::NAN);
     (volume, z("min"), z("max"))
@@ -1450,10 +1444,8 @@ fn an_older_design_with_a_to_object_extrude_opens_pinned_to_its_saved_placements
     }
     assert_eq!(stripped, 1, "the design records the pin");
     let reopened = mstudio_doc::Document::from_json(&file.to_string()).unwrap_or_else(|e| panic!("{e}"));
-    let pinned = reopened
-        .features
-        .iter()
-        .any(|f| matches!(&f.kind, mstudio_doc::FeatureKind::Extrude { extent, .. } if !extent.picked_placements.is_empty()));
+    let pinned =
+        reopened.features.iter().any(|f| matches!(&f.kind, mstudio_doc::FeatureKind::Extrude { extent, .. } if !extent.picked_placements.is_empty()));
     assert!(pinned, "the older design is pinned as it opens");
     *s.doc_mut() = reopened;
     run(&mut s, "joint.drive", json!({"joint": "Rail", "value": 10}));
@@ -1478,10 +1470,8 @@ fn an_older_design_with_unplaced_components_opens_with_its_to_object_extrude_pin
         }
     }
     let reopened = mstudio_doc::Document::from_json(&file.to_string()).unwrap_or_else(|e| panic!("{e}"));
-    let pinned = reopened
-        .features
-        .iter()
-        .any(|f| matches!(&f.kind, mstudio_doc::FeatureKind::Extrude { extent, .. } if !extent.picked_placements.is_empty()));
+    let pinned =
+        reopened.features.iter().any(|f| matches!(&f.kind, mstudio_doc::FeatureKind::Extrude { extent, .. } if !extent.picked_placements.is_empty()));
     assert!(pinned, "the extrude is pinned as the design opens");
 }
 
@@ -2807,7 +2797,7 @@ fn a_part_at_a_dead_point_of_its_loop_keeps_its_mobility() {
 
 /// A design file path in a fresh temporary folder (removed by the caller).
 fn temp_design(tag: &str, ext: &str) -> (std::path::PathBuf, String) {
-    let dir = std::env::temp_dir().join(format!("solidcraft-joint-visibility-{tag}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-joint-visibility-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join(format!("design.{ext}")).to_string_lossy().to_string();
@@ -3285,7 +3275,7 @@ fn a_link_offset_is_in_the_linked_values_units() {
     assert!((s.doc.assembly.links[0].offset - 10f64.to_radians()).abs() < 1e-12);
     // A design saved before offsets took degrees stored 0.1 rad, and opens turning Gear 5.73° past Dial.
     s.doc_mut().assembly.links[0].offset = 0.1;
-    let (dir, path) = temp_design("link-offset", "solidcraft");
+    let (dir, path) = temp_design("link-offset", "mstudio");
     run(&mut s, "file.save", json!({"path": path}));
     run(&mut s, "file.new", json!({}));
     run(&mut s, "doc.open", json!({"path": path}));
@@ -3605,8 +3595,7 @@ fn associative_trace_follows_a_resized_picked_face_and_keeps_downstream_paths_cu
     let pipe_before = s.model.state().body("TracePipe").unwrap().outline_bounds();
     let comp = s.doc.find_component("B").unwrap();
     let height =
-        s.doc.features.iter().find(|f| f.component == comp && matches!(f.kind, mstudio_doc::FeatureKind::Box { .. })).unwrap().param_names[2]
-            .clone();
+        s.doc.features.iter().find(|f| f.component == comp && matches!(f.kind, mstudio_doc::FeatureKind::Box { .. })).unwrap().param_names[2].clone();
     let count = s.motion_traces.recomputations;
     run(&mut s, "parameters.change", json!({"name":height,"expression":"15 mm"}));
     let updated = kept_trace_fit(&s, id);
@@ -5362,7 +5351,7 @@ fn joint_origin_on_sketch_circle_follows_parameter_change() {
     assert!(near(bmin, Vec3::new(20.0, 0.0, 40.0)) && near(bmax, Vec3::new(70.0, 20.0, 60.0)), "bbox {bmin:?} -> {bmax:?}");
 
     // Save and reopen preserves the persistent sketch-point snap and continues following edits.
-    let (dir, path) = temp_design("joint-sketch-point", "solidcraft");
+    let (dir, path) = temp_design("joint-sketch-point", "mstudio");
     run(&mut s, "file.save", json!({"path": path}));
     run(&mut s, "file.new", json!({}));
     run(&mut s, "doc.open", json!({"path": path}));
@@ -5866,9 +5855,7 @@ fn capture_position_after_cp1_same_value_drive_clears_expr_and_noop_motion_link(
     let find_cp_joint_exprs = |s: &Session, cp_id: u64, jid: u64| -> Vec<Option<String>> {
         let f = s.doc.features.iter().find(|f| f.id == cp_id).unwrap();
         match &f.kind {
-            mstudio_doc::FeatureKind::CapturePosition { joints, .. } => {
-                joints.iter().find(|cj| cj.joint == jid).map(|cj| cj.exprs.clone()).unwrap()
-            }
+            mstudio_doc::FeatureKind::CapturePosition { joints, .. } => joints.iter().find(|cj| cj.joint == jid).map(|cj| cj.exprs.clone()).unwrap(),
             other => panic!("expected CapturePosition, got {other:?}"),
         }
     };

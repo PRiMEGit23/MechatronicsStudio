@@ -5,10 +5,10 @@
 use crate::SolveApp;
 use crate::ui_kit::IconBadge;
 use egui::Color32;
-use serde_json::{Value, json};
 use mstudio_engine::Session;
 use mstudio_engine::doc::DesignLink;
 use mstudio_theme::{Tokens, contrast_ratio};
+use serde_json::{Value, json};
 use std::collections::{BTreeMap, HashMap};
 use std::sync::mpsc::{Receiver, TryRecvError};
 use std::time::Duration;

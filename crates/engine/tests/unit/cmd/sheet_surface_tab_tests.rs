@@ -2,9 +2,9 @@
 //! its region to that panel, through the thickness. These are the cases of the flat-first Tab
 //! (#8326), the spec for the rebuild.
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::prelude::*;
+use serde_json::Value;
 
 use crate::Session;
 

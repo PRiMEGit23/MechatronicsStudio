@@ -5,9 +5,9 @@ use crate::{
     render_surface::{RenderBodyTarget, bounded_sequence},
 };
 use cad_values::Vec3;
-use serde::{Deserialize, Serialize};
 use mstudio_render::transmission::{Transmission, subsurface::Subsurface};
 use mstudio_viewport::surface::OpaqueSurface;
+use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]

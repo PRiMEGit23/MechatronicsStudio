@@ -1,8 +1,8 @@
-//! Writes the B-rep records solidcore-tess's planner tests mesh, as SolidCraft builds them.
+//! Writes the B-rep records solidcore-tess's planner tests mesh, as Mechatronics Studio builds them.
 //!
 //! The planner tests in solidcore (crates/solidcore-tess/src/planner/{tests,edges,surface}.rs)
 //! read these records instead of modelling the bodies, which solidcore cannot. To make them
-//! again, in a SolidCraft checkout whose kernel crate builds against the solidcore-record the
+//! again, in a Mechatronics Studio checkout whose kernel crate builds against the solidcore-record the
 //! tests read:
 //!
 //! 1. copy this file to crates/kernel/src/generate_fixtures.rs and add
@@ -14,7 +14,7 @@
 //! tests read `<name>.json.gz`), its record (`crate::brep_record`, a
 //! `solidcore_record::brep::Brep`) as pretty JSON, and `sizes.json` maps each name to the body's
 //! size (`Body::size`, the size its mesh tolerance rules take). The construction code is the
-//! tests' own, as they were in SolidCraft's kernel (crates/kernel/src/tess) before the planner
+//! tests' own, as they were in Mechatronics Studio's kernel (crates/kernel/src/tess) before the planner
 //! moved to solidcore.
 
 use std::collections::BTreeMap;

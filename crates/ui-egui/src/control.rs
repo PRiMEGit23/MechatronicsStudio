@@ -50,22 +50,22 @@
 //! - `ui.resize {width, height}`, `app.quit`
 //!
 //! `control.pending` and `control.cancel` belong to the connection: its host answers them
-//! (`solidcraft_control::server`) through each request's [`ControlRequest::ticket`].
+//! (`mstudio_control::server`) through each request's [`ControlRequest::ticket`].
 
 use mstudio_engine::geom::prelude::*;
 
-use serde::de::DeserializeOwned;
-use serde_json::{Value, json};
 use mstudio_engine::io::vfs;
 use mstudio_engine::schema::ParamCheck;
 use mstudio_engine::{batch_params, timing};
 use mstudio_viewport::{Camera, StandardView};
+use serde::de::DeserializeOwned;
+use serde_json::{Value, json};
 
 use crate::SolveApp;
 use crate::control_params as params;
 
 // The request, its reply and the design watch are the shared control channel's
-// (`solidcraft_control`); SolidCraft's handlers below answer them.
+// (`mstudio_control`); Mechatronics Studio's handlers below answer them.
 pub(crate) use mstudio_control::{ControlRequest, ControlResponse, DOCUMENT_WATCH, DocumentWatch, cancelled_chat_response, chat_turn_cancelled};
 
 /// Publish the active design for subscribed connections ([`DocumentWatch`]). Called at the end of
@@ -288,9 +288,7 @@ pub(crate) fn execute(app: &mut SolveApp, id: &str, params: Value) -> Result<Val
             for row in rows.iter_mut().filter_map(Value::as_object_mut) {
                 let key = row.get("id").and_then(Value::as_str).and_then(|id| crate::keymap::effective(app, id));
                 row.insert("shortcut".into(), json!(key));
-                if let Some(action) =
-                    row.get("id").and_then(Value::as_str).and_then(mstudio_engine::panels::ContextualPanelAction::from_command_id)
-                {
+                if let Some(action) = row.get("id").and_then(Value::as_str).and_then(mstudio_engine::panels::ContextualPanelAction::from_command_id) {
                     let reason = app.panel_contextual_disabled_reason(action);
                     row.insert("enabled".into(), json!(reason.is_none()));
                     row.insert("disabled_reason".into(), json!(reason));
@@ -457,7 +455,7 @@ fn form_validation_refusal(app: &SolveApp, steps: &[Value]) -> Option<&'static s
 
 /// `engine.batch {commands, rollback?, timings?, profile?}`: the steps in one request, so in one
 /// frame (#743). With `timings` the reply adds each step's time and `total_ms`, with `profile`
-/// each step's kernel share too (`solidcraft_engine::timing`, #1833). Each
+/// each step's kernel share too (`mstudio_engine::timing`, #1833). Each
 /// step runs as `engine.execute` runs it; the first failure stops the batch and, with
 /// `rollback` (the default), the design goes back to its checkpoint. Step failures are part of
 /// the reply; refusals (`engine.batch unavailable: …`) come before anything runs, so the client
@@ -2376,7 +2374,7 @@ fn occurrence(s: &mstudio_engine::Session, v: &Value) -> Result<u64, String> {
 /// the browser keeps it in memory: std's would panic there).
 pub fn save_screenshot(image: &egui::ColorImage, path: Option<&str>) -> Value {
     let [w, h] = image.size;
-    let path = path.map(str::to_string).unwrap_or_else(|| vfs::temp_dir().join("solidcraft-shot.png").to_string_lossy().to_string());
+    let path = path.map(str::to_string).unwrap_or_else(|| vfs::temp_dir().join("mstudio-shot.png").to_string_lossy().to_string());
     match write_screenshot(image, &path) {
         Ok(()) => json!({"ok": true, "result": {"path": path, "width": w, "height": h}}),
         Err(e) => json!({"ok": false, "error": e}),
@@ -3956,9 +3954,9 @@ pub(crate) mod tests {
         assert!(matches!(h.app.blur.capability(), crate::blur::Capability::Unavailable(_)), "clearing a fixture cannot manufacture a GPU");
     }
 
-    use serde_json::json;
     use mstudio_engine::panels::ActionSink;
     use mstudio_engine::{Sel, Session};
+    use serde_json::json;
 
     use super::*;
     use crate::Services;
@@ -4878,7 +4876,7 @@ pub(crate) mod tests {
     #[test]
     fn a_tab_opening_and_closing_is_reported_with_its_path() {
         static WATCH: DocumentWatch = DocumentWatch::new();
-        let dir = std::env::temp_dir().join(format!("solidcraft-design-events-tabs-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-design-events-tabs-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let second = dir.join("second.mstudio");
         let mut other = mstudio_engine_app::session();
@@ -4962,7 +4960,7 @@ pub(crate) mod tests {
     #[test]
     fn a_design_is_reported_opened_before_its_save() {
         static WATCH: DocumentWatch = DocumentWatch::new();
-        let dir = std::env::temp_dir().join(format!("solidcraft-design-events-order-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-design-events-order-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let mut h = crate::scenario::Harness::new();
         h.app.design_watch = &WATCH;
@@ -4985,7 +4983,7 @@ pub(crate) mod tests {
     #[test]
     fn save_as_reports_the_file_it_left_and_a_first_save_has_none() {
         static WATCH: DocumentWatch = DocumentWatch::new();
-        let dir = std::env::temp_dir().join(format!("solidcraft-design-events-saves-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-design-events-saves-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let (first, second) = (dir.join("first.mstudio"), dir.join("second.mstudio"));
         let mut h = crate::scenario::Harness::new();
@@ -5014,7 +5012,7 @@ pub(crate) mod tests {
     #[test]
     fn file_save_to_another_path_names_the_file_it_left() {
         static WATCH: DocumentWatch = DocumentWatch::new();
-        let dir = std::env::temp_dir().join(format!("solidcraft-design-events-file-save-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-design-events-file-save-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let (first, second) = (dir.join("first.mstudio"), dir.join("second.mstudio"));
         let mut h = crate::scenario::Harness::new();
@@ -5060,7 +5058,7 @@ pub(crate) mod tests {
     #[test]
     fn nothing_is_kept_while_nobody_is_subscribed() {
         static WATCH: DocumentWatch = DocumentWatch::new();
-        let dir = std::env::temp_dir().join(format!("solidcraft-design-events-idle-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-design-events-idle-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let mut h = crate::scenario::Harness::new();
         h.app.design_watch = &WATCH;
@@ -5104,7 +5102,7 @@ pub(crate) mod tests {
     #[test]
     fn inspect_reports_the_recovery_prompt_and_ui_recover_discards() {
         use mstudio_engine::recovery::{Autosaver, orphans};
-        let dir = std::env::temp_dir().join(format!("solidcraft-recover-prompt-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-recover-prompt-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         // An app that crashed with an unsaved box: its autosave is left unlocked.
         let mut crashed = mstudio_engine_app::session();
@@ -5133,7 +5131,7 @@ pub(crate) mod tests {
     #[test]
     fn ui_recover_refuses_a_non_string_id_and_keeps_an_entry_the_limit_refuses() {
         use mstudio_engine::recovery::{Autosaver, orphans};
-        let dir = std::env::temp_dir().join(format!("solidcraft-recover-refuse-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-recover-refuse-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let mut crashed = mstudio_engine_app::session();
         crashed.execute("solid.box", &json!({"length": 10, "width": 10, "height": 10})).unwrap();
@@ -6020,7 +6018,7 @@ pub(crate) mod tests {
     #[test]
     fn engine_batch_stays_inside_allow_paths() {
         let mut h = crate::scenario::Harness::new();
-        let base = vfs::temp_dir().join(format!("solidcraft-batch-scope-{}", std::process::id()));
+        let base = vfs::temp_dir().join(format!("mstudio-batch-scope-{}", std::process::id()));
         let (root, out) = (base.join("root"), base.join("out"));
         std::fs::create_dir_all(&root).unwrap();
         std::fs::create_dir_all(&out).unwrap();
@@ -6045,7 +6043,7 @@ pub(crate) mod tests {
     #[test]
     fn file_loads_stay_inside_allow_paths() {
         let mut h = crate::scenario::Harness::new();
-        let base = vfs::temp_dir().join(format!("solidcraft-load-scope-{}", std::process::id()));
+        let base = vfs::temp_dir().join(format!("mstudio-load-scope-{}", std::process::id()));
         let (root, out) = (base.join("root"), base.join("out"));
         std::fs::create_dir_all(&root).unwrap();
         std::fs::create_dir_all(&out).unwrap();
@@ -6299,7 +6297,7 @@ pub(crate) mod tests {
     /// in a later frame, outside the request's scope, as before.)
     #[test]
     fn screenshots_are_written_through_vfs_with_the_same_reply() {
-        let base = vfs::temp_dir().join(format!("solidcraft-shot-scope-{}", std::process::id()));
+        let base = vfs::temp_dir().join(format!("mstudio-shot-scope-{}", std::process::id()));
         let (root, out) = (base.join("root"), base.join("out"));
         std::fs::create_dir_all(&root).unwrap();
         std::fs::create_dir_all(&out).unwrap();
@@ -6320,7 +6318,7 @@ pub(crate) mod tests {
     #[test]
     fn a_screenshot_without_a_path_goes_to_the_vfs_temporary_folder() {
         let image = egui::ColorImage::new([4, 3], vec![egui::Color32::GREEN; 12]);
-        let path = vfs::temp_dir().join("solidcraft-shot.png");
+        let path = vfs::temp_dir().join("mstudio-shot.png");
         let reply = save_screenshot(&image, None);
         assert_eq!(reply, json!({"ok": true, "result": {"path": path.to_string_lossy(), "width": 4, "height": 3}}));
         assert!(path.is_file());
@@ -6929,7 +6927,7 @@ pub(crate) mod tests {
         h.app.session.selection = vec![face_sel.clone()];
         let combined = h.call("document.selection", json!({}));
         let combined_text = combined["result"]["selection"].as_str().expect("viewport selection");
-        assert!(combined_text.starts_with("[Selected in SolidCraft right now:"), "{combined_text}");
+        assert!(combined_text.starts_with("[Selected in Mechatronics Studio right now:"), "{combined_text}");
         assert!(!combined_text.contains("Picked context in Assistant composer:"), "{combined_text}");
         assert!(combined["result"].get("picked_context").is_some(), "{combined}");
 
@@ -6939,7 +6937,7 @@ pub(crate) mod tests {
             panic!("expected synchronous outcome");
         };
         let turn_text2 = turn_reply2["result"]["selection"].as_str().expect("viewport selection");
-        assert!(turn_text2.starts_with("[Selected in SolidCraft right now:"), "{turn_text2}");
+        assert!(turn_text2.starts_with("[Selected in Mechatronics Studio right now:"), "{turn_text2}");
         assert!(!turn_text2.contains("Picked context in Assistant composer:"), "{turn_text2}");
         assert!(turn_reply2["result"].get("picked_context").is_none(), "{turn_reply2}");
         h.app.session.selection.clear();

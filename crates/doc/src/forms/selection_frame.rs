@@ -49,8 +49,7 @@ fn edge_samples(samples: &[EdgeSample]) -> Option<(Vec3, BTreeMap<usize, Vec3>)>
     let x = unit(first.tangent)?;
     let mut normals = BTreeMap::new();
     for sample in samples {
-        if first.point.dist(sample.point) > 1e-7
-            || mstudio_kernel::services::form_curves::component_along(unit(sample.tangent)?, x) < SAME_DIRECTION
+        if first.point.dist(sample.point) > 1e-7 || mstudio_kernel::services::form_curves::component_along(unit(sample.tangent)?, x) < SAME_DIRECTION
         {
             return None;
         }

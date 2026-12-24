@@ -1506,7 +1506,7 @@ fn a_cylinders_sides_meet_its_rims_from_every_corner() {
 
 /// `s` with a 20 mm cube inserted as a mesh body (from an STL), its corner at `corner`.
 fn with_mesh_cube(s: &mut Session, corner: [f64; 3], tag: &str) {
-    let dir = std::env::temp_dir().join(format!("solidcraft-view-mesh-{tag}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-view-mesh-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let stl = dir.join("cube.stl");
@@ -4918,14 +4918,7 @@ fn nothing_on_a_flat_pattern_view_points_at_the_model() {
         // No command puts a balloon there, and this design has no placed part: one saved by hand.
         let id = d.allocate_id(&mut mstudio_doc::ids::IdSource::seeded(13030)).unwrap();
         let edge = mstudio_doc::drawing::dimension::ModelEdge { body: "Plate".into(), origin_feature: 1, name: "F1:side".into(), path: vec![7] };
-        d.balloons.add([Arc::new(mstudio_doc::drawing::balloon::Balloon {
-            id,
-            view: flat,
-            edge,
-            at: [40.0, 40.0],
-            parts_list: None,
-            along: None,
-        })]);
+        d.balloons.add([Arc::new(mstudio_doc::drawing::balloon::Balloon { id, view: flat, edge, at: [40.0, 40.0], parts_list: None, along: None })]);
         Ok(())
     })
     .unwrap();
@@ -5590,7 +5583,7 @@ fn a_flat_view_is_the_same_after_saving_and_opening() {
     let mut s = sheet_plate();
     let (id, _) = flat_view(&mut s, json!({"sheet": "Sheet 1", "scale": "1:1", "turn": 90}));
     let drawing = json!({"drawing": ids::encode(s.open_drawing.unwrap())});
-    let dir = std::env::temp_dir().join(format!("solidcraft-flat-view-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-flat-view-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join(format!("part.{}", mstudio_io::DESIGN_EXT));
     run(&mut s, "file.save_as", json!({"path": path}));

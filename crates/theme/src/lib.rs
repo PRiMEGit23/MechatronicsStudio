@@ -1,4 +1,4 @@
-//! SolidCraft's token contract: every colour and size a UI component draws with ([`Tokens`]), SolidCraft's light and
+//! Mechatronics Studio's token contract: every colour and size a UI component draws with ([`Tokens`]), Mechatronics Studio's light and
 //! dark values written in code (a dark theme, the default, a blue-grey in the spirit of desktop CAD tools, viewport
 //! #2e3440, and a light one), colour vision modes, tab accents, and the per-thread and per-context theme state a host
 //! sets. With nothing set, components draw with the built-in dark tokens. It holds no data files and knows no theme
@@ -14,8 +14,8 @@ pub use accent::{AccentRecipe, Reach, describe as describe_accent, keep_off_erro
 pub use palettes::icon_strokes;
 
 use egui::{Color32, Stroke};
-use serde::{Deserialize, Serialize};
 use mstudio_color::AnalysisColors;
+use serde::{Deserialize, Serialize};
 
 /// Expanded Wide hosts compose controls and content in one total row below
 /// this logical height. Independent of pixel density and user UI scaling.
@@ -386,7 +386,7 @@ pub struct Custom {
 
 /// Use a theme file's palette for its base, or the built-in palettes (`None`). Returns whether
 /// that changed anything (the visuals follow on the next [`apply`]). This sets tokens only: a host with an icon
-/// renderer sets that renderer's palette with it (SolidCraft: `theme::set_file_palette`).
+/// renderer sets that renderer's palette with it (Mechatronics Studio: `theme::set_file_palette`).
 pub fn set_custom(custom: Option<Custom>) -> bool {
     let changed = CUSTOM.with(|c| c.replace(custom) != custom);
     if changed {
@@ -474,7 +474,7 @@ pub fn custom() -> Option<Custom> {
 
 /// Draw with `tokens` as the theme's palette for the current base until the returned guard drops, which restores the
 /// previous one, even when a test's assertion fails. Like [`set_custom`] it sets tokens only, not a host's icon
-/// palette (SolidCraft: `theme::scoped_file`).
+/// palette (Mechatronics Studio: `theme::scoped_file`).
 pub fn scoped_tokens(tokens: Tokens) -> impl Drop {
     struct Restore(Option<Custom>);
     impl Drop for Restore {
@@ -1463,7 +1463,7 @@ pub struct Tokens {
     pub continuity: [Color32; 4],
     pub analysis: AnalysisColors,
     pub icons: IconColors,
-    /// The SolidCraft mark on the application bar: light, mid and dark faces (the gaps between
+    /// The Mechatronics Studio mark on the application bar: light, mid and dark faces (the gaps between
     /// them show the bar).
     pub logo: [Color32; 3],
 }
@@ -1751,11 +1751,7 @@ impl Tokens {
     /// Mechatronics Studio's built-in look, "Graphite workshop": the base palette with the amber
     /// of the M mark as the accent (deepened on the light theme so it reads on white).
     pub fn workshop(dark: bool) -> Tokens {
-        let (t, amber) = if dark {
-            (Tokens::dark(), Color32::from_rgb(242, 178, 41))
-        } else {
-            (Tokens::light(), Color32::from_rgb(196, 128, 0))
-        };
+        let (t, amber) = if dark { (Tokens::dark(), Color32::from_rgb(242, 178, 41)) } else { (Tokens::light(), Color32::from_rgb(196, 128, 0)) };
         let mut t = t.with_accent(amber, dark);
         // Small text keeps 4.5:1 on the amber tints: the figure accent deepens (light) and the file
         // view's dim text lifts (dark) just as far as it needs to.
@@ -1772,7 +1768,7 @@ impl Tokens {
             k += 0.05;
             t.file_dim = base.lerp_to_gamma(Color32::WHITE, k);
         }
-        t.logo =[amber.lerp_to_gamma(Color32::WHITE, 0.2), amber, amber.lerp_to_gamma(Color32::BLACK, 0.25)];
+        t.logo = [amber.lerp_to_gamma(Color32::WHITE, 0.2), amber, amber.lerp_to_gamma(Color32::BLACK, 0.25)];
         t
     }
 
@@ -2431,7 +2427,7 @@ mod tests {
         set_dark(false);
         assert_eq!(Tokens::get(), Tokens::workshop(false));
         set_dark(true);
-        let host =Tokens { accent: Color32::from_rgb(1, 2, 3), panel: Color32::from_rgb(4, 5, 6), ..Tokens::dark() };
+        let host = Tokens { accent: Color32::from_rgb(1, 2, 3), panel: Color32::from_rgb(4, 5, 6), ..Tokens::dark() };
         assert!(set_custom(Some(Custom { dark: true, tokens: host })));
         assert!(!set_custom(Some(Custom { dark: true, tokens: host })), "setting the same palette changes nothing");
         assert_eq!(Tokens::get(), host);

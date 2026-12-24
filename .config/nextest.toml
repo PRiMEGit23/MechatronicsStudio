@@ -179,7 +179,7 @@ max-threads = 1
 platform = "cfg(windows)"
 # Viewport tests also open real devices when their names do not contain "gpu".
 filter = """
-package(mstudio-gpu) | package(solidcraft) | (package(mstudio-ui-egui) & (
+package(mstudio-gpu) | package(mstudio) | (package(mstudio-ui-egui) & (
     test(/(offscreen|gpu)/)
     | test(/^viewport::tests::/)
     | test(=render_workspace::tests::progressive_image_controls_route_to_the_registered_host)

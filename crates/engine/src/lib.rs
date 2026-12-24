@@ -1,4 +1,4 @@
-//! The SolidCraft engine.
+//! The Mechatronics Studio engine.
 //!
 //! Every user-visible action is a command with a stable, dotted, lower-case id
 //! (`solid.extrude`, `sketch.create`, `solid.fillet`, `timeline.rollback`). Commands take JSON
@@ -79,10 +79,10 @@ use mstudio_geom::prelude::*;
 use std::sync::{Arc, Weak};
 
 use cad_values::Vec3;
-use serde::{Deserialize, Serialize};
-use serde_json::Value;
 use mstudio_doc::drawing::Owner;
 use mstudio_doc::{Document, Model, ModelState};
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
 
 pub use cmd::Addition;
 pub use cmd::CommandInfo;
@@ -162,7 +162,7 @@ pub enum EngineError {
     #[error("{0}")]
     Other(String),
     /// A feature that failed with a kernel call's error: its error, as [`EngineError::Other`]
-    /// words it, and the call's stable code ([`solidcraft_kernel::failure`]).
+    /// words it, and the call's stable code ([`mstudio_kernel::failure`]).
     #[error("{}", .0.error)]
     Feature(Box<FeatureFailure>),
     #[error("plugin: {0}")]
@@ -177,7 +177,7 @@ pub enum EngineError {
     /// A command panicked; the document was kept as it was (a bug: please report it).
     #[error("internal error in `{0}` (the design was kept as it was): {1}")]
     Internal(String, String),
-    /// The work running the command was cancelled ([`solidcraft_doc::progress::Progress::cancel`])
+    /// The work running the command was cancelled ([`mstudio_doc::progress::Progress::cancel`])
     /// while it ran: nothing was applied, whatever was computed before the cancel came in.
     #[error("`{0}` was cancelled; nothing was applied")]
     Cancelled(String),
@@ -944,7 +944,7 @@ pub struct Ahead(Session);
 
 impl Ahead {
     /// What the evaluation computes, kept for the run that follows here whatever the evaluation
-    /// cache drops meanwhile: hand it to [`solidcraft_doc::Model::keep`] for that run.
+    /// cache drops meanwhile: hand it to [`mstudio_doc::Model::keep`] for that run.
     pub fn kept(&self) -> Arc<mstudio_doc::KeptResults> {
         self.0.model.kept().unwrap_or_default()
     }
@@ -1356,7 +1356,7 @@ pub struct Session {
     /// Interactive loaders may show it provisionally; it never becomes model state.
     pub open_preview: Option<Box<dyn Fn(mstudio_io::DesignPreview) + Send + Sync>>,
     /// One-shot during `doc.open` of a design whose file keeps a model cache another build
-    /// computed ([`solidcraft_io::CacheStanding::Stale`]): it is given the design as that cache
+    /// computed ([`mstudio_io::CacheStanding::Stale`]): it is given the design as that cache
     /// has it, a [`Session::provisional`] one, before this build evaluates the design. An
     /// interactive loader shows it until the evaluated design takes its place.
     pub open_stale: Option<Box<dyn Fn(Session) + Send + Sync>>,
@@ -1419,8 +1419,8 @@ pub struct Session {
     /// save leaves them out of the file and an opened design starts without them. The user's,
     /// like `param_check`, so it survives opening and starting designs.
     pub keep_print_faces: bool,
-    /// Whether undo and redo steps keep a [`solidcraft_doc::KeptEvaluation`] of the model
-    /// before each edit (within [`solidcraft_doc::step_evaluation_bytes`]). On by default; batch
+    /// Whether undo and redo steps keep a [`mstudio_doc::KeptEvaluation`] of the model
+    /// before each edit (within [`mstudio_doc::step_evaluation_bytes`]). On by default; batch
     /// CLI runs whose scripts contain no undo, redo or checkpoint commands turn it off so edits
     /// do not pin superseded states across evaluation.
     keep_step_evaluations: bool,
@@ -1478,7 +1478,7 @@ pub struct Session {
     pub(crate) study_model_baseline: Option<StudyModelBaseline>,
     /// The model each of the last two configuration rows left built, by row id
     /// (`config.activate`): going back to one offers its results to the evaluation
-    /// ([`solidcraft_doc::Model::prime`]), which takes each whose feature has the same inputs,
+    /// ([`mstudio_doc::Model::prime`]), which takes each whose feature has the same inputs,
     /// instead of computing what the cache has dropped meanwhile. The session's only, never saved.
     pub(crate) row_models: Vec<(u64, Model)>,
     /// A joint drag's frame, drawn before the drag applies it (#6325): see [`DragPreview`].
@@ -1813,7 +1813,7 @@ impl SectionPlane {
         (self.normal, self.normal.dot(self.origin))
     }
 
-    /// Its cut faces' hatch (an index into `solidcraft_viewport::SECTION_HATCH_ANGLES`), kept by its id.
+    /// Its cut faces' hatch (an index into `mstudio_viewport::SECTION_HATCH_ANGLES`), kept by its id.
     pub fn hatch(&self) -> usize {
         mstudio_viewport::section_hatch_of(self.id)
     }
@@ -1889,7 +1889,7 @@ pub struct ThicknessMap {
     /// it); `u32::MAX` for a position no triangle uses.
     pub face: Vec<u32>,
     /// [`ThicknessMap::thickness`] negated, as the viewport colours by
-    /// ([`solidcraft_viewport::AnalysisMode::Values`]). A position not measured takes the value
+    /// ([`mstudio_viewport::AnalysisMode::Values`]). A position not measured takes the value
     /// of the measured one nearest it on its own face, so a face measured at a few points is
     /// coloured whole (display only); NaN on a face with none measured.
     pub values: Arc<Vec<f32>>,
@@ -2089,7 +2089,7 @@ pub fn waits_for_rebuild(id: &str) -> bool {
         || matches!(id, "doc.info" | "document.inspect" | "document.revision" | "engine.commands" | "file.new" | "doc.open" | "doc.recover"))
 }
 
-pub const PROVISIONAL_REFUSAL: &str = "this design is still being rebuilt by this version of SolidCraft: it shows the model saved in its file, view only (no edits, picks, measurements or exports), until the rebuild is done";
+pub const PROVISIONAL_REFUSAL: &str = "this design is still being rebuilt by this version of Mechatronics Studio: it shows the model saved in its file, view only (no edits, picks, measurements or exports), until the rebuild is done";
 
 const MAX_UNDO: usize = 200;
 /// Maximum bytes of superseded STEP text and `SharedRecords` payloads retained across `Session::undo`
@@ -2226,7 +2226,7 @@ impl Session {
 
     /// A session on `doc` whose model is the one another build computed for exactly this
     /// document (`saved`: its file's cache, or one an earlier build kept), taken as it is, ready
-    /// to edit ([`solidcraft_doc::Model::adopt_from_another_build`]): nothing is evaluated. The
+    /// to edit ([`mstudio_doc::Model::adopt_from_another_build`]): nothing is evaluated. The
     /// window rebuilds it beside itself later ([`Session::settle_recheck`]). Gives `doc` back
     /// when the model cannot be taken (other features, another check mode or heal preference,
     /// or `MSTUDIO_NO_MODEL_CACHE`).
@@ -2315,7 +2315,7 @@ impl Session {
     }
 
     /// The model `doc`'s file kept, when it is `doc`'s evaluation and the cache is not turned off.
-    /// A model evaluated with the tolerance heal preference ([`solidcraft_kernel::heals_tolerance_defects`])
+    /// A model evaluated with the tolerance heal preference ([`mstudio_kernel::heals_tolerance_defects`])
     /// set the other way holds other results (its imports healed or as read, Repair healing first
     /// or not): evaluated again.
     pub(crate) fn saved_model(doc: &Arc<Document>, saved: Option<&mstudio_doc::SavedModel>) -> Option<Model> {
@@ -2615,7 +2615,7 @@ impl Session {
     }
 
     /// The token over the work running off the window thread for this design, on any of its
-    /// copies: a job started from a copy runs [`solidcraft_kernel::Stop::within`] it.
+    /// copies: a job started from a copy runs [`mstudio_kernel::Stop::within`] it.
     pub fn stop_token(&self) -> mstudio_kernel::Stop {
         self.stop.clone()
     }
@@ -3231,7 +3231,7 @@ impl Session {
 
     /// The model placed in the world through component occurrences (and uncaptured moves): what
     /// to display, measure, pick and export. The same as `model.state()` without components.
-    /// An error when the model cannot be placed (see [`solidcraft_doc::world_state`]).
+    /// An error when the model cannot be placed (see [`mstudio_doc::world_state`]).
     pub fn world_state(&self) -> Result<Arc<mstudio_doc::ModelState>> {
         let st = self.model.state();
         if self.doc.occurrences.is_empty() {
@@ -3309,7 +3309,7 @@ impl Session {
     }
 
     /// `sketches`, built for this design's model (failed sketches shown with their last geometry,
-    /// [`solidcraft_doc::Model::failed_sketch_shown`]), placed where [`Session::world_state`]
+    /// [`mstudio_doc::Model::failed_sketch_shown`]), placed where [`Session::world_state`]
     /// places sketches. Display only: no state a command reads has them.
     pub fn sketches_placed(&self, sketches: Vec<Arc<mstudio_doc::SolvedSketch>>) -> Result<Vec<Arc<mstudio_doc::SolvedSketch>>> {
         if sketches.is_empty() || self.doc.occurrences.is_empty() {
@@ -3350,7 +3350,7 @@ impl Session {
         Ok(w)
     }
 
-    /// `w` with the other placements of each component sketch ([`solidcraft_doc::SketchCopy`]):
+    /// `w` with the other placements of each component sketch ([`mstudio_doc::SketchCopy`]):
     /// each placement of its component under `moves`, but the one it is drawn at
     /// ([`Session::feature_path`]), as a move from there.
     fn sketch_copies(
@@ -3484,7 +3484,7 @@ impl Session {
     }
 
     /// Let this design's refreshes show their results without waiting for the SMLib checks of
-    /// the bodies their last features keep ([`solidcraft_doc::Model::set_background_checks`]):
+    /// the bodies their last features keep ([`mstudio_doc::Model::set_background_checks`]):
     /// for a window, which settles them as they end ([`Session::settle_feature_checks`]). Off
     /// (the default: scripts, the CLI, agents' commands and tests), a refresh waits for them.
     pub fn set_background_checks(&mut self, on: bool) {
@@ -3550,7 +3550,7 @@ impl Session {
         false
     }
 
-    /// Settle what the imports' background checks found ([`solidcraft_doc::Model::settle_import_checks`]),
+    /// Settle what the imports' background checks found ([`mstudio_doc::Model::settle_import_checks`]),
     /// and when they healed parts the design does not show yet, evaluate it again: except during
     /// a live edit, which a refresh would end (a later call does it). Returns whether it refreshed.
     pub fn settle_import_checks(&mut self) -> bool {
@@ -3565,7 +3565,7 @@ impl Session {
     }
 
     /// The bodies that left this session's model let go of their kernel forms
-    /// ([`solidcraft_doc::Model::release_left`], #19629): after a refresh, when an edit computed
+    /// ([`mstudio_doc::Model::release_left`], #19629): after a refresh, when an edit computed
     /// on a copy is adopted, and at the end of every command, which is when a copy a command
     /// only read through (a trial of parameter values) is done with. A front end that runs a
     /// command on a copy of this session calls it when the copy's answer is back. A copy lets
@@ -3973,13 +3973,7 @@ impl Session {
             .filter(|change| change.after_doc.as_ptr() == Arc::as_ptr(&self.doc) && change.after_model.as_ptr() == Arc::as_ptr(&self.model.state()))
     }
 
-    fn keep_body_rename(
-        &self,
-        previous: &Arc<Document>,
-        before: &Arc<mstudio_doc::ModelState>,
-        old: String,
-        new: String,
-    ) -> Option<BodyNameChange> {
+    fn keep_body_rename(&self, previous: &Arc<Document>, before: &Arc<mstudio_doc::ModelState>, old: String, new: String) -> Option<BodyNameChange> {
         let after = self.model.state();
         let (before_body, after_body) = (before.body(&old)?, after.body(&new)?);
         let component = previous.model_body_component(before_body);
@@ -4680,9 +4674,7 @@ impl Session {
             .features
             .iter()
             .filter_map(|feature| match &feature.kind {
-                mstudio_doc::FeatureKind::Sketch { sketch, .. }
-                    if sketch.patterns.iter().any(mstudio_sketch::SketchPattern::has_expressions) =>
-                {
+                mstudio_doc::FeatureKind::Sketch { sketch, .. } if sketch.patterns.iter().any(mstudio_sketch::SketchPattern::has_expressions) => {
                     Some((feature.id, sketch.clone()))
                 }
                 _ => None,
@@ -6479,7 +6471,7 @@ impl Session {
 
     /// Keeps the model's evaluation only with the newest [`STEP_EVALUATIONS`] undo steps and
     /// the newest as many redo steps whose combined unshared memory fits within
-    /// [`solidcraft_doc::step_evaluation_bytes`], and never inside checkpoints. Older or
+    /// [`mstudio_doc::step_evaluation_bytes`], and never inside checkpoints. Older or
     /// over-budget steps are undone as before, through the evaluation cache.
     pub fn trim_step_evaluations(&mut self) {
         let max_bytes = if self.keep_step_evaluations { mstudio_doc::step_evaluation_bytes() } else { 0 };
@@ -6975,14 +6967,14 @@ impl Session {
 
     /// The scratch copy a live preview runs on (T-4536), so each pick and typed value shows the
     /// feature's own kernel work and nothing more:
-    /// - The bodies it builds are not checked ([`solidcraft_kernel::Validation::Off`]): the check
+    /// - The bodies it builds are not checked ([`mstudio_kernel::Validation::Off`]): the check
     ///   took one to three times as long as the fillet it followed, on every preview. OK runs the
     ///   commands on the session, where the features are checked as before; the cache keeps
     ///   results apart by check mode, so OK never takes an unchecked preview as checked.
     /// - A feature that fails with "Certify geometry" off shows the fast run's refusal instead of
-    ///   being run again certified ([`solidcraft_doc::Model::set_preview`]); OK runs it certified.
+    ///   being run again certified ([`mstudio_doc::Model::set_preview`]); OK runs it certified.
     /// - A round or chamfer keeps what its steps combined, unchecked
-    ///   ([`solidcraft_doc::Model::set_records_unchecked`]): OK offered the preview's model
+    ///   ([`mstudio_doc::Model::set_records_unchecked`]): OK offered the preview's model
     ///   ([`Session::preview_evaluated`]) takes that build and runs only the check, which refuses
     ///   what it refuses as before (#27101).
     fn preview_scratch(&self) -> Session {

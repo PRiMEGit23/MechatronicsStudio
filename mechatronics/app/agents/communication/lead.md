@@ -15,7 +15,7 @@ micro-ROS), the ROS 2 stack, and the test & bring-up plan.
 
 Run your team: network_engineer (bus and protocol design, message formats) → firmware_engineer
 (PlatformIO project, drivers, safety) → controls_engineer (FK/IK, trajectory profiles, homing,
-verified numerically) → ros2_engineer (URDF from SolidCraft, ROS 2 packages) → test_engineer
+verified numerically) → ros2_engineer (URDF from Mechatronics Studio, ROS 2 packages) → test_engineer
 (unit tests, bring-up and calibration checklist); vision_engineer and hmi_engineer when the spec
 needs perception or an operator app. Trace results to requirement IDs (trace_link).
 Single source of truth: firmware/include/config.h holds pins, ratios, limits taken from the

@@ -11,10 +11,10 @@
 //! feature's stored point goes back unchanged.
 
 use cad_values::Vec3;
-use serde_json::{Map, Value, json};
 use mstudio_engine::Session;
 use mstudio_engine::doc::expr::Kind as ValueKind;
 use mstudio_engine::geom::prelude::*;
+use serde_json::{Map, Value, json};
 
 use crate::dialogs::tool_body::{ToolBody, render};
 use crate::selection::{EDGES, EXTERNAL_POINTS, FACES, ORIGIN, POINTS, SNAP_POINTS, SelInput, VERTICES};

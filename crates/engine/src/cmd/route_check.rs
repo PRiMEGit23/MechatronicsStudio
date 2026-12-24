@@ -8,11 +8,11 @@
 //! corners marked `round` are judged instead of passed through: whether their tangent arcs
 //! fit on the spans at each pose, and the centreline length with them rounded (part of #3719).
 
-use serde_json::{Value, json};
 use mstudio_doc::routes::{CableRoute, RouteAnchor};
 use mstudio_feature_route::shape::{Hold, Shape, ShapeAnchor, ShapeError, ShapeOptions, shape};
 use mstudio_feature_route::{RoundedOutcome, RoundedSample, Unresolved, Unrounded, measure, rounded, tube, tube_chord_error};
 use mstudio_geom::mesh_distance::TriangleSet;
+use serde_json::{Value, json};
 
 use crate::params::bad;
 use crate::schema::motion_play::{ContactStop, LoopStop};

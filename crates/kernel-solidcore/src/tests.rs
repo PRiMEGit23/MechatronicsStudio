@@ -220,7 +220,7 @@ fn chamfer_and_step() {
     let b = box_solid(Vec3::ZERO, Vec3::new(20.0, 20.0, 20.0)).unwrap();
     let c = chamfer(&b, &[Vec3::new(20.0, 10.0, 20.0)], 2.0).unwrap();
     assert!(rel(measure(&c).unwrap().volume, 8000.0 - 2.0 * 20.0) < 1e-4);
-    let s = step_export(&[&c], "SolidCraft").unwrap();
+    let s = step_export(&[&c], "Mechatronics Studio").unwrap();
     assert!(s.starts_with("ISO-10303-21;"));
     assert!(s.contains("MANIFOLD_SOLID_BREP") || s.contains("CLOSED_SHELL"));
 }
@@ -1258,7 +1258,7 @@ fn connected_logo_join_preserves_exact_faces_at_edge_contact() {
     let tops =
         logo.faces(0.01).unwrap().iter().filter(|f| f.plane_normal.is_some_and(|n| n.z > 0.999999) && (f.centroid.z - 20.0).abs() < 1e-9).count();
     assert_eq!(tops, 1);
-    let text = step_export(&[&logo], "SolidCraft").unwrap();
+    let text = step_export(&[&logo], "Mechatronics Studio").unwrap();
     let imported = step_import(&text).unwrap();
     assert_eq!(imported.bodies.len(), 1);
     let roundtrip = &imported.bodies.first().unwrap().body;
@@ -2881,7 +2881,7 @@ fn partial_revolve_on_the_axis() {
 /// #17528: a profile corner 0.0000119 mm from the axis, as a sketch leaves it when nothing holds
 /// the corner on the axis line. It goes onto the axis, so the turn has no hair-thin cone face along
 /// the axis. That face went to STEP with its apex kilometres away: slicers hung on the file and
-/// SolidCraft read the body back open.
+/// Mechatronics Studio read the body back open.
 #[test]
 fn revolve_puts_a_corner_next_to_the_axis_on_it() {
     let off = 1.19e-5;
@@ -3024,7 +3024,7 @@ fn measure_of_a_body_with_many_faces() {
 }
 
 /// The time it takes (run alone, the suite's other tests share the machine):
-/// `cargo test --release -p solidcraft-kernel perf_measure_5000_faces -- --ignored`.
+/// `cargo test --release -p mstudio-kernel perf_measure_5000_faces -- --ignored`.
 #[test]
 #[ignore]
 fn perf_measure_5000_faces() {
@@ -4832,8 +4832,8 @@ fn polyline_fraction_and_point_measure_by_length() {
 
 #[test]
 fn offset_face_refusal_names_known_limits_and_smaller_distance_advice() {
-    use solidcore_ops::{Error, OffsetRefusal};
     use mstudio_smlib::Error as SmError;
+    use solidcore_ops::{Error, OffsetRefusal};
     let refusal = |why| SmError::Refused(Error::OffsetRefused { face: Some(2), why });
     let cases = [
         (OffsetRefusal::Collapses { distance: -5.0, radius: 4.0 }, "less than 4 mm"),

@@ -8,8 +8,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use cad_values::Vec3;
-use serde_json::{Value, json};
 use mstudio_doc::{FeatureKind, ids};
+use serde_json::{Value, json};
 
 use super::{CommandSpec, sketch_store};
 use crate::params::{bad, bool_};
@@ -59,7 +59,7 @@ fn delete(s: &mut Session, p: &Value) -> Result<Value> {
 }
 
 /// Deletes the views, annotations and placed symbols `items` name in the drawing open, as one change: the
-/// record's removal ([`solidcraft_doc::drawing::Drawing::remove_objects`]), with no model evaluated. A
+/// record's removal ([`mstudio_doc::drawing::Drawing::remove_objects`]), with no model evaluated. A
 /// view takes its sketches and their fills with it; the reply lists them too.
 fn delete_in_drawing(s: &mut Session, p: &Value, items: &[Sel]) -> Result<Value> {
     let cmd = "selection.delete";
@@ -559,12 +559,12 @@ mod tests {
     use std::sync::Arc;
 
     use cad_values::Vec2;
-    use serde_json::{Value, json};
     use mstudio_doc::drawing::cutting_line::{ArrowSide, CuttingLine, SectionKind};
     use mstudio_doc::drawing::view::{View, ViewKind, ViewPlace};
     use mstudio_doc::drawing_view::{ViewDirection, ViewOverrides};
     use mstudio_doc::ids;
     use mstudio_geom::drawing_view::NamedView;
+    use serde_json::{Value, json};
 
     use crate::{Sel, Session};
 
@@ -1413,7 +1413,7 @@ mod tests {
     #[test]
     fn delete_on_a_mesh_face_removes_the_mesh_body() {
         let mut s = Session::default();
-        let dir = std::env::temp_dir().join(format!("solidcraft-delete-mesh-face-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-delete-mesh-face-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let stl = dir.join("cube.stl");
@@ -1442,7 +1442,7 @@ mod tests {
     /// when opening a legacy design saved with unpinned colliding `body_names`.
     #[test]
     fn deleting_an_occurrence_keeps_other_components_disambiguated_body_names_and_patterns() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-delete-occ-renumber-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-delete-occ-renumber-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let save_part = |name: &str| {

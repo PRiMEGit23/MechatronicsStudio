@@ -94,7 +94,7 @@ fn other_files_and_containers_are_misses() {
     assert_eq!(picture(&path), None);
     assert_eq!(model(&path), None);
     let _ = std::fs::remove_file(&path);
-    assert_eq!(picture(Path::new("/nonexistent/solidcraft/design.mstudio")), None);
+    assert_eq!(picture(Path::new("/nonexistent/mstudio/design.mstudio")), None);
 }
 
 #[test]

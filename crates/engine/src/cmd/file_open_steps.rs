@@ -7,8 +7,8 @@
 
 use std::sync::Arc;
 
-use serde_json::Value;
 use mstudio_doc::{Document, FeatureKind, Model, Visibility};
+use serde_json::Value;
 
 use super::{OpenChecks, OpenedEvaluation, opened_design, read_design};
 use crate::params::bool_;
@@ -106,7 +106,7 @@ impl OpenSteps {
             provisional
         });
         // A kept model was kept only where the rebuild matched the stale model: nothing to compare.
-        // Nor with a model saved while its checks ran ([`solidcraft_doc::SavedModel::is_unchecked`]).
+        // Nor with a model saved while its checks ran ([`mstudio_doc::SavedModel::is_unchecked`]).
         let stale = file_stale.filter(|m| !file.signed && !reused && !m.is_unchecked());
         let linked_bodies = !std::mem::take(&mut doc.linked_bodies_left_out);
         // What `Session::opened` does before it evaluates.
@@ -224,7 +224,7 @@ impl OpenSteps {
         let rebuild = (self.taken.is_some() || self.kept_stale) && !evaluated;
         // Another build's model that could not be taken after all (another check mode): the
         // design was evaluated here, and is compared with it as an open that rebuilt first is.
-        // Never one saved while its checks ran ([`solidcraft_doc::SavedModel::is_unchecked`]).
+        // Never one saved while its checks ran ([`mstudio_doc::SavedModel::is_unchecked`]).
         let compare = self.stale.as_ref().or(self.taken.as_ref().filter(|m| evaluated && !m.is_unchecked()));
         let reply = opened_design(s, opened, &self.path, self.read_only, self.disk, self.checked, self.linked, compare)?;
         if let Some(keep) = keep {

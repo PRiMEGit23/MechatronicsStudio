@@ -6,7 +6,6 @@ use crate::schema::render_presets::{
     QualitySize, StudioComposition,
 };
 use crate::{Result, Session, params::bad};
-use serde_json::{Value, json};
 use mstudio_doc::{
     render_resources::{CpuHdrEnvironment, GpuHdrEnvironment},
     render_settings::{RenderJob, RenderSettings},
@@ -15,6 +14,7 @@ use mstudio_render::{
     job::{AreaLights, StudioLighting},
     stage::{Stage, StagePanel},
 };
+use serde_json::{Value, json};
 use std::sync::Arc;
 
 pub(super) fn entries() -> Value {

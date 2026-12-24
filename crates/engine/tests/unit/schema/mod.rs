@@ -1,4 +1,4 @@
-//! Tests of `solidcraft_engine::schema` that need only its public API.
+//! Tests of `mstudio_engine::schema` that need only its public API.
 
 #[allow(unused_imports)]
 pub use mstudio_engine::schema::*;
@@ -760,7 +760,7 @@ pub(crate) mod where_used {
     #[path = "where_used_tests.rs"]
     mod tests;
 }
-/// [`solidcraft_engine::schema::issues`], with every command family installed first (it looks the
+/// [`mstudio_engine::schema::issues`], with every command family installed first (it looks the
 /// command up, and a test that checks parameters before making a session would see the lookup panic).
 #[allow(dead_code)]
 pub(crate) fn issues(id: &str, params: &serde_json::Value) -> Vec<Issue> {

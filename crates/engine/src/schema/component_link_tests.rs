@@ -1,8 +1,8 @@
 use std::path::{Path, PathBuf};
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_doc::DesignLink;
+use serde_json::Value;
 
 use super::{
     BreakLinkParams, BreakLinkResult, CopiesParams, CopiesResult, ExtractParams, ExtractResult, InsertDesignParams, InsertDesignResult,
@@ -273,14 +273,11 @@ fn the_check_names_what_is_wrong_with_a_key() {
     assert_eq!(issues("component.replace_with_link", json!({"component": 1})), Vec::<String>::new());
     assert_eq!(issues("component.replace_with_link", json!({"component": 1, "path": 3})), ["`with` or `path` is required"]);
     assert_eq!(issues("component.relink", json!({"component": 1, "path": "b.mstudio", "paths": 1})).len(), 1);
-    assert_eq!(
-        issues("component.relink", json!({"component": 1, "path": "b.mstudio", "occurrence": -1})),
-        ["`occurrence` must be a placement id"]
-    );
+    assert_eq!(issues("component.relink", json!({"component": 1, "path": "b.mstudio", "occurrence": -1})), ["`occurrence` must be a placement id"]);
 }
 
 fn folder(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("solidcraft-link-schema-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-link-schema-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap_or_else(|e| panic!("{e}"));
     dir

@@ -4,8 +4,8 @@
 use crate::dialogs::Kind;
 use crate::scenario::{Harness, handle_at};
 use crate::sketch_modify_ui::Mod;
-use serde_json::json;
 use mstudio_engine::geom::prelude::*;
+use serde_json::json;
 
 fn spacings(h: &Harness) -> (String, String) {
     match h.app.dialog.as_ref().map(|d| &d.kind) {

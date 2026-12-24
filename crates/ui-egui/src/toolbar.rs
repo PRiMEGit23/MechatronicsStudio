@@ -5,10 +5,10 @@ use crate::ui_kit::BackingTooltipExt as _;
 use crate::ui_kit::present::resolve;
 use crate::ui_kit::{self, Container, Edge, Surface};
 use egui::{Color32, FontId, Rect, Sense, Stroke, pos2, vec2};
-use serde_json::{Value, json};
 use mstudio_engine::cmd::state::{self, COMPONENT_COLORS, StateOverlay, command_state};
 #[cfg(test)]
 use mstudio_engine::cmd::state::{PERSISTENT_COMMANDS, persistent_command};
+use serde_json::{Value, json};
 
 use crate::ribbon::{self, BUTTON_MIN_WIDTH, ButtonSize, GROUP_HEIGHT, ICON_GROUP_HEIGHT};
 use crate::{SolveApp, app_bar};
@@ -246,7 +246,7 @@ pub(crate) fn search_in_header(app: &SolveApp) -> bool {
     app.header.search == SearchPlace::Header && !app.embedded && !app.embed_editor
 }
 
-/// Where SolidCraft's application bar publishes its parts (scripts and scenarios use these names;
+/// Where Mechatronics Studio's application bar publishes its parts (scripts and scenarios use these names;
 /// `appbar:folder` and `tab:home` are kept for scripts written against the former folder button
 /// and Home tab).
 const APP_BAR_HANDLES: app_bar::Handles<'static> = app_bar::Handles {
@@ -265,7 +265,7 @@ const APP_BAR_HANDLES: app_bar::Handles<'static> = app_bar::Handles {
 
 pub fn app_bar(app: &mut SolveApp, ui: &mut egui::Ui) {
     let mut preview_layout = crate::app_bar_custom::preview(app, ui.ctx());
-    // Mechatronics Studio: no SolidCraft community pills or bug reporter, even in saved layouts.
+    // Mechatronics Studio: no Mechatronics Studio community pills or bug reporter, even in saved layouts.
     for item in preview_layout.items.iter_mut().filter(|i| matches!(i.id.as_str(), "report" | "donate" | "discord")) {
         item.shown = false;
     }
@@ -1270,10 +1270,9 @@ pub(crate) fn start_export(app: &mut SolveApp, id: &str) -> bool {
 
 /// `file.export`'s `writer` for a file `name` (a path or a format): cadmpeg's for a STEP or IGES
 /// file while Preferences › General › Export STEP and IGES with cadmpeg is on; else left out, so
-/// SolidCraft's own writer writes it. The command never reads the preference itself.
+/// Mechatronics Studio's own writer writes it. The command never reads the preference itself.
 pub(crate) fn with_export_writer(app: &SolveApp, name: &str, params: &mut Value) {
-    let step_or_iges =
-        matches!(mstudio_engine::io::Format::from_name(name), Ok(mstudio_engine::io::Format::Step | mstudio_engine::io::Format::Iges));
+    let step_or_iges = matches!(mstudio_engine::io::Format::from_name(name), Ok(mstudio_engine::io::Format::Step | mstudio_engine::io::Format::Iges));
     if app.preferences.cadmpeg_export && step_or_iges {
         params["writer"] = json!("cadmpeg");
     }
@@ -1450,7 +1449,7 @@ fn tab_aliases(tab: &str) -> &'static [&'static str] {
     }
 }
 
-/// Where SolidCraft's tab row publishes its parts (scripts and scenarios use these names).
+/// Where Mechatronics Studio's tab row publishes its parts (scripts and scenarios use these names).
 const TAB_HANDLES: ribbon::TabHandles<'static> =
     ribbon::TabHandles { tab: "tab:", tab_rect: "toolbar_tab:", add: "ribbon:add_tab", action: "ribbon:" };
 
@@ -1733,7 +1732,7 @@ fn open_ribbon(app: &mut SolveApp, ui: &mut egui::Ui, available: Rect, folded: R
     }
 }
 
-/// One ribbon button as SolidCraft sees it: the command pinned there, the one a click runs (a
+/// One ribbon button as Mechatronics Studio sees it: the command pinned there, the one a click runs (a
 /// family's chosen variant), and the component's data for it.
 struct PanelButton<'a> {
     node: &'a Node,
@@ -1988,13 +1987,7 @@ impl<'n> RibbonPanels<'n> {
         }
     }
 
-    fn row<'a>(
-        &'a self,
-        accent: mstudio_theme::TabAccent,
-        labels: bool,
-        reveal: Option<ribbon::Reveal<'a>>,
-        more_tip: &'a str,
-    ) -> ribbon::Row<'a> {
+    fn row<'a>(&'a self, accent: mstudio_theme::TabAccent, labels: bool, reveal: Option<ribbon::Reveal<'a>>, more_tip: &'a str) -> ribbon::Row<'a> {
         let mut row = ribbon::Row {
             groups: self
                 .panels
@@ -2112,7 +2105,7 @@ impl<'n> RibbonPanels<'n> {
     }
 }
 
-/// Where SolidCraft's ribbon publishes its parts (scripts and scenarios use these names).
+/// Where Mechatronics Studio's ribbon publishes its parts (scripts and scenarios use these names).
 pub(crate) const RIBBON_HANDLES: ribbon::Handles<'static> = ribbon::Handles {
     button: &["toolbar:", "button:"],
     button_rect: "button:",
@@ -4864,7 +4857,11 @@ mod header_report_tests {
         h.step(&json!({"key":"S","cmd":true,"shift":true})).unwrap();
         h.frames(3);
         h.settle();
-        assert_eq!(h.app.session.path.as_deref(), h.dir.join("Copy.mstudio").to_str(), "Ctrl+Shift+S must open Save As, not save over the current file");
+        assert_eq!(
+            h.app.session.path.as_deref(),
+            h.dir.join("Copy.mstudio").to_str(),
+            "Ctrl+Shift+S must open Save As, not save over the current file"
+        );
         assert_eq!(std::fs::read(&source).unwrap(), bytes, "Save As keeps the file the design came from");
         // The File menu shows the shortcut of the command it runs.
         let spec = mstudio_engine_app::find_command("file.save_as").expect("file.save_as is a command");
@@ -5136,7 +5133,7 @@ mod header_report_tests {
         h.step(&json!({"click":{"handle":"appbar:help"}})).unwrap();
         assert!(h.app.help.menu);
         let version = tr!("help.version", version = crate::update::current_version());
-        assert!(h.widget("About SolidCraft").is_some());
+        assert!(h.widget("About Mechatronics Studio").is_some());
         assert!(h.widget(&version).is_none(), "the Help menu has no version row");
     }
 
@@ -5180,7 +5177,7 @@ mod header_report_tests {
         h.step(&json!({"click":{"handle":"appbar:help"}})).unwrap();
         assert!(h.app.help.menu);
         let version = tr!("help.version", version = crate::update::current_version());
-        let [_, about] = h.widget("About SolidCraft").unwrap();
+        let [_, about] = h.widget("About Mechatronics Studio").unwrap();
         let [_, row] = h.widget(&version).expect("the Help menu lists the version");
         let [_, shortcuts] = h.widget("Keyboard Shortcuts").unwrap();
         assert!(about < row && row < shortcuts, "between About and Keyboard Shortcuts");
@@ -7031,7 +7028,7 @@ mod app_bar_tests {
                 h.app.updater.release = Some(
                     crate::update::Release::parse(
                         &serde_json::to_vec(&json!({
-                            "tag_name": "v99.0.0", "name": "SolidCraft 99.0.0", "body": "", "assets": [],
+                            "tag_name": "v99.0.0", "name": "Mechatronics Studio 99.0.0", "body": "", "assets": [],
                             "html_url": "upstream release v99.0.0"
                         }))
                         .unwrap(),
@@ -8561,7 +8558,7 @@ mod ribbon_label_tests {
             let lines = ribbon::button_lines(&painter, "長い日本語のラベル 続き", 50.0);
             assert_eq!(lines.len(), 2);
             assert!(lines[0].ends_with('…'));
-            // Hebrew comes in display order (`solidcraft_ui_text::bidi::visual`): the reader starts at the right end,
+            // Hebrew comes in display order (`mstudio_ui_text::bidi::visual`): the reader starts at the right end,
             // so "סקיצה חדשה" (New Sketch, stored as "חדשה סקיצה") puts סקיצה on the first line.
             let label = mstudio_ui_text::bidi::visual("סקיצה חדשה").into_owned();
             let width = ribbon::label_width(&painter, "סקיצה").max(ribbon::label_width(&painter, "חדשה")) + 1.0;
@@ -9171,7 +9168,7 @@ mod command_start_tab_tests {
     /// A design with a 40 x 30 x 20 box, saved as a file and inserted into a new design as a
     /// linked component: the app, the component, its placement and the folder the file is in.
     fn with_a_linked_component(name: &str) -> (Harness, u64, u64, std::path::PathBuf) {
-        let folder = std::env::temp_dir().join(format!("solidcraft-break-link-{name}-{}", std::process::id()));
+        let folder = std::env::temp_dir().join(format!("mstudio-break-link-{name}-{}", std::process::id()));
         std::fs::create_dir_all(&folder).unwrap();
         let source = folder.join("part.mstudio");
         let mut part = mstudio_engine_app::session();
@@ -9253,7 +9250,7 @@ mod command_start_tab_tests {
     #[test]
     fn ribbon_break_link_finds_a_linked_component_inside_one_that_is_not_linked() {
         let nested = |name: &str| {
-            let folder = std::env::temp_dir().join(format!("solidcraft-break-link-{name}-{}", std::process::id()));
+            let folder = std::env::temp_dir().join(format!("mstudio-break-link-{name}-{}", std::process::id()));
             std::fs::create_dir_all(&folder).unwrap();
             let source = folder.join("part.mstudio");
             let mut part = mstudio_engine_app::session();

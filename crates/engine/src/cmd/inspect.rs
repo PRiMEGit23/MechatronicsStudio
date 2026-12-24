@@ -5,9 +5,9 @@ use std::collections::BTreeMap;
 use std::sync::{Arc, Weak};
 
 use cad_values::Vec3;
-use serde_json::{Value, json};
 use mstudio_kernel::{FaceSurface, FaceSurfaceKind};
 use mstudio_sketch::CurveKind;
+use serde_json::{Value, json};
 
 use super::CommandSpec;
 use crate::params::{bad, bool_, str_, string_list, vec3};
@@ -241,10 +241,7 @@ pub fn measure_json(b: &mstudio_doc::ModelBody) -> Value {
     serde_json::to_value(measure_sheet(b, None)).unwrap_or_default()
 }
 
-pub(super) fn measure_body(
-    b: &mstudio_doc::ModelBody,
-    definitions: Option<&mstudio_doc::ModelState>,
-) -> Result<mstudio_kernel::BodyMeasure> {
+pub(super) fn measure_body(b: &mstudio_doc::ModelBody, definitions: Option<&mstudio_doc::ModelState>) -> Result<mstudio_kernel::BodyMeasure> {
     let mut measured = b.measure()?;
     // A sheet's perforation fields (#732): their holes, which the body does not have, come off
     // what it measures.
@@ -709,7 +706,7 @@ fn revision(s: &mut Session, _p: &Value) -> Result<Value> {
 }
 
 /// What imports and partial repairs found wrong with the bodies and components they made
-/// (`solidcraft_doc::import_defects`): each body's notes, then each component's parts that were
+/// (`mstudio_doc::import_defects`): each body's notes, then each component's parts that were
 /// not imported.
 fn geometry_defects(s: &Session) -> Vec<GeometryDefect> {
     use mstudio_doc::import_defects;
@@ -947,7 +944,7 @@ fn model_edges(s: &mut Session, p: &Value) -> Result<Value> {
 }
 
 /// Edge `index`'s length and the point halfway along it, measured on its exact curve rather than
-/// on the polyline [`solidcraft_kernel::Body::edges`] samples: a small arc on a large part can be
+/// on the polyline [`mstudio_kernel::Body::edges`] samples: a small arc on a large part can be
 /// one chord there, and then its length is the chord and its `mid` sits on it (#25739). `None`
 /// where the kernel gives no exact curve or no measure, and the caller keeps the polyline's.
 fn edge_mid_and_length(body: &mstudio_kernel::Body, index: usize) -> Option<(Vec3, f64)> {
@@ -1250,9 +1247,9 @@ pub(super) fn appearance(s: &mut Session, p: &Value) -> Result<Value> {
     let st_names: Vec<(String, cad_values::Vec3, Option<String>)> = faces
         .iter()
         .map(|(b, pt)| {
-            let n = st.body(b).and_then(|mb| {
-                mstudio_doc::appearance::face_index_at(mb, *pt).and_then(|i| mstudio_doc::naming::face_names(mb).get(i).cloned())
-            });
+            let n = st
+                .body(b)
+                .and_then(|mb| mstudio_doc::appearance::face_index_at(mb, *pt).and_then(|i| mstudio_doc::naming::face_names(mb).get(i).cloned()));
             (b.clone(), *pt, n)
         })
         .collect();

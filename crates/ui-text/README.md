@@ -44,14 +44,14 @@ carry into a worker thread.
 Each catalog is a `static`, and the list is a `'static` slice with English first:
 
 ```rust
-use solidcraft_ui_text::Catalog;
+use mstudio_ui_text::Catalog;
 
 static ENGLISH: Catalog = Catalog::new("en", "English", include_str!("locales/en.json"));
 static GERMAN: Catalog = Catalog::new("de", "Deutsch", include_str!("locales/de.json"));
 pub const LOCALES: &[&Catalog] = &[&ENGLISH, &GERMAN];
 
 fn main() {
-    solidcraft_ui_text::install(LOCALES);
+    mstudio_ui_text::install(LOCALES);
     // ...
 }
 ```

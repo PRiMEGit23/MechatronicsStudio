@@ -26,7 +26,7 @@ fn now() -> Result<f64, String> {
     web_sys::window().and_then(|w| w.performance()).map(|p| p.now()).filter(|t| t.is_finite()).ok_or("browser worker clock unavailable".into())
 }
 
-/// `href` names one of the app's own files next to the page: `solidcraft-web[-<hash>]<suffix>`.
+/// `href` names one of the app's own files next to the page: `mstudio-web[-<hash>]<suffix>`.
 /// (`compute-worker.js` checks again that it is on the page's origin and folder.)
 fn app_file(href: &str, suffix: &str) -> bool {
     let name = href.strip_prefix("./").unwrap_or(href);

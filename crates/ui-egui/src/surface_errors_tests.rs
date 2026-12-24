@@ -1,6 +1,6 @@
 //! GPU errors are not crashes. `capture_errors` returns an error made under it, and an error no
 //! scope catches at all is reported by the device's handler
-//! (`solidcraft_viewport_egui::log_uncaptured_errors`) instead of panicking (#5486): on the
+//! (`mstudio_viewport_egui::log_uncaptured_errors`) instead of panicking (#5486): on the
 //! window's device that covers a surface the driver refuses to configure (D3D12 "Failed to wait
 //! for GPU to come idle before reconfiguring the Surface", #1935), which stock egui-wgpu configures
 //! without an error scope.

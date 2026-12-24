@@ -608,11 +608,7 @@ fn apply(list: &mut Vec<String>, op: Op) -> bool {
 pub(crate) fn nav_rows(app: &mut SolveApp, ui: &mut egui::Ui, t: &Tokens) {
     crate::ui_kit::settings_block(ui, mstudio_ui_text::tr_label("Mouse gestures"), t.space_24 * 6.0 + t.space_6, |ui| {
         ui.horizontal_wrapped(|ui| {
-            crate::ui_kit::checkbox(
-                ui,
-                mstudio_ui_text::tr_label("Ring of tools on the right button"),
-                &mut app.preferences.mouse_gestures.enabled,
-            );
+            crate::ui_kit::checkbox(ui, mstudio_ui_text::tr_label("Ring of tools on the right button"), &mut app.preferences.mouse_gestures.enabled);
             let customize = crate::ui_kit::button(ui, mstudio_ui_text::tr_label("Customize…"), crate::ui_kit::Button::Normal);
             crate::scenario::publish_handle("gestures:customize", customize.rect.center());
             if customize.clicked() {
@@ -690,14 +686,9 @@ fn editor(app: &mut SolveApp, ctx: &egui::Context) {
                 ui,
                 |ui| {
                     ui.label(
-                        egui::RichText::new(format!(
-                            "{} {}/{}",
-                            mstudio_ui_text::tr_label("Tools, clockwise from the top"),
-                            list.len(),
-                            MAX_TOOLS
-                        ))
-                        .size(t.font_small)
-                        .color(t.text_dim),
+                        egui::RichText::new(format!("{} {}/{}", mstudio_ui_text::tr_label("Tools, clockwise from the top"), list.len(), MAX_TOOLS))
+                            .size(t.font_small)
+                            .color(t.text_dim),
                     );
                     let tool_labels: Vec<_> = list.iter().filter_map(|tool| label_of(tool)).collect();
                     let tool_labels: Vec<_> = tool_labels.iter().map(String::as_str).collect();

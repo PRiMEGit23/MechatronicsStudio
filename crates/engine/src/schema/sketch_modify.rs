@@ -31,14 +31,14 @@
 use std::borrow::Cow;
 
 use cad_values::Vec2;
-use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
-use serde::de::Error as _;
-use serde::{Deserialize, Deserializer, Serialize};
-use serde_json::{Value, json};
 use mstudio_doc::Expr;
 use mstudio_geom::prelude::*;
 use mstudio_kernel::api::record::Vec3;
 use mstudio_sketch::PatternAlignment;
+use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
+use serde::de::Error as _;
+use serde::{Deserialize, Deserializer, Serialize};
+use serde_json::{Value, json};
 
 use super::check::whole;
 use super::motion::require;

@@ -1,12 +1,12 @@
 //! Render-only gesture state. Preview changes the captured live scene, never the document.
 use crate::{SolveApp, ui_kit, viewport::Hit};
 use egui::Modifiers;
-use serde_json::{Value, json};
 use mstudio_engine::{
     Sel,
     doc::appearance::Look,
     render::{FaceAppearance, ProductScene},
 };
+use serde_json::{Value, json};
 use std::hash::{Hash, Hasher};
 
 #[derive(Clone, Debug, Default)]

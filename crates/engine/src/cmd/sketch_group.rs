@@ -1,8 +1,8 @@
 //! Sketch groups (#4069): sets of sketch curves that keep their shape while the set moves, turns
-//! and, with scale free, scales as one. See `solidcraft_sketch::SketchGroup`.
+//! and, with scale free, scales as one. See `mstudio_sketch::SketchGroup`.
 
-use serde_json::{Value, json};
 use mstudio_sketch::{GroupMade, GroupScale};
+use serde_json::{Value, json};
 
 use super::sketch::edit;
 use super::{CommandSpec, in_sketch};
@@ -383,9 +383,7 @@ pub(crate) fn close_unedited(s: &mut Session) {
         .doc
         .features
         .iter()
-        .filter(|f| {
-            Some(f.id) != active && matches!(&f.kind, mstudio_doc::FeatureKind::Sketch { sketch, .. } if sketch.open_group_now().is_some())
-        })
+        .filter(|f| Some(f.id) != active && matches!(&f.kind, mstudio_doc::FeatureKind::Sketch { sketch, .. } if sketch.open_group_now().is_some()))
         .map(|f| f.id)
         .collect();
     let drawn = s.doc.drawings.iter().any(|d| d.sketches.iter().any(|r| sheet != Some((d.id, r.id)) && r.sketch.open_group_now().is_some()));

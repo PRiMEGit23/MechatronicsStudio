@@ -1418,7 +1418,7 @@ name = "craft-plugin"
 version = "0.59.0"
 dependencies = [
  "image",
- "mstudio-format",
+ "legacy-names",
  "naga",
  "schemars",
  "semver",
@@ -3569,6 +3569,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "09edd9e8b54e49e587e4f6295a7d29c3ea94d469cb40ab8ca70b288248a81db2"
 
 [[package]]
+name = "legacy-names"
+version = "0.59.0"
+
+[[package]]
 name = "libc"
 version = "0.2.190"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3896,7 +3900,6 @@ dependencies = [
 name = "mstudio-design-preview"
 version = "0.59.0"
 dependencies = [
- "mstudio-format",
  "serde",
  "serde_json",
  "zip",
@@ -4228,6 +4231,7 @@ name = "mstudio-format"
 version = "0.59.0"
 dependencies = [
  "crc32fast",
+ "legacy-names",
  "serde_json",
  "sha2 0.10.9",
  "zip",

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Build and package SolidCraft for Linux (<arch> is x86_64 or aarch64):
+# Build and package Mechatronics Studio for Linux (<arch> is x86_64 or aarch64):
 #
-#   $DIST/solidcraft-<version>-linux-<arch>.AppImage        any distro with glibc >= the build host's
-#   $DIST/solidcraft-<version>-linux-<arch>.AppImage.zsync  delta updates (needs zsyncmake)
-#   $DIST/solidcraft-<version>-linux-<arch>.deb             Debian, Ubuntu, Mint, Pop!_OS, ...
-#   $DIST/solidcraft-<version>-linux-<arch>.rpm             Fedora, openSUSE, RHEL, ...
-#   $DIST/solidcraft-<version>-linux-<arch>.tar.gz          plain FHS-style tree (bin/, share/)
+#   $DIST/mstudio-<version>-linux-<arch>.AppImage        any distro with glibc >= the build host's
+#   $DIST/mstudio-<version>-linux-<arch>.AppImage.zsync  delta updates (needs zsyncmake)
+#   $DIST/mstudio-<version>-linux-<arch>.deb             Debian, Ubuntu, Mint, Pop!_OS, ...
+#   $DIST/mstudio-<version>-linux-<arch>.rpm             Fedora, openSUSE, RHEL, ...
+#   $DIST/mstudio-<version>-linux-<arch>.tar.gz          plain FHS-style tree (bin/, share/)
 #
 # Usage: packaging/linux/package.sh [--skip-build] [--formats "appimage deb rpm tar"]
 #
@@ -13,7 +13,7 @@
 # (downloaded into $CARGO_TARGET_DIR if missing). Build on an old distro (CI: Ubuntu 22.04,
 # glibc 2.35) so the binaries run on newer ones. Optional: desktop-file-validate, appstreamcli,
 # zsyncmake (the zsync package) for the AppImage's .zsync.
-# Adapted from PhotoCraft's packaging (storytold/photocraft, Apache-2.0; see ATTRIBUTION.md).
+# Adapted from PhotoCraft's packaging (storytold/photocraft, Apache-2.0; see THIRD_PARTY_LICENSES.md).
 set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
@@ -37,10 +37,10 @@ case "$ARCH" in
   aarch64 | arm64) ARCH=aarch64; DEB_ARCH=arm64 ;;
   *) echo "unsupported architecture $ARCH" >&2; exit 2 ;;
 esac
-export MSTUDIO_MAINTAINER="${MSTUDIO_MAINTAINER:-SolidCraft contributors upstream}"
-BASENAME="solidcraft-$VERSION-linux-$ARCH"
+export MSTUDIO_MAINTAINER="${MSTUDIO_MAINTAINER:-Mechatronics Studio}"
+BASENAME="mstudio-$VERSION-linux-$ARCH"
 
-echo "==> SolidCraft $VERSION for Linux $ARCH ($FORMATS)"
+echo "==> Mechatronics Studio $VERSION for Linux $ARCH ($FORMATS)"
 
 # The package ships stripped, so the line tables the release profile keeps (for Windows' .pdb)
 # would be thrown away here: leave them out. Measured on a clean 16-vCPU build of the app and the
@@ -49,10 +49,10 @@ echo "==> SolidCraft $VERSION for Linux $ARCH ($FORMATS)"
 export CARGO_PROFILE_RELEASE_DEBUG="${CARGO_PROFILE_RELEASE_DEBUG:-false}"
 if [ "$SKIP_BUILD" = 0 ]; then
   if [ -n "${CROSS_TARGET:-}" ]; then
-    (cd "$ROOT" && cargo build --release --locked -p solidcraft -p mstudio-cli --target "$CROSS_TARGET")
+    (cd "$ROOT" && cargo build --release --locked -p mstudio -p mstudio-cli --target "$CROSS_TARGET")
     BIN="$CARGO_TARGET_DIR/$CROSS_TARGET/release"
   else
-    (cd "$ROOT" && cargo build --release --locked -p solidcraft -p mstudio-cli)
+    (cd "$ROOT" && cargo build --release --locked -p mstudio -p mstudio-cli)
     BIN="$CARGO_TARGET_DIR/release"
   fi
 else
@@ -68,16 +68,16 @@ rm -rf "$WORK"
 
 # The crash symbol index: the app ships stripped, so its frame names live here
 # (docs/crash-reports.md). Written from the unstripped binary; strip does not move addresses.
-(cd "$ROOT" && cargo xtask symbols "$BIN/solidcraft" --out "$WORK/index/MStudio.sym.gz")
+(cd "$ROOT" && cargo xtask symbols "$BIN/mstudio" --out "$WORK/index/MStudio.sym.gz")
 
 # ---- stage an FHS tree (shared by every format) -------------------------------------------------
-# One engine binary per package: mstudio-cli is the launcher that starts solidcraft as the CLI
+# One engine binary per package: mstudio-cli is the launcher that starts mstudio as the CLI
 # (apps/mstudio-cli/src/bundle_stub.rs). The real CLI ships on its own for headless use, in
 # mstudio-cli-<version>-linux-<arch>.tar.gz below.
-install -Dm755 "$BIN/solidcraft" "$STAGE/usr/bin/mstudio"
+install -Dm755 "$BIN/mstudio" "$STAGE/usr/bin/mstudio"
 install -Dm755 "$BIN/mstudio-cli-bundle" "$STAGE/usr/bin/mstudio-cli"
 strip "$STAGE/usr/bin/mstudio" "$STAGE/usr/bin/mstudio-cli" 2>/dev/null || true
-install -Dm644 "$WORK/index/MStudio.sym.gz" "$STAGE/usr/lib/solidcraft/MStudio.sym.gz"
+install -Dm644 "$WORK/index/MStudio.sym.gz" "$STAGE/usr/lib/mstudio/MStudio.sym.gz"
 install -Dm644 "$ROOT/assets/platforms/linux/$APP_ID.desktop" "$STAGE/usr/share/applications/$APP_ID.desktop"
 # mstudio:// links: a hidden entry of their own, so the visible one opens files as it always has.
 install -Dm644 "$ROOT/assets/platforms/linux/$APP_ID.workshop-links.desktop" "$STAGE/usr/share/applications/$APP_ID.workshop-links.desktop"
@@ -88,8 +88,8 @@ sed -e "s/@VERSION@/$VERSION/g" -e "s/@DATE@/$MSTUDIO_BUILD_DATE/g" \
 make_icons "$BIN/mstudio-cli" "$WORK/icons"
 mkdir -p "$STAGE/usr/share/icons"
 cp -R "$WORK/icons/hicolor" "$STAGE/usr/share/icons/"
-mkdir -p "$STAGE/usr/share/doc/solidcraft"
-copy_docs "$STAGE/usr/share/doc/solidcraft"
+mkdir -p "$STAGE/usr/share/doc/mstudio"
+copy_docs "$STAGE/usr/share/doc/mstudio"
 
 # The real CLI alone, for headless use and the Python client (packaging/python/wheels.sh): the
 # package above carries the launcher, so the CLI is published beside it, with the licence files.
@@ -132,7 +132,7 @@ fi
 
 # ---- AppImage -----------------------------------------------------------------------------------
 if has appimage; then
-  APPDIR="$WORK/SolidCraft.AppDir"
+  APPDIR="$WORK/MStudio.AppDir"
   cp -R "$STAGE" "$APPDIR"
   mv "$APPDIR/usr/share/doc" "$WORK/doc-unused"
   # AppRun is a script, not a symlink: it installs the .desktop entry and icons into
@@ -158,8 +158,8 @@ if has appimage; then
   # Update information: AppImageUpdate and the like fetch only the changed blocks of a newer
   # release through the .zsync published next to each AppImage. `latest` is the newest published
   # release that is not a pre-release.
-  REPO="${GITHUB_REPOSITORY:-bherbruck/solidcraft}"
-  UPDATE_INFO="gh-releases-zsync|${REPO%%/*}|${REPO#*/}|latest|solidcraft-*-linux-$ARCH.AppImage.zsync"
+  REPO="${GITHUB_REPOSITORY:-THIRD_PARTY_LICENSES.md#source-17}"
+  UPDATE_INFO="gh-releases-zsync|${REPO%%/*}|${REPO#*/}|latest|mstudio-*-linux-$ARCH.AppImage.zsync"
   # Extract-and-run: works without FUSE (containers, CI). With zsyncmake on the host appimagetool
   # also writes the .zsync, into its working directory, hence the cd.
   (cd "$DIST" && ARCH="$ARCH" APPIMAGE_EXTRACT_AND_RUN=1 "$TOOL" --no-appstream -u "$UPDATE_INFO" "$APPDIR" "$OUT")

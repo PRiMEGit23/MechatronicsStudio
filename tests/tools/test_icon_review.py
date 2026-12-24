@@ -413,14 +413,14 @@ assert review_state.load()['notes'] == {}
         with review_fixture() as (root, design, get, post):
             # The fixture's palette is intentionally minimal; the scaffold uses
             # the real helper constants and emits an editable starter SVG.
-            (root / 'ATTRIBUTION.md').write_text('# Attribution\n', encoding='utf-8')
+            (root / 'THIRD_PARTY_LICENSES.md').write_text('# Attribution\n', encoding='utf-8')
             command = [sys.executable, '-B', str(design / 'tools/author/new_icon.py')]
             first = subprocess.run(command + ['fresh_shape', '--base', 'cube'], capture_output=True, text=True)
             self.assertEqual(first.returncode, 0, first.stderr)
             artwork = design / 'svg/model/fresh_shape.svg'
             self.assertTrue(artwork.exists())
             self.assertNotIn('fresh_shape', get('/api/review')['final'])
-            self.assertIn('fresh_shape.svg', (root / 'ATTRIBUTION.md').read_text(encoding='utf-8'))
+            self.assertIn('fresh_shape.svg', (root / 'THIRD_PARTY_LICENSES.md').read_text(encoding='utf-8'))
             before = artwork.read_bytes()
             again = subprocess.run(command + ['fresh_shape'], capture_output=True, text=True)
             self.assertNotEqual(again.returncode, 0)

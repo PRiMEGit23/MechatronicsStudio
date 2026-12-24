@@ -4,10 +4,10 @@
 //! A file from a program not known to save Y up gets a small note instead by default (#7717),
 //! with `stand_up:stand`, `stand_up:never` and its close (×), `toast:stand_up:close` (also published
 //! as `stand_up:dismiss`, the Close button's handle, #7971); Preferences picks the dialog or nothing.
-use serde_json::json;
 use mstudio_engine::geom::prelude::*;
 use mstudio_ui_egui::prefs::StandUpUnknown;
 use mstudio_ui_egui::scenario::Harness;
+use serde_json::json;
 
 /// A harness with a 10 × 40 × 5 mm box (Y up) just opened from STEP, from a program not known to
 /// save Y up, with Preferences set to ask in the dialog: the dialog is up.
@@ -46,9 +46,9 @@ fn opened_boxes(size: [f64; 3], corners: &[[f64; 3]], programs: &str, prepare: i
         src.app.run("solid.box", json!({"length": length, "width": width, "height": height, "corner": corner, "operation": "new_body"})).unwrap();
     }
     src.app.run("file.export", json!({"path": path})).unwrap();
-    // Another program's file: SolidCraft's own exports already have Z up (#5150).
+    // Another program's file: Mechatronics Studio's own exports already have Z up (#5150).
     let text = std::fs::read_to_string(&path).unwrap();
-    std::fs::write(&path, text.replace("'SolidCraft','SolidCraft'", programs)).unwrap();
+    std::fs::write(&path, text.replace("'Mechatronics Studio','Mechatronics Studio'", programs)).unwrap();
     let mut h = Harness::new();
     prepare(&mut h);
     h.app.open_path_async(&path);
@@ -137,7 +137,7 @@ fn stand_it_up_from_a_solidworks_offer_turns_once_and_undo_restores() {
 
 #[test]
 fn a_mstudio_header_is_left_alone() {
-    let h = opened_from("'SolidCraft','SolidCraft'", |_| {});
+    let h = opened_from("'Mechatronics Studio','Mechatronics Studio'", |_| {});
     assert!(h.app.stand_up.is_none(), "no offer");
     assert!(!h.app.status_undo);
     assert!((height(&h) - 5.0).abs() < 1e-6, "not turned: {}", height(&h));

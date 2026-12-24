@@ -25,7 +25,7 @@ fn with_visual_context(body: &str, instruction: &str) -> String {
 }
 
 fn screenshot_path(token: u64) -> String {
-    let name = format!("solidcraft-issue-{token}-{:.0}.png", crate::now_ms());
+    let name = format!("mstudio-issue-{token}-{:.0}.png", crate::now_ms());
     #[cfg(not(target_arch = "wasm32"))]
     let name = std::env::temp_dir().join(name).to_string_lossy().into_owned();
     // The web host downloads only writes under this prefix; other VFS paths stay in memory.
@@ -151,7 +151,7 @@ fn screenshot_actions(app: &mut SolveApp, draft: &mut Draft, ui: &mut Ui) -> boo
             if ui_kit::button(ui, tr_label("Save screenshot…"), ui_kit::Button::Enabled(app.services.pick_save.is_some())).clicked()
                 && let Some(image) = draft.image.clone()
             {
-                app.pick_save(&format!("solidcraft-issue-{}.png", app.shots.token), &["png"], move |app, path| {
+                app.pick_save(&format!("mstudio-issue-{}.png", app.shots.token), &["png"], move |app, path| {
                     let Some(path) = path else { return };
                     let result = crate::control::write_screenshot(&image, &path);
                     if let Some(draft) = app.issue_report.draft.as_mut() {
@@ -222,7 +222,7 @@ fn design(app: &mut SolveApp, draft: &mut Draft, ui: &mut Ui) {
 pub(super) fn design_file_stem(name: &str) -> String {
     let stem: String = name.trim().chars().map(|c| if c.is_control() || r#"/\:*?"<>|"#.contains(c) { '_' } else { c }).take(80).collect();
     let stem = stem.trim_matches(['.', ' ']);
-    if stem.is_empty() { "solidcraft-design".into() } else { stem.into() }
+    if stem.is_empty() { "mstudio-design".into() } else { stem.into() }
 }
 
 /// Returns whether to retake the screenshot and whether the user closed the form.
@@ -317,7 +317,7 @@ pub(super) fn show(app: &mut SolveApp, draft: &mut Draft, ctx: &egui::Context) -
                         ui_kit::text(ui, tr_label("Reports are public. A GitHub account is required."), ui_kit::Text::Note("public"));
                         ui_kit::text(
                             ui,
-                            tr_label("SolidCraft cannot submit reports directly. Submit on GitHub; no token is needed in the app."),
+                            tr_label("Mechatronics Studio cannot submit reports directly. Submit on GitHub; no token is needed in the app."),
                             ui_kit::Text::Note("submission"),
                         );
                         ui_kit::text(

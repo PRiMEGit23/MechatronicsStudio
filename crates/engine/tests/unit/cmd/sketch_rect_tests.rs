@@ -1,9 +1,9 @@
 //! Regression tests: freshly drawn rectangles take every ordinary edit without being reported
 //! over-constrained (dragging, dimensioning, pinning the centre, making them square).
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::prelude::*;
+use serde_json::Value;
 
 use crate::Session;
 

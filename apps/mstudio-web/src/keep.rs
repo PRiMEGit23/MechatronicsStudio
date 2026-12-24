@@ -7,7 +7,7 @@
 //! hidden, so it is already current when the tab closes; the page then doesn't ask through the
 //! browser's "leave site?" box ([`asks_before_unload`]). A design that is saved, closed or
 //! discarded has its copy removed. The next visit offers the copies newer than their design's
-//! last save ([`fate`]) in SolidCraft's own window, answered with [`plan`].
+//! last save ([`fate`]) in Mechatronics Studio's own window, answered with [`plan`].
 //!
 //! An id is `<page>-<n>`: the page that wrote it (each page load has its own) and the design's
 //! number in that page. A page holds a browser lock named after it while it runs, so another tab
@@ -309,7 +309,16 @@ mod tests {
         assert_eq!(page_of(&id), Some(page.as_str()));
         assert_eq!(parse_name(&design_file(&id)), Some((id.as_str(), Part::Design)));
         assert_eq!(parse_name(&meta_file(&id)), Some((id.as_str(), Part::Meta)));
-        for other in ["part.mstudio", "recovery.mstudio", "recovery.json", "keep-.mstudio", "keep-x.mstudio", "keep-a/b-1.mstudio", "keep-a-1.step", "keep-a-1sc"] {
+        for other in [
+            "part.mstudio",
+            "recovery.mstudio",
+            "recovery.json",
+            "keep-.mstudio",
+            "keep-x.mstudio",
+            "keep-a/b-1.mstudio",
+            "keep-a-1.step",
+            "keep-a-1sc",
+        ] {
             assert_eq!(parse_name(other), None, "{other}");
         }
         // Hostile clocks still give a usable id.

@@ -1,6 +1,6 @@
 //! `drawing.hardware_callout.add` (#20112): a callout of a press-in hardware hole on a view, a note whose
 //! text reads the hardware record ("4× FLUSH NUT M5") and follows it when the model changes
-//! ([`solidcraft_doc::drawing::hardware_callout`]). On a view of the model its leader ends on the centre
+//! ([`mstudio_doc::drawing::hardware_callout`]). On a view of the model its leader ends on the centre
 //! of the hole's circular edge, picked and saved by name as a dimension's centre is; on a flat pattern
 //! view, which draws no model edge, it ends on the hole in the flat. What it says is read when it is
 //! drawn or inspected, so the saved note keeps only the text it had when added, for a lost hole.
@@ -8,12 +8,12 @@
 
 use std::sync::Arc;
 
-use serde_json::Value;
 use mstudio_doc::drawing::dimension::{CornerPick, EdgePick};
 use mstudio_doc::drawing::hardware_callout::{self, HardwareRef};
 use mstudio_doc::drawing::note::{Anchor, Note};
 use mstudio_geom::cell::{Content, HAlign, Part};
 use mstudio_geom::drawing_view::is_paper_coordinate;
+use serde_json::Value;
 
 use super::CommandSpec;
 use super::drawing_note::answer;

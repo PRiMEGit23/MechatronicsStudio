@@ -863,10 +863,10 @@ fn rib_tool_normal(st: &ModelState, ss: &SolvedSketch, ids: &[String], t: f64, d
 }
 
 /// A rib band along the sketch normal from the curves' exact pieces: the region a thin
-/// Extrude's wall `half` to each side of the curves covers (`solidcraft_sketch::thin_wall_regions`:
+/// Extrude's wall `half` to each side of the curves covers (`mstudio_sketch::thin_wall_regions`:
 /// lines and arcs moved exactly, free-form pieces by cubics within 0.1 µm, square ends). With
 /// each segment of its outline, for a free-form one, the curve (index in `ids`) and side it runs
-/// beside ([`solidcraft_sketch::offset_owners`]), so the pieces of one curve's offset are swept as one
+/// beside ([`mstudio_sketch::offset_owners`]), so the pieces of one curve's offset are swept as one
 /// wall. None when the curves do
 /// not make one band (a wall thicker than a curve bends, curves that do not meet end to end):
 /// the sampled band is kept then.

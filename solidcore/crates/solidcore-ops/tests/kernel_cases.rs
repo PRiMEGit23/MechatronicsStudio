@@ -1,6 +1,6 @@
 //! The kernel rig's corpus (`crates/solidcore/tests/kernel_cases/`, its README), replayed
 //! through this crate's public operations and graded against each case's `rig` values: what
-//! SolidCraft's kernel rig measured at the corpus's pin.
+//! Mechatronics Studio's kernel rig measured at the corpus's pin.
 //!
 //! Each case is one of:
 //! - **pass**: every operation refused or ran as the rig's trace says, and the final bodies'
@@ -20,7 +20,7 @@
 //! The corpus's rules: `transform` is a copy, then the copy moved in place; `tagged` changes no
 //! geometry and its history is not graded; picks are record indices, passed to the operations
 //! with the body's record [`Order`] (the one face index convention).
-//! Shell, face offset, thicken and stitch copy their inputs before editing, as SolidCraft does.
+//! Shell, face offset, thicken and stitch copy their inputs before editing, as Mechatronics Studio does.
 //! A copy gets its own entity IDs; an existing pick order follows the kernel's copy map.
 //!
 //! The test is `#[ignore]`d, out of the workspace run: run it with `--ignored`.
@@ -62,7 +62,7 @@
 )] // test
 use solidcore::math::det;
 
-#[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
+#[path = "../../solidcore/tests/support/mstudio_fixes.rs"]
 mod mstudio_fixes;
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -825,7 +825,7 @@ fn call_with_copy(
                 in_place,
             ))
         }
-        // `boolean_tagged` is SolidCraft's boolean of its operands tagged 0 and 1: the same
+        // `boolean_tagged` is Mechatronics Studio's boolean of its operands tagged 0 and 1: the same
         // result as `tagged` on each and then `boolean` (smlib's `Brep::boolean_tagged`), and
         // tagging changes no geometry.
         "boolean" | "boolean_tagged" => {
@@ -1075,7 +1075,7 @@ fn call_with_copy(
             in_place(Slot { order: None, ..s }, r)
         }
         "blend_dropping" => {
-            // a trace older than SolidCraft's turn names none: its rounds turned mitred
+            // a trace older than Mechatronics Studio's turn names none: its rounds turned mitred
             let turn = match p.get("turn").map(Value::as_str) {
                 None | Some(Some("mitre")) => Turn::Mitre,
                 Some(Some("swept")) => Turn::Swept,
@@ -1102,7 +1102,7 @@ fn call_with_copy(
             if !(one_size || sizes.len() == edges.len()) {
                 return Err(bad("sizes"));
             }
-            // SolidCraft validates every supplied size before its picker retains the first
+            // Mechatronics Studio validates every supplied size before its picker retains the first
             // point for each edge. A bad later size must not disappear with its duplicate.
             if sizes.iter().any(|&size| {
                 !size.is_finite() || size <= 0.0 || size > solidcore_ops::blend::MAX_SIZE
@@ -1763,7 +1763,7 @@ fn seam_gaps_are_limited_independently_of_stored_tolerances() {
     let body = solidcore_ops::make_box([0.0; 3], [10.0; 3]).unwrap();
     let (mut record, _) = body.to_record().unwrap();
     // every stored tolerance inflated, not the body's alone: the import keeps each edge's and
-    // vertex's own and takes the body's as the least of them (#3187, as SolidCraft's flat
+    // vertex's own and takes the body's as the least of them (#3187, as Mechatronics Studio's flat
     // import does), so a body tolerance alone no longer reaches the edges the grade reads
     record.tolerance = 0.01;
     for edge in &mut record.edges {
@@ -2055,7 +2055,7 @@ fn repeated_blend_picks_do_not_hide_invalid_later_sizes() {
 }
 
 /// A traced turn is read as the operation takes it: absent (a trace older than the turn) or
-/// "mitre" the mitre, "swept" the swept turn, which SolidCraft refuses for a chamfer before the
+/// "mitre" the mitre, "swept" the swept turn, which Mechatronics Studio refuses for a chamfer before the
 /// kernel; any other value is bad replay data, never a refusal.
 #[test]
 fn blend_replay_reads_the_traced_turn() {
@@ -2746,7 +2746,7 @@ fn filled_setback_duplicate_picks_keep_first_values_without_hiding_refusals() {
     assert!(call(&no_room, &mut [input]).unwrap().is_err());
 }
 
-/// The recorded operations already passed in SolidCraft; replay must reach their existing
+/// The recorded operations already passed in Mechatronics Studio; replay must reach their existing
 /// kernel construction instead of skipping the variable-radius request.
 #[test]
 fn variable_fillet_replays_all_five_captured_laws() {
@@ -5343,7 +5343,7 @@ fn report(graded: &[Graded], listed: &BTreeMap<String, Listed>, not_run: usize) 
     s
 }
 
-/// solidcraft#2992 (#17896): the disk joined with its 36 twisted lofted blades passes
+/// upstream#2992 (#17896): the disk joined with its 36 twisted lofted blades passes
 /// solidcore's own check. Where a blade's lofted (free-form) face meets the disk, the edge
 /// keeps the intersector's UV curve on that face, the curve its 3D curve was fitted from.
 /// `MakeFace`'s drop of the edge onto the loft, a second fit, gave nine trims whose radii

@@ -1,13 +1,13 @@
 //! Contracts and result types for the commands in `cmd/drawing.rs` (#3875): making a drawing,
 //! its own settings, and the templates a drawing starts from.
 
+use mstudio_doc::drawing::{Units, Updates};
+use mstudio_geom::cell::Projection;
+use mstudio_geom::revision::Numbering;
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
-use mstudio_doc::drawing::{Units, Updates};
-use mstudio_geom::cell::Projection;
-use mstudio_geom::revision::Numbering;
 
 use super::check::whole;
 use super::drawing_view::{LineGroupParam, SheetParam, TangentEdgesParam};

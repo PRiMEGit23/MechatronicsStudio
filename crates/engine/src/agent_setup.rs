@@ -1,14 +1,14 @@
-//! `solidcraft-cli mcp setup`, `mstudio-mcp --setup` and Help > Connect AI assistants: add a
+//! `mstudio-cli mcp setup`, `mstudio-mcp --setup` and Help > Connect AI assistants: add a
 //! `mechatronics-studio` MCP server entry to the AI clients installed on this machine. The entry is a
-//! command, never a URL: the absolute path of `mstudio-mcp` beside the `solidcraft-cli` path given
+//! command, never a URL: the absolute path of `mstudio-mcp` beside the `mstudio-cli` path given
 //! ([`bridge_exe`]), which follows the running app through control.json. Older entries of ours
-//! (`solidcraft`, `solidcraft-live`, `solidcraft`, …) and URL entries pointing at the app's control
+//! (`mstudio_io::legacy_import::OLD_MCP_SERVERS`) and URL entries pointing at the app's control
 //! port (raw JSON, not HTTP, so clients only ever "reconnect") are taken out.
 //!
 //! Only those entries change; every other byte (other servers, other settings, comments,
 //! key order) stays as it was. Updates replace the file atomically, keeping the previous version
 //! as `<name>.bak`. A file that cannot be read as JSON (with comments) or TOML is
-//! left alone, and so is an entry the user changed (its command is not a SolidCraft CLI, or its
+//! left alone, and so is an entry the user changed (its command is not a Mechatronics Studio CLI, or its
 //! arguments differ); an entry that only has an old path to the CLI is updated.
 //! A client counts as installed when its configuration folder exists; no client program is run.
 
@@ -140,9 +140,9 @@ pub fn current_exe() -> Result<String, String> {
     Ok(plain_path(&exe.canonicalize().unwrap_or(exe)))
 }
 
-/// The first line AppRun puts under `#!/bin/sh` in the `solidcraft-cli` wrapper it writes
+/// The first line AppRun puts under `#!/bin/sh` in the `mstudio-cli` wrapper it writes
 /// (packaging/linux/AppRun).
-const APPIMAGE_WRAPPER_MARKER: &str = "# mstudio-cli wrapper written by the SolidCraft AppImage";
+const APPIMAGE_WRAPPER_MARKER: &str = "# mstudio-cli wrapper written by the Mechatronics Studio AppImage";
 
 /// What to tell the user when [`lasting_cli`] finds nothing to register.
 pub const NO_LASTING_CLI: &str = "no lasting mstudio-cli: this AppImage has not written its launcher in ~/.local/bin (desktop \
@@ -310,14 +310,14 @@ enum Verdict {
     Custom,
 }
 
-/// Whether `command` runs a SolidCraft CLI (under this name or the pre-rename one), or is the
-/// SolidCraft app's own executable. Older `mcp setup` runs under a package's launcher wrote the
+/// Whether `command` runs a Mechatronics Studio CLI (under this name or the pre-rename one), or is the
+/// Mechatronics Studio app's own executable. Older `mcp setup` runs under a package's launcher wrote the
 /// app's executable (`mstudio.exe`), which opens the window instead of serving MCP (#29089):
 /// such an entry is ours and stale, so a later setup corrects it.
 fn is_mstudio_cli(command: &str) -> bool {
     let name = command.rsplit(['/', '\\']).next().unwrap_or(command).to_ascii_lowercase();
     let stem = name.strip_suffix(".exe").unwrap_or(&name);
-    matches!(stem, "mstudio-cli" | "solidcraft" | BRIDGE)
+    matches!(stem, "mstudio-cli" | BRIDGE) || mstudio_io::legacy_import::OLD_PROGRAMS.contains(&stem)
 }
 
 /// The command and arguments of an entry, whether it spells them as `command` + `args` or as
@@ -530,7 +530,7 @@ enum Change {
     Added,
     Updated,
     Unchanged,
-    /// Taken out (a SolidCraft entry of ours).
+    /// Taken out (a Mechatronics Studio entry of ours).
     Removed,
     /// Not touched, because the user's own entry is there.
     Custom,
@@ -685,7 +685,12 @@ fn edit_toml(text: &mut String, exe: &str, live: bool, mode: Mode) -> Result<Vec
     if let Some(t) = doc.get_mut("mcp_servers").and_then(Item::as_table_mut) {
         let gone: Vec<String> = t
             .iter()
-            .filter(|(k, i)| i.as_table().map(toml_to_json).or_else(|| i.as_inline_table().map(|x| toml_to_json(&x.clone().into_table()))).is_some_and(|v| obsolete(k, &v)))
+            .filter(|(k, i)| {
+                i.as_table()
+                    .map(toml_to_json)
+                    .or_else(|| i.as_inline_table().map(|x| toml_to_json(&x.clone().into_table())))
+                    .is_some_and(|v| obsolete(k, &v))
+            })
             .map(|(k, _)| k.to_string())
             .collect();
         for k in gone {
@@ -730,7 +735,7 @@ fn configure_file(t: &Target, exe: &str, live: bool, dry_run: bool, mode: Mode) 
             Change::Updated => format!("updated the path of {name}"),
             Change::Unchanged => format!("{name} already set up"),
             Change::Removed => format!("removed {name}"),
-            Change::Custom => format!("{name} left as you have it (it is not a plain SolidCraft entry)"),
+            Change::Custom => format!("{name} left as you have it (it is not a plain Mechatronics Studio entry)"),
         })
         .collect();
     let said = said.join(", ");
@@ -754,7 +759,7 @@ fn read_config(path: &Path) -> std::io::Result<Option<String>> {
     }
 }
 
-/// Refuse a stale edit before writing. Other clients do not share a lock with SolidCraft, so
+/// Refuse a stale edit before writing. Other clients do not share a lock with Mechatronics Studio, so
 /// this narrows the race with their writes; it cannot exclude a write after the comparison.
 fn write_config(path: &Path, expected: Option<&str>, text: &str) -> std::io::Result<()> {
     if let Some(dir) = path.parent() {
@@ -767,7 +772,7 @@ fn write_config(path: &Path, expected: Option<&str>, text: &str) -> std::io::Res
 }
 
 /// Set up every detected client (or `--client NAME`; flags `--dry-run`, `--live`) for the
-/// `solidcraft-cli` at `exe`. Returns the result lines, one per client file, and whether every
+/// `mstudio-cli` at `exe`. Returns the result lines, one per client file, and whether every
 /// client succeeded.
 pub fn setup(args: &[String], env: &Env, exe: &str) -> Result<(Vec<String>, bool), String> {
     let exe = &bridge_exe(exe);
@@ -809,16 +814,16 @@ pub fn setup(args: &[String], env: &Env, exe: &str) -> Result<(Vec<String>, bool
     Ok((lines, ok))
 }
 
-/// Where an assistant stands with SolidCraft's server.
+/// Where an assistant stands with Mechatronics Studio's server.
 #[derive(Clone, Debug, PartialEq)]
 pub enum State {
-    /// The `solidcraft` entry is there, for this CLI.
+    /// The `mechatronics-studio` entry is there, for this CLI.
     Connected,
-    /// No `solidcraft` entry yet.
+    /// No `mechatronics-studio` entry yet.
     NotConnected,
     /// The entry points at an older path to the CLI.
     Outdated,
-    /// The user's own `solidcraft` entry: left alone.
+    /// The user's own `mechatronics-studio` entry: left alone.
     Custom,
     /// The file cannot be read or parsed: left alone.
     Unreadable(String),
@@ -842,7 +847,7 @@ pub struct Assistant {
 
 /// Every assistant found now, with its state for the CLI at `exe`. Nothing is written. The same
 /// detection the start-up registration ([`quiet`]) and `mcp setup` use, run again on each call,
-/// so an assistant installed after SolidCraft is found.
+/// so an assistant installed after Mechatronics Studio is found.
 pub fn assistants(env: &Env, exe: &str) -> Vec<Assistant> {
     let exe = &bridge_exe(exe);
     detect(env, None)
@@ -862,7 +867,7 @@ pub fn assistants(env: &Env, exe: &str) -> Vec<Assistant> {
         .collect()
 }
 
-/// Add (or refresh) the `solidcraft` entry in one assistant's file, as [`assistants`] found it.
+/// Add (or refresh) the `mechatronics-studio` entry in one assistant's file, as [`assistants`] found it.
 pub fn connect(env: &Env, exe: &str, client: &str, file: &Path) -> Result<(), String> {
     let exe = &bridge_exe(exe);
     bridge_present(exe)?;
@@ -893,7 +898,7 @@ pub struct Quiet {
     pub removed: Vec<&'static str>,
 }
 
-/// Make `solidcraft-cli` at `exe` available to every installed client (`Mode::Add`), or take
+/// Make `mstudio-cli` at `exe` available to every installed client (`Mode::Add`), or take
 /// the entries setup wrote out of them again (`remove`). Quiet and best effort, for the app: a
 /// client that fails is skipped. The rules for the user's own entries are the same as `setup`'s.
 pub fn quiet(env: &Env, exe: &str, remove: bool) -> Quiet {
@@ -904,8 +909,8 @@ pub fn quiet(env: &Env, exe: &str, remove: bool) -> Quiet {
     let mode = if remove { Mode::Remove } else { Mode::Add };
     let mut q = Quiet::default();
     for t in detect(env, None) {
-        // Adding writes `solidcraft` only (plain `mcp` finds the app by itself); removing also
-        // takes out a `solidcraft-live` that is ours.
+        // Adding writes `mechatronics-studio` only (plain `mcp` finds the app by itself); removing also
+        // takes out a older live entry that is ours.
         let Ok((_, changes)) = configure_file(&t, exe, remove, false, mode) else { continue };
         if changes.iter().any(|(n, c)| n == SERVER && *c == Change::Added) {
             q.added.push(t.client);
@@ -921,7 +926,7 @@ pub fn quiet(env: &Env, exe: &str, remove: bool) -> Quiet {
 mod tests {
     use super::*;
 
-    const EXE: &str = "/opt/solidcraft/mstudio-mcp";
+    const EXE: &str = "/opt/mstudio/mstudio-mcp";
     const S: &str = SERVER;
 
     fn edit(text: &str, shape: Shape) -> (String, Vec<(String, Change)>) {
@@ -946,22 +951,20 @@ mod tests {
     fn old_entries_and_control_port_urls_are_taken_out_and_others_kept() {
         let src = r#"{"mcpServers": {
             "team": {"command": "python", "args": ["-m", "mstudio_team.mcp_server"]},
-            "solidcraft": {"type": "stdio", "command": "C:\\x\\mstudio-cli.exe", "args": ["mcpclaude", "mcp"]},
+            "@old": {"type": "stdio", "command": "C:\\x\\mstudio-cli.exe", "args": ["mcpclaude", "mcp"]},
             "studio-url": {"url": "http://127.0.0.1:27878"},
             "web": {"url": "https://example.com/mcp"},
-            "solidcraft-live": {"command": "node", "args": ["x"]}
-        }}"#;
-        let (t, c) = edit(src, Shape::McpServers);
+            "@old-live": {"command": "node", "args": ["x"]}
+        }}"#
+        .replace("@old", LEGACY[0]);
+        let (t, c) = edit(&src, Shape::McpServers);
         let mut got = names(&c);
         got.sort_by_key(|(n, _)| *n);
-        assert_eq!(
-            got,
-            [(S, &Change::Added), ("solidcraft", &Change::Removed), ("studio-url", &Change::Removed)]
-        );
+        assert_eq!(got, [(S, &Change::Added), (LEGACY[0], &Change::Removed), ("studio-url", &Change::Removed)]);
         let v: Value = serde_json::from_str(&t).unwrap();
         let mut keys: Vec<&String> = v["mcpServers"].as_object().unwrap().keys().collect();
         keys.sort();
-        let mut want = ["team", "web", "solidcraft-live", S];
+        let mut want = ["team", "web", LEGACY[1], S];
         want.sort();
         assert_eq!(keys, want, "the user's own entries stay");
         assert_eq!(v["mcpServers"][S], json!({"command": EXE, "args": []}));
@@ -980,7 +983,9 @@ mod tests {
         let (t, _) = edit(src, Shape::McpServers);
         // Only the new member was inserted: the original text is intact around it.
         assert!(
-            t.starts_with("{\n    \"zeta\": 1, // keep\n    \"mcpServers\": {\n        \"other\": {\"command\": \"o\"},\n        \"mechatronics-studio\": {"),
+            t.starts_with(
+                "{\n    \"zeta\": 1, // keep\n    \"mcpServers\": {\n        \"other\": {\"command\": \"o\"},\n        \"mechatronics-studio\": {"
+            ),
             "{t}"
         );
         assert!(t.ends_with("    },\n    \"alpha\": [1,2]\n}\n"), "{t}");
@@ -1081,10 +1086,12 @@ mod tests {
         assert_eq!(custom, before);
         // An entry an earlier setup of ours wrote goes.
         let gone = LEGACY[0];
-        let mut old = format!("[mcp_servers.{gone}]
+        let mut old = format!(
+            "[mcp_servers.{gone}]
 command = \"/old/mstudio-cli\"
 args = [\"mcp\"]
-");
+"
+        );
         assert_eq!(names(&edit_toml(&mut old, EXE, false, Mode::Add).unwrap()), [(S, &Change::Added), (gone, &Change::Removed)]);
         assert!(!old.contains(&format!("[mcp_servers.{gone}]")), "{old}");
         // An empty file works too.
@@ -1095,10 +1102,10 @@ args = [\"mcp\"]
 
     #[test]
     fn removing_takes_out_only_our_entries_and_keeps_the_rest() {
-        let src = "{\n  \"mcpServers\": {\n    \"a\": {\"command\": \"x\"},\n    \"mechatronics-studio\": {\"command\": \"/old/mstudio-mcp\", \"args\": []},\n    \"solidcraft-live\": {\"command\": \"/old/mstudio-cli\", \"args\": [\"mcp\", \"--connect\", \"127.0.0.1:7878\"]}\n  },\n  \"k\": 1\n}\n";
-        let mut t = src.to_owned();
+        let src = "{\n  \"mcpServers\": {\n    \"a\": {\"command\": \"x\"},\n    \"mechatronics-studio\": {\"command\": \"/old/mstudio-mcp\", \"args\": []},\n    \"@old-live\": {\"command\": \"/old/mstudio-cli\", \"args\": [\"mcp\", \"--connect\", \"127.0.0.1:7878\"]}\n  },\n  \"k\": 1\n}\n";
+        let mut t = src.replace("@old", LEGACY[0]);
         let c = edit_json(&mut t, Shape::McpServers, EXE, true, Mode::Remove).unwrap();
-        assert_eq!(names(&c), [(S, &Change::Removed), ("solidcraft-live", &Change::Removed)]);
+        assert_eq!(names(&c), [(S, &Change::Removed), (LEGACY[1], &Change::Removed)]);
         let v: Value = serde_json::from_str(&t).unwrap();
         assert_eq!(v, json!({"mcpServers": {"a": {"command": "x"}}, "k": 1}));
         // The user's own entry stays.
@@ -1118,7 +1125,7 @@ args = [\"mcp\"]
     }
 
     fn config_dir(label: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("solidcraft-agent-config-{label}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-agent-config-{label}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
@@ -1209,7 +1216,7 @@ args = [\"mcp\"]
 
     #[test]
     fn quiet_adds_only_the_plain_entry_and_names_new_clients_once() {
-        let h = std::env::temp_dir().join(format!("solidcraft-quiet-{}", std::process::id()));
+        let h = std::env::temp_dir().join(format!("mstudio-quiet-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&h);
         std::fs::create_dir_all(h.join(".cursor")).unwrap();
         std::fs::create_dir_all(h.join(".gemini")).unwrap();
@@ -1217,7 +1224,7 @@ args = [\"mcp\"]
         let q = quiet(&env, EXE, false);
         assert_eq!(q.added, ["cursor", "gemini"]);
         let t = std::fs::read_to_string(h.join(".cursor/mcp.json")).unwrap();
-        assert!(t.contains("\"mechatronics-studio\"") && !t.contains("solidcraft-live"), "{t}");
+        assert!(t.contains("\"mechatronics-studio\"") && !t.contains(LEGACY[1]), "{t}");
         // A second run changes nothing and names nobody.
         assert_eq!(quiet(&env, EXE, false), Quiet::default());
         // An old path is refreshed without being called new.
@@ -1231,7 +1238,7 @@ args = [\"mcp\"]
     }
     #[test]
     fn an_assistant_installed_after_the_first_run_is_found_and_connected() {
-        let h = std::env::temp_dir().join(format!("solidcraft-later-{}", std::process::id()));
+        let h = std::env::temp_dir().join(format!("mstudio-later-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&h);
         std::fs::create_dir_all(h.join(".cursor")).unwrap();
         let env = Env { home: Some(h.clone()), appdata: None, local_appdata: None, xdg_config: Some(h.join("xdg")), codex_home: None };

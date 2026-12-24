@@ -17,11 +17,11 @@ use std::collections::{BinaryHeap, HashMap};
 use std::sync::Arc;
 
 use crate::face_flux::face_flux;
+use mstudio_geom::Ring;
 use solidcore_ops::eval_surface::ExactSurface;
 use solidcore_ops::pcurve;
 use solidcore_record::Vec3;
 use solidcore_record::brep::{self as b, Curve2};
-use mstudio_geom::Ring;
 
 use crate::body::Body;
 use crate::{KernelError, Result, guard};
@@ -1678,10 +1678,7 @@ pub(crate) fn assemble(parts: Parts, solid: bool) -> Result<Assembled> {
                 let extent = solidcore_ops::eval_surface::extent(&f.surface, &boundary, tol)
                     .map_err(|e| fail(format!("face {fi}: {e}")))?
                     .ok_or_else(|| fail(format!("face {fi}: its boundary is not on its surface")))?;
-                Some(
-                    mstudio_kernel_services::brep::form::surface(&f.surface, extent)
-                        .ok_or_else(|| fail(format!("face {fi}: more than one turn")))?,
-                )
+                Some(mstudio_kernel_services::brep::form::surface(&f.surface, extent).ok_or_else(|| fail(format!("face {fi}: more than one turn")))?)
             }
             _ => None,
         };

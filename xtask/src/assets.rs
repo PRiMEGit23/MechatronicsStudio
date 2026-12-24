@@ -1,4 +1,4 @@
-//! Asset provenance gate. ATTRIBUTION.md is the single inventory of collected files.
+//! Asset provenance gate. THIRD_PARTY_LICENSES.md is the single inventory of collected files.
 use std::collections::BTreeSet;
 use std::path::Path;
 
@@ -39,7 +39,7 @@ fn walk(dir: &Path, root: &Path, out: &mut Vec<String>) -> Result<(), String> {
         let e = e.map_err(|e| e.to_string())?;
         let name = e.file_name().to_string_lossy().into_owned();
         // vendored code keeps its own licences: the patched crates (vendor/README.md) and the
-        // kernel (solidcore/); their images, STEP files and fonts are not SolidCraft's assets.
+        // kernel (solidcore/); their images, STEP files and fonts are not Mechatronics Studio's assets.
         if name.starts_with('.')
             || name.starts_with("target")
             || matches!(name.as_str(), "plan" | "dist" | "node_modules" | "corpus" | "solidcore" | "vendor")
@@ -62,7 +62,7 @@ fn walk(dir: &Path, root: &Path, out: &mut Vec<String>) -> Result<(), String> {
 }
 
 /// Collected files kept beside the code that ships them, held to the same rows as `assets/`:
-/// SolidCraft's look (its icon masters and tools, fonts, theme files and glyph drawing code) and
+/// Mechatronics Studio's look (its icon masters and tools, fonts, theme files and glyph drawing code) and
 /// the app's own marker and navigator drawing code.
 const COLLECTED_OUTSIDE_ASSETS: &[&str] = &[
     "crates/color/inputs/palette.toml",
@@ -94,7 +94,7 @@ fn missing<'a>(files: &'a [String], attribution: &str) -> Vec<&'a str> {
 }
 
 pub fn run(root: &Path) -> Result<(), String> {
-    let mut attribution = std::fs::read_to_string(root.join("ATTRIBUTION.md")).map_err(|e| format!("ATTRIBUTION.md: {e}"))?;
+    let mut attribution = std::fs::read_to_string(root.join("THIRD_PARTY_LICENSES.md")).map_err(|e| format!("THIRD_PARTY_LICENSES.md: {e}"))?;
     // Rows still pending (attribution/pending/*.md) count: they are folded on main.
     for (_, row) in crate::pending::attribution_rows(root)? {
         attribution.push('\n');
@@ -142,7 +142,7 @@ mod tests {
 
     #[test]
     fn vendored_code_is_not_an_asset() {
-        let root = std::env::temp_dir().join(format!("solidcraft-xtask-assets-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("mstudio-xtask-assets-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(root.join("solidcore/assets")).unwrap();
         std::fs::create_dir_all(root.join("vendor/patched")).unwrap();

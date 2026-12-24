@@ -6,7 +6,7 @@
 //! instruction arrives on Apple silicon) and SIGABRT now writes, before the process goes, the
 //! same small JSON file as the Windows filter (`native_crash.rs`): the signal, the faulting
 //! module and the offset into it, and a short frame-pointer walk, next to the run's crash journal
-//! (`solidcraft_engine::crash::native_paths`). The next start puts it into the unclean exit's
+//! (`mstudio_engine::crash::native_paths`). The next start puts it into the unclean exit's
 //! report. The signal then goes on to the handler that was there before (the standard library's
 //! stack overflow message) or to the default action, so the process still dies of it and macOS
 //! still writes its own crash report (`~/Library/Logs/DiagnosticReports`; the file names the
@@ -46,7 +46,7 @@ static PREVIOUS_FLAGS: [AtomicI32; 6] = [const { AtomicI32::new(0) }; 6];
 /// The handler has started writing (a second signal while it does is only passed on).
 static BUSY: AtomicBool = AtomicBool::new(false);
 
-/// Catch native crashes from now on (after `solidcraft_engine::crash::install`; nothing without it).
+/// Catch native crashes from now on (after `mstudio_engine::crash::install`; nothing without it).
 pub fn install() {
     let Some((info, _)) = mstudio_engine::crash::native_paths() else { return };
     let Ok(path) = CString::new(info.as_os_str().as_bytes()) else { return };
@@ -643,7 +643,7 @@ mod tests {
         let frames: Vec<&str> = v["frames"].as_array().unwrap().iter().map(|f| f.as_str().unwrap()).collect();
         assert_eq!(
             frames,
-            ["solidcraft+0x1234 _ZN4main17h0123456789abcdefE+0x34", "solidcraft+0x2000 _ZN4main17h0123456789abcdefE+0xE00", "0x0000000000005000"]
+            ["mstudio+0x1234 _ZN4main17h0123456789abcdefE+0x34", "mstudio+0x2000 _ZN4main17h0123456789abcdefE+0xE00", "0x0000000000005000"]
         );
     }
 
@@ -834,12 +834,12 @@ mod tests {
         assert_eq!(v["signal"], "SIGSEGV", "{v}");
         // Address 16 is in __PAGEZERO, mapped without access: SEGV_ACCERR.
         assert_eq!(v["detail"], "read of 0x0000000000000010 (SEGV_ACCERR)", "{v}");
-        assert!(v["module"].as_str().unwrap().contains("solidcraft"), "the fault is in the test binary: {v}");
+        assert!(v["module"].as_str().unwrap().contains("mstudio"), "the fault is in the test binary: {v}");
         let frames = v["frames"].as_array().unwrap();
         assert!(frames.len() >= 3, "{v}");
         assert!(frames.iter().any(|f| f.as_str().unwrap().contains("child")), "the walk reaches the test that crashed: {v}");
         let message = r["message"].as_str().unwrap();
-        assert!(message.contains("segmentation fault (SIGSEGV) in solidcraft"), "{r}");
+        assert!(message.contains("segmentation fault (SIGSEGV) in mstudio"), "{r}");
         assert!(message.contains("during startup (device creation"), "{r}");
         assert_eq!(r["kind"], "unclean_exit");
         assert_eq!(r["native"]["signal"], "SIGSEGV");

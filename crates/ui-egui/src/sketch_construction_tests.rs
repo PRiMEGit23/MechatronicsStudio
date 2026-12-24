@@ -1,7 +1,7 @@
 use crate::scenario::Harness;
-use serde_json::json;
 use mstudio_engine::geom::prelude::*;
 use mstudio_engine::sketch::CurveKind;
+use serde_json::json;
 
 fn sketch() -> Harness {
     let mut h = Harness::new();

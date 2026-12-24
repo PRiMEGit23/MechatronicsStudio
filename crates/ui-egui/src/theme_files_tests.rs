@@ -1,11 +1,11 @@
-//! SolidCraft's theme files through the kit's `theme_files`: its shipped themes, read against its
+//! Mechatronics Studio's theme files through the kit's `theme_files`: its shipped themes, read against its
 //! tab table and icon palette.
 use crate::test_support::{is_two_colour, tab_fixture};
 use crate::theme_files::fixtures::*;
 use crate::theme_files::*;
 use egui::Color32;
-use serde_json::{Value, json};
 use mstudio_theme::Tokens;
+use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
 #[test]
@@ -760,8 +760,7 @@ fn the_file_view_follows_a_theme_that_does_not_set_its_colours() {
     }
     let green = builtin().iter().find(|t| t.id == "green-phosphor").unwrap();
     assert_ne!(resolve(green).file_rail, Tokens::dark().file_rail, "Green Phosphor's rail isn't Dark's blue");
-    let own =
-        parse(r##"{"format":"mstudio-theme/1","name":"Own rail","base":"dark","colors":{"accent":"#ff0000","file_rail":"#102030"}}"##).unwrap();
+    let own = parse(r##"{"format":"mstudio-theme/1","name":"Own rail","base":"dark","colors":{"accent":"#ff0000","file_rail":"#102030"}}"##).unwrap();
     assert_eq!(resolve(&own).file_rail, Color32::from_rgb(0x10, 0x20, 0x30));
 }
 
@@ -787,9 +786,8 @@ fn sketch_conflict_defaults_to_the_error_colour_and_a_theme_can_set_its_own() {
     for t in [Tokens::light(), Tokens::dark()] {
         assert_eq!(t.sketch_conflict, t.error);
     }
-    let file = |colors: &str| {
-        resolve(&parse(&format!(r#"{{"format":"mstudio-theme/1","name":"Conflict","base":"light","colors":{{{colors}}}}}"#)).unwrap())
-    };
+    let file =
+        |colors: &str| resolve(&parse(&format!(r#"{{"format":"mstudio-theme/1","name":"Conflict","base":"light","colors":{{{colors}}}}}"#)).unwrap());
     let (red, green) = (Color32::from_rgb(0xcc, 0x24, 0x1d), Color32::from_rgb(0x12, 0xab, 0x34));
     assert_eq!(file(r##""error":"#cc241d""##).sketch_conflict, red, "the theme's error colour");
     assert_eq!(file(r##""error":"#cc241d","sketch_conflict":"#12ab34""##).sketch_conflict, green, "the theme's own key wins");

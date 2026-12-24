@@ -11,7 +11,7 @@
 //!   including a profile whose outer arc lies on the cylinder;
 //! - one straight rail diverging from the path scales it as end scale `(d_0 + s L) / d_0`;
 //! - a path with a corner and a closed path are refused, named; so are a twist and end scale
-//!   past SolidCraft's limits, which live here, not in the kernel.
+//!   past Mechatronics Studio's limits, which live here, not in the kernel.
 #![allow(
     clippy::disallowed_methods,
     clippy::unwrap_used,
@@ -21,7 +21,7 @@
 )] // test helpers
 use solidcore::math::det;
 
-#[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
+#[path = "../../solidcore/tests/support/mstudio_fixes.rs"]
 mod mstudio_fixes;
 
 use solidcore_ops::boolean::boolean;
@@ -354,7 +354,7 @@ fn a_cornered_or_closed_path_is_refused() {
     );
 }
 
-/// SolidCraft's limits are the ops entry's, passed to the kernel's laws: five turns of twist
+/// Mechatronics Studio's limits are the ops entry's, passed to the kernel's laws: five turns of twist
 /// and an end scale past 0.01 to 100 are refused, though the kernel's own defaults take them.
 #[test]
 fn mstudio_s_limits_refuse_here() {

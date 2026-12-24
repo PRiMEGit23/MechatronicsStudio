@@ -14,7 +14,7 @@
 set -euo pipefail
 
 # What the job may change: the generated files and the pending files folded into them.
-paths=(THIRD-PARTY-LICENSES.txt docs/features.md assets/locales ATTRIBUTION.md attribution)
+paths=(THIRD-PARTY-LICENSES.txt docs/features.md assets/locales THIRD_PARTY_LICENSES.md attribution)
 tries=${GENERATED_TRIES:-3}
 pause=${GENERATED_PAUSE:-10}
 

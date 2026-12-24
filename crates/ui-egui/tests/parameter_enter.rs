@@ -1,7 +1,7 @@
 //! Enter submits only the focused Parameters editor row.
 use egui::{Event, Key, Modifiers};
-use serde_json::json;
 use mstudio_ui_egui::scenario::{self, Harness};
+use serde_json::json;
 
 fn open() -> Harness {
     open_in_units("mm")

@@ -1,8 +1,8 @@
 use mstudio_geom::MeshGeom;
 use std::f64::consts::PI;
 
-use serde_json::Value;
 use mstudio_derive::json;
+use serde_json::Value;
 
 use crate::*;
 #[cfg(test)]
@@ -1207,7 +1207,7 @@ fn box_fillet_cut_part() {
     assert!(rel(volume(&mut s), expect2) < 5e-4);
 
     // Export STL and STEP.
-    let dir = std::env::temp_dir().join(format!("solidcraft-test-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-test-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let stl = dir.join("part.stl");
     run(&mut s, "file.export", json!({"path": stl.to_string_lossy()}));
@@ -1278,7 +1278,7 @@ fn revolved_planar_faces_come_out_whole() {
 /// Controls, which measured before the fix too: square (dx 0) the edge sweeps a plane, a rise
 /// of 1e-9 is not written as a cone, and at dx 1e-5 the cone is tall enough to read back. The
 /// 1e-6 relative bound is Measure's accuracy with room (the doc of
-/// `solidcraft_smlib::MEASURE_ACCURACY`: analytic primitives within 2e-7 of their
+/// `mstudio_smlib::MEASURE_ACCURACY`: analytic primitives within 2e-7 of their
 /// closed forms): it shows the body measures at the right volume, not that it resolves the
 /// rise (1e-9 changes the volume by 1e-10 relative).
 #[test]
@@ -1512,7 +1512,7 @@ fn an_old_split_revolve_reopens_with_both_named_faces() {
     let names = [2, 3].map(|i| legacy["features"][i]["plane"]["face"]["name"].as_str().unwrap().to_owned());
     assert_eq!(names, ["F2:side:round#[F2:side:base]", "F2:side:round"]);
 
-    let dir = std::env::temp_dir().join(format!("solidcraft-split-revolve-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-split-revolve-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("legacy.mstudio");
     std::fs::write(&path, legacy.to_string()).unwrap();
@@ -1913,7 +1913,7 @@ fn hostile_params_never_panic() {
                         let mut start = Session::default();
                         // Hostile plugin ids must never name packages in the user's real install folder.
                         start.plugin_state.plugins_dir = Some(mstudio_io::vfs::temp_dir().join(format!(
-                            "solidcraft-hostile-plugins-{}-{}",
+                            "mstudio-hostile-plugins-{}-{}",
                             std::process::id(),
                             id.replace('.', "-")
                         )));
@@ -2035,7 +2035,7 @@ fn command_ids_resolve_one_way() {
     assert!(command_specs().iter().all(|c| normalize_command_id(c.id) == Some(c.id)), "a registered id that does not read as itself");
 }
 
-/// Only SolidCraft's own dotted ids name commands; other ids are unknown commands.
+/// Only Mechatronics Studio's own dotted ids name commands; other ids are unknown commands.
 #[test]
 fn only_own_ids_name_commands() {
     for old in ["Extrude", "SketchCreate", "FusionFilletEdgesCommand"] {
@@ -2299,7 +2299,7 @@ fn timeline_edits_reresolve_references() {
 
 /// A 40 × 30 × 20 box exported to a STEP file in a fresh temp directory.
 fn step_box_file(tag: &str) -> std::path::PathBuf {
-    let dir = std::env::temp_dir().join(format!("solidcraft-step-{tag}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-step-{tag}-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let mut s = Session::default();
     run(&mut s, "solid.box", json!({"length": 40, "width": 30, "height": 20}));
@@ -2390,7 +2390,7 @@ fn step_open_then_model_on_it() {
 
     // The design saves and reopens without the STEP file.
     let before = volume(&mut s);
-    let design = p.with_extension("solidcraft");
+    let design = p.with_extension("mstudio");
     run(&mut s, "file.save_as", json!({"path": design.to_string_lossy()}));
     std::fs::remove_file(&p).unwrap();
     let mut s2 = Session::default();
@@ -2403,7 +2403,7 @@ fn step_open_then_model_on_it() {
 /// join was refused past the comparison budget.
 #[test]
 fn join_onto_a_finely_faceted_import() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-step-faceted-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-step-faceted-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let n = 4000;
     let mut pts: Vec<[f64; 2]> =
@@ -2534,7 +2534,7 @@ fn body_volume(st: &mstudio_doc::ModelState) -> f64 {
 /// the component that would have held it. The bodies that read are all there.
 #[test]
 fn step_insert_tells_which_body_and_component_its_problems_are_in() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-step-defects-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-step-defects-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("parts.step");
     let mut source = Session::default();
@@ -2597,7 +2597,7 @@ fn step_insert_tells_which_body_and_component_its_problems_are_in() {
 /// ownership behind.
 #[test]
 fn step_insert_delete_removes_assembly_and_undo_restores_it() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-step-delete-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-step-delete-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("parts.step");
     let mut source = Session::default();
@@ -3655,13 +3655,8 @@ fn saved_sections_far_from_the_origin_are_told_apart() {
 #[test]
 fn saved_section_with_a_bad_plane_is_not_shown() {
     let mut doc = mstudio_doc::Document::new("Damaged");
-    let plane = |id: u64, normal: cad_values::Vec3| mstudio_doc::SavedSectionPlane {
-        id,
-        origin: cad_values::Vec3::ZERO,
-        normal,
-        hidden: false,
-        slice: None,
-    };
+    let plane =
+        |id: u64, normal: cad_values::Vec3| mstudio_doc::SavedSectionPlane { id, origin: cad_values::Vec3::ZERO, normal, hidden: false, slice: None };
     for (name, planes) in [
         ("zero normal", vec![plane(1, cad_values::Vec3::ZERO)]),
         ("id zero", vec![plane(0, cad_values::Vec3::X)]),
@@ -4028,7 +4023,7 @@ fn threemf_export_open_insert() {
 /// written out here, not read from the table that scales the file.
 #[test]
 fn stl_cube_of_one_unit_comes_in_as_that_many_millimetres() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-stl-units-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-stl-units-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let stl = dir.join("one.stl");
     let mut s = Session::default();
@@ -4053,7 +4048,7 @@ fn stl_cube_of_one_unit_comes_in_as_that_many_millimetres() {
 /// within floating-point precision, for each unitless mesh format: STL, OBJ and PLY (with faces).
 #[test]
 fn a_unit_on_import_matches_importing_in_millimetres_then_scaling() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-unit-vs-scale-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-unit-vs-scale-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     // A cube one unit across, as the three formats write it.
     let corners = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]];
@@ -4776,7 +4771,7 @@ fn rolling_back_and_forward_leaves_no_projection_warnings() {
 
 /// Export STEP, validate the file, read it back: no warnings, same volume, area and faces.
 fn step_round_trip(s: &mut Session, tag: &str) -> mstudio_kernel::StepImport {
-    let p = std::env::temp_dir().join(format!("solidcraft-steprt-{tag}-{}.step", std::process::id()));
+    let p = std::env::temp_dir().join(format!("mstudio-steprt-{tag}-{}.step", std::process::id()));
     run(s, "file.export", json!({"path": p.to_string_lossy()}));
     let text = std::fs::read_to_string(&p).unwrap();
     let _ = std::fs::remove_file(&p);
@@ -4807,7 +4802,7 @@ fn sample_plate_step_round_trip() {
 
 /// #22579: a bent strip with two cuts whose slanted sides cross 7e-5 mm inside the strip's
 /// outer line (edges about 7e-5 mm long), the lower cut kinked 1.85e-5 mm from the inner arc's
-/// end. The body passes SMLib's full check where it is built; read back from SolidCraft's own
+/// end. The body passes SMLib's full check where it is built; read back from Mechatronics Studio's own
 /// STEP export it must pass it too, not come back as "needs repair".
 #[test]
 fn bent_strip_with_micrometre_cuts_passes_the_check_after_a_step_round_trip() {
@@ -4876,8 +4871,7 @@ fn material_and_appearance_colours_export_to_step() {
     run(&mut s, "appearance.assign", json!({"bodies": ["RedAbs"], "color": "#d01c1c"}));
     assert!(s.execute("appearance.assign", &json!({"bodies": ["RedAbs"], "color": "#12"})).is_err());
     let rgb = |c: [u8; 3]| c.map(|x| x as f32 / 255.0);
-    let want =
-        [("BrassBox", Some(rgb(mstudio_doc::material_color("Brass").unwrap()))), ("RedAbs", Some(rgb([0xd0, 0x1c, 0x1c]))), ("Plain", None)];
+    let want = [("BrassBox", Some(rgb(mstudio_doc::material_color("Brass").unwrap()))), ("RedAbs", Some(rgb([0xd0, 0x1c, 0x1c]))), ("Plain", None)];
     let same = |a: Option<[f32; 3]>, b: Option<[f32; 3]>| match (a, b) {
         (Some(a), Some(b)) => a.iter().zip(b).all(|(x, y)| (x - y).abs() < 1e-3),
         (None, None) => true,
@@ -4891,7 +4885,7 @@ fn material_and_appearance_colours_export_to_step() {
     };
     check(&step_round_trip(&mut s, "colours"));
     // Open the export and export again: the file's colours are kept.
-    let p = std::env::temp_dir().join(format!("solidcraft-colours-{}.step", std::process::id()));
+    let p = std::env::temp_dir().join(format!("mstudio-colours-{}.step", std::process::id()));
     run(&mut s, "file.export", json!({"path": p.to_string_lossy()}));
     let mut s2 = Session::default();
     run(&mut s2, "doc.open", json!({"path": p.to_string_lossy()}));
@@ -4906,7 +4900,7 @@ fn obj_export_writes_the_colours_of_the_bodies() {
     let mut s = Session::default();
     run(&mut s, "solid.box", json!({"length": 10, "width": 10, "height": 10, "body_name": "Red Box"}));
     run(&mut s, "appearance.assign", json!({"bodies": ["Red Box"], "color": "#d03030"}));
-    let dir = std::env::temp_dir().join(format!("solidcraft-objcolours-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-objcolours-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let obj = dir.join("part.obj");
     run(&mut s, "file.export", json!({"path": obj.to_string_lossy(), "format": "obj"}));
@@ -4936,7 +4930,7 @@ fn face_colours_and_opacity_export() {
     assert_eq!(paint.faces[0].face, top);
     assert!((paint.faces[0].color[0] - 1.0).abs() < 1e-3 && paint.faces[0].color[1].abs() < 1e-3, "{paint:?}");
     // Opened again, the face keeps its colour (shown and exported).
-    let p = std::env::temp_dir().join(format!("solidcraft-facecol-{}.step", std::process::id()));
+    let p = std::env::temp_dir().join(format!("mstudio-facecol-{}.step", std::process::id()));
     run(&mut s, "file.export", json!({"path": p.to_string_lossy()}));
     let mut s2 = Session::default();
     run(&mut s2, "doc.open", json!({"path": p.to_string_lossy()}));
@@ -4956,7 +4950,7 @@ fn iges_export_and_open() {
     run(&mut s, "solid.cylinder", json!({"radius": 4, "height": 20, "base": [10, 10, 5], "body_name": "Pin"}));
     run(&mut s, "appearance.assign", json!({"bodies": ["Pin"], "color": "#ff0000"}));
     let want: Vec<f64> = s.world_state().unwrap().bodies.iter().map(|b| mstudio_kernel::measure(&b.body).unwrap().volume).collect();
-    let p = std::env::temp_dir().join(format!("solidcraft-iges-{}.igs", std::process::id()));
+    let p = std::env::temp_dir().join(format!("mstudio-iges-{}.igs", std::process::id()));
     run(&mut s, "file.export", json!({"path": p.to_string_lossy()}));
     let mut s2 = Session::default();
     run(&mut s2, "doc.open", json!({"path": p.to_string_lossy()}));
@@ -5059,8 +5053,7 @@ fn split_body_by_a_sketch_line() {
 /// The volumes of the bodies named `prefix…`, smallest first.
 fn volumes_of(s: &Session, prefix: &str) -> Vec<f64> {
     let st = s.world_state().unwrap();
-    let mut v: Vec<f64> =
-        st.bodies.iter().filter(|b| b.name.starts_with(prefix)).map(|b| mstudio_kernel::measure(&b.body).unwrap().volume).collect();
+    let mut v: Vec<f64> = st.bodies.iter().filter(|b| b.name.starts_with(prefix)).map(|b| mstudio_kernel::measure(&b.body).unwrap().volume).collect();
     v.sort_by(f64::total_cmp);
     v
 }
@@ -5713,7 +5706,7 @@ fn in_design_lists_material_and_imported_looks_with_their_sources() {
     assert_eq!((wrapped["faces"].as_array().map(Vec::len), &wrapped["sources"]), (Some(6), &json!(["assigned"])), "{wrapped}");
 
     // Plain, Brassy and Red through STEP: their colours come back as imported paint.
-    let dir = std::env::temp_dir().join(format!("solidcraft-in-design-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-in-design-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("Looks.step");
     run(&mut s, "file.export_step", json!({"path": path.to_string_lossy(), "bodies": ["Plain", "Brassy", "Red"]}));
@@ -5944,9 +5937,9 @@ fn fillet_follows_its_edge_after_an_upstream_resize() {
 }
 
 mod naming {
-    use serde_json::Value;
     use mstudio_derive::json;
     use mstudio_geom::MeshGeom;
+    use serde_json::Value;
 
     use super::run;
     use crate::Session;
@@ -6424,7 +6417,7 @@ fn press_pull_on_curved_faces() {
     // an Offset Face, not taken for the shell's fillet. The wall is a round of 3 in the cavity's
     // corner, tangent to the inner walls x = 38 and y = 38, its normals pointing at its axis (a
     // fillet in a concave edge of the body): pulled 0.5 into the cavity it goes back at
-    // 3 + 0.5 = 3.5, still tangent to them (solidcraft#23043). The corner's area between the
+    // 3 + 0.5 = 3.5, still tangent to them (upstream#23043). The corner's area between the
     // walls and the round, (1 - pi/4) r², grows from r = 3 to 3.5, 18 high.
     let mut s = Session::default();
     run(&mut s, "solid.box", json!({"length": 40, "width": 40, "height": 20}));
@@ -6496,11 +6489,7 @@ fn press_pull_on_a_chamfer_face_edits_the_chamfer() {
     let out = run(&mut t, "solid.press_pull", json!({"face": [36.98, 0, 10], "distance": 1}));
     assert!(out.get("edited").is_none(), "{out}");
     assert!(matches!(t.doc.features.last().map(|f| &f.kind), Some(mstudio_doc::FeatureKind::Extrude { .. })), "an extrude added: {out}");
-    assert!(
-        matches!(&t.doc.features[1].kind, mstudio_doc::FeatureKind::Chamfer { distance, .. } if distance == "3"),
-        "{:?}",
-        t.doc.features[1].kind
-    );
+    assert!(matches!(&t.doc.features[1].kind, mstudio_doc::FeatureKind::Chamfer { distance, .. } if distance == "3"), "{:?}", t.doc.features[1].kind);
     // Too far in (past zero) or too far out: an error, the chamfer as it was.
     let on = [39.0, 1.0, 10.0];
     for d in [-10.0, 1e9] {
@@ -6882,8 +6871,7 @@ fn a_hole_leaves_hidden_bodies_alone() {
             run(&mut s, "browser.visibility", json!({"items": ["Block"], "visible": false}));
         }
         // The name of the plate's face that is picked, before the hole takes the point away.
-        let picked =
-            mstudio_doc::naming::face_name_at_body(s.world_state().unwrap().body("Plate").unwrap(), cad_values::Vec3::new(20.0, 20.0, 0.0));
+        let picked = mstudio_doc::naming::face_name_at_body(s.world_state().unwrap().body("Plate").unwrap(), cad_values::Vec3::new(20.0, 20.0, 0.0));
         let r = s.execute("solid.hole", &json!({"position": [20, 20, 0], "diameter": 5, "depth": 10, "name": "Hole1"})).unwrap();
         (s, r, picked)
     };
@@ -6967,7 +6955,7 @@ fn a_hole_made_with_a_hidden_body_replays_the_same() {
         assert_eq!(vol(s, "Plate"), plate, "{what}: Plate");
     };
     // (1) Save and reopen.
-    let dir = std::env::temp_dir().join(format!("solidcraft-hole-history-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-hole-history-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("hole.mstudio");
     let mut saved = build(5.0);
@@ -7047,7 +7035,7 @@ fn appearances_survive_later_features() {
     // Exported with a body colour and the red face, then opened: the colours come in as the
     // body's own; a hole afterwards keeps them.
     run(&mut s, "appearance.assign", json!({"bodies": ["B"], "color": "#2050c0"}));
-    let dir = std::env::temp_dir().join(format!("solidcraft-paint-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-paint-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let step = dir.join("painted.step");
     run(&mut s, "file.export", json!({"path": step.to_string_lossy()}));
@@ -7068,7 +7056,7 @@ fn appearances_survive_later_features() {
 /// The original #2 RGB import acceptance, including later topology and placement edits.
 #[test]
 fn imported_rgb_appearances_survive_edits_reopen_and_step_export() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-imported-rgb-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-imported-rgb-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let input = dir.join("rgb.step");
     let saved = dir.join("edited.mstudio");
@@ -9558,7 +9546,7 @@ fn special_files_are_refused_by_every_file_command() {
         assert!(r.as_ref().is_err_and(|e| e.to_string().contains("not a regular file")), "{cmd}: {r:?}");
     }
     // The commands that check the extension first need a special file with the right name.
-    let dir = std::env::temp_dir().join(format!("solidcraft-special-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-special-{}", std::process::id()));
     let _ = std::fs::create_dir_all(&dir);
     for (cmd, name) in [("file.insert_step", "x.step"), ("file.insert_mesh", "x.3mf"), ("sketch.insert_dxf", "x.dxf")] {
         let p = dir.join(name);
@@ -10022,7 +10010,7 @@ fn renaming_a_pattern_copy_keeps_the_other_copies_names() {
 /// Three solids in one STEP file that carry the same label: the file written for three boxes, each
 /// named `X`.
 fn step_three_solids_labelled_x(tag: &str) -> std::path::PathBuf {
-    let dir = std::env::temp_dir().join(format!("solidcraft-step-{tag}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-step-{tag}-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let mut s = Session::default();
     for (i, label) in ["Aa", "Bb", "Cc"].iter().enumerate() {
@@ -11355,7 +11343,7 @@ fn a_tapered_side_drawn_in_two_collinear_pieces_is_one_face() {
 /// model evaluating the renamed design gives; undo does the same.
 #[test]
 fn renaming_an_imported_assembly_body_reads_nothing_again() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-step-rename-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-step-rename-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let mut a = Session::default();
     run(&mut a, "solid.box", json!({"length": 10, "width": 10, "height": 10, "body_name": "Cube"}));
@@ -11389,7 +11377,7 @@ fn renaming_an_imported_assembly_body_reads_nothing_again() {
 /// rename keeps the siblings' names, so the model is the one evaluating the renamed design gives.
 #[test]
 fn renaming_an_imported_body_with_numbered_siblings_evaluates_nothing() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-step-rename-siblings-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-step-rename-siblings-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let mut a = Session::default();
     run(&mut a, "solid.box", json!({"length": 10, "width": 10, "height": 10, "body_name": "Bolt"}));
@@ -11439,9 +11427,8 @@ fn renaming_a_body_later_features_change_evaluates_nothing() {
         json!({"features": ["Hole1"], "dir1": [1, 0, 0], "count1": 3, "spacing1": 25, "dir2": [0, 1, 0], "count2": 2, "spacing2": 25}),
     );
     run(&mut s, "solid.chamfer", json!({"edges": [[40, 0, 10], [80, 25, 10]], "distance": 1}));
-    let looks = |st: &mstudio_doc::ModelState| {
-        st.bodies.iter().map(|b| (b.name.clone(), (*mstudio_doc::naming::face_names(b)).clone())).collect::<Vec<_>>()
-    };
+    let looks =
+        |st: &mstudio_doc::ModelState| st.bodies.iter().map(|b| (b.name.clone(), (*mstudio_doc::naming::face_names(b)).clone())).collect::<Vec<_>>();
     let before = looks(&s.model.state());
     let v = body_volume(&s.model.state());
     let old = before.first().map(|b| b.0.clone()).unwrap();
@@ -11478,9 +11465,8 @@ fn renaming_a_split_body_evaluates_nothing() {
         );
     }
     run(&mut s, "solid.split_body", json!({"body": "Caisson", "plane": {"origin": [0, 0, 80], "normal": [0, 0, 1]}}));
-    let looks = |st: &mstudio_doc::ModelState| {
-        st.bodies.iter().map(|b| (b.name.clone(), (*mstudio_doc::naming::face_names(b)).clone())).collect::<Vec<_>>()
-    };
+    let looks =
+        |st: &mstudio_doc::ModelState| st.bodies.iter().map(|b| (b.name.clone(), (*mstudio_doc::naming::face_names(b)).clone())).collect::<Vec<_>>();
     let before = looks(&s.model.state());
     assert!(before.iter().any(|b| b.0 == "Caisson (1)"), "{:?}", before.iter().map(|b| &b.0).collect::<Vec<_>>());
     let v = body_volume(&s.model.state());

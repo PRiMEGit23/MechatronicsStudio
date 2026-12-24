@@ -3,9 +3,9 @@ use crate::scenario::Harness;
 use crate::sketch_modify_ui::{Mod, candidate};
 use crate::viewport::Hit;
 use cad_values::{Vec2, Vec3};
-use serde_json::{Value, json};
 use mstudio_engine::Sel;
 use mstudio_engine::geom::prelude::*;
+use serde_json::{Value, json};
 
 fn step(h: &mut Harness, value: Value) {
     h.step(&value).unwrap();
@@ -700,10 +700,7 @@ fn a_horizontal_line_ends_plumb_with_a_point_above_and_keeps_both() {
     assert_eq!(tied, [("Vertical", above)]);
     let st = crate::open_meshing::session_world(&h.app.session);
     let sk = &st.sketch(h.app.session.active_sketch.unwrap()).unwrap().sketch;
-    assert!(
-        sk.constraints.iter().any(|c| matches!(c.kind, mstudio_engine::sketch::ConstraintKind::Horizontal { .. })),
-        "the line stays horizontal"
-    );
+    assert!(sk.constraints.iter().any(|c| matches!(c.kind, mstudio_engine::sketch::ConstraintKind::Horizontal { .. })), "the line stays horizontal");
 }
 
 /// #7114: a point placed near a visible grid intersection lands on that intersection. The

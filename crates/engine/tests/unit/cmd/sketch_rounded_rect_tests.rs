@@ -1,9 +1,9 @@
 //! Rounded Rectangle (#891): a 2-point rectangle whose corners are filleted alike, in one step.
 
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::prelude::*;
 use mstudio_sketch::ConstraintKind;
+use serde_json::Value;
 
 use crate::Session;
 

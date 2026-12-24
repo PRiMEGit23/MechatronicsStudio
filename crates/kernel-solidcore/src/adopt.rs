@@ -5,8 +5,8 @@
 
 use std::sync::Arc;
 
-use solidcore_record::{Plane, Region2, Vec3};
 use mstudio_kernel_api::{BoolOp, ExtrudeSides, HeldBody, HeldSplitTool, Primitive};
+use solidcore_record::{Plane, Region2, Vec3};
 
 use crate::SplitTool;
 
@@ -106,7 +106,7 @@ impl Import {
 }
 
 /// `body` (solidcore's, or one another kernel holds) imported into `kernel` from its record
-/// ([`solidcraft_kernel_api::HeldKernel::import`]), and whether this call made the import. Each
+/// ([`mstudio_kernel_api::HeldKernel::import`]), and whether this call made the import. Each
 /// body (with its clones, which share its record) is imported into each kernel once, the first
 /// time it is asked for, and kept by the record's identity while the record lives
 /// ([`crate::held::imports`]). Another kernel's body is imported from the record it exports,

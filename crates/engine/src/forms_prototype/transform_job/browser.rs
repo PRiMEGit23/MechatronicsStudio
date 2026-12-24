@@ -2,10 +2,10 @@
 //! The page retains the command stamp and history; only the worker evaluates geometry.
 use super::*;
 use crate::geom::{Mesh, MeshBufferLimits, MeshIndex, MeshIndexWire};
-use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
 use mstudio_feature_forms::{Cage, SurfacePreview, hierarchy::MAX_DEPTH};
 use mstudio_kernel::api::Vec3;
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 use std::io::Write;
 
 const VERSION: u32 = 1;

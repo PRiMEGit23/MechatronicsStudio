@@ -585,7 +585,7 @@ fn a_reflection_of_other_geometry_is_not_reflected_in_the_record() {
 /// Times mirroring an open sheet of `n` × `n` spline patches by reflecting its record and, alternating,
 /// by SMLib's mirror, with a rotation for scale. Run by hand, without other builds running
 /// (`MIRROR_BENCH_N` lists the sizes):
-/// `cargo test -p solidcraft-kernel --profile profiling --lib benchmark_mirror_large_sheet -- --ignored --nocapture`.
+/// `cargo test -p mstudio-kernel --profile profiling --lib benchmark_mirror_large_sheet -- --ignored --nocapture`.
 #[cfg(not(target_arch = "wasm32"))]
 #[test]
 #[ignore = "benchmark: run by hand"]

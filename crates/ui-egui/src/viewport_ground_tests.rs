@@ -12,13 +12,9 @@ fn ground_ao_shares_the_selected_ground_plane_in_both_up_axes() {
             app.preferences.ground_shadow_follows_model = follows_model;
             // A 3 x 4 x 12 box has diagonal 13: the original ground offset is .014 mm.
             let bounds = Aabb3 { min: Vec3::new(-1.5, -2.0, bottom), max: Vec3::new(1.5, 2.0, bottom + 12.0) };
-            let ground = mstudio_viewport_gpu::view::GroundAo::new(
-                mstudio_engine::render::view_bounds(&bounds),
-                ground_height(&app, bounds),
-                cam.up,
-                2.0,
-            )
-            .unwrap();
+            let ground =
+                mstudio_viewport_gpu::view::GroundAo::new(mstudio_engine::render::view_bounds(&bounds), ground_height(&app, bounds), cam.up, 2.0)
+                    .unwrap();
             let bytes = ground.vertices(None);
             assert_eq!(bytes.len(), 6 * crate::gpu::TRI_SIZE);
             for vertex in bytes.as_chunks::<{ crate::gpu::TRI_SIZE }>().0 {

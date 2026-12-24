@@ -8,9 +8,9 @@
 //! behind it, a feature dialog's OK computing, the history's commands and a delete's check
 //! computing off the window thread, an agent's command, a save being written, the bodies of an opened design
 //! being meshed), so nothing has to be registered or forgotten. Work reports its progress, and
-//! learns it was cancelled, through [`solidcraft_engine::doc::progress::Progress`]: the timeline's
+//! learns it was cancelled, through [`mstudio_engine::doc::progress::Progress`]: the timeline's
 //! evaluation reports each feature it reaches, and long work inside one reports its steps through
-//! the kernel's watch ([`solidcraft_engine::kernel::watch::Watch`]); each stops at its next check
+//! the kernel's watch ([`mstudio_engine::kernel::watch::Watch`]); each stops at its next check
 //! once cancelled. Each says how it ended ([`ended`]): its row fades out done (a full bar), failed
 //! (red, saying why) or cancelled, and `ui.operations` ([`control`]) lists it for a minute; it
 //! also cancels operations from the control channel.
@@ -1255,14 +1255,13 @@ mod tests {
     /// progress and Cancel, and Cancel stops it without keeping what it found.
     #[test]
     fn an_imports_check_and_heal_are_operations_with_their_progress_and_cancel() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-import-check-operation-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-import-check-operation-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("block.step");
         std::fs::write(&path, mstudio_kernel::STEP_BLOCK_EDGE_OFF_ITS_FACE).unwrap();
         let mut app = SolveApp::new(mstudio_engine::Session::default(), crate::Services::default());
         app.insert_path_with(&path.to_string_lossy(), &Default::default(), false).unwrap();
-        let id =
-            app.session.doc.features.iter().find(|f| matches!(f.kind, mstudio_engine::doc::FeatureKind::Import { .. })).expect("the import").id;
+        let id = app.session.doc.features.iter().find(|f| matches!(f.kind, mstudio_engine::doc::FeatureKind::Import { .. })).expect("the import").id;
         // Hold a check running: this file is small, so its check otherwise ends at once.
         let end = app.session.model.running_import_check_for_tests(id);
         let row = current(&app).into_iter().find(|r| r.key.starts_with(&format!("import-check:{id}:"))).expect("the check is an operation");

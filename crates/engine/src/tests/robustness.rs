@@ -1,12 +1,12 @@
-//! Cases found by the robustness runs (`solidcraft-cli fuzz`, docs/robustness.md), cut down to
+//! Cases found by the robustness runs (`mstudio-cli fuzz`, docs/robustness.md), cut down to
 //! the steps that matter, and a fixed set of seeds that must keep running clean.
 
 use mstudio_geom::MeshGeom;
 use mstudio_kernel::services::tess::EvaluateMesh as _;
 use std::f64::consts::PI;
 
-use serde_json::Value;
 use mstudio_derive::json;
+use serde_json::Value;
 
 use super::run;
 use crate::Session;

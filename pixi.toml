@@ -1,4 +1,4 @@
-# SolidCraft development environment (pixi, https://pixi.sh).
+# Mechatronics Studio development environment (pixi, https://pixi.sh).
 #
 #   pixi install            # every tool the local loop needs
 #   pixi run setup          # once: the pinned Rust toolchain, rustfmt, clippy, wasm32
@@ -23,7 +23,7 @@
 # to bash (`ci`, `ts-check`) need Git Bash on PATH.
 
 [workspace]
-name = "solidcraft"
+name = "mstudio"
 version = "0.1.0"
 channels = ["conda-forge"]
 # The platforms this project ships for (release.yml), so the lock file covers every contributor.
@@ -84,7 +84,7 @@ cmd = "cargo clean && cargo clean --manifest-path solidcore/Cargo.toml"
 
 [tasks.build]
 description = "Debug build of the desktop app (profile dev: opt-level 1, line tables)"
-cmd = "cargo build -p solidcraft"
+cmd = "cargo build -p mstudio"
 
 [tasks.build-cli]
 description = "Debug build of mstudio-cli"
@@ -92,7 +92,7 @@ cmd = "cargo build -p mstudio-cli"
 
 [tasks.build-ci]
 description = "Build the desktop app with the ci profile, as cargo xtask ci and CI compile it"
-cmd = "cargo build --profile ci -p solidcraft"
+cmd = "cargo build --profile ci -p mstudio"
 
 [tasks.build-ci-cli]
 description = "Build mstudio-cli with the ci profile (the TypeScript check's input)"
@@ -100,7 +100,7 @@ cmd = "cargo build --profile ci -p mstudio-cli"
 
 [tasks.build-release]
 description = "Production build of the desktop app (profile release: opt-level 3, thin LTO)"
-cmd = "cargo build --release -p solidcraft"
+cmd = "cargo build --release -p mstudio"
 
 [tasks.build-release-cli]
 description = "Production build of mstudio-cli"
@@ -110,15 +110,15 @@ cmd = "cargo build --release -p mstudio-cli"
 
 [tasks.run]
 description = "Run the desktop app in debug; extra arguments pass through, e.g. pixi run run part.step"
-cmd = "cargo run -p solidcraft --"
+cmd = "cargo run -p mstudio --"
 
 [tasks.run-sample]
 description = "Run the desktop app in debug with the sample part"
-cmd = "cargo run -p solidcraft -- --sample"
+cmd = "cargo run -p mstudio -- --sample"
 
 [tasks.run-release]
 description = "Run the production build with the sample part"
-cmd = "cargo run --release -p solidcraft -- --sample"
+cmd = "cargo run --release -p mstudio -- --sample"
 
 [tasks.run-cli]
 description = "Run mstudio-cli in debug; e.g. pixi run run-cli commands, or run-cli mcp"
@@ -173,7 +173,7 @@ description = "The agent skill router and both skill folders"
 cmd = "cargo xtask skills"
 
 [tasks.assets]
-description = "Every non-code asset is attributed in ATTRIBUTION.md"
+description = "Every non-code asset is attributed in THIRD_PARTY_LICENSES.md"
 cmd = "cargo xtask assets"
 
 [tasks.licences]
@@ -253,7 +253,7 @@ cmd = "cargo xtask perf-big"
 # --- Clients (python/ and typescript/) -------------------------------------------------
 
 [tasks.python-gen]
-description = "Regenerate the Python client's bindings (python/src/solidcraft/_generated)"
+description = "Regenerate the Python client's bindings (python/src/mechatronics_studio/_generated)"
 cmd = "cargo xtask python"
 
 [tasks.python-test]

@@ -1,5 +1,5 @@
 //! `mstudio-mcp`: the stdio MCP server AI apps (Claude Code, LM Studio) start to use the running
-//! Mechatronics Studio. It serves the same tools as `solidcraft-cli mcp`, bridged to the app's
+//! Mechatronics Studio. It serves the same tools as `mstudio-cli mcp`, bridged to the app's
 //! control channel, and reads `%APPDATA%\MechatronicsStudio\control.json` (port and token) again
 //! on every request, so it survives the app restarting or moving to another port. While the app
 //! is closed it stays connected and each tool call says so. Its notes go to
@@ -101,7 +101,8 @@ fn serve() -> ExitCode {
         None => mstudio_engine::note!("mstudio-mcp: serving; no control.json yet (open Mechatronics Studio)"),
     }
     let stdin = BufReader::new(std::io::stdin());
-    let out = mstudio_mcp::Server::new(Box::new(Follow::default())).with_path_scope(Some(scope)).with_options(options).serve(stdin, std::io::stdout());
+    let out =
+        mstudio_mcp::Server::new(Box::new(Follow::default())).with_path_scope(Some(scope)).with_options(options).serve(stdin, std::io::stdout());
     mstudio_mcp::cleanup_scratch_dir();
     match out {
         Ok(()) => {
@@ -264,7 +265,16 @@ fn doctor() -> ExitCode {
     let info = control_auth::read_control_json();
     let shown = path.as_ref().map_or_else(|| "(no settings folder)".to_string(), |p| p.display().to_string());
     all &= match &info {
-        Some(c) => report(true, &format!("control.json {shown}: port {}, token of {} characters, written by process {}", c.port, c.token.len(), c.pid.map_or("?".into(), |p| p.to_string())), ""),
+        Some(c) => report(
+            true,
+            &format!(
+                "control.json {shown}: port {}, token of {} characters, written by process {}",
+                c.port,
+                c.token.len(),
+                c.pid.map_or("?".into(), |p| p.to_string())
+            ),
+            "",
+        ),
         None => report(
             false,
             &format!("control.json {shown}: missing or unreadable"),
@@ -277,11 +287,16 @@ fn doctor() -> ExitCode {
     if let Some(c) = &info {
         let addr = SocketAddr::from(([127, 0, 0, 1], c.port));
         let up = TcpStream::connect_timeout(&addr, Duration::from_secs(1)).is_ok();
-        all &= report(up, &format!("Mechatronics Studio listening on {addr}"), "open Mechatronics Studio (tool calls say it is not running until then)");
+        all &=
+            report(up, &format!("Mechatronics Studio listening on {addr}"), "open Mechatronics Studio (tool calls say it is not running until then)");
         if up {
             all &= match ask_with_token(addr, &c.token) {
                 Ok(()) => report(true, "token accepted by the app", ""),
-                Err(e) => report(false, &format!("token refused: {e}"), "restart Mechatronics Studio so it writes control.json again (an older build rotates its token each launch: rebuild)"),
+                Err(e) => report(
+                    false,
+                    &format!("token refused: {e}"),
+                    "restart Mechatronics Studio so it writes control.json again (an older build rotates its token each launch: rebuild)",
+                ),
             };
         }
     }
@@ -367,7 +382,14 @@ fn check_client(name: &str, file: &Path, bridge: &str) -> bool {
         None => report(false, &format!("{name}: no mstudio-mcp entry in {}", file.display()), fix),
     };
     if !urls.is_empty() {
-        ok &= report(false, &format!("{name}: URL entries for the control port, which is not an MCP server: {}", urls.iter().map(|s| s.as_str()).collect::<Vec<_>>().join(", ")), fix);
+        ok &= report(
+            false,
+            &format!(
+                "{name}: URL entries for the control port, which is not an MCP server: {}",
+                urls.iter().map(|s| s.as_str()).collect::<Vec<_>>().join(", ")
+            ),
+            fix,
+        );
     }
     ok
 }

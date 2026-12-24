@@ -21,7 +21,7 @@
 //! | [`Kernel::upstream_ub_passed`], [`Kernel::note_upstream_ub`] | (none: upstream undefined behaviour the port went past) |
 //! | [`CancelToken`], [`Kernel::cancel`], [`Kernel::set_cancel_token`], [`Kernel::check_cancelled`] | (none: cooperative cancellation for worker-thread jobs) |
 //! | [`CancelToken::with_fuel`], [`CancelToken::out_of_fuel`] | (none: a deterministic work budget, [`SolidError::OutOfFuel`]) |
-//! | [`WorkCounters`], [`Kernel::work_counters`] | the SolidCraft fork's `SmWorkCounters` (process-wide there) |
+//! | [`WorkCounters`], [`Kernel::work_counters`] | the Mechatronics Studio fork's `SmWorkCounters` (process-wide there) |
 //!
 //! Upstream seeds `rand()` from the clock in a few places; the port replaces that with an
 //! [`Rng`] each such call makes for itself from [`KernelOptions::seed`]
@@ -261,7 +261,7 @@ pub(crate) struct Counted(Vec<(u8, u64)>);
 
 /// Counts of the work done by the steps of a boolean, a blend or a tight box whose cost once
 /// grew with the square of the body's size, so a test can check how that work grows: the same
-/// on every machine, where a ratio of times is not (the SolidCraft fork's `SmWorkCounters`,
+/// on every machine, where a ratio of times is not (the Mechatronics Studio fork's `SmWorkCounters`,
 /// tangency-labs/smlib@2e9e6b2 and @edf7414).
 ///
 /// Each count is added where its work is done; counting changes no result. The fork's
@@ -1745,7 +1745,7 @@ fn stopped_error(token: &CancelToken, operation: &'static str) -> SolidError {
 /// [`Kernel::check_cancelled`]) and turns cancelled at a given poll. That stops an operation
 /// at a point fixed by its own work, not by a clock: for deterministic tests that an
 /// operation stops where it is cancelled, and for an application's progress or abort UI
-/// (SolidCraft's), which can read how far an operation got ([`Self::polls`]) or stop it after
+/// (Mechatronics Studio's), which can read how far an operation got ([`Self::polls`]) or stop it after
 /// a budget of work. A token made by [`Self::new`] counts nothing and pays nothing for it.
 ///
 /// Not upstream: a token made by [`Self::with_fuel`] is a *fuel* budget. It counts its polls
@@ -2113,7 +2113,7 @@ pub struct Kernel {
     /// count orders nothing between threads; a copy of the kernel (`cache_kernel`) takes its
     /// own count, never this one.
     pub blend_operation_scopes: Arc<core::sync::atomic::AtomicU32>,
-    /// Not upstream (the SolidCraft fork's `SmWorkCounters`): counts of the work done by
+    /// Not upstream (the Mechatronics Studio fork's `SmWorkCounters`): counts of the work done by
     /// the steps of a boolean or a blend whose cost once grew with the square of the body's
     /// size, for tests and profiling. They change no result.
     pub work_counters: WorkCounters,
@@ -2454,7 +2454,7 @@ impl Kernel {
     /// A file's translation builds every trim of every face it reads, and proving each one
     /// cost many times the translation (a 561-part assembly opened in 126 s instead of
     /// 20 s). Its trims are then raised as before #18166. A panic instead drops the kernel
-    /// (solidcraft-smlib's `call_on` never reuses a kernel a panic interrupted), so no
+    /// (mstudio-smlib's `call_on` never reuses a kernel a panic interrupted), so no
     /// kernel keeps sampled trims past the import.
     ///
     /// Do not call this outside file import: https://github.com/tangency-labs/solidcore/issues/3368

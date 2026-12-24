@@ -454,8 +454,8 @@ mod tests {
     use super::*;
     use crate::blend::Faces;
     use crate::{box_solid, fillet, measure};
-    use solidcore_ops::eval_curve::ExactCurve;
     use mstudio_geom::prelude::*;
+    use solidcore_ops::eval_curve::ExactCurve;
 
     /// The 20 mm box and the three edges at its corner (20, 0, 20): `a` along y, `b` along x,
     /// `c` up.

@@ -10,12 +10,12 @@
 use std::borrow::Cow;
 use std::collections::BTreeMap;
 
+use mstudio_doc::expr::Kind;
+use mstudio_doc::{ParamRow, ParamUser};
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Map, Value, json};
-use mstudio_doc::expr::Kind;
-use mstudio_doc::{ParamRow, ParamUser};
 
 use super::check::{located, whole};
 

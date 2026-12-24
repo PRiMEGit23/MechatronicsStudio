@@ -2,15 +2,15 @@
 //! its mesh (#28127). These tests hold it to the scan of the whole mesh for each face that it
 //! replaces: the same radius, the same place and the same choice between equal radii, bit for bit.
 //! The bench prints the triangles read before and after:
-//! `cargo test -p solidcraft-engine --lib cmd::sketch_inspect::min_radius_tests -- --ignored --nocapture`.
+//! `cargo test -p mstudio-engine --lib cmd::sketch_inspect::min_radius_tests -- --ignored --nocapture`.
 
 use std::cell::Cell;
 use std::time::Instant;
 
 use cad_values::Vec3;
-use serde_json::{Value, json};
 use mstudio_geom::Mesh;
 use mstudio_geom::prelude::*;
+use serde_json::{Value, json};
 
 use super::{TRIANGLES_READ, face_min_radius};
 use crate::Session;

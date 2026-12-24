@@ -33,9 +33,9 @@
 //! context to write it).
 
 use egui::Pos2;
-use serde_json::{Value, json};
 use mstudio_engine::Sel;
 use mstudio_engine::geom::prelude::*;
+use serde_json::{Value, json};
 
 use crate::SolveApp;
 
@@ -303,7 +303,7 @@ pub fn copy_design(app: &mut SolveApp) -> bool {
     };
     replace_clipboard(app);
     app.linked_design_clipboard = Some(path);
-    leave_text(app, format!("SolidCraft linked design: {}", app.session.doc.name));
+    leave_text(app, format!("Mechatronics Studio linked design: {}", app.session.doc.name));
     app.set_status(tr!(app, "clipboard.design_copied").to_string(), false);
     true
 }
@@ -332,7 +332,7 @@ pub fn copy(app: &mut SolveApp) -> bool {
         app.foreign_sketch_clip = app.session.sketch_clipboard.clone();
         let n = out.get("curves").and_then(Value::as_u64).unwrap_or(0) + out.get("points").and_then(Value::as_u64).unwrap_or(0);
         let k = out.get("constraints").and_then(Value::as_u64).unwrap_or(0);
-        let text = format!("SolidCraft sketch geometry: {n} entities, {k} constraints and dimensions");
+        let text = format!("Mechatronics Studio sketch geometry: {n} entities, {k} constraints and dimensions");
         app.set_status(format!("Copied {n} sketch entities with {k} constraints and dimensions"), false);
         leave_text(app, text);
         return true;
@@ -355,7 +355,7 @@ pub fn copy(app: &mut SolveApp) -> bool {
             ),
             false,
         );
-        leave_text(app, format!("SolidCraft components: {}", names.join(", ")));
+        leave_text(app, format!("Mechatronics Studio components: {}", names.join(", ")));
         app.foreign_copy = mstudio_engine::ForeignCopy::of(&app.session, Vec::new(), placements.clone()).ok().map(std::sync::Arc::new);
         app.copied_placements = placements;
         return true;
@@ -365,7 +365,7 @@ pub fn copy(app: &mut SolveApp) -> bool {
         app.session.clipboard.clear();
         replace_clipboard(app);
         app.set_status(format!("Copied {}", bodies.join(", ")), false);
-        leave_text(app, format!("SolidCraft bodies: {}", bodies.join(", ")));
+        leave_text(app, format!("Mechatronics Studio bodies: {}", bodies.join(", ")));
         app.foreign_copy = mstudio_engine::ForeignCopy::of(&app.session, bodies.clone(), Vec::new()).ok().map(std::sync::Arc::new);
         app.copied_bodies = bodies;
         return true;
@@ -379,7 +379,7 @@ pub fn copy(app: &mut SolveApp) -> bool {
     app.foreign_copy = app.session.foreign_copy.clone();
     let names: Vec<&str> = out.get("copied").and_then(Value::as_array).map(|a| a.iter().filter_map(Value::as_str).collect()).unwrap_or_default();
     app.set_status(format!("Copied {}", names.join(", ")), false);
-    leave_text(app, format!("SolidCraft features: {}", names.join(", ")));
+    leave_text(app, format!("Mechatronics Studio features: {}", names.join(", ")));
     true
 }
 
@@ -494,7 +494,7 @@ pub fn cut(app: &mut SolveApp) -> bool {
         clear_clipboard(app);
         let names = cut_names(app, &set);
         app.set_status(cut_summary(&set), false);
-        leave_text(app, format!("SolidCraft cut: {}", names.join(", ")));
+        leave_text(app, format!("Mechatronics Studio cut: {}", names.join(", ")));
         // Another design pastes copies of the bodies and components cut, but features never leave their
         // design: a cut that holds any feature leaves another design nothing to paste.
         if set.features.is_empty() {
@@ -516,7 +516,7 @@ pub fn cut(app: &mut SolveApp) -> bool {
     app.foreign_sketch_clip = app.session.sketch_clipboard.clone();
     let n = out.get("curves").and_then(Value::as_u64).unwrap_or(0) + out.get("points").and_then(Value::as_u64).unwrap_or(0);
     app.set_status(format!("Cut {n} sketch entities"), false);
-    leave_text(app, format!("SolidCraft sketch geometry: {n} entities"));
+    leave_text(app, format!("Mechatronics Studio sketch geometry: {n} entities"));
     true
 }
 

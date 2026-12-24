@@ -2,7 +2,7 @@
 //! Rhino): nothing passes through STEP text on the way. What each writer can hold differs, and
 //! [`Writes`] says what the model is built with for it: the product structure or the bodies where
 //! the design shows them, a mesh beside each exact shape or only for mesh bodies, looks as
-//! appearances or as each body's colour, and colours linear or as SolidCraft keeps them (sRGB).
+//! appearances or as each body's colour, and colours linear or as Mechatronics Studio keeps them (sRGB).
 //!
 //! Product structure: each component is a product definition named after it, holding its bodies
 //! in its own frame, and each placement of it an occurrence named after the occurrence, placed in
@@ -15,12 +15,12 @@
 //!
 //! Each body: its exact B-rep (`write_body`, from the body's record), and the
 //! mesh the design is drawn with at the export's quality ([`crate::ExportBody::mesh`]) as a
-//! tessellation of it, so the writer writes SolidCraft's mesh rather than meshing again. A mesh
+//! tessellation of it, so the writer writes Mechatronics Studio's mesh rather than meshing again. A mesh
 //! body has the mesh alone, as is every body of an export asked for meshes only
 //! ([`crate::ExportOptions::meshes_only`]). A B-rep CADIR cannot hold yet is written as its mesh,
 //! with a warning naming the body.
 //!
-//! Looks: one appearance per distinct look, named after it, its colour linear (SolidCraft's are
+//! Looks: one appearance per distinct look, named after it, its colour linear (Mechatronics Studio's are
 //! sRGB, CADIR's as USD's linear) with the look's opacity as alpha, and the PBR parameters
 //! (`metallic`, `roughness`, `ior`, the names `UsdPreviewSurface` gives its inputs) when the look
 //! has them. A body's look is bound to the body; a face with a look of its own is bound to a
@@ -91,7 +91,7 @@ pub(crate) struct Writes {
     pub bound_meshes: bool,
     /// Looks as appearances bound to bodies and faces; else each body's colour alone.
     pub appearances: bool,
-    /// Colours linear (OpenUSD's); else as SolidCraft keeps them, sRGB.
+    /// Colours linear (OpenUSD's); else as Mechatronics Studio keeps them, sRGB.
     pub linear: bool,
     /// Pcurves on planes kept; `false` leaves them out, for a writer that makes them from the
     /// edges itself and takes no other.
@@ -212,10 +212,10 @@ fn clean(s: &str) -> Option<String> {
     (!s.trim().is_empty()).then(|| s.trim().to_string())
 }
 
-/// An id of this design's model: `solidcraft:design:<kind>#<key>`, the key padded so the model's
+/// An id of this design's model: `mstudio:design:<kind>#<key>`, the key padded so the model's
 /// arenas, sorted by id, keep the order they were made in.
 fn id<T: TryFrom<String>>(kind: &str, key: usize) -> Result<T, String> {
-    let s = format!("solidcraft:design:{kind}#{key:09}");
+    let s = format!("mstudio:design:{kind}#{key:09}");
     T::try_from(s.clone()).map_err(|_| format!("{s} is not a CADIR identity"))
 }
 
@@ -225,7 +225,7 @@ fn transform(m: &Mat) -> Option<Transform> {
     Transform::affine([row(0), row(1), row(2)])
 }
 
-/// SolidCraft's sRGB colour (bytes) and an opacity as a CADIR colour: linear when `linear` (as
+/// Mechatronics Studio's sRGB colour (bytes) and an opacity as a CADIR colour: linear when `linear` (as
 /// OpenUSD's are), else the sRGB values themselves.
 fn colour(rgb: [u8; 3], opacity: f64, linear: bool) -> Option<Color> {
     let channel = |v: u8| if linear { mstudio_color::srgb::decode8(v) } else { f64::from(v) / 255.0 };
@@ -453,7 +453,7 @@ impl<'a> Builder<'a> {
         }
         let n = self.decal_count;
         self.decal_count += 1;
-        let prefix = format!("solidcraft:decal-{n:09}");
+        let prefix = format!("mstudio:decal-{n:09}");
         let body: BodyId = BodyId::try_from(format!("{prefix}:body#0")).map_err(|_| format!("{prefix}: not a CADIR identity"))?;
         let tessellation = cadmpeg_ir::tessellation::TessellationId::try_from(format!("{prefix}:tessellation#0"))
             .map_err(|_| format!("{prefix}: not a CADIR identity"))?;
@@ -879,7 +879,7 @@ impl<'a> Builder<'a> {
         let shown = clean(&b.name).unwrap_or_else(|| "a body".into());
         let n = self.bodies;
         self.bodies += 1;
-        let prefix = format!("solidcraft:body-{n:09}");
+        let prefix = format!("mstudio:body-{n:09}");
         let name = clean(name).unwrap_or_else(|| shown.clone());
         let label = self.writes.label;
         // Each record face's CADIR face, when the exact shape is written.
@@ -1346,7 +1346,7 @@ mod tests {
         let mesh = mstudio_geom::Mesh { positions: vec![cad_values::Vec3::new(0.0, 0.0, 0.0); 3], ..Default::default() };
         assert!(b.charge(mesh.positions.len(), mesh.triangles.len()).is_some());
         assert_eq!(b.bytes, 3 * BYTES_PER_POINT);
-        assert!(b.tessellation("solidcraft:body-000000000", None, &mesh, &BTreeMap::new(), None).is_err());
+        assert!(b.tessellation("mstudio:body-000000000", None, &mesh, &BTreeMap::new(), None).is_err());
         b.refund(mesh.positions.len(), mesh.triangles.len());
         assert_eq!(b.bytes, 0);
     }

@@ -15,7 +15,7 @@ fn main() {
     }
 
     if env::var("CARGO_CFG_TARGET_ARCH").as_deref() == Ok("wasm32") {
-        panic!("occt-capi has no wasm build in SolidCraft: the backend-occt feature is native only");
+        panic!("occt-capi has no wasm build in Mechatronics Studio: the backend-occt feature is native only");
     }
 
     let lib_dir = match env::var_os("OCCT_CAPI_LIB_DIR") {

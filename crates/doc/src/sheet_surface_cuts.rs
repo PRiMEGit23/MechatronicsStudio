@@ -581,10 +581,8 @@ fn apart(regions: &[Region2], tol: f64) -> bool {
     let hole = |l: &Loop2| l.segs.iter().all(|s| matches!(s, Seg2::Line { .. } | Seg2::Arc { .. })).then(|| loop_box(l));
     let boxes: Vec<(mstudio_geom::Aabb2, Vec<mstudio_geom::Aabb2>)> =
         regions.iter().map(|r| (bounds(&r.outer), r.holes.iter().filter_map(hole).collect())).collect();
-    let clear =
-        |a: &mstudio_geom::Aabb2, b: &mstudio_geom::Aabb2| a.max.x < b.min.x || b.max.x < a.min.x || a.max.y < b.min.y || b.max.y < a.min.y;
-    let within =
-        |a: &mstudio_geom::Aabb2, b: &mstudio_geom::Aabb2| b.min.x < a.min.x && a.max.x < b.max.x && b.min.y < a.min.y && a.max.y < b.max.y;
+    let clear = |a: &mstudio_geom::Aabb2, b: &mstudio_geom::Aabb2| a.max.x < b.min.x || b.max.x < a.min.x || a.max.y < b.min.y || b.max.y < a.min.y;
+    let within = |a: &mstudio_geom::Aabb2, b: &mstudio_geom::Aabb2| b.min.x < a.min.x && a.max.x < b.max.x && b.min.y < a.min.y && a.max.y < b.max.y;
     boxes
         .iter()
         .enumerate()

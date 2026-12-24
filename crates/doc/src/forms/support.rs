@@ -155,10 +155,7 @@ impl BoundarySupport {
         // Samples orient an already certified plane to the wire winding.
         let plane = plane.and_then(|plane| {
             let normal = plane.normal();
-            Plane::from_normal(
-                plane.origin,
-                mstudio_kernel::services::form_curves::winding_normal(origin, normal, samples.iter().map(|s| s.point)),
-            )
+            Plane::from_normal(plane.origin, mstudio_kernel::services::form_curves::winding_normal(origin, normal, samples.iter().map(|s| s.point)))
         });
         let mut corners = Vec::new();
         for (i, (curve, next)) in curves.iter().zip(curves.iter().cycle().skip(1)).enumerate() {

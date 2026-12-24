@@ -8,7 +8,6 @@ use crate::dialogs::tool_body::{ToolBody, render};
 use crate::tool_form::{Accessory, Content, Control, Field, Report};
 use cad_values::{Vec2, Vec3};
 use egui::{Align2, Color32, FontId, Pos2, Rect, Stroke, pos2, vec2};
-use serde_json::{Map, Value, json};
 use mstudio_engine::Sel;
 use mstudio_engine::doc::expr::Kind as ValueKind;
 use mstudio_engine::doc::hardware_catalog::{HardwareKind, hardware_size, hardware_sizes_of};
@@ -17,6 +16,7 @@ use mstudio_engine::doc::{CornerJoinKind, FeatureKind, FoldSide, ModelState, Pro
 use mstudio_engine::geom::prelude::*;
 use mstudio_engine::io::{DxfExportProfile, DxfLinetype, DxfRole, DxfRoleStyle};
 use mstudio_panel_layout::form::Quantity;
+use serde_json::{Map, Value, json};
 
 use crate::SolveApp;
 use crate::dialogs::{Dialog, HOLE_FACES, Kind, edge_sel, edge_sel_on, face_sel, profile_indices};
@@ -778,7 +778,7 @@ pub(crate) fn recognize_inputs() -> Vec<SelInput> {
 
 /// The world body name every picked edge in input 0 lies on, when all picked edges belong to one
 /// occurrence (#25467). Keeping the world name preserves the exact occurrence frame in
-/// `solidcraft_engine::frames` (for nested or repeated placements) and ensures coincident edges on
+/// `mstudio_engine::frames` (for nested or repeated placements) and ensures coincident edges on
 /// a hidden or inactive component are never targeted instead of the picked sheet.
 fn picked_edge_body(inputs: &[SelInput]) -> Option<String> {
     let mut names = items(inputs, 0).iter().filter_map(|sel| match sel {
@@ -925,9 +925,8 @@ fn corner_fields<'a>(
             }),
         },
     )];
-    fields.push(
-        Field::expr("sm_corner_gap", "ui.surface_corner_gap", gap, mstudio_ui_text::tr_label("from the rule")).with_quantity(Quantity::Length),
-    );
+    fields
+        .push(Field::expr("sm_corner_gap", "ui.surface_corner_gap", gap, mstudio_ui_text::tr_label("from the rule")).with_quantity(Quantity::Length));
     if overlap_selected {
         fields.push(Field::accessory(
             "sm_corner_overlap",
@@ -1842,12 +1841,7 @@ pub fn rows(app: &mut SolveApp, host: &mut impl ToolBody, k: &mut Sm, inputs: &m
                     let mut export_bend_table = false;
                     render(
                         host,
-                        [Field::action(
-                            "sm_flat_export_bend_table",
-                            mstudio_ui_text::tr_label("Export Bend Table…"),
-                            true,
-                            &mut export_bend_table,
-                        )],
+                        [Field::action("sm_flat_export_bend_table", mstudio_ui_text::tr_label("Export Bend Table…"), true, &mut export_bend_table)],
                     );
                     if export_bend_table {
                         *status = Some(export_flat(app, v["body"].as_str().unwrap_or(""), None));
@@ -3318,13 +3312,7 @@ pub fn overlay(app: &mut SolveApp, painter: &egui::Painter, rect: Rect, d: &Dial
     for (label, col) in [("Bend up", up_col), ("Bend down", down_col)] {
         y += 20.0;
         painter.line_segment([pos2(rect.left() + 14.0, y + 7.0), pos2(rect.left() + 38.0, y + 7.0)], Stroke::new(2.0, col));
-        painter.text(
-            pos2(rect.left() + 44.0, y),
-            Align2::LEFT_TOP,
-            label,
-            FontId::proportional(mstudio_theme::Tokens::get().font_body),
-            t.text_dim,
-        );
+        painter.text(pos2(rect.left() + 44.0, y), Align2::LEFT_TOP, label, FontId::proportional(mstudio_theme::Tokens::get().font_body), t.text_dim);
     }
     if !rolls.is_empty() {
         y += 20.0;

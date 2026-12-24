@@ -2,7 +2,7 @@
 
 solidcore is a B-rep kernel in idiomatic safe Rust. It started as a port of NVIDIA's SMLib (C++,
 Apache-2.0) and has detached from it: the aim is the most correct result, by construction, not
-SMLib's. SMLib and the SolidCraft fork of it are references to consult (test inputs, expected
+SMLib's. SMLib and the Mechatronics Studio fork of it are references to consult (test inputs, expected
 values, known constructions), never targets to match.
 Upstream is cloned (gitignored) at `upstream/`, pinned to v1.0.1, commit `3fd5b95`
 (`scripts/upstream-pin.env` is the single source of truth for scripts and CI). Many
@@ -16,7 +16,7 @@ crates/goldens         every unit's cases, run nightly against the night before'
 
 ## 0. What to work on: read this before choosing anything
 
-**Where the kernel is.** solidcore replaced SMLib as SolidCraft's kernel in 0.40. The switch came
+**Where the kernel is.** solidcore replaced SMLib as Mechatronics Studio's kernel in 0.40. The switch came
 with bugs: not everything that worked before works now, and users meet those failures every day.
 The job now is to make what people actually build work again, correctly. It is not to polish code
 paths nobody reaches.
@@ -35,7 +35,7 @@ request that names it. Check all three, and build on the existing work rather th
 **What not to work on.**
 - **Defects you think you found** in code no user reaches: an overflow from an impossible input,
   a branch only a fuzzer finds, an "improvement" to a solver or an integrator nobody asked for.
-  File an issue with a reproduction from a real use (a rig case, a STEP file, a SolidCraft
+  File an issue with a reproduction from a real use (a rig case, a STEP file, a Mechatronics Studio
   design), and leave it for triage. Don't open a pull request for it unless a maintainer asks.
   Crashes and hangs from real inputs are still taken: they belong to the list above.
 - **Speed tricks.** A speed-up is taken only with its root cause, shown as a count (evaluations,
@@ -239,8 +239,8 @@ own constructions. The policy (owner, 2026-11-04; supersedes 2026-11-02 and #101
   Turning one on by default, deleting its off path and the solidcore-only `WR-` patches made to
   it, is welcome work: a few flags per PR, each with the cases whose results change. Each flag
   is its own file, `crates/solidcore-kernel/src/kernel/fixes/<flag>.md` (its doc): retiring it deletes
-  that file, so flag PRs share no line. SolidCraft runs every flag on: a broken fix is fixed or
-  removed here, never held off in SolidCraft.
+  that file, so flag PRs share no line. Mechatronics Studio runs every flag on: a broken fix is fixed or
+  removed here, never held off in Mechatronics Studio.
 - **Name upstream defects, don't hide them.** When solidcore is more correct than the C++ for
   a case, the fix's commit message names the C++ defect (its symbol, trigger and how it was
   confirmed), and the results the fix moves are declared with their justification (§1). Never
@@ -307,7 +307,7 @@ own constructions. The policy (owner, 2026-11-04; supersedes 2026-11-02 and #101
 ## 5. Where things go
 
 - **Which layer a job belongs to:** [docs/layers.md](docs/layers.md). Each job lives in one layer: kernel, record, ops, tess, or the applications. The kernel computes on bodies, their curves and surfaces; ops decides and sequences, and never computes a geometric quantity of a body itself; an application's feature maths lives in its feature crates. Two implementations of one job are a bug. Only kernel operations belong here: a job one application's feature needs and no other CAD app would (a cam profile, a flat pattern, shaft spline teeth) stays in that application (layers.md, "Kernel operations, not features").
-- `crates/solidcore/tests/kernel_cases/<area>/<case>.json`: a kernel-operation case (an entry, its operand records and exact expected values), one file per case; new ones come here, not to SolidCraft's rig (its README, "Adding a case").
+- `crates/solidcore/tests/kernel_cases/<area>/<case>.json`: a kernel-operation case (an entry, its operand records and exact expected values), one file per case; new ones come here, not to Mechatronics Studio's rig (its README, "Adding a case").
 - The port's records (unit plans, findings, upstream issues): not in the tree. Git keeps them at
   the tag `port-history` (`git show port-history:solidcore/plan/upstream-issues/`); a code comment
   cites one by its id (`WR-86`) or a finding by its slug. None are added.

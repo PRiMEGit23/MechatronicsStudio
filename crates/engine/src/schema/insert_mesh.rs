@@ -351,7 +351,7 @@ impl JsonSchema for StepNamesParam {
     }
 }
 
-/// A length unit of an STL, OBJ or PLY file: one of `solidcraft_doc::point_cloud::UNITS`, in the
+/// A length unit of an STL, OBJ or PLY file: one of `mstudio_doc::point_cloud::UNITS`, in the
 /// case the table spells it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MeshUnits(pub String);

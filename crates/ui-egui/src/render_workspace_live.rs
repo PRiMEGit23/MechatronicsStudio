@@ -8,13 +8,13 @@ use std::sync::{
 };
 
 use egui::{Context, Rect, TextureHandle, emath::GuiRounding as _};
-use serde_json::{Value, json};
 use mstudio_engine::{
     Session,
     doc::Document,
     render::job::{CpuProgressiveOptions, JobHandle, JobId, Phase},
 };
 use mstudio_viewport::Camera;
+use serde_json::{Value, json};
 
 use super::{ImageMethod, ribbon};
 use crate::ui_kit::BackingTooltipExt as _;

@@ -1,6 +1,6 @@
 //! Dependency layering rules (plan/architecture.md §3).
 //!
-//! Adapted from CADCraft's xtask (MIT OR Apache-2.0), see ATTRIBUTION.md.
+//! Adapted from CADCraft's xtask (MIT OR Apache-2.0), see THIRD_PARTY_LICENSES.md.
 //!
 //! The rule engine works on a small, metadata-independent model so it can be
 //! unit-tested; `from_metadata` builds that model from `cargo metadata`.
@@ -38,10 +38,10 @@ impl Class {
     }
 }
 
-/// The layering table. Names are package names without the `solidcraft-`
+/// The layering table. Names are package names without the `mstudio-`
 /// prefix.
 pub const TABLE: &[(&str, Class)] = &[
-    // SolidCraft's shared maths on plain values: every feature crate's, and no kernel's (cad-values only)
+    // Mechatronics Studio's shared maths on plain values: every feature crate's, and no kernel's (cad-values only)
     ("math", Class::Layer(0)),
     ("geom", Class::Layer(0)),
     ("kernel-services", Class::Layer(0)),
@@ -65,7 +65,7 @@ pub const TABLE: &[(&str, Class)] = &[
     // a picture file's header and EXIF orientation, for doc and render alike (no workspace dependencies)
     ("image-orientation", Class::Standalone),
     ("sketch", Class::Layer(1)),
-    // one crate a feature area: SolidCraft's own code on plain values and the shared maths, reaching the
+    // one crate a feature area: Mechatronics Studio's own code on plain values and the shared maths, reaching the
     // kernel only through the adapter's router (above it in the same layer, INTRA_LAYER_ORDER)
     ("feature-sheet-metal", Class::Layer(1)),
     ("feature-cam", Class::Layer(1)),
@@ -104,7 +104,7 @@ pub const TABLE: &[(&str, Class)] = &[
     ("cadmpeg", Class::Layer(3)),
     ("engine", Class::Layer(4)),
     // command families in crates of their own, each built on the engine, and the crate that hands
-    // every family to the engine for each program (solidcraft_engine_app::install)
+    // every family to the engine for each program (mstudio_engine_app::install)
     ("engine-cam", Class::Layer(4)),
     ("engine-app", Class::Layer(4)),
     ("ui-egui", Class::Layer(5)),
@@ -130,6 +130,8 @@ pub const TABLE: &[(&str, Class)] = &[
     ("mcp-server", Class::Shared),
     // versioned file formats: the format tag, the version registry and its upgrade, a newer file told; apps register their versions
     ("format", Class::Shared),
+    // today's spelling of names from before the app's rename, asked through a hook the app fills in (no dependencies)
+    ("legacy-names", Class::Shared),
     // the token contract UI components draw with: light and dark tokens, colour vision, tab accents, theme state (#13304)
     ("theme", Class::Shared),
     // 3D mouse descriptors, reports and calibration (no workspace dependencies; the apps read the device); shared so FieldCraft reads devices the same way, through the kit (#23205)
@@ -140,7 +142,7 @@ pub const TABLE: &[(&str, Class)] = &[
     ("panel-layout", Class::Shared),
     // Semantic UI snapshots and intents shared by all hosts (D1).
     ("ui-intent", Class::Shared),
-    // SolidCraft's look, ready to install into the kit: icon masters and roles, code-drawn glyphs, IBM Plex faces, built-in themes
+    // Mechatronics Studio's look, ready to install into the kit: icon masters and roles, code-drawn glyphs, IBM Plex faces, built-in themes
     ("look", Class::Shared),
     // the control channel: the per-launch token and its files, what a request still running does (#12946)
     ("control", Class::Shared),
@@ -152,12 +154,12 @@ pub const TABLE: &[(&str, Class)] = &[
     ("viewport-gpu", Class::Shared),
     // the viewport in an egui window: egui-wgpu paint callbacks and install (#12943)
     ("viewport-egui", Class::Shared),
-    // SolidCraft's own window painter and runner on a stock egui-wgpu and egui-winit (no eframe)
+    // Mechatronics Studio's own window painter and runner on a stock egui-wgpu and egui-winit (no eframe)
     ("window-gpu", Class::Shared),
     // the views of a design as plain data: kinds, the set a design keeps open, the saved form (no UI toolkit)
     ("views", Class::Shared),
     // apps and tooling
-    ("solidcraft", Class::Exempt),
+    ("mstudio", Class::Exempt),
     ("cli", Class::Exempt),
     ("quicklook", Class::Exempt),
     ("web", Class::Exempt),
@@ -225,7 +227,7 @@ pub const TOOLKIT_FREE: &[&str] = &["color", "control", "panel-layout", "ui-inte
 pub const UI_MIN_LAYER: u8 = 5;
 
 pub fn short_name(pkg: &str) -> &str {
-    pkg.strip_prefix("solidcraft-").unwrap_or(pkg)
+    pkg.strip_prefix("mstudio-").unwrap_or(pkg)
 }
 
 pub fn classify(pkg: &str) -> Option<Class> {
@@ -331,7 +333,7 @@ pub const ROUTER_CRATE: &str = "mstudio-kernel";
 pub const ADAPTER_PACKAGES: &[&str] = &["mstudio-kernel-solidcore"];
 
 /// Kernels built against the kernel interface alone, as an adapter outside this tree would be
-/// (docs/design/kernel-layer.md §12): no dependency but `solidcraft-kernel-api`, so a type an
+/// (docs/design/kernel-layer.md §12): no dependency but `mstudio-kernel-api`, so a type an
 /// adapter needs that the interface does not export fails their build.
 pub const PROBE_CRATES: &[&str] = &["mstudio-kernel-probe"];
 
@@ -367,7 +369,7 @@ impl std::fmt::Display for Violation {
             Violation::PluginDependsOnMStudio { krate, via, dep } => {
                 write!(
                     f,
-                    "{krate}: reaches SolidCraft crate `{dep}` through {via}; plugin and script crates must be app-agnostic (RFC 0002 §6b, docs/design/scripting.md)"
+                    "{krate}: reaches Mechatronics Studio crate `{dep}` through {via}; plugin and script crates must be app-agnostic (RFC 0002 §6b, docs/design/scripting.md)"
                 )
             }
             Violation::ScriptEngineOutsideScript { krate, dep } => {
@@ -423,7 +425,7 @@ fn toolkit_free_check(root: &std::path::Path) -> Result<std::collections::BTreeS
         "|{p}",
     ]);
     for package in TOOLKIT_FREE {
-        cmd.arg("-p").arg(format!("solidcraft-{package}"));
+        cmd.arg("-p").arg(format!("mstudio-{package}"));
     }
     let output = cmd.output().map_err(|e| format!("toolkit-free dependency check: {e}"))?;
     if !output.status.success() {
@@ -513,7 +515,7 @@ fn check_with(crates: &[Crate], classify: impl Fn(&str) -> Option<Class>) -> Vec
     out
 }
 
-/// Plugin contracts and runtimes must remain independent of every SolidCraft crate, including
+/// Plugin contracts and runtimes must remain independent of every Mechatronics Studio crate, including
 /// shared crates and test dependencies. Follow workspace dependencies to catch indirect uses too.
 fn plugin_reaches_mstudio(crates: &[Crate]) -> Vec<Violation> {
     let by_name: std::collections::HashMap<&str, &Crate> = crates.iter().map(|c| (c.name.as_str(), c)).collect();
@@ -523,7 +525,7 @@ fn plugin_reaches_mstudio(crates: &[Crate]) -> Vec<Violation> {
         while let Some(name) = todo.pop() {
             let Some(k) = by_name.get(name) else { continue };
             for d in &k.deps {
-                if d.name == "solidcraft" || d.name.starts_with("solidcraft-") {
+                if d.name == "mstudio" || d.name.starts_with("mstudio-") {
                     out.push(Violation::PluginDependsOnMStudio { krate: c.name.clone(), via: name.to_owned(), dep: d.name.clone() });
                 }
                 if d.workspace && seen.insert(d.name.as_str()) {
@@ -536,7 +538,7 @@ fn plugin_reaches_mstudio(crates: &[Crate]) -> Vec<Violation> {
 }
 
 /// Probe kernels ([`PROBE_CRATES`]) build on the kernel interface alone: any normal or build
-/// dependency but `solidcraft-kernel-api` is one an adapter outside the tree would not have.
+/// dependency but `mstudio-kernel-api` is one an adapter outside the tree would not have.
 fn probe_beyond_kernel_api(crates: &[Crate]) -> Vec<Violation> {
     crates
         .iter()
@@ -692,7 +694,7 @@ pub fn is_solidcore_name(name: &str) -> bool {
     (name == "solidcore" || name.starts_with("solidcore-") || name.starts_with("step-")) && !NEUTRAL_CRATES.contains(&name)
 }
 
-/// The seam rule: SolidCraft crosses into solidcore only through the public crates ([`SEAM_PUBLIC`]),
+/// The seam rule: Mechatronics Studio crosses into solidcore only through the public crates ([`SEAM_PUBLIC`]),
 /// except the kernel adapter ([`ADAPTER_CRATES`]), which may use any solidcore crate. Every other
 /// solidcore crate, in any dependency kind, must be named in `allow` (lines
 /// `crate-path -> solidcore-crate  reason`; `#` comments). The list only shrinks: a listed use
@@ -759,7 +761,7 @@ pub fn seam_check(crates: &[Crate], allow: &str, public: &str) -> Vec<String> {
 /// the record's data types, each with the reason and the step that removes it.
 pub const ADAPTER_LIST: &str = "xtask/kernel-adapter.txt";
 
-/// The SolidCraft crates that are solidcore's adapter to the kernel interface
+/// The Mechatronics Studio crates that are solidcore's adapter to the kernel interface
 /// (docs/design/kernel-layer.md): only they may depend on solidcore crates beyond
 /// `solidcore-record`.
 pub const ADAPTER_CRATES: &[&str] = &["crates/kernel-solidcore", "crates/smlib"];
@@ -775,11 +777,11 @@ pub fn is_cadir_boundary(crate_path: &str, dep: &str) -> bool {
     (crate_path, dep) == CADIR_BOUNDARY
 }
 
-/// The solidcore crate every SolidCraft crate may use: the record's data types, the body format.
+/// The solidcore crate every Mechatronics Studio crate may use: the record's data types, the body format.
 const RECORD: &str = "solidcore-record";
 
-/// The adapter rule: a SolidCraft crate reaches solidcore through the kernel adapter
-/// ([`ADAPTER_CRATES`]), taking solidcore's services from `solidcraft_kernel::services`. Any other
+/// The adapter rule: a Mechatronics Studio crate reaches solidcore through the kernel adapter
+/// ([`ADAPTER_CRATES`]), taking solidcore's services from `mstudio_kernel::services`. Any other
 /// crate's dependency, of any kind, on a solidcore crate other than [`RECORD`] must be named in
 /// `allow` (lines `crate-path -> solidcore-crate  reason`; `#` comments). The list only shrinks: a
 /// listed use that is gone is an error too. Returns the messages, sorted.
@@ -889,7 +891,7 @@ fn manifest_dep_entries(doc: &toml::Table) -> Vec<(String, String, toml::Value)>
 
 /// The standalone rule: every manifest under `solidcore/` (`manifests`: repo-relative path, text) builds from
 /// solidcore's own tree. No dependency, `[workspace.dependencies]` entry or `[patch]` may point with `path` outside
-/// `solidcore/`, and none may be a SolidCraft crate (`solidcraft-*`, also behind `package = ...`).
+/// `solidcore/`, and none may be a Mechatronics Studio crate (`mstudio-*`, also behind `package = ...`).
 pub fn standalone_check(manifests: &[(String, String)]) -> Vec<String> {
     let mut errors = Vec::new();
     for (file, text) in manifests {
@@ -903,8 +905,8 @@ pub fn standalone_check(manifests: &[(String, String)]) -> Vec<String> {
         let dir: Vec<String> = file.rsplit_once('/').map(|(d, _)| d).and_then(normalize_rel).unwrap_or_default();
         for (what, key, spec) in manifest_dep_entries(&doc) {
             let real = spec.get("package").and_then(toml::Value::as_str).unwrap_or(&key);
-            if real.starts_with("solidcraft-") || key.starts_with("solidcraft-") {
-                errors.push(format!("{file}: {what} dependency `{key}` is a SolidCraft crate; {STANDALONE_RULE}"));
+            if real.starts_with("mstudio-") || key.starts_with("mstudio-") {
+                errors.push(format!("{file}: {what} dependency `{key}` is a Mechatronics Studio crate; {STANDALONE_RULE}"));
             }
             if let Some(path) = spec.get("path").and_then(toml::Value::as_str) {
                 let joined = normalize_rel(&format!("{}/{path}", dir.join("/")));
@@ -1012,7 +1014,7 @@ pub fn cadmpeg_check(manifests: &[(String, String)], allow: &str) -> Vec<String>
             used.push(k.clone());
             if !listed.contains(&k) {
                 errors.push(format!(
-                    "{} depends on cadmpeg crate `{}`: only crates/cadmpeg and solidcore-cadir may; call crates/cadmpeg's API in SolidCraft's own types (docs/layers.md, RFC 0021)",
+                    "{} depends on cadmpeg crate `{}`: only crates/cadmpeg and solidcore-cadir may; call crates/cadmpeg's API in Mechatronics Studio's own types (docs/layers.md, RFC 0021)",
                     k.0, k.1
                 ));
             }
@@ -1103,7 +1105,7 @@ mod tests {
                 "color" => "[target.'cfg(target_arch = \"wasm32\")'.dependencies]\nwgpu = { path = '../../external/wgpu', optional = true }",
                 _ => "",
             };
-            package(&format!("crates/{name}"), &format!("solidcraft-{name}"), deps);
+            package(&format!("crates/{name}"), &format!("mstudio-{name}"), deps);
         }
         package("crates/helper", "shared-helper", "[dependencies]\nrenamed = { package = 'adapter', path = '../../external/adapter' }");
         package(
@@ -1151,12 +1153,12 @@ mod tests {
     fn ui_crates_reached_through_a_shared_crate_below_l5_flagged() {
         let classes = |pkg: &str| if short_name(pkg).starts_with("view") { Some(Class::Shared) } else { classify(pkg) };
         let g = [
-            c("mstudio-engine", &[("mstudio-doc", Normal, true), ("solidcraft-viewtest", Dev, true)]),
-            c("mstudio-doc", &[("solidcraft-viewbase", Normal, true)]),
-            c("solidcraft-viewbase", &[("solidcraft-viewgpu", Normal, true), ("serde", Normal, false)]),
-            c("solidcraft-viewgpu", &[("wgpu", Normal, false), ("egui", Normal, false)]),
-            c("solidcraft-viewtest", &[("egui-wgpu", Normal, false)]),
-            c("mstudio-ui-egui", &[("solidcraft-viewgpu", Normal, true)]),
+            c("mstudio-engine", &[("mstudio-doc", Normal, true), ("mstudio-viewtest", Dev, true)]),
+            c("mstudio-doc", &[("mstudio-viewbase", Normal, true)]),
+            c("mstudio-viewbase", &[("mstudio-viewgpu", Normal, true), ("serde", Normal, false)]),
+            c("mstudio-viewgpu", &[("wgpu", Normal, false), ("egui", Normal, false)]),
+            c("mstudio-viewtest", &[("egui-wgpu", Normal, false)]),
+            c("mstudio-ui-egui", &[("mstudio-viewgpu", Normal, true)]),
         ];
         let v = check_with(&g, classes);
         let reached: Vec<(&str, &str, &str)> = v
@@ -1169,14 +1171,14 @@ mod tests {
         assert_eq!(
             reached,
             [
-                ("mstudio-doc", "solidcraft-viewgpu", "egui"),
-                ("mstudio-doc", "solidcraft-viewgpu", "wgpu"),
-                ("mstudio-engine", "solidcraft-viewgpu", "egui"),
-                ("mstudio-engine", "solidcraft-viewgpu", "wgpu"),
+                ("mstudio-doc", "mstudio-viewgpu", "egui"),
+                ("mstudio-doc", "mstudio-viewgpu", "wgpu"),
+                ("mstudio-engine", "mstudio-viewgpu", "egui"),
+                ("mstudio-engine", "mstudio-viewgpu", "wgpu"),
             ]
         );
-        assert!(v[0].to_string().contains("reaches UI crate `egui` through solidcraft-viewgpu"), "{}", v[0]);
-        let clean = [c("mstudio-engine", &[("solidcraft-viewbase", Normal, true)]), c("solidcraft-viewbase", &[("serde", Normal, false)])];
+        assert!(v[0].to_string().contains("reaches UI crate `egui` through mstudio-viewgpu"), "{}", v[0]);
+        let clean = [c("mstudio-engine", &[("mstudio-viewbase", Normal, true)]), c("mstudio-viewbase", &[("serde", Normal, false)])];
         assert!(check_with(&clean, classes).is_empty());
     }
 
@@ -1192,8 +1194,8 @@ mod tests {
 
     #[test]
     fn unregistered_crate_is_error() {
-        let v = check(&[c("solidcraft-mystery", &[])]);
-        assert!(matches!(&v[..], [Violation::Unregistered { krate }] if krate == "solidcraft-mystery"));
+        let v = check(&[c("mstudio-mystery", &[])]);
+        assert!(matches!(&v[..], [Violation::Unregistered { krate }] if krate == "mstudio-mystery"));
         assert!(v[0].to_string().contains("register"));
     }
 
@@ -1207,7 +1209,7 @@ mod tests {
 
     #[test]
     fn apps_and_xtask_exempt() {
-        for app in ["solidcraft", "mstudio-cli", "xtask"] {
+        for app in ["mstudio", "mstudio-cli", "xtask"] {
             assert!(check(&[c(app, &[("egui", Normal, false), ("mstudio-ui-egui", Normal, true)])]).is_empty());
         }
     }
@@ -1263,14 +1265,13 @@ mod tests {
     fn plugin_crates_must_not_use_any_mstudio_crate() {
         for plugin in ["craft-plugin", "craft-plugin-wasm"] {
             for kind in [Normal, Dev, Build] {
-                // Even shared SolidCraft crates and dependencies outside the workspace are forbidden.
-                for dep in ["mstudio-ui-text", "mstudio-engine", "mstudio-testkit", "solidcraft"] {
+                // Even shared Mechatronics Studio crates and dependencies outside the workspace are forbidden.
+                for dep in ["mstudio-ui-text", "mstudio-engine", "mstudio-testkit", "mstudio"] {
                     for workspace in [true, false] {
                         let v = check(&[c(plugin, &[(dep, kind, workspace)])]);
                         assert!(
-                            v.iter().any(
-                                |v| matches!(v, Violation::PluginDependsOnMStudio { krate, dep: found, .. } if krate == plugin && found == dep)
-                            ),
+                            v.iter()
+                                .any(|v| matches!(v, Violation::PluginDependsOnMStudio { krate, dep: found, .. } if krate == plugin && found == dep)),
                             "{plugin}: {dep} [{kind:?}], workspace={workspace}"
                         );
                     }
@@ -1342,11 +1343,7 @@ mod tests {
     const PUB: &str = "# public\nsolidcore-ops\nsolidcore-tess\nsolidcore-record\n";
 
     fn seam_crate(dep: &str, kind: DepKind, from_solidcore: bool) -> Crate {
-        Crate {
-            name: "mstudio-doc".into(),
-            path: "crates/doc".into(),
-            deps: vec![Dep { name: dep.into(), kind, workspace: false, from_solidcore }],
-        }
+        Crate { name: "mstudio-doc".into(), path: "crates/doc".into(), deps: vec![Dep { name: dep.into(), kind, workspace: false, from_solidcore }] }
     }
 
     #[test]
@@ -1366,7 +1363,7 @@ mod tests {
 
     fn app_crate(path: &str, dep: &str, kind: DepKind) -> Crate {
         Crate {
-            name: format!("solidcraft-{}", path.rsplit('/').next().unwrap_or(path)),
+            name: format!("mstudio-{}", path.rsplit('/').next().unwrap_or(path)),
             path: path.into(),
             deps: vec![Dep { name: dep.into(), kind, workspace: false, from_solidcore: true }],
         }
@@ -1378,11 +1375,7 @@ mod tests {
             for dep in ["solidcore-ops", "solidcore-tess", "solidcore-step", "solidcore-cadir", "solidcore"] {
                 let e = adapter_check(&[app_crate("crates/doc", dep, kind)], "");
                 assert_eq!(e.len(), 1, "{dep} {kind:?}");
-                assert!(
-                    e[0].contains("crates/doc") && e[0].contains(&format!("`{dep}`")) && e[0].contains("mstudio_kernel::services"),
-                    "{}",
-                    e[0]
-                );
+                assert!(e[0].contains("crates/doc") && e[0].contains(&format!("`{dep}`")) && e[0].contains("mstudio_kernel::services"), "{}", e[0]);
             }
         }
     }
@@ -1586,7 +1579,7 @@ mod tests {
 
     #[test]
     fn standalone_mstudio_crate_fails() {
-        let e = sc("solidcore/crates/ops/Cargo.toml", "[dependencies]\nsolidcraft-geom = \"0.1\"\n");
+        let e = sc("solidcore/crates/ops/Cargo.toml", "[dependencies]\nmstudio-geom = \"0.1\"\n");
         assert_eq!(e.len(), 1, "{e:?}");
         assert!(e[0].contains("mstudio-geom"));
         let renamed = "[dependencies]\ng = { package = \"mstudio-geom\", version = \"0.1\" }\n";
@@ -1597,7 +1590,7 @@ mod tests {
     fn standalone_dev_build_target_and_patch_leaks_fail() {
         let dev = "[dev-dependencies]\ngeom = { path = \"../../../crates/geom\" }\n";
         assert_eq!(sc("solidcore/crates/ops/Cargo.toml", dev).len(), 1);
-        let build = "[build-dependencies]\nsolidcraft-testkit = { path = \"../../../crates/testkit\" }\n";
+        let build = "[build-dependencies]\nmstudio-testkit = { path = \"../../../crates/testkit\" }\n";
         assert!(!sc("solidcore/crates/ops/Cargo.toml", build).is_empty());
         let target = "[target.'cfg(unix)'.dependencies]\ngeom = { path = \"../../../crates/geom\" }\n";
         assert_eq!(sc("solidcore/crates/ops/Cargo.toml", target).len(), 1);

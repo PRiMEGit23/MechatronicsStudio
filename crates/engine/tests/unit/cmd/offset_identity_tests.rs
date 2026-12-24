@@ -1,8 +1,8 @@
 #![allow(clippy::unwrap_used, clippy::panic)]
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_doc::{Document, FeatureKind, ProfileSel};
 use mstudio_geom::{MeshGeom, Vec2Geom};
+use serde_json::Value;
 
 use crate::Session;
 
@@ -83,8 +83,7 @@ fn legacy_offset_capture_persists_reserved_curves_without_a_transient_associatio
     let state = session.model.state();
     let solved = state.sketch(sketch).unwrap();
     assert!(solved.sketch.offsets[0].topology.is_some(), "legacy upgrade belongs only to the evaluated copy");
-    let index =
-        mstudio_doc::profile_selection_indices(solved, &ProfileSel::Curves { loops: vec![reserved.clone()], sides: Vec::new() }).unwrap()[0];
+    let index = mstudio_doc::profile_selection_indices(solved, &ProfileSel::Curves { loops: vec![reserved.clone()], sides: Vec::new() }).unwrap()[0];
     let extrusion = run(&mut session, "solid.extrude", json!({"sketch":sketch,"profiles":[index],"distance":2,"name":"Legacy inner"}))["feature"]
         .as_u64()
         .unwrap();
@@ -172,7 +171,7 @@ fn pasted_offset_boundary_has_scoped_identity_and_independent_dimensions_and_mat
     assert!((bounds.max.x - (100. + 37.6)).abs() < 1e-6);
 }
 
-/// A design saved by the released SolidCraft 0.46.2, before picks that close a shape offset as one
+/// A design saved by the released Mechatronics Studio 0.46.2, before picks that close a shape offset as one
 /// joined outline (#14788): `sketch-offsets-0.46.2.mstudio`, with the face and edge names 0.46.2 gave
 /// its bodies in `sketch-offsets-0.46.2.names.txt`. Sketch Arch holds a 20 × 20 mm rectangle and an
 /// arc across its top line, offset inwards by `gap` with the arc and the three lines below it
@@ -281,11 +280,9 @@ fn breaking_an_offset_keeps_a_mixed_list_that_picks_its_loop() {
     // index is saved by the offset's roles inside the mixed list, and breaking the offset renames
     // those curves there as it does in a list of one form.
     let (mut session, sketch, _, association) = rounded_offset(2.);
-    let inner = mstudio_sketch::profile_at_point(
-        &session.model.state().sketch(sketch).unwrap().profiles,
-        mstudio_kernel::api::record::Vec2::new(0., 0.),
-    )
-    .unwrap();
+    let inner =
+        mstudio_sketch::profile_at_point(&session.model.state().sketch(sketch).unwrap().profiles, mstudio_kernel::api::record::Vec2::new(0., 0.))
+            .unwrap();
     let extrusion = run(&mut session, "solid.extrude", json!({"sketch":sketch,"profiles":[inner, {"point": [38.3, 0]}],"distance":2,"name":"Mixed"}))
         ["feature"]
         .as_u64()

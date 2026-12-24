@@ -1,7 +1,7 @@
 use cad_values::{Loop2, Region2, Seg2, Vec2};
-use serde_json::{Value, json};
 use mstudio_engine::geom::paper::{Dashes, Group, Item, ObjectKind, Scene};
 use mstudio_engine::{Sel, geom::Loop2Geom};
+use serde_json::{Value, json};
 
 use super::*;
 use crate::scenario::Harness;
@@ -217,8 +217,7 @@ fn annotated_sheet_views() -> (Harness, u64, [(u64, u64, u64, u64); 3]) {
     let last_note = note(&mut h.app, last_sheet);
     let mut records = [(drawing, sheet, first_note, 0), (drawing, other, other_note, 0), (last_drawing, last_sheet, last_note, 0)];
     for (drawing, sheet, note, view) in &mut records {
-        *view =
-            crate::documents::view_open(&mut h.app, mstudio_views::ViewKind::Sheet, Some(crate::sheet_views::subject(*drawing, *sheet)), false);
+        *view = crate::documents::view_open(&mut h.app, mstudio_views::ViewKind::Sheet, Some(crate::sheet_views::subject(*drawing, *sheet)), false);
         assert!(h.app.session.selection.is_empty(), "another sheet's annotation must not stay selected");
         h.app.session.selection = vec![mstudio_engine::Sel::Drawing { drawing: *drawing, object: *note }];
     }
@@ -233,14 +232,9 @@ fn committed_sheet_focus_restores_exact_sheet_picks_and_keeps_model_selection_se
         assert_eq!(h.app.session.open_drawing, Some(drawing));
         assert_eq!(active_sheet(&h.app), Some(sheet));
         assert_eq!(h.app.session.selection, [mstudio_engine::Sel::Drawing { drawing, object: note }]);
-        let copy =
-            crate::documents::view_open(&mut h.app, mstudio_views::ViewKind::Sheet, Some(crate::sheet_views::subject(drawing, sheet)), false);
+        let copy = crate::documents::view_open(&mut h.app, mstudio_views::ViewKind::Sheet, Some(crate::sheet_views::subject(drawing, sheet)), false);
         assert_ne!(copy, view);
-        assert_eq!(
-            h.app.session.selection,
-            [mstudio_engine::Sel::Drawing { drawing, object: note }],
-            "two views of the same sheet share all picks"
-        );
+        assert_eq!(h.app.session.selection, [mstudio_engine::Sel::Drawing { drawing, object: note }], "two views of the same sheet share all picks");
     }
     let (drawing, sheet, _, view) = records[1];
     crate::documents::view_activate(&mut h.app, view);
@@ -396,10 +390,8 @@ fn control_drawing_open_and_new_sheet_stay_in_the_focused_child_and_explicit_roo
     assert_eq!(h.app.docs.views.tiles(), root_layout.as_ref());
     assert_eq!(h.app.cam, camera);
     let child_count = h.app.docs.views.views_of(window).unwrap().len();
-    crate::view_windows::with_strip(&mut h.app, Some(0), |app| {
-        app.run("drawing.open", json!({"drawing":mstudio_engine::doc::ids::encode(drawing)}))
-    })
-    .unwrap();
+    crate::view_windows::with_strip(&mut h.app, Some(0), |app| app.run("drawing.open", json!({"drawing":mstudio_engine::doc::ids::encode(drawing)})))
+        .unwrap();
     assert_eq!(h.app.docs.views.active().subject.as_deref(), Some(subject.as_str()), "an explicit root scope overrides native child focus");
     assert_eq!(h.app.docs.views.views_of(window).unwrap().len(), child_count);
 }
@@ -2897,7 +2889,7 @@ fn a_placed_image_shows_its_pixels_not_its_frame() {
     let (mut h, _) = plate_sheet();
     // A whole PNG of two pixels, red then blue.
     let png = "iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAADklEQVR4nGP4z8AAQv8BD/kD/YURmXYAAAAASUVORK5CYII=";
-    let folder = std::env::temp_dir().join(format!("solidcraft-page-image-{}", std::process::id()));
+    let folder = std::env::temp_dir().join(format!("mstudio-page-image-{}", std::process::id()));
     std::fs::create_dir_all(&folder).unwrap();
     let file = folder.join("image.png");
     std::fs::write(&file, mstudio_engine::doc::canvas::base64_decode(png).unwrap()).unwrap();

@@ -4,9 +4,9 @@
 //! names again by sampling geometry could do.
 
 use cad_values::Vec3;
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::MeshGeom;
+use serde_json::Value;
 
 use crate::Session;
 
@@ -1378,8 +1378,7 @@ fn one_fillet_over_stacked_boxes_saved_named_on_the_lower_asks_for_the_upper_edg
     let lower = before.bodies.iter().find(|b| b.feature == id(&s, "Lower")).unwrap().clone();
     let old_names = mstudio_doc::naming::edge_names_at(&lower, &[Vec3::new(25.0, -25.0, 20.0), Vec3::new(-25.0, -25.0, 45.0)]);
     assert!(old_names[1].contains("top"), "{old_names:?}");
-    let old_refs =
-        mstudio_doc::edge_refs(&before, &Some(lower.name.clone().into()), &[Vec3::new(25.0, -25.0, 20.0), Vec3::new(-25.0, -25.0, 45.0)]);
+    let old_refs = mstudio_doc::edge_refs(&before, &Some(lower.name.clone().into()), &[Vec3::new(25.0, -25.0, 20.0), Vec3::new(-25.0, -25.0, 45.0)]);
     let feature = s.doc_mut().feature_mut(f).unwrap();
     feature.edge_names = old_names.clone();
     feature.edge_refs = old_refs;

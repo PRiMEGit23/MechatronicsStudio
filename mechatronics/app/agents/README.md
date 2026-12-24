@@ -25,7 +25,7 @@ Rules the runtime enforces:
 - No lead or member work starts before the spec is LOCKED (Phase 0 gate).
 - Members can't delegate. Their final message is their report.
 
-Tool groups: `cad_full` (all SolidCraft tools), `cad_read` (inspect/measure/screenshot/find/skills),
+Tool groups: `cad_full` (all Mechatronics Studio tools), `cad_read` (inspect/measure/screenshot/find/skills),
 `cad_export`, `project` (read/write files in the project), `calc` (eng_calc library + systems_calc),
 `materials`, `library`, `python`, `fea`, `cfd`, `spice`, `kicad`, `firmware`, `ros2`, `quality`
 (requirements, traceability, FMEA, risks, trade studies), `cost` (BOM roll-up), `docs` (design

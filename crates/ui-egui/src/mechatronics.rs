@@ -121,8 +121,18 @@ pub fn tick(app: &mut SolveApp, ctx: &egui::Context) {
 /// place the meshes it makes (wires, stress plots) and read the selection and the bodies' extents.
 /// Nothing that writes files, runs programs or changes settings.
 const ENGINE_COMMANDS: &[&str] = &[
-    "route.create", "route.edit", "route.delete", "route.list", "file.insert_mesh", "component.delete", "occurrence.move",
-    "selection.get", "inspect.measure", "document.inspect", "appearance.assign", "file.insert_step",
+    "route.create",
+    "route.edit",
+    "route.delete",
+    "route.list",
+    "file.insert_mesh",
+    "component.delete",
+    "occurrence.move",
+    "selection.get",
+    "inspect.measure",
+    "document.inspect",
+    "appearance.assign",
+    "file.insert_step",
 ];
 
 /// A file the engine asks the app to read must be one it wrote in its exchange folder.
@@ -138,14 +148,14 @@ fn inside_bridge(params: &serde_json::Value) -> bool {
 fn run_engine_commands(app: &mut SolveApp) {
     let Some(dir) = bridge_dir().map(|b| b.join("app")) else { return };
     let Ok(entries) = std::fs::read_dir(dir.join("requests")) else { return };
-    let mut files: Vec<PathBuf> =
-        entries.filter_map(|e| e.ok()).map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "json")).collect();
+    let mut files: Vec<PathBuf> = entries.filter_map(|e| e.ok()).map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "json")).collect();
     files.sort();
     for file in files.into_iter().take(4) {
         let text = std::fs::read_to_string(&file).unwrap_or_default();
         let _ = std::fs::remove_file(&file);
         let Ok(req) = serde_json::from_str::<serde_json::Value>(&text) else { continue };
-        let id: String = req.get("id").and_then(|v| v.as_str()).unwrap_or("reply").chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-').collect();
+        let id: String =
+            req.get("id").and_then(|v| v.as_str()).unwrap_or("reply").chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-').collect();
         let mut results = Vec::new();
         for step in req.get("commands").and_then(|v| v.as_array()).into_iter().flatten() {
             let command = step.get("command").and_then(|v| v.as_str()).unwrap_or_default();
@@ -323,4 +333,3 @@ pub fn shutdown(app: &mut SolveApp) {
     stop_engine(&mut app.mechatronics);
     let _ = app;
 }
-

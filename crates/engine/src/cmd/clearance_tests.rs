@@ -2,10 +2,10 @@ use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use cad_values::Vec3;
-use serde_json::Value;
 use mstudio_derive::json;
 use mstudio_geom::Aabb3;
 use mstudio_geom::mesh_distance::box_gap;
+use serde_json::Value;
 
 use super::nearest_lists;
 use crate::Session;
@@ -512,7 +512,7 @@ fn a_roller_pressed_into_a_large_plate_is_reported() {
 
 /// Two STL copies of a cube inserted into a design. Returns the names of the two mesh bodies.
 fn insert_two_mesh_cubes(s: &mut Session, tag: &str) -> Vec<String> {
-    let dir = std::env::temp_dir().join(format!("solidcraft-mesh-unchecked-{tag}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-mesh-unchecked-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let stl = dir.join("cube.stl");
@@ -743,7 +743,7 @@ fn save_linked_cylinder_and_rib_parts(dir: &std::path::Path) -> (std::path::Path
 /// no vertex of either solid is strictly inside the other) and the 0 mm touching-face contact.
 #[test]
 fn linked_subassembly_with_rotated_part_detects_rib_overlap_and_touching_face() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-clearance-linked-1level-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-clearance-linked-1level-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let (cyl_path, rib_path, touch_path) = save_linked_cylinder_and_rib_parts(&dir);
@@ -810,7 +810,7 @@ fn linked_subassembly_with_rotated_part_detects_rib_overlap_and_touching_face() 
 /// sub-assembly component (2-level occurrence path) with non-identity matrices at both levels.
 #[test]
 fn nested_two_level_linked_subassembly_detects_overlap() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-clearance-linked-2level-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-clearance-linked-2level-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let (cyl_path, rib_path, _) = save_linked_cylinder_and_rib_parts(&dir);
@@ -876,7 +876,7 @@ fn nested_two_level_linked_subassembly_detects_overlap() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// `solidcraft_kernel::overlap_witness` detects interior overlap when a rib pierces a cylinder
+/// `mstudio_kernel::overlap_witness` detects interior overlap when a rib pierces a cylinder
 /// wall without any vertex of either solid lying inside the other, and returns `None` when two
 /// solids only touch along a planar face (0 mm gap).
 #[test]
@@ -971,7 +971,7 @@ fn a_socket_is_blocked_by_a_rib_in_its_path_and_not_by_a_wall_beside_it() {
 /// reported clear and the body is listed as unchecked.
 #[test]
 fn a_mesh_body_in_the_sockets_way_keeps_it_from_being_reported_clear() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-socket-mesh-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-socket-mesh-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let stl = |name: &str, corner: [f64; 3]| {
@@ -1468,7 +1468,7 @@ fn nearest_lists_deduplicates_shared_candidates_in_each_round() {
 /// 0.2 mm too deep must report its exact interference volume (~7.39 mm³).
 #[test]
 fn mirrored_countersunk_nuts_in_rails_are_contact_and_penetration_is_overlap() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-clearance-mirrored-nuts-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-clearance-mirrored-nuts-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let rail_path = dir.join("rail.mstudio");
@@ -1649,7 +1649,7 @@ fn reframed_intersect_recovers_empty_and_overlap_and_tracks_unchecked_count() {
 /// full volume (π * 6² * 2 mm³).
 #[test]
 fn nested_disk_in_pocket_far_from_origin_has_no_overlap_at_identity_or_180_deg() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-clearance-pocket-disk-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-clearance-pocket-disk-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
 

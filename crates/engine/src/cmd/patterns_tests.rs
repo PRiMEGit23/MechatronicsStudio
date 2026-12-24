@@ -3,8 +3,8 @@ use std::collections::BTreeMap;
 use std::f64::consts::PI;
 use std::sync::Arc;
 
-use serde_json::Value;
 use mstudio_derive::json;
+use serde_json::Value;
 
 use crate::Session;
 
@@ -335,10 +335,7 @@ fn rectangular_cut_pattern_counts_only_target_contacts_and_keeps_landing_copies(
     let state = s.world_state().unwrap();
     let plate = &state.body("Plate").unwrap().body;
     assert_eq!(plate.classify_point(cad_values::Vec3::new(30., 15., 5.)).unwrap(), mstudio_kernel::PointClass::Outside);
-    assert_eq!(
-        state.body("Neighbor").unwrap().body.classify_point(cad_values::Vec3::new(50., 15., 5.)).unwrap(),
-        mstudio_kernel::PointClass::Inside
-    );
+    assert_eq!(state.body("Neighbor").unwrap().body.classify_point(cad_values::Vec3::new(50., 15., 5.)).unwrap(), mstudio_kernel::PointClass::Inside);
     assert!(rel(volume(&mut s), 24000.0 - 2.0 * PI * 4.0 * 10.0) < 1e-3);
 }
 
@@ -977,10 +974,8 @@ fn rectangular_pattern_spacing_list_places_the_copies() {
     let (got, s) = list(json!({}));
     assert_offsets(&got, &x(&[10.0, 30.0, 60.0, 70.0]));
     // The list is saved as given; the spacing keeps its first gap for switching back.
-    let Some(mstudio_doc::FeatureKind::Pattern {
-        pattern: mstudio_doc::PatternKind::Rectangular { spacing1, spacing_list1, distance1, .. },
-        ..
-    }) = s.doc.features.last().map(|f| &f.kind)
+    let Some(mstudio_doc::FeatureKind::Pattern { pattern: mstudio_doc::PatternKind::Rectangular { spacing1, spacing_list1, distance1, .. }, .. }) =
+        s.doc.features.last().map(|f| &f.kind)
     else {
         panic!("no rectangular pattern");
     };
@@ -2056,9 +2051,10 @@ fn ball_on_helix() -> (Session, Value) {
 
 /// The path pattern's `follow_frame`, for the one Pattern on Path in `s`.
 fn follows_frame(s: &Session) -> bool {
-    s.doc.features.iter().any(|f| {
-        matches!(&f.kind, mstudio_doc::FeatureKind::Pattern { pattern: mstudio_doc::PatternKind::Path { follow_frame: true, .. }, .. })
-    })
+    s.doc
+        .features
+        .iter()
+        .any(|f| matches!(&f.kind, mstudio_doc::FeatureKind::Pattern { pattern: mstudio_doc::PatternKind::Path { follow_frame: true, .. }, .. }))
 }
 
 /// Editing a Pattern on Path saved before the rotation-minimising frame does not move its
@@ -6028,7 +6024,7 @@ fn a_copied_join_lands_on_the_copy_of_its_own_body() {
 /// must not break it in the reverse direction either).
 #[test]
 fn deleting_or_adding_sibling_occurrences_keeps_mirror_of_pattern_copy_working() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-mirror-pattern-occ-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-mirror-pattern-occ-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let plate_path = dir.join("plate.mstudio");
@@ -8307,7 +8303,7 @@ fn rectangular_pattern_sheet_fold_applies_copies_in_order() {
 /// rolls back cleanly with `edit.undo`.
 #[test]
 fn pattern_copies_added_by_raising_count_parameter_inherit_source_appearance() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-test-25967-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-test-25967-{}", std::process::id()));
     let _ = std::fs::create_dir_all(&dir);
     let sc_path = dir.join("pegs.mstudio");
     let step_path = dir.join("pegs_k5.step");

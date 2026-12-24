@@ -3,9 +3,9 @@
 use crate::test_support::sample_app;
 use cad_values::Vec3;
 use egui::pos2;
-use serde_json::json;
 use mstudio_engine::Session;
 use mstudio_engine::geom::prelude::*;
+use serde_json::json;
 
 use crate::context_menu::{self, Target};
 use crate::ui_kit::Item;
@@ -613,7 +613,7 @@ fn sketch_menu_replaces_a_sketch_with_another_sketchs_contents() {
     assert_eq!(app.session.doc.sketch(small).unwrap().curves.len(), 1, "the circle took the square's place");
     assert_eq!(app.session.doc.find_feature("Small").map(|f| f.id), Some(small));
 
-    let dir = std::env::temp_dir().join(format!("solidcraft-menu-replace-sketch-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-menu-replace-sketch-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("Other.mstudio").to_string_lossy().to_string();
     let mut other = mstudio_engine_app::session();
@@ -1951,7 +1951,7 @@ fn an_uncaptured_move_asks_before_the_next_command() {
 /// the same question first.
 #[test]
 fn closing_with_an_uncaptured_move_asks_to_save_and_to_capture() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-close-pending-move-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-close-pending-move-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("two.mstudio");
     let mut app = sample_app();

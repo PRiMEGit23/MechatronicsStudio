@@ -134,7 +134,7 @@ fn caught_but_refusal(result: Result<()>) -> Result<Result<()>> {
 
 /// [`failure`] keeping `cause`, the error of the stage that failed (guide rule 6, #13790):
 /// the same operation, phrase and status.
-/// (not the fork's, solidcraft#25137) Whether `e`, or an error it was caused by, is a rail's
+/// (not the fork's, upstream#25137) Whether `e`, or an error it was caused by, is a rail's
 /// trim whose ends passed each other ([`BlendFailure::RailEndsCross`]).
 fn rail_ends_crossed(e: &SolidError) -> bool {
     let mut at = Some(e);
@@ -3126,7 +3126,7 @@ impl<O: ClassObject + SolutionObject + Ord> FilletExecutive<O> {
             k.check_cancelled(OP)?;
             let topology_noted_before = self.error.code;
             if let Err(stage) = caught(access.vertices_make_topology(k, corner, self))? {
-                // SolidCraft change (the fork's, smlib#124, fdff996, 61547af, WR-697): a
+                // Mechatronics Studio change (the fork's, smlib#124, fdff996, 61547af, WR-697): a
                 // corner refused as one the blends cannot pass (SM_FILERR_NO_ROOM, noted by
                 // the corner), or one it does not build with its reason, keeps that reason
                 if self.error.code == FilletErrorType::NoRoom as i32
@@ -3849,7 +3849,7 @@ impl<O: ClassObject + SolutionObject + Ord> FilletExecutive<O> {
             self.error.edge = Some(edge);
             return refused;
         }
-        // (not the fork's, solidcraft#25137) no corner past its face, but the corners at the
+        // (not the fork's, upstream#25137) no corner past its face, but the corners at the
         // blend's two ends cut its rail back past each other: no room, with the fit the access
         // noted where the corners give one (`BlendFailure::RailEndsCross`)
         if rail_ends_crossed(&failed) {
@@ -4281,7 +4281,7 @@ impl<O: ClassObject + SolutionObject + Ord> FilletExecutive<O> {
             }
             let noted_before = self.error.code;
             if let Err(stage) = caught(access.edges_calculate(k, corner, self))? {
-                // SolidCraft change (the fork's, 41a39ec): a corner that noted why it refused,
+                // Mechatronics Studio change (the fork's, 41a39ec): a corner that noted why it refused,
                 // or one refused as one the blends cannot pass (SM_FILERR_NO_ROOM, noted by
                 // the corner), keeps that reason
                 if self.error.code != noted_before
@@ -4362,7 +4362,7 @@ impl<O: ClassObject + SolutionObject + Ord> FilletExecutive<O> {
         while let Some(corner) = self.corners.get(index).copied() {
             k.check_cancelled(OP)?;
             if let Err(stage) = caught(access.vertices_make_topology(k, corner, self))? {
-                // SolidCraft change (the fork's, smlib#124, fdff996, 61547af, WR-697): a corner
+                // Mechatronics Studio change (the fork's, smlib#124, fdff996, 61547af, WR-697): a corner
                 // refused as one the blends cannot pass (SM_FILERR_NO_ROOM, noted by the
                 // corner) keeps that reason
                 if self.error.code == FilletErrorType::NoRoom as i32 {

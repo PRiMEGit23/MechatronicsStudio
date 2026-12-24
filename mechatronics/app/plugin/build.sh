@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the Mechatronics SolidCraft plugin: C -> wasm32 core module -> WebAssembly component -> .zip
+# Build the Mechatronics Mechatronics Studio plugin: C -> wasm32 core module -> WebAssembly component -> .zip
 set -euo pipefail
 cd "$(dirname "$0")"
 python3 spec.py

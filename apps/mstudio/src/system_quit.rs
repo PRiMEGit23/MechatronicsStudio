@@ -1,4 +1,4 @@
-//! The system asks SolidCraft to stop (#7345): a shutdown or restart (systemd sends SIGTERM), the
+//! The system asks Mechatronics Studio to stop (#7345): a shutdown or restart (systemd sends SIGTERM), the
 //! session ending (SIGHUP), or Ctrl+C in a terminal (SIGINT). Their default action kills the
 //! process on the spot, so `on_exit` never ran, the crash journal stayed behind and the next start
 //! reported a crash. Now the first such signal closes the app as a forced quit does: unsaved
@@ -94,7 +94,7 @@ mod tests {
     }
 
     fn scratch(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("solidcraft-system-quit-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-system-quit-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         dir
     }

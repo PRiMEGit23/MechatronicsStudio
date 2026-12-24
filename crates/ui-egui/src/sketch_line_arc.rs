@@ -7,9 +7,9 @@
 
 use cad_values::Vec2;
 use egui::{Pos2, Stroke};
-use serde_json::{Value, json};
 use mstudio_engine::geom::prelude::*;
 use mstudio_engine::sketch::Sketch;
+use serde_json::{Value, json};
 
 use crate::SolveApp;
 use crate::tools::Tool;

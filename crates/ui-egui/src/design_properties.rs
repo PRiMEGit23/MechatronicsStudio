@@ -16,9 +16,9 @@ use std::sync::Arc;
 
 use cad_values::Vec3;
 use egui::{Align2, FontId, Stroke};
-use serde_json::{Map, Value, json};
 use mstudio_engine::doc::metadata::{CACHE_LEVEL, DESCRIPTION, FINISH, Owner, keys};
 use mstudio_engine::doc::progress::Progress;
+use serde_json::{Map, Value, json};
 
 use crate::SolveApp;
 use crate::ui_kit;
@@ -31,7 +31,7 @@ const OTHERS_ROWS: f32 = 6.0;
 
 /// What is being typed; the properties themselves live in the document.
 pub struct DesignProperties {
-    /// Each of SolidCraft's design properties' text when the window opened, in
+    /// Each of Mechatronics Studio's design properties' text when the window opened, in
     /// `keys(Owner::Design)` order.
     pub opened: Vec<String>,
     /// The fields as edited.
@@ -381,9 +381,7 @@ fn show_measuring(app: &mut SolveApp, ctx: &egui::Context) {
 /// active component (at the root, the whole design).
 pub fn open_selected(app: &mut SolveApp) {
     let (command, params) = match app.session.selection.as_slice() {
-        [mstudio_engine::Sel::Occurrence { path }] if !path.is_empty() => {
-            ("occurrence.properties", json!({"occurrence": path.last(), "path": path}))
-        }
+        [mstudio_engine::Sel::Occurrence { path }] if !path.is_empty() => ("occurrence.properties", json!({"occurrence": path.last(), "path": path})),
         _ => ("component.properties", json!({})),
     };
     open_object(app, command, &params, String::new());
@@ -777,8 +775,8 @@ fn matrix_copy(m: &Value) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
-    use serde_json::json;
     use mstudio_engine::geom::prelude::*;
+    use serde_json::json;
 
     use crate::scenario::Harness;
 
@@ -944,7 +942,7 @@ mod tests {
         }
         let mut h = Harness::new();
         h.app.preferences.language = "en".into();
-        // A key a newer SolidCraft might read: kept as another tool's data, never labelled as one of ours.
+        // A key a newer Mechatronics Studio might read: kept as another tool's data, never labelled as one of ours.
         h.app.session.doc_mut().metadata.0.insert("future_key".into(), json!("kept"));
         h.step(&json!({"start": "document.metadata"})).unwrap();
         h.frames(2);

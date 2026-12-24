@@ -5,8 +5,8 @@ use crate::dialogs::Kind;
 use crate::dialogs_surface::Surf;
 use crate::scenario::Harness;
 use cad_values::Vec3;
-use serde_json::json;
 use mstudio_engine::doc::{FeatureKind, kernel::Continuity};
+use serde_json::json;
 
 fn ok(h: &mut Harness) {
     h.frames(2);

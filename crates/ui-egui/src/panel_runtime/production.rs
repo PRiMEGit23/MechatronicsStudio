@@ -4,9 +4,9 @@ use std::collections::VecDeque;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use serde_json::{Value, json};
 use mstudio_engine::Session;
 use mstudio_engine::panels::*;
+use serde_json::{Value, json};
 
 use super::*;
 
@@ -1044,7 +1044,10 @@ pub(crate) fn sync_production_visibility(app: &mut crate::SolveApp) -> PanelResu
         let instance = layout.instance(&id).ok();
         if instance.is_none()
             && (Product::NEW_RENDER.contains(&product)
-                || matches!(product, Product::DrawingSheets | Product::DrawingInspector | Product::Timeline2d | Product::PartsLibrary | Product::Mech(_)))
+                || matches!(
+                    product,
+                    Product::DrawingSheets | Product::DrawingInspector | Product::Timeline2d | Product::PartsLibrary | Product::Mech(_)
+                ))
             && visible
             && product.available(app)
             && adding.is_none()
