@@ -3704,9 +3704,9 @@ fn chip(ui: &mut egui::Ui, thumbs: &mut std::collections::HashMap<u64, egui::Tex
                 ui.spacing_mut().item_spacing.x = 4.0;
                 let mark = match &f.thumb {
                     Some(img) => {
-                        let tex = thumbs
-                            .entry(f.id)
-                            .or_insert_with(|| ui.ctx().load_texture(format!("sc_attach_{}", f.id), (**img).clone(), egui::TextureOptions::LINEAR));
+                        let tex = thumbs.entry(f.id).or_insert_with(|| {
+                            ui.ctx().load_texture(format!("mstudio_attach_{}", f.id), (**img).clone(), egui::TextureOptions::LINEAR)
+                        });
                         let size = tex.size_vec2();
                         ui.image((tex.id(), size * (22.0 / size.x.max(size.y).max(1.0)))).rect.width()
                     }

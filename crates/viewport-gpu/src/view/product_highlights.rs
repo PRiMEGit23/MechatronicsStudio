@@ -34,11 +34,11 @@ pub(super) struct DepthPipelines {
 impl DepthPipelines {
     fn new(device: &wgpu::Device, uniform: &wgpu::BindGroupLayout, target: GpuTarget) -> Self {
         let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("sc_product_highlight_depth"),
+            label: Some("mstudio_product_highlight_depth"),
             source: wgpu::ShaderSource::Wgsl(DEPTH_SHADER.into()),
         });
         let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("sc_product_highlight_depth"),
+            label: Some("mstudio_product_highlight_depth"),
             bind_group_layouts: &[Some(uniform)],
             immediate_size: 0,
         });
@@ -52,7 +52,7 @@ impl DepthPipelines {
             }));
             let push = face_push(push);
             device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-                label: Some("sc_product_highlight_depth"),
+                label: Some("mstudio_product_highlight_depth"),
                 layout: Some(&layout),
                 vertex: wgpu::VertexState {
                     module: &module,
@@ -77,7 +77,7 @@ impl DepthPipelines {
         // Its palette may be translucent, unlike ordinary opaque model instances.
         let viewport = gl_shader::viewport_shader(device.adapter_info().backend);
         let feedback_module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("sc_product_highlight_instanced"),
+            label: Some("mstudio_product_highlight_instanced"),
             source: wgpu::ShaderSource::Wgsl(format!("{viewport}\n{}", pbr::SOURCE).into()),
         });
         let feedback = |source: TriSource| {
@@ -85,7 +85,7 @@ impl DepthPipelines {
             let (depth_stencil, push) = split_push(highlight_depth(target.depth));
             let push = face_push(push);
             device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-                label: Some("sc_product_highlight_instanced"),
+                label: Some("mstudio_product_highlight_instanced"),
                 layout: Some(&layout),
                 vertex: wgpu::VertexState {
                     module: &feedback_module,
@@ -172,7 +172,7 @@ impl Renderer {
     pub fn prepare_product_highlights_view(&mut self, slot: u64, device: &wgpu::Device, queue: &wgpu::Queue, frame: &Frame) {
         self.activate(slot);
         self.pic.isolated = true;
-        let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("sc_product_highlight_view") });
+        let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("mstudio_product_highlight_view") });
         self.prepare_product_highlights_frame(device, queue, &mut encoder, frame);
         queue.submit(std::iter::once(encoder.finish()));
     }

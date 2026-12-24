@@ -349,11 +349,11 @@ impl Environment {
                 view_formats: &[],
             })
         };
-        let specular_t = texture("sc_studio_specular", SPECULAR_WIDTH, SPECULAR_WIDTH / 2, SPECULAR_LEVELS);
-        let diffuse_t = texture("sc_studio_diffuse", IRRADIANCE_WIDTH, IRRADIANCE_WIDTH / 2, 1);
-        let dfg_t = texture("sc_studio_dfg", DFG_SIZE, DFG_SIZE, 1);
+        let specular_t = texture("mstudio_studio_specular", SPECULAR_WIDTH, SPECULAR_WIDTH / 2, SPECULAR_LEVELS);
+        let diffuse_t = texture("mstudio_studio_diffuse", IRRADIANCE_WIDTH, IRRADIANCE_WIDTH / 2, 1);
+        let dfg_t = texture("mstudio_studio_dfg", DFG_SIZE, DFG_SIZE, 1);
         let sampler = device.create_sampler(&wgpu::SamplerDescriptor {
-            label: Some("sc_studio"),
+            label: Some("mstudio_studio"),
             address_mode_u: wgpu::AddressMode::Repeat,
             address_mode_v: wgpu::AddressMode::ClampToEdge,
             mag_filter: wgpu::FilterMode::Linear,

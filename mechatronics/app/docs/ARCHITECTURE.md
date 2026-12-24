@@ -6,7 +6,7 @@
  │ Assistant panel (ACP client) ── chat, tool cards, plan,       │
  │        │  stdin/stdout JSON-RPC       permission prompts       │
  │        ▼                                                       │
- │  bin/sc-eng-team  (team_agent.acp_server)                      │
+ │  bin/mstudio-agent  (team_agent.acp_server)                      │
  │        │ session/new hands over ─────▶ mstudio-app MCP ─────┼──▶ live design
  └────────┼───────────────────────────────────────────────────────┘
           ▼
@@ -21,7 +21,7 @@
                                                                    [panel Allow/Always/Deny when approvals=ask]
      team       → blackboard (spec gate, decisions, issues), project files
           ▼
-   ~/sc-eng-team/projects/<project>/   (single source of truth for the team and for you)
+   ~/mstudio-team/projects/<project>/   (single source of truth for the team and for you)
 ```
 
 **Phase 0 gate in code.** `delegate_to_lead` and `delegate_to_member` refuse to run until
@@ -53,5 +53,5 @@ call and tool call, ends the turn with `stopReason: cancelled`, and design chang
 undoable in Mechatronics Studio.
 
 **Using it outside the panel.** Set `"mstudio_fallback": {"command": "mstudio-cli", "args":
-["mcp"]}` and run any ACP client (Zed, for example) against `bin/sc-eng-team`. Or use only the
+["mcp"]}` and run any ACP client (Zed, for example) against `bin/mstudio-agent`. Or use only the
 workbench from Claude Code/OpenCode: `python -m workbench.mcp_server --project <folder>`.

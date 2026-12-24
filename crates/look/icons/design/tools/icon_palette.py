@@ -180,8 +180,8 @@ def transparent_knockouts(svg, source):
         nonlocal serial, output
         if not output: return
         serial += 1
-        while 'sc-knockout-' + str(serial) in used: serial += 1
-        name = 'sc-knockout-' + str(serial)
+        while 'mstudio-knockout-' + str(serial) in used: serial += 1
+        name = 'mstudio-knockout-' + str(serial)
         used.add(name)
         mask = element('mask', {'id': name, 'maskUnits': 'userSpaceOnUse',
                                'maskContentUnits': 'userSpaceOnUse', 'x': '0', 'y': '0',

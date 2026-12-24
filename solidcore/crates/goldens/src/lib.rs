@@ -41,6 +41,7 @@ pub mod json;
 mod kept_trim_rows;
 #[cfg(test)]
 mod merged_vertex_rows;
+pub mod mstudio;
 #[cfg(test)]
 mod operand_trim_rows;
 pub mod output;
@@ -49,7 +50,6 @@ pub(crate) mod own_reader;
 pub mod rng;
 pub mod runner;
 pub mod script;
-pub mod mstudio;
 pub mod soundness;
 pub mod ssi;
 pub mod step;

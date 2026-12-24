@@ -133,11 +133,11 @@ fn maps(device: &wgpu::Device, layout: &wgpu::BindGroupLayout, size: [u32; 2]) -
             .create_view(&Default::default())
     };
     let drawn_and_read = wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING;
-    let depth = view("sc_ao_depth", wgpu::TextureFormat::Depth32Float, wgpu::TextureUsages::RENDER_ATTACHMENT);
-    let values = view("sc_ao_values", wgpu::TextureFormat::R32Uint, drawn_and_read);
-    let normals = view("sc_ao_normals", NORMAL_FORMAT, drawn_and_read);
-    let raw = view("sc_ao_raw", TERM_FORMAT, drawn_and_read);
-    let smooth = view("sc_ao_smooth", TERM_FORMAT, drawn_and_read);
+    let depth = view("mstudio_ao_depth", wgpu::TextureFormat::Depth32Float, wgpu::TextureUsages::RENDER_ATTACHMENT);
+    let values = view("mstudio_ao_values", wgpu::TextureFormat::R32Uint, drawn_and_read);
+    let normals = view("mstudio_ao_normals", NORMAL_FORMAT, drawn_and_read);
+    let raw = view("mstudio_ao_raw", TERM_FORMAT, drawn_and_read);
+    let smooth = view("mstudio_ao_smooth", TERM_FORMAT, drawn_and_read);
     let group = |label, term| {
         device.create_bind_group(&wgpu::BindGroupDescriptor {
             label: Some(label),
@@ -149,7 +149,7 @@ fn maps(device: &wgpu::Device, layout: &wgpu::BindGroupLayout, size: [u32; 2]) -
             ],
         })
     };
-    Maps { bind: group("sc_ao_lit", &smooth), blur_bind: group("sc_ao_blur", &raw), depth, values, normals, raw, smooth }
+    Maps { bind: group("mstudio_ao_lit", &smooth), blur_bind: group("mstudio_ao_blur", &raw), depth, values, normals, raw, smooth }
 }
 
 /// A term map as a pass's target, cleared to no occlusion.
@@ -206,7 +206,7 @@ impl Resources {
             count: None,
         };
         device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("sc_ao_maps"),
+            label: Some("mstudio_ao_maps"),
             entries: &[
                 entry(0, wgpu::TextureSampleType::Uint),
                 entry(1, wgpu::TextureSampleType::Float { filterable: false }),
@@ -225,12 +225,12 @@ impl Resources {
     ) -> Self {
         let layout = layout.clone();
         let prepass_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("sc_ao_prepass"),
+            label: Some("mstudio_ao_prepass"),
             bind_group_layouts: &[Some(uniform)],
             immediate_size: 0,
         });
         let term_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("sc_ao_term"),
+            label: Some("mstudio_ao_term"),
             bind_group_layouts: &[Some(uniform), None, Some(&layout)],
             immediate_size: 0,
         });
@@ -280,7 +280,7 @@ impl Resources {
                 instanced_flat: pipeline(TriSource::InstancedFlat),
             }
         };
-        let prepass = opaque("sc_ao_prepass", &prepass_layout, "fs_ao_depth", true, wgpu::CompareFunction::Less);
+        let prepass = opaque("mstudio_ao_prepass", &prepass_layout, "fs_ao_depth", true, wgpu::CompareFunction::Less);
         // The term once per pixel of the maps, from the depth and normal the prepass left there.
         let screen = |label, fragment| {
             device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
@@ -300,8 +300,8 @@ impl Resources {
                 cache: None,
             })
         };
-        let term = screen("sc_ao_term", "fs_ao_term_screen");
-        let blur = screen("sc_ao_blur", "fs_ao_blur");
+        let term = screen("mstudio_ao_term", "fs_ao_term_screen");
+        let blur = screen("mstudio_ao_blur", "fs_ao_blur");
         let maps = maps(device, &layout, [1, 1]);
         Self { layout, maps, size: [1, 1], prepass, term, blur }
     }
@@ -328,7 +328,7 @@ impl Resources {
             return;
         };
         let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-            label: Some("sc_ao_prepass"),
+            label: Some("mstudio_ao_prepass"),
             color_attachments: &[
                 Some(wgpu::RenderPassColorAttachment {
                     view: &self.maps.values,
@@ -352,17 +352,17 @@ impl Resources {
                 depth_ops: Some(wgpu::Operations { load: wgpu::LoadOp::Clear(far_depth(reversed)), store: wgpu::StoreOp::Store }),
                 stencil_ops: None,
             }),
-            timestamp_writes: timer.and_then(|t| t.writes("sc_ao_prepass")),
+            timestamp_writes: timer.and_then(|t| t.writes("mstudio_ao_prepass")),
             occlusion_query_set: None,
             multiview_mask: None,
         });
         draw_opaque(&mut pass, &self.prepass, layers);
         drop(pass);
         let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-            label: Some("sc_ao_term"),
+            label: Some("mstudio_ao_term"),
             color_attachments: &[term_target(&self.maps.raw)],
             depth_stencil_attachment: None,
-            timestamp_writes: timer.and_then(|t| t.writes("sc_ao_term")),
+            timestamp_writes: timer.and_then(|t| t.writes("mstudio_ao_term")),
             occlusion_query_set: None,
             multiview_mask: None,
         });
@@ -372,10 +372,10 @@ impl Resources {
         pass.draw(0..3, 0..1);
         drop(pass);
         let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-            label: Some("sc_ao_blur"),
+            label: Some("mstudio_ao_blur"),
             color_attachments: &[term_target(&self.maps.smooth)],
             depth_stencil_attachment: None,
-            timestamp_writes: timer.and_then(|t| t.writes("sc_ao_blur")),
+            timestamp_writes: timer.and_then(|t| t.writes("mstudio_ao_blur")),
             occlusion_query_set: None,
             multiview_mask: None,
         });

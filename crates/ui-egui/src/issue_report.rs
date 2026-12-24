@@ -3029,7 +3029,7 @@ mod tests {
     }
 
     fn temp_dir(tag: &str) -> std::path::PathBuf {
-        std::env::temp_dir().join(format!("sc-report-{tag}-{}-{}", std::process::id(), crate::now_ms() as u64))
+        std::env::temp_dir().join(format!("mstudio-report-{tag}-{}-{}", std::process::id(), crate::now_ms() as u64))
     }
 
     #[test]

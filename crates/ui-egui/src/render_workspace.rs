@@ -2196,7 +2196,7 @@ fn cache_completed_image(app: &mut SolveApp, ctx: &egui::Context) {
             };
             let image = decode_render_image(frame.png(), frame.info.width, frame.info.height, budget, ctx.input(|i| i.max_texture_side))?;
             app.render_workspace.image_info = Some(frame.info.clone());
-            Ok(ctx.load_texture("sc_render_image", image, egui::TextureOptions::LINEAR))
+            Ok(ctx.load_texture("mstudio_render_image", image, egui::TextureOptions::LINEAR))
         })();
         // Cache errors too, so a bad frame cannot repeatedly allocate or decode on repaint.
         app.render_workspace.image = Some((job, result));
@@ -2241,7 +2241,7 @@ fn cache_denoise_mask(app: &mut SolveApp, ctx: &egui::Context) {
         info.png_bytes = mask.bytes;
         info.png_sha256 = mask.sha256.clone();
         app.render_workspace.denoise_mask_info = Some(info);
-        Ok(ctx.load_texture("sc_render_denoise_mask", image, egui::TextureOptions::NEAREST))
+        Ok(ctx.load_texture("mstudio_render_denoise_mask", image, egui::TextureOptions::NEAREST))
     })();
     app.render_workspace.denoise_mask_image = Some((job, result));
 }
@@ -2332,7 +2332,7 @@ fn cache_preview_frame(app: &mut SolveApp, ctx: &egui::Context, info: &PreviewIn
             captured_image_limits(&captured.request)
         };
         let image = decode_render_image(png, info.frame.width, info.frame.height, limits, ctx.input(|i| i.max_texture_side))?;
-        Ok(ctx.load_texture("sc_render_preview", image, egui::TextureOptions::LINEAR))
+        Ok(ctx.load_texture("mstudio_render_preview", image, egui::TextureOptions::LINEAR))
     })();
     // Cache errors by identity too: a malformed publication cannot decode on every repaint.
     app.render_workspace.preview_image = Some(PreviewImage { info: info.clone(), image: result });

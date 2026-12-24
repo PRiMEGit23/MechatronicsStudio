@@ -1026,7 +1026,7 @@ fn an_agent_batch_computes_off_the_window_thread() {
 #[test]
 fn an_agent_export_runs_on_a_copy() {
     let (mut h, tx) = agent_harness();
-    let dir = std::env::temp_dir().join(format!("sc-agent-export-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-agent-export-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("part.stl").to_string_lossy().to_string();
     let export = ask(&tx, "engine.execute", json!({"command": "file.export", "params": {"path": path}}));

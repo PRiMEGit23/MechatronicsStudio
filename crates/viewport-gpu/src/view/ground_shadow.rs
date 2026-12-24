@@ -110,7 +110,7 @@ impl Resources {
             return None;
         }
         let uniform_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("sc_shadow_uniform"),
+            label: Some("mstudio_shadow_uniform"),
             entries: &[wgpu::BindGroupLayoutEntry {
                 binding: 0,
                 visibility: wgpu::ShaderStages::VERTEX_FRAGMENT,
@@ -120,12 +120,12 @@ impl Resources {
         });
         let uniform = |bytes: &[u8]| {
             let buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
-                label: Some("sc_shadow_uniform"),
+                label: Some("mstudio_shadow_uniform"),
                 contents: bytes,
                 usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
             });
             let bind = device.create_bind_group(&wgpu::BindGroupDescriptor {
-                label: Some("sc_shadow_uniform"),
+                label: Some("mstudio_shadow_uniform"),
                 layout: &uniform_layout,
                 entries: &[wgpu::BindGroupEntry { binding: 0, resource: buffer.as_entire_binding() }],
             });
@@ -136,14 +136,14 @@ impl Resources {
         let directions = [[1.0f32 / SIZE as f32, 0.0, 0.0, 0.0], [0.0, 1.0 / SIZE as f32, 0.0, 0.0]]
             .map(|direction| uniform(&direction.into_iter().flat_map(f32::to_le_bytes).collect::<Vec<_>>()).1);
         let sampler = device.create_sampler(&wgpu::SamplerDescriptor {
-            label: Some("sc_shadow_linear"),
+            label: Some("mstudio_shadow_linear"),
             mag_filter: wgpu::FilterMode::Linear,
             min_filter: wgpu::FilterMode::Linear,
             ..Default::default()
         });
         let image = || {
             let texture = device.create_texture(&wgpu::TextureDescriptor {
-                label: Some("sc_shadow_mask"),
+                label: Some("mstudio_shadow_mask"),
                 size: wgpu::Extent3d { width: SIZE, height: SIZE, depth_or_array_layers: 1 },
                 mip_level_count: 1,
                 sample_count: 1,
@@ -156,7 +156,7 @@ impl Resources {
             });
             let view = texture.create_view(&Default::default());
             let bind = device.create_bind_group(&wgpu::BindGroupDescriptor {
-                label: Some("sc_shadow_image"),
+                label: Some("mstudio_shadow_image"),
                 layout: image_layout,
                 entries: &[
                     wgpu::BindGroupEntry { binding: 0, resource: wgpu::BindingResource::TextureView(&view) },
@@ -169,27 +169,27 @@ impl Resources {
         let (horizontal, horizontal_bind) = image();
         let (output, bind) = image();
         let mask_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("sc_shadow_mask"),
+            label: Some("mstudio_shadow_mask"),
             source: wgpu::ShaderSource::Wgsl(MASK_SHADER.replace("CLIP_PLANES", &super::MAX_SECTION_PLANES.to_string()).into()),
         });
         let blur_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("sc_shadow_blur"),
+            label: Some("mstudio_shadow_blur"),
             source: wgpu::ShaderSource::Wgsl(BLUR_SHADER.into()),
         });
         let mask_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("sc_shadow_mask"),
+            label: Some("mstudio_shadow_mask"),
             bind_group_layouts: &[Some(&uniform_layout), Some(palette_layout)],
             immediate_size: 0,
         });
         let blur_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("sc_shadow_blur"),
+            label: Some("mstudio_shadow_blur"),
             bind_group_layouts: &[Some(image_layout), Some(&uniform_layout)],
             immediate_size: 0,
         });
         let make =
             |layout: &wgpu::PipelineLayout, shader: &wgpu::ShaderModule, vertex, fragment, buffers: &[Option<wgpu::VertexBufferLayout<'_>>]| {
                 device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-                    label: Some("sc_ground_shadow"),
+                    label: Some("mstudio_ground_shadow"),
                     layout: Some(layout),
                     vertex: wgpu::VertexState { module: shader, entry_point: Some(vertex), buffers, compilation_options: Default::default() },
                     primitive: wgpu::PrimitiveState::default(),
@@ -294,7 +294,7 @@ impl Resources {
                     .iter()
                     .filter_map(|draw| {
                         let level = draw.levels.first()?;
-                        let instances = buffer_init(device, "sc_shadow_instances", &draw.placements, wgpu::BufferUsages::VERTEX)?;
+                        let instances = buffer_init(device, "mstudio_shadow_instances", &draw.placements, wgpu::BufferUsages::VERTEX)?;
                         Some(LevelDraw {
                             tris: level.tris.clone(),
                             src: level.src.clone(),
@@ -358,13 +358,13 @@ impl Resources {
                 quad.extend_from_slice(&value.to_le_bytes());
             }
         }
-        self.quad = upload(device, "sc_shadow_quad", &quad, IMG_SIZE);
+        self.quad = upload(device, "mstudio_shadow_quad", &quad, IMG_SIZE);
     }
 }
 
 fn pass<'a>(encoder: &'a mut wgpu::CommandEncoder, view: &'a wgpu::TextureView) -> wgpu::RenderPass<'a> {
     encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-        label: Some("sc_ground_shadow"),
+        label: Some("mstudio_ground_shadow"),
         color_attachments: &[Some(wgpu::RenderPassColorAttachment {
             view,
             depth_slice: None,

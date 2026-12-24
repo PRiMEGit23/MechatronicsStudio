@@ -50,8 +50,8 @@ Key facts:
   app can find pins and LEDs in a placed board by name.
 - **Live LEDs never touch the document**: `mech_live::State::colour(body)` is read in
   `viewport.rs::resolve_appearance`, and its generation is hashed into `scene_key_for`.
-- User data lives in `~/sc-eng-team/` (ecad, systems, studio, live, library caches) and
-  `%APPDATA%/MechatronicsStudio/team.toml` (team model settings; old `~/.sc-eng-team/config.json` still read).
+- User data lives in `~/mstudio-team/` (ecad, systems, studio, live, library caches) and
+  `%APPDATA%/MechatronicsStudio/team.toml` (team model settings; old `~/.mstudio-team/config.json` still read).
 - Install layout: `<install>/mechatronics/{app, python, library, fasteners}`;
   `mechatronics.rs::bundle_dir()` finds it, `python()` launches the bundled interpreter.
 

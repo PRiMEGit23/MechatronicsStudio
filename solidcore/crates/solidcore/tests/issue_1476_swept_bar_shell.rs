@@ -39,11 +39,12 @@
     clippy::indexing_slicing
 )] // test helpers
 
-#[path = "support/offset_fixture.rs"]
-mod offset_fixture;
 #[path = "support/mstudio_fixes.rs"]
 mod mstudio_fixes;
+#[path = "support/offset_fixture.rs"]
+mod offset_fixture;
 
+use mstudio_fixes::mstudio_fixes;
 use offset_fixture::{planar_faces_at, volume, Notifications};
 use solidcore::curve::curve::p2::{Curve, CurveKind};
 use solidcore::geom::attribute::{AttributeStore, ObjectKey};
@@ -57,7 +58,6 @@ use solidcore::topology::brep::validation::{check_brep, CheckLevel};
 use solidcore::topology::database_io::FileType;
 use solidcore::topology::topology::NotifyRecords;
 use solidcore::{Brep, Kernel};
-use mstudio_fixes::mstudio_fixes;
 
 /// `SmBrep::ReadFromFile` of the rig's operand.
 fn operand(k: &mut Kernel) -> Brep {

@@ -894,7 +894,7 @@ fn a_revision_is_the_very_design_not_an_equal_one() {
 #[test]
 fn file_actions_wait_for_the_user() {
     let (mut app, tx) = app_in_a_turn();
-    let dir = mstudio_engine::io::vfs::temp_dir().join(format!("sc-agent-chat-approve-{}", std::process::id()));
+    let dir = mstudio_engine::io::vfs::temp_dir().join(format!("mstudio-agent-chat-approve-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("a.mstudio");
     let save = json!({"command": "file.save", "params": {"path": path.to_string_lossy()}, "allow_paths": [dir.to_string_lossy()]});
@@ -1283,7 +1283,7 @@ fn permission_modes_decide_what_asks() {
     decline_all(&mut app, "test");
     // Allow everything, set for this agent only.
     app.preferences.agent_permissions.insert("codex".into(), agents::Mode::All);
-    let dir = mstudio_engine::io::vfs::temp_dir().join(format!("sc-agent-chat-all-{}", std::process::id()));
+    let dir = mstudio_engine::io::vfs::temp_dir().join(format!("mstudio-agent-chat-all-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("b.mstudio");
     let save = ask(
@@ -1321,7 +1321,7 @@ fn always_allowing_one_batch_does_not_allow_a_later_batchs_file_steps() {
     let _second = ask(&tx, "engine.batch", modelling);
     frame(&mut app);
     assert_eq!(app.agent_chat.waiting(), 0, "modelling batches are remembered");
-    let dir = mstudio_engine::io::vfs::temp_dir().join(format!("sc-agent-chat-batch-always-{}", std::process::id()));
+    let dir = mstudio_engine::io::vfs::temp_dir().join(format!("mstudio-agent-chat-batch-always-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let saving = json!({
         "commands": [{"command": "solid.box"}, {"command": "FILE.SAVE", "params": {"path": dir.join("x.mstudio").to_string_lossy()}}],
@@ -3136,7 +3136,7 @@ fn a_change_by_hand_between_messages_is_told_to_the_agent() {
 #[cfg(unix)]
 #[test]
 fn send_now_with_an_acp_agent_sends_cancel_then_the_prompt() {
-    let dir = std::env::temp_dir().join(format!("sc-agent-chat-steer-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-agent-chat-steer-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let log = dir.join("received.log");
     // A fake agent: answers initialize and session/new; holds a prompt whose text says "slow"
@@ -3264,7 +3264,7 @@ fn a_failed_new_chat_does_not_hide_completion_notices_after_reconnecting() {
 #[cfg(unix)]
 #[test]
 fn new_chat_with_an_acp_agent_restarts_the_process() {
-    let dir = std::env::temp_dir().join(format!("sc-agent-chat-new-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-agent-chat-new-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let log = dir.join("received.log");
     let script = r#"
@@ -3327,7 +3327,7 @@ done
 #[cfg(unix)]
 #[test]
 fn an_acp_agent_offering_the_standard_field_gets_the_system_note_in_every_session() {
-    let dir = std::env::temp_dir().join(format!("sc-agent-chat-note-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-agent-chat-note-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let log = dir.join("received.log");
     let script = r#"
@@ -4449,7 +4449,7 @@ fn an_agent_without_models_shows_no_picker() {
 #[cfg(unix)]
 #[test]
 fn set_model_goes_to_an_acp_agent() {
-    let dir = std::env::temp_dir().join(format!("sc-agent-chat-model-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-agent-chat-model-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let log = dir.join("received.log");
     let script = r#"
@@ -4503,7 +4503,7 @@ done
 #[cfg(unix)]
 #[test]
 fn set_model_method_not_found_shows_no_error() {
-    let dir = std::env::temp_dir().join(format!("sc-agent-chat-model-unserved-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-agent-chat-model-unserved-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let log = dir.join("received.log");
     let script = r#"
@@ -8486,7 +8486,7 @@ fn plugin_runs_always_keep_per_run_consent() {
 /// asks nothing; legacy named calls pass undeclared arguments through after approval.
 #[test]
 fn plugin_tools_go_through_the_chats_approval_and_never_skip_it() {
-    let dir = std::env::temp_dir().join(format!("sc-agent-chat-plugin-tool-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-agent-chat-plugin-tool-{}", std::process::id()));
     let folder = dir.join("gears");
     std::fs::create_dir_all(&folder).unwrap();
     let manifest = json!({"id":"gears","name":"Gears","version":"1","capabilities":["commands@0.1"],"runtime":{
@@ -8522,7 +8522,7 @@ fn plugin_tools_go_through_the_chats_approval_and_never_skip_it() {
 /// writes itself keeps the mode's answer.
 #[test]
 fn importer_plugins_always_ask_like_plugin_runs() {
-    let dir = std::env::temp_dir().join(format!("sc-agent-chat-importer-tool-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-agent-chat-importer-tool-{}", std::process::id()));
     let folder = dir.join("plugins").join("smp");
     std::fs::create_dir_all(&folder).unwrap();
     let manifest = json!({"id":"smp","name":"Sample importer","version":"1","capabilities":["formats@0.1"],

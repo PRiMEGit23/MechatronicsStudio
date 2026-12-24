@@ -265,7 +265,7 @@ Assert-NoMachine
 
 # ---- a standard user, no administrator ---------------------------------------------------------
 Write-Output '==> just for me as a standard user'
-$Shared = 'C:\sc-scope-test'
+$Shared = 'C:\mstudio-scope-test'
 New-Item -ItemType Directory -Force -Path $Shared | Out-Null
 & icacls $Shared /grant 'Users:(OI)(CI)M' | Out-Null
 Copy-Item $V5 (Join-Path $Shared 'v1.msi')
@@ -282,17 +282,17 @@ $userScript = Join-Path $Shared 'as-user.ps1'
 $ErrorActionPreference = 'Continue'
 $r = [ordered]@{ user = [Security.Principal.WindowsIdentity]::GetCurrent().Name }
 $r.admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-$p = Start-Process msiexec -ArgumentList '/i', 'C:\sc-scope-test\v1.msi', '/qn', 'ALLUSERS=2', 'MSIINSTALLPERUSER=1', '/l*v', 'C:\sc-scope-test\user-install.log' -Wait -PassThru
+$p = Start-Process msiexec -ArgumentList '/i', 'C:\mstudio-scope-test\v1.msi', '/qn', 'ALLUSERS=2', 'MSIINSTALLPERUSER=1', '/l*v', 'C:\mstudio-scope-test\user-install.log' -Wait -PassThru
 $r.perUserExit = $p.ExitCode
 $r.perUserExe = Test-Path "$env:SystemDrive\Users\$([Environment]::UserName)\AppData\Local\Programs\Mechatronics Studio\mstudio.exe"
 $r.perUserHandler = Test-Path 'HKCU:\Software\Classes\mstudio\shell\open\command'
 $r.machineHandler = Test-Path 'HKLM:\Software\Classes\mstudio'
-$p = Start-Process msiexec -ArgumentList '/x', 'C:\sc-scope-test\v1.msi', '/qn', 'ALLUSERS=2', 'MSIINSTALLPERUSER=1' -Wait -PassThru
+$p = Start-Process msiexec -ArgumentList '/x', 'C:\mstudio-scope-test\v1.msi', '/qn', 'ALLUSERS=2', 'MSIINSTALLPERUSER=1' -Wait -PassThru
 $r.perUserUninstallExit = $p.ExitCode
 # The default (all users) still needs an administrator: without one it must fail, not install.
-$p = Start-Process msiexec -ArgumentList '/i', 'C:\sc-scope-test\v1.msi', '/qn', '/l*v', 'C:\sc-scope-test\user-machine.log' -Wait -PassThru
+$p = Start-Process msiexec -ArgumentList '/i', 'C:\mstudio-scope-test\v1.msi', '/qn', '/l*v', 'C:\mstudio-scope-test\user-machine.log' -Wait -PassThru
 $r.perMachineExit = $p.ExitCode
-$r | ConvertTo-Json | Set-Content 'C:\sc-scope-test\result.json'
+$r | ConvertTo-Json | Set-Content 'C:\mstudio-scope-test\result.json'
 '@ | Set-Content $userScript
 # A new account each run (sc + 8 hex digits, within the 20-character limit), removed afterwards
 # together with the policy change, whatever happens in between.

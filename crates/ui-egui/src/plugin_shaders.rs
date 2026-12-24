@@ -584,7 +584,7 @@ fn build(rs: &egui_wgpu::RenderState, key: &str, loaded: Loaded) -> Result<Activ
     let device = &rs.device;
     let scopes = [wgpu::ErrorFilter::Validation, wgpu::ErrorFilter::OutOfMemory, wgpu::ErrorFilter::Internal].map(|f| device.push_error_scope(f));
     let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-        label: Some("sc_plugin_background"),
+        label: Some("mstudio_plugin_background"),
         source: wgpu::ShaderSource::Wgsl(loaded.wgsl.as_str().into()),
     });
     let mut entries = vec![
@@ -634,23 +634,23 @@ fn build(rs: &egui_wgpu::RenderState, key: &str, loaded: Loaded) -> Result<Activ
             });
         }
     }
-    let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor { label: Some("sc_plugin_background"), entries: &entries });
+    let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor { label: Some("mstudio_plugin_background"), entries: &entries });
     let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-        label: Some("sc_plugin_background"),
+        label: Some("mstudio_plugin_background"),
         bind_group_layouts: &[Some(&layout)],
         immediate_size: 0,
     });
     let pipeline = make_pipeline(device, &module, &pipeline_layout, "sc_fragment", FORMAT);
     let step = loaded.state.map(|_| make_pipeline(device, &module, &pipeline_layout, "sc_state_fragment", FORMAT_STATE));
     let uniforms = device.create_buffer(&wgpu::BufferDescriptor {
-        label: Some("sc_plugin_background"),
+        label: Some("mstudio_plugin_background"),
         size: mstudio_engine::plugin::shader::HOST_UNIFORM_BYTES as u64,
         usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
         mapped_at_creation: false,
     });
     let sampler = |mode: wgpu::AddressMode| {
         device.create_sampler(&wgpu::SamplerDescriptor {
-            label: Some("sc_plugin_background"),
+            label: Some("mstudio_plugin_background"),
             address_mode_u: mode,
             address_mode_v: mode,
             mag_filter: wgpu::FilterMode::Linear,
@@ -703,7 +703,7 @@ pub(crate) fn make_pipeline(
     format: wgpu::TextureFormat,
 ) -> wgpu::RenderPipeline {
     device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-        label: Some("sc_plugin_background"),
+        label: Some("mstudio_plugin_background"),
         layout: Some(layout),
         vertex: wgpu::VertexState { module, entry_point: Some("sc_vertex"), compilation_options: Default::default(), buffers: &[] },
         fragment: Some(wgpu::FragmentState {
@@ -723,7 +723,7 @@ pub(crate) fn make_pipeline(
 /// One of a state shader's grids, zeroed by the GPU.
 fn grid(device: &wgpu::Device, size: [u32; 2]) -> wgpu::TextureView {
     let texture = device.create_texture(&wgpu::TextureDescriptor {
-        label: Some("sc_plugin_background_state"),
+        label: Some("mstudio_plugin_background_state"),
         size: wgpu::Extent3d { width: size[0], height: size[1], depth_or_array_layers: 1 },
         mip_level_count: 1,
         sample_count: 1,
@@ -760,13 +760,13 @@ fn group(
             bindings.push(wgpu::BindGroupEntry { binding, resource: wgpu::BindingResource::TextureView(grid) });
         }
     }
-    device.create_bind_group(&wgpu::BindGroupDescriptor { label: Some("sc_plugin_background"), layout, entries: &bindings })
+    device.create_bind_group(&wgpu::BindGroupDescriptor { label: Some("mstudio_plugin_background"), layout, entries: &bindings })
 }
 
 pub(crate) fn upload(device: &wgpu::Device, queue: &wgpu::Queue, levels: &[([u32; 2], Vec<u8>)]) -> wgpu::TextureView {
     let [w, h] = levels.first().map_or([1, 1], |(size, _)| *size);
     let texture = device.create_texture(&wgpu::TextureDescriptor {
-        label: Some("sc_plugin_background_picture"),
+        label: Some("mstudio_plugin_background_picture"),
         size: wgpu::Extent3d { width: w, height: h, depth_or_array_layers: 1 },
         mip_level_count: levels.len().max(1) as u32,
         sample_count: 1,
@@ -797,7 +797,7 @@ fn draw(
 ) -> Option<egui::TextureId> {
     if active.targets.use_at(&key, now).is_none_or(|t| t.size != size) {
         let texture = rs.device.create_texture(&wgpu::TextureDescriptor {
-            label: Some("sc_plugin_background_target"),
+            label: Some("mstudio_plugin_background_target"),
             size: wgpu::Extent3d { width: size[0], height: size[1], depth_or_array_layers: 1 },
             mip_level_count: 1,
             sample_count: 1,
@@ -823,7 +823,7 @@ fn draw(
     }
     target.drawn = Some(uniforms.to_vec());
     rs.queue.write_buffer(&active.uniforms, 0, uniforms);
-    let mut encoder = rs.device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("sc_plugin_background") });
+    let mut encoder = rs.device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("mstudio_plugin_background") });
     // The state step first, writing the grid that is not current; the background then reads it.
     // A draw between two steps reads the grid the last step wrote.
     let mut group = active.state.as_ref().map_or(0, |sim| sim.current);
@@ -832,7 +832,7 @@ fn draw(
         let next = 1 - prev;
         {
             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-                label: Some("sc_plugin_background_step"),
+                label: Some("mstudio_plugin_background_step"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                     view: &sim.views[next],
                     depth_slice: None,
@@ -853,7 +853,7 @@ fn draw(
     }
     {
         let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-            label: Some("sc_plugin_background"),
+            label: Some("mstudio_plugin_background"),
             color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                 view: &target.view,
                 depth_slice: None,

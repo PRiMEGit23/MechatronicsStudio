@@ -139,7 +139,7 @@ impl Renderer {
         };
         let size = wgpu::Extent3d { width: SIZE, height: SIZE, depth_or_array_layers: 1 };
         let color = device.create_texture(&wgpu::TextureDescriptor {
-            label: Some("sc_msaa_check"),
+            label: Some("mstudio_msaa_check"),
             size,
             mip_level_count: 1,
             sample_count: 1,
@@ -184,7 +184,7 @@ impl Renderer {
         }
         // Three interior pixels in one row, padded to the copy alignment.
         let read = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("sc_msaa_check_read"),
+            label: Some("mstudio_msaa_check_read"),
             size: 256,
             usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,

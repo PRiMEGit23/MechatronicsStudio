@@ -8,5 +8,5 @@ from team_agent.bridge import engine_running, main  # noqa: E402
 from team_agent.config import load_config  # noqa: E402
 from pathlib import Path  # noqa: E402
 
-if not engine_running(Path(os.path.expanduser(load_config().get("bridge", "~/sc-eng-team/bridge")))):
+if not engine_running(Path(os.path.expanduser(load_config().get("bridge", "~/mstudio-team/bridge")))):
     main(sys.argv[1:])

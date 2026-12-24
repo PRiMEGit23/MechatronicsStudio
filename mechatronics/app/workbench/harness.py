@@ -545,7 +545,7 @@ def tube_glb(routes: dict, wires: list[dict], path: Path, insulation="PVC", seg=
         return 0
     while len(blob) % 4:
         blob += b"\0"
-    gltf = {"asset": {"version": "2.0", "generator": "sc-eng-team harness"}, "scene": 0, "scenes": [{"nodes": list(range(len(nodes)))}],
+    gltf = {"asset": {"version": "2.0", "generator": "mstudio-agent harness"}, "scene": 0, "scenes": [{"nodes": list(range(len(nodes)))}],
             "nodes": nodes, "meshes": meshes, "materials": materials, "accessors": accessors, "bufferViews": views,
             "buffers": [{"byteLength": len(blob)}]}
     js = json.dumps(gltf, separators=(",", ":")).encode()

@@ -61,9 +61,9 @@ def build_workbench_tools(project_root: Callable[[], Path]) -> list[ToolSpec]:
         wd = project_root() / "analysis"
         wd.mkdir(parents=True, exist_ok=True)
         py = sys.executable if not getattr(sys, "frozen", False) else (
-            __import__("workbench.common", fromlist=["find_program"]).find_program("python", "py", env_var="SC_PYTHON"))
+            __import__("workbench.common", fromlist=["find_program"]).find_program("python", "py", env_var="MSTUDIO_PYTHON"))
         if not py:
-            return {"ok": False, "error": "No Python found for analysis scripts. Install Python 3 (python.org) or set SC_PYTHON."}
+            return {"ok": False, "error": "No Python found for analysis scripts. Install Python 3 (python.org) or set MSTUDIO_PYTHON."}
         try:
             from .common import NO_WINDOW
             p = subprocess.run([py, "-c", code], cwd=wd, capture_output=True, text=True,

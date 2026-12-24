@@ -125,7 +125,7 @@ impl MotionTable {
     /// An empty table: every slot unmoved (a texture is zeroed when made).
     pub fn new(device: &wgpu::Device) -> MotionTable {
         let texture = device.create_texture(&wgpu::TextureDescriptor {
-            label: Some("sc_motions"),
+            label: Some("mstudio_motions"),
             size: wgpu::Extent3d { width: MOTIONS_PER_ROW * SLOT_TEXELS, height: ROWS, depth_or_array_layers: 1 },
             mip_level_count: 1,
             sample_count: 1,

@@ -110,7 +110,7 @@ def _mesh(step: Path, size: float | None):
 
 def _write_inp(path: Path, nodes, elems, mat, fixed, loads, gravity):
     E, nu, rho = mat["E_MPa"], mat["poisson"], mat["density_g_cm3"] * 1e-9  # tonne/mm^3
-    L = ["*HEADING", "sc-eng-team linear static", "*NODE, NSET=NALL"]
+    L = ["*HEADING", "mstudio-agent linear static", "*NODE, NSET=NALL"]
     L += [f"{n}, {x:.6f}, {y:.6f}, {z:.6f}" for n, (x, y, z) in nodes.items()]
     L.append("*ELEMENT, TYPE=C3D10, ELSET=EALL")
     L += [f"{e}, " + ", ".join(map(str, c)) for e, c in elems]

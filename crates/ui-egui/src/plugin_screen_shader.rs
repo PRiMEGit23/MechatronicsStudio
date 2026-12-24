@@ -119,7 +119,7 @@ impl Ready {
         let device = &rs.device;
         if self.frame.as_ref().is_none_or(|(size, _, _)| *size != frame_size) {
             let texture = device.create_texture(&wgpu::TextureDescriptor {
-                label: Some("sc_plugin_screen_frame"),
+                label: Some("mstudio_plugin_screen_frame"),
                 size: extent(frame_size),
                 mip_level_count: 1,
                 sample_count: 1,
@@ -143,10 +143,10 @@ impl Ready {
         }
         rs.queue.write_buffer(&self.uniforms, 0, &uniforms);
         let view = self.target.create_view(&wgpu::TextureViewDescriptor::default());
-        let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("sc_plugin_screen") });
+        let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("mstudio_plugin_screen") });
         {
             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-                label: Some("sc_plugin_screen"),
+                label: Some("mstudio_plugin_screen"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                     view: &view,
                     depth_slice: None,
@@ -225,7 +225,7 @@ impl Ready {
             entries.push(wgpu::BindGroupEntry { binding: FIRST_TEXTURE_BINDING + i as u32, resource: wgpu::BindingResource::TextureView(view) });
         }
         entries.push(wgpu::BindGroupEntry { binding: SCREEN_FRAME_BINDING, resource: wgpu::BindingResource::TextureView(frame) });
-        device.create_bind_group(&wgpu::BindGroupDescriptor { label: Some("sc_plugin_screen"), layout: &self.layout, entries: &entries })
+        device.create_bind_group(&wgpu::BindGroupDescriptor { label: Some("mstudio_plugin_screen"), layout: &self.layout, entries: &entries })
     }
 }
 
@@ -260,7 +260,7 @@ fn build(rs: &egui_wgpu::RenderState, key: &str, loaded: crate::plugin_shaders::
     let device = &rs.device;
     let scopes = [wgpu::ErrorFilter::Validation, wgpu::ErrorFilter::OutOfMemory, wgpu::ErrorFilter::Internal].map(|f| device.push_error_scope(f));
     let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-        label: Some("sc_plugin_screen"),
+        label: Some("mstudio_plugin_screen"),
         source: wgpu::ShaderSource::Wgsl(loaded.wgsl.as_str().into()),
     });
     let texture = |binding: u32| wgpu::BindGroupLayoutEntry {
@@ -291,22 +291,22 @@ fn build(rs: &egui_wgpu::RenderState, key: &str, loaded: crate::plugin_shaders::
     ];
     entries.extend((0..loaded.textures.len()).map(|i| texture(FIRST_TEXTURE_BINDING + i as u32)));
     entries.push(texture(SCREEN_FRAME_BINDING));
-    let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor { label: Some("sc_plugin_screen"), entries: &entries });
+    let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor { label: Some("mstudio_plugin_screen"), entries: &entries });
     let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-        label: Some("sc_plugin_screen"),
+        label: Some("mstudio_plugin_screen"),
         bind_group_layouts: &[Some(&layout)],
         immediate_size: 0,
     });
     let pipeline = crate::plugin_shaders::make_pipeline(device, &module, &pipeline_layout, "sc_fragment", FORMAT);
     let uniforms = device.create_buffer(&wgpu::BufferDescriptor {
-        label: Some("sc_plugin_screen"),
+        label: Some("mstudio_plugin_screen"),
         size: HOST_UNIFORM_BYTES as u64,
         usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
         mapped_at_creation: false,
     });
     let make_sampler = |mode: wgpu::AddressMode| {
         device.create_sampler(&wgpu::SamplerDescriptor {
-            label: Some("sc_plugin_screen"),
+            label: Some("mstudio_plugin_screen"),
             address_mode_u: mode,
             address_mode_v: mode,
             mag_filter: wgpu::FilterMode::Linear,
@@ -318,7 +318,7 @@ fn build(rs: &egui_wgpu::RenderState, key: &str, loaded: crate::plugin_shaders::
     let samplers = [make_sampler(wgpu::AddressMode::ClampToEdge), make_sampler(wgpu::AddressMode::Repeat)];
     let textures = loaded.textures.iter().map(|levels| crate::plugin_shaders::upload(device, &rs.queue, levels)).collect();
     let target = device.create_texture(&wgpu::TextureDescriptor {
-        label: Some("sc_plugin_screen_picture"),
+        label: Some("mstudio_plugin_screen_picture"),
         size: extent(size),
         mip_level_count: 1,
         sample_count: 1,
@@ -328,7 +328,7 @@ fn build(rs: &egui_wgpu::RenderState, key: &str, loaded: crate::plugin_shaders::
         view_formats: &[],
     });
     let readback = device.create_buffer(&wgpu::BufferDescriptor {
-        label: Some("sc_plugin_screen_readback"),
+        label: Some("mstudio_plugin_screen_readback"),
         size: u64::from(padded_row(size[0])) * u64::from(size[1]),
         usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
         mapped_at_creation: false,

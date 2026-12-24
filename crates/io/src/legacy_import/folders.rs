@@ -31,7 +31,31 @@ pub fn data_folder_moves() -> Vec<(PathBuf, PathBuf)> {
         add(env("XDG_CACHE_HOME").or_else(|| home.as_ref().map(|h| h.join(".cache"))), "solidcraft", "mechatronics-studio");
         add(env("XDG_CONFIG_HOME").or_else(|| home.as_ref().map(|h| h.join(".config"))), "solidcraft", "mechatronics-studio");
     }
+    // The engineering team's projects and its settings, in the home folder on every system.
+    let home = env(if cfg!(windows) { "USERPROFILE" } else { "HOME" });
+    add(home.clone(), "sc-eng-team", TEAM_FOLDER);
+    add(home, ".sc-eng-team", TEAM_SETTINGS);
     moves
+}
+
+/// The team's projects folder and its settings folder, in the home folder.
+const TEAM_FOLDER: &str = "mstudio-team";
+const TEAM_SETTINGS: &str = ".mstudio-team";
+/// Largest team settings file rewritten.
+const MAX_SETTINGS: u64 = 1024 * 1024;
+
+/// The moved team settings name the projects folder by its old path; name it by the new one.
+pub fn repoint_team_settings(folder: &Path) -> std::io::Result<()> {
+    let file = folder.join("config.json");
+    if !std::fs::metadata(&file).is_ok_and(|m| m.is_file() && m.len() <= MAX_SETTINGS) {
+        return Ok(());
+    }
+    let text = std::fs::read_to_string(&file)?;
+    let now = text.replace("sc-eng-team", TEAM_FOLDER);
+    if now != text {
+        std::fs::write(&file, now)?;
+    }
+    Ok(())
 }
 
 /// Move `old` into `new` (merging when both exist; the newer copy of a file wins), then delete
@@ -157,7 +181,7 @@ mod tests {
         for (old, new) in data_folder_moves() {
             assert_eq!(old.parent(), new.parent());
             let name = new.file_name().unwrap().to_string_lossy().to_string();
-            assert!(name == "MechatronicsStudio" || name == "mechatronics-studio", "{name}");
+            assert!(["MechatronicsStudio", "mechatronics-studio", TEAM_FOLDER, TEAM_SETTINGS].contains(&name.as_str()), "{name}");
         }
     }
 }

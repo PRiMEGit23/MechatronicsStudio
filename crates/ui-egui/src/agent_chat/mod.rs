@@ -199,7 +199,7 @@ impl Picture {
         if !self.decode.started.swap(true, Ordering::AcqRel) {
             let (bytes, decode, ctx) = (Arc::clone(&self.bytes), Arc::clone(&self.decode), ctx.clone());
             let spawned = std::thread::Builder::new().name("agent-chat-picture".into()).spawn(move || {
-                let texture = decode_picture(&bytes).map(|image| ctx.load_texture("sc_agent_chat_picture", image, egui::TextureOptions::LINEAR));
+                let texture = decode_picture(&bytes).map(|image| ctx.load_texture("mstudio_agent_chat_picture", image, egui::TextureOptions::LINEAR));
                 let _ = decode.texture.set(texture);
                 ctx.request_repaint();
             });

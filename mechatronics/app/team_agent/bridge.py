@@ -47,7 +47,7 @@ PLUGIN_ID = "mechatronics"
 def log(*a):
     line = time.strftime("%H:%M:%S ") + " ".join(str(x) for x in a)
     try:
-        d = Path.home() / ".sc-eng-team"
+        d = Path.home() / ".mstudio-team"
         d.mkdir(exist_ok=True)
         with (d / "engine.log").open("a", encoding="utf-8") as f:
             f.write(line + "\n")
@@ -123,7 +123,7 @@ def stress_glb(field: dict, path: Path, bands: int = 10, deform: float = 0.0) ->
         legend.append({"band": k + 1, "from": round(a0, 3), "to": round(a1, 3), "rgb": "#%02x%02x%02x" % col})
     while len(blob) % 4:
         blob += b"\0"
-    gltf = {"asset": {"version": "2.0", "generator": "sc-eng-team"}, "scene": 0,
+    gltf = {"asset": {"version": "2.0", "generator": "mstudio-agent"}, "scene": 0,
             "scenes": [{"nodes": list(range(len(nodes)))}], "nodes": nodes, "meshes": meshes, "materials": materials,
             "accessors": accessors, "bufferViews": views, "buffers": [{"byteLength": len(blob)}]}
     js = json.dumps(gltf, separators=(",", ":")).encode()
@@ -187,7 +187,7 @@ class AppLink:
 class Engine(EngineExt, PrepExt):
     def __init__(self, bridge: Path | None = None, app_refresh: bool = True):
         self.cfg = load_config()
-        self.bridge = Path(os.path.expanduser(bridge or self.cfg.get("bridge", "~/sc-eng-team/bridge")))
+        self.bridge = Path(os.path.expanduser(bridge or self.cfg.get("bridge", "~/mstudio-team/bridge")))
         for d in ("requests", "requests/done", "panels", "pre", "outbox", "results"):
             (self.bridge / d).mkdir(parents=True, exist_ok=True)
         self.board = Blackboard(Path(os.path.expanduser(self.cfg["workspace"])))
@@ -1063,7 +1063,7 @@ def engine_running(bridge: Path) -> bool:
 def ensure_engine(cfg: dict | None = None):
     """Start the engine in the background if it isn't running (used by the Assistant agent)."""
     cfg = cfg or load_config()
-    bridge = Path(os.path.expanduser(cfg.get("bridge", "~/sc-eng-team/bridge")))
+    bridge = Path(os.path.expanduser(cfg.get("bridge", "~/mstudio-team/bridge")))
     if engine_running(bridge):
         return
     py = Path(sys.executable)
@@ -1076,7 +1076,7 @@ def ensure_engine(cfg: dict | None = None):
 
 def main(argv=None):
     import argparse
-    ap = argparse.ArgumentParser(prog="sc-eng-team engine")
+    ap = argparse.ArgumentParser(prog="mstudio-agent engine")
     ap.add_argument("--bridge", default=None)
     ap.add_argument("--no-app-refresh", action="store_true")
     a = ap.parse_args(argv)

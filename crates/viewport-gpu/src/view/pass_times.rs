@@ -115,9 +115,9 @@ impl PassTimer {
         }
         let count = 2 * MAX_PASSES as u32;
         let bytes = u64::from(count) * STAMP;
-        let set = device.create_query_set(&wgpu::QuerySetDescriptor { label: Some("sc_pass_times"), ty: wgpu::QueryType::Timestamp, count });
+        let set = device.create_query_set(&wgpu::QuerySetDescriptor { label: Some("mstudio_pass_times"), ty: wgpu::QueryType::Timestamp, count });
         let resolve = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("sc_pass_times_resolve"),
+            label: Some("mstudio_pass_times_resolve"),
             size: bytes,
             usage: wgpu::BufferUsages::QUERY_RESOLVE | wgpu::BufferUsages::COPY_SRC,
             mapped_at_creation: false,
@@ -125,7 +125,7 @@ impl PassTimer {
         let ring = (0..RING)
             .map(|_| Readback {
                 buffer: device.create_buffer(&wgpu::BufferDescriptor {
-                    label: Some("sc_pass_times_read"),
+                    label: Some("mstudio_pass_times_read"),
                     size: bytes,
                     usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
                     mapped_at_creation: false,
@@ -290,10 +290,10 @@ mod tests {
     #[test]
     fn the_span_runs_from_the_first_start_to_the_last_end_and_names_the_slowest_pass() {
         // Ticks of 1 ns: the second pass starts before the first ends (a tiled GPU's overlap).
-        let t = times(&["sc_ao_prepass", "sc_ssaa", "sc_oit"], &[1_000, 2_000, 1_500, 21_500, 22_000, 24_500], 1.0);
+        let t = times(&["mstudio_ao_prepass", "mstudio_ssaa", "mstudio_oit"], &[1_000, 2_000, 1_500, 21_500, 22_000, 24_500], 1.0);
         let t = t.expect("three passes timed");
-        assert_eq!((t.span_us, t.slowest, t.slowest_us, t.passes), (24, "sc_ssaa", 20, 3));
-        assert_eq!(t.passes(), [("sc_ao_prepass", Some(1)), ("sc_ssaa", Some(20)), ("sc_oit", Some(3))]);
+        assert_eq!((t.span_us, t.slowest, t.slowest_us, t.passes), (24, "mstudio_ssaa", 20, 3));
+        assert_eq!(t.passes(), [("mstudio_ao_prepass", Some(1)), ("mstudio_ssaa", Some(20)), ("mstudio_oit", Some(3))]);
     }
 
     /// Apple's tiled GPU starts a pass's vertex work while the pass before it still draws: each
@@ -303,9 +303,9 @@ mod tests {
         // A 40 ms pass, then a pass and a composite whose vertices start 1 ms into it and that end
         // 1 ms and 0.1 ms after it (in nanoseconds, ticks of 1 ns).
         let stamps = [1_000_000, 41_000_000, 2_000_000, 42_000_000, 3_000_000, 42_100_000];
-        let t = times(&["sc_ssaa", "sc_oit", "sc_oit_composite"], &stamps, 1.0).expect("three passes timed");
-        assert_eq!(t.passes(), [("sc_ssaa", Some(40_000)), ("sc_oit", Some(1_000)), ("sc_oit_composite", Some(100))]);
-        assert_eq!((t.span_us, t.slowest, t.slowest_us), (41_100, "sc_ssaa", 40_000));
+        let t = times(&["mstudio_ssaa", "mstudio_oit", "mstudio_oit_composite"], &stamps, 1.0).expect("three passes timed");
+        assert_eq!(t.passes(), [("mstudio_ssaa", Some(40_000)), ("mstudio_oit", Some(1_000)), ("mstudio_oit_composite", Some(100))]);
+        assert_eq!((t.span_us, t.slowest, t.slowest_us), (41_100, "mstudio_ssaa", 40_000));
     }
 
     #[test]

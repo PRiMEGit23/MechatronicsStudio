@@ -28,8 +28,7 @@ use solidcore::topology::topology::NotifyRecords;
 use solidcore::Vec3;
 use solidcore_ops::{blend, session, Blend, Body, CheckLevel, Corners};
 
-const PLATE: &[u8] =
-    include_bytes!("../../solidcore/tests/data/issue_2364_mstudio_5158_plate.smb");
+const PLATE: &[u8] = include_bytes!("../../solidcore/tests/data/issue_2364_mstudio_5158_plate.smb");
 const NOTCHED: &[u8] =
     include_bytes!("../../solidcore/tests/data/issue_2364_mstudio_1080_notched_block.smb");
 

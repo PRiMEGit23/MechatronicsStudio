@@ -123,7 +123,7 @@ fn say(app: &mut SolveApp, text: impl Into<String>, bad: bool) {
 fn studio_dir(app: &SolveApp) -> PathBuf {
     let home = std::env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" }).map(PathBuf::from).unwrap_or_default();
     let name: String = app.session.doc.name.chars().map(|c| if c.is_alphanumeric() || c == '-' || c == '_' { c } else { '_' }).collect();
-    home.join("sc-eng-team").join("studio").join(if name.is_empty() { "design".into() } else { name })
+    home.join("mstudio-team").join("studio").join(if name.is_empty() { "design".into() } else { name })
 }
 
 fn safe_name(name: &str) -> String {

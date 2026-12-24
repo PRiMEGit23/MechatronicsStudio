@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+# Launcher for Mechatronics Studio: Preferences → AI → Add agent… → Custom command → /full/path/to/bin/mstudio-agent
+HERE="$(cd "$(dirname "$0")/.." && pwd)"
+PY="${MSTUDIO_TEAM_PYTHON:-python3}"
+PYTHONPATH="$HERE${PYTHONPATH:+:$PYTHONPATH}" exec "$PY" -m team_agent "$@"

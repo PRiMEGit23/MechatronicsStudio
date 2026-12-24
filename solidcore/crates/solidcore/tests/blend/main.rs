@@ -243,6 +243,8 @@ mod issue_453_bore_rim_smooth_end;
 mod issue_880_half_arc_rim_chamfer;
 #[path = "../issue_919_full_width_blend_curve.rs"]
 mod issue_919_full_width_blend_curve;
+#[path = "../mstudio_1986_join_cylindrical_wall.rs"]
+mod mstudio_1986_join_cylindrical_wall;
 #[path = "../offset_fillet2_rounded_outset.rs"]
 mod offset_fillet2_rounded_outset;
 #[path = "../round_end_past_side_edge.rs"]
@@ -253,8 +255,6 @@ mod round_past_its_wall_on_the_continued_wall;
 mod section_blend;
 #[path = "../setback_on_an_arc_is_certified.rs"]
 mod setback_on_an_arc_is_certified;
-#[path = "../mstudio_1986_join_cylindrical_wall.rs"]
-mod mstudio_1986_join_cylindrical_wall;
 #[path = "../variable_round_law_corner_refused.rs"]
 mod variable_round_law_corner_refused;
 #[path = "../wr21288_mirrored_sections_once.rs"]

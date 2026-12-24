@@ -113,12 +113,12 @@ All of it ships with the app and is set up the first time it starts.
 | Part | Where | What it does |
 | --- | --- | --- |
 | Engineering and Project workspaces | `mechatronics/app/plugin` (WebAssembly, built by `build.sh`) | the panels and ribbons, sandboxed like any plugin |
-| Parts library | `mechatronics/app/workbench/parts` | part families; each part is built as STEP by mstudio-cli the first time it is used, then kept in `%USERPROFILE%\sc-eng-team\library` |
+| Parts library | `mechatronics/app/workbench/parts` | part families; each part is built as STEP by mstudio-cli the first time it is used, then kept in `%USERPROFILE%\mstudio-team\library` |
 | Engine | `mechatronics/app/team_agent/bridge.py` | runs the analysis, KiCad and PlatformIO jobs and fills the panels |
 | Engineering team | `mechatronics/app/team_agent`, `agents/` | the Assistant's default agent (ACP) |
 | Built-in setup | `crates/ui-egui/src/mechatronics.rs` | installs the workspaces with their folder approved, adds the team, starts and stops the engine, refreshes the panels when a job ends |
 
-The engine and the workspaces exchange files in `%USERPROFILE%\sc-eng-team\bridge`. That folder
+The engine and the workspaces exchange files in `%USERPROFILE%\mstudio-team\bridge`. That folder
 is the only one the workspaces may read or write.
 
 ## Building

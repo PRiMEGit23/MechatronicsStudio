@@ -160,7 +160,7 @@ fn texture(app: &mut SolveApp, ctx: &egui::Context, job: JobId) -> Result<egui::
             captured_image_limits(&captured.request)
         };
         let image = decode_render_image(frame.png(), frame.info.width, frame.info.height, limits, ctx.input(|input| input.max_texture_side))?;
-        Ok(ctx.load_texture("sc_render_compare", image, egui::TextureOptions::LINEAR))
+        Ok(ctx.load_texture("mstudio_render_compare", image, egui::TextureOptions::LINEAR))
     })();
     app.render_workspace.comparison_images.push((job, image.clone()));
     image

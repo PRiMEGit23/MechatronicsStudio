@@ -83,7 +83,7 @@ def design_package(root: Path, title: str = "") -> dict:
         body.append(f'<section id="s{n}"><p class="meta">{html.escape(rel)}</p>{md_to_html(f.read_text(encoding="utf-8"))}</section>')
     doc = (f"<!DOCTYPE html><html><head><meta charset='utf-8'><title>{html.escape(name)} — Design Package</title>"
            f"<style>{CSS}</style></head><body><h1>{html.escape(name)} — Design Package</h1>"
-           f"<p class='meta'>Generated {time.strftime('%Y-%m-%d %H:%M')} by sc-eng-team · {len(files)} records</p>"
+           f"<p class='meta'>Generated {time.strftime('%Y-%m-%d %H:%M')} by mstudio-agent · {len(files)} records</p>"
            f"<nav><b>Contents</b><ol>{''.join(toc)}</ol></nav>{''.join(body)}</body></html>")
     out = root / "docs" / "Design_Package.html"
     out.parent.mkdir(exist_ok=True)

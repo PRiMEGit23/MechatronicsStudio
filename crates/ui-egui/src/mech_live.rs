@@ -279,7 +279,7 @@ fn catalog_path() -> Option<PathBuf> {
         }
     }
     let home = std::env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" })?;
-    let f = PathBuf::from(home).join("sc-eng-team").join("library").join("indicators.json");
+    let f = PathBuf::from(home).join("mstudio-team").join("library").join("indicators.json");
     f.is_file().then_some(f)
 }
 
@@ -370,7 +370,7 @@ fn design_key(app: &SolveApp) -> String {
 
 fn saved_file(app: &SolveApp) -> PathBuf {
     let home = std::env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" }).map(PathBuf::from).unwrap_or_default();
-    home.join("sc-eng-team").join("live").join(design_key(app)).join("live.json")
+    home.join("mstudio-team").join("live").join(design_key(app)).join("live.json")
 }
 
 fn load_saved(app: &SolveApp) -> Value {

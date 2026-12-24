@@ -5009,7 +5009,7 @@ fn importer_file_generations_discard_late_updates_and_close_disconnects_the_work
 
 #[test]
 fn interactive_open_and_drop_reuse_the_file_and_do_not_start_importing_before_the_form() {
-    let root = mstudio_engine::io::vfs::temp_dir().join(format!("sc-plugin-file-form-{}", std::process::id()));
+    let root = mstudio_engine::io::vfs::temp_dir().join(format!("mstudio-plugin-file-form-{}", std::process::id()));
     let folder = root.join("plugins/sample");
     std::fs::create_dir_all(&folder).unwrap();
     let manifest = json!({"id":"sample","name":"Sample","version":"1","capabilities":["formats@0.2"],"runtime":{

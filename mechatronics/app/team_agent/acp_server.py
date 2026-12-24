@@ -4,7 +4,7 @@ Transport only: the team (roster, routing, prompts, memory) is `mstudio_team.cor
 connection is `mstudio_team.llm`; LM Studio's chat reaches the same core through
 `mstudio_team.mcp_server`.
 
-Mechatronics Studio: Preferences → AI → Agents → Add agent… → Custom command →  sc-eng-team
+Mechatronics Studio: Preferences → AI → Agents → Add agent… → Custom command →  mstudio-agent
 (or: python -m team_agent). Mechatronics Studio passes its `mstudio-app` MCP server in session/new; the
 team drives the open design through it, and every delegation/tool call shows as a card in the panel.
 """
@@ -33,7 +33,7 @@ _out_lock = threading.Lock()
 def log(*a):
     print(*a, file=sys.stderr, flush=True)
     try:
-        d = Path.home() / ".sc-eng-team"
+        d = Path.home() / ".mstudio-team"
         d.mkdir(exist_ok=True)
         with (d / "agent.log").open("a", encoding="utf-8") as f:
             f.write(" ".join(str(x) for x in a) + "\n")
@@ -160,7 +160,7 @@ class Session:
             return "end_turn"
         except Exception as e:
             log(traceback.format_exc())
-            self.message(f"\n⚠️ Internal error: {type(e).__name__}: {e} (details in ~/.sc-eng-team/agent.log)")
+            self.message(f"\n⚠️ Internal error: {type(e).__name__}: {e} (details in ~/.mstudio-team/agent.log)")
             return "end_turn"
 
     def close(self):
@@ -231,7 +231,7 @@ class AcpServer:
         try:
             if method == "initialize":
                 self.reply(rid, {"protocolVersion": 1,
-                                 "agentInfo": {"name": "sc-eng-team", "title": "Engineering Team (Mech · Elec · Comms)",
+                                 "agentInfo": {"name": "mstudio-agent", "title": "Engineering Team (Mech · Elec · Comms)",
                                                "version": "0.1.0"},
                                  "agentCapabilities": {"loadSession": False,
                                                        "promptCapabilities": {"image": True, "embeddedContext": True}},

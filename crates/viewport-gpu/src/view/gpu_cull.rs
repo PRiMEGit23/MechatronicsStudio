@@ -64,8 +64,8 @@ impl Kernel {
             return None;
         }
         let scopes = [wgpu::ErrorFilter::OutOfMemory, wgpu::ErrorFilter::Internal, wgpu::ErrorFilter::Validation].map(|f| device.push_error_scope(f));
-        let module =
-            device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("sc_cull"), source: wgpu::ShaderSource::Wgsl(SHADER.into()) });
+        let module = device
+            .create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("mstudio_cull"), source: wgpu::ShaderSource::Wgsl(SHADER.into()) });
         let entry = |binding: u32, ty: wgpu::BufferBindingType| wgpu::BindGroupLayoutEntry {
             binding,
             visibility: wgpu::ShaderStages::COMPUTE,
@@ -81,7 +81,7 @@ impl Kernel {
             count: None,
         };
         let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("sc_cull"),
+            label: Some("mstudio_cull"),
             entries: &[
                 entry(0, wgpu::BufferBindingType::Uniform),
                 entry(1, storage(true)),
@@ -94,13 +94,13 @@ impl Kernel {
             ],
         });
         let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("sc_cull"),
+            label: Some("mstudio_cull"),
             bind_group_layouts: &[Some(&layout)],
             immediate_size: 0,
         });
         let pipeline = |entry_point: &str| {
             device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
-                label: Some("sc_cull"),
+                label: Some("mstudio_cull"),
                 layout: Some(&pipeline_layout),
                 module: &module,
                 entry_point: Some(entry_point),
@@ -218,9 +218,9 @@ impl Placeholders {
                 .create_view(&Default::default())
         };
         Placeholders {
-            hiz: one("sc_cull_no_hiz", wgpu::TextureFormat::R32Float),
-            palette: one("sc_cull_no_palette", wgpu::TextureFormat::Rg32Uint),
-            motions: one("sc_cull_no_motions", wgpu::TextureFormat::Rgba32Float),
+            hiz: one("mstudio_cull_no_hiz", wgpu::TextureFormat::R32Float),
+            palette: one("mstudio_cull_no_palette", wgpu::TextureFormat::Rg32Uint),
+            motions: one("mstudio_cull_no_motions", wgpu::TextureFormat::Rgba32Float),
         }
     }
 }
@@ -329,37 +329,37 @@ impl GpuCull {
             return None;
         }
         let storage = wgpu::BufferUsages::STORAGE;
-        let scene_buffer = super::buffer_init(device, "sc_cull_scene", &bytes(&scene), storage)?;
+        let scene_buffer = super::buffer_init(device, "mstudio_cull_scene", &bytes(&scene), storage)?;
         let args_reset = bytes(&args);
         // A buffer or bind group the device refuses leaves the scene to the CPU cull, its own
         // buffers untouched.
         let scopes = crate::error_scopes(device);
         let args_buffer = super::buffer_init(
             device,
-            "sc_cull_args",
+            "mstudio_cull_args",
             &args_reset,
             storage | wgpu::BufferUsages::INDIRECT | wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::COPY_SRC,
         )?;
         let out = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("sc_cull_placements"),
+            label: Some("mstudio_cull_placements"),
             size: half * 2,
             usage: storage | wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::COPY_SRC,
             mapped_at_creation: false,
         });
         let picks = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("sc_cull_picks"),
+            label: Some("mstudio_cull_picks"),
             size: n as u64 * 16,
             usage: storage,
             mapped_at_creation: false,
         });
         let view = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("sc_cull_view"),
+            label: Some("mstudio_cull_view"),
             size: VIEW_SIZE as u64,
             usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
         });
         let readback = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("sc_cull_readback"),
+            label: Some("mstudio_cull_readback"),
             size: args_reset.len() as u64,
             usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
@@ -413,7 +413,7 @@ impl GpuCull {
     ) -> wgpu::BindGroup {
         let [hiz, palette, motions] = textures;
         device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("sc_cull"),
+            label: Some("mstudio_cull"),
             layout: &kernel.layout,
             entries: &[
                 wgpu::BindGroupEntry { binding: 0, resource: view.as_entire_binding() },
@@ -563,7 +563,7 @@ impl GpuCull {
         let x = groups.clamp(1, self.max_groups);
         let y = groups.div_ceil(x).max(1);
         {
-            let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor { label: Some("sc_cull"), timestamp_writes: None });
+            let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor { label: Some("mstudio_cull"), timestamp_writes: None });
             pass.set_bind_group(0, &self.bind, &[]);
             pass.set_pipeline(&self.kernel.pick);
             pass.dispatch_workgroups(x, y, 1);
@@ -974,7 +974,7 @@ fn fs() -> @builtin(frag_depth) f32 {
             ),
         });
         device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-            label: Some("sc_test_plane"),
+            label: Some("mstudio_test_plane"),
             layout: None,
             vertex: wgpu::VertexState { module: &module, entry_point: Some("vs"), buffers: &[], compilation_options: Default::default() },
             fragment: Some(wgpu::FragmentState { module: &module, entry_point: Some("fs"), targets: &[], compilation_options: Default::default() }),

@@ -108,7 +108,7 @@ impl Kernel {
             count: None,
         };
         let first_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("sc_hiz_first"),
+            label: Some("mstudio_hiz_first"),
             entries: &[
                 wgpu::BindGroupLayoutEntry {
                     binding: 0,
@@ -121,19 +121,19 @@ impl Kernel {
             ],
         });
         let down_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("sc_hiz_down"),
+            label: Some("mstudio_hiz_down"),
             entries: &[tex(0, wgpu::TextureSampleType::Float { filterable: false }, false), store(1)],
         });
         let pipe = |src: &str, layout: &wgpu::BindGroupLayout| {
-            let module =
-                device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("sc_hiz"), source: wgpu::ShaderSource::Wgsl(src.into()) });
+            let module = device
+                .create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("mstudio_hiz"), source: wgpu::ShaderSource::Wgsl(src.into()) });
             let pl = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-                label: Some("sc_hiz"),
+                label: Some("mstudio_hiz"),
                 bind_group_layouts: &[Some(layout)],
                 immediate_size: 0,
             });
             device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
-                label: Some("sc_hiz"),
+                label: Some("mstudio_hiz"),
                 layout: Some(&pl),
                 module: &module,
                 entry_point: Some("main"),
@@ -201,7 +201,7 @@ impl Hiz {
         let level0 = level0_size(frame);
         let levels = 32 - level0[0].max(level0[1]).leading_zeros();
         let texture = device.create_texture(&wgpu::TextureDescriptor {
-            label: Some("sc_hiz"),
+            label: Some("mstudio_hiz"),
             size: wgpu::Extent3d { width: level0[0], height: level0[1], depth_or_array_layers: 1 },
             mip_level_count: levels,
             sample_count: 1,
@@ -212,13 +212,13 @@ impl Hiz {
         });
         let level = |k: u32| texture.create_view(&wgpu::TextureViewDescriptor { base_mip_level: k, mip_level_count: Some(1), ..Default::default() });
         let params = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("sc_hiz_params"),
+            label: Some("mstudio_hiz_params"),
             size: 16,
             usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
         });
         let first = device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("sc_hiz_first"),
+            label: Some("mstudio_hiz_first"),
             layout: &kernel.first_layout,
             entries: &[
                 wgpu::BindGroupEntry { binding: 0, resource: params.as_entire_binding() },
@@ -230,7 +230,7 @@ impl Hiz {
             .map(|k| {
                 let size = [(level0[0] >> k).max(1), (level0[1] >> k).max(1)];
                 let bind = device.create_bind_group(&wgpu::BindGroupDescriptor {
-                    label: Some("sc_hiz_down"),
+                    label: Some("mstudio_hiz_down"),
                     layout: &kernel.down_layout,
                     entries: &[
                         wgpu::BindGroupEntry { binding: 0, resource: wgpu::BindingResource::TextureView(&level(k - 1)) },
@@ -262,7 +262,7 @@ impl Hiz {
     ) {
         let words = [u32::from(reversed), self.frame[0], self.frame[1], 0];
         queue.write_buffer(&self.params, 0, &words.iter().flat_map(|w| w.to_le_bytes()).collect::<Vec<u8>>());
-        let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor { label: Some("sc_hiz"), timestamp_writes: None });
+        let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor { label: Some("mstudio_hiz"), timestamp_writes: None });
         pass.set_pipeline(&kernel.first);
         pass.set_bind_group(0, &self.first, &[]);
         pass.dispatch_workgroups(self.level0[0].div_ceil(8), self.level0[1].div_ceil(8), 1);

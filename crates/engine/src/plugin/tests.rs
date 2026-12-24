@@ -1037,7 +1037,7 @@ fn file_scopes_require_separate_read_and_write_approvals() {
 /// read-only command succeeds, write commands must not gain access to the same folder.
 #[test]
 fn read_only_folder_allows_step_insert_but_refuses_file_writes() {
-    let root = mstudio_io::vfs::temp_dir().join(format!("sc-plugin-read-scope-{}", std::process::id()));
+    let root = mstudio_io::vfs::temp_dir().join(format!("mstudio-plugin-read-scope-{}", std::process::id()));
     let read = root.join("read");
     std::fs::create_dir_all(&read).unwrap();
     let source_path = read.join("source.step");
@@ -1081,7 +1081,7 @@ fn read_only_folder_allows_step_insert_but_refuses_file_writes() {
 /// A read-only grant serves only input readers; a name the command may not use is refused first.
 #[test]
 fn file_commands_name_files_in_granted_folders_by_the_grants_name() {
-    let root = mstudio_io::vfs::temp_dir().join(format!("sc-plugin-grant-paths-{}", std::process::id()));
+    let root = mstudio_io::vfs::temp_dir().join(format!("mstudio-plugin-grant-paths-{}", std::process::id()));
     let (outbox, input) = (root.join("outbox"), root.join("input"));
     std::fs::create_dir_all(&outbox).unwrap();
     std::fs::create_dir_all(&input).unwrap();
@@ -1138,7 +1138,7 @@ fn file_commands_name_files_in_granted_folders_by_the_grants_name() {
 /// read-only grant. A design outside them is refused, and so is a plugin without `file`.
 #[test]
 fn link_commands_read_designs_in_granted_folders_by_the_grants_name() {
-    let root = mstudio_io::vfs::temp_dir().join(format!("sc-plugin-link-grants-{}", std::process::id()));
+    let root = mstudio_io::vfs::temp_dir().join(format!("mstudio-plugin-link-grants-{}", std::process::id()));
     let lib = root.join("lib");
     std::fs::create_dir_all(&lib).unwrap();
     let save_box = |path: &Path, height: u32| {
@@ -4706,7 +4706,7 @@ mod importers {
     /// A session whose plugins folder holds the original importer fixture as `id`, and a folder of
     /// files to open. The fixture copies the start of the file it imports into the design.
     fn installed(name: &str, plugins: &[(&str, &[&str], bool)]) -> (Session, std::path::PathBuf) {
-        let root = mstudio_io::vfs::temp_dir().join(format!("sc-plugin-importer-{}-{name}", std::process::id()));
+        let root = mstudio_io::vfs::temp_dir().join(format!("mstudio-plugin-importer-{}-{name}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let (package, version) = API.split_once('@').unwrap();
         let component = wat::parse_str(include_str!("importer_fixture.wat").replace("__PACKAGE__", package).replace("__VERSION__", version)).unwrap();
@@ -5729,7 +5729,7 @@ mod exporters {
     struct Fixture(std::path::PathBuf);
     impl Fixture {
         fn new(name: &str) -> Self {
-            let root = Self(mstudio_io::vfs::temp_dir().join(format!("sc-plugin-exporter-{}-{name}", std::process::id())));
+            let root = Self(mstudio_io::vfs::temp_dir().join(format!("mstudio-plugin-exporter-{}-{name}", std::process::id())));
             let _ = std::fs::remove_dir_all(&root.0);
             root
         }
@@ -6149,7 +6149,7 @@ mod install_zip {
 
     /// A session whose plugins folder is a fresh temporary one, and the folder of the zip files.
     fn session(name: &str) -> (Session, std::path::PathBuf) {
-        let root = mstudio_io::vfs::temp_dir().join(format!("sc-plugin-install-{}-{name}", std::process::id()));
+        let root = mstudio_io::vfs::temp_dir().join(format!("mstudio-plugin-install-{}-{name}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(root.join("zips")).unwrap();
         let mut s = Session::default();
@@ -7457,7 +7457,7 @@ mod stored_grants {
     use crate::plugin::grant_store::{self, Synced};
 
     fn root(name: &str) -> PathBuf {
-        let root = mstudio_io::vfs::temp_dir().join(format!("sc-plugin-grant-store-{}-{name}", std::process::id()));
+        let root = mstudio_io::vfs::temp_dir().join(format!("mstudio-plugin-grant-store-{}-{name}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(&root).unwrap();
         root
@@ -7966,7 +7966,7 @@ fn importer_always_uses_current_permissions_after_the_question() {
 /// app's later reads of that link stay within them.
 #[test]
 fn a_design_a_plugin_links_keeps_the_plugins_folders_for_later_reads() {
-    let root = mstudio_io::vfs::temp_dir().join(format!("sc-plugin-link-scope-{}", std::process::id()));
+    let root = mstudio_io::vfs::temp_dir().join(format!("mstudio-plugin-link-scope-{}", std::process::id()));
     let library = root.join("library");
     std::fs::create_dir_all(&library).unwrap();
     let part = library.join("bracket.mstudio");
@@ -8004,7 +8004,7 @@ fn a_design_a_plugin_links_keeps_the_plugins_folders_for_later_reads() {
 /// design a plugin puts in the tab does not read its links later outside them.
 #[test]
 fn the_links_of_a_design_a_plugin_opens_keep_the_plugins_folders() {
-    let root = mstudio_io::vfs::temp_dir().join(format!("sc-plugin-open-link-scope-{}", std::process::id()));
+    let root = mstudio_io::vfs::temp_dir().join(format!("mstudio-plugin-open-link-scope-{}", std::process::id()));
     let library = root.join("library");
     std::fs::create_dir_all(&library).unwrap();
     let part = library.join("plate.mstudio");

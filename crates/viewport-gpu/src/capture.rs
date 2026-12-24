@@ -326,16 +326,16 @@ impl Capturer {
                 view_formats: &[],
             })
         };
-        let resolved = texture("sc_capture", FORMAT, 1, wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC);
-        let multisampled = (self.samples > 1).then(|| texture("sc_capture_ms", FORMAT, self.samples, wgpu::TextureUsages::RENDER_ATTACHMENT));
-        let depth = texture("sc_capture_depth", self.depth, self.samples, wgpu::TextureUsages::RENDER_ATTACHMENT);
+        let resolved = texture("mstudio_capture", FORMAT, 1, wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC);
+        let multisampled = (self.samples > 1).then(|| texture("mstudio_capture_ms", FORMAT, self.samples, wgpu::TextureUsages::RENDER_ATTACHMENT));
+        let depth = texture("mstudio_capture_depth", self.depth, self.samples, wgpu::TextureUsages::RENDER_ATTACHMENT);
         let (resolved_view, depth_view) = (resolved.create_view(&Default::default()), depth.create_view(&Default::default()));
         let multisampled_view = multisampled.as_ref().map(|t| t.create_view(&Default::default()));
         let (background, background_count) = background_vertices(device, top, middle, bottom)?;
         let row = width * 4;
         let padded = row.div_ceil(wgpu::COPY_BYTES_PER_ROW_ALIGNMENT) * wgpu::COPY_BYTES_PER_ROW_ALIGNMENT;
         let read = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("sc_capture_read"),
+            label: Some("mstudio_capture_read"),
             size: u64::from(padded) * u64::from(height),
             usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
@@ -392,7 +392,7 @@ impl Capturer {
         let Gpu { device, queue, renderer, background: background_pipeline } = state.gpu.as_mut().ok_or_else(closed)?;
         let (device, queue) = (&*device, &*queue);
         let scopes = error_scopes(device);
-        let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("sc_capture") });
+        let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("mstudio_capture") });
         // Multisampled, the picture's texture is written only by the resolve: cleared first, or
         // some AMD Radeon Direct3D 12 drivers read it back black or as garbage (#10140), as the
         // viewport's resolve targets showed nothing until they were cleared (#6828).
@@ -413,7 +413,7 @@ impl Capturer {
             };
             let mut pass = encoder
                 .begin_render_pass(&wgpu::RenderPassDescriptor {
-                    label: Some("sc_capture"),
+                    label: Some("mstudio_capture"),
                     color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                         view,
                         depth_slice: None,
@@ -970,22 +970,22 @@ fn background_vertices(device: &wgpu::Device, top: Rgb, middle: Option<Rgb>, bot
             bytes.extend_from_slice(&[c.0, c.1, c.2, 255]);
         }
     }
-    Ok((crate::buffer_init(device, "sc_capture_background", &bytes, wgpu::BufferUsages::VERTEX)?, count))
+    Ok((crate::buffer_init(device, "mstudio_capture_background", &bytes, wgpu::BufferUsages::VERTEX)?, count))
 }
 
 fn background_pipeline(device: &wgpu::Device, samples: u32, depth: wgpu::TextureFormat) -> wgpu::RenderPipeline {
     let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-        label: Some("sc_capture_background"),
+        label: Some("mstudio_capture_background"),
         source: wgpu::ShaderSource::Wgsl(BACKGROUND_SHADER.into()),
     });
     let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-        label: Some("sc_capture_background"),
+        label: Some("mstudio_capture_background"),
         bind_group_layouts: &[],
         immediate_size: 0,
     });
     const A: [wgpu::VertexAttribute; 2] = wgpu::vertex_attr_array![0 => Float32x2, 1 => Unorm8x4];
     device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-        label: Some("sc_capture_background"),
+        label: Some("mstudio_capture_background"),
         layout: Some(&layout),
         vertex: wgpu::VertexState {
             module: &module,

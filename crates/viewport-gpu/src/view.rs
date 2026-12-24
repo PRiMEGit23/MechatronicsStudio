@@ -1929,13 +1929,13 @@ impl SharedGpu {
             return None;
         }
         if tris.vertices.len() as u64 > limit || index_bytes > limit {
-            return upload(device, "sc_instanced_unshared", &tris.unshared(), SHARED_SIZE).map(SharedGpu::Unshared);
+            return upload(device, "mstudio_instanced_unshared", &tris.unshared(), SHARED_SIZE).map(SharedGpu::Unshared);
         }
         let buffer = |label: &str, contents: &[u8], usage: wgpu::BufferUsages| buffer_init(device, label, contents, usage);
         let indices: Vec<u8> = tris.indices.iter().flat_map(|i| i.to_le_bytes()).collect();
         Some(SharedGpu::Indexed {
-            vertices: buffer("sc_instanced_vertices", &tris.vertices, wgpu::BufferUsages::VERTEX)?,
-            indices: buffer("sc_instanced_indices", &indices, wgpu::BufferUsages::INDEX)?,
+            vertices: buffer("mstudio_instanced_vertices", &tris.vertices, wgpu::BufferUsages::VERTEX)?,
+            indices: buffer("mstudio_instanced_indices", &indices, wgpu::BufferUsages::INDEX)?,
             count: u32::try_from(tris.indices.len()).unwrap_or(u32::MAX),
         })
     }
@@ -2248,7 +2248,7 @@ fn class_gpu(
         let mut bytes = Vec::new();
         append_runs(vertices, runs, &mut bytes);
         *uploaded += bytes.len() as u64;
-        return upload(device, "sc_block_class", &bytes, TRI_SIZE).map(ClassGpu::Unindexed);
+        return upload(device, "mstudio_block_class", &bytes, TRI_SIZE).map(ClassGpu::Unindexed);
     }
     if runs.len() <= MAX_RUNS {
         return Some(ClassGpu::Runs(runs.clone()));
@@ -2259,7 +2259,7 @@ fn class_gpu(
     let bytes: Vec<u8> = runs.iter().flat_map(|r| r.clone()).flat_map(|i| i.to_le_bytes()).collect();
     *uploaded += bytes.len() as u64;
     let count = u32::try_from(bytes.len() / 4).unwrap_or(u32::MAX);
-    let indices = buffer_init(device, "sc_block_indices", &bytes, wgpu::BufferUsages::INDEX)?;
+    let indices = buffer_init(device, "mstudio_block_indices", &bytes, wgpu::BufferUsages::INDEX)?;
     Some(ClassGpu::Indexed { indices, count })
 }
 
@@ -2277,7 +2277,7 @@ impl BlockGpu {
             *uploaded += bytes.vertices.len() as u64;
             // A buffer the device refuses (the product preview's upload error scope reports it)
             // leaves the block undrawn rather than panicking.
-            buffer_write(device, queue, "sc_block_vertices", &bytes.vertices, wgpu::BufferUsages::VERTEX)
+            buffer_write(device, queue, "mstudio_block_vertices", &bytes.vertices, wgpu::BufferUsages::VERTEX)
         };
         let mut class = |class: TriClass| {
             let old_pair = old.as_ref().and_then(|o| o.class(class).map(|c| (c, o.bytes.runs(class))));
@@ -2297,8 +2297,8 @@ impl BlockGpu {
             *uploaded += data.len() as u64;
             upload_write(device, queue, label, data, LINE_SIZE)
         };
-        let lines = keep(old.as_ref(), |b| &b.lines, |b| b.lines.as_ref()).or_else(|| fresh(&bytes.lines, "sc_block_lines"));
-        let hidden = keep(old.as_ref(), |b| &b.hidden, |b| b.hidden.as_ref()).or_else(|| fresh(&bytes.hidden, "sc_block_hidden"));
+        let lines = keep(old.as_ref(), |b| &b.lines, |b| b.lines.as_ref()).or_else(|| fresh(&bytes.lines, "mstudio_block_lines"));
+        let hidden = keep(old.as_ref(), |b| &b.hidden, |b| b.hidden.as_ref()).or_else(|| fresh(&bytes.hidden, "mstudio_block_hidden"));
         BlockGpu { bytes, vertices, opaque, closed, glass, faded, pbr, lines, hidden, culled: None }
     }
 
@@ -2421,7 +2421,7 @@ const PALETTE_TEXEL: u32 = 8;
 /// The material texture for `rows` palette rows of materials (`MATERIAL_TEXEL_ROWS` texel rows each).
 fn material_texture(device: &wgpu::Device, rows: u32) -> wgpu::Texture {
     device.create_texture(&wgpu::TextureDescriptor {
-        label: Some("sc_materials"),
+        label: Some("mstudio_materials"),
         size: wgpu::Extent3d { width: PALETTE_WIDTH, height: MATERIAL_TEXEL_ROWS * rows.max(1), depth_or_array_layers: 1 },
         mip_level_count: 1,
         sample_count: 1,
@@ -2478,7 +2478,7 @@ fn write_materials(queue: &wgpu::Queue, texture: &wgpu::Texture, materials: &[Ma
 
 fn palette_texture(device: &wgpu::Device, rows: u32) -> wgpu::Texture {
     device.create_texture(&wgpu::TextureDescriptor {
-        label: Some("sc_palette"),
+        label: Some("mstudio_palette"),
         size: wgpu::Extent3d { width: PALETTE_WIDTH, height: rows.max(1), depth_or_array_layers: 1 },
         mip_level_count: 1,
         sample_count: 1,
@@ -2526,7 +2526,7 @@ impl PaletteGpu {
         let material_view = materials.create_view(&Default::default());
         let [e3, e4, e5, e6] = bgl.environment.entries();
         let bind = device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("sc_palette"),
+            label: Some("mstudio_palette"),
             layout: &bgl.layout,
             entries: &[
                 wgpu::BindGroupEntry { binding: 0, resource: uniform.as_entire_binding() },
@@ -2807,7 +2807,7 @@ impl Batches {
         {
             self.uploads = UploadStats::default();
             self.projection = sc.projected_shadow.clone();
-            self.shadow_fallback = sc.projected_shadow.as_ref().and_then(|p| upload(device, "sc_shadow_fallback", &p.fallback, TRI_SIZE));
+            self.shadow_fallback = sc.projected_shadow.as_ref().and_then(|p| upload(device, "mstudio_shadow_fallback", &p.fallback, TRI_SIZE));
             if upload_refused() {
                 return;
             }
@@ -2948,22 +2948,22 @@ impl Batches {
                 upload(device, label, data, stride)
             };
             self.ground_input = sc.ground_ao;
-            self.tris = own("sc_tris", &sc.tris, TRI_SIZE);
-            self.open_tris = own("sc_open_tris", &sc.open_tris, TRI_SIZE);
-            self.cut_glass = own("sc_cut_glass", &sc.cut_glass, TRI_SIZE);
-            self.hover_faces = own("sc_hover_faces", &sc.hover_faces, TRI_SIZE);
-            self.pbr = own("sc_pbr", &sc.pbr, PBR_SIZE);
-            self.trans = own("sc_trans", &sc.trans, TRI_SIZE);
-            self.shadow = own("sc_shadow", &sc.shadow, TRI_SIZE);
-            let own_lines = own("sc_lines", spilled.as_ref().map_or(&sc.lines, |(l, _)| l), LINE_SIZE);
-            let own_hidden = own("sc_hidden", spilled.as_ref().map_or(&sc.hidden, |(_, h)| h), LINE_SIZE);
-            self.overlays = own("sc_overlay", &sc.overlay, LINE_SIZE);
-            self.ink = own("sc_ink", &sc.ink, LINE_SIZE);
-            self.ghost = own("sc_ghost", &sc.ghost, TRI_SIZE);
-            self.xray = own("sc_xray", &sc.xray, TRI_SIZE);
-            self.under = own("sc_under", &sc.under, LINE_SIZE);
-            self.guide_trans = own("sc_guide_trans", &sc.guide_trans, TRI_SIZE);
-            self.guide_lines = own("sc_guide_lines", &sc.guide_lines, LINE_SIZE);
+            self.tris = own("mstudio_tris", &sc.tris, TRI_SIZE);
+            self.open_tris = own("mstudio_open_tris", &sc.open_tris, TRI_SIZE);
+            self.cut_glass = own("mstudio_cut_glass", &sc.cut_glass, TRI_SIZE);
+            self.hover_faces = own("mstudio_hover_faces", &sc.hover_faces, TRI_SIZE);
+            self.pbr = own("mstudio_pbr", &sc.pbr, PBR_SIZE);
+            self.trans = own("mstudio_trans", &sc.trans, TRI_SIZE);
+            self.shadow = own("mstudio_shadow", &sc.shadow, TRI_SIZE);
+            let own_lines = own("mstudio_lines", spilled.as_ref().map_or(&sc.lines, |(l, _)| l), LINE_SIZE);
+            let own_hidden = own("mstudio_hidden", spilled.as_ref().map_or(&sc.hidden, |(_, h)| h), LINE_SIZE);
+            self.overlays = own("mstudio_overlay", &sc.overlay, LINE_SIZE);
+            self.ink = own("mstudio_ink", &sc.ink, LINE_SIZE);
+            self.ghost = own("mstudio_ghost", &sc.ghost, TRI_SIZE);
+            self.xray = own("mstudio_xray", &sc.xray, TRI_SIZE);
+            self.under = own("mstudio_under", &sc.under, LINE_SIZE);
+            self.guide_trans = own("mstudio_guide_trans", &sc.guide_trans, TRI_SIZE);
+            self.guide_lines = own("mstudio_guide_lines", &sc.guide_lines, LINE_SIZE);
             if upload_refused() {
                 return;
             }
@@ -3000,7 +3000,8 @@ impl Batches {
                     }
                 }
                 geometry += self.glass_cpu.len() as u64;
-                self.glass = upload_with(device, "sc_glass", &self.glass_cpu, TRI_SIZE, wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST);
+                self.glass =
+                    upload_with(device, "mstudio_glass", &self.glass_cpu, TRI_SIZE, wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST);
                 self.glass_sorted_for = None;
                 self.glass_from = sc.glass.is_empty().then_some(from);
             }
@@ -3087,7 +3088,8 @@ impl Batches {
                     }
                 };
                 // Until the first cull, every placement is drawn in full.
-                let Some(instances) = buffer_init(device, "sc_instances", &placements, wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST)
+                let Some(instances) =
+                    buffer_init(device, "mstudio_instances", &placements, wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST)
                 else {
                     continue;
                 };
@@ -3442,7 +3444,7 @@ impl Batches {
                 }
             }
             self.uploads.planned += bytes.len() as u64;
-            if let Some((colors, _)) = upload_write(device, queue, "sc_planned_colors", &bytes, 4).and_then(|c| c.parts.into_iter().next()) {
+            if let Some((colors, _)) = upload_write(device, queue, "mstudio_planned_colors", &bytes, 4).and_then(|c| c.parts.into_iter().next()) {
                 let (class, closed) = chunk.first().map_or((TriClass::Opaque, true), |b| (b.class, b.closed));
                 self.chunk_colors.insert(k.clone(), (looks, colors.clone()));
                 out.push(PlannedDraw { mesh, colors, class, closed, plans: k });
@@ -3847,7 +3849,7 @@ fn fs(i: O) -> @location(0) vec4<f32> {
 fn access_texture(device: &wgpu::Device, queue: Option<&wgpu::Queue>, bgl: &wgpu::BindGroupLayout, size: u32, depth: &[f32]) -> wgpu::BindGroup {
     let extent = wgpu::Extent3d { width: size.max(1), height: size.max(1), depth_or_array_layers: 1 };
     let tex = device.create_texture(&wgpu::TextureDescriptor {
-        label: Some("sc_access"),
+        label: Some("mstudio_access"),
         size: extent,
         mip_level_count: 1,
         sample_count: 1,
@@ -3869,7 +3871,7 @@ fn access_texture(device: &wgpu::Device, queue: Option<&wgpu::Queue>, bgl: &wgpu
     }
     let view = tex.create_view(&Default::default());
     device.create_bind_group(&wgpu::BindGroupDescriptor {
-        label: Some("sc_access"),
+        label: Some("mstudio_access"),
         layout: bgl,
         entries: &[wgpu::BindGroupEntry { binding: 2, resource: wgpu::BindingResource::TextureView(&view) }],
     })
@@ -4099,11 +4101,11 @@ impl Renderer {
     pub fn with_window_target(device: &wgpu::Device, t: GpuTarget, window: GpuTarget, tess: Option<crate::TessGpu>) -> Self {
         let viewport = gl_shader::viewport_shader(device.adapter_info().backend);
         let source = format!("{viewport}\n{}", pbr::SOURCE);
-        let module =
-            device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("sc_viewport"), source: wgpu::ShaderSource::Wgsl(source.into()) });
+        let module = device
+            .create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("mstudio_viewport"), source: wgpu::ShaderSource::Wgsl(source.into()) });
         let studio_layout = Environment::layout_entries();
         let bgl = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("sc_viewport"),
+            label: Some("mstudio_viewport"),
             entries: &[
                 wgpu::BindGroupLayoutEntry {
                     binding: 0,
@@ -4145,12 +4147,12 @@ impl Renderer {
         let motions = MotionTable::new(device);
         let environment = Environment::new(device);
         let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("sc_viewport"),
+            label: Some("mstudio_viewport"),
             bind_group_layouts: &[Some(&bgl)],
             immediate_size: 0,
         });
         let uniform = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("sc_viewport_u"),
+            label: Some("mstudio_viewport_u"),
             size: UNIFORM_SIZE,
             usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
@@ -4161,7 +4163,7 @@ impl Renderer {
         let dummy_material_view = dummy_materials.create_view(&Default::default());
         let [e3, e4, e5, e6] = environment.entries();
         let bind = device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("sc_viewport"),
+            label: Some("mstudio_viewport"),
             layout: &bgl,
             entries: &[
                 wgpu::BindGroupEntry { binding: 0, resource: uniform.as_entire_binding() },
@@ -4175,7 +4177,7 @@ impl Renderer {
             ],
         });
         let moving_uniform = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("sc_viewport_moving_u"),
+            label: Some("mstudio_viewport_moving_u"),
             size: UNIFORM_SIZE,
             usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
@@ -4184,7 +4186,7 @@ impl Renderer {
         // binds its own, with `moving_uniform`).
         let [e3, e4, e5, e6] = environment.entries();
         let moving_bind = device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("sc_viewport_moving"),
+            label: Some("mstudio_viewport_moving"),
             layout: &bgl,
             entries: &[
                 wgpu::BindGroupEntry { binding: 0, resource: moving_uniform.as_entire_binding() },
@@ -4301,7 +4303,7 @@ impl Renderer {
             })
         };
         let image_bgl = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("sc_image"),
+            label: Some("mstudio_image"),
             entries: &[
                 wgpu::BindGroupLayoutEntry {
                     binding: 0,
@@ -4322,14 +4324,14 @@ impl Renderer {
             ],
         });
         let image_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("sc_image"),
+            label: Some("mstudio_image"),
             bind_group_layouts: &[Some(&bgl), Some(&image_bgl)],
             immediate_size: 0,
         });
         const IA: [wgpu::VertexAttribute; 3] = wgpu::vertex_attr_array![0 => Float32x3, 1 => Float32x2, 2 => Float32];
         let image = || {
             device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-                label: Some("sc_image"),
+                label: Some("mstudio_image"),
                 layout: Some(&image_layout),
                 vertex: wgpu::VertexState {
                     module: &module,
@@ -4355,7 +4357,7 @@ impl Renderer {
             })
         };
         let access_bgl = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("sc_access"),
+            label: Some("mstudio_access"),
             entries: &[wgpu::BindGroupLayoutEntry {
                 binding: 2,
                 visibility: wgpu::ShaderStages::FRAGMENT,
@@ -4370,13 +4372,13 @@ impl Renderer {
         let ao_layout = ao::Resources::layout(device);
         let ao = || ao::Resources::new(device, &ao_layout, &bgl, &module, reversed);
         let solid_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("sc_solid"),
+            label: Some("mstudio_solid"),
             bind_group_layouts: &[Some(&bgl), Some(&access_bgl), Some(&ao_layout)],
             immediate_size: 0,
         });
         let ground_ao = || {
             device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-                label: Some("sc_ground_ao"),
+                label: Some("mstudio_ground_ao"),
                 layout: Some(&solid_layout),
                 vertex: wgpu::VertexState {
                     module: &module,
@@ -4469,9 +4471,9 @@ impl Renderer {
         let marks = |source: TriSource| {
             cut_states.as_ref().map(|(count, fill, rest, _)| {
                 (
-                    solid_writes("sc_tris_count", "fs_section_count", None, Some(count.clone()), source, false),
-                    solid("sc_tris_fill", "fs_section_fill", Some(wgpu::Face::Front), Some(fill.clone()), source),
-                    solid("sc_tris_rest", "fs_solid_open", None, rest.clone(), source),
+                    solid_writes("mstudio_tris_count", "fs_section_count", None, Some(count.clone()), source, false),
+                    solid("mstudio_tris_fill", "fs_section_fill", Some(wgpu::Face::Front), Some(fill.clone()), source),
+                    solid("mstudio_tris_rest", "fs_solid_open", None, rest.clone(), source),
                 )
             })
         };
@@ -4481,22 +4483,22 @@ impl Renderer {
         let cap = |source: TriSource| {
             cut_states
                 .as_ref()
-                .map(|(_, _, _, cap)| solid_writes("sc_tris_cap", "fs_solid_cut", Some(wgpu::Face::Front), Some(cap.clone()), source, false))
+                .map(|(_, _, _, cap)| solid_writes("mstudio_tris_cap", "fs_solid_cut", Some(wgpu::Face::Front), Some(cap.clone()), source, false))
         };
         type Marks = (wgpu::RenderPipeline, wgpu::RenderPipeline, wgpu::RenderPipeline);
         let cut =
             |marks: Option<Marks>, cap: Option<wgpu::RenderPipeline>| marks.zip(cap).map(|((count, fill, rest), cap)| Cut { count, fill, cap, rest });
         let access_bind = access_texture(device, None, &access_bgl, 1, &[]);
         let sampler = device.create_sampler(&wgpu::SamplerDescriptor {
-            label: Some("sc_image"),
+            label: Some("mstudio_image"),
             mag_filter: wgpu::FilterMode::Linear,
             min_filter: wgpu::FilterMode::Linear,
             ..Default::default()
         });
-        let ss_module =
-            device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("sc_ssaa"), source: wgpu::ShaderSource::Wgsl(SS_SHADER.into()) });
+        let ss_module = device
+            .create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("mstudio_ssaa"), source: wgpu::ShaderSource::Wgsl(SS_SHADER.into()) });
         let ss_bgl = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("sc_ssaa"),
+            label: Some("mstudio_ssaa"),
             entries: &[
                 wgpu::BindGroupLayoutEntry {
                     binding: 0,
@@ -4517,7 +4519,7 @@ impl Renderer {
             ],
         });
         let ss_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("sc_ssaa"),
+            label: Some("mstudio_ssaa"),
             bind_group_layouts: &[Some(&ss_bgl)],
             immediate_size: 0,
         });
@@ -4525,7 +4527,7 @@ impl Renderer {
         // viewport's background premultiplied; the viewport's depth is left as it is.
         let blit = |entry: &str, samples: u32, depth_stencil: Option<wgpu::DepthStencilState>| {
             device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-                label: Some("sc_ssaa"),
+                label: Some("mstudio_ssaa"),
                 layout: Some(&ss_layout),
                 vertex: wgpu::VertexState { module: &ss_module, entry_point: Some("vs"), buffers: &[], compilation_options: Default::default() },
                 primitive: wgpu::PrimitiveState { topology: wgpu::PrimitiveTopology::TriangleList, ..Default::default() },
@@ -4562,76 +4564,76 @@ impl Renderer {
         // vertex shader two jobs share may be compiled by both; those are small.
         let tris = || {
             (
-                solid("sc_tris", "fs_solid", None, opaque(), TriSource::Built),
+                solid("mstudio_tris", "fs_solid", None, opaque(), TriSource::Built),
                 marks(TriSource::Built),
-                solid("sc_tris_planned", "fs_solid", None, opaque(), TriSource::Planned),
+                solid("mstudio_tris_planned", "fs_solid", None, opaque(), TriSource::Planned),
                 marks(TriSource::Planned),
-                solid("sc_tris_instanced", "fs_solid", None, opaque(), TriSource::Instanced),
+                solid("mstudio_tris_instanced", "fs_solid", None, opaque(), TriSource::Instanced),
                 marks(TriSource::Instanced),
-                solid("sc_preview_over", "fs_solid", None, pushed(wgpu::CompareFunction::LessEqual, false, FACE_BIAS), TriSource::Built),
+                solid("mstudio_preview_over", "fs_solid", None, pushed(wgpu::CompareFunction::LessEqual, false, FACE_BIAS), TriSource::Built),
             )
         };
         let caps = || (cap(TriSource::Built), cap(TriSource::Planned), cap(TriSource::Instanced));
-        let flat = || (solid("sc_tris_instanced_flat", "fs_solid", None, opaque(), TriSource::InstancedFlat), marks(TriSource::InstancedFlat));
+        let flat = || (solid("mstudio_tris_instanced_flat", "fs_solid", None, opaque(), TriSource::InstancedFlat), marks(TriSource::InstancedFlat));
         let flat_cap = || cap(TriSource::InstancedFlat);
         let wholes = || {
             [
-                solid("sc_tris_whole", "fs_solid_whole", None, opaque(), TriSource::Built),
-                solid("sc_tris_planned_whole", "fs_solid_whole", None, opaque(), TriSource::Planned),
-                solid("sc_tris_instanced_whole", "fs_solid_whole", None, opaque(), TriSource::Instanced),
-                solid("sc_tris_instanced_flat_whole", "fs_solid_whole", None, opaque(), TriSource::InstancedFlat),
+                solid("mstudio_tris_whole", "fs_solid_whole", None, opaque(), TriSource::Built),
+                solid("mstudio_tris_planned_whole", "fs_solid_whole", None, opaque(), TriSource::Planned),
+                solid("mstudio_tris_instanced_whole", "fs_solid_whole", None, opaque(), TriSource::Instanced),
+                solid("mstudio_tris_instanced_flat_whole", "fs_solid_whole", None, opaque(), TriSource::InstancedFlat),
             ]
         };
         let hover = || {
             (
-                solid("sc_tris_hl_hover", "fs_hl_hover", None, highlight_depth(t.depth), TriSource::Planned),
-                solid("sc_tris_hl_hover_built", "fs_hl_hover", None, highlight_depth(t.depth), TriSource::Built),
-                solid("sc_tris_hl_hover_instanced", "fs_hl_hover", None, highlight_depth(t.depth), TriSource::Instanced),
-                solid("sc_tris_hl_hover_instanced_flat", "fs_hl_hover", None, highlight_depth(t.depth), TriSource::InstancedFlat),
+                solid("mstudio_tris_hl_hover", "fs_hl_hover", None, highlight_depth(t.depth), TriSource::Planned),
+                solid("mstudio_tris_hl_hover_built", "fs_hl_hover", None, highlight_depth(t.depth), TriSource::Built),
+                solid("mstudio_tris_hl_hover_instanced", "fs_hl_hover", None, highlight_depth(t.depth), TriSource::Instanced),
+                solid("mstudio_tris_hl_hover_instanced_flat", "fs_hl_hover", None, highlight_depth(t.depth), TriSource::InstancedFlat),
             )
         };
         let selected = || {
             (
-                solid("sc_tris_hl_selected", "fs_hl_selected", None, highlight_depth(t.depth), TriSource::Planned),
-                solid("sc_tris_hl_selected_built", "fs_hl_selected", None, highlight_depth(t.depth), TriSource::Built),
+                solid("mstudio_tris_hl_selected", "fs_hl_selected", None, highlight_depth(t.depth), TriSource::Planned),
+                solid("mstudio_tris_hl_selected_built", "fs_hl_selected", None, highlight_depth(t.depth), TriSource::Built),
             )
         };
         // `glass_far_instanced`, `glass_near_instanced` and `trans_instanced`, smooth or flat.
         let see_through_instanced = |source: TriSource, suffix: &str| {
             (
-                see_through(&format!("sc_glass_far_instanced{suffix}"), source, Some(wgpu::Face::Front)),
-                see_through(&format!("sc_glass_near_instanced{suffix}"), source, Some(wgpu::Face::Back)),
-                see_through(&format!("sc_trans_instanced{suffix}"), source, None),
+                see_through(&format!("mstudio_glass_far_instanced{suffix}"), source, Some(wgpu::Face::Front)),
+                see_through(&format!("mstudio_glass_near_instanced{suffix}"), source, Some(wgpu::Face::Back)),
+                see_through(&format!("mstudio_trans_instanced{suffix}"), source, None),
             )
         };
         let see_through_tris = || {
             (
-                pipeline("sc_tris_hl", "vs_tri", "fs_tri", tri_layout(), highlight_depth(t.depth), alpha),
-                pipeline("sc_trans", "vs_tri", "fs_tri", tri_layout(), depth(wgpu::CompareFunction::LessEqual, false), alpha),
-                pipeline("sc_faded", "vs_tri", "fs_tri", tri_layout(), pushed(wgpu::CompareFunction::LessEqual, false, SEE_THROUGH_BIAS), alpha),
-                glass("sc_glass_far", wgpu::Face::Front),
-                glass("sc_glass_near", wgpu::Face::Back),
-                pipeline("sc_ghost", "vs_tri", "fs_tri", tri_layout(), pushed(wgpu::CompareFunction::LessEqual, false, GHOST_BIAS), alpha),
-                pipeline("sc_xray", "vs_tri", "fs_tri", tri_layout(), depth(wgpu::CompareFunction::Always, false), alpha),
+                pipeline("mstudio_tris_hl", "vs_tri", "fs_tri", tri_layout(), highlight_depth(t.depth), alpha),
+                pipeline("mstudio_trans", "vs_tri", "fs_tri", tri_layout(), depth(wgpu::CompareFunction::LessEqual, false), alpha),
+                pipeline("mstudio_faded", "vs_tri", "fs_tri", tri_layout(), pushed(wgpu::CompareFunction::LessEqual, false, SEE_THROUGH_BIAS), alpha),
+                glass("mstudio_glass_far", wgpu::Face::Front),
+                glass("mstudio_glass_near", wgpu::Face::Back),
+                pipeline("mstudio_ghost", "vs_tri", "fs_tri", tri_layout(), pushed(wgpu::CompareFunction::LessEqual, false, GHOST_BIAS), alpha),
+                pipeline("mstudio_xray", "vs_tri", "fs_tri", tri_layout(), depth(wgpu::CompareFunction::Always, false), alpha),
                 see_through_instanced(TriSource::Instanced, ""),
-                solid("sc_tris_hl_instanced", "fs_tri", None, highlight_depth(t.depth), TriSource::Instanced),
-                solid("sc_tris_hl_planned", "fs_tri", None, highlight_depth(t.depth), TriSource::Planned),
+                solid("mstudio_tris_hl_instanced", "fs_tri", None, highlight_depth(t.depth), TriSource::Instanced),
+                solid("mstudio_tris_hl_planned", "fs_tri", None, highlight_depth(t.depth), TriSource::Planned),
             )
         };
         let see_through_flat = || {
             (
                 see_through_instanced(TriSource::InstancedFlat, "_flat"),
-                solid("sc_tris_hl_instanced_flat", "fs_tri", None, highlight_depth(t.depth), TriSource::InstancedFlat),
+                solid("mstudio_tris_hl_instanced_flat", "fs_tri", None, highlight_depth(t.depth), TriSource::InstancedFlat),
             )
         };
         let pbr = || {
             let (instanced_depth, push) = split_push(opaque());
             let push = face_push(push);
             (
-                pipeline("sc_pbr", "vs_pbr", "fs_pbr", pbr_layout(), opaque(), None),
-                pipeline("sc_pbr_palette", "vs_pbr_palette", "fs_pbr", tri_layout(), opaque(), None),
+                pipeline("mstudio_pbr", "vs_pbr", "fs_pbr", pbr_layout(), opaque(), None),
+                pipeline("mstudio_pbr_palette", "vs_pbr_palette", "fs_pbr", tri_layout(), opaque(), None),
                 device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-                    label: Some("sc_pbr_instanced"),
+                    label: Some("mstudio_pbr_instanced"),
                     layout: Some(&layout),
                     vertex: wgpu::VertexState {
                         module: &module,
@@ -4655,13 +4657,13 @@ impl Renderer {
         };
         let lines = || {
             (
-                pipeline("sc_lines", "vs_line", "fs_line", line_layout(), depth(wgpu::CompareFunction::LessEqual, false), alpha),
-                pipeline("sc_lines_hidden", "vs_line", "fs_line", line_layout(), depth(wgpu::CompareFunction::Greater, false), alpha),
-                pipeline("sc_lines_lit", "vs_line_lit", "fs_line", line_layout(), depth(wgpu::CompareFunction::LessEqual, false), alpha),
-                pipeline("sc_lines_lit_hidden", "vs_line_lit", "fs_line", line_layout(), depth(wgpu::CompareFunction::Greater, false), alpha),
+                pipeline("mstudio_lines", "vs_line", "fs_line", line_layout(), depth(wgpu::CompareFunction::LessEqual, false), alpha),
+                pipeline("mstudio_lines_hidden", "vs_line", "fs_line", line_layout(), depth(wgpu::CompareFunction::Greater, false), alpha),
+                pipeline("mstudio_lines_lit", "vs_line_lit", "fs_line", line_layout(), depth(wgpu::CompareFunction::LessEqual, false), alpha),
+                pipeline("mstudio_lines_lit_hidden", "vs_line_lit", "fs_line", line_layout(), depth(wgpu::CompareFunction::Greater, false), alpha),
                 // Depth only: the colour stays as it is.
                 pipeline(
-                    "sc_lines_depth",
+                    "mstudio_lines_depth",
                     "vs_line",
                     "fs_line_depth",
                     line_layout(),
@@ -4673,16 +4675,24 @@ impl Renderer {
         let lines_all = || {
             let ink = if t.depth.is_some() { "fs_ink" } else { "fs_ink_no_depth" };
             (
-                pipeline("sc_ink", "vs_ink", ink, line_layout(), depth(wgpu::CompareFunction::LessEqual, true), alpha),
+                pipeline("mstudio_ink", "vs_ink", ink, line_layout(), depth(wgpu::CompareFunction::LessEqual, true), alpha),
                 t.depth.map(|_| {
-                    pipeline("sc_ink_fractional", "vs_ink", "fs_ink_fractional", line_layout(), depth(wgpu::CompareFunction::LessEqual, false), alpha)
+                    pipeline(
+                        "mstudio_ink_fractional",
+                        "vs_ink",
+                        "fs_ink_fractional",
+                        line_layout(),
+                        depth(wgpu::CompareFunction::LessEqual, false),
+                        alpha,
+                    )
                 }),
-                pipeline("sc_overlay", "vs_line", "fs_line_all", line_layout(), depth(wgpu::CompareFunction::Always, false), alpha),
-                pipeline("sc_guide_lines", "vs_line", "fs_line_all", line_layout(), depth(wgpu::CompareFunction::LessEqual, false), alpha),
+                pipeline("mstudio_overlay", "vs_line", "fs_line_all", line_layout(), depth(wgpu::CompareFunction::Always, false), alpha),
+                pipeline("mstudio_guide_lines", "vs_line", "fs_line_all", line_layout(), depth(wgpu::CompareFunction::LessEqual, false), alpha),
             )
         };
         let cloud_pipes = || clouds::CloudPipes::new(device, &module, &bgl, t, depth(wgpu::CompareFunction::Less, true));
-        let guide_trans = || pipeline("sc_guide_trans", "vs_tri", "fs_tri_all", tri_layout(), depth(wgpu::CompareFunction::LessEqual, false), alpha);
+        let guide_trans =
+            || pipeline("mstudio_guide_trans", "vs_tri", "fs_tri_all", tri_layout(), depth(wgpu::CompareFunction::LessEqual, false), alpha);
         // Each job on a thread of its own where the device allows it: D3D12 compiles every shader
         // as its pipeline is made, which took seconds one after another (#4860).
         crate::concurrent::scope(device, |jobs| {
@@ -4731,10 +4741,12 @@ impl Renderer {
             let edge_layout = edges::supported(device).then(|| edges::bind_layout(device));
             let edge_pipes = edge_layout.as_ref().map(|edge_bgl| {
                 let source = format!("{viewport}\n{}\n{}", pbr::SOURCE, edges::SHADER);
-                let module = device
-                    .create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("sc_edges"), source: wgpu::ShaderSource::Wgsl(source.into()) });
+                let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+                    label: Some("mstudio_edges"),
+                    source: wgpu::ShaderSource::Wgsl(source.into()),
+                });
                 let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-                    label: Some("sc_edges"),
+                    label: Some("mstudio_edges"),
                     bind_group_layouts: &[Some(&bgl), None, None, Some(edge_bgl)],
                     immediate_size: 0,
                 });
@@ -4766,17 +4778,17 @@ impl Renderer {
                 let pipe = |label: &str, vs: &str, compare: wgpu::CompareFunction| pipe_with(label, vs, "fs_line", depth(compare, false), alpha);
                 edges::Pipelines {
                     depth: pipe_with(
-                        "sc_edges_inst_depth",
+                        "mstudio_edges_inst_depth",
                         "vs_edge_inst",
                         "fs_line_depth",
                         pushed(wgpu::CompareFunction::LessEqual, true, EDGE_DEPTH_BIAS),
                         Some(wgpu::BlendState { color: KEEP, alpha: KEEP }),
                     ),
-                    visible: pipe("sc_edges_inst", "vs_edge_inst", wgpu::CompareFunction::LessEqual),
-                    hidden: pipe("sc_edges_inst_hidden", "vs_edge_inst_hidden", wgpu::CompareFunction::Greater),
-                    lit_a: pipe("sc_edges_inst_lit_a", "vs_edge_inst_lit_a", wgpu::CompareFunction::LessEqual),
-                    lit_b: pipe("sc_edges_inst_lit_b", "vs_edge_inst_lit_b", wgpu::CompareFunction::LessEqual),
-                    lit_hidden: pipe("sc_edges_inst_lit_hidden", "vs_edge_inst_lit_a", wgpu::CompareFunction::Greater),
+                    visible: pipe("mstudio_edges_inst", "vs_edge_inst", wgpu::CompareFunction::LessEqual),
+                    hidden: pipe("mstudio_edges_inst_hidden", "vs_edge_inst_hidden", wgpu::CompareFunction::Greater),
+                    lit_a: pipe("mstudio_edges_inst_lit_a", "vs_edge_inst_lit_a", wgpu::CompareFunction::LessEqual),
+                    lit_b: pipe("mstudio_edges_inst_lit_b", "vs_edge_inst_lit_b", wgpu::CompareFunction::LessEqual),
+                    lit_hidden: pipe("mstudio_edges_inst_lit_hidden", "vs_edge_inst_lit_a", wgpu::CompareFunction::Greater),
                 }
             });
             let (ink, ink_fractional, overlay, guide_line) = lines_all.join();
@@ -4958,7 +4970,7 @@ fn depth_reset_pipeline(device: &wgpu::Device, t: GpuTarget) -> Option<wgpu::Ren
         stencil: Default::default(),
         bias: Default::default(),
     };
-    Some(viewport_pipeline(device, t, "sc_depth_reset", reset))
+    Some(viewport_pipeline(device, t, "mstudio_depth_reset", reset))
 }
 
 /// A pipeline that sets the stencil of the viewport in a pass of `t`'s kind to the reference,
@@ -4979,7 +4991,7 @@ fn stencil_set_pipeline(device: &wgpu::Device, t: GpuTarget) -> Option<wgpu::Ren
         stencil: wgpu::StencilState { front: replace, back: replace, read_mask: 0xff, write_mask: 0xff },
         bias: Default::default(),
     };
-    Some(viewport_pipeline(device, t, "sc_stencil_set", set))
+    Some(viewport_pipeline(device, t, "mstudio_stencil_set", set))
 }
 
 /// A triangle over the whole viewport in a pass of `t`'s kind, writing no colour, with `ds`.
@@ -5394,7 +5406,7 @@ impl Renderer {
     /// its own draws. [`Renderer::paint_view`] then shows the picture.
     pub fn prepare_view(&mut self, slot: u64, device: &wgpu::Device, queue: &wgpu::Queue, frame: &Frame) {
         self.activate(slot);
-        let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("sc_view") });
+        let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("mstudio_view") });
         self.prepare_timed(device, queue, &mut encoder, frame, true);
         queue.submit(std::iter::once(encoder.finish()));
     }
@@ -5601,7 +5613,7 @@ impl Renderer {
             let preview = if cb.pv_hide { None } else { cb.preview_bounds };
             res.pic.model.ground_ao = ground
                 .filter(|_| ground_visible)
-                .and_then(|ground| upload(device, "sc_ground_ao", &ground.vertices_with_radius(preview, cb.ao_radius), TRI_SIZE));
+                .and_then(|ground| upload(device, "mstudio_ground_ao", &ground.vertices_with_radius(preview, cb.ao_radius), TRI_SIZE));
             res.pic.ground_ao_key = Some(ground_key);
             res.pic.ground_ao_for = cb.ground;
         }
@@ -5633,7 +5645,7 @@ impl Renderer {
             if res.textures.get(&img.id).is_none_or(|t| t.0 != img.version) {
                 let size = wgpu::Extent3d { width: w, height: h, depth_or_array_layers: 1 };
                 let tex = device.create_texture(&wgpu::TextureDescriptor {
-                    label: Some("sc_image"),
+                    label: Some("mstudio_image"),
                     size,
                     mip_level_count: 1,
                     sample_count: 1,
@@ -5650,7 +5662,7 @@ impl Renderer {
                 );
                 let view = tex.create_view(&Default::default());
                 let bind = device.create_bind_group(&wgpu::BindGroupDescriptor {
-                    label: Some("sc_image"),
+                    label: Some("mstudio_image"),
                     layout: &res.image_bgl,
                     entries: &[
                         wgpu::BindGroupEntry { binding: 0, resource: wgpu::BindingResource::TextureView(&view) },
@@ -5663,7 +5675,7 @@ impl Renderer {
             if bytes.is_empty() {
                 continue;
             }
-            if let Some(b) = upload(device, "sc_image_quad", &bytes, IMG_SIZE) {
+            if let Some(b) = upload(device, "mstudio_image_quad", &bytes, IMG_SIZE) {
                 res.quads.push((img.id, b));
             }
         }
@@ -6322,7 +6334,7 @@ impl Renderer {
         let size = [(w.round() as u32).clamp(1, max), (h.round() as u32).clamp(1, max)];
         let made = allocated(device, || {
             device.create_texture(&wgpu::TextureDescriptor {
-                label: Some("sc_ssaa_cached"),
+                label: Some("mstudio_ssaa_cached"),
                 size: wgpu::Extent3d { width: size[0], height: size[1], depth_or_array_layers: 1 },
                 mip_level_count: 1,
                 sample_count: 1,
@@ -6343,7 +6355,7 @@ impl Renderer {
         };
         let view = texture.create_view(&Default::default());
         let bind = device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("sc_ssaa_cached"),
+            label: Some("mstudio_ssaa_cached"),
             layout: &self.ss_bgl,
             entries: &[
                 wgpu::BindGroupEntry { binding: 0, resource: wgpu::BindingResource::TextureView(&view) },
@@ -6352,7 +6364,7 @@ impl Renderer {
         });
         {
             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-                label: Some("sc_ssaa_cached"),
+                label: Some("mstudio_ssaa_cached"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                     view: &view,
                     depth_slice: None,
@@ -6524,7 +6536,7 @@ impl Renderer {
             let load = |clear| if first { wgpu::LoadOp::Clear(clear) } else { wgpu::LoadOp::Load };
             encoder
                 .begin_render_pass(&wgpu::RenderPassDescriptor {
-                    label: Some("sc_ssaa"),
+                    label: Some("mstudio_ssaa"),
                     color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                         view: &ss.color,
                         depth_slice: None,
@@ -6536,7 +6548,7 @@ impl Renderer {
                         depth_ops: Some(wgpu::Operations { load: load_depth(first, far_depth(self.target.reversed_depth())), store: keep }),
                         stencil_ops: stencil.then_some(wgpu::Operations { load: load_depth(first, 0), store: keep }),
                     }),
-                    timestamp_writes: self.timer.as_ref().and_then(|t| t.writes(if first { "sc_ssaa" } else { "sc_ssaa_over" })),
+                    timestamp_writes: self.timer.as_ref().and_then(|t| t.writes(if first { "mstudio_ssaa" } else { "mstudio_ssaa_over" })),
                     occlusion_query_set: None,
                     multiview_mask: None,
                 })
@@ -6561,8 +6573,10 @@ impl Renderer {
             self.draw(cb, &mut first, Phase::BeforeSeeThrough, &tally);
         }
         let timer = self.timer.as_ref();
-        p.accumulate(encoder, t, ss.depth.as_ref(), stencil, timer.and_then(|t| t.writes("sc_oit")), |pass| self.draw_see_through(pass, p, &tally));
-        p.composite(encoder, t, &ss.color, ss.resolve.as_ref(), timer.and_then(|t| t.writes("sc_oit_composite")));
+        p.accumulate(encoder, t, ss.depth.as_ref(), stencil, timer.and_then(|t| t.writes("mstudio_oit")), |pass| {
+            self.draw_see_through(pass, p, &tally)
+        });
+        p.composite(encoder, t, &ss.color, ss.resolve.as_ref(), timer.and_then(|t| t.writes("mstudio_oit_composite")));
         tally.call();
         {
             let mut over = pass(encoder, false);
@@ -6609,14 +6623,17 @@ impl Renderer {
         let samples = t.samples.max(1);
         let sampled = wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING;
         let (color, resolve) = if samples > 1 {
-            (texture("sc_ssaa_ms", t.format, samples, wgpu::TextureUsages::RENDER_ATTACHMENT), Some(texture("sc_ssaa", t.format, 1, sampled)))
+            (
+                texture("mstudio_ssaa_ms", t.format, samples, wgpu::TextureUsages::RENDER_ATTACHMENT),
+                Some(texture("mstudio_ssaa", t.format, 1, sampled)),
+            )
         } else {
-            (texture("sc_ssaa", t.format, 1, sampled), None)
+            (texture("mstudio_ssaa", t.format, 1, sampled), None)
         };
         // Its depth is read too, for the depth pyramid ([`hiz`]): through a view of its depth aspect.
         let depth_texture = t.depth.map(|f| {
             device.create_texture(&wgpu::TextureDescriptor {
-                label: Some("sc_ssaa_depth"),
+                label: Some("mstudio_ssaa_depth"),
                 size: wgpu::Extent3d { width: size[0], height: size[1], depth_or_array_layers: 1 },
                 mip_level_count: 1,
                 sample_count: samples,
@@ -6631,7 +6648,7 @@ impl Renderer {
             .as_ref()
             .map(|d| d.create_view(&wgpu::TextureViewDescriptor { aspect: wgpu::TextureAspect::DepthOnly, ..Default::default() }));
         let bind = device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("sc_ssaa"),
+            label: Some("mstudio_ssaa"),
             layout: &self.ss_bgl,
             entries: &[
                 wgpu::BindGroupEntry { binding: 0, resource: wgpu::BindingResource::TextureView(resolve.as_ref().unwrap_or(&color)) },
@@ -6656,7 +6673,7 @@ pub(crate) fn clear_resolve_targets<'a>(encoder: &mut wgpu::CommandEncoder, view
     let mut cleared = 0;
     for view in views {
         encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-            label: Some("sc_resolve_clear"),
+            label: Some("mstudio_resolve_clear"),
             color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                 view,
                 depth_slice: None,
@@ -7050,10 +7067,10 @@ mod tests {
         refused("GPU out of memory".to_string());
         let scope = device.push_error_scope(wgpu::ErrorFilter::Validation);
         let bad_usage = wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::VERTEX;
-        assert!(buffer_init(&device, "sc_short_circuit_init", &[0; 64], bad_usage).is_none());
-        assert!(buffer_write(&device, &queue, "sc_short_circuit_write", &[0; 64], bad_usage).is_none());
-        assert!(upload_with(&device, "sc_short_circuit_upload", &[0; 288], PBR_SIZE, bad_usage).is_none());
-        assert!(upload_write(&device, &queue, "sc_short_circuit_upload_write", &[0; 288], TRI_SIZE).is_none());
+        assert!(buffer_init(&device, "mstudio_short_circuit_init", &[0; 64], bad_usage).is_none());
+        assert!(buffer_write(&device, &queue, "mstudio_short_circuit_write", &[0; 64], bad_usage).is_none());
+        assert!(upload_with(&device, "mstudio_short_circuit_upload", &[0; 288], PBR_SIZE, bad_usage).is_none());
+        assert!(upload_write(&device, &queue, "mstudio_short_circuit_upload_write", &[0; 288], TRI_SIZE).is_none());
         assert!(pollster::block_on(scope.pop()).is_none(), "short-circuited uploads must not call device.create_buffer");
         assert_eq!(take_upload_failure().as_deref(), Some("GPU out of memory"));
 

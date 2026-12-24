@@ -153,7 +153,7 @@ fn home() -> PathBuf {
 }
 
 fn ecad_dir() -> PathBuf {
-    home().join("sc-eng-team").join("ecad")
+    home().join("mstudio-team").join("ecad")
 }
 
 fn safe(name: &str) -> String {

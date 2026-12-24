@@ -263,11 +263,11 @@ fn design_key(app: &SolveApp) -> String {
 }
 
 fn systems_dir(app: &SolveApp) -> PathBuf {
-    home().join("sc-eng-team").join("systems").join(design_key(app))
+    home().join("mstudio-team").join("systems").join(design_key(app))
 }
 
 fn templates_dir() -> PathBuf {
-    home().join("sc-eng-team").join("templates")
+    home().join("mstudio-team").join("templates")
 }
 
 fn row(ui: &mut egui::Ui, label: &str, add: impl FnOnce(&mut egui::Ui)) {

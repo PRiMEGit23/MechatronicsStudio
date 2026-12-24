@@ -162,7 +162,7 @@ impl CloudPipes {
         depth: Option<wgpu::DepthStencilState>,
     ) -> CloudPipes {
         let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("sc_cloud"),
+            label: Some("mstudio_cloud"),
             entries: &[wgpu::BindGroupLayoutEntry {
                 binding: 3,
                 visibility: wgpu::ShaderStages::VERTEX_FRAGMENT,
@@ -171,7 +171,7 @@ impl CloudPipes {
             }],
         });
         let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("sc_cloud"),
+            label: Some("mstudio_cloud"),
             bind_group_layouts: &[Some(viewport), Some(&layout)],
             immediate_size: 0,
         });
@@ -196,7 +196,7 @@ impl CloudPipes {
         let indices: Vec<u8> = bead_indices().iter().flat_map(|i| i.to_le_bytes()).collect();
         let bead = wgpu::util::DeviceExt::create_buffer_init(
             device,
-            &wgpu::util::BufferInitDescriptor { label: Some("sc_cloud_bead"), contents: &indices, usage: wgpu::BufferUsages::INDEX },
+            &wgpu::util::BufferInitDescriptor { label: Some("mstudio_cloud_bead"), contents: &indices, usage: wgpu::BufferUsages::INDEX },
         );
         CloudPipes {
             pipes: [pipe("vs_cloud_dot", None), pipe("vs_cloud_segment", Some(wgpu::Face::Back)), pipe("vs_cloud_triangle", None)],
@@ -225,17 +225,17 @@ impl CloudDraws {
         for c in clouds {
             if self.0.get(&c.id).is_none_or(|u| u.version != c.version) {
                 let style = device.create_buffer(&wgpu::BufferDescriptor {
-                    label: Some("sc_cloud_style"),
+                    label: Some("mstudio_cloud_style"),
                     size: STYLE_SIZE,
                     usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
                     mapped_at_creation: false,
                 });
                 let bind = device.create_bind_group(&wgpu::BindGroupDescriptor {
-                    label: Some("sc_cloud_style"),
+                    label: Some("mstudio_cloud_style"),
                     layout: &pipes.layout,
                     entries: &[wgpu::BindGroupEntry { binding: 3, resource: style.as_entire_binding() }],
                 });
-                let kinds = [&c.dots, &c.segments, &c.triangles].map(|bytes| upload(device, "sc_cloud", bytes, CELL_SIZE));
+                let kinds = [&c.dots, &c.segments, &c.triangles].map(|bytes| upload(device, "mstudio_cloud", bytes, CELL_SIZE));
                 self.0.insert(c.id, Uploaded { version: c.version, kinds, style, bind });
             }
             if let Some(u) = self.0.get(&c.id) {

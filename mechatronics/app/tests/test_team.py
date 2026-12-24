@@ -141,7 +141,7 @@ class TestSettings(unittest.TestCase):
         d = tempfile.mkdtemp()
         f = Path(d, "team.toml")
         with mock.patch.dict(os.environ, {"MSTUDIO_TEAM_CONFIG": str(f)}):
-            for k in ("MSTUDIO_TEAM_MODEL", "SC_TEAM_MODEL", "MSTUDIO_TEAM_BASE_URL", "SC_TEAM_LLM_URL"):
+            for k in ("MSTUDIO_TEAM_MODEL", "MSTUDIO_TEAM_BASE_URL"):
                 os.environ.pop(k, None)
             team_config.save_llm_setting("model", "gpt-oss-20b")
             team_config.save_llm_setting("base_url", "https://openrouter.ai/api/v1")
@@ -285,7 +285,7 @@ class TestMcpServerStdio(unittest.TestCase):
         env = {**os.environ, "PYTHONPATH": str(APP), "PYTHONIOENCODING": "utf-8",
                "MSTUDIO_TEAM_BASE_URL": f"http://127.0.0.1:{httpd.server_port}/v1",
                "MSTUDIO_TEAM_MODEL": "fake-model", "MSTUDIO_TEAM_CONFIG": str(Path(d, "team.toml")),
-               "SC_TEAM_WORKSPACE": d, "MSTUDIO_PORT": str(free_port())}
+               "MSTUDIO_TEAM_WORKSPACE": d, "MSTUDIO_PORT": str(free_port())}
         env.pop("MSTUDIO_TEAM_DEPTH", None)
         params = StdioServerParameters(command=sys.executable, args=["-m", "mstudio_team.mcp_server"], env=env, cwd=d)
         out = {}

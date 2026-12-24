@@ -3,7 +3,7 @@
 For external MCP clients (Claude Code, OpenCode, Cursor …) that drive Mechatronics Studio through
 `mstudio-cli mcp` and want the same FEA / SPICE / KiCad / PlatformIO / URDF tools:
 
-    {"mcpServers": {"sc-workbench": {"command": "python", "args": ["-m", "workbench.mcp_server",
+    {"mcpServers": {"mstudio-workbench": {"command": "python", "args": ["-m", "workbench.mcp_server",
                                       "--project", "/path/to/project"]}}}
 
 Paths in tool arguments are relative to --project (default: current folder).
@@ -41,7 +41,7 @@ def main(argv=None):
             send({"jsonrpc": "2.0", "id": mid, "result": {
                 "protocolVersion": p.get("protocolVersion", "2025-06-18"),
                 "capabilities": {"tools": {"listChanged": False}},
-                "serverInfo": {"name": "sc-workbench", "version": "0.1.0"},
+                "serverInfo": {"name": "mstudio-workbench", "version": "0.1.0"},
                 "instructions": f"Engineering workbench. Paths are relative to {root}. Export parts from "
                                 "Mechatronics Studio into that folder first (STEP for FEA, STL for CFD, URDF for ROS 2)."}})
         elif method == "tools/list":

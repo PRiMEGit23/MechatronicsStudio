@@ -47,7 +47,7 @@ class McpClient:
         threading.Thread(target=self._stderr, daemon=True).start()
         res = self.request("initialize", {
             "protocolVersion": PROTOCOL_VERSION, "capabilities": {"roots": {"listChanged": False}},
-            "clientInfo": {"name": "sc-eng-team", "version": "0.1.0"}}, timeout=timeout)
+            "clientInfo": {"name": "mstudio-agent", "version": "0.1.0"}}, timeout=timeout)
         self.instructions = res.get("instructions", "") or ""
         self.notify("notifications/initialized", {})
         self.tools = self.request("tools/list", {}, timeout=timeout).get("tools", [])
@@ -104,7 +104,7 @@ class McpClient:
             self._write({"jsonrpc": "2.0", "id": msg["id"], "result": {}})
         else:
             self._write({"jsonrpc": "2.0", "id": msg["id"],
-                         "error": {"code": -32601, "message": "not supported by sc-eng-team"}})
+                         "error": {"code": -32601, "message": "not supported by mstudio-agent"}})
 
     def notify(self, method: str, params: dict):
         self._write({"jsonrpc": "2.0", "method": method, "params": params})

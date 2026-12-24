@@ -249,7 +249,7 @@ pub(crate) fn panels(ctx: &egui::Context, fills: &[egui::Color32], texture: &mut
     let image = egui::ColorImage { size: [width, height], source_size: egui::vec2(width as f32, height as f32), pixels };
     match texture {
         Some(handle) => handle.set(image, egui::TextureOptions::LINEAR),
-        None => *texture = Some(ctx.load_texture("sc_plugin_tint_panels", image, egui::TextureOptions::LINEAR)),
+        None => *texture = Some(ctx.load_texture("mstudio_plugin_tint_panels", image, egui::TextureOptions::LINEAR)),
     }
     let Some(id) = texture.as_ref().map(egui::TextureHandle::id) else { return };
     for (surface, uv) in overlays {
@@ -319,7 +319,7 @@ pub(crate) fn build(adapter: &wgpu::Adapter, device: &wgpu::Device, queue: &wgpu
     }
     let scopes = [wgpu::ErrorFilter::Validation, wgpu::ErrorFilter::OutOfMemory, wgpu::ErrorFilter::Internal].map(|f| device.push_error_scope(f));
     let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-        label: Some("sc_plugin_tint"),
+        label: Some("mstudio_plugin_tint"),
         source: wgpu::ShaderSource::Wgsl(loaded.wgsl.as_str().into()),
     });
     let entry =
@@ -344,18 +344,19 @@ pub(crate) fn build(adapter: &wgpu::Adapter, device: &wgpu::Device, queue: &wgpu
             },
         ));
     }
-    let host_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor { label: Some("sc_plugin_tint_host"), entries: &entries });
+    let host_layout =
+        device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor { label: Some("mstudio_plugin_tint_host"), entries: &entries });
     let regions_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-        label: Some("sc_plugin_tint_regions"),
+        label: Some("mstudio_plugin_tint_regions"),
         entries: &[entry(0, storage(true)), entry(1, storage(false))],
     });
     let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-        label: Some("sc_plugin_tint"),
+        label: Some("mstudio_plugin_tint"),
         bind_group_layouts: &[Some(&host_layout), Some(&regions_layout)],
         immediate_size: 0,
     });
     let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
-        label: Some("sc_plugin_tint"),
+        label: Some("mstudio_plugin_tint"),
         layout: Some(&pipeline_layout),
         module: &module,
         entry_point: Some("sc_tint_main"),
@@ -363,14 +364,14 @@ pub(crate) fn build(adapter: &wgpu::Adapter, device: &wgpu::Device, queue: &wgpu
         cache: None,
     });
     let uniforms = device.create_buffer(&wgpu::BufferDescriptor {
-        label: Some("sc_plugin_tint"),
+        label: Some("mstudio_plugin_tint"),
         size: shader::HOST_UNIFORM_BYTES as u64,
         usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
         mapped_at_creation: false,
     });
     let sampler = |mode: wgpu::AddressMode| {
         device.create_sampler(&wgpu::SamplerDescriptor {
-            label: Some("sc_plugin_tint"),
+            label: Some("mstudio_plugin_tint"),
             address_mode_u: mode,
             address_mode_v: mode,
             mag_filter: wgpu::FilterMode::Linear,
@@ -389,7 +390,8 @@ pub(crate) fn build(adapter: &wgpu::Adapter, device: &wgpu::Device, queue: &wgpu
     for (i, view) in views.iter().enumerate() {
         bindings.push(wgpu::BindGroupEntry { binding: shader::FIRST_TEXTURE_BINDING + i as u32, resource: wgpu::BindingResource::TextureView(view) });
     }
-    let host = device.create_bind_group(&wgpu::BindGroupDescriptor { label: Some("sc_plugin_tint_host"), layout: &host_layout, entries: &bindings });
+    let host =
+        device.create_bind_group(&wgpu::BindGroupDescriptor { label: Some("mstudio_plugin_tint_host"), layout: &host_layout, entries: &bindings });
     let mut error = None;
     for scope in scopes.into_iter().rev() {
         if let Some(e) = pollster::block_on(scope.pop()) {
@@ -419,11 +421,11 @@ pub(crate) fn dispatch(
             device.create_buffer(&wgpu::BufferDescriptor { label: Some(label), size: size as u64, usage, mapped_at_creation: false })
         };
         let regions =
-            buffer("sc_plugin_tint_regions", capacity * shader::TINT_REGION_BYTES, wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST);
-        let tints = buffer("sc_plugin_tint_out", capacity * 16, wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC);
-        let readback = buffer("sc_plugin_tint_read", capacity * 16, wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST);
+            buffer("mstudio_plugin_tint_regions", capacity * shader::TINT_REGION_BYTES, wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST);
+        let tints = buffer("mstudio_plugin_tint_out", capacity * 16, wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC);
+        let readback = buffer("mstudio_plugin_tint_read", capacity * 16, wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST);
         let group = device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("sc_plugin_tint_regions"),
+            label: Some("mstudio_plugin_tint_regions"),
             layout: &pipeline.regions_layout,
             entries: &[
                 wgpu::BindGroupEntry { binding: 0, resource: regions.as_entire_binding() },
@@ -436,9 +438,9 @@ pub(crate) fn dispatch(
     let Some(buffers) = pipeline.buffers.as_ref() else { return mapped };
     queue.write_buffer(&buffers.regions, 0, regions);
     queue.write_buffer(&pipeline.uniforms, 0, uniforms);
-    let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("sc_plugin_tint") });
+    let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("mstudio_plugin_tint") });
     {
-        let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor { label: Some("sc_plugin_tint"), timestamp_writes: None });
+        let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor { label: Some("mstudio_plugin_tint"), timestamp_writes: None });
         pass.set_pipeline(&pipeline.pipeline);
         pass.set_bind_group(0, &pipeline.host, &[]);
         pass.set_bind_group(1, &buffers.group, &[]);

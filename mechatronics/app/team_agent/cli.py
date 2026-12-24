@@ -1,14 +1,14 @@
-"""sc-eng-team command line.
+"""mstudio-agent command line.
 
-  sc-eng-team                 run as an ACP agent (what Mechatronics Studio launches; no arguments)
-  sc-eng-team engine          run the engineering engine behind the Mechatronics plugin in Mechatronics Studio
-  sc-eng-team studio          one click: start the local model if needed, then open Mechatronics Studio
-  sc-eng-team doctor [--probe] check every tool, the model endpoint (and tool calling with --probe)
-  sc-eng-team setup [--yes]   install the pip-installable pieces, print the rest per OS
-  sc-eng-team register        print the exact Mechatronics Studio "Custom command" line
-  sc-eng-team calc [name] [json]   run / list engineering calculations from a terminal
-  sc-eng-team report <project>     build docs/Design_Package.html for a project
-  sc-eng-team team            print the org chart
+  mstudio-agent                 run as an ACP agent (what Mechatronics Studio launches; no arguments)
+  mstudio-agent engine          run the engineering engine behind the Mechatronics plugin in Mechatronics Studio
+  mstudio-agent studio          one click: start the local model if needed, then open Mechatronics Studio
+  mstudio-agent doctor [--probe] check every tool, the model endpoint (and tool calling with --probe)
+  mstudio-agent setup [--yes]   install the pip-installable pieces, print the rest per OS
+  mstudio-agent register        print the exact Mechatronics Studio "Custom command" line
+  mstudio-agent calc [name] [json]   run / list engineering calculations from a terminal
+  mstudio-agent report <project>     build docs/Design_Package.html for a project
+  mstudio-agent team            print the org chart
 """
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ OS = platform.system()  # Windows | Darwin | Linux
 
 
 def _launcher() -> str:
-    return str(ROOT / "bin" / ("sc-eng-team.cmd" if OS == "Windows" else "sc-eng-team"))
+    return str(ROOT / "bin" / ("mstudio-agent.cmd" if OS == "Windows" else "mstudio-agent"))
 
 
 def _http_ok(url: str, timeout=3) -> bool:
@@ -89,7 +89,7 @@ def _py_has(mod: str):
 
 def cmd_doctor(args):
     cfg = load_config()
-    print(f"sc-eng-team doctor — {OS}, Python {platform.python_version()}\n")
+    print(f"mstudio-agent doctor — {OS}, Python {platform.python_version()}\n")
     ok_all = True
     for name, finder, purpose, hints in TOOLS:
         try:
@@ -101,7 +101,7 @@ def cmd_doctor(args):
         ok_all &= bool(where) or name in ("OpenFOAM", "ROS 2 colcon")
     up = _llm_up(cfg)
     print(f"\n  {'✓' if up else '✗'} model endpoint   {cfg['llm']['base_url']} ({cfg['llm']['model']})"
-          + ("" if up else "  → run `sc-eng-team studio` or start_brain"))
+          + ("" if up else "  → run `mstudio-agent studio` or start_brain"))
     if up and "--probe" in args:
         from mstudio_team.llm import LLM
         tool = {"type": "function", "function": {"name": "eng_calc", "description": "run a calculation",
@@ -136,7 +136,7 @@ def cmd_setup(args):
         if "--yes" in args:
             subprocess.run(cmd, check=False)
         else:
-            print("  run:", " ".join(cmd), "  (or `sc-eng-team setup --yes`)")
+            print("  run:", " ".join(cmd), "  (or `mstudio-agent setup --yes`)")
     print("\nInstall these yourself (they need admin rights or a GUI installer):")
     for name, finder, purpose, hints in TOOLS:
         if name == "PlatformIO":
@@ -149,7 +149,7 @@ def cmd_setup(args):
             print(f"  - {name}: {hints.get(OS) or hints.get('*')}")
     if OS == "Windows" and not (ROOT / "config" / "config.json").exists():
         pass
-    print("\nThen: sc-eng-team doctor --probe")
+    print("\nThen: mstudio-agent doctor --probe")
     return 0
 
 
@@ -178,7 +178,7 @@ def _find_mstudio_app(cfg):
 
 def cmd_studio(args):
     cfg = load_config()
-    logdir = Path.home() / ".sc-eng-team"
+    logdir = Path.home() / ".mstudio-team"
     logdir.mkdir(exist_ok=True)
     if _llm_up(cfg):
         print(f"✓ model already running at {cfg['llm']['base_url']}")
@@ -203,7 +203,7 @@ def cmd_studio(args):
         return 1
     print("✓ opening Mechatronics Studio:", " ".join(app))
     subprocess.Popen(app, start_new_session=(OS != "Windows"))
-    print("\nIn Mechatronics Studio: open the Assistant (Ctrl+Shift+A) and pick **sc-eng-team**."
+    print("\nIn Mechatronics Studio: open the Assistant (Ctrl+Shift+A) and pick **mstudio-agent**."
           f"\nFirst time only — Preferences → AI → Add agent… → Custom command: {_launcher()}")
     return 0
 
@@ -232,7 +232,7 @@ def cmd_report(args):
     from workbench.report import design_package
     cfg = load_config()
     if not args:
-        print("usage: sc-eng-team report <project-name>")
+        print("usage: mstudio-agent report <project-name>")
         return 2
     root = Path(os.path.expanduser(cfg["workspace"])) / args[0]
     print(json.dumps(design_package(root), indent=2))
@@ -316,7 +316,7 @@ def cmd_setup_mstudio(args):
     """Install the Mechatronics plugin into Mechatronics Studio with its folder grant, prepare the agent launcher,
     and start the engine (and on Windows, start it at sign-in). Safe to run again."""
     cfg = load_config()
-    bridge = Path(os.path.expanduser(cfg.get("bridge", "~/sc-eng-team/bridge")))
+    bridge = Path(os.path.expanduser(cfg.get("bridge", "~/mstudio-team/bridge")))
     ws = Path(os.path.expanduser(cfg["workspace"]))
     for d in (bridge, ws, bridge / "outbox", bridge / "results", bridge / "panels", bridge / "pre", bridge / "requests"):
         d.mkdir(parents=True, exist_ok=True)
@@ -345,10 +345,10 @@ def cmd_setup_mstudio(args):
     if py.name.lower() == "pythonw.exe":
         py = py.parent / "python.exe"
     if OS == "Windows":
-        launcher = ROOT / "sc-eng-team-agent.cmd"
+        launcher = ROOT / "mstudio-agent.cmd"
         launcher.write_text(f'@echo off\r\ncd /d "{ROOT}"\r\n"{py}" -m team_agent %*\r\n', encoding="utf-8")
     else:
-        launcher = ROOT / "sc-eng-team-agent"
+        launcher = ROOT / "mstudio-agent"
         launcher.write_text(f'#!/bin/sh\ncd "{ROOT}"\nexec "{py}" -m team_agent "$@"\n')
         launcher.chmod(0o755)
     report.append(f"Assistant agent command: {launcher}")
@@ -375,8 +375,8 @@ def cmd_setup_mstudio(args):
                "  3. Preferences > Assistant > Agents through MCP > turn on 'Let AI agents connect' (panels update by themselves)",
                "  4. Switch to the Engineering or Project workspace (next to Design and Render)."]
     text = "\n".join(report)
-    (Path.home() / ".sc-eng-team").mkdir(exist_ok=True)
-    (Path.home() / ".sc-eng-team" / "setup.txt").write_text(text, encoding="utf-8")
+    (Path.home() / ".mstudio-team").mkdir(exist_ok=True)
+    (Path.home() / ".mstudio-team" / "setup.txt").write_text(text, encoding="utf-8")
     print(text)
     return 0 if ok else 1
 
@@ -393,7 +393,7 @@ def cmd_uninstall_mstudio(args):
         except OSError:
             pass
         _run_quiet(["taskkill", "/F", "/FI", "WINDOWTITLE eq MechatronicsEngine*"])
-    lock = Path(os.path.expanduser(load_config().get("bridge", "~/sc-eng-team/bridge"))) / "engine.lock"
+    lock = Path(os.path.expanduser(load_config().get("bridge", "~/mstudio-team/bridge"))) / "engine.lock"
     try:
         pid = int(lock.read_text())
         if OS == "Windows":

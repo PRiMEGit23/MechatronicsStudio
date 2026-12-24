@@ -25,11 +25,12 @@
 )] // test helpers
 use solidcore::math::det;
 
-#[path = "support/offset_fixture.rs"]
-mod offset_fixture;
 #[path = "support/mstudio_fixes.rs"]
 mod mstudio_fixes;
+#[path = "support/offset_fixture.rs"]
+mod offset_fixture;
 
+use mstudio_fixes::mstudio_fixes;
 use offset_fixture::{offset_full, planar_faces_at, volume, Notifications};
 use solidcore::curve::curve::Curve;
 use solidcore::curve::ellipse::Ellipse;
@@ -46,7 +47,6 @@ use solidcore::sweep::api_surfaces::create_skin_primitive;
 use solidcore::topology::brep::is_outward_solid;
 use solidcore::topology::brep::validation::{check_brep, CheckLevel};
 use solidcore::{Brep, Kernel};
-use mstudio_fixes::mstudio_fixes;
 
 /// The issue's loft: a 40 x 40 square (or, for the control, a circle r 15) at z = 0 to a
 /// circle r 15 at z = 60, each section four curves, the circle's quarter arcs starting at

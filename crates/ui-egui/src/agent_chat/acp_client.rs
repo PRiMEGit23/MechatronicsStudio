@@ -672,7 +672,7 @@ done
         let mut backend = ready_backend().unwrap();
         let old = backend.pid().unwrap();
         // The agent's executable can disappear after the first connection.
-        backend.argv = vec![std::env::temp_dir().join(format!("missing-sc-agent-{}", std::process::id())).to_string_lossy().into_owned()];
+        backend.argv = vec![std::env::temp_dir().join(format!("missing-mstudio-agent-{}", std::process::id())).to_string_lossy().into_owned()];
         ChatBackend::new_session(&mut backend);
         let deadline = Instant::now() + Duration::from_secs(20);
         let events = loop {

@@ -104,5 +104,5 @@ Section "Uninstall"
   StrCmp $0 "MechatronicsStudio.Design" 0 +2
     DeleteRegValue HKCU "Software\Classes\.mstudio" ""
   DeleteRegKey HKCU "Software\Classes\MechatronicsStudio.Design"
-  ; Projects (%USERPROFILE%\sc-eng-team) and settings are kept.
+  ; Projects (%USERPROFILE%\mstudio-team) and settings are kept.
 SectionEnd

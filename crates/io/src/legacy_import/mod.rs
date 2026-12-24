@@ -9,7 +9,7 @@ mod names;
 mod registry;
 
 pub use dir::{APP_ID, PREVIOUS_APP_IDS, adopt_legacy_dir, legacy_flatpak_paths};
-pub use folders::{data_folder_moves, move_folder};
+pub use folders::{data_folder_moves, move_folder, repoint_team_settings};
 pub use names::{
     OLD_DESIGN_EXTENSIONS, OLD_MCP_SERVERS, OLD_PREFS_KEY, OLD_PRODUCT, OLD_PROGRAMS, OLD_PROVENANCE_CONTENT_TYPE, OLD_RECOVERY_LOCK, install,
     settings, stamp_elements, stamp_entry,
@@ -23,7 +23,8 @@ pub fn migrate_on_start() -> Vec<String> {
     install();
     let mut problems = Vec::new();
     for (old, new) in data_folder_moves() {
-        if let Err(e) = move_folder(&old, &new) {
+        let moved = move_folder(&old, &new).and_then(|moved| if moved { repoint_team_settings(&new) } else { Ok(()) });
+        if let Err(e) = moved {
             problems.push(format!("could not move {} to {}: {e}", old.display(), new.display()));
         }
     }

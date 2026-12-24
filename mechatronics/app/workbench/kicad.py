@@ -73,7 +73,7 @@ def _u():
 
 def kicad_board_outline(path: str, width_mm: float, height_mm: float, corner_radius_mm: float = 3.0,
                         holes: list[list[float]] | None = None, hole_diameter_mm: float = 3.2,
-                        thickness_mm: float = 1.6, title: str = "sc-eng-team board") -> dict:
+                        thickness_mm: float = 1.6, title: str = "mstudio-agent board") -> dict:
     """Write a new KiCad board with a rounded-rectangle Edge.Cuts outline and M3 mounting holes.
     holes: [[x, y], ...] in mm from the lower-left corner (default: 4 corners inset 4 mm)."""
     w, h, r = float(width_mm), float(height_mm), max(0.0, min(corner_radius_mm, width_mm / 2, height_mm / 2))
@@ -104,7 +104,7 @@ def kicad_board_outline(path: str, width_mm: float, height_mm: float, corner_rad
     (attr exclude_from_pos_files exclude_from_bom)
     (pad "1" thru_hole circle (at 0 0) (size {pad:.2f} {pad:.2f}) (drill {hole_diameter_mm:.2f}) (layers "*.Cu" "*.Mask") (uuid "{_u()}"))
   )''')
-    text = f'''(kicad_pcb (version 20240108) (generator "sc-eng-team") (generator_version "0.1")
+    text = f'''(kicad_pcb (version 20240108) (generator "mstudio-agent") (generator_version "0.1")
   (general (thickness {thickness_mm}) (legacy_teardrops no))
   (paper "A4")
   (title_block (title "{title}"))

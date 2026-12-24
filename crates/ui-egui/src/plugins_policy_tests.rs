@@ -106,7 +106,7 @@ fn approved(groups: &[&str], folder: &Path) -> Grants {
 /// between: the old and the new `apply_policy` leave the session the same, to the byte.
 #[test]
 fn apply_policy_matches_the_old_one_on_random_frames() {
-    let base = std::env::temp_dir().join("sc-plugin-policy");
+    let base = std::env::temp_dir().join("mstudio-plugin-policy");
     let ids = ["gears", "bolts", "nuts", "cams"];
     for seed in [0x2812_0000_0000_0001_u64, 0x2812_0bad_5eed_0002, 0x2812_ffff_0000_0003] {
         let mut rng = Rng(seed);
@@ -162,7 +162,7 @@ fn apply_policy_matches_the_old_one_on_random_frames() {
 /// spelling; the session takes the preferences' bytes, as the old copy did.
 #[test]
 fn a_folder_spelt_another_way_is_copied() {
-    let base = std::env::temp_dir().join("sc-plugin-policy-spelling");
+    let base = std::env::temp_dir().join("mstudio-plugin-policy-spelling");
     let mut prefs = Prefs::default();
     prefs.plugin_grants.insert("gears".into(), approved(&["file"], &base));
     for old in [true, false] {
@@ -193,7 +193,7 @@ fn same_grants_knows_every_field() {
 #[test]
 fn a_frame_that_changes_nothing_copies_nothing() {
     const FRAMES: usize = 100;
-    let base = std::env::temp_dir().join("sc-plugin-policy-steady");
+    let base = std::env::temp_dir().join("mstudio-plugin-policy-steady");
     let mut prefs = Prefs::default();
     for i in 0..50 {
         prefs.plugin_grants.insert(format!("p{i}"), approved(&["file"], &base.join(format!("d{i}"))));
@@ -222,7 +222,7 @@ fn a_frame_that_changes_nothing_copies_nothing() {
 #[ignore = "bench, run on its own with --ignored --nocapture"]
 fn bench_apply_policy_entries_copied() {
     const FRAMES: usize = 1000;
-    let base = std::env::temp_dir().join("sc-plugin-policy-bench");
+    let base = std::env::temp_dir().join("mstudio-plugin-policy-bench");
     println!("| Scenario | Before | After | Speedup |");
     println!("|---|---|---|---|");
     for (k, every) in [(10, None), (100, None), (256, None), (100, Some(10))] {

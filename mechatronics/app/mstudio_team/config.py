@@ -1,7 +1,7 @@
 """Team settings, read in this order (later wins):
 
   built-in defaults
-  <app>/config/config.json and ~/.sc-eng-team/config.json   (older settings files, still read)
+  <app>/config/config.json and ~/.mstudio-team/config.json   (older settings files, still read)
   %APPDATA%/MechatronicsStudio/team.toml                    (the place to change the model)
   environment variables (MSTUDIO_TEAM_BASE_URL, MSTUDIO_TEAM_MODEL, MSTUDIO_TEAM_API_KEY, ...)
 
@@ -35,8 +35,8 @@ DEFAULTS = {
     "llm": {"base_url": "http://localhost:1234/v1", "model": "", "api_key": "",
             "temperature": 0.3, "max_tokens": 4096, "timeout_s": 900, "extra": {}},
     "team": {"max_depth": 2, "timeout_s": 600, "max_answer_chars": 1800},
-    "workspace": "~/sc-eng-team/projects",
-    "bridge": "~/sc-eng-team/bridge",
+    "workspace": "~/mstudio-team/projects",
+    "bridge": "~/mstudio-team/bridge",
     "agents_dir": "agents",
     "approvals": "ask",              # ask | auto  (external programs: FEA, SPICE, KiCad, PlatformIO ...)
     "vision": False,
@@ -103,9 +103,9 @@ def _read_toml(f: Path) -> dict:
 
 def load_config() -> dict:
     cfg = json.loads(json.dumps(DEFAULTS))
-    legacy = [ROOT / "config" / "config.json", Path.home() / ".sc-eng-team" / "config.json"]
-    if os.environ.get("SC_TEAM_CONFIG"):
-        legacy.append(Path(os.environ["SC_TEAM_CONFIG"]))
+    legacy = [ROOT / "config" / "config.json", Path.home() / ".mstudio-team" / "config.json"]
+    if os.environ.get("MSTUDIO_TEAM_JSON"):
+        legacy.append(Path(os.environ["MSTUDIO_TEAM_JSON"]))
     for f in legacy:
         if f.exists():
             cfg = _merge(cfg, _read_json(f))
@@ -113,22 +113,19 @@ def load_config() -> dict:
     if t.exists():
         cfg = _merge(cfg, _read_toml(t))
     env = os.environ
-    for key, names in (("base_url", ("MSTUDIO_TEAM_BASE_URL", "SC_TEAM_LLM_URL")),
-                       ("model", ("MSTUDIO_TEAM_MODEL", "SC_TEAM_MODEL")),
-                       ("api_key", ("MSTUDIO_TEAM_API_KEY", "SC_TEAM_API_KEY"))):
-        for n in names:
-            if env.get(n):
-                cfg["llm"][key] = env[n]
-                break
+    for key, name in (("base_url", "MSTUDIO_TEAM_BASE_URL"), ("model", "MSTUDIO_TEAM_MODEL"),
+                      ("api_key", "MSTUDIO_TEAM_API_KEY")):
+        if env.get(name):
+            cfg["llm"][key] = env[name]
     if env.get("MSTUDIO_TEAM_TIMEOUT"):
         try:
             cfg["team"]["timeout_s"] = float(env["MSTUDIO_TEAM_TIMEOUT"])
         except ValueError:
             pass
-    if env.get("SC_TEAM_WORKSPACE"):
-        cfg["workspace"] = env["SC_TEAM_WORKSPACE"]
-    if env.get("SC_TEAM_APPROVALS"):
-        cfg["approvals"] = env["SC_TEAM_APPROVALS"]
+    if env.get("MSTUDIO_TEAM_WORKSPACE"):
+        cfg["workspace"] = env["MSTUDIO_TEAM_WORKSPACE"]
+    if env.get("MSTUDIO_TEAM_APPROVALS"):
+        cfg["approvals"] = env["MSTUDIO_TEAM_APPROVALS"]
     return cfg
 
 

@@ -1664,7 +1664,8 @@ fn step_rust(k: &mut Kernel, bodies: &mut BTreeMap<String, Brep>, step: &Step) -
         Step::SheetCorner { .. } => {
             return Err(Run::Deferred(Deferral {
                 blocked_by: "no SM_API entry point".into(),
-                symbol: "sheet flange corner joining and flat pattern (Mechatronics Studio #3170)".into(),
+                symbol: "sheet flange corner joining and flat pattern (Mechatronics Studio #3170)"
+                    .into(),
             }))
         }
     };
@@ -2093,10 +2094,7 @@ pub fn run_cases(root: &Path, opts: &CasesOptions) -> ExitCode {
             opts.glob.as_deref().unwrap_or("*")
         );
     }
-    println!(
-        "MSTUDIO-CASES: {} case(s), Rust engine only",
-        cases.len()
-    );
+    println!("MSTUDIO-CASES: {} case(s), Rust engine only", cases.len());
     let mut counts: BTreeMap<&str, usize> = VERDICTS.iter().map(|v| (*v, 0)).collect();
     let mut blocked: BTreeMap<String, usize> = BTreeMap::new();
     let mut entries = Vec::new();

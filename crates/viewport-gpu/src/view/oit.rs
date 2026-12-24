@@ -139,10 +139,10 @@ impl Pipelines {
                 cache: None,
             })
         };
-        let built = pipeline("sc_oit", TriSource::Built);
-        let planned = pipeline("sc_oit_planned", TriSource::Planned);
-        let instanced = pipeline("sc_oit_instanced", TriSource::Instanced);
-        let instanced_flat = pipeline("sc_oit_instanced_flat", TriSource::InstancedFlat);
+        let built = pipeline("mstudio_oit", TriSource::Built);
+        let planned = pipeline("mstudio_oit_planned", TriSource::Planned);
+        let instanced = pipeline("mstudio_oit_instanced", TriSource::Instanced);
+        let instanced_flat = pipeline("mstudio_oit_instanced_flat", TriSource::InstancedFlat);
         let texture = |binding| wgpu::BindGroupLayoutEntry {
             binding,
             visibility: wgpu::ShaderStages::FRAGMENT,
@@ -153,14 +153,15 @@ impl Pipelines {
             },
             count: None,
         };
-        let bgl = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor { label: Some("sc_oit"), entries: &[texture(0), texture(1)] });
+        let bgl =
+            device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor { label: Some("mstudio_oit"), entries: &[texture(0), texture(1)] });
         let composite_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("sc_oit_composite"),
+            label: Some("mstudio_oit_composite"),
             bind_group_layouts: &[Some(&bgl)],
             immediate_size: 0,
         });
         let composite_module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("sc_oit_composite"),
+            label: Some("mstudio_oit_composite"),
             source: wgpu::ShaderSource::Wgsl(COMPOSITE.into()),
         });
         // Over the frame (premultiplied over transparent black): the average colour by how much
@@ -178,7 +179,7 @@ impl Pipelines {
             },
         };
         let composite = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-            label: Some("sc_oit_composite"),
+            label: Some("mstudio_oit_composite"),
             layout: Some(&composite_layout),
             vertex: wgpu::VertexState { module: &composite_module, entry_point: Some("vs"), buffers: &[], compilation_options: Default::default() },
             primitive: wgpu::PrimitiveState { topology: wgpu::PrimitiveTopology::TriangleList, ..Default::default() },
@@ -231,10 +232,10 @@ impl Pipelines {
                 (texture(label, format, 1, read), None)
             }
         };
-        let (accum, accum_resolve) = pair("sc_oit_accum", ACCUM);
-        let (reveal, reveal_resolve) = pair("sc_oit_reveal", REVEAL);
+        let (accum, accum_resolve) = pair("mstudio_oit_accum", ACCUM);
+        let (reveal, reveal_resolve) = pair("mstudio_oit_reveal", REVEAL);
         let bind = device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("sc_oit"),
+            label: Some("mstudio_oit"),
             layout: &self.bgl,
             entries: &[
                 wgpu::BindGroupEntry { binding: 0, resource: wgpu::BindingResource::TextureView(accum_resolve.as_ref().unwrap_or(&accum)) },
@@ -264,7 +265,7 @@ impl Pipelines {
         };
         let mut pass = encoder
             .begin_render_pass(&wgpu::RenderPassDescriptor {
-                label: Some("sc_oit"),
+                label: Some("mstudio_oit"),
                 color_attachments: &[
                     attach(&t.accum, t.accum_resolve.as_ref(), wgpu::Color::TRANSPARENT),
                     attach(&t.reveal, t.reveal_resolve.as_ref(), wgpu::Color::WHITE),
@@ -293,7 +294,7 @@ impl Pipelines {
         timestamp_writes: Option<wgpu::RenderPassTimestampWrites<'_>>,
     ) {
         let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-            label: Some("sc_oit_composite"),
+            label: Some("mstudio_oit_composite"),
             color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                 view: color,
                 depth_slice: None,

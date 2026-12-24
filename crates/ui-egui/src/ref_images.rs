@@ -286,7 +286,7 @@ fn texture(ctx: &egui::Context, c: &Canvas) -> Option<TextureId> {
             return Some(h.id());
         }
         let img = egui::ColorImage::from_rgba_unmultiplied([w as usize, h as usize], &rgba);
-        let handle = ctx.load_texture(format!("sc_canvas_{}", c.id), img, egui::TextureOptions::LINEAR);
+        let handle = ctx.load_texture(format!("mstudio_canvas_{}", c.id), img, egui::TextureOptions::LINEAR);
         let id = handle.id();
         t.insert(c.id, (version, handle));
         Some(id)
@@ -310,7 +310,7 @@ fn trace_texture(ctx: &egui::Context, image: &GpuImage) -> TextureId {
             return texture.id();
         }
         let texture = ctx.load_texture(
-            "sc_canvas_trace",
+            "mstudio_canvas_trace",
             egui::ColorImage::from_rgba_unmultiplied([image.size[0] as usize, image.size[1] as usize], &image.rgba),
             egui::TextureOptions::LINEAR,
         );

@@ -671,7 +671,7 @@ mod tests {
 
     #[test]
     fn node_recovery_does_not_rewrite_shell_shims_or_pinned_interpreters() {
-        let path = std::env::temp_dir().join(format!("sc-agent-shebang-{}", std::process::id()));
+        let path = std::env::temp_dir().join(format!("mstudio-agent-shebang-{}", std::process::id()));
         for header in ["#!/usr/bin/env node\n", "#!/bin/env node\r\n", "#!/usr/bin/env -S node\n"] {
             std::fs::write(&path, header).unwrap();
             assert!(uses_env_node(&path), "{header}");
@@ -718,7 +718,7 @@ mod tests {
 
     #[test]
     fn a_program_is_found_in_the_first_folder_that_has_it() {
-        let root = std::env::temp_dir().join(format!("sc-agent-find-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("mstudio-agent-find-{}", std::process::id()));
         let (a, b) = (root.join("a"), root.join("b"));
         std::fs::create_dir_all(&a).unwrap();
         std::fs::create_dir_all(&b).unwrap();
@@ -739,7 +739,7 @@ mod tests {
 
     #[test]
     fn a_saved_bare_npm_path_runs_its_cmd_shim() {
-        let root = std::env::temp_dir().join(format!("sc-agent-shim-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("mstudio-agent-shim-{}", std::process::id()));
         std::fs::create_dir_all(&root).unwrap();
         std::fs::write(root.join("codex-acp"), "#!/bin/sh").unwrap();
         std::fs::write(root.join("codex-acp.cmd"), "@echo off").unwrap();
@@ -760,7 +760,7 @@ mod tests {
 
     #[test]
     fn signed_in_comes_from_the_agents_own_file_or_a_key_variable() {
-        let home = std::env::temp_dir().join(format!("sc-agent-login-{}", std::process::id()));
+        let home = std::env::temp_dir().join(format!("mstudio-agent-login-{}", std::process::id()));
         std::fs::create_dir_all(home.join(".gemini")).unwrap();
         let gemini = KNOWN.iter().find(|k| k.id == "gemini").unwrap();
         let qwen = KNOWN.iter().find(|k| k.id == "qwen").unwrap();
@@ -799,7 +799,7 @@ mod tests {
     #[cfg(unix)]
     fn a_retired_agent_is_found_but_not_offered_and_antigravity_is() {
         use std::os::unix::fs::PermissionsExt;
-        let root = std::env::temp_dir().join(format!("sc-agent-retired-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("mstudio-agent-retired-{}", std::process::id()));
         std::fs::create_dir_all(&root).unwrap();
         let run = |name: &str, body: &str| {
             let path = root.join(name);
@@ -833,8 +833,8 @@ mod tests {
     #[cfg(unix)]
     fn antigravity_cli_is_found_and_starts_with_acp_subcommand() -> Result<(), Box<dyn std::error::Error>> {
         use std::os::unix::fs::PermissionsExt;
-        let root = std::env::temp_dir().join(format!("sc-agent-agy-{}", std::process::id()));
-        let home = std::env::temp_dir().join(format!("sc-agent-agy-home-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("mstudio-agent-agy-{}", std::process::id()));
+        let home = std::env::temp_dir().join(format!("mstudio-agent-agy-home-{}", std::process::id()));
         std::fs::create_dir_all(&root)?;
         std::fs::create_dir_all(home.join(".gemini/antigravity-cli"))?;
         let agy = root.join("agy");
@@ -870,7 +870,7 @@ mod tests {
 
     #[test]
     fn vibe_is_offered_for_install_and_discovered_as_an_acp_executable() {
-        let root = std::env::temp_dir().join(format!("sc-agent-vibe-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("mstudio-agent-vibe-{}", std::process::id()));
         std::fs::create_dir_all(&root).unwrap();
         // A generous limit, as the other probes here: a whole test run can keep the shell from
         // starting within the app's three seconds, and a probe that runs out reports no version.
@@ -906,7 +906,7 @@ mod tests {
     /// `--version`, or ends without a word but successfully, has no problem.
     #[test]
     fn an_agent_that_does_not_start_is_found_with_the_reason() {
-        let root = std::env::temp_dir().join(format!("sc-agent-broken-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("mstudio-agent-broken-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(&root).unwrap();
         #[cfg(windows)]
@@ -972,7 +972,7 @@ mod tests {
     /// folders as its PATH (`command_for`) finds it too.
     #[test]
     fn on_windows_nodes_install_folders_are_searched() {
-        let root = std::env::temp_dir().join(format!("sc-agent-node-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("mstudio-agent-node-{}", std::process::id()));
         let system = root.join("Windows");
         let program_files = root.join("Program Files");
         let x86 = root.join("Program Files (x86)");
@@ -1008,7 +1008,7 @@ mod tests {
     /// (#18007). A folder whose name isn't a version goes last.
     #[test]
     fn nvm_node_versions_are_searched_newest_first_by_number() {
-        let home = std::env::temp_dir().join(format!("sc-agent-nvm-{}", std::process::id()));
+        let home = std::env::temp_dir().join(format!("mstudio-agent-nvm-{}", std::process::id()));
         let versions = home.join(".nvm/versions/node");
         for name in ["v8.15.0", "v12.22.12", "v12.16.1", "v16.20.0", "v22.14.0", "current"] {
             std::fs::create_dir_all(versions.join(name).join("bin")).unwrap();
@@ -1053,7 +1053,7 @@ mod tests {
             return;
         }
 
-        let root = std::env::temp_dir().join(format!("sc-agent-desktop-path-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("mstudio-agent-desktop-path-{}", std::process::id()));
         let bin = root.join(".local/bin");
         std::fs::create_dir_all(&bin).unwrap();
         for (name, script) in [

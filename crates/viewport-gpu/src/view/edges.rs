@@ -100,7 +100,7 @@ pub(super) fn instance_layout() -> wgpu::VertexBufferLayout<'static> {
 /// The bind group layout of the segment buffer (group 3).
 pub(super) fn bind_layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
     device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-        label: Some("sc_edge_segments"),
+        label: Some("mstudio_edge_segments"),
         entries: &[wgpu::BindGroupLayoutEntry {
             binding: 0,
             visibility: wgpu::ShaderStages::VERTEX,
@@ -190,13 +190,13 @@ impl Arena {
         // previous picture and tries the scene again ([`super::refused`]).
         let scopes = crate::error_scopes(device);
         let buffer = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("sc_edge_segments"),
+            label: Some("mstudio_edge_segments"),
             size: room,
             usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
         });
         let bind = device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("sc_edge_segments"),
+            label: Some("mstudio_edge_segments"),
             layout,
             entries: &[wgpu::BindGroupEntry { binding: 0, resource: buffer.as_entire_binding() }],
         });
@@ -323,10 +323,10 @@ impl Edges {
         }
         let mut out = Edges { arena, entries, args: None, instances: None, segments: 0, args_at: 0, instances_at: 0, on_gpu: false };
         let (instances, args) = out.contents(parts);
-        out.args = Some(super::buffer_init(device, "sc_edge_args", &args, Self::args_usage())?);
+        out.args = Some(super::buffer_init(device, "mstudio_edge_args", &args, Self::args_usage())?);
         if !instances.is_empty() {
             let usage = wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST;
-            out.instances = Some((super::buffer_init(device, "sc_edge_instances", &instances, usage)?, instances.len() as u64));
+            out.instances = Some((super::buffer_init(device, "mstudio_edge_instances", &instances, usage)?, instances.len() as u64));
         }
         Some((out, uploaded))
     }
@@ -417,7 +417,7 @@ impl Edges {
         if was_on_gpu || self.args.is_none() {
             // Leaving a GPU cull (or retrying after a refused allocation): allocate a private
             // argument buffer instead of clobbering `Indirect`'s shared buffer at offset 0.
-            self.args = crate::buffer_init(device, "sc_edge_args", &args, Self::args_usage()).ok();
+            self.args = crate::buffer_init(device, "mstudio_edge_args", &args, Self::args_usage()).ok();
         } else if let Some(buffer) = &self.args {
             queue.write_buffer(buffer, 0, &args);
         }
@@ -431,7 +431,7 @@ impl Edges {
         if was_on_gpu || self.instances.as_ref().is_none_or(|(_, size)| *size < need) {
             let size = need.saturating_mul(3) / 2;
             let buffer = device.create_buffer(&wgpu::BufferDescriptor {
-                label: Some("sc_edge_instances"),
+                label: Some("mstudio_edge_instances"),
                 size,
                 usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST,
                 mapped_at_creation: false,

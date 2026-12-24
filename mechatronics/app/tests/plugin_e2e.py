@@ -24,10 +24,10 @@ tmp = Path(tempfile.mkdtemp(prefix="plug_e2e_"))
 bridge, ws = tmp / "bridge", tmp / "projects"
 plugins = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share")) / "mstudio" / "plugins"
 plugins.mkdir(parents=True, exist_ok=True)
-env = {**os.environ, "SC_PARTS_DIR": str(tmp / "library"), "SC_TEAM_WORKSPACE": str(ws), "PYTHONPATH": str(ROOT), "HOME": os.environ.get("HOME", "")}
+env = {**os.environ, "MSTUDIO_PARTS_DIR": str(tmp / "library"), "MSTUDIO_TEAM_WORKSPACE": str(ws), "PYTHONPATH": str(ROOT), "HOME": os.environ.get("HOME", "")}
 cfgf = tmp / "cfg.json"
 cfgf.write_text(json.dumps({"bridge": str(bridge), "workspace": str(ws)}))
-env["SC_TEAM_CONFIG"] = str(cfgf)
+env["MSTUDIO_TEAM_JSON"] = str(cfgf)
 eng = subprocess.Popen([sys.executable, "-m", "team_agent", "engine", "--bridge", str(bridge), "--no-app-refresh"],
                        cwd=ROOT, env=env, stderr=open(tmp / "engine.log", "w"))
 time.sleep(1.5)
@@ -139,7 +139,7 @@ try:
             time.sleep(0.2)
     threading.Thread(target=app_link, daemon=True).start()
     sys.path.insert(0, str(ROOT))
-    os.environ["SC_PARTS_DIR"] = str(tmp / "library")
+    os.environ["MSTUDIO_PARTS_DIR"] = str(tmp / "library")
     from workbench import parts as PL
     X("solid.box", {"length": 320, "width": 200, "height": 3, "corner": [280, -60, -3], "body_name": "Plate"})
     X("solid.box", {"length": 10, "width": 160, "height": 60, "corner": [390, -60, 0], "body_name": "Wall"})

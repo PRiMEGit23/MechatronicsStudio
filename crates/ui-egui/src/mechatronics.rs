@@ -60,7 +60,7 @@ fn home() -> Option<PathBuf> {
 
 /// The engine's exchange folder (the one folder the workspaces may read and write).
 pub fn bridge_dir() -> Option<PathBuf> {
-    Some(home()?.join("sc-eng-team").join("bridge"))
+    Some(home()?.join("mstudio-team").join("bridge"))
 }
 
 pub(crate) fn python(bundle: &Path, windowless: bool) -> PathBuf {
@@ -254,7 +254,7 @@ fn add_agent(app: &mut SolveApp, bundle: &Path) {
     }
     // The team's projects, the parts library and the engine's folder: the agents may read and
     // write there (exports, analysis, library parts to insert) without asking for each file.
-    if let Some(root) = home().map(|h| h.join("sc-eng-team")) {
+    if let Some(root) = home().map(|h| h.join("mstudio-team")) {
         let _ = std::fs::create_dir_all(&root);
         let root = root.to_string_lossy().into_owned();
         if !prefs.agent_allowed_paths.iter().any(|p| p == &root) {
@@ -322,7 +322,7 @@ fn check_engine(app: &mut SolveApp) {
         if status.success() {
             return; // another engine was already running and serves the panels
         }
-        let log = home().map(|h| h.join(".sc-eng-team").join("engine.log")).map(|p| p.display().to_string()).unwrap_or_default();
+        let log = home().map(|h| h.join(".mstudio-team").join("engine.log")).map(|p| p.display().to_string()).unwrap_or_default();
         app.set_status(format!("The engineering engine stopped ({status}); the Engineering panels stay empty. Its log: {log}"), true);
     }
 }

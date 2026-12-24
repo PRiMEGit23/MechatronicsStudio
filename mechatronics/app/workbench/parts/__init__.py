@@ -28,7 +28,7 @@ LIB_VERSION = 4
 
 
 def library_dir() -> Path:
-    d = Path(os.path.expanduser(os.environ.get("SC_PARTS_DIR", "~/sc-eng-team/library")))
+    d = Path(os.path.expanduser(os.environ.get("MSTUDIO_PARTS_DIR", "~/mstudio-team/library")))
     (d / "parts").mkdir(parents=True, exist_ok=True)
     return d
 

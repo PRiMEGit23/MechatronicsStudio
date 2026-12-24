@@ -1,5 +1,5 @@
 // Mechatronics plugin for Mechatronics Studio — a thin, generic bridge between Mechatronics Studio's panels and the
-// local engineering engine (sc-eng-team), through the folder the user grants as "bridge".
+// local engineering engine (mstudio-agent), through the folder the user grants as "bridge".
 //
 //   view   (read)  : show the latest panel data          <bridge>/panels/<panel>.tsv
 //   sync   (edit)  : write the design summary for the engine, then show the latest panel data

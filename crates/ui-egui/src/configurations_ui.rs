@@ -379,22 +379,22 @@ pub(super) fn configurations_rows(
 /// unit is looked up once per column, not once per cell.
 fn with_units(app: &SolveApp, mut tb: super::Table) -> super::Table {
     let kinds = app.session.doc.all_param_exprs();
-    let units: Vec<Option<String>> =
-        tb.columns
-            .iter()
-            .map(|c| {
-                let (kind, n) = column_parts(c);
-                if kind != "param" {
-                    return None;
-                }
-                app.session.doc.param(n).map(|parameter| parameter.unit.clone()).or_else(|| {
-                    kinds.iter().find(|x| x.0 == n).and_then(|x| {
-                        unit_of(x.2)
-                            .map(|unit| if x.2 == mstudio_engine::doc::expr::Kind::Length { app.session.doc.units.clone() } else { unit.to_string() })
-                    })
+    let units: Vec<Option<String>> = tb
+        .columns
+        .iter()
+        .map(|c| {
+            let (kind, n) = column_parts(c);
+            if kind != "param" {
+                return None;
+            }
+            app.session.doc.param(n).map(|parameter| parameter.unit.clone()).or_else(|| {
+                kinds.iter().find(|x| x.0 == n).and_then(|x| {
+                    unit_of(x.2)
+                        .map(|unit| if x.2 == mstudio_engine::doc::expr::Kind::Length { app.session.doc.units.clone() } else { unit.to_string() })
                 })
             })
-            .collect();
+        })
+        .collect();
     for (_, vals) in &mut tb.rows {
         for (unit, val) in units.iter().zip(vals.iter_mut()) {
             if let Some(unit) = unit

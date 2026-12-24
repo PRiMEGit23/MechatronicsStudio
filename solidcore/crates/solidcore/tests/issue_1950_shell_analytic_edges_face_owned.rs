@@ -21,13 +21,14 @@
     clippy::indexing_slicing
 )] // test helpers
 
-#[path = "support/offset_fixture.rs"]
-mod offset_fixture;
 #[path = "support/mstudio_fixes.rs"]
 mod mstudio_fixes;
+#[path = "support/offset_fixture.rs"]
+mod offset_fixture;
 
 #[path = "support/volume_leak.rs"]
 mod volume_leak;
+use mstudio_fixes::mstudio_fixes;
 use offset_fixture::{planar_faces_at, shell, volume};
 use solidcore::boolean::api_brep as boolean;
 use solidcore::curve::curve::Curve;
@@ -39,7 +40,6 @@ use solidcore::query::api_queries::brep_is_manifold_solid;
 use solidcore::sweep::api_brep as sweeps;
 use solidcore::topology::proto_topology::p1::api_transform::{api_rotate, TransformObject};
 use solidcore::{Brep, Kernel};
-use mstudio_fixes::mstudio_fixes;
 
 /// Mechatronics Studio's volume of the shelled plate (without the flag).
 const RIG_VOLUME: f64 = 10400.2131;

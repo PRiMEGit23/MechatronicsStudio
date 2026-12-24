@@ -155,8 +155,8 @@ impl Arena {
         let spans =
             wanted.iter().filter_map(|m| placed.get(&(Arc::as_ptr(m) as usize)).map(|s| (Arc::as_ptr(m) as usize, (Arc::clone(m), *s)))).collect();
         let arena = Arena {
-            vertices: super::buffer_init(device, "sc_indirect_vertices", &vertices, wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST)?,
-            indices: super::buffer_init(device, "sc_indirect_indices", &indices, wgpu::BufferUsages::INDEX | wgpu::BufferUsages::COPY_DST)?,
+            vertices: super::buffer_init(device, "mstudio_indirect_vertices", &vertices, wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST)?,
+            indices: super::buffer_init(device, "mstudio_indirect_indices", &indices, wgpu::BufferUsages::INDEX | wgpu::BufferUsages::COPY_DST)?,
             room,
             taken: Arc::new(std::sync::Mutex::new(need)),
             spans,
@@ -250,10 +250,10 @@ impl Indirect {
         // preview), every placement is drawn in full, as each mesh's own draws were.
         let mut out = Indirect { arena, entries, groups, args: None, instances: None, triangles: Vec::new(), batched, on_gpu: false };
         let (instances, args) = out.contents(draws);
-        out.args = Some(super::buffer_init(device, "sc_indirect_args", &args, Self::args_usage())?);
+        out.args = Some(super::buffer_init(device, "mstudio_indirect_args", &args, Self::args_usage())?);
         if !instances.is_empty() {
             let usage = wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST;
-            out.instances = Some((super::buffer_init(device, "sc_indirect_instances", &instances, usage)?, instances.len() as u64));
+            out.instances = Some((super::buffer_init(device, "mstudio_indirect_instances", &instances, usage)?, instances.len() as u64));
         }
         Some(out)
     }
@@ -365,7 +365,7 @@ impl Indirect {
         if was_on_gpu || self.args.is_none() {
             // Leaving a GPU cull (or retrying after a refused allocation): allocate a private
             // argument buffer instead of writing into the shared GPU-cull buffer.
-            self.args = crate::buffer_init(device, "sc_indirect_args", &args, Self::args_usage()).ok();
+            self.args = crate::buffer_init(device, "mstudio_indirect_args", &args, Self::args_usage()).ok();
         } else if let Some(buffer) = &self.args {
             queue.write_buffer(buffer, 0, &args);
         }
@@ -381,7 +381,7 @@ impl Indirect {
             // not make a buffer each frame.
             let size = need.saturating_mul(3) / 2;
             let buffer = device.create_buffer(&wgpu::BufferDescriptor {
-                label: Some("sc_indirect_instances"),
+                label: Some("mstudio_indirect_instances"),
                 size,
                 usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST,
                 mapped_at_creation: false,

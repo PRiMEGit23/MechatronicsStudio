@@ -10517,8 +10517,7 @@ fn cube_with_fillet_punctured_by_chamfered_hole_shells_closed_and_open() {
 #[allow(clippy::disallowed_methods)] // closed-form oracle, not ops geometry
 fn a_circle_to_rectangle_loft_shells_open_at_both_ends() {
     use solidcore_record::brep::Brep as Record;
-    session::set_thread_fixes(crate::test_corpus::mstudio_fixes::mstudio_fix_names())
-        .unwrap();
+    session::set_thread_fixes(crate::test_corpus::mstudio_fixes::mstudio_fix_names()).unwrap();
     let record: Record = serde_json::from_str(include_str!(
         "../../tests/data/issue_3495_circle_to_rectangle_loft.record.json"
     ))

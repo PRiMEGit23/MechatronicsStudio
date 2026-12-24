@@ -188,7 +188,7 @@ impl State {
                     executor: info.executor.clone(),
                     scene_generation: info.scene_generation,
                     size: [info.width, info.height],
-                    texture: ctx.load_texture("sc_render_live", image, egui::TextureOptions::LINEAR),
+                    texture: ctx.load_texture("mstudio_render_live", image, egui::TextureOptions::LINEAR),
                 })
             };
             if let Some(frame) = job.handle.frame().map_err(|e| e.to_string())? {

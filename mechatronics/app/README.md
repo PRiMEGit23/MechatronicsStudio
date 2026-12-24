@@ -100,24 +100,24 @@ approval between steps.
 
 ```bash
 # 1. get this folder, then
-bin/sc-eng-team setup --yes        # pip-installs gmsh + platformio, prints the rest for your OS
-bin/sc-eng-team doctor             # shows what's found / missing (Windows: bin\sc-eng-team.cmd doctor)
+bin/mstudio-agent setup --yes        # pip-installs gmsh + platformio, prints the rest for your OS
+bin/mstudio-agent doctor             # shows what's found / missing (Windows: bin\mstudio-agent.cmd doctor)
 ```
 Then in Mechatronics Studio:
-- Preferences → AI → **Add agent… → Custom command** → the path printed by `sc-eng-team register`.
-- Preferences → Assistant → **Allowed folders** → add `~/sc-eng-team/projects`.
+- Preferences → AI → **Add agent… → Custom command** → the path printed by `mstudio-agent register`.
+- Preferences → Assistant → **Allowed folders** → add `~/mstudio-team/projects`.
 
 ## Daily use: one click
 
-`bin/sc-eng-studio` (Windows: double-click `bin\sc-eng-studio.cmd`) starts the local model if it
+`bin/mstudio-launch` (Windows: double-click `bin\mstudio-launch.cmd`) starts the local model if it
 isn't running, waits until it answers, and opens Mechatronics Studio. Open the Assistant (Ctrl+Shift+A),
-choose **sc-eng-team**, and describe what you want to build.
+choose **mstudio-agent**, and describe what you want to build.
 
-Terminal extras: `sc-eng-team calc` (list or run any calculation), `sc-eng-team report <project>`,
-`sc-eng-team team` (org chart), `sc-eng-team doctor --probe` (checks that the model really calls tools).
+Terminal extras: `mstudio-agent calc` (list or run any calculation), `mstudio-agent report <project>`,
+`mstudio-agent team` (org chart), `mstudio-agent doctor --probe` (checks that the model really calls tools).
 
 ## Configuration
-`config/config.json` (or `~/.sc-eng-team/config.json`, or env `SC_TEAM_*`): model endpoint and name,
+`config/config.json` (or `~/.mstudio-team/config.json`, or env `MSTUDIO_TEAM_*`): model endpoint and name,
 workspace, `approvals` (`ask` / `auto` for external programs), `vision`, step limits, and
 `mstudio_app` if `studio` can't find Mechatronics Studio. Any agent can use its own `model:`. A cloud
 model for the Chief and the review board plus the local Qwen for specialists works well.
