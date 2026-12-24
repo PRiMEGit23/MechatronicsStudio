@@ -7,3 +7,9 @@ xtask = "run --package xtask --"
 # several app states on their stack overflow and end the whole binary. A value set in the
 # environment wins.
 RUST_MIN_STACK = "8388608"
+
+# Keep the target folder small: no incremental cache (it grew past 100 GB and filled the disk in the
+# overnight runs), line tables only. For quick daytime rebuilds set CARGO_INCREMENTAL=1, which wins.
+[profile.dev]
+debug = "line-tables-only"
+incremental = false
