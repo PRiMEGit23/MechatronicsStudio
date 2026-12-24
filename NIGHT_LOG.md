@@ -12,7 +12,7 @@ Builds use 2 jobs (`CARGO_BUILD_JOBS=2`). Each task: build + tests green, commit
 | 1c | Rename c: env vars, registry, data folders + first-start move | done (before the night) | 9ddd2bac | |
 | 1d | Rename d: link scheme, file extensions, format ids | done | 8bfae323 | 31,955 Rust lib tests pass, 36 known failures, no new ones; 49 Python tests pass |
 | 1e | Rename e: MCP names, plugin keys, skills, Python package | done | df39b7b3 | About 31,950 Rust library tests pass, no new failures; 49 Python engine tests and 6 package tests pass (3 skipped); four geometry integration tests fail, and fail the same way on the original code (see below) |
-| 1f, 2 | Rename f: docs, translations, branding, licences, README | done | PHASEF | Full check: 37 failures came from the rename, all fixed and rerun. Last run: clippy clean, 15,398 tests pass in the engine, doc, CLI and xtask suites; the 10 failures were known or need `python3`, which this PC does not have |
+| 1f, 2 | Rename f: docs, translations, branding, licences, README | done | 3d4dcc5f | Full check: 37 failures came from the rename, all fixed and rerun. Last run: clippy clean, 15,398 tests pass in the engine, doc, CLI and xtask suites; the 10 failures were known or need `python3`, which this PC does not have |
 
 ## Decisions
 
