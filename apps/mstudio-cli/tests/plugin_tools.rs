@@ -157,7 +157,7 @@ fn check_reports_invalid_conditional_fields_without_running_wasm() {
     for condition in [json!({"field":"missing","eq":true}), json!({"field":"size","eq":1})] {
         let mut manifest = command_manifest();
         manifest["runtime"]["entries"][0]["input_schema"] = json!({"type":"object","properties":{
-            "size":{"type":"number","x-solidcraft-visible-when":condition}}});
+            "size":{"type":"number","x-mstudio-visible-when":condition}}});
         let path = package(&scratch.0, &manifest, &command_component("unreachable"), &[]);
         let output = cli(&["plugin", "check", &path, "--json"]);
         assert!(!output.status.success(), "{}", text(&output.stdout));

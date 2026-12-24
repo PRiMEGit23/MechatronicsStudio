@@ -3216,7 +3216,7 @@ mod tests {
             std::fs::create_dir_all(&library).unwrap();
             let entry = serde_json::from_value(json!({"name":"convert","kind":"importer","effect":"open","extensions":["smp"],
             "input_schema":{"type":"object","properties":{
-                "library":{"type":"string","format":"directory","x-solidcraft-grant":"read"}
+                "library":{"type":"string","format":"directory","x-mstudio-grant":"read"}
             }}}))
             .unwrap();
             h.app.plugin_menu.listed = vec![crate::plugins::Plugin {

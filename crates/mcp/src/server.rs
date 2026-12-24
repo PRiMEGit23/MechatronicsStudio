@@ -133,12 +133,12 @@ fn design_state_from_tool_result(result: &Value) -> Option<DesignState> {
 
 /// What every MCP client is told at `initialize`: how to plan, build and verify a part. It stays
 /// version-neutral (no workaround for a quirk of the current kernel or solver: those belong in
-/// `skills/solidcraft-modeling/reference.md`, which `skill_reference` serves per release), and
+/// `skills/mstudio-modeling/reference.md`, which `skill_reference` serves per release), and
 /// `tests::instructions_name_only_real_tools` checks every tool and command id it names.
 const INSTRUCTIONS: &str = "SolidCraft is an independent parametric 3D CAD app, and these tools drive it: when its window is \
 open the user watches the model appear, otherwise a headless session builds it. When asked to design or build a part, do it \
 with these tools straight away. Units are millimetres and degrees in expressions, Z is up.\n\n\
-Start: for anything beyond one primitive, call `skill_reference {\"skill\":\"solidcraft-modeling\"}` first (command shapes, \
+Start: for anything beyond one primitive, call `skill_reference {\"skill\":\"mstudio-modeling\"}` first (command shapes, \
 ids, plane axes, worked examples and the known traps of this version; `file: \"SKILL.md\"` has the workflow). Then \
 `inspect_design {\"measure\":false,\"sketches\":false}` to see what is already there.\n\n\
 Plan: work the numbers out first (the parameters, the expected volume and bounding box after each stage, the world point you \
@@ -163,7 +163,7 @@ back (volume, errors, cylinder axes), or change them in one `batch` with `coales
 then set them back the same way before saving.\n\n\
 Fix, don't rebuild: a wrong number in a feature is changed with `timeline.edit` or `parameters.change` on its input \
 (`parameters.list {\"filter\":\"feature\"}` names them); `edit.checkpoint` and `edit.restore_checkpoint` go back exactly.\n\n\
-Python: where you can run Python, the solidcraft package from PyPI (`pip install solidcraft`, then `import solidcraft as sc`) \
+Python: where the mechatronics_studio package is installed (from the python folder of the app's source), `import mechatronics_studio as ms` \
 drives these same commands and tools as typed methods; a script with loops or computed positions costs fewer tokens than \
 separate calls. It needs an installed SolidCraft or downloads its CLI once.\n\n\
 The user's current selection comes with every reply; when they say 'this', 'these' or 'the selected', use it.\n\n\
@@ -175,7 +175,7 @@ A call whose error starts `still running:` was not cancelled: don't send it agai
 const CORE_INSTRUCTIONS: &str = "SolidCraft is an independent parametric 3D CAD app, and these tools drive it: when its window is \
 open the user watches the model appear, otherwise a headless session builds it. When asked to design or build a part, do it \
 with these tools straight away. Units are millimetres and degrees in expressions, Z is up.\n\n\
-Start: for anything beyond one primitive, call `skill_reference {\"skill\":\"solidcraft-modeling\"}` first (command shapes, \
+Start: for anything beyond one primitive, call `skill_reference {\"skill\":\"mstudio-modeling\"}` first (command shapes, \
 ids, plane axes, worked examples and the known traps of this version; `file: \"SKILL.md\"` has the workflow). Then \
 `inspect_design {\"measure\":false,\"sketches\":false}` to see what is already there.\n\n\
 Plan: work the numbers out first (the parameters, the expected volume and bounding box after each stage, the world point you \
@@ -198,7 +198,7 @@ whenever the user asks to see the part. To check that the design follows its par
 `coalesce_parameters: true` (one rebuild), `measure`, then set them back the same way before saving.\n\n\
 Fix, don't rebuild: a wrong number in a feature is changed with `timeline.edit` or `parameters.change` on its input \
 (`parameters.list {\"filter\":\"feature\"}` names them); `edit.checkpoint` and `edit.restore_checkpoint` go back exactly.\n\n\
-Python: where you can run Python, the solidcraft package from PyPI (`pip install solidcraft`, then `import solidcraft as sc`) \
+Python: where the mechatronics_studio package is installed (from the python folder of the app's source), `import mechatronics_studio as ms` \
 drives these same commands and tools as typed methods; a script with loops or computed positions costs fewer tokens than \
 separate calls. It needs an installed SolidCraft or downloads its CLI once.\n\n\
 The user's current selection comes with every reply; when they say 'this', 'these' or 'the selected', use it.\n\n\
@@ -737,7 +737,7 @@ pub struct Server {
 
 impl Server {
     pub fn new(backend: Box<dyn Backend>) -> Self {
-        let info = Info { name: "solidcraft", title: "SolidCraft", version: env!("CARGO_PKG_VERSION"), max_line: mstudio_engine::MAX_LINE };
+        let info = Info { name: "mstudio", title: "Mechatronics Studio", version: env!("CARGO_PKG_VERSION"), max_line: mstudio_engine::MAX_LINE };
         let agent = Agent {
             backend,
             scope: None,

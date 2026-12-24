@@ -22,7 +22,7 @@ Questions, ideas or want to say what you're working on? Join the [Discord](https
 Kernel work is welcome: booleans, fillets, chamfers, shell, offsets, sweeps and lofts, curves and
 surfaces, STEP/IGES import and export, tessellation. It goes in `solidcore/`, the vendored solidcore
 kernel, following [`solidcore/docs/layers.md`](solidcore/docs/layers.md) and
-`.agents/skills/solidcraft-layers/SKILL.md`. SolidCraft's own `crates/kernel`, `crates/smlib` and
+`.agents/skills/mstudio-layers/SKILL.md`. SolidCraft's own `crates/kernel`, `crates/smlib` and
 `crates/geom` only shrink toward the seam (ops, tess, record); please don't grow them.
 
 solidcore is a general kernel, usable by any CAD application the way OCCT is. Only kernel operations

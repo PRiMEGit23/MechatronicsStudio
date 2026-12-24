@@ -515,7 +515,7 @@ fn the_export_schema_takes_what_the_handler_reads() {
         (json!({"path": "a.step", "bodies": "Body1"}), true),
         (json!({"path": "a.stl", "lay_on_print_faces": true}), true),
         (json!({"path": "a.step", "writer": "cadmpeg"}), true),
-        (json!({"path": "a.igs", "writer": "solidcraft"}), true),
+        (json!({"path": "a.igs", "writer": "mstudio"}), true),
         (json!({"path": "a.usda", "purpose": "distribution"}), true),
         (json!({}), false),
         (json!({"path": "a.stl", "lay_on_print_faces": "yes"}), false),

@@ -10,44 +10,44 @@ struct Skill {
 // Exact names only: these are embedded documents, never filesystem paths to open.
 const SKILLS: &[Skill] = &[
     Skill {
-        name: "solidcraft-checking",
+        name: "mstudio-checking",
         files: &[
-            ("SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-checking/SKILL.md"))),
-            ("reference/porting.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-checking/reference/porting.md"))),
+            ("SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-checking/SKILL.md"))),
+            ("reference/porting.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-checking/reference/porting.md"))),
         ],
     },
     Skill {
-        name: "solidcraft-editing",
-        files: &[("SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-editing/SKILL.md")))],
+        name: "mstudio-editing",
+        files: &[("SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-editing/SKILL.md")))],
     },
     Skill {
-        name: "solidcraft-mechanisms",
+        name: "mstudio-mechanisms",
         files: &[
-            ("SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-mechanisms/SKILL.md"))),
-            ("reference.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-mechanisms/reference.md"))),
+            ("SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-mechanisms/SKILL.md"))),
+            ("reference.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-mechanisms/reference.md"))),
         ],
     },
     Skill {
-        name: "solidcraft-modeling",
+        name: "mstudio-modeling",
         files: &[
-            ("SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-modeling/SKILL.md"))),
-            ("reference.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-modeling/reference.md"))),
+            ("SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-modeling/SKILL.md"))),
+            ("reference.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-modeling/reference.md"))),
         ],
     },
     Skill {
-        name: "solidcraft-reporting",
+        name: "mstudio-reporting",
         files: &[
-            ("SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-reporting/SKILL.md"))),
+            ("SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-reporting/SKILL.md"))),
             (
                 "reference/report-template.md",
-                include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-reporting/reference/report-template.md")),
+                include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-reporting/reference/report-template.md")),
             ),
         ],
     },
     Skill {
-        name: "solidcraft-sheetmetal",
+        name: "mstudio-sheetmetal",
         files: &[
-            ("SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-sheetmetal/SKILL.md"))),
+            ("SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-sheetmetal/SKILL.md"))),
             ("reference.md", mstudio_engine::doc::develop::SHEETMETAL_REFERENCE),
         ],
     },
@@ -87,6 +87,8 @@ pub fn skill_file(skill: &str, file: &str) -> Result<&'static str, String> {
 }
 
 fn find(name: &str) -> Result<&'static Skill, String> {
+    // An agent may still ask by a name from an earlier release.
+    let name = &*mstudio_format::legacy::current_tag(name);
     SKILLS
         .iter()
         .find(|s| s.name == name)

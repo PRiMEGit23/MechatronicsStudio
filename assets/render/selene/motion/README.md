@@ -33,7 +33,7 @@ Native evidence is `inspected_container_only`; source runtime evidence remains `
 | MCA-011 | Motion analysis and interference | What was sampled, which pairs were checked, and were results truncated? |
 | MCA-012 | Flexible-hose visibility | Which rigid hose approximations or sketches were hidden, and how will their treatment be disclosed? |
 
-The detailed checks cite the mechanism reference (upstream skills/solidcraft-mechanisms/reference.md), the author's combined showcase (upstream PR #1540), motion export (upstream PR #1680), and motion analysis (upstream PR #1712).
+The detailed checks cite the mechanism reference (upstream skills/mstudio-mechanisms/reference.md), the author's combined showcase (upstream PR #1540), motion export (upstream PR #1680), and motion analysis (upstream PR #1712).
 
 ## Source bindings and deliberate derivative changes
 

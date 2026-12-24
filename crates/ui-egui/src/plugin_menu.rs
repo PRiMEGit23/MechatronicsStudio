@@ -162,15 +162,15 @@ pub(crate) struct Field {
     pub(crate) kind: Kind,
     /// Installed-family picker for an otherwise ordinary string.
     pub(crate) font: bool,
-    /// A choice's pictures, one package image path (`x-solidcraft-icon`) per option in order;
+    /// A choice's pictures, one package image path (`x-mstudio-icon`) per option in order;
     /// empty unless every option names one.
     pub(crate) images: Vec<String>,
     /// Optional package raster per option, including partially illustrated lists.
     pub(crate) swatches: Vec<Option<String>>,
-    /// Optional larger `x-solidcraft-image` path per option. A loaded picture wins over the
+    /// Optional larger `x-mstudio-image` path per option. A loaded picture wins over the
     /// option's swatch; the swatch stays as the fallback when the picture does not load.
     pub(crate) pictures: Vec<Option<String>>,
-    /// Whether an option names a larger `x-solidcraft-image`: the list then shows a big picture of
+    /// Whether an option names a larger `x-mstudio-image`: the list then shows a big picture of
     /// the highlighted option.
     pub(crate) pictured: bool,
     conditions: FieldConditions,
@@ -263,7 +263,7 @@ pub(crate) enum Kind {
 }
 
 /// The annotation that makes an array property a selection field.
-pub(crate) const SELECTION_KEY: &str = "x-solidcraft-selection";
+pub(crate) const SELECTION_KEY: &str = "x-mstudio-selection";
 
 /// What a selection field may take (`"accept"` in [`SELECTION_KEY`]), and the pick kind each is.
 /// Sketch points and curves are picked with their sketch: ids repeat from one sketch to the next.
@@ -375,10 +375,10 @@ fn field(key: &str, property: &Value, required: bool) -> Option<(Field, Input)> 
         "examples",
         "$comment",
         "deprecated",
-        "x-solidcraft-visible-when",
-        "x-solidcraft-enabled-when",
-        "x-solidcraft-defaults",
-        "x-solidcraft-grant",
+        "x-mstudio-visible-when",
+        "x-mstudio-enabled-when",
+        "x-mstudio-defaults",
+        "x-mstudio-grant",
         craft_plugin::layout::SECTION,
         craft_plugin::layout::UNIT_FROM,
         craft_plugin::layout::HELP,
@@ -509,7 +509,7 @@ fn field(key: &str, property: &Value, required: bool) -> Option<(Field, Input)> 
             available: Vec::new(),
             edited: false,
             prefilled: false,
-            grant_read: p.get("x-solidcraft-grant").is_some(),
+            grant_read: p.get("x-mstudio-grant").is_some(),
             folder_chosen: false,
             controls: None,
             hook: None,
@@ -538,8 +538,8 @@ fn selection_field(key: &str, p: &Map<String, Value>, required: bool) -> Option<
         "$comment",
         "deprecated",
         SELECTION_KEY,
-        "x-solidcraft-visible-when",
-        "x-solidcraft-enabled-when",
+        "x-mstudio-visible-when",
+        "x-mstudio-enabled-when",
         craft_plugin::layout::SECTION,
         craft_plugin::layout::HELP,
     ];
@@ -595,7 +595,7 @@ fn selection_field(key: &str, p: &Map<String, Value>, required: bool) -> Option<
             available: Vec::new(),
             edited: false,
             prefilled: false,
-            grant_read: p.get("x-solidcraft-grant").is_some(),
+            grant_read: p.get("x-mstudio-grant").is_some(),
             folder_chosen: false,
             controls: None,
             hook: None,
@@ -626,7 +626,7 @@ fn annotated_accept(annotation: &Value) -> Option<Accept> {
 
 /// A choice's values and the titles shown for them, from `enum` (each value shown as it is) or
 /// `oneOf` (each option exactly `{"const": value}` plus optional `title`, `description`,
-/// `x-solidcraft-when` and package artwork), and the icons when every option names one.
+/// `x-mstudio-when` and package artwork), and the icons when every option names one.
 /// `None` for an empty list, a value that is not a string, a repeated value, an image path that is
 /// not text, or an option with any other keyword, which this dialog could not check.
 fn choices(p: &Map<String, Value>) -> Option<(Vec<String>, Vec<String>, Vec<String>)> {
@@ -654,7 +654,7 @@ fn choices(p: &Map<String, Value>) -> Option<(Vec<String>, Vec<String>, Vec<Stri
                         "const"
                             | "title"
                             | "description"
-                            | "x-solidcraft-when"
+                            | "x-mstudio-when"
                             | crate::plugin_images::KEY
                             | mstudio_engine::plugin::swatches::KEY
                             | mstudio_engine::plugin::swatches::IMAGE_KEY
@@ -912,7 +912,7 @@ fn within(kind: &Kind, value: &Value) -> bool {
 }
 
 /// A plugin command or importer's icon, on its ribbon button, menu rows and dialog's header: the image
-/// its schema names with `x-solidcraft-icon` when the package has it and it passed the icon check
+/// its schema names with `x-mstudio-icon` when the package has it and it passed the icon check
 /// (`plugin_images`), else the generic plugin icon.
 pub(crate) fn command_icon<'a>(plugin: &'a Listed, entry: &mstudio_engine::plugin::Entry) -> &'a str {
     entry
@@ -1476,7 +1476,7 @@ pub(crate) struct EntryDialog {
     pub(crate) read: bool,
     /// A long job: never previewed, since a preview would run it whole on every change.
     pub(crate) job: bool,
-    /// The entry's schema says `"x-solidcraft-preview": false`: its result is not in the design,
+    /// The entry's schema says `"x-mstudio-preview": false`: its result is not in the design,
     /// so the dialog has no Preview box and runs nothing until Run.
     pub(crate) no_preview: bool,
     /// The fields, or `None` when the schema needs the agent or the CLI.
@@ -1814,7 +1814,7 @@ fn open_entry_at(app: &mut SolveApp, p: usize, e: usize, source: Option<String>)
         return;
     }
     let mut fields = form(&entry.input_schema);
-    if entry.input_schema.get("x-solidcraft-field-order").and_then(Value::as_str) == Some("declared")
+    if entry.input_schema.get("x-mstudio-field-order").and_then(Value::as_str) == Some("declared")
         && let Some(fields) = &mut fields
         && let Some(order) = entry.input_property_order.get("")
     {
@@ -3299,7 +3299,7 @@ fn apply_browsed_folder(app: &mut SolveApp, id: u64, key: &str, path: String) {
 }
 
 /// Draws the dialog. Returns the key of a directory field whose Browse button was pressed.
-/// Give each field with `x-solidcraft-unit-from` the current value of the choice it names as
+/// Give each field with `x-mstudio-unit-from` the current value of the choice it names as
 /// its unit suffix, or its own unit while that choice has nothing chosen.
 fn follow_units(fields: &mut [(Field, Input)]) {
     let chosen: Vec<(String, String)> = fields

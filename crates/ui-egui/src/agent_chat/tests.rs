@@ -1360,7 +1360,7 @@ fn the_agents_own_questions_are_answered_by_the_mode_or_asked() {
     };
     let answer = |key: u64| script.calls().into_iter().rev().find(|c| c.starts_with(&format!("permission: {key} ")));
     let before = app.agent_chat.items.len();
-    on_permission(&mut app, question(1, "mcp__solidcraft-app__batch".into(), Some("other"), opts(), None));
+    on_permission(&mut app, question(1, "mcp__mstudio-app__batch".into(), Some("other"), opts(), None));
     assert_eq!(answer(1).as_deref(), Some("permission: 1 Some(\"allow\")"));
     assert_eq!(app.agent_chat.items.len(), before, "SolidCraft's own tool leaves nothing in the chat");
     on_permission(&mut app, question(2, "Run ls".into(), None, opts(), None));
@@ -1391,7 +1391,7 @@ fn automatic_answers_leave_nothing_in_the_chat() {
     let answer = |key: u64| script.calls().into_iter().rev().find(|c| c.starts_with(&format!("permission: {key} ")));
     let before = app.agent_chat.items.len();
     app.preferences.agent_permissions.insert("codex".into(), agents::Mode::Ask);
-    on_permission(&mut app, question(1, "mcp__solidcraft-app__find_commands".into(), Some("other"), opts(), None));
+    on_permission(&mut app, question(1, "mcp__mstudio-app__find_commands".into(), Some("other"), opts(), None));
     assert_eq!(answer(1).as_deref(), Some("permission: 1 Some(\"allow\")"), "SolidCraft's own tool");
     agents::remember(&mut app.preferences, "codex", "Run make");
     on_permission(&mut app, question(2, "Run make".into(), Some("execute"), opts(), None));
@@ -1855,8 +1855,8 @@ fn a_title_that_mentions_mstudio_goes_through_the_users_mode() {
         ("run mstudio-cli; ls", Some("execute")),
         ("run mstudio-cli; ls", None),
         ("Edit ~/.local/share/mechatronics-studio/agent-chat/work/notes.txt", Some("edit")),
-        ("mcp__solidcraft__batch", Some("other")),
-        ("mcp__solidcraft-app__batch", Some("execute")),
+        ("mcp__mstudio__batch", Some("other")),
+        ("mcp__mstudio-app__batch", Some("execute")),
     ];
     for mode in [agents::Mode::Ask, agents::Mode::Edits] {
         app.preferences.agent_permissions.insert("codex".into(), mode);
@@ -1866,7 +1866,7 @@ fn a_title_that_mentions_mstudio_goes_through_the_users_mode() {
             app.agent_chat.items.clear();
         }
         // The chat's own tool stays a single question, the gate's.
-        on_permission(&mut app, question(2, "mcp__solidcraft-app__batch".into(), Some("other"), opts(), None));
+        on_permission(&mut app, question(2, "mcp__mstudio-app__batch".into(), Some("other"), opts(), None));
         assert_eq!(answer(2).as_deref(), Some("permission: 2 Some(\"allow\")"), "{mode:?}");
         assert!(app.agent_chat.items.is_empty(), "{mode:?}");
         script.calls.lock().unwrap().clear();
@@ -2066,7 +2066,7 @@ fn a_late_sign_in_retry_or_permission_cannot_restart_a_stopped_turn() {
     crate::documents::open_tab(&mut app, mstudio_engine_app::session()).unwrap();
     script.report(Event::Permission {
         key: 7,
-        title: "mcp__solidcraft-app__batch".into(),
+        title: "mcp__mstudio-app__batch".into(),
         kind: None,
         options: vec![PermissionOption { id: "allow".into(), name: "Allow".into(), kind: "allow_once".into() }],
         reads: None,
@@ -7020,7 +7020,7 @@ fn tool_calls_read_as_what_they_did() {
     assert_eq!(said("execute: solid.extrude", extrude.clone(), None).as_deref(), Some("Extrude Sketch1 by 10 mm"));
     // As an ACP agent names the bridged tool, with the body the result made.
     let made = r#"{"feature": 4, "name": "Extrude1", "created_bodies": ["Body2"], "changed_bodies": []}"#;
-    assert_eq!(said("mcp__solidcraft-app__execute", extrude, Some(made)).as_deref(), Some("Extrude Sketch1 by 10 mm → Body2"));
+    assert_eq!(said("mcp__mstudio-app__execute", extrude, Some(made)).as_deref(), Some("Extrude Sketch1 by 10 mm → Body2"));
     let edges = json!([[20, 0, 20], [20, 30, 20], [0, 15, 20], [40, 15, 20]]);
     let batch = json!({"commands": [
         {"command": "solid.box", "params": {"length": 40, "width": 30, "height": 20}},
@@ -7052,7 +7052,7 @@ fn tool_cards_show_file_names_never_paths() {
     crate::i18n::install();
     let shot = r"ui.screenshot: C:\Users\bherbruck\AppData\Local\Temp\mstudio-mcp-8608-b4c7b64\shot-0.png";
     assert_eq!(said(shot, json!({}), None).as_deref(), Some("Screenshot"));
-    assert_eq!(said("mcp__solidcraft-app__ui.screenshot", json!({}), None).as_deref(), Some("Screenshot"));
+    assert_eq!(said("mcp__mstudio-app__ui.screenshot", json!({}), None).as_deref(), Some("Screenshot"));
     // The fallback title (another agent's tools) is cut to file names; temp files drop out.
     assert_eq!(summary::plain_title(shot), "ui.screenshot");
     assert_eq!(summary::plain_title(r"Read C:\Users\Jane Doe\Documents\part.step"), "Read part.step");
@@ -7109,7 +7109,7 @@ fn unknown_or_malformed_tool_calls_keep_their_title_and_never_panic() {
         Some(r#"{"bodies": [{"bbox": {"min": [1], "max": "x"}}]}"#),
         Some(r#"{"created_bodies": [1, null, "B"]}"#),
     ];
-    for tool in ["execute", "batch", "measure", "save", "export", "open", "new_design", "set_parameter", "mcp__solidcraft__batch"] {
+    for tool in ["execute", "batch", "measure", "save", "export", "open", "new_design", "set_parameter", "mcp__mstudio__batch"] {
         for input in &hostile {
             for output in outputs {
                 for done in [true, false] {

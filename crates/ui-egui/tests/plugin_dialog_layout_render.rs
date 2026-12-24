@@ -38,18 +38,18 @@ fn schema(layout: bool) -> String {
                 _ => None,
             };
             if let Some(section) = section {
-                property["x-solidcraft-section"] = json!(section);
+                property["x-mstudio-section"] = json!(section);
             }
             if property["type"] == "number" {
-                property["x-solidcraft-unit-from"] = json!("units");
+                property["x-mstudio-unit-from"] = json!("units");
                 property.as_object_mut().unwrap().remove("description");
             }
         }
-        properties[1].1["x-solidcraft-help"] = json!("https://example.com/woodwork/width");
+        properties[1].1["x-mstudio-help"] = json!("https://example.com/woodwork/width");
     }
     let properties: Vec<String> = properties.iter().map(|(key, property)| format!("{}:{property}", json!(key))).collect();
-    let sections = if layout { r#","x-solidcraft-sections":"collapsible""# } else { "" };
-    format!(r#"{{"type":"object","x-solidcraft-field-order":"declared"{sections},"properties":{{{}}}}}"#, properties.join(","))
+    let sections = if layout { r#","x-mstudio-sections":"collapsible""# } else { "" };
+    format!(r#"{{"type":"object","x-mstudio-field-order":"declared"{sections},"properties":{{{}}}}}"#, properties.join(","))
 }
 
 fn shot(plugins: &std::path::Path, name: &str, layout: bool, values: Value, fold: Option<&str>) {

@@ -70,7 +70,7 @@ pub fn form_errors(session: &Session, schema: &Value, params: &Value) -> BTreeMa
             }
             continue;
         };
-        let annotation = property.get("x-solidcraft-selection");
+        let annotation = property.get("x-mstudio-selection");
         let names = matches!(key.as_str(), "bodies" | "body_ids");
         let selection = annotation.is_some() || names || matches!(key.as_str(), "selection" | "target" | "targets");
         if let Err(error) = craft_plugin::check_input_field(key, property, value) {

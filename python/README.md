@@ -1,12 +1,12 @@
-# solidcraft (Python)
+# mechatronics-studio (Python)
 
-Drive SolidCraft (upstream) from Python. Every engine command
+Drive Mechatronics Studio (upstream) from Python. Every engine command
 and every MCP tool is a typed method, generated from the build, and NumPy, SciPy or pandas values
 can be passed straight in.
 
 ```python
 import numpy as np
-import solidcraft as sc
+import mechatronics_studio as sc
 
 with sc.session() as d:
     d.cmd.solid.box(length=60, width=40, height=8, body_name="Plate")
@@ -16,29 +16,29 @@ with sc.session() as d:
     print(d.changes())
 ```
 
-`sc.session()` uses a running session daemon (`solidcraft-session serve`) when there is one, so
-several scripts work on one design, and otherwise starts its own headless SolidCraft. It talks to
-`solidcraft-cli mcp --structured`, the same MCP server agents use. Design notes: `docs/python-api.md`.
+`sc.session()` uses a running session daemon (`mechatronics-studio-session serve`) when there is one, so
+several scripts work on one design, and otherwise starts its own headless Mechatronics Studio. It talks to
+`mstudio-cli mcp --structured`, the same MCP server agents use. Design notes: `docs/python-api.md`.
 
 ```sh
-pip install solidcraft
-uvx solidcraft mcp     # the MCP server over stdio: command "uvx", args ["solidcraft", "mcp"]
+pip install ./python
+uvx mechatronics-studio mcp     # the MCP server over stdio: command "uvx", args ["mechatronics-studio", "mcp"]
 ```
 
-The `solidcraft` command runs `solidcraft-cli` with the same arguments and exit code
-(`uvx solidcraft --version`).
+The `mechatronics-studio` command runs `mstudio-cli` with the same arguments and exit code
+(`uvx mechatronics-studio --version`).
 
 The package is pure Python and carries no binary. The first run downloads this version's
-`solidcraft-cli` for your platform (100 to 250 MB, once) from the GitHub release, checks
+`mstudio-cli` for your platform (100 to 250 MB, once) from the GitHub release, checks
 it against the release's `SHA256SUMS.txt`, and keeps it in your user cache. An installed
-SolidCraft of the same minor version or newer is used instead, with no second copy: a
-`solidcraft-cli` on `PATH`, or the one the app installs beside itself (a small launcher that
-runs the app as the CLI, `SolidCraft --cli`). The places it looks: `/Applications` and `~/Applications` on macOS;
+Mechatronics Studio of the same minor version or newer is used instead, with no second copy: a
+`mstudio-cli` on `PATH`, or the one the app installs beside itself (a small launcher that
+runs the app as the CLI, `Mechatronics Studio --cli`). The places it looks: `/Applications` and `~/Applications` on macOS;
 `/usr/bin`, `/usr/local/bin`, `/snap/bin/mstudio.cli`, `~/.local/bin` (the AppImage's
-wrapper) and `~/.nix-profile/bin` on Linux and FreeBSD; `Program Files\SolidCraft` and
-`%LocalAppData%\Programs\SolidCraft` on Windows. `MSTUDIO_CLI` overrides all of them.
-Offline: `solidcraft install-cli --from <archive>` puts a
+wrapper) and `~/.nix-profile/bin` on Linux and FreeBSD; `Program Files\Mechatronics Studio` and
+`%LocalAppData%\Programs\Mechatronics Studio` on Windows. `MSTUDIO_CLI` overrides all of them.
+Offline: `mechatronics-studio install-cli --from <archive>` puts a
 downloaded archive in the cache; `MSTUDIO_NO_DOWNLOAD=1` turns the download off.
-`solidcraft install-cli` also copies the CLI to `~/.local/bin` (it never edits `PATH`).
+`mechatronics-studio install-cli` also copies the CLI to `~/.local/bin` (it never edits `PATH`).
 
 The generated bindings come from `cargo xtask python` and are not committed.

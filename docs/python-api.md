@@ -317,7 +317,7 @@ feedstock that builds from the source tag. `pixi add solidcraft` would then work
 
 - `Session(record="part.json")` would write every command it sends as a command script that
   `solidcraft-cli run` replays with no Python, so a model's session becomes a regression test.
-- A bundled skill, `skills/solidcraft-python/SKILL.md`, would carry `prompts/e.md`'s text: how to
+- A bundled skill, `skills/mstudio-python/SKILL.md`, would carry `prompts/e.md`'s text: how to
   attach to a session, find commands, read the change report and pick edges and faces. It would stay
   under 2,048 characters, the client limit scx v13 ran into.
 
@@ -541,10 +541,10 @@ On Sonnet 5.5 (3 runs per setup, $9.07 in all):
 
 ## Repository rules this touches
 
-- `.agents/skills/solidcraft-performance/SKILL.md` allows Python only for asset authoring, lint and
+- `.agents/skills/mstudio-performance/SKILL.md` allows Python only for asset authoring, lint and
   review tools, and now names this client as the one other exception: standard library only, run in
   the user's own Python, and never shipped or imported by the app.
-- `.agents/skills/solidcraft-packaging/SKILL.md`: PyPI and conda distribution belong with Homebrew and
+- `.agents/skills/mstudio-packaging/SKILL.md`: PyPI and conda distribution belong with Homebrew and
   AUR (package distribution, not a platform integration), but publishing accounts are the
   maintainer's decision.
 - CI runs the Python tests on an approved pull request or a merge group whose diff touches

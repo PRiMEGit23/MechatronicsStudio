@@ -799,10 +799,10 @@ pub struct Entry {
 
 impl Entry {
     /// Whether the entry's dialog may preview it: false when the root input schema says
-    /// `"x-solidcraft-preview": false`, for an entry whose result is not in the design (it saves
+    /// `"x-mstudio-preview": false`, for an entry whose result is not in the design (it saves
     /// a file or a setting), so a preview has nothing to show.
     pub fn offers_preview(&self) -> bool {
-        self.input_schema.get("x-solidcraft-preview") != Some(&Value::Bool(false))
+        self.input_schema.get("x-mstudio-preview") != Some(&Value::Bool(false))
     }
     /// Whether this importer claims `path`'s extension (ignoring case).
     pub fn claims(&self, path: &Path) -> bool {
@@ -1113,13 +1113,13 @@ impl RuntimeManifest {
             if !entry.input_schema.is_object() || entry.input_schema.get("type").and_then(Value::as_str) != Some("object") {
                 return Err(invalid(&field, "entry inputs must be an object schema"));
             }
-            if let Some(order) = entry.input_schema.get("x-solidcraft-field-order")
+            if let Some(order) = entry.input_schema.get("x-mstudio-field-order")
                 && order.as_str() != Some("declared")
             {
-                return Err(invalid(format!("{field}.x-solidcraft-field-order"), "must be \"declared\" when present"));
+                return Err(invalid(format!("{field}.x-mstudio-field-order"), "must be \"declared\" when present"));
             }
-            if entry.input_schema.get("x-solidcraft-preview").is_some_and(|preview| preview != &Value::Bool(false)) {
-                return Err(invalid(format!("{field}.x-solidcraft-preview"), "must be false when present"));
+            if entry.input_schema.get("x-mstudio-preview").is_some_and(|preview| preview != &Value::Bool(false)) {
+                return Err(invalid(format!("{field}.x-mstudio-preview"), "must be false when present"));
             }
             layout::validate(&entry.input_schema, &field)?;
             validate_list_inputs(&entry.input_schema, &field)?;
@@ -1374,7 +1374,7 @@ pub fn directory_read_fields(schema: &Value) -> Result<BTreeSet<String>> {
     let mut pending = vec![schema];
     let mut annotated = false;
     while let Some(node) = pending.pop() {
-        if node.get("x-solidcraft-grant").is_some() {
+        if node.get("x-mstudio-grant").is_some() {
             annotated = true;
             break;
         }
@@ -1401,13 +1401,13 @@ pub fn directory_read_fields(schema: &Value) -> Result<BTreeSet<String>> {
         if depth > 32 || *steps > 16384 {
             return Err(invalid(field, "folder annotations are nested too deeply or too numerous"));
         }
-        if let Some(grant) = schema.get("x-solidcraft-grant")
+        if let Some(grant) = schema.get("x-mstudio-grant")
             && (!allowed
                 || grant.as_str() != Some("read")
                 || schema.get("type").and_then(Value::as_str) != Some("string")
                 || schema.get("format").and_then(Value::as_str) != Some("directory"))
         {
-            return Err(invalid(field, "x-solidcraft-grant must be read on a top-level string property with format directory"));
+            return Err(invalid(field, "x-mstudio-grant must be read on a top-level string property with format directory"));
         }
         for &key in SCHEMA_MAPS {
             if let Some(properties) = schema.get(key).and_then(Value::as_object) {
@@ -1435,7 +1435,7 @@ pub fn directory_read_fields(schema: &Value) -> Result<BTreeSet<String>> {
         .and_then(Value::as_object)
         .into_iter()
         .flatten()
-        .filter(|(_, property)| property.get("x-solidcraft-grant").is_some())
+        .filter(|(_, property)| property.get("x-mstudio-grant").is_some())
         .map(|(key, _)| key.clone())
         .collect();
     if fields.len() > 32 || fields.iter().any(|key| !plain(key, 128)) {
@@ -1533,6 +1533,8 @@ pub fn parse_manifest_with_layouts(
     if text.len() > MAX_MANIFEST_BYTES {
         return Err(HostError::LimitExceeded { limit: "manifest size exceeds 128 KiB".into() });
     }
+    // A plugin written for an earlier release annotates its schemas with that release's keys.
+    let text = &*mstudio_format::legacy::current_plugin_json(text);
     // A plugin from before capabilities names its API in `runtime.api`: say so plainly.
     // Read with each schema's declared property order stored beside it: expansion below works on
     // a sorted JSON value, and a schema's order would be alphabetical by then.

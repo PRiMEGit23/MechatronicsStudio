@@ -156,19 +156,19 @@ fn skill_prints_the_built_in_guides_and_the_usage_names_it_first() {
         assert!(list.contains(&format!("\n{name}\n")), "{name}: {list}");
         assert!(list.contains(&format!("  files: {}\n", files.join(", "))), "{name}: {list}");
     }
-    assert!(list.contains("\nsolidcraft-modeling\n  Use when building a new part"), "{list}");
+    assert!(list.contains("\nmstudio-modeling\n  Use when building a new part"), "{list}");
 
-    let (ok, guide, stderr) = run(&["skill", "solidcraft-modeling"]);
+    let (ok, guide, stderr) = run(&["skill", "mstudio-modeling"]);
     assert!(ok, "{stderr}");
-    assert_eq!(guide, mstudio_mcp::skill_file("solidcraft-modeling", "SKILL.md").unwrap());
-    let (ok, reference, stderr) = run(&["skill", "solidcraft-modeling", "reference.md"]);
+    assert_eq!(guide, mstudio_mcp::skill_file("mstudio-modeling", "SKILL.md").unwrap());
+    let (ok, reference, stderr) = run(&["skill", "mstudio-modeling", "reference.md"]);
     assert!(ok, "{stderr}");
-    assert_eq!(reference, mstudio_mcp::skill_file("solidcraft-modeling", "reference.md").unwrap());
+    assert_eq!(reference, mstudio_mcp::skill_file("mstudio-modeling", "reference.md").unwrap());
 
     for (args, said) in [
-        (vec!["skill", "no-such-guide"], "Available skills: solidcraft-checking"),
-        (vec!["skill", "solidcraft-modeling", "../SKILL.md"], "Available files: SKILL.md, reference.md"),
-        (vec!["skill", "solidcraft-modeling", "reference.md", "more"], "at most"),
+        (vec!["skill", "no-such-guide"], "Available skills: mstudio-checking"),
+        (vec!["skill", "mstudio-modeling", "../SKILL.md"], "Available files: SKILL.md, reference.md"),
+        (vec!["skill", "mstudio-modeling", "reference.md", "more"], "at most"),
         (vec!["skill", "--all"], "skill doesn't take --all"),
     ] {
         let (ok, stdout, stderr) = run(&args);

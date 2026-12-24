@@ -1,4 +1,4 @@
-"""The ``solidcraft`` command: it runs the found mstudio-cli with every argument and its exit code."""
+"""The ``mechatronics-studio`` command: it runs the found mstudio-cli with every argument and its exit code."""
 
 from __future__ import annotations
 
@@ -10,12 +10,12 @@ from pathlib import Path
 
 import pytest
 
-import solidcraft
+import mechatronics_studio
 
 pytestmark = pytest.mark.skipif(os.name == "nt", reason="the fake binary is a POSIX script")
 
 # The installed (or checked-out) package the tests import, so the child runs the same one.
-SRC = str(Path(solidcraft.__file__).resolve().parents[1])
+SRC = str(Path(mechatronics_studio.__file__).resolve().parents[1])
 
 
 def fake_cli(tmp_path: Path) -> Path:
@@ -34,7 +34,7 @@ def fake_cli(tmp_path: Path) -> Path:
 
 
 def run(args: list[str], env: dict[str, str], stdin: str = "") -> subprocess.CompletedProcess:
-    code = "import sys; from solidcraft._cli import main; sys.exit(main())"
+    code = "import sys; from mechatronics_studio._cli import main; sys.exit(main())"
     return subprocess.run([sys.executable, "-c", code, *args], input=stdin, capture_output=True, text=True, env=env, timeout=30, check=False)
 
 
@@ -47,11 +47,11 @@ def env_with(**extra: str) -> dict[str, str]:
 
 def test_arguments_stdio_and_exit_code_pass_through(tmp_path):
     cli = fake_cli(tmp_path)
-    args = ["run", "replay.json", "--in", "my part.sc", "--flag=x y", ""]
+    args = ["run", "replay.json", "--in", "my part.mstudio", "--flag=x y", ""]
     r = run(args, env_with(MSTUDIO_CLI=str(cli), FAKE_EXIT="3"), stdin="hello\n")
     assert r.returncode == 3, r.stderr
     lines = r.stdout.splitlines()
-    assert lines[0] == '["run", "replay.json", "--in", "my part.sc", "--flag=x y", ""]'
+    assert lines[0] == '["run", "replay.json", "--in", "my part.mstudio", "--flag=x y", ""]'
     assert lines[1] == "stdin:hello"
     assert r.stderr.strip() == "to stderr"
 
@@ -69,7 +69,7 @@ def test_no_binary_is_a_clear_error_not_a_traceback(tmp_path):
     r = run(["--version"], env)
     assert r.returncode == 1
     assert "Traceback" not in r.stderr
-    assert "MSTUDIO_CLI" in r.stderr and "install SolidCraft from mechstudio.invalid" in r.stderr
+    assert "MSTUDIO_CLI" in r.stderr and "install Mechatronics Studio from mstudio.invalid" in r.stderr
 
 
 def test_a_path_cli_that_cannot_start_names_the_file(tmp_path):

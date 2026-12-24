@@ -1429,7 +1429,7 @@ mod tests {
 
     impl FontFolder {
         fn new(name: &str) -> FontFolder {
-            let dir = std::env::temp_dir().join(format!("solidcraft-ui-font-tests-{}-{name}", std::process::id()));
+            let dir = std::env::temp_dir().join(format!("mstudio-ui-font-tests-{}-{name}", std::process::id()));
             let _ = std::fs::remove_dir_all(&dir);
             std::fs::create_dir_all(&dir).unwrap();
             FontFolder(dir)

@@ -60,11 +60,11 @@ fn format20_scalar_looks_upgrade_and_format21_setups_keep_their_meaning() {
     assert!(d.appearances.bodies["Specimen"].pbr.is_none());
     assert_eq!(d.render.setups["Studio"].width, 320);
     for version in [crate::doc::format::FORMAT + 1, crate::doc::format::FORMAT + 2] {
-        saved["format"] = json!(format!("solidcraft/{version}"));
+        saved["format"] = json!(format!("mstudio/{version}"));
         // A newer build's file opens, says so, and keeps its number.
         let newer = crate::doc::Document::from_json(&saved.to_string()).unwrap();
         assert_eq!(newer.newer_file.as_ref().unwrap().format, version);
-        assert_eq!(newer.format, format!("solidcraft/{version}"));
+        assert_eq!(newer.format, format!("mstudio/{version}"));
     }
 }
 

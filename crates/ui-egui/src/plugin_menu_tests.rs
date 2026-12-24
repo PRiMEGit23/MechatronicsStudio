@@ -480,7 +480,7 @@ fn entry_dialogs_show_the_entrys_purpose_not_the_plugins_about_line() {
     }
 }
 
-/// #25298: an entry whose schema says `"x-solidcraft-preview": false` saves something outside the
+/// #25298: an entry whose schema says `"x-mstudio-preview": false` saves something outside the
 /// design, so its dialog has no Preview box and the viewport never previews it.
 #[test]
 fn an_entry_can_leave_the_preview_box_out_of_its_dialog() {
@@ -490,7 +490,7 @@ fn an_entry_can_leave_the_preview_box_out_of_its_dialog() {
     previewed.input_schema = schema.clone();
     let mut edit_tool = entry("edit-tool", "edit", json!([]));
     edit_tool.input_schema = schema;
-    edit_tool.input_schema["x-solidcraft-preview"] = json!(false);
+    edit_tool.input_schema["x-mstudio-preview"] = json!(false);
     h.app.plugin_menu.listed = vec![listed("carve", vec![previewed, edit_tool])];
     h.app.plugin_menu.loaded = true;
     for (index, has_box) in [(0, true), (1, false)] {
@@ -658,9 +658,9 @@ fn plugin_schema_edits_through_a_headless_host_preserve_bounds_and_choice_values
     let plugin = listed("gears", vec![entry("spur", "edit", json!([]))]);
     let mut schema = gear_schema();
     let hub_enabled = json!({"field":"hub", "eq":true});
-    schema["properties"]["teeth"]["x-solidcraft-enabled-when"] = hub_enabled.clone();
+    schema["properties"]["teeth"]["x-mstudio-enabled-when"] = hub_enabled.clone();
     schema["properties"]["pressure_angle"] = json!({"type":"string","default":"20","oneOf":[
-        {"const":"14.5","x-solidcraft-when":hub_enabled},{"const":"20"},{"const":"25"}
+        {"const":"14.5","x-mstudio-when":hub_enabled},{"const":"20"},{"const":"25"}
     ]});
     let mut fields = form(&schema).unwrap();
     let mut expected = params(&fields).unwrap();
@@ -706,7 +706,7 @@ fn a_millimetre_field_is_a_length_in_the_designs_units() {
     let schema = json!({"type":"object","properties":{
         "a_units":{"type":"string","enum":["mm","in"],"default":"mm"},
         "b_length":{"type":"number","unit":"mm","default":20},
-        "c_width":{"type":"number","unit":"mm","default":10,"x-solidcraft-unit-from":"a_units"},
+        "c_width":{"type":"number","unit":"mm","default":10,"x-mstudio-unit-from":"a_units"},
         "d_angle":{"type":"number","unit":"deg","default":30}
     }});
     let mut fields = form(&schema).unwrap();
@@ -793,7 +793,7 @@ fn each_schema_type_becomes_its_field_with_limits_labels_and_defaults() {
 #[test]
 fn font_fields_send_full_names_and_keep_string_constraints() {
     let schema = json!({"type":"object","required":["font"],"properties":{
-        "font":{"type":"string","title":"Font","x-solidcraft-font":true,"default":"Liberation Sans","minLength":3,"maxLength":100}
+        "font":{"type":"string","title":"Font","x-mstudio-font":true,"default":"Liberation Sans","minLength":3,"maxLength":100}
     }});
     let mut fields = form(&schema).expect("font field drawn");
     assert!(fields[0].0.font);
@@ -802,7 +802,7 @@ fn font_fields_send_full_names_and_keep_string_constraints() {
     assert_eq!(params(&fields), Ok(json!({"font":"Unknown family"})));
     fields[0].1 = Input::Text("a".into());
     assert!(params(&fields).is_err());
-    for property in [json!({"type":"number","x-solidcraft-font":true}), json!({"type":"string","x-solidcraft-font":false})] {
+    for property in [json!({"type":"number","x-mstudio-font":true}), json!({"type":"string","x-mstudio-font":false})] {
         assert!(form(&json!({"properties":{"font":property}})).is_none());
     }
 }
@@ -813,10 +813,10 @@ fn font_fields_follow_conditions_and_keep_edited_full_names() {
         "show":{"type":"boolean","default":false},
         "editable":{"type":"boolean","default":true},
         "alternate":{"type":"boolean","default":false},
-        "font":{"type":"string","x-solidcraft-font":true,
-            "x-solidcraft-visible-when":{"field":"show","eq":true},
-            "x-solidcraft-enabled-when":{"field":"editable","eq":true},
-            "x-solidcraft-defaults":[
+        "font":{"type":"string","x-mstudio-font":true,
+            "x-mstudio-visible-when":{"field":"show","eq":true},
+            "x-mstudio-enabled-when":{"field":"editable","eq":true},
+            "x-mstudio-defaults":[
                 {"when":{"field":"alternate","eq":false},"value":"Liberation Sans"},
                 {"when":{"field":"alternate","eq":true},"value":"Unknown family"}]}
     }});
@@ -845,7 +845,7 @@ fn font_dialog_filters_picks_with_keyboard_and_click_and_renders() {
     let mut app = SolveApp::new(mstudio_engine::Session::default(), Default::default());
     let mut make = entry("make", "edit", json!([]));
     make.input_schema = json!({"type":"object","required":["font"],"properties":{
-        "font":{"type":"string","title":"Font","x-solidcraft-font":true,"default":"Liberation Sans"}
+        "font":{"type":"string","title":"Font","x-mstudio-font":true,"default":"Liberation Sans"}
     }});
     app.plugin_menu.listed = vec![listed("lettering", vec![make])];
     app.plugin_menu.loaded = true;
@@ -952,12 +952,12 @@ fn shared_field_definitions_are_drawn_like_inline_fields() {
 #[test]
 fn layout_annotations_draw_headings_fold_sections_follow_units_and_link_help() {
     // Alphabetical keys: without a recorded declaration order the dialog sorts optional fields by name.
-    let schema = json!({"type":"object","x-solidcraft-sections":"collapsible","properties":{
-        "a_units":{"type":"string","title":"Units","enum":["mm","in"],"default":"in","x-solidcraft-section":"Carcass"},
-        "b_width":{"type":"number","title":"Width","default":20,"unit":"cm","x-solidcraft-unit-from":"a_units",
-            "x-solidcraft-help":"https://example.com/width"},
-        "c_drawers":{"type":"integer","title":"Drawers","default":2,"x-solidcraft-section":"Drawers"},
-        "d_labels":{"type":"boolean","title":"Labels","x-solidcraft-section":""}
+    let schema = json!({"type":"object","x-mstudio-sections":"collapsible","properties":{
+        "a_units":{"type":"string","title":"Units","enum":["mm","in"],"default":"in","x-mstudio-section":"Carcass"},
+        "b_width":{"type":"number","title":"Width","default":20,"unit":"cm","x-mstudio-unit-from":"a_units",
+            "x-mstudio-help":"https://example.com/width"},
+        "c_drawers":{"type":"integer","title":"Drawers","default":2,"x-mstudio-section":"Drawers"},
+        "d_labels":{"type":"boolean","title":"Labels","x-mstudio-section":""}
     }});
     let fields = form(&schema).expect("layout annotations keep the dialog drawable");
     let layouts: Vec<&Layout> = fields.iter().map(|(f, _)| &f.layout).collect();
@@ -966,7 +966,7 @@ fn layout_annotations_draw_headings_fold_sections_follow_units_and_link_help() {
     assert_eq!(layouts[1].help.as_deref(), Some("https://example.com/width"));
     assert_eq!((layouts[3].section.as_deref(), layouts[3].collapsible), (Some(""), false), "an empty heading is a divider");
     let plain =
-        form(&json!({"type":"object","properties":{"w":{"type":"number","x-solidcraft-section":"Size","x-solidcraft-help":"http://example.com"}}}));
+        form(&json!({"type":"object","properties":{"w":{"type":"number","x-mstudio-section":"Size","x-mstudio-help":"http://example.com"}}}));
     let plain = plain.unwrap();
     assert!(!plain[0].0.layout.collapsible, "headings fold only when the schema asks");
     assert_eq!(plain[0].0.layout.help, None, "only https links are drawn");
@@ -1043,8 +1043,8 @@ fn described_field_labels_and_values_show_the_same_tooltip() {
         json!({"type":"string","enum":["one","two"]}),
         json!({"type":"string"}),
         json!({"type":"string","format":"directory"}),
-        json!({"type":"string","x-solidcraft-font":true,"default":"Liberation Sans"}),
-        json!({"type":"array","x-solidcraft-selection":{"version":1,"accept":["edge"]}}),
+        json!({"type":"string","x-mstudio-font":true,"default":"Liberation Sans"}),
+        json!({"type":"array","x-mstudio-selection":{"version":1,"accept":["edge"]}}),
     ] {
         property["title"] = json!("Saw kerf");
         property["description"] = json!("Width removed by the saw blade");
@@ -1097,7 +1097,7 @@ fn fields_without_descriptions_keep_picking_help_and_clipped_label_tooltips() {
     let mut h = crate::scenario::Harness::new();
     let mut command = entry("cut", "edit", json!([]));
     command.input_schema = json!({"type":"object","required":["kerf"],"properties":{
-        "kerf":{"type":"array","title":title,"x-solidcraft-selection":{"version":1,"accept":["edge"]}}
+        "kerf":{"type":"array","title":title,"x-mstudio-selection":{"version":1,"accept":["edge"]}}
     }});
     h.app.plugin_menu.listed = vec![listed("saw", vec![command])];
     h.app.plugin_menu.loaded = true;
@@ -1179,8 +1179,8 @@ fn choice_options_show_their_titles_and_send_their_values() {
 #[test]
 fn swatch_annotations_preserve_partial_choices_and_const_values() {
     let schema = json!({"type":"object","properties":{"finish":{"type":"string","oneOf":[
-        {"const":"oak","title":"Oak","x-solidcraft-swatch":"oak.png"},
-        {"const":"walnut","title":"Walnut","x-solidcraft-swatch":7},
+        {"const":"oak","title":"Oak","x-mstudio-swatch":"oak.png"},
+        {"const":"walnut","title":"Walnut","x-mstudio-swatch":7},
         {"const":"plain","title":"Plain"}
     ]}}});
     let mut fields = form(&schema).expect("bad artwork does not disable the dialog");
@@ -1192,8 +1192,8 @@ fn swatch_annotations_preserve_partial_choices_and_const_values() {
 #[test]
 fn image_annotations_load_as_option_pictures_and_keep_const_values() {
     let schema = json!({"type":"object","properties":{"part":{"type":"string","oneOf":[
-        {"const":"elbow","title":"Elbow","x-solidcraft-image":"parts/elbow.png"},
-        {"const":"tee","title":"Tee","x-solidcraft-image":7},
+        {"const":"elbow","title":"Elbow","x-mstudio-image":"parts/elbow.png"},
+        {"const":"tee","title":"Tee","x-mstudio-image":7},
         {"const":"plain","title":"Plain"}
     ]}}});
     let mut fields = form(&schema).expect("bad artwork does not disable the dialog");
@@ -1221,11 +1221,11 @@ fn swatch_dialog_dropdown_and_filtered_grid_render_and_send_const_values() {
         json!({"type":"object","required":["finish"],"properties":{
             "show_unavailable":{"type":"boolean","default":false},
             "finish":{"type":"string","title":"Finish","oneOf":[
-            {"const":"unavailable","title":"Unavailable finish","x-solidcraft-swatch":"walnut.jpg",
-             "x-solidcraft-when":{"field":"show_unavailable","eq":true}},
-            {"const":"oak","title":"Natural oak","x-solidcraft-swatch":"oak.png"},
-            {"const":"walnut","title":"Walnut","x-solidcraft-swatch":"walnut.jpg"},
-            if complete { json!({"const":"white","title":"White oak","x-solidcraft-swatch":"oak.png"}) } else { json!({"const":"plain","title":"Plain"}) }
+            {"const":"unavailable","title":"Unavailable finish","x-mstudio-swatch":"walnut.jpg",
+             "x-mstudio-when":{"field":"show_unavailable","eq":true}},
+            {"const":"oak","title":"Natural oak","x-mstudio-swatch":"oak.png"},
+            {"const":"walnut","title":"Walnut","x-mstudio-swatch":"walnut.jpg"},
+            if complete { json!({"const":"white","title":"White oak","x-mstudio-swatch":"oak.png"}) } else { json!({"const":"plain","title":"Plain"}) }
         ]}}})
     };
     let ctx = crate::fonts::test_context();
@@ -1347,8 +1347,8 @@ fn option_swatch_is_the_fallback_for_a_missing_picture_and_oversized_swatches_ar
     image::RgbImage::from_pixel(300, 300, image::Rgb([20, 90, 160])).save(dir.join("big.png")).unwrap();
     let mut command = entry("finish", "read", json!([]));
     command.input_schema = json!({"type":"object","properties":{"part":{"type":"string","title":"Part","oneOf":[
-        {"const":"a","title":"A","x-solidcraft-image":"missing.png","x-solidcraft-swatch":"small.png"},
-        {"const":"b","title":"B","x-solidcraft-swatch":"big.png"},
+        {"const":"a","title":"A","x-mstudio-image":"missing.png","x-mstudio-swatch":"small.png"},
+        {"const":"b","title":"B","x-mstudio-swatch":"big.png"},
         {"const":"c","title":"C"}
     ]}}});
     let mut plugin = listed("fallback", vec![command]);
@@ -1410,16 +1410,16 @@ fn other_lists_and_nested_objects_are_not_guessed() {
 fn cabinet_schema() -> Value {
     json!({"type":"object","required":["storage","shelf_count","drawer_count"],"properties":{
         "storage":{"type":"string","title":"Inside","default":"shelves","oneOf":[{"const":"shelves","title":"Shelves"},{"const":"drawers","title":"Drawers"}]},
-        "shelf_count":{"type":"integer","title":"Shelves","default":3,"minimum":1,"x-solidcraft-visible-when":{"field":"storage","eq":"shelves"}},
-        "drawer_count":{"type":"integer","title":"Drawers","default":4,"minimum":1,"x-solidcraft-visible-when":{"field":"storage","eq":"drawers"}},
+        "shelf_count":{"type":"integer","title":"Shelves","default":3,"minimum":1,"x-mstudio-visible-when":{"field":"storage","eq":"shelves"}},
+        "drawer_count":{"type":"integer","title":"Drawers","default":4,"minimum":1,"x-mstudio-visible-when":{"field":"storage","eq":"drawers"}},
         "has_back":{"type":"boolean","title":"Back panel","default":true},
-        "back_thickness":{"type":"number","title":"Back thickness","default":6.0,"x-solidcraft-enabled-when":{"field":"has_back","eq":true}},
+        "back_thickness":{"type":"number","title":"Back thickness","default":6.0,"x-mstudio-enabled-when":{"field":"has_back","eq":true}},
         "size":{"type":"string","title":"Size","default":"small","oneOf":[
-            {"const":"small","x-solidcraft-when":{"field":"storage","eq":"shelves"}},
-            {"const":"medium","x-solidcraft-when":{"field":"storage","eq":"drawers"}},
-            {"const":"large","x-solidcraft-when":{"field":"storage","eq":"drawers"}}],
-            "x-solidcraft-defaults":[{"when":{"field":"storage","eq":"drawers"},"value":"large"}]},
-        "length":{"type":"number","title":"Length","default":20.0,"x-solidcraft-defaults":[
+            {"const":"small","x-mstudio-when":{"field":"storage","eq":"shelves"}},
+            {"const":"medium","x-mstudio-when":{"field":"storage","eq":"drawers"}},
+            {"const":"large","x-mstudio-when":{"field":"storage","eq":"drawers"}}],
+            "x-mstudio-defaults":[{"when":{"field":"storage","eq":"drawers"},"value":"large"}]},
+        "length":{"type":"number","title":"Length","default":20.0,"x-mstudio-defaults":[
             {"when":{"field":"storage","eq":"drawers"},"value":30.0},
             {"when":{"field":"storage","eq":"shelves"},"value":20.0}]}
     }})
@@ -1437,12 +1437,12 @@ fn set_input(fields: &mut [(Field, Input)], key: &str, input: Input) {
 fn dialog_preserves_declared_property_order_when_visibility_changes() {
     let command: mstudio_engine::plugin::Entry = serde_json::from_str(
         r#"{"name":"make","input_schema":{
-            "type":"object","x-solidcraft-field-order":"declared","required":["alpha","extra","zeta"],"properties":{
+            "type":"object","x-mstudio-field-order":"declared","required":["alpha","extra","zeta"],"properties":{
             "zeta":{"type":"number","default":1},
-            "extra":{"type":"number","default":2,"x-solidcraft-visible-when":{"field":"mode","eq":true}},
+            "extra":{"type":"number","default":2,"x-mstudio-visible-when":{"field":"mode","eq":true}},
             "mode":{"type":"boolean","default":false},
             "alpha":{"type":"number","default":3},
-            "another_extra":{"type":"number","default":4,"x-solidcraft-visible-when":{"field":"mode","eq":true}}
+            "another_extra":{"type":"number","default":4,"x-mstudio-visible-when":{"field":"mode","eq":true}}
         }}}"#,
     )
     .unwrap();
@@ -1478,7 +1478,7 @@ fn dialog_preserves_declared_property_order_when_visibility_changes() {
 fn unrecorded_dialog_fields_keep_required_then_alphabetical_order() {
     for order in [None, Some(vec!["zeta".to_owned(), "missing".to_owned()])] {
         let mut command = entry("make", "edit", json!([]));
-        command.input_schema = json!({"type":"object","x-solidcraft-field-order":"declared","required":["z_required","a_required"],"properties":{
+        command.input_schema = json!({"type":"object","x-mstudio-field-order":"declared","required":["z_required","a_required"],"properties":{
             "zeta":{"type":"number","default":1},
             "z_required":{"type":"number","default":2},
             "alpha":{"type":"number","default":3},
@@ -1503,8 +1503,8 @@ fn dialog_field_order_and_initial_picks_require_explicit_opt_in() {
     let command: mstudio_engine::plugin::Entry = serde_json::from_str(
         r#"{"name":"make","input_schema":{"type":"object","required":["a_pick","z_pick","b_required"],"properties":{
             "zeta":{"type":"number","default":1},
-            "z_pick":{"type":"array","x-solidcraft-selection":{"version":1,"accept":["body"]}},
-            "a_pick":{"type":"array","x-solidcraft-selection":{"version":1,"accept":["body"]}},
+            "z_pick":{"type":"array","x-mstudio-selection":{"version":1,"accept":["body"]}},
+            "a_pick":{"type":"array","x-mstudio-selection":{"version":1,"accept":["body"]}},
             "alpha":{"type":"number","default":2},
             "b_required":{"type":"number","default":3}
         }}}"#,
@@ -1514,7 +1514,7 @@ fn dialog_field_order_and_initial_picks_require_explicit_opt_in() {
         let mut command = command.clone();
         assert_eq!(command.input_property_order[""], ["zeta", "z_pick", "a_pick", "alpha", "b_required"]);
         if declared {
-            command.input_schema["x-solidcraft-field-order"] = json!("declared");
+            command.input_schema["x-mstudio-field-order"] = json!("declared");
         }
         let mut h = crate::scenario::Harness::new();
         let picked = Sel::Body { name: "Part".into() };
@@ -1560,10 +1560,10 @@ fn conditional_swatches_keep_defaults_visibility_and_enabled_state() {
     let mut schema = cabinet_schema();
     let size = &mut schema["properties"]["size"];
     for (option, path) in size["oneOf"].as_array_mut().unwrap().iter_mut().zip(["small.png", "medium.jpg", "large.png"]) {
-        option["x-solidcraft-swatch"] = json!(path);
+        option["x-mstudio-swatch"] = json!(path);
     }
-    size["x-solidcraft-visible-when"] = json!({"field":"has_back","eq":true});
-    size["x-solidcraft-enabled-when"] = json!({"field":"storage","eq":"shelves"});
+    size["x-mstudio-visible-when"] = json!({"field":"has_back","eq":true});
+    size["x-mstudio-enabled-when"] = json!({"field":"storage","eq":"shelves"});
     let mut fields = form(&schema).expect("conditions and swatches are supported together");
     let size = |fields: &[(Field, Input)]| fields.iter().find(|(f, _)| f.key == "size").unwrap().clone();
     assert_eq!(size(&fields).0.swatches, [Some("small.png".into()), Some("medium.jpg".into()), Some("large.png".into())]);
@@ -1586,9 +1586,9 @@ fn conditional_choices_reset_in_schema_order_and_recover_after_no_available_opti
     let schema = json!({"type":"object","required":["size"],"properties":{
         "mode":{"type":"string","enum":["a","b","none"],"default":"a"},
         "size":{"type":"string","default":"one","oneOf":[
-            {"const":"one","x-solidcraft-when":{"field":"mode","eq":"a"}},
-            {"const":"two","x-solidcraft-when":{"field":"mode","eq":"b"}},
-            {"const":"three","x-solidcraft-when":{"field":"mode","eq":"b"}}]}
+            {"const":"one","x-mstudio-when":{"field":"mode","eq":"a"}},
+            {"const":"two","x-mstudio-when":{"field":"mode","eq":"b"}},
+            {"const":"three","x-mstudio-when":{"field":"mode","eq":"b"}}]}
     }});
     let mut fields = form(&schema).unwrap();
     set_input(&mut fields, "mode", Input::Choice(Some(1)));
@@ -1603,9 +1603,9 @@ fn conditional_choices_reset_in_schema_order_and_recover_after_no_available_opti
 fn conditional_defaults_cascade_and_hidden_empty_fields_do_not_gate_run() {
     let schema = json!({"type":"object","required":["empty"],"properties":{
         "z_mode":{"type":"boolean","default":false},
-        "b_value":{"type":"integer","default":1,"x-solidcraft-defaults":[{"when":{"field":"z_mode","eq":true},"value":2}]},
-        "a_value":{"type":"integer","default":10,"x-solidcraft-defaults":[{"when":{"field":"b_value","eq":2},"value":20}]},
-        "empty":{"type":"number","x-solidcraft-visible-when":{"field":"z_mode","eq":false}}
+        "b_value":{"type":"integer","default":1,"x-mstudio-defaults":[{"when":{"field":"z_mode","eq":true},"value":2}]},
+        "a_value":{"type":"integer","default":10,"x-mstudio-defaults":[{"when":{"field":"b_value","eq":2},"value":20}]},
+        "empty":{"type":"number","x-mstudio-visible-when":{"field":"z_mode","eq":false}}
     }});
     let mut fields = form(&schema).unwrap();
     assert_eq!(params(&fields), Err(Problem::Missing("empty".into())));
@@ -1615,8 +1615,8 @@ fn conditional_defaults_cascade_and_hidden_empty_fields_do_not_gate_run() {
 
 #[test]
 fn conditional_dialog_and_composed_input_share_hidden_controllers() {
-    let controller = json!({"gate":{"type":"boolean","default":false},"mode":{"type":"boolean","default":true,"x-solidcraft-visible-when":{"field":"gate","eq":true}}});
-    let dependent = json!({"mode":{"type":"boolean"},"secret":{"type":"integer","default":7,"x-solidcraft-visible-when":{"field":"mode","eq":true}}});
+    let controller = json!({"gate":{"type":"boolean","default":false},"mode":{"type":"boolean","default":true,"x-mstudio-visible-when":{"field":"gate","eq":true}}});
+    let dependent = json!({"mode":{"type":"boolean"},"secret":{"type":"integer","default":7,"x-mstudio-visible-when":{"field":"mode","eq":true}}});
     let composed =
         json!({"type":"object","additionalProperties":true,"properties":controller,"oneOf":[{"required":["secret"],"properties":dependent}]});
     // Composition remains a CLI/agent form. Its equivalent dialog must send the same values.
@@ -1638,7 +1638,7 @@ fn conditional_dialog_and_composed_input_share_hidden_controllers() {
 #[test]
 fn invalid_conditional_dialog_schemas_leave_run_off() {
     for condition in [json!({"field":"missing","eq":true}), json!({"field":"a","eq":1})] {
-        assert!(form(&json!({"type":"object","properties":{"a":{"type":"number","x-solidcraft-visible-when":condition}}})).is_none());
+        assert!(form(&json!({"type":"object","properties":{"a":{"type":"number","x-mstudio-visible-when":condition}}})).is_none());
     }
 }
 
@@ -1808,7 +1808,7 @@ fn dialog_hook_hints_show_under_their_field_while_the_reply_stands() {
 fn dialog_hook_defaults_take_precedence_after_computed_controllers_change() {
     let schema = json!({"type":"object","properties":{
         "mode":{"type":"boolean","default":false},
-        "width":{"type":"number","default":3,"x-solidcraft-defaults":[{"when":{"field":"mode","eq":true},"value":6}]}
+        "width":{"type":"number","default":3,"x-mstudio-defaults":[{"when":{"field":"mode","eq":true},"value":6}]}
     }});
     let mut h = hook_dialog_harness();
     let dialog = h.app.plugin_menu.dialogs.last_mut().unwrap();
@@ -1837,9 +1837,9 @@ fn dialog_hook_narrowing_preserves_an_edited_choice_until_the_user_selects_an_av
         *options = json!([{"const":"small"},{"const":"medium"},{"const":"large"}]);
         if artwork != "none" {
             image::RgbaImage::from_pixel(2, 2, image::Rgba([100, 150, 200, 255])).save(h.dir.join("size.png")).unwrap();
-            options[2]["x-solidcraft-swatch"] = json!("size.png");
+            options[2]["x-mstudio-swatch"] = json!("size.png");
             if artwork == "complete" {
-                options[1]["x-solidcraft-swatch"] = json!("size.png");
+                options[1]["x-mstudio-swatch"] = json!("size.png");
             }
             plugin.swatches = Arc::new(std::sync::OnceLock::from(crate::plugin_images::read_swatches(&h.dir, &plugin.entries)));
             assert_eq!(plugin.swatches.get().unwrap().swatches.len(), 1, "the swatch path must be exercised");
@@ -1943,7 +1943,7 @@ fn dialog_hook_keeps_its_last_reply_on_screen_while_the_next_one_is_pending() {
         "reveal":{"type":"number","default":2},
         "plinth":{"type":"boolean","default":false},
         "plinth_type":{"type":"string","default":"legs","oneOf":[{"const":"legs"},{"const":"box"}],
-            "x-solidcraft-visible-when":{"field":"plinth","eq":true}}
+            "x-mstudio-visible-when":{"field":"plinth","eq":true}}
     }});
     let reply = || {
         mstudio_engine::plugin::dialog::apply(
@@ -1982,7 +1982,7 @@ fn dialog_hook_keeps_its_last_reply_on_screen_while_the_next_one_is_pending() {
 fn dialog_hook_request_keeps_a_selection_its_pre_hook_controller_shows() {
     let schema = json!({"type":"object","properties":{
         "plinth":{"type":"boolean","default":true},
-        "bodies":{"type":"array","items":{"type":"string"},"maxItems":1,"x-solidcraft-visible-when":{"field":"plinth","eq":true}}
+        "bodies":{"type":"array","items":{"type":"string"},"maxItems":1,"x-mstudio-visible-when":{"field":"plinth","eq":true}}
     }});
     let mut h = hook_dialog_harness();
     let dialog = h.app.plugin_menu.dialogs.last_mut().unwrap();
@@ -2010,7 +2010,7 @@ fn dialog_hook_request_keeps_a_selection_its_pre_hook_controller_shows() {
 fn dialog_hook_restored_field_takes_the_conditional_default_its_controller_now_gives() {
     let schema = json!({"type":"object","properties":{
         "mode":{"type":"boolean","default":false},
-        "depth":{"type":"number","default":1,"x-solidcraft-defaults":[{"when":{"field":"mode","eq":true},"value":5}]}
+        "depth":{"type":"number","default":1,"x-mstudio-defaults":[{"when":{"field":"mode","eq":true},"value":5}]}
     }});
     let reply =
         |values: Value, patch: &str| mstudio_engine::plugin::dialog::apply(&schema, &values, &Default::default(), Some(patch), false).unwrap();
@@ -2234,9 +2234,9 @@ fn conditional_dialog_dropdown_renders_before_and_after_switching() {
 fn pick_schema() -> Value {
     json!({"type":"object","required":["edges","body"],"properties":{
         "edges":{"type":"array","title":"Edges","description":"The rims to seat","minItems":1,
-            "x-solidcraft-selection":{"version":1,"accept":["edge"]}},
+            "x-mstudio-selection":{"version":1,"accept":["edge"]}},
         "body":{"type":"array","title":"Body to modify","maxItems":1,"items":{"type":"object"},
-            "x-solidcraft-selection":{"version":1,"accept":["body"]}},
+            "x-mstudio-selection":{"version":1,"accept":["body"]}},
         "depth":{"type":"number","default":2}
     }})
 }
@@ -2245,8 +2245,8 @@ fn pick_schema() -> Value {
 fn conditional_selection_fields_stop_picking_when_hidden_or_disabled() {
     let mut schema = pick_schema();
     schema["properties"]["pick"] = json!({"type":"boolean","default":true});
-    schema["properties"]["edges"]["x-solidcraft-visible-when"] = json!({"field":"pick","eq":true});
-    schema["properties"]["body"]["x-solidcraft-enabled-when"] = json!({"field":"pick","eq":true});
+    schema["properties"]["edges"]["x-mstudio-visible-when"] = json!({"field":"pick","eq":true});
+    schema["properties"]["body"]["x-mstudio-enabled-when"] = json!({"field":"pick","eq":true});
     let mut command = entry("pick", "edit", json!([{"kind":"menu","name":"Picks"}]));
     command.input_schema = schema;
     let mut h = crate::scenario::Harness::new();
@@ -2274,7 +2274,7 @@ fn annotated_and_reserved_lists_become_selection_fields() {
     assert_eq!((fields[0].0.label.as_str(), fields[0].0.tip.as_deref()), ("Edges", Some("The rims to seat")));
     assert_eq!(fields[0].1, Input::Selection(Vec::new()), "nothing picked yet");
     let every = json!({"type":"object","properties":{"p":{"type":"array",
-        "x-solidcraft-selection":{"version":1,"accept":["profile","edge","face","body","sketch_point","sketch_curve"]}}}});
+        "x-mstudio-selection":{"version":1,"accept":["profile","edge","face","body","sketch_point","sketch_curve"]}}}});
     assert!(
         matches!(form(&every).unwrap()[0].0.kind, Kind::Selection { accept, .. } if accept == PROFILES | EDGES | FACES | BODIES | EXTERNAL_POINTS | SKETCH_LINES),
         "each category is its pick kind"
@@ -2301,7 +2301,7 @@ fn annotated_and_reserved_lists_become_selection_fields() {
 #[test]
 fn a_selection_annotation_this_host_cannot_honour_is_not_guessed() {
     let one = |property: Value| form(&json!({"type":"object","properties":{"p":property}}));
-    let annotated = |annotation: Value| json!({"type":"array","x-solidcraft-selection":annotation});
+    let annotated = |annotation: Value| json!({"type":"array","x-mstudio-selection":annotation});
     for property in [
         annotated(json!({"version":2,"accept":["edge"]})),
         annotated(json!({"accept":["edge"]})),
@@ -2309,12 +2309,12 @@ fn a_selection_annotation_this_host_cannot_honour_is_not_guessed() {
         annotated(json!({"version":1,"accept":[]})),
         annotated(json!({"version":1,"accept":"edge"})),
         annotated(json!({"version":1,"accept":["edge"],"tangent_chain":true})),
-        json!({"type":"array","minItems":2,"maxItems":1,"x-solidcraft-selection":{"version":1,"accept":["edge"]}}),
-        json!({"type":"array","maxItems":0,"x-solidcraft-selection":{"version":1,"accept":["edge"]}}),
-        json!({"type":"array","uniqueItems":true,"x-solidcraft-selection":{"version":1,"accept":["edge"]}}),
-        json!({"type":"array","items":{"type":"string"},"x-solidcraft-selection":{"version":1,"accept":["edge"]}}),
-        json!({"type":"array","items":{"type":"object","required":["body"]},"x-solidcraft-selection":{"version":1,"accept":["edge"]}}),
-        json!({"type":"array","title":3,"x-solidcraft-selection":{"version":1,"accept":["edge"]}}),
+        json!({"type":"array","minItems":2,"maxItems":1,"x-mstudio-selection":{"version":1,"accept":["edge"]}}),
+        json!({"type":"array","maxItems":0,"x-mstudio-selection":{"version":1,"accept":["edge"]}}),
+        json!({"type":"array","uniqueItems":true,"x-mstudio-selection":{"version":1,"accept":["edge"]}}),
+        json!({"type":"array","items":{"type":"string"},"x-mstudio-selection":{"version":1,"accept":["edge"]}}),
+        json!({"type":"array","items":{"type":"object","required":["body"]},"x-mstudio-selection":{"version":1,"accept":["edge"]}}),
+        json!({"type":"array","title":3,"x-mstudio-selection":{"version":1,"accept":["edge"]}}),
     ] {
         assert_eq!(one(property.clone()), None, "{property}");
     }
@@ -2761,7 +2761,7 @@ fn importer_menu_rows_use_the_same_entry_icon_for_single_entries_and_submenus() 
     let mut app = SolveApp::new(mstudio_engine::Session::default(), Default::default());
     let importer = |name: &str| {
         serde_json::from_value(json!({"name":name,"kind":"importer","extensions":["sample"],
-            "input_schema":{"type":"object","x-solidcraft-icon":"format.svg"}}))
+            "input_schema":{"type":"object","x-mstudio-icon":"format.svg"}}))
         .unwrap()
     };
     let mut plugin = listed("imports", vec![importer("convert")]);
@@ -3157,7 +3157,7 @@ fn a_profile_field_keeps_profiles_from_several_sketches() {
     h.app.run("select.clear", json!({})).unwrap();
     let mut make = entry("make", "edit", json!([]));
     make.input_schema =
-        json!({"type":"object","properties":{"profiles":{"type":"array","x-solidcraft-selection":{"version":1,"accept":["profile"]}}}});
+        json!({"type":"object","properties":{"profiles":{"type":"array","x-mstudio-selection":{"version":1,"accept":["profile"]}}}});
     h.app.plugin_menu.listed = vec![listed("shapes", vec![make])];
     h.app.plugin_menu.loaded = true;
     open_entry(&mut h.app, 0, 0);
@@ -3293,7 +3293,7 @@ fn a_directory_field_browses_a_folder_and_an_outside_folder_stays_ungranted() {
     let schema = json!({"type":"object","properties":{
         "folder":{"type":"string","title":"Folder","format":"directory"},
         "note":{"type":"string","title":"Note"},
-        "typeface":{"type":"string","title":"Font","x-solidcraft-font":true,"default":"Liberation Sans"}
+        "typeface":{"type":"string","title":"Font","x-mstudio-font":true,"default":"Liberation Sans"}
     }});
     let parsed = form(&schema).expect("drawn");
     assert!(matches!(parsed[0].0.kind, Kind::Text { directory: true, .. }), "format directory is remembered");
@@ -3517,7 +3517,7 @@ fn remembered_importer_choices_validate_against_the_remembered_controller() {
     let schema = json!({"type":"object","properties":{
         "mode":{"type":"boolean","default":false},
         "size":{"type":"string","default":"small","oneOf":[
-            {"const":"small"},{"const":"large","x-solidcraft-when":{"field":"mode","eq":true}}]}
+            {"const":"small"},{"const":"large","x-mstudio-when":{"field":"mode","eq":true}}]}
     }});
     let mut fields = form(&schema).unwrap();
     assert!(refresh_with_memory(&mut fields, Some(&json!({"mode":true,"size":"large"}))));
@@ -4818,7 +4818,7 @@ mod native {
         let path = root.join("boxes/plugin.json");
         let mut manifest: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
         manifest["runtime"]["entries"][0]["input_schema"]["properties"]["library"] =
-            json!({"type":"string","format":"directory","x-solidcraft-grant":"read"});
+            json!({"type":"string","format":"directory","x-mstudio-grant":"read"});
         std::fs::write(&path, manifest.to_string()).unwrap();
         let mut h = crate::scenario::Harness::new();
         h.app.plugin_menu.listed = list(&h.app, Some(&root));
@@ -4876,9 +4876,9 @@ fn replacing_an_importer_file_invalidates_pending_general_patches_before_reading
 #[test]
 fn importer_file_conditions_and_general_patches_share_defaults_without_overwriting_edits() {
     let schema = json!({"type":"object","properties":{
-        "width":{"type":"number","default":1,"x-solidcraft-defaults":[{"when":{"file":"extension","eq":"asm"},"value":6}]},
+        "width":{"type":"number","default":1,"x-mstudio-defaults":[{"when":{"file":"extension","eq":"asm"},"value":6}]},
         "part":{"type":"string","default":"initial"},
-        "detail":{"type":"string","default":"shown","x-solidcraft-visible-when":{"file":"extension","eq":"asm"}}
+        "detail":{"type":"string","default":"shown","x-mstudio-visible-when":{"file":"extension","eq":"asm"}}
     }});
     let mut h = crate::scenario::Harness::new();
     let mut entry = importing_entry();
@@ -5060,11 +5060,11 @@ fn interactive_open_and_drop_reuse_the_file_and_do_not_start_importing_before_th
 #[test]
 fn importer_file_facts_drive_visibility_enabled_choices_and_defaults_without_running_wasm() {
     let schema = json!({"type":"object","properties":{
-        "count":{"type":"integer","default":1,"x-solidcraft-defaults":[{"when":{"file":"extension","eq":"asm"},"value":3}]},
+        "count":{"type":"integer","default":1,"x-mstudio-defaults":[{"when":{"file":"extension","eq":"asm"},"value":3}]},
         "part":{"type":"string","default":"whole","oneOf":[{"const":"whole"},
-            {"const":"assembly","x-solidcraft-when":{"file":"extension","eq":"asm"}}]},
-        "flatten":{"type":"boolean","x-solidcraft-visible-when":{"file":"format","eq":"sample.convert"},
-            "x-solidcraft-enabled-when":{"file":"extension","eq":"asm"}}
+            {"const":"assembly","x-mstudio-when":{"file":"extension","eq":"asm"}}]},
+        "flatten":{"type":"boolean","x-mstudio-visible-when":{"file":"format","eq":"sample.convert"},
+            "x-mstudio-enabled-when":{"file":"extension","eq":"asm"}}
     }});
     let mut file = mstudio_engine::plugin::dialog::FileFacts {
         name: "parts.asm".into(),
@@ -5228,7 +5228,7 @@ fn bounded_text_choice_updates_remain_drawable_and_keep_original_constraints() {
 #[test]
 fn hook_defaults_trigger_another_update_until_submitted_values_match_the_form() {
     let schema = json!({"type":"object","properties":{
-        "mode":{"type":"boolean","default":false,"x-solidcraft-defaults":[
+        "mode":{"type":"boolean","default":false,"x-mstudio-defaults":[
             {"when":{"file":"extension","eq":"smp"},"value":true}
         ]},
         "part":{"type":"string","default":"same"}
@@ -5281,7 +5281,7 @@ fn dialog_hook_folder_defaults_do_not_grant_access_or_overwrite_a_browsed_folder
     std::fs::create_dir_all(&root).unwrap();
     std::fs::create_dir_all(&other).unwrap();
     let schema = json!({"type":"object","properties":{
-        "folder":{"type":"string","format":"directory","x-solidcraft-grant":"read"}
+        "folder":{"type":"string","format":"directory","x-mstudio-grant":"read"}
     }});
     let dialog = h.app.plugin_menu.dialogs.last_mut().unwrap();
     dialog.fields = form(&schema);
@@ -5320,7 +5320,7 @@ fn annotated_folder_fields_grant_only_edited_visible_values_for_the_internal_req
     command.input_schema = json!({"type":"object","properties":{
         "use_library":{"type":"boolean","default":true},
         "folder":{"type":"string","title":"Library","format":"directory","default":root,
-            "x-solidcraft-grant":"read","x-solidcraft-visible-when":{"field":"use_library","eq":true}}
+            "x-mstudio-grant":"read","x-mstudio-visible-when":{"field":"use_library","eq":true}}
     }});
     h.app.plugin_menu.listed = vec![listed("files", vec![command])];
     h.app.services.pick_folder = Some(Box::new(|_| Box::pin(std::future::pending())));
@@ -5363,7 +5363,7 @@ fn stored_folder_values_need_actual_consent_and_file_refresh_keeps_a_chosen_fold
     let root = h.dir.join("stored-library");
     std::fs::create_dir_all(&root).unwrap();
     let schema = json!({"type":"object","properties":{
-        "library":{"type":"string","format":"directory","x-solidcraft-grant":"read"}
+        "library":{"type":"string","format":"directory","x-mstudio-grant":"read"}
     }});
     let mut command = entry("load", "read", json!([]));
     command.input_schema = schema.clone();

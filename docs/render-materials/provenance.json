@@ -133,7 +133,7 @@
     {
       "id": "SRC-SELENE-MECHANISMS",
       "name": "Pinned SolidCraft mechanism reference",
-      "url": "upstream skills/solidcraft-mechanisms/reference.md",
+      "url": "upstream skills/mstudio-mechanisms/reference.md",
       "use": "Project command conventions and documented actuator planning geometry.",
       "accessed": "2026-10-21",
       "redistribution": "Reference only; no external source assets, media or implementation bundled."

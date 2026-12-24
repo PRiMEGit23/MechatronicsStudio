@@ -304,7 +304,7 @@ mod tests {
     #[test]
     fn records_are_made_again_only_when_the_cloud_changes_and_its_style_follows_it() {
         let mut h = crate::scenario::Harness::new();
-        let dir = std::env::temp_dir().join(format!("solidcraft-ui-cloud-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-ui-cloud-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("two.xyz");
         std::fs::write(&path, "0 0 0 255 0 0\n10 0 0 0 255 0\n").unwrap();
@@ -349,7 +349,7 @@ mod tests {
     #[test]
     fn an_automatic_range_is_what_is_kept_and_follows_a_playing_filter() {
         let mut h = crate::scenario::Harness::new();
-        let dir = std::env::temp_dir().join(format!("solidcraft-ui-cloud-play-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-ui-cloud-play-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("t.ply");
         // One segment, x and t both running 0 to 10 along it.

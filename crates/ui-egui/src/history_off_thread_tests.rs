@@ -2407,7 +2407,7 @@ fn waiting_agent_rows_and_echoes_name_commands_not_ids() {
     assert_eq!(held.len(), 1, "{rows:?}");
     assert!(held[0].ends_with("Batch: Box, Cylinder, Box") && !held[0].contains("solid."), "{held:?}");
     until_settled(&mut h);
-    h.app.finish_command("mcp.solidcraft_solid_box", &Ok(json!({})));
+    h.app.finish_command("mcp.mstudio_solid_box", &Ok(json!({})));
     let echo = h.app.session.log.last().cloned().unwrap_or_default();
     assert!(echo.contains("Box") && !echo.contains("mcp"), "{echo}");
 }

@@ -241,7 +241,7 @@ loads the user's claude.ai connectors and their own MCP servers (#19554). The se
 - `disallowedTools` (`acp::CLAUDE_DISALLOWED_TOOLS`): the shell, file and web tools, a second
   guard.
 - `strictMcpConfig: true`: only the servers in `session/new`'s `mcpServers`, that is
-  `solidcraft-app`, or none.
+  `mstudio-app`, or none.
 - `allowDangerouslySkipPermissions: false`: no "bypass permissions".
 
 The user's own Claude Code settings still load (`settingSources` is the adapter's default):
@@ -250,7 +250,7 @@ a proxy). Plugins synced from the user's claude.ai organisation still load too; 
 tool their skills can't run, but their hooks do. Checked with `claude-agent-acp` 0.107.0, from the
 session's `init` event and with `ToolSearch` over ACP after the connectors had time to load:
 before, 39 connector tools, the user's own servers and 21 built-in tools outside the disallowed
-list; after, `solidcraft-app`'s tools and `ExitPlanMode`.
+list; after, `mstudio-app`'s tools and `ExitPlanMode`.
 
 Claude Code's read tools (Read, Glob, Grep) are on when the agent's command names
 the adapter (`acp::is_claude_adapter`, decided once when it starts), behind a

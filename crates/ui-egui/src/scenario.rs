@@ -1381,7 +1381,7 @@ mod publication_tests;
 #[cfg(test)]
 pub(crate) fn image_file(bytes: &[u8]) -> String {
     static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
-    let dir = std::env::temp_dir().join(format!("solidcraft-ui-test-images-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-ui-test-images-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join(format!("{}.img", NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
     std::fs::write(&path, bytes).unwrap();

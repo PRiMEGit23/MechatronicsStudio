@@ -290,7 +290,7 @@ Agents write Python better than Rhai. A sandboxed Python inside the app means on
 interpreter in our process, and every bug in it is a crash in SolidCraft. So rather than run
 Python, we make Rhai easy for agents to write.
 
-**A bundled agent skill** (`skills/solidcraft-scripting`, served over MCP through
+**A bundled agent skill** (`skills/mstudio-scripting`, served over MCP through
 `skill_reference`). It holds:
 
 - a one-page reference of the Rhai that matters here

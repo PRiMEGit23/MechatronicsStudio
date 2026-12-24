@@ -26,7 +26,7 @@ Read-only container inspection found **3,378 features, 47 component definitions,
 
 ## Following the original clue
 
-The owner's exact pinned mechanism reference (upstream skills/solidcraft-mechanisms/reference.md) describes the SELENE solar-actuator loops, wheel and solar motion links, grounded modules and visibility treatment. It also specifies command units, joint-origin conventions and validation methods. Those descriptions led to the author's showcase history.
+The owner's exact pinned mechanism reference (upstream skills/mstudio-mechanisms/reference.md) describes the SELENE solar-actuator loops, wheel and solar motion links, grounded modules and visibility treatment. It also specifies command units, joint-origin conventions and validation methods. Those descriptions led to the author's showcase history.
 
 | Evidence | What it establishes |
 |---|---|

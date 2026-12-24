@@ -568,7 +568,7 @@ mod tests {
     #[test]
     fn install_review_shows_swatch_warnings_and_keeps_install_available() {
         let mut h = crate::scenario::Harness::new();
-        let warning = "x-solidcraft-swatch bad.png: invalid image; swatch omitted";
+        let warning = "x-mstudio-swatch bad.png: invalid image; swatch omitted";
         described(&mut h.app, "test.zip".into(), json!({"name":"Finishes","version":"1","param_warnings":[warning]}));
         let ctx = crate::fonts::test_context();
         for frame in 0..6 {

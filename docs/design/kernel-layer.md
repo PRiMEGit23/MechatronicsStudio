@@ -1059,7 +1059,7 @@ pub enum BackendError {
 
 ### A refusal of valid input is never allowed
 
-The kernel rule (`.agents/skills/solidcraft-kernel-rules`) holds within each backend and across
+The kernel rule (`.agents/skills/mstudio-kernel-rules`) holds within each backend and across
 them:
 
 - **Fallback.** When a non-default backend answers a routed operation with `Unsupported`,

@@ -31,7 +31,7 @@ fn images(ui: &egui::Ui, plugin: &Listed, field: &Field) -> Vec<Option<String>> 
 }
 
 /// Whether a number field is a length in millimetres: its own unit is `mm`, not one a sibling
-/// choice sets (`x-solidcraft-unit-from`), where the plugin reads the number in the chosen unit.
+/// choice sets (`x-mstudio-unit-from`), where the plugin reads the number in the chosen unit.
 pub(super) fn is_length(field: &Field) -> bool {
     field.layout.unit_from.is_none() && matches!(&field.kind, Kind::Number { unit: Some(unit), .. } if unit.trim() == "mm")
 }

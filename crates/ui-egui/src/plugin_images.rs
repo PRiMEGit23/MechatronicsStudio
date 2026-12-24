@@ -68,7 +68,7 @@ pub(crate) fn load_with_groups(
 pub(crate) type Swatches = std::sync::Arc<std::sync::OnceLock<Artwork>>;
 
 /// The decoded package rasters, kept apart by the annotation that named them: a file accepted as
-/// a larger `x-solidcraft-image` picture may still have failed the swatch limits.
+/// a larger `x-mstudio-image` picture may still have failed the swatch limits.
 #[derive(Debug, Default)]
 pub(crate) struct Artwork {
     pub(crate) swatches: BTreeMap<String, Swatch>,

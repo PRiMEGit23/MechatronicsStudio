@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from solidcraft import _download
+from mechatronics_studio import _download
 
 from test_cli import env_with, run
 
@@ -67,7 +67,7 @@ def env_for(tmp_path: Path, url: str, **extra: str) -> dict[str, str]:
 
 def cache_file(tmp_path: Path) -> Path:
     base = tmp_path / "home/Library/Caches" if sys.platform == "darwin" else tmp_path / "cache"
-    return base / "solidcraft" / "cli" / VERSION / _download.EXE
+    return base / "mechatronics-studio" / "cli" / VERSION / _download.EXE
 
 
 def test_a_matching_download_runs_and_is_cached(tmp_path):
@@ -152,7 +152,7 @@ def test_an_older_path_cli_is_passed_over_for_the_download(tmp_path):
 
 def app_cli(tmp_path: Path, version: str) -> None:
     """A stand-in for the installed app's ``mstudio-cli`` (on macOS, Linux and FreeBSD the
-    launcher that runs ``SolidCraft --cli``), in the per-user place ``installed_app_clis`` checks."""
+    launcher that runs ``Mechatronics Studio --cli``), in the per-user place ``installed_app_clis`` checks."""
     if sys.platform == "darwin":
         p = tmp_path / "home/Applications/MStudio.app/Contents/MacOS/mstudio-cli"
     else:

@@ -341,7 +341,7 @@ Each one we land upstream is one less thing in our code.
 ## 6. How to contribute a graphics fix
 
 1. **Reproduce first** on a released build, on the machine that fails, with its OS, GPU, driver
-   and API ([repro-first](../../.agents/skills/solidcraft-repro-first/SKILL.md)).
+   and API ([repro-first](../../.agents/skills/mstudio-repro-first/SKILL.md)).
 2. **The ordinary path stays unchanged.** An iGPU or a mid-range card at 60 Hz gets byte-for-byte
    the same setup as before.
 3. **Gate it on exact detection** of the vendor, device or driver you saw, in our code, never in
@@ -349,7 +349,7 @@ Each one we land upstream is one less thing in our code.
 4. **Measure it on ordinary hardware**, not only on yours, and say which tests cover the path
    everyone else takes. GPU test changes pass on our CI runners in the PR's own run.
 5. **No new preference** to work around a bug, and a change to a default is a maintainer's call
-   ([preferences](../../.agents/skills/solidcraft-preferences/SKILL.md)).
+   ([preferences](../../.agents/skills/mstudio-preferences/SKILL.md)).
 6. **Never crash** ([crash safety](../../.agents/skills/mstudio-crash-safety/SKILL.md)): if the
    GPU can't do something, say so and carry on with what it can.
 

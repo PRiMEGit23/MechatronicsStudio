@@ -18,7 +18,7 @@ SolidCraft supports three ways to work with AI agents and models. Pick the one t
 
 | Workflow | Best for | Setup | Tools & isolation |
 |---|---|---|---|
-| **In-app Assistant + coding agent (ACP)** | Interactive modelling inside SolidCraft with Claude Code, Codex, OpenCode, Mistral Vibe, XAI Grok, Google Antigravity, etc. | Install the agent's ACP adapter; SolidCraft detects it automatically (see [Agents](#agents)). | Uses SolidCraft's built-in `solidcraft-app` MCP server, **Attach selection** / **Pick context** pills, **Attach view**, one undo step per message, and per-agent **Ask / Edits / All** approvals. Agent shell/file tools stay off where supported. |
+| **In-app Assistant + coding agent (ACP)** | Interactive modelling inside SolidCraft with Claude Code, Codex, OpenCode, Mistral Vibe, XAI Grok, Google Antigravity, etc. | Install the agent's ACP adapter; SolidCraft detects it automatically (see [Agents](#agents)). | Uses SolidCraft's built-in `mstudio-app` MCP server, **Attach selection** / **Pick context** pills, **Attach view**, one undo step per message, and per-agent **Ask / Edits / All** approvals. Agent shell/file tools stay off where supported. |
 | **In-app Assistant + API / local model** | Running a local model (Ollama, LM Studio) or calling an OpenAI- or Anthropic-compatible API directly without installing a coding agent CLI. | **Preferences → Assistant → Add agent…**; API keys are stored in your system keychain. | Same panel, selection pills, undo grouping, and approval policy as ACP agents. Requires a model with native tool calling. |
 | **External MCP client (bridged or headless)** | Driving SolidCraft from a coding agent in your terminal or IDE alongside your own repo/shell tools, or running repeatable headless scripts and CI pipelines. | `uvx solidcraft mcp` or `solidcraft-cli mcp setup` (see [Driving SolidCraft with an AI agent (MCP)](mcp.md)). | Bridged mode connects to the open desktop app (live viewport, selection, desktop management tools); `--headless` runs with no window for scripted batch jobs. |
 
@@ -503,7 +503,7 @@ wsl.exe -d Ubuntu -e bash -lc claude-agent-acp
 
 `bash -lc` runs your login shell's setup, so the agent is found where your `PATH` puts it (npm,
 nvm, Volta). When the command's program is `wsl` or `wsl.exe`, SolidCraft gives the agent its
-working folder and the `solidcraft-app` server's program as WSL shows them (`C:\Users\…` becomes
+working folder and the `mstudio-app` server's program as WSL shows them (`C:\Users\…` becomes
 `/mnt/c/Users/…`). The server itself still runs on Windows and reaches the app at `127.0.0.1`, so
 this works with WSL's default networking. If you moved WSL's drive mounts away from `/mnt`
 (`automount.root` in `/etc/wsl.conf`), those paths won't match and the agent can't start the server.
@@ -528,7 +528,7 @@ The agent reaches the open design only through SolidCraft's own tools (the
 server from its own program: the app is also the command-line tool (`solidcraft --cli mcp
 --connect …`, bridged to the open window), so the chat needs no other file. `MSTUDIO_CLI`, when
 it names a `solidcraft-cli`, is started instead. That server is named
-`solidcraft-app`, so an MCP server you set up yourself under the name `solidcraft` (as in
+`mstudio-app`, so an MCP server you set up yourself under the name `solidcraft` (as in
 [client configuration](mcp.md#client-configuration)) doesn't take its place. Claude Code gets no
 other MCP server in the chat: not the connectors of your claude.ai account (Google Drive and
 the like), nor the servers in your own Claude Code configuration. Other coding agents may still
@@ -645,7 +645,7 @@ Two of the agent's own modes change what SolidCraft's tools may do:
 These settings cover SolidCraft's tools. A coding agent's own tools (its shell, its file edits)
 follow the agent's own mode, which you pick in the panel's header. When an agent asks before
 using one of the chat's own SolidCraft tools and names it exactly as the Claude adapter does
-(`mcp__solidcraft-app__batch`), SolidCraft answers for you, since its own gate checks the call;
+(`mcp__mstudio-app__batch`), SolidCraft answers for you, since its own gate checks the call;
 nothing shows in the chat for it. So it does when Claude Code reads something you sent
 by path in this conversation, or writes its plan or reads it back, and it declines any other
 read or write of Claude Code's whatever the mode (see below). Any other question appears in the
@@ -728,7 +728,7 @@ through the agent.
   out of its folder without it. Update SolidCraft, keep `solidcraft-cli` beside the app, or set
   `MSTUDIO_CLI` to the path of a `solidcraft-cli`, then connect again.
 - **A turn looks stalled.** Check the panel for a pending **Allow / Deny** approval card (unanswered approvals time out after four minutes). Press **Stop** (or **Esc** in the input) to cancel; an ACP agent that does not finish cancelling within five seconds is disconnected in the background while keeping completed changes undoable.
-- **You also need the agent's shell, git, or workspace file tools.** The in-app Assistant intentionally withholds file-system and terminal capabilities and isolates Claude Code to `solidcraft-app`. To let a coding agent combine CAD edits with repository files or scripts, connect it externally through the [MCP server](mcp.md).
+- **You also need the agent's shell, git, or workspace file tools.** The in-app Assistant intentionally withholds file-system and terminal capabilities and isolates Claude Code to `mstudio-app`. To let a coding agent combine CAD edits with repository files or scripts, connect it externally through the [MCP server](mcp.md).
 
 ## Trying it without an account
 

@@ -395,7 +395,7 @@ fn restore_defaults_is_drawn_like_the_footer_buttons() {
     assert_eq!(of("test:defaults"), of("test:cancel"), "Restore Defaults has Cancel's corners");
 }
 
-/// Every `prefs.` id the kit's own code names (outside its tests) is in solidcraft-ui-text's
+/// Every `prefs.` id the kit's own code names (outside its tests) is in mstudio-ui-text's
 /// English catalogue, so a host that shows the kit's Preferences window and pages gets the words
 /// from the shared crate rather than from its own catalogue (#17904).
 #[test]

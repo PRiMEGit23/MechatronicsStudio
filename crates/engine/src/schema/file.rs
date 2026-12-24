@@ -82,11 +82,11 @@ pub(crate) fn export_writer(value: Option<&Value>, format: Format) -> Result<Opt
     let writer = match value {
         None | Some(Value::Null) => return Ok(None),
         Some(Value::String(w)) => match w.trim().to_ascii_lowercase().as_str() {
-            "solidcraft" => ExportWriter::Mstudio,
+            "mstudio" => ExportWriter::Mstudio,
             "cadmpeg" => ExportWriter::Cadmpeg,
-            _ => return Err(format!("`writer` must be solidcraft or cadmpeg, not {w}")),
+            _ => return Err(format!("`writer` must be mstudio or cadmpeg, not {w}")),
         },
-        Some(v) => return Err(format!("`writer` must be solidcraft or cadmpeg, not {v}")),
+        Some(v) => return Err(format!("`writer` must be mstudio or cadmpeg, not {v}")),
     };
     if !matches!(format, Format::Step | Format::Iges) {
         return Err(format!("`writer` is for STEP and IGES only: {format:?} has one writer"));
@@ -1137,7 +1137,7 @@ pub enum HistoryParam {
 }
 
 /// `reader` of `doc.open` and `file.insert_step`: which reader reads a STEP, IGES, FreeCAD or
-/// Rhino file, `solidcraft` (SolidCraft's own STEP or IGES reader, which keeps the STEP text; a
+/// Rhino file, `mstudio` (SolidCraft's own STEP or IGES reader, which keeps the STEP text; a
 /// FreeCAD or Rhino file restated as STEP by cadmpeg's writer first) or `cadmpeg` (cadmpeg's
 /// model read straight into B-rep records: a STEP or IGES file decoded by cadmpeg's STEP or IGES
 /// decoder), read as the handler reads it.
@@ -1160,9 +1160,9 @@ impl JsonSchema for ReaderParam {
     }
     fn json_schema(_: &mut SchemaGenerator) -> Schema {
         json_schema!({
-            "description": "solidcraft (the default) is SolidCraft's own STEP or IGES reader, which keeps the STEP text (an IGES file is restated as STEP; a FreeCAD or Rhino file is restated as STEP by cadmpeg's STEP writer first); cadmpeg reads cadmpeg's model straight into B-rep records, with no STEP text in between (a STEP or IGES file decoded by cadmpeg's STEP or IGES decoder), to compare the two. Matching ignores case and surrounding spaces.",
+            "description": "mstudio (the default) is SolidCraft's own STEP or IGES reader, which keeps the STEP text (an IGES file is restated as STEP; a FreeCAD or Rhino file is restated as STEP by cadmpeg's STEP writer first); cadmpeg reads cadmpeg's model straight into B-rep records, with no STEP text in between (a STEP or IGES file decoded by cadmpeg's STEP or IGES decoder), to compare the two. Matching ignores case and surrounding spaces.",
             "type": "string",
-            "enum": ["solidcraft", "cadmpeg"]
+            "enum": ["mstudio", "cadmpeg"]
         })
     }
 }

@@ -7,7 +7,7 @@
  │        │  stdin/stdout JSON-RPC       permission prompts       │
  │        ▼                                                       │
  │  bin/sc-eng-team  (team_agent.acp_server)                      │
- │        │ session/new hands over ─────▶ solidcraft-app MCP ─────┼──▶ live design
+ │        │ session/new hands over ─────▶ mstudio-app MCP ─────┼──▶ live design
  └────────┼───────────────────────────────────────────────────────┘
           ▼
    TeamRuntime (team_agent/runtime.py)

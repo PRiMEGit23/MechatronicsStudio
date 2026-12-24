@@ -733,10 +733,10 @@ impl StepReader {
         self == Self::MStudio && is_step_path(file) && !is_iges_path(file) && !is_native_cad_path(file)
     }
 
-    /// `solidcraft` or `cadmpeg` (any case); `None` for anything else.
+    /// `mstudio` or `cadmpeg` (any case); `None` for anything else.
     pub fn parse(s: &str) -> Option<StepReader> {
         match s.trim().to_ascii_lowercase().as_str() {
-            "solidcraft" => Some(StepReader::MStudio),
+            "mstudio" => Some(StepReader::MStudio),
             "cadmpeg" => Some(StepReader::Cadmpeg),
             _ => None,
         }

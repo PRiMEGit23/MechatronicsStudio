@@ -15,6 +15,9 @@ pub struct Legacy {
     pub extension: fn(&str) -> Option<&'static str>,
     /// An old app link (`<old>://…`) to today's (`mstudio://…`).
     pub link: fn(&str) -> Option<String>,
+    /// A plugin manifest or layout file (JSON bytes) with old schema annotations
+    /// (`"x-<old>-help"`) to today's (`"x-mstudio-help"`).
+    pub plugin_json: fn(&[u8]) -> Option<Vec<u8>>,
     /// The old design extensions (without the dot), newest first: where to look for files an
     /// earlier release wrote, such as its autosaves.
     pub old_design_extensions: &'static [&'static str],
@@ -56,6 +59,14 @@ pub fn current_link(link: &str) -> Cow<'_, str> {
     match HOOK.get().and_then(|h| (h.link)(link)) {
         Some(new) => Cow::Owned(new),
         None => Cow::Borrowed(link),
+    }
+}
+
+/// A plugin manifest or layout file with its schema annotations as this build spells them.
+pub fn current_plugin_json(text: &[u8]) -> Cow<'_, [u8]> {
+    match HOOK.get().and_then(|h| (h.plugin_json)(text)) {
+        Some(new) => Cow::Owned(new),
+        None => Cow::Borrowed(text),
     }
 }
 

@@ -135,8 +135,8 @@ class RealWorkspace(unittest.TestCase):
     def test_embedded_root_files_select_their_crate(self):
         for path, pkg in [("ATTRIBUTION.md", "mstudio-ui-egui"), ("LICENSE-MIT", "mstudio-engine"),
                           ("NOTICE", "mstudio-engine"), ("THIRD-PARTY-LICENSES.txt", "mstudio-engine"),
-                          ("skills/solidcraft-modeling/SKILL.md", "mstudio-mcp"),
-                          (".agents/skills/solidcraft-tests/SKILL.md", "xtask"), (".claude/skills", "xtask")]:
+                          ("skills/mstudio-modeling/SKILL.md", "mstudio-mcp"),
+                          (".agents/skills/mstudio-tests/SKILL.md", "xtask"), (".claude/skills", "xtask")]:
             full, pk = affected.select(self.meta, [path])
             self.assertFalse(full, path)
             self.assertIn(pkg, pk, path)

@@ -63,12 +63,12 @@ fn edit_form_prefill_validates_fields_and_programmatic_open_is_refused() {
     let mut s = Session::default();
     let schema = json!({"type":"object","required":["depth","edges"],"properties":{
         "depth":{"type":"number","minimum":0,"maximum":20},
-        "edges":{"type":"array","x-solidcraft-selection":{"version":1,"accept":["edge"]}}
+        "edges":{"type":"array","x-mstudio-selection":{"version":1,"accept":["edge"]}}
     }});
     assert!(form_errors(&s, &schema, &json!({"depth":5,"edges":[]})).is_empty());
     let errors = form_errors(&s, &schema, &json!({"depth":-1,"edges":[{"type":"edge","body":"gone","index":0,"point":[0,0,0]}]}));
     assert!(errors.contains_key("depth") && errors.contains_key("edges"), "{errors:?}");
-    let face_schema = json!({"type":"object","properties":{"face":{"type":"array","x-solidcraft-selection":{"version":1,"accept":["face"]}}}});
+    let face_schema = json!({"type":"object","properties":{"face":{"type":"array","x-mstudio-selection":{"version":1,"accept":["face"]}}}});
     assert!(matches!(
         form_errors(&s, &face_schema, &json!({"face":[{"type":"face","body":"gone","index":0,"point":[0,0,0]}]})).get("face"),
         Some(crate::schema::plugin::FormFieldError::MissingPick)
@@ -93,15 +93,15 @@ fn edit_form_prefill_uses_visible_controllers_and_reports_condition_errors() {
     let s = Session::default();
     let mut schema = json!({"type":"object","required":["secret"],"properties":{
         "gate":{"type":"boolean"},
-        "mode":{"type":"boolean","x-solidcraft-visible-when":{"field":"gate","eq":true}},
-        "secret":{"type":"integer","x-solidcraft-visible-when":{"field":"mode","eq":true}}
+        "mode":{"type":"boolean","x-mstudio-visible-when":{"field":"gate","eq":true}},
+        "secret":{"type":"integer","x-mstudio-visible-when":{"field":"mode","eq":true}}
     }});
     let before = s.doc.clone();
     assert!(form_errors(&s, &schema, &json!({"gate":false,"mode":true,"secret":"hidden"})).is_empty());
     assert!(form_errors(&s, &schema, &json!({"gate":false,"mode":true})).is_empty());
     assert!(form_errors(&s, &schema, &json!({"gate":true,"mode":true,"secret":"invalid"})).contains_key("secret"));
     assert!(form_errors(&s, &schema, &json!({"gate":true,"mode":true})).contains_key("secret"));
-    schema["properties"]["mode"]["x-solidcraft-visible-when"] = json!({"field":"missing","eq":true});
+    schema["properties"]["mode"]["x-mstudio-visible-when"] = json!({"field":"missing","eq":true});
     let errors = form_errors(&s, &schema, &json!({"gate":false,"mode":true}));
     assert!(matches!(errors.get("params"), Some(crate::schema::plugin::FormFieldError::InvalidValue { .. })));
     assert_eq!(s.doc, before, "validating visibility never changes the design");
@@ -112,11 +112,11 @@ fn edit_form_validates_conditional_root_alternatives_under_the_field_key() {
     let s = Session::default();
     let schema = json!({"type":"object","additionalProperties":true,"properties":{
         "gate":{"type":"boolean"},
-        "mode":{"type":"boolean","x-solidcraft-visible-when":{"field":"gate","eq":true}}
+        "mode":{"type":"boolean","x-mstudio-visible-when":{"field":"gate","eq":true}}
     },"oneOf":[{
         "type":"object","properties":{
             "mode":{"type":"boolean"},
-            "secret":{"type":"integer","x-solidcraft-visible-when":{"field":"mode","eq":true}}
+            "secret":{"type":"integer","x-mstudio-visible-when":{"field":"mode","eq":true}}
         }
     }]});
     let invalid = json!({"gate":true,"mode":true,"secret":"invalid"});
@@ -167,8 +167,8 @@ fn edit_form_checks_pick_existence_in_selection_array_alternatives() {
     for composition in ["oneOf", "anyOf"] {
         let schema = json!({"type":"object","properties":{
             "enabled":{"type":"boolean"},
-            "picks":{composition:[{"type":"array","items":{"type":"object"}}],"x-solidcraft-selection":{"version":1,"accept":["body"]},
-                "x-solidcraft-visible-when":{"field":"enabled","eq":true}}
+            "picks":{composition:[{"type":"array","items":{"type":"object"}}],"x-mstudio-selection":{"version":1,"accept":["body"]},
+                "x-mstudio-visible-when":{"field":"enabled","eq":true}}
         }});
         let values = json!({"enabled":true,"picks":[{"type":"body","name":"Stock"}]});
         assert!(check_input(&schema, &values).is_ok());
@@ -179,8 +179,8 @@ fn edit_form_checks_pick_existence_in_selection_array_alternatives() {
     }
     let filtered = json!({"type":"object","properties":{
         "enabled":{"type":"boolean"},
-        "picks":{"x-solidcraft-selection":{"version":1,"accept":["body"]},"oneOf":[{
-            "type":"array","items":{"type":"object"},"x-solidcraft-when":{"field":"enabled","eq":true}
+        "picks":{"x-mstudio-selection":{"version":1,"accept":["body"]},"oneOf":[{
+            "type":"array","items":{"type":"object"},"x-mstudio-when":{"field":"enabled","eq":true}
         }]}
     }});
     assert!(form_errors(&s, &filtered, &json!({"enabled":true,"picks":[{"type":"body","name":"Stock"}]})).is_empty());
@@ -202,8 +202,8 @@ fn edit_form_accepts_approximate_pick_coordinates_without_substituting_indices()
     let bottom = crate::kernel::blend_edges(&body.body, &[Vec3::new(10.0, 0.0, 0.0)]).unwrap()[0];
     let top = crate::kernel::blend_edges(&body.body, &[Vec3::new(10.0, 0.0, 20.0)]).unwrap()[0];
     let schema = json!({"type":"object","properties":{
-        "faces":{"type":"array","items":{"type":"object"},"x-solidcraft-selection":{"version":1,"accept":["face"]}},
-        "edges":{"type":"array","items":{"type":"object"},"x-solidcraft-selection":{"version":1,"accept":["edge"]}}
+        "faces":{"type":"array","items":{"type":"object"},"x-mstudio-selection":{"version":1,"accept":["face"]}},
+        "edges":{"type":"array","items":{"type":"object"},"x-mstudio-selection":{"version":1,"accept":["edge"]}}
     }});
     // A 1 micrometre chord inset is larger than the modelling tolerance but smaller than
     // the shared pick coordinate allowance (0.1% of this 20 x 20 x 20 mm body's exact bounds).
@@ -2758,8 +2758,8 @@ mod native {
         m["runtime"]["entries"] = json!([{"name":"make","effect":"read","input_schema":{
         "type":"object","required":["shelves"],"properties":{
             "storage":{"type":"string","enum":["shelves","drawers"]},
-            "shelves":{"type":"integer","x-solidcraft-visible-when":{"field":"storage","eq":"shelves"}},
-            "size":{"type":"string","oneOf":[{"const":"small","x-solidcraft-when":{"field":"storage","eq":"shelves"}},{"const":"large"}]}
+            "shelves":{"type":"integer","x-mstudio-visible-when":{"field":"storage","eq":"shelves"}},
+            "size":{"type":"string","oneOf":[{"const":"small","x-mstudio-when":{"field":"storage","eq":"shelves"}},{"const":"large"}]}
         }}}]);
         std::fs::write(f.0.join("sample/plugin.json"), m.to_string()).unwrap();
         let mut s = Session::default();
@@ -3898,7 +3898,7 @@ mod native {
                 assert_eq!(folder["problems"].as_array().unwrap().len(), usize::from(warning), "{folder}");
                 if warning {
                     assert_eq!(folder["problems"][0]["severity"], "warning");
-                    assert_eq!(folder["problems"][0]["field"], "runtime.entries.make.input_schema.x-solidcraft-icon");
+                    assert_eq!(folder["problems"][0]["field"], "runtime.entries.make.input_schema.x-mstudio-icon");
                     assert!(folder["problems"][0]["fix"].as_str().unwrap().contains("generic plugin icon"));
                 }
                 let mut zipped = vec![("plugin.json", manifest.as_slice()), ("plugin.wasm", component.as_slice())];
@@ -3913,7 +3913,7 @@ mod native {
                 .map(|index| {
                     let name = format!("option-{index:02}.svg");
                     std::fs::write(f.0.join("sample").join(&name), valid).unwrap();
-                    json!({"const":index.to_string(),"x-solidcraft-icon":name})
+                    json!({"const":index.to_string(),"x-mstudio-icon":name})
                 })
                 .collect();
             m["runtime"]["entries"][0]["input_schema"] = json!({"type":"object","properties":{"choice":{"type":"string","oneOf":options}}});
@@ -3921,7 +3921,7 @@ mod native {
             let crowded = s.execute("plugin.check", &json!({"path":f.path()})).unwrap();
             assert_eq!(crowded["ok"], true);
             assert_eq!(crowded["problems"].as_array().unwrap().len(), 1, "only images after the limit are left out");
-            assert_eq!(crowded["problems"][0]["field"], "runtime.entries.make.input_schema.properties.choice.oneOf.64.x-solidcraft-icon");
+            assert_eq!(crowded["problems"][0]["field"], "runtime.entries.make.input_schema.properties.choice.oneOf.64.x-mstudio-icon");
             actual.push(crowded["problems"].clone());
             if kind == "command" {
                 command_problems = actual;
@@ -4102,7 +4102,7 @@ mod native {
         m["runtime"]["data_format"] = json!(1);
         m["runtime"]["entries"] = json!([{"name":"make","input_schema":{"type":"object","properties":{
             "depth":{"type":"number","minimum":0},
-            "edges":{"type":"array","x-solidcraft-selection":{"version":1,"accept":["edge"]}}
+            "edges":{"type":"array","x-mstudio-selection":{"version":1,"accept":["edge"]}}
         }}}]);
         std::fs::write(f.0.join("sample/plugin.json"), m.to_string()).unwrap();
         let mut s = Session::default();
@@ -5159,8 +5159,8 @@ mod importers {
         manifest["capabilities"] = json!(["formats@0.2", "folders@0.1"]);
         manifest["optional_capabilities"] = json!(["user-storage@0.1"]);
         manifest["runtime"]["entries"][0]["input_schema"] = json!({"type":"object","properties":{
-            "library":{"type":"string","format":"directory","x-solidcraft-grant":"read",
-                "x-solidcraft-visible-when":{"file":"extension","eq":"smp"}}
+            "library":{"type":"string","format":"directory","x-mstudio-grant":"read",
+                "x-mstudio-visible-when":{"file":"extension","eq":"smp"}}
         }});
         std::fs::write(plugin.join("plugin.json"), manifest.to_string()).unwrap();
         let folder = plugin.to_string_lossy();
@@ -5332,7 +5332,7 @@ mod importers {
         let mut manifest = importer_manifest("smp", &["smp"], false);
         manifest["capabilities"] = json!(["formats@0.2", "folders@0.1"]);
         manifest["runtime"]["entries"][0]["input_schema"] = json!({"type":"object","properties":{
-            "library":{"type":"string","format":"directory","x-solidcraft-grant":"read"}
+            "library":{"type":"string","format":"directory","x-mstudio-grant":"read"}
         }});
         std::fs::write(root.join("plugins/smp/plugin.json"), manifest.to_string()).unwrap();
         let package = read_package(&root.join("plugins/smp").to_string_lossy()).unwrap();
@@ -5376,10 +5376,10 @@ mod importers {
         let mut manifest = importer_manifest("smp", &["smp"], false);
         manifest["runtime"]["entries"][0]["input_schema"] = json!({"type":"object","properties":{
             "mode":{"type":"boolean"},
-            "count":{"type":"integer","x-solidcraft-visible-when":{"field":"mode","eq":true}},
+            "count":{"type":"integer","x-mstudio-visible-when":{"field":"mode","eq":true}},
             "size":{"type":"string","oneOf":[
-                {"const":"small","x-solidcraft-when":{"field":"mode","eq":true}},
-                {"const":"large","x-solidcraft-when":{"field":"mode","eq":false}}]}
+                {"const":"small","x-mstudio-when":{"field":"mode","eq":true}},
+                {"const":"large","x-mstudio-when":{"field":"mode","eq":false}}]}
         }});
         std::fs::write(root.join("plugins/smp/plugin.json"), manifest.to_string()).unwrap();
         (s, root)
@@ -5446,7 +5446,7 @@ mod importers {
         let (mut session, root) = installed("dialog-file-facts", &[("smp", &["smp", "other"], false)]);
         let mut manifest = importer_manifest("smp", &["smp", "other"], false);
         manifest["runtime"]["entries"][0]["input_schema"] = json!({"type":"object","required":["parts"],"properties":{
-            "parts":{"type":"integer","minimum":1,"x-solidcraft-visible-when":{"file":"extension","eq":"smp"}}
+            "parts":{"type":"integer","minimum":1,"x-mstudio-visible-when":{"file":"extension","eq":"smp"}}
         }});
         let folder = root.join("plugins/smp").to_string_lossy().into_owned();
         std::fs::write(root.join("plugins/smp/plugin.json"), manifest.to_string()).unwrap();
@@ -6184,7 +6184,7 @@ mod install_zip {
         let (mut s, root) = session("swatches");
         let mut m: Value = serde_json::from_slice(&manifest_bytes("gears", json!(["commands@0.1"]))).unwrap();
         m["runtime"]["entries"] = json!([{"name":"make","input_schema":{"type":"object","properties":{"finish":{"type":"string","oneOf":[
-            {"const":"oak","x-solidcraft-swatch":"bad.png"}, {"const":"plain","x-solidcraft-swatch":"../outside.png"}
+            {"const":"oak","x-mstudio-swatch":"bad.png"}, {"const":"plain","x-mstudio-swatch":"../outside.png"}
         ]}}}}]);
         let (package, version) = API.split_once('@').unwrap();
         let component = wat::parse_str(include_str!("fixture.wat").replace("__PACKAGE__", package).replace("__VERSION__", version)).unwrap();
@@ -6194,7 +6194,7 @@ mod install_zip {
         assert_eq!(dry["param_warnings"].as_array().unwrap().len(), 2);
         let checked = s.execute("plugin.check", &json!({"path":path})).unwrap();
         assert_eq!(checked["ok"], true, "{checked}");
-        let warnings: Vec<_> = checked["problems"].as_array().unwrap().iter().filter(|p| p["field"] == "x-solidcraft-swatch").collect();
+        let warnings: Vec<_> = checked["problems"].as_array().unwrap().iter().filter(|p| p["field"] == "x-mstudio-swatch").collect();
         assert_eq!(warnings.len(), 2);
         assert!(warnings.iter().all(|p| p["severity"] == "warning"));
         let installed = s.execute("plugin.install", &json!({"path":path})).unwrap();
@@ -6203,7 +6203,7 @@ mod install_zip {
         let checked_folder = s.execute("plugin.check", &json!({"path":folder})).unwrap();
         assert_eq!(checked_folder["ok"], true, "{checked_folder}");
         // Builds without plugin execution also report an unrelated component warning.
-        let folder_warnings: Vec<_> = checked_folder["problems"].as_array().unwrap().iter().filter(|p| p["field"] == "x-solidcraft-swatch").collect();
+        let folder_warnings: Vec<_> = checked_folder["problems"].as_array().unwrap().iter().filter(|p| p["field"] == "x-mstudio-swatch").collect();
         assert_eq!(folder_warnings.len(), 2);
         assert!(folder_warnings.iter().all(|p| p["severity"] == "warning"));
         std::fs::remove_dir_all(root).unwrap();
@@ -7555,8 +7555,8 @@ fn annotated_folders_need_bound_ui_consent_or_a_current_read_approval() {
     let other = std::fs::canonicalize(other).unwrap();
     let schema = json!({"type":"object","properties":{
         "use_library":{"type":"boolean"},
-        "library":{"type":"string","format":"directory","x-solidcraft-grant":"read",
-            "x-solidcraft-visible-when":{"field":"use_library","eq":true}}
+        "library":{"type":"string","format":"directory","x-mstudio-grant":"read",
+            "x-mstudio-visible-when":{"field":"use_library","eq":true}}
     }});
     let manifest = parse_manifest(
         json!({"id":"sample","name":"Sample","version":"1","capabilities":["commands@0.2","folders@0.1"],

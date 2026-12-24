@@ -11,7 +11,7 @@ This ledger was first reviewed on 2026-10-21. Native-source admission was update
 | SRC-SELENE-SHOWCASE | Author's improved mechanism demonstration (upstream PR #1540) | Documented improved mechanisms. The public demonstration is reference material; the owner-supplied native file is admitted separately in the source lock. |
 | SRC-SELENE-EXPORT | Motion animation export PR (upstream PR #1680) | Names `SELENE-showcase.mstudio` and reports author-run exports; not this contribution's runtime evidence. |
 | SRC-SELENE-ANALYSIS | Motion analysis PR (upstream PR #1712) | Existing kinematic rate/interference tools and their sampled-check limitations. |
-| SRC-SELENE-MECHANISMS | Pinned project mechanism reference (upstream skills/solidcraft-mechanisms/reference.md) | Public project command conventions, actuator geometry and loop-stop examples. |
+| SRC-SELENE-MECHANISMS | Pinned project mechanism reference (upstream skills/mstudio-mechanisms/reference.md) | Public project command conventions, actuator geometry and loop-stop examples. |
 | SRC-SUN-FACTSHEET | [NASA Sun Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html) | Apparent solar diameter context for the approximate authored disk size; no site ephemeris or irradiance calibration. |
 | SRC-MOON-FACTSHEET | [NASA Moon Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html) | Reference surface gravity of 1.62 m/s². Other tabulated global quantities are not treated as local shader parameters. |
 | SRC-MOON-FACTS | [NASA Moon Facts](https://science.nasa.gov/moon/facts/) | Broad surface/regolith and tenuous-exosphere context. No surface imagery is copied. |

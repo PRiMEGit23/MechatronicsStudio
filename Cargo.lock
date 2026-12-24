@@ -4459,6 +4459,7 @@ dependencies = [
  "mstudio-control",
  "mstudio-engine",
  "mstudio-engine-app",
+ "mstudio-format",
  "mstudio-gpu",
  "mstudio-mcp-server",
  "mstudio-viewport",

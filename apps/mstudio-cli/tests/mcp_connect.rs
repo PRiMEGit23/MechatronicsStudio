@@ -205,9 +205,11 @@ mod setup {
         serde_json::from_str(&std::fs::read_to_string(p).unwrap()).unwrap()
     }
 
-    fn exe() -> String {
+    /// The bridge program the entries run, beside the command line one.
+    fn bridge() -> String {
         let p = Path::new(env!("CARGO_BIN_EXE_mstudio-cli")).canonicalize().unwrap();
-        p.to_string_lossy().trim_start_matches(r"\\?\").to_owned()
+        let cli = p.to_string_lossy().trim_start_matches(r"\\?\").to_owned();
+        cli.replace("mstudio-cli", "mstudio-mcp")
     }
 
     #[test]
@@ -225,12 +227,12 @@ mod setup {
         let v = json_of(&oc.join("opencode.json"));
         assert_eq!(v["theme"], "x");
         assert_eq!(v["mcp"]["other"], old["mcp"]["other"]);
-        assert_eq!(v["mcp"]["solidcraft"], json!({"type": "local", "command": [exe(), "mcp"], "enabled": true}));
-        assert_eq!(v["mcp"]["solidcraft-live"]["command"], json!([exe(), "mcp", "--connect", "127.0.0.1:7878"]));
+        assert_eq!(v["mcp"]["mechatronics-studio"], json!({"type": "local", "command": [bridge()], "enabled": true}));
+        assert_eq!(v["mcp"].as_object().unwrap().len(), 2, "one entry: the bridge finds the open app by itself");
         assert_eq!(json_of(&oc.join("opencode.json.bak")), old);
         let c = json_of(&h.join(".cursor/mcp.json"));
         assert_eq!(c["mcpServers"]["other"], json!({"command": "o"}));
-        assert_eq!(c["mcpServers"]["solidcraft"], json!({"command": exe(), "args": ["mcp"]}));
+        assert_eq!(c["mcpServers"]["mechatronics-studio"], json!({"command": bridge(), "args": []}));
 
         // Codex (TOML) and Claude Code (a big file the CLI owns) are edited in place too.
         std::fs::create_dir_all(h.join(".codex")).unwrap();
@@ -239,15 +241,15 @@ mod setup {
         std::fs::write(h.join(".claude.json"), cc).unwrap();
         assert!(run(&h, &[]).status.success());
         let toml = std::fs::read_to_string(h.join(".codex/config.toml")).unwrap();
-        assert!(toml.starts_with("# mine\nmodel = \"x\"\n") && toml.contains("[mcp_servers.mstudio]"), "{toml}");
+        assert!(toml.starts_with("# mine\nmodel = \"x\"\n") && toml.contains("[mcp_servers.mechatronics-studio]"), "{toml}");
         let c = json_of(&h.join(".claude.json"));
         assert_eq!(c["numStartups"], 3);
-        assert_eq!(c["mcpServers"]["solidcraft"], json!({"type": "stdio", "command": exe(), "args": ["mcp"]}));
+        assert_eq!(c["mcpServers"]["mechatronics-studio"], json!({"type": "stdio", "command": bridge(), "args": []}));
         assert_eq!(std::fs::read_to_string(h.join(".claude.json.bak")).unwrap(), cc);
 
         // Running again updates the same entries and leaves one of each.
         assert!(run(&h, &[]).status.success());
-        assert_eq!(json_of(&h.join(".cursor/mcp.json"))["mcpServers"].as_object().unwrap().len(), 3);
+        assert_eq!(json_of(&h.join(".cursor/mcp.json"))["mcpServers"].as_object().unwrap().len(), 2);
     }
 
     #[test]
@@ -257,7 +259,7 @@ mod setup {
         let out = run(&h, &["--dry-run"]);
         assert!(out.status.success());
         let text = String::from_utf8_lossy(&out.stdout);
-        assert!(text.contains("would write") && text.contains("solidcraft"), "{text}");
+        assert!(text.contains("would write") && text.contains("mechatronics-studio"), "{text}");
         assert!(!h.join(".cursor/mcp.json").exists());
         assert!(!h.join(".config/opencode").exists(), "OpenCode was not installed, so nothing is created for it");
         let out = run(&h, &["--client", "claude-desktop"]);
@@ -281,7 +283,7 @@ mod setup {
         std::fs::create_dir_all(&pkg).unwrap();
         // The MSIX folder is only read through LOCALAPPDATA, set for every platform here.
         assert!(run(&h, &["--client", "claude-desktop"]).status.success());
-        assert!(json_of(&pkg.join("claude_desktop_config.json"))["mcpServers"]["solidcraft"].is_object());
+        assert!(json_of(&pkg.join("claude_desktop_config.json"))["mcpServers"]["mechatronics-studio"].is_object());
     }
 
     /// #20877: a current Microsoft Store Claude Desktop reads its config from
@@ -301,9 +303,9 @@ mod setup {
         let out = run(&h, &["--client", "claude-desktop", "--live"]);
         assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
         let read = json_of(&data.join("claude_desktop_config.json"));
-        assert!(read["mcpServers"]["solidcraft"].is_object() && read["mcpServers"]["solidcraft-live"].is_object(), "{read}");
+        assert!(read["mcpServers"]["mechatronics-studio"].is_object(), "{read}");
         assert_eq!(read["mcpServers"]["mine"], serde_json::json!({"command": "mine"}));
-        assert!(json_of(&pkg.join("claude_desktop_config.json"))["mcpServers"]["solidcraft"].is_object());
+        assert!(json_of(&pkg.join("claude_desktop_config.json"))["mcpServers"]["mechatronics-studio"].is_object());
         assert!(!other.join("claude_desktop_config.json").exists());
         // The output names each file written, the one Claude reads among them.
         let said = String::from_utf8_lossy(&out.stdout);

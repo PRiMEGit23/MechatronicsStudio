@@ -158,12 +158,12 @@ pub fn initialize_params(version: &str) -> Value {
 /// The name the chat gives its MCP server (#2592): not `solidcraft`, the name docs/mcp.md suggests
 /// for a user's own setup, so an agent that merges its own MCP servers with the session's (Codex
 /// keeps its own entry on a clash) can't shadow the bridge with a headless session.
-pub const BRIDGE_NAME: &str = "solidcraft-app";
+pub const BRIDGE_NAME: &str = "mstudio-app";
 
 /// Whether a permission question is about a tool of the chat's own MCP server, whose calls
 /// SolidCraft's gate checks. The agent writes both values and ACP has nothing better to go on, so
 /// the test is strict: the whole title is the tool's name as the Claude adapter forms it
-/// (`mcp__solidcraft-app__batch`), one word with no room for a command line, a path or other free
+/// (`mcp__mstudio-app__batch`), one word with no room for a command line, a path or other free
 /// text, and the kind is `other` (the kind an MCP tool has) or not given. Any other title goes
 /// through the user's mode and remembered answers: agents that word their MCP tools differently,
 /// and a user's own MCP server, which the gate doesn't see.
@@ -372,9 +372,9 @@ fn bridge_env(xdg_data_home: Option<std::ffi::OsString>, control_dir: Option<std
 /// What every session is told about where it is. An agent with no route for it in
 /// [`session_new_params`] doesn't get it.
 pub const SYSTEM_NOTE: &str = "You are running inside SolidCraft, a parametric 3D CAD application, as the user's assistant. \
-The open design is reachable through the `solidcraft-app` MCP server: use its tools (list_commands, batch, execute, inspect_design, \
+The open design is reachable through the `mstudio-app` MCP server: use its tools (list_commands, batch, execute, inspect_design, \
 measure, screenshot, set_parameter, undo, skill_reference) to read and change the design the user is looking at, and verify with \
-measure or inspect_design. Before building anything beyond one primitive, read `skill_reference` for `solidcraft-modeling` (its \
+measure or inspect_design. Before building anything beyond one primitive, read `skill_reference` for `mstudio-modeling` (its \
 SKILL.md has the workflow, its reference.md the command shapes and this version's traps), work the numbers out first, and after \
 each stage compare `measure` with them. Prefer one `batch` over many small calls. Saving, opening or exporting files waits for the user's approval in \
 the chat, and each message allows a limited number of changes. Don't use shell tools and don't write files: work through the SolidCraft \
@@ -1047,16 +1047,16 @@ mod tests {
         assert!(split_command("   ").is_empty());
     }
 
-    /// #2592: the bridge is not called `solidcraft`, the name a user's own MCP entry takes from
+    /// #2592: the bridge is not called `mstudio`, the name a user's own MCP entry takes from
     /// docs/mcp.md, and the note tells the agent the name it really has.
     #[test]
     fn the_bridge_has_a_name_of_its_own_and_the_note_uses_it() {
-        assert_ne!(BRIDGE_NAME, "solidcraft");
+        assert_ne!(BRIDGE_NAME, "mstudio");
         assert!(SYSTEM_NOTE.contains(&format!("`{BRIDGE_NAME}` MCP server")), "{SYSTEM_NOTE}");
-        assert!(!SYSTEM_NOTE.contains("`solidcraft` MCP server"));
+        assert!(!SYSTEM_NOTE.contains("`mstudio` MCP server"));
         // The panel still recognises the bridge's tools as SolidCraft's (agents name them after
-        // their server, e.g. `mcp__solidcraft-app__batch`).
-        assert!(BRIDGE_NAME.contains("solidcraft"));
+        // their server, e.g. `mcp__mstudio-app__batch`).
+        assert!(BRIDGE_NAME.contains("mstudio"));
         assert!(is_bridge_tool(&format!("mcp__{BRIDGE_NAME}__batch"), Some("other")));
     }
 
@@ -1075,40 +1075,40 @@ mod tests {
     #[test]
     fn only_the_bridges_exact_tool_names_are_its_tools() {
         for tool in ["batch", "inspect_design", "set_parameter"] {
-            assert!(is_bridge_tool(&format!("mcp__solidcraft-app__{tool}"), None), "{tool}");
-            assert!(is_bridge_tool(&format!("mcp__solidcraft-app__{tool}"), Some("other")), "{tool}");
+            assert!(is_bridge_tool(&format!("mcp__mstudio-app__{tool}"), None), "{tool}");
+            assert!(is_bridge_tool(&format!("mcp__mstudio-app__{tool}"), Some("other")), "{tool}");
         }
         for title in [
             "",
-            "solidcraft",
-            "SolidCraft",
+            "mstudio",
+            "Mechatronics Studio",
             "run mstudio-cli; ls",
             "mstudio-cli --version",
             "Edit ~/.local/share/mechatronics-studio/agent-chat/work/notes.txt",
             // A user's own MCP server (docs/mcp.md), which SolidCraft's gate doesn't see.
-            "mcp__solidcraft__batch",
-            "mcp__solidcraft-live__batch",
-            "mcp__other__solidcraft-app",
-            "mcp__solidcraft-app__",
-            "mcp__solidcraft-app",
-            "solidcraft-app__batch",
-            "solidcraft-app: batch",
-            "Tool: solidcraft-app/batch",
-            "mcp.solidcraft-app.batch",
-            " mcp__solidcraft-app__batch",
-            "mcp__solidcraft-app__batch ",
-            "mcp__solidcraft-app__batch; ls",
-            "mcp__solidcraft-app__batch && ls",
-            "mcp__solidcraft-app__batch\nls",
-            "mcp__solidcraft-app__../../tool",
-            "mcp__SOLIDCRAFT-APP__batch",
-            "MCP__solidcraft-app__batch",
-            "mcp__solidcraft-app__Batch",
+            "mcp__mstudio__batch",
+            "mcp__mstudio-live__batch",
+            "mcp__other__mstudio-app",
+            "mcp__mstudio-app__",
+            "mcp__mstudio-app",
+            "mstudio-app__batch",
+            "mstudio-app: batch",
+            "Tool: mstudio-app/batch",
+            "mcp.mstudio-app.batch",
+            " mcp__mstudio-app__batch",
+            "mcp__mstudio-app__batch ",
+            "mcp__mstudio-app__batch; ls",
+            "mcp__mstudio-app__batch && ls",
+            "mcp__mstudio-app__batch\nls",
+            "mcp__mstudio-app__../../tool",
+            "mcp__MSTUDIO-APP__batch",
+            "MCP__mstudio-app__batch",
+            "mcp__mstudio-app__Batch",
         ] {
             assert!(!is_bridge_tool(title, None), "{title:?}");
         }
         for kind in ["execute", "edit", "delete", "move", "read", "search", "fetch", "think", ""] {
-            assert!(!is_bridge_tool("mcp__solidcraft-app__batch", Some(kind)), "{kind:?}");
+            assert!(!is_bridge_tool("mcp__mstudio-app__batch", Some(kind)), "{kind:?}");
         }
     }
 
@@ -1530,7 +1530,7 @@ mod tests {
         assert_eq!(calls.update("t2", Some("Grep"), Some(ToolStatus::Pending)), None);
         assert_eq!(calls.update("t2", None, Some(ToolStatus::Completed)).as_deref(), Some("Grep"), "it never asked");
         assert_eq!(calls.update("t2", None, Some(ToolStatus::Completed)), None, "caught once");
-        assert_eq!(calls.update("t3", Some("mcp__solidcraft-app__batch"), Some(ToolStatus::Completed)), None, "not a read tool");
+        assert_eq!(calls.update("t3", Some("mcp__mstudio-app__batch"), Some(ToolStatus::Completed)), None, "not a read tool");
         assert_eq!(calls.update("t4", Some("Read"), Some(ToolStatus::Failed)), None, "a failed read read nothing");
         assert_eq!(calls.update("t5", None, Some(ToolStatus::Completed)), None, "another agent's call");
         assert_eq!(calls.update("t6", Some("Write"), Some(ToolStatus::Completed)).as_deref(), Some("Write"), "a write that never asked");

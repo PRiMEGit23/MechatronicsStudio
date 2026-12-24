@@ -108,7 +108,7 @@ Claude Code: `claude mcp add solidcraft -- mstudio-cli mcp`. If a terminal doesn
 `"C:\\Program Files\\SolidCraft\\mstudio-cli.exe"`). Tools, access rules and an example session:
 [docs/mcp.md](docs/mcp.md).
 
-Agents and scripts that run Python can use the typed client on PyPI instead: `pip install solidcraft`
+Agents and scripts that run Python can use the typed client in `python/` instead: `pip install ./python`
 ([python/README.md](python/README.md), [docs/python-api.md](docs/python-api.md)).
 
 ## Scripts

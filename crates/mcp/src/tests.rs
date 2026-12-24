@@ -556,7 +556,7 @@ fn handshake_and_tools_list() {
     let init =
         call(&mut s, 1, "initialize", json!({"protocolVersion": "2025-03-26", "capabilities": {}, "clientInfo": {"name": "t", "version": "0"}}));
     assert_eq!(init["result"]["protocolVersion"], "2025-03-26");
-    assert_eq!(init["result"]["serverInfo"]["name"], "solidcraft");
+    assert_eq!(init["result"]["serverInfo"]["name"], "mstudio");
     assert!(init["result"]["capabilities"]["tools"].is_object());
     assert!(init["result"]["instructions"].as_str().unwrap().contains("headless"));
     assert!(s.handle_line(r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#).is_none());
@@ -651,29 +651,29 @@ fn handshake_and_tools_list() {
 fn skill_reference_returns_bundled_text_without_backend_calls() {
     let mut b = Recorder { calls: Vec::new(), batch: Err("unused".into()) };
     let docs = [
-        ("solidcraft-modeling", "reference.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-modeling/reference.md"))),
+        ("mstudio-modeling", "reference.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-modeling/reference.md"))),
         (
-            "solidcraft-mechanisms",
+            "mstudio-mechanisms",
             "reference.md",
-            include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-mechanisms/reference.md")),
+            include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-mechanisms/reference.md")),
         ),
         (
-            "solidcraft-checking",
+            "mstudio-checking",
             "reference/porting.md",
-            include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-checking/reference/porting.md")),
+            include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-checking/reference/porting.md")),
         ),
-        ("solidcraft-modeling", "SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-modeling/SKILL.md"))),
-        ("solidcraft-mechanisms", "SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-mechanisms/SKILL.md"))),
-        ("solidcraft-checking", "SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-checking/SKILL.md"))),
-        ("solidcraft-editing", "SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-editing/SKILL.md"))),
-        ("solidcraft-reporting", "SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-reporting/SKILL.md"))),
+        ("mstudio-modeling", "SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-modeling/SKILL.md"))),
+        ("mstudio-mechanisms", "SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-mechanisms/SKILL.md"))),
+        ("mstudio-checking", "SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-checking/SKILL.md"))),
+        ("mstudio-editing", "SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-editing/SKILL.md"))),
+        ("mstudio-reporting", "SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-reporting/SKILL.md"))),
         (
-            "solidcraft-reporting",
+            "mstudio-reporting",
             "reference/report-template.md",
-            include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-reporting/reference/report-template.md")),
+            include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-reporting/reference/report-template.md")),
         ),
-        ("solidcraft-sheetmetal", "SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-sheetmetal/SKILL.md"))),
-        ("solidcraft-sheetmetal", "reference.md", mstudio_engine::doc::develop::SHEETMETAL_REFERENCE),
+        ("mstudio-sheetmetal", "SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-sheetmetal/SKILL.md"))),
+        ("mstudio-sheetmetal", "reference.md", mstudio_engine::doc::develop::SHEETMETAL_REFERENCE),
     ];
     for (skill, file, expected) in docs {
         let args = json!({"skill": skill, "file": file});
@@ -691,9 +691,9 @@ fn skill_reference_returns_bundled_text_without_backend_calls() {
 fn skill_reference_falls_back_to_skill_md_when_reference_md_is_absent() {
     let mut s = server();
     for (skill, expected) in [
-        ("solidcraft-editing", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-editing/SKILL.md"))),
-        ("solidcraft-checking", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-checking/SKILL.md"))),
-        ("solidcraft-reporting", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-reporting/SKILL.md"))),
+        ("mstudio-editing", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-editing/SKILL.md"))),
+        ("mstudio-checking", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-checking/SKILL.md"))),
+        ("mstudio-reporting", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-reporting/SKILL.md"))),
     ] {
         let r = raw_tool(&mut s, "skill_reference", json!({"skill": skill}));
         assert!(r.get("error").is_none(), "{skill}: {r}");
@@ -701,20 +701,20 @@ fn skill_reference_falls_back_to_skill_md_when_reference_md_is_absent() {
         assert_eq!(r["result"]["content"][0]["text"], expected);
     }
     // Skills with `reference.md` keep defaulting to it when `file` is omitted.
-    let modeling = raw_tool(&mut s, "skill_reference", json!({"skill": "solidcraft-modeling"}));
+    let modeling = raw_tool(&mut s, "skill_reference", json!({"skill": "mstudio-modeling"}));
     assert!(modeling.get("error").is_none(), "{modeling}");
     assert_ne!(modeling["result"]["isError"], json!(true), "{modeling}");
     assert_eq!(
         modeling["result"]["content"][0]["text"],
-        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-modeling/reference.md"))
+        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-modeling/reference.md"))
     );
-    // Explicit lookup for `solidcraft-reporting`'s template works as well.
-    let template = raw_tool(&mut s, "skill_reference", json!({"skill": "solidcraft-reporting", "file": "reference/report-template.md"}));
+    // Explicit lookup for `mstudio-reporting`'s template works as well.
+    let template = raw_tool(&mut s, "skill_reference", json!({"skill": "mstudio-reporting", "file": "reference/report-template.md"}));
     assert!(template.get("error").is_none(), "{template}");
     assert_ne!(template["result"]["isError"], json!(true), "{template}");
     assert_eq!(
         template["result"]["content"][0]["text"],
-        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-reporting/reference/report-template.md"))
+        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-reporting/reference/report-template.md"))
     );
 }
 
@@ -722,14 +722,14 @@ fn skill_reference_falls_back_to_skill_md_when_reference_md_is_absent() {
 fn skill_reference_refuses_unknown_names_and_paths_with_available_choices() {
     let mut s = server();
     let skills = [
-        "solidcraft-checking",
-        "solidcraft-editing",
-        "solidcraft-mechanisms",
-        "solidcraft-modeling",
-        "solidcraft-reporting",
-        "solidcraft-sheetmetal",
+        "mstudio-checking",
+        "mstudio-editing",
+        "mstudio-mechanisms",
+        "mstudio-modeling",
+        "mstudio-reporting",
+        "mstudio-sheetmetal",
     ];
-    for skill in ["unknown", "../solidcraft-modeling", "/tmp/solidcraft-modeling"] {
+    for skill in ["unknown", "../mstudio-modeling", "/tmp/mstudio-modeling"] {
         let r = raw_tool(&mut s, "skill_reference", json!({"skill": skill}));
         assert_eq!(r["result"]["isError"], true, "{r}");
         let text = r["result"]["content"][0]["text"].as_str().unwrap();
@@ -738,15 +738,15 @@ fn skill_reference_refuses_unknown_names_and_paths_with_available_choices() {
         }
     }
     for file in ["missing.md", "../reference.md", "/etc/passwd", "reference/../reference.md"] {
-        let r = raw_tool(&mut s, "skill_reference", json!({"skill": "solidcraft-modeling", "file": file}));
+        let r = raw_tool(&mut s, "skill_reference", json!({"skill": "mstudio-modeling", "file": file}));
         assert_eq!(r["result"]["isError"], true, "{r}");
         let text = r["result"]["content"][0]["text"].as_str().unwrap();
         assert!(text.contains("Available files: SKILL.md, reference.md"), "{text}");
     }
     for (skill, files) in [
-        ("solidcraft-checking", "SKILL.md, reference/porting.md"),
-        ("solidcraft-editing", "SKILL.md"),
-        ("solidcraft-reporting", "SKILL.md, reference/report-template.md"),
+        ("mstudio-checking", "SKILL.md, reference/porting.md"),
+        ("mstudio-editing", "SKILL.md"),
+        ("mstudio-reporting", "SKILL.md, reference/report-template.md"),
     ] {
         let r = raw_tool(&mut s, "skill_reference", json!({"skill": skill, "file": "reference.md"}));
         assert_eq!(r["result"]["isError"], true, "{r}");
@@ -3789,11 +3789,11 @@ fn compact_execute_uses_one_backend_call_and_keeps_removed_bodies() {
     assert_eq!(v, json!({"feature": 7, "name": "Combine1", "created_bodies": [], "changed_bodies": ["Base"], "removed_bodies": ["Tool"]}));
 }
 
-/// The worked example in `skills/solidcraft-modeling/reference.md` is what agents copy, so it has
+/// The worked example in `skills/mstudio-modeling/reference.md` is what agents copy, so it has
 /// to keep building with the volume the file documents, and follow a parameter change.
 #[test]
 fn skill_reference_example_builds_as_documented() {
-    let doc = include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-modeling/reference.md"));
+    let doc = include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-modeling/reference.md"));
     let start = doc.find("{\"commands\":[").expect("the reference has a worked example");
     let end = start + doc[start..].find("```").expect("the example's code block ends");
     let example: Value = serde_json::from_str(&doc[start..end]).expect("the example is JSON");
@@ -3927,7 +3927,7 @@ fn instructions_recipe_builds_a_parametric_shelled_box() {
     axes(&mut s, 30.0, 20.0);
 }
 
-/// The worked example in `skills/solidcraft-sheetmetal/reference.md` is what agents copy: one
+/// The worked example in `skills/mstudio-sheetmetal/reference.md` is what agents copy: one
 /// request in words, one flange feature with segments, and the numbers the file states.
 #[test]
 fn sheetmetal_skill_example_builds_as_documented() {
@@ -4019,12 +4019,12 @@ fn sketch_plane_axes_match_the_skill_reference() {
     }
 }
 
-/// The worked example in `skills/solidcraft-mechanisms/reference.md` is what agents copy: the
+/// The worked example in `skills/mstudio-mechanisms/reference.md` is what agents copy: the
 /// actuator has to follow the hinge with the stroke the file computes, the mirrored panel its link,
 /// and the drive has to stop where the rod reaches its limit.
 #[test]
 fn mechanisms_skill_example_moves_as_documented() {
-    let doc = include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-mechanisms/reference.md"));
+    let doc = include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-mechanisms/reference.md"));
     let start = doc.find("{\"commands\":[").expect("the reference has a worked example");
     let end = start + doc[start..].find("```").expect("the example's code block ends");
     let example: Value = serde_json::from_str(&doc[start..end]).expect("the example is JSON");
@@ -4071,12 +4071,12 @@ fn mechanisms_skill_example_moves_as_documented() {
     assert!(value(&list, "Stroke") <= 10.0 + 1e-6 && (value(&list, "Stroke") - stroke(hinge)).abs() < 1e-6, "{list}");
 }
 
-/// The second worked example in `skills/solidcraft-mechanisms/reference.md`: a hinge design
+/// The second worked example in `skills/mstudio-mechanisms/reference.md`: a hinge design
 /// placed twice in a machine comes in as two rigid occurrences whose components the bill of
 /// materials counts; each made flexible, it has the hinge's joint for itself and its own pose.
 #[test]
 fn mechanisms_skill_linked_subassembly_example_moves_as_documented() {
-    let doc = include_str!("../../../skills/solidcraft-mechanisms/reference.md");
+    let doc = include_str!("../../../skills/mstudio-mechanisms/reference.md");
     let section = doc.find("## Worked example: a hinge as a linked subassembly").expect("the reference has the linked subassembly example");
     let start = section + doc[section..].find("{\"commands\":[").expect("the example's commands");
     let end = start + doc[start..].find("```").expect("the example's code block ends");
@@ -4155,16 +4155,16 @@ fn every_tool_has_a_name_for_the_person_watching() {
 #[test]
 fn skills_name_only_real_tools_and_commands() {
     let docs = [
-        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-modeling/SKILL.md")),
-        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-modeling/reference.md")),
-        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-editing/SKILL.md")),
-        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-checking/SKILL.md")),
-        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-checking/reference/porting.md")),
-        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-mechanisms/SKILL.md")),
-        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-mechanisms/reference.md")),
-        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-reporting/SKILL.md")),
-        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-reporting/reference/report-template.md")),
-        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-sheetmetal/SKILL.md")),
+        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-modeling/SKILL.md")),
+        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-modeling/reference.md")),
+        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-editing/SKILL.md")),
+        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-checking/SKILL.md")),
+        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-checking/reference/porting.md")),
+        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-mechanisms/SKILL.md")),
+        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-mechanisms/reference.md")),
+        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-reporting/SKILL.md")),
+        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-reporting/reference/report-template.md")),
+        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-sheetmetal/SKILL.md")),
         mstudio_engine::doc::develop::SHEETMETAL_REFERENCE,
     ];
     let mut s = server();
@@ -6897,15 +6897,15 @@ fn resource_templates_list_and_read_body_sketch_feature_command_and_skill() {
     assert!(cmd["input"].is_object(), "{cmd}");
 
     // mstudio://skill/{skill}/{file} (top-level and nested file path)
-    let skill_reply = call(&mut s, 8, "resources/read", json!({"uri": "mstudio://skill/solidcraft-modeling/SKILL.md"}));
+    let skill_reply = call(&mut s, 8, "resources/read", json!({"uri": "mstudio://skill/mstudio-modeling/SKILL.md"}));
     let skill_block = &skill_reply["result"]["contents"][0];
     assert_eq!(skill_block["mimeType"], "text/markdown");
-    assert_eq!(skill_block["text"], include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-modeling/SKILL.md")));
+    assert_eq!(skill_block["text"], include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-modeling/SKILL.md")));
 
-    let nested_reply = call(&mut s, 9, "resources/read", json!({"uri": "mstudio://skill/solidcraft-checking/reference/porting.md"}));
+    let nested_reply = call(&mut s, 9, "resources/read", json!({"uri": "mstudio://skill/mstudio-checking/reference/porting.md"}));
     let nested_block = &nested_reply["result"]["contents"][0];
     assert_eq!(nested_block["mimeType"], "text/markdown");
-    assert_eq!(nested_block["text"], include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-checking/reference/porting.md")));
+    assert_eq!(nested_block["text"], include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/mstudio-checking/reference/porting.md")));
 
     // Existing static resources remain intact.
     let static_design = read_json(&mut s, 10, "mstudio://design");
@@ -6923,8 +6923,8 @@ fn resource_templates_list_and_read_body_sketch_feature_command_and_skill() {
         "mstudio://feature/DoesNotExist",
         "mstudio://command/no.such.command",
         "mstudio://skill/unknown-skill/SKILL.md",
-        "mstudio://skill/solidcraft-modeling/missing.md",
-        "mstudio://skill/solidcraft-modeling",
+        "mstudio://skill/mstudio-modeling/missing.md",
+        "mstudio://skill/mstudio-modeling",
     ] {
         let err = call(&mut s, 12, "resources/read", json!({"uri": uri}));
         assert_eq!(err["error"]["code"], -32002, "{uri}: {err}");
@@ -6956,7 +6956,7 @@ fn prompts_list_and_get_cover_cad_workflows_and_validate_arguments() {
     let model = call(&mut s, 3, "prompts/get", json!({"name": "model-part", "arguments": {"part": "L-bracket 60x40x5", "material": "sheet metal"}}));
     let model_text = model["result"]["messages"][0]["content"]["text"].as_str().unwrap();
     assert!(model_text.contains("L-bracket 60x40x5"), "{model_text}");
-    assert!(model_text.contains("solidcraft-sheetmetal"), "{model_text}");
+    assert!(model_text.contains("mstudio-sheetmetal"), "{model_text}");
 
     let edit = call(&mut s, 4, "prompts/get", json!({"name": "edit-design", "arguments": {"goal": "widen slot by 2 mm", "target": "MainBox"}}));
     let edit_text = edit["result"]["messages"][0]["content"]["text"].as_str().unwrap();
@@ -7018,11 +7018,11 @@ fn completion_suggests_bodies_sketches_features_commands_skills_and_prompt_args(
     let cmd_sub = complete(&mut s, json!({"type": "ref/resource", "uri": "mstudio://command/{id}"}), "id", "fillet");
     assert!(cmd_sub.iter().any(|c| c == "solid.fillet"), "{cmd_sub:?}");
 
-    let skills = complete(&mut s, json!({"type": "ref/resource", "uri": "mstudio://skill/{skill}/{file}"}), "skill", "solidcraft-m");
-    assert_eq!(skills, ["solidcraft-mechanisms", "solidcraft-modeling"]);
+    let skills = complete(&mut s, json!({"type": "ref/resource", "uri": "mstudio://skill/{skill}/{file}"}), "skill", "mstudio-m");
+    assert_eq!(skills, ["mstudio-mechanisms", "mstudio-modeling"]);
     let all_files = complete(&mut s, json!({"type": "ref/resource", "uri": "mstudio://skill/{skill}/{file}"}), "file", "");
     assert_eq!(all_files, ["SKILL.md", "reference.md", "reference/porting.md", "reference/report-template.md"]);
-    let scoped_files = complete(&mut s, json!({"type": "ref/resource", "uri": "mstudio://skill/solidcraft-checking/{file}"}), "file", "ref");
+    let scoped_files = complete(&mut s, json!({"type": "ref/resource", "uri": "mstudio://skill/mstudio-checking/{file}"}), "file", "ref");
     assert_eq!(scoped_files, ["reference/porting.md"]);
 
     // ref/prompt argument completions
@@ -8180,7 +8180,7 @@ fn read_only_and_rolled_back_calls_emit_zero_spurious_notifications() {
     tool(&mut s, "inspect_design", json!({}));
     tool(&mut s, "measure", json!({}));
     tool(&mut s, "body_topology", json!({"body": "Box1"}));
-    tool(&mut s, "skill_reference", json!({"skill": "solidcraft-modeling"}));
+    tool(&mut s, "skill_reference", json!({"skill": "mstudio-modeling"}));
     tool(&mut s, "crash_reports", json!({"limit": 1}));
     tool(&mut s, "running", json!({}));
     tool(&mut s, "pending", json!({}));
@@ -8764,7 +8764,7 @@ fn local_and_read_only_tools_skip_document_revision_polling() {
 
     // Purely local tools and read-only calls must emit zero extra `document.revision` calls.
     tool(&mut s, "find_commands", json!({"query": "box"}));
-    tool(&mut s, "skill_reference", json!({"skill": "solidcraft-modeling"}));
+    tool(&mut s, "skill_reference", json!({"skill": "mstudio-modeling"}));
     tool(&mut s, "list_commands", json!({"filter": "fillet", "compact": true}));
     tool(&mut s, "describe_command", json!({"id": "solid.box"}));
     tool(&mut s, "version", json!({}));

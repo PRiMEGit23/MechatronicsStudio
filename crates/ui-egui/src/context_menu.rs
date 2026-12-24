@@ -6069,7 +6069,7 @@ mod workspace_menu_tests {
 
     #[test]
     fn body_menu_shows_repair_part_when_import_warns_needs_repair() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-ui-repair-menu-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-ui-repair-menu-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("block.step");
         std::fs::write(&path, include_str!("../../../tests/step-regressions/block_edge_off_its_face.step")).unwrap();
@@ -6203,7 +6203,7 @@ mod workspace_menu_tests {
             .replace("#403=ORIENTED_EDGE('',*,*,#332,.F.);", "")
             .replace("#441=ORIENTED_EDGE('',*,*,#332,.T.);", "")
             .replace(",#441,", ",");
-        let dir = std::env::temp_dir().join(format!("solidcraft-ui-partial-repair-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-ui-partial-repair-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("block_two_gaps.step");
         std::fs::write(&path, step).unwrap();

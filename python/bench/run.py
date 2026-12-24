@@ -1,6 +1,6 @@
 """The experiment of docs/python-api.md: the same tasks, model and checker on five setups.
 
-    A  plain SolidCraft MCP (`mstudio-cli mcp --headless`)
+    A  plain Mechatronics Studio MCP (`mstudio-cli mcp --headless`)
     B  scx v15.1 as shipped (math and itertools only)
     C  scx v15.1 with imports opened (numpy, scipy, pandas)
     D  the generated full API through the agent's own Python (Bash), with the change report
@@ -61,17 +61,17 @@ def load_tasks(sets: list[str], only: set[str] | None) -> list[tuple[str, str, d
 
 def prompt_for(t: dict) -> str:
     if t.get("assembly"):  # the request as a person makes it: no hints about what a good answer holds
-        return f"{t['spec']}\n\nBuild it in SolidCraft, in the new, empty design that is open. When you are done, reply with a short summary of the design."
+        return f"{t['spec']}\n\nBuild it in Mechatronics Studio, in the new, empty design that is open. When you are done, reply with a short summary of the design."
     if t.get("edit"):
         return f"{t['spec']}\n\nWhen you are done, reply with one word: DONE."
-    return f"{t['spec']}\n\nBuild it in SolidCraft, in the new, empty design that is open. When you are done, reply with one word: DONE."
+    return f"{t['spec']}\n\nBuild it in Mechatronics Studio, in the new, empty design that is open. When you are done, reply with one word: DONE."
 
 
 # ---------------------------------------------------------------- starting designs for edits
 
 
 def start_daemon(env: dict, work: Path, design: Path | None) -> subprocess.Popen:
-    args = [str(PY), "-m", "solidcraft", "serve", "--allow-path", str(work)] + (["--in", str(design)] if design else [])
+    args = [str(PY), "-m", "mechatronics_studio", "serve", "--allow-path", str(work)] + (["--in", str(design)] if design else [])
     p = subprocess.Popen(args, env=env, cwd=work, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     f = Path(env["MSTUDIO_SESSION"])
     for _ in range(600):
@@ -84,7 +84,7 @@ def start_daemon(env: dict, work: Path, design: Path | None) -> subprocess.Popen
 
 
 def stop_daemon(env: dict, p: subprocess.Popen) -> None:
-    subprocess.run([str(PY), "-m", "solidcraft", "stop"], env=env, check=False, capture_output=True)
+    subprocess.run([str(PY), "-m", "mechatronics_studio", "stop"], env=env, check=False, capture_output=True)
     try:
         p.wait(timeout=30)
     except subprocess.TimeoutExpired:
@@ -92,7 +92,7 @@ def stop_daemon(env: dict, p: subprocess.Popen) -> None:
 
 
 def build_setup(name: str, script: str, cli: str, root: Path) -> Path:
-    out = root / "setups" / f"{name}.sc"
+    out = root / "setups" / f"{name}.mstudio"
     if out.exists():
         return out
     work = root / "setups" / f"_{name}"
@@ -102,7 +102,7 @@ def build_setup(name: str, script: str, cli: str, root: Path) -> Path:
     p = start_daemon(env, out.parent, None)  # its folder: where the setup is saved
     try:
         subprocess.run([str(PY), "-c", "from scx_vocab import *\n" + script], env=env, cwd=work, check=True, capture_output=True, text=True)
-        save = f"import solidcraft as sc\nsc.session(report=False).save(path={str(out)!r}, overwrite=True)\n"
+        save = f"import mechatronics_studio as sc\nsc.session(report=False).save(path={str(out)!r}, overwrite=True)\n"
         subprocess.run([str(PY), "-c", save], env=env, cwd=work, check=True, capture_output=True, text=True)
     finally:
         stop_daemon(env, p)
@@ -122,7 +122,7 @@ def mcp_config(arm: str, work: Path, final: Path, design: Path | None, cli: str,
         server = [str(PY), str(HERE / "scx_open.py"), "--headless", "--text-only"] + (["--in", str(design)] if design else [])
     else:
         return {"mcpServers": {}}
-    return {"mcpServers": {"solidcraft": {"command": proxy[0], "args": proxy[1:] + server, "env": {"SCX_CLI": cli}}}}
+    return {"mcpServers": {"mechatronics-studio": {"command": proxy[0], "args": proxy[1:] + server, "env": {"SCX_CLI": cli}}}}
 
 
 def parse_stream(path: Path) -> dict:
@@ -191,7 +191,7 @@ def run_one(arm: str, set_name: str, task: str, t: dict, rep: int, args, root: P
     work.mkdir(parents=True)
     final_path = work / "final.json"
     design = build_setup(task, t["setup"], args.cli, root) if t.get("setup") else None
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("SOLIDCRAFT", "CLAUDE_CODE_SSE", "PYTHON"))}
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("MSTUDIO", "CLAUDE_CODE_SSE", "PYTHON"))}
     env.update({"MSTUDIO_CLI": args.cli, "PATH": f"{PY.parent}:{env.get('PATH', '')}", "DISABLE_AUTOUPDATER": "1"})
     if args.no_tool_search:
         env["ENABLE_TOOL_SEARCH"] = "false"
@@ -203,7 +203,7 @@ def run_one(arm: str, set_name: str, task: str, t: dict, rep: int, args, root: P
         daemon = start_daemon(env, work, design)
     cfg = work / ".mcp.json"
     step_path = work / "final.step" if t.get("realworld") else None
-    native_path = work / "final.sc" if t.get("assembly") else None
+    native_path = work / "final.mstudio" if t.get("assembly") else None
     cfg.write_text(json.dumps(mcp_config(arm, work, final_path, design, args.cli, step_path, native_path)))
     cmd = [
         args.claude, "-p", prompt_for(t), "--model", args.model, "--output-format", "stream-json", "--verbose",
@@ -225,7 +225,7 @@ def run_one(arm: str, set_name: str, task: str, t: dict, rep: int, args, root: P
             timed_out = True
     if daemon is not None:
         try:
-            probe = "import json, solidcraft as sc\nd = sc.session(report=False)\n"
+            probe = "import json, mechatronics_studio as sc\nd = sc.session(report=False)\n"
             if step_path:
                 probe += f"try:\n    d.export(path={str(step_path)!r})\nexcept Exception:\n    pass\n"
             if native_path:

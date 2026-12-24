@@ -222,7 +222,7 @@ fn an_unrebuilt_freecad_history_brings_its_sketches_beside_the_solids() {
 #[test]
 fn a_freecad_file_with_only_a_sketch_brings_the_sketch_alone() {
     let (dir, path) = file("sketchonly", "sketch_only.FCStd", SKETCH_ONLY_FCSTD);
-    for reader in ["solidcraft", "cadmpeg"] {
+    for reader in ["mstudio", "cadmpeg"] {
         for cmd in ["file.insert_step", "doc.open"] {
             let mut s = Session::default();
             let r = run(&mut s, cmd, json!({"path": path, "reader": reader}));
@@ -324,7 +324,7 @@ fn a_rebuilt_history_that_cannot_be_inserted_falls_back_to_solids() {
 fn the_reader_option_chooses_the_step_route_or_the_records() {
     for (tag, name, bytes) in [("rdfc", "block.FCStd", BLOCK_FCSTD), ("rdrh", "block.3dm", BLOCK_3DM)] {
         let (dir, path) = file(tag, name, bytes);
-        for (reader, records) in [(None, false), (Some("solidcraft"), false), (Some(" CADMPEG "), true)] {
+        for (reader, records) in [(None, false), (Some("mstudio"), false), (Some(" CADMPEG "), true)] {
             for cmd in ["file.insert_step", "doc.open"] {
                 let mut s = Session::default();
                 let mut p = json!({"path": path, "history": "solids"});
@@ -368,7 +368,7 @@ fn two_boxes_iges() -> Vec<u8> {
 #[test]
 fn the_reader_option_chooses_the_iges_reader() {
     let (dir, path) = file("rdig", "boxes.igs", &two_boxes_iges());
-    for (reader, records) in [(None, false), (Some("solidcraft"), false), (Some("cadmpeg"), true)] {
+    for (reader, records) in [(None, false), (Some("mstudio"), false), (Some("cadmpeg"), true)] {
         for cmd in ["file.insert_step", "doc.open"] {
             let mut s = Session::default();
             let mut p = json!({"path": path});
@@ -430,7 +430,7 @@ fn either_reader_names_the_program_and_its_up_axis() {
     for (k, (ext, contents, (system, up))) in files.into_iter().enumerate() {
         let path = dir.join(format!("part{k}.{ext}"));
         std::fs::write(&path, contents).unwrap();
-        for reader in ["solidcraft", "cadmpeg"] {
+        for reader in ["mstudio", "cadmpeg"] {
             for cmd in ["file.insert_step", "doc.open"] {
                 let r = run(&mut Session::default(), cmd, json!({"path": path.to_string_lossy(), "reader": reader}));
                 let got = r["exporter_up"].as_str().zip(r["exporter"].as_str());
@@ -513,7 +513,7 @@ fn file_export_writes_rhino_and_it_reads_back() {
         let warnings = out["warnings"].to_string();
         assert!(warnings.contains(&format!("{cylinder}: written as its mesh only")), "{out}");
         assert!(warnings.contains("components and placements are not written"), "{out}");
-        for reader in ["solidcraft", "cadmpeg"] {
+        for reader in ["mstudio", "cadmpeg"] {
             let mut back = Session::default();
             run(&mut back, "file.insert_step", json!({"path": path, "reader": reader}));
             // SolidCraft's own Rhino reader leaves the cylinder's mesh out; cadmpeg's brings it in
@@ -619,7 +619,7 @@ fn file_export_writes_step_and_iges_with_either_writer() {
     let blue = [0.0, 64.0 / 255.0, 1.0];
     for ext in ["step", "igs"] {
         let mut texts = Vec::new();
-        for writer in [None, Some("solidcraft"), Some(" CadMpeg ")] {
+        for writer in [None, Some("mstudio"), Some(" CadMpeg ")] {
             let path = dir.join(format!("parts-{}.{ext}", writer.map_or("default", str::trim))).to_string_lossy().to_string();
             let mut p = json!({"path": path});
             if let Some(w) = writer {
@@ -631,7 +631,7 @@ fn file_export_writes_step_and_iges_with_either_writer() {
             // cadmpeg's writers name themselves in the file's header; SolidCraft's do not.
             assert_eq!(text.contains("cadmpeg"), writer.is_some_and(|w| w.trim().eq_ignore_ascii_case("cadmpeg")), "{ext} {writer:?}");
             texts.push(text);
-            let readers: &[&str] = if ext == "step" { &["solidcraft", "cadmpeg"] } else { &["solidcraft"] };
+            let readers: &[&str] = if ext == "step" { &["mstudio", "cadmpeg"] } else { &["mstudio"] };
             for reader in readers {
                 let mut back = Session::default();
                 run(&mut back, "file.insert_step", json!({"path": path, "reader": reader}));
@@ -678,7 +678,7 @@ fn the_writer_option_is_refused_where_it_does_not_apply() {
     let mut s = Session::default();
     run(&mut s, "solid.box", json!({"length": 10, "width": 20, "height": 30}));
     for (name, writer) in
-        [("a.stl", "cadmpeg"), ("a.3mf", "solidcraft"), ("a.usda", "cadmpeg"), ("a.3dm", "cadmpeg"), ("a.step", "other"), ("a.igs", "")]
+        [("a.stl", "cadmpeg"), ("a.3mf", "mstudio"), ("a.usda", "cadmpeg"), ("a.3dm", "cadmpeg"), ("a.step", "other"), ("a.igs", "")]
     {
         let path = dir.join(name).to_string_lossy().to_string();
         let e = s.execute("file.export", &json!({"path": path, "writer": writer})).expect_err(name).to_string();
@@ -701,7 +701,7 @@ fn iges_round_trip_preserves_a_translated_y_axis_cylinder() {
     let (dir, path) = file("iges-y-axis", "pin.iges", &[]);
     run(&mut source, "file.export", json!({"path": path}));
     let pi = std::f64::consts::PI;
-    for reader in ["solidcraft", "cadmpeg"] {
+    for reader in ["mstudio", "cadmpeg"] {
         let mut s = Session::default();
         run(&mut s, "doc.open", json!({"path": path, "reader": reader}));
         let reply = run(&mut s, "inspect.measure", json!({}));

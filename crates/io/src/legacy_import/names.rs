@@ -55,9 +55,16 @@ pub fn link(link: &str) -> Option<String> {
     scheme.eq_ignore_ascii_case(&format!("{OLD}://")).then(|| format!("{NEW}://{}", &link[OLD.len() + 3..]))
 }
 
+/// A plugin's JSON whose schemas annotate with `"x-solidcraft-…"` → `"x-mstudio-…"`.
+pub fn plugin_json(text: &[u8]) -> Option<Vec<u8>> {
+    let text = std::str::from_utf8(text).ok()?;
+    let old = format!("\"x-{OLD}-");
+    text.contains(&old).then(|| text.replace(&old, &format!("\"x-{NEW}-")).into_bytes())
+}
+
 /// Fill in `mstudio_format::legacy`'s hook (once; later calls do nothing).
 pub fn install() {
-    mstudio_format::legacy::install(Legacy { tag, extension, link, old_design_extensions: &OLD_DESIGN_EXTENSIONS, old_extensions: &ALL_EXTENSIONS });
+    mstudio_format::legacy::install(Legacy { tag, extension, link, plugin_json, old_design_extensions: &OLD_DESIGN_EXTENSIONS, old_extensions: &ALL_EXTENSIONS });
 }
 
 #[cfg(test)]
@@ -86,6 +93,13 @@ mod tests {
         assert_eq!(link("SolidCraft://open?path=a").as_deref(), Some("mstudio://open?path=a"));
         assert_eq!(link("mstudio://open"), None);
         assert_eq!(link("solid"), None);
+    }
+
+    #[test]
+    fn old_plugin_annotations_read_as_todays() {
+        let old = br#"{"properties":{"a":{"x-solidcraft-help":"see x-solidcraft-help"}}}"#;
+        assert_eq!(plugin_json(old).unwrap(), br#"{"properties":{"a":{"x-mstudio-help":"see x-solidcraft-help"}}}"#);
+        assert_eq!(plugin_json(br#"{"x-mstudio-help":"b"}"#), None);
     }
 
     #[test]

@@ -65,10 +65,10 @@ fn package_images_pass_the_icon_check_or_are_left_out() {
             ("icons/big.svg", &big),
         ],
     );
-    let option = |path: &str| json!({"const": path, "x-solidcraft-icon": format!("icons/{path}.svg")});
-    let schema = json!({"type":"object","x-solidcraft-icon":"icons/seat.svg","properties":{"series":{"type":"string","oneOf":[
+    let option = |path: &str| json!({"const": path, "x-mstudio-icon": format!("icons/{path}.svg")});
+    let schema = json!({"type":"object","x-mstudio-icon":"icons/seat.svg","properties":{"series":{"type":"string","oneOf":[
         option("red"), option("linked"), option("text"), option("wrong_size"), option("big"), option("missing"),
-        {"const":"outside","x-solidcraft-icon":"../outside.svg"}
+        {"const":"outside","x-mstudio-icon":"../outside.svg"}
     ]}}});
     let images = load(&dir, "inserts", &[entry(schema)]);
     assert_eq!(images.keys().collect::<Vec<_>>(), ["icons/seat.svg"], "only the image in the subset");
@@ -78,7 +78,7 @@ fn package_images_pass_the_icon_check_or_are_left_out() {
     assert!(!resolved.placeholder, "drawn as its own artwork");
     // A changed file is another icon: the first one drawn never stands for it.
     std::fs::write(dir.join("icons/seat.svg"), SEAT.replace("M12 12", "M14 14")).unwrap();
-    let again = load(&dir, "inserts", &[entry(json!({"type":"object","x-solidcraft-icon":"icons/seat.svg"}))]);
+    let again = load(&dir, "inserts", &[entry(json!({"type":"object","x-mstudio-icon":"icons/seat.svg"}))]);
     assert_ne!(&again["icons/seat.svg"], name);
     let _ = std::fs::remove_dir_all(dir);
 }
@@ -90,8 +90,8 @@ fn a_link_out_of_the_package_is_not_followed() {
     let dir = package("links", &[]);
     std::os::unix::fs::symlink(outside.join("seat.svg"), dir.join("seat.svg")).unwrap();
     std::os::unix::fs::symlink(&outside, dir.join("icons")).unwrap();
-    let schema = json!({"type":"object","x-solidcraft-icon":"seat.svg","properties":{"p":{"type":"string","oneOf":[
-        {"const":"a","x-solidcraft-icon":"icons/seat.svg"}]}}});
+    let schema = json!({"type":"object","x-mstudio-icon":"seat.svg","properties":{"p":{"type":"string","oneOf":[
+        {"const":"a","x-mstudio-icon":"icons/seat.svg"}]}}});
     for kind in [mstudio_engine::plugin::EntryKind::Command, mstudio_engine::plugin::EntryKind::Importer] {
         let mut declared = entry(schema.clone());
         declared.kind = kind;
@@ -105,7 +105,7 @@ fn a_link_out_of_the_package_is_not_followed() {
 fn swatches_keep_pixels_and_cached_textures_until_the_package_is_reloaded() {
     let dir = package("swatch-cache", &[]);
     let schema = json!({"type":"object","properties":{"finish":{"type":"string","oneOf":[
-        {"const":"oak","x-solidcraft-swatch":"oak.png"}
+        {"const":"oak","x-mstudio-swatch":"oak.png"}
     ]}}});
     let entries = [entry(schema)];
     let save = |colour| image::RgbaImage::from_pixel(128, 64, image::Rgba(colour)).save(dir.join("oak.png")).unwrap();
@@ -130,9 +130,9 @@ fn swatches_keep_pixels_and_cached_textures_until_the_package_is_reloaded() {
 fn the_command_icon_and_option_pictures_are_drawn_where_the_command_is() {
     use crate::plugin_menu::{Input, command_icon, form, open_entry};
     let dir = package("drawn", &[("seat.svg", SEAT), ("std.svg", SEAT), ("short.svg", &SEAT.replace("M12 12", "M20 20"))]);
-    let schema = json!({"type":"object","x-solidcraft-icon":"seat.svg","properties":{"series":{"type":"string","default":"standard","oneOf":[
-        {"const":"standard","title":"Standard","x-solidcraft-icon":"std.svg"},
-        {"const":"short","title":"Short","x-solidcraft-icon":"short.svg"}]}}});
+    let schema = json!({"type":"object","x-mstudio-icon":"seat.svg","properties":{"series":{"type":"string","default":"standard","oneOf":[
+        {"const":"standard","title":"Standard","x-mstudio-icon":"std.svg"},
+        {"const":"short","title":"Short","x-mstudio-icon":"short.svg"}]}}});
     let seat = entry(schema.clone());
     let mut plugin = crate::plugin_menu::Listed {
         id: "inserts".into(),
@@ -168,9 +168,9 @@ fn the_command_icon_and_option_pictures_are_drawn_where_the_command_is() {
     let fields = form(&schema).unwrap();
     assert_eq!(fields[0].0.images, ["std.svg", "short.svg"]);
     assert_eq!(fields[0].1, Input::Choice(Some(0)));
-    let some = json!({"type":"string","oneOf":[{"const":"a","x-solidcraft-icon":"a.svg"},{"const":"b"}]});
+    let some = json!({"type":"string","oneOf":[{"const":"a","x-mstudio-icon":"a.svg"},{"const":"b"}]});
     assert!(form(&json!({"type":"object","properties":{"p":some}})).unwrap()[0].0.images.is_empty(), "pictures only when every option has one");
-    let wrong = json!({"type":"string","oneOf":[{"const":"a","x-solidcraft-icon":7}]});
+    let wrong = json!({"type":"string","oneOf":[{"const":"a","x-mstudio-icon":7}]});
     assert_eq!(form(&json!({"type":"object","properties":{"p":wrong}})), None);
     // The ribbon button and the dialog's header carry it.
     let mut h = crate::scenario::Harness::new();

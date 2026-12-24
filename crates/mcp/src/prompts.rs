@@ -84,7 +84,7 @@ fn arg<'a>(args: &'a Value, key: &str) -> Option<&'a str> {
 }
 
 fn model_part_prompt(part: Option<&str>, material: Option<&str>) -> String {
-    let mut out = String::from("Model a parametric 3D part in SolidCraft following the `solidcraft-modeling` workflow.\n\n");
+    let mut out = String::from("Model a parametric 3D part in SolidCraft following the `mstudio-modeling` workflow.\n\n");
     if let Some(p) = part {
         out.push_str(&format!("Part specification: {p}\n"));
     }
@@ -95,13 +95,13 @@ fn model_part_prompt(part: Option<&str>, material: Option<&str>) -> String {
         out.push('\n');
     }
     let sheet_hint = if material.is_some_and(|m| m.to_ascii_lowercase().contains("sheet")) {
-        " Also read `mstudio://skill/solidcraft-sheetmetal/reference.md` and configure an explicit sheet rule via `sheet.manage_rules`."
+        " Also read `mstudio://skill/mstudio-sheetmetal/reference.md` and configure an explicit sheet rule via `sheet.manage_rules`."
     } else {
         ""
     };
     out.push_str(&format!(
         "Workflow:\n\
-         1. Load `mstudio://skill/solidcraft-modeling/reference.md` (or `skill_reference {{\"skill\":\"solidcraft-modeling\"}}`){sheet_hint} and run `inspect_design {{\"measure\":false,\"sketches\":false}}`. If connected to the desktop app and the open design already has features, ask before calling `new_design`.\n\
+         1. Load `mstudio://skill/mstudio-modeling/reference.md` (or `skill_reference {{\"skill\":\"mstudio-modeling\"}}`){sheet_hint} and run `inspect_design {{\"measure\":false,\"sketches\":false}}`. If connected to the desktop app and the open design already has features, ask before calling `new_design`.\n\
          2. Plan in numbers first: user parameters (mm/deg, Z up), origin-centered placement, feature order (use `solid.box`/`solid.cylinder`/`solid.hole` when no custom profile is needed; fillet outside edges before `solid.shell`; place interior features after the shell and wall cuts last), exact midpoint picks, and expected volume and bounding box per stage.\n\
          3. Build in 2-4 `batch` calls with `\"verbose\": false`, naming every feature and using expression strings (not bare numbers) wherever geometry must follow parameters. End every sketch at `dof: 0`.\n\
          4. Verify each stage with `measure {{}}` against your computed volume and bbox, check round holes/bosses with `body_topology {{\"faces\":\"cylinders\"}}`, test parametric rebuilds with `check_parameters`, and finish with `screenshot {{\"source\":\"model\",\"view\":\"iso\",\"width\":480,\"height\":320}}`."
@@ -110,7 +110,7 @@ fn model_part_prompt(part: Option<&str>, material: Option<&str>) -> String {
 }
 
 fn edit_design_prompt(goal: Option<&str>, target: Option<&str>) -> String {
-    let mut out = String::from("Edit the open SolidCraft design in place following the `solidcraft-editing` workflow.\n\n");
+    let mut out = String::from("Edit the open SolidCraft design in place following the `mstudio-editing` workflow.\n\n");
     if let Some(g) = goal {
         out.push_str(&format!("Requested change: {g}\n"));
     }
@@ -131,7 +131,7 @@ fn edit_design_prompt(goal: Option<&str>, target: Option<&str>) -> String {
 }
 
 fn check_parameters_prompt(parameters: Option<&str>, ranges: Option<&str>) -> String {
-    let mut out = String::from("Validate the open SolidCraft design's parametric stability following the `solidcraft-checking` workflow.\n\n");
+    let mut out = String::from("Validate the open SolidCraft design's parametric stability following the `mstudio-checking` workflow.\n\n");
     if let Some(p) = parameters {
         out.push_str(&format!("Parameters to test: {p}\n"));
     }
@@ -167,7 +167,7 @@ fn diagnose_feature_prompt(feature: Option<&str>) -> String {
 }
 
 fn assembly_clearance_prompt(occurrences: Option<&str>, joint: Option<&str>) -> String {
-    let mut out = String::from("Check assembly clearances, grounding, and motion interference following the `solidcraft-mechanisms` workflow.\n\n");
+    let mut out = String::from("Check assembly clearances, grounding, and motion interference following the `mstudio-mechanisms` workflow.\n\n");
     if let Some(o) = occurrences {
         out.push_str(&format!("Target occurrences / bodies: {o}\n"));
     }
@@ -179,7 +179,7 @@ fn assembly_clearance_prompt(occurrences: Option<&str>, joint: Option<&str>) -> 
     }
     out.push_str(
         "Workflow:\n\
-         1. Read `mstudio://skill/solidcraft-mechanisms/reference.md` if needed, then map the assembly with `inspect_design {\"measure\":false,\"sketches\":false,\"joints\":\"summary\"}` and `execute joint.list {\"moving_only\":true,\"dof_free_only\":true,\"summary\":true}`.\n\
+         1. Read `mstudio://skill/mstudio-mechanisms/reference.md` if needed, then map the assembly with `inspect_design {\"measure\":false,\"sketches\":false,\"joints\":\"summary\"}` and `execute joint.list {\"moving_only\":true,\"dof_free_only\":true,\"summary\":true}`.\n\
          2. Verify grounding (`fixed` vs `floating`), unexpected `conflicts`, and per-occurrence `dof`. Inspect individual parts with `mstudio://body/{name}` or `execute occurrence.properties` rather than dumping full `component.list`.\n\
          3. Check static overlaps and gaps (`execute contact.check`, `execute inspect.interference`, `execute inspect.clearance`).\n\
          4. For moving joints or motion studies, run `execute joint.sweep {\"report_gaps\":true, ...}`, `execute joint.find_limits`, or `execute motion.interference` without leaving the assembly out of its nominal pose. Report colliding pairs, minimum clearance in mm, stop angles/positions, and actionable clearance fixes.",

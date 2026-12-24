@@ -1487,7 +1487,7 @@ impl SolveApp {
         // The navigation slots stored bars are read against, likewise.
         navigation_slots::install();
         #[cfg(test)]
-        mstudio_engine::use_import_cache_dir(std::env::temp_dir().join(format!("solidcraft-ui-test-imports-{}", std::process::id())));
+        mstudio_engine::use_import_cache_dir(std::env::temp_dir().join(format!("mstudio-ui-test-imports-{}", std::process::id())));
         #[cfg(test)]
         let image_host = Some(mstudio_engine::render::job::CpuHost::cooperative());
         #[cfg(not(test))]

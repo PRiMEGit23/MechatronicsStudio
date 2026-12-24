@@ -531,7 +531,7 @@ capability:
 ```json
 "parts": {
   "type": "string", "title": "Part",
-  "x-solidcraft-visible-when": {"file": "extension", "in": ["asm", "assembly"]}
+  "x-mstudio-visible-when": {"file": "extension", "in": ["asm", "assembly"]}
 }
 ```
 
@@ -713,9 +713,9 @@ execution consent or the manifest-and-component identity checked by `plugin.run`
 
 The default is unchanged: dialog fields show required fields in `required` array order, then
 optional fields alphabetically. To use the order of `input_schema.properties` in the manifest, set
-`"x-solidcraft-field-order": "declared"` on the root `input_schema` object. Any other value for
+`"x-mstudio-field-order": "declared"` on the root `input_schema` object. Any other value for
 this annotation is invalid. With this opt-in, required and optional fields follow declaration
-order. Fields hidden by `x-solidcraft-visible-when` return to their declared positions when shown
+order. Fields hidden by `x-mstudio-visible-when` return to their declared positions when shown
 again; the remaining fields keep their relative order. Field ordering also determines which
 visible, enabled selection field receives the current viewport picks when the dialog opens.
 
@@ -744,42 +744,42 @@ A long dialog can be grouped and explained with four annotations. They change on
 is drawn: input checks, tool schemas and the values the plugin receives stay the same.
 
 ```json
-"input_schema": {"type": "object", "x-solidcraft-field-order": "declared", "x-solidcraft-sections": "collapsible",
+"input_schema": {"type": "object", "x-mstudio-field-order": "declared", "x-mstudio-sections": "collapsible",
   "properties": {
-    "units": {"type": "string", "enum": ["mm", "in"], "default": "mm", "x-solidcraft-section": "Carcass"},
-    "width": {"type": "number", "title": "Width", "default": 600, "x-solidcraft-unit-from": "units",
-              "x-solidcraft-help": "https://example.com/woodwork/width"},
-    "drawers": {"type": "integer", "title": "Drawers", "default": 2, "x-solidcraft-section": "Drawers"}
+    "units": {"type": "string", "enum": ["mm", "in"], "default": "mm", "x-mstudio-section": "Carcass"},
+    "width": {"type": "number", "title": "Width", "default": 600, "x-mstudio-unit-from": "units",
+              "x-mstudio-help": "https://example.com/woodwork/width"},
+    "drawers": {"type": "integer", "title": "Drawers", "default": 2, "x-mstudio-section": "Drawers"}
   }}
 ```
 
-- `x-solidcraft-section` on a field draws a heading above it, or a divider line when it is `""`.
+- `x-mstudio-section` on a field draws a heading above it, or a divider line when it is `""`.
   The heading belongs to its field, so it hides when a condition hides that field. Headings follow
-  the dialog's field order, so use them with `"x-solidcraft-field-order": "declared"`.
-- `"x-solidcraft-sections": "collapsible"` on the root lets each heading fold away the fields under
+  the dialog's field order, so use them with `"x-mstudio-field-order": "declared"`.
+- `"x-mstudio-sections": "collapsible"` on the root lets each heading fold away the fields under
   it, down to the next heading or divider. Sections start open each time the dialog
   opens. Folded fields keep their values and are still sent. A folded field with an error is
   still drawn.
-- `x-solidcraft-unit-from` on a number field names a string choice in the same schema. The
+- `x-mstudio-unit-from` on a number field names a string choice in the same schema. The
   choice's current value (for example `mm` or `in`) is drawn after the number instead of `unit`.
-- A number field whose `unit` is `"mm"` (without `x-solidcraft-unit-from`) is a length, drawn as
+- A number field whose `unit` is `"mm"` (without `x-mstudio-unit-from`) is a length, drawn as
   the built-in tools draw theirs: in the design's units, and it takes typed arithmetic and units
   (`2*3`, `1/4 in`). The plugin still gets millimetres.
-- `x-solidcraft-help` on a field adds a "More about this field" link under it, opening the page
+- `x-mstudio-help` on a field adds a "More about this field" link under it, opening the page
   in the browser. It must be an https URL with a domain name (not an IP address), and nothing opens
   until the link is clicked.
 
 The manifest is refused when a heading is not text or is longer than 80 characters, when
-`x-solidcraft-sections` is anything but `"collapsible"`, when `x-solidcraft-unit-from` is not on a
+`x-mstudio-sections` is anything but `"collapsible"`, when `x-mstudio-unit-from` is not on a
 number field naming another field that is a string choice, or when a help link is not an https URL with a domain name.
 
 ### Font fields
 
-Mark a string property with `"x-solidcraft-font": true` to offer installed font families in the
+Mark a string property with `"x-mstudio-font": true` to offer installed font families in the
 entry dialog:
 
 ```json
-"font": {"type": "string", "title": "Font", "x-solidcraft-font": true,
+"font": {"type": "string", "title": "Font", "x-mstudio-font": true,
          "default": "Liberation Sans"}
 ```
 
@@ -864,13 +864,13 @@ A string property with `"format": "directory"` has a text box and, on a desktop 
 folder picker, a **Browse…** button. Without an annotation it passes a path and keeps its existing
 install-grant check. It grants no new access.
 
-Add `"x-solidcraft-grant": "read"` to ask for read access to a selected directory and its
+Add `"x-mstudio-grant": "read"` to ask for read access to a selected directory and its
 subdirectories for this entry invocation:
 
 ```json
 "library": {
   "type": "string", "title": "Parts library", "format": "directory",
-  "x-solidcraft-grant": "read"
+  "x-mstudio-grant": "read"
 }
 ```
 
@@ -961,24 +961,24 @@ For example, a cabinet command can show either shelves or drawers:
     },
     "shelf_count": {
       "type": "integer", "title": "Shelves", "default": 3, "minimum": 1,
-      "x-solidcraft-visible-when": {"field": "storage", "eq": "shelves"}
+      "x-mstudio-visible-when": {"field": "storage", "eq": "shelves"}
     },
     "drawer_count": {
       "type": "integer", "title": "Drawers", "default": 4, "minimum": 1,
-      "x-solidcraft-visible-when": {"field": "storage", "eq": "drawers"}
+      "x-mstudio-visible-when": {"field": "storage", "eq": "drawers"}
     },
     "has_back": {"type": "boolean", "title": "Back panel", "default": true},
     "back_thickness": {
       "type": "number", "title": "Back thickness", "default": 6.0,
-      "x-solidcraft-enabled-when": {"field": "has_back", "eq": true}
+      "x-mstudio-enabled-when": {"field": "has_back", "eq": true}
     }
   }
 }
 ```
 
-A false `x-solidcraft-visible-when` hides the row and omits its key from Run and live preview,
+A false `x-mstudio-visible-when` hides the row and omits its key from Run and live preview,
 including when a program supplies that hidden key. A hidden property is not required. A false
-`x-solidcraft-enabled-when` leaves the row visible and greyed; its value is kept and sent.
+`x-mstudio-enabled-when` leaves the row visible and greyed; its value is kept and sent.
 
 Conditions have exactly one of these forms, with no expression parser:
 
@@ -1003,7 +1003,7 @@ with disjoint `const` or `enum` values. The parent or every branch must declare 
 for these discriminators. This makes the applicable branch unambiguous before hidden keys are
 removed. Conditional object rules inside ambiguous compositions or `allOf` are rejected
 at load time with an `invalid_manifest` error naming the composition's schema location. Scalar
-choice options using `x-solidcraft-when` remain supported. The 1,024-property condition limit
+choice options using `x-mstudio-when` remain supported. The 1,024-property condition limit
 applies only to object scopes declaring conditional rules; plain object scopes skip that limit.
 
 All applicable scopes share the same visible controller values. When any scope hides a
@@ -1012,13 +1012,13 @@ use that same view. Loading checks visibility dependency cycles across each comb
 enclosing scopes and selected branches, including nested objects and array items. Mutually
 exclusive branches are checked separately.
 
-Put `x-solidcraft-when` on a `oneOf` option to offer it only when its condition is true. If the
+Put `x-mstudio-when` on a `oneOf` option to offer it only when its condition is true. If the
 current choice becomes unavailable, the dialog selects a matching conditional default, or the
 first available option in schema order. With no available option, the choice is empty; a required
 choice keeps Run off. A program supplying an unavailable choice gets an `invalid_input` error
 naming that field.
 
-Conditional defaults use the first matching rule in `x-solidcraft-defaults`. The dialog applies
+Conditional defaults use the first matching rule in `x-mstudio-defaults`. The dialog applies
 it on opening and when a controlling value changes, until the user edits that field. Custom
 values survive later controller changes, except that unavailable choices must still reset.
 Programs provide their own values; conditional defaults do not overwrite program inputs.
@@ -1031,13 +1031,13 @@ For example:
 "units": {"type": "string", "enum": ["mm", "in"], "default": "mm"},
 "size": {
   "type": "string", "default": "metric", "oneOf": [
-    {"const": "metric", "title": "M6", "x-solidcraft-when": {"field": "units", "eq": "mm"}},
-    {"const": "imperial", "title": "1/4 inch", "x-solidcraft-when": {"field": "units", "eq": "in"}}
+    {"const": "metric", "title": "M6", "x-mstudio-when": {"field": "units", "eq": "mm"}},
+    {"const": "imperial", "title": "1/4 inch", "x-mstudio-when": {"field": "units", "eq": "in"}}
   ]
 },
 "clearance": {
   "type": "number", "default": 6.5,
-  "x-solidcraft-defaults": [
+  "x-mstudio-defaults": [
     {"when": {"field": "units", "eq": "mm"}, "value": 6.5},
     {"when": {"field": "units", "eq": "in"}, "value": 0.25}
   ]
@@ -1107,16 +1107,16 @@ a typed `exhausted` error, and the entry does not run. Programmatic calls never 
 ### Selection fields
 
 A field can take geometry picked in the viewport, with the same pick control as Extrude's
-Profiles and Chamfer's Edges. Mark an array property with `x-solidcraft-selection`; the property's
+Profiles and Chamfer's Edges. Mark an array property with `x-mstudio-selection`; the property's
 key is the argument the plugin receives. The design follows the
 native selection proposal (upstream PR #16281)
 (#16274).
 
 ```json
 "edges": {"type": "array", "title": "Edges", "description": "The rims to seat", "minItems": 1,
-          "x-solidcraft-selection": {"version": 1, "accept": ["edge"]}},
+          "x-mstudio-selection": {"version": 1, "accept": ["edge"]}},
 "body":  {"type": "array", "title": "Body to modify", "maxItems": 1,
-          "x-solidcraft-selection": {"version": 1, "accept": ["body"]}}
+          "x-mstudio-selection": {"version": 1, "accept": ["body"]}}
 ```
 
 - **What it takes.** `accept` lists one or more of `profile`, `edge`, `face`, `body`,
@@ -1162,14 +1162,14 @@ joint to attach its seating point to the bore. Declare both commands in the plug
 
 ### Icons and pictures
 
-A plugin can ship vector images in its package and name them with `x-solidcraft-icon`, a
+A plugin can ship vector images in its package and name them with `x-mstudio-icon`, a
 relative path to an `.svg` file inside the package:
 
 ```json
-"input_schema": {"type": "object", "x-solidcraft-icon": "icons/seat.svg", "properties": {
+"input_schema": {"type": "object", "x-mstudio-icon": "icons/seat.svg", "properties": {
   "series": {"type": "string", "title": "Type", "default": "standard", "oneOf": [
-    {"const": "standard", "title": "Standard", "x-solidcraft-icon": "icons/standard.svg"},
-    {"const": "short", "title": "Short", "x-solidcraft-icon": "icons/short.svg"}
+    {"const": "standard", "title": "Standard", "x-mstudio-icon": "icons/standard.svg"},
+    {"const": "short", "title": "Short", "x-mstudio-icon": "icons/short.svg"}
   ]}}}
 ```
 
@@ -1193,12 +1193,12 @@ relative path to an `.svg` file inside the package:
   and importers.
 - Images are not part of the `approval` hash: changing one changes only what is drawn.
 
-An option may also name a material swatch with `x-solidcraft-swatch`. This is a separate
+An option may also name a material swatch with `x-mstudio-swatch`. This is a separate
 annotation for PNG or JPEG artwork whose own colours are preserved, including transparency;
 the icon palette rules do not apply. For example:
 
 ```json
-{"const": "oak", "title": "Natural oak", "x-solidcraft-swatch": "swatches/oak.png"}
+{"const": "oak", "title": "Natural oak", "x-mstudio-swatch": "swatches/oak.png"}
 ```
 
 Ship the image inside the plugin package. Paths follow the icon rules: plain relative paths,
@@ -1210,10 +1210,10 @@ when it loads the package, then caches its texture. A missing, corrupt, wrongly 
 swatch is omitted with a warning in `plugin check` and the install review; the plugin still works.
 
 An option may instead name a picture of the thing it stands for, such as a manufacturer's part,
-with `x-solidcraft-image`:
+with `x-mstudio-image`:
 
 ```json
-{"const": "elbow90", "title": "Elbow 90° PVC d63", "x-solidcraft-image": "parts/elbow90.png"}
+{"const": "elbow90", "title": "Elbow 90° PVC d63", "x-mstudio-image": "parts/elbow90.png"}
 ```
 
 It follows the swatch rules (a plain relative path inside the package, no `.`, `..`, absolute path
@@ -1274,8 +1274,8 @@ for field validation. Nothing runs until Apply or an explicit Preview request.
   when one is). While a native tool is open, its own preview is the one shown. Read entries, long jobs and
   importers are not previewed.
 - An entry whose result is not in the design, such as one that saves a setting to a file in a
-  folder it has a write grant for, can leave the box out. It sets `"x-solidcraft-preview": false`
-  on its root `input_schema`, beside `x-solidcraft-field-order`. Its dialog then has no
+  folder it has a write grant for, can leave the box out. It sets `"x-mstudio-preview": false`
+  on its root `input_schema`, beside `x-mstudio-field-order`. Its dialog then has no
   **Preview** box and runs nothing until Run, as a job's dialog does. `false` is the only valid
   value. Scripts are unaffected: `plugin.run`'s `preview: true` still runs a preview when a script
   asks for one.

@@ -1073,7 +1073,7 @@ pub fn run(root: &Path, site: Option<&str>, required: bool) -> Result<(), String
     // Every page was remembered long ago.
     let age = "caches.keys().then((ks) => Promise.all(ks.map(async (k) => {
       const c = await caches.open(k);
-      if (k.startsWith('solidcraft-app-pages ')) for (const r of await c.keys()) {
+      if (k.startsWith('mstudio-app-pages ')) for (const r of await c.keys()) {
         const page = await (await c.match(r)).json();
         await c.put(r, new Response(JSON.stringify({ ...page, at: 0 })));
       }
@@ -1134,7 +1134,7 @@ pub fn run(root: &Path, site: Option<&str>, required: bool) -> Result<(), String
     if !shared.as_str().is_some_and(|text| text.contains("\"v3\"")) {
         let records = cdp
             .eval(
-                "caches.keys().then(async (ks) => { const out = {}; for (const k of ks) if (k.startsWith('solidcraft-app-pages ')) { const c = await caches.open(k); for (const r of await c.keys()) out[r.url] = await (await c.match(r)).text(); } return out; })",
+                "caches.keys().then(async (ks) => { const out = {}; for (const k of ks) if (k.startsWith('mstudio-app-pages ')) { const c = await caches.open(k); for (const r of await c.keys()) out[r.url] = await (await c.match(r)).text(); } return out; })",
             )
             .unwrap_or_default();
         // Whether the request went through the worker at all (workerStart is 0 when it did not).
@@ -1151,7 +1151,7 @@ pub fn run(root: &Path, site: Option<&str>, required: bool) -> Result<(), String
     // A page whose record is lost never gets the worker's build instead: its request fails visibly.
     let lost = cdp.eval(
         "caches.keys().then(async (ks) => {
-          for (const k of ks) if (k.startsWith('solidcraft-app-pages ')) { const c = await caches.open(k); for (const r of await c.keys()) await c.delete(r); }
+          for (const k of ks) if (k.startsWith('mstudio-app-pages ')) { const c = await caches.open(k); for (const r of await c.keys()) await c.delete(r); }
           return (await fetch('shared.js?lost', { cache: 'no-store' })).status;
         })",
     )?;
@@ -1237,7 +1237,7 @@ pub fn run(root: &Path, site: Option<&str>, required: bool) -> Result<(), String
 /// What a launch shows: the page, which build it is, whether it started, the worker's caches.
 const STATE_JS: &str = "(async () => {
   const scope = new URL('.', location.href).href;
-  const prefix = 'solidcraft-app ' + new URL(scope).pathname + ' ';
+  const prefix = 'mstudio-app ' + new URL(scope).pathname + ' ';
   const caches_ = {}, kept = {}, retired = [], complete = [];
   // Each cache is read with `caches.match`, never opened: opening a cache that a worker has just
   // deleted makes it again (empty), and nothing would delete it after that.
@@ -1279,7 +1279,7 @@ fn changes(build: &Path, next: &Path, file: &str) -> bool {
 
 /// The worker's cache for a build of the copy at `path` (sw.js's CACHE_PREFIX + version).
 fn cache_name(path: &str, version: &str) -> String {
-    format!("solidcraft-app {path} {version}")
+    format!("mstudio-app {path} {version}")
 }
 
 /// A real build must hold what the generator writes for its files: `build.json`, and a `sw.js`

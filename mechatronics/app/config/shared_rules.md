@@ -32,8 +32,8 @@ SI units; mm for geometry, N·m torque, MPa stress, °C, V/A/W. Write deliverabl
 project_write (Markdown for reports, CSV for data). Paths are project-relative.
 
 ### SolidCraft modelling
-Find commands with cad_find_commands. Read cad_skill_reference {"skill":"solidcraft-modeling"} once
-per task (also "solidcraft-mechanisms", "solidcraft-sheetmetal" when relevant). Create driving
+Find commands with cad_find_commands. Read cad_skill_reference {"skill":"mstudio-modeling"} once
+per task (also "mstudio-mechanisms", "mstudio-sheetmetal" when relevant). Create driving
 parameters first (`parameters.add` {name, expression:"160 mm"}), build in a few cad_batch calls,
 name bodies clearly, and verify each step with cad_measure and interference/clearance inspection.
 Export with cad_export into the project folder (absolute path shown on the blackboard).

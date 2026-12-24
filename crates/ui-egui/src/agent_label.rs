@@ -1,6 +1,6 @@
 //! How a command an agent runs reads to the person watching: its label from the command catalog
 //! ("Fillet"), never the id an MCP client or the control channel names it by
-//! (`mcp__solidcraft-app__execute`, `mcp.solidcraft_fillet`, `ui.prefs`).
+//! (`mcp__mstudio-app__execute`, `mcp.mstudio_fillet`, `ui.prefs`).
 //!
 //! [`name`] is the one place that turns such a name into words; the operations panel, the agent's
 //! cursor, the status line and the Assistant's tool cards all use it.
@@ -13,8 +13,8 @@ const BATCH_NAMES: usize = 3;
 /// Control methods whose name has a message of its own.
 const METHOD_MESSAGES: &[(&str, &str)] = &[("ui.prefs", "ui.preferences"), ("ui.screenshot", "ui.agent_tool.screenshot")];
 
-/// The name of an MCP tool or control method without its server: `mcp__solidcraft-app__batch`,
-/// `mcp.solidcraft-app.batch`, `mcp:solidcraft/batch` and `mcp.solidcraft_batch` are all `batch`.
+/// The name of an MCP tool or control method without its server: `mcp__mstudio-app__batch`,
+/// `mcp.mstudio-app.batch`, `mcp:mstudio/batch` and `mcp.mstudio_batch` are all `batch`.
 /// A name that is no MCP name comes back as it is.
 pub fn tool_of(raw: &str) -> &str {
     let raw = raw.trim();
@@ -23,7 +23,7 @@ pub fn tool_of(raw: &str) -> &str {
     let server = rest.split_once("__").or_else(|| rest.split_once(['.', ':', '/']));
     match server {
         Some((_, tool)) if !tool.is_empty() => tool,
-        _ => rest.strip_prefix("solidcraft_").or_else(|| rest.strip_prefix("solidcraft-")).filter(|t| !t.is_empty()).unwrap_or(rest),
+        _ => rest.strip_prefix("mstudio_").or_else(|| rest.strip_prefix("mstudio-")).filter(|t| !t.is_empty()).unwrap_or(rest),
     }
 }
 
@@ -32,10 +32,17 @@ fn is_mcp_name(raw: &str) -> bool {
     tool_of(raw) != raw.trim()
 }
 
-/// Whether `raw` is the id of one of SolidCraft's own MCP tools (`mcp__solidcraft-app__batch`
+/// Whether `raw` is the id of one of Mechatronics Studio's own MCP tools (`mcp__mstudio-app__batch`
 /// and its dotted forms). Another server's tool is not ours to rename: it keeps its title.
 pub fn is_mcp_id(raw: &str) -> bool {
-    is_mcp_name(raw) && raw.to_ascii_lowercase().contains("solidcraft")
+    is_mcp_name(raw) && is_own_server(raw)
+}
+
+/// Whether an MCP server's name (or a tool id holding it) is Mechatronics Studio's: the app's own
+/// `mstudio-app`, or the `mechatronics-studio` entry the client setup writes.
+pub fn is_own_server(name: &str) -> bool {
+    let name = name.to_ascii_lowercase();
+    ["mstudio", "mechatronics-studio"].iter().any(|own| name.contains(own))
 }
 
 /// A word list from an id: `set_parameter`, `ui.prefs`, `solid-fillet` read "Set parameter",
@@ -110,7 +117,7 @@ fn batch_of(language: Locale, names: &[String], more: bool) -> String {
 }
 
 /// A title an approval or permission card carries (`batch: solid.fillet, solid.chamfer (+2)`,
-/// `mcp__solidcraft-app__execute`) with each command by its name. Any other title stays as it is.
+/// `mcp__mstudio-app__execute`) with each command by its name. Any other title stays as it is.
 pub fn card_title(language: Locale, title: &str) -> String {
     if let Some(rest) = title.strip_prefix("batch: ") {
         let (list, more) = match rest.rsplit_once(" (+") {
@@ -136,17 +143,18 @@ mod tests {
 
     #[test]
     fn the_server_is_taken_off_a_tool_name() {
-        for raw in ["mcp__solidcraft-app__batch", "mcp.solidcraft-app.batch", "mcp:solidcraft/batch", "mcp.solidcraft_batch", "batch"] {
+        for raw in ["mcp__mstudio-app__batch", "mcp.mstudio-app.batch", "mcp:mstudio/batch", "mcp.mstudio_batch", "batch"] {
             assert_eq!(tool_of(raw), "batch", "{raw}");
         }
         assert_eq!(tool_of("solid.fillet"), "solid.fillet");
-        assert!(is_mcp_id("mcp__solidcraft-app__batch") && !is_mcp_id("Read a.step"));
+        assert!(is_mcp_id("mcp__mechatronics-studio__batch"), "the server name the client setup writes");
+        assert!(is_mcp_id("mcp__mstudio-app__batch") && !is_mcp_id("Read a.step"));
         assert!(!is_mcp_id("mcp__github__create_issue"), "another server's tool is not ours to rename");
     }
 
     #[test]
     fn a_command_reads_as_its_label_however_it_is_named() {
-        for raw in ["solid.fillet", "mcp.solidcraft_solid_fillet", "mcp__solidcraft-app__solid.fillet", "mcp.solidcraft_fillet"] {
+        for raw in ["solid.fillet", "mcp.mstudio_solid_fillet", "mcp__mstudio-app__solid.fillet", "mcp.mstudio_fillet"] {
             assert_eq!(name_in(english(), raw), "Fillet", "{raw}");
         }
     }
@@ -155,13 +163,13 @@ mod tests {
     fn a_method_without_a_command_reads_in_words() {
         assert_eq!(name_in(english(), "ui.prefs"), "Preferences");
         assert_eq!(name_in(english(), "ui.something_new"), "Something new");
-        assert_eq!(name_in(english(), "mcp.solidcraft_do_thing"), "Do thing");
+        assert_eq!(name_in(english(), "mcp.mstudio_do_thing"), "Do thing");
     }
 
     #[test]
     fn cards_name_their_commands() {
         assert_eq!(card_title(english(), "batch: solid.fillet, solid.chamfer (+3)"), "Batch: Fillet, Chamfer, …");
-        assert_eq!(card_title(english(), "mcp__solidcraft-app__undo"), "Undo");
+        assert_eq!(card_title(english(), "mcp__mstudio-app__undo"), "Undo");
         assert_eq!(card_title(english(), "Read a.step"), "Read a.step");
         assert_eq!(card_title(english(), "mcp__github__create_issue"), "mcp__github__create_issue");
     }
@@ -179,7 +187,7 @@ mod tests {
         use mstudio_engine::agent_tools::{MESSAGE_TOOLS, TOOL_COMMANDS};
         let ids = TOOL_COMMANDS.iter().map(|(t, _)| *t).chain(MESSAGE_TOOLS.iter().copied());
         for id in ids {
-            for raw in [id.to_string(), format!("mcp__solidcraft-app__{id}"), format!("mcp.solidcraft_{id}")] {
+            for raw in [id.to_string(), format!("mcp__mstudio-app__{id}"), format!("mcp.mstudio_{id}")] {
                 let shown = name_in(english(), &raw);
                 assert!(!shown.trim().is_empty(), "{raw} has no name");
                 assert!(!shown.contains("mcp") && !shown.contains("__") && !shown.contains('_'), "{raw} reads {shown:?}");
@@ -193,6 +201,6 @@ mod tests {
         for (_, command) in TOOL_COMMANDS {
             assert!(mstudio_engine_app::find_command(command).is_some(), "{command} is no command");
         }
-        assert_eq!(name_in(english(), "mcp__solidcraft-app__undo"), "Undo");
+        assert_eq!(name_in(english(), "mcp__mstudio-app__undo"), "Undo");
     }
 }

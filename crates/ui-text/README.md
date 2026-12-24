@@ -1,4 +1,4 @@
-# solidcraft-ui-text
+# mstudio-ui-text
 
 Translated interface text: the message catalogs, lookup by stable id, label resolution,
 `{name}` substitution, the language choice and the per-thread language, plus right-to-left
