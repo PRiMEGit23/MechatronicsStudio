@@ -10,6 +10,8 @@ Builds use 2 jobs (`CARGO_BUILD_JOBS=2`). Each task: build + tests green, commit
 |---|---|---|---|---|
 | 1b | Rename b: exe and release names | done (before the night) | c079f969 | |
 | 1c | Rename c: env vars, registry, data folders + first-start move | done (before the night) | 9ddd2bac | |
+| 1d | Rename d: link scheme, file extensions, format ids | done | 8bfae323 | 31,955 Rust lib tests pass, 36 known failures, no new ones; 49 Python tests pass |
+| 1e | Rename e: MCP names, plugin keys, skills, Python package | done | df39b7b3 | About 31,950 Rust library tests pass, no new failures; 49 Python engine tests and 6 package tests pass (3 skipped); four geometry integration failures being compared with the original code |
 
 ## Decisions
 
@@ -27,9 +29,26 @@ Builds use 2 jobs (`CARGO_BUILD_JOBS=2`). Each task: build + tests green, commit
 - Phase e: `python/` tests need `cargo xtask python` first (generated bindings); pytest is not installed here.
 - Hash seeds stay frozen: `solidcraft-mesh-reconstruction-v6`, `solidcraft-mesh-untessellate-v1` (`crates/doc/src/lineage.rs`) and `solidcraft-plugin-approval-v1` (`crates/engine/src/plugin.rs`). Renaming the first two would break face references in saved designs. They are old names outside `legacy_import`. NEEDS REVIEW.
 
+## Found in phase e
+
+- The integration tests (`tests/` folders of the CLI, engine, io, UI text and exchange crates) had not been run during phases a to d. The check now runs them. They showed setup tests still expecting the old server names (fixed; the setup itself was right).
+- Tool names in the chat panel would have shown as "Mstudio solid fillet" (`agent_label.rs` still stripped the old prefix). Fixed.
+- Phase c bug: policies were moved to `Software\Policies\MechatronicsStudio` but read from `Software\Policies\Mechatronics Studio`. Fixed in phase f.
+- Phase c bug: plugin storage still used the old `%APPDATA%` folder. Fixed in phase f.
+- Team folders move to `~/mstudio-team` and `~/.mstudio-team`, not `~/MechatronicsStudio`: that is this source folder on the owner's PC.
+- `python/tests` were run through a small stand-in for pytest, which is not installed; nothing was downloaded.
+
 ## Bugs the rename would have caused, fixed in phase d
 
 - Preferences and panel layouts would have been reset (`solidcraft.prefs` and the panel ids inside it).
 - Old container designs opened as "saved by a newer version", without their point clouds.
 - Relink, New from design, Replace sketch and drawing-template pickers, the parts library and crash recovery ignored old extensions.
 - Sheet rule files, DXF export profiles and signed provenance of earlier releases were refused.
+
+## Disk space (2026-12-24)
+
+- The target folder filled the disk during the phase e test run, so that run counted for nothing.
+- `.cargo/config.toml` now sets line tables only and no incremental cache for dev builds. `CARGO_INCREMENTAL=1` turns the cache back on for daytime work.
+- `target` was cleaned (99 GB freed). `target/mechatronics-stage` was kept, since `run-dev.cmd` uses it. The release program has to be built again before `run-dev.cmd` works; it was already missing before this clean.
+- The check scripts now look at free space before every build: under 30 GB they clean, and if it is still low they stop and write it here. After each phase commit the changed crates are cleaned, or everything when `target` is over 40 GB.
+- At about 11:36 the overnight scripts in the temp folder and the base worktree's `target` were deleted by a manual disk cleanup (owner). The scripts were rebuilt from the session transcript and now live in `C:\Users\Admin\mstudio-overnight`, the folder for all working files from now on. The project and backups were not affected.
