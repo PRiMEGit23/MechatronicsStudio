@@ -3,7 +3,7 @@ use crate::Session;
 use mstudio_derive::json;
 
 fn fresh_dir(name: &str) -> PathBuf {
-    let d = std::env::temp_dir().join(format!("solidcraft-crash-test-{name}-{}", std::process::id()));
+    let d = std::env::temp_dir().join(format!("mstudio-crash-test-{name}-{}", std::process::id()));
     let _ = fs::remove_dir_all(&d);
     d
 }
@@ -142,7 +142,7 @@ fn child() {
             assert_eq!(replay.doc.marker, None);
             let volume = replay.execute("inspect.measure", &json!({})).unwrap()["total"]["volume_mm3"].as_f64().unwrap();
             assert!((volume - 7200.0).abs() < 0.001);
-            let path = state.dir.join("prepared-source.solidcraft");
+            let path = state.dir.join("prepared-source.mstudio");
             s.execute("file.save_as", &json!({"path":path})).unwrap();
             // A host can adopt an opened tab before any command has rebased its journal.
             state.journal.lock().unwrap().last_doc = 0;
@@ -446,7 +446,7 @@ fn a_command_panic_is_reported_once_with_the_design_and_the_command() {
     assert!(!bt.iter().any(|f| f.as_str().unwrap().contains("crash::hook")), "the hook's own frames are dropped: {bt:?}");
     assert_eq!(v["recent_commands"][0]["command"], "solid.box");
     // The design from before the command, and the command: together they reproduce the crash.
-    assert!(v["design_path"].as_str().unwrap().ends_with("design.sc"), "{v}");
+    assert!(v["design_path"].as_str().unwrap().ends_with("design.mstudio"), "{v}");
     let design = mstudio_io::read_design(&fs::read(v["design_path"].as_str().unwrap()).unwrap()).unwrap();
     assert_eq!(design.features.len(), 1);
     let replay: Value = serde_json::from_slice(&fs::read(v["replay_path"].as_str().unwrap()).unwrap()).unwrap();
@@ -684,7 +684,7 @@ fn a_dead_session_says_what_its_copy_lacks() {
         "20261128-160158-4242-0",
         &[
             header,
-            r#"{"base":{"autosave":"/r/1.sc"}}"#,
+            r#"{"base":{"autosave":"/r/1.mstudio"}}"#,
             r#"{"phase":"running","ms":900}"#,
             r#"{"run":"solid.box","params":{"length":1}}"#,
             r#"{"ok":true}"#,
@@ -792,7 +792,7 @@ fn a_copy_keeps_its_command_if_the_live_journal_rebases() {
     let base = ComputeBase::Journal { generation: 100, bytes: prefix.len() as u64 };
     fs::write(&path, format!("{prefix}{}\n", json!({"phase":"opening file","ms":50}))).unwrap();
 
-    let record = |id, thread| json!({"base":base,"commands":[],"running":{"command":id,"params":{"path":"private.sc"}},"thread":thread}).to_string();
+    let record = |id, thread| json!({"base":base,"commands":[],"running":{"command":id,"params":{"path":"private.mstudio"}},"thread":thread}).to_string();
     fs::write(path.with_extension("compute-1"), record("file.export", "export")).unwrap();
     fs::write(path.with_extension("compute-2"), record("doc.open", "file-load")).unwrap();
     fs::write(path.with_extension("compute-3"), "{\"running\":").unwrap();
@@ -807,7 +807,7 @@ fn a_copy_keeps_its_command_if_the_live_journal_rebases() {
     assert_eq!(report["command"], json!({"command":"doc.open"}));
     assert!(!summary.replayable);
     assert!(report.get("replay_path").is_none());
-    assert!(!report.to_string().contains("private.sc"));
+    assert!(!report.to_string().contains("private.mstudio"));
     let _ = fs::remove_dir_all(dir);
 }
 
@@ -1073,7 +1073,7 @@ fn a_journal_reads_back_its_base_commands_and_the_one_in_flight() {
         r#"{"base":"new"}"#,
         r#"{"run":"solid.box","params":{"length":1}}"#,
         r#"{"ok":true}"#,
-        r#"{"base":{"autosave":"/tmp/a.solidcraft"}}"#,
+        r#"{"base":{"autosave":"/tmp/a.mstudio"}}"#,
         r#"{"run":"solid.fillet","params":{"radius":1}}"#,
         r#"{"ok":false,"error":"no edges"}"#,
         "not json",
@@ -1084,7 +1084,7 @@ fn a_journal_reads_back_its_base_commands_and_the_one_in_flight() {
     fs::write(&p, lines.join("\n")).unwrap();
     let j = read_journal(&p);
     assert_eq!(j.header["version"], "1.0");
-    assert_eq!(j.base, json!({"autosave": "/tmp/a.solidcraft"}));
+    assert_eq!(j.base, json!({"autosave": "/tmp/a.mstudio"}));
     assert_eq!(j.replay, vec![json!({"command": "solid.shell", "params": {"thickness": 1}})], "failed commands change nothing");
     assert_eq!(j.recent.len(), 2);
     assert_eq!(j.recent[0]["error"], "no edges");
@@ -1104,14 +1104,14 @@ fn fake_report(dir: &Path, secs: u64, sig: u64, kind: &str) -> String {
     id
 }
 
-/// A report folder an earlier release wrote holds `design.solidcraft`: still found.
+/// A report folder an earlier release wrote holds `design.mstudio`: still found.
 #[test]
 fn a_report_from_an_earlier_release_still_finds_its_design() {
     let d = fresh_dir("legacy-design");
     let id = fake_report(&d, 1_700_000_000, 7, "command_panic");
-    fs::write(d.join(&id).join("design.solidcraft"), mstudio_io::write_design(&mstudio_doc::Document::default()).unwrap()).unwrap();
+    fs::write(d.join(&id).join("design.mstudio"), mstudio_io::write_design(&mstudio_doc::Document::default()).unwrap()).unwrap();
     let v = read(&d, &id).unwrap();
-    assert!(v["design_path"].as_str().unwrap().ends_with("design.solidcraft"), "{v}");
+    assert!(v["design_path"].as_str().unwrap().ends_with("design.mstudio"), "{v}");
     let _ = fs::remove_dir_all(&d);
 }
 

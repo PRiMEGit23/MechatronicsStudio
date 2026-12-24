@@ -88,7 +88,7 @@ only when the component has annotations. The existing 3D Notes move into it too.
 ### 4.1 Where annotations live
 
 Annotations belong to a **component**, like that component's features and bodies. Each record carries `component`
-(0 is the design's root), the way features do. In a linked design, a `.scprt` part's annotations live in that
+(0 is the design's root), the way features do. In a linked design, a `.mstudiopart` part's annotations live in that
 part's file and travel with it. An assembly shows them through each placement, with references reached through the
 occurrence `path` that `ModelEdge` and `ModelFace` already carry. An annotation made at assembly level, for example
 a position of a pin in one part to a datum on another, lives on the assembly's component and uses paths.
@@ -558,8 +558,8 @@ names what moved.
   - unknown `annotations` are kept as unknown data and written back on save, never lost silently;
   - a sketch dimension's unknown `tolerance` is kept the same way.
 - **No base64:** everything is plain JSON records, and imported PMI text is text.
-- **Drawings** (`.scdwg` and drawings in `.sc`) carry only `from_model` references and placements, so they stay
-  small. A linked part's annotations stay in the `.scprt`.
+- **Drawings** (`.mstudiodwg` and drawings in `.mstudio`) carry only `from_model` references and placements, so they stay
+  small. A linked part's annotations stay in the `.mstudiopart`.
 
 ## 10. Slices
 
@@ -610,7 +610,7 @@ The owner read this RFC on 12-06 and kept every recommended answer below. They s
 1. **Where do annotations live? Is the Annotations folder per component or per design, and are annotation planes
    timeline features or Browser items?**
    **Decided: per component, with planes as Browser items in that folder.** Annotations travel with linked
-   `.scprt` parts, and a part's datums mean that part. Assembly-level annotations go in the assembly component's
+   `.mstudiopart` parts, and a part's datums mean that part. Assembly-level annotations go in the assembly component's
    folder. Planes are evaluated after the timeline and only when shown, so they never add feature time and never
    clutter History.
 2. **Should every sketch dimension get the tolerance field, in ordinary sketches too, with drawings showing the

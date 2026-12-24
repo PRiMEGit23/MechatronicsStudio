@@ -134,7 +134,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     assert_eq!(stored["self_contained"], true);
     assert_eq!(stored["resources"].as_array().ok_or("missing embedded resource receipts")?.len(), 3);
     let design = mstudio_io::write_design_container(&s.doc)?;
-    fs::write(out.join("material-study.solidcraft"), &design)?;
+    fs::write(out.join("material-study.mstudio"), &design)?;
     for file in ["inlay.png", "normal-inlay.png", "roughness-inlay.png"] {
         fs::remove_file(temporary.join(file))?;
     }

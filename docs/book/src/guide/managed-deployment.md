@@ -54,7 +54,7 @@ can run it. People without administrator rights can install it just for themselv
 | Theme | `Theme` | `REG_SZ` | `dark`, `light` or the id of a built-in theme, such as `nord`, `high-contrast` or `solarized-light` (the file names in `crates/look/themes`): the interface theme, which people cannot change, import over or follow from a file; it does not switch between day and night. SolidCraft 0.51 or later. |
 | Theme file | `ThemeFile` | `REG_SZ` | The full path of a SolidCraft theme file (`.json`) everyone follows, up to 4096 characters on one line. See [A theme for everyone](#a-theme-for-everyone). SolidCraft 0.51 or later. |
 | Log folder | `LogFolder` | `REG_EXPAND_SZ` (or `REG_SZ`) | The full path of a folder on the computer SolidCraft writes its log (`solidcraft.log`, and the run before's `solidcraft.previous.log`) in, in place of the `logs` folder of its data folder; up to 4096 characters on one line. Each `%NAME%` is filled in from the environment of the person running SolidCraft, for example `%LOCALAPPDATA%\ACME\SolidCraft logs` or `C:\ProgramData\ACME\SolidCraft logs\%USERNAME%`; a variable that is not set leaves the policy unset. Use a local folder everyone can write to; two people running SolidCraft at once with the same folder share the one log, so use `%USERNAME%` to give each their own. If the folder can't be written, the log stays in the data folder and says why. SolidCraft 0.54 or later. |
-| Settings profile | `SettingsProfile` | `REG_SZ` | The full path of a settings profile file (`solidcraft-profile/1`, written by `settings.profile.export`), up to 4096 characters on one line, that gives each new person your preferred settings. See [A settings profile for new people](#a-settings-profile-for-new-people). SolidCraft 0.54 or later. |
+| Settings profile | `SettingsProfile` | `REG_SZ` | The full path of a settings profile file (`mstudio-profile/1`, written by `settings.profile.export`), up to 4096 characters on one line, that gives each new person your preferred settings. See [A settings profile for new people](#a-settings-profile-for-new-people). SolidCraft 0.54 or later. |
 
 On Windows the values live in the key `Software\Policies\SolidCraft`:
 
@@ -107,11 +107,11 @@ reg add HKLM\Software\Policies\SolidCraft /v AiPermissions /t REG_SZ /d ask /f
 ## macOS
 
 SolidCraft 0.46 and later read the same value names as managed preferences of the domain
-`io.tangencylabs.solidcraft`, which a configuration profile installs: numbers as `integer`, the
+`io.tangencylabs.mstudio`, which a configuration profile installs: numbers as `integer`, the
 name as `string`. `packaging/macos/policies/solidcraft.mobileconfig` in the source is a sample
 profile; remove the keys you don't set and give it your own identifiers before you deploy it with
 your MDM (or install it by opening it). A profile for the computer (`/Library/Managed
-Preferences/io.tangencylabs.solidcraft.plist`) wins over one for the user, value by value.
+Preferences/io.tangencylabs.mstudio.plist`) wins over one for the user, value by value.
 Values under a `Recommended` dictionary are reserved, as on Windows.
 
 ## Linux and FreeBSD
@@ -135,7 +135,7 @@ organization, and the policy that turns each off:
 | What leaves the computer | Where it goes | Policy |
 |---|---|---|
 | Update checks | GitHub's `api.github.com`, or your own update feed | `CheckForUpdates` = `0`, or `UpdateFeedUrl` to ask your own server |
-| Anonymous usage statistics | SolidCraft's metrics server (`metrics.mechstudio.invalid`, Privacy (upstream docs/privacy.md)) | `UsageStatistics` = `0` |
+| Anonymous usage statistics | SolidCraft's metrics server (`metrics.mstudio.invalid`, Privacy (upstream docs/privacy.md)) | `UsageStatistics` = `0` |
 | What a person asks an AI agent, and what the agent sees | The AI provider the agent uses | `AiFeatures` = `0`, `AgentControl` = `0`, `ConnectAiApps` = `0` |
 | Problem reports, with what the person ticks | SolidCraft's ticket server, or GitHub | `AllowProblemReports` = `0` |
 | A model sent to Open with EasyPrint | Printables | `AllowEasyPrint` = `0` |
@@ -182,8 +182,8 @@ The address must answer a plain `GET` over https with JSON in the shape of GitHu
   "prerelease": false,
   "draft": false,
   "assets": [
-    { "name": "SHA256SUMS.txt", "browser_download_url": "https://updates.example.org/solidcraft/0.54.1/SHA256SUMS.txt" },
-    { "name": "mstudio-linux-x86_64.AppImage", "browser_download_url": "https://updates.example.org/solidcraft/0.54.1/mstudio-linux-x86_64.AppImage", "size": 41234567 }
+    { "name": "SHA256SUMS.txt", "browser_download_url": "https://updates.example.org/mstudio/0.54.1/SHA256SUMS.txt" },
+    { "name": "mstudio-linux-x86_64.AppImage", "browser_download_url": "https://updates.example.org/mstudio/0.54.1/mstudio-linux-x86_64.AppImage", "size": 41234567 }
   ]
 }
 ```
@@ -218,7 +218,7 @@ with a plain message and nothing changes; GitHub is never asked.
 `ThemeFile` gives everyone your organization's colours. Make the theme in SolidCraft
 (Preferences, Interface, Theme: change a theme's colours and export it), then put the file where
 every computer can read it and people cannot change it, for example
-`C:\ProgramData\ACME\solidcraft-theme.json`, `/etc/solidcraft/acme-theme.json` or a read-only
+`C:\ProgramData\ACME\mstudio-theme.json`, `/etc/solidcraft/acme-theme.json` or a read-only
 network share, and set `ThemeFile` to its full path.
 
 SolidCraft then follows that file, as **Follow a theme file** in Preferences does: its colours
@@ -238,7 +238,7 @@ The browser version of SolidCraft reads no policy.
 toolbar buttons, the Donate and Discord buttons, shortcuts and the theme. Set them up in
 SolidCraft, save them as a settings profile (Preferences, General, Settings profiles) and export
 it with `settings.profile.export` (or its Export button). Put the file where every computer can
-read it, for example `C:\ProgramData\ACME\solidcraft-profile.json`,
+read it, for example `C:\ProgramData\ACME\mstudio-profile.json`,
 `/etc/solidcraft/profile.json` or a network share, and set `SettingsProfile` to its full path.
 
 - **It applies once.** SolidCraft applies the profile the first time a person starts it with no

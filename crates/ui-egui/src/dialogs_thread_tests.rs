@@ -513,7 +513,7 @@ fn an_older_designs_thread_reopens_in_the_series_its_designation_comes_to() {
     let id = h.app.run("solid.thread", json!({"face":[10,0,15],"designation":"Size"})).unwrap()["feature"].as_u64().unwrap();
     // What the last release, format 75, wrote: no pending changes, and no series.
     let mut old: serde_json::Value = serde_json::from_str(&h.app.session.doc.to_json()).unwrap();
-    old["format"] = json!("solidcraft/75");
+    old["format"] = json!("mstudio/75");
     old.as_object_mut().unwrap().remove("format_pending");
     for f in old["features"].as_array_mut().unwrap().iter_mut().filter(|f| f["type"] == "thread") {
         f.as_object_mut().unwrap().remove("series");
@@ -550,7 +550,7 @@ fn an_older_designs_tapped_hole_keeps_its_drill_through_ok() {
     let driven = h.app.run("solid.hole", driven).unwrap()["feature"].as_u64().unwrap();
     // What 0.52.0, format 75, wrote: no pending changes, and its own table's drill for 1/4-28 UNF.
     let mut old: serde_json::Value = serde_json::from_str(&h.app.session.doc.to_json()).unwrap();
-    old["format"] = json!("solidcraft/75");
+    old["format"] = json!("mstudio/75");
     old.as_object_mut().unwrap().remove("format_pending");
     for f in old["features"].as_array_mut().unwrap().iter_mut().filter(|f| f["type"] == "hole") {
         f["diameter"] = json!("5.45 mm");

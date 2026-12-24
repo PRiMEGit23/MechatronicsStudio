@@ -640,10 +640,10 @@ fn handshake_and_tools_list() {
     let resources = res["result"]["resources"].as_array().unwrap();
     assert_eq!(resources.len(), 3, "{res}");
     let uris: Vec<&str> = resources.iter().filter_map(|r| r["uri"].as_str()).collect();
-    assert!(uris.contains(&"solidcraft://selection"), "{uris:?}");
-    let d = call(&mut s, 6, "resources/read", json!({"uri": "solidcraft://design"}));
+    assert!(uris.contains(&"mstudio://selection"), "{uris:?}");
+    let d = call(&mut s, 6, "resources/read", json!({"uri": "mstudio://design"}));
     assert!(d["result"]["contents"][0]["text"].as_str().unwrap().contains("timeline"));
-    assert_eq!(call(&mut s, 7, "resources/read", json!({"uri": "solidcraft://nope"}))["error"]["code"], -32002);
+    assert_eq!(call(&mut s, 7, "resources/read", json!({"uri": "mstudio://nope"}))["error"]["code"], -32002);
     assert_eq!(call(&mut s, 8, "nope/nope", json!({}))["error"]["code"], -32601);
 }
 
@@ -935,7 +935,7 @@ fn agent_builds_box_fillet_hole() {
         tool(&mut s, "screenshot", json!({"path": shot.to_string_lossy(), "width": 64, "height": 64}));
         assert!(std::fs::metadata(&shot).unwrap().len() > 100);
     }
-    let design = dir.join("part.solidcraft");
+    let design = dir.join("part.mstudio");
     tool(&mut s, "save", json!({"path": design.to_string_lossy()}));
     tool(&mut s, "new_design", json!({"name": "Empty"}));
     assert_eq!(tool(&mut s, "measure", json!({}))["body_count"], 0);
@@ -1141,8 +1141,8 @@ fn save_selects_container_or_json_and_reopens_by_contents() {
     let dir = std::env::temp_dir().join(format!("mstudio-mcp-encodings-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     for (name, format, is_json) in [
-        ("default.solidcraft", None, false),
-        ("explicit.solidcraft", Some("json"), true),
+        ("default.mstudio", None, false),
+        ("explicit.mstudio", Some("json"), true),
         ("inferred.json", None, true),
         ("container.json", Some("container"), false),
     ] {
@@ -1778,7 +1778,7 @@ fn a_batch_that_leaves_a_feature_failing_is_an_error_that_names_it() {
 fn a_batch_that_opens_a_design_with_a_failing_feature_names_nothing() {
     let folder = mstudio_engine::io::vfs::temp_dir().join(format!("mstudio-mcp-batch-opened-{}", std::process::id()));
     std::fs::create_dir_all(&folder).unwrap();
-    let path = folder.join("thick-wall.sc");
+    let path = folder.join("thick-wall.mstudio");
     let mut saved = mstudio_engine_app::session();
     for (command, params) in [
         ("parameters.add", json!({"name": "wall", "expression": "1 mm"})),
@@ -2046,7 +2046,7 @@ fn a_failed_batch_with_file_new_restores_the_original_design() {
 fn a_failed_headless_batch_can_restore_its_design_after_opening_another() {
     let folder = mstudio_engine::io::vfs::temp_dir().join(format!("mstudio-mcp-batch-open-{}", std::process::id()));
     std::fs::create_dir_all(&folder).unwrap();
-    let path = folder.join("replacement.sc");
+    let path = folder.join("replacement.mstudio");
     mstudio_engine_app::session().execute("file.save_as", &json!({"path": path, "overwrite": true})).unwrap();
 
     let mut s = server();
@@ -2728,21 +2728,22 @@ fn list_commands_narrows_by_prefix_panel_fields_and_page() {
 fn legacy_design_files_open_by_contents() {
     let mut s = server();
     let saved = String::from_utf8(mstudio_engine::io::write_design(&mstudio_engine::doc::Document::default()).unwrap()).unwrap();
-    assert!(saved.contains("\"solidcraft/"), "{saved}");
-    let legacy = saved.replace("\"solidcraft/", "\"solvecraft/");
+    assert!(saved.contains("\"mstudio/"), "{saved}");
+    let legacy = saved.replace("\"mstudio/", "\"solvecraft/");
     let path = std::env::temp_dir().join(format!("mstudio-mcp-legacy-{}.solvecraft", std::process::id()));
     std::fs::write(&path, legacy).unwrap();
     tool(&mut s, "open", json!({"path": path.to_string_lossy()}));
     let _ = std::fs::remove_file(&path);
-    let d = call(&mut s, 1, "resources/read", json!({"uri": "solidcraft://design"}));
+    let d = call(&mut s, 1, "resources/read", json!({"uri": "mstudio://design"}));
     assert!(d["result"]["contents"][0]["text"].as_str().unwrap().contains("timeline"));
 
-    // `.sc` is what new designs are saved as; a `.solidcraft` file opens and `save {}` writes it
+    // `.mstudio` is what new designs are saved as; a `.mstudio` file opens and `save {}` writes it
     // back under its own name.
     let dir = std::env::temp_dir().join(format!("mstudio-mcp-ext-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let (new, old) = (dir.join("part.sc"), dir.join("part.solidcraft"));
+    // An earlier release's extension for the file opened.
+    let (new, old) = (dir.join("part.mstudio"), dir.join(format!("part.{}", mstudio_engine::io::legacy_import::OLD_DESIGN_EXTENSIONS[0])));
     let mut s = server();
     tool(&mut s, "execute", json!({"command": "solid.box", "params": {"length": 10, "width": 10, "height": 10}}));
     tool(&mut s, "save", json!({"path": new.to_string_lossy()}));
@@ -2767,7 +2768,7 @@ fn save_overwrite_replaces_a_design_file_changed_on_disk() {
     let dir = std::env::temp_dir().join(format!("mstudio-mcp-overwrite-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("part.sc");
+    let path = dir.join("part.mstudio");
     let mut s = server();
     tool(&mut s, "execute", json!({"command": "solid.box", "params": {"length": 10, "width": 10, "height": 10}}));
     tool(&mut s, "save", json!({"path": path.to_string_lossy()}));
@@ -2919,18 +2920,18 @@ fn the_default_folders_are_the_designs_the_recovery_folder_and_the_scratch_folde
 
     let mut session = mstudio_engine_app::session();
     session.execute("solid.box", &json!({"length": 10, "width": 10, "height": 10})).unwrap();
-    session.execute("file.save_as", &json!({"path": at(&proj, "part.solidcraft")})).unwrap();
+    session.execute("file.save_as", &json!({"path": at(&proj, "part.mstudio")})).unwrap();
     let mut s = Server::new(Box::new(Headless::new(session))).with_path_scope(Some(scope));
     // Legitimate work in the design's folder: export, save, open, screenshots, the recovery folder.
     tool(&mut s, "export", json!({"path": at(&proj, "part.step")}));
     tool(&mut s, "execute", json!({"command": "parameters.export", "params": {"path": at(&proj, "params.csv")}}));
-    tool(&mut s, "save", json!({"path": at(&proj, "copy.solidcraft")}));
-    tool(&mut s, "open", json!({"path": at(&proj, "part.solidcraft")}));
+    tool(&mut s, "save", json!({"path": at(&proj, "copy.mstudio")}));
+    tool(&mut s, "open", json!({"path": at(&proj, "part.mstudio")}));
     if renders() {
         tool(&mut s, "screenshot", json!({"width": 32, "height": 32}));
     }
     tool(&mut s, "execute", json!({"command": "doc.recovery_list", "params": {"dir": recovery.to_string_lossy()}}));
-    assert!(proj.join("part.step").exists() && proj.join("copy.solidcraft").exists());
+    assert!(proj.join("part.step").exists() && proj.join("copy.mstudio").exists());
     // Hidden files in it, and folders beside it, stay out of reach.
     for (name, args) in [
         ("export", json!({"path": at(&proj, ".env")})),
@@ -2961,26 +2962,26 @@ fn a_folder_the_agent_saved_a_design_in_stays_its_folder() {
     let at = |d: &std::path::Path, f: &str| d.join(f).to_string_lossy().to_string();
     let mut session = mstudio_engine_app::session();
     session.execute("solid.box", &json!({"length": 10, "width": 10, "height": 10})).unwrap();
-    session.execute("file.save_as", &json!({"path": at(&proj, "part.solidcraft")})).unwrap();
+    session.execute("file.save_as", &json!({"path": at(&proj, "part.mstudio")})).unwrap();
     let mut s = Server::new(Box::new(Headless::new(session))).with_path_scope(Some(PathScope::new([])));
     tool(&mut s, "export", json!({"path": at(&proj, "part.step")}));
     tool(&mut s, "new_design", json!({}));
     tool(&mut s, "execute", json!({"command": "solid.box", "params": {"length": 5, "width": 5, "height": 5}}));
-    tool(&mut s, "save", json!({"path": at(&proj, "part-2.solidcraft")}));
+    tool(&mut s, "save", json!({"path": at(&proj, "part-2.mstudio")}));
     // A STEP file opens as a new, unsaved design; it saves beside its file.
     tool(&mut s, "open", json!({"path": at(&proj, "part.step")}));
-    tool(&mut s, "save", json!({"path": at(&proj, "part-3.solidcraft")}));
+    tool(&mut s, "save", json!({"path": at(&proj, "part-3.mstudio")}));
     // A save-as into a subfolder moves the design there; the folder above goes on counting.
-    tool(&mut s, "execute", json!({"command": "file.save_as", "params": {"path": at(&proj.join("sub"), "part-4.solidcraft")}}));
-    tool(&mut s, "save", json!({"path": at(&proj, "part-5.solidcraft")}));
+    tool(&mut s, "execute", json!({"command": "file.save_as", "params": {"path": at(&proj.join("sub"), "part-4.mstudio")}}));
+    tool(&mut s, "save", json!({"path": at(&proj, "part-5.mstudio")}));
     for f in ["part-2", "part-3", "sub/part-4", "part-5"] {
-        assert!(proj.join(format!("{f}.solidcraft")).exists(), "{f}");
+        assert!(proj.join(format!("{f}.mstudio")).exists(), "{f}");
     }
     // Twice: the first refusal must not have added anything.
     for _ in 0..2 {
         let r = raw_tool(&mut s, "export", json!({"path": at(&proj, ".env")}));
         assert_eq!(r["result"]["isError"], json!(true), "{r}");
-        let r = raw_tool(&mut s, "save", json!({"path": at(&other, "x.solidcraft")}));
+        let r = raw_tool(&mut s, "save", json!({"path": at(&other, "x.mstudio")}));
         assert!(r.to_string().contains("outside the folders this agent may use"), "{r}");
     }
     assert!(!proj.join(".env").exists());
@@ -2989,12 +2990,12 @@ fn a_folder_the_agent_saved_a_design_in_stays_its_folder() {
     #[cfg(unix)]
     {
         std::os::unix::fs::symlink(proj.join("part.step"), other.join("link.step")).unwrap();
-        std::os::unix::fs::symlink(proj.join("part.solidcraft"), other.join("link.solidcraft")).unwrap();
+        std::os::unix::fs::symlink(proj.join("part.mstudio"), other.join("link.mstudio")).unwrap();
         tool(&mut s, "open", json!({"path": at(&other, "link.step")}));
-        tool(&mut s, "open", json!({"path": at(&other, "link.solidcraft")}));
-        let r = raw_tool(&mut s, "save", json!({"path": at(&other, "x.solidcraft")}));
+        tool(&mut s, "open", json!({"path": at(&other, "link.mstudio")}));
+        let r = raw_tool(&mut s, "save", json!({"path": at(&other, "x.mstudio")}));
         assert!(r.to_string().contains("outside the folders this agent may use"), "{r}");
-        assert!(!other.join("x.solidcraft").exists());
+        assert!(!other.join("x.mstudio").exists());
     }
     let _ = std::fs::remove_dir_all(&base);
 }
@@ -3017,9 +3018,9 @@ fn tool_calls_stay_inside_the_agents_folders() {
     // Only `root` here, to tell inside from outside within the temporary folder.
     let mut s = Server::new(Box::new(Headless::new(mstudio_engine_app::session()))).with_path_scope(Some(PathScope::new([root.clone()])));
     tool(&mut s, "execute", json!({"command": "solid.box", "params": {"length": 10, "width": 10, "height": 10}}));
-    tool(&mut s, "save", json!({"path": at(&root, "part.solidcraft")}));
+    tool(&mut s, "save", json!({"path": at(&root, "part.mstudio")}));
     tool(&mut s, "export", json!({"path": at(&root, "part.step")}));
-    tool(&mut s, "open", json!({"path": at(&root, "part.solidcraft")}));
+    tool(&mut s, "open", json!({"path": at(&root, "part.mstudio")}));
     if renders() {
         tool(&mut s, "screenshot", json!({"path": at(&root, "shot.png"), "width": 64, "height": 64}));
     }
@@ -3240,7 +3241,7 @@ fn a_bridged_server_sends_the_folders_the_agent_saved_designs_in() {
     std::fs::create_dir_all(&other).unwrap();
     let at = |d: &std::path::Path, f: &str| d.join(f).to_string_lossy().to_string();
     let sent = std::sync::Arc::new(std::sync::Mutex::new(Vec::<Value>::new()));
-    let (log, refused) = (sent.clone(), at(&other, "x.solidcraft"));
+    let (log, refused) = (sent.clone(), at(&other, "x.mstudio"));
     let (addr, _) = scripted_app(move |req| {
         if req["method"] == "engine.execute" {
             log.lock().unwrap().push(req["params"]["design_folders"].clone());
@@ -3253,10 +3254,10 @@ fn a_bridged_server_sends_the_folders_the_agent_saved_designs_in() {
     });
     let remote = crate::Remote::connect_with_token(&addr, Some("0123456789abcdef0123456789abcdef")).unwrap();
     let mut s = Server::new(Box::new(remote)).with_path_scope(Some(PathScope::new([])));
-    let r = raw_tool(&mut s, "save", json!({"path": at(&other, "x.solidcraft")}));
+    let r = raw_tool(&mut s, "save", json!({"path": at(&other, "x.mstudio")}));
     assert_eq!(r["result"]["isError"], json!(true), "{r}");
-    tool(&mut s, "save", json!({"path": "relative/y.solidcraft"}));
-    tool(&mut s, "save", json!({"path": at(&proj, "a.solidcraft")}));
+    tool(&mut s, "save", json!({"path": "relative/y.mstudio"}));
+    tool(&mut s, "save", json!({"path": at(&proj, "a.mstudio")}));
     tool(&mut s, "new_design", json!({}));
     let proj = std::fs::canonicalize(&proj).unwrap();
     assert_eq!(*sent.lock().unwrap(), [Value::Null, Value::Null, Value::Null, json!([proj.to_string_lossy()])]);
@@ -3537,7 +3538,7 @@ fn hidden_body_stays_hidden_after_save_and_reopen() {
 
     let dir = std::env::temp_dir().join(format!("mstudio-mcp-visibility-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let design = dir.join("variants.solidcraft");
+    let design = dir.join("variants.mstudio");
     tool(&mut s, "save", json!({"path": design.to_string_lossy()}));
     tool(&mut s, "new_design", json!({"name": "Empty"}));
     tool(&mut s, "open", json!({"path": design.to_string_lossy()}));
@@ -4364,8 +4365,8 @@ fn bridged_rollback_batch_refuses_commands_that_can_switch_design_tabs() {
     for (step, command) in [
         (json!({"command": "view.next_tab"}), "view.next_tab"),
         (json!({"command": "execute", "params": {"command": " View.Previous_Tab "}}), "view.previous_tab"),
-        (json!({"command": "open", "params": {"path": "another.sc"}}), "doc.open"),
-        (json!({"command": "open", "params": {"path": "another.sc", "new_tab": true}}), "doc.open"),
+        (json!({"command": "open", "params": {"path": "another.mstudio"}}), "doc.open"),
+        (json!({"command": "open", "params": {"path": "another.mstudio", "new_tab": true}}), "doc.open"),
         (json!({"id": "file.import", "params": {"path": "another.part"}}), "file.import"),
         (json!({"command": "document.activate", "params": {"document_id": "another"}}), "document.activate"),
         (json!({"command": "document.close", "params": {"document_id": "current"}}), "document.close"),
@@ -6351,7 +6352,7 @@ fn ordinary_tool_calls_do_not_look_up_plugin_tools() {
     });
     let remote = crate::Remote::new(&addr, Some("0123456789abcdef0123456789abcdef"));
     let mut s = Server::new(Box::new(remote));
-    tool(&mut s, "save", json!({"path": "part.solidcraft"}));
+    tool(&mut s, "save", json!({"path": "part.mstudio"}));
     tool(&mut s, "execute", json!({"command": "solid.box", "params": {"length": 1, "width": 1, "height": 1}}));
     tool(&mut s, "new_design", json!({}));
     let unknown = raw_tool(&mut s, "no_such_tool", json!({}));
@@ -6665,18 +6666,18 @@ fn every_reply_carries_the_selection_and_none_when_nothing_is_selected() {
     assert_eq!(r["result"]["content"].as_array().unwrap().len(), 1, "{r}");
 }
 
-/// `solidcraft://selection` reads `document.selection`, and bridged tool replies automatically
+/// `mstudio://selection` reads `document.selection`, and bridged tool replies automatically
 /// carry picked Assistant composer context returned by `document.selection`.
 #[test]
 fn selection_resource_and_bridged_tool_calls_expose_picked_composer_context() {
     let mut s = server();
-    let empty_res = call(&mut s, 1, "resources/read", json!({"uri": "solidcraft://selection"}));
+    let empty_res = call(&mut s, 1, "resources/read", json!({"uri": "mstudio://selection"}));
     let empty_json: Value = serde_json::from_str(empty_res["result"]["contents"][0]["text"].as_str().unwrap()).unwrap();
     assert_eq!(empty_json, json!({"selection": null}), "{empty_json}");
 
     tool(&mut s, "execute", json!({"command": "solid.box", "params": {"length": 10, "width": 10, "height": 10, "body_name": "Box1"}}));
     tool(&mut s, "execute", json!({"command": "select.set", "params": {"items": [{"type": "body", "name": "Box1"}]}}));
-    let body_res = call(&mut s, 2, "resources/read", json!({"uri": "solidcraft://selection"}));
+    let body_res = call(&mut s, 2, "resources/read", json!({"uri": "mstudio://selection"}));
     let body_json: Value = serde_json::from_str(body_res["result"]["contents"][0]["text"].as_str().unwrap()).unwrap();
     assert!(body_json["selection"].as_str().is_some_and(|t| t.contains("Bodies:\n- Box1")), "{body_json}");
 
@@ -6710,7 +6711,7 @@ fn selection_resource_and_bridged_tool_calls_expose_picked_composer_context() {
     assert_eq!(content.len(), 2, "{reply}");
     assert_eq!(content[1]["text"], picked_block, "{reply}");
 
-    let res = call(&mut bridged, 3, "resources/read", json!({"uri": "solidcraft://selection"}));
+    let res = call(&mut bridged, 3, "resources/read", json!({"uri": "mstudio://selection"}));
     let parsed: Value = serde_json::from_str(res["result"]["contents"][0]["text"].as_str().unwrap()).unwrap();
     assert_eq!(parsed["selection"], picked_block, "{parsed}");
     assert_eq!(parsed["picked_context"], picked_json, "{parsed}");
@@ -6824,11 +6825,11 @@ fn resource_templates_list_and_read_body_sketch_feature_command_and_skill() {
     assert_eq!(
         pairs,
         [
-            ("solidcraft://body/{name}", "application/json"),
-            ("solidcraft://sketch/{name}", "application/json"),
-            ("solidcraft://feature/{id}", "application/json"),
-            ("solidcraft://command/{id}", "application/json"),
-            ("solidcraft://skill/{skill}/{file}", "text/markdown"),
+            ("mstudio://body/{name}", "application/json"),
+            ("mstudio://sketch/{name}", "application/json"),
+            ("mstudio://feature/{id}", "application/json"),
+            ("mstudio://command/{id}", "application/json"),
+            ("mstudio://skill/{skill}/{file}", "text/markdown"),
         ],
         "{listed}"
     );
@@ -6855,8 +6856,8 @@ fn resource_templates_list_and_read_body_sketch_feature_command_and_skill() {
         serde_json::from_str(block["text"].as_str().unwrap()).unwrap()
     };
 
-    // solidcraft://body/{name} (plain name and percent-encoded occurrence name)
-    let body = read_json(&mut s, 2, "solidcraft://body/MainBox");
+    // mstudio://body/{name} (plain name and percent-encoded occurrence name)
+    let body = read_json(&mut s, 2, "mstudio://body/MainBox");
     assert_eq!(body["name"], "MainBox", "{body}");
     assert_eq!(body["faces"], 6, "{body}");
     assert_eq!(body["edges"], 12, "{body}");
@@ -6866,64 +6867,64 @@ fn resource_templates_list_and_read_body_sketch_feature_command_and_skill() {
     assert_eq!(body["bbox"]["max"], json!([10.0, 20.0, 30.0]), "{body}");
     assert_eq!(body["component"], "Housing", "{body}");
 
-    let copy = read_json(&mut s, 3, "solidcraft://body/MainBox%20(Housing%3A2)");
+    let copy = read_json(&mut s, 3, "mstudio://body/MainBox%20(Housing%3A2)");
     assert_eq!(copy["name"], "MainBox (Housing:2)", "{copy}");
     assert_eq!(copy["definition"], "MainBox", "{copy}");
     assert_eq!(copy["component"], "Housing", "{copy}");
     assert_eq!(copy["bbox"]["min"], json!([40.0, 0.0, 0.0]), "{copy}");
 
-    // solidcraft://sketch/{name}
-    let sketch = read_json(&mut s, 4, "solidcraft://sketch/BaseSketch");
+    // mstudio://sketch/{name}
+    let sketch = read_json(&mut s, 4, "mstudio://sketch/BaseSketch");
     assert_eq!(sketch["name"], "BaseSketch", "{sketch}");
     assert_eq!(sketch["curves"].as_array().unwrap().len(), 4, "{sketch}");
     assert_eq!(sketch["profiles"].as_array().unwrap().len(), 1, "{sketch}");
 
-    // solidcraft://feature/{id} by numeric id and by name
-    let feat_by_id = read_json(&mut s, 5, &format!("solidcraft://feature/{box_feature_id}"));
+    // mstudio://feature/{id} by numeric id and by name
+    let feat_by_id = read_json(&mut s, 5, &format!("mstudio://feature/{box_feature_id}"));
     assert_eq!(feat_by_id["id"], box_feature_id, "{feat_by_id}");
     assert_eq!(feat_by_id["name"], "BaseBox", "{feat_by_id}");
     assert!(feat_by_id["definition"].is_object(), "{feat_by_id}");
     assert!(feat_by_id["inputs"].is_array(), "{feat_by_id}");
 
-    let feat_by_name = read_json(&mut s, 6, "solidcraft://feature/BaseBox");
+    let feat_by_name = read_json(&mut s, 6, "mstudio://feature/BaseBox");
     assert_eq!(feat_by_name["id"], box_feature_id, "{feat_by_name}");
     assert_eq!(feat_by_name["name"], "BaseBox", "{feat_by_name}");
 
-    // solidcraft://command/{id}
-    let cmd = read_json(&mut s, 7, "solidcraft://command/solid.box");
+    // mstudio://command/{id}
+    let cmd = read_json(&mut s, 7, "mstudio://command/solid.box");
     assert_eq!(cmd["id"], "solid.box", "{cmd}");
     assert!(cmd["label"].as_str().is_some_and(|l| !l.is_empty()), "{cmd}");
     assert!(cmd["input"].is_object(), "{cmd}");
 
-    // solidcraft://skill/{skill}/{file} (top-level and nested file path)
-    let skill_reply = call(&mut s, 8, "resources/read", json!({"uri": "solidcraft://skill/solidcraft-modeling/SKILL.md"}));
+    // mstudio://skill/{skill}/{file} (top-level and nested file path)
+    let skill_reply = call(&mut s, 8, "resources/read", json!({"uri": "mstudio://skill/solidcraft-modeling/SKILL.md"}));
     let skill_block = &skill_reply["result"]["contents"][0];
     assert_eq!(skill_block["mimeType"], "text/markdown");
     assert_eq!(skill_block["text"], include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-modeling/SKILL.md")));
 
-    let nested_reply = call(&mut s, 9, "resources/read", json!({"uri": "solidcraft://skill/solidcraft-checking/reference/porting.md"}));
+    let nested_reply = call(&mut s, 9, "resources/read", json!({"uri": "mstudio://skill/solidcraft-checking/reference/porting.md"}));
     let nested_block = &nested_reply["result"]["contents"][0];
     assert_eq!(nested_block["mimeType"], "text/markdown");
     assert_eq!(nested_block["text"], include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-checking/reference/porting.md")));
 
     // Existing static resources remain intact.
-    let static_design = read_json(&mut s, 10, "solidcraft://design");
+    let static_design = read_json(&mut s, 10, "mstudio://design");
     assert!(static_design["timeline"].is_array(), "{static_design}");
-    let static_commands = read_json(&mut s, 11, "solidcraft://commands");
+    let static_commands = read_json(&mut s, 11, "mstudio://commands");
     assert!(static_commands.as_array().is_some_and(|c| !c.is_empty()), "{static_commands}");
 
     // Unknown targets across every template return RESOURCE_NOT_FOUND (-32002).
     for uri in [
-        "solidcraft://body/DoesNotExist",
-        "solidcraft://body/",
-        "solidcraft://sketch/DoesNotExist",
-        "solidcraft://sketch/BaseBox",
-        "solidcraft://feature/999999",
-        "solidcraft://feature/DoesNotExist",
-        "solidcraft://command/no.such.command",
-        "solidcraft://skill/unknown-skill/SKILL.md",
-        "solidcraft://skill/solidcraft-modeling/missing.md",
-        "solidcraft://skill/solidcraft-modeling",
+        "mstudio://body/DoesNotExist",
+        "mstudio://body/",
+        "mstudio://sketch/DoesNotExist",
+        "mstudio://sketch/BaseBox",
+        "mstudio://feature/999999",
+        "mstudio://feature/DoesNotExist",
+        "mstudio://command/no.such.command",
+        "mstudio://skill/unknown-skill/SKILL.md",
+        "mstudio://skill/solidcraft-modeling/missing.md",
+        "mstudio://skill/solidcraft-modeling",
     ] {
         let err = call(&mut s, 12, "resources/read", json!({"uri": uri}));
         assert_eq!(err["error"]["code"], -32002, "{uri}: {err}");
@@ -7001,27 +7002,27 @@ fn completion_suggests_bodies_sketches_features_commands_skills_and_prompt_args(
     };
 
     // ref/resource completions for bodies, sketches, features, commands and skills
-    assert_eq!(complete(&mut s, json!({"type": "ref/resource", "uri": "solidcraft://body/{name}"}), "name", ""), ["Boss", "Bracket"]);
-    assert_eq!(complete(&mut s, json!({"type": "ref/resource", "uri": "solidcraft://body/{name}"}), "name", "br"), ["Bracket"]);
-    assert_eq!(complete(&mut s, json!({"type": "ref/resource", "uri": "solidcraft://sketch/{name}"}), "name", "Base"), ["BaseSketch"]);
+    assert_eq!(complete(&mut s, json!({"type": "ref/resource", "uri": "mstudio://body/{name}"}), "name", ""), ["Boss", "Bracket"]);
+    assert_eq!(complete(&mut s, json!({"type": "ref/resource", "uri": "mstudio://body/{name}"}), "name", "br"), ["Bracket"]);
+    assert_eq!(complete(&mut s, json!({"type": "ref/resource", "uri": "mstudio://sketch/{name}"}), "name", "Base"), ["BaseSketch"]);
 
-    let feat_matches = complete(&mut s, json!({"type": "ref/resource", "uri": "solidcraft://feature/{id}"}), "id", "Main");
+    let feat_matches = complete(&mut s, json!({"type": "ref/resource", "uri": "mstudio://feature/{id}"}), "id", "Main");
     assert_eq!(feat_matches, ["MainBox"]);
-    let all_feats = complete(&mut s, json!({"type": "ref/resource", "uri": "solidcraft://feature/{id}"}), "id", "");
+    let all_feats = complete(&mut s, json!({"type": "ref/resource", "uri": "mstudio://feature/{id}"}), "id", "");
     assert!(all_feats.iter().any(|f| f == "MainBox") && all_feats.iter().any(|f| f == "TopBoss"), "{all_feats:?}");
     assert!(all_feats.iter().any(|f| f.chars().all(|c| c.is_ascii_digit())), "numeric feature ids included: {all_feats:?}");
 
-    let cmd_prefix = complete(&mut s, json!({"type": "ref/resource", "uri": "solidcraft://command/{id}"}), "id", "solid.b");
+    let cmd_prefix = complete(&mut s, json!({"type": "ref/resource", "uri": "mstudio://command/{id}"}), "id", "solid.b");
     assert!(cmd_prefix.iter().any(|c| c == "solid.box"), "{cmd_prefix:?}");
     assert!(cmd_prefix.iter().all(|c| c.starts_with("solid.b")), "{cmd_prefix:?}");
-    let cmd_sub = complete(&mut s, json!({"type": "ref/resource", "uri": "solidcraft://command/{id}"}), "id", "fillet");
+    let cmd_sub = complete(&mut s, json!({"type": "ref/resource", "uri": "mstudio://command/{id}"}), "id", "fillet");
     assert!(cmd_sub.iter().any(|c| c == "solid.fillet"), "{cmd_sub:?}");
 
-    let skills = complete(&mut s, json!({"type": "ref/resource", "uri": "solidcraft://skill/{skill}/{file}"}), "skill", "solidcraft-m");
+    let skills = complete(&mut s, json!({"type": "ref/resource", "uri": "mstudio://skill/{skill}/{file}"}), "skill", "solidcraft-m");
     assert_eq!(skills, ["solidcraft-mechanisms", "solidcraft-modeling"]);
-    let all_files = complete(&mut s, json!({"type": "ref/resource", "uri": "solidcraft://skill/{skill}/{file}"}), "file", "");
+    let all_files = complete(&mut s, json!({"type": "ref/resource", "uri": "mstudio://skill/{skill}/{file}"}), "file", "");
     assert_eq!(all_files, ["SKILL.md", "reference.md", "reference/porting.md", "reference/report-template.md"]);
-    let scoped_files = complete(&mut s, json!({"type": "ref/resource", "uri": "solidcraft://skill/solidcraft-checking/{file}"}), "file", "ref");
+    let scoped_files = complete(&mut s, json!({"type": "ref/resource", "uri": "mstudio://skill/solidcraft-checking/{file}"}), "file", "ref");
     assert_eq!(scoped_files, ["reference/porting.md"]);
 
     // ref/prompt argument completions
@@ -7127,7 +7128,7 @@ fn batch_dry_run_refuses_disk_writing_and_external_steps_without_touching_disk_o
     tool(&mut s, "execute", json!({"command": "solid.box", "params": {"length": 10, "width": 10, "height": 10}}));
     let before = tool(&mut s, "inspect_design", json!({"measure": false, "sketches": false}));
     let dir = tempfile::tempdir_in(mstudio_engine::io::vfs::temp_dir()).unwrap();
-    let sc_path = dir.path().join("dry.sc");
+    let sc_path = dir.path().join("dry.mstudio");
     let step_path = dir.path().join("dry.step");
     let stl_path = dir.path().join("dry.stl");
     let csv_path = dir.path().join("dry.csv");
@@ -7209,7 +7210,7 @@ fn batch_dry_run_default_and_false_preserve_normal_behavior() {
 
     // Explicit `dry_run: false` keeps edits and allows `save`.
     let dir = tempfile::tempdir_in(mstudio_engine::io::vfs::temp_dir()).unwrap();
-    let saved = dir.path().join("kept.sc");
+    let saved = dir.path().join("kept.mstudio");
     let r2 = tool(
         &mut s,
         "batch",
@@ -8006,16 +8007,16 @@ fn resource_subscribe_and_unsubscribe_validate_uris_and_enforce_limit() {
     // Direct check of the default 256-subscription session ceiling.
     let mut bounded = crate::server::ResourceSubscriptions::new(crate::MAX_RESOURCE_SUBSCRIPTIONS);
     for i in 0..crate::MAX_RESOURCE_SUBSCRIPTIONS {
-        assert!(bounded.subscribe(&format!("solidcraft://item/{i}")).is_ok());
+        assert!(bounded.subscribe(&format!("mstudio://item/{i}")).is_ok());
     }
     assert_eq!(bounded.len(), 256);
     // Re-subscribing an existing URI at capacity is idempotent.
-    assert!(bounded.subscribe("solidcraft://item/0").is_ok());
+    assert!(bounded.subscribe("mstudio://item/0").is_ok());
     // A 257th distinct URI is refused with InvalidParams.
-    let err = bounded.subscribe("solidcraft://item/256").unwrap_err();
+    let err = bounded.subscribe("mstudio://item/256").unwrap_err();
     assert!(matches!(err, mstudio_mcp_server::ResourceError::InvalidParams(_)), "{err:?}");
-    assert!(bounded.unsubscribe("solidcraft://item/0"));
-    assert!(bounded.subscribe("solidcraft://item/256").is_ok());
+    assert!(bounded.unsubscribe("mstudio://item/0"));
+    assert!(bounded.subscribe("mstudio://item/256").is_ok());
 
     // End-to-end JSON-RPC validation and limit enforcement on Server.
     let mut s = server();
@@ -8026,7 +8027,7 @@ fn resource_subscribe_and_unsubscribe_validate_uris_and_enforce_limit() {
         (json!({"uri": ""}), -32602),
         (json!({"uri": "   "}), -32602),
         (json!({"uri": 42}), -32602),
-        (json!({"uri": "solidcraft://nope"}), -32002),
+        (json!({"uri": "mstudio://nope"}), -32002),
         (json!({"uri": "https://example.com/design"}), -32002),
     ] {
         let sub = call(&mut s, 1, "resources/subscribe", params.clone());
@@ -8036,21 +8037,21 @@ fn resource_subscribe_and_unsubscribe_validate_uris_and_enforce_limit() {
     }
 
     // Valid subscribe succeeds and is idempotent even at capacity.
-    assert_eq!(call(&mut s, 3, "resources/subscribe", json!({"uri": "solidcraft://design"}))["result"], json!({}));
-    assert_eq!(call(&mut s, 4, "resources/subscribe", json!({"uri": "solidcraft://design"}))["result"], json!({}));
-    assert_eq!(s.subscribed_resources(), ["solidcraft://design"]);
+    assert_eq!(call(&mut s, 3, "resources/subscribe", json!({"uri": "mstudio://design"}))["result"], json!({}));
+    assert_eq!(call(&mut s, 4, "resources/subscribe", json!({"uri": "mstudio://design"}))["result"], json!({}));
+    assert_eq!(s.subscribed_resources(), ["mstudio://design"]);
 
     // Exceeding the session limit refuses the second URI.
-    let over = call(&mut s, 5, "resources/subscribe", json!({"uri": "solidcraft://commands"}));
+    let over = call(&mut s, 5, "resources/subscribe", json!({"uri": "mstudio://commands"}));
     assert_eq!(over["error"]["code"], -32602, "{over}");
     assert!(over["error"]["message"].as_str().unwrap().contains("limit"), "{over}");
 
     // Unsubscribing frees the slot; repeated unsubscribe on a known URI is idempotent.
-    assert_eq!(call(&mut s, 6, "resources/unsubscribe", json!({"uri": "solidcraft://design"}))["result"], json!({}));
-    assert_eq!(call(&mut s, 7, "resources/unsubscribe", json!({"uri": "solidcraft://design"}))["result"], json!({}));
+    assert_eq!(call(&mut s, 6, "resources/unsubscribe", json!({"uri": "mstudio://design"}))["result"], json!({}));
+    assert_eq!(call(&mut s, 7, "resources/unsubscribe", json!({"uri": "mstudio://design"}))["result"], json!({}));
     assert!(s.subscribed_resources().is_empty());
-    assert_eq!(call(&mut s, 8, "resources/subscribe", json!({"uri": "solidcraft://commands"}))["result"], json!({}));
-    assert_eq!(s.subscribed_resources(), ["solidcraft://commands"]);
+    assert_eq!(call(&mut s, 8, "resources/subscribe", json!({"uri": "mstudio://commands"}))["result"], json!({}));
+    assert_eq!(s.subscribed_resources(), ["mstudio://commands"]);
 }
 
 #[test]
@@ -8065,24 +8066,24 @@ fn mutating_tools_emit_resource_list_changed_and_updated_notifications() {
     let take = |seen: &Rc<RefCell<Vec<Value>>>| std::mem::take(&mut *seen.borrow_mut());
 
     // Subscribe to both design and static command catalog.
-    assert_eq!(call(&mut s, 1, "resources/subscribe", json!({"uri": "solidcraft://design"}))["result"], json!({}));
-    assert_eq!(call(&mut s, 2, "resources/subscribe", json!({"uri": "solidcraft://commands"}))["result"], json!({}));
+    assert_eq!(call(&mut s, 1, "resources/subscribe", json!({"uri": "mstudio://design"}))["result"], json!({}));
+    assert_eq!(call(&mut s, 2, "resources/subscribe", json!({"uri": "mstudio://commands"}))["result"], json!({}));
     assert!(take(&seen).is_empty(), "subscribing must not emit notifications");
 
-    // Creating a body changes the resource list and updates solidcraft://design (not commands).
+    // Creating a body changes the resource list and updates mstudio://design (not commands).
     tool(&mut s, "execute", json!({"command": "solid.box", "params": {"length": 10, "width": 10, "height": 10}}));
     assert_eq!(
         take(&seen),
         vec![
             json!({"jsonrpc": "2.0", "method": "notifications/resources/list_changed"}),
-            json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "solidcraft://design"}}),
+            json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "mstudio://design"}}),
         ]
     );
 
     // Parameter edit changes design revision without changing the set of bodies/sketches/features:
-    // emits `updated` for solidcraft://design only (no unnecessary `list_changed`).
+    // emits `updated` for mstudio://design only (no unnecessary `list_changed`).
     tool(&mut s, "set_parameter", json!({"name": "width", "value": 20}));
-    assert_eq!(take(&seen), vec![json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "solidcraft://design"}})]);
+    assert_eq!(take(&seen), vec![json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "mstudio://design"}})]);
 
     // Batch adding a sketch and extruded body changes both list and design.
     tool(
@@ -8099,7 +8100,7 @@ fn mutating_tools_emit_resource_list_changed_and_updated_notifications() {
         take(&seen),
         vec![
             json!({"jsonrpc": "2.0", "method": "notifications/resources/list_changed"}),
-            json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "solidcraft://design"}}),
+            json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "mstudio://design"}}),
         ]
     );
 
@@ -8109,7 +8110,7 @@ fn mutating_tools_emit_resource_list_changed_and_updated_notifications() {
         take(&seen),
         vec![
             json!({"jsonrpc": "2.0", "method": "notifications/resources/list_changed"}),
-            json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "solidcraft://design"}}),
+            json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "mstudio://design"}}),
         ]
     );
     tool(&mut s, "redo", json!({}));
@@ -8117,13 +8118,13 @@ fn mutating_tools_emit_resource_list_changed_and_updated_notifications() {
         take(&seen),
         vec![
             json!({"jsonrpc": "2.0", "method": "notifications/resources/list_changed"}),
-            json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "solidcraft://design"}}),
+            json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "mstudio://design"}}),
         ]
     );
 
     // Save + new_design + open: re-saving an already-named design emits nothing; new_design and open replace document_id.
     let dir = tempfile::tempdir().unwrap();
-    let design = dir.path().join("part.sc");
+    let design = dir.path().join("part.mstudio");
     tool(&mut s, "save", json!({"path": design.to_string_lossy()}));
     let _ = take(&seen);
     tool(&mut s, "save", json!({"path": design.to_string_lossy()}));
@@ -8134,7 +8135,7 @@ fn mutating_tools_emit_resource_list_changed_and_updated_notifications() {
         take(&seen),
         vec![
             json!({"jsonrpc": "2.0", "method": "notifications/resources/list_changed"}),
-            json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "solidcraft://design"}}),
+            json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "mstudio://design"}}),
         ]
     );
 
@@ -8143,12 +8144,12 @@ fn mutating_tools_emit_resource_list_changed_and_updated_notifications() {
         take(&seen),
         vec![
             json!({"jsonrpc": "2.0", "method": "notifications/resources/list_changed"}),
-            json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "solidcraft://design"}}),
+            json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "mstudio://design"}}),
         ]
     );
 
-    // Unsubscribing solidcraft://design stops `updated`, while `list_changed` still fires on structural edits.
-    assert_eq!(call(&mut s, 3, "resources/unsubscribe", json!({"uri": "solidcraft://design"}))["result"], json!({}));
+    // Unsubscribing mstudio://design stops `updated`, while `list_changed` still fires on structural edits.
+    assert_eq!(call(&mut s, 3, "resources/unsubscribe", json!({"uri": "mstudio://design"}))["result"], json!({}));
     tool(&mut s, "execute", json!({"command": "solid.cylinder", "params": {"diameter": 8, "height": 12}}));
     assert_eq!(take(&seen), vec![json!({"jsonrpc": "2.0", "method": "notifications/resources/list_changed"})]);
 }
@@ -8164,7 +8165,7 @@ fn read_only_and_rolled_back_calls_emit_zero_spurious_notifications() {
         Server::new(Box::new(Headless::new(mstudio_engine_app::session()))).with_notification_sink(move |note| sink.borrow_mut().push(note));
 
     assert!(s.handle_line(r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#).is_none());
-    assert_eq!(call(&mut s, 1, "resources/subscribe", json!({"uri": "solidcraft://design"}))["result"], json!({}));
+    assert_eq!(call(&mut s, 1, "resources/subscribe", json!({"uri": "mstudio://design"}))["result"], json!({}));
 
     // Seed one parametric box so measure / body_topology / check_parameters have geometry to inspect.
     tool(&mut s, "set_parameter", json!({"name": "L", "value": 20}));
@@ -8186,7 +8187,7 @@ fn read_only_and_rolled_back_calls_emit_zero_spurious_notifications() {
     tool(&mut s, "execute", json!({"command": "document.inspect", "params": {"measure": false}}));
     tool(&mut s, "execute", json!({"command": "document.revision", "params": {}}));
     let _ = call(&mut s, 2, "resources/list", json!({}));
-    let _ = call(&mut s, 3, "resources/read", json!({"uri": "solidcraft://design"}));
+    let _ = call(&mut s, 3, "resources/read", json!({"uri": "mstudio://design"}));
     let _ = call(&mut s, 4, "ping", json!({}));
 
     // Failed edit, rolled-back batch, and check_parameters (which restores its checkpoint) also emit zero notifications.
@@ -8227,7 +8228,7 @@ fn remote_external_changes_emit_resource_notifications_via_poll_and_serve() {
     let sink = captured.clone();
     let remote = crate::Remote::connect_with_token(&addr, Some("0123456789abcdef0123456789abcdef")).unwrap();
     let mut s = Server::new(Box::new(remote)).with_notification_sink(move |note| sink.lock().unwrap().push(note));
-    assert_eq!(call(&mut s, 1, "resources/subscribe", json!({"uri": "solidcraft://design"}))["result"], json!({}));
+    assert_eq!(call(&mut s, 1, "resources/subscribe", json!({"uri": "mstudio://design"}))["result"], json!({}));
     assert_eq!(s.poll_changes(), 0, "unchanged revision emits nothing");
 
     // Simulate the user or built-in Assistant editing the design directly in the desktop app.
@@ -8237,7 +8238,7 @@ fn remote_external_changes_emit_resource_notifications_via_poll_and_serve() {
         std::mem::take(&mut *captured.lock().unwrap()),
         vec![
             json!({"jsonrpc": "2.0", "method": "notifications/resources/list_changed"}),
-            json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "solidcraft://design"}}),
+            json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "mstudio://design"}}),
         ]
     );
     assert_eq!(s.poll_changes(), 0, "subsequent poll without new edits emits nothing");
@@ -8253,7 +8254,7 @@ fn remote_external_changes_emit_resource_notifications_via_poll_and_serve() {
 
     writeln!(to_server, r#"{{"jsonrpc":"2.0","id":1,"method":"initialize","params":{{"protocolVersion":"{PROTOCOL_VERSION}"}}}}"#).unwrap();
     writeln!(to_server, r#"{{"jsonrpc":"2.0","method":"notifications/initialized"}}"#).unwrap();
-    writeln!(to_server, r#"{{"jsonrpc":"2.0","id":2,"method":"resources/subscribe","params":{{"uri":"solidcraft://design"}}}}"#).unwrap();
+    writeln!(to_server, r#"{{"jsonrpc":"2.0","id":2,"method":"resources/subscribe","params":{{"uri":"mstudio://design"}}}}"#).unwrap();
 
     let mut replies = std::io::BufReader::new(from_server);
     let mut read_msg = || {
@@ -8272,7 +8273,7 @@ fn remote_external_changes_emit_resource_notifications_via_poll_and_serve() {
     let note1 = read_msg();
     let note2 = read_msg();
     assert_eq!(note1, json!({"jsonrpc": "2.0", "method": "notifications/resources/list_changed"}));
-    assert_eq!(note2, json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "solidcraft://design"}}));
+    assert_eq!(note2, json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "mstudio://design"}}));
 
     drop(to_server);
     handle.join().unwrap();
@@ -8319,7 +8320,7 @@ fn side_call_serves_document_list_concurrently_while_slow_open_is_in_flight() {
     writeln!(
         to_server,
         "{}",
-        json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "open", "arguments": {"path": "part.solidcraft", "new_tab": true}}})
+        json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "open", "arguments": {"path": "part.mstudio", "new_tab": true}}})
     )
     .unwrap();
     let deadline = Instant::now() + Duration::from_secs(10);
@@ -8658,7 +8659,7 @@ fn remote_control_subscribe_pushes_changes_without_idle_revision_polling() {
 
     writeln!(to_server, r#"{{"jsonrpc":"2.0","id":1,"method":"initialize","params":{{"protocolVersion":"{PROTOCOL_VERSION}"}}}}"#).unwrap();
     writeln!(to_server, r#"{{"jsonrpc":"2.0","method":"notifications/initialized"}}"#).unwrap();
-    writeln!(to_server, r#"{{"jsonrpc":"2.0","id":2,"method":"resources/subscribe","params":{{"uri":"solidcraft://design"}}}}"#).unwrap();
+    writeln!(to_server, r#"{{"jsonrpc":"2.0","id":2,"method":"resources/subscribe","params":{{"uri":"mstudio://design"}}}}"#).unwrap();
     to_server.flush().unwrap();
 
     let mut replies = std::io::BufReader::new(from_server);
@@ -8690,19 +8691,19 @@ fn remote_control_subscribe_pushes_changes_without_idle_revision_polling() {
     // Push external change to revision 2, then a duplicate revision 2 (no extra notifications), then revision 3.
     push(json!({"event": "design.changed", "params": {"document_id": "sub-doc-1", "revision": 2}}));
     assert_eq!(read_msg(), json!({"jsonrpc": "2.0", "method": "notifications/resources/list_changed"}));
-    assert_eq!(read_msg(), json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "solidcraft://design"}}));
+    assert_eq!(read_msg(), json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "mstudio://design"}}));
 
     push(json!({"event": "design.changed", "params": {"document_id": "sub-doc-1", "revision": 2}}));
     push(json!({"event": "design.changed", "params": {"document_id": "sub-doc-1", "revision": 3}}));
     assert_eq!(read_msg(), json!({"jsonrpc": "2.0", "method": "notifications/resources/list_changed"}));
-    assert_eq!(read_msg(), json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "solidcraft://design"}}));
+    assert_eq!(read_msg(), json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "mstudio://design"}}));
     assert_eq!(rev_calls.load(Ordering::SeqCst), 0, "pushed design.changed events must avoid document.revision calls");
 
     // events.dropped triggers one document.revision resync.
     app_rev.store(4, Ordering::SeqCst);
     push(json!({"event": "events.dropped", "params": {"count": 5}}));
     assert_eq!(read_msg(), json!({"jsonrpc": "2.0", "method": "notifications/resources/list_changed"}));
-    assert_eq!(read_msg(), json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "solidcraft://design"}}));
+    assert_eq!(read_msg(), json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "mstudio://design"}}));
     assert_eq!(rev_calls.load(Ordering::SeqCst), 1, "events.dropped must trigger one resync poll");
 
     drop(to_server);
@@ -8755,7 +8756,7 @@ fn local_and_read_only_tools_skip_document_revision_polling() {
     let remote = crate::Remote::connect_with_token(&addr, Some("0123456789abcdef0123456789abcdef")).unwrap();
     let mut s = Server::new(Box::new(remote));
     assert!(s.handle_line(r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#).is_none());
-    assert_eq!(call(&mut s, 1, "resources/subscribe", json!({"uri": "solidcraft://design"}))["result"], json!({}));
+    assert_eq!(call(&mut s, 1, "resources/subscribe", json!({"uri": "mstudio://design"}))["result"], json!({}));
     let _ = s.take_notifications();
 
     let count_revisions = |calls: &Arc<Mutex<Vec<String>>>| calls.lock().unwrap().iter().filter(|m| *m == "document.revision").count();
@@ -8781,7 +8782,7 @@ fn local_and_read_only_tools_skip_document_revision_polling() {
         s.take_notifications(),
         vec![
             json!({"jsonrpc": "2.0", "method": "notifications/resources/list_changed"}),
-            json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "solidcraft://design"}}),
+            json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "mstudio://design"}}),
         ]
     );
 
@@ -8793,7 +8794,7 @@ fn local_and_read_only_tools_skip_document_revision_polling() {
         s.take_notifications(),
         vec![
             json!({"jsonrpc": "2.0", "method": "notifications/resources/list_changed"}),
-            json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "solidcraft://design"}}),
+            json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "mstudio://design"}}),
         ]
     );
 }
@@ -8872,7 +8873,7 @@ fn custom_backend_subscribe_changes_and_closed_fallback_work_in_serve() {
 
     writeln!(to_server, r#"{{"jsonrpc":"2.0","id":1,"method":"initialize","params":{{"protocolVersion":"{PROTOCOL_VERSION}"}}}}"#).unwrap();
     writeln!(to_server, r#"{{"jsonrpc":"2.0","method":"notifications/initialized"}}"#).unwrap();
-    writeln!(to_server, r#"{{"jsonrpc":"2.0","id":2,"method":"resources/subscribe","params":{{"uri":"solidcraft://design"}}}}"#).unwrap();
+    writeln!(to_server, r#"{{"jsonrpc":"2.0","id":2,"method":"resources/subscribe","params":{{"uri":"mstudio://design"}}}}"#).unwrap();
     to_server.flush().unwrap();
 
     let mut replies = std::io::BufReader::new(from_server);
@@ -8905,13 +8906,13 @@ fn custom_backend_subscribe_changes_and_closed_fallback_work_in_serve() {
     to_server.flush().unwrap();
     assert_eq!(read_msg()["id"], 4);
     assert_eq!(read_msg(), json!({"jsonrpc": "2.0", "method": "notifications/resources/list_changed"}));
-    assert_eq!(read_msg(), json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "solidcraft://design"}}));
+    assert_eq!(read_msg(), json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "mstudio://design"}}));
     assert_eq!(design_state_calls.load(Ordering::SeqCst), 0, "piggybacked revision from document.selection avoids design_state()");
 
     // Pushed ChangeEvent::Changed wakes serve() immediately without polling.
     on_event(crate::ChangeEvent::Changed(crate::DesignState { document_id: "custom-1".into(), revision: 3, structure: None }));
     assert_eq!(read_msg(), json!({"jsonrpc": "2.0", "method": "notifications/resources/list_changed"}));
-    assert_eq!(read_msg(), json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "solidcraft://design"}}));
+    assert_eq!(read_msg(), json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "mstudio://design"}}));
     assert_eq!(design_state_calls.load(Ordering::SeqCst), 0);
 
     // Closing the subscription falls back (after backoff) to polling design_state().
@@ -8922,7 +8923,7 @@ fn custom_backend_subscribe_changes_and_closed_fallback_work_in_serve() {
     let note2 = read_msg();
     assert!(Instant::now() < deadline);
     assert_eq!(note1, json!({"jsonrpc": "2.0", "method": "notifications/resources/list_changed"}));
-    assert_eq!(note2, json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "solidcraft://design"}}));
+    assert_eq!(note2, json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "mstudio://design"}}));
     assert!(design_state_calls.load(Ordering::SeqCst) >= 1);
 
     drop(to_server);

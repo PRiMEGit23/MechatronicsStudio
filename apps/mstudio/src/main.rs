@@ -1,6 +1,6 @@
 //! SolidCraft desktop app.
 //!
-//! Usage: `solidcraft [--control <port>] [--sample] [--crash-log] [--safe-mode] [--read-only] [design.sc | part.step]`
+//! Usage: `solidcraft [--control <port>] [--sample] [--crash-log] [--safe-mode] [--read-only] [design.mstudio | part.step]`
 //!
 //! `--safe-mode` (or `MSTUDIO_SAFE_MODE=1`) starts with default settings, no recovery offer and
 //! the software renderer; see `startup` and docs/book/src/guide/troubleshooting.md.
@@ -1278,8 +1278,8 @@ fn services(cc: &eframe::CreationContext<'_>, folder: &DialogFolder) -> Services
             Box::pin(async move { folder.answer_folder(future.await) })
         })),
         pick_save: Some(Box::new(move |name: &str, exts: &[&str]| {
-            // A design's Save As offers each type a design is saved as (`.sc`, `.scprt`, `.scasm`,
-            // plain JSON), the name's own first; a drawing file's, `.scdwg`.
+            // A design's Save As offers each type a design is saved as (`.mstudio`, `.mstudiopart`, `.mstudioasm`,
+            // plain JSON), the name's own first; a drawing file's, `.mstudiodwg`.
             let design = exts == io::formats::DESIGN_SAVE_EXTS;
             let drawing = exts == [io::DRAWING_EXT];
             let kind = if design || drawing { DialogKind::Design } else { DialogKind::Export };
@@ -1376,7 +1376,7 @@ fn http_download(url: &str, to: &std::path::Path, progress: &dyn Fn(u64, Option<
     mstudio_engine::plugin::github_http::download(url, to, progress)
 }
 
-/// HTTPS GET for Workshop links (docs/workshop-links.md): workshop.mechstudio.invalid only, no
+/// HTTPS GET for Workshop links (docs/workshop-links.md): workshop.mstudio.invalid only, no
 /// redirects, certificates from the operating system, a 30 s limit, at most 32 MB, and the
 /// response's signature headers, which the index is checked against.
 fn workshop_get(url: &str) -> Result<mstudio_ui_egui::workshop::Signed, String> {
@@ -1924,7 +1924,7 @@ fn main() -> eframe::Result {
     // An option that shapes the window this launch opens (`--theme-file`, `--view`, ...): such a
     // launch is not a bare launcher click, so it never asks a running window to come forward.
     let mut per_run = false;
-    // `--open-url solidcraft://workshop/…`: a Workshop page's Open in SolidCraft link, which the
+    // `--open-url mstudio://workshop/…`: a Workshop page's Open in SolidCraft link, which the
     // system hands over (docs/workshop-links.md). Looked up and asked about in the window.
     // The link is the one argument read then: whatever else the command line holds (text a
     // crafted link may have split into more arguments) is ignored, never taken as options or files.
@@ -1979,7 +1979,7 @@ fn main() -> eframe::Result {
             }
             "--help" | "-h" => {
                 println!(
-                    "usage: solidcraft [--control PORT] [--sample] [--theme-file THEME.json] [--crash-log] [--safe-mode] [--new-instance] [--read-only] [--max-file-size SIZE] [--view model|sketch|sheet|render|animation] [--open-url solidcraft://workshop/...] [design.sc | part.step]"
+                    "usage: solidcraft [--control PORT] [--sample] [--theme-file THEME.json] [--crash-log] [--safe-mode] [--new-instance] [--read-only] [--max-file-size SIZE] [--view model|sketch|sheet|render|animation] [--open-url mstudio://workshop/...] [design.mstudio | part.step]"
                 );
                 return Ok(());
             }
@@ -3614,14 +3614,14 @@ mod dialog_folder_tests {
     #[test]
     fn the_open_design_moves_the_folder_only_when_it_changes() {
         let folder = DialogFolder::default();
-        folder.design(Some("/work/lid/lid.solidcraft"));
+        folder.design(Some("/work/lid/lid.mstudio"));
         assert_eq!(folder.folder(), Some(PathBuf::from("/work/lid")));
         folder.chosen(Path::new("/exports/lid.3mf"));
-        folder.design(Some("/work/lid/lid.solidcraft"));
+        folder.design(Some("/work/lid/lid.mstudio"));
         assert_eq!(folder.folder(), Some(PathBuf::from("/exports")), "the same design again leaves the export folder");
         folder.design(None);
         assert_eq!(folder.folder(), Some(PathBuf::from("/exports")), "a new, unsaved design has no folder of its own");
-        folder.design(Some("/work/base/base.solidcraft"));
+        folder.design(Some("/work/base/base.mstudio"));
         assert_eq!(folder.folder(), Some(PathBuf::from("/work/base")));
     }
 
@@ -3633,7 +3633,7 @@ mod dialog_folder_tests {
         for kind in [DialogKind::Open, DialogKind::Design, DialogKind::Export] {
             assert_eq!(folder.folder_for(kind, |_| true), None, "{kind:?}: the system decides");
         }
-        folder.design(Some("/work/lid/lid.solidcraft"));
+        folder.design(Some("/work/lid/lid.mstudio"));
         folder.picked(DialogKind::Export, Path::new("/exports/lid.3mf"));
         for kind in [DialogKind::Open, DialogKind::Design, DialogKind::Export] {
             assert_eq!(folder.folder_for(kind, |_| true), Some(PathBuf::from("/exports")), "{kind:?}");
@@ -3650,7 +3650,7 @@ mod dialog_folder_tests {
         assert_eq!(folder.folder_for(DialogKind::Design, |_| true), Some(PathBuf::from("/home/sam/Designs")));
         assert_eq!(folder.folder_for(DialogKind::Open, |_| true), Some(PathBuf::from("/downloads")));
         assert_eq!(folder.folder_for(DialogKind::Export, |_| true), Some(PathBuf::from("/downloads")), "no Exports folder");
-        folder.design(Some("/work/lid/lid.solidcraft"));
+        folder.design(Some("/work/lid/lid.mstudio"));
         assert_eq!(folder.folder_for(DialogKind::Design, |_| true), Some(PathBuf::from("/work/lid")));
         folder.design(None);
         assert_eq!(folder.folder_for(DialogKind::Design, |_| true), Some(PathBuf::from("/home/sam/Designs")), "a new design");
@@ -3662,10 +3662,10 @@ mod dialog_folder_tests {
     fn exports_open_in_the_exports_folder_until_another_is_chosen() {
         let folder = DialogFolder::default();
         folder.settings("", "/home/sam/Prints");
-        folder.design(Some("/work/lid/lid.solidcraft"));
+        folder.design(Some("/work/lid/lid.mstudio"));
         assert_eq!(folder.folder_for(DialogKind::Export, |_| true), Some(PathBuf::from("/home/sam/Prints")));
         folder.picked(DialogKind::Export, Path::new("/home/sam/Prints/lids/lid.stl"));
-        folder.design(Some("/work/base/base.solidcraft"));
+        folder.design(Some("/work/base/base.mstudio"));
         assert_eq!(folder.folder_for(DialogKind::Export, |_| true), Some(PathBuf::from("/home/sam/Prints/lids")));
         assert_eq!(folder.folder_for(DialogKind::Open, |_| true), Some(PathBuf::from("/work/base")));
         folder.settings("", "/home/sam/Prints");
@@ -3679,7 +3679,7 @@ mod dialog_folder_tests {
     fn a_missing_folder_falls_back_to_the_folder_last_used() {
         let folder = DialogFolder::default();
         folder.settings("/gone/Designs", "/gone/Prints");
-        folder.picked(DialogKind::Open, Path::new("/work/lid.solidcraft"));
+        folder.picked(DialogKind::Open, Path::new("/work/lid.mstudio"));
         let exists = |f: &Path| !f.starts_with("/gone");
         assert_eq!(folder.folder_for(DialogKind::Design, exists), Some(PathBuf::from("/work")));
         assert_eq!(folder.folder_for(DialogKind::Export, exists), Some(PathBuf::from("/work")));
@@ -3941,7 +3941,7 @@ mod msaa_tests {
     fn first_launch_adopts_the_previous_release_settings() {
         let d = std::env::temp_dir().join(format!("solidcraft-adopt-settings-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
-        let (current, old) = (d.join("solidcraft"), d.join("ai.storyteller.solidcraft"));
+        let (current, old) = (d.join("solidcraft"), d.join("ai.storyteller.mstudio"));
         std::fs::create_dir_all(&old).unwrap();
         std::fs::write(old.join("graphics.json"), r#"{"msaa":8}"#).unwrap();
         super::adopt_settings(&current, std::slice::from_ref(&old)).unwrap();

@@ -90,7 +90,7 @@ fn designs() -> Vec<(String, PathBuf)> {
             out.push((format!("{prefix}/{stem}"), p));
         }
     };
-    add("corpus", root.join("apps/mstudio-cli/tests/corpus"), "solidcraft");
+    add("corpus", root.join("apps/mstudio-cli/tests/corpus"), "mstudio");
     add("examples", root.join("examples"), "json");
     add("examples", root.join("examples/acceptance"), "json");
     add("regressions", root.join("examples/regressions"), "json");
@@ -1460,7 +1460,7 @@ fn a_hair_thin_hole_on_a_ledge_beside_a_loft_cut() {
 // through the 2.9 mm wall. A volume out of bounds is measured again finer before it refuses.
 #[test]
 fn a_small_hole_through_the_wall_of_a_plastic_rest() {
-    let mut s = load(&root().join("apps/mstudio-cli/tests/corpus/modern-plastic.solidcraft")).unwrap();
+    let mut s = load(&root().join("apps/mstudio-cli/tests/corpus/modern-plastic.mstudio")).unwrap();
     let volume = |s: &Session| {
         s.model.state().bodies.iter().map(|b| b.body.mesh(&mstudio_kernel::MeshTolerance::chord(0.002)).unwrap().measure().volume).sum::<f64>()
     };
@@ -1648,7 +1648,7 @@ fn sketches_on_loft_and_sweep_faces() {
 #[test]
 fn press_pull_on_the_pi_case_floor() {
     reproduces(
-        Some("tests/action_matrix/designs/pi-case.sc"),
+        Some("tests/action_matrix/designs/pi-case.mstudio"),
         json!([{"command": "solid.press_pull", "params": {"face": [30, 20, 0], "distance": 1}}]),
     );
 }

@@ -916,8 +916,8 @@ closes or is saved (#21184):
 ```text
 {"id":1,"method":"control.subscribe","token":"…"}
 → {"id":1,"ok":true,"result":{"document_id":"18f3a0c2d4e5b6a7-1","revision":3}}
-{"event":"design.opened","params":{"document_id":"18f3a0c2d4e5b6a7-2","path":"/work/Bracket.solidcraft","read_only":false}}
-{"event":"design.saved","params":{"document_id":"18f3a0c2d4e5b6a7-2","path":"/work/Bracket.solidcraft","previous_path":null,"disk":{"len":5120,"modified_ns":"1763900000000000000"}}}
+{"event":"design.opened","params":{"document_id":"18f3a0c2d4e5b6a7-2","path":"/work/Bracket.mstudio","read_only":false}}
+{"event":"design.saved","params":{"document_id":"18f3a0c2d4e5b6a7-2","path":"/work/Bracket.mstudio","previous_path":null,"disk":{"len":5120,"modified_ns":"1763900000000000000"}}}
 {"event":"design.changed","params":{"document_id":"18f3a0c2d4e5b6a7-2","revision":4}}
 ```
 
@@ -1008,12 +1008,12 @@ lines then also carries `changes`:
 
 A local tool can set a joint's value and read it back, including after someone moves the joint
 in the window. This example uses the repository's hinge fixture,
-`apps/mstudio-cli/tests/corpus/joints-hinge.solidcraft`. It has two leaves, `LeafA` (grounded)
+`apps/mstudio-cli/tests/corpus/joints-hinge.mstudio`. It has two leaves, `LeafA` (grounded)
 and `LeafB`, joined by a revolute joint named `Hinge`. Open the fixture by its full path (the first
 request carries the connection's [token](#token)), then give the hinge limits of 0 to 90°:
 
 ```text
-{"id":1,"method":"engine.execute","params":{"command":"doc.open","params":{"path":"/path/to/solidcraft/apps/mstudio-cli/tests/corpus/joints-hinge.solidcraft"}},"token":"…"}
+{"id":1,"method":"engine.execute","params":{"command":"doc.open","params":{"path":"/path/to/solidcraft/apps/mstudio-cli/tests/corpus/joints-hinge.mstudio"}},"token":"…"}
 {"id":2,"method":"engine.execute","params":{"command":"joint.limits","params":{"joint":"Hinge","min":0,"max":90}}}
 ```
 
@@ -1545,8 +1545,8 @@ One setting per line, sorted by name. A change that adds a setting adds its own 
 - `tab_double_click_renames` (default true: a double-click on the selected design's tab edits its name in the tab, handle `tab:rename`; Enter or a click elsewhere keeps the name through `component.rename` with `component: 0`, Esc cancels, and a name left as it was or blank changes nothing. A double-click on a view's sub-tab (`tab:view:<n>`) shows the view and edits its name in the sub-tab the same way, as the view's Rename row and F2 do, kept through `tab.view.rename`; false: a double-click on a tab maximizes the window, as the bar's empty space does, and one on a sub-tab only shows the view, as before; either way a tab's right-click menu offers Rename, handle `tab_menu:ui.renameTab`, which shows that design and edits its name the same way)
 - `theme` (`dark`, `light`, `system` or a theme file's id: a built-in one such as `gruvbox-dark`, or an imported one; the reply's `theme_ids` lists them)
 - `theme_export: true` (the reply's `theme_file` is the active theme, including a followed file; themes with options retain their authored definitions, defaults and overlays, while older themes keep the complete snapshot shape; saved option values are excluded; see [colour themes](book/src/guide/ui-tour.md#colour-themes))
-- `theme_follow` (desktop only, default `""`: a `solidcraft-theme/1` file's path to follow as the theme, reloaded within about a second whenever it changes and when the window gains the focus; the file is read at once, and a file that doesn't read keeps the last good theme; `""` stops following, as does setting `theme`; in the browser it is an error; the launch flag `--theme-file PATH` follows a file for one run without saving it; the reply's `theme_followed` is the path followed now or null, and `theme_follow_error` why its last read was not applied, or null)
-- `theme_import` (a `solidcraft-theme/1` file's JSON or text: adds the theme and turns it on; the reply's `theme_imported` is its id)
+- `theme_follow` (desktop only, default `""`: a `mstudio-theme/1` file's path to follow as the theme, reloaded within about a second whenever it changes and when the window gains the focus; the file is read at once, and a file that doesn't read keeps the last good theme; `""` stops following, as does setting `theme`; in the browser it is an error; the launch flag `--theme-file PATH` follows a file for one run without saving it; the reply's `theme_followed` is the path followed now or null, and `theme_follow_error` why its last read was not applied, or null)
+- `theme_import` (a `mstudio-theme/1` file's JSON or text: adds the theme and turns it on; the reply's `theme_imported` is its id)
 - `theme_options` (default `{}`): a map of theme id to option-id/value map, merged per theme; `{"theme_options":{"my-theme":{"enabled":true,"amount":5}}}` changes those options, `null` resets one option, and an empty map resets that theme. Unknown themes or option ids, wrong types, unknown choices and out-of-range numbers refuse the entire call and name the key, before imports, removals, dialogs or other preference effects occur.
 - `theme_remove` (an imported theme's id; also removes its saved option values)
 - `timeline_2d` (default false: the History at the bottom is raised to the 2D Timeline, with a row for each component in a Modeling track and an Assembly track; false lowers it to the 1D strip. It follows the row's height, so dragging the row or the header chevron changes it too)

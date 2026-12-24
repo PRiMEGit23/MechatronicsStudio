@@ -608,11 +608,11 @@ pub enum FileAction {
     New,
     /// Make a drawing of the open design and show its first sheet in Drawing.
     NewDrawing,
-    /// A new design saved as a part (`.scprt`): Linked design.
+    /// A new design saved as a part (`.mstudiopart`): Linked design.
     NewPart,
-    /// A new design saved as an assembly (`.scasm`): Linked design.
+    /// A new design saved as an assembly (`.mstudioasm`): Linked design.
     NewAssembly,
-    /// Pick a part or assembly file and keep a new drawing of it in a drawing file (`.scdwg`).
+    /// Pick a part or assembly file and keep a new drawing of it in a drawing file (`.mstudiodwg`).
     NewDrawingFile,
     /// Pick a design or an exchange file to open.
     Open,
@@ -1120,8 +1120,8 @@ pub(crate) fn save_as(app: &mut SolveApp) {
 }
 
 /// The extension Save As offers: the open file's own when it is one a design is saved as today
-/// (`.sc`, `.scprt` or `.scasm`, which hold the same design), a new part's or assembly's
-/// (`Session::save_extension`), else `.sc`.
+/// (`.mstudio`, `.mstudiopart` or `.mstudioasm`, which hold the same design), a new part's or assembly's
+/// (`Session::save_extension`), else `.mstudio`.
 fn own_design_extension(app: &SolveApp) -> &'static str {
     let own = app.session.path.as_deref().and_then(|path| std::path::Path::new(path).extension()).and_then(|e| e.to_str());
     let fresh = if app.session.path.is_none() { app.session.save_extension } else { None };
@@ -1132,7 +1132,7 @@ fn own_design_extension(app: &SolveApp) -> &'static str {
         .unwrap_or(mstudio_engine::io::DESIGN_EXT)
 }
 
-/// Save As for a drawing kept in the drawing file `file`: a new `.scdwg` the drawing is kept in
+/// Save As for a drawing kept in the drawing file `file`: a new `.mstudiodwg` the drawing is kept in
 /// from then on (`drawing.save_file`); the design and the old file stay as they are.
 fn save_drawing_file_as(app: &mut SolveApp, id: u64, file: &str) {
     let stem = std::path::Path::new(file).file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| app.session.save_as_name());
@@ -1202,7 +1202,7 @@ pub(crate) fn save_as_named(app: &mut SolveApp, name: &str, extension: &str) {
     });
 }
 
-/// File > Download design (browser build): the open design as a `.sc` file download.
+/// File > Download design (browser build): the open design as a `.mstudio` file download.
 pub(crate) fn download_design(app: &mut SolveApp) {
     if app.session.forms_prototype.is_some() {
         app.set_status(tr!(app, "forms.prototype.finish_before_save").to_owned(), true);
@@ -4384,10 +4384,10 @@ mod header_report_tests {
         assert_eq!(line, expected + skipped.as_str());
     }
 
-    /// New designs are saved as `.sc`. A design opened from a `.solidcraft` file is saved back to
-    /// that file by Save (no rename behind the user's back); Save As offers `.sc` and leaves it.
+    /// New designs are saved as `.mstudio`. A design opened from a file of an earlier release is saved back to
+    /// that file by Save (no rename behind the user's back); Save As offers `.mstudio` and leaves it.
     #[test]
-    fn save_offers_sc_and_keeps_an_opened_mstudio_file() {
+    fn save_offers_mstudio_and_keeps_an_opened_old_file() {
         let mut h = crate::scenario::Harness::new();
         let offered = std::rc::Rc::new(std::cell::RefCell::new(Vec::<(String, Vec<String>)>::new()));
         let (seen, dir) = (offered.clone(), h.dir.clone());
@@ -4403,13 +4403,13 @@ mod header_report_tests {
         h.settle();
         assert_eq!(
             offered.borrow().last().map(|(n, e)| (n.as_str(), e.clone())),
-            Some(("Bracket.sc", ["sc", "scprt", "scasm", "json"].map(String::from).to_vec()))
+            Some(("Bracket.mstudio", ["mstudio", "mstudiopart", "mstudioasm", "json"].map(String::from).to_vec()))
         );
-        assert!(h.dir.join("Bracket.sc").is_file(), "a new design is saved as .sc");
+        assert!(h.dir.join("Bracket.mstudio").is_file(), "a new design is saved as .mstudio");
 
         // A design from an earlier release.
-        let old = h.dir.join("Old.solidcraft");
-        std::fs::rename(h.dir.join("Bracket.sc"), &old).unwrap();
+        let old = h.dir.join(format!("Old.{}", mstudio_engine::io::legacy_import::OLD_DESIGN_EXTENSIONS[0]));
+        std::fs::rename(h.dir.join("Bracket.mstudio"), &old).unwrap();
         h.app.run("doc.open", json!({"path": old.to_string_lossy()})).unwrap();
         h.app.run("solid.box", json!({"length":1,"width":1,"height":1})).unwrap();
         let asked = offered.borrow().len();
@@ -4420,25 +4420,25 @@ mod header_report_tests {
         assert_eq!(h.app.session.path.as_deref(), Some(old.to_string_lossy().as_ref()));
         assert!(!h.app.session.is_dirty());
         assert_eq!(mstudio_engine::io::read_design(&std::fs::read(&old).unwrap()).unwrap().features.len(), 2);
-        assert!(!h.dir.join("Old.sc").exists() && !h.dir.join("Bracket.sc").exists(), "nothing renamed");
+        assert!(!h.dir.join("Old.mstudio").exists() && !h.dir.join("Bracket.mstudio").exists(), "nothing renamed");
 
         FileAction::SaveAs.run(&mut h.app);
         h.frames(3);
         h.settle();
         let name = offered.borrow().last().map(|(n, _)| n.clone()).unwrap();
-        assert!(name.ends_with(".sc"), "Save As offers .sc: {name}");
-        assert!(h.dir.join(&name).is_file() && old.is_file(), "Save As leaves the .solidcraft file as it was");
+        assert!(name.ends_with(".mstudio"), "Save As offers .mstudio: {name}");
+        assert!(h.dir.join(&name).is_file() && old.is_file(), "Save As leaves the old file as it was");
 
         // A part file's Save As keeps its type: the same design, saved as a part again.
-        let part = h.dir.join("Part copy.scprt");
+        let part = h.dir.join("Part copy.mstudiopart");
         std::fs::copy(h.dir.join(&name), &part).unwrap();
         h.app.run("doc.open", json!({"path": part.to_string_lossy()})).unwrap();
         FileAction::SaveAs.run(&mut h.app);
         h.frames(3);
         h.settle();
         let name = offered.borrow().last().map(|(n, _)| n.clone()).unwrap();
-        assert!(name.ends_with(".scprt"), "Save As offers the part's own type: {name}");
-        assert!(h.app.session.path.as_deref().is_some_and(|p| p.ends_with(".scprt")));
+        assert!(name.ends_with(".mstudiopart"), "Save As offers the part's own type: {name}");
+        assert!(h.app.session.path.as_deref().is_some_and(|p| p.ends_with(".mstudiopart")));
     }
 
     #[test]
@@ -4474,21 +4474,21 @@ mod header_report_tests {
         };
         h.app.run("solid.box", json!({"length":2,"width":3,"height":4})).unwrap();
         h.app.session.doc_mut().name = "Sample Plate".into();
-        assert_eq!(ask(&mut h, save_as), "Sample Plate.sc", "a new design is offered its own name");
+        assert_eq!(ask(&mut h, save_as), "Sample Plate.mstudio", "a new design is offered its own name");
         // The same design under another file name, as copies of a file are (the report's
-        // "Sample Plate-bug.solidcraft"): it is still named "Sample Plate" inside.
-        let copy = h.dir.join("Sample Plate-bug.solidcraft");
-        std::fs::copy(h.dir.join("Sample Plate.sc"), &copy).unwrap();
+        // "Sample Plate-bug.mstudio"): it is still named "Sample Plate" inside.
+        let copy = h.dir.join("Sample Plate-bug.mstudio");
+        std::fs::copy(h.dir.join("Sample Plate.mstudio"), &copy).unwrap();
         h.app.run("doc.open", json!({"path": copy.to_string_lossy()})).unwrap();
         assert_eq!(h.app.session.doc.name, "Sample Plate");
-        assert_eq!(ask(&mut h, save_as), "Sample Plate-bug.sc");
+        assert_eq!(ask(&mut h, save_as), "Sample Plate-bug.mstudio");
         // Saved under that name, the file is the one Save As offers next time.
-        assert_eq!(h.app.session.path.as_deref(), Some(h.dir.join("Sample Plate-bug.sc").to_string_lossy().as_ref()));
-        assert_eq!(ask(&mut h, save_copy), "Sample Plate-bug copy.sc");
+        assert_eq!(h.app.session.path.as_deref(), Some(h.dir.join("Sample Plate-bug.mstudio").to_string_lossy().as_ref()));
+        assert_eq!(ask(&mut h, save_copy), "Sample Plate-bug copy.mstudio");
         h.app.run("doc.open", json!({"path": copy.to_string_lossy()})).unwrap();
         // Renamed since it was opened: the new name.
         h.app.run("component.rename", json!({"component": 0, "name": "Plate Mk2"})).unwrap();
-        assert_eq!(ask(&mut h, save_as), "Plate Mk2.sc");
+        assert_eq!(ask(&mut h, save_as), "Plate Mk2.mstudio");
     }
 
     #[test]
@@ -4496,7 +4496,7 @@ mod header_report_tests {
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
         h.app.run("solid.box", json!({"length":2,"width":3,"height":4})).unwrap();
-        h.app.home.recent = vec!["elsewhere.solidcraft".into()];
+        h.app.home.recent = vec!["elsewhere.mstudio".into()];
         h.app.issue_report.draft = Some(crate::issue_report::draft_for(&h.app, None, None));
         let before = (h.app.session.doc.to_json(), h.app.session.undo.len(), h.app.docs.count(), h.app.home.recent.clone());
         for action in [
@@ -4504,7 +4504,7 @@ mod header_report_tests {
             FileAction::New,
             FileAction::NewDrawing,
             FileAction::Open,
-            FileAction::OpenRecent("elsewhere.solidcraft".into()),
+            FileAction::OpenRecent("elsewhere.mstudio".into()),
             FileAction::ClearRecent,
             FileAction::Command("file.insert_step"),
             FileAction::Save,
@@ -4696,16 +4696,16 @@ mod header_report_tests {
     #[test]
     fn open_recent_rows_lead_with_the_file_name_and_hover_the_whole_path() {
         let mut h = crate::scenario::Harness::new();
-        let path = "/work/a very long folder name/and another one/Long filename of a design.sc";
-        h.app.home.recent = vec![path.into(), "/opfs/plate.sc".into()];
+        let path = "/work/a very long folder name/and another one/Long filename of a design.mstudio";
+        h.app.home.recent = vec![path.into(), "/opfs/plate.mstudio".into()];
         let rows = file_rows(&h.app);
         let recent = &rows.iter().find(|row| row.id == "file.open_recent").unwrap().children;
-        assert!(recent[0].label.starts_with("Long filename of a design.sc"), "{}", recent[0].label);
+        assert!(recent[0].label.starts_with("Long filename of a design.mstudio"), "{}", recent[0].label);
         // The folder reads as Home shows it, with the home folder as `~`, wherever that is.
         let folder = crate::home::friendly_path("/work/a very long folder name/and another one");
         assert!(recent[0].label.ends_with(&format!("— {folder}")), "{}", recent[0].label);
         assert_eq!(recent[0].tip.as_deref(), Some(path));
-        assert!(recent[1].label.starts_with("plate.sc") && !recent[1].label.contains('—'), "{}", recent[1].label);
+        assert!(recent[1].label.starts_with("plate.mstudio") && !recent[1].label.contains('—'), "{}", recent[1].label);
     }
 
     #[test]
@@ -4828,7 +4828,7 @@ mod header_report_tests {
     }
 
     /// The browser build's File > Download design hands the open design to the host as a
-    /// `.solidcraft` container named after it; a host that saves real files shows no such item.
+    /// `.mstudio` container named after it; a host that saves real files shows no such item.
     #[test]
     fn file_menu_download_design_hands_the_container_to_the_host() {
         let mut h = crate::scenario::Harness::new();
@@ -4845,7 +4845,7 @@ mod header_report_tests {
         h.step(&json!({"widget":"Download design"})).unwrap();
         let got = got.borrow();
         assert_eq!(got.len(), 1);
-        assert_eq!(got[0].0, "Plate.sc");
+        assert_eq!(got[0].0, "Plate.mstudio");
         assert!(mstudio_engine::io::is_design_container(&got[0].1));
         assert!(h.app.session.path.is_none(), "a download is no save: the design keeps no file");
     }
@@ -4856,7 +4856,7 @@ mod header_report_tests {
     fn ctrl_shift_s_opens_save_as_in_the_workspace_and_the_file_menu_shows_the_shortcut() {
         let mut h = crate::scenario::Harness::new();
         h.app.run("solid.box", json!({"length":2,"width":3,"height":4})).unwrap();
-        let source = h.dir.join("source.solidcraft");
+        let source = h.dir.join("source.mstudio");
         h.app.run("file.save_as", json!({"path":source})).unwrap();
         let bytes = std::fs::read(&source).unwrap();
         h.app.session.doc_mut().name = "Copy".into();
@@ -4864,7 +4864,7 @@ mod header_report_tests {
         h.step(&json!({"key":"S","cmd":true,"shift":true})).unwrap();
         h.frames(3);
         h.settle();
-        assert_eq!(h.app.session.path.as_deref(), h.dir.join("Copy.sc").to_str(), "Ctrl+Shift+S must open Save As, not save over the current file");
+        assert_eq!(h.app.session.path.as_deref(), h.dir.join("Copy.mstudio").to_str(), "Ctrl+Shift+S must open Save As, not save over the current file");
         assert_eq!(std::fs::read(&source).unwrap(), bytes, "Save As keeps the file the design came from");
         // The File menu shows the shortcut of the command it runs.
         let spec = mstudio_engine_app::find_command("file.save_as").expect("file.save_as is a command");
@@ -4880,14 +4880,14 @@ mod header_report_tests {
     fn ctrl_alt_s_saves_all_open_tabs_without_switching_tabs() {
         let mut h = crate::scenario::Harness::new();
         h.app.services.pick_save = Some(Box::new(|_, _| panic!("Ctrl+Alt+S must not open a Save As picker")));
-        let first_path = h.dir.join("first.solidcraft");
+        let first_path = h.dir.join("first.mstudio");
         h.app.run("solid.box", json!({"length":2,"width":3,"height":4})).unwrap();
         h.app.run("file.save_as", json!({"path":first_path})).unwrap();
         h.app.run("solid.box", json!({"length":5,"width":6,"height":7})).unwrap();
         assert!(h.app.session.is_dirty());
 
         crate::documents::new_design(&mut h.app);
-        let second_path = h.dir.join("second.solidcraft");
+        let second_path = h.dir.join("second.mstudio");
         h.app.run("solid.box", json!({"length":8,"width":9,"height":10})).unwrap();
         h.app.run("file.save_as", json!({"path":second_path})).unwrap();
         h.app.run("solid.box", json!({"length":11,"width":12,"height":13})).unwrap();
@@ -5349,7 +5349,7 @@ mod header_report_tests {
         for (id, p) in crate::perf_big_tests::robot(scale) {
             s.execute(&id, &p).unwrap_or_else(|e| panic!("{id}: {e}"));
         }
-        let path = h.dir.join("robot.sc");
+        let path = h.dir.join("robot.mstudio");
         s.execute("file.save", &json!({"path": path.to_string_lossy(), "cache": true})).unwrap();
         h.app.open_path_async(&path.to_string_lossy());
         h.settle();
@@ -8134,7 +8134,7 @@ mod app_bar_tests {
     }
 
     /// Download design says which file it handed over. The name is the English stitch
-    /// diagnostic plus `.sc`, and German must not rewrite that name.
+    /// diagnostic plus `.mstudio`, and German must not rewrite that name.
     #[cfg(unix)]
     #[test]
     fn german_download_status_keeps_a_stitch_diagnostic_file_name() {
@@ -9173,7 +9173,7 @@ mod command_start_tab_tests {
     fn with_a_linked_component(name: &str) -> (Harness, u64, u64, std::path::PathBuf) {
         let folder = std::env::temp_dir().join(format!("solidcraft-break-link-{name}-{}", std::process::id()));
         std::fs::create_dir_all(&folder).unwrap();
-        let source = folder.join("part.solidcraft");
+        let source = folder.join("part.mstudio");
         let mut part = mstudio_engine_app::session();
         part.execute("solid.box", &json!({"length": 40, "width": 30, "height": 20})).unwrap();
         part.execute("file.save", &json!({"path": source})).unwrap();
@@ -9255,7 +9255,7 @@ mod command_start_tab_tests {
         let nested = |name: &str| {
             let folder = std::env::temp_dir().join(format!("solidcraft-break-link-{name}-{}", std::process::id()));
             std::fs::create_dir_all(&folder).unwrap();
-            let source = folder.join("part.solidcraft");
+            let source = folder.join("part.mstudio");
             let mut part = mstudio_engine_app::session();
             part.execute("solid.box", &json!({"length": 40, "width": 30, "height": 20})).unwrap();
             part.execute("file.save", &json!({"path": source})).unwrap();

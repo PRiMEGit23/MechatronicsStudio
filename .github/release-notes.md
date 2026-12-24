@@ -1,9 +1,9 @@
 SolidCraft is open-source parametric 3D CAD in Rust: sketch, constrain, extrude, and change a
-parameter to watch the timeline rebuild. [Documentation](https://docs.mechstudio.invalid/)
-· [try it in the browser](https://mechstudio.invalid/app) ·
+parameter to watch the timeline rebuild. [Documentation](https://docs.mstudio.invalid/)
+· [try it in the browser](https://mstudio.invalid/app) ·
 contributing (upstream CONTRIBUTING.md) ·
 issues (upstream). AI agents can model with it over MCP:
-`solidcraft-cli mcp` ([how](https://docs.mechstudio.invalid/guide/mcp.html)).
+`solidcraft-cli mcp` ([how](https://docs.mstudio.invalid/guide/mcp.html)).
 
 **What's new** in SolidCraft {version} is listed below, and the
 roadmap detail (upstream docs/roadmap-detail.md) lists
@@ -12,7 +12,7 @@ the known limitations. Designs from every earlier version open in this one.
 <details>
 <summary>Download and installation, compatibility and migration</summary>
 
-**New app ID.** The app ID is now `io.tangencylabs.solidcraft` (it was `ai.storyteller.solidcraft`): `flatpak update` offers to replace the old app, the
+**New app ID.** The app ID is now `io.tangencylabs.mstudio` (it was `ai.storyteller.mstudio`): `flatpak update` offers to replace the old app, the
 `.deb`, `.rpm` and AppImage remove the old menu entry, and settings stay. On macOS the bundle ID
 changed too, so macOS asks once more for the permissions it had granted.
 
@@ -35,7 +35,7 @@ Documentation, the browser app and the Flatpak feed use the SolidCraft project P
   `.deb` or `.rpm`, the `.flatpak` (`flatpak install --user <file>`), or the `.tar.gz`.
   For Snap, download `solidcraft-{version}-linux-x86_64.snap` or `solidcraft-{version}-linux-aarch64.snap`
   and run `sudo snap install --dangerous ./<file>` with that filename. Local Snap installs do not
-  update automatically ([installation instructions](https://docs.mechstudio.invalid/guide/getting-started.html#linux-snap)).
+  update automatically ([installation instructions](https://docs.mstudio.invalid/guide/getting-started.html#linux-snap)).
 - **FreeBSD:** `tar -xzf solidcraft-{version}-freebsd-x86_64.tar.gz --strip-components 1 -C /usr/local`.
 - **Web:** `solidcraft-web-{version}.zip` is a static site to host yourself.
 - `SHA256SUMS.txt`: `sha256sum -c SHA256SUMS.txt --ignore-missing`.
@@ -47,19 +47,19 @@ installing SolidCraft; keep both remotes in the same user installation:
 
 ```sh
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-flatpak remote-add --user --if-not-exists solidcraft https://docs.mechstudio.invalid/flatpak/solidcraft.flatpakrepo
-flatpak install --user solidcraft io.tangencylabs.solidcraft
-flatpak run io.tangencylabs.solidcraft
+flatpak remote-add --user --if-not-exists solidcraft https://docs.mstudio.invalid/flatpak/solidcraft.flatpakrepo
+flatpak install --user solidcraft io.tangencylabs.mstudio
+flatpak run io.tangencylabs.mstudio
 ```
 
 A remote added from the old `bherbruck.github.io` address no longer finds updates: run
-`flatpak remote-modify --user --url=https://docs.mechstudio.invalid/flatpak/repo/ solidcraft`, then
+`flatpak remote-modify --user --url=https://docs.mstudio.invalid/flatpak/repo/ solidcraft`, then
 `flatpak update --user`.
 
-Flatpak installs under the old ID `ai.storyteller.solidcraft`: `flatpak update --user` offers to replace it with `io.tangencylabs.solidcraft`, and settings move along.
+Flatpak installs under the old ID `ai.storyteller.mstudio`: `flatpak update --user` offers to replace it with `io.tangencylabs.mstudio`, and settings move along.
 
 Single-file `.flatpak` bundles include the runtime repository address; missing runtimes
-still need an internet connection. [Linux installation details](https://docs.mechstudio.invalid/guide/getting-started.html#linux-flatpak).
+still need an internet connection. [Linux installation details](https://docs.mstudio.invalid/guide/getting-started.html#linux-flatpak).
 
 The builds aren't signed yet. On macOS, right-click `MStudio.app` in Applications and choose
 **Open** the first time (or run `xattr -dr com.apple.quarantine /Applications/MStudio.app`).

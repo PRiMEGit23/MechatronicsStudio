@@ -2719,7 +2719,7 @@ fn editing_a_mid_timeline_sketch_rebuilds_later_features_once_at_finish() {
         assert_eq!(shown, Some(s.doc.sketch(id).unwrap().curves.len()), "the sketch's own solve is shown");
     }
     // A save during the edit holds the whole timeline, not the temporary rollback.
-    let path = dir.join("Mid edit.solidcraft");
+    let path = dir.join("Mid edit.mstudio");
     run(&mut s, "file.save_as", json!({"path": path.to_string_lossy()}));
     let saved = mstudio_io::read_design(&std::fs::read(&path).unwrap()).unwrap();
     assert_eq!((saved.name.as_str(), saved.marker), ("Mid edit", None));
@@ -2744,7 +2744,7 @@ fn editing_a_mid_timeline_sketch_rebuilds_later_features_once_at_finish() {
     // Cancel puts the timeline back as well, a save during the edit included.
     run(&mut s, "sketch.edit", json!({"sketch": id}));
     run(&mut s, "sketch.line", json!({"points": [[0, 20], [10, 20]]}));
-    run(&mut s, "file.save_as", json!({"path": dir.join("Renamed.solidcraft").to_string_lossy()}));
+    run(&mut s, "file.save_as", json!({"path": dir.join("Renamed.mstudio").to_string_lossy()}));
     run(&mut s, "sketch.cancel", json!({}));
     assert!(unchanged(&s));
     assert_eq!(s.model.state().bodies.len(), bodies);
@@ -2882,7 +2882,7 @@ fn cancel_after_undo_of_a_finished_sketch_keeps_its_saved_design_name() {
 
     let dir = std::env::temp_dir().join(format!("solidcraft-reopened-cancel-save-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    run(&mut s, "file.save_as", json!({"path": dir.join("Reopened.solidcraft").to_string_lossy()}));
+    run(&mut s, "file.save_as", json!({"path": dir.join("Reopened.mstudio").to_string_lossy()}));
     assert_eq!(s.doc.name, "Reopened");
     before.name.clone_from(&s.doc.name);
     run(&mut s, "edit.undo", json!({}));
@@ -2911,7 +2911,7 @@ fn saving_shared_history_before_undo_keeps_the_reopened_sketch_cancellable() {
 
     let dir = std::env::temp_dir().join(format!("solidcraft-shared-cancel-save-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    run(&mut s, "file.save_as", json!({"path": dir.join("Shared.solidcraft").to_string_lossy()}));
+    run(&mut s, "file.save_as", json!({"path": dir.join("Shared.mstudio").to_string_lossy()}));
     assert_eq!(s.doc.name, "Shared");
     before.name.clone_from(&s.doc.name);
     run(&mut s, "edit.undo", json!({}));
@@ -3167,7 +3167,7 @@ fn failed_save_keeps_temporary_sketch_history(finish: bool) {
             let (mut s, id) = sketch_below_a_solid();
             let dir = std::env::temp_dir().join(format!("solidcraft-failed-sketch-save-{}-{command}-{writer_error}-{finish}", std::process::id()));
             std::fs::create_dir_all(&dir).unwrap();
-            run(&mut s, "file.save_as", json!({"path":dir.join("Borrowed.solidcraft").to_string_lossy()}));
+            run(&mut s, "file.save_as", json!({"path":dir.join("Borrowed.mstudio").to_string_lossy()}));
             assert_eq!(s.doc.name, "Borrowed");
             assert!(!s.user_named, "the fixture uses a borrowed file name");
             let entry_document = s.doc.to_json();
@@ -3196,9 +3196,9 @@ fn failed_save_keeps_temporary_sketch_history(finish: bool) {
             let target = if writer_error == "write" {
                 let missing = dir.join("missing-dir");
                 assert!(!missing.exists());
-                missing.join("Changed.solidcraft")
+                missing.join("Changed.mstudio")
             } else {
-                dir.join("Changed.solidcraft")
+                dir.join("Changed.mstudio")
             };
             let mut params = json!({"path":target.to_string_lossy()});
             if writer_error == "compression" {

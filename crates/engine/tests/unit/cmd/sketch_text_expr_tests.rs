@@ -422,7 +422,7 @@ fn an_older_text_parameter_named_after_a_unit_is_renamed_in_its_texts_words() {
     let link = r["link"].as_str().unwrap().to_string();
     // Saved by an older build, where `g` could name a parameter.
     let mut file: Value = serde_json::from_str(&s.doc.to_json().replace("qqg", "g")).unwrap();
-    file["format"] = json!("solidcraft/30");
+    file["format"] = json!("mstudio/30");
     file.as_object_mut().unwrap().remove("format_pending");
     let opened = crate::session_new(mstudio_doc::format::read(&file.to_string()).unwrap());
     no_trouble(&opened);

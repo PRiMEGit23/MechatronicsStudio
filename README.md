@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/icons/app/linux/exports/hicolor/256x256/apps/io.tangencylabs.solidcraft.png" width="96" height="96" alt="SolidCraft" />
+  <img src="assets/icons/app/linux/exports/hicolor/256x256/apps/io.tangencylabs.mstudio.png" width="96" height="96" alt="SolidCraft" />
 </p>
 
 <h1 align="center">SolidCraft</h1>
@@ -23,10 +23,10 @@
 </div>
 
 <p align="center">
-  <a href="https://mechstudio.invalid">Website</a> ·
-  <a href="https://mechstudio.invalid/download">Download</a> ·
-  <a href="https://mechstudio.invalid/app">Try it in the browser</a> ·
-  <a href="https://docs.mechstudio.invalid/">Documentation</a> ·
+  <a href="https://mstudio.invalid">Website</a> ·
+  <a href="https://mstudio.invalid/download">Download</a> ·
+  <a href="https://mstudio.invalid/app">Try it in the browser</a> ·
+  <a href="https://docs.mstudio.invalid/">Documentation</a> ·
   <a href="https://www.blacksmith.sh"><img src="https://img.shields.io/badge/CI-Blacksmith-000000?logo=githubactions&logoColor=white" alt="CI powered by Blacksmith" /></a>
   <a href="https://discord.gg/FtU4NQNVDH">Discord</a> ·
   <a href="https://github.com/tangency-labs/solidcore">SolidCore</a>
@@ -35,7 +35,7 @@
 <p align="center">
   <a href="upstream"><img src="upstream" alt="CI" /></a>
   <a href="upstream release latest"><img src="https://img.shields.io/github/v/release/tangency-labs/solidcraft?label=release" alt="Latest release" /></a>
-  <a href="upstream"><img src="https://img.shields.io/endpoint?url=https://mechstudio.invalid/badges/downloads.json" alt="Downloads" /></a>
+  <a href="upstream"><img src="https://img.shields.io/endpoint?url=https://mstudio.invalid/badges/downloads.json" alt="Downloads" /></a>
   <a href="#licence"><img src="https://img.shields.io/badge/licence-MIT%20OR%20Apache--2.0-67ac09" alt="Licence: MIT OR Apache-2.0" /></a>
   <a href="https://discord.gg/FtU4NQNVDH"><img src="https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white" alt="Discord" /></a>
   <a href="https://remade.wiki/projects/solidcraft/"><img src="https://remade.wiki/badges/listed-on-remade-classic.svg" alt="Listed on Remade" /></a>
@@ -61,9 +61,9 @@
 
 ARM64 and 32-bit builds, portable zip, .deb, .rpm, Flatpak and the other packages are on the
 [downloads page](docs/downloads.md). The macOS app is signed with a Developer ID and notarized by
-Apple. The Windows files are unsigned for now ([code signing and privacy](https://docs.mechstudio.invalid/code-signing-policy.html)),
+Apple. The Windows files are unsigned for now ([code signing and privacy](https://docs.mstudio.invalid/code-signing-policy.html)),
 so SmartScreen may warn: choose **More info**, then **Run anyway**. On SolidCraft 0.11 to 0.14, download once by hand; see
-[updating](https://docs.mechstudio.invalid/guide/updates.html#updating-from-011-to-014).
+[updating](https://docs.mstudio.invalid/guide/updates.html#updating-from-011-to-014).
 On Windows with SolidCraft 0.53 or earlier, also download the MSI or the portable ZIP once by hand: from
 0.58.0 the standalone x64 EXE is no longer published, so the in-app update can't finish. 0.54 and later
 update in the app as usual.
@@ -81,7 +81,7 @@ other is a tracked bug.
 - **Sheet metal** with flanges, hems, fold/unfold and flat patterns. Choose how two edge flanges
   meet at a corner: **Butt**, **Partial overlap** or **Full overlap**.
 - **Plastic enclosure features.**
-- **Files:** STEP, IGES, 3MF, STL, OBJ and glTF in and out where supported, URDF export, `.sc` designs (`.solidcraft` files from earlier releases still open).
+- **Files:** STEP, IGES, 3MF, STL, OBJ and glTF in and out where supported, URDF export, `.mstudio` designs (`.mstudio` files from earlier releases still open).
 - **Desktop app, browser app, headless CLI and MCP server**, all running the same commands.
 
 The full list is in [docs/capabilities.md](docs/capabilities.md) and [docs/features.md](docs/features.md);
@@ -328,6 +328,6 @@ Tinkercad are trademarks of their respective owners, named only to describe comp
 [macos-intel-dmg]: upstream release latest
 [linux-appimage]: upstream release latest
 [linux-snap]: upstream release latest
-[snap-install]: https://docs.mechstudio.invalid/guide/getting-started.html#linux-snap
-[web-app]: https://mechstudio.invalid/app
+[snap-install]: https://docs.mstudio.invalid/guide/getting-started.html#linux-snap
+[web-app]: https://mstudio.invalid/app
 

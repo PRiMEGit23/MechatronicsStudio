@@ -1,9 +1,9 @@
-//! The `solidcraft://` link a Workshop page's Open in SolidCraft button carries
+//! The `mstudio://` link a Workshop page's Open in SolidCraft button carries
 //! (workshop docs/link-scheme.md):
 //!
 //! ```text
-//! solidcraft://workshop/<kind>/<owner>/<name>[@<major.minor.patch>]
-//! solidcraft://workshop/<kind>/<id>[@<major.minor.patch>]        (the first format)
+//! mstudio://workshop/<kind>/<owner>/<name>[@<major.minor.patch>]
+//! mstudio://workshop/<kind>/<id>[@<major.minor.patch>]        (the first format)
 //! ```
 //!
 //! `kind` is `model`, `plugin` or `part` (`library` is the same as `part`). Owner, name and id are
@@ -15,7 +15,7 @@
 /// The longest link read, in bytes.
 pub const MAX_LINK: usize = 512;
 /// The scheme and host every link starts with.
-const PREFIX: &str = "solidcraft://workshop/";
+const PREFIX: &str = "mstudio://workshop/";
 /// The longest address segment.
 const MAX_SEGMENT: usize = 128;
 
@@ -98,6 +98,8 @@ pub fn parse(text: &str) -> Option<Link> {
     if text.len() > MAX_LINK || !text.is_ascii() {
         return None;
     }
+    // A link an earlier release's pages carried reads as today's.
+    let text = &*mstudio_format::legacy::current_link(text);
     let rest = text.strip_prefix(PREFIX)?;
     let rest = rest.strip_suffix('/').unwrap_or(rest);
     let (path, version) = match rest.split_once('@') {

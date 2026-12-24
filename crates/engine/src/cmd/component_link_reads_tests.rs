@@ -106,7 +106,7 @@ fn many_plates(dir: &Path, links: usize) -> (Session, Vec<Session>, Vec<PathBuf>
     let mut s = Session::default();
     let (mut parts, mut files) = (Vec::new(), Vec::new());
     for i in 0..links {
-        let path = dir.join(format!("plate{i}.solidcraft"));
+        let path = dir.join(format!("plate{i}.mstudio"));
         parts.push(plate(&path));
         files.push(path.clone());
         pin_plate(&mut s, &path, i);
@@ -178,7 +178,7 @@ fn many_plates_give_the_same_design_with_fewer_occurrence_reads() {
 #[test]
 fn a_shared_source_goes_to_its_last_link() {
     let dir = scratch("shared-source");
-    let (plate_file, block_file) = (dir.join("plate.solidcraft"), dir.join("block.solidcraft"));
+    let (plate_file, block_file) = (dir.join("plate.mstudio"), dir.join("block.mstudio"));
     save_box(&plate_file, 30.0);
     save_box(&block_file, 10.0);
     let assemble = || {
@@ -208,7 +208,7 @@ fn a_shared_source_goes_to_its_last_link() {
 #[test]
 fn a_shared_source_that_fails_fails_every_link_alike() {
     let dir = scratch("shared-failure");
-    let (plate_file, block_file) = (dir.join("plate.solidcraft"), dir.join("block.solidcraft"));
+    let (plate_file, block_file) = (dir.join("plate.mstudio"), dir.join("block.mstudio"));
     save_box(&plate_file, 30.0);
     save_box(&block_file, 10.0);
     let assemble = || {
@@ -241,7 +241,7 @@ fn a_shared_source_that_fails_fails_every_link_alike() {
 fn bench_update_links_of_many_links() {
     for links in [10usize, 50, 200] {
         let dir = scratch(&format!("bench-{links}"));
-        let files: Vec<PathBuf> = (0..5).map(|i| dir.join(format!("plate{i}.solidcraft"))).collect();
+        let files: Vec<PathBuf> = (0..5).map(|i| dir.join(format!("plate{i}.mstudio"))).collect();
         let mut parts: Vec<Session> = files.iter().map(|f| plate(f)).collect();
         let assemble = || {
             let mut s = Session::default();
@@ -321,7 +321,7 @@ fn thinned_sc_bytes(source: &Session) -> Vec<u8> {
     let (thinned, _, _) = saved.thinned_without(&pieces, 0, &[]).expect("thin intermediate states");
     assert_eq!(thinned.records["states"].as_array().unwrap().len(), 1, "only the final state is kept");
     mstudio_io::write_design_container_with_cache(&source.doc, mstudio_io::DesignCompression::Fast, None, Some(&thinned))
-        .expect("write thinned .sc")
+        .expect("write thinned .mstudio")
 }
 
 #[test]
@@ -332,16 +332,16 @@ fn thinned_cache_linked_design_load_matches_full_and_skips_reevaluation() {
 
     let source = build_synthetic_multi_feature_assembly(1);
     let thinned_bytes = thinned_sc_bytes(&source);
-    let uncached_bytes = mstudio_io::write_design_container(&source.doc).expect("write uncached .sc");
+    let uncached_bytes = mstudio_io::write_design_container(&source.doc).expect("write uncached .mstudio");
 
-    let thinned_path = dir.join("thinned_part.sc");
-    let uncached_path = dir.join("uncached_part.sc");
+    let thinned_path = dir.join("thinned_part.mstudio");
+    let uncached_path = dir.join("uncached_part.mstudio");
     std::fs::write(&thinned_path, &thinned_bytes).unwrap();
     std::fs::write(&uncached_path, &uncached_bytes).unwrap();
 
     let shown = thinned_path.display().to_string();
     let validation = mstudio_kernel::Validation::default();
-    let (parsed_doc, parsed_saved) = mstudio_io::read_design_with_model(&thinned_bytes).expect("read thinned .sc");
+    let (parsed_doc, parsed_saved) = mstudio_io::read_design_with_model(&thinned_bytes).expect("read thinned .mstudio");
     let parsed_saved = parsed_saved.expect("thinned cache must be Current");
 
     let (full_part, full_repairs) = Session::opened_at_validating_with_repairs(parsed_doc.clone(), Some(&parsed_saved), Some(&shown), validation);
@@ -390,14 +390,14 @@ fn thinned_cache_linked_design_load_matches_full_and_skips_reevaluation() {
     assert!((area_fast - area_ref).abs() < 1e-6, "area mismatch: {area_fast} vs {area_ref}");
     assert_eq!(top_fast.doc.materials, top_ref.doc.materials);
 
-    // Touching the thinned `.sc` with a second edition and running `component.update_links`
+    // Touching the thinned `.mstudio` with a second edition and running `component.update_links`
     // adopts the new thinned final state cleanly as well.
     let source_v2 = build_synthetic_multi_feature_assembly(2);
     std::fs::write(&thinned_path, thinned_sc_bytes(&source_v2)).unwrap();
     let updated = run(&mut top_fast, "component.update_links", json!({}));
     assert_eq!(updated["updated"].as_array().map(Vec::len), Some(1), "{updated}");
     let mut top_ref_v2 = Session::default();
-    let uncached_v2_path = dir.join("uncached_part_v2.sc");
+    let uncached_v2_path = dir.join("uncached_part_v2.mstudio");
     std::fs::write(&uncached_v2_path, mstudio_io::write_design_container(&source_v2.doc).unwrap()).unwrap();
     run(&mut top_ref_v2, "component.insert_design", json!({"path": &uncached_v2_path, "name": "AssemblyPart", "structure": true}));
     let (vol_fast_v2, area_fast_v2) = measure(&mut top_fast);
@@ -437,11 +437,11 @@ fn thinned_cache_final_only_restores_configuration_body_names() {
     source.refresh();
 
     let thinned_bytes = thinned_sc_bytes(&source);
-    let (parsed_doc, parsed_saved) = mstudio_io::read_design_with_model(&thinned_bytes).expect("read thinned .sc");
+    let (parsed_doc, parsed_saved) = mstudio_io::read_design_with_model(&thinned_bytes).expect("read thinned .mstudio");
     let parsed_saved = parsed_saved.expect("thinned cache must be Current");
     assert!(Session::doc_needs_configuration_body_name_restoration(&parsed_doc));
 
-    let shown = "config_restore_thinned.sc";
+    let shown = "config_restore_thinned.mstudio";
     let validation = mstudio_kernel::Validation::default();
     let (full_part, full_repairs) = Session::opened_at_validating_with_repairs(parsed_doc.clone(), Some(&parsed_saved), Some(shown), validation);
     let (fast_part, fast_repairs) = Session::opened_at_validating_with_repairs_final_only(parsed_doc, Some(&parsed_saved), Some(shown), validation);
@@ -480,11 +480,11 @@ fn thinned_cache_final_only_pins_dropped_link_names_like_full_path() {
     source.refresh();
 
     let thinned_bytes = thinned_sc_bytes(&source);
-    let (parsed_doc, parsed_saved) = mstudio_io::read_design_with_model(&thinned_bytes).expect("read thinned .sc");
+    let (parsed_doc, parsed_saved) = mstudio_io::read_design_with_model(&thinned_bytes).expect("read thinned .mstudio");
     let parsed_saved = parsed_saved.expect("thinned cache must be Current");
     assert!(Session::doc_has_dropped_link_names(&parsed_doc));
 
-    let shown = "dropped_link_thinned.sc";
+    let shown = "dropped_link_thinned.mstudio";
     let validation = mstudio_kernel::Validation::default();
     let (full_part, full_repairs) = Session::opened_at_validating_with_repairs(parsed_doc.clone(), Some(&parsed_saved), Some(shown), validation);
     let (fast_part, fast_repairs) = Session::opened_at_validating_with_repairs_final_only(parsed_doc, Some(&parsed_saved), Some(shown), validation);
@@ -513,11 +513,11 @@ fn thinned_cache_final_only_pins_legacy_unpinned_body_names_like_full_path() {
     source.refresh();
 
     let thinned_bytes = thinned_sc_bytes(&source);
-    let (parsed_doc, parsed_saved) = mstudio_io::read_design_with_model(&thinned_bytes).expect("read thinned .sc");
+    let (parsed_doc, parsed_saved) = mstudio_io::read_design_with_model(&thinned_bytes).expect("read thinned .mstudio");
     let parsed_saved = parsed_saved.expect("thinned cache must be Current");
     assert!(Session::doc_needs_body_name_pinning(&parsed_doc));
 
-    let shown = "legacy_unpinned_thinned.sc";
+    let shown = "legacy_unpinned_thinned.mstudio";
     let validation = mstudio_kernel::Validation::default();
     let (full_part, full_repairs) = Session::opened_at_validating_with_repairs(parsed_doc.clone(), Some(&parsed_saved), Some(shown), validation);
     let (fast_part, fast_repairs) = Session::opened_at_validating_with_repairs_final_only(parsed_doc, Some(&parsed_saved), Some(shown), validation);
@@ -536,10 +536,10 @@ fn thinned_cache_final_only_pins_legacy_unpinned_body_names_like_full_path() {
 fn bench_thinned_cache_linked_load_ab() {
     let source = build_synthetic_multi_feature_assembly(4);
     let thinned_bytes = thinned_sc_bytes(&source);
-    let (doc, saved) = mstudio_io::read_design_with_model(&thinned_bytes).expect("read thinned .sc");
+    let (doc, saved) = mstudio_io::read_design_with_model(&thinned_bytes).expect("read thinned .mstudio");
     let saved = saved.expect("thinned cache must be Current");
     let validation = mstudio_kernel::Validation::default();
-    let shown = "synthetic_thinned_part.sc";
+    let shown = "synthetic_thinned_part.mstudio";
 
     // Warmup + correctness check
     let (warm_a, _) = Session::opened_at_validating_with_repairs(doc.clone(), Some(&saved), Some(shown), validation);
@@ -690,7 +690,7 @@ mod digests_keep {
     }
 
     fn path_of(name: usize) -> PathBuf {
-        absolute(Path::new(&format!("model-28206/name-{name}.sc")))
+        absolute(Path::new(&format!("model-28206/name-{name}.mstudio")))
     }
 
     fn stamp(disk: Disk) -> (std::time::SystemTime, u64) {
@@ -872,9 +872,9 @@ mod digests_keep {
     #[test]
     fn a_written_file_goes_under_every_name_and_other_files_stay() {
         let at = |tick: u64, len: u64| (UNIX_EPOCH + Duration::from_millis(tick), len);
-        let written = absolute(Path::new("edge-28206/design.sc"));
+        let written = absolute(Path::new("edge-28206/design.mstudio"));
         let names =
-            ["design.sc", "hard-link.sc", "same-length.sc", "other-length.sc", "other-time.sc"].map(|n| absolute(&Path::new("edge-28206").join(n)));
+            ["design.mstudio", "hard-link.mstudio", "same-length.mstudio", "other-length.mstudio", "other-time.mstudio"].map(|n| absolute(&Path::new("edge-28206").join(n)));
         let stamps = [at(5, 40), at(5, 40), at(1, 40), at(5, 41), at(9, 7)];
         let mut cache = new_cache();
         for (name, stamp) in names.iter().zip(stamps) {
@@ -1007,10 +1007,10 @@ mod digests_keep {
     /// An assembly of `parts` linked parts, saved twice (so its `.bak` is there), and the files the
     /// last save wrote.
     fn assembly(dir: &Path, parts: usize) -> (Session, Vec<(PathBuf, u64)>) {
-        let asm = dir.join("asm.sc");
+        let asm = dir.join("asm.mstudio");
         let mut s = Session::default();
         for i in 0..parts {
-            let part = dir.join(format!("part-{i}.sc"));
+            let part = dir.join(format!("part-{i}.mstudio"));
             save_box(&part, 5.0 + i as f64);
             run(&mut s, "component.insert_design", json!({"path": part, "name": format!("P{i}"), "translate": [30 * i, 0, 0]}));
         }
@@ -1059,7 +1059,7 @@ mod digests_keep {
     #[test]
     fn a_part_saved_again_shows_as_changed_and_the_other_part_does_not() {
         let dir = tempfile::tempdir().unwrap();
-        let (a, b) = (dir.path().join("a.sc"), dir.path().join("b.sc"));
+        let (a, b) = (dir.path().join("a.mstudio"), dir.path().join("b.mstudio"));
         save_box(&a, 5.0);
         save_box(&b, 6.0);
         let mut s = Session::default();

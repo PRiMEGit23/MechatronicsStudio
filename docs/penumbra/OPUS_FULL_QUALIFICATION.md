@@ -206,7 +206,7 @@ Reproduce privately (stdout includes synthetic labels associated with private
 geometry; do not redistribute the staged mesh payloads):
 
 ```sh
-python tools/penumbra/prepare_opus_optical_audit.py ORIGINAL.sc INVENTORY.json SAVED_SHOT.json NEW_PRIVATE_DIRECTORY --full-retained
+python tools/penumbra/prepare_opus_optical_audit.py ORIGINAL.mstudio INVENTORY.json SAVED_SHOT.json NEW_PRIVATE_DIRECTORY --full-retained
 cargo run -p solidcraft-gpu --example penumbra_retained_clearance_audit -- NEW_PRIVATE_DIRECTORY
 ```
 
@@ -423,7 +423,7 @@ the contact oracles are integrated into the original Opus renderer.
 cargo run -p solidcraft-gpu --example penumbra_bonded_support -- GLASS.world32 CARRIER.world32
 python tools/penumbra/checks/check_interpenetrating_contact.py --receipt
 python tools/penumbra/checks/check_opus_finite_transmission.py --self-test --authored-shot SAVED_SHOT.json --private-retained PRIVATE_RETAINED
-python tools/penumbra/checks/audit_contact_materials.py ORIGINAL.sc INVENTORY.json SAVED_SHOT.json PRIVATE_RETAINED PRIVATE_CONTACT_RECEIPT.json PRIVATE_CONTACT_CLASSES.json
+python tools/penumbra/checks/audit_contact_materials.py ORIGINAL.mstudio INVENTORY.json SAVED_SHOT.json PRIVATE_RETAINED PRIVATE_CONTACT_RECEIPT.json PRIVATE_CONTACT_CLASSES.json
 ```
 
 ### Native finite lighting through a certified slab
@@ -792,7 +792,7 @@ to the asset and no mode silently rewrites meshes.
 [Aggregate audit evidence](../../tools/penumbra/evidence/opus-optical-shell-audit.json)
 
 ```sh
-python tools/penumbra/prepare_opus_optical_audit.py ORIGINAL.sc INVENTORY.json SAVED_SHOT.json NEW_PRIVATE_DIRECTORY
+python tools/penumbra/prepare_opus_optical_audit.py ORIGINAL.mstudio INVENTORY.json SAVED_SHOT.json NEW_PRIVATE_DIRECTORY
 cargo run -p solidcraft-gpu --example penumbra_optical_shell_audit -- --synthetic
 cargo run -p solidcraft-gpu --example penumbra_optical_shell_audit -- NEW_PRIVATE_DIRECTORY
 # Append --world-pairs to preparation to stage verified placement probes.
@@ -823,4 +823,4 @@ MSTUDIO_GPU=software cargo run -p solidcraft-gpu --example penumbra_opus_punctua
 python3 tools/penumbra/checks/check_opus_punctual.py ./opus-light-radeon ./opus-light-software
 ```
 
-Generate the two JSON inputs from `render.scene` and `render.settings.get` on a separately obtained original Opus IV design. The experimental native example can also run `--full-preflight INPUT.sc "OPUS Master" NEW_RECEIPT.json`, which checks the untouched named setup without launching a render. See [the full-scene inventory audit](../../tools/penumbra/evidence/opus-full-original-audit.json) and [the verified native light controls](../../tools/penumbra/evidence/opus-punctual-native.json).
+Generate the two JSON inputs from `render.scene` and `render.settings.get` on a separately obtained original Opus IV design. The experimental native example can also run `--full-preflight INPUT.mstudio "OPUS Master" NEW_RECEIPT.json`, which checks the untouched named setup without launching a render. See [the full-scene inventory audit](../../tools/penumbra/evidence/opus-full-original-audit.json) and [the verified native light controls](../../tools/penumbra/evidence/opus-punctual-native.json).

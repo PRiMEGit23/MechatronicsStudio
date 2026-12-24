@@ -174,11 +174,11 @@ fn shell_planar_anchor_rebuild_cold_geometry_and_missing_source_errors() {
 fn shell_planar_format13_keeps_v12_documents_and_refuses_future() {
     let (doc, _, _) = shell_document();
     let mut legacy: serde_json::Value = serde_json::from_str(&doc.to_json()).unwrap();
-    legacy["format"] = json!("solidcraft/12");
+    legacy["format"] = json!("mstudio/12");
     let loaded = crate::format::read(&legacy.to_string()).unwrap();
     let mut current: serde_json::Value = serde_json::from_str(&loaded.to_json()).unwrap();
     assert_eq!(current["format"], crate::format::format_string(crate::format::FORMAT));
-    current["format"] = json!("solidcraft/12");
+    current["format"] = json!("mstudio/12");
     crate::format::pieces_in_shell_order(&mut legacy["features"]);
     for f in legacy["features"].as_array_mut().into_iter().flatten() {
         f["kernel_piece_order"] = json!(true);
@@ -291,7 +291,7 @@ fn saved_former_strip_projection_asks_for_its_face_again_without_expanding_healt
         )
         .unwrap();
     let mut legacy: serde_json::Value = serde_json::from_str(&doc.to_json()).unwrap();
-    legacy["format"] = json!("solidcraft/12");
+    legacy["format"] = json!("mstudio/12");
     let mut doc = crate::format::read(&legacy.to_string()).unwrap();
     for width in [20., 30.] {
         doc.set_param("width", &width.to_string(), Some("mm"), None).unwrap();

@@ -29,7 +29,7 @@ fn designs() -> Vec<(String, PathBuf)> {
             out.push((format!("{prefix}/{stem}"), p));
         }
     };
-    add("corpus", root.join("apps/mstudio-cli/tests/corpus"), "solidcraft");
+    add("corpus", root.join("apps/mstudio-cli/tests/corpus"), "mstudio");
     add("examples", root.join("examples"), "json");
     add("examples", root.join("examples/acceptance"), "json");
     add("regressions", root.join("examples/regressions"), "json");

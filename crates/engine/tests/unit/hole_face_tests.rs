@@ -1555,7 +1555,7 @@ fn a_saved_offset_plane_hole_keeps_starting_at_the_surface() {
     drill(&mut s, &["p1".to_string()], json!({"depth": 5}));
     // As the release before saved it: the last folded format, none of today's pending changes.
     let mut v: Value = serde_json::from_str(&s.doc.to_json()).unwrap();
-    v["format"] = json!("solidcraft/50");
+    v["format"] = json!("mstudio/50");
     v.as_object_mut().unwrap().remove("format_pending");
     let mut opened = crate::session_new(mstudio_doc::Document::from_json(&v.to_string()).unwrap());
     let from_surface = |s: &Session| {

@@ -22,7 +22,7 @@ These bugs show up on one kind of machine and not on yours. A fix written from a
 - The default path stays as it is for every other machine. If the fix would change what every user gets, it is a changed default (`.agents/skills/solidcraft-preferences/SKILL.md`), and it needs a maintainer's yes first.
 - Don't add a preference so users can work around the bug. Fix the bug.
 - Don't swallow the error to hide it. If the app can't do something on that machine, it says so and goes on with what it can.
-- Never crash (`.agents/skills/solidcraft-crash-safety/SKILL.md`), and keep work off the window thread (`.agents/skills/solidcraft-performance/SKILL.md`).
+- Never crash (`.agents/skills/mstudio-crash-safety/SKILL.md`), and keep work off the window thread (`.agents/skills/solidcraft-performance/SKILL.md`).
 
 ## Proving it
 - Show the same check on the affected machine with a build of the PR (CI's build artifact, or one you made), and put the recording or log in the PR.

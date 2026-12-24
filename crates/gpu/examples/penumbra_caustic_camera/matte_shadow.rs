@@ -37,7 +37,7 @@ pub(super) fn run(executable: &Path, out: &Path) -> Result<(), Box<dyn Error>> {
     write_preview_rgba(&shadow.join("matte-raw-4spp.rgba32f"), preview.master())?;
     write_preview_rgba(&shadow.join("matte-oidn-4spp.rgba32f"), &filtered)?;
     write_preview_rgba(&shadow.join("matte-reference-32spp.rgba32f"), reference.master())?;
-    fs::write(shadow.join("shadow-study.solidcraft"), mstudio_io::write_design_container(&cad.doc)?)?;
+    fs::write(shadow.join("shadow-study.mstudio"), mstudio_io::write_design_container(&cad.doc)?)?;
     fs::write(
         shadow.join("oidn-preview.json"),
         serde_json::to_vec_pretty(&json!({

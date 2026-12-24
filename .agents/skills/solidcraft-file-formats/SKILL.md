@@ -6,7 +6,7 @@ description: "Use when a SolidCraft change saves something new in a design (a fi
 # Design file format, import and export
 
 ## Design file format changes
-A design says which format it is in (`"format": "solidcraft/N"`). A change that saves something new, or makes older designs mean something else, adds ONE file and edits nothing shared:
+A design says which format it is in (`"format": "mstudio/N"`). A change that saves something new, or makes older designs mean something else, adds ONE file and edits nothing shared:
 
 1. Create `crates/doc/src/format/pending/<what-it-is>.rs` (lowercase, dashes). Start it with a `//!` note: what is saved, what older designs get without it, and that the last release opens such a design with a warning and keeps what it can't read (`crates/doc/src/newer_file.rs`).
 2. If older designs must be rewritten as they open, put `pub fn step(v: &mut Value) -> crate::Result<()>` in the same file. Pending steps run in file-name order, after the older formats' steps.
@@ -18,7 +18,7 @@ Drawings follow the same rules with their own numbers, from 1: a drawing-format 
 
 ## Import
 - Every import (STEP, IGES, 3MF, STL, OBJ; inserted, dropped, opened, or run as `file.insert_step`, `file.insert_mesh` or `doc.open`) becomes a new component named after the file, with the Import feature inside it. Bodies never land loose.
-- Imported files are untrusted: sizes, entity counts and nesting are capped, and every kernel call is guarded (`.agents/skills/solidcraft-crash-safety/SKILL.md`). What cannot be read becomes a warning on the feature.
+- Imported files are untrusted: sizes, entity counts and nesting are capped, and every kernel call is guarded (`.agents/skills/mstudio-crash-safety/SKILL.md`). What cannot be read becomes a warning on the feature.
 - STEP is read by our own reader in `crates/kernel-solidcore/src/step_in`, written from the public standards, with no third-party STEP code. The reader and what it supports: `docs/step-import.md`.
 - Imported assemblies are rigid by default; Unlock Contents releases them.
 - Kernel work (booleans, STEP/IGES import and export, tessellation) goes in `solidcore/`: CONTRIBUTING.md, "Kernel work goes in solidcore/".

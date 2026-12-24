@@ -85,15 +85,15 @@ Files from different systems differ in which way is up and in what they call the
 {"command": "file.insert_step", "params": {"path": "frame.step", "up": "y", "names": "instance"}}
 ```
 
-- **`split_to_files`**: `true` writes each leaf product once as a `.sc` part file and each assembly
-  (including nested ones) as a `.sc` that links its children with `component.insert_design`, under
+- **`split_to_files`**: `true` writes each leaf product once as a `.mstudio` part file and each assembly
+  (including nested ones) as a `.mstudio` that links its children with `component.insert_design`, under
   **`split_folder`** (default: the STEP file's directory). STEP (`.step` / `.stp`) only. A multi-body
   part that is not an assembly stays one file. Open then opens the top assembly; Insert links it
   into the current design. Mutually exclusive with `flatten`. An existing target file is refused
   unless **`overwrite`: true**. The reply names `split_root` and `split_files`.
 - **`structure`**: with `split_to_files` only (refused without it). Default **true**: each linked
   assembly keeps its components, as Insert Design's **Keep its components**. `false` puts every
-  body of a linked assembly into that one component. An assembly `.sc` has its children and any
+  body of a linked assembly into that one component. An assembly `.mstudio` has its children and any
   bodies of its own on the design itself, not inside an extra component named after the file; a
   part file still has one Import component.
 

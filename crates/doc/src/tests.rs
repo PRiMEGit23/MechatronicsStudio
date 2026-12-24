@@ -7278,7 +7278,7 @@ fn painted_with_faces_matches_per_body_appearance_resolution() {
 
 /// #14426: a named driven sketch dimension is exposed as a read-only parameter to downstream
 /// features and parameters, recomputes downstream geometry when the driving sketch changes, and
-/// participates in incremental caching and `.sc` JSON serialization.
+/// participates in incremental caching and `.mstudio` JSON serialization.
 #[test]
 fn driven_dimension_parameter_drives_downstream_feature_and_recomputes_on_geometry_change() {
     let (mut doc, s) = plate_doc();

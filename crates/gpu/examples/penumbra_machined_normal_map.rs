@@ -110,7 +110,7 @@ fn stored(s: &mut Session) -> R<Value> {
 }
 fn save(s: &Session, out: &Path, key: &str) -> R<Session> {
     let bytes = mstudio_io::write_design_container(&s.doc)?;
-    fs::write(out.join(format!("{key}.sc")), &bytes)?;
+    fs::write(out.join(format!("{key}.mstudio")), &bytes)?;
     Ok(Session::new(mstudio_io::read_design(&bytes)?))
 }
 use mstudio_engine::doc::{render_resources::HdrId, render_surface::SurfaceSource};

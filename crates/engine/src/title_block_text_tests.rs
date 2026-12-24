@@ -488,9 +488,9 @@ fn mass_cell_unit_choice_survives_save_and_reopen() {
     assert_eq!(inspect_cell_on(&mut s, 0, "mass"), "12.4 g");
     assert_eq!(inspect_cell_on(&mut s, 1, "mass"), "12.4 g (0.0124 kg)");
 
-    run(&mut s, "file.save", json!({"path": folder.path("part.solidcraft")}));
+    run(&mut s, "file.save", json!({"path": folder.path("part.mstudio")}));
     let mut reopened = Session::default();
-    run(&mut reopened, "doc.open", json!({"path": folder.path("part.solidcraft")}));
+    run(&mut reopened, "doc.open", json!({"path": folder.path("part.mstudio")}));
     run(&mut reopened, "drawing.open", json!({"drawing": drawing_id}));
 
     assert_eq!(inspect_cell_on(&mut reopened, 0, "mass"), "12.4 g");

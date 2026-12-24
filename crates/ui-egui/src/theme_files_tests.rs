@@ -281,7 +281,7 @@ fn bevel_settings_roundtrip_and_reject_invalid_values() {
         assert!(from_value(&bad).is_err());
     }
     for theme in builtin() {
-        assert_eq!(resolve(theme).borders.bevel.is_some(), theme.id == "solidcraft-95", "{}", theme.id);
+        assert_eq!(resolve(theme).borders.bevel.is_some(), theme.id == "mstudio-95", "{}", theme.id);
     }
 }
 
@@ -761,7 +761,7 @@ fn the_file_view_follows_a_theme_that_does_not_set_its_colours() {
     let green = builtin().iter().find(|t| t.id == "green-phosphor").unwrap();
     assert_ne!(resolve(green).file_rail, Tokens::dark().file_rail, "Green Phosphor's rail isn't Dark's blue");
     let own =
-        parse(r##"{"format":"solidcraft-theme/1","name":"Own rail","base":"dark","colors":{"accent":"#ff0000","file_rail":"#102030"}}"##).unwrap();
+        parse(r##"{"format":"mstudio-theme/1","name":"Own rail","base":"dark","colors":{"accent":"#ff0000","file_rail":"#102030"}}"##).unwrap();
     assert_eq!(resolve(&own).file_rail, Color32::from_rgb(0x10, 0x20, 0x30));
 }
 
@@ -788,7 +788,7 @@ fn sketch_conflict_defaults_to_the_error_colour_and_a_theme_can_set_its_own() {
         assert_eq!(t.sketch_conflict, t.error);
     }
     let file = |colors: &str| {
-        resolve(&parse(&format!(r#"{{"format":"solidcraft-theme/1","name":"Conflict","base":"light","colors":{{{colors}}}}}"#)).unwrap())
+        resolve(&parse(&format!(r#"{{"format":"mstudio-theme/1","name":"Conflict","base":"light","colors":{{{colors}}}}}"#)).unwrap())
     };
     let (red, green) = (Color32::from_rgb(0xcc, 0x24, 0x1d), Color32::from_rgb(0x12, 0xab, 0x34));
     assert_eq!(file(r##""error":"#cc241d""##).sketch_conflict, red, "the theme's error colour");
@@ -827,7 +827,7 @@ fn built_in_shapes_match_their_character_and_light_dark_families_agree() {
     for id in ["platinum-9", "green-phosphor", "amber-phosphor"] {
         assert_eq!(values(id), [0; 6], "{id}");
     }
-    assert_eq!(values("solidcraft-95"), [3, 3, 4, 4, 3, 3]);
+    assert_eq!(values("mstudio-95"), [3, 3, 4, 4, 3, 3]);
     assert_eq!(values("blueprint"), [4, 6, 8, 10, 6, 7]);
     assert_eq!(values("cupertino"), [6, 8, 12, 16, 8, 9]);
     for id in ["clay", "clay-dark"] {
@@ -911,7 +911,7 @@ fn one_bit_has_full_contrast(t: &Tokens, id: &str, paper: Color32, ink: Color32)
 const ORIGINAL_BUILTIN_IDS: &[&str] = &[
     "gruvbox-dark",
     "gruvbox-light",
-    "solidcraft-95",
+    "mstudio-95",
     "1-bit",
     "1-bit-dark",
     "platinum-9",

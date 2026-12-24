@@ -6,13 +6,13 @@ trap 'echo "flatpak-site.sh: line $LINENO: \"$BASH_COMMAND\" failed (exit $?)" >
 
 site="${1:?site directory required}"
 tag="${RELEASE_TAG:-}"
-app_id=io.tangencylabs.solidcraft
+app_id=io.tangencylabs.mstudio
 # Compatibility shim (docs/compatibility.md): earlier releases used these app ids (newest first:
 # 0.8 until the move to Tangency Labs, then releases before 0.8). Their refs stay in the
 # repository, marked end-of-life with a rebase to $app_id once a release under $app_id has been
 # imported. Until then (the latest release is still from before the move), the release's bundles
 # carry an old id and are published as they are.
-legacy_ids=(ai.storyteller.solidcraft)
+legacy_ids=(ai.storyteller.mstudio)
 if [ -z "$tag" ]; then
   tag="$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
     --jq '[.[] | select(.draft == false and .prerelease == false)][0].tag_name // empty')"

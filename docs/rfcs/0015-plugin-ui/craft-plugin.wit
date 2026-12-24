@@ -397,7 +397,7 @@ interface formats-provider {
   export-file: func(slot: string, options: list<datum>) -> result<buffer, plugin-error>;
 }
 
-/// Per-design plugin data, stored in the .sc container under the plugin's
+/// Per-design plugin data, stored in the .mstudio container under the plugin's
 /// own namespace. A plugin cannot reach another plugin's data.
 interface storage {
   use types.{json, plugin-error};

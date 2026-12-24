@@ -503,7 +503,7 @@ interface formats-provider {
 ## 5. Per-design plugin data
 
 ```
-.sc container
+.mstudio container
   plugins/manufacture/meta.json   {"plugin": "manufacture", "plugin_version": "1.4.0", "format": 3}
   plugins/manufacture/data.json   setups, operations, tool numbers, refs to faces and edges
   plugins/manufacture/blobs/...   optional binary (cached toolpaths), may be dropped and rebuilt
@@ -512,7 +512,7 @@ interface formats-provider {
 The plugin reaches it through the `storage` interface:
 
 ```wit
-/// Per-design plugin data, stored in the .sc container under the plugin's
+/// Per-design plugin data, stored in the .mstudio container under the plugin's
 /// own namespace. A plugin cannot reach another plugin's data.
 interface storage {
   use types.{json, plugin-error};
@@ -573,7 +573,7 @@ An independent plugin, `manufacture`, built outside the repo. It asks only for `
 | Inspect | Clicking a segment of the path calls `on-pick` with a `pick` record for layer `toolpath:op3`, item `cut`, index 1042, t 41.2. The plugin selects that operation in Setups and shows the feed rate at that point. |
 | Simulate | The `simulate` job computes tool motion and a few stock meshes, then sends a `mesh` with a `track` plus a timeline. The user scrubs, plays and steps with the host scrubber. A chart panel shows load against time. |
 | Post | Export > G-code: Haas mill shows the post options form and the host's file picker. `post_haas` reads the plugin data and returns text. The host writes the file. |
-| Share | A colleague without the plugin opens the .sc file. The part is fine, the banner names the plugin, and the toolpath data survives their save. |
+| Share | A colleague without the plugin opens the .mstudio file. The part is fine, the banner names the plugin, and the toolpath data survives their save. |
 | Agent | An agent can do all of this over MCP: `ui.workspace`, `manufacture.pocket {...}`, `storage.get`, `ui.operations`. It can test it headless with `plugin test`, and overlay layers can be checked as data. |
 
 ## Phasing

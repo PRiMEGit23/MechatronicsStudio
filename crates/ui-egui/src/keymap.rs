@@ -1773,7 +1773,7 @@ mod tests {
         assert_eq!(keys(&a, "solid.extrude"), ["Shift"], "legacy modifier-only keys survive");
         assert!(keys(&a, "solid.sphere").is_empty());
         let mut imported = app();
-        crate::toolbar_custom::import(&mut imported, &json!({"format":"solidcraft-shortcuts/1", "shortcuts":saved})).unwrap();
+        crate::toolbar_custom::import(&mut imported, &json!({"format":"mstudio-shortcuts/1", "shortcuts":saved})).unwrap();
         assert_eq!(imported.keymap.prefs(), a.keymap.prefs());
         let mut h = crate::scenario::Harness::new();
         let profile = json!({"format":crate::settings_profiles::FORMAT, "name":"Text keys", "shortcuts":saved});
@@ -2866,14 +2866,14 @@ mod tests {
         }
         let mut restored = app();
         restored.preferences.preview_reselect_modifier = PreviewModifier::Alt;
-        crate::toolbar_custom::import(&mut restored, &json!({"format":"solidcraft-shortcuts/1", "shortcuts":{}})).unwrap();
+        crate::toolbar_custom::import(&mut restored, &json!({"format":"mstudio-shortcuts/1", "shortcuts":{}})).unwrap();
         assert_eq!(restored.preferences.preview_reselect_modifier, PreviewModifier::Alt);
         let before = crate::toolbar_custom::export(&restored);
         assert!(
             crate::toolbar_custom::import(
                 &mut restored,
                 &json!({
-                    "format":"solidcraft-shortcuts/1", "preview_reselect_modifier":"unknown", "shortcuts":{"solid.extrude":"Shift+E"},
+                    "format":"mstudio-shortcuts/1", "preview_reselect_modifier":"unknown", "shortcuts":{"solid.extrude":"Shift+E"},
                     "navigation_bar": source.preferences.navigation_bar
                 })
             )
@@ -2883,7 +2883,7 @@ mod tests {
         assert!(
             crate::toolbar_custom::import(
                 &mut restored,
-                &json!({"format":"solidcraft-shortcuts/1", "preview_reselect_modifier":"shift", "navigation_bar":"invalid"})
+                &json!({"format":"mstudio-shortcuts/1", "preview_reselect_modifier":"shift", "navigation_bar":"invalid"})
             )
             .is_err()
         );
@@ -2947,7 +2947,7 @@ mod tests {
     #[test]
     fn a_keyboard_profile_sits_under_the_users_own_keys_and_survives_save_and_switching() {
         let mut a = app();
-        assert_eq!(a.preferences.keyboard_profile, "solidcraft", "SolidCraft's keys by default");
+        assert_eq!(a.preferences.keyboard_profile, "mstudio", "SolidCraft's keys by default");
         // Before choosing NX, the user put F8 on Home View.
         bind(&mut a, "view.home", "F8", false).unwrap();
         a.preferences.keyboard_profile = "nx".into();
@@ -2989,7 +2989,7 @@ mod tests {
         assert_eq!(imported.preferences.keyboard_profile, "nx");
         assert_eq!(keys(&imported, "view.fit"), ["F9"]);
         // Back to SolidCraft: the standard keys, and the user's own keys stay.
-        a.preferences.keyboard_profile = "solidcraft".into();
+        a.preferences.keyboard_profile = "mstudio".into();
         assert_eq!(keys(&a, "view.isometric"), ["Ctrl+7"]);
         assert_eq!(keys(&a, "file.save_as"), ["Ctrl+Shift+S"]);
         assert_eq!(keys(&a, "ui.assistant"), ["Ctrl+Shift+A"]);
@@ -3034,7 +3034,7 @@ mod tests {
     #[test]
     fn older_preferences_and_unknown_profiles_keep_mstudios_keys() {
         let older: crate::prefs::Prefs = serde_json::from_value(json!({"nav": "nx", "sketch_keys_only": true})).unwrap();
-        assert_eq!(older.keyboard_profile, "solidcraft", "a saved NX mouse preset applies no keys");
+        assert_eq!(older.keyboard_profile, "mstudio", "a saved NX mouse preset applies no keys");
         let mut a = app();
         a.preferences = older;
         assert_eq!(keys(&a, "view.fit"), ["End"]);
@@ -3044,7 +3044,7 @@ mod tests {
         assert_eq!(keys(&a, "solid.fillet"), ["F"]);
         // An older shortcuts file has no profile: importing it keeps the one chosen.
         a.preferences.keyboard_profile = "solidworks".into();
-        crate::toolbar_custom::import(&mut a, &json!({"format": "solidcraft-shortcuts/1", "shortcuts": {}})).unwrap();
+        crate::toolbar_custom::import(&mut a, &json!({"format": "mstudio-shortcuts/1", "shortcuts": {}})).unwrap();
         assert_eq!(a.preferences.keyboard_profile, "solidworks");
         assert_eq!(keys(&a, "view.fit"), ["F", "End"]);
         assert!(keys(&a, "solid.fillet").is_empty(), "Fit took F from Fillet");
@@ -3058,9 +3058,9 @@ mod tests {
         assert_eq!(keys(&a, "view.fit"), ["End"], "the user's End, not NX's Ctrl+F");
         a.preferences.keyboard_profile = "solidworks".into();
         reset(&mut a, None);
-        assert!(crate::toolbar_custom::import(&mut a, &json!({"format": "solidcraft-shortcuts/1", "keyboard_profile": 7})).is_err());
+        assert!(crate::toolbar_custom::import(&mut a, &json!({"format": "mstudio-shortcuts/1", "keyboard_profile": 7})).is_err());
         let long = "x".repeat(65);
-        assert!(crate::toolbar_custom::import(&mut a, &json!({"format": "solidcraft-shortcuts/1", "keyboard_profile": long})).is_err());
+        assert!(crate::toolbar_custom::import(&mut a, &json!({"format": "mstudio-shortcuts/1", "keyboard_profile": long})).is_err());
         assert_eq!(a.preferences.keyboard_profile, "solidworks", "a refused file changes nothing");
     }
 
@@ -3161,7 +3161,7 @@ mod tests {
         h.frames(2);
         let nx = crate::scenario::handle_at("prefs:keyboard_profile:nx").expect("NX is offered");
         assert!(nx.y > picker.y, "the list opens below the drop-down");
-        for id in ["solidcraft", "fusion", "inventor", "onshape", "solidworks"] {
+        for id in ["mstudio", "fusion", "inventor", "onshape", "solidworks"] {
             assert!(crate::scenario::handle_at(&format!("prefs:keyboard_profile:{id}")).is_some(), "{id} is offered");
         }
         h.step(&json!({"click": {"handle": "prefs:keyboard_profile:nx"}})).unwrap();

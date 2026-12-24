@@ -164,7 +164,7 @@
     "viewport_top": "#002b36",
     "warning": "#b58900"
   },
-  "format": "solidcraft-theme/1",
+  "format": "mstudio-theme/1",
   "icon_palette": {
     "constraint": [
       "#fee0dc",

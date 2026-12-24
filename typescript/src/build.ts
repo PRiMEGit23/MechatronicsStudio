@@ -9,7 +9,7 @@ import { link, paramExpression, type Module } from "./params.ts";
 import { Session } from "./session.ts";
 
 export interface BuildOptions {
-  /** Where to save the design (.sc, or .json for SolidCraft's plain JSON form). */
+  /** Where to save the design (.mstudio, or .json for SolidCraft's plain JSON form). */
   out: string;
   /** Parameter values instead of the defaults. */
   params?: Record<string, unknown>;

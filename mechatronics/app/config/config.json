@@ -6,5 +6,5 @@
   "chief_max_steps": 40,
   "max_tool_chars": 6000,
   "max_report_chars": 5000,
-  "mechstudio_fallback": null
+  "mstudio_fallback": null
 }

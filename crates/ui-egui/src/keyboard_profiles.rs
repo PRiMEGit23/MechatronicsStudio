@@ -27,7 +27,7 @@ use crate::keymap;
 include!(concat!(env!("OUT_DIR"), "/keyboard_profiles.rs"));
 
 /// The `keyboard_profile` preference for SolidCraft's own keys, with no profile applied.
-pub const DEFAULT: &str = "solidcraft";
+pub const DEFAULT: &str = "mstudio";
 
 /// A profile file's largest key list for one command, as for the user's own keys.
 const MAX_KEYS: usize = 8;

@@ -156,11 +156,11 @@ fn replies_match_the_output_schema() {
 
     run(&mut s, "solid.box", json!({"length": 10, "width": 10, "height": 10}));
     // A design, plain and read-only.
-    run(&mut s, "file.save_as", json!({"path": at("part.sc")}));
-    let design = run(&mut s, "doc.open", json!({"path": at("part.sc")}));
+    run(&mut s, "file.save_as", json!({"path": at("part.mstudio")}));
+    let design = run(&mut s, "doc.open", json!({"path": at("part.mstudio")}));
     assert_eq!((design["features"].as_u64(), design.get("read_only")), (Some(1), None), "{design}");
     opened(&design);
-    let read_only = run(&mut s, "doc.open", json!({"path": at("part.sc"), "read_only": true}));
+    let read_only = run(&mut s, "doc.open", json!({"path": at("part.mstudio"), "read_only": true}));
     assert_eq!(read_only["read_only"], true, "{read_only}");
     opened(&read_only);
     // STEP, with its options, and meshes.
@@ -217,7 +217,7 @@ fn replies_match_the_output_schema() {
     opened(&cloud);
     // Another app's lock, and a misspelt key.
     let busy = OpenedDesign {
-        path: "a.sc".into(),
+        path: "a.mstudio".into(),
         features: 0,
         errors: 0,
         name: "a".into(),
@@ -233,7 +233,7 @@ fn replies_match_the_output_schema() {
     matches(output_schema_for::<OpenResult>(), "doc.open", &serde_json::to_value(OpenResult::Design(busy)).unwrap_or_default());
     // A design a newer SolidCraft saved: the notice and what wasn't read.
     let newer = OpenedDesign {
-        path: "a.sc".into(),
+        path: "a.mstudio".into(),
         features: 0,
         errors: 0,
         name: "a".into(),
@@ -253,7 +253,7 @@ fn replies_match_the_output_schema() {
         drawing_file: None,
     };
     matches(output_schema_for::<OpenResult>(), "doc.open", &serde_json::to_value(OpenResult::Design(newer)).unwrap_or_default());
-    let warned = run(&mut s, "doc.open", json!({"path": at("part.sc"), "pathh": 1}));
+    let warned = run(&mut s, "doc.open", json!({"path": at("part.mstudio"), "pathh": 1}));
     assert!(warned["param_warnings"].as_array().is_some_and(|w| !w.is_empty()), "{warned}");
     matches(output_schema_for::<OpenResult>(), "doc.open", &warned);
 

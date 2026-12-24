@@ -1485,9 +1485,9 @@ fn each_format_agrees_with_the_sheet_and_exports_the_same_once_reopened() {
     }
     let drawing = ids::encode(s.drawing("test").unwrap().id);
     let folder = Folder::new("drawing-export-agree");
-    run(&mut s, "file.save", json!({"path": folder.path("sheet.solidcraft")}));
+    run(&mut s, "file.save", json!({"path": folder.path("sheet.mstudio")}));
     let mut opened = Session::default();
-    run(&mut opened, "doc.open", json!({"path": folder.path("sheet.solidcraft")}));
+    run(&mut opened, "doc.open", json!({"path": folder.path("sheet.mstudio")}));
     run(&mut opened, "drawing.open", json!({"drawing": drawing}));
     assert!(exports(&mut opened) == before, "a format exports differently once reopened");
 }
@@ -1626,7 +1626,7 @@ fn unlit_views_export_assigned_colours_with_visible_edges() {
     }
 
     let drawing = s.drawing("test").unwrap().id;
-    let mut opened = reopened(&mut s, drawing, "unlit-views.sc");
+    let mut opened = reopened(&mut s, drawing, "unlit-views.mstudio");
     let bytes = exported(&mut opened, json!({"sheet": ids::encode(sheet), "format": "png", "colour": "rgb", "dpi": 50.8}));
     let png = image::load_from_memory(&bytes).unwrap().into_rgba8();
     // Two pixels per millimetre on A3 landscape, measured down from the sheet's top.
@@ -1801,7 +1801,7 @@ fn milestone_plate() -> (Session, [u64; 3], Vec<(Value, Value, Value)>) {
 fn the_milestone_plate_exports_the_same_after_it_is_saved_and_opened() {
     let (mut s, _, dimensions) = milestone_plate();
     let drawing = s.drawing("test").unwrap().id;
-    let mut opened = reopened(&mut s, drawing, "plate.solidcraft");
+    let mut opened = reopened(&mut s, drawing, "plate.mstudio");
     // Saved, the design takes its file's name, which its title block shows (#19009): the sheet
     // is exported once it has its name.
     let svg = run(&mut s, CMD, json!({"sheet": "Sheet 1"}))["svg"].clone();
@@ -1867,7 +1867,7 @@ fn the_milestone_plate_follows_its_model_and_undo_brings_its_sheet_back() {
     let sheet = |s: &mut Session| run(s, CMD, json!({"sheet": "Sheet 1"}))["svg"].clone();
     // Saved first, the design takes its file's name, which its title block shows (#19009); each
     // case saves to the same file, which never renames it.
-    reopened(&mut s, drawing, "plate.solidcraft");
+    reopened(&mut s, drawing, "plate.mstudio");
     let before = sheet(&mut s);
     let (wide, plate) = (WIDE_VIEWS, PLATE_VIEWS);
     // The page drawn first, so each close keeps its lines to come back, as in the window.
@@ -1885,7 +1885,7 @@ fn the_milestone_plate_follows_its_model_and_undo_brings_its_sheet_back() {
         // The sheet the edit gives, and the same from the file.
         let after = sheet(&mut s);
         assert_ne!(after, before, "case {case}");
-        let mut opened = reopened(&mut s, drawing, "plate.solidcraft");
+        let mut opened = reopened(&mut s, drawing, "plate.mstudio");
         assert_eq!(sheet(&mut opened), after, "case {case}: opened again");
         in_the_model(&mut s, "edit.undo", json!({}));
         assert_eq!(sheet(&mut s), before, "case {case}: undone");
@@ -1996,7 +1996,7 @@ fn the_milestone_plate_runs_the_m2_checkpoint_by_commands_alone() {
     assert!(updated(&mut s) == (fixed.clone(), 0), "the repair redone");
 
     // Saved, and opened in a new session: it waits for an update, then exports and reads the same.
-    let mut opened = reopened(&mut s, drawing, "plate.solidcraft");
+    let mut opened = reopened(&mut s, drawing, "plate.mstudio");
     let status = run(&mut opened, "drawing.status", json!({}));
     assert_eq!((&status["held"], &status["waiting"]), (&json!(true), &json!(3)), "opened again: {status}");
     assert!(updated(&mut opened) == (fixed, 0), "opened again and updated");
@@ -2421,7 +2421,7 @@ fn a_pdf_of_a_sheet_drawn_to_the_record_limit_is_written_unstamped_not_refused()
     use mstudio_geom::paper::{Group, MAX_RECORDS, Scene};
     let (mut s, sheet, [front, _]) = front_and_top();
     let folder = Folder::new("drawing-export-full-sheet");
-    run(&mut s, "file.save_as", json!({"path": folder.path("Plate.sc")}));
+    run(&mut s, "file.save_as", json!({"path": folder.path("Plate.mstudio")}));
     let records = |s: &Session| {
         let scene = sheet_scene(s, sheet);
         let held: usize = scene.groups.iter().map(Group::records).sum();
@@ -2462,7 +2462,7 @@ fn a_stamped_export_verifies_against_its_design_until_the_design_changes() {
     let id = ids::encode(sheet);
     run(&mut s, "drawing.revision.add", json!({"set": {"description": "First issue"}}));
     let folder = Folder::new("drawing-export-stamp");
-    let design = folder.path("Plate.sc");
+    let design = folder.path("Plate.mstudio");
     run(&mut s, "file.save_as", json!({"path": design}));
     let saved = mstudio_io::design_content_sha256(&std::fs::read(&design).unwrap()).unwrap();
 
@@ -2532,7 +2532,7 @@ fn a_stamped_export_verifies_against_its_design_until_the_design_changes() {
 fn a_signed_designs_export_names_the_signed_save_it_came_from() {
     let (mut s, sheet, _) = front_and_top();
     let folder = Folder::new("drawing-export-signed");
-    let design = folder.path("Signed.sc");
+    let design = folder.path("Signed.mstudio");
     run(&mut s, "file.save_as", json!({"path": design}));
     let signed = mstudio_io::export_stamp::signed_container_for_tests(&s.design_saved(Some(design.as_str())), 9, &Default::default()).unwrap();
     std::fs::write(&design, &signed).unwrap();

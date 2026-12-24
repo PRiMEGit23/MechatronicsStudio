@@ -63,8 +63,8 @@ The WebAssembly target uses a separate installation directory configured through
 
 The scripts maintain build-state information in:
 
-- Linux: `target/.solidcraft-build-state`
-- Windows: `target\.solidcraft-build-state`
+- Linux: `target/.mstudio-build-state`
+- Windows: `target\.mstudio-build-state`
 
 The state records the selected revision and relevant build configuration. If the selected commit and configuration have already been built successfully, the script skips the build.
 

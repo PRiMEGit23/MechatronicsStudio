@@ -2041,7 +2041,7 @@ fn a_design_saved_before_pieces_followed_their_cut_faces_opens_with_its_names() 
     sawn_bar(&mut s);
     let mut file: Value = serde_json::from_str(&s.doc.to_json()).unwrap();
     assert!(file["features"].as_array().unwrap().iter().all(|f| f.get("least_face_piece_order").is_none()));
-    file["format"] = json!("solidcraft/67");
+    file["format"] = json!("mstudio/67");
     file.as_object_mut().unwrap().remove("format_pending");
     let reopened = crate::session_new(mstudio_doc::Document::from_json(&file.to_string()).unwrap());
     assert!(reopened.doc.features.iter().all(|f| f.least_face_piece_order));
@@ -2409,7 +2409,7 @@ fn saved_symmetric_thicken_skin_names_survive_a_copy_and_reopen() {
     saved["next_id"] = json!(7);
     // This fixture predates this pending migration, even when built by a newer reader.
     saved.as_object_mut().unwrap().remove("format_pending");
-    saved["format"] = json!("solidcraft/83");
+    saved["format"] = json!("mstudio/83");
 
     let mut cold = Session::new(mstudio_doc::Document::from_json(&saved.to_string()).unwrap());
     let migrated: Value = serde_json::from_str(&cold.doc.to_json()).unwrap();

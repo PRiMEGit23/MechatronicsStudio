@@ -1,7 +1,7 @@
 # Plugin themes (`themes@0.1`)
 
 A plugin can add colour themes to SolidCraft's theme picker. A theme is a
-`solidcraft-theme/1` file in the plugin's folder, the same format as an imported theme. The host
+`mstudio-theme/1` file in the plugin's folder, the same format as an imported theme. The host
 reads it with its own theme reader and lists it after the built-in themes, labelled with the
 theme's `name`. A plugin with themes needs no runtime.
 
@@ -28,7 +28,7 @@ A plugin declares at most 8 themes. Each theme file is at most 64 KiB.
 
 ## The theme file
 
-A theme file is a `solidcraft-theme/1` file: `"format": "solidcraft-theme/1"`, a `name`, a `base`
+A theme file is a `mstudio-theme/1` file: `"format": "mstudio-theme/1"`, a `name`, a `base`
 (`"dark"` or `"light"`), and the colours, radii and borders a theme sets. The format is described in
 [the control protocol](control-protocol.md) (`theme_import`) and [the UI tour](book/src/guide/ui-tour.md). A
 file the host's reader refuses is not offered.

@@ -25,7 +25,7 @@ ui.perfetto.dev (at most 200,000 spans; later ones still count in the table).
 
 ```sh
 solidcraft-cli run part.step --profile --profile-out trace.json   # table on stderr
-solidcraft-cli run part.solidcraft --profile --quiet
+solidcraft-cli run part.mstudio --profile --quiet
 solidcraft-cli bench-open part.step --profile
 ```
 
@@ -620,7 +620,7 @@ profile log and actual screenshots to check the saved picture and completed mode
 
 Measured 2026-10-13 on Windows 11, Ryzen AI MAX+ 395 (16 cores/32 threads), `ci`
 profile, with the neutral codec revision `75381fa`, envelope `SCBREP03`, producer
-`solidcraft-truck-adapter/2`, and opening integration revision `3243422` on upstream `2880525`
+`mstudio-truck-adapter/2`, and opening integration revision `3243422` on upstream `2880525`
 (0.6.0). These replace the earlier prototype measurements. They compare encodings
 on the same code and do not attribute upstream modelling improvements to the cache.
 Runs started after local builds and the complete CI suite finished; ordinary
@@ -728,8 +728,8 @@ straight-line projection and exact surface-refinement reuse changes:
 
 These are geometry rebuild times, not complete desktop opening times. The public fixture
 can be generated with `solidcraft-cli run examples/acceptance/sensor_enclosure.json
---save sensor.sc --quiet`, then measured with `solidcraft-cli bench-open
-sensor.sc`. Each benchmark starts a new process; this does not measure a warm
+--save sensor.mstudio --quiet`, then measured with `solidcraft-cli bench-open
+sensor.mstudio`. Each benchmark starts a new process; this does not measure a warm
 timeline-cache hit. The local assembly is private and is not part of the repository.
 
 Straight segments now use guarded algebraic closest-point projection instead of sampling
@@ -770,7 +770,7 @@ ready: 13.04 s geometry, 2.20 s placement, 0.53 s meshing and 0.07 s thumbnails.
 the optimized `ci` profile and actual Vulkan rendering, with isolated settings and caches.
 Linux and Windows timings are separate measurements and must not be compared as a speedup.
 
-`solidcraft-cli bench-open design.sc` reports JSON lines for file reading,
+`solidcraft-cli bench-open design.mstudio` reports JSON lines for file reading,
 JSON decoding and migrations (including input-name repair), timeline evaluation, individual
 features, and world placement/display meshing. `--parse-only` stops before geometry evaluation.
 The parse timer includes document validation and repair, not just the JSON parser.
@@ -1899,7 +1899,7 @@ grid of 3 mm holes and a lofted spline bump (so its body is drawn from its mesh)
 and placed 22 × 22 × 4 times, 1,936 bodies in all:
 
 ```sh
-solidcraft-cli run examples/perf/large-assembly.json --save large-assembly.sc
+solidcraft-cli run examples/perf/large-assembly.json --save large-assembly.mstudio
 ```
 
 It takes about 30 s and saves a 250 KB design. Its front, top and iso drawing views were refused

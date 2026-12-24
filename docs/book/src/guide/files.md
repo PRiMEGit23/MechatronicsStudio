@@ -11,9 +11,9 @@ design · **3** Save · **4** Export: meshes, STEP, a DXF of the view, URDF, JSO
 
 | Format | Read | Write |
 |---|---|---|
-| `.sc` (versioned container or JSON design; `.solidcraft` files from earlier releases still open) | yes | yes |
-| `.scprt` part and `.scasm` assembly (the same design file as `.sc`, under another name) | yes | yes |
-| `.scdwg` drawing file (a drawing beside the design it draws) | yes | yes |
+| `.mstudio` (versioned container or JSON design; `.mstudio` files from earlier releases still open) | yes | yes |
+| `.mstudiopart` part and `.mstudioasm` assembly (the same design file as `.mstudio`, under another name) | yes | yes |
+| `.mstudiodwg` drawing file (a drawing beside the design it draws) | yes | yes |
 | `.json` (self-contained plain JSON design) | yes | yes |
 | STEP (AP203, AP214, AP242) | solids, assemblies, units, names, colours, layers (as body folders) | AP242 with names, colours, the component tree and body folders (as layers) |
 | IGES 5.3 | manifold solids, or trimmed surfaces sewn into solids | manifold solids with names and colours |
@@ -352,7 +352,7 @@ from the name of the open file, or from the design's new name when it was rename
 was opened or saved; a new design starts from its own name. Choose
 the `.json` extension for plain JSON. **Export Design as JSON** writes an independent,
 self-contained copy without changing the current file. Scripts can explicitly pass
-`"format": "json"` to `file.save` or `file.save_as` even with a `.sc` name.
+`"format": "json"` to `file.save` or `file.save_as` even with a `.mstudio` name.
 Opening detects the format from the contents, so existing JSON designs keep working.
 Containers favor fast reading and saving by default. Scripts can request
 `"compression": "compact"` when file size matters more than CPU time.
@@ -374,7 +374,7 @@ turns animations off, it stays still. A missing picture is drawn again, and savi
 `cache: false` omits it.
 The repository's `docs/design-container.md` describes limits and encoding details.
 
-Designs are saved in the newest format this version of SolidCraft knows (`"format": "solidcraft/N"`
+Designs are saved in the newest format this version of SolidCraft knows (`"format": "mstudio/N"`
 in the file). It opens designs of every older format and upgrades them as they open. A design
 from a newer version opens too, with a notice saying so: what this version can read is read, and
 a feature it can't read stays on the timeline with an error saying so, so you can see what is
@@ -431,35 +431,35 @@ points up (+Z), a positive angle lowers the leading edge: the usual washout at t
 
 There are two ways of working, and they mix freely:
 
-- **Unified design:** one `.sc` file holds everything, its parts, assemblies and drawings. This is
+- **Unified design:** one `.mstudio` file holds everything, its parts, assemblies and drawings. This is
   the default, and how SolidCraft has always saved.
 - **Linked design:** parts, assemblies and drawings are files of their own that link each other. A
-  part is saved as `.scprt`, an assembly as `.scasm`, and a drawing as `.scdwg`.
+  part is saved as `.mstudiopart`, an assembly as `.mstudioasm`, and a drawing as `.mstudiodwg`.
 
-The extension is only a label and a starting point. A `.scprt` and a `.scasm` are the same design
-file as a `.sc`, byte for byte: any of them may hold bodies, components, links to other `.sc`,
-`.scprt` or `.scasm` files, and drawings, and renaming one to another loses nothing. **Save As**
+The extension is only a label and a starting point. A `.mstudiopart` and a `.mstudioasm` are the same design
+file as a `.mstudio`, byte for byte: any of them may hold bodies, components, links to other `.mstudio`,
+`.mstudiopart` or `.mstudioasm` files, and drawings, and renaming one to another loses nothing. **Save As**
 offers all three; it starts on the type of the file open.
 
-A `.scdwg` drawing file keeps one drawing beside the part or assembly it draws, and names that file
+A `.mstudiodwg` drawing file keeps one drawing beside the part or assembly it draws, and names that file
 relative to its own folder. Opening it (File > Open, a double-click, dragging it in, `solidcraft
-bracket.scdwg` or `doc.open`) opens the design it draws, in the tab that already has it open if there
+bracket.mstudiodwg` or `doc.open`) opens the design it draws, in the tab that already has it open if there
 is one, with the drawing open in Drawing. Saving the design then writes the drawing back to its
-`.scdwg`, not into the design's own file. In Drawing, **Save As** writes the drawing to a new
-`.scdwg`. `drawing.save_file` moves a drawing of a design into a `.scdwg` of its own; the design's
-file leaves it out from its next save. In the web app a drawing opened from a `.scdwg` is saved with
+`.mstudiodwg`, not into the design's own file. In Drawing, **Save As** writes the drawing to a new
+`.mstudiodwg`. `drawing.save_file` moves a drawing of a design into a `.mstudiodwg` of its own; the design's
+file leaves it out from its next save. In the web app a drawing opened from a `.mstudiodwg` is saved with
 its design.
 
 ## Opening a file while SolidCraft runs
 
-Opening a design from your file manager, or with `solidcraft part.sc`, while SolidCraft is already
+Opening a design from your file manager, or with `solidcraft part.mstudio`, while SolidCraft is already
 running opens it in that window, as File > Open does, and no second app starts. The two launches
 talk through a socket in your settings folder (a named pipe on Windows) that only you can reach;
 nothing listens on the network, and only file paths are sent, with whether they open read-only.
 If the running window does not answer within a moment, the new launch starts normally.
-`solidcraft --new-instance part.sc` always starts a separate app.
+`solidcraft --new-instance part.mstudio` always starts a separate app.
 
-`solidcraft --read-only part.sc` opens the design read-only, as **Open Read-Only** does (see
+`solidcraft --read-only part.mstudio` opens the design read-only, as **Open Read-Only** does (see
 [Designs in shared or synced folders](#designs-in-shared-or-synced-folders)): you can change it,
 and Save asks for a new file. It covers every file named on that command line, in a new window or
 in the running one. A design that another SolidCraft has open opens without asking. A SolidCraft
@@ -656,28 +656,28 @@ A design saved as `.json` is plain text, so Git shows what changed in it with no
 saves as the same text each time, with a short list of numbers such as a point `[40.0, 6.0]` on one
 line. Choose `.json` with **Save As** for a design without imported files that you keep in a
 repository. A `.json` design keeps an imported STEP file inside it as one very long line, so for a
-design with imports, keep the `.sc` container and set up textconv as below. The first save of a
+design with imports, keep the `.mstudio` container and set up textconv as below. The first save of a
 `.json` design written by an earlier version puts its short lists of numbers on one line, so commit
 that save on its own.
 
-A `.sc` design, a `.scdwg` drawing or a `.scdwgt` drawing template is a container (a ZIP file),
+A `.mstudio` design, a `.mstudiodwg` drawing or a `.mstudiodwgt` drawing template is a container (a ZIP file),
 which Git shows only as changed binary data. To see its changes as text in `git diff`,
 `git log -p` and `git show`, have Git run `solidcraft-cli textconv` on it. Add these lines to the repository's `.gitattributes` and commit
 them.
 
 ```text
-*.sc diff=solidcraft
-*.scprt diff=solidcraft
-*.scasm diff=solidcraft
-*.solidcraft diff=solidcraft
-*.scdwg diff=solidcraft
-*.scdwgt diff=solidcraft
+*.mstudio diff=solidcraft
+*.mstudiopart diff=solidcraft
+*.mstudioasm diff=solidcraft
+*.mstudio diff=solidcraft
+*.mstudiodwg diff=solidcraft
+*.mstudiodwgt diff=solidcraft
 ```
 
 Then run this once on each computer.
 
 ```text
-git config --global diff.solidcraft.textconv "solidcraft-cli textconv"
+git config --global diff.mstudio.textconv "solidcraft-cli textconv"
 ```
 
 Git never runs a program that a repository names, which is why the second step is needed on each
@@ -693,13 +693,13 @@ STEP file or the signature log, gets one line with
 its size and SHA-256, so a changed import shows as a changed line. The model cache, the preview and
 a plugin's own cache are left out, because a save or the plugin writes them afresh. A file textconv
 cannot show prints one line with its size and SHA-256 instead, and Git goes on with the rest of the
-diff. Web pages that show a repository's changes do not run textconv, so a `.sc` design still shows
+diff. Web pages that show a repository's changes do not run textconv, so a `.mstudio` design still shows
 as binary there.
 
 ## Saving in the web app
 
 In Chrome, Edge and Opera, **Save As** opens your browser's save dialog and writes the
-`.sc` file to the folder you choose, and **Open** opens the browser's open dialog.
+`.mstudio` file to the folder you choose, and **Open** opens the browser's open dialog.
 **Save** then writes back to that same file. The browser remembers the file, so after you
 reload the page the first **Save** asks once for permission to write to it, and carries on.
 A design you open from your computer saves back to the file you opened.

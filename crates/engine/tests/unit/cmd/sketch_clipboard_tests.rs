@@ -481,7 +481,7 @@ fn replace_sketch_with_keep_ids_keeps_point_ids_over_the_old_contents() {
 fn replace_sketch_takes_a_sketch_from_another_design_file() {
     let dir = std::env::temp_dir().join(format!("solidcraft-replace-sketch-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("Other.sc");
+    let path = dir.join("Other.mstudio");
     let mut other = crate::session();
     run(&mut other, "parameters.change", json!({"name": "w", "expression": "1 in"}));
     run(&mut other, "sketch.create", json!({"plane": "XZ", "name": "Plate"}));
@@ -516,7 +516,7 @@ fn replace_sketch_refuses_bad_requests_and_leaves_the_design_as_it_was() {
         json!({"sketch": "Small", "from": "Big", "file": 3}),
         json!({"sketch": "Small", "from": "Big", "keep_ids": "yes"}),
         json!({"sketch": "Small", "from": "Big", "keep_ids": 1}),
-        json!({"sketch": "Small", "from": "Big", "file": "Z:/no/such/file.solidcraft"}),
+        json!({"sketch": "Small", "from": "Big", "file": "Z:/no/such/file.mstudio"}),
         json!([1, 2]),
         json!("text"),
     ] {

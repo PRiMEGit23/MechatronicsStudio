@@ -136,7 +136,7 @@ mod tests {
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
         h.app.run("solid.box", json!({"length": 10, "width": 10, "height": 10})).unwrap();
-        let path = h.dir.join("Unsigned.solidcraft");
+        let path = h.dir.join("Unsigned.mstudio");
         h.app.run("file.save_as", json!({"path": path.to_string_lossy()})).unwrap();
         assert!(super::start(&mut h.app), "a check starts on a background thread");
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
@@ -154,7 +154,7 @@ mod tests {
     fn a_missing_file_is_a_check_error_not_an_unsigned_design() {
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
-        h.app.session.path = Some("/missing/solidcraft-review.sc".into());
+        h.app.session.path = Some("/missing/solidcraft-review.mstudio".into());
         assert!(super::start(&mut h.app));
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
         while h.app.verifying.is_some() && std::time::Instant::now() < deadline {
@@ -175,7 +175,7 @@ mod tests {
         h.app.run("solid.box", serde_json::json!({"length": 10, "width": 10, "height": 10})).unwrap();
         // Hold the check: its answer never comes, so the row stays until it is cancelled.
         let (_tx, rx) = mpsc::channel();
-        h.app.verifying = Some(Verifying { path: "/tmp/held.solidcraft".into(), disk: None, done: rx, serial: 41 });
+        h.app.verifying = Some(Verifying { path: "/tmp/held.mstudio".into(), disk: None, done: rx, serial: 41 });
         let row = crate::operations::current(&h.app).into_iter().find(|r| r.key == "verify:41").expect("the check is an operation");
         assert_eq!(row.label, tr!("operations.verify_signature"));
         assert!(row.cancellable());

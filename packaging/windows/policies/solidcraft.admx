@@ -7,7 +7,7 @@
 -->
 <policyDefinitions xmlns="http://www.microsoft.com/GroupPolicy/PolicyDefinitions" revision="1.10" schemaVersion="1.0">
   <policyNamespaces>
-    <target prefix="solidcraft" namespace="TangencyLabs.Policies.SolidCraft" />
+    <target prefix="solidcraft" namespace="TangencyLabs.Policies.MechatronicsStudio" />
   </policyNamespaces>
   <resources minRequiredRevision="1.0" />
   <supportedOn>
@@ -19,7 +19,7 @@
     </definitions>
   </supportedOn>
   <categories>
-    <category name="SolidCraft" displayName="$(string.SolidCraft)" />
+    <category name="SolidCraft" displayName="$(string.MechatronicsStudio)" />
   </categories>
   <policies>
     <policy name="CheckForUpdates" class="Both" displayName="$(string.CheckForUpdates)" explainText="$(string.CheckForUpdates_Explain)" presentation="$(presentation.CheckForUpdates)" key="Software\Policies\SolidCraft" valueName="CheckForUpdates">
@@ -595,9 +595,9 @@
               <string>solarized-light</string>
             </value>
           </item>
-          <item displayName="$(string.Theme_solidcraft-95)">
+          <item displayName="$(string.Theme_mstudio-95)">
             <value>
-              <string>solidcraft-95</string>
+              <string>mstudio-95</string>
             </value>
           </item>
           <item displayName="$(string.Theme_tokyo-night)">

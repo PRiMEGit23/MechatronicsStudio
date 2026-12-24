@@ -1,5 +1,5 @@
 {
-  "format": "solidcraft-authored-appearance-pack/1",
+  "format": "mstudio-authored-appearance-pack/1",
   "metadata": {
     "schema_version": "1.0.0",
     "language": "en",
@@ -16,7 +16,7 @@
       "commercial_materials_or_code_copied": false,
       "measured_material_dataset": false
     },
-    "document_kind": "Authoring manifest; not a solidcraft-library/1 file and not an executable command script.",
+    "document_kind": "Authoring manifest; not a mstudio-library/1 file and not an executable command script.",
     "runtime_contract": {
       "command": "appearance.assign",
       "parameter_source": "items[].baseline_projection.runtime_parameters",

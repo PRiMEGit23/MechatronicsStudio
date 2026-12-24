@@ -45,7 +45,7 @@ DEFAULTS = {
     "max_tool_chars": 6000,
     "max_report_chars": 5000,
     "chief_history_messages": 60,
-    "mechstudio_fallback": None,
+    "mstudio_fallback": None,
 }
 
 TEMPLATE = """# Mechatronics Studio engineering team: model settings.

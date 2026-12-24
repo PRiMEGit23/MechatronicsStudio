@@ -50,7 +50,7 @@ mod tests {
         let mut file: serde_json::Value = serde_json::from_str(&d.to_json()).unwrap();
         assert!(file["features"].as_array().unwrap().iter().all(|f| f.get("least_face_piece_order").is_none()));
         // Format 67 predates this change, even after pending changes are folded.
-        file["format"] = json!("solidcraft/67");
+        file["format"] = json!("mstudio/67");
         file.as_object_mut().unwrap().remove("format_pending");
         let mut opened = crate::format::read(&file.to_string()).unwrap();
         assert!(opened.features.iter().all(|f| f.least_face_piece_order));

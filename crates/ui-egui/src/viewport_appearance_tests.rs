@@ -737,7 +737,7 @@ fn theme_switches_refresh_cached_viewport_colours_without_remeshing() {
     let revision = h.app.session.revision;
     let mesh = crate::open_meshing::session_world(&h.app.session).bodies[0].cached_mesh().unwrap();
     let mut previous: Option<(u64, u64, u64)> = None;
-    for theme in ["dark", "gruvbox-dark", "blueprint", "dark", "light", "solidcraft-95", "cupertino", "light"] {
+    for theme in ["dark", "gruvbox-dark", "blueprint", "dark", "light", "mstudio-95", "cupertino", "light"] {
         let result = h.call("ui.prefs", json!({"theme": theme}));
         assert!(result.get("error").is_none(), "{result}");
         h.frame();
@@ -761,7 +761,7 @@ fn theme_switches_refresh_cached_viewport_colours_without_remeshing() {
         assert!(h.app.viewport.slot.lock().unwrap().is_none(), "an unchanged theme reuses its scene");
     }
     h.app.run("appearance.assign", json!({"bodies": [body], "color": "#336699"})).unwrap();
-    for theme in ["gruvbox-dark", "blueprint", "solidcraft-95"] {
+    for theme in ["gruvbox-dark", "blueprint", "mstudio-95"] {
         h.call("ui.prefs", json!({"theme": theme}));
         h.frame();
         let scene = h.app.viewport.slot.lock().unwrap().take().unwrap().merged();
@@ -787,7 +787,7 @@ fn cancelling_theme_preview_restores_viewport_palette_keys() {
     h.frame();
     assert_eq!(keys(&h.app), before);
     // Replacing an imported palette keeps its id and base but still changes geometry colours.
-    let custom = |color| json!({"format":"solidcraft-theme/1","name":"Viewport test","base":"dark","colors":{"body":color}});
+    let custom = |color| json!({"format":"mstudio-theme/1","name":"Viewport test","base":"dark","colors":{"body":color}});
     h.call("ui.prefs", json!({"theme_import": custom("#abcdef")}));
     h.call("ui.prefs", json!({"theme": "viewport-test"}));
     h.frame();
@@ -878,7 +878,7 @@ fn projected_and_lost_point_colours_need_no_option() {
     h.app.home.open = false;
     h.call(
         "ui.prefs",
-        json!({"theme_import":{"format":"solidcraft-theme/1","name":"Projection markers","base":"light",
+        json!({"theme_import":{"format":"mstudio-theme/1","name":"Projection markers","base":"light",
             "colors":{"sketch_projected":"#12ab34","sketch_lost":"#ef1256","sketch_point":"#ab3412","sketch_point_free":"#3412ab"}}}),
     );
     h.app.run("solid.box", json!({"length":20,"width":20,"height":10})).unwrap();
@@ -917,7 +917,7 @@ fn conflicting_curves_points_glyphs_and_dimensions_take_the_conflict_colour_unti
     let marker = egui::Color32::from_rgb(0x12, 0xab, 0x34);
     h.call(
         "ui.prefs",
-        json!({"theme_import": {"format":"solidcraft-theme/1","name":"Conflict marker","base":"light","colors":{"sketch_conflict":"#12ab34"}}}),
+        json!({"theme_import": {"format":"mstudio-theme/1","name":"Conflict marker","base":"light","colors":{"sketch_conflict":"#12ab34"}}}),
     );
     h.frame();
     assert_eq!(mstudio_theme::Tokens::get().sketch_conflict, marker);

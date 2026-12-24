@@ -1505,7 +1505,7 @@ mod tests {
         crate::prefs::control(
             &mut f.app,
             &serde_json::json!({"theme_import":{
-                "format":"solidcraft-theme/1", "name":"Zero blur", "base":"dark",
+                "format":"mstudio-theme/1", "name":"Zero blur", "base":"dark",
                 "options":[{"id":"blur","type":"range","default":0}]
             }}),
         )

@@ -146,7 +146,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     assert_eq!(retained["self_contained"], true);
     assert_eq!(retained["resources"].as_array().ok_or("missing four retained resources")?.len(), 4);
     let design = mstudio_io::write_design_container(&scene.doc)?;
-    fs::write(out.join("metalness-study.solidcraft"), &design)?;
+    fs::write(out.join("metalness-study.mstudio"), &design)?;
     for file in ["inlay.png", "normal-inlay.png", "roughness-inlay.png", "metal-pattern.png"] {
         fs::remove_file(temp.join(file))?;
     }

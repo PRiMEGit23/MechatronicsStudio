@@ -1,6 +1,6 @@
 # SELENE functional showcase
 
-This package develops the **author-supplied improved SELENE** into an editable native model for close-up rendering and subsequent mechanism animation. The input is SychPL's `SELENE-showcase.solidcraft`, matched byte for byte to his published file. The original is retained unchanged; the enhanced derivative is [models/SELENE-functional.solidcraft](models/SELENE-functional.solidcraft).
+This package develops the **author-supplied improved SELENE** into an editable native model for close-up rendering and subsequent mechanism animation. The input is SychPL's `SELENE-showcase.mstudio`, matched byte for byte to his published file. The original is retained unchanged; the enhanced derivative is [models/SELENE-functional.mstudio](models/SELENE-functional.mstudio).
 
 Open the derivative in the personal SolidCraft render branch. The model contains the geometry, component ownership, joints, motion links, physical-material proxies, appearances, browser groups, saved views and inspection studies. Python is only a development tool for reproducing the changes; opening and using the design does not require Python.
 
@@ -37,7 +37,7 @@ The source cap has an ideal screw relation. The six complete vials remain in the
 
 ## Reproduce the native derivative
 
-Use Python 3.11+ and the **official SolidCraft v0.18.2 CLI** identified in [SOURCE.md](SOURCE.md). That executor writes `solidcraft/28`, readable by the personal render branch's format-29 reader. The newer official v0.19.0 writes format 30 and is unsuitable as a drop-in authoring replacement for that branch. No format marker is edited to bypass compatibility.
+Use Python 3.11+ and the **official SolidCraft v0.18.2 CLI** identified in [SOURCE.md](SOURCE.md). That executor writes `mstudio/28`, readable by the personal render branch's format-29 reader. The newer official v0.19.0 writes format 30 and is unsuitable as a drop-in authoring replacement for that branch. No format marker is edited to bypass compatibility.
 
 From the repository root:
 
@@ -45,7 +45,7 @@ From the repository root:
 PYTHONDONTWRITEBYTECODE=1 python3 assets/render/selene/tools/build.py \
   --cli /path/to/solidcraft-cli \
   --work target/selene/rebuild \
-  --output target/selene/SELENE-functional.solidcraft
+  --output target/selene/SELENE-functional.mstudio
 ```
 
 The builder checks the pinned original, evaluates it, then uses only native commands. Stages run in fresh processes so the large model's undo history remains bounded. Each stage retains its command script, full native results, timing trace and saved checkpoint under the selected work directory. Every checkpoint must have a clean feature timeline, unique live body names and a clean joint graph. The build history records hashes of the source, executor, recipes, results and checkpoints.
@@ -57,7 +57,7 @@ Run independent acceptance on the saved derivative:
 ```sh
 PYTHONDONTWRITEBYTECODE=1 python3 assets/render/selene/tools/validate_native.py \
   --cli /path/to/solidcraft-cli \
-  --model target/selene/SELENE-functional.solidcraft \
+  --model target/selene/SELENE-functional.mstudio \
   --interference-pairs assets/render/selene/motion/interference-pairs.json \
   --out target/selene/acceptance
 ```

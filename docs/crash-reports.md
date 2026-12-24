@@ -93,7 +93,7 @@ All of these read the same folder:
 
 **Reproduce:** `solidcraft-cli crashes replay <id>` opens the report's design, runs its
 commands, and reports whether the same internal error happens again (same place and message).
-Without the CLI, run `solidcraft-cli run <report>/replay.json --in <report>/design.sc`.
+Without the CLI, run `solidcraft-cli run <report>/replay.json --in <report>/design.mstudio`.
 A fixed crash turns into a regression test with the same two files.
 
 **Check that reporting works:** with `MSTUDIO_CRASH_TEST=1` set for the app, the command
@@ -116,7 +116,7 @@ reported with the next command that ends.
 
 A folder `crashes/<YYYYMMDD-HHMMSS>-<signature>/`:
 
-- `report.json` (`"format": "solidcraft-crash/1"`):
+- `report.json` (`"format": "mstudio-crash/1"`):
   - `kind`: one of
     - `command_panic`: a command hit an internal error; it was caught and the design was left unchanged
     - `kernel_panic_recovered`: the third-party geometry kernel panicked and was caught. This is harmless on the desktop, but it would crash the web build. A panic on a Rayon worker during a command is recorded this way, with that command and design, when the worker was inside the kernel guard or the command fails with a kernel error.
@@ -163,7 +163,7 @@ A folder `crashes/<YYYYMMDD-HHMMSS>-<signature>/`:
       The process still ends with the signal, so macOS also writes its own crash report, with every
       thread's stack: `~/Library/Logs/DiagnosticReports/solidcraft-<date>.ips` (Console ▸ Crash
       Reports), whose `pid` is the one in `native`.
-- `design.sc`: the design the replay starts from
+- `design.mstudio`: the design the replay starts from
 - `replay.json`: `{"commands": [{command, params}, …]}`
 - `minidump.dmp` (Windows, native crashes; on macOS, see the system's own report above): the threads' stacks and the loaded modules at the
   crash, for WinDbg or Visual Studio. It holds stack memory only, not the design, but it stays

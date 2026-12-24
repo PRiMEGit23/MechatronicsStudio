@@ -2168,7 +2168,7 @@ fn a_pocket_depth_can_be_placed_on_a_full_section() {
         }),
     );
     let dimension = &added["dimension"];
-    let mut opened = reopened(&mut s, drawing, "section-depth.sc");
+    let mut opened = reopened(&mut s, drawing, "section-depth.mstudio");
     let check = |session: &mut Session, value, text| {
         let read = run(session, INSPECT, json!({"dimension": dimension}));
         reads(&read, value, text);
@@ -2697,7 +2697,7 @@ fn an_edge_whose_name_is_past_512_bytes_is_dimensioned_and_found_again_after_reo
     let before = found(&mut s);
     let [x, y, z] = [0, 1, 2].map(|i| before.1[1][0][i].as_f64().unwrap());
     assert!(Vec3::from([x, y, z]).dist(Vec3::from([0.0, 20.0, 10.0])) < 1e-9, "the corner note points at the left corner: {:?}", before.1[1][0]);
-    let mut opened = reopened(&mut s, drawing, "long-edge-names.sc");
+    let mut opened = reopened(&mut s, drawing, "long-edge-names.mstudio");
     assert_eq!(found(&mut opened), before, "each finds what it found before the save");
 }
 
@@ -3021,7 +3021,7 @@ fn reopening_a_plate_keeps_dimensions_and_a_lost_bores_last_value() {
             let text = if state == "resized" { "Ø12.00" } else { "Ø10.00" };
             reads(&run(&mut s, "drawing.dimension.inspect", json!({"dimension": first["dimension"]})), expected, text);
         }
-        let mut opened = reopened(&mut s, drawing, &format!("w23a-e2e04-{state}.solidcraft"));
+        let mut opened = reopened(&mut s, drawing, &format!("w23a-e2e04-{state}.mstudio"));
         let bore1 = run(&mut opened, "drawing.dimension.inspect", json!({"dimension": first["dimension"]}));
         let bore2 = run(&mut opened, "drawing.dimension.inspect", json!({"dimension": second["dimension"]}));
         assert_eq!(bore1["record"]["kind"], first["record"]["kind"], "{state}: Bore1 reference changed");
@@ -3202,7 +3202,7 @@ fn the_bores_centres_stay_put_and_a_lost_bore_takes_its_centre_dimensions() {
     all_ok(read(&mut s));
     in_the_model(&mut s, "edit.redo", json!({}));
     all_lost(read(&mut s));
-    let mut opened = reopened(&mut s, id, "w23a-centres.solidcraft");
+    let mut opened = reopened(&mut s, id, "w23a-centres.mstudio");
     all_lost(read(&mut opened));
 }
 
@@ -3348,7 +3348,7 @@ fn the_plates_sheet_draws_what_the_model_has_and_the_same_after_undo() {
         assert!((tips_apart(&longer, &five[at]) - apart).abs() < 1e-6, "dimension {at}: {}", tips_apart(&longer, &five[at]));
     }
     assert!(five.iter().all(|added| state_of(&longer, added).drawn));
-    let opened = reopened(&mut s, id, "w23a-sheet.solidcraft");
+    let opened = reopened(&mut s, id, "w23a-sheet.mstudio");
     // Saved, the design takes its file's name, which its title block shows (#19009): the sheet
     // is compared once it has its name.
     let saved = sheet_now(&s);
@@ -3450,7 +3450,7 @@ fn a_rounded_bore_rim_is_lost_and_a_repair_reads_it_again() {
     assert_eq!(s.drawing("test").unwrap().to_json().unwrap(), after, "the repair redone");
     reads(&run(&mut s, INSPECT, json!({"dimension": first["dimension"]})), 10.0, "Ø10.00");
 
-    let mut opened = reopened(&mut s, id, "w23-repair-rounded-rim.solidcraft");
+    let mut opened = reopened(&mut s, id, "w23-repair-rounded-rim.mstudio");
     let read = run(&mut opened, INSPECT, json!({"dimension": first["dimension"]}));
     reads(&read, 10.0, "Ø10.00");
     // The file's copy of a record also keeps its last good value.
@@ -4621,7 +4621,7 @@ fn dimensions_follow_greek_mu_drawing_units_across_templates_undo_and_reopen() {
     run(&mut s, "edit.redo", json!({}));
     assert_texts(&mut s, "25400.00", "L = 25400.00", "Ø6000.00", "2× Ø6000.00 THRU");
 
-    let mut opened = reopened(&mut s, drawing, "greek-mu-units.solidcraft");
+    let mut opened = reopened(&mut s, drawing, "greek-mu-units.mstudio");
     assert_eq!(run(&mut opened, "drawing.inspect", json!({}))["units"], json!({"fixed": {"unit": "\u{3bc}m"}}));
     assert_texts(&mut opened, "25400.00", "L = 25400.00", "Ø6000.00", "2× Ø6000.00 THRU");
 }
@@ -4804,7 +4804,7 @@ fn a_dimension_tolerance_or_fit_adds_edits_undoes_reopens_exports_and_passes_che
     assert!(run(&mut s, "drawing.export", json!({"sheet": sheet, "format": "dxf"}))["dxf"].as_str().is_some());
 
     // Save and reopen preserves all tolerance records and formatted texts.
-    let mut opened = reopened(&mut s, drawing, "dimension-tolerance.solidcraft");
+    let mut opened = reopened(&mut s, drawing, "dimension-tolerance.mstudio");
     reads(&run(&mut opened, INSPECT, json!({"dimension": sym_id})), 20.0, "20 +0.20/−0.05");
     reads(&run(&mut opened, INSPECT, json!({"dimension": lim["dimension"]})), 20.0, "20.1/19.9");
     reads(&run(&mut opened, INSPECT, json!({"dimension": fit["dimension"]})), 12.0, "Ø12 H7");
@@ -4973,7 +4973,7 @@ fn a_piping_elbow_dimensions_axis_to_axis_across_occurrences_at_arbitrary_angle(
     assert!(run(&mut s, "drawing.export", json!({"sheet": sheet, "format": "svg"}))["svg"].as_str().is_some());
     assert!(run(&mut s, "drawing.export", json!({"sheet": sheet, "format": "dxf"}))["dxf"].as_str().is_some());
 
-    let mut opened = reopened(&mut s, drawing, "piping-virtual-sharp.solidcraft");
+    let mut opened = reopened(&mut s, drawing, "piping-virtual-sharp.mstudio");
     reads(&run(&mut opened, INSPECT, json!({"dimension": aligned["dimension"]})), leg_len, "100.00");
 
     // Hiding Pipe3 triggers a drawn warning on inspect and refuses new dimensions referencing Pipe3.

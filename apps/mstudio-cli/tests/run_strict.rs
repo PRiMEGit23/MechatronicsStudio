@@ -71,7 +71,7 @@ fn cli() -> Command {
 fn a_failing_feature_fails_the_run_and_writes_nothing() {
     let dir = Scratch::new();
     let script = dir.broken_script();
-    let (step, saved) = (dir.0.join("part.step"), dir.0.join("part.solidcraft"));
+    let (step, saved) = (dir.0.join("part.step"), dir.0.join("part.mstudio"));
     for extra in [&[][..], &["--results"][..], &["--quiet"][..]] {
         let output = cli().arg("run").arg(&script).args(extra).arg("--out").arg(&step).arg("--save").arg(&saved).output().unwrap();
         assert_eq!(output.status.code(), Some(1), "{extra:?}");
@@ -85,7 +85,7 @@ fn a_failing_feature_fails_the_run_and_writes_nothing() {
 #[test]
 fn allow_errors_writes_anyway_and_a_saved_design_keeps_failing() {
     let dir = Scratch::new();
-    let (step, saved) = (dir.0.join("part.step"), dir.0.join("part.solidcraft"));
+    let (step, saved) = (dir.0.join("part.step"), dir.0.join("part.mstudio"));
     let output = cli().arg("run").arg(dir.broken_script()).arg("--allow-errors").arg("--out").arg(&step).arg("--save").arg(&saved).output().unwrap();
     assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
     let stderr = String::from_utf8_lossy(&output.stderr);
@@ -166,14 +166,14 @@ fn a_clean_timeline_still_writes() {
     assert!(std::fs::metadata(&step).unwrap().len() > 0);
 }
 
-/// `run --in B.sc --save B.sc --results` (without `--out` or `--allow-errors`) saves the
+/// `run --in B.mstudio --save B.mstudio --results` (without `--out` or `--allow-errors`) saves the
 /// updated design when `component.update_links` leaves a downstream chamfer with a lost reference,
 /// while `--out B.step` without `--allow-errors` still fails and writes nothing.
 #[test]
 fn run_update_links_saves_design_when_chamfer_loses_reference_but_refuses_step_export() {
     let dir = Scratch::new();
-    let part_a = dir.0.join("A.sc");
-    let design_b = dir.0.join("B.sc");
+    let part_a = dir.0.join("A.mstudio");
+    let design_b = dir.0.join("B.mstudio");
 
     let a_init = dir.0.join("a_init.json");
     std::fs::write(
@@ -228,7 +228,7 @@ fn run_update_links_saves_design_when_chamfer_loses_reference_but_refuses_step_e
     assert!(stderr.contains("Chamfer3") && stderr.contains("nothing was written"), "{stderr}");
     assert!(!step_out.exists());
 
-    // Saving `--save B.sc` without `--out` and without `--allow-errors` must succeed.
+    // Saving `--save B.mstudio` without `--out` and without `--allow-errors` must succeed.
     let saved = cli().arg("run").arg(&update_script).arg("--in").arg(&design_b).arg("--save").arg(&design_b).arg("--results").output().unwrap();
     assert!(saved.status.success(), "stderr: {}", String::from_utf8_lossy(&saved.stderr));
     let results: Value = serde_json::from_slice(&saved.stdout).unwrap();
@@ -236,7 +236,7 @@ fn run_update_links_saves_design_when_chamfer_loses_reference_but_refuses_step_e
     let warnings = results[0]["warnings"].as_array().unwrap();
     assert!(warnings.iter().filter_map(Value::as_str).any(|w| w.contains("Chamfer3")), "{results}");
 
-    // The saved B.sc holds the updated source geometry, Chamfer3 marked failed, and the rest rebuilt.
+    // The saved B.mstudio holds the updated source geometry, Chamfer3 marked failed, and the rest rebuilt.
     let inspect = cli().arg("eval").arg(&design_b).arg("--allow-errors").output().unwrap();
     assert!(inspect.status.success(), "{}", String::from_utf8_lossy(&inspect.stderr));
     let report: Value = serde_json::from_slice(&inspect.stdout).unwrap();

@@ -143,16 +143,16 @@
 
           postInstall = ''
             ${pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
-              install -Dm644 assets/platforms/linux/io.tangencylabs.solidcraft.desktop \
-                $out/share/applications/io.tangencylabs.solidcraft.desktop
-              install -Dm644 assets/platforms/linux/io.tangencylabs.solidcraft.workshop-links.desktop \
-                $out/share/applications/io.tangencylabs.solidcraft.workshop-links.desktop
-              install -Dm644 assets/platforms/linux/io.tangencylabs.solidcraft.mime.xml \
-                $out/share/mime/packages/io.tangencylabs.solidcraft.xml
+              install -Dm644 assets/platforms/linux/io.tangencylabs.mstudio.desktop \
+                $out/share/applications/io.tangencylabs.mstudio.desktop
+              install -Dm644 assets/platforms/linux/io.tangencylabs.mstudio.workshop-links.desktop \
+                $out/share/applications/io.tangencylabs.mstudio.workshop-links.desktop
+              install -Dm644 assets/platforms/linux/io.tangencylabs.mstudio.mime.xml \
+                $out/share/mime/packages/io.tangencylabs.mstudio.xml
               for size in 16 24 32 48 64 128 256 512; do
-                icon=$out/share/icons/hicolor/''${size}x''${size}/apps/io.tangencylabs.solidcraft.png
+                icon=$out/share/icons/hicolor/''${size}x''${size}/apps/io.tangencylabs.mstudio.png
                 mkdir -p "$(dirname "$icon")"
-                cp assets/icons/app/linux/exports/hicolor/''${size}x''${size}/apps/io.tangencylabs.solidcraft.png "$icon" >/dev/null
+                cp assets/icons/app/linux/exports/hicolor/''${size}x''${size}/apps/io.tangencylabs.mstudio.png "$icon" >/dev/null
                 # The file types' document icons, named in the shared-mime-info file.
                 mkdir -p $out/share/icons/hicolor/''${size}x''${size}/mimetypes
                 cp assets/icons/documents/linux/exports/hicolor/''${size}x''${size}/mimetypes/*.png \
@@ -186,7 +186,7 @@
       });
 
       apps = forAllSystems (pkgs: let
-        package = self.packages.${pkgs.stdenv.hostPlatform.system}.solidcraft;
+        package = self.packages.${pkgs.stdenv.hostPlatform.system}.mstudio;
         desktop = { type = "app"; program = "${package}/bin/mstudio"; };
       in {
         default = desktop;

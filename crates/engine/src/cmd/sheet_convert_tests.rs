@@ -511,7 +511,7 @@ fn designs_from_before_bend_edges_open_as_recognize_of_the_plate() {
     run(&mut s, "sheet.convert", json!({"body": "Plate", "face": [50, 30, 2]}));
     let mut older: Value = serde_json::from_str(&s.doc.to_json()).unwrap();
     assert!(!older.to_string().contains("\"bends\""), "{older}");
-    older["format"] = json!("solidcraft/16");
+    older["format"] = json!("mstudio/16");
     let doc = mstudio_doc::Document::from_json(&older.to_string()).unwrap();
     // An older design keeps the numbering of the pieces it was saved with (#3902), and the order
     // of the pieces it splits bodies into (#21552).

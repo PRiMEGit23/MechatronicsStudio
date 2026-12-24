@@ -373,9 +373,9 @@ A design is saved as a *design file*.
 
 ### design file
 
-A file in which SolidCraft saves one design, with the `.sc` extension (`.solidcraft` in earlier releases; those files still open).
+A file in which SolidCraft saves one design, with the `.mstudio` extension (`.mstudio` in earlier releases; those files still open).
 
-- **In SolidCraft:** `file.save`, `file.save_as`, `doc.open`; the `solidcraft/N` format tag.
+- **In SolidCraft:** `file.save`, `file.save_as`, `doc.open`; the `mstudio/N` format tag.
 - **Don't use:** document, project file.
 - **Elsewhere:** design file, model file.
 - **For translators:** "file" is only for what is on disk: opening, saving, importing and
@@ -646,13 +646,13 @@ as wide (ISO 128). A drawing has one, and a sheet or a view may choose another.
 ### Linked design
 
 A way of working where parts, assemblies and drawings are files of their own that link each other:
-a part file (`.scprt`), an assembly file (`.scasm`) that links part files, and a drawing file
-(`.scdwg`) that draws a part or an assembly file. It mixes freely with a *Unified design*.
+a part file (`.mstudiopart`), an assembly file (`.mstudioasm`) that links part files, and a drawing file
+(`.mstudiodwg`) that draws a part or an assembly file. It mixes freely with a *Unified design*.
 
 - **In SolidCraft:** the file types in Save As and in the file managers; the extension is only a
-  label and a starting template. A `.scprt` and a `.scasm` hold the same design file as a `.sc`,
+  label and a starting template. A `.mstudiopart` and a `.mstudioasm` hold the same design file as a `.mstudio`,
   and renaming between them loses nothing. `drawing.save_file` and `drawing.open_file` keep a
-  drawing in a `.scdwg` file. `component.save_part` and `component.split_all` move a Unified
+  drawing in a `.mstudiodwg` file. `component.save_part` and `component.split_all` move a Unified
   design's components to part files; `file.package` makes one Unified design again.
 - **Don't use:** distributed design, split files, hybrid design.
 - **Elsewhere:** part and assembly files.
@@ -703,7 +703,7 @@ itself. A library folder is marked by its `<Library name>.sclibrary.json` file; 
 library can't be changed.
 
 - **In SolidCraft:** `solidcraft_io::library::Library` and `Set`; `library.inspect`, `library.export`
-  and `library.apply`; the `solidcraft-library/2` file and the `solidcraft-library-folder/1`
+  and `library.apply`; the `mstudio-library/2` file and the `mstudio-library-folder/1`
   manifest.
 - **Don't use:** catalogue for the library itself (the single-file format is the catalog), pack.
 - **Elsewhere:** material library, material database, appearance library.
@@ -1057,7 +1057,7 @@ computer (the 3D mouse, graphics, units) stay out. It is an app setting, not par
 - **In SolidCraft:** `settings.profile.list`, `settings.profile.save`, `settings.profile.apply`,
   `settings.profile.rename`, `settings.profile.delete`, `settings.profile.export`,
   `settings.profile.import`; the `settings_profiles` key of the stored preferences; the
-  `solidcraft-profile/1` file format.
+  `mstudio-profile/1` file format.
 - **Don't use:** preset, configuration, workspace (for the set of settings).
 - **Elsewhere:** settings profile, user profile, preferences set.
 - **For translators:** not a sketch profile and not a frame profile (see *Words with more than
@@ -1277,10 +1277,10 @@ straight edge square to them.
 
 ### Unified design
 
-A way of working where one `.sc` file holds everything: its parts, its assemblies and its drawings.
-The default. It mixes freely with a *Linked design*: a `.sc` may link part and assembly files too.
+A way of working where one `.mstudio` file holds everything: its parts, its assemblies and its drawings.
+The default. It mixes freely with a *Linked design*: a `.mstudio` may link part and assembly files too.
 
-- **In SolidCraft:** a `.sc` design; its drawings are in its own file (`drawings/` in the container).
+- **In SolidCraft:** a `.mstudio` design; its drawings are in its own file (`drawings/` in the container).
 - **Don't use:** hybrid design, single-file mode.
 - **Elsewhere:** multi-body part file.
 - **For translators:** one file holds all of the design.

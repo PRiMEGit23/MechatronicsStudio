@@ -2133,7 +2133,7 @@ mod contribution_tests {
         let path = std::path::Path::new(&dir).join("catalogue-plate.png");
         let out = h.call("ui.render", json!({"path":path,"width":1000,"height":700,"grid":false,"axes":false}));
         assert_eq!(out["ok"], true, "{out}");
-        std::fs::write(std::path::Path::new(&dir).join("catalogue-plate.solidcraft"), h.app.session.doc.to_json()).unwrap();
+        std::fs::write(std::path::Path::new(&dir).join("catalogue-plate.mstudio"), h.app.session.doc.to_json()).unwrap();
     }
 
     /// A tapped hole's size of an ISO metric diameter and pitch, as the thread service writes it.

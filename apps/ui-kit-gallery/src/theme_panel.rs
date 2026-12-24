@@ -1,5 +1,5 @@
 //! The Theme panel: pick any built-in theme (the theme crate's Light and Dark and the look's theme
-//! files), edit its main tokens live, reset them, and copy the result as a `solidcraft-theme/1`
+//! files), edit its main tokens live, reset them, and copy the result as a `mstudio-theme/1`
 //! theme file, the format SolidCraft imports (Preferences › Appearance › Import theme file).
 //!
 //! The edited tokens reach every example through `solidcraft_theme::scoped_tokens` (the gallery's
@@ -98,7 +98,7 @@ impl ThemeEditor {
         self.applied = Some(now);
     }
 
-    /// The edited theme as a `solidcraft-theme/1` file: every token, ready to import or to start
+    /// The edited theme as a `mstudio-theme/1` file: every token, ready to import or to start
     /// a theme file from.
     pub fn export(&self) -> String {
         let (name, base, icons) = match self.themes.get(self.choice) {

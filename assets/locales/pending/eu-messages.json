@@ -157,7 +157,7 @@
     "report.crash_note": "Barne-errorearen mezua, non gertatu den eta aurreko komandoak.",
     "report.default_title": "Arazo-txostena",
     "report.description": "Deskribapena",
-    "report.design": "Sartu zure eredua (.sc fitxategia)",
+    "report.design": "Sartu zure eredua (.mstudio fitxategia)",
     "report.design_file": "{name}, {size}",
     "report.design_from_crash": "SolidCraft itxi zenean irekita zegoen diseinua da, kraskadura-txostenak gorde zuen bezala.",
     "report.design_from_recovery": "Irekitako diseinua berria eta hutsa da; beraz, hau SolidCraft azken aldiz itxi zenean berreskuratzeko gordetako diseinua da.",

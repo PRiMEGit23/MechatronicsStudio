@@ -667,7 +667,7 @@ fn the_host_reaches_only_the_report_and_delete_addresses() {
         format!("{INSTALL_ENDPOINT}{id}/x"),
         format!("{INSTALL_ENDPOINT}../report"),
         INSTALL_ENDPOINT.to_string(),
-        "https://metrics.mechstudio.invalid/v1/summary".to_string(),
+        "https://metrics.mstudio.invalid/v1/summary".to_string(),
         "https://example.com/v1/report".to_string(),
         format!("{ENDPOINT}?x=1"),
     ] {

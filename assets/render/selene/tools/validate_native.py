@@ -443,7 +443,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", type=Path, required=True)
     parser.add_argument("--model", type=Path, required=True)
-    parser.add_argument("--source", type=Path, default=PACKAGE / "source/SELENE-showcase.solidcraft")
+    parser.add_argument("--source", type=Path, default=PACKAGE / "source/SELENE-showcase.mstudio")
     parser.add_argument("--out", type=Path, required=True, help="New evidence directory, normally below ignored target/")
     parser.add_argument("--areas", default="primary,suspension,bearings", help="Comma-separated subset; default all three")
     parser.add_argument("--bearing-name", action="append", default=[], help="Explicit fixture subset; full validation omits this")

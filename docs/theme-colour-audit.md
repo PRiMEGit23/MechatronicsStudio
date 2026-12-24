@@ -41,7 +41,7 @@ Render and Sketch. Their labels remain the primary identifier; colour supplement
 
 ## Theme file contract
 
-`solidcraft-theme/1` accepts an optional `icon_palette` object. Single opaque hex
+`mstudio-theme/1` accepts an optional `icon_palette` object. Single opaque hex
 colours override `ink`, `line`, `guide`, `passive-1/2/3` and `active-1/2/3`.
 Three-colour arrays, ordered pale face / medium face / strong stroke, override
 `solid`, `surface`, `mesh`, `form`, `sketch`, `constraint` and `construction` ramps.

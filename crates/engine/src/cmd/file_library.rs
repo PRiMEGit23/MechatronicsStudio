@@ -220,7 +220,7 @@ mod tests {
             let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
             // Clock resolution alone cannot distinguish concurrent test fixtures.
             let serial = NEXT_FIXTURE.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-            let path = std::env::temp_dir().join(format!("solidcraft-library-{}-{nanos}-{serial}", std::process::id()));
+            let path = std::env::temp_dir().join(format!("mstudio-library-{}-{nanos}-{serial}", std::process::id()));
             std::fs::create_dir(&path).unwrap();
             Self(path)
         }
@@ -242,8 +242,8 @@ mod tests {
     #[test]
     fn library_case_only_rename_preserves_bytes_and_requested_spelling() {
         let f = Fixture::new();
-        let source = f.design("Part.sc");
-        let destination = f.0.join("part.sc");
+        let source = f.design("Part.mstudio");
+        let destination = f.0.join("part.mstudio");
         let before = std::fs::read(&source).unwrap();
         let mut s = session();
         if destination.exists() {
@@ -257,8 +257,8 @@ mod tests {
         s.execute("file.move", &json!({"path":source,"destination":destination})).unwrap();
         assert_eq!(std::fs::read(&destination).unwrap(), before);
         let names: Vec<_> = std::fs::read_dir(&f.0).unwrap().map(|e| e.unwrap().file_name()).collect();
-        assert!(names.contains(&std::ffi::OsString::from("part.sc")));
-        assert!(!names.contains(&std::ffi::OsString::from("Part.sc")));
+        assert!(names.contains(&std::ffi::OsString::from("part.mstudio")));
+        assert!(!names.contains(&std::ffi::OsString::from("Part.mstudio")));
         assert_eq!(names.len(), 1, "successful rename leaves no temporary files");
     }
 
@@ -266,8 +266,8 @@ mod tests {
     #[test]
     fn library_existing_hard_link_is_not_replaced_by_move() {
         let f = Fixture::new();
-        let source = f.design("Part.sc");
-        let destination = f.0.join("Existing.sc");
+        let source = f.design("Part.mstudio");
+        let destination = f.0.join("Existing.mstudio");
         std::fs::hard_link(&source, &destination).unwrap();
         let before = std::fs::read(&source).unwrap();
         assert!(session().execute("file.move", &json!({"path":source,"destination":destination})).is_err());
@@ -278,7 +278,7 @@ mod tests {
     #[test]
     fn library_extension_hint_includes_every_accepted_extension() {
         let f = Fixture::new();
-        let source = f.design("Part.sc");
+        let source = f.design("Part.mstudio");
         let error = session().execute("file.copy", &json!({"path":source,"destination":f.0.join("Part.txt")})).unwrap_err().to_string();
         for extension in mstudio_io::DESIGN_EXTS.iter().copied().chain(["json"]) {
             assert!(error.contains(&format!(".{extension}")), "{error}");
@@ -288,9 +288,9 @@ mod tests {
     #[test]
     fn library_copy_move_and_rename_preserve_current_design_and_refuse_overwrites() {
         let f = Fixture::new();
-        let original = f.design("Original.solidcraft");
-        let copy = f.0.join("Copy.solidcraft");
-        let renamed = f.0.join("Renamed.solidcraft");
+        let original = f.design("Original.mstudio");
+        let copy = f.0.join("Copy.mstudio");
+        let renamed = f.0.join("Renamed.mstudio");
         let bytes = std::fs::read(&original).unwrap();
         let mut s = session();
         s.execute("solid.box", &json!({"length":10,"width":12,"height":14})).unwrap();
@@ -312,8 +312,8 @@ mod tests {
     #[test]
     fn library_copy_keeps_authored_bytes_and_model_cache_with_a_fresh_session_identity() {
         let f = Fixture::new();
-        let source = f.0.join("Source.sc");
-        let destination = f.0.join("Copy.sc");
+        let source = f.0.join("Source.mstudio");
+        let destination = f.0.join("Copy.mstudio");
         let mut original = session();
         original.execute("solid.box", &json!({"length": 1, "width": 1, "height": 1})).unwrap();
         let source_bytes = original.design_container(mstudio_io::DesignCompression::Fast, false, true).unwrap();
@@ -333,14 +333,14 @@ mod tests {
     #[test]
     fn library_guards_open_and_linked_files_and_rebases_assemblies() {
         let f = Fixture::new();
-        let original = f.design("Part.solidcraft");
-        let assembly = f.0.join("Assembly.solidcraft");
+        let original = f.design("Part.mstudio");
+        let assembly = f.0.join("Assembly.mstudio");
         let mut doc = mstudio_doc::Document::new("Assembly");
-        doc.links.insert(1, mstudio_doc::DesignLink { path: "Part.solidcraft".into(), feature: 1, ..Default::default() });
+        doc.links.insert(1, mstudio_doc::DesignLink { path: "Part.mstudio".into(), feature: 1, ..Default::default() });
         std::fs::write(&assembly, mstudio_io::write_design(&doc).unwrap()).unwrap();
         let mut s = session();
         s.path = Some(original.to_string_lossy().into_owned());
-        assert!(s.execute("file.move", &json!({"path":original,"destination":f.0.join("Other.solidcraft")})).is_err());
+        assert!(s.execute("file.move", &json!({"path":original,"destination":f.0.join("Other.mstudio")})).is_err());
         assert!(s.execute("file.trash", &json!({"path":original})).is_err());
         s.path = Some(assembly.to_string_lossy().into_owned());
         s.doc_mut().links = doc.links.clone();
@@ -348,7 +348,7 @@ mod tests {
         assert!(s.execute("file.trash", &json!({"path":original})).is_err());
         let destination = f.0.join("Project");
         std::fs::create_dir(&destination).unwrap();
-        let moved = destination.join("Assembly.solidcraft");
+        let moved = destination.join("Assembly.mstudio");
         let mut other = session();
         other.execute("file.move", &json!({"path":assembly,"destination":moved})).unwrap();
         assert!(!assembly.exists());
@@ -363,7 +363,7 @@ mod tests {
         let f = Fixture::new();
         let parts = f.0.join("parts");
         std::fs::create_dir(&parts).unwrap();
-        let part = parts.join("Part.sc");
+        let part = parts.join("Part.mstudio");
         std::fs::write(&part, mstudio_io::write_design(&mstudio_doc::Document::new("Part")).unwrap()).unwrap();
         let assembly = |path: &std::path::Path, link: &str| {
             let mut doc = mstudio_doc::Document::new("Assembly");
@@ -371,9 +371,9 @@ mod tests {
             std::fs::write(path, mstudio_io::write_design(&doc).unwrap()).unwrap();
         };
         // One linking design beside the part, one in the folder above, and one that links another file.
-        assembly(&parts.join("Beside.sc"), "Part.sc");
-        assembly(&f.0.join("Above.sc"), "parts/Part.sc");
-        assembly(&parts.join("Other.sc"), "Elsewhere.sc");
+        assembly(&parts.join("Beside.mstudio"), "Part.mstudio");
+        assembly(&f.0.join("Above.mstudio"), "parts/Part.mstudio");
+        assembly(&parts.join("Other.mstudio"), "Elsewhere.mstudio");
         std::fs::write(parts.join("notes.json"), b"not a design").unwrap();
         let mut s = session();
         let warnings = |reply: &Value| -> Vec<String> {
@@ -384,16 +384,16 @@ mod tests {
                 .unwrap_or_default()
         };
         // A copy leaves the file where it was: no link breaks.
-        let copied = s.execute("file.copy", &json!({"path": part, "destination": parts.join("Copy.sc")})).unwrap();
+        let copied = s.execute("file.copy", &json!({"path": part, "destination": parts.join("Copy.mstudio")})).unwrap();
         assert!(warnings(&copied).is_empty(), "{copied}");
-        let moved = s.execute("file.move", &json!({"path": part, "destination": f.0.join("Moved.sc")})).unwrap();
+        let moved = s.execute("file.move", &json!({"path": part, "destination": f.0.join("Moved.mstudio")})).unwrap();
         let told = warnings(&moved);
         assert_eq!(told.len(), 2, "{told:?}");
-        assert!(told.iter().any(|w| w.contains("Beside.sc") && w.contains("Part.sc") && w.contains("component.relink")), "{told:?}");
-        assert!(told.iter().any(|w| w.contains("Above.sc")), "{told:?}");
-        assert!(!told.iter().any(|w| w.contains("Other.sc") || w.contains("Copy.sc")), "{told:?}");
+        assert!(told.iter().any(|w| w.contains("Beside.mstudio") && w.contains("Part.mstudio") && w.contains("component.relink")), "{told:?}");
+        assert!(told.iter().any(|w| w.contains("Above.mstudio")), "{told:?}");
+        assert!(!told.iter().any(|w| w.contains("Other.mstudio") || w.contains("Copy.mstudio")), "{told:?}");
         // A file no design links moves without a word.
-        let quiet = s.execute("file.move", &json!({"path": parts.join("Copy.sc"), "destination": parts.join("Renamed.sc")})).unwrap();
+        let quiet = s.execute("file.move", &json!({"path": parts.join("Copy.mstudio"), "destination": parts.join("Renamed.mstudio")})).unwrap();
         assert!(warnings(&quiet).is_empty(), "{quiet}");
     }
 
@@ -402,10 +402,10 @@ mod tests {
     #[test]
     fn library_guard_never_resolves_refused_link_paths() {
         let f = Fixture::new();
-        let part = f.design("Part.solidcraft");
+        let part = f.design("Part.mstudio");
         let mut s = session();
-        s.path = Some(f.0.join("Assembly.solidcraft").to_string_lossy().into_owned());
-        for (id, path) in [(1, r"\\server\share\part.sc"), (2, "//server/share/part.sc"), (3, r"\\?\UNC\server\share\p.sc"), (4, r"\\.\pipe\p.sc")] {
+        s.path = Some(f.0.join("Assembly.mstudio").to_string_lossy().into_owned());
+        for (id, path) in [(1, r"\\server\share\part.mstudio"), (2, "//server/share/part.mstudio"), (3, r"\\?\UNC\server\share\p.mstudio"), (4, r"\\.\pipe\p.mstudio")] {
             s.doc_mut().links.insert(id, mstudio_doc::DesignLink { path: path.into(), feature: 1, ..Default::default() });
         }
         let calls = mstudio_io::vfs::file_calls();
@@ -414,12 +414,12 @@ mod tests {
         assert_eq!(mstudio_io::vfs::file_calls() - calls, 2, "a refused link path was resolved");
         // A refused file parameter is not resolved either, to compare it with the open design (#27594).
         let calls = mstudio_io::vfs::file_calls();
-        for path in [r"\\server\share\part.sc", "//server/share/part.sc", r"\\.\pipe\p.sc"] {
+        for path in [r"\\server\share\part.mstudio", "//server/share/part.mstudio", r"\\.\pipe\p.mstudio"] {
             assert!(!uses_file(&s, path), "{path}");
         }
         assert_eq!(mstudio_io::vfs::file_calls(), calls, "a refused file parameter was resolved");
         // An allowed link is still compared, and still guards its file.
-        s.doc_mut().links.insert(5, mstudio_doc::DesignLink { path: "Part.solidcraft".into(), feature: 1, ..Default::default() });
+        s.doc_mut().links.insert(5, mstudio_doc::DesignLink { path: "Part.mstudio".into(), feature: 1, ..Default::default() });
         assert!(uses_file(&s, part.to_str().unwrap()));
     }
 
@@ -429,26 +429,26 @@ mod tests {
     fn library_guard_matches_the_open_design_by_any_spelling_of_its_path() {
         let f = Fixture::new();
         let mut s = session();
-        let gone = f.0.join("Gone.solidcraft");
+        let gone = f.0.join("Gone.mstudio");
         s.path = Some(gone.to_string_lossy().into_owned());
-        assert!(uses_file(&s, f.0.join("./Gone.solidcraft").to_str().unwrap()));
-        assert!(!uses_file(&s, f.0.join("Other.solidcraft").to_str().unwrap()));
+        assert!(uses_file(&s, f.0.join("./Gone.mstudio").to_str().unwrap()));
+        assert!(!uses_file(&s, f.0.join("Other.mstudio").to_str().unwrap()));
     }
 
     #[test]
     fn library_failed_copy_leaves_sources_and_existing_symlinks_intact() {
         let f = Fixture::new();
-        let original = f.design("Part.solidcraft");
+        let original = f.design("Part.mstudio");
         let mut s = session();
         let before = std::fs::read(&original).unwrap();
-        assert!(s.execute("file.copy", &json!({"path":original,"destination":f.0.join("missing/Part.solidcraft")})).is_err());
-        let invalid = f.0.join("Invalid.solidcraft");
+        assert!(s.execute("file.copy", &json!({"path":original,"destination":f.0.join("missing/Part.mstudio")})).is_err());
+        let invalid = f.0.join("Invalid.mstudio");
         std::fs::write(&invalid, b"broken").unwrap();
-        assert!(s.execute("file.move", &json!({"path":invalid,"destination":f.0.join("Other.solidcraft")})).is_err());
+        assert!(s.execute("file.move", &json!({"path":invalid,"destination":f.0.join("Other.mstudio")})).is_err());
         #[cfg(unix)]
         {
-            let symlink = f.0.join("Link.solidcraft");
-            std::os::unix::fs::symlink("missing.solidcraft", &symlink).unwrap();
+            let symlink = f.0.join("Link.mstudio");
+            std::os::unix::fs::symlink("missing.mstudio", &symlink).unwrap();
             assert!(s.execute("file.copy", &json!({"path":original,"destination":symlink})).is_err());
             assert!(std::fs::symlink_metadata(&symlink).unwrap().file_type().is_symlink());
         }
@@ -459,8 +459,8 @@ mod tests {
     #[test]
     fn library_io_detects_changed_source_without_removing_either_version() {
         let f = Fixture::new();
-        let source = f.design("Changed.solidcraft");
-        let destination = f.0.join("Copied.solidcraft");
+        let source = f.design("Changed.mstudio");
+        let destination = f.0.join("Copied.mstudio");
         let original = std::fs::read(&source).unwrap();
         std::fs::write(&source, b"new version").unwrap();
         assert!(mstudio_io::library_files::transfer(source.to_str().unwrap(), destination.to_str().unwrap(), &original, &original, true).is_err());
@@ -474,7 +474,7 @@ mod tests {
         let data = std::path::PathBuf::from(std::env::var_os("XDG_DATA_HOME").unwrap());
         assert!(data.starts_with(std::env::temp_dir()));
         let f = Fixture::new();
-        let path = f.design("DisposableTrashTest.solidcraft");
+        let path = f.design("DisposableTrashTest.mstudio");
         let bytes = std::fs::read(&path).unwrap();
         session().execute("file.trash", &json!({"path":path})).unwrap();
         assert!(!path.exists());

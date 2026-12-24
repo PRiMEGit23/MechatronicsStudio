@@ -1346,7 +1346,7 @@ fn the_top_row_follows_the_file_name_like_the_tab() {
     h.settle();
     assert!(handle_at("row:Plate").is_some(), "an unsaved design shows its own name");
     // The file was saved as one name and renamed on disk: the document itself is unchanged.
-    h.app.session.path = Some("parts/Plate rev C.solidcraft".into());
+    h.app.session.path = Some("parts/Plate rev C.mstudio".into());
     h.settle();
     assert!(handle_at("row:Plate rev C").is_some(), "the top row shows the file's name");
     assert!(handle_at("row:Plate").is_none(), "not the name stored in the design");
@@ -1357,7 +1357,7 @@ fn the_top_row_follows_the_file_name_like_the_tab() {
     assert_eq!(crate::documents::tabs_info(&h.app)[0].0, "Lid");
     // With the preference off, a saved design's tab and top row show its own name, as before.
     h.app.session.mark_saved();
-    h.app.session.path = Some("parts/Plate rev D.solidcraft".into());
+    h.app.session.path = Some("parts/Plate rev D.mstudio".into());
     h.app.preferences.names_from_file = false;
     h.settle();
     assert!(handle_at("row:Lid").is_some(), "the design's own name, not the file's");
@@ -2655,7 +2655,7 @@ fn link_answer(h: &mut Harness) {
 #[test]
 fn browser_context_menu_update_links_uses_scoped_worker() {
     let mut h = Harness::new();
-    let part = h.dir.join("worker-part.solidcraft");
+    let part = h.dir.join("worker-part.mstudio");
     let mut source = mstudio_engine::Session::default();
     source.execute("solid.box", &json!({"length": 10, "width": 20, "height": 30})).unwrap();
     source.execute("file.save", &json!({"path": part})).unwrap();
@@ -2684,7 +2684,7 @@ fn browser_context_menu_update_links_uses_scoped_worker() {
 fn browser_link_update_from_changed_row() {
     let mut h = Harness::new();
     h.app.home.open = false;
-    let part = h.dir.join("part.solidcraft");
+    let part = h.dir.join("part.mstudio");
     let mut source = mstudio_engine::Session::default();
     source.execute("solid.box", &json!({"length": 10, "width": 20, "height": 30})).unwrap();
     source.execute("file.save", &json!({"path": part})).unwrap();
@@ -2730,7 +2730,7 @@ fn a_linked_components_row_shows_the_state_of_its_file() {
     let mut h = Harness::new();
     h.frames(2);
     assert!(!h.app.tree.links.busy(), "nothing is asked without a link");
-    let part = h.dir.join("part.solidcraft");
+    let part = h.dir.join("part.mstudio");
     let mut source = mstudio_engine::Session::default();
     source.execute("solid.box", &json!({"length": 10, "width": 20, "height": 30})).unwrap();
     source.execute("file.save", &json!({"path": part})).unwrap();
@@ -2743,7 +2743,7 @@ fn a_linked_components_row_shows_the_state_of_its_file() {
 
     let link = h.app.tree.links.get(component).expect("the link's badge").clone();
     assert_eq!((link.state, link.note), (LinkState::Linked, None));
-    assert!(link.tooltip().contains("part.solidcraft"), "{}", link.tooltip());
+    assert!(link.tooltip().contains("part.mstudio"), "{}", link.tooltip());
     assert_eq!(link.icon_badge().glyph, "link");
     h.frames(5);
     assert!(!h.app.tree.links.busy(), "the files are not read again every frame");
@@ -2763,7 +2763,7 @@ fn a_linked_components_row_shows_the_state_of_its_file() {
     assert_eq!(missing.icon_badge().glyph, "link_broken", "a file that is not there breaks the chain");
 
     // A file that was not looked at may be fine: an outlined badge, and the note says why.
-    let not_allowed = json!({"component": 7, "file": "//server/share/a.solidcraft", "found": null, "host": "server", "reason": "not allowed"});
+    let not_allowed = json!({"component": 7, "file": "//server/share/a.mstudio", "found": null, "host": "server", "reason": "not allowed"});
     let (id, network) = crate::browser_links::badge_of(&not_allowed).unwrap();
     assert_eq!((id, network.state, network.note), (7, LinkState::Unchecked, Some("ui.link_not_checked_network")));
     let device = json!({"component": 8, "file": "CON", "found": null, "reason": "names a device, not a file"});
@@ -2808,15 +2808,15 @@ fn a_changed_kicad_boards_link_gets_the_changed_badge() {
 #[test]
 fn a_saved_designs_linked_component_shows_its_badge() {
     let mut h = Harness::new();
-    let part = h.dir.join("part.solidcraft");
+    let part = h.dir.join("part.mstudio");
     let mut source = mstudio_engine::Session::default();
     source.execute("solid.box", &json!({"length": 10, "width": 20, "height": 30})).unwrap();
     source.execute("file.save", &json!({"path": part})).unwrap();
     let component = h.app.run("component.insert_design", json!({"path": part})).unwrap()["component"].as_u64().unwrap();
-    let host = h.dir.join("host.solidcraft");
+    let host = h.dir.join("host.mstudio");
     h.app.run("file.save", json!({"path": host})).unwrap();
     h.app.run("doc.open", json!({"path": host})).unwrap();
-    assert_eq!(h.app.session.design().links[&component].path, "part.solidcraft", "the file keeps the link relative");
+    assert_eq!(h.app.session.design().links[&component].path, "part.mstudio", "the file keeps the link relative");
 
     link_answer(&mut h);
     let link = h.app.tree.links.get(component).expect("the link's badge");

@@ -1,19 +1,19 @@
 # Design containers, version 1
 
-New designs use `.sc`; `.solidcraft` remains a supported legacy extension. Opening detects the ZIP
+New designs use `.mstudio`; `.mstudio` remains a supported legacy extension. Opening detects the ZIP
 local-header signature (`50 4b 03 04`) independently of the name; otherwise it uses
 the existing JSON design reader and migrations. Plain JSON remains a fully supported,
 self-contained input/output format. `io::write_design` keeps its JSON contract;
 `io::write_design_container` is the fallible container writer.
 
-Packages have `container.json` with `{"format":"solidcraft-container/1"}` and
-`document.json` with the versioned parametric document (`solidcraft/N`, the format in `crates/doc/src/format.rs`).
+Packages have `container.json` with `{"format":"mstudio-container/1"}` and
+`document.json` with the versioned parametric document (`mstudio/N`, the format in `crates/doc/src/format.rs`).
 The independent versions let document migrations evolve without changing blob encodings.
 Existing serialized document fields are retained automatically, without a second copy
 of the document schema or a deep clone of embedded payloads.
 
 A design's `container.json` may also have an optional `generator` string or JSON object,
-such as `{"format":"solidcraft-container/1","generator":{"name":"ExampleTool","version":"1.2.3"}}`.
+such as `{"format":"mstudio-container/1","generator":{"name":"ExampleTool","version":"1.2.3"}}`.
 Container saves preserve this metadata, including nested fields, without a newer-file
 warning for the generator alone. Unknown header fields, extension parts or later
 container versions still trigger the existing compatibility handling for marked files. The entire header remains limited
@@ -92,7 +92,7 @@ use the same lossless encoding as imported meshes. Extra cache size is optional;
 it is omitted if it would put the container near the file-size cap.
 
 The manifest includes SHA-256 of the exact document metadata (whose blob references
-contain content hashes), the preview payload, `solidcraft-preview/1` and the application
+contain content hashes), the preview payload, `mstudio-preview/1` and the application
 package version. A version mismatch invalidates the display cache. Development builds
 with the same package version may briefly show an older picture before the authoritative
 rebuild replaces it; previews never supply model state. Earlier draft containers using
@@ -203,8 +203,8 @@ Before #9170 one mesh body left the cache out for the whole model. As for a B-re
 mesh body is kept only when its slice reads back as the same vertices, bit for bit, the
 same triangles, colour and paint; the picture shown while opening draws its triangles.
 
-`cache/model.json` records `solidcraft-model-cache/10`, the producer revision
-`solidcraft-truck-adapter/4`, the application version, the build (source commit,
+`cache/model.json` records `mstudio-model-cache/10`, the producer revision
+`mstudio-truck-adapter/4`, the application version, the build (source commit,
 CPU architecture and OS), the evaluation source (below, with the CPU architecture
 and OS), the geometry kernel that computed it (`solidcore`; earlier builds could write `smlib`, a cache this build evaluates again), the SHA-256 of the exact `document.json` (whose blob references pin every
 STEP, mesh and image payload) and of `cache/bodies.bin`, the slices, each kernel
@@ -363,10 +363,10 @@ run standalone wasm validation on each published code revision.
 
 A save (with `cache`, the default) may add `cache/thumbnail.png` and its small
 `cache/thumbnail.json` key. The picture is a 512 x 384 PNG, bounded to 512 KiB,
-keyed by `solidcraft-thumbnail/2`, exact document SHA-256 and PNG SHA-256. The key
+keyed by `mstudio-thumbnail/2`, exact document SHA-256 and PNG SHA-256. The key
 also records the application version, but a reader does not require it: an update
 must not hide every saved picture. Pictures of the earlier
-`solidcraft-thumbnail/1` are misses and are drawn again.
+`mstudio-thumbnail/1` are misses and are drawn again.
 
 The picture is the model cut out over transparent pixels: the visible bodies with
 their appearances and edges, or the shown sketches of a design without bodies. The

@@ -20,7 +20,7 @@ fn temp_design(tag: &str) -> (std::path::PathBuf, String) {
     let dir = std::env::temp_dir().join(format!("solidcraft-stable-sides-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("design.solidcraft").to_string_lossy().to_string();
+    let path = dir.join("design.mstudio").to_string_lossy().to_string();
     (dir, path)
 }
 

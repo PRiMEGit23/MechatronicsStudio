@@ -293,11 +293,11 @@ fn a_cut_of_regions_split_by_hairline_slivers_takes_the_slivers_along() {
 /// revolved a whole turn in that plane) was refused: SMLib's boolean split the two seam edges
 /// the solids of revolution share and left an edge near the seam, which its check refuses ("Face
 /// Near missing Seam"). The tool's seam is turned away from the sketch plane, so the two never
-/// share one, and the cut builds. The design is `revolve-360-cut.sc` (the owner's, with the cut
+/// share one, and the cut builds. The design is `revolve-360-cut.mstudio` (the owner's, with the cut
 /// at 360°).
 #[test]
 fn a_whole_turn_revolve_cut_from_a_whole_turn_revolve_body_builds() {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/tests/fixtures/revolve-360-cut.sc");
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/tests/fixtures/revolve-360-cut.mstudio");
     let mut s = crate::session();
     let opened = s.execute("doc.open", &json!({"path": path.to_string_lossy()})).unwrap();
     assert_eq!(opened["errors"], 0, "{opened}");
@@ -315,10 +315,10 @@ fn a_whole_turn_revolve_cut_from_a_whole_turn_revolve_body_builds() {
 /// the body's sphere instead of away from a seam. The tool is turned only when the body's seam is
 /// on a surface about the tool's own axis, and the join builds. Both solids are bounded by the
 /// disc's sphere and by cones through its centre, so the union is r³/3 times the solid angle the
-/// two cover: 6298.80 mm³. The design is the owner's (`revolve-360-join-other-axis.sc`).
+/// two cover: 6298.80 mm³. The design is the owner's (`revolve-360-join-other-axis.mstudio`).
 #[test]
 fn a_whole_turn_revolve_joined_to_a_whole_turn_revolve_body_about_another_axis_builds() {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/tests/fixtures/revolve-360-join-other-axis.sc");
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/tests/fixtures/revolve-360-join-other-axis.mstudio");
     let mut s = crate::session();
     let opened = s.execute("doc.open", &json!({"path": path.to_string_lossy()})).unwrap();
     assert_eq!(opened["errors"], 0, "{opened}");
@@ -339,7 +339,7 @@ fn a_whole_turn_revolve_joined_to_a_whole_turn_revolve_body_about_another_axis_b
 /// (2π r³/3)(1 - cos 137.54°) = 7108.13 mm³.
 #[test]
 fn a_whole_turn_revolve_joined_to_a_body_placed_onto_its_axis_by_an_offset_builds() {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/tests/fixtures/revolve-360-join-other-axis.sc");
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/tests/fixtures/revolve-360-join-other-axis.mstudio");
     let mut s = crate::session();
     let opened = s.execute("doc.open", &json!({"path": path.to_string_lossy()})).unwrap();
     assert_eq!(opened["errors"], 0, "{opened}");
@@ -366,7 +366,7 @@ fn a_whole_turn_revolve_joined_to_a_body_placed_onto_its_axis_by_an_offset_build
 /// angle as there: 6298.80 mm³.
 #[test]
 fn a_whole_turn_revolve_joined_to_a_body_placed_off_its_axis_by_an_offset_builds() {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/tests/fixtures/revolve-360-join-other-axis.sc");
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/tests/fixtures/revolve-360-join-other-axis.mstudio");
     let mut s = crate::session();
     let opened = s.execute("doc.open", &json!({"path": path.to_string_lossy()})).unwrap();
     assert_eq!(opened["errors"], 0, "{opened}");
@@ -3424,7 +3424,7 @@ fn a_loft_of_arches_offset_to_97_and_193_points_runs_foot_to_foot_and_cuts_its_l
 /// shelled 3 mm with both broad faces removed; the second is the first turned a quarter turn
 /// about z. The join itself builds, but SMLib's final check refuses it for tight-curvature
 /// warnings on the intersection curves (Bad CurveCusp, Bad CurveKink)
-/// ([T-69](https://tickets.mechstudio.invalid/t/69), #14150).
+/// ([T-69](https://tickets.mstudio.invalid/t/69), #14150).
 #[test]
 fn crossed_hollow_twisted_vanes_join() {
     let mut s = crate::session();
@@ -3557,7 +3557,7 @@ fn a_twisted_strip_joins_its_turned_copy_through_the_end_faces_branch_point() {
 /// the bore's own circle about the cube's bottom edge 40 mm away. The torus meets the bore
 /// tangentially along that circle, and the boolean refuses it ("no radial sector of the edge
 /// takes the new edge use"), as it does at 100°/100°, while 120°/80° works
-/// ([T-73](https://tickets.mechstudio.invalid/t/73)). The same cuts made the other way round (the
+/// ([T-73](https://tickets.mstudio.invalid/t/73)). The same cuts made the other way round (the
 /// revolve first, then the bore) build, so the volume must match that.
 #[test]
 fn two_sided_revolve_cut_tangent_to_a_bore_matches_the_other_order() {
@@ -3806,7 +3806,7 @@ fn a_notch_through_a_thin_round_on_a_large_half_torus_is_cut() {
 /// The design is the reporter's `YooPai_FilBox_4L_Cradle` up to that join.
 #[test]
 fn a_box_filling_a_trough_that_touches_the_bottom_joins() {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/tests/fixtures/cradle-trough-fill-union.sc");
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/tests/fixtures/cradle-trough-fill-union.mstudio");
     let mut s = crate::session();
     let opened = s.execute("doc.open", &json!({"path": path.to_string_lossy()})).unwrap();
     assert_eq!(opened["errors"], 0, "{opened}");
@@ -3835,7 +3835,7 @@ fn a_box_filling_a_trough_that_touches_the_bottom_joins() {
 #[test]
 fn a_box_filling_a_trough_that_touches_the_bottom_cuts_and_intersects() {
     const MEASURED: f64 = 2e-7;
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/tests/fixtures/cradle-trough-fill-union.sc");
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/tests/fixtures/cradle-trough-fill-union.mstudio");
     let close = |got: f64, want: f64| got.is_finite() && want.is_finite() && (got - want).abs() <= MEASURED * got.abs().max(want.abs());
     let segment = 100.0_f64.powi(2) * 0.75_f64.acos() - 75.0 * (100.0_f64.powi(2) - 75.0_f64.powi(2)).sqrt();
     let boxed = 178.0 * 50.0 * 25.0;
@@ -3891,7 +3891,7 @@ fn a_box_filling_a_trough_that_touches_the_bottom_cuts_and_intersects() {
 #[test]
 fn a_box_filling_a_trough_that_touches_the_bottom_combines_with_the_cradle_as_tool() {
     const MEASURED: f64 = 2e-7;
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/tests/fixtures/cradle-trough-fill-union.sc");
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/tests/fixtures/cradle-trough-fill-union.mstudio");
     let close = |got: f64, want: f64| got.is_finite() && want.is_finite() && (got - want).abs() <= MEASURED * got.abs().max(want.abs());
     let segment = 100.0_f64.powi(2) * 0.75_f64.acos() - 75.0 * (100.0_f64.powi(2) - 75.0_f64.powi(2)).sqrt();
     let boxed = 178.0 * 50.0 * 25.0;
@@ -4610,7 +4610,7 @@ fn ribbed_tube_and_ring_volume(z: f64, tr: f64) -> f64 {
 /// the copied tool when keep_tools is false.
 #[test]
 fn join_thickened_twisted_loft_and_rotated_copy() {
-    let doc = mstudio_doc::Document::from_json(r#"{"features":[{"id":1,"name":"Sketch1","plane":{"name":"XY","type":"origin"},"sketch":{"constraints":[{"id":"k1","l":0,"p":0,"type":"midpoint"}],"counters":{"k":1,"l":1},"curves":[{"a":1,"b":2,"construction":false,"id":"l1","type":"line"}],"points":[{"fixed":true,"id":"origin","pos":[0.0,0.0]},{"fixed":false,"id":"l1.start","pos":[25.0,0.0]},{"fixed":false,"id":"l1.end","pos":[-25.0,0.0]}]},"suppressed":false,"type":"sketch"},{"id":2,"name":"Plane1","param_names":["d1"],"plane":{"base":{"name":"XY","type":"origin"},"distance":"100","type":"offset"},"suppressed":false,"type":"construction_plane"},{"id":3,"name":"Sketch2","plane":{"feature":2,"type":"construction"},"sketch":{"constraints":[{"id":"k1","l":0,"p":0,"type":"midpoint"}],"counters":{"k":1,"l":1},"curves":[{"a":1,"b":2,"construction":false,"id":"l1","type":"line"}],"points":[{"fixed":true,"id":"origin","pos":[0.0,0.0]},{"fixed":false,"id":"l1.start","pos":[0.0,25.0]},{"fixed":false,"id":"l1.end","pos":[0.0,-25.0]}]},"suppressed":false,"type":"sketch"},{"body_names":["Body1"],"faced":true,"id":4,"name":"SurfaceLoft1","sections":[{"curves":["l1"],"sketch":1},{"curves":["l1"],"sketch":3}],"stays_surface":true,"suppressed":false,"type":"surface_loft"},{"bodies":["Body1"],"body_names":["Body2"],"id":5,"name":"Thicken1","operation":"new_body","param_names":["d2"],"suppressed":false,"symmetric":false,"thickness":"5","type":"thicken"},{"angle":"-90 deg","bodies":["Body2"],"body_names":["Body2 (2)"],"copy":true,"copy_frames":[[[1.0,0.0,0.0,0.0],[0.0,1.0,0.0,0.0],[0.0,0.0,1.0,0.0],[0.0,0.0,0.0,1.0]]],"id":6,"name":"Move1","origin":["0 mm","0 mm","50 mm"],"param_names":["d3","d4","d5","d6"],"rotate_axis":[0.0,0.0,1.0],"suppressed":false,"translate":["0 mm","0 mm","0 mm"],"type":"move"}],"format":"solidcraft/75","name":"Boolean_failure","next_component_color_index":0,"next_id":7,"params":[],"reserved_body_names":["Body1","Body2"],"units":"mm","visibility":{"hidden_bodies":["Body1"],"hidden_occurrences":[],"hidden_origin":[],"hidden_sketches":[],"shown_sketches":[]}}"#).unwrap();
+    let doc = mstudio_doc::Document::from_json(r#"{"features":[{"id":1,"name":"Sketch1","plane":{"name":"XY","type":"origin"},"sketch":{"constraints":[{"id":"k1","l":0,"p":0,"type":"midpoint"}],"counters":{"k":1,"l":1},"curves":[{"a":1,"b":2,"construction":false,"id":"l1","type":"line"}],"points":[{"fixed":true,"id":"origin","pos":[0.0,0.0]},{"fixed":false,"id":"l1.start","pos":[25.0,0.0]},{"fixed":false,"id":"l1.end","pos":[-25.0,0.0]}]},"suppressed":false,"type":"sketch"},{"id":2,"name":"Plane1","param_names":["d1"],"plane":{"base":{"name":"XY","type":"origin"},"distance":"100","type":"offset"},"suppressed":false,"type":"construction_plane"},{"id":3,"name":"Sketch2","plane":{"feature":2,"type":"construction"},"sketch":{"constraints":[{"id":"k1","l":0,"p":0,"type":"midpoint"}],"counters":{"k":1,"l":1},"curves":[{"a":1,"b":2,"construction":false,"id":"l1","type":"line"}],"points":[{"fixed":true,"id":"origin","pos":[0.0,0.0]},{"fixed":false,"id":"l1.start","pos":[0.0,25.0]},{"fixed":false,"id":"l1.end","pos":[0.0,-25.0]}]},"suppressed":false,"type":"sketch"},{"body_names":["Body1"],"faced":true,"id":4,"name":"SurfaceLoft1","sections":[{"curves":["l1"],"sketch":1},{"curves":["l1"],"sketch":3}],"stays_surface":true,"suppressed":false,"type":"surface_loft"},{"bodies":["Body1"],"body_names":["Body2"],"id":5,"name":"Thicken1","operation":"new_body","param_names":["d2"],"suppressed":false,"symmetric":false,"thickness":"5","type":"thicken"},{"angle":"-90 deg","bodies":["Body2"],"body_names":["Body2 (2)"],"copy":true,"copy_frames":[[[1.0,0.0,0.0,0.0],[0.0,1.0,0.0,0.0],[0.0,0.0,1.0,0.0],[0.0,0.0,0.0,1.0]]],"id":6,"name":"Move1","origin":["0 mm","0 mm","50 mm"],"param_names":["d3","d4","d5","d6"],"rotate_axis":[0.0,0.0,1.0],"suppressed":false,"translate":["0 mm","0 mm","0 mm"],"type":"move"}],"format":"mstudio/75","name":"Boolean_failure","next_component_color_index":0,"next_id":7,"params":[],"reserved_body_names":["Body1","Body2"],"units":"mm","visibility":{"hidden_bodies":["Body1"],"hidden_occurrences":[],"hidden_origin":[],"hidden_sketches":[],"shown_sketches":[]}}"#).unwrap();
     let mut s = crate::session_new(doc);
     assert!(s.model.results.iter().all(|r| r.error.is_none()), "{:?}", s.model.results);
     s.execute("solid.combine", &json!({"target": "Body2", "tools": ["Body2 (2)"], "operation": "join", "keep_tools": false})).unwrap();

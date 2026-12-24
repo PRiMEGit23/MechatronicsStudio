@@ -437,7 +437,7 @@ fn toggle_or_reveal(app: &mut SolveApp, only_show: bool) {
 
     let shared = app.panel_runtime().filter(|_| !app.preferences.agent_chat_popped).and_then(|runtime| {
         let layout = runtime.layout().layout();
-        let panel = layout.instances.iter().find(|panel| panel.kind.0 == "solidcraft.assistant")?;
+        let panel = layout.instances.iter().find(|panel| panel.kind.0 == "mstudio.assistant")?;
         let section = layout.containing(&panel.id).ok();
         let reveal = !app.agent_chat.open || !panel.requested_open || section.is_some_and(|section| section.collapsed || section.active != panel.id);
         let mutations = if reveal {
@@ -658,7 +658,7 @@ pub fn draw_content(chat: &mut AgentChat, view: &PanelView, prefs: &AgentPanelPr
 
 fn shared_section(app: &SolveApp) -> Option<&mstudio_engine::panels::Section> {
     let layout = app.panel_runtime()?.layout().layout();
-    let instance = layout.instances.iter().find(|instance| instance.kind.0 == "solidcraft.assistant")?;
+    let instance = layout.instances.iter().find(|instance| instance.kind.0 == "mstudio.assistant")?;
     let section = layout.containing(&instance.id).ok()?;
     (section.active == instance.id).then_some(section)
 }
@@ -2055,7 +2055,7 @@ fn switcher(chat: &mut AgentChat, view: &PanelView, ui: &mut egui::Ui) {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-const FLATPAK_OVERRIDE: &str = "flatpak override --user io.tangencylabs.solidcraft --filesystem=~/.nvm:ro --filesystem=~/.local/bin:ro --filesystem=~/.local/share/claude:ro --filesystem=~/.claude --filesystem=~/.claude.json --share=network";
+const FLATPAK_OVERRIDE: &str = "flatpak override --user io.tangencylabs.mstudio --filesystem=~/.nvm:ro --filesystem=~/.local/bin:ro --filesystem=~/.local/share/claude:ro --filesystem=~/.claude --filesystem=~/.claude.json --share=network";
 
 /// The strictly confined Snap can neither see nor start the agents installed on the computer, and
 /// no permission the user can grant changes that (#1458).
@@ -4093,8 +4093,8 @@ mod tests {
         }
         // Another snap's variables (SolidCraft started from a confined editor's terminal) are not the Snap.
         let cases: [(&str, &[(&str, &str)]); 4] = [
-            ("flatpak", &[("FLATPAK_ID", "io.tangencylabs.solidcraft")]),
-            ("snap", &[("SNAP", "/snap/solidcraft/12"), ("SNAP_NAME", "solidcraft")]),
+            ("flatpak", &[("FLATPAK_ID", "io.tangencylabs.mstudio")]),
+            ("snap", &[("SNAP", "/snap/mstudio/12"), ("SNAP_NAME", "solidcraft")]),
             ("another snap", &[("SNAP", "/snap/code/200"), ("SNAP_NAME", "code")]),
             ("native", &[]),
         ];

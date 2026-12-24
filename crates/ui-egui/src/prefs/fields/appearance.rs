@@ -24,7 +24,7 @@ macro_rules! appearance_preferences {
             theme: String = "dark".into(), PAGE_APPEARANCE;
             /// Theme used when the operating system is light; unknown ids resolve to Light.
             theme_day: String = "light".into(), PAGE_APPEARANCE;
-            /// Desktop: a `solidcraft-theme/1` file another tool writes, followed as the theme and
+            /// Desktop: a `mstudio-theme/1` file another tool writes, followed as the theme and
             /// reloaded when it changes (#7573). Empty (the default): no file is followed.
             theme_follow: String = String::new(), PAGE_APPEARANCE;
             /// Theme used when the operating system is dark; unknown ids resolve to Dark.

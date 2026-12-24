@@ -46,7 +46,7 @@ mod tests {
         assert_eq!(again.features, opened.features);
         // A design of format 74, before this change, opens with no mark on its frame members.
         file["features"][2].as_object_mut().unwrap().remove("section_face_order");
-        file["format"] = json!("solidcraft/74");
+        file["format"] = json!("mstudio/74");
         file.as_object_mut().unwrap().remove("format_pending");
         assert!(crate::format::read(&file.to_string()).unwrap().features.iter().all(|f| !f.section_face_order));
     }

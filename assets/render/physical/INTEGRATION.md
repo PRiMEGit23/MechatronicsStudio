@@ -20,7 +20,7 @@ library v2; capability checks must use the actual executing build.
    the render catalog is not evidence that this object has been created or assigned.
 
 `exports/native-cards.json` is a bundle of individually valid card objects plus
-projection metadata. It is not `solidcraft-library/1`, `solidcraft-library/2`, or
+projection metadata. It is not `mstudio-library/1`, `mstudio-library/2`, or
 an application command script. Do not pass its whole envelope as a single card.
 
 ## Supported current commands

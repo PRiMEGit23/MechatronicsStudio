@@ -10,7 +10,7 @@ use mstudio_engine::Session;
 fn corpus() -> Vec<PathBuf> {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/corpus");
     let mut v: Vec<PathBuf> =
-        std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "solidcraft")).collect();
+        std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "mstudio")).collect();
     v.sort();
     assert!(v.len() >= 7, "corpus files in {}", dir.display());
     v
@@ -106,9 +106,9 @@ fn a_design_naming_a_sketch_and_its_extrude_alike_replays_from_its_script() {
         );
     };
     let script = dir.join("mini.json");
-    let saved = dir.join("mini.solidcraft");
+    let saved = dir.join("mini.mstudio");
     let exported = dir.join("rt.json");
-    let replayed = dir.join("rt.solidcraft");
+    let replayed = dir.join("rt.mstudio");
     let again = dir.join("rt2.json");
     let commands = json!({"commands": [
         {"command": "sketch.create", "params": {"plane": "XY", "name": "Block"}},
@@ -134,7 +134,7 @@ fn a_design_naming_a_sketch_and_its_extrude_alike_replays_from_its_script() {
 fn script_export_warns_about_omitted_print_faces_on_stderr() {
     let dir = std::env::temp_dir().join(format!("solidcraft-print-face-script-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let saved = dir.join("block.sc");
+    let saved = dir.join("block.mstudio");
     let exported = dir.join("block.json");
     let mut s = mstudio_engine_app::session();
     s.execute("solid.box", &json!({"length": 20, "width": 10, "height": 5, "body_name": "Block"})).unwrap();
@@ -174,13 +174,13 @@ fn script_export_warns_about_omitted_print_faces_on_stderr() {
 fn script_refuses_a_second_file_and_options_it_does_not_take() {
     let dir = std::env::temp_dir().join(format!("solidcraft-script-arguments-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let saved = dir.join("block.sc");
+    let saved = dir.join("block.mstudio");
     let mut s = mstudio_engine_app::session();
     s.execute("solid.box", &json!({"length": 20, "width": 10, "height": 5})).unwrap();
     s.execute("file.save", &json!({"path": saved})).unwrap();
     let written = dir.join("block.json");
     for (extra, says) in [
-        (&["second.sc"][..], "script takes one design or script, and `second.sc` is a second one"),
+        (&["second.mstudio"][..], "script takes one design or script, and `second.mstudio` is a second one"),
         (&["--oot", "block.json"][..], "script doesn't take --oot"),
         (&["--out"][..], "script: --out needs a value"),
     ] {
@@ -225,7 +225,7 @@ fn a_design_with_an_imported_step_part_replays_from_its_script() {
     )
     .unwrap();
     let (native, step, imported, exported) =
-        (dir.join("native.solidcraft"), dir.join("box.step"), dir.join("imported.solidcraft"), dir.join("imported-replay.json"));
+        (dir.join("native.mstudio"), dir.join("box.step"), dir.join("imported.mstudio"), dir.join("imported-replay.json"));
     cli(&["run".as_ref(), script.as_ref(), "--save".as_ref(), native.as_ref(), "--out".as_ref(), step.as_ref()]);
     cli(&["script".as_ref(), native.as_ref(), "--out".as_ref(), dir.join("native-replay.json").as_ref()]);
     cli(&["run".as_ref(), "--in".as_ref(), step.as_ref(), "--save".as_ref(), imported.as_ref()]);

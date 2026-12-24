@@ -1,5 +1,5 @@
 //! Capability `themes@0.1`: a plugin adds colour themes to SolidCraft's theme picker. Each theme is
-//! a `solidcraft-theme/1` file in the plugin's folder, the format an imported theme uses, so the
+//! a `mstudio-theme/1` file in the plugin's folder, the format an imported theme uses, so the
 //! host reads it with its own reader and lists it after the built-in themes.
 //!
 //! ```json
@@ -20,7 +20,7 @@ pub const MAX_THEMES: usize = 8;
 /// The largest theme file, in bytes.
 pub const MAX_THEME_BYTES: usize = 64 * 1024;
 /// The theme file format a plugin's theme must declare.
-pub const FORMAT: &str = "solidcraft-theme/1";
+pub const FORMAT: &str = "mstudio-theme/1";
 
 /// One theme in a plugin's manifest (`"themes": [...]`).
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize, JsonSchema)]
@@ -57,7 +57,7 @@ pub fn check_file(id: &str, bytes: &[u8]) -> Result<()> {
         return Err(HostError::LimitExceeded { limit: format!("{field} is larger than 64 KiB") });
     }
     let value: Value = serde_json::from_slice(bytes).map_err(|error| invalid(&field, format!("not JSON: {error}")))?;
-    if !value.is_object() || value.get("format").and_then(Value::as_str) != Some(FORMAT) {
+    if !value.is_object() || value.get("format").and_then(Value::as_str).map(mstudio_format::legacy::current_tag).as_deref() != Some(FORMAT) {
         return Err(invalid(&field, format!("not a theme file: `format` must be \"{FORMAT}\"")));
     }
     if value.get("name").and_then(Value::as_str).is_none_or(|name| name.trim().is_empty()) {

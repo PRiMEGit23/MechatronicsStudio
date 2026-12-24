@@ -72,7 +72,7 @@ pub static COMMANDS: &[CommandSpec] = &[
         .contract(&OPEN_CONTRACT)
         .output(output_schema_for::<OpenResult>)
         .params(concat!(
-            "path: .sc design, a .scprt part or .scasm assembly (the same design file under another name; or a .solidcraft design from an earlier release), a .scdwg drawing file (opens the design it draws with the drawing open, as drawing.open_file; the reply's drawing_file names it), .dxf/.svg drawing (opens as a new, unsaved design with an XY sketch, using sketch.insert_dxf/sketch.insert_svg units and defaults), or a .step/.stp/.igs/.fcstd/.3dm/.3mf/.stl/.obj/.glb/.gltf/.kicad_pro/.kicad_pcb file (STEP, IGES, FreeCAD, Rhino, 3MF, STL, OBJ, glTF or KiCad PCB; opens as a new design holding the file as a component named after it, as file.insert_step and file.insert_mesh make), or a .ply/.pcd/.e57/.xyz/.pts/.asc point cloud (opens as a new design holding it, as pointcloud.insert makes; its `units` and `max_points` as there); ",
+            "path: .mstudio design, a .mstudiopart part or .mstudioasm assembly (the same design file under another name; or a .mstudio design from an earlier release), a .mstudiodwg drawing file (opens the design it draws with the drawing open, as drawing.open_file; the reply's drawing_file names it), .dxf/.svg drawing (opens as a new, unsaved design with an XY sketch, using sketch.insert_dxf/sketch.insert_svg units and defaults), or a .step/.stp/.igs/.fcstd/.3dm/.3mf/.stl/.obj/.glb/.gltf/.kicad_pro/.kicad_pcb file (STEP, IGES, FreeCAD, Rhino, 3MF, STL, OBJ, glTF or KiCad PCB; opens as a new design holding the file as a component named after it, as file.insert_step and file.insert_mesh make), or a .ply/.pcd/.e57/.xyz/.pts/.asc point cloud (opens as a new design holding it, as pointcloud.insert makes; its `units` and `max_points` as there); ",
             "new_tab?: bool (true opens the file in a tab of its own after the active one and shows it, even when the active design is empty, so the design that was open stays open; default false: a design that is not empty is kept in its tab and the file gets one, an empty one is replaced; a design already open in a tab is shown instead; a person in the middle of a dialog or tool at the window gets the tab behind the active one, so check document.list; the desktop window only); ",
             "tab?: whole number (the desktop app: open it as a design in a new tab at this place among the tabs, 0 the first, past the last at the end, never in place of the design shown; a design already open shows its tab instead; given with `new_tab`, the place wins; elsewhere ignored); ",
             "up?: z|y for a STEP, IGES, FreeCAD, Rhino or glTF file (see file.insert_step and file.insert_mesh); ",
@@ -80,9 +80,9 @@ pub static COMMANDS: &[CommandSpec] = &[
             "units?: for an STL or OBJ file (see file.insert_mesh); ",
             "origin?: bool for a mesh file (see file.insert_mesh); ",
             "folder?: bool for a STEP, IGES, FreeCAD or Rhino file (see file.insert_step); ",
-            "split_to_files?: bool for a STEP file (see file.insert_step; opens the written top `.sc`); ",
+            "split_to_files?: bool for a STEP file (see file.insert_step; opens the written top `.mstudio`); ",
             "split_folder?: folder path with `split_to_files` (default: the file's directory); ",
-            "overwrite?: bool with `split_to_files` (default false: refuse when a target `.sc` already exists); ",
+            "overwrite?: bool with `split_to_files` (default false: refuse when a target `.mstudio` already exists); ",
             "structure?: bool with `split_to_files` (default true: each linked assembly keeps its components, as component.insert_design with structure; false: each linked assembly is one component holding all its bodies); refused without `split_to_files`); ",
             "reuse_import?: bool (STEP/IGES: reuse an unchanged import from the local saved-model cache, default true; false recomputes without reading or writing the cache; → import_reused: bool, content_sha256: exact source digest. A design whose file keeps no model this build takes: false rebuilds it without reading or writing the model this build kept for it); ",
             "history?: features|solids for a FreeCAD file (see file.insert_step); ",
@@ -121,9 +121,9 @@ pub static COMMANDS: &[CommandSpec] = &[
             "path: STEP, IGES, FreeCAD .FCStd or Rhino .3dm file, or a file an installed, enabled importer plugin reads (routed to component.insert_design with format?, options?, name?, parent?, translate?, matrix?, tolerance?, axis?, angle?, origin?; importer files require a link and refuse STEP-only options). Built-in files (its bodies join the design as an Import base feature in a new component named after the file, placed in the active component; an assembly's products become nested components, a repeated part one component with an occurrence per placement, all held as one rigid group until component.unlock → component, component_name, occurrence, subcomponents?, rigid_members?: the occurrences its rigid group holds, group?: the folder, surface_bodies?: [{name, reason?}] the bodies that came in as open surfaces because no closed solid could be made of them (no volume, so clearance and interference checks cannot see them; the reason says why, and the warnings name any face left out; omitted when every body is a solid); ",
             "folder?: bool (default false; true: an assembly's import, which has subcomponents, goes into a new history folder named `Group #N`); ",
             "flatten?: bool (default false; true: every solid comes in as a body of the import's own component, with no subcomponents, occurrences, joints or rigid group: a part placed several times is one body per placement where the file places it, and, as no component says which part a body belongs to, its name is prefixed with the outermost named part holding it (`R63: Terminal`), a placeholder name (empty, a bare number, or an exporter's `… STEP translator …`) giving way to its nearest named product's); refused with `split_to_files`); ",
-            "split_to_files?: bool (default false; a STEP `.step`/`.stp` file: true writes each leaf product once as a `.sc` and each assembly node as a `.sc` that links its children, under `split_folder`, then insert the top assembly; mutually exclusive with `flatten` → split_root, split_files); ",
+            "split_to_files?: bool (default false; a STEP `.step`/`.stp` file: true writes each leaf product once as a `.mstudio` and each assembly node as a `.mstudio` that links its children, under `split_folder`, then insert the top assembly; mutually exclusive with `flatten` → split_root, split_files); ",
             "split_folder?: folder path (with `split_to_files`; default: the STEP file's directory); ",
-            "overwrite?: bool (with `split_to_files`; default false: refuse when a target `.sc` already exists); ",
+            "overwrite?: bool (with `split_to_files`; default false: refuse when a target `.mstudio` already exists); ",
             "structure?: bool (with `split_to_files`; default true: each linked assembly keeps its components, as Insert Design's Keep its components; false: each linked assembly is one component holding all its bodies); refused without `split_to_files`); ",
             "name? (the feature's and the component's); ",
             "up?: z|y (default z: the file's axes are kept; y: the file has Y up, so the import's component is turned a quarter turn about X, Y becoming Z → stand_up: its occurrence); ",
@@ -174,7 +174,7 @@ pub static COMMANDS: &[CommandSpec] = &[
         .contract(&SAVE_AS_CONTRACT)
         .output(output_schema_for::<SaveResult>)
         .params(concat!(
-            "path (a design file name, .sc as a rule; one that opens as another kind of file, such as .step, .stl or .dxf, is refused: file.export writes those); ",
+            "path (a design file name, .mstudio as a rule; one that opens as another kind of file, such as .step, .stl or .dxf, is refused: file.export writes those); ",
             "format?: container|json (default: json for .json, otherwise container); ",
             "compression?: fast|compact (default: fast); ",
             "cache_level?: 1..9 (how hard the saved model is compressed, for this save: 1 is fastest, 9 is smallest; default: the design's own level, the `cache_level` of document.metadata.set, else 6; a container only); ",
@@ -190,7 +190,7 @@ pub static COMMANDS: &[CommandSpec] = &[
         .contract(&PACKAGE_CONTRACT)
         .output(output_schema_for::<PackageResult>)
         .params(concat!(
-            "path (a new design file, .sc as a rule; not the design's own file or one it links) — saves a copy of the design and everything it links as one plain design file to send: ",
+            "path (a new design file, .mstudio as a rule; not the design's own file or one it links) — saves a copy of the design and everything it links as one plain design file to send: ",
             "every linked design, and every design those link, comes in as a component with its own history, as component.break_link brings it, the links are cut, and the rebuild cache is left out (opening the file rebuilds it); imported bodies stay. ",
             "The open design, its file and its linked files are not changed. A link whose history can't come in (its file is missing, unreadable or not allowed) keeps the bodies it last read and is named in not_included; ",
             "format?: container|json (default: json for .json, otherwise container); compression?: fast|compact (default: compact); ",
@@ -588,7 +588,7 @@ pub(super) struct StepOptions {
     reader: mstudio_io::StepReader,
     /// `body_index`: read only this zero-based body occurrence of a STEP file (SolidCraft reader).
     body_index: Option<usize>,
-    /// Write each leaf product and each assembly node as its own `.sc` under `split_folder`.
+    /// Write each leaf product and each assembly node as its own `.mstudio` under `split_folder`.
     split_to_files: bool,
     /// Destination folder for `split_to_files` (default: the STEP file's directory).
     split_folder: Option<String>,
@@ -1569,7 +1569,7 @@ fn insert_step(s: &mut Session, p: &Value) -> Result<Value> {
         let design = std::path::Path::new(path)
             .extension()
             .and_then(|e| e.to_str())
-            .is_some_and(|e| ["sc", "solidcraft", "json"].iter().any(|d| e.eq_ignore_ascii_case(d)));
+            .is_some_and(|e| mstudio_io::is_design_ext(e) || e.eq_ignore_ascii_case("json"));
         let message = "only STEP, IGES, FreeCAD and Rhino files (.step, .stp, .igs, .iges, .fcstd, .3dm) can be inserted";
         return Err(bad(
             cmd,
@@ -2435,7 +2435,7 @@ fn open(s: &mut Session, p: &Value) -> Result<Value> {
         }));
     }
     if mstudio_io::is_step_path(path) || mstudio_io::is_mesh_path(path) || mstudio_io::is_kicad_path(path) {
-        // Split a STEP assembly to linked `.sc` files, then open the top assembly as a design.
+        // Split a STEP assembly to linked `.mstudio` files, then open the top assembly as a design.
         if split_step::is_step_file(path) {
             let mut options = step_options(p, "doc.open")?;
             if split_step::read_split_flags(p, "doc.open", &mut options)? {
@@ -2706,7 +2706,7 @@ pub fn wait_for_kept_designs() {
     }
 }
 
-/// `doc.open` with a drawing file (`.scdwg`): the design it draws opens as `doc.open` opens it,
+/// `doc.open` with a drawing file (`.mstudiodwg`): the design it draws opens as `doc.open` opens it,
 /// with the drawing in it and open (`drawing.open_file`); the reply says so as `drawing_file`.
 fn open_drawing_file(s: &mut Session, p: &Value, path: &str) -> Result<Value> {
     let cmd = "doc.open";
@@ -3036,7 +3036,7 @@ struct ImportedFile {
 /// The name a design never given one by its user is shown under.
 const DEFAULT_NAME: &str = "Untitled";
 
-/// A design still under the default name takes its file's name (`bracket.sc` →
+/// A design still under the default name takes its file's name (`bracket.mstudio` →
 /// "bracket"); a name the user chose is kept. `None` when nothing changes.
 fn default_name_for(name: &str, path: &str) -> Option<String> {
     let name = name.trim();
@@ -3414,7 +3414,7 @@ fn write_bytes(
         let why = if !s.signing_allowed {
             Some("signing is only available from the app's Save, with the key chosen in Preferences; a script or agent cannot sign".to_owned())
         } else if format != "container" {
-            Some("only a container can carry a signature: save as .sc (format container), not json".to_owned())
+            Some("only a container can carry a signature: save as .mstudio (format container), not json".to_owned())
         } else {
             match write_signed_container(s, &chain, path, compression, preview, cache, signing_key) {
                 Ok(Ok((bytes, signed))) => {
@@ -3514,7 +3514,7 @@ fn write_bytes(
     if s.doc.newer_file.is_some() {
         let mut lost = mstudio_doc::newer_file::not_kept(&s.doc);
         if format == "json" && s.doc.newer_file.as_ref().is_some_and(|file| file.needs_container()) {
-            lost.push("the parts of the file beside the design, which plain JSON has no room for: save as .sc to keep them".to_string());
+            lost.push("the parts of the file beside the design, which plain JSON has no room for: save as .mstudio to keep them".to_string());
         }
         out.kept_format = Some(s.doc.format.clone());
         if !lost.is_empty() {
@@ -5985,7 +5985,7 @@ mod tests {
     fn revert_saved_reads_the_design_again_from_its_file() {
         let dir = std::env::temp_dir().join(format!("solidcraft-revert-saved-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("block.sc").to_string_lossy().to_string();
+        let path = dir.join("block.mstudio").to_string_lossy().to_string();
         let mut s = Session::default();
         let refused = s.execute("file.revert_saved", &json!({})).unwrap_err().to_string();
         assert!(refused.contains("no file"), "{refused}");
@@ -6010,7 +6010,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("solidcraft-revert-ro-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("locked.sc").to_string_lossy().to_string();
+        let path = dir.join("locked.mstudio").to_string_lossy().to_string();
         let mut s = Session::default();
         s.execute("solid.box", &json!({"length": 20, "width": 10, "height": 5})).unwrap();
         s.execute("file.save_as", &json!({"path": path})).unwrap();
@@ -6029,7 +6029,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("solidcraft-save-all-cmd-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("part.sc").to_string_lossy().to_string();
+        let path = dir.join("part.mstudio").to_string_lossy().to_string();
 
         // Clean untitled session: nothing saved, nothing skipped.
         let mut s = Session::default();
@@ -6302,25 +6302,25 @@ Shape { geometry Box { size 2 2 2 } }",
     fn follow_file_rename_updates_path_and_borrowed_design_name() {
         let mut s = Session::default();
         s.doc_mut().name = "Plate".into();
-        s.path = Some("opfs://Plate.solidcraft".into());
+        s.path = Some("opfs://Plate.mstudio".into());
         s.user_named = false;
-        s.follow_file_rename("opfs://Plate.solidcraft", "opfs://Bracket.solidcraft");
-        assert_eq!(s.path.as_deref(), Some("opfs://Bracket.solidcraft"));
+        s.follow_file_rename("opfs://Plate.mstudio", "opfs://Bracket.mstudio");
+        assert_eq!(s.path.as_deref(), Some("opfs://Bracket.mstudio"));
         assert_eq!(s.doc.name, "Bracket");
 
         let mut kept = Session::default();
         kept.doc_mut().name = "My part".into();
-        kept.path = Some("opfs://Plate.solidcraft".into());
+        kept.path = Some("opfs://Plate.mstudio".into());
         kept.user_named = true;
-        kept.follow_file_rename("opfs://Plate.solidcraft", "opfs://Bracket.solidcraft");
-        assert_eq!(kept.path.as_deref(), Some("opfs://Bracket.solidcraft"));
+        kept.follow_file_rename("opfs://Plate.mstudio", "opfs://Bracket.mstudio");
+        assert_eq!(kept.path.as_deref(), Some("opfs://Bracket.mstudio"));
         assert_eq!(kept.doc.name, "My part");
 
         let mut other = Session::default();
         other.doc_mut().name = "Other".into();
-        other.path = Some("opfs://Other.solidcraft".into());
-        other.follow_file_rename("opfs://Plate.solidcraft", "opfs://Bracket.solidcraft");
-        assert_eq!(other.path.as_deref(), Some("opfs://Other.solidcraft"));
+        other.path = Some("opfs://Other.mstudio".into());
+        other.follow_file_rename("opfs://Plate.mstudio", "opfs://Bracket.mstudio");
+        assert_eq!(other.path.as_deref(), Some("opfs://Other.mstudio"));
         assert_eq!(other.doc.name, "Other");
     }
 
@@ -7245,7 +7245,7 @@ Shape { geometry Box { size 2 2 2 } }",
         let _present = Present;
         let dir = std::env::temp_dir().join(format!("mstudio-18686-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("Unsigned.sc");
+        let path = dir.join("Unsigned.mstudio");
         let mut s = Session { signing_allowed: true, ..Session::default() };
         s.execute("solid.box", &json!({"length": 10, "width": 10, "height": 10})).unwrap();
         let out = s.execute("file.save_as", &json!({"path": path.to_string_lossy(), "sign": true})).unwrap();
@@ -7268,8 +7268,8 @@ Shape { geometry Box { size 2 2 2 } }",
         direct.execute("solid.box", &json!({"length": 10, "width": 10, "height": 10})).unwrap();
         let mut adopted = Session::new((*direct.doc).clone());
         adopted.execute("solid.box", &json!({"length": 10, "width": 10, "height": 10})).unwrap();
-        let a = dir.join("Bracket.solidcraft");
-        let b = dir.join("Bracket copy.solidcraft");
+        let a = dir.join("Bracket.mstudio");
+        let b = dir.join("Bracket copy.mstudio");
         direct.execute("file.save_as", &json!({"path": a.to_string_lossy()})).unwrap();
         let mut copy = adopted.scratch();
         copy.path.clone_from(&adopted.path);
@@ -7289,7 +7289,7 @@ Shape { geometry Box { size 2 2 2 } }",
     fn preparing_a_host_save_leaves_the_existing_file_and_backup_alone() {
         let dir = std::env::temp_dir().join(format!("solidcraft-prepare-host-save-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("Bracket.sc");
+        let path = dir.join("Bracket.mstudio");
         let mut s = Session::default();
         s.execute("solid.box", &json!({"length": 10, "width": 10, "height": 10})).unwrap();
         s.execute("file.save_as", &json!({"path": path})).unwrap();
@@ -7315,7 +7315,7 @@ Shape { geometry Box { size 2 2 2 } }",
     fn a_change_made_while_a_copy_saves_stays_unsaved() {
         let dir = std::env::temp_dir().join(format!("solidcraft-adopt-changed-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("Bracket.solidcraft");
+        let path = dir.join("Bracket.mstudio");
         for hide in [false, true] {
             let mut s = Session::default();
             s.execute("solid.box", &json!({"length": 10, "width": 10, "height": 10, "body_name": "Block"})).unwrap();
@@ -7335,14 +7335,14 @@ Shape { geometry Box { size 2 2 2 } }",
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    /// A `.solidcraft` design from an earlier release opens, takes its file's name, and `file.save`
-    /// writes it back to that same file (container format), never to a new `.sc` beside it.
+    /// A `.mstudio` design from an earlier release opens, takes its file's name, and `file.save`
+    /// writes it back to that same file (container format), never to a new `.mstudio` beside it.
     #[test]
     fn saving_an_opened_legacy_design_keeps_its_name() {
         let dir = std::env::temp_dir().join(format!("solidcraft-legacy-ext-save-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let old = dir.join("Bracket.solidcraft");
+        let old = dir.join("Bracket.mstudio");
         let mut first = Session::default();
         first.execute("solid.box", &json!({"length": 10, "width": 10, "height": 10})).unwrap();
         first.execute("file.save_as", &json!({"path": old.to_string_lossy()})).unwrap();
@@ -7358,13 +7358,13 @@ Shape { geometry Box { size 2 2 2 } }",
             .map(|e| e.file_name().to_string_lossy().into_owned())
             .filter(|n| !n.ends_with(".bak") && !n.ends_with(".lock"))
             .collect();
-        assert_eq!(names, ["Bracket.solidcraft"]);
+        assert_eq!(names, ["Bracket.mstudio"]);
         let bytes = std::fs::read(&old).unwrap();
         assert!(mstudio_io::is_design_container(&bytes));
         assert_eq!(mstudio_io::read_design(&bytes).unwrap().features.len(), 2);
         // Save As to the new extension leaves the old file as it was.
-        s.execute("file.save_as", &json!({"path": dir.join("Bracket.sc").to_string_lossy()})).unwrap();
-        assert!(old.is_file() && dir.join("Bracket.sc").is_file());
+        s.execute("file.save_as", &json!({"path": dir.join("Bracket.mstudio").to_string_lossy()})).unwrap();
+        assert!(old.is_file() && dir.join("Bracket.mstudio").is_file());
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -7383,10 +7383,10 @@ Shape { geometry Box { size 2 2 2 } }",
         let future = json!({"id": 900, "name": "Lattice1", "type": "gyroid_lattice", "cell": 2.5});
         file["features"].as_array_mut().unwrap().push(future.clone());
         file["future_section"] = json!([1, 2]);
-        for name in ["newer.json", "newer.sc"] {
+        for name in ["newer.json", "newer.mstudio"] {
             let path = dir.join(name);
             let source = mstudio_doc::Document::from_json(&file.to_string()).unwrap();
-            let bytes = if name.ends_with(".sc") { mstudio_io::write_design_container(&source).unwrap() } else { file.to_string().into_bytes() };
+            let bytes = if name.ends_with(".mstudio") { mstudio_io::write_design_container(&source).unwrap() } else { file.to_string().into_bytes() };
             std::fs::write(&path, bytes).unwrap();
             let path = path.to_string_lossy().to_string();
             let mut opened = Session::default();
@@ -7429,7 +7429,7 @@ Shape { geometry Box { size 2 2 2 } }",
     fn a_save_over_a_file_changed_on_disk_or_opened_read_only_is_refused() {
         let dir = std::env::temp_dir().join(format!("solidcraft-changed-on-disk-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let a = dir.join("Bracket.solidcraft");
+        let a = dir.join("Bracket.mstudio");
         let a_str = a.to_string_lossy().to_string();
         let mut s = Session::default();
         s.execute("solid.box", &json!({"length": 10, "width": 10, "height": 10})).unwrap();
@@ -7455,7 +7455,7 @@ Shape { geometry Box { size 2 2 2 } }",
         assert_eq!(r["read_only"], json!(true));
         let e = ro.execute("file.save", &json!({"overwrite": true})).unwrap_err().to_string();
         assert!(e.contains("read-only"), "{e}");
-        let b = dir.join("Bracket copy.solidcraft");
+        let b = dir.join("Bracket copy.mstudio");
         ro.execute("file.save_as", &json!({"path": b.to_string_lossy()})).unwrap();
         assert!(!ro.read_only);
         ro.execute("file.save", &json!({})).unwrap();
@@ -7466,7 +7466,7 @@ Shape { geometry Box { size 2 2 2 } }",
     #[test]
     fn saving_a_synced_design_checks_a_same_length_edit_after_a_timestamp_change() {
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("Synced.sc");
+        let path = dir.path().join("Synced.mstudio");
         let mut saved = Session::default();
         saved.execute("file.save_as", &json!({"path": path})).unwrap();
         let mut opened = Session::default();
@@ -7501,7 +7501,7 @@ Shape { geometry Box { size 2 2 2 } }",
         use std::os::unix::fs::PermissionsExt;
         let dir = std::env::temp_dir().join(format!("solidcraft-save-refused-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let a = dir.join("Bracket.solidcraft");
+        let a = dir.join("Bracket.mstudio");
         let a_str = a.to_string_lossy().to_string();
         let mut s = Session::default();
         s.execute("solid.box", &json!({"length": 10, "width": 10, "height": 10})).unwrap();
@@ -7516,8 +7516,8 @@ Shape { geometry Box { size 2 2 2 } }",
             return;
         }
         let e = s.execute("file.save", &json!({"overwrite": true})).unwrap_err().to_string();
-        assert!(e.starts_with("can't write ") && e.contains("Bracket.solidcraft") && e.contains("permission"), "{e}");
-        assert_eq!(e.matches("Bracket.solidcraft").count(), 1, "the file is named once: {e}");
+        assert!(e.starts_with("can't write ") && e.contains("Bracket.mstudio") && e.contains("permission"), "{e}");
+        assert_eq!(e.matches("Bracket.mstudio").count(), 1, "the file is named once: {e}");
         assert_eq!(std::fs::read(&a).unwrap(), saved);
         assert!(s.is_dirty(), "nothing was saved");
         std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o755)).unwrap();
@@ -7533,7 +7533,7 @@ Shape { geometry Box { size 2 2 2 } }",
     fn a_move_not_captured_is_unsaved_and_saving_waits_for_it() {
         let dir = std::env::temp_dir().join(format!("solidcraft-pending-move-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("two.sc").to_string_lossy().to_string();
+        let path = dir.join("two.mstudio").to_string_lossy().to_string();
         let mut s = Session::default();
         s.execute("solid.box", &json!({"length": 40, "width": 40, "height": 10, "corner": [0, 0, 0], "body_name": "BaseB"})).unwrap();
         s.execute("solid.box", &json!({"length": 10, "width": 10, "height": 30, "corner": [15, 15, 10], "body_name": "ArmB"})).unwrap();
@@ -7549,11 +7549,11 @@ Shape { geometry Box { size 2 2 2 } }",
         for answer in ["component.revert_position", "component.capture_position"] {
             s.execute("occurrence.move", &json!({"occurrence": arm, "translate": [7, 0, 0], "capture": false})).unwrap();
             assert!(s.is_dirty(), "{answer}: the move is a change to save");
-            for (cmd, p) in [("file.save", json!({})), ("file.save_as", json!({"path": dir.join("other.sc").to_string_lossy()}))] {
+            for (cmd, p) in [("file.save", json!({})), ("file.save_as", json!({"path": dir.join("other.mstudio").to_string_lossy()}))] {
                 let e = s.execute(cmd, &p).unwrap_err().to_string();
                 assert!(e.contains(&arm) && e.contains("not captured") && e.contains("component.capture_position"), "{cmd}: {e}");
             }
-            assert!(!dir.join("other.sc").exists(), "nothing written");
+            assert!(!dir.join("other.mstudio").exists(), "nothing written");
             s.execute(answer, &json!({})).unwrap();
             s.execute("file.save", &json!({})).unwrap();
             assert!(!s.is_dirty(), "{answer}");
@@ -7592,7 +7592,7 @@ Shape { geometry Box { size 2 2 2 } }",
         let mut samples = [Vec::new(), Vec::new()];
         for round in 0..9 {
             for index in if round % 2 == 0 { [0, 1] } else { [1, 0] } {
-                let path = target.join(if index == 0 { "issue303-warm.json" } else { "issue303-warm.solidcraft" });
+                let path = target.join(if index == 0 { "issue303-warm.json" } else { "issue303-warm.mstudio" });
                 let began = std::time::Instant::now();
                 session.execute("file.save", &json!({"path":path,"preview":true,"cache":false})).unwrap();
                 samples[index].push(began.elapsed().as_secs_f64() * 1000.0);
@@ -7601,7 +7601,7 @@ Shape { geometry Box { size 2 2 2 } }",
         for s in &mut samples {
             s.sort_by(f64::total_cmp);
         }
-        let bytes = std::fs::read(target.join("issue303-warm.solidcraft")).unwrap();
+        let bytes = std::fs::read(target.join("issue303-warm.mstudio")).unwrap();
         assert!(mstudio_io::read_design_preview(&bytes).is_some());
         assert_eq!(mstudio_io::read_design(&bytes).unwrap(), *session.doc);
         let mut reads = Vec::new();
@@ -7630,7 +7630,7 @@ Shape { geometry Box { size 2 2 2 } }",
         let dir = tempfile::tempdir().unwrap();
         let mut s = Session::default();
         s.execute("solid.box", &json!({"length": 10, "width": 20, "height": 30})).unwrap();
-        let path = dir.path().join("stale.sc");
+        let path = dir.path().join("stale.mstudio");
         s.execute("file.save", &json!({"path": path})).unwrap();
         let opening = |path: &std::path::Path| {
             let shown = std::sync::Arc::new(std::sync::Mutex::new(None));
@@ -7676,7 +7676,7 @@ Shape { geometry Box { size 2 2 2 } }",
         };
         // A model of other features (ids this design does not have): its results are not taken, and its
         // final state is shown, a model that is never evaluated or kept.
-        let other = dir.path().join("other-fingerprints.sc");
+        let other = dir.path().join("other-fingerprints.mstudio");
         restamp(&other, &|manifest| {
             for feature in manifest["model"]["features"].as_array_mut().unwrap() {
                 feature["id"] = json!(999_999);
@@ -7709,7 +7709,7 @@ Shape { geometry Box { size 2 2 2 } }",
         let shown = provisional.world_state().unwrap().bodies.len();
         assert_eq!(shown, opened.world_state().unwrap().bodies.len());
         assert!(provisional.execute("doc.info", &json!({})).is_ok(), "reading it is fine");
-        let copy = dir.path().join("copy.sc");
+        let copy = dir.path().join("copy.mstudio");
         let stl = dir.path().join("copy.stl");
         for (command, params) in [
             ("solid.box", json!({"length": 1, "width": 1, "height": 1})),
@@ -7739,7 +7739,7 @@ Shape { geometry Box { size 2 2 2 } }",
         s.execute("solid.box", &json!({"length": 5, "width": 5, "height": 50, "operation": "join"})).unwrap();
         let mut saved = s.model.saved(&s.doc).unwrap();
         saved.records["features"][1]["error"] = json!("it failed in that build");
-        let path = with_stale_model(dir.path(), "older-build.sc", &s.doc, &saved);
+        let path = with_stale_model(dir.path(), "older-build.mstudio", &s.doc, &saved);
         let bytes = std::fs::read(&path).unwrap();
         let open = |path: &std::path::Path| {
             let mut opened = Session::default();
@@ -7771,7 +7771,7 @@ Shape { geometry Box { size 2 2 2 } }",
         // The same file name with another design in it is rebuilt.
         let mut other = Session::default();
         other.execute("solid.box", &json!({"length": 3, "width": 3, "height": 3})).unwrap();
-        let path = dir.path().join("older-build.sc");
+        let path = dir.path().join("older-build.mstudio");
         other.execute("file.save", &json!({"path": path, "cache": false})).unwrap();
         let changed = open(&path);
         assert!(changed.model.recomputed > 0, "another design is rebuilt");
@@ -7795,7 +7795,7 @@ Shape { geometry Box { size 2 2 2 } }",
         s.execute("solid.box", &json!({"body_name": "Block", "length": 10, "width": 20, "height": 30})).unwrap();
         s.execute("solid.fillet", &json!({"edges": [[10, 10, 30]], "radius": 2})).unwrap();
         let saved = s.model.saved(&s.doc).unwrap();
-        let path = with_stale_model(dir.path(), "another-build.sc", &s.doc, &saved);
+        let path = with_stale_model(dir.path(), "another-build.mstudio", &s.doc, &saved);
         let mut opened = windowed();
         opened.execute("doc.open", &json!({"path": path})).unwrap();
         assert_eq!(opened.model.recomputed, 0, "nothing is rebuilt before it opens");
@@ -7812,7 +7812,7 @@ Shape { geometry Box { size 2 2 2 } }",
         let mut fillets_otherwise = s.model.saved(&s.doc).unwrap();
         let blend = &mut fillets_otherwise.records["features"][1]["results"]["blend"];
         *blend = json!(blend.as_u64().unwrap() + 1);
-        let refilleted = with_stale_model(dir.path(), "fillets-otherwise.sc", &s.doc, &fillets_otherwise);
+        let refilleted = with_stale_model(dir.path(), "fillets-otherwise.mstudio", &s.doc, &fillets_otherwise);
         let mut rebuilt = windowed();
         rebuilt.execute("doc.open", &json!({"path": refilleted})).unwrap();
         assert_eq!(rebuilt.model.recomputed, 0, "taken at once");
@@ -7825,7 +7825,7 @@ Shape { geometry Box { size 2 2 2 } }",
         for feature in refingerprinted.records["features"].as_array_mut().unwrap() {
             feature["fingerprint"] = json!("0000000000000001");
         }
-        let other_hash = with_stale_model(dir.path(), "other-fingerprints.sc", &s.doc, &refingerprinted);
+        let other_hash = with_stale_model(dir.path(), "other-fingerprints.mstudio", &s.doc, &refingerprinted);
         let mut leapt = windowed();
         leapt.execute("doc.open", &json!({"path": other_hash})).unwrap();
         assert_eq!(leapt.model.recomputed, 0, "taken at once whatever that build's fingerprints");
@@ -7855,7 +7855,7 @@ Shape { geometry Box { size 2 2 2 } }",
         differs.bodies = other.model.saved(&other.doc).unwrap().bodies;
         // A build that makes other bodies of the same features numbers its results otherwise.
         bump_result_numbers(&mut differs);
-        let path = with_stale_model(dir.path(), "differs.sc", &s.doc, &differs);
+        let path = with_stale_model(dir.path(), "differs.mstudio", &s.doc, &differs);
         let mut opened = windowed();
         opened.execute("doc.open", &json!({"path": path})).unwrap();
         assert_eq!(opened.model.recomputed, 0);
@@ -7871,7 +7871,7 @@ Shape { geometry Box { size 2 2 2 } }",
         saving.execute("doc.open", &json!({"path": path})).unwrap();
         let mut copy = saving.scratch();
         assert!(copy.rechecking(), "a copy (a save's) shares the rebuild");
-        let again = dir.path().join("again.sc");
+        let again = dir.path().join("again.mstudio");
         copy.execute("file.save_as", &json!({"path": again})).unwrap();
         assert!(!copy.rechecking());
         assert_eq!(copy.doc.features.len(), 4, "the rebuild was taken before the bytes were made");
@@ -7898,7 +7898,7 @@ Shape { geometry Box { size 2 2 2 } }",
         failed.records["features"][1]["state"] = before;
         // A failure is saved without a tag of the kernel families it used: never kept as made the same.
         failed.records["features"][1].as_object_mut().unwrap().remove("results");
-        let path_failed = with_stale_model(dir.path(), "failed.sc", &s.doc, &failed);
+        let path_failed = with_stale_model(dir.path(), "failed.mstudio", &s.doc, &failed);
         let mut opened = windowed();
         opened.execute("doc.open", &json!({"path": path_failed})).unwrap();
         assert_eq!(opened.model.recomputed, 0);
@@ -7958,7 +7958,7 @@ Shape { geometry Box { size 2 2 2 } }",
         let mut s = Session::default();
         s.execute("file.insert_step", &json!({"path": step})).unwrap();
         let saved = s.model.saved(&s.doc).unwrap();
-        let path = with_stale_model(dir.path(), "imported.sc", &s.doc, &saved);
+        let path = with_stale_model(dir.path(), "imported.mstudio", &s.doc, &saved);
         let mut opened = Session { open_stale: Some(Box::new(|_| panic!("nothing view-only is shown"))), ..Session::default() };
         opened.execute("doc.open", &json!({"path": path})).unwrap();
         assert_eq!(opened.model.recomputed, 0, "nothing is rebuilt before it opens");
@@ -7976,7 +7976,7 @@ Shape { geometry Box { size 2 2 2 } }",
         let mut read_otherwise = after.model.saved(&after.doc).unwrap();
         let exchange = &mut read_otherwise.records["features"][1]["results"]["exchange"];
         *exchange = json!(exchange.as_u64().unwrap() + 1);
-        let path = with_stale_model(dir.path(), "read-otherwise.sc", &after.doc, &read_otherwise);
+        let path = with_stale_model(dir.path(), "read-otherwise.mstudio", &after.doc, &read_otherwise);
         let mut opened = Session { open_stale: Some(Box::new(|_| panic!("nothing view-only is shown"))), ..Session::default() };
         opened.execute("doc.open", &json!({"path": path})).unwrap();
         assert_eq!(opened.model.recomputed, 0);
@@ -8006,7 +8006,7 @@ Shape { geometry Box { size 2 2 2 } }",
         differs.bodies = other.model.saved(&other.doc).unwrap().bodies;
         // A build that makes other bodies of the same features numbers its results otherwise.
         bump_result_numbers(&mut differs);
-        let path = with_stale_model(dir.path(), "differs.sc", &s.doc, &differs);
+        let path = with_stale_model(dir.path(), "differs.mstudio", &s.doc, &differs);
         let fillet = s.doc.features[1].id;
         let close = |a: &[(String, f64)], b: &[(String, f64)]| a.len() == b.len() && a.iter().zip(b).all(|(x, y)| (x.1 - y.1).abs() < 1e-6);
 
@@ -8022,7 +8022,7 @@ Shape { geometry Box { size 2 2 2 } }",
         opened.execute("edit.undo", &json!({})).unwrap();
         assert!(!opened.doc.features[1].suppressed);
         assert!(close(&volumes(&opened), &volumes(&s)), "undo evaluates with this build: {:?}", volumes(&opened));
-        let again = dir.path().join("undone.sc");
+        let again = dir.path().join("undone.mstudio");
         opened.execute("file.save_as", &json!({"path": again})).unwrap();
         let mut reread = Session::default();
         reread.execute("doc.open", &json!({"path": again})).unwrap();
@@ -8089,7 +8089,7 @@ Shape { geometry Box { size 2 2 2 } }",
         zip.start_file("provenance/log.cbor", zip::write::SimpleFileOptions::default()).unwrap();
         zip.write_all(b"unverified").unwrap();
         zip.finish().unwrap();
-        let path = dir.path().join("signed.sc");
+        let path = dir.path().join("signed.mstudio");
         std::fs::write(&path, out.into_inner()).unwrap();
         let shown = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
         let seen = shown.clone();
@@ -8185,7 +8185,7 @@ Shape { geometry Box { size 2 2 2 } }",
         unchecked.bodies = other.model.saved(&other.doc).unwrap().bodies;
         unchecked.records["unchecked"] = json!(true);
         let bytes = mstudio_io::write_design_container_with_cache(&s.doc, mstudio_io::DesignCompression::Fast, None, Some(&unchecked)).unwrap();
-        let path = dir.path().join("unchecked.sc");
+        let path = dir.path().join("unchecked.mstudio");
         std::fs::write(&path, bytes).unwrap();
         let file = mstudio_io::read_design_file_once(&path.to_string_lossy(), None::<fn(mstudio_io::DesignPreview)>, false).unwrap();
         assert!(file.model.is_none() && file.stale.as_ref().is_some_and(mstudio_doc::SavedModel::is_unchecked), "read as another build's");
@@ -8251,14 +8251,14 @@ Shape { geometry Box { size 2 2 2 } }",
         let (vh, vm) = (volumes(&here), volumes(&moved));
         assert!((vh[0].1 - vm[0].1).abs() < 1e-9 * vh[0].1, "{vh:?} {vm:?}");
         assert!(differs(moved.model.state().body("Block").unwrap(), here.model.state().body("Block")).is_some());
-        let hole = with_stale_model(dir.path(), "hole.sc", &here.doc, &moved.model.saved(&moved.doc).unwrap());
+        let hole = with_stale_model(dir.path(), "hole.mstudio", &here.doc, &moved.model.saved(&moved.doc).unwrap());
         let mut opened = Session::default();
         let reply = opened.execute("doc.open", &json!({"path": hole})).unwrap();
         assert!(opened.doc.find_feature("Block Saved Model").is_some(), "{reply}");
         assert!(differs(moved.model.state().body("Block").unwrap(), opened.model.state().body("Block")).is_none(), "the hole where it was saved");
 
         // The rebuild matches the saved model: the design opens as it is, nothing to undo.
-        let same = with_stale_model(dir.path(), "same.sc", &s.doc, &s.model.saved(&s.doc).unwrap());
+        let same = with_stale_model(dir.path(), "same.mstudio", &s.doc, &s.model.saved(&s.doc).unwrap());
         let mut opened = Session::default();
         let reply = opened.execute("doc.open", &json!({"path": same})).unwrap();
         assert_eq!(opened.doc.features.len(), 2, "{reply}");
@@ -8266,7 +8266,7 @@ Shape { geometry Box { size 2 2 2 } }",
         assert!(reply.get("warnings").is_none(), "{reply}");
 
         // It differs: the saved model wins.
-        let differs = with_stale_model(dir.path(), "differs.sc", &s.doc, &other.model.saved(&other.doc).unwrap());
+        let differs = with_stale_model(dir.path(), "differs.mstudio", &s.doc, &other.model.saved(&other.doc).unwrap());
         let mut opened = Session::default();
         let reply = opened.execute("doc.open", &json!({"path": differs})).unwrap();
         let names: Vec<&str> = opened.doc.features.iter().map(|f| f.name.as_str()).collect();
@@ -8290,7 +8290,7 @@ Shape { geometry Box { size 2 2 2 } }",
         assert!((volumes(&opened)[0].1 - as_saved[0].1).abs() < 1e-6);
 
         // Saved and opened again (by this build), the kept body stays as it was saved.
-        let again = dir.path().join("again.sc");
+        let again = dir.path().join("again.mstudio");
         opened.execute("file.save_as", &json!({"path": again})).unwrap();
         let mut reopened = Session::default();
         reopened.execute("doc.open", &json!({"path": again})).unwrap();
@@ -8306,7 +8306,7 @@ Shape { geometry Box { size 2 2 2 } }",
         extra
             .execute("solid.box", &json!({"body_name": "Ghost", "corner": [50, 0, 0], "length": 5, "width": 5, "height": 5, "operation": "new_body"}))
             .unwrap();
-        let hostile = with_stale_model(dir.path(), "hostile.sc", &s.doc, &extra.model.saved(&extra.doc).unwrap());
+        let hostile = with_stale_model(dir.path(), "hostile.mstudio", &s.doc, &extra.model.saved(&extra.doc).unwrap());
         let mut opened = Session::default();
         let reply = opened.execute("doc.open", &json!({"path": hostile})).unwrap();
         let names: Vec<&str> = opened.doc.features.iter().map(|f| f.name.as_str()).collect();
@@ -8324,7 +8324,7 @@ Shape { geometry Box { size 2 2 2 } }",
         for body in &state.bodies {
             body.mesh();
         }
-        let save_path = std::env::temp_dir().join(format!("solidcraft-preview-save-{}.solidcraft", std::process::id()));
+        let save_path = std::env::temp_dir().join(format!("mstudio-preview-save-{}.mstudio", std::process::id()));
         s.execute("file.save", &json!({"path":save_path})).unwrap();
         let saved = std::fs::read(&save_path).unwrap();
         assert!(mstudio_io::read_design_geometry(&saved).is_some(), "ordinary saves keep the evaluated model");
@@ -8339,7 +8339,7 @@ Shape { geometry Box { size 2 2 2 } }",
             mesh.positions = mesh.positions.iter().map(|c| c * 10.0).collect();
         }
         let bytes = mstudio_io::write_design_container_with_preview(&s.doc, mstudio_io::DesignCompression::Fast, Some(&preview)).unwrap();
-        let path = std::env::temp_dir().join(format!("solidcraft-preview-{}.solidcraft", std::process::id()));
+        let path = std::env::temp_dir().join(format!("mstudio-preview-{}.mstudio", std::process::id()));
         std::fs::write(&path, bytes).unwrap();
         let seen = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
         let callback_seen = seen.clone();
@@ -8404,7 +8404,7 @@ Shape { geometry Box { size 2 2 2 } }",
     /// `cache: false` are unchanged; an ordinary cache is silent (#18815).
     #[test]
     fn saving_a_failed_feature_reports_missing_cache_without_losing_the_design() {
-        let path = std::env::temp_dir().join(format!("solidcraft-cache-error-{}.sc", std::process::id()));
+        let path = std::env::temp_dir().join(format!("solidcraft-cache-error-{}.mstudio", std::process::id()));
         let mut s = Session::default();
         s.execute("solid.box", &json!({"length":20,"width":20,"height":20,"name":"Block"})).unwrap();
         s.execute("solid.box", &json!({"length":5,"width":5,"height":5,"corner":[0,0,15],"operation":"cut","name":"Pocket"})).unwrap();
@@ -8447,7 +8447,7 @@ Shape { geometry Box { size 2 2 2 } }",
     /// cache and still reports `cache_not_saved` naming the failing feature (#18815).
     #[test]
     fn saving_when_all_features_fail_reports_missing_cache() {
-        let path = std::env::temp_dir().join(format!("solidcraft-cache-all-error-{}.sc", std::process::id()));
+        let path = std::env::temp_dir().join(format!("solidcraft-cache-all-error-{}.mstudio", std::process::id()));
         let mut s = Session::default();
         s.execute("solid.box", &json!({"length":20,"width":20,"height":20,"name":"Block"})).unwrap();
         s.execute("solid.fillet", &json!({"edges":[[10,0,20]],"radius":1,"name":"Round"})).unwrap();
@@ -8622,7 +8622,7 @@ Shape { geometry Box { size 2 2 2 } }",
     fn ordinary_save_refusals_name_the_requested_command_while_a_form_is_active() {
         let mut session = Session::default();
         session.execute("form.prototype.create", &json!({"size":8,"levels":0})).unwrap();
-        let path = std::env::temp_dir().join(format!("solidcraft-active-form-save-{}.solidcraft", std::process::id()));
+        let path = std::env::temp_dir().join(format!("solidcraft-active-form-save-{}.mstudio", std::process::id()));
         let form = session.forms_prototype.as_ref().unwrap().definition();
         for command in ["file.save", "file.save_as"] {
             let error = session.execute(command, &json!({"path":path})).unwrap_err();
@@ -8646,7 +8646,7 @@ Shape { geometry Box { size 2 2 2 } }",
         for body in &world.bodies {
             body.mesh();
         }
-        let path = std::env::temp_dir().join(format!("solidcraft-cache-opt-in-{}.solidcraft", std::process::id()));
+        let path = std::env::temp_dir().join(format!("solidcraft-cache-opt-in-{}.mstudio", std::process::id()));
         for command in ["file.save", "file.save_as"] {
             for cache in [None, Some(true), Some(false), None] {
                 let mut params = json!({"path":path});
@@ -8747,7 +8747,7 @@ Shape { geometry Box { size 2 2 2 } }",
                 .collect::<Vec<_>>()
         };
         let bytes = session.design_container(mstudio_io::DesignCompression::Fast, false, true).unwrap();
-        let path = std::env::temp_dir().join(format!("solidcraft-roundtrip-{}.solidcraft", std::process::id()));
+        let path = std::env::temp_dir().join(format!("solidcraft-roundtrip-{}.mstudio", std::process::id()));
         std::fs::write(&path, &bytes).unwrap();
         let mut reopened = Session::default();
         reopened.execute("doc.open", &json!({"path": path})).unwrap();
@@ -8769,7 +8769,7 @@ Shape { geometry Box { size 2 2 2 } }",
         assert!(
             mstudio_io::read_design_geometry(&session.design_container(mstudio_io::DesignCompression::Fast, false, false).unwrap()).is_none()
         );
-        let path = std::env::temp_dir().join(format!("solidcraft-saved-model-{}.solidcraft", std::process::id()));
+        let path = std::env::temp_dir().join(format!("solidcraft-saved-model-{}.mstudio", std::process::id()));
         std::fs::write(&path, &bytes).unwrap();
         let mut reopened = Session::default();
         reopened.execute("doc.open", &json!({"path":path})).unwrap();
@@ -8816,7 +8816,7 @@ Shape { geometry Box { size 2 2 2 } }",
         let bytes = session.design_container(mstudio_io::DesignCompression::Fast, false, true).unwrap();
         let cached = mstudio_io::read_design_geometry(&bytes).expect("shaded mesh retains native cache");
         assert!(!cached.bodies[0].body.triangle_corner_normals().unwrap().is_empty());
-        let saved_path = dir.join("shaded.sc");
+        let saved_path = dir.join("shaded.mstudio");
         std::fs::write(&saved_path, &bytes).unwrap();
         let mut reopened = Session::default();
         reopened.execute("doc.open", &json!({"path":saved_path})).unwrap();
@@ -8870,7 +8870,7 @@ Shape { geometry Box { size 2 2 2 } }",
             let bytes = session.design_container(mstudio_io::DesignCompression::Fast, false, true).unwrap();
             let cached = mstudio_io::read_design_geometry(&bytes).unwrap();
             assert!(cached.bodies[0].body.triangle_corner_normals().unwrap().is_empty());
-            let saved_path = dir.join(format!("{name}.sc"));
+            let saved_path = dir.join(format!("{name}.mstudio"));
             std::fs::write(&saved_path, &bytes).unwrap();
             let mut reopened = Session::default();
             reopened.execute("doc.open", &json!({"path":saved_path})).unwrap();
@@ -8976,7 +8976,7 @@ Shape { geometry Box { size 2 2 2 } }",
         assert_eq!(triangles(&session), [4], "one mesh body");
         let bytes = session.design_container(mstudio_io::DesignCompression::Fast, false, true).unwrap();
         assert!(mstudio_io::read_design_geometry(&bytes).is_some(), "the model is saved with the mesh body");
-        let path = dir.join("boxes-mesh.solidcraft");
+        let path = dir.join("boxes-mesh.mstudio");
         std::fs::write(&path, &bytes).unwrap();
         let mut reopened = Session::default();
         reopened.execute("doc.open", &json!({"path": path})).unwrap();
@@ -9023,7 +9023,7 @@ Shape { geometry Box { size 2 2 2 } }",
         assert!(per_feature * 2 < sheet, "each later feature adds {per_feature} bytes, the sheet is {sheet}");
         // Taken from the file as saved: the sheet is the one evaluated.
         let sheets = many.model.state().surface_sheets.clone();
-        let path = std::env::temp_dir().join(format!("solidcraft-sheet-cache-{}.solidcraft", std::process::id()));
+        let path = std::env::temp_dir().join(format!("solidcraft-sheet-cache-{}.mstudio", std::process::id()));
         std::fs::write(&path, many.design_container(mstudio_io::DesignCompression::Fast, false, true).unwrap()).unwrap();
         let mut reopened = Session::default();
         reopened.execute("doc.open", &json!({"path":path})).unwrap();
@@ -9070,7 +9070,7 @@ Shape { geometry Box { size 2 2 2 } }",
             2 + 10,
             "the last sketch, its extrude and every box share one set"
         );
-        let path = std::env::temp_dir().join(format!("mstudio-sketch-key-cache-{}.solidcraft", std::process::id()));
+        let path = std::env::temp_dir().join(format!("mstudio-sketch-key-cache-{}.mstudio", std::process::id()));
         let bytes = mstudio_io::write_design_container_with_cache(&s.doc, mstudio_io::DesignCompression::Fast, None, Some(&saved)).unwrap();
         std::fs::write(&path, bytes).unwrap();
         let mut reopened = Session::default();
@@ -9215,7 +9215,7 @@ Shape { geometry Box { size 2 2 2 } }",
         for round in 0..9 {
             for i in if round % 2 == 0 { [0, 1, 2, 3] } else { [3, 2, 1, 0] } {
                 let (format, cache, compression) = modes[i];
-                let path = target.join(format!("issue303-native-{i}.solidcraft"));
+                let path = target.join(format!("issue303-native-{i}.mstudio"));
                 let start = std::time::Instant::now();
                 session.execute("file.save", &json!({"path":path,"format":format,"cache":cache,"compression":compression})).unwrap();
                 samples[i].push(start.elapsed().as_secs_f64() * 1000.);
@@ -9223,7 +9223,7 @@ Shape { geometry Box { size 2 2 2 } }",
         }
         for (i, times) in samples.iter_mut().enumerate() {
             times.sort_by(f64::total_cmp);
-            let bytes = std::fs::read(target.join(format!("issue303-native-{i}.solidcraft"))).unwrap();
+            let bytes = std::fs::read(target.join(format!("issue303-native-{i}.mstudio"))).unwrap();
             assert_eq!(mstudio_io::read_design(&bytes).unwrap(), *session.doc);
             assert_eq!(mstudio_io::read_design_geometry(&bytes).is_some(), modes[i].1);
             eprintln!("native_save mode={i} median_ms={:.3} bytes={}", times[4], bytes.len());
@@ -9235,7 +9235,7 @@ Shape { geometry Box { size 2 2 2 } }",
     fn benchmark_native_cache_open() {
         let target = std::env::var_os("CARGO_TARGET_DIR").map(std::path::PathBuf::from).unwrap_or_else(|| std::path::PathBuf::from("target"));
         let mode = std::env::var("MSTUDIO_BENCH_ENCODING").unwrap_or_else(|_| "2".into());
-        let path = target.join(format!("issue303-native-{mode}.solidcraft"));
+        let path = target.join(format!("issue303-native-{mode}.mstudio"));
         let display = std::sync::Arc::new(std::sync::Mutex::new(None));
         let notify = display.clone();
         let start = std::time::Instant::now();
@@ -9270,7 +9270,7 @@ Shape { geometry Box { size 2 2 2 } }",
     #[test]
     fn save_as_names_an_untitled_design_after_its_file() {
         let dir = name_dir("untitled");
-        let path = dir.join("bracket.solidcraft");
+        let path = dir.join("bracket.mstudio");
         let mut s = Session::default();
         s.execute("solid.box", &json!({"length":10,"width":20,"height":30})).unwrap();
         assert_eq!(s.doc.name, "Untitled");
@@ -9284,7 +9284,7 @@ Shape { geometry Box { size 2 2 2 } }",
         assert_eq!(s.doc.name, "bracket");
         // Saved under another file, a name taken from the old file follows it (#1710), in the
         // file too, so reopening shows it.
-        let copy = dir.join("copy.solidcraft");
+        let copy = dir.join("copy.mstudio");
         s.execute("file.save_as", &json!({"path":copy})).unwrap();
         assert_eq!(s.doc.name, "copy");
         let mut reopened = Session::default();
@@ -9294,18 +9294,18 @@ Shape { geometry Box { size 2 2 2 } }",
         s.execute("file.save", &json!({})).unwrap();
         assert_eq!(s.doc.name, "copy");
         // As in the issue: a design opened from its file, then saved as another.
-        reopened.execute("file.save_as", &json!({"path":dir.join("third.solidcraft")})).unwrap();
+        reopened.execute("file.save_as", &json!({"path":dir.join("third.mstudio")})).unwrap();
         assert_eq!(reopened.doc.name, "third");
         // A failed save leaves the name alone.
         let mut failed = Session::default();
-        assert!(failed.execute("file.save_as", &json!({"path":dir.join("missing-dir").join("plate.solidcraft")})).is_err());
+        assert!(failed.execute("file.save_as", &json!({"path":dir.join("missing-dir").join("plate.mstudio")})).is_err());
         assert_eq!(failed.doc.name, "Untitled");
         std::fs::remove_dir_all(dir).unwrap();
     }
 
-    /// `.scprt` and `.scasm` are the `.sc` design file under another name (a Linked design's
+    /// `.mstudiopart` and `.mstudioasm` are the `.mstudio` design file under another name (a Linked design's
     /// parts and assemblies): each saves as a container, reopens as the same design, saves again
-    /// under its own name, and renamed to `.sc` opens as the same design, byte for byte.
+    /// under its own name, and renamed to `.mstudio` opens as the same design, byte for byte.
     #[test]
     fn a_part_or_an_assembly_file_is_a_design_file_under_another_name() {
         let dir = name_dir("linked-kinds");
@@ -9314,7 +9314,7 @@ Shape { geometry Box { size 2 2 2 } }",
         let volume = |s: &Session| s.model.state().body("Block").and_then(|b| b.volume());
         let built = volume(&s);
         assert!(built.is_some_and(|v| (v - 6000.0).abs() < 1e-6), "{built:?}");
-        for ext in ["sc", "scprt", "scasm", "SCPRT"] {
+        for ext in ["mstudio", "mstudiopart", "mstudioasm", "MSTUDIOPART"] {
             let path = dir.join(format!("block.{ext}"));
             s.execute("file.save_as", &json!({"path":path})).unwrap();
             let bytes = std::fs::read(&path).unwrap();
@@ -9328,9 +9328,9 @@ Shape { geometry Box { size 2 2 2 } }",
             assert_eq!(opened.path.as_deref(), path.to_str(), ".{ext} saves under its own name");
         }
         // Renaming between the extensions loses nothing.
-        let part = dir.join("renamed.scprt");
+        let part = dir.join("renamed.mstudiopart");
         s.execute("file.save_as", &json!({"path":part})).unwrap();
-        let renamed = dir.join("renamed.sc");
+        let renamed = dir.join("renamed.mstudio");
         std::fs::rename(&part, &renamed).unwrap();
         let mut from_part = Session::default();
         from_part.execute("doc.open", &json!({"path":renamed})).unwrap();
@@ -9339,16 +9339,16 @@ Shape { geometry Box { size 2 2 2 } }",
         std::fs::remove_dir_all(dir).unwrap();
     }
 
-    /// A `.scasm` links a `.scprt` as it links a `.sc`: the link keeps the part file's name and
+    /// A `.mstudioasm` links a `.mstudiopart` as it links a `.mstudio`: the link keeps the part file's name and
     /// reopens with the part's body.
     #[test]
     fn an_assembly_file_links_a_part_file() {
         let dir = name_dir("linked-assembly");
-        let part = dir.join("bracket.scprt");
+        let part = dir.join("bracket.mstudiopart");
         let mut p = Session::default();
         p.execute("solid.box", &json!({"length":10,"width":10,"height":10,"body_name":"Bracket"})).unwrap();
         p.execute("file.save_as", &json!({"path":part})).unwrap();
-        let assembly = dir.join("frame.scasm");
+        let assembly = dir.join("frame.mstudioasm");
         let mut a = Session::default();
         a.execute("file.save_as", &json!({"path":assembly})).unwrap();
         a.execute("component.insert_design", &json!({"path":part})).unwrap();
@@ -9357,9 +9357,9 @@ Shape { geometry Box { size 2 2 2 } }",
         opened.execute("doc.open", &json!({"path":assembly})).unwrap();
         let links: Vec<String> = opened.doc.links.values().map(|l| l.path.clone()).collect();
         assert_eq!(links.len(), 1, "{links:?}");
-        assert!(links[0].ends_with("bracket.scprt"), "{links:?}");
+        assert!(links[0].ends_with("bracket.mstudiopart"), "{links:?}");
         let saved = mstudio_io::read_design(&std::fs::read(&assembly).unwrap()).unwrap();
-        assert_eq!(saved.links.values().map(|l| l.path.as_str()).collect::<Vec<_>>(), ["bracket.scprt"], "kept relative to the assembly's folder");
+        assert_eq!(saved.links.values().map(|l| l.path.as_str()).collect::<Vec<_>>(), ["bracket.mstudiopart"], "kept relative to the assembly's folder");
         let world = opened.world_state().unwrap();
         assert_eq!(world.bodies.len(), 1, "the part's body");
         std::fs::remove_dir_all(dir).unwrap();
@@ -9382,13 +9382,13 @@ Shape { geometry Box { size 2 2 2 } }",
             "part.dxf",
             "part.svg",
             "part.ply",
-            "part.scdwg",
-            "part.scdwgt",
+            "part.mstudiodwg",
+            "part.mstudiodwgt",
         ] {
             let path = dir.join(name);
             for command in ["file.save_as", "file.save"] {
                 let e = s.execute(command, &json!({"path":path})).unwrap_err().to_string();
-                assert!(e.contains("not as a design") && e.contains(".sc"), "{command} {name}: {e}");
+                assert!(e.contains("not as a design") && e.contains(".mstudio"), "{command} {name}: {e}");
                 assert!(!path.exists(), "{command} {name} wrote the file");
             }
         }
@@ -9396,7 +9396,7 @@ Shape { geometry Box { size 2 2 2 } }",
         assert!(e.contains("file.export"), "STL is an export format: {e}");
         assert!(s.path.is_none() && s.is_dirty(), "a refused save changes nothing");
         // Names that open again as the design still save, and what they write opens as it.
-        for name in ["part.sc", "part.json", "part.txt", "part"] {
+        for name in ["part.mstudio", "part.json", "part.txt", "part"] {
             let path = dir.join(name);
             s.execute("file.save_as", &json!({"path":path})).unwrap();
             let mut reopened = Session::default();
@@ -9411,10 +9411,10 @@ Shape { geometry Box { size 2 2 2 } }",
         let dir = name_dir("named");
         let mut s = Session::default();
         s.execute("file.new", &json!({"name":"Gearbox lid"})).unwrap();
-        s.execute("file.save_as", &json!({"path":dir.join("lid-v2.solidcraft")})).unwrap();
+        s.execute("file.save_as", &json!({"path":dir.join("lid-v2.mstudio")})).unwrap();
         assert_eq!(s.doc.name, "Gearbox lid");
         let mut reopened = Session::default();
-        reopened.execute("doc.open", &json!({"path":dir.join("lid-v2.solidcraft")})).unwrap();
+        reopened.execute("doc.open", &json!({"path":dir.join("lid-v2.mstudio")})).unwrap();
         assert_eq!(reopened.doc.name, "Gearbox lid");
         std::fs::remove_dir_all(dir).unwrap();
     }
@@ -9425,11 +9425,11 @@ Shape { geometry Box { size 2 2 2 } }",
     #[test]
     fn save_as_names_a_borrowed_name_after_the_new_file() {
         let dir = name_dir("borrowed");
-        // The issue's steps: the sample "Sample Plate" saved as "Bracket v2.solidcraft".
+        // The issue's steps: the sample "Sample Plate" saved as "Bracket v2.mstudio".
         let mut s = Session::default();
         s.doc_mut().name = "Sample Plate".into();
         s.execute("solid.box", &json!({"length":10,"width":20,"height":30})).unwrap();
-        let path = dir.join("Bracket v2.solidcraft");
+        let path = dir.join("Bracket v2.mstudio");
         let r = s.execute("file.save_as", &json!({"path":path})).unwrap();
         assert_eq!(r["name"], "Bracket v2");
         assert_eq!(s.doc.name, "Bracket v2");
@@ -9445,14 +9445,14 @@ Shape { geometry Box { size 2 2 2 } }",
         // A file whose stored name is not its own (renamed outside SolidCraft, or saved by a
         // version before #1710): Save As names the design after the new file, while a plain
         // Save to the file it has leaves the name alone.
-        let odd = dir.join("renamed.solidcraft");
+        let odd = dir.join("renamed.mstudio");
         std::fs::write(&odd, mstudio_io::write_design(&Document::new("Sample Plate")).unwrap()).unwrap();
         let mut s = Session::default();
         s.execute("doc.open", &json!({"path":odd})).unwrap();
         assert_eq!(s.doc.name, "Sample Plate");
         s.execute("file.save", &json!({})).unwrap();
         assert_eq!(s.doc.name, "Sample Plate", "a plain Save does not rename behind the user's back");
-        s.execute("file.save_as", &json!({"path":dir.join("Bracket v3.solidcraft")})).unwrap();
+        s.execute("file.save_as", &json!({"path":dir.join("Bracket v3.mstudio")})).unwrap();
         assert_eq!(s.doc.name, "Bracket v3");
         std::fs::remove_dir_all(dir).unwrap();
     }
@@ -9460,7 +9460,7 @@ Shape { geometry Box { size 2 2 2 } }",
     #[test]
     fn opening_an_untitled_file_shows_its_file_name() {
         let dir = name_dir("open");
-        for (stored, file) in [("Untitled", "hinge.solidcraft"), ("", "spacer.json")] {
+        for (stored, file) in [("Untitled", "hinge.mstudio"), ("", "spacer.json")] {
             let path = dir.join(file);
             let bytes = mstudio_io::write_design(&Document::new(stored)).unwrap();
             std::fs::write(&path, bytes).unwrap();
@@ -9477,7 +9477,7 @@ Shape { geometry Box { size 2 2 2 } }",
     #[test]
     fn open_takes_a_tab_place_and_refuses_anything_but_a_whole_number() {
         let dir = name_dir("open-tab");
-        let path = dir.join("bracket.solidcraft");
+        let path = dir.join("bracket.mstudio");
         std::fs::write(&path, mstudio_io::write_design(&Document::new("Bracket")).unwrap()).unwrap();
         // Headless there are no tabs: the place is checked and the design opens as without it.
         for tab in [json!(0), json!(3), json!(u64::MAX), Value::Null] {
@@ -9497,9 +9497,9 @@ Shape { geometry Box { size 2 2 2 } }",
 
     #[test]
     fn design_save_formats_reopen_and_preserve_atomic_backups() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-container-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-container-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let packaged = dir.join("design.solidcraft");
+        let packaged = dir.join("design.mstudio");
         let plain = dir.join("design.json");
         let export = dir.join("export.json");
         let mut session = Session::default();
@@ -9508,7 +9508,7 @@ Shape { geometry Box { size 2 2 2 } }",
         let original = std::fs::read(&packaged).unwrap();
         assert!(mstudio_io::is_design_container(&original));
         session.execute("file.save_as", &json!({"path":plain})).unwrap();
-        assert!(std::fs::read_to_string(&plain).unwrap().contains("solidcraft/"));
+        assert!(std::fs::read_to_string(&plain).unwrap().contains("mstudio/"));
         let path = session.path.clone();
         session.execute("file.export", &json!({"path":export,"format":"json"})).unwrap();
         assert_eq!(session.path, path);
@@ -9526,7 +9526,7 @@ Shape { geometry Box { size 2 2 2 } }",
         assert!(session.execute("file.save", &json!({"path":packaged,"format":"invalid"})).is_err());
         assert_eq!(std::fs::read(&packaged).unwrap(), before);
         session.execute("file.save", &json!({"path":packaged,"format":"json"})).unwrap();
-        assert!(std::fs::read_to_string(&packaged).unwrap().contains("solidcraft/"));
+        assert!(std::fs::read_to_string(&packaged).unwrap().contains("mstudio/"));
         std::fs::remove_dir_all(dir).unwrap();
     }
 
@@ -9537,7 +9537,7 @@ Shape { geometry Box { size 2 2 2 } }",
         use std::sync::Arc;
         let dir = std::env::temp_dir().join(format!("solidcraft-watched-open-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("three.solidcraft").to_string_lossy().to_string();
+        let path = dir.join("three.mstudio").to_string_lossy().to_string();
         let mut s = Session::default();
         for x in [0, 20, 40] {
             s.execute("solid.box", &json!({"length":10,"width":10,"height":10,"corner":[x,0,0]})).unwrap();
@@ -9569,7 +9569,7 @@ Shape { geometry Box { size 2 2 2 } }",
         use super::open_steps::OpenSteps;
         let dir = std::env::temp_dir().join(format!("solidcraft-open-steps-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("steps.sc").to_string_lossy().to_string();
+        let path = dir.join("steps.mstudio").to_string_lossy().to_string();
         let step = mstudio_kernel::STEP_CYLINDER_SEAM_PATH;
         let mut s = Session::default();
         s.execute("solid.box", &json!({"length":10,"width":10,"height":10})).unwrap();
@@ -9623,7 +9623,7 @@ Shape { geometry Box { size 2 2 2 } }",
         for p in [json!({"path": step}), json!({"path": "part.stl"}), json!({"path": path, "up": "y"}), json!({})] {
             assert!(OpenSteps::start(&p, Default::default()).unwrap().is_none(), "{p}");
         }
-        assert!(OpenSteps::start(&json!({"path": dir.join("missing.sc").to_string_lossy()}), Default::default()).is_err());
+        assert!(OpenSteps::start(&json!({"path": dir.join("missing.mstudio").to_string_lossy()}), Default::default()).is_err());
         std::fs::remove_dir_all(dir).unwrap();
     }
 
@@ -9639,7 +9639,7 @@ Shape { geometry Box { size 2 2 2 } }",
         use mstudio_kernel::Validation;
         let dir = std::env::temp_dir().join(format!("solidcraft-open-steps-mode-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("steps.sc").to_string_lossy().to_string();
+        let path = dir.join("steps.mstudio").to_string_lossy().to_string();
         let mut s = Session::default();
         s.set_validation(Validation::Off);
         s.execute("solid.box", &json!({"length": 100, "width": 30, "height": 10, "corner": [0, -15, 0], "body_name": "Arm"})).unwrap();
@@ -9754,7 +9754,7 @@ Shape { geometry Box { size 2 2 2 } }",
             let bytes = std::fs::read(&step).unwrap();
             let mut doc = Document::new("Holder");
             doc.add_feature(mstudio_io::step_import_feature(&bytes, "part.step").unwrap().kind, None).unwrap();
-            let path = dir.join(format!("holder-{length}.solidcraft"));
+            let path = dir.join(format!("holder-{length}.mstudio"));
             std::fs::write(&path, mstudio_io::write_design_container(&doc).unwrap()).unwrap();
             mstudio_kernel::forget_recent_step_imports();
             path
@@ -9845,10 +9845,10 @@ Shape { geometry Box { size 2 2 2 } }",
         let step_bytes = std::fs::read(&step_a).unwrap();
         std::fs::write(&step_b, &step_bytes).unwrap();
 
-        // Build a second `.solidcraft` design holding the exact same STEP text (no model cache).
+        // Build a second `.mstudio` design holding the exact same STEP text (no model cache).
         let mut embedded_doc = Document::new("SecondDesign");
         embedded_doc.add_feature(mstudio_io::step_import_feature(&step_bytes, "embedded.step").unwrap().kind, None).unwrap();
-        let embedded_path = dir.join("second-design.solidcraft");
+        let embedded_path = dir.join("second-design.mstudio");
         std::fs::write(&embedded_path, mstudio_io::write_design_container(&embedded_doc).unwrap()).unwrap();
         mstudio_kernel::forget_recent_step_imports();
 
@@ -9895,7 +9895,7 @@ Shape { geometry Box { size 2 2 2 } }",
         drop(s1);
         mstudio_kernel::forget_recent_step_imports();
 
-        // 2. Warm hit across a fresh Session + second `.solidcraft` design holding the same STEP text.
+        // 2. Warm hit across a fresh Session + second `.mstudio` design holding the same STEP text.
         let mut s2 = Session::default();
         mstudio_kernel::with_import_store(store.clone(), || s2.execute("doc.open", &json!({"path": embedded_path}))).unwrap();
         assert_eq!(store.hits.load(Ordering::SeqCst), 1, "second design must reuse cached STEP import");
@@ -9919,7 +9919,7 @@ Shape { geometry Box { size 2 2 2 } }",
         assert_eq!(snapshot(&s3), cold);
 
         // 4. Warm hit across a fresh Session opening a saved assembly with a linked STEP component (`linked_bodies: false`).
-        let asm_path = dir.join("linked-asm.solidcraft");
+        let asm_path = dir.join("linked-asm.mstudio");
         s3.execute("file.save", &json!({"path": asm_path, "linked_bodies": false})).unwrap();
         drop(s3);
         mstudio_kernel::forget_recent_step_imports();
@@ -9971,7 +9971,7 @@ Shape { geometry Box { size 2 2 2 } }",
         let step_bytes = mstudio_kernel::STEP_PLATE_100_HOLES.as_bytes();
         let mut doc = Document::new("Plate100Holes");
         doc.add_feature(mstudio_io::step_import_feature(step_bytes, "plate_100_holes.step").unwrap().kind, None).unwrap();
-        let design_path = dir.join("plate_100_holes.solidcraft");
+        let design_path = dir.join("plate_100_holes.mstudio");
         std::fs::write(&design_path, mstudio_io::write_design_container(&doc).unwrap()).unwrap();
         mstudio_kernel::forget_recent_step_imports();
 
@@ -10045,7 +10045,7 @@ Shape { geometry Box { size 2 2 2 } }",
     fn file_save_pins_before_writing_and_leaves_document_clean() {
         let dir = std::env::temp_dir().join(format!("solidcraft-file-save-pins-clean-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("saved.sc").to_string_lossy().to_string();
+        let path = dir.join("saved.mstudio").to_string_lossy().to_string();
 
         let mut s = Session::default();
         s.execute("solid.box", &json!({"length": 10, "width": 10, "height": 10})).unwrap();
@@ -10078,7 +10078,7 @@ Shape { geometry Box { size 2 2 2 } }",
     fn adopt_save_keeps_session_clean_after_save_time_pinning_and_preserves_concurrent_edits() {
         let dir = std::env::temp_dir().join(format!("solidcraft-adopt-save-pins-clean-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("adopted.sc").to_string_lossy().to_string();
+        let path = dir.join("adopted.mstudio").to_string_lossy().to_string();
 
         let mut s = Session::default();
         s.execute("solid.box", &json!({"length": 10, "width": 10, "height": 10})).unwrap();

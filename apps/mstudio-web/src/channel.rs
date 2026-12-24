@@ -54,8 +54,8 @@ mod tests {
 
     #[test]
     fn stable_keeps_its_names() {
-        assert_eq!(name_in("", "solidcraft.prefs"), "solidcraft.prefs");
-        assert_eq!(name_in("rc", "solidcraft.prefs"), "rc:solidcraft.prefs");
+        assert_eq!(name_in("", "mstudio.prefs"), "mstudio.prefs");
+        assert_eq!(name_in("rc", "mstudio.prefs"), "rc:mstudio.prefs");
         assert_ne!(name_in("rc", "x"), name_in("edge", "x"));
     }
 

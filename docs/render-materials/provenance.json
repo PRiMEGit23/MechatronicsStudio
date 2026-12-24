@@ -118,7 +118,7 @@
       "id": "SRC-SELENE-EXPORT",
       "name": "SELENE motion export demonstration",
       "url": "upstream PR #1680",
-      "use": "Identification of SELENE-showcase.solidcraft and existing motion export behavior.",
+      "use": "Identification of SELENE-showcase.mstudio and existing motion export behavior.",
       "accessed": "2026-10-21",
       "redistribution": "Reference only; no external source assets, media or implementation bundled."
     },

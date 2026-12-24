@@ -82,7 +82,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--cli',type=Path)
     args=parser.parse_args();stamp=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
     folder=physical.ROOT/'target/physical-material-review'/stamp;folder.mkdir(parents=True,exist_ok=False)
-    start=time.monotonic();before=snapshot();report={'schema':'solidcraft-physical-check/1','status':'fail','source_inputs':before,
+    start=time.monotonic();before=snapshot();report={'schema':'mstudio-physical-check/1','status':'fail','source_inputs':before,
       'python':sys.version.split()[0],'full_workspace_ci':'not_run_by_this_gate','runtime_assignment':False}
     exit_code=1
     try:

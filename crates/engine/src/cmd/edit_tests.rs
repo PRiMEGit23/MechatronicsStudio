@@ -3786,11 +3786,12 @@ fn remove_history_again_and_again_reopens_the_same_body_every_time() {
 /// A design saved in an older format still opens, and Remove History works on it.
 #[test]
 fn remove_history_on_an_older_format_design() {
-    let bytes = include_bytes!("../tests/fixtures/cubeish-chamfer-too-large.sc");
+    let bytes = include_bytes!("../tests/fixtures/cubeish-chamfer-too-large.mstudio");
     let mut archive = zip::ZipArchive::new(std::io::Cursor::new(&bytes[..])).unwrap();
     let mut saved = String::new();
     std::io::Read::read_to_string(&mut archive.by_name("document.json").unwrap(), &mut saved).unwrap();
-    assert!(saved.contains("\"format\":\"solidcraft/19\""), "the fixture is a format-19 design");
+    let tag = serde_json::from_str::<Value>(&saved).unwrap()["format"].as_str().unwrap_or_default().to_owned();
+    assert_eq!(mstudio_doc::format::version_of(&tag), Some(19), "the fixture is a format-19 design");
     let doc = mstudio_io::read_design(bytes).unwrap();
     let mut s = Session::new(doc);
     s.refresh();
@@ -4102,7 +4103,7 @@ fn reordering_a_later_linked_subassembly_earlier_keeps_body_names_and_pattern_co
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let save_part = |name: &str| {
-        let path = dir.join(format!("{name}.sc"));
+        let path = dir.join(format!("{name}.mstudio"));
         let mut part = Session::default();
         run(&mut part, "solid.box", json!({"length": 10, "width": 10, "height": 10, "body_name": "Bolt"}));
         run(&mut part, "file.save", json!({"path": path.to_string_lossy()}));
@@ -4501,7 +4502,7 @@ fn package_without_history_keeps_each_body_as_brep_or_mesh_and_the_assembly() {
     let dir = std::env::temp_dir().join(format!("solidcraft-flatten-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("flat.sc");
+    let path = dir.join("flat.mstudio");
     let mut copy = out.session;
     run(&mut copy, "file.save_as", json!({"path": path, "cache": false}));
     let mut back = Session::default();
@@ -4714,7 +4715,7 @@ fn each_action_computes_only_the_features_it_changes() {
         assert_eq!(step(&mut s, id, params.clone()), 0, "{id} {params}");
     }
     // (g) Saved with its model and opened again: nothing is evaluated.
-    let path = std::env::temp_dir().join(format!("solidcraft-each-action-{}.sc", std::process::id()));
+    let path = std::env::temp_dir().join(format!("solidcraft-each-action-{}.mstudio", std::process::id()));
     run(&mut s, "file.save", json!({"path": path}));
     let mut reopened = Session::default();
     run(&mut reopened, "doc.open", json!({"path": path}));
@@ -4744,7 +4745,7 @@ fn timeline_move_missing_shell_support_names_the_pick_and_feature() {
 /// original support. Sketch2 projects that cap and Extrude2 makes a separate body.
 #[test]
 fn timeline_move_shell_outer_sketch_before_shell_keeps_support_and_projection() {
-    let bytes = include_bytes!("../tests/fixtures/shell-outer-sketch-timeline.sc");
+    let bytes = include_bytes!("../tests/fixtures/shell-outer-sketch-timeline.mstudio");
     let doc = mstudio_io::read_design(bytes).unwrap();
     for (command, params) in [
         ("timeline.move_many", json!({"features":["Sketch2", "Extrude2"], "position":2})),

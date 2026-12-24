@@ -63,11 +63,11 @@ pub const ENTRY: &str = "provenance/log.cbor";
 /// The envelope's format. A later format changes this number and this build reports the file as
 /// written by a newer build instead of misreading it.
 const VERSION: u64 = 1;
-const KIND: &str = "solidcraft-provenance";
+const KIND: &str = "mstudio-provenance";
 const OPENPGP_KIND: &str = "openpgp";
 const MANIFEST_VERSION: u64 = 1;
 /// The COSE content type of the manifest payload.
-const MANIFEST_CONTENT_TYPE: &str = "application/vnd.solidcraft.provenance-manifest+cbor";
+const MANIFEST_CONTENT_TYPE: &str = "application/vnd.mstudio.provenance-manifest+cbor";
 /// Bounds on an untrusted entry. They are part of the format: a writer keeps the log inside them,
 /// and the reader checks the bounds while decoding, not after allocating the whole collection.
 const MAX_RECORDS: usize = 64;
@@ -216,7 +216,7 @@ pub struct ProvenanceRecord {
     pub created: Option<u64>,
     /// The application that wrote the record.
     pub app: String,
-    /// The design format tag the signed document carries (`solidcraft/N` or a legacy tag).
+    /// The design format tag the signed document carries (`mstudio/N` or a legacy tag).
     pub format: String,
     pub pending: Vec<String>,
     /// SHA-256 of the signed `document.json` and `container.json`.
@@ -623,7 +623,7 @@ pub(super) fn read_chain<R: Read + Seek>(reader: &mut PackageReader<R>) -> Optio
         return None;
     }
     let envelope: Envelope = decode(&bytes).ok()?;
-    if envelope.kind != KIND {
+    if mstudio_format::legacy::current_tag(&envelope.kind) != KIND {
         return None;
     }
     let records: Vec<Vec<u8>> = envelope.records.iter().map(|record| record.to_vec()).collect();
@@ -669,7 +669,7 @@ pub(super) fn verify_with_contents<R: Read + Seek>(reader: &mut PackageReader<R>
         Ok(envelope) => envelope,
         Err(why) => return invalid_report(format!("the entry is not a version {VERSION} provenance log: {why}")),
     };
-    if envelope.kind != KIND {
+    if mstudio_format::legacy::current_tag(&envelope.kind) != KIND {
         return invalid_report("the entry is not a SolidCraft provenance log".to_owned());
     }
     let content = match read_content(reader) {
@@ -838,7 +838,9 @@ fn read_cose_record(bytes: &[u8]) -> std::result::Result<(ProvenanceRecord, Mani
     {
         return Err("unexpected headers".into());
     }
-    if header.content_type != Some(coset::ContentType::Text(MANIFEST_CONTENT_TYPE.to_owned())) {
+    // A record an earlier release signed names the type its own way; the signature covers it as is.
+    let known = [MANIFEST_CONTENT_TYPE, crate::legacy_import::OLD_PROVENANCE_CONTENT_TYPE];
+    if !known.iter().any(|t| header.content_type == Some(coset::ContentType::Text((*t).to_owned()))) {
         return Err("wrong content type".into());
     }
     let payload = record.payload.as_ref().ok_or("no payload")?;
@@ -1436,7 +1438,7 @@ mod tests {
         assert_eq!(record.signer, ProvenanceSigner::Ed25519 { public_key: signer.public_key(), key_id: sha256(&signer.public_key()) });
         assert_eq!(record.author.as_deref(), Some("Ada"));
         assert_eq!(record.created, Some(1_700_000_000));
-        assert_eq!(record.format, format!("solidcraft/{}", mstudio_doc::format::FORMAT));
+        assert_eq!(record.format, format!("mstudio/{}", mstudio_doc::format::FORMAT));
         assert!(record.signature_valid && record.covered);
         assert_eq!(report.chain.records.len(), 1);
         assert!(!report.chain.truncated);
@@ -1533,14 +1535,14 @@ mod tests {
         // Read for a window, its cache is given only to show while the design is evaluated.
         // Read for anything else, it is not read at all.
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("signed.sc");
+        let path = dir.path().join("signed.mstudio");
         std::fs::write(&path, &signed).unwrap();
         let file = crate::read_design_file_to_show(&path.to_string_lossy(), None::<fn(crate::DesignPreview)>, false).unwrap();
         assert!(file.signed && file.model.is_none() && file.stale.is_none());
         assert_eq!(file.shown.map(|m| m.bodies.len()), Some(saved.bodies.len()), "shown as saved");
         let file = crate::read_design_file_once(&path.to_string_lossy(), None::<fn(crate::DesignPreview)>, false).unwrap();
         assert!(file.signed && file.model.is_none() && file.stale.is_none() && file.shown.is_none(), "not read for a script");
-        let path = dir.path().join("unsigned.sc");
+        let path = dir.path().join("unsigned.mstudio");
         std::fs::write(&path, &unsigned).unwrap();
         let file = crate::read_design_file_to_show(&path.to_string_lossy(), None::<fn(crate::DesignPreview)>, false).unwrap();
         assert!(file.model.is_some() && file.shown.is_none());
@@ -1548,11 +1550,11 @@ mod tests {
 
     #[test]
     fn a_signed_container_reports_its_provenance_entry_without_reading_it() {
-        let path = std::env::temp_dir().join(format!("solidcraft-signed-entry-{}.sc", std::process::id()));
+        let path = std::env::temp_dir().join(format!("solidcraft-signed-entry-{}.mstudio", std::process::id()));
         std::fs::write(&path, signed(&Document::new("Plate"), &TestSigner::new(7), &ProvenanceChain::default())).unwrap();
         assert!(crate::has_design_provenance(&path.to_string_lossy()));
         let _ = std::fs::remove_file(&path);
-        let unsigned = std::env::temp_dir().join(format!("solidcraft-unsigned-entry-{}.sc", std::process::id()));
+        let unsigned = std::env::temp_dir().join(format!("solidcraft-unsigned-entry-{}.mstudio", std::process::id()));
         std::fs::write(&unsigned, write_design_container(&Document::new("Plate")).unwrap()).unwrap();
         assert!(!crate::has_design_provenance(&unsigned.to_string_lossy()));
         let _ = std::fs::remove_file(&unsigned);
@@ -1563,7 +1565,7 @@ mod tests {
     /// (when asked) its check, which matches the check of the file on its own.
     #[test]
     fn reading_a_design_once_gives_its_model_signature_records_and_check() {
-        let path = std::env::temp_dir().join(format!("solidcraft-read-once-signed-{}.sc", std::process::id()));
+        let path = std::env::temp_dir().join(format!("solidcraft-read-once-signed-{}.mstudio", std::process::id()));
         let bytes = signed(&Document::new("Plate"), &TestSigner::new(7), &ProvenanceChain::default());
         std::fs::write(&path, &bytes).unwrap();
         let shown = path.to_string_lossy().into_owned();
@@ -1576,7 +1578,7 @@ mod tests {
         let quiet = crate::read_design_file_once(&shown, None::<fn(crate::DesignPreview)>, false).unwrap();
         assert!(quiet.signed && quiet.report.is_none(), "no check unless asked");
         let _ = std::fs::remove_file(&path);
-        let unsigned = std::env::temp_dir().join(format!("solidcraft-read-once-unsigned-{}.sc", std::process::id()));
+        let unsigned = std::env::temp_dir().join(format!("solidcraft-read-once-unsigned-{}.mstudio", std::process::id()));
         std::fs::write(&unsigned, write_design_container(&Document::new("Plate")).unwrap()).unwrap();
         let file = crate::read_design_file_once(&unsigned.to_string_lossy(), None::<fn(crate::DesignPreview)>, true).unwrap();
         assert!(!file.signed && file.chain.is_none() && file.report.is_none());
@@ -1994,7 +1996,7 @@ mod tests {
             parts: (0..=MAX_PARTS)
                 .map(|index| PartEntry { name: format!("blobs/{index:064}.step"), len: 0, sha256: serde_bytes::ByteBuf::from([0u8; 32].to_vec()) })
                 .collect(),
-            format: "solidcraft/1".to_owned(),
+            format: "mstudio/1".to_owned(),
             pending: Vec::new(),
             prev: None,
             oldest: None,

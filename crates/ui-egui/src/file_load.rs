@@ -3442,8 +3442,8 @@ mod tests {
             let mut part = mstudio_engine_app::session();
             part.execute("solid.box", &json!({"length": 10, "width": 10, "height": 10})).unwrap();
             Arc::make_mut(&mut part.doc).name = name.into();
-            part.path = Some(format!("{name}.solidcraft"));
-            completed_open(app, Request::new(&format!("{name}.solidcraft"), Kind::Open), part);
+            part.path = Some(format!("{name}.mstudio"));
+            completed_open(app, Request::new(&format!("{name}.mstudio"), Kind::Open), part);
             tick(app, &ctx);
             app.status.clone().map(|s| (s.0, s.2)).unwrap_or_default()
         };
@@ -3457,10 +3457,10 @@ mod tests {
         // No tab left (and no blank design to take): the open says so, and names nothing it did not open
         while app.docs.count() < crate::documents::MAX_OPEN {
             let mut saved = mstudio_engine_app::session();
-            saved.path = Some(format!("tab{}.solidcraft", app.docs.count()));
+            saved.path = Some(format!("tab{}.mstudio", app.docs.count()));
             crate::documents::open_tab(&mut app, saved).unwrap();
         }
-        let mut request = Request::new("full.solidcraft", Kind::Open);
+        let mut request = Request::new("full.mstudio", Kind::Open);
         let (tx, reply) = std::sync::mpsc::channel();
         request.reply = Some(tx);
         completed_open(&mut app, request, mstudio_engine_app::session());
@@ -3693,7 +3693,7 @@ M30
     #[test]
     fn the_reuse_import_default_is_added_to_import_opens_only() {
         let mut app = SolveApp::new(Session::default(), Default::default());
-        for (path, expected) in [("part.step", Some(true)), ("part.IGS", Some(true)), ("design.sc", None), ("old.solidcraft", None)] {
+        for (path, expected) in [("part.step", Some(true)), ("part.IGS", Some(true)), ("design.mstudio", None), ("old.mstudio", None)] {
             let mut request = Request::new(path, Kind::Open);
             default_reuse_import(&app, &mut request);
             assert_eq!(request.options.get("reuse_import").and_then(Value::as_bool), expected, "{path}");
@@ -3708,14 +3708,14 @@ M30
     fn repeated_queued_opens_reply_once_and_keep_one_session() {
         let mut app = SolveApp::new(Session::default(), Default::default());
         let mut session = mstudio_engine_app::session();
-        session.path = Some("queued.solidcraft".into());
-        let mut first = Request::new("queued.solidcraft", Kind::Open);
+        session.path = Some("queued.mstudio".into());
+        let mut first = Request::new("queued.mstudio", Kind::Open);
         let (tx, first_reply) = std::sync::mpsc::channel();
         first.reply = Some(tx);
         completed_open(&mut app, first, session);
         let mut replies = vec![first_reply];
         for _ in 0..3 {
-            let mut request = Request::new("queued.solidcraft", Kind::Open);
+            let mut request = Request::new("queued.mstudio", Kind::Open);
             let (tx, rx) = std::sync::mpsc::channel();
             request.reply = Some(tx);
             replies.push(rx);
@@ -3744,7 +3744,7 @@ M30
     fn automatic_verify_still_reuses_an_open_design() {
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
-        let path = h.dir.join("Plate.solidcraft");
+        let path = h.dir.join("Plate.mstudio");
         h.app.run("file.save_as", json!({"path": path.to_string_lossy()})).unwrap();
         h.app.preferences.verify_opened_designs = true;
         let tabs = h.app.docs.count();
@@ -3760,7 +3760,7 @@ M30
     fn a_read_only_open_of_a_chosen_design_lands_read_only() {
         let dir = std::env::temp_dir().join(format!("solidcraft-read-only-open-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("plate.sc").to_string_lossy().into_owned();
+        let path = dir.join("plate.mstudio").to_string_lossy().into_owned();
         let mut part = mstudio_engine_app::session();
         part.execute("solid.box", &json!({"length": 10, "width": 10, "height": 10})).unwrap();
         part.execute("file.save", &json!({"path": path, "cache": false})).unwrap();
@@ -3787,11 +3787,11 @@ M30
     fn a_read_only_open_of_a_design_under_another_name_lands_read_only() {
         let dir = std::env::temp_dir().join(format!("solidcraft-read-only-bak-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let saved = dir.join("plate.sc").to_string_lossy().into_owned();
+        let saved = dir.join("plate.mstudio").to_string_lossy().into_owned();
         let mut part = mstudio_engine_app::session();
         part.execute("solid.box", &json!({"length": 10, "width": 10, "height": 10})).unwrap();
         part.execute("file.save", &json!({"path": saved, "cache": false})).unwrap();
-        let path = dir.join("plate.sc.bak").to_string_lossy().into_owned();
+        let path = dir.join("plate.mstudio.bak").to_string_lossy().into_owned();
         std::fs::copy(&saved, &path).unwrap();
         let mut app = SolveApp::new(Session::default(), Default::default());
         app.open_chosen_file_read_only(&path);
@@ -3816,7 +3816,7 @@ M30
         use mstudio_engine::io::design_lock::{self, Lock};
         let dir = std::env::temp_dir().join(format!("solidcraft-read-only-lock-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let file = dir.join("plate.sc");
+        let file = dir.join("plate.mstudio");
         std::fs::write(&file, b"x").unwrap();
         let path = file.to_string_lossy().into_owned();
         // Another computer holds the design, with a fresh lock (a lock left on this computer by a
@@ -3835,15 +3835,15 @@ M30
     #[test]
     fn finished_open_reuses_existing_dirty_tab_and_scope_still_applies() {
         let mut app = SolveApp::new(Session::default(), Default::default());
-        app.session.path = Some("existing.solidcraft".into());
+        app.session.path = Some("existing.mstudio".into());
         app.session.execute("solid.box", &json!({"length": 2, "width": 3, "height": 4})).unwrap();
         let dirty = app.session.doc.clone();
         let undo = app.session.undo.len();
         let camera = app.cam;
         crate::documents::new_tab(&mut app);
         let mut loaded = mstudio_engine_app::session();
-        loaded.path = Some("existing.solidcraft".into());
-        let mut request = Request::new("existing.solidcraft", Kind::Open);
+        loaded.path = Some("existing.mstudio".into());
+        let mut request = Request::new("existing.mstudio", Kind::Open);
         let (tx, rx) = std::sync::mpsc::channel();
         request.reply = Some(tx);
         completed_open(&mut app, request, loaded);
@@ -3856,7 +3856,7 @@ M30
         assert_eq!(app.cam, camera);
         assert!(app.session.is_dirty());
 
-        let mut denied = Request::new("existing.solidcraft", Kind::Open);
+        let mut denied = Request::new("existing.mstudio", Kind::Open);
         denied.scope = Some(Default::default());
         let (tx, rx) = std::sync::mpsc::channel();
         denied.reply = Some(tx);
@@ -3867,11 +3867,11 @@ M30
         assert!(Arc::ptr_eq(&dirty, &app.session.doc));
         // ui.file dispatch carries its scope on the calling thread; preserve it in the queue.
         mstudio_engine::io::vfs::scoped(Some(Default::default()), || {
-            begin(&mut app, "existing.solidcraft", false);
+            begin(&mut app, "existing.mstudio", false);
         });
         assert!(app.status.as_ref().is_some_and(|s| s.2 && s.0.contains("outside the folders")));
-        assert!(reuse_open(&mut app, &Request::new("existing.solidcraft", Kind::Insert)).is_none());
-        assert!(reuse_open(&mut app, &Request::new("existing.solidcraft", Kind::Recover { id: "test".into(), dir: None })).is_none());
+        assert!(reuse_open(&mut app, &Request::new("existing.mstudio", Kind::Insert)).is_none());
+        assert!(reuse_open(&mut app, &Request::new("existing.mstudio", Kind::Recover { id: "test".into(), dir: None })).is_none());
     }
 
     #[test]
@@ -3879,7 +3879,7 @@ M30
         let dir = std::env::temp_dir().join(format!("solidcraft-read-only-reuse-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let file = dir.join("existing.sc").to_string_lossy().into_owned();
+        let file = dir.join("existing.mstudio").to_string_lossy().into_owned();
         let mut part = mstudio_engine_app::session();
         part.execute("solid.box", &json!({"length": 3, "width": 4, "height": 5})).unwrap();
         part.execute("file.save_as", &json!({"path": file})).unwrap();
@@ -3904,7 +3904,7 @@ M30
 
         // When an already-open tab has unsaved edits, `read_only: true` opens a separate read-only tab instead of clobbering it.
         let mut h = crate::scenario::Harness::new();
-        let dirty_file = h.dir.join("dirty.sc").to_string_lossy().into_owned();
+        let dirty_file = h.dir.join("dirty.mstudio").to_string_lossy().into_owned();
         h.app.run("solid.box", json!({"length": 3, "width": 4, "height": 5})).unwrap();
         h.app.run("file.save_as", json!({"path": dirty_file})).unwrap();
         h.app.run("solid.sphere", json!({"diameter": 2})).unwrap();
@@ -4197,7 +4197,7 @@ M30
             let picture = egui::ColorImage::new([2, 2], vec![egui::Color32::RED; 4]);
             preview_tx.send(crate::ui_kit::PreviewImage { picture, shadow: None }).unwrap();
             app.file_load.running = Some(Running {
-                request: Request::new("old.solidcraft", if insert { Kind::Insert } else { Kind::Open }),
+                request: Request::new("old.mstudio", if insert { Kind::Insert } else { Kind::Open }),
                 base,
                 base_revision: app.session.revision,
                 before: Vec::new(),
@@ -4243,14 +4243,14 @@ M30
             let part = || {
                 let mut part = mstudio_engine_app::session();
                 part.execute("solid.box", &json!({"length": 10, "width": 10, "height": 10})).unwrap();
-                part.path = Some("part.sc".into());
+                part.path = Some("part.mstudio".into());
                 part
             };
             let (tx, rx) = std::sync::mpsc::channel();
             let (stale_tx, stale_rx) = std::sync::mpsc::channel();
             let progress = Arc::new(Progress::default());
             app.file_load.running = Some(Running {
-                request: Request::new("part.sc", Kind::Open),
+                request: Request::new("part.mstudio", Kind::Open),
                 base: app.session.doc.clone(),
                 base_revision: app.session.revision,
                 before: Vec::new(),
@@ -4290,7 +4290,7 @@ M30
                 crate::documents::switch(&mut app, first);
                 assert!(!app.session.provisional);
             }
-            tx.send(Ok(Made { session: part(), result: json!({"path": "part.sc"}), thumbnail: false, configurations: None })).unwrap();
+            tx.send(Ok(Made { session: part(), result: json!({"path": "part.mstudio"}), thumbnail: false, configurations: None })).unwrap();
             tick(&mut app, &ctx);
             assert!(app.file_load.idle());
             if cancel {
@@ -4310,7 +4310,7 @@ M30
             assert!(!app.session.provisional && !app.session.read_only);
             assert!(app.rebuild_queue.is_empty());
             assert_eq!(app.session.model.state().bodies.len(), 2, "the edit that waited ran on the rebuilt design");
-            assert_eq!(app.session.path.as_deref(), Some("part.sc"));
+            assert_eq!(app.session.path.as_deref(), Some("part.mstudio"));
             assert_eq!(app.cam, turned, "the view the person turned stays");
             assert!(app.run("solid.box", json!({"length": 1, "width": 1, "height": 1, "operation": "new_body"})).is_ok());
         }
@@ -4336,13 +4336,13 @@ M30
                 let mut part = mstudio_engine_app::session();
                 part.execute("solid.box", &json!({"length": 10, "width": 10, "height": 10})).unwrap();
                 part.doc_mut().name = sentence.into();
-                part.path = Some("part.sc".into());
+                part.path = Some("part.mstudio".into());
                 part
             };
             let (tx, rx) = std::sync::mpsc::channel();
             let (stale_tx, stale_rx) = std::sync::mpsc::channel();
             app.file_load.running = Some(Running {
-                request: Request::new("part.sc", Kind::Open),
+                request: Request::new("part.mstudio", Kind::Open),
                 base: app.session.doc.clone(),
                 base_revision: app.session.revision,
                 before: Vec::new(),
@@ -4369,7 +4369,7 @@ M30
             if behind {
                 let first = app.docs.active.saturating_sub(1);
                 crate::documents::switch(&mut app, first);
-                tx.send(Ok(Made { session: part(), result: json!({"path": "part.sc"}), thumbnail: false, configurations: None })).unwrap();
+                tx.send(Ok(Made { session: part(), result: json!({"path": "part.mstudio"}), thumbnail: false, configurations: None })).unwrap();
                 tick(&mut app, &ctx);
                 let status = status_line(&app);
                 assert_eq!(status, tr!("file_load.provisional_done", name = sentence), "{status}");
@@ -4544,7 +4544,7 @@ M30
         let mut app = SolveApp::new(Session::default(), Default::default());
         let bodies = |app: &SolveApp| app.session.world_state().unwrap().bodies.len();
         assert!(staged_kind(&Request::new(&path, Kind::Insert)) && staged_kind(&Request::new(&path, Kind::Open)));
-        assert!(!staged_kind(&Request::new("part.igs", Kind::Insert)) && !staged_kind(&Request::new("part.solidcraft", Kind::Insert)));
+        assert!(!staged_kind(&Request::new("part.igs", Kind::Insert)) && !staged_kind(&Request::new("part.mstudio", Kind::Insert)));
         app.file_load.queued.push_back(Request::new(&path, Kind::Insert));
         start_staged(&mut app);
         tick(&mut app, &ctx);
@@ -4653,7 +4653,7 @@ M30
     fn a_staged_design_open_lands_over_frames_and_cancels_between_them() {
         let dir = std::env::temp_dir().join(format!("solidcraft-staged-open-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("staged.sc").to_string_lossy().into_owned();
+        let path = dir.join("staged.mstudio").to_string_lossy().into_owned();
         let step = mstudio_kernel::STEP_CYLINDER_SEAM_PATH;
         let mut part = mstudio_engine_app::session();
         part.execute("solid.box", &serde_json::json!({"length": 10, "width": 10, "height": 10})).unwrap();
@@ -4701,7 +4701,7 @@ M30
         assert!(app.file_load.running.is_none() && !app.file_load.busy());
         assert!(Arc::ptr_eq(&before, &app.session.doc));
         // A file that isn't a design fails, and the design stays.
-        let junk = dir.join("junk.sc").to_string_lossy().into_owned();
+        let junk = dir.join("junk.mstudio").to_string_lossy().into_owned();
         std::fs::write(&junk, "not a design").unwrap();
         app.file_load.queued.push_back(Request::new(&junk, Kind::Open));
         start_staged(&mut app);
@@ -4709,7 +4709,7 @@ M30
             tick(&mut app, &ctx);
         }
         assert!(app.file_load.running.is_none());
-        assert!(app.status.as_ref().is_some_and(|s| s.2 && s.0.contains("junk.sc")), "{:?}", app.status);
+        assert!(app.status.as_ref().is_some_and(|s| s.2 && s.0.contains("junk.mstudio")), "{:?}", app.status);
         assert!(Arc::ptr_eq(&before, &app.session.doc));
         let _ = std::fs::remove_dir_all(&dir);
     }
@@ -4721,7 +4721,7 @@ M30
     fn a_staged_design_open_shows_an_import_only_while_its_file_is_read() {
         let dir = std::env::temp_dir().join(format!("solidcraft-staged-work-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("staged.sc").to_string_lossy().into_owned();
+        let path = dir.join("staged.mstudio").to_string_lossy().into_owned();
         let step = mstudio_kernel::STEP_CYLINDER_SEAM_PATH;
         let mut part = mstudio_engine_app::session();
         part.execute("file.insert_step", &serde_json::json!({"path": step})).unwrap();
@@ -4786,7 +4786,7 @@ M30
 
     /// A file whose name is the English stitch diagnostic. The colon keeps these tests on Unix.
     #[cfg(unix)]
-    const STITCH_FILE: &str = "Stitch result `A` remains open (boundary edges: 2).sc";
+    const STITCH_FILE: &str = "Stitch result `A` remains open (boundary edges: 2).mstudio";
 
     #[cfg(unix)]
     fn stitch_path(dir: &std::path::Path) -> String {
@@ -4915,7 +4915,7 @@ M30
 
         let (mut req, _reply) = crate::control::ControlRequest::new(
             "engine.execute",
-            json!({"command": "doc.open", "params": {"path": "part.solidcraft", "new_tab": true}}),
+            json!({"command": "doc.open", "params": {"path": "part.mstudio", "new_tab": true}}),
         );
         req.chat_turn = Some(turn.clone());
         assert!(control(&mut app, req).is_none());
@@ -4967,13 +4967,13 @@ M30
 
         // Programmatic Kind::Open with reply.is_some() also lands Behind rather than stalling on tab mismatch.
         let (reply_tx, _reply_rx) = std::sync::mpsc::channel();
-        let mut pinned_with_reply = Request::new("part.solidcraft", Kind::Open);
+        let mut pinned_with_reply = Request::new("part.mstudio", Kind::Open);
         pinned_with_reply.reply = Some(reply_tx);
         pinned_with_reply.chat_turn = Some(turn.clone());
         pinned_with_reply.tab = Some(origin_tab);
         assert!(matches!(landing(&app, &make_running(pinned_with_reply)), Land::Behind));
 
-        let mut pinned_without_reply = Request::new("part.solidcraft", Kind::Open);
+        let mut pinned_without_reply = Request::new("part.mstudio", Kind::Open);
         pinned_without_reply.chat_turn = Some(turn);
         pinned_without_reply.tab = Some(origin_tab);
         assert!(matches!(landing(&app, &make_running(pinned_without_reply)), Land::Wait));
@@ -5076,7 +5076,7 @@ M30
         let dir = std::env::temp_dir().join(format!("solidcraft-file-load-ticket-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("part.solidcraft");
+        let path = dir.join("part.mstudio");
         let mut src = mstudio_engine_app::session();
         src.execute("solid.box", &json!({"length": 10, "width": 10, "height": 10})).unwrap();
         src.execute("file.save_as", &json!({"path": path})).unwrap();

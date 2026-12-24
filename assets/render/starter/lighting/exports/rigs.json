@@ -1,7 +1,7 @@
 {
-  "schema": "solidcraft-authored-light-rigs/1",
+  "schema": "mstudio-authored-light-rigs/1",
   "version": "1.0.0",
-  "generator": "solidcraft-light-author/1.0.0",
+  "generator": "mstudio-light-author/1.0.0",
   "generator_sha256": "540120c61226e775b9b18f75c4bec5b44cf57305902e24020a52927cd0491bdf",
   "recipe_sha256": "ee6f7066a041e9d51da815cda54a49cfc92c6cb6d3581d0eb88764495934048e",
   "source": {

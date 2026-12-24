@@ -52,7 +52,7 @@ fn designs() -> Vec<(String, Source)> {
             out.push((format!("{prefix}/{stem}"), Source::File(p)));
         }
     };
-    add("corpus", root.join("apps/mstudio-cli/tests/corpus"), "solidcraft");
+    add("corpus", root.join("apps/mstudio-cli/tests/corpus"), "mstudio");
     add("examples", root.join("examples"), "json");
     add("examples", root.join("examples/acceptance"), "json");
     add("regressions", root.join("examples/regressions"), "json");
@@ -77,7 +77,7 @@ fn designs() -> Vec<(String, Source)> {
 }
 
 /// Builds a design. A design file (also a design saved as JSON) is opened, and a script is run. A
-/// `.sc` file (or one of an older extension) is opened whether it holds a container or JSON.
+/// `.mstudio` file (or one of an older extension) is opened whether it holds a container or JSON.
 fn load(source: &Source) -> Result<Session, String> {
     let mut s = mstudio_engine_app::session();
     let script = match source {

@@ -30,8 +30,8 @@ fn file(role: &str, url: &str) -> Value {
 
 fn index_json(key_id: &str) -> Value {
     json!({
-        "format": "solidcraft-workshop-index/1",
-        "issuer": "https://workshop.mechstudio.invalid",
+        "format": "mstudio-workshop-index/1",
+        "issuer": "https://workshop.mstudio.invalid",
         "key_id": key_id,
         "sequence": 42,
         "issued_at": "2026-11-16T03:00:00.000Z",
@@ -43,17 +43,17 @@ fn index_json(key_id: &str) -> Value {
                 "author": {"handle": "maker", "name": "A Maker"}, "licence": "MIT",
                 "versions": [
                     {"version": "2.0.0", "min_app_version": "99.0.0", "permissions": ["commands:sketch"],
-                     "files": [file("package", "https://workshop.mechstudio.invalid/api/files/2/download")]},
+                     "files": [file("package", "https://workshop.mstudio.invalid/api/files/2/download")]},
                     {"version": "1.2.0", "min_app_version": "0.40.0", "permissions": ["commands:sketch", "files:read"],
-                     "files": [file("package", "https://workshop.mechstudio.invalid/api/files/1/download"), file("image", "https://workshop.mechstudio.invalid/api/files/9")]}
+                     "files": [file("package", "https://workshop.mstudio.invalid/api/files/1/download"), file("image", "https://workshop.mstudio.invalid/api/files/9")]}
                 ]
             },
             {
                 "id": "k3x9", "kind": "model", "owner": "bherbruck", "slug": "wall-mount-shelf-bracket", "name": "Wall mount shelf bracket",
                 "tier": "unverified", "author": {"handle": "bherbruck"}, "licence": "CC-BY-4.0",
                 "versions": [
-                    {"version": "1.2.0", "files": [file("design", "https://workshop.mechstudio.invalid/api/files/3/download")]},
-                    {"version": "1.1.0", "files": [file("design", "https://workshop.mechstudio.invalid/api/files/4/download")]}
+                    {"version": "1.2.0", "files": [file("design", "https://workshop.mstudio.invalid/api/files/3/download")]},
+                    {"version": "1.1.0", "files": [file("design", "https://workshop.mstudio.invalid/api/files/4/download")]}
                 ]
             },
             {
@@ -63,7 +63,7 @@ fn index_json(key_id: &str) -> Value {
             },
             {
                 "id": "evil", "kind": "model", "owner": "x", "slug": "evil", "name": "Elsewhere", "tier": "unverified",
-                "versions": [{"version": "1.0.0", "files": [file("design", "https://example.com/evil.sc")]}]
+                "versions": [{"version": "1.0.0", "files": [file("design", "https://example.com/evil.mstudio")]}]
             }
         ],
         "delisted": [{"id": "old-thing", "kind": "model", "reason": "Author asked"}],
@@ -106,22 +106,22 @@ fn good_links_parse() {
     let v = |s: &str| Some(semver::Version::parse(s).unwrap());
     let address = |kind, owner: &str, slug: &str, version| Link { kind, target: Target::Address { owner: owner.into(), slug: slug.into() }, version };
     assert_eq!(
-        link::parse("solidcraft://workshop/model/bherbruck/wall-mount-shelf-bracket@1.2.0"),
+        link::parse("mstudio://workshop/model/bherbruck/wall-mount-shelf-bracket@1.2.0"),
         Some(address(Kind::Model, "bherbruck", "wall-mount-shelf-bracket", v("1.2.0")))
     );
-    assert_eq!(link::parse("solidcraft://workshop/plugin/maker/gears"), Some(address(Kind::Plugin, "maker", "gears", None)));
-    assert_eq!(link::parse("solidcraft://workshop/plugin/maker/gears/"), Some(address(Kind::Plugin, "maker", "gears", None)));
+    assert_eq!(link::parse("mstudio://workshop/plugin/maker/gears"), Some(address(Kind::Plugin, "maker", "gears", None)));
+    assert_eq!(link::parse("mstudio://workshop/plugin/maker/gears/"), Some(address(Kind::Plugin, "maker", "gears", None)));
     assert_eq!(
-        link::parse("solidcraft://workshop/part/tangency-labs/fasteners@1.2.0"),
+        link::parse("mstudio://workshop/part/tangency-labs/fasteners@1.2.0"),
         Some(address(Kind::Part, "tangency-labs", "fasteners", v("1.2.0")))
     );
     // The first format: a stable id, `library` for parts libraries.
     assert_eq!(
-        link::parse("solidcraft://workshop/plugin/gears@2.0.1"),
+        link::parse("mstudio://workshop/plugin/gears@2.0.1"),
         Some(Link { kind: Kind::Plugin, target: Target::Id("gears".into()), version: v("2.0.1") })
     );
     assert_eq!(
-        link::parse("solidcraft://workshop/library/tangency-labs.fasteners"),
+        link::parse("mstudio://workshop/library/tangency-labs.fasteners"),
         Some(Link { kind: Kind::Part, target: Target::Id("tangency-labs.fasteners".into()), version: None })
     );
 }
@@ -130,45 +130,45 @@ fn good_links_parse() {
 fn bad_links_are_refused() {
     for bad in [
         "",
-        "solidcraft://",
-        "solidcraft://workshop/",
-        "solidcraft://workshop/model",
-        "solidcraft://workshop/theme/maker/gears",
-        "solidcraft://other/model/maker/gears",
-        "https://workshop.mechstudio.invalid/model/maker/gears",
+        "mstudio://",
+        "mstudio://workshop/",
+        "mstudio://workshop/model",
+        "mstudio://workshop/theme/maker/gears",
+        "mstudio://other/model/maker/gears",
+        "https://workshop.mstudio.invalid/model/maker/gears",
         "file:///etc/passwd",
-        "solidcraft://workshop/model/maker/gears/extra",
-        "solidcraft://workshop/model/maker//gears",
-        "solidcraft://workshop/model/../gears",
-        "solidcraft://workshop/model/maker/..",
-        "solidcraft://workshop/model/maker/Gears",
-        "solidcraft://workshop/model/maker/-gears",
-        "solidcraft://workshop/model/maker/gears-",
-        "solidcraft://workshop/model/maker/gears@1.2",
-        "solidcraft://workshop/model/maker/gears@1.2.3.4",
-        "solidcraft://workshop/model/maker/gears@1.2.3-rc.1",
-        "solidcraft://workshop/model/maker/gears@v1.2.3",
-        "solidcraft://workshop/model/maker/gears@",
-        "solidcraft://workshop/model/maker/gears@1.2.3@1.2.3",
-        "solidcraft://workshop/model/maker/gears?url=https://evil.example",
-        "solidcraft://workshop/model/maker/gears#x",
-        "solidcraft://workshop/model/maker/ge%2Fars",
-        "solidcraft://workshop/model/maker/gears//",
-        "solidcraft://workshop/model/maker/gé",
-        "solidcraft://workshop/model/maker/ge ars",
-        "solidcraft://workshop/model/maker/gears\n",
-        "solidcraft://workshop/model\\maker\\gears",
-        "solidcraft://user@workshop/model/maker/gears",
-        "SOLIDCRAFT://workshop/model/maker/gears",
+        "mstudio://workshop/model/maker/gears/extra",
+        "mstudio://workshop/model/maker//gears",
+        "mstudio://workshop/model/../gears",
+        "mstudio://workshop/model/maker/..",
+        "mstudio://workshop/model/maker/Gears",
+        "mstudio://workshop/model/maker/-gears",
+        "mstudio://workshop/model/maker/gears-",
+        "mstudio://workshop/model/maker/gears@1.2",
+        "mstudio://workshop/model/maker/gears@1.2.3.4",
+        "mstudio://workshop/model/maker/gears@1.2.3-rc.1",
+        "mstudio://workshop/model/maker/gears@v1.2.3",
+        "mstudio://workshop/model/maker/gears@",
+        "mstudio://workshop/model/maker/gears@1.2.3@1.2.3",
+        "mstudio://workshop/model/maker/gears?url=https://evil.example",
+        "mstudio://workshop/model/maker/gears#x",
+        "mstudio://workshop/model/maker/ge%2Fars",
+        "mstudio://workshop/model/maker/gears//",
+        "mstudio://workshop/model/maker/gé",
+        "mstudio://workshop/model/maker/ge ars",
+        "mstudio://workshop/model/maker/gears\n",
+        "mstudio://workshop/model\\maker\\gears",
+        "mstudio://user@workshop/model/maker/gears",
+        "MSTUDIO://workshop/model/maker/gears",
     ] {
         assert_eq!(link::parse(bad), None, "{bad:?}");
     }
-    let long = std::format!("solidcraft://workshop/model/maker/{}", "a".repeat(129));
+    let long = std::format!("mstudio://workshop/model/maker/{}", "a".repeat(129));
     assert_eq!(link::parse(&long), None);
-    let huge = std::format!("solidcraft://workshop/model/{}", "a/".repeat(400));
+    let huge = std::format!("mstudio://workshop/model/{}", "a/".repeat(400));
     assert_eq!(link::parse(&huge), None);
-    assert!(link::looks_like_link("solidcraft://workshop/x"));
-    assert!(!link::looks_like_link("/home/me/solidcraft://workshop/part.sc"));
+    assert!(link::looks_like_link("mstudio://workshop/x"));
+    assert!(!link::looks_like_link("/home/me/mstudio://workshop/part.mstudio"));
 }
 
 #[test]
@@ -182,19 +182,19 @@ fn the_built_in_key_id_is_its_hash() {
 
 #[test]
 fn a_good_index_resolves_the_newest_version_that_runs() {
-    let item = run(signed(&index_json(&test_key().0)), "solidcraft://workshop/plugin/maker/gears", None).unwrap();
+    let item = run(signed(&index_json(&test_key().0)), "mstudio://workshop/plugin/maker/gears", None).unwrap();
     // 2.0.0 needs SolidCraft 99; 1.2.0 runs on this 0.48 nightly.
     assert_eq!(item.version, semver::Version::new(1, 2, 0));
     assert_eq!(item.tier, Tier::Community);
     assert_eq!(item.author, "A Maker (@maker)");
     assert_eq!(item.permissions, ["commands:sketch", "files:read"]);
-    assert_eq!(item.file.url, "https://workshop.mechstudio.invalid/api/files/1/download");
+    assert_eq!(item.file.url, "https://workshop.mstudio.invalid/api/files/1/download");
     assert_eq!(item.warning.as_deref(), Some("Slow on big sketches"));
     // The old id link finds the same item.
-    let by_id = run(signed(&index_json(&test_key().0)), "solidcraft://workshop/plugin/gears@1.2.0", None).unwrap();
+    let by_id = run(signed(&index_json(&test_key().0)), "mstudio://workshop/plugin/gears@1.2.0", None).unwrap();
     assert_eq!(by_id, item);
     // A library's file may come from its GitHub release.
-    let part = run(signed(&index_json(&test_key().0)), "solidcraft://workshop/part/tangency-labs/fasteners@1.2.0", None).unwrap();
+    let part = run(signed(&index_json(&test_key().0)), "mstudio://workshop/part/tangency-labs/fasteners@1.2.0", None).unwrap();
     assert_eq!((part.kind, part.id.as_str(), part.tier), (Kind::Part, "tangency-labs.fasteners", Tier::Official));
 }
 
@@ -205,27 +205,27 @@ fn a_failed_signature_is_refused() {
     let mut tampered = good.clone();
     let at = tampered.body.iter().position(|b| *b == b'4').unwrap();
     tampered.body[at] = b'5';
-    assert_eq!(run(tampered, "solidcraft://workshop/plugin/maker/gears", None), Err(Refusal::Untrusted));
+    assert_eq!(run(tampered, "mstudio://workshop/plugin/maker/gears", None), Err(Refusal::Untrusted));
     // No signature header.
-    assert_eq!(run(Signed { signature: None, ..good.clone() }, "solidcraft://workshop/plugin/maker/gears", None), Err(Refusal::Untrusted));
+    assert_eq!(run(Signed { signature: None, ..good.clone() }, "mstudio://workshop/plugin/maker/gears", None), Err(Refusal::Untrusted));
     // A key SolidCraft doesn't carry.
     assert_eq!(
-        run(Signed { key_id: Some("0000000000000000".into()), ..good.clone() }, "solidcraft://workshop/plugin/maker/gears", None),
+        run(Signed { key_id: Some("0000000000000000".into()), ..good.clone() }, "mstudio://workshop/plugin/maker/gears", None),
         Err(Refusal::Untrusted)
     );
     // Not hex, or the wrong length.
     assert_eq!(
-        run(Signed { signature: Some("zz".repeat(64)), ..good.clone() }, "solidcraft://workshop/plugin/maker/gears", None),
+        run(Signed { signature: Some("zz".repeat(64)), ..good.clone() }, "mstudio://workshop/plugin/maker/gears", None),
         Err(Refusal::Untrusted)
     );
     // Signed, but the body names another key.
-    assert_eq!(run(signed(&index_json("5247b5af3f50dbc4")), "solidcraft://workshop/plugin/maker/gears", None), Err(Refusal::Untrusted));
+    assert_eq!(run(signed(&index_json("5247b5af3f50dbc4")), "mstudio://workshop/plugin/maker/gears", None), Err(Refusal::Untrusted));
     // The production key does not verify a test signature.
     assert_eq!(index::verify(&good.body, good.signature.as_deref(), Some("5247b5af3f50dbc4")).err(), Some(Refusal::Untrusted));
     // Unreachable is said, not guessed around.
     let keys = keys();
     let keys: Vec<(&str, &str)> = keys.iter().map(|(a, b)| (a.as_str(), b.as_str())).collect();
-    let link = link::parse("solidcraft://workshop/plugin/maker/gears").unwrap();
+    let link = link::parse("mstudio://workshop/plugin/maker/gears").unwrap();
     let offline = lookup(&keys, &|_| Err("offline".into()), &link, None, NOW, &semver::Version::new(0, 48, 0));
     assert_eq!(offline, Err(Refusal::Unreachable("offline".into())));
 }
@@ -234,27 +234,27 @@ fn a_failed_signature_is_refused() {
 fn revoked_and_delisted_items_are_refused() {
     let index = signed(&index_json(&test_key().0));
     assert_eq!(
-        run(index.clone(), "solidcraft://workshop/model/bherbruck/wall-mount-shelf-bracket@1.2.0", None),
+        run(index.clone(), "mstudio://workshop/model/bherbruck/wall-mount-shelf-bracket@1.2.0", None),
         Err(Refusal::Revoked(Some("Malware".into())))
     );
     // Without a version, the newest one that isn't revoked.
-    let newest = run(index.clone(), "solidcraft://workshop/model/bherbruck/wall-mount-shelf-bracket", None).unwrap();
+    let newest = run(index.clone(), "mstudio://workshop/model/bherbruck/wall-mount-shelf-bracket", None).unwrap();
     assert_eq!(newest.version, semver::Version::new(1, 1, 0));
-    assert_eq!(run(index.clone(), "solidcraft://workshop/model/old-thing", None), Err(Refusal::Delisted(Some("Author asked".into()))));
+    assert_eq!(run(index.clone(), "mstudio://workshop/model/old-thing", None), Err(Refusal::Delisted(Some("Author asked".into()))));
     // Every version revoked, and a file whose content is revoked under any item.
     let mut all = index_json(&test_key().0);
     all["revoked"] = json!([{"id": "gears", "version": null, "severity": "block", "reason": "Malware", "sha256": []}]);
-    assert_eq!(run(signed(&all), "solidcraft://workshop/plugin/maker/gears", None), Err(Refusal::Revoked(Some("Malware".into()))));
+    assert_eq!(run(signed(&all), "mstudio://workshop/plugin/maker/gears", None), Err(Refusal::Revoked(Some("Malware".into()))));
     let mut by_hash = index_json(&test_key().0);
     by_hash["revoked"] = json!([{"id": "other", "version": "1.0.0", "severity": "block", "sha256": [SHA]}]);
-    assert_eq!(run(signed(&by_hash), "solidcraft://workshop/plugin/maker/gears", None), Err(Refusal::Revoked(None)));
+    assert_eq!(run(signed(&by_hash), "mstudio://workshop/plugin/maker/gears", None), Err(Refusal::Revoked(None)));
     // Unknown, missing and too-new versions, and a file from another host.
-    assert!(matches!(run(index.clone(), "solidcraft://workshop/plugin/maker/nope", None), Err(Refusal::NotListed(_))));
-    assert_eq!(run(index.clone(), "solidcraft://workshop/plugin/maker/gears@1.0.0", None), Err(Refusal::NoSuchVersion("1.0.0".into())));
-    assert_eq!(run(index.clone(), "solidcraft://workshop/plugin/maker/gears@2.0.0", None), Err(Refusal::NeedsNewerApp("99.0.0".into())));
-    assert!(matches!(run(index.clone(), "solidcraft://workshop/model/x/evil", None), Err(Refusal::BadItem(_))));
+    assert!(matches!(run(index.clone(), "mstudio://workshop/plugin/maker/nope", None), Err(Refusal::NotListed(_))));
+    assert_eq!(run(index.clone(), "mstudio://workshop/plugin/maker/gears@1.0.0", None), Err(Refusal::NoSuchVersion("1.0.0".into())));
+    assert_eq!(run(index.clone(), "mstudio://workshop/plugin/maker/gears@2.0.0", None), Err(Refusal::NeedsNewerApp("99.0.0".into())));
+    assert!(matches!(run(index.clone(), "mstudio://workshop/model/x/evil", None), Err(Refusal::BadItem(_))));
     // The kind is part of the address.
-    assert!(matches!(run(index, "solidcraft://workshop/model/maker/gears", None), Err(Refusal::NotListed(_))));
+    assert!(matches!(run(index, "mstudio://workshop/model/maker/gears", None), Err(Refusal::NotListed(_))));
 }
 
 #[test]
@@ -264,24 +264,24 @@ fn a_block_matches_the_version_as_semver_reads_it() {
         let mut index = index_json(&test_key().0);
         index["revoked"] = json!([{"id": "gears", "version": listed, "severity": "block", "reason": "Malware", "sha256": []}]);
         assert_eq!(
-            run(signed(&index), "solidcraft://workshop/plugin/maker/gears@1.2.0", None),
+            run(signed(&index), "mstudio://workshop/plugin/maker/gears@1.2.0", None),
             Err(Refusal::Revoked(Some("Malware".into()))),
             "{listed}"
         );
         // Without a version, the blocked one is skipped too: 2.0.0 needs a newer app, so nothing runs.
-        assert_eq!(run(signed(&index), "solidcraft://workshop/plugin/maker/gears", None), Err(Refusal::NeedsNewerApp("99.0.0".into())), "{listed}");
+        assert_eq!(run(signed(&index), "mstudio://workshop/plugin/maker/gears", None), Err(Refusal::NeedsNewerApp("99.0.0".into())), "{listed}");
     }
     // Another version stays usable, and a record whose version doesn't parse blocks every version.
     let mut other = index_json(&test_key().0);
     other["revoked"] = json!([{"id": "k3x9", "version": "1.2.1", "severity": "block", "sha256": []}]);
     assert_eq!(
-        run(signed(&other), "solidcraft://workshop/model/bherbruck/wall-mount-shelf-bracket@1.2.0", None).unwrap().version,
+        run(signed(&other), "mstudio://workshop/model/bherbruck/wall-mount-shelf-bracket@1.2.0", None).unwrap().version,
         semver::Version::new(1, 2, 0)
     );
     let mut garbled = index_json(&test_key().0);
     garbled["revoked"] = json!([{"id": "k3x9", "version": "1.2.x", "severity": "block", "reason": "Malware", "sha256": []}]);
     assert_eq!(
-        run(signed(&garbled), "solidcraft://workshop/model/bherbruck/wall-mount-shelf-bracket@1.1.0", None),
+        run(signed(&garbled), "mstudio://workshop/model/bherbruck/wall-mount-shelf-bracket@1.1.0", None),
         Err(Refusal::Revoked(Some("Malware".into())))
     );
 }
@@ -291,7 +291,7 @@ fn an_older_or_expired_index_is_refused() {
     let dir = std::env::temp_dir().join(std::format!("sc-workshop-seq-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let seen = dir.join("index-sequence");
-    let link = "solidcraft://workshop/plugin/maker/gears";
+    let link = "mstudio://workshop/plugin/maker/gears";
     assert!(run(signed(&index_json(&test_key().0)), link, Some(&seen)).is_ok());
     assert_eq!(std::fs::read_to_string(&seen).unwrap(), "42");
     let mut older = index_json(&test_key().0);
@@ -314,7 +314,7 @@ fn an_older_or_expired_index_is_refused() {
 fn the_question_shows_what_is_installed() {
     crate::i18n::install();
     let _language = mstudio_ui_text::scope("en");
-    let plugin = run(signed(&index_json(&test_key().0)), "solidcraft://workshop/plugin/maker/gears", None).unwrap();
+    let plugin = run(signed(&index_json(&test_key().0)), "mstudio://workshop/plugin/maker/gears", None).unwrap();
     let q = question(&plugin);
     assert_eq!(q.title, "Install plugin from the Workshop");
     assert_eq!(q.ok, "Install");
@@ -329,7 +329,7 @@ fn the_question_shows_what_is_installed() {
     assert!(q.warnings.iter().any(|w| w.contains("Slow on big sketches")), "{:?}", q.warnings);
     assert!(q.next.contains("permissions"), "{}", q.next);
 
-    let model = run(signed(&index_json(&test_key().0)), "solidcraft://workshop/model/bherbruck/wall-mount-shelf-bracket", None).unwrap();
+    let model = run(signed(&index_json(&test_key().0)), "mstudio://workshop/model/bherbruck/wall-mount-shelf-bracket", None).unwrap();
     let q = question(&model);
     assert_eq!((q.title.as_str(), q.ok.as_str()), ("Open from the Workshop", "Open"));
     assert!(q.permissions.is_empty());
@@ -337,7 +337,7 @@ fn the_question_shows_what_is_installed() {
     assert!(q.rows.iter().any(|(label, value)| label == "Author" && value == "@bherbruck"));
     assert_eq!(q.tone, Tone::Warning, "an unverified item is shown as such");
 
-    let part = run(signed(&index_json(&test_key().0)), "solidcraft://workshop/part/tangency-labs/fasteners", None).unwrap();
+    let part = run(signed(&index_json(&test_key().0)), "mstudio://workshop/part/tangency-labs/fasteners", None).unwrap();
     let q = question(&part);
     assert_eq!(q.title, "Install parts library from the Workshop");
     assert!(q.rows.iter().any(|(label, value)| label == "Tier" && value == "Official"));
@@ -365,7 +365,7 @@ fn the_question_shows_what_is_installed() {
 
 #[test]
 fn a_download_that_does_not_match_is_dropped() {
-    let item = run(signed(&index_json(&test_key().0)), "solidcraft://workshop/plugin/maker/gears", None).unwrap();
+    let item = run(signed(&index_json(&test_key().0)), "mstudio://workshop/plugin/maker/gears", None).unwrap();
     let dir = download_dir().unwrap();
     let download: crate::update::install::HttpDownload = Arc::new(|_url: &str, to: &Path, _progress: &dyn Fn(u64, Option<u64>) -> bool| {
         std::fs::write(to, b"not the package").unwrap();
@@ -441,17 +441,17 @@ fn a_parts_library_unpacks_only_parts() {
     std::fs::create_dir_all(&dir).unwrap();
     let root = dir.join("libraries");
     let good = dir.join("good.zip");
-    zip_with(&good, &[("Fasteners/README.md", b"hi"), ("Fasteners/M3/bolt.sc", b"{}"), ("Fasteners/M3/nut.step", b"ISO")], None);
+    zip_with(&good, &[("Fasteners/README.md", b"hi"), ("Fasteners/M3/bolt.mstudio", b"{}"), ("Fasteners/M3/nut.step", b"ISO")], None);
     let shown = library::install(&good, &root, "tangency-labs.fasteners", "1.2.0").unwrap();
     assert_eq!(shown, root.join("tangency-labs.fasteners/1.2.0/Fasteners"));
-    assert!(shown.join("M3/bolt.sc").is_file());
+    assert!(shown.join("M3/bolt.mstudio").is_file());
     // Installed once: the same version is reused.
     assert_eq!(library::install(&good, &root, "tangency-labs.fasteners", "1.2.0").unwrap(), shown);
     for (name, entries, link) in [
-        ("up.zip", vec![("../escape.sc", &b"x"[..])], None),
-        ("exe.zip", vec![("Lib/part.sc", &b"x"[..]), ("Lib/setup.exe", &b"MZ"[..])], None),
+        ("up.zip", vec![("../escape.mstudio", &b"x"[..])], None),
+        ("exe.zip", vec![("Lib/part.mstudio", &b"x"[..]), ("Lib/setup.exe", &b"MZ"[..])], None),
         ("script.zip", vec![("Lib/run.SH", &b"x"[..])], None),
-        ("link.zip", vec![("Lib/part.sc", &b"x"[..])], Some("Lib/passwd.sc")),
+        ("link.zip", vec![("Lib/part.mstudio", &b"x"[..])], Some("Lib/passwd.mstudio")),
     ] {
         let zip = dir.join(name);
         zip_with(&zip, &entries, link);
@@ -459,7 +459,7 @@ fn a_parts_library_unpacks_only_parts() {
         assert!(matches!(result, Err(Refusal::LibraryContents(_))), "{name}: {result:?}");
         assert!(!root.join("maker.bad/1.0.0").exists(), "{name}: nothing is left");
     }
-    assert!(!dir.join("escape.sc").exists());
+    assert!(!dir.join("escape.mstudio").exists());
     assert!(matches!(library::install(&good, &root, "../x", "1.0.0"), Err(Refusal::BadItem(_))));
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -469,10 +469,10 @@ fn a_link_from_the_browser_build_or_while_busy_opens_nothing() {
     let mut h = crate::scenario::Harness::new();
     let ctx = egui::Context::default();
     // Not a link: refused with words, nothing started.
-    open_link(&mut h.app, &ctx, "solidcraft://workshop/model/a/b?x=1");
+    open_link(&mut h.app, &ctx, "mstudio://workshop/model/a/b?x=1");
     assert!(h.app.workshop.job.is_none() && h.app.workshop.ask.is_none());
     // Without the host's services (the browser, tests) a good link starts nothing either.
-    open_link(&mut h.app, &ctx, "solidcraft://workshop/model/a/b");
+    open_link(&mut h.app, &ctx, "mstudio://workshop/model/a/b");
     assert!(h.app.workshop.job.is_none() && h.app.workshop.ask.is_none());
 }
 
@@ -496,7 +496,7 @@ fn counted_services() -> (crate::scenario::Harness, Arc<std::sync::atomic::Atomi
 fn a_plugin_link_is_looked_up_in_every_other_build() {
     let (mut h, _) = counted_services();
     let ctx = egui::Context::default();
-    open_link(&mut h.app, &ctx, "solidcraft://workshop/plugin/maker/gears");
+    open_link(&mut h.app, &ctx, "mstudio://workshop/plugin/maker/gears");
     assert!(h.app.workshop.job.is_some(), "the lookup started");
 }
 
@@ -509,20 +509,20 @@ fn the_store_build_refuses_workshop_plugin_installs() {
     crate::i18n::install();
     let (mut h, asked) = counted_services();
     let ctx = egui::Context::default();
-    for link in ["solidcraft://workshop/plugin/maker/gears", "solidcraft://workshop/plugin/gears@1.2.0"] {
+    for link in ["mstudio://workshop/plugin/maker/gears", "mstudio://workshop/plugin/gears@1.2.0"] {
         open_link(&mut h.app, &ctx, link);
         assert!(h.app.workshop.job.is_none() && h.app.workshop.ask.is_none(), "{link}");
         assert_eq!(h.app.status.as_ref().map(|s| s.0.as_str()), Some("Install plugins from a file in this version."), "{link}");
     }
     assert_eq!(asked.load(std::sync::atomic::Ordering::SeqCst), 0, "nothing was looked up");
     // A downloaded plugin is deleted, not reviewed.
-    let item = run(signed(&index_json(&test_key().0)), "solidcraft://workshop/plugin/maker/gears", None).unwrap();
+    let item = run(signed(&index_json(&test_key().0)), "mstudio://workshop/plugin/maker/gears", None).unwrap();
     let path = h.dir.join("gears-1.2.0.zip");
     std::fs::write(&path, b"PK").unwrap();
     downloaded(&mut h.app, &item, &path, None);
     assert!(!path.exists() && h.app.plugin_install.ask.is_none() && !crate::plugins::busy(&h.app));
     // A model link is looked up as before.
-    open_link(&mut h.app, &ctx, "solidcraft://workshop/model/bherbruck/wall-mount-shelf-bracket");
+    open_link(&mut h.app, &ctx, "mstudio://workshop/model/bherbruck/wall-mount-shelf-bracket");
     assert!(h.app.workshop.job.is_some(), "a model link is looked up");
 }
 
@@ -532,9 +532,9 @@ fn the_store_build_refuses_workshop_plugin_installs() {
 fn the_question_draws_its_rows_and_buttons() {
     let index = signed(&index_json(&test_key().0));
     for (link, name) in [
-        ("solidcraft://workshop/plugin/maker/gears", "plugin"),
-        ("solidcraft://workshop/model/bherbruck/wall-mount-shelf-bracket", "model"),
-        ("solidcraft://workshop/part/tangency-labs/fasteners", "part"),
+        ("mstudio://workshop/plugin/maker/gears", "plugin"),
+        ("mstudio://workshop/model/bherbruck/wall-mount-shelf-bracket", "model"),
+        ("mstudio://workshop/part/tangency-labs/fasteners", "part"),
     ] {
         let item = run(index.clone(), link, None).unwrap();
         for size in [egui::vec2(1280.0, 720.0), egui::vec2(640.0, 480.0)] {
@@ -574,7 +574,7 @@ fn the_question_draws_its_rows_and_buttons() {
 /// same key a moment later does.
 #[test]
 fn the_question_ignores_keys_for_its_first_second() {
-    let item = run(signed(&index_json(&test_key().0)), "solidcraft://workshop/plugin/maker/gears", None).unwrap();
+    let item = run(signed(&index_json(&test_key().0)), "mstudio://workshop/plugin/maker/gears", None).unwrap();
     let mut h = crate::scenario::Harness::new();
     h.app.workshop.ask = Some(item);
     let ctx = crate::fonts::test_context();

@@ -176,7 +176,7 @@ fn raised_file_limits_let_larger_step_and_design_files_be_read() {
         path.to_string_lossy().to_string()
     };
     let step = sparse("big.step", 512 * MB + 1);
-    let design = sparse("big.solidcraft", 256 * MB + 1);
+    let design = sparse("big.mstudio", 256 * MB + 1);
     let glb = sparse("big.glb", 512 * MB + 1);
     let igs = sparse("big.igs", 512 * MB + 1);
     // A mesh file and a point cloud file are read up to the same limit (#14548). The mesh file

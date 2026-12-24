@@ -278,7 +278,7 @@ fn a_row_can_pick_between_alternative_features_and_a_later_feature_still_finds_t
 fn a_catalogue_of_hundreds_of_rows_inserts_any_row_and_the_limit_is_stated() {
     let dir = std::env::temp_dir().join(format!("solidcraft-config-rows-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let file = dir.join("bar.sc");
+    let file = dir.join("bar.mstudio");
     let mut part = crate::session();
     run(&mut part, "parameters.add", json!({"name": "w", "expression": "10 mm"}));
     run(&mut part, "solid.box", json!({"length": 10, "width": "w", "height": 5, "body_name": "Bar"}));

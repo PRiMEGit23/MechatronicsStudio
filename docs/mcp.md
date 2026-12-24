@@ -28,7 +28,7 @@ drive SolidCraft:
 |---|---|---|
 | **Auto (default)** | `uvx solidcraft mcp` or `solidcraft-cli mcp` | Everyday use with an external coding agent. Bridges to the running desktop app if **Preferences → Assistant → Agents through MCP → Let AI agents connect** is on; otherwise starts a headless session and upgrades to the app on the next call as long as no design work has happened yet. |
 | **Bridged (explicit)** | `solidcraft-cli mcp --connect 127.0.0.1:7878` | Watch an agent model live in a specific desktop window (`solidcraft --control 7878`), or start the MCP server before launching SolidCraft without falling back to headless. Supports window screenshots, selection context, and desktop app management tools. |
-| **Headless** | `solidcraft-cli mcp --headless` (or `--in part.sc`) | Deterministic automation, CI, multi-part batch generation, or machines without a desktop window. Runs in-process with no GUI; add `--structured` for programmatic clients and `--render-gpu` when headless GPU render jobs are needed. |
+| **Headless** | `solidcraft-cli mcp --headless` (or `--in part.mstudio`) | Deterministic automation, CI, multi-part batch generation, or machines without a desktop window. Runs in-process with no GUI; add `--structured` for programmatic clients and `--render-gpu` when headless GPU render jobs are needed. |
 
 ## Start it
 
@@ -54,7 +54,7 @@ Claude Code: `claude mcp add solidcraft -- uvx solidcraft mcp`.
 solidcraft-cli mcp
 
 # Headless, starting from a design file or a command script.
-solidcraft-cli mcp --in part.sc
+solidcraft-cli mcp --in part.mstudio
 
 # Bridged to the running app, so you can watch the agent model. Turn on the app's control
 # channel first (see below); then no flag is needed on either side:
@@ -66,29 +66,29 @@ solidcraft --control 7878 &
 solidcraft-cli mcp --connect 127.0.0.1:7878
 
 # Local Streamable HTTP server: multiple local clients share one warm headless session
-# (for example a large .sc assembly kept hot in RAM, optionally with --render-gpu).
-solidcraft-cli mcp --http 127.0.0.1:8765 --http-info-file ~/.cache/mechatronics-studio-mcp.json --in assembly.sc --render-gpu
+# (for example a large .mstudio assembly kept hot in RAM, optionally with --render-gpu).
+solidcraft-cli mcp --http 127.0.0.1:8765 --http-info-file ~/.cache/mechatronics-studio-mcp.json --in assembly.mstudio --render-gpu
 ```
 
 ### Streamable HTTP (`--http`)
 
 `solidcraft-cli mcp --http <addr>` serves the standard MCP Streamable HTTP transport on `/mcp` so
 multiple local MCP clients (Claude Code sessions, Codex, Python scripts) can share **one**
-persistent warm SolidCraft session in RAM without reloading a large `.sc` assembly per client:
+persistent warm SolidCraft session in RAM without reloading a large `.mstudio` assembly per client:
 
 ```sh
 # Fixed loopback port + generated bearer token written to an info file
 # (stderr logs the ready URL and info-file path; generated tokens are never printed to stderr).
-solidcraft-cli mcp --http 127.0.0.1:8765 --http-info-file ~/.cache/mechatronics-studio-mcp.json --in assembly.sc --render-gpu
+solidcraft-cli mcp --http 127.0.0.1:8765 --http-info-file ~/.cache/mechatronics-studio-mcp.json --in assembly.mstudio --render-gpu
 
 # Ephemeral loopback port + connection metadata file:
 # writes {"url": "http://127.0.0.1:<port>/mcp", "token": "...", "pid": ...}.
-solidcraft-cli mcp --http 127.0.0.1:0 --http-info-file ~/.cache/mechatronics-studio-mcp.json --in assembly.sc
+solidcraft-cli mcp --http 127.0.0.1:0 --http-info-file ~/.cache/mechatronics-studio-mcp.json --in assembly.mstudio
 
 # Explicit bearer token from a file or environment variable (no --http-info-file required;
 # preferred over command-line arguments).
-solidcraft-cli mcp --http 127.0.0.1:8765 --http-token-file ~/.config/mstudio/mcp.token --in assembly.sc
-MSTUDIO_MCP_TOKEN="..." solidcraft-cli mcp --http 127.0.0.1:8765 --in assembly.sc
+solidcraft-cli mcp --http 127.0.0.1:8765 --http-token-file ~/.config/mstudio/mcp.token --in assembly.mstudio
+MSTUDIO_MCP_TOKEN="..." solidcraft-cli mcp --http 127.0.0.1:8765 --in assembly.mstudio
 ```
 
 Security model:
@@ -191,7 +191,7 @@ async def main():
                 })
                 measured = await call("measure", {})
                 print(json.loads(measured.content[0].text)["total"]["volume_mm3"])
-                await call("save", {"path": str(output / f"{name}.sc")})
+                await call("save", {"path": str(output / f"{name}.mstudio")})
                 await call("export", {"path": str(output / f"{name}.step")})
 
 
@@ -541,7 +541,7 @@ not read-only, `destructiveHint` and `openWorldHint` are true.
 
 ### Client configuration
 
-`solidcraft-cli` is on `PATH` after every package install: the Windows installer adds its folder, the deb, rpm and FreeBSD packages install it in `/usr/bin`, the Homebrew cask links it, the AppImage writes a small `solidcraft-cli` launcher into `~/.local/bin` on its first run (also the command SolidCraft and `mcp setup` put into your AI apps when they run from the AppImage; without that launcher they change nothing there), and the macOS app links it into `/opt/homebrew/bin` or `/usr/local/bin` when it starts (Help > Install solidcraft-cli command does it with an administrator prompt when those are not writable). Two packages keep it out of `PATH` by design: Snap exposes it as `solidcraft.cli`, and Flatpak runs it as `flatpak run --command=solidcraft-cli io.tangencylabs.solidcraft`; use those as the client's `command` (with `mcp` as the arguments).
+`solidcraft-cli` is on `PATH` after every package install: the Windows installer adds its folder, the deb, rpm and FreeBSD packages install it in `/usr/bin`, the Homebrew cask links it, the AppImage writes a small `solidcraft-cli` launcher into `~/.local/bin` on its first run (also the command SolidCraft and `mcp setup` put into your AI apps when they run from the AppImage; without that launcher they change nothing there), and the macOS app links it into `/opt/homebrew/bin` or `/usr/local/bin` when it starts (Help > Install solidcraft-cli command does it with an administrator prompt when those are not writable). Two packages keep it out of `PATH` by design: Snap exposes it as `solidcraft.cli`, and Flatpak runs it as `flatpak run --command=solidcraft-cli io.tangencylabs.mstudio`; use those as the client's `command` (with `mcp` as the arguments).
 
 #### The CLI in each package
 
@@ -558,7 +558,7 @@ existing setup keep working:
 | deb, rpm, Arch | `/usr/bin/mstudio-cli` |
 | AppImage | `usr/bin/mstudio-cli` inside it, and the `~/.local/bin/mstudio-cli` wrapper it writes |
 | Linux and FreeBSD tar.gz | `bin/mstudio-cli` |
-| Flatpak | `/app/bin/mstudio-cli` (`flatpak run --command=solidcraft-cli io.tangencylabs.solidcraft`) |
+| Flatpak | `/app/bin/mstudio-cli` (`flatpak run --command=solidcraft-cli io.tangencylabs.mstudio`) |
 | Snap | `$SNAP/usr/bin/mstudio-cli` (`solidcraft.cli`) |
 | Nix | `$out/bin/mstudio-cli` (the standalone CLI, built beside the app) |
 
@@ -798,7 +798,7 @@ rollback still goes as one request and gets no per-step delta, which `delta_note
 | `running` | - | What the app is running or has queued, for every client (`control.running`, see [control-protocol.md](control-protocol.md#limits)): each request's connection and id, method, command id or a batch's step count, `running_s` and `queued`, never its parameters. Answers at once while the app is busy, also while another call from this client, such as a long `batch`, is still waiting for its reply: bridged, it is then asked on a connection of its own (its `self` marks no request) and its reply comes before that call's. Ask it when a call timed out before sending a change again. Headless: always `{"running": []}`. |
 | `new_design` | `name?`, `new_tab?` | Start an empty design. With `new_tab: true` in the desktop app it opens in a tab of its own and becomes the active design, and the design that was open stays open; the reply names it (`document_id`). Every later call acts on the active design. `execute` `document.list` lists the open designs and which is active, and `execute` `document.activate {document_id}` shows one ([design tabs](control-protocol.md#design-tabs-and-the-active-design)). When `document.list` says `start_page: true`, the File / Start page covers the design: `document.activate` with the active design's id brings it into view before you tell the user it is on screen. |
 | `cancel` | — | Bridged: cancel this server's request that was still running in the app when its call returned (`control.cancel`, see [Cancelling a request](#cancelling-a-request)). Headless: an error, as nothing is ever left running. Not a `batch` step. |
-| `open` | `path`, `new_tab?`, `up?`, `names?`, `geometry?`, and for a KiCad board `thickness?`, `components?`, `copper?`, `silkscreen?`, `holes?`, `color?`, `representation?` | Open a `.sc` design (or a `.solidcraft` one from an earlier release), a STEP file (`.step`/`.stp`) as a new design holding its bodies (an Import base feature), a 3MF/STL file as mesh bodies, or a KiCad board (`.kicad_pcb`, or the project's `.kicad_pro`) with its copper, silkscreen and component models; the KiCad options are `doc.open`'s own, the same as `execute` with `doc.open` takes, and the reply's `warnings` name each component model that could not be read, and why. With `new_tab: true` in the desktop app the file opens in a tab of its own and the design that was open stays open. Unlike `new_design`, its reply does not name the design: `execute` `document.revision` gives the id of the design that is active, `document.list` shows which design is active (a person busy in a dialog or tool at the window gets the new tab behind the active one), and `execute` `document.activate {document_id}` shows it before you edit. |
+| `open` | `path`, `new_tab?`, `up?`, `names?`, `geometry?`, and for a KiCad board `thickness?`, `components?`, `copper?`, `silkscreen?`, `holes?`, `color?`, `representation?` | Open a `.mstudio` design (or a `.mstudio` one from an earlier release), a STEP file (`.step`/`.stp`) as a new design holding its bodies (an Import base feature), a 3MF/STL file as mesh bodies, or a KiCad board (`.kicad_pcb`, or the project's `.kicad_pro`) with its copper, silkscreen and component models; the KiCad options are `doc.open`'s own, the same as `execute` with `doc.open` takes, and the reply's `warnings` name each component model that could not be read, and why. With `new_tab: true` in the desktop app the file opens in a tab of its own and the design that was open stays open. Unlike `new_design`, its reply does not name the design: `execute` `document.revision` gives the id of the design that is active, `document.list` shows which design is active (a person busy in a dialog or tool at the window gets the new tab behind the active one), and `execute` `document.activate {document_id}` shows it before you edit. |
 | `save` | `path?`, `format?` (container, json), `overwrite?` (default false) | Save the design (to its current file without `path`). A save over a design file that another program or computer changed since it was opened or saved is refused; `overwrite: true` replaces it. |
 
 The `export` tool and an `export` step in `batch` take the same mesh options:
@@ -896,14 +896,14 @@ edit the design. Use `describe_command` for the input and output schemas.
 In addition to tools, the MCP server exposes read-only resources, resource templates, subscriptions, workflow prompts, and argument completions:
 
 - **Static resources** (`resources/list`):
-  - `solidcraft://design` (`application/json`) — full `document.inspect` JSON with measurements.
-  - `solidcraft://commands` (`application/json`) — the complete engine command catalog as JSON.
+  - `mstudio://design` (`application/json`) — full `document.inspect` JSON with measurements.
+  - `mstudio://commands` (`application/json`) — the complete engine command catalog as JSON.
 - **Resource templates** (`resources/templates/list`) for targeted reads without dumping the whole design:
-  - `solidcraft://body/{name}` — geometry, physical properties, and component of one body.
-  - `solidcraft://sketch/{name}` — plane, DOF, curves, points, constraints, and profiles of one sketch (by name or feature id).
-  - `solidcraft://feature/{id}` — definition, inputs, and error/warning state of one timeline feature (by numeric id or name).
-  - `solidcraft://command/{id}` — parameter docs and input/output JSON Schemas for one command.
-  - `solidcraft://skill/{skill}/{file}` — any bundled skill Markdown document (for example `solidcraft://skill/solidcraft-modeling/reference.md`).
+  - `mstudio://body/{name}` — geometry, physical properties, and component of one body.
+  - `mstudio://sketch/{name}` — plane, DOF, curves, points, constraints, and profiles of one sketch (by name or feature id).
+  - `mstudio://feature/{id}` — definition, inputs, and error/warning state of one timeline feature (by numeric id or name).
+  - `mstudio://command/{id}` — parameter docs and input/output JSON Schemas for one command.
+  - `mstudio://skill/{skill}/{file}` — any bundled skill Markdown document (for example `mstudio://skill/solidcraft-modeling/reference.md`).
 - **Workflow prompts** (`prompts/list`, `prompts/get`) grounded in the bundled skills:
   - `model-part` (`part?`, `material?`) — plan, build in staged batches, and verify a new parametric part.
   - `edit-design` (`goal?`, `target?`) — map an open design and apply parametric in-place edits.
@@ -916,22 +916,22 @@ In addition to tools, the MCP server exposes read-only resources, resource templ
 
 The server advertises `"resources": {"subscribe": true, "listChanged": true}` in its `initialize` capabilities so clients can follow changes with `resources/subscribe` and `resources/unsubscribe`:
 
-- **`resources/subscribe`** (`{"uri": "solidcraft://design"}`) registers the URI for the current
+- **`resources/subscribe`** (`{"uri": "mstudio://design"}`) registers the URI for the current
   session and returns `{}`. Re-subscribing an already subscribed URI is idempotent. Missing or
   non-string/empty `uri` values fail with JSON-RPC `-32602` (`Invalid params`); unknown URIs fail
   with `-32002` (`Resource not found`). Each session allows at most 256 concurrent subscriptions
   (exceeding the limit returns `-32602`).
-- **`resources/unsubscribe`** (`{"uri": "solidcraft://design"}`) removes the URI from the session's
+- **`resources/unsubscribe`** (`{"uri": "mstudio://design"}`) removes the URI from the session's
   subscriptions and returns `{}` (idempotent for known URIs that are not currently subscribed;
   `-32602` for missing/invalid `uri`, `-32002` for unknown URIs).
 - **`notifications/resources/list_changed`** (`{"jsonrpc":"2.0","method":"notifications/resources/list_changed"}`)
   is emitted when the active design identity changes (`new_design`, `open`, or switching tabs) or
   when the set of bodies, sketches, or features changes (for example after `execute`, `batch`,
   `undo`, or `redo`).
-- **`notifications/resources/updated`** (`{"jsonrpc":"2.0","method":"notifications/resources/updated","params":{"uri":"solidcraft://design"}}`)
+- **`notifications/resources/updated`** (`{"jsonrpc":"2.0","method":"notifications/resources/updated","params":{"uri":"mstudio://design"}}`)
   is emitted for each subscribed design resource affected by a revision change (including parameter
   edits that keep the same bodies and features). Static resources unaffected by design edits, such
-  as `solidcraft://commands`, do not receive spurious `updated` notifications on design edits.
+  as `mstudio://commands`, do not receive spurious `updated` notifications on design edits.
 - **No spurious notifications:** read-only calls (`inspect_design`, `measure`, `body_topology`,
   `list_commands`, `describe_command`, `version`, `running`, `pending`, `skill_reference`,
   `crash_reports`), failed edits, rolled-back batches, and `check_parameters` leave the design
@@ -942,13 +942,13 @@ The server advertises `"resources": {"subscribe": true, "listChanged": true}` in
   and `notifications/resources/updated` without waiting for the next MCP tool call.
 
 ```text
-→ {"jsonrpc":"2.0","id":1,"method":"resources/subscribe","params":{"uri":"solidcraft://design"}}
+→ {"jsonrpc":"2.0","id":1,"method":"resources/subscribe","params":{"uri":"mstudio://design"}}
 ← {"jsonrpc":"2.0","id":1,"result":{}}
 → {"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"execute","arguments":{"command":"solid.box","params":{"length":10,"width":10,"height":10}}}}
 ← {"jsonrpc":"2.0","id":2,"result":{"content":[{"type":"text","text":"..."}]}}
 ← {"jsonrpc":"2.0","method":"notifications/resources/list_changed"}
-← {"jsonrpc":"2.0","method":"notifications/resources/updated","params":{"uri":"solidcraft://design"}}
-→ {"jsonrpc":"2.0","id":3,"method":"resources/unsubscribe","params":{"uri":"solidcraft://design"}}
+← {"jsonrpc":"2.0","method":"notifications/resources/updated","params":{"uri":"mstudio://design"}}
+→ {"jsonrpc":"2.0","id":3,"method":"resources/unsubscribe","params":{"uri":"mstudio://design"}}
 ← {"jsonrpc":"2.0","id":3,"result":{}}
 ```
 

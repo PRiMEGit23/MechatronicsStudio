@@ -267,7 +267,7 @@ mod tests {
 
     #[test]
     fn an_access_violation_is_reported_with_its_module_step_and_minidump() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-native-crash-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-native-crash-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let out = run(&dir, true);
         assert_eq!(out.status.code().map(|c| c as u32), Some(super::STATUS_ACCESS_VIOLATION), "{out:?}");

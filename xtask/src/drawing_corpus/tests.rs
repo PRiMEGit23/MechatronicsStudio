@@ -21,7 +21,7 @@ fn repo_root() -> PathBuf {
 fn unique_temp_dir(tag: &str) -> PathBuf {
     let pid = std::process::id();
     let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
-    let dir = std::env::temp_dir().join(format!("solidcraft-drawing-corpus-{tag}-{pid}-{nanos}"));
+    let dir = std::env::temp_dir().join(format!("mstudio-drawing-corpus-{tag}-{pid}-{nanos}"));
     std::fs::create_dir_all(&dir).expect("create temp dir");
     dir
 }

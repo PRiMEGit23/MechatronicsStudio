@@ -332,7 +332,7 @@ fn secondary_alignment_feedback_named_edges_save_reopen_and_reject_missing_ident
     let frame = mstudio_doc::joints::resolve_origin(&s.doc, &s.model.state(), &s.doc.assembly.joints[0].a).unwrap();
     let x = Vec3::new(frame[0][0], frame[0][1], frame[0][2]);
     assert!(near(x, Vec3::X) || near(x, -Vec3::X));
-    let path = std::env::temp_dir().join(format!("solidcraft-directional-alignment-{}.solidcraft", std::process::id()));
+    let path = std::env::temp_dir().join(format!("solidcraft-directional-alignment-{}.mstudio", std::process::id()));
     run(&mut s, "file.save", json!({"path":path}));
     run(&mut s, "file.new", json!({}));
     run(&mut s, "doc.open", json!({"path":path}));
@@ -540,7 +540,7 @@ fn secondary_alignment_invalid_edits_are_atomic() {
 fn secondary_alignment_roundtrips_and_reports_a_lost_reference() {
     let (mut s, _, b, p) = alignment_boxes();
     run(&mut s, "joint.create", p);
-    let path = std::env::temp_dir().join(format!("solidcraft-secondary-alignment-{}.solidcraft", std::process::id()));
+    let path = std::env::temp_dir().join(format!("solidcraft-secondary-alignment-{}.mstudio", std::process::id()));
     run(&mut s, "file.save", json!({"path": path}));
     run(&mut s, "file.new", json!({}));
     run(&mut s, "doc.open", json!({"path": path}));
@@ -1330,7 +1330,7 @@ fn circle_origin_accepts_chamfer_and_countersink_outer_rim() {
 fn linked_plate_chamfer_keeps_insert_joint_on_plate_face_through_update_links() {
     let dir = std::env::temp_dir().join(format!("solidcraft-chamfer-link-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let plate_path = dir.join("plate.solidcraft");
+    let plate_path = dir.join("plate.mstudio");
 
     let mut plate = Session::default();
     run(&mut plate, "solid.box", json!({"length": 5, "width": 100, "height": 100, "corner": [1015, 0, 0], "body_name": "Plate"}));

@@ -38,10 +38,10 @@ fn save_part(path: &Path, size: [f64; 3], body: &str, number: &str) {
     run(&mut part, "file.save", json!({"path": path}));
 }
 
-/// `unit.sc`, an assembly of 4640 mm3: a rail of its own, a linked plate, and a linked pin
+/// `unit.mstudio`, an assembly of 4640 mm3: a rail of its own, a linked plate, and a linked pin
 /// placed twice, the second turned a quarter turn about Z through its corner at (30, 5).
 fn save_unit(dir: &Path) -> PathBuf {
-    let (plate, pin, unit) = (dir.join("plate.sc"), dir.join("pin.sc"), dir.join("unit.sc"));
+    let (plate, pin, unit) = (dir.join("plate.mstudio"), dir.join("pin.mstudio"), dir.join("unit.mstudio"));
     save_part(&plate, [40.0, 20.0, 5.0], "Plate", "PL-1");
     save_part(&pin, [4.0, 6.0, 10.0], "Pin", "PN-1");
     let mut s = Session::default();
@@ -88,8 +88,8 @@ fn mm(boxes: &[[i64; 6]]) -> Vec<[i64; 6]> {
 #[test]
 fn a_route_anchor_refuses_replacement_through_an_unchanged_link_file() {
     let dir = scratch("route-transitive");
-    let leaf = dir.join("Leaf.sc");
-    let wrapper = dir.join("Wrapper.sc");
+    let leaf = dir.join("Leaf.mstudio");
+    let wrapper = dir.join("Wrapper.mstudio");
     let make_leaf = |x: i32, width: i32| {
         let mut source = Session::default();
         run(&mut source, "solid.box", json!({"corner": [x, 0, 0], "length": width, "width": 4, "height": 6}));
@@ -133,8 +133,8 @@ fn a_route_anchor_refuses_replacement_through_an_unchanged_link_file() {
 #[test]
 fn a_route_anchor_pins_the_selected_link_configuration() {
     let dir = scratch("route-configuration");
-    let part = dir.join("Part.sc");
-    let assembly = dir.join("Assembly.sc");
+    let part = dir.join("Part.mstudio");
+    let assembly = dir.join("Assembly.mstudio");
     let mut source = Session::default();
     run(&mut source, "parameters.add", json!({"name": "L", "expression": "20 mm"}));
     run(&mut source, "solid.box", json!({"length": "L", "width": 4, "height": 6}));
@@ -297,7 +297,7 @@ fn update_links_follows_the_parts_a_linked_assembly_gains_moves_renames_and_lose
     // The unit gains a third pin and gives its pin another part number: the same bodies, so
     // only what it places and what it calls them changes.
     let mut source = open(&unit);
-    run(&mut source, "component.insert_design", json!({"path": dir.join("pin.sc"), "reuse": true, "translate": [15, 5, 5]}));
+    run(&mut source, "component.insert_design", json!({"path": dir.join("pin.mstudio"), "reuse": true, "translate": [15, 5, 5]}));
     run(&mut source, "component.metadata.set", json!({"component": "pin", "part_number": "PN-2"}));
     run(&mut source, "file.save", json!({}));
     let updated = run(&mut s, "component.update_links", json!({}));
@@ -310,7 +310,7 @@ fn update_links_follows_the_parts_a_linked_assembly_gains_moves_renames_and_lose
     assert_eq!(run(&mut s, "component.update_links", json!({}))["unchanged"], json!(["unit"]));
 
     // The unit loses its second pin, moves its third and takes a thicker plate.
-    save_part(&dir.join("plate.sc"), [40.0, 20.0, 8.0], "Plate", "PL-1");
+    save_part(&dir.join("plate.mstudio"), [40.0, 20.0, 8.0], "Plate", "PL-1");
     run(&mut source, "component.update_links", json!({}));
     run(&mut source, "selection.delete", json!({"occurrences": ["pin:2"]}));
     run(&mut source, "occurrence.move", json!({"occurrence": "pin:3", "translate": [0, 0, 20]}));
@@ -355,7 +355,7 @@ fn a_saved_assembly_reopens_with_its_subassemblies() {
     let top =
         run(&mut s, "component.insert_design", json!({"path": unit, "translate": [0, 0, 50], "structure": true}))["component"].as_u64().unwrap();
     let bom = run(&mut s, "assembly.bom", json!({}));
-    for (file, format) in [("machine.json", "json"), ("machine.sc", "container")] {
+    for (file, format) in [("machine.json", "json"), ("machine.mstudio", "container")] {
         let path = dir.join(file);
         run(&mut s, "file.save_as", json!({"path": path, "format": format}));
         let mut back = open(&path);
@@ -377,11 +377,11 @@ fn subassemblies_nest_in_subassemblies() {
     let dir = scratch("levels");
     let unit = save_unit(&dir);
     // A machine: two units and a plate of its own.
-    let machine = dir.join("machine.sc");
+    let machine = dir.join("machine.mstudio");
     let mut m = Session::default();
     run(&mut m, "component.insert_design", json!({"path": unit, "structure": true}));
     run(&mut m, "component.insert_design", json!({"path": unit, "reuse": true, "translate": [0, 60, 0]}));
-    run(&mut m, "component.insert_design", json!({"path": dir.join("plate.sc"), "translate": [0, 0, 30], "structure": true}));
+    run(&mut m, "component.insert_design", json!({"path": dir.join("plate.mstudio"), "translate": [0, 0, 30], "structure": true}));
     run(&mut m, "file.save", json!({"path": machine}));
     assert!((volume(&mut m) - (2.0 * 4640.0 + 4000.0)).abs() < 1e-6);
     let machine_boxes = boxes(&m);
@@ -456,7 +456,7 @@ fn a_joint_to_a_part_of_a_subassembly_moves_the_subassembly() {
 fn a_joint_to_a_part_two_levels_down_moves_the_outer_subassembly() {
     let dir = scratch("deep-joint");
     let unit = save_unit(&dir);
-    let machine = dir.join("machine.sc");
+    let machine = dir.join("machine.mstudio");
     let mut m = Session::default();
     run(&mut m, "component.insert_design", json!({"path": unit, "structure": true}));
     run(&mut m, "component.insert_design", json!({"path": unit, "reuse": true, "translate": [0, 60, 0]}));
@@ -484,7 +484,7 @@ fn a_joint_to_a_part_two_levels_down_moves_the_outer_subassembly() {
     all.sort_unstable();
     assert_eq!(boxes(&s), all, "both units and everything in them rise with the pin");
     // Saved and opened again, it is the same assembly with the same joint.
-    let saved = dir.join("line.sc");
+    let saved = dir.join("line.mstudio");
     run(&mut s, "file.save", json!({"path": saved}));
     let back = open(&saved);
     assert_eq!(back.doc.assembly.joints, s.doc.assembly.joints);
@@ -525,11 +525,11 @@ fn the_parts_of_a_linked_assembly_stay_as_its_design_has_them_until_the_link_is_
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// `hinge.sc`: a base, grounded as the design's first part, and an arm on a revolute joint
+/// `hinge.mstudio`: a base, grounded as the design's first part, and an arm on a revolute joint
 /// "Hinge" about Z through (0, 10), limited to a quarter turn each way, saved at 0. The arm is
 /// the box (0, 8, 5)..(30, 12, 9); a quarter turn puts it at (-2, 10, 5)..(2, 40, 9).
 fn save_hinge(dir: &Path) -> PathBuf {
-    let (base, arm, hinge) = (dir.join("base.sc"), dir.join("arm.sc"), dir.join("hinge.sc"));
+    let (base, arm, hinge) = (dir.join("base.mstudio"), dir.join("arm.mstudio"), dir.join("hinge.mstudio"));
     save_part(&base, [40.0, 20.0, 5.0], "Base", "BS-1");
     save_part(&arm, [30.0, 4.0, 4.0], "Arm", "AR-1");
     let mut s = Session::default();
@@ -661,7 +661,7 @@ fn each_occurrence_of_a_subassembly_is_rigid_or_flexible_and_has_its_own_pose() 
     run(&mut s, "joint.drive", json!({"joint": "Hinge", "value": 90}));
 
     // Saved and opened again, each is flexible at its pose.
-    let line = dir.join("line.sc");
+    let line = dir.join("line.mstudio");
     run(&mut s, "file.save", json!({"path": line}));
     let back = open(&line);
     assert_eq!(back.doc.links, s.doc.links);
@@ -807,7 +807,7 @@ fn a_loop_through_a_flexible_occurrence_moves_its_designs_joint() {
 #[test]
 fn a_carried_joint_between_two_datum_planes_keeps_its_side() {
     let dir = scratch("datum");
-    let (base, arm, flat) = (dir.join("base.sc"), dir.join("arm.sc"), dir.join("flat.sc"));
+    let (base, arm, flat) = (dir.join("base.mstudio"), dir.join("arm.mstudio"), dir.join("flat.mstudio"));
     save_part(&base, [40.0, 20.0, 5.0], "Base", "BS-1");
     save_part(&arm, [30.0, 4.0, 4.0], "Arm", "AR-1");
     let mut design = Session::default();
@@ -878,12 +878,12 @@ fn what_a_link_keeps_is_changed_in_its_design_only() {
         assert!(why.contains("linked subassembly"), "{command}: {why}");
     }
     // A component around a flexible occurrence does not go to a design file of its own.
-    let why = refused(&mut s, "component.extract", json!({"component": "Cell", "path": dir.join("cell.sc")}));
+    let why = refused(&mut s, "component.extract", json!({"component": "Cell", "path": dir.join("cell.mstudio")}));
     assert!(why.contains("flexible occurrence"), "{why}");
     assert_eq!(s.doc, before, "nothing changed");
 
     // Rigid again needs nothing of the linked design, also when its file is gone; one undo.
-    std::fs::rename(&hinge, dir.join("away.sc")).unwrap();
+    std::fs::rename(&hinge, dir.join("away.mstudio")).unwrap();
     run(&mut s, "component.link_mode", json!({"component": top, "occurrence": first, "flexible": false}));
     assert!(s.doc.assembly.joints.is_empty());
     run(&mut s, "edit.undo", json!({}));
@@ -1016,7 +1016,7 @@ fn a_link_keeps_the_assembly_in_one_component_unless_asked_and_relink_changes_th
     assert_eq!(counts(&run(&mut s, "assembly.bom", json!({}))), rows(&[("UNIT-1", 1)]));
     // Update Links keeps it so.
     let mut source = open(&unit);
-    run(&mut source, "component.insert_design", json!({"path": dir.join("pin.sc"), "reuse": true, "translate": [15, 5, 5]}));
+    run(&mut source, "component.insert_design", json!({"path": dir.join("pin.mstudio"), "reuse": true, "translate": [15, 5, 5]}));
     run(&mut source, "file.save", json!({}));
     assert_eq!(run(&mut s, "component.update_links", json!({}))["updated"], json!(["unit"]));
     assert_eq!(s.doc.components.len(), 1);
@@ -1046,9 +1046,9 @@ fn a_link_keeps_the_assembly_in_one_component_unless_asked_and_relink_changes_th
 #[test]
 fn a_part_design_links_as_one_component_and_becomes_a_subassembly_when_it_gets_components() {
     let dir = scratch("grows");
-    let part = dir.join("bracket.sc");
+    let part = dir.join("bracket.mstudio");
     save_part(&part, [40.0, 20.0, 5.0], "Bracket", "BR-1");
-    save_part(&dir.join("pin.sc"), [4.0, 6.0, 10.0], "Pin", "PN-1");
+    save_part(&dir.join("pin.mstudio"), [4.0, 6.0, 10.0], "Pin", "PN-1");
     let mut s = Session::default();
     let inserted = run(&mut s, "component.insert_design", json!({"path": part, "structure": true}));
     let top = inserted["component"].as_u64().unwrap();
@@ -1057,7 +1057,7 @@ fn a_part_design_links_as_one_component_and_becomes_a_subassembly_when_it_gets_c
     assert_eq!(counts(&run(&mut s, "assembly.bom", json!({}))), rows(&[("BR-1", 1)]));
     // The bracket's design gets a pin of its own.
     let mut source = open(&part);
-    run(&mut source, "component.insert_design", json!({"path": dir.join("pin.sc"), "translate": [5, 5, 5], "structure": true}));
+    run(&mut source, "component.insert_design", json!({"path": dir.join("pin.mstudio"), "translate": [5, 5, 5], "structure": true}));
     run(&mut source, "file.save", json!({}));
     assert_eq!(run(&mut s, "component.update_links", json!({}))["updated"], json!(["bracket"]));
     assert_eq!(s.doc.components.iter().map(|c| c.name.as_str()).collect::<Vec<_>>(), ["bracket", "pin"]);
@@ -1271,7 +1271,7 @@ fn no_command_puts_this_designs_work_into_a_component_a_link_keeps() {
 fn a_flexible_occurrence_inside_a_linked_design_shows_in_the_pose_that_design_has() {
     let dir = scratch("inherited-pose");
     let hinge = save_hinge(&dir);
-    let mid = dir.join("mid.sc");
+    let mid = dir.join("mid.mstudio");
     let mut m = Session::default();
     run(&mut m, "component.insert_design", json!({"path": hinge, "flexible": true}));
     run(&mut m, "joint.drive", json!({"joint": "Hinge", "value": 90}));
@@ -1286,7 +1286,7 @@ fn a_flexible_occurrence_inside_a_linked_design_shows_in_the_pose_that_design_ha
     assert_eq!(s.doc.assembly.poses.len(), 1, "the one pose, for the occurrence kept for the hinge: {:?}", s.doc.assembly.poses);
     assert!(s.doc.assembly.joints.is_empty(), "rigid here: no joint of the linked design is carried");
     // Saved and opened again, and exported.
-    let top = dir.join("top.sc");
+    let top = dir.join("top.mstudio");
     run(&mut s, "file.save", json!({"path": top}));
     let mut back = open(&top);
     assert_eq!(boxes(&back), expected);
@@ -1375,7 +1375,7 @@ fn a_design_without_joints_stays_rigid_when_asked_for_flexible() {
     assert!(mode["flexible"].as_array().unwrap().is_empty() && mode["joints"] == 0, "{mode}");
     assert!(mode["warnings"].to_string().contains("no joints"), "{mode}");
     // A part, which has no components either.
-    let part = run(&mut s, "component.insert_design", json!({"path": dir.join("plate.sc"), "flexible": true}));
+    let part = run(&mut s, "component.insert_design", json!({"path": dir.join("plate.mstudio"), "flexible": true}));
     let part = part["component"].as_u64().unwrap();
     assert!(s.doc.links[&part].tree.as_ref().is_some_and(|tree| tree.flexible.is_empty() && tree.components.is_empty()));
     assert!(s.doc.assembly.poses.is_empty() && s.doc.assembly.joints.is_empty());
@@ -1422,8 +1422,8 @@ fn two_components_of_one_occurrence_are_joined_only_where_its_joints_move_them()
 fn relinking_one_occurrence_keeps_a_joint_to_a_component_inside_it_in_place() {
     let dir = scratch("relink-inside");
     let (mut s, top, _, second) = two_hinges(&dir);
-    let other = dir.join("hinge2.sc");
-    std::fs::copy(dir.join("hinge.sc"), &other).unwrap();
+    let other = dir.join("hinge2.mstudio");
+    std::fs::copy(dir.join("hinge.mstudio"), &other).unwrap();
     let arm = placements(&s, component(&s, "arm"), top)[0];
     run(&mut s, "component.create", json!({"name": "Block", "activate": true}));
     run(&mut s, "solid.box", json!({"length": 10, "width": 10, "height": 10, "body_name": "Block"}));
@@ -1449,11 +1449,11 @@ fn relinking_one_occurrence_keeps_a_joint_to_a_component_inside_it_in_place() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// `unit.sc`: two hinges, `hinge:1` at the origin and `hinge:2` 100 mm along Y, both flexible
+/// `unit.mstudio`: two hinges, `hinge:1` at the origin and `hinge:2` 100 mm along Y, both flexible
 /// and both held still by the unit's design (grounded), saved with their arms at 0.
 fn save_unit_of_hinges(dir: &Path) -> PathBuf {
     let hinge = save_hinge(dir);
-    let unit = dir.join("unit2.sc");
+    let unit = dir.join("unit2.mstudio");
     let mut s = Session::default();
     run(&mut s, "component.insert_design", json!({"path": hinge, "flexible": true}));
     let second = run(&mut s, "component.insert_design", json!({"path": hinge, "reuse": true, "translate": [0, 100, 0], "flexible": true}));
@@ -1509,7 +1509,7 @@ fn a_flexible_occurrence_carries_the_joints_of_the_flexible_occurrences_inside_i
     let under = |n: usize| s.doc.assembly.poses.iter().filter(|p| p.through.len() == n).count();
     assert_eq!((under(1), under(0)), (4, 2), "{:?}", s.doc.assembly.poses);
     // Saved, opened again and written as a STEP assembly, it stands the same.
-    let machine = dir.join("machine.sc");
+    let machine = dir.join("machine.mstudio");
     run(&mut s, "file.save", json!({"path": machine}));
     let mut back = open(&machine);
     assert_eq!(boxes(&back), posed);
@@ -1541,7 +1541,7 @@ fn a_flexible_occurrence_carries_the_joints_of_the_flexible_occurrences_inside_i
 fn joints_three_levels_down_move_from_the_top_when_every_level_is_flexible() {
     let dir = scratch("cascade-3");
     let unit = save_unit_of_hinges(&dir);
-    let machine = dir.join("machine.sc");
+    let machine = dir.join("machine.mstudio");
     let mut m = Session::default();
     run(&mut m, "component.insert_design", json!({"path": unit, "flexible": true}));
     let again = run(&mut m, "component.insert_design", json!({"path": unit, "reuse": true, "translate": [0, 0, 100], "flexible": true}));
@@ -1579,7 +1579,7 @@ fn joints_three_levels_down_move_from_the_top_when_every_level_is_flexible() {
 fn a_rigid_occurrence_on_the_way_keeps_what_is_below_it_as_saved() {
     let dir = scratch("cascade-rigid");
     let hinge = save_hinge(&dir);
-    let unit = dir.join("unit-rigid.sc");
+    let unit = dir.join("unit-rigid.mstudio");
     let mut u = Session::default();
     run(&mut u, "component.insert_design", json!({"path": hinge, "structure": true}));
     run(&mut u, "file.save", json!({"path": unit}));
@@ -1810,7 +1810,7 @@ fn a_previewed_study_is_where_a_shown_placement_is_asked_for() {
 #[test]
 fn a_link_asked_to_keep_components_says_when_its_design_has_none() {
     let dir = scratch("no-components");
-    let part = dir.join("bracket.sc");
+    let part = dir.join("bracket.mstudio");
     save_part(&part, [40.0, 20.0, 5.0], "Bracket", "BR-1");
     let unit = save_unit(&dir);
     let mut s = Session::default();
@@ -2215,14 +2215,14 @@ fn a_joint_on_the_origin_plane_of_a_part_its_design_moves_into_another_component
 /// follower joint's side: the cam's travel is still worked out, where the cam would keep the
 /// table it last worked out and say its tip can't be found. The cam is a disc of radius 30 about
 /// (10, 0), 5 mm thick, turning about Z through the origin, as in `joints_cam_tests`.
-/// `follower.sc` holds a tappet, a 20 x 4 x 5 bar along +X with its end at its origin, and is
+/// `follower.mstudio` holds a tappet, a 20 x 4 x 5 bar along +X with its end at its origin, and is
 /// placed twice. The second time the tappet's end is where a knife edge on the line y = 6 meets
 /// the disc, x = 10 + √(30² − 6²) = 39.394 mm, and it slides along X on the grounded base, its
 /// tip at its end.
 #[test]
 fn a_cam_tip_on_a_part_its_design_moves_into_another_component_is_still_found() {
     let dir = scratch("moved-cam");
-    let (tappet, follower) = (dir.join("tappet.sc"), dir.join("follower.sc"));
+    let (tappet, follower) = (dir.join("tappet.mstudio"), dir.join("follower.mstudio"));
     let mut part = Session::default();
     run(&mut part, "solid.box", json!({"length": 20, "width": 4, "height": 5, "corner": [0, -2, 0], "body_name": "Tappet"}));
     run(&mut part, "file.save", json!({"path": tappet}));
@@ -2285,7 +2285,7 @@ fn a_cam_tip_on_a_part_its_design_moves_into_another_component_is_still_found() 
 /// of a subassembly in a linked design is on that placement, below the linked component's
 /// occurrence. When the design moves the part into another of its components, the way down from
 /// that placement leads nowhere: Update Links names the origin through the linked component's
-/// occurrence, as a joint's side is, and gives it the way there is to the part now. `rack.sc`
+/// occurrence, as a joint's side is, and gives it the way there is to the part now. `rack.mstudio`
 /// places `Sub` twice, the second 50 mm along X, with a pin inside it: a cylinder of radius 3 and
 /// height 10 about Z at Sub's origin. The origin `Tip` (the top of the second pin, (50, 0, 10))
 /// and a gear's first radius (its wall at (53, 0, 5), radius 3) are picked on the pin in the
@@ -2295,7 +2295,7 @@ fn a_cam_tip_on_a_part_its_design_moves_into_another_component_is_still_found() 
 #[test]
 fn a_joint_origin_picked_in_a_second_placement_inside_a_linked_subassembly_follows_its_part() {
     let dir = scratch("moved-origin");
-    let rack = dir.join("rack.sc");
+    let rack = dir.join("rack.mstudio");
     let mut design = Session::default();
     let sub_one = run(&mut design, "component.create", json!({"name": "Sub"}))["occurrence"].as_u64().unwrap();
     let pin_one = run(&mut design, "component.create", json!({"name": "Pin"}))["occurrence"].as_u64().unwrap();
@@ -2550,7 +2550,7 @@ fn insert_design_with_structure_keeps_mesh_bodies_on_their_subcomponents_and_pla
 
     let dir = scratch("mesh-structure");
     let stl = dir.join("cube.stl");
-    let source_path = dir.join("meshpart.sc");
+    let source_path = dir.join("meshpart.mstudio");
     std::fs::write(&stl, cube_stl()).unwrap();
 
     let mut src = Session::default();
@@ -2626,8 +2626,8 @@ fn insert_design_with_structure_keeps_mesh_bodies_on_their_subcomponents_and_pla
 #[test]
 fn insert_design_carries_body_groups_through_save_collisions_updates_and_structure() {
     let dir = scratch("body-groups");
-    let house_path = dir.join("house.sc");
-    let asm_path = dir.join("assembly.sc");
+    let house_path = dir.join("house.mstudio");
+    let asm_path = dir.join("assembly.mstudio");
 
     // 1. Exact #26207 scenario plus nested subgroup, group name containing '/', and an ungrouped body.
     let mut house = Session::default();
@@ -2680,7 +2680,7 @@ fn insert_design_carries_body_groups_through_save_collisions_updates_and_structu
 
     // 3. Removing a body from an inherited group in the assembly persists across save/reopen and
     //    Update Links, while adding a new grouped body, grouping a previously loose source body
-    //    (Yard), and deleting an old one in house.sc updates the group.
+    //    (Yard), and deleting an old one in house.mstudio updates the group.
     run(&mut asm, "browser.move", json!({"component": comp, "folder": "bodies", "items": ["Wall"], "group": null}));
     assert!(asm.doc.group_of_item(comp, "bodies", "Wall").is_none(), "Wall was ungrouped locally");
     let unchanged_after_ungroup = run(&mut asm, "component.update_links", json!({}));
@@ -2724,7 +2724,7 @@ fn insert_design_carries_body_groups_through_save_collisions_updates_and_structu
     }
 
     // 5. Subcomponent structure (`structure: true`) places each body's group on its own subcomponent.
-    let sub_path = dir.join("subhouse.sc");
+    let sub_path = dir.join("subhouse.mstudio");
     let mut sub_src = Session::default();
     sub_src.doc_mut().name = "subhouse".into();
     run(&mut sub_src, "component.create", json!({"name": "Wing"}));
@@ -2773,7 +2773,7 @@ fn a_linked_assembly_shows_each_placement_as_it_saved_it() {
     let second = run(&mut unit, "occurrence.copy", json!({"component": "Pin", "translate": [20, 0, 0]}))["occurrence"].as_u64().unwrap();
     let all = mm(&[[0, 0, 0, 40, 20, 5], [5, 5, 5, 9, 11, 15], [25, 5, 5, 29, 11, 15]]);
     for hidden in [second, first] {
-        let path = dir.join(format!("unit-{hidden}.sc"));
+        let path = dir.join(format!("unit-{hidden}.mstudio"));
         run(&mut unit, "browser.visibility", json!({"visible": false, "paths": [[hidden]]}));
         run(&mut unit, "file.save_as", json!({"path": path}));
         run(&mut unit, "browser.visibility", json!({"visible": true, "paths": [[hidden]]}));

@@ -725,14 +725,14 @@ mod tests {
             ("crash", _) => std::process::abort(),
             ("crash_with_edit", None) => {
                 let recovery = dir.join("recovery");
-                let saved = dir.join("bracket.sc");
+                let saved = dir.join("bracket.mstudio");
                 let mut session = mstudio_engine_app::session();
                 session.execute("solid.box", &serde_json::json!({"length": 10, "width": 10, "height": 10})).unwrap();
                 session.execute("file.save", &serde_json::json!({"path": saved})).unwrap();
                 session.execute("solid.box", &serde_json::json!({"length": 5, "width": 5, "height": 30})).unwrap();
                 let mut saver = mstudio_engine::recovery::Autosaver::new(&recovery, std::time::Duration::ZERO).unwrap();
                 saver.save(&session).unwrap();
-                let other = dir.join("other.sc");
+                let other = dir.join("other.mstudio");
                 mstudio_engine_app::session().execute("file.save", &serde_json::json!({"path": other})).unwrap();
                 let files = vec![saved.to_string_lossy().into_owned(), other.to_string_lossy().into_owned()];
                 mstudio_engine::recovery::record_open_designs(
@@ -790,7 +790,7 @@ mod tests {
         assert_eq!(log[1], "start restore=Some((true, false, 1))", "{log:?}");
         // The saved file with unsaved changes comes back as its copy (two boxes), not as saved;
         // the file with nothing unsaved is opened as it is.
-        assert_eq!(log[2], r#"reopen ["other.sc"] recovered [2] behind Some(0)"#, "{log:?}");
+        assert_eq!(log[2], r#"reopen ["other.mstudio"] recovered [2] behind Some(0)"#, "{log:?}");
     }
 
     #[test]
@@ -904,7 +904,7 @@ mod tests {
     fn only_launches_that_open_the_app_are_watched() {
         let a = |s: &[&str]| s.iter().map(OsString::from).collect::<Vec<_>>();
         assert!(wanted(&a(&[]), None, false));
-        assert!(wanted(&a(&["part.sc"]), None, false));
+        assert!(wanted(&a(&["part.mstudio"]), None, false));
         assert!(!wanted(&a(&["--version"]), None, false));
         assert!(!wanted(&a(&[WATCH_ARG]), Some("1"), false));
         assert!(!wanted(&a(&["--control", "4000"]), None, false));
@@ -940,12 +940,12 @@ mod tests {
     fn a_reopen_knows_what_its_record_lacks() {
         let dir = std::env::temp_dir().join(format!("solidcraft-watchdog-reopen-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
-        let here = dir.join("here.sc");
+        let here = dir.join("here.mstudio");
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(&here, b"x").unwrap();
         let all = Run { pid: std::process::id(), from: 0, to: u64::MAX };
         assert_eq!(files_to_reopen(&dir, &[all], &[]), Reopen { files: vec![], behind: None, recorded: false });
-        let files = vec![here.to_string_lossy().into_owned(), dir.join("moved.sc").to_string_lossy().into_owned()];
+        let files = vec![here.to_string_lossy().into_owned(), dir.join("moved.mstudio").to_string_lossy().into_owned()];
         mstudio_engine::recovery::record_open_designs(&dir, &mstudio_engine::recovery::OpenDesigns { files, ..Default::default() }).unwrap();
         let reopen = files_to_reopen(&dir, &[all], &[]);
         assert_eq!(reopen, Reopen { files: vec![here.to_string_lossy().into_owned()], behind: None, recorded: true });
@@ -976,9 +976,9 @@ mod tests {
 
     #[test]
     fn the_macos_helper_gets_what_it_watches() {
-        let watch = Watch { pid: 3, from: 4, args: vec!["a.sc".into()], ..Default::default() };
+        let watch = Watch { pid: 3, from: 4, args: vec!["a.mstudio".into()], ..Default::default() };
         let back: Watch = serde_json::from_str(&serde_json::to_string(&watch).unwrap()).unwrap();
-        assert_eq!((back.pid, back.from, back.args), (3, 4, vec![OsString::from("a.sc")]));
+        assert_eq!((back.pid, back.from, back.args), (3, 4, vec![OsString::from("a.mstudio")]));
         let _ = WATCH_ENV;
     }
 }

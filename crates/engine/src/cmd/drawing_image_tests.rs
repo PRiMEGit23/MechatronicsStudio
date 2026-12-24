@@ -13,7 +13,7 @@ const RECT: [f64; 4] = [10.0, 20.0, 60.0, 45.0];
 /// A folder of this test's own, holding `bytes` as `logo.png`: the folder and the file. It is under the temporary
 /// folder spelled with long names, as the agents' path check needs (it refuses a short 8.3 name).
 fn on_disk(test: &str, bytes: &[u8]) -> (PathBuf, String) {
-    let dir = vfs::temp_dir().join(format!("solidcraft-drawing-image-{}-{test}", std::process::id()));
+    let dir = vfs::temp_dir().join(format!("mstudio-drawing-image-{}-{test}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("logo.png");
     std::fs::write(&file, bytes).unwrap();
@@ -292,11 +292,11 @@ fn a_logo_goes_with_its_block() {
 fn a_logo_travels_in_a_template_file() {
     let bytes = png(16, 16);
     let (dir, file) = on_disk("logo-template", &bytes);
-    let template = dir.join("mine.scdwgt").to_string_lossy().into_owned();
+    let template = dir.join("mine.mstudiodwgt").to_string_lossy().into_owned();
     let (mut s, _) = titled();
     s.execute(LOGO, &json!({"cell": "legal_owner", "file": file})).unwrap();
-    // A template is one .scdwgt file, its logo a part of it. Asked for as .json, as templates were,
-    // it goes beside that name as .scdwgt, and the reply names the file written and the one asked for.
+    // A template is one .mstudiodwgt file, its logo a part of it. Asked for as .json, as templates were,
+    // it goes beside that name as .mstudiodwgt, and the reply names the file written and the one asked for.
     let json = dir.join("mine.json").to_string_lossy().into_owned();
     let saved = s.execute("drawing.template.save", &json!({"path": json})).unwrap();
     assert_eq!((saved["path"].as_str(), saved["renamed_from"].as_str()), (Some(template.as_str()), Some(json.as_str())), "{saved}");

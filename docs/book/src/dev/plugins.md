@@ -431,7 +431,7 @@ the dot. It calls no commands; its `input_schema`, if any, is its options.
 
 The component implements the `importer-plugin` world. It reads the file through `source`, in
 chunks of at most 1 MiB, and writes a SolidCraft design through `design`. A design file is what
-SolidCraft saves: a `.sc` file, or the same design as plain JSON. To see the JSON for a design,
+SolidCraft saves: a `.mstudio` file, or the same design as plain JSON. To see the JSON for a design,
 build it with a script and save it as `.json`: `solidcraft-cli run box.json --save design.json`,
 where `box.json` is `{"commands": [{"command": "solid.box", "params": {"length": 20, "width": 10,
 "height": 3}}]}`. Copy its `format` from a design your SolidCraft saves.
@@ -463,7 +463,7 @@ impl Guest for Importer {
             return Err(invalid("file", "a .box file holds three numbers: length, width and height"));
         };
         let made = json!({
-            "format": "solidcraft/57", "name": "", "units": "mm", "params": [],
+            "format": "mstudio/57", "name": "", "units": "mm", "params": [],
             "features": [{"id": 1, "name": "Box1", "suppressed": false, "body_names": ["Body1"],
                 "param_names": ["d1", "d2", "d3"], "type": "box", "corner": [0.0, 0.0, 0.0],
                 "length": length.to_string(), "width": width.to_string(), "height": height.to_string(),

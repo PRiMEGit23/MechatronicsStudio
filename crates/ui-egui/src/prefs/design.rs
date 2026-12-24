@@ -204,7 +204,7 @@ pub(super) fn show(app: &mut SolveApp, ui: &mut egui::Ui) {
                     });
                 }
                 if let Some(assembly) = browse {
-                    app.pick_open_for(&[mstudio_engine::io::TEMPLATE_EXT, mstudio_engine::io::DRAWING_EXT, "json"], move |app, path| {
+                    app.pick_open_for(&mstudio_engine::io::with_old_exts(&[mstudio_engine::io::TEMPLATE_EXT, mstudio_engine::io::DRAWING_EXT, "json"]), move |app, path| {
                         // Preferences closed (Cancel or OK) while the dialog was open: its answer
                         // belongs to nothing any more.
                         if !app.prefs_window.shell.open {

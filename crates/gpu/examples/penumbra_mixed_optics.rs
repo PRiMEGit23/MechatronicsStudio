@@ -129,7 +129,7 @@ fn beauty(maps: &Path, out: &Path) -> Result<(), Box<dyn Error>> {
     assert_eq!(imported["self_contained"], true);
     assert_eq!(imported["resources"].as_array().ok_or("saved maps")?.len(), 3);
     let design = mstudio_io::write_design_container(&s.doc)?;
-    fs::write(out.join("OPUS-material-and-glass-study.solidcraft"), &design)?;
+    fs::write(out.join("OPUS-material-and-glass-study.mstudio"), &design)?;
     let mut s = Session::new(mstudio_io::read_design(&design)?);
     s.set_render_job_host(Some(CpuHost::cooperative()))?;
     s.register_render_job_host(wavefront::host()?)?;

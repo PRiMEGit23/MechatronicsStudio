@@ -45,17 +45,17 @@ fn copied_catalog_id_labels_survive_clicked_editor_reopen_and_retargeting() {
 
 #[test]
 fn catalog_clicked_load_apply_export_and_ok_keep_one_design_undo_step() {
-    clicked_catalog(None, "solidcraft-library/1").unwrap();
+    clicked_catalog(None, "mstudio-library/1").unwrap();
 }
 
 #[test]
 fn catalog_clicked_pbr_load_apply_export_and_ok_retains_the_optical_response() {
-    clicked_catalog(Some(mstudio_engine::doc::pbr_appearance::PbrParameters::new(1., 0.3, 1.5).unwrap()), "solidcraft-library/2").unwrap();
+    clicked_catalog(Some(mstudio_engine::doc::pbr_appearance::PbrParameters::new(1., 0.3, 1.5).unwrap()), "mstudio-library/2").unwrap();
 }
 
 #[test]
 fn catalog_clicked_rich_entry_without_pbr_clears_the_old_optical_response() {
-    clicked_catalog(None, "solidcraft-library/2").unwrap();
+    clicked_catalog(None, "mstudio-library/2").unwrap();
 }
 
 fn clicked_catalog(pbr: Option<mstudio_engine::doc::pbr_appearance::PbrParameters>, format: &str) -> Result<(), Box<dyn std::error::Error>> {
@@ -119,7 +119,7 @@ fn clicked_catalog(pbr: Option<mstudio_engine::doc::pbr_appearance::PbrParameter
     assert_eq!(h.app.session.undo.len(), undo + 1);
     let revision = h.app.session.revision;
     h.step(&json!({"widget":"Export design library..."}))?;
-    let exported = h.dir.join("my-library.solidcraft-library.json");
+    let exported = h.dir.join("my-library.mstudio-library.json");
     let catalog = Catalog::read(&exported.to_string_lossy())?;
     assert_eq!(catalog.entries.len(), 1);
     assert_eq!(catalog.entries[0].definition.name(), "Warm oak colour");

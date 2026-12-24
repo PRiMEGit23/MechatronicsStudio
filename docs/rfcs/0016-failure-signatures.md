@@ -9,7 +9,7 @@
 | Ticket side | `docs/failure-signatures.md` in tangency-labs/tickets |
 | Discussion | the pull request that adds this file, then the tracking issues |
 
-Reports of a failed operation reach tickets.mechstudio.invalid as text. The tracker groups them by stripping numbers, names and paths out of the message with regular expressions (`signature.ts`), and a developer reproduces one by opening the reporter's design, if it was shared. This RFC makes every report of a kernel failure carry **a stable code** (so identical failures group by comparison, with no reading and no language model) and **the failed kernel call as a replayable case** (so it reproduces on the kernel alone), and adds a reducer that shrinks the case to the geometry that still fails.
+Reports of a failed operation reach tickets.mstudio.invalid as text. The tracker groups them by stripping numbers, names and paths out of the message with regular expressions (`signature.ts`), and a developer reproduces one by opening the reporter's design, if it was shared. This RFC makes every report of a kernel failure carry **a stable code** (so identical failures group by comparison, with no reading and no language model) and **the failed kernel call as a replayable case** (so it reproduces on the kernel alone), and adds a reducer that shrinks the case to the geometry that still fails.
 
 ## Goals
 

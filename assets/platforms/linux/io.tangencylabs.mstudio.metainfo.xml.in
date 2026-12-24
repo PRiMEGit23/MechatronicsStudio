@@ -2,7 +2,7 @@
 <!-- AppStream metadata (software centres, Flathub). Template: package.sh substitutes @VERSION@
      and @DATE@ from Cargo.toml and the build date. -->
 <component type="desktop-application">
-  <id>io.tangencylabs.solidcraft</id>
+  <id>io.tangencylabs.mstudio</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT OR Apache-2.0</project_license>
   <name>SolidCraft</name>
@@ -35,11 +35,11 @@
       <li xml:lang="ru">Каждое действие — это команда, которую можно вызывать из CLI, через управляющий канал JSON и сервер MCP</li>
     </ul>
   </description>
-  <launchable type="desktop-id">io.tangencylabs.solidcraft.desktop</launchable>
-  <icon type="stock">io.tangencylabs.solidcraft</icon>
-  <url type="homepage">https://docs.mechstudio.invalid/</url>
+  <launchable type="desktop-id">io.tangencylabs.mstudio.desktop</launchable>
+  <icon type="stock">io.tangencylabs.mstudio</icon>
+  <url type="homepage">https://docs.mstudio.invalid/</url>
   <url type="bugtracker">upstream</url>
-  <url type="help">https://docs.mechstudio.invalid/</url>
+  <url type="help">https://docs.mstudio.invalid/</url>
   <categories>
     <category>Graphics</category>
     <category>3DGraphics</category>
@@ -68,22 +68,14 @@
     <control>pointing</control>
   </supports>
   <provides>
-    <binary>solidcraft</binary>
-    <binary>solidcraft-cli</binary>
-    <mediatype>application/x-solidcraft</mediatype>
-    <mediatype>application/x-solidcraft-part</mediatype>
-    <mediatype>application/x-solidcraft-assembly</mediatype>
-    <mediatype>application/x-solidcraft-drawing</mediatype>
-    <mediatype>application/x-solidcraft-drawing-template</mediatype>
-    <!-- The app and desktop ids of earlier releases (docs/compatibility.md). -->
-    <id>ai.storyteller.solidcraft</id>
-    <id>ai.storyteller.solidcraft.desktop</id>
+    <binary>mstudio</binary>
+    <binary>mstudio-cli</binary>
+    <mediatype>application/x-mstudio</mediatype>
+    <mediatype>application/x-mstudio-part</mediatype>
+    <mediatype>application/x-mstudio-assembly</mediatype>
+    <mediatype>application/x-mstudio-drawing</mediatype>
+    <mediatype>application/x-mstudio-drawing-template</mediatype>
   </provides>
-  <!-- Earlier app ids (docs/compatibility.md): ai.storyteller.solidcraft from 0.8 until the move
-       to Tangency Labs. -->
-  <replaces>
-    <id>ai.storyteller.solidcraft</id>
-  </replaces>
   <content_rating type="oars-1.1"/>
   <releases>
     <release version="@VERSION@" date="@DATE@"/>

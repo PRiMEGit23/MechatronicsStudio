@@ -86,7 +86,7 @@ mod tests {
         s.execute("material.edit", &json!({"material":"Synthetic","physical_card":card()})).unwrap();
         let mass = s.execute("component.properties", &json!({})).unwrap();
         let mut legacy = serde_json::to_value(&*s.doc).unwrap();
-        legacy["format"] = json!("solidcraft/29");
+        legacy["format"] = json!("mstudio/29");
         legacy["format_pending"] = json!(["physical-material-cards", "sheet-perforation-from-right"]);
         let loaded = Document::from_json(&legacy.to_string()).unwrap();
         assert_eq!(loaded.user_materials, s.doc.user_materials);

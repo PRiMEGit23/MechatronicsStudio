@@ -8940,7 +8940,7 @@ mod corner_tests {
     #[test]
     fn a_tube_saved_with_the_old_auto_turn_keeps_its_swept_corners() {
         use std::f64::consts::PI;
-        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/tests/fixtures/fillet-tube-rim-auto-0.56.0.sc");
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/tests/fixtures/fillet-tube-rim-auto-0.56.0.mstudio");
         let mut old = Session::default();
         run(&mut old, "doc.open", &json!({"path": path.to_string_lossy()}));
         assert!(old.model.results.iter().all(|r| r.error.is_none()), "{:?}", old.model.results);

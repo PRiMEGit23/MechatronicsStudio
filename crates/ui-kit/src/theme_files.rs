@@ -1,10 +1,10 @@
-//! Colour and shape themes as files (#2255): a `solidcraft-theme/1` JSON file names a base palette (the
+//! Colour and shape themes as files (#2255): a `mstudio-theme/1` JSON file names a base palette (the
 //! built-in Dark or Light) and sets any of its [`Tokens`] by name, so a theme can be a handful of
 //! lines. Built-in themes are such files a host ships and installs ([`install_builtin`]);
 //! imported ones a host keeps in its preferences, so they also work in the browser. Colour vision modes still apply on top of a theme (`Tokens::with_vision`).
 //!
 //! ```json
-//! {"format": "solidcraft-theme/1", "name": "Mine", "base": "dark",
+//! {"format": "mstudio-theme/1", "name": "Mine", "base": "dark",
 //!  "colors": {"panel": "#282828", "axis_x": "#fb4934", "axis_y": "#b8bb26", "axis_z": "#83a598"}}
 //! ```
 
@@ -19,7 +19,7 @@ use crate::icons::Palette;
 use mstudio_theme::{IconColors, Tokens};
 
 /// The `format` tag of a theme file.
-pub const FORMAT: &str = "solidcraft-theme/1";
+pub const FORMAT: &str = "mstudio-theme/1";
 /// Hostile-input caps: file size, colours per file, name length, imported themes kept.
 pub const MAX_BYTES: usize = 256 * 1024;
 pub const MAX_COLORS: usize = 512;
@@ -604,7 +604,7 @@ enum UnknownTabs {
 }
 
 fn read_value(v: &Value, unknown: UnknownTabs) -> Result<ThemeFile, String> {
-    if v.get("format").and_then(Value::as_str) != Some(FORMAT) {
+    if v.get("format").and_then(Value::as_str).map(mstudio_format::legacy::current_tag).as_deref() != Some(FORMAT) {
         return Err(format!("not a theme file: `format` must be \"{FORMAT}\""));
     }
     let name = v.get("name").and_then(Value::as_str).map(str::trim).unwrap_or_default();
@@ -1532,6 +1532,8 @@ pub fn read_builtin(sources: &[(&str, &str)]) -> Result<Vec<ThemeFile>, String> 
 /// The theme a `theme` preference names: built in, or imported. `None` for dark, light, system
 /// or an unknown id.
 pub fn find<'a>(id: &str, custom: &'a [ThemeFile]) -> Option<&'a ThemeFile> {
+    // A built-in theme an earlier release named its own way (preferences keep the old id).
+    let id = &*mstudio_format::legacy::current_tag(id);
     builtin().iter().find(|t| t.id == id).or_else(|| custom.iter().find(|t| t.id == id)).or_else(|| plugin_theme(id))
 }
 
@@ -2389,7 +2391,7 @@ mod tests {
 
     #[test]
     fn a_short_file_sets_only_its_colours() {
-        let t = parse(r##"{"format":"solidcraft-theme/1","name":"My Theme!","base":"light","colors":{"panel":"#102030","axis_z":"#0000ff80"}}"##)
+        let t = parse(r##"{"format":"mstudio-theme/1","name":"My Theme!","base":"light","colors":{"panel":"#102030","axis_z":"#0000ff80"}}"##)
             .unwrap();
         assert_eq!((t.id.as_str(), t.name.as_str(), t.base), ("my-theme", "My Theme!", Base::Light));
         let p = resolve(&t);
@@ -2403,7 +2405,7 @@ mod tests {
     #[test]
     fn older_triad_and_gizmo_keys_colour_every_axis() {
         let file = |colors: &str| {
-            resolve(&parse(&format!(r#"{{"format":"solidcraft-theme/1","name":"Old","base":"dark","colors":{{{colors}}}}}"#)).unwrap())
+            resolve(&parse(&format!(r#"{{"format":"mstudio-theme/1","name":"Old","base":"dark","colors":{{{colors}}}}}"#)).unwrap())
         };
         let (r, g, b, w) =
             (Color32::from_rgb(0xfb, 0x49, 0x34), Color32::from_rgb(0xb8, 0xbb, 0x26), Color32::from_rgb(0x83, 0xa5, 0x98), Color32::WHITE);
@@ -2414,14 +2416,14 @@ mod tests {
         assert_eq!(file(&format!("{gizmo},{triad}")).axes(), [r, g, b], "the triad over the gizmo");
         assert_eq!(file(&format!(r##"{triad},"axis_y":"#ffffff""##)).axes(), [r, w, b], "a file's own axis key wins");
         assert!(!keys().iter().any(|k| LEGACY_AXES.contains(k)), "an export writes axis_x, axis_y and axis_z only");
-        let e = parse(r##"{"format":"solidcraft-theme/1","name":"x","base":"dark","colors":{"gizmo":["#000000"]}}"##).unwrap_err();
+        let e = parse(r##"{"format":"mstudio-theme/1","name":"x","base":"dark","colors":{"gizmo":["#000000"]}}"##).unwrap_err();
         assert!(e.contains("`gizmo` must be a list of 3 colours"), "{e}");
     }
 
     #[test]
     fn older_navigator_colour_keys_read_as_the_new_names() {
         let file = |colors: &str| {
-            resolve(&parse(&format!(r#"{{"format":"solidcraft-theme/1","name":"Old","base":"dark","colors":{{{colors}}}}}"#)).unwrap())
+            resolve(&parse(&format!(r#"{{"format":"mstudio-theme/1","name":"Old","base":"dark","colors":{{{colors}}}}}"#)).unwrap())
         };
         let old = file(r##""cube_face":"#102030","cube_border":"#112233","cube_text":"#223344","cube_hover":"#334455""##);
         assert_eq!(old.navigator_face, Color32::from_rgb(0x10, 0x20, 0x30));
@@ -2456,12 +2458,12 @@ mod tests {
 
     #[test]
     fn bad_files_are_refused_naming_every_bad_key() {
-        let ok = r#""format":"solidcraft-theme/1","name":"x","base":"dark""#;
+        let ok = r#""format":"mstudio-theme/1","name":"x","base":"dark""#;
         for (text, want) in [
             ("[]".to_string(), "format"),
-            (r#"{"format":"solidcraft-theme/2","name":"x","base":"dark"}"#.into(), "format"),
-            (r#"{"format":"solidcraft-theme/1","name":" ","base":"dark"}"#.into(), "name"),
-            (r#"{"format":"solidcraft-theme/1","name":"x","base":"blue"}"#.into(), "base"),
+            (r#"{"format":"mstudio-theme/2","name":"x","base":"dark"}"#.into(), "format"),
+            (r#"{"format":"mstudio-theme/1","name":" ","base":"dark"}"#.into(), "name"),
+            (r#"{"format":"mstudio-theme/1","name":"x","base":"blue"}"#.into(), "base"),
             (format!(r#"{{{ok},"colors":[]}}"#), "colors"),
             (format!(r##"{{{ok},"colors":{{"panle":"#000000","text":"red","triad":["#000000"],"icons.axes":"#000000"}}}}"##), "panle"),
             ("x".repeat(MAX_BYTES + 1), "KiB"),
@@ -2593,7 +2595,7 @@ mod tests {
         assert_eq!(panel(&follow), Some(Color32::from_rgb(0x40, 0x50, 0x60)));
 
         // Half written, broken, missing or too big: the last good theme stays, the reason once.
-        std::fs::write(&file, r#"{"format":"solidcraft-theme/1","name":"Li"#).unwrap();
+        std::fs::write(&file, r#"{"format":"mstudio-theme/1","name":"Li"#).unwrap();
         assert!(matches!(follow.poll(&path, 4.0, false), FollowChange::Failed(e) if e.contains("not a theme file")));
         assert_eq!(follow.poll(&path, 5.0, true), FollowChange::None, "the same reason is reported once");
         assert_eq!(panel(&follow), Some(Color32::from_rgb(0x40, 0x50, 0x60)));
@@ -2624,7 +2626,7 @@ mod tests {
     #[test]
     fn a_plugin_theme_turned_off_and_on_again_is_not_leaked_again() {
         let id = "plugin:tints/night".to_owned();
-        let text = r##"{"format":"solidcraft-theme/1","name":"Night","base":"dark","colors":{"accent":"#44d62c"}}"##.to_owned();
+        let text = r##"{"format":"mstudio-theme/1","name":"Night","base":"dark","colors":{"accent":"#44d62c"}}"##.to_owned();
         assert!(set_plugin_themes(vec![(id.clone(), text.clone())]).is_empty());
         let custom: Vec<ThemeFile> = Vec::new();
         let first = find(&id, &custom).unwrap();

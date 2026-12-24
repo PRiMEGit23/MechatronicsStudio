@@ -499,7 +499,7 @@
       "width": "6"
     }
   ],
-  "format": "solidcraft/15",
+  "format": "mstudio/15",
   "name": "issue-616-lid-ribs",
   "next_id": 12,
   "params": [],

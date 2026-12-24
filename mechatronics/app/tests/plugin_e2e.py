@@ -4,7 +4,7 @@ Presses the plugin's buttons in the order a user would: Refresh → pick a body 
 Analyse → (engine runs Gmsh + CalculiX) → Show stress in model → Remove results, plus a calculation
 and a board outline. Checks the files each step leaves and that stress bands enter the design.
 
-Needs: `mechstudio` (pip install mechstudio), gmsh + ccx, and the built plugin zip
+Needs: `mstudio` (pip install mstudio), gmsh + ccx, and the built plugin zip
 (plugin/build/mechatronics.zip, made by plugin/build.sh).
 """
 import json
@@ -22,7 +22,7 @@ from mstudio_team.mcp_client import McpClient  # noqa: E402
 ZIP = Path(os.environ.get("PLUGIN_ZIP", ROOT / "plugin" / "build" / "mechatronics.zip"))
 tmp = Path(tempfile.mkdtemp(prefix="plug_e2e_"))
 bridge, ws = tmp / "bridge", tmp / "projects"
-plugins = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share")) / "mechstudio" / "plugins"
+plugins = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share")) / "mstudio" / "plugins"
 plugins.mkdir(parents=True, exist_ok=True)
 env = {**os.environ, "SC_PARTS_DIR": str(tmp / "library"), "SC_TEAM_WORKSPACE": str(ws), "PYTHONPATH": str(ROOT), "HOME": os.environ.get("HOME", "")}
 cfgf = tmp / "cfg.json"
@@ -33,7 +33,7 @@ eng = subprocess.Popen([sys.executable, "-m", "team_agent", "engine", "--bridge"
 time.sleep(1.5)
 (ws / "desk_arm" / ".team").mkdir(parents=True, exist_ok=True)
 
-sc = McpClient("sc", "mechstudio", ["mcp", "--headless", "--allow-path", str(bridge), "--allow-path", str(ZIP.parent),
+sc = McpClient("sc", "mstudio", ["mcp", "--headless", "--allow-path", str(bridge), "--allow-path", str(ZIP.parent),
                                     "--allow-path", str(plugins), "--allow-path", str(ws), "--allow-path", str(tmp)]).start()
 
 

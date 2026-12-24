@@ -809,7 +809,7 @@ mod tests {
 
     /// Crash a child the way `fault` says; returns what the handler wrote and the next start's report.
     fn crash(name: &str, fault: &str, signal: c_int) -> (serde_json::Value, serde_json::Value, String) {
-        let dir = std::env::temp_dir().join(format!("solidcraft-native-crash-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-native-crash-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let out = run(&dir, Some(fault));
         assert_eq!(out.status.signal(), Some(signal), "the child died of the signal itself: {out:?}");

@@ -101,7 +101,7 @@ def inspect_native(path: Path) -> dict:
         data = stream.read(MAX_ARCHIVE_BYTES + 1)
     require(len(data) <= MAX_ARCHIVE_BYTES, "Native file exceeds 64 MiB inspection budget.")
     snapshot = io.BytesIO(data)
-    require(zipfile.is_zipfile(snapshot), "Expected a ZIP-based .solidcraft native container.")
+    require(zipfile.is_zipfile(snapshot), "Expected a ZIP-based .mstudio native container.")
     with zipfile.ZipFile(snapshot) as archive:
         entries = archive.infolist()
         require(0 < len(entries) <= 1024, "Invalid or excessive ZIP entry count.")

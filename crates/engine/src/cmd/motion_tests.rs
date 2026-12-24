@@ -540,7 +540,7 @@ fn joint_pose_save_and_reopen_keep_definitions_at_new_angles() {
         std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()
     ));
     std::fs::create_dir(&directory).unwrap();
-    let path = directory.join("part.solidcraft");
+    let path = directory.join("part.mstudio");
     run(&mut s, "file.save", json!({"path":path,"cache":true,"preview":true}));
     let mut opened = Session::default();
     run(&mut opened, "doc.open", json!({"path":path}));
@@ -4361,7 +4361,7 @@ fn a_resourced_link_breaks_the_routes_anchor() {
     let dir = std::env::temp_dir().join(format!("solidcraft-route-guard-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let source = dir.join("source.sc");
+    let source = dir.join("source.mstudio");
     run(&mut s_from(&source, 10), "file.save", json!({"path": source}));
     let mut s = Session::default();
     run(&mut s, "component.insert_design", json!({"path": source, "structure": true}));
@@ -4377,7 +4377,7 @@ fn a_resourced_link_breaks_the_routes_anchor() {
     assert_eq!(listed["routes"][0]["anchors"][1]["state"], "at", "{listed}");
     // A different source, its parts sharing the first one's ids, replaces the link under the
     // same host component: every path and component id stays, the geometry changes.
-    let other = dir.join("other.sc");
+    let other = dir.join("other.mstudio");
     run(&mut s_from(&other, 17), "file.save", json!({"path": other}));
     run(&mut s, "component.relink", json!({"component": "source", "path": other, "structure": true}));
     let listed = run(&mut s, "route.list", json!({}));

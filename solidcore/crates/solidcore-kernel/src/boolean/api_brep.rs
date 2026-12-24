@@ -2662,7 +2662,7 @@ mod tests {
     }
 
     /// #11652: two edges at one place in the boolean of an imported body with the half-space box
-    /// of Split Body (the report's `RhinoPlakat.sc`, plane XY), as the kernel held them: cubics
+    /// of Split Body (the report's `RhinoPlakat.mstudio`, plane XY), as the kernel held them: cubics
     /// through the same 22 control points to about 1e-15, between the same two vertices, each
     /// with two faces. Computed apart, their knots, and so their intervals, differ in the last
     /// bits (`0.00012764260588014642` against `…645`, `126.8710252329722` against `…217`).

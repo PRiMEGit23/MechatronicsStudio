@@ -623,7 +623,7 @@ impl PathScope {
         let refused = || {
             let roots: Vec<String> = self.roots.iter().chain(&self.design_roots).map(|r| r.display().to_string()).collect();
             // A rejected folder is named by its supplied spelling and by its absolute one, so
-            // `exports` given relative also matches a request for `/work/exports/x.sc`.
+            // `exports` given relative also matches a request for `/work/exports/x.mstudio`.
             let request = std::path::absolute(path).ok();
             let names_root = |r: &RejectedRoot| {
                 std::path::Path::new(path).starts_with(&r.path)
@@ -821,7 +821,7 @@ pub fn remote(path: &str) -> Option<Remote> {
 }
 
 /// Which network hosts the paths a design names may lead to. Empty by default: a design that
-/// names `\\host\share\part.solidcraft` reaches nothing on the network until the user allows that
+/// names `\\host\share\part.mstudio` reaches nothing on the network until the user allows that
 /// host, since on Windows merely asking whether the file exists connects to the host and sends
 /// it the user's sign-in.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -1268,15 +1268,15 @@ mod tests {
     fn same_file_never_resolves_a_refused_network_path() {
         let dir = std::env::temp_dir().join(format!("solidcraft-vfs-same-file-net-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let open = dir.join("assembly.solidcraft").to_string_lossy().into_owned();
+        let open = dir.join("assembly.mstudio").to_string_lossy().into_owned();
         let calls = super::file_calls();
-        for link in [r"\\server\share\part.solidcraft", "//server/share/part.solidcraft", r"\\.\pipe\part.solidcraft"] {
+        for link in [r"\\server\share\part.mstudio", "//server/share/part.mstudio", r"\\.\pipe\part.mstudio"] {
             assert!(!super::same_file(&open, link), "{link}");
             assert!(!super::same_file(link, &open), "{link}");
         }
         assert_eq!(super::file_calls(), calls, "a refused path was resolved");
         // Two paths on the same server (a design opened from it) are still compared.
-        assert!(super::same_file(r"\\files\share\a.solidcraft", r"\\files\share\a.solidcraft"));
+        assert!(super::same_file(r"\\files\share\a.mstudio", r"\\files\share\a.mstudio"));
         std::fs::remove_dir_all(dir).unwrap();
     }
 
@@ -1284,25 +1284,25 @@ mod tests {
     fn same_file_uses_the_filesystem_without_folding_case() {
         let dir = std::env::temp_dir().join(format!("solidcraft-vfs-same-file-{}", std::process::id()));
         std::fs::create_dir_all(dir.join("other")).unwrap();
-        let path = dir.join("design.solidcraft");
+        let path = dir.join("design.mstudio");
         std::fs::write(&path, b"identity test").unwrap();
         let text = |p: &std::path::Path| p.to_string_lossy().into_owned();
-        assert!(super::same_file(&text(&path), &text(&dir.join("other/../design.solidcraft"))));
-        assert!(!super::same_file(&text(&path), &text(&dir.join("other/design.solidcraft"))));
+        assert!(super::same_file(&text(&path), &text(&dir.join("other/../design.mstudio"))));
+        assert!(!super::same_file(&text(&path), &text(&dir.join("other/design.mstudio"))));
         #[cfg(windows)]
-        assert!(super::same_file(&text(&path), &text(&dir.join("DESIGN.solidcraft"))));
+        assert!(super::same_file(&text(&path), &text(&dir.join("DESIGN.mstudio"))));
         #[cfg(unix)]
         {
-            let link = dir.join("alias.solidcraft");
+            let link = dir.join("alias.mstudio");
             std::os::unix::fs::symlink(&path, &link).unwrap();
             assert!(super::same_file(&text(&path), &text(&link)));
-            std::fs::write(dir.join("DESIGN.solidcraft"), b"distinct").unwrap();
+            std::fs::write(dir.join("DESIGN.mstudio"), b"distinct").unwrap();
             if std::fs::read(&path).unwrap() != b"distinct" {
-                assert!(!super::same_file(&text(&path), &text(&dir.join("DESIGN.solidcraft"))));
+                assert!(!super::same_file(&text(&path), &text(&dir.join("DESIGN.mstudio"))));
             }
         }
         std::fs::remove_file(&path).unwrap();
-        assert!(super::same_file(&text(&path), &text(&dir.join("./design.solidcraft"))));
+        assert!(super::same_file(&text(&path), &text(&dir.join("./design.mstudio"))));
         std::fs::remove_dir_all(dir).unwrap();
     }
 
@@ -1409,7 +1409,7 @@ mod tests {
         // A relative rejected folder is also named for an absolute request under it.
         let cwd = std::env::current_dir().unwrap();
         let rel = PathScope::new_reporting([std::path::PathBuf::from("no-such-exports-16662")]).0;
-        let err = rel.check(&s(cwd.join("no-such-exports-16662/x.sc"))).unwrap_err().to_string();
+        let err = rel.check(&s(cwd.join("no-such-exports-16662/x.mstudio"))).unwrap_err().to_string();
         assert!(err.contains("no-such-exports-16662 was named") && err.contains("doesn't exist"), "{err}");
         // All given folders invalid: strict fails with every reason; none given is fine.
         assert_eq!(PathScope::new_strict([missing.clone()]).unwrap_err().len(), 1);
@@ -1583,40 +1583,40 @@ mod tests {
         let outbox = std::path::Path::new("granted").join("outbox");
         let grants = [("outbox", outbox.as_path()), ("c", std::path::Path::new("elsewhere"))];
         let resolved = |p: &str| grant_path(p, &grants).expect("a grant path").expect("resolves");
-        assert_eq!(resolved("grant:outbox/part.sc"), outbox.join("part.sc").to_string_lossy());
+        assert_eq!(resolved("grant:outbox/part.mstudio"), outbox.join("part.mstudio").to_string_lossy());
         assert_eq!(resolved("grant:outbox/sub/part.step"), outbox.join("sub/part.step").to_string_lossy());
-        assert_eq!(resolved(r"grant:outbox\part.sc"), outbox.join("part.sc").to_string_lossy());
+        assert_eq!(resolved(r"grant:outbox\part.mstudio"), outbox.join("part.mstudio").to_string_lossy());
         assert_eq!(resolved("grant:outbox"), outbox.to_string_lossy());
-        assert_eq!(resolved("grant:c/x.sc"), std::path::Path::new("elsewhere").join("x.sc").to_string_lossy(), "a one-letter grant is no drive");
+        assert_eq!(resolved("grant:c/x.mstudio"), std::path::Path::new("elsewhere").join("x.mstudio").to_string_lossy(), "a one-letter grant is no drive");
         for refused in [
-            "grant:outbox/../x.sc",
-            "grant:outbox/sub/../../x.sc",
-            "grant:outbox/./x.sc",
+            "grant:outbox/../x.mstudio",
+            "grant:outbox/sub/../../x.mstudio",
+            "grant:outbox/./x.mstudio",
             "grant:outbox//etc/passwd",
-            "grant:other/x.sc",
-            "grant:/x.sc",
-            "grant:Outbox/x.sc",
+            "grant:other/x.mstudio",
+            "grant:/x.mstudio",
+            "grant:Outbox/x.mstudio",
         ] {
             let e = grant_path(refused, &grants).expect("a grant path").unwrap_err();
             assert_eq!(e.kind(), std::io::ErrorKind::PermissionDenied, "{refused}: {e}");
             assert!(e.to_string().starts_with(refused), "{e}");
         }
-        assert!(grant_path("grant:other/x.sc", &grants).unwrap().unwrap_err().to_string().contains("it may use: outbox, c"));
-        assert!(grant_path("grant:outbox/x.sc", &[]).unwrap().unwrap_err().to_string().contains("it may use: none"));
+        assert!(grant_path("grant:other/x.mstudio", &grants).unwrap().unwrap_err().to_string().contains("it may use: outbox, c"));
+        assert!(grant_path("grant:outbox/x.mstudio", &[]).unwrap().unwrap_err().to_string().contains("it may use: none"));
         for ordinary in [
-            r"C:\work\x.sc",
-            "C:/work/x.sc",
-            "C:x.sc",
-            "c:/x.sc",
-            r"\\server\share\x.sc",
-            r"\\?\C:\x.sc",
-            "/home/me/x.sc",
-            "outbox/x.sc",
-            "outbox:/x.sc",
-            "{outbox}/x.sc",
-            "file:///x.sc",
-            "Grant:outbox/x.sc",
-            "grants:outbox/x.sc",
+            r"C:\work\x.mstudio",
+            "C:/work/x.mstudio",
+            "C:x.mstudio",
+            "c:/x.mstudio",
+            r"\\server\share\x.mstudio",
+            r"\\?\C:\x.mstudio",
+            "/home/me/x.mstudio",
+            "outbox/x.mstudio",
+            "outbox:/x.mstudio",
+            "{outbox}/x.mstudio",
+            "file:///x.mstudio",
+            "Grant:outbox/x.mstudio",
+            "grants:outbox/x.mstudio",
             "",
         ] {
             assert!(grant_path(ordinary, &grants).is_none(), "{ordinary}");
@@ -1631,18 +1631,18 @@ mod tests {
         use super::grant_path;
         let grants = [("outbox", std::path::Path::new(r"C:\granted\outbox"))];
         for refused in [
-            "grant:outbox/C:/x.sc",
-            r"grant:outbox\C:\x.sc",
-            "grant:outbox/C:x.sc",
+            "grant:outbox/C:/x.mstudio",
+            r"grant:outbox\C:\x.mstudio",
+            "grant:outbox/C:x.mstudio",
             "grant:outbox/D:",
-            r"grant:outbox/\\server\share\x.sc",
-            "grant:outbox///server/share/x.sc",
-            r"grant:outbox/\\?\C:\x.sc",
-            r"grant:outbox/\\?\UNC\server\share\x.sc",
+            r"grant:outbox/\\server\share\x.mstudio",
+            "grant:outbox///server/share/x.mstudio",
+            r"grant:outbox/\\?\C:\x.mstudio",
+            r"grant:outbox/\\?\UNC\server\share\x.mstudio",
             r"grant:outbox/\\.\COM1",
-            r"grant:outbox\..\x.sc",
-            r"grant:outbox/sub\..\..\x.sc",
-            r"grant:outbox\\x.sc",
+            r"grant:outbox\..\x.mstudio",
+            r"grant:outbox/sub\..\..\x.mstudio",
+            r"grant:outbox\\x.mstudio",
         ] {
             let e = grant_path(refused, &grants).expect("a grant path").unwrap_err();
             assert_eq!(e.kind(), std::io::ErrorKind::PermissionDenied, "{refused}: {e}");
@@ -1741,8 +1741,8 @@ mod tests {
         // Named on purpose, a folder reaches its hidden files too.
         assert!(PathScope::new([proj.clone()]).check(&s(proj.join(".env"))).is_ok());
         // A design saved at `/` or in a missing folder adds nothing.
-        assert!(PathScope::new([]).with_design(Some("/part.solidcraft")).design_roots().is_empty());
-        assert!(PathScope::new([]).with_design(Some(&s(base.join("missing/p.solidcraft")))).design_roots().is_empty());
+        assert!(PathScope::new([]).with_design(Some("/part.mstudio")).design_roots().is_empty());
+        assert!(PathScope::new([]).with_design(Some(&s(base.join("missing/p.mstudio")))).design_roots().is_empty());
         let _ = std::fs::remove_dir_all(&base);
     }
 
@@ -1804,7 +1804,7 @@ mod tests {
         let canon = |d: &std::path::Path| std::fs::canonicalize(d).unwrap();
         assert_eq!(scope.design_roots().len(), MAX_DESIGN_FOLDERS, "{scope:?}");
         assert_eq!(scope.design_roots().last(), Some(&canon(&dirs[MAX_DESIGN_FOLDERS])), "{scope:?}");
-        let file = |d: &std::path::Path| d.join("part.solidcraft").to_string_lossy().to_string();
+        let file = |d: &std::path::Path| d.join("part.mstudio").to_string_lossy().to_string();
         assert!(scope.check(&file(&dirs[1])).is_ok());
         assert!(scope.check(&file(&dirs[0])).is_err(), "the oldest gave way");
         assert!(scope.check(&file(&base.join(".hidden"))).is_err(), "a hidden folder never counts");
@@ -1823,24 +1823,24 @@ mod tests {
         let (root, out) = (base.join("root"), base.join("out"));
         std::fs::create_dir_all(&root).unwrap();
         std::fs::create_dir_all(&out).unwrap();
-        std::fs::write(out.join("part.solidcraft"), "outside").unwrap();
-        std::fs::write(root.join("real.solidcraft"), "inside").unwrap();
-        std::os::unix::fs::symlink(out.join("part.solidcraft"), root.join("part.solidcraft")).unwrap();
-        std::os::unix::fs::symlink("real.solidcraft", root.join("a.solidcraft")).unwrap();
-        std::os::unix::fs::symlink("a.solidcraft", root.join("b.solidcraft")).unwrap();
-        std::os::unix::fs::symlink("../out/new.solidcraft", root.join("dangling.solidcraft")).unwrap();
+        std::fs::write(out.join("part.mstudio"), "outside").unwrap();
+        std::fs::write(root.join("real.mstudio"), "inside").unwrap();
+        std::os::unix::fs::symlink(out.join("part.mstudio"), root.join("part.mstudio")).unwrap();
+        std::os::unix::fs::symlink("real.mstudio", root.join("a.mstudio")).unwrap();
+        std::os::unix::fs::symlink("a.mstudio", root.join("b.mstudio")).unwrap();
+        std::os::unix::fs::symlink("../out/new.mstudio", root.join("dangling.mstudio")).unwrap();
         let scope = PathScope::new([root.clone()]);
         let s = |p: std::path::PathBuf| p.to_string_lossy().to_string();
-        assert!(scope.check(&s(root.join("part.solidcraft"))).is_err());
-        assert!(scope.check(&s(root.join("dangling.solidcraft"))).is_err());
-        assert!(scope.check(&s(root.join("b.solidcraft"))).is_ok());
+        assert!(scope.check(&s(root.join("part.mstudio"))).is_err());
+        assert!(scope.check(&s(root.join("dangling.mstudio"))).is_err());
+        assert!(scope.check(&s(root.join("b.mstudio"))).is_ok());
         super::scoped(Some(scope), || {
-            let path = s(root.join("part.solidcraft"));
+            let path = s(root.join("part.mstudio"));
             let refused = super::check(&path).and_then(|()| crate::safe_write::write_atomic(std::path::Path::new(&path), b"agent", false));
             assert!(refused.is_err());
         });
-        assert_eq!(std::fs::read_to_string(out.join("part.solidcraft")).unwrap(), "outside");
-        assert!(!out.join("new.solidcraft").exists());
+        assert_eq!(std::fs::read_to_string(out.join("part.mstudio")).unwrap(), "outside");
+        assert!(!out.join("new.mstudio").exists());
         let _ = std::fs::remove_dir_all(&base);
     }
 
@@ -1853,12 +1853,12 @@ mod tests {
         use super::{Remote, check_design_path, design_path_is_file, design_path_refusal, read_design_path, remote};
         let net = |h: &str| Some(Remote::Network(h.into()));
         for (path, want) in [
-            (r"\\server\share\part.solidcraft", net("server")),
-            ("//server/share/part.solidcraft", net("server")),
+            (r"\\server\share\part.mstudio", net("server")),
+            ("//server/share/part.mstudio", net("server")),
             (r"\\Server.corp.example\share", net("Server.corp.example")),
-            (r"\\10.0.0.5\c$\x.solidcraft", net("10.0.0.5")),
-            (r"\\?\UNC\server\share\part.solidcraft", net("server")),
-            (r"\\?\unc\server\share\part.solidcraft", net("server")),
+            (r"\\10.0.0.5\c$\x.mstudio", net("10.0.0.5")),
+            (r"\\?\UNC\server\share\part.mstudio", net("server")),
+            (r"\\?\unc\server\share\part.mstudio", net("server")),
             (r"\??\UNC\server\share\x", net("server")),
             ("//?/UNC/server/share/x", net("server")),
             (r"\\.\pipe\x", Some(Remote::Device)),
@@ -1870,22 +1870,22 @@ mod tests {
             (r"\\.", Some(Remote::Device)),
             ("CON", Some(Remote::Device)),
             ("nul", Some(Remote::Device)),
-            ("NUL.solidcraft", Some(Remote::Device)),
+            ("NUL.mstudio", Some(Remote::Device)),
             ("COM1", Some(Remote::Device)),
-            ("com1.txt.solidcraft", Some(Remote::Device)),
+            ("com1.txt.mstudio", Some(Remote::Device)),
             ("LPT9.ttf", Some(Remote::Device)),
             (r"C:\work\aux.step", Some(Remote::Device)),
-            ("parts/Con .solidcraft", Some(Remote::Device)),
+            ("parts/Con .mstudio", Some(Remote::Device)),
             (r"\\?\C:\work\prn", Some(Remote::Device)),
             // Local: unchanged.
-            (r"C:\work\part.solidcraft", None),
-            ("C:/work/part.solidcraft", None),
-            (r"\\?\C:\work\part.solidcraft", None),
-            ("/home/me/parts/plate.solidcraft", None),
-            ("parts/plate.solidcraft", None),
-            ("../parts/plate.solidcraft", None),
-            ("console.solidcraft", None),
-            (r"C:\com10\x.solidcraft", None),
+            (r"C:\work\part.mstudio", None),
+            ("C:/work/part.mstudio", None),
+            (r"\\?\C:\work\part.mstudio", None),
+            ("/home/me/parts/plate.mstudio", None),
+            ("parts/plate.mstudio", None),
+            ("../parts/plate.mstudio", None),
+            ("console.mstudio", None),
+            (r"C:\com10\x.mstudio", None),
         ] {
             assert_eq!(remote(path), want, "{path}");
             assert_eq!(design_path_refusal(path, None), want, "{path}");
@@ -1906,7 +1906,7 @@ mod tests {
         // A local file is read as before.
         let dir = std::env::temp_dir().join(format!("solidcraft-vfs-design-path-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
-        let p = dir.join("part.solidcraft").to_string_lossy().to_string();
+        let p = dir.join("part.mstudio").to_string_lossy().to_string();
         super::write(&p, b"x").unwrap();
         assert_eq!(read_design_path(&p, None, 16).unwrap(), b"x");
         assert_eq!(design_path_is_file(&p, None), Some(true));
@@ -1919,7 +1919,7 @@ mod tests {
     #[test]
     fn an_allowed_network_host_passes_and_only_that_one() {
         use super::{NetworkPolicy, Remote, allowing_hosts, design_path_refusal};
-        let unc = r"\\files.corp\cad\part.solidcraft";
+        let unc = r"\\files.corp\cad\part.mstudio";
         assert!(design_path_refusal(unc, None).is_some());
         allowing_hosts(&["FILES.corp".into()], || {
             assert_eq!(design_path_refusal(unc, None), None);
@@ -1929,9 +1929,9 @@ mod tests {
         });
         assert!(design_path_refusal(unc, None).is_some(), "allowed for that action only");
         // The design was opened from that server: its links beside it are reached.
-        assert_eq!(design_path_refusal(unc, Some(r"\\Files.Corp\cad\asm.solidcraft")), None);
-        assert!(design_path_refusal(unc, Some(r"\\other\cad\asm.solidcraft")).is_some());
-        assert!(design_path_refusal(unc, Some("/home/me/asm.solidcraft")).is_some());
+        assert_eq!(design_path_refusal(unc, Some(r"\\Files.Corp\cad\asm.mstudio")), None);
+        assert!(design_path_refusal(unc, Some(r"\\other\cad\asm.mstudio")).is_some());
+        assert!(design_path_refusal(unc, Some("/home/me/asm.mstudio")).is_some());
         let listed = NetworkPolicy { allow_all: false, hosts: vec![r"\\Files.corp".into()] };
         assert!(listed.allows("files.corp") && !listed.allows("evil") && !listed.allows(""));
         assert!(NetworkPolicy { allow_all: true, hosts: vec![] }.allows("anything"));

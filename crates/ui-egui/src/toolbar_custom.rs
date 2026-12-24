@@ -710,7 +710,7 @@ pub fn run(app: &mut SolveApp, action: &str, p: &Value) {
 
 /// Shortcut keys, S box favourites, toolbar and navigation bar as one file (Keyboard Shortcuts › Export).
 pub fn export(app: &SolveApp) -> Value {
-    json!({ "format": "solidcraft-shortcuts/1", "shortcuts": app.keymap.prefs(), "favourites": app.sbox.pinned, "toolbar": app.toolbar_custom.prefs(),
+    json!({ "format": "mstudio-shortcuts/1", "shortcuts": app.keymap.prefs(), "favourites": app.sbox.pinned, "toolbar": app.toolbar_custom.prefs(),
         "navigation_bar": app.preferences.navigation_bar, "preview_reselect_modifier": app.preferences.preview_reselect_modifier,
         "keyboard_profile": app.preferences.keyboard_profile })
 }
@@ -719,7 +719,7 @@ pub fn export(app: &SolveApp) -> Value {
 pub const MAX_IMPORT_BYTES: usize = 1 << 20;
 
 pub fn import(app: &mut SolveApp, v: &Value) -> Result<(), String> {
-    if v.get("format").and_then(Value::as_str) != Some("solidcraft-shortcuts/1") {
+    if v.get("format").and_then(Value::as_str).map(mstudio_format::legacy::current_tag).as_deref() != Some("mstudio-shortcuts/1") {
         return Err("not a Mechatronics Studio shortcuts file".into());
     }
     let navigation_bar = v

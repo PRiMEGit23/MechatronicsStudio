@@ -242,7 +242,7 @@ mod tests {
         let refusal = s.execute("component.metadata.set", &json!({"component": "root", "finish": "x"})).unwrap_err().to_string();
         assert!(refusal.contains("document.metadata.set"), "the root's own are document.metadata.set's: {refusal}");
         let dir = scratch("material-finish");
-        let path = dir.join("part.solidcraft");
+        let path = dir.join("part.mstudio");
         run(&mut s, "file.save_as", json!({"path": path, "format": "container"}));
         let mut back = Session::default();
         run(&mut back, "doc.open", json!({"path": path}));
@@ -278,22 +278,22 @@ mod tests {
             let mut archive = zip::ZipArchive::new(file).unwrap();
             archive.by_name("cache/bodies.bin").unwrap().compressed_size()
         };
-        let default = saved(&mut s, "default.sc", json!({}));
-        assert_eq!(saved(&mut s, "six.sc", json!({"cache_level": 6})), default, "the default is level 6");
-        let fastest = saved(&mut s, "one.sc", json!({"cache_level": 1}));
+        let default = saved(&mut s, "default.mstudio", json!({}));
+        assert_eq!(saved(&mut s, "six.mstudio", json!({"cache_level": 6})), default, "the default is level 6");
+        let fastest = saved(&mut s, "one.mstudio", json!({"cache_level": 1}));
         assert!(fastest > default, "{fastest} against {default}");
 
         let undo = s.undo.len();
         let r = run(&mut s, "document.metadata.set", json!({"key": "cache_level", "value": 1}));
         assert_eq!((&r["changed"], &r["metadata"]["cache_level"]), (&json!(["cache_level"]), &json!(1)), "{r}");
         assert_eq!((s.undo.len(), s.doc.metadata.cache_level()), (undo + 1, Some(1)), "one undo step");
-        assert_eq!(saved(&mut s, "own.sc", json!({})), fastest, "every save uses the design's level");
-        assert_eq!(saved(&mut s, "asked.sc", json!({"cache_level": 6})), default, "a level given to the save wins");
+        assert_eq!(saved(&mut s, "own.mstudio", json!({})), fastest, "every save uses the design's level");
+        assert_eq!(saved(&mut s, "asked.mstudio", json!({"cache_level": 6})), default, "a level given to the save wins");
         assert_eq!(s.doc.metadata.cache_level(), Some(1), "and is that save's alone");
         let mut back = Session::default();
-        run(&mut back, "doc.open", json!({"path": dir.join("own.sc")}));
+        run(&mut back, "doc.open", json!({"path": dir.join("own.mstudio")}));
         assert_eq!(back.doc.metadata.cache_level(), Some(1), "the file carries it");
-        assert_eq!(saved(&mut back, "again.sc", json!({})), fastest, "and its later saves use it");
+        assert_eq!(saved(&mut back, "again.mstudio", json!({})), fastest, "and its later saves use it");
 
         for hostile in [json!(0), json!(10), json!(-3), json!(1.5), json!("9"), json!("smallest"), json!(true), json!([1]), json!({})] {
             let refusal = s.execute("document.metadata.set", &json!({"key": "cache_level", "value": hostile})).unwrap_err().to_string();
@@ -302,7 +302,7 @@ mod tests {
         assert_eq!(s.doc.metadata.cache_level(), Some(1), "a refused level leaves the old one");
         run(&mut s, "document.metadata.set", json!({"key": "cache_level", "value": null}));
         assert_eq!(s.doc.metadata.cache_level(), None);
-        assert_eq!(saved(&mut s, "cleared.sc", json!({})), default, "without a level the design saves at the default");
+        assert_eq!(saved(&mut s, "cleared.mstudio", json!({})), default, "without a level the design saves at the default");
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -360,7 +360,7 @@ mod tests {
         run(&mut s, "document.metadata.set", json!({"key": "project", "value": "ACME enclosures"}));
         let mut expected = foreign.clone();
         expected["project"] = json!("ACME enclosures");
-        for (file, format) in [("edited.json", "json"), ("edited.solidcraft", "container")] {
+        for (file, format) in [("edited.json", "json"), ("edited.mstudio", "container")] {
             let path = dir.join(file);
             run(&mut s, "file.save_as", json!({"path": path, "format": format}));
             let mut reopened = Session::default();

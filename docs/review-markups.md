@@ -4,7 +4,7 @@ Mark what needs changing on a design, leave a note and pictures, and hand the se
 
 ## The set
 
-- Beside the design: `bracket.sc` has `bracket.sc.markups.json`, and its lock in `bracket.sc.markups/`. Every command takes `set` to use another file (its name ends with `.markups.json`); a design with no file yet needs one.
+- Beside the design: `bracket.mstudio` has `bracket.mstudio.markups.json`, and its lock in `bracket.mstudio.markups/`. Every command takes `set` to use another file (its name ends with `.markups.json`); a design with no file yet needs one.
 - The file is plain JSON, written without indents, readable without the app: `format`, `next_id` and `markups`. A markup has an `id` (never used again) and a `guid`, a `status` (`open`, `resolved`, `rejected`), its `thread`, its `anchor`, the `view` it was marked from (the orbit camera's target, yaw, pitch, distance and field of view), its `images`, `by` (who made it: the reviewer), `made` and `changed` (Unix seconds), and while closed, its `outcome` (`by`, `reason`, `at`).
 - The thread is what was said, oldest first: the note is its first message, then each reply. Closing with a reason puts the reason in the thread too. A message from anyone but the markup's maker is at most 280 characters; a longer one is refused whole, never cut, with an error that says the limit, its length and how far over it is. The maker writes up to 4,000. Only the maker changes the note; anyone may reply, pin it again, close it or reopen it.
 - Every write is one step under a lock on `<set folder>/lock`: read the file as it stands, change it, check the whole set, write it whole (beside it, flushed, then renamed into its place). Two writers, the window and an agent, never lose each other's changes, and a killed writer leaves the last whole file.
@@ -55,7 +55,7 @@ A body renamed since is found again by the feature that made it.
 | `markup.reopen` | opens a closed one again, with an optional `reason` |
 | `markup.delete` | takes a markup away, and its pictures out of the design |
 
-A markup is named by its number or its guid (`markup`). `by` says who writes; without it, `agent`. Each has input and output schemas (`engine.describe`). They need no window and open no dialog, so they run the same from a script on the design (`solidcraft-cli run review.json --in bracket.sc`), MCP and the control channel:
+A markup is named by its number or its guid (`markup`). `by` says who writes; without it, `agent`. Each has input and output schemas (`engine.describe`). They need no window and open no dialog, so they run the same from a script on the design (`solidcraft-cli run review.json --in bracket.mstudio`), MCP and the control channel:
 
 ```json
 {"commands": [

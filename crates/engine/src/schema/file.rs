@@ -1231,7 +1231,7 @@ fn kicad_representation_schema(_: &mut SchemaGenerator) -> Schema {
     kicad_option_schema("representation")
 }
 
-/// Open a file as the design: a SolidCraft design (`.sc`, or a `.solidcraft` design from an
+/// Open a file as the design: a SolidCraft design (`.mstudio`, or a `.mstudio` design from an
 /// earlier release), a `.dxf` or `.svg` drawing (a new, unsaved design with an XY sketch, with
 /// the units and defaults of `sketch.insert_dxf` and `sketch.insert_svg`), a STEP, IGES,
 /// FreeCAD, Rhino, 3MF, STL, OBJ or glTF file (a new design holding the file as a component
@@ -1303,13 +1303,13 @@ pub struct OpenParams {
     #[schemars(schema_with = "linked_bodies_schema")]
     pub linked_bodies: Option<String>,
     /// For a STEP file (`.step` / `.stp`): write each leaf product and assembly node as its
-    /// own `.sc` under `split_folder`, then open the top assembly. Default: false.
+    /// own `.mstudio` under `split_folder`, then open the top assembly. Default: false.
     #[serde(default)]
     pub split_to_files: Option<bool>,
-    /// With `split_to_files`: folder for the written `.sc` files. Default: the STEP file's directory.
+    /// With `split_to_files`: folder for the written `.mstudio` files. Default: the STEP file's directory.
     #[serde(default)]
     pub split_folder: Option<String>,
-    /// With `split_to_files`: replace an existing `.sc` at the same path. Default: false.
+    /// With `split_to_files`: replace an existing `.mstudio` at the same path. Default: false.
     #[serde(default)]
     pub overwrite: Option<bool>,
     /// With `split_to_files`: keep each linked assembly's components (`structure: true`, the
@@ -1427,7 +1427,7 @@ pub struct OpenedDesign {
     /// With `verify: true`, when the file carries a signature: what verification found.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub signature: Option<SignatureReport>,
-    /// Only when a drawing file (`.scdwg`) was opened: the drawing, now open on the design it draws.
+    /// Only when a drawing file (`.mstudiodwg`) was opened: the drawing, now open on the design it draws.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub drawing_file: Option<crate::schema::drawing_file::OpenFileResult>,
     /// In the warn parameter-check mode: what the call's parameters got wrong.

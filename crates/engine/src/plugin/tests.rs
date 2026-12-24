@@ -1065,7 +1065,7 @@ fn read_only_folder_allows_step_insert_but_refuses_file_writes() {
     host.begin_transaction().unwrap();
     let inserted = host.run_command("file.insert_step", &json!({"path":source_path}));
     assert!(inserted.is_ok(), "read-only insert should work: {inserted:?}");
-    let output = read.join("forbidden.sc");
+    let output = read.join("forbidden.mstudio");
     let write = host.run_command("file.save_as", &json!({"path":output}));
     assert!(matches!(&write, Err(HostError::CommandFailed { .. })), "the same grant cannot save files: {write:?}");
     assert!(!output.exists(), "no file was written under a read-only grant");
@@ -1146,10 +1146,10 @@ fn link_commands_read_designs_in_granted_folders_by_the_grants_name() {
         design.execute("solid.box", &json!({"length":10,"width":10,"height":height})).unwrap();
         design.execute("file.save_as", &json!({"path":path})).unwrap();
     };
-    save_box(&lib.join("part.sc"), 10);
-    save_box(&lib.join("other.sc"), 15);
-    save_box(&lib.join("plate.sc"), 5);
-    save_box(&root.join("outside.sc"), 30);
+    save_box(&lib.join("part.mstudio"), 10);
+    save_box(&lib.join("other.mstudio"), 15);
+    save_box(&lib.join("plate.mstudio"), 5);
+    save_box(&root.join("outside.mstudio"), 30);
     let mut host = MStudioHost {
         session: Session::default(),
         transaction: None,
@@ -1168,30 +1168,30 @@ fn link_commands_read_designs_in_granted_folders_by_the_grants_name() {
     };
     host.session.plugin_state.file_grants = vec![FileGrant { name: "lib".into(), folder: lib.clone(), read: true, write: false }];
     host.begin_transaction().unwrap();
-    host.run_command("component.insert_design", &json!({"path":"grant:lib/part.sc","name":"Part"})).unwrap();
-    save_box(&lib.join("part.sc"), 20);
+    host.run_command("component.insert_design", &json!({"path":"grant:lib/part.mstudio","name":"Part"})).unwrap();
+    save_box(&lib.join("part.mstudio"), 20);
 
     let links = host.run_command("component.links", &json!({})).unwrap();
     assert_eq!((&links["links"][0]["found"], &links["links"][0]["changed"]), (&json!(true), &json!(true)), "{links}");
     let updated = host.run_command("component.update_links", &json!({})).unwrap();
     assert_eq!(updated["updated"], json!(["Part"]), "{updated}");
-    let relinked = host.run_command("component.relink", &json!({"component":"Part","path":"grant:lib/other.sc"})).unwrap();
-    assert_eq!(relinked["path"], json!(lib.join("other.sc").to_string_lossy()), "{relinked}");
+    let relinked = host.run_command("component.relink", &json!({"component":"Part","path":"grant:lib/other.mstudio"})).unwrap();
+    assert_eq!(relinked["path"], json!(lib.join("other.mstudio").to_string_lossy()), "{relinked}");
 
-    let outside = host.run_command("component.relink", &json!({"component":"Part","path":root.join("outside.sc")}));
+    let outside = host.run_command("component.relink", &json!({"component":"Part","path":root.join("outside.mstudio")}));
     assert!(matches!(&outside, Err(HostError::CommandFailed { .. })), "a design outside the folders is refused: {outside:?}");
     let links = host.run_command("component.links", &json!({})).unwrap();
-    assert_eq!(links["links"][0]["file"], json!(lib.join("other.sc").to_string_lossy()), "the refused relink changed nothing: {links}");
+    assert_eq!(links["links"][0]["file"], json!(lib.join("other.mstudio").to_string_lossy()), "the refused relink changed nothing: {links}");
 
     host.run_command("component.activate", &json!({"component":0})).unwrap();
     host.run_command("component.create", &json!({"name":"Plate"})).unwrap();
     host.run_command("solid.box", &json!({"length":10,"width":10,"height":5})).unwrap();
-    let replaced = host.run_command("component.replace_with_link", &json!({"component":"Plate","path":"grant:lib/plate.sc"}));
+    let replaced = host.run_command("component.replace_with_link", &json!({"component":"Plate","path":"grant:lib/plate.mstudio"}));
     assert!(replaced.is_ok(), "a copy is replaced by a link to a granted design: {replaced:?}");
 
     host.groups.clear();
     for id in ["component.links", "component.update_links", "component.relink", "component.replace_with_link"] {
-        let refused = host.run_command(id, &json!({"component":"Part","path":"grant:lib/part.sc"}));
+        let refused = host.run_command(id, &json!({"component":"Part","path":"grant:lib/part.mstudio"}));
         assert!(matches!(&refused, Err(HostError::PermissionDenied { permission }) if permission.contains("`file` permission")), "{id}: {refused:?}");
     }
     host.rollback_transaction().unwrap();
@@ -1222,24 +1222,24 @@ fn a_sensitive_command_is_refused_unless_granted_and_a_granted_file_command_sees
     host.begin_transaction().unwrap();
     s_box(&mut host);
     let save = |host: &mut MStudioHost, path: &std::path::Path| host.run_command("file.save_as", &json!({"path": path.to_string_lossy()}));
-    let refused = save(&mut host, &granted.join("a.sc")).unwrap_err();
+    let refused = save(&mut host, &granted.join("a.mstudio")).unwrap_err();
     assert!(matches!(&refused, HostError::PermissionDenied { permission } if permission.contains("`file` permission")), "{refused}");
     for id in ["doc.open", "plugin.list"] {
         assert!(matches!(host.run_command(id, &json!({})), Err(HostError::PermissionDenied { .. })), "{id}");
     }
     host.groups.insert("file".into());
     host.file_folders = vec![granted.clone()];
-    save(&mut host, &granted.join("a.sc")).unwrap();
-    assert!(granted.join("a.sc").is_file());
-    let outside = save(&mut host, &root.join("outside.sc")).unwrap_err();
+    save(&mut host, &granted.join("a.mstudio")).unwrap();
+    assert!(granted.join("a.mstudio").is_file());
+    let outside = save(&mut host, &root.join("outside.mstudio")).unwrap_err();
     assert!(matches!(outside, HostError::CommandFailed { .. }), "{outside}");
-    assert!(!root.join("outside.sc").exists());
+    assert!(!root.join("outside.mstudio").exists());
     std::fs::remove_dir_all(&root).unwrap();
 }
 #[test]
 fn nested_plugin_edits_save_their_current_token_without_retagging_at_acceptance() {
     let folder = crate::tests::Folder::new("nested-plugin-save-token");
-    let path = folder.path("edited.sc");
+    let path = folder.path("edited.mstudio");
     let mut host = MStudioHost {
         forms: Vec::new(),
         form_source: None,
@@ -1318,7 +1318,7 @@ fn a_command_in_another_spelling_is_never_granted() {
         .into_iter()
         .filter(|spelled| spelled != id)
         {
-            let refused = host.run_command(&spelled, &json!({"path": "x.sc", "length": 1, "width": 1, "height": 1}));
+            let refused = host.run_command(&spelled, &json!({"path": "x.mstudio", "length": 1, "width": 1, "height": 1}));
             assert!(
                 matches!(&refused, Err(HostError::PermissionDenied { permission }) if permission.contains("is not granted")),
                 "{spelled:?}: {refused:?}"
@@ -1615,7 +1615,7 @@ mod native {
         s.plugin_state.plugins_dir = Some(root.join("plugins"));
         let plugin = json!({"id":"tints","name":"Tints","version":"1","capabilities":["themes@0.1"],"themes":[{"id":"night","source":"night.json"}]});
         let text = serde_json::to_vec(&plugin).unwrap();
-        let theme: &[u8] = br#"{"format":"solidcraft-theme/1","name":"Night","base":"dark"}"#;
+        let theme: &[u8] = br#"{"format":"mstudio-theme/1","name":"Night","base":"dark"}"#;
         let not_a_theme: &[u8] = br#"{"name":"Night"}"#;
         let packages =
             [("missing.zip", vec![("plugin.json", &text[..])]), ("bad.zip", vec![("plugin.json", &text[..]), ("night.json", not_a_theme)])];
@@ -2945,7 +2945,7 @@ mod native {
         m["runtime"]["entries"] = json!([{"name":"make","effect":"read","input_schema":{"type":"object"}}]);
         m["runtime"]["listeners"] = json!([{"entry":"make","on":["design.links_changed"]}]);
         std::fs::write(f.0.join("sample/plugin.json"), m.to_string()).unwrap();
-        let source = f.0.join("part.sc");
+        let source = f.0.join("part.mstudio");
         let mut part = Session::default();
         part.execute("solid.box", &json!({"length":2,"width":3,"height":4})).unwrap();
         part.execute("file.save", &json!({"path":source})).unwrap();
@@ -2991,10 +2991,10 @@ mod native {
         let observations = s.plugin_state.link_changes.clone();
         s.execute("edit.redo", &json!({})).unwrap();
         assert!(std::sync::Arc::ptr_eq(&observations, &s.plugin_state.link_changes), "redo does not read a source file");
-        let missing = f.0.join("missing.sc");
+        let missing = f.0.join("missing.mstudio");
         assert!(s.execute("component.relink", &json!({"component":component,"path":missing})).is_err());
         assert!(std::sync::Arc::ptr_eq(&observations, &s.plugin_state.link_changes), "failed reads publish nothing");
-        let replacement = f.0.join("replacement.sc");
+        let replacement = f.0.join("replacement.mstudio");
         part.execute("file.save", &json!({"path":replacement})).unwrap();
         s.execute("component.relink", &json!({"component":component,"path":replacement})).unwrap();
         let links: Vec<_> = s.plugin_state.link_changes.values().cloned().collect();
@@ -3024,7 +3024,7 @@ mod native {
         let outside = f.0.join("allowed-other");
         std::fs::create_dir_all(&inside).unwrap();
         std::fs::create_dir_all(&outside).unwrap();
-        let sources = [inside.join("part.sc"), outside.join("part.sc")];
+        let sources = [inside.join("part.mstudio"), outside.join("part.mstudio")];
         let mut m = manifest();
         m["capabilities"] = json!(["commands@0.2", "design@0.1"]);
         m["runtime"]["commands"] = json!([]);
@@ -3067,7 +3067,7 @@ mod native {
         assert!(s.plugin_state.listener_data.is_empty(), "a granted folder outside the session's scope reveals nothing unread");
         #[cfg(unix)]
         {
-            let alias = inside.join("outside.sc");
+            let alias = inside.join("outside.mstudio");
             std::os::unix::fs::symlink(&sources[1], &alias).unwrap();
             let mut escaped = hidden[0].clone();
             escaped.path = alias.to_string_lossy().into_owned();
@@ -3131,7 +3131,7 @@ mod native {
     #[test]
     fn prepared_link_checks_preserve_newer_live_observations() {
         let f = Fixture::new("");
-        let source = f.0.join("part.sc");
+        let source = f.0.join("part.mstudio");
         let mut part = Session::default();
         part.execute("solid.box", &json!({"length":2,"width":3,"height":4})).unwrap();
         part.execute("file.save", &json!({"path":source})).unwrap();
@@ -3180,7 +3180,7 @@ mod native {
     #[test]
     fn unchanged_link_reads_supersede_stale_observations_only_for_successful_selected_links() {
         let f = Fixture::new("");
-        let sources = [f.0.join("good.sc"), f.0.join("failed.sc"), f.0.join("unselected.sc")];
+        let sources = [f.0.join("good.mstudio"), f.0.join("failed.mstudio"), f.0.join("unselected.mstudio")];
         let mut part = Session::default();
         part.execute("solid.box", &json!({"length":2,"width":3,"height":4})).unwrap();
         part.execute("file.save", &json!({"path":sources[0]})).unwrap();
@@ -3250,7 +3250,7 @@ mod native {
 
         for commands in [false, true] {
             let f = Fixture::new("");
-            let source = f.0.join("part.sc");
+            let source = f.0.join("part.mstudio");
             let mut part = Session::default();
             part.execute("solid.box", &json!({"length":2,"width":3,"height":4})).unwrap();
             part.execute("file.save", &json!({"path":source})).unwrap();
@@ -3316,7 +3316,7 @@ mod native {
         design_changed(&mut s, Some(token.clone()));
         let failure = s.plugin_state.listener_entry_failures["sample"]["fail"].clone();
         let diagnostic = s.plugin_state.listener_failures["sample"].clone();
-        let links = [LinkChange { component: 1, name: Some("Bracket".into()), path: "part.sc".into(), read: true, digest: "new".into() }];
+        let links = [LinkChange { component: 1, name: Some("Bracket".into()), path: "part.mstudio".into(), read: true, digest: "new".into() }];
         design_notifications(&mut s, Some(token.clone()), false, &links);
         assert!(s.plugin_state.listener_data.contains_key("sample.refresh"), "the other listener succeeded");
         assert_eq!(s.plugin_state.listener_entry_failures["sample"]["fail"], failure);
@@ -3540,7 +3540,7 @@ mod native {
             let f = Fixture::new("call $box");
             let outbox = f.0.join("outbox");
             std::fs::create_dir_all(&outbox).unwrap();
-            let (command, args) = ("file.save_as", r#"{"path":"grant:outbox/part.sc"}"#);
+            let (command, args) = ("file.save_as", r#"{"path":"grant:outbox/part.mstudio"}"#);
             let call = format!("      i32.const 2048 i32.const {} i32.const 3072 i32.const {} i32.const 0 call $run\n", command.len(), args.len());
             let source = component_template()
                 .replace("      call $box\n      call $box\n", &call)
@@ -3563,7 +3563,7 @@ mod native {
                     input_folder: false,
                 },
             );
-            let saved = outbox.join("part.sc");
+            let saved = outbox.join("part.mstudio");
             let result = f.run(&mut s);
             if write {
                 result.unwrap();
@@ -3647,7 +3647,7 @@ mod native {
         m["runtime"]["commands"] = json!(["solid.box", "doc.info"]);
         m["runtime"]["permissions"] = json!({"command_groups":["doc"]});
         std::fs::write(f.0.join("sample/plugin.json"), m.to_string()).unwrap();
-        let file = f.0.join("Bracket.sc").to_string_lossy().into_owned();
+        let file = f.0.join("Bracket.mstudio").to_string_lossy().into_owned();
         let mut s = Session::default();
         s.execute("file.save_as", &json!({"path": file})).unwrap();
         let bytes = std::fs::read(&file).unwrap();
@@ -3699,7 +3699,7 @@ mod native {
         assert!(missing_group.contains("needs \"doc\" in runtime.permissions.command_groups"), "{missing_group}");
         m["runtime"]["permissions"] = json!({"command_groups":["doc"]});
         std::fs::write(f.0.join("sample/plugin.json"), m.to_string()).unwrap();
-        let file = f.0.join("Saved.sc").to_string_lossy().into_owned();
+        let file = f.0.join("Saved.mstudio").to_string_lossy().into_owned();
         let mut s = Session::default();
         s.execute("solid.box", &json!({"length":2,"width":3,"height":4})).unwrap();
         s.execute("file.save_as", &json!({"path": file})).unwrap();
@@ -4786,7 +4786,7 @@ mod importers {
         let (mut s, root) = installed("insert-linked", &[("smp", &["smp"], false)]);
         let file = put(&root, "bracket.smp", &design());
         assert!(crate::cmd::runs_plugin_importer(&s, "component.insert_design", &json!({"path": file})));
-        assert!(!crate::cmd::runs_plugin_importer(&s, "component.insert_design", &json!({"path": "part.sc"})));
+        assert!(!crate::cmd::runs_plugin_importer(&s, "component.insert_design", &json!({"path": "part.mstudio"})));
         let before = s.doc.name.clone();
         let inserted = s.execute("component.insert_design", &json!({"path": file, "name": "Bracket"})).unwrap();
         assert_eq!(inserted["bodies"].as_array().map(Vec::len), Some(1), "{inserted}");
@@ -4809,7 +4809,7 @@ mod importers {
         // A design has configurations and an importer's file has none; options are for importers.
         let refused = s.execute("component.insert_design", &json!({"path": file, "configuration": "A"})).unwrap_err().to_string();
         assert!(refused.contains("configuration"), "{refused}");
-        let refused = s.execute("component.insert_design", &json!({"path": "part.sc", "options": {}})).unwrap_err().to_string();
+        let refused = s.execute("component.insert_design", &json!({"path": "part.mstudio", "options": {}})).unwrap_err().to_string();
         assert!(refused.contains("options"), "{refused}");
         // An importer's file has no components of its own to keep: it comes in as one component.
         assert!(s.doc.links[&comp].tree.is_none());
@@ -5074,7 +5074,7 @@ mod importers {
         let (inside, outside) = (root.join("files"), root.join("outside"));
         std::fs::create_dir_all(inside.join("sub")).unwrap();
         std::fs::create_dir_all(&outside).unwrap();
-        s.path = Some(inside.join("main.sc").to_string_lossy().into_owned());
+        s.path = Some(inside.join("main.mstudio").to_string_lossy().into_owned());
         let link = inside.join("part.smp");
         std::fs::write(&link, sized_design(10.0)).unwrap();
         let comp = s.execute("component.insert_design", &json!({"path": link})).unwrap()["component"].as_u64().unwrap();
@@ -7970,7 +7970,7 @@ fn a_design_a_plugin_links_keeps_the_plugins_folders_for_later_reads() {
     let root = mstudio_io::vfs::temp_dir().join(format!("sc-plugin-link-scope-{}", std::process::id()));
     let library = root.join("library");
     std::fs::create_dir_all(&library).unwrap();
-    let part = library.join("bracket.solidcraft");
+    let part = library.join("bracket.mstudio");
     let mut source = Session::default();
     source.execute("solid.box", &json!({"length":10,"width":20,"height":5})).unwrap();
     source.execute("file.save", &json!({"path":part})).unwrap();
@@ -8008,11 +8008,11 @@ fn the_links_of_a_design_a_plugin_opens_keep_the_plugins_folders() {
     let root = mstudio_io::vfs::temp_dir().join(format!("sc-plugin-open-link-scope-{}", std::process::id()));
     let library = root.join("library");
     std::fs::create_dir_all(&library).unwrap();
-    let part = library.join("plate.solidcraft");
+    let part = library.join("plate.mstudio");
     let mut source = Session::default();
     source.execute("solid.box", &json!({"length":10,"width":20,"height":5})).unwrap();
     source.execute("file.save", &json!({"path":part})).unwrap();
-    let assembly = library.join("assembly.solidcraft");
+    let assembly = library.join("assembly.mstudio");
     let mut source = Session::default();
     source.execute("component.insert_design", &json!({"path":part})).unwrap();
     source.execute("file.save", &json!({"path":assembly})).unwrap();

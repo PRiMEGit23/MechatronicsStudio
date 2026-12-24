@@ -88,7 +88,7 @@ fn a_lost_dimension_fails_the_check_after_the_report() {
     let mut s = plate();
     let id = drawing(&mut s, "Plate drawing");
     without_chamfer(&mut s);
-    let design = scratch.save(&mut s, "plate.solidcraft");
+    let design = scratch.save(&mut s, "plate.mstudio");
     let output = check(&design, &[]);
     assert_eq!(output.status.code(), Some(1), "{}", String::from_utf8_lossy(&output.stderr));
     let report = report(&output);
@@ -120,7 +120,7 @@ fn a_drawing_with_nothing_to_find_passes() {
     let view = run(&mut s, "drawing.view.base", json!({"sheet": sheet, "scale": "1:1"}))["view"].clone();
     run(&mut s, "drawing.dimension.add", json!({"view": view, "kind": {"length": {"edge": [50, 0, 8]}}}));
     run(&mut s, "drawing.close", json!({}));
-    let design = scratch.save(&mut s, "clean.solidcraft");
+    let design = scratch.save(&mut s, "clean.mstudio");
     let output = check(&design, &[]);
     let report = report(&output);
     assert!(output.status.success(), "{report} {}", String::from_utf8_lossy(&output.stderr));
@@ -131,7 +131,7 @@ fn a_drawing_with_nothing_to_find_passes() {
 #[test]
 fn a_design_without_drawings_passes() {
     let scratch = Scratch::new();
-    let design = scratch.save(&mut plate(), "plate.solidcraft");
+    let design = scratch.save(&mut plate(), "plate.mstudio");
     let output = check(&design, &[]);
     assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
     assert_eq!(report(&output), json!({"drawings": [], "findings": 0}));
@@ -146,7 +146,7 @@ fn drawing_and_sheet_choose_what_is_checked() {
     let first = drawing(&mut s, "First");
     let second = drawing(&mut s, "Second");
     without_chamfer(&mut s);
-    let design = scratch.save(&mut s, "two.solidcraft");
+    let design = scratch.save(&mut s, "two.mstudio");
     let all = report(&check(&design, &[]));
     assert_eq!(found(&all).iter().map(|(name, _)| name.as_str()).collect::<Vec<_>>(), ["First", "Second"], "{all}");
     let by_name = report(&check(&design, &["--drawing", "Second"]));
@@ -170,14 +170,14 @@ fn what_cannot_be_checked_is_an_error_without_a_report() {
     let scratch = Scratch::new();
     let mut s = plate();
     let ids = [drawing(&mut s, "Same"), drawing(&mut s, "Same")];
-    let design = scratch.save(&mut s, "same.solidcraft");
-    let missing = scratch.0.join("missing.solidcraft");
+    let design = scratch.save(&mut s, "same.mstudio");
+    let missing = scratch.0.join("missing.mstudio");
     let cases: [(&Path, &[&str], &str); 5] = [
         (&design, &["--drawing", "nowhere"], "no drawing `nowhere`"),
         (&design, &["--drawing", "Same"], &ids[1]),
         (&design, &["--drawing", &ids[0], "--sheet", "nowhere"], "nowhere"),
         (&design, &["--not-an-option"], "--not-an-option"),
-        (&missing, &[], "missing.solidcraft"),
+        (&missing, &[], "missing.mstudio"),
     ];
     for (design, args, said) in cases {
         let output = check(design, args);

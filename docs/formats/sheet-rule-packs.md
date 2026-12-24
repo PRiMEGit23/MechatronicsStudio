@@ -13,7 +13,7 @@ this format.
 
 ```json
 {
-  "format": "solidcraft-sheet-rules",
+  "format": "mstudio-sheet-rules",
   "version": 1,
   "name": "Acme Fab press brake 2",
   "note": "Air bent on 1T punches; ask for anything thicker than 10 ga.",
@@ -36,7 +36,7 @@ this format.
 }
 ```
 
-- `format` must be `solidcraft-sheet-rules`. `version` is a whole number; left out, it is 1.
+- `format` must be `mstudio-sheet-rules`. `version` is a whole number; left out, it is 1.
 - `name` and `note` describe the pack. `sources` lists where the values come from; a rule's
   `source` names their ids (one id or a list), and an id not in `sources` is refused.
 - Each rule needs `name` and `thickness`. The thickness is the data: `gauge` is only a label,

@@ -155,7 +155,7 @@ individual-instance and copy details (upstream docs/occurrence-workflows.md).
 
 **Extract to File** (`component.extract`, under **Component** in a component's right-click menu) moves a component
 into a design of its own: its sketches, features, bodies, subcomponents and the joints among them
-go to the new `.sc` file at its origin, with the parameters they use, and the component
+go to the new `.mstudio` file at its origin, with the parameters they use, and the component
 becomes linked to that file, as **Insert Design** makes it. Its placements and the joints to the
 rest of the assembly stay. Components whose own history builds the same bodies are offered to
 become placements of the new link too (`component.copies`, `component.replace_with_link`).
@@ -167,18 +167,18 @@ When it can't, the menu shows Extract greyed out, and hovering it says why.
 
 ### Unified and Linked designs
 
-A **Unified design** keeps everything in one `.sc` file: parts, assemblies and drawings. That is
+A **Unified design** keeps everything in one `.mstudio` file: parts, assemblies and drawings. That is
 the default, and nothing needs to change. A **Linked design** keeps them in files of their own
-that link each other: parts in `.scprt` files, assemblies in `.scasm` files and drawings in
-`.scdwg` files. `.scprt` and `.scasm` files are design files like `.sc`, and the extension
-restricts nothing: a design can mix its own components with links to `.sc`, `.scprt` and `.scasm`
+that link each other: parts in `.mstudiopart` files, assemblies in `.mstudioasm` files and drawings in
+`.mstudiodwg` files. `.mstudiopart` and `.mstudioasm` files are design files like `.mstudio`, and the extension
+restricts nothing: a design can mix its own components with links to `.mstudio`, `.mstudiopart` and `.mstudioasm`
 files.
 
 - **Save as Part File…** (`component.save_part`, a component's right-click menu) does what Extract
-  to File does, to a `.scprt` file named after the component beside the design.
+  to File does, to a `.mstudiopart` file named after the component beside the design.
 - **Split into Part Files** (`component.split_all`, the design's right-click menu) saves every
   component at the top of the design that isn't linked yet as a part file, in one undo step, then
-  offers to save the design itself as a `.scasm` (the reply's `assembly`). Joints and references
+  offers to save the design itself as a `.mstudioasm` (the reply's `assembly`). Joints and references
   to the parts' faces and edges keep working through the links.
 **File → Package…** turns a Linked design back into one Unified design (below).
 
@@ -629,7 +629,7 @@ reads it once the file is back. The assembly keeps the choice: later saves, **Sa
 leave the bodies out until a save with `linked_bodies: true` puts them back. A link whose part
 file cannot be read when the assembly is saved keeps its bodies in the file, and the save says
 which. So does a link whose part file changed since the assembly read it, and a link from an
-older SolidCraft that kept no record of the file it read: run **Update Links**, then save again. A `.sc` assembly saved this way has no saved model, so it is evaluated when it opens. A
+older SolidCraft that kept no record of the file it read: run **Update Links**, then save again. A `.mstudio` assembly saved this way has no saved model, so it is evaluated when it opens. A
 part that is a plain `.json` design is evaluated the first time it is read this way, and that
 evaluation is kept on this computer with the reused imports (**Clear Reused Imports** removes
 them), so later opens read an unchanged part without building it again. A linked STEP file
@@ -687,7 +687,7 @@ value outside it, naming the rule). The part's own file is never changed. Orderi
 generators (`generator.insert`) use exactly this.
 
 To send a design with everything it links, use **File → Package…** (`file.package`, `path`). It
-saves a copy as one plain `.sc`: every linked design, and every design those link, comes in as a
+saves a copy as one plain `.mstudio`: every linked design, and every design those link, comes in as a
 component with its own history, as **Break Link** brings it, the links are cut and the rebuild
 cache is left out (the file rebuilds when it opens), so the file is small. Imported bodies stay,
 since they are the source. The open design, its file and its linked files are not changed, and
@@ -699,7 +699,7 @@ mesh.
 
 When a part changes, the designs that link it, and the ones that link those, are out of date.
 `inspect.where_used` (`path`, `root`, `max_depth?`) lists them: it reads the link information of
-every `.sc` design under `root` (no geometry is opened), and answers each design that links `path`
+every `.mstudio` design under `root` (no geometry is opened), and answers each design that links `path`
 directly or through others once, with its depth, and the order that puts children before parents.
 `assembly.propagate` (same keys, and `dry_run?`, true by default) follows that order: a dry run
 opens each design in memory and reports what updating it would do (changes, joint conflicts,
@@ -719,7 +719,7 @@ list can be shorter than a real run's. Designs under `root` whose links can't be
 may already have saved the first designs, which go in bottom-up order: a dry run shows what is
 left. A scan reads at most 10000 designs (those that don't read count too), 20000 folders, 32
 folder levels, 10000 links a design and 100000 links in all, inside the folders the caller may use, and says when a cap cut it short. It skips
-folders whose name starts with a dot, and reads only the component links of `.sc` designs: a
+folders whose name starts with a dot, and reads only the component links of `.mstudio` designs: a
 drawing's sources, plain `.json` designs and drawings are not scanned.
 
 A linked design that has components of its own can come in as a **linked subassembly**. As
@@ -870,7 +870,7 @@ place** (Preferences, Design, `double_click_components`) turns this off: a doubl
 Browser then activates every component, and one in the view does nothing.
 
 If a source file moves or is renamed, right-click its linked component or occurrence in the
-Browser and choose **Component → Relink Source (All Instances)…**. Choose the saved `.sc` design
+Browser and choose **Component → Relink Source (All Instances)…**. Choose the saved `.mstudio` design
 to use. Relinking updates that component's stored path and solid bodies for **all its
 instances**, keeping their identities and placements. Cancelling or choosing a missing,
 invalid, empty or self-referencing design leaves the assembly unchanged. The operation is

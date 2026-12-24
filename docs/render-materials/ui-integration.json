@@ -762,7 +762,7 @@
     "source_status_at_review": "pinned_native",
     "source_reviewed_on": "2026-10-22",
     "native_package": "../../assets/render/selene/README.md",
-    "native_source": "../../assets/render/selene/source/SELENE-showcase.solidcraft",
+    "native_source": "../../assets/render/selene/source/SELENE-showcase.mstudio",
     "native_work": "../../assets/render/selene/MECHANISMS.md",
     "source_status_scope": "The owner-supplied improved native source is pinned and reconstruction commands are available. Final derivative validation is separate; this does not make the catalog or UI specification runtime-ready.",
     "physical_scene_default": "lunar_physical",

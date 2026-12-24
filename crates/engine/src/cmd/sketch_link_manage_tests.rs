@@ -504,7 +504,7 @@ fn a_face_repaired_onto_a_larger_frame_keeps_its_outer_sides_outside() {
 fn update_with_files_reports_an_unavailable_design_and_keeps_geometry() {
     let dir = std::env::temp_dir().join(format!("solidcraft-placed-link-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let part = dir.join("bar.solidcraft");
+    let part = dir.join("bar.mstudio");
     let save = |length: f64| {
         let mut p = Session::default();
         run(&mut p, "solid.box", json!({"length":length,"width":5,"height":5,"body_name":"Bar"}));

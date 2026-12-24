@@ -463,7 +463,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("solidcraft-print-faces-{case}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("temporary folder");
-        dir.join("block.solidcraft").to_string_lossy().into_owned()
+        dir.join("block.mstudio").to_string_lossy().into_owned()
     }
 
     #[test]

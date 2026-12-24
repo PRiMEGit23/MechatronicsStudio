@@ -779,7 +779,7 @@ mod tests {
     fn a_kept_current_copy_follows_every_change_and_records_the_open_files() {
         let (mut app, dir) = app("every-change", Duration::from_secs(3600));
         app.autosave.as_mut().unwrap().keep_current = true;
-        let file = dir.join("bracket.sc");
+        let file = dir.join("bracket.mstudio");
         app.session.execute("file.save", &json!({"path": file})).unwrap();
         for boxes in 1..=3 {
             edit(&mut app);
@@ -813,7 +813,7 @@ mod tests {
             tick(&mut off, &egui::Context::default());
             std::thread::sleep(COPY_GAP);
         }
-        let copies = fs::read_dir(&off_dir).unwrap().filter(|e| e.as_ref().unwrap().path().extension().is_some_and(|x| x == "sc")).count();
+        let copies = fs::read_dir(&off_dir).unwrap().filter(|e| e.as_ref().unwrap().path().extension().is_some_and(|x| x == "mstudio")).count();
         assert_eq!(copies, 0, "autosave off copies nothing between big operations");
         drop((app, off));
         fs::remove_dir_all(dir).unwrap();
@@ -832,7 +832,7 @@ mod tests {
         let mut theirs = Autosaver::new(&dir, Duration::ZERO).unwrap();
         theirs.save(&other).unwrap();
         let foreign = format!("1700000000-{}-0", std::process::id().wrapping_add(1));
-        for ext in ["json", "sc"] {
+        for ext in ["json", "mstudio"] {
             fs::rename(dir.join(format!("{}.{ext}", theirs.id)), dir.join(format!("{foreign}.{ext}"))).unwrap();
         }
         let json_path = dir.join(format!("{foreign}.json"));
@@ -1002,7 +1002,7 @@ mod tests {
         let saved = entries(&dir);
         // Cleanup is immediate, even when the next autosave is far away.
         app.autosave.as_mut().unwrap().interval = Duration::from_secs(3600);
-        app.run("file.save_as", json!({"path": dir.join("saved.solidcraft")})).unwrap();
+        app.run("file.save_as", json!({"path": dir.join("saved.mstudio")})).unwrap();
         tick_and_wait(&mut app);
         assert_eq!(entries(&dir), saved[..2]);
         documents::close(&mut app, 0, false);
@@ -1186,7 +1186,7 @@ mod tests {
         edit(&mut app);
         tick_and_wait(&mut app);
         let id = entries(&dir)[0].id.clone();
-        let blocked = dir.join(format!("{id}.sc"));
+        let blocked = dir.join(format!("{id}.mstudio"));
         fs::remove_file(&blocked).unwrap();
         fs::create_dir(&blocked).unwrap();
         edit(&mut app);

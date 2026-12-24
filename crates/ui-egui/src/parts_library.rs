@@ -107,7 +107,7 @@ impl Kind {
     fn of(path: &Path) -> Option<Kind> {
         let ext = path.extension()?.to_str()?.to_ascii_lowercase();
         Some(match ext.as_str() {
-            e if mstudio_engine::io::DESIGN_EXTS.contains(&e) => Kind::Design,
+            e if mstudio_engine::io::is_design_ext(e) => Kind::Design,
             "step" | "stp" => Kind::Step,
             "stl" | "3mf" | "obj" | "glb" | "gltf" => Kind::Mesh,
             _ => return None,
@@ -1192,12 +1192,12 @@ mod tests {
     fn parts(dir: &Path) {
         let mut s = mstudio_engine::Session::default();
         s.execute("solid.box", &json!({"length": 10, "width": 20, "height": 30})).unwrap();
-        s.execute("file.save", &json!({"path": dir.join("bracket.solidcraft")})).unwrap();
+        s.execute("file.save", &json!({"path": dir.join("bracket.mstudio")})).unwrap();
         s.execute("file.export", &json!({"path": dir.join("adapter.step")})).unwrap();
         let mut b = mstudio_engine::Session::default();
         b.execute("solid.cylinder", &json!({"radius": 3, "height": 12})).unwrap();
         std::fs::create_dir_all(dir.join("Fasteners")).unwrap();
-        b.execute("file.save", &json!({"path": dir.join("Fasteners").join("pin.solidcraft")})).unwrap();
+        b.execute("file.save", &json!({"path": dir.join("Fasteners").join("pin.mstudio")})).unwrap();
         std::fs::write(dir.join("notes.txt"), "not a part").unwrap();
         std::fs::write(dir.join(".hidden.step"), "x").unwrap();
     }
@@ -1300,7 +1300,7 @@ mod tests {
             let file = std::fs::File::options().write(true).open(h.dir.join(name)).unwrap();
             file.set_modified(std::time::SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(secs)).unwrap();
         };
-        dated("bracket.solidcraft", 1_700_000_000);
+        dated("bracket.mstudio", 1_700_000_000);
         dated("adapter.step", 1_700_000_100);
         control(&mut h.app, &json!({"folder": h.dir.to_string_lossy()})).unwrap();
         h.frames(3);
@@ -1392,7 +1392,7 @@ mod tests {
         control(&mut h.app, &json!({"open": false})).unwrap();
         h.frames(2);
         assert!(h.app.parts_library.shown.is_none(), "hidden");
-        assert!(control(&mut h.app, &json!({"folder": h.dir.join("bracket.solidcraft").to_string_lossy()})).is_err(), "a file is not a folder");
+        assert!(control(&mut h.app, &json!({"folder": h.dir.join("bracket.mstudio").to_string_lossy()})).is_err(), "a file is not a folder");
     }
 
     /// A card's insertion chooses a saved row while keeping its drop position and reused
@@ -1402,7 +1402,7 @@ mod tests {
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
         h.app.preferences.language = "en".into();
-        let path = h.dir.join("family.sc");
+        let path = h.dir.join("family.mstudio");
         let mut source = mstudio_engine::Session::default();
         for (command, params) in [
             ("parameters.add", json!({"name": "L", "expression": "25 mm"})),
@@ -1490,7 +1490,7 @@ mod tests {
         let at = crate::scenario::handle_at("library:bracket").expect("the bracket's card");
         h.step(&json!({"click": [at.x, at.y], "double": true})).unwrap();
         let path = opened(&mut h).expect("a double click opens it");
-        assert!(path.ends_with("bracket.solidcraft"), "{path}");
+        assert!(path.ends_with("bracket.mstudio"), "{path}");
         assert_eq!(h.app.session.execute("component.links", &json!({})).unwrap()["links"].as_array().map_or(0, Vec::len), 0, "opened, not inserted");
 
         let mut h = crate::scenario::Harness::new();
@@ -1799,7 +1799,7 @@ mod tests {
         let card = h.app.parts_library.shown.expect("the card is drawn");
         let links =
             |h: &mut crate::scenario::Harness| h.app.session.execute("component.links", &json!({})).unwrap()["links"].as_array().map_or(0, Vec::len);
-        let bracket = h.dir.join("bracket.solidcraft");
+        let bracket = h.dir.join("bracket.mstudio");
         let right = h.app.shell.browser.map_or(card.right(), |b| b.right());
         for (at, inserted) in [(card.center(), 0), (egui::pos2(right + 200.0, card.center().y), 1)] {
             egui::DragAndDrop::set_payload(&h.ctx, Dragged(bracket.clone()));

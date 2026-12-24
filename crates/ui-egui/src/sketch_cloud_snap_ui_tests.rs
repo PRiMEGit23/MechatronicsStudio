@@ -171,7 +171,7 @@ fn a_traced_point_shows_its_offset_and_stays_put_when_the_cloud_moves_or_goes() 
     // Saved and opened again, the point is where it was placed.
     let dir = std::env::temp_dir().join(format!("solidcraft-cloud-snap-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("traced.solidcraft");
+    let path = dir.join("traced.mstudio");
     h.app.run("file.save_as", json!({"path": path})).unwrap();
     let sketch = h.app.session.active_sketch.unwrap();
     let mut reopened = mstudio_engine::Session::default();

@@ -1,11 +1,11 @@
-# Workshop links (`solidcraft://`)
+# Workshop links (`mstudio://`)
 
-Every item page on the Workshop (<https://workshop.mechstudio.invalid>) has an **Open in SolidCraft**
+Every item page on the Workshop (<https://workshop.mstudio.invalid>) has an **Open in SolidCraft**
 button. It is a plain link the browser hands to the desktop app:
 
 ```
-solidcraft://workshop/<kind>/<owner>/<name>[@<major.minor.patch>]
-solidcraft://workshop/<kind>/<id>[@<major.minor.patch>]      (the first format, still read)
+mstudio://workshop/<kind>/<owner>/<name>[@<major.minor.patch>]
+mstudio://workshop/<kind>/<id>[@<major.minor.patch>]      (the first format, still read)
 ```
 
 `kind` is `model`, `plugin` or `part` (`library` also means a parts library). The full format is
@@ -16,7 +16,7 @@ in the Workshop's `docs/link-scheme.md`; the app's parser is `crates/ui-egui/src
 1. **Parses the link strictly.** Anything that isn't exactly a Workshop link (a query, a fragment,
    percent escapes, another host, upper case, a pre-release version) is refused with a message.
    The link names an item only; it never carries a file or an address to fetch.
-2. **Reads the signed index** from `https://workshop.mechstudio.invalid/api/index.json` (no redirects)
+2. **Reads the signed index** from `https://workshop.mstudio.invalid/api/index.json` (no redirects)
    and checks its Ed25519 signature from the same response's `X-Workshop-Signature` header against
    the key built into the app (key id `5247b5af3f50dbc4`). An index that doesn't verify, names
    another key, has a lower `sequence` than one seen before, or has expired is refused, and
@@ -46,7 +46,7 @@ If SolidCraft is already running, a link opened from the browser goes to that wi
 |---|---|
 | Windows (MSI) | `HKLM\Software\Classes\solidcraft` (an install for all users) or `HKCU\Software\Classes\solidcraft` (just for me), command `"mstudio.exe" --open-url "%1"` (`assets/platforms/windows/solidcraft.wxs`) |
 | macOS | `CFBundleURLTypes` in `assets/platforms/macos/Info.plist.in`; AppKit hands the link to `application:openURLs:` |
-| Linux (deb, rpm, Flatpak, Snap, Nix, FreeBSD) | `x-scheme-handler/solidcraft` in a hidden entry of its own, `io.tangencylabs.solidcraft.workshop-links.desktop` (`NoDisplay=true`, `Exec=solidcraft --open-url %u`); the visible `io.tangencylabs.solidcraft.desktop` opens files as before (`%f`) |
+| Linux (deb, rpm, Flatpak, Snap, Nix, FreeBSD) | `x-scheme-handler/solidcraft` in a hidden entry of its own, `io.tangencylabs.mstudio.workshop-links.desktop` (`NoDisplay=true`, `Exec=solidcraft --open-url %u`); the visible `io.tangencylabs.mstudio.desktop` opens files as before (`%f`) |
 | AppImage | the two entries AppRun installs into `~/.local/share/applications` (`Exec="<AppImage>" %F`, and `Exec="<AppImage>" --open-url %u` for links) |
 
 With `--open-url`, the argument right after it is the link and the app reads nothing else from
@@ -60,5 +60,5 @@ checked (same size, time and inode). A `block` revocation matches the version as
 (`v1.2.0` and `1.2.0+build` are `1.2.0`).
 
 The portable Windows zip and the plain `.exe` register nothing; links need the MSI. From a
-terminal, `solidcraft --open-url 'solidcraft://workshop/plugin/maker/gears'` does the same as
+terminal, `solidcraft --open-url 'mstudio://workshop/plugin/maker/gears'` does the same as
 clicking the button.

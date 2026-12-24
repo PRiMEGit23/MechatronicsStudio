@@ -481,7 +481,7 @@ fn join_extrude_to_another_body_made_before_it_was_a_target_still_joins_it() {
     check_target_joined(&s, true);
     let mut saved: Value = serde_json::from_str(&s.doc.to_json()).unwrap();
     assert!(saved["features"].as_array().unwrap().iter().all(|f| f["extent"].get("to_body_apart").is_none()), "saved as older designs are");
-    saved["format"] = json!("solidcraft/61");
+    saved["format"] = json!("mstudio/61");
     saved.as_object_mut().unwrap().remove("format_pending");
     let mut old = crate::session_new(mstudio_doc::format::read(&saved.to_string()).unwrap());
     check_target_joined(&old, true);
@@ -665,7 +665,7 @@ fn join_extrude_to_another_body_saved_before_it_joined_keeps_that_body() {
     let at_move = features.iter().position(|f| f["id"] == moved).unwrap();
     let feature = features.remove(at_move);
     features.push(feature);
-    saved["format"] = json!("solidcraft/39");
+    saved["format"] = json!("mstudio/39");
     saved.as_object_mut().unwrap().remove("format_pending");
     let mut old = crate::session_new(mstudio_doc::format::read(&saved.to_string()).unwrap());
     let check = |s: &Session| check_target_joined(s, false);

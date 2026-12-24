@@ -786,7 +786,7 @@ fn temp_design(tag: &str) -> (std::path::PathBuf, String) {
     let dir = std::env::temp_dir().join(format!("solidcraft-user-material-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("design.solidcraft").to_string_lossy().to_string();
+    let path = dir.join("design.mstudio").to_string_lossy().to_string();
     (dir, path)
 }
 
@@ -904,7 +904,7 @@ fn designs_without_user_materials_open_unchanged() {
     run(&mut s, "material.assign", json!({"bodies": ["Plate"], "material": "Steel"}));
     let mut legacy: Value = serde_json::from_str(&s.doc.to_json()).unwrap();
     assert!(legacy.get("user_materials").is_none());
-    legacy["format"] = json!("solidcraft/16");
+    legacy["format"] = json!("mstudio/16");
     std::fs::write(&path, serde_json::to_vec(&legacy).unwrap()).unwrap();
     run(&mut s, "file.new", json!({}));
     run(&mut s, "doc.open", json!({"path": path}));

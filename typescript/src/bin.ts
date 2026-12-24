@@ -1,10 +1,10 @@
 #!/usr/bin/env bun
-// solidcraft-ts build <part.tsx> -o part.sc [--param name=value]... [--script replay.json]
+// solidcraft-ts build <part.tsx> -o part.mstudio [--param name=value]... [--script replay.json]
 import { resolve } from "node:path";
 import { build } from "./build.ts";
 import type { Module } from "./params.ts";
 
-const USAGE = "usage: solidcraft-ts build <part.tsx> -o <part.sc> [--param NAME=VALUE]... [--script replay.json] [--no-verify]";
+const USAGE = "usage: solidcraft-ts build <part.tsx> -o <part.mstudio> [--param NAME=VALUE]... [--script replay.json] [--no-verify]";
 
 async function main(argv: string[]): Promise<number> {
   if (argv[0] !== "build" || !argv[1]) {

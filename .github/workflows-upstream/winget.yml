@@ -1,5 +1,5 @@
 # Publishing a GitHub release (not a prerelease) opens a pull request at microsoft/winget-pkgs
-# that adds the new version of bherbruck.SolidCraft, so `winget install bherbruck.SolidCraft`
+# that adds the new version of bherbruck.MechatronicsStudio, so `winget install bherbruck.MechatronicsStudio`
 # and `winget upgrade` get it. Komac (https://github.com/russellbanks/Komac) downloads the three
 # versioned MSIs, reads their product codes and copies the rest from the previous manifest.
 # Skipped until the owner adds the WINGET_TOKEN secret, and while the package isn't in
@@ -23,7 +23,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PACKAGE_ID: bherbruck.SolidCraft
+  PACKAGE_ID: bherbruck.MechatronicsStudio
   KOMAC_VERSION: 2.16.0
   KOMAC_SHA256: 7d2707fa6210f2789a3702de49fbd150b736dbf426ee0b9bc8e098736f9fd82d
 

@@ -624,7 +624,7 @@ mod tests {
     fn legacy_and_named_setups_round_trip_without_changing_other_data() {
         let old = Document::new("Legacy");
         let mut json = serde_json::to_value(&old).unwrap();
-        json["format"] = serde_json::json!("solidcraft/16");
+        json["format"] = serde_json::json!("mstudio/16");
         json.as_object_mut().unwrap().remove("render");
         let mut loaded = Document::from_json(&json.to_string()).unwrap();
         assert!(loaded.render.is_empty());
@@ -647,7 +647,7 @@ mod tests {
         assert!(loaded.differs_only_in_render(&before));
         assert_eq!(Document::from_json(&loaded.to_json()).unwrap(), loaded);
         let mut previous_draft = serde_json::to_value(&loaded).unwrap();
-        previous_draft["format"] = serde_json::json!("solidcraft/17");
+        previous_draft["format"] = serde_json::json!("mstudio/17");
         assert_eq!(Document::from_json(&previous_draft.to_string()).unwrap(), loaded);
         loaded.units = "in".into();
         assert!(!loaded.differs_only_in_render(&before));

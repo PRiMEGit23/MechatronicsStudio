@@ -14,11 +14,11 @@ use sha2::{Digest, Sha256};
 use super::link::{Kind, Link, Target};
 
 /// The index's address.
-pub const INDEX_URL: &str = "https://workshop.mechstudio.invalid/api/index.json";
+pub const INDEX_URL: &str = "https://workshop.mstudio.invalid/api/index.json";
 /// The only host the index and its files come from (parts libraries also from GitHub releases).
-pub const HOST: &str = "workshop.mechstudio.invalid";
-const FORMAT: &str = "solidcraft-workshop-index/1";
-const ISSUER: &str = "https://workshop.mechstudio.invalid";
+pub const HOST: &str = "workshop.mstudio.invalid";
+const FORMAT: &str = "mstudio-workshop-index/1";
+const ISSUER: &str = "https://workshop.mstudio.invalid";
 
 /// The keys the Workshop signs with: key id (the first 16 hex characters of sha256(key)) and the
 /// raw 32-byte public key. A rotation ships the new key next to the old one.
@@ -213,7 +213,7 @@ pub fn verify_with(keys: &[(&str, &str)], body: &[u8], signature: Option<&str>, 
     let signature: [u8; 64] = hex(signature, 64).and_then(|s| s.try_into().ok()).ok_or(Refusal::Untrusted)?;
     key.verify_strict(body, &Signature::from_bytes(&signature)).map_err(|_| Refusal::Untrusted)?;
     let index: Index = serde_json::from_slice(body).map_err(|e| Refusal::BadIndex(e.to_string()))?;
-    if index.format != FORMAT {
+    if mstudio_format::legacy::current_tag(&index.format) != FORMAT {
         return Err(Refusal::BadIndex(format!("format {}", index.format)));
     }
     if index.issuer != ISSUER {

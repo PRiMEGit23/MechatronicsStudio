@@ -177,7 +177,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("solidcraft-print-face-ui-{case}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("block.solidcraft").to_string_lossy().into_owned();
+        let path = dir.join("block.mstudio").to_string_lossy().into_owned();
         app.run("file.save", json!({"path": path})).unwrap();
         app.run("file.new", json!({})).unwrap();
         app.run("doc.open", json!({"path": path})).unwrap();

@@ -29,7 +29,7 @@ pub static COMMANDS: &[CommandSpec] = &[
         .params(
             "title: string; description?: string; type?: bug | feature | question; app?: slug (default solidcraft); system?, repro?, \
              log?, screenshot?: bool (default true); design?, crash?: bool (default false). Files a problem report on \
-             tickets.mechstudio.invalid for the person: the app gathers what the report dialog would, sends it as a draft and opens it \
+             tickets.mstudio.invalid for the person: the app gathers what the report dialog would, sends it as a draft and opens it \
              in their browser to review and file. Ask the person first. design and crash are never sent on an agent's word: \
              the design goes when the person left the report dialog's model box ticked (their saved choice; design omitted \
              follows it, design: false leaves it out); otherwise asking for it, or for crash, shows the report dialog for the \

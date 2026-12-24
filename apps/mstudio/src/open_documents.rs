@@ -10,7 +10,7 @@
 //! brings the window forward, and wakes the UI, which opens them with [`take`] like files named
 //! on the command line.
 //!
-//! The same method receives `solidcraft://` Workshop links (the scheme is registered under
+//! The same method receives `mstudio://` Workshop links (the scheme is registered under
 //! `CFBundleURLTypes` in Info.plist): they are queued for the window with the links other
 //! launches hand over (`single_instance::hold_links`), which looks each one up and asks first.
 //!
@@ -146,9 +146,9 @@ mod tests {
     /// Finder files wait for the UI and bring its window forward once per file event.
     #[test]
     fn opened_files_wait_for_the_ui() {
-        let web = NSURL::URLWithString(&NSString::from_str("https://example.com/a.solidcraft")).unwrap();
+        let web = NSURL::URLWithString(&NSString::from_str("https://example.com/a.mstudio")).unwrap();
         let urls = NSArray::from_retained_slice(&[
-            NSURL::from_file_path("/tmp/a b.solidcraft").unwrap(),
+            NSURL::from_file_path("/tmp/a b.mstudio").unwrap(),
             web.clone(),
             NSURL::from_file_path("/tmp/c.step").unwrap(),
         ]);
@@ -172,14 +172,14 @@ mod tests {
         );
         assert!(
             window_commands(&ctx, || {
-                assert_eq!(take(), ["/tmp/a b.solidcraft", "/tmp/c.step"]);
+                assert_eq!(take(), ["/tmp/a b.mstudio", "/tmp/c.step"]);
                 assert!(take().is_empty());
             })
             .is_empty()
         );
 
         assert_eq!(window_commands(&ctx, || open_urls(&any, sel!(application:openURLs:), &any, &urls)), bring_forward);
-        assert_eq!(take(), ["/tmp/a b.solidcraft", "/tmp/c.step"]);
+        assert_eq!(take(), ["/tmp/a b.mstudio", "/tmp/c.step"]);
         assert!(window_commands(&ctx, || set_ui(&ctx)).is_empty(), "idle frames must leave focus alone");
         assert!(take().is_empty());
     }

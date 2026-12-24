@@ -159,7 +159,7 @@ pub fn save_target(api: bool, design: bool) -> SaveTarget {
 /// Does a picker for `extensions` (what the command reads; `&[]`: anything) belong to a design?
 /// Only those go through the disk dialog; inserting a STEP or mesh keeps using the file window.
 pub fn opens_design(extensions: &[&str]) -> bool {
-    extensions.is_empty() || extensions.iter().any(|e| mstudio_engine::io::DESIGN_EXTS.contains(e))
+    extensions.is_empty() || extensions.iter().any(|e| mstudio_engine::io::is_design_ext(e))
 }
 
 /// Where an Open for `extensions` (what the command reads; `&[]`: anything) is answered.
@@ -197,7 +197,7 @@ pub fn accept_list(extensions: &[&str]) -> String {
 
 /// The `accept` of a file input for `extensions` on this device (`apple_touch`: an iPhone or
 /// iPad). The picker there offers only files of a type the system knows from the list and greys
-/// out the rest, `.solidcraft` designs among them, since no system type has that extension
+/// out the rest, `.mstudio` designs among them, since no system type has that extension
 /// (#6977). So it offers every file there, and the opener checks what it gets.
 pub fn input_accept(extensions: &[&str], apple_touch: bool) -> String {
     if apple_touch { String::new() } else { accept_list(extensions) }
@@ -229,16 +229,17 @@ pub fn upload_limit(extensions: &[&str]) -> Option<usize> {
 }
 
 /// The file type a Save As dialog offers for `name`: (description, MIME type, extension). A
-/// design is `.sc` unless the name already has another design extension, which it keeps: a
-/// linked design file (`.scprt`, `.scasm`) is described by what it holds, as the desktop
+/// design is `.mstudio` unless the name already has another design extension, which it keeps: a
+/// linked design file (`.mstudiopart`, `.mstudioasm`) is described by what it holds, as the desktop
 /// packages describe it.
 pub fn save_type(name: &str) -> (&'static str, &'static str, String) {
-    let ext = std::path::Path::new(name).extension().and_then(|e| e.to_str()).map(str::to_ascii_lowercase);
+    // An earlier release's extension is saved as today's.
+    let ext = std::path::Path::new(name).extension().and_then(|e| e.to_str()).map(|e| mstudio_engine::io::legacy_current_extension(&e.to_ascii_lowercase()).into_owned());
     match ext.as_deref() {
         Some("json") => ("Plain JSON design", "application/json", ".json".into()),
-        Some("scprt") => ("SolidCraft Part", "application/octet-stream", ".scprt".into()),
-        Some("scasm") => ("SolidCraft Assembly", "application/octet-stream", ".scasm".into()),
-        Some("scdwg") => ("SolidCraft Drawing", "application/octet-stream", ".scdwg".into()),
+        Some("mstudiopart") => ("SolidCraft Part", "application/octet-stream", ".mstudiopart".into()),
+        Some("mstudioasm") => ("SolidCraft Assembly", "application/octet-stream", ".mstudioasm".into()),
+        Some("mstudiodwg") => ("SolidCraft Drawing", "application/octet-stream", ".mstudiodwg".into()),
         Some(e) if mstudio_engine::io::is_design_ext(e) => ("SolidCraft design", "application/octet-stream", format!(".{e}")),
         _ => ("SolidCraft design", "application/octet-stream", format!(".{}", mstudio_engine::io::DESIGN_EXT)),
     }
@@ -677,13 +678,13 @@ mod tests {
     /// its own files, so the rename can't lose it.
     #[test]
     fn a_stored_design_is_refused_names_that_are_not_its_own() {
-        let reserved = ["recovery.sc", "recovery.json"];
+        let reserved = ["recovery.mstudio", "recovery.json"];
         let (kept, kept_meta) = (crate::keep::design_file("p1-a1"), crate::keep::meta_file("p1-a1"));
-        for name in ["", "a/b.sc", "a\\b.sc", ".", "..", "recovery.sc", "recovery.json", &kept, &kept_meta] {
+        for name in ["", "a/b.mstudio", "a\\b.mstudio", ".", "..", "recovery.mstudio", "recovery.json", &kept, &kept_meta] {
             assert!(stored_name_refusal(name, &reserved).is_some(), "`{name}` is refused");
         }
         assert!(stored_name_refusal(&"x".repeat(201), &reserved).is_some(), "a name past 200 bytes is refused");
-        for name in ["Bracket v2.sc", "..sc", ".hidden.sc", "recovery copy.sc", "keep-notes.sc"] {
+        for name in ["Bracket v2.mstudio", "..sc", ".hidden.mstudio", "recovery copy.mstudio", "keep-notes.mstudio"] {
             assert_eq!(stored_name_refusal(name, &reserved), None, "`{name}` is a design's own name");
         }
     }
@@ -691,7 +692,7 @@ mod tests {
     #[test]
     fn a_file_picked_twice_is_listed_once_under_its_newest_entry() {
         // #23033: the same file opened twice from the computer has two handles, so two paths.
-        let recent: Vec<String> = ["/disk/b/Flute key.sc", "/opfs/Flute key.sc", "/disk/a/Flute key.sc", "/disk/c/Other.sc", "/disk/d/Flute key.sc"]
+        let recent: Vec<String> = ["/disk/b/Flute key.mstudio", "/opfs/Flute key.mstudio", "/disk/a/Flute key.mstudio", "/disk/c/Other.mstudio", "/disk/d/Flute key.mstudio"]
             .map(String::from)
             .into();
         assert_eq!(
@@ -701,22 +702,22 @@ mod tests {
         );
         // b and a are one file; d is another file of that name somewhere else.
         let same = |x: &str, y: &str| (x, y) == ("b", "a");
-        assert_eq!(same_file_repeats(&recent, same), [("/disk/b/Flute key.sc".to_string(), "/disk/a/Flute key.sc".to_string())]);
+        assert_eq!(same_file_repeats(&recent, same), [("/disk/b/Flute key.mstudio".to_string(), "/disk/a/Flute key.mstudio".to_string())]);
         // Nothing is one file when the handles say no.
         assert!(same_file_repeats(&recent, |_, _| false).is_empty());
     }
 
     #[test]
     fn a_disk_path_round_trips_its_handle_id_and_name() {
-        let p = path("18f-2a", "Bracket v2.solidcraft");
-        assert_eq!(p, "/disk/18f-2a/Bracket v2.solidcraft");
-        assert_eq!(parse(&p), Some(("18f-2a", "Bracket v2.solidcraft")));
+        let p = path("18f-2a", "Bracket v2.mstudio");
+        assert_eq!(p, "/disk/18f-2a/Bracket v2.mstudio");
+        assert_eq!(parse(&p), Some(("18f-2a", "Bracket v2.mstudio")));
     }
 
     #[test]
     fn only_disk_paths_parse() {
         for not in [
-            "/opfs/a.solidcraft",
+            "/opfs/a.mstudio",
             "/downloads/a.step",
             "/upload/a.step",
             "/disk/",
@@ -724,7 +725,7 @@ mod tests {
             "/disk/id/",
             "/disk//a",
             "/disk/id/x/y",
-            "a.solidcraft",
+            "a.mstudio",
         ] {
             assert_eq!(parse(not), None, "{not}");
         }
@@ -734,13 +735,13 @@ mod tests {
     /// names, whether or not the browser can write to the disk.
     #[test]
     fn writes_to_opfs_paths_still_go_to_opfs() {
-        for p in ["/opfs/Bracket.solidcraft", "/opfs/Bracket (2).solidcraft", "/opfs/recovery.solidcraft", "/opfs/recovery.json", "/opfs/old.sc"] {
+        for p in ["/opfs/Bracket.mstudio", "/opfs/Bracket (2).mstudio", "/opfs/recovery.mstudio", "/opfs/recovery.json", "/opfs/old.mstudio"] {
             assert_eq!(route(p), WriteTo::Opfs, "{p}");
         }
         // A design opened from OPFS saves to its own path; only a Save As can pick the disk.
         assert_eq!(save_target(false, true), SaveTarget::Browser);
-        assert_eq!(route(&format!("{OPFS_PREFIX}Bracket.solidcraft")), WriteTo::Opfs);
-        assert_eq!(route("/disk/18f-2a/Bracket.solidcraft"), WriteTo::Disk);
+        assert_eq!(route(&format!("{OPFS_PREFIX}Bracket.mstudio")), WriteTo::Opfs);
+        assert_eq!(route("/disk/18f-2a/Bracket.mstudio"), WriteTo::Disk);
         assert_eq!(route("/downloads/part.step"), WriteTo::Download);
         assert_eq!(route("/upload/part.step"), WriteTo::Memory);
         // The temporary folder (a screenshot without a path, #7192) stays in memory.
@@ -749,16 +750,16 @@ mod tests {
 
     #[test]
     fn design_saves_require_persistent_routes() {
-        for path in ["/x/y.sc", "/upload/part.sc", "/tmp/script.sc", "/disk/", "/disk/id/folder/part.sc", "/opfs/folder/part.sc", "/opfs/"] {
+        for path in ["/x/y.mstudio", "/upload/part.mstudio", "/tmp/script.mstudio", "/disk/", "/disk/id/folder/part.mstudio", "/opfs/folder/part.mstudio", "/opfs/"] {
             assert!(design_save_route(path).is_err(), "{path}");
         }
-        for (path, target) in [("/opfs/part.sc", WriteTo::Opfs), ("/downloads/part.sc", WriteTo::Download), ("/disk/18f-2a/part.sc", WriteTo::Disk)] {
+        for (path, target) in [("/opfs/part.mstudio", WriteTo::Opfs), ("/downloads/part.mstudio", WriteTo::Download), ("/disk/18f-2a/part.mstudio", WriteTo::Disk)] {
             assert_eq!(design_save_route(path), Ok(target));
         }
         // The disk writer must still check whether a syntactically valid handle
         // is actually remembered. Do not reject handles just because they have
         // not yet been recalled from IndexedDB.
-        assert_eq!(design_save_route("/disk/unknown/part.sc"), Ok(WriteTo::Disk));
+        assert_eq!(design_save_route("/disk/unknown/part.mstudio"), Ok(WriteTo::Disk));
     }
 
     #[test]
@@ -797,8 +798,8 @@ mod tests {
     #[test]
     fn only_design_opens_use_the_disk_dialog() {
         assert!(opens_design(&[]));
-        assert!(opens_design(&["sc"]));
-        assert!(opens_design(&["solidcraft"]));
+        assert!(opens_design(&["mstudio"]));
+        assert!(opens_design(&["mstudiopart"]));
         assert!(!opens_design(&["step", "stp"]));
         assert!(!opens_design(&["json"]));
     }
@@ -810,7 +811,7 @@ mod tests {
         assert_eq!(open_route(true, &["dxf"]), OpenRoute::Upload);
         assert_eq!(open_route(false, &["png", "jpg", "jpeg"]), OpenRoute::Upload);
         assert_eq!(open_route(true, &[]), OpenRoute::Disk);
-        assert_eq!(open_route(false, &["solidcraft"]), OpenRoute::Panel);
+        assert_eq!(open_route(false, &["mstudio"]), OpenRoute::Panel);
         assert_eq!(accept_list(&["dxf"]), ".dxf");
         assert_eq!(accept_list(&["png", ".JPG", "", "jpeg"]), ".png,.jpg,.jpeg");
         assert_eq!(accept_list(&[]), "");
@@ -823,7 +824,7 @@ mod tests {
     #[test]
     fn the_disk_picker_offers_what_the_browser_build_opens() {
         let offered = picker_extensions();
-        let designs: Vec<String> = mstudio_engine::io::DESIGN_EXTS.iter().map(|e| format!(".{e}")).collect();
+        let designs: Vec<String> = mstudio_engine::io::with_old_exts(&mstudio_engine::io::DESIGN_EXTS).iter().map(|e| format!(".{e}")).collect();
         assert_eq!(offered.get(..designs.len()), Some(designs.as_slice()), "designs first: {offered:?}");
         for e in [".json", ".step", ".igs", ".iges", ".fcstd", ".3dm", ".ply", ".e57", ".usdz", ".dxf", ".svg"] {
             assert!(offered.iter().any(|x| x == e), "{e} missing from {offered:?}");
@@ -837,7 +838,7 @@ mod tests {
         assert_eq!(once.len(), offered.len(), "no duplicates in {offered:?}");
     }
 
-    /// An iPhone or iPad greys out a `.solidcraft` design the `accept` list names, as it knows no
+    /// An iPhone or iPad greys out a `.mstudio` design the `accept` list names, as it knows no
     /// type for that extension, so its inputs offer every file; other devices keep the list (#6977).
     #[test]
     fn file_inputs_on_an_iphone_or_ipad_offer_every_file() {
@@ -852,22 +853,22 @@ mod tests {
         assert!(!apple_touch(mac, 0), "a Mac has no touch screen");
         assert!(!apple_touch(chrome, 10), "a touch screen elsewhere filters as before");
         assert!(!apple_touch("", 0), "hostile input is just not an iPhone");
-        let designs = ["solidcraft", "json", "step"];
+        let designs = ["mstudio", "json", "step"];
         assert_eq!(input_accept(&designs, true), "");
-        assert_eq!(input_accept(&designs, false), ".solidcraft,.json,.step");
+        assert_eq!(input_accept(&designs, false), ".mstudio,.json,.step");
     }
 
     #[test]
     fn the_save_dialog_offers_the_type_of_the_name() {
-        assert_eq!(save_type("Plate.sc").2, ".sc");
+        assert_eq!(save_type("Plate.mstudio").2, ".mstudio");
         assert_eq!(save_type("Plate.JSON").2, ".json");
-        assert_eq!(save_type("Plate").2, ".sc");
+        assert_eq!(save_type("Plate").2, ".mstudio");
         // A design opened under an older extension keeps it.
-        assert_eq!(save_type("Plate.solidcraft").2, ".solidcraft");
+        assert_eq!(save_type("Plate.mstudio").2, ".mstudio");
         // A linked design file keeps its extension and says what it holds.
-        assert_eq!(save_type("Plate.SCPRT"), ("SolidCraft Part", "application/octet-stream", ".scprt".to_string()));
-        assert_eq!(save_type("Frame.scasm"), ("SolidCraft Assembly", "application/octet-stream", ".scasm".to_string()));
-        assert_eq!(save_type("Frame.scdwg"), ("SolidCraft Drawing", "application/octet-stream", ".scdwg".to_string()));
+        assert_eq!(save_type("Plate.MSTUDIOPART"), ("SolidCraft Part", "application/octet-stream", ".mstudiopart".to_string()));
+        assert_eq!(save_type("Frame.mstudioasm"), ("SolidCraft Assembly", "application/octet-stream", ".mstudioasm".to_string()));
+        assert_eq!(save_type("Frame.mstudiodwg"), ("SolidCraft Drawing", "application/octet-stream", ".mstudiodwg".to_string()));
     }
 
     #[test]

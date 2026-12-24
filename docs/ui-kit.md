@@ -590,7 +590,7 @@ Colours shared with the boards use `dialog_body` (window/popup), `dialog_footer`
 (inspector), `dialog_border`, `dialog_rule`, `control_border`, `form_ink`, `form_dim`
 and `selected_bg`. Additional `nav_*` roles above, plus `nav_field`,
 `nav_viewport` and `nav_dim`, have light/dark defaults in
-`crates/theme/src/palettes.rs`. They are ordinary `solidcraft-theme/1` colour keys:
+`crates/theme/src/palettes.rs`. They are ordinary `mstudio-theme/1` colour keys:
 import, export and palette cache identity all include them through `theme_files.rs`.
 Files omitting them retain their base palette, including older exported themes.
 Semantic selection/action ink reuses measured `form_primary`, and the slot-cap notice
@@ -835,7 +835,7 @@ The new palette entries (fill / ink / soft) are:
 | Sheet Metal | `#1E6F96` / `#1E6F96` / `#E1F0F7` | `#2A7FA8` / `#4FB3D9` / `#1F3A47` |
 | Render | `#A8326E` / `#A8326E` / `#F8E6EF` | `#C8588F` / `#E074AE` / `#402336` |
 
-Each key is supported by `solidcraft-theme/1` import/export, including
+Each key is supported by `mstudio-theme/1` import/export, including
 `tab_on_fill_dark` (`#000000` in both themes). `TabAccent::on_fill` uses `on_accent`
 (white in the built-in palettes) when it reaches 4.5:1, otherwise that dark ink.
 The fallback is black because the board's dark ink does not reach 4.5:1 on several
@@ -1051,7 +1051,7 @@ Focus, selection, active commands, errors, recovery warnings and status keep the
 semantic strokes. Icon artwork, example mouse diagrams, plots, model edges, manipulator
 geometry and the compass are content; structural border roles do not recolour them.
 
-`solidcraft-theme/1` optionally accepts `borders`. Each role has a `width` (finite 0–4
+`mstudio-theme/1` optionally accepts `borders`. Each role has a `width` (finite 0–4
 logical UI points; zero hides the stroke) and a `color` (`#rrggbb` or `#rrggbbaa`).
 `primary_inset` also requires `gap` (finite 0–12 points of clear distance inside the
 primary border). This companion is painted inside panel/ribbon/window/menu chrome,

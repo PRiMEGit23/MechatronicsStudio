@@ -1,4 +1,4 @@
-//! Report a problem: the in-app report that files a private ticket on tickets.mechstudio.invalid.
+//! Report a problem: the in-app report that files a private ticket on tickets.mstudio.invalid.
 //! Submit sends the report as a draft, uploads the ticked attachments and opens the draft's
 //! page in the browser, where the person signs in if needed and files it. Each attachment is a
 //! box with what it holds said in plain words and shown before it goes; the design is never
@@ -215,11 +215,11 @@ fn design_name(app: &SolveApp) -> String {
         .path
         .as_deref()
         .and_then(|p| std::path::Path::new(p).file_name().map(|n| n.to_string_lossy().into_owned()))
-        .filter(|n| n.ends_with(".sc"))
+        .filter(|n| n.ends_with(".mstudio"))
         .unwrap_or_else(|| {
             let n: String =
                 app.session.doc.name.chars().filter(|c| !matches!(c, '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|')).take(80).collect();
-            format!("{}.sc", if n.trim().is_empty() { "design" } else { n.trim() })
+            format!("{}.mstudio", if n.trim().is_empty() { "design" } else { n.trim() })
         })
 }
 
@@ -348,8 +348,8 @@ fn design_for(app: &SolveApp, crash: Option<&Value>) -> DesignChoice {
         let base = report.get("base").and_then(|b| b.get("file")).and_then(Value::as_str);
         let name = base
             .and_then(|f| f.rsplit(['/', '\\']).next())
-            .filter(|n| n.ends_with(".sc"))
-            .map_or_else(|| "crashed-session.sc".to_string(), |n| super::limited(n, 120));
+            .filter(|n| n.ends_with(".mstudio"))
+            .map_or_else(|| "crashed-session.mstudio".to_string(), |n| super::limited(n, 120));
         return (Some((name, bytes)), Some("report.design_from_crash"), Some("the crashed session's design, from the crash report"));
     }
     let blank = app.session.path.is_none() && app.session.doc.features.is_empty();
@@ -362,7 +362,7 @@ fn design_for(app: &SolveApp, crash: Option<&Value>) -> DesignChoice {
             && let Ok((doc, _)) = mstudio_engine::recovery::load(dir, &entry.id)
         {
             let name: String = entry.name.chars().filter(|c| !matches!(c, '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|')).take(80).collect();
-            let name = format!("{}.sc", if name.trim().is_empty() { "recovered" } else { name.trim() });
+            let name = format!("{}.mstudio", if name.trim().is_empty() { "recovered" } else { name.trim() });
             // A container, as the design's own file is: it carries binary data a JSON design can't.
             if let Ok(bytes) = mstudio_engine::io::write_design_container_as_is(&doc) {
                 return (

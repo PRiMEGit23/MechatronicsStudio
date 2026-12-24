@@ -23,7 +23,7 @@ const MAX_TEMPLATES: usize = 32;
 const MAX_ROWS_DESCRIBED: usize = 5000;
 const MAX_EXAMPLES: usize = 512;
 /// The format tag this build reads.
-pub const FORMAT: &str = "solidcraft-generator/2";
+pub const FORMAT: &str = "mstudio-generator/2";
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -330,8 +330,8 @@ impl Package {
         let mut table: toml::Table = text.parse().map_err(|e| GeneratorError::Package(format!("generator.toml: {e}")))?;
         strip_extension_keys(&mut table);
         let m: Manifest = toml::Value::Table(table).try_into().map_err(|e| GeneratorError::Package(format!("generator.toml: {e}")))?;
-        if m.format != FORMAT {
-            return if m.format.starts_with("solidcraft-generator/") {
+        if mstudio_format::legacy::current_tag(&m.format) != FORMAT {
+            return if mstudio_format::legacy::current_tag(&m.format).starts_with("mstudio-generator/") {
                 Err(GeneratorError::NeedsNewer { needs: "a newer version".into(), have: env!("CARGO_PKG_VERSION").into() })
             } else {
                 pkg(format!("`format` must be \"{FORMAT}\""))
@@ -353,7 +353,7 @@ impl Package {
         }
         let model = inside(dir, &m.model)?;
         if !mstudio_io::is_design_path(&m.model) {
-            return pkg("`model` must be a design file (.sc or .json)");
+            return pkg("`model` must be a design file (.mstudio or .json)");
         }
         let mut declared = Declared::new();
         let mut units = BTreeMap::new();

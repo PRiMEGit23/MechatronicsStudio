@@ -42,9 +42,9 @@ fn remove_first_hole_point(plate: &mut Session) {
 #[test]
 fn deleting_a_hole_point_keeps_surviving_linked_joints() {
     let dir = folder("hole-point-deletion");
-    let before = dir.join("plate-before.sc");
-    let after = dir.join("plate-after.sc");
-    let pin = dir.join("pin.sc");
+    let before = dir.join("plate-before.mstudio");
+    let after = dir.join("plate-after.mstudio");
+    let pin = dir.join("pin.mstudio");
     let mut plate = three_hole_plate();
     run(&mut plate, "file.save", json!({"path": before}));
     remove_first_hole_point(&mut plate);
@@ -128,7 +128,7 @@ fn threaded_part(path: &Path, length: Option<u32>) -> Session {
 #[test]
 fn linked_cosmetic_threads_keep_their_bodies_placements_and_saved_records() {
     let dir = folder("cosmetic-threads-insert");
-    let file = dir.join("part.sc");
+    let file = dir.join("part.mstudio");
     let mut source = threaded_part(&file, Some(5));
     run(&mut source, "solid.box", json!({"length": 20, "width": 20, "height": 10, "corner": [20,0,0], "body_name": "Plate"}));
     run(&mut source, "solid.hole", json!({"position": [30,10,10], "direction": [0,0,-1], "thread": "M6", "depth": 8, "thread_depth": 4}));
@@ -166,7 +166,7 @@ fn linked_cosmetic_threads_keep_their_bodies_placements_and_saved_records() {
         }
     };
     check(&s);
-    let assembly = dir.join("assembly.sc");
+    let assembly = dir.join("assembly.mstudio");
     run(&mut s, "file.save", json!({"path": assembly}));
     std::fs::remove_file(&file).unwrap();
     let mut reopened = Session::default();
@@ -203,7 +203,7 @@ fn linked_cosmetic_threads_keep_their_bodies_placements_and_saved_records() {
 #[test]
 fn linked_cosmetic_threads_follow_thread_only_updates_cached_reads_and_relink() {
     let dir = folder("cosmetic-threads-update");
-    let file = dir.join("part.sc");
+    let file = dir.join("part.mstudio");
     threaded_part(&file, Some(5));
     let mut s = Session::default();
     let first = run(&mut s, "component.insert_design", json!({"path": file}));
@@ -220,7 +220,7 @@ fn linked_cosmetic_threads_follow_thread_only_updates_cached_reads_and_relink() 
         }
         assert_eq!(run(&mut s, "component.update_links", json!({}))["unchanged"].as_array().unwrap().len(), 2);
     }
-    let other = dir.join("other.sc");
+    let other = dir.join("other.mstudio");
     threaded_part(&other, Some(3));
     run(&mut s, "component.relink", json!({"component": first["component"], "path": other}));
     assert_eq!(s.model.state().threads.len(), 1);
@@ -234,7 +234,7 @@ fn linked_cosmetic_threads_follow_thread_only_updates_cached_reads_and_relink() 
 #[test]
 fn linked_cosmetic_threads_on_split_bodies_warn_instead_of_duplicating_records() {
     let dir = folder("cosmetic-threads-split");
-    let file = dir.join("part.sc");
+    let file = dir.join("part.mstudio");
     let mut source = Session::default();
     run(&mut source, "solid.cylinder", json!({"radius": 3, "height": 10, "body_name": "A"}));
     run(&mut source, "solid.cylinder", json!({"radius": 3, "height": 10, "base": [20,0,0], "body_name": "B"}));
@@ -255,7 +255,7 @@ fn linked_cosmetic_threads_on_split_bodies_warn_instead_of_duplicating_records()
 #[test]
 fn linked_cosmetic_threads_preserve_the_source_occurrence_frame() {
     let dir = folder("cosmetic-threads-source-frame");
-    let file = dir.join("part.sc");
+    let file = dir.join("part.mstudio");
     let mut source = Session::default();
     let component = run(&mut source, "component.create", json!({"name": "Stud", "grounded": false}));
     run(&mut source, "solid.cylinder", json!({"radius": 3, "height": 10}));
@@ -283,7 +283,7 @@ fn linked_cosmetic_threads_preserve_the_source_occurrence_frame() {
 #[test]
 fn linked_cosmetic_threads_refuse_invalid_saved_records_without_partial_state() {
     let dir = folder("cosmetic-threads-invalid");
-    let file = dir.join("part.sc");
+    let file = dir.join("part.mstudio");
     threaded_part(&file, Some(5));
     let mut s = Session::default();
     let inserted = run(&mut s, "component.insert_design", json!({"path": file}));
@@ -319,7 +319,7 @@ fn linked_designs_bring_their_canvases_and_decals() {
         crate::tests::image_file(&b)
     };
     let dir = folder("images-insert");
-    let file = dir.join("panel.sc");
+    let file = dir.join("panel.mstudio");
     let mut source = Session::default();
     run(&mut source, "solid.box", json!({"length": 40, "width": 20, "height": 10, "corner": [0,0,0]}));
     run(&mut source, "canvas.decal", json!({"path": png(20, 10), "face": [10,10,10], "width": 10, "name": "Logo"}));
@@ -439,7 +439,7 @@ fn assert_link_properties(s: &mut Session, component: u64, material: &str, mass:
 #[test]
 fn linked_design_properties_keep_material_and_appearance_after_insert_and_reload() {
     let dir = folder("properties-insert");
-    let file = dir.join("source.solidcraft");
+    let file = dir.join("source.mstudio");
     properties_part(&file, "Steel", None, [12, 34, 56]);
     let mut s = Session::default();
     // The assembly already owns this body name; properties must follow the new name.
@@ -447,7 +447,7 @@ fn linked_design_properties_keep_material_and_appearance_after_insert_and_reload
     let c = run(&mut s, "component.insert_design", json!({"path": file}))["component"].as_u64().unwrap();
     assert_link_properties(&mut s, c, "Steel", 7.85, [12, 34, 56]);
     assert_eq!(s.doc.body_material("Cube"), "Default");
-    let assembly = dir.join("assembly.solidcraft");
+    let assembly = dir.join("assembly.mstudio");
     run(&mut s, "file.save", json!({"path": assembly}));
     let mut cold = Session::default();
     run(&mut cold, "doc.open", json!({"path": assembly}));
@@ -461,7 +461,7 @@ fn linked_design_properties_keep_material_and_appearance_after_insert_and_reload
 #[test]
 fn linked_design_properties_follow_source_only_edits_and_keep_local_overrides() {
     let dir = folder("properties-update");
-    let file = dir.join("source.solidcraft");
+    let file = dir.join("source.mstudio");
     let mut part = properties_part(&file, "Steel", None, [12, 34, 56]);
     let mut s = Session::default();
     let c = run(&mut s, "component.insert_design", json!({"path": file}))["component"].as_u64().unwrap();
@@ -486,7 +486,7 @@ fn linked_design_properties_follow_source_only_edits_and_keep_local_overrides() 
 #[test]
 fn linked_design_properties_do_not_replace_conflicting_custom_materials() {
     let dir = folder("properties-custom");
-    let file = dir.join("source.solidcraft");
+    let file = dir.join("source.mstudio");
     properties_part(&file, "Custom alloy", Some(4.2), [12, 34, 56]);
     let mut s = Session::default();
     s.doc_mut().user_materials.push(mstudio_doc::UserMaterial {
@@ -510,7 +510,7 @@ fn linked_design_properties_do_not_replace_conflicting_custom_materials() {
 #[test]
 fn linked_bodies_with_one_conflicting_material_share_its_copy() {
     let dir = folder("properties-custom-shared");
-    let file = dir.join("source.solidcraft");
+    let file = dir.join("source.mstudio");
     properties_part(&file, "Custom alloy", Some(4.2), [12, 34, 56]);
     let mut s = Session::default();
     s.doc_mut().user_materials.push(mstudio_doc::UserMaterial {
@@ -538,8 +538,8 @@ fn linked_bodies_with_one_conflicting_material_share_its_copy() {
 #[test]
 fn legacy_duplicate_linked_materials_consolidate_on_insert_and_keep_tracking_updates() {
     let dir = folder("properties-legacy-consolidate");
-    let file_a = dir.join("part_a.solidcraft");
-    let file_b = dir.join("part_b.solidcraft");
+    let file_a = dir.join("part_a.mstudio");
+    let file_b = dir.join("part_b.mstudio");
     let mut part_a = properties_part(&file_a, "Custom alloy", Some(4.2), [12, 34, 56]);
     properties_part(&file_b, "Another alloy", Some(3.1), [90, 80, 70]);
 
@@ -597,7 +597,7 @@ fn legacy_duplicate_linked_materials_consolidate_on_insert_and_keep_tracking_upd
 #[test]
 fn update_links_consolidates_pinned_duplicates_and_remaps_configuration_cells() {
     let dir = folder("properties-update-consolidate");
-    let file = dir.join("source.solidcraft");
+    let file = dir.join("source.mstudio");
     properties_part(&file, "Custom alloy", Some(4.2), [12, 34, 56]);
 
     let mut s = Session::default();
@@ -636,7 +636,7 @@ fn update_links_consolidates_pinned_duplicates_and_remaps_configuration_cells() 
 #[test]
 fn orphaned_linked_materials_are_pruned_on_update_and_component_delete() {
     let dir = folder("properties-orphan-prune");
-    let file = dir.join("source.solidcraft");
+    let file = dir.join("source.mstudio");
     let mut part = properties_part(&file, "Custom alloy", Some(4.2), [12, 34, 56]);
 
     let mut s = Session::default();
@@ -675,7 +675,7 @@ fn orphaned_linked_materials_are_pruned_on_update_and_component_delete() {
 #[test]
 fn user_created_material_with_linked_suffix_is_never_pruned_or_consolidated() {
     let dir = folder("properties-user-linked-suffix");
-    let file = dir.join("source.solidcraft");
+    let file = dir.join("source.mstudio");
     properties_part(&file, "Source alloy", Some(4.2), [12, 34, 56]);
 
     let mut s = Session::default();
@@ -723,7 +723,7 @@ fn user_created_material_with_linked_suffix_is_never_pruned_or_consolidated() {
 #[test]
 fn truncated_64_char_prefix_does_not_consolidate_unrelated_long_material_names() {
     let dir = folder("properties-truncated-prefix");
-    let file = dir.join("source.solidcraft");
+    let file = dir.join("source.mstudio");
     let prefix = "A".repeat(64);
     let name_pa = format!("{prefix}A");
     let name_pb = format!("{prefix}B");
@@ -753,7 +753,7 @@ fn truncated_64_char_prefix_does_not_consolidate_unrelated_long_material_names()
 #[test]
 fn deleting_subcomponent_of_surviving_import_clears_its_material_and_prunes_linked_copy() {
     let dir = folder("properties-surviving-import-delete");
-    let file = dir.join("two_bodies.solidcraft");
+    let file = dir.join("two_bodies.mstudio");
     let mut part = Session::default();
     run(&mut part, "solid.box", json!({"length": 10, "width": 10, "height": 10, "body_name": "First"}));
     run(&mut part, "solid.box", json!({"length": 10, "width": 10, "height": 10, "corner": [20, 0, 0], "body_name": "Second"}));
@@ -796,7 +796,7 @@ fn deleting_subcomponent_of_surviving_import_clears_its_material_and_prunes_link
 #[test]
 fn linked_design_properties_keep_distinct_names_for_equal_material_properties() {
     let dir = folder("properties-equal-density");
-    let file = dir.join("source.solidcraft");
+    let file = dir.join("source.mstudio");
     properties_part(&file, "Source alloy", Some(4.2), [12, 34, 56]);
     let mut s = Session::default();
     s.doc_mut().user_materials.push(mstudio_doc::UserMaterial {
@@ -819,7 +819,7 @@ fn linked_design_properties_keep_distinct_names_for_equal_material_properties() 
 #[test]
 fn reused_design_insertion_is_free_even_before_a_link_exists() {
     let dir = folder("reuse-grounding");
-    let file = dir.join("part.solidcraft");
+    let file = dir.join("part.mstudio");
     part(&file, 30);
     let mut s = Session::default();
     for count in 1..=2 {
@@ -841,7 +841,7 @@ fn reused_design_insertion_is_free_even_before_a_link_exists() {
 #[test]
 fn reused_design_insertion_uses_the_requested_position_and_survives_undo_and_reopen() {
     let dir = folder("reuse-position");
-    let file = dir.join("part.sc");
+    let file = dir.join("part.mstudio");
     part(&file, 30);
     for first_reuses in [false, true] {
         let mut s = Session::default();
@@ -861,7 +861,7 @@ fn reused_design_insertion_uses_the_requested_position_and_survives_undo_and_reo
         assert_eq!(s.doc.to_json(), before);
         run(&mut s, "edit.redo", json!({}));
         assert_linked_bounds(&mut s, occurrence, [40.0, 5.0, 7.0], [50.0, 25.0, 37.0]);
-        let assembly = dir.join("assembly.sc");
+        let assembly = dir.join("assembly.mstudio");
         run(&mut s, "file.save", json!({"path": assembly}));
         let mut cold = Session::default();
         run(&mut cold, "doc.open", json!({"path": assembly}));
@@ -886,7 +886,7 @@ fn assert_linked_bounds(s: &mut Session, occurrence: u64, min: [f64; 3], max: [f
 #[test]
 fn reused_design_insertion_ignores_existing_moves_and_uses_the_destination_parent() {
     let dir = folder("reuse-parent");
-    let file = dir.join("part.sc");
+    let file = dir.join("part.mstudio");
     part(&file, 30);
     for capture in [false, true] {
         let mut s = Session::default();
@@ -925,7 +925,7 @@ fn reused_design_insertion_ignores_existing_moves_and_uses_the_destination_paren
 #[test]
 fn linked_design_properties_update_density_without_geometry_and_keep_edited_cards() {
     let dir = folder("properties-density");
-    let file = dir.join("source.solidcraft");
+    let file = dir.join("source.mstudio");
     let mut part = properties_part(&file, "Custom alloy", Some(4.2), [12, 34, 56]);
     let mut s = Session::default();
     let c = run(&mut s, "component.insert_design", json!({"path": file}))["component"].as_u64().unwrap();
@@ -945,7 +945,7 @@ fn linked_design_properties_update_density_without_geometry_and_keep_edited_card
     run(&mut part, "file.save", json!({}));
     run(&mut s, "component.update_links", json!({}));
     assert_link_properties(&mut s, c, &name, 6.0, [12, 34, 56]);
-    let assembly = dir.join("assembly.solidcraft");
+    let assembly = dir.join("assembly.mstudio");
     run(&mut s, "file.save", json!({"path": assembly}));
     let mut cold = Session::default();
     run(&mut cold, "doc.open", json!({"path": assembly}));
@@ -958,7 +958,7 @@ fn linked_design_properties_keep_opaque_pbr_and_face_color_after_reload() {
     use cad_values::Vec3;
     use mstudio_doc::appearance::{FaceLook, Look};
     let dir = folder("properties-optics");
-    let file = dir.join("source.solidcraft");
+    let file = dir.join("source.mstudio");
     let mut part = properties_part(&file, "Steel", None, [12, 34, 56]);
     let mut look = Look::custom([12, 34, 56], 1.0);
     look.pbr = Some(mstudio_doc::pbr_appearance::PbrParameters::new(0.8, 0.23, 1.5).unwrap());
@@ -988,7 +988,7 @@ fn linked_design_properties_keep_opaque_pbr_and_face_color_after_reload() {
         assert!((face_look.opacity - 0.65).abs() < 1e-6);
     };
     check(&s);
-    let assembly = dir.join("assembly.solidcraft");
+    let assembly = dir.join("assembly.mstudio");
     run(&mut s, "file.save", json!({"path": assembly}));
     let mut cold = Session::default();
     run(&mut cold, "doc.open", json!({"path": assembly}));
@@ -1001,7 +1001,7 @@ fn linked_face_overrides_update_independently_and_preserve_local_edits_and_remov
     use cad_values::Vec3;
     use mstudio_doc::appearance::{FaceLook, Look};
     let dir = folder("properties-faces");
-    let file = dir.join("source.solidcraft");
+    let file = dir.join("source.mstudio");
     let mut part = properties_part(&file, "Steel", None, [12, 34, 56]);
     let top = Vec3::new(5.0, 5.0, 10.0);
     let side = Vec3::new(10.0, 5.0, 5.0);
@@ -1039,7 +1039,7 @@ fn linked_face_overrides_update_independently_and_preserve_local_edits_and_remov
     let mut local = s.doc.appearances.faces[0].clone();
     local.look = Look::custom([200, 180, 30], 1.0);
     s.doc_mut().appearances.faces.push(local);
-    let assembly = dir.join("assembly.solidcraft");
+    let assembly = dir.join("assembly.mstudio");
     run(&mut s, "file.save", json!({"path": assembly}));
     let mut cold = Session::default();
     run(&mut cold, "doc.open", json!({"path": assembly}));
@@ -1063,7 +1063,7 @@ fn linked_face_overrides_update_independently_and_preserve_local_edits_and_remov
 #[test]
 fn linked_properties_update_every_component_and_session_sharing_a_cached_source() {
     let dir = folder("properties-shared-read");
-    let file = dir.join("source.solidcraft");
+    let file = dir.join("source.mstudio");
     let mut part = properties_part(&file, "Source alloy", Some(4.2), [12, 34, 56]);
     let mut s = Session::default();
     let a = run(&mut s, "component.insert_design", json!({"path": file}))["component"].as_u64().unwrap();
@@ -1088,7 +1088,7 @@ fn linked_properties_update_every_component_and_session_sharing_a_cached_source(
 fn linked_face_removal_without_a_body_look_does_not_reveal_baked_source_paint() {
     use mstudio_doc::appearance::{FaceLook, Look};
     let dir = folder("properties-unpainted-body");
-    let file = dir.join("source.solidcraft");
+    let file = dir.join("source.mstudio");
     let mut part = properties_part(&file, "Steel", None, [12, 34, 56]);
     part.doc_mut().appearances.bodies.clear();
     part.doc_mut().appearances.faces.push(FaceLook {
@@ -1119,9 +1119,9 @@ fn linked_split_face_strips_keep_distinct_colours_through_link_reopen_update_and
     use mstudio_kernel::api::record::Vec3;
 
     let dir = folder("split-face-strip-colours");
-    let part_path = dir.join("cp.sc");
-    let asm_path = dir.join("ca.sc");
-    let legacy_path = dir.join("ca-legacy.sc");
+    let part_path = dir.join("cp.mstudio");
+    let asm_path = dir.join("ca.mstudio");
+    let legacy_path = dir.join("ca-legacy.mstudio");
 
     let mut part = Session::default();
     run(&mut part, "solid.box", json!({"length": 30, "width": 10, "height": 10, "name": "Bar", "body_name": "Bar"}));
@@ -1227,7 +1227,7 @@ fn linked_split_face_strips_keep_distinct_colours_through_link_reopen_update_and
 fn unchanged_linked_face_overrides_do_not_reorder_assignments_or_report_updates() {
     use mstudio_doc::appearance::{FaceLook, Look};
     let dir = folder("properties-face-cache");
-    let file = dir.join("source.solidcraft");
+    let file = dir.join("source.mstudio");
     let mut part = properties_part(&file, "Steel", None, [12, 34, 56]);
     part.doc_mut().appearances.faces.push(FaceLook {
         body: "Cube".into(),
@@ -1255,16 +1255,16 @@ fn unchanged_linked_face_overrides_do_not_reorder_assignments_or_report_updates(
 #[test]
 fn linked_design_properties_survive_save_as_and_relink_with_undo() {
     let dir = folder("properties-relink");
-    let first = dir.join("first.solidcraft");
-    let second = dir.join("second.solidcraft");
+    let first = dir.join("first.mstudio");
+    let second = dir.join("second.mstudio");
     properties_part(&first, "Steel", None, [12, 34, 56]);
     properties_part(&second, "Aluminum", None, [80, 90, 100]);
     let mut s = Session::default();
     let c = run(&mut s, "component.insert_design", json!({"path": first}))["component"].as_u64().unwrap();
     let baseline = s.doc.links[&c].inherited.clone();
-    let assembly = dir.join("assembly.solidcraft");
+    let assembly = dir.join("assembly.mstudio");
     run(&mut s, "file.save", json!({"path": assembly}));
-    let saved_as = dir.join("saved-as.solidcraft");
+    let saved_as = dir.join("saved-as.mstudio");
     run(&mut s, "file.save", json!({"path": saved_as}));
     let mut cold = Session::default();
     run(&mut cold, "doc.open", json!({"path": saved_as}));
@@ -1281,7 +1281,7 @@ fn linked_design_properties_survive_save_as_and_relink_with_undo() {
 #[test]
 fn linked_design_properties_repair_old_links_without_overwriting_assignments() {
     let dir = folder("properties-legacy");
-    let file = dir.join("source.solidcraft");
+    let file = dir.join("source.mstudio");
     properties_part(&file, "Steel", None, [12, 34, 56]);
     let mut s = Session::default();
     let c = run(&mut s, "component.insert_design", json!({"path": file}))["component"].as_u64().unwrap();
@@ -1313,7 +1313,7 @@ fn part_property(s: &Session, component: u64, key: &str) -> Option<String> {
 #[test]
 fn linked_part_properties_follow_the_design_and_keep_values_set_in_the_assembly() {
     let dir = folder("part-properties");
-    let file = dir.join("plate.sc");
+    let file = dir.join("plate.mstudio");
     let mut part = numbered_part(&file, json!({"part_number": "P-1", "revision": "A", "description": "Plate"}));
     let mut s = Session::default();
     let c = run(&mut s, "component.insert_design", json!({"path": file}))["component"].as_u64().unwrap();
@@ -1355,7 +1355,7 @@ fn linked_part_properties_follow_the_design_and_keep_values_set_in_the_assembly(
     run(&mut part, "file.save", json!({}));
     run(&mut s, "component.update_links", json!({}));
     assert_eq!(part_property(&s, c, "revision"), None);
-    let assembly = dir.join("assembly.sc");
+    let assembly = dir.join("assembly.mstudio");
     run(&mut s, "file.save", json!({"path": assembly}));
     let mut cold = Session::default();
     run(&mut cold, "doc.open", json!({"path": assembly}));
@@ -1368,7 +1368,7 @@ fn linked_part_properties_follow_the_design_and_keep_values_set_in_the_assembly(
 #[test]
 fn linked_part_properties_of_old_links_fill_gaps_without_overwriting_and_follow_a_relink() {
     let dir = folder("part-properties-legacy");
-    let (first, second) = (dir.join("first.sc"), dir.join("second.sc"));
+    let (first, second) = (dir.join("first.mstudio"), dir.join("second.mstudio"));
     numbered_part(&first, json!({"part_number": "P-1", "revision": "A"}));
     numbered_part(&second, json!({"part_number": "P-2", "revision": "A", "description": "Second plate"}));
     let mut s = Session::default();
@@ -1394,7 +1394,7 @@ fn linked_part_properties_of_old_links_fill_gaps_without_overwriting_and_follow_
 #[test]
 fn linked_part_with_large_float_design_metadata_saves_and_reopens_in_assembly() {
     let dir = folder("part-properties-large-floats");
-    let part_path = dir.join("part.sc");
+    let part_path = dir.join("part.mstudio");
     let expected = json!({"figure": 3.1e11, "negative": -2_147_483_647.0});
     numbered_part(&part_path, json!({"com.example.test": expected}));
 
@@ -1404,8 +1404,8 @@ fn linked_part_with_large_float_design_metadata_saves_and_reopens_in_assembly() 
     let local = run(&mut s, "component.create", json!({"name": "Local"}))["component"].as_u64().unwrap();
     run(&mut s, "component.metadata.set", json!({"component": local, "values": {"com.example.local": {"resistivity": 1.0e12}}}));
 
-    // Save both packed (.sc) and text (.json) assemblies and reopen each.
-    for file in ["assembly.sc", "assembly.json"] {
+    // Save both packed (.mstudio) and text (.json) assemblies and reopen each.
+    for file in ["assembly.mstudio", "assembly.json"] {
         let path = dir.join(file);
         run(&mut s, "file.save", json!({"path": path}));
         let mut cold = Session::default();
@@ -1422,9 +1422,9 @@ fn linked_part_with_large_float_design_metadata_saves_and_reopens_in_assembly() 
 #[test]
 fn relink_repairs_a_moved_source_for_every_instance_in_one_undo_step() {
     let dir = folder("moved");
-    let old = dir.join("old.solidcraft");
-    let moved = dir.join("moved.solidcraft");
-    let assembly = dir.join("assembly.solidcraft");
+    let old = dir.join("old.mstudio");
+    let moved = dir.join("moved.mstudio");
+    let assembly = dir.join("assembly.mstudio");
     part(&old, 30);
     let mut s = Session::default();
     run(&mut s, "file.save", json!({"path": assembly}));
@@ -1440,8 +1440,8 @@ fn relink_repairs_a_moved_source_for_every_instance_in_one_undo_step() {
     std::fs::rename(&old, &moved).unwrap();
     part(&moved, 45);
     let result = run(&mut s, "component.relink", json!({"component": component, "path": moved}));
-    assert_eq!(result["previous_path"], "old.solidcraft");
-    assert_eq!(result["path"], "moved.solidcraft");
+    assert_eq!(result["previous_path"], "old.mstudio");
+    assert_eq!(result["path"], "moved.mstudio");
     assert_eq!(result["geometry_changed"], true);
     assert_eq!(result["warnings"], json!([]));
     assert_eq!(s.doc.occurrences, occurrences);
@@ -1460,7 +1460,7 @@ fn relink_repairs_a_moved_source_for_every_instance_in_one_undo_step() {
     run(&mut s, "file.save", json!({}));
     let mut reopened = Session::default();
     run(&mut reopened, "doc.open", json!({"path": assembly}));
-    assert_eq!(run(&mut reopened, "component.links", json!({}))["links"][0]["path"], "moved.solidcraft");
+    assert_eq!(run(&mut reopened, "component.links", json!({}))["links"][0]["path"], "moved.mstudio");
     assert_eq!(run(&mut reopened, "component.links", json!({}))["links"][0]["found"], true);
     assert!((volume(&mut reopened) - 18000.0).abs() < 1e-5);
     let _ = std::fs::remove_dir_all(dir);
@@ -1469,10 +1469,10 @@ fn relink_repairs_a_moved_source_for_every_instance_in_one_undo_step() {
 #[test]
 fn relink_rejects_bad_sources_and_targets_without_touching_the_design_or_undo() {
     let dir = folder("failures");
-    let source = dir.join("source.solidcraft");
-    let assembly = dir.join("assembly.solidcraft");
-    let empty = dir.join("empty.solidcraft");
-    let corrupt = dir.join("corrupt.solidcraft");
+    let source = dir.join("source.mstudio");
+    let assembly = dir.join("assembly.mstudio");
+    let empty = dir.join("empty.mstudio");
+    let corrupt = dir.join("corrupt.mstudio");
     part(&source, 30);
     let mut s = Session::default();
     let component = run(&mut s, "component.insert_design", json!({"path": source}))["component"].as_u64().unwrap();
@@ -1489,7 +1489,7 @@ fn relink_rejects_bad_sources_and_targets_without_touching_the_design_or_undo() 
         json!({"component": "unknown", "path": source}),
         json!({"component": component, "path": "   "}),
         json!({"component": component, "path": false}),
-        json!({"component": component, "path": dir.join("missing.solidcraft")}),
+        json!({"component": component, "path": dir.join("missing.mstudio")}),
         json!({"component": component, "path": dir.join("source.step")}),
         json!({"component": component, "path": empty}),
         json!({"component": component, "path": corrupt}),
@@ -1507,7 +1507,7 @@ fn relink_rejects_bad_sources_and_targets_without_touching_the_design_or_undo() 
 #[test]
 fn relink_takes_a_json_design_as_insert_design_does() {
     let dir = folder("json");
-    let (container, plain) = (dir.join("source.sc"), dir.join("source.json"));
+    let (container, plain) = (dir.join("source.mstudio"), dir.join("source.json"));
     part(&container, 30);
     part(&plain, 45);
     assert!(!mstudio_io::is_design_container(&std::fs::read(&plain).unwrap()), "file.save writes a .json design as plain JSON");
@@ -1524,8 +1524,8 @@ fn relink_takes_a_json_design_as_insert_design_does() {
 #[test]
 fn relink_keeps_joint_definitions_and_reports_solver_diagnostics() {
     let dir = folder("joints");
-    let original = dir.join("original.solidcraft");
-    let replacement = dir.join("replacement.solidcraft");
+    let original = dir.join("original.mstudio");
+    let replacement = dir.join("replacement.mstudio");
     part(&original, 30);
     part(&replacement, 45);
     let mut s = Session::default();
@@ -1541,7 +1541,7 @@ fn relink_keeps_joint_definitions_and_reports_solver_diagnostics() {
         json!({"name": "Seat", "type": "rigid", "a": {"occurrence": 0, "point": [0,0,0]}, "b": {"occurrence": occurrence, "point": [0,0,0]}}),
     );
     let joints = s.doc.assembly.joints.clone();
-    let identical = dir.join("identical.solidcraft");
+    let identical = dir.join("identical.mstudio");
     std::fs::copy(&original, &identical).unwrap();
     let result = run(&mut s, "component.relink", json!({"component": component, "path": identical}));
     assert_eq!(result["geometry_changed"], false, "renaming a source is not a geometry change");
@@ -1566,7 +1566,7 @@ fn relink_keeps_joint_definitions_and_reports_solver_diagnostics() {
 #[test]
 fn relink_of_one_placement_names_the_patterns_and_mirrors_it_breaks() {
     let dir = folder("placement-copies");
-    let (original, split) = (dir.join("original.solidcraft"), dir.join("split.solidcraft"));
+    let (original, split) = (dir.join("original.mstudio"), dir.join("split.mstudio"));
     {
         let mut part = Session::default();
         run(&mut part, "solid.box", json!({"length": 10, "width": 10, "height": 10, "corner": [0,0,0], "body_name": "Block"}));
@@ -1616,9 +1616,9 @@ fn relink_of_one_placement_names_the_patterns_and_mirrors_it_breaks() {
 #[test]
 fn relink_of_one_placement_preserves_rectangular_circular_and_mirror_copies() {
     let dir = folder("placement-retarget-copies");
-    let original = dir.join("original.solidcraft");
-    let renamed = dir.join("taller.solidcraft");
-    let same_name = dir.join("taller_same_name.solidcraft");
+    let original = dir.join("original.mstudio");
+    let renamed = dir.join("taller.mstudio");
+    let same_name = dir.join("taller_same_name.mstudio");
     for (path, height, name) in [(&original, 10, "Block"), (&renamed, 20, "Tall"), (&same_name, 20, "Block")] {
         let mut part = Session::default();
         run(&mut part, "solid.box", json!({"length": 10, "width": 10, "height": height, "corner": [0,0,0], "body_name": name}));
@@ -1683,8 +1683,8 @@ fn relink_of_one_placement_preserves_rectangular_circular_and_mirror_copies() {
 #[test]
 fn relink_of_one_placement_reuses_later_link_and_handles_partial_multi_body_match() {
     let dir = folder("placement-reuse-and-partial");
-    let original = dir.join("original.solidcraft");
-    let taller = dir.join("taller.solidcraft");
+    let original = dir.join("original.mstudio");
+    let taller = dir.join("taller.mstudio");
     for (path, height, name) in [(&original, 10, "Block"), (&taller, 20, "Block")] {
         let mut part = Session::default();
         run(&mut part, "solid.box", json!({"length": 10, "width": 10, "height": height, "corner": [0,0,0], "body_name": name}));
@@ -1715,8 +1715,8 @@ fn relink_of_one_placement_reuses_later_link_and_handles_partial_multi_body_matc
 
     // Part B: 2-body source (`Plate`, `Bolt`) relinked to 1-body target (`Plate`, taller).
     // The pattern of `Plate` survives; the mirror of removed `Bolt` fails and warns.
-    let v1 = dir.join("multi_v1.solidcraft");
-    let v2 = dir.join("multi_v2.solidcraft");
+    let v1 = dir.join("multi_v1.mstudio");
+    let v2 = dir.join("multi_v2.mstudio");
     {
         let mut p = Session::default();
         run(&mut p, "solid.box", json!({"length": 10, "width": 10, "height": 10, "corner": [0,0,0], "body_name": "Plate"}));
@@ -1754,7 +1754,7 @@ fn relink_of_one_placement_reuses_later_link_and_handles_partial_multi_body_matc
 #[test]
 fn relink_of_one_placement_keeps_timeline_groups_contiguous_and_patterns_intact() {
     let dir = folder("placement-timeline-group");
-    let (original, taller) = (dir.join("original.solidcraft"), dir.join("taller.solidcraft"));
+    let (original, taller) = (dir.join("original.mstudio"), dir.join("taller.mstudio"));
     for (path, height, name) in [(&original, 10, "Block"), (&taller, 20, "Tall")] {
         let mut part = Session::default();
         run(&mut part, "solid.box", json!({"length": 10, "width": 10, "height": height, "corner": [0,0,0], "body_name": name}));
@@ -1782,8 +1782,8 @@ fn relink_of_one_placement_keeps_timeline_groups_contiguous_and_patterns_intact(
 #[test]
 fn relink_of_one_placement_leaves_the_others_on_the_old_source() {
     let dir = folder("placement");
-    let original = dir.join("original.solidcraft");
-    let taller = dir.join("taller.solidcraft");
+    let original = dir.join("original.mstudio");
+    let taller = dir.join("taller.mstudio");
     part(&original, 30);
     part(&taller, 45);
     let mut s = Session::default();
@@ -1837,8 +1837,8 @@ fn relink_of_one_placement_leaves_the_others_on_the_old_source() {
 #[test]
 fn relink_of_one_placement_moves_its_joints_to_the_same_faces() {
     let dir = folder("placement-joints");
-    let original = dir.join("original.solidcraft");
-    let copy = dir.join("copy.solidcraft");
+    let original = dir.join("original.mstudio");
+    let copy = dir.join("copy.mstudio");
     part(&original, 30);
     std::fs::copy(&original, &copy).unwrap();
     let mut s = Session::default();
@@ -1894,7 +1894,7 @@ fn linked_names(s: &Session, component: u64) -> Vec<String> {
 #[test]
 fn relink_keeps_body_names_by_default_and_syncs_them_on_request() {
     let dir = folder("names");
-    let (a, b) = (dir.join("a.solidcraft"), dir.join("b.solidcraft"));
+    let (a, b) = (dir.join("a.mstudio"), dir.join("b.mstudio"));
     named_parts(&a, &["Body_A"]);
     named_parts(&b, &["Body_B"]);
     let mut s = Session::default();
@@ -1922,7 +1922,7 @@ fn relink_keeps_body_names_by_default_and_syncs_them_on_request() {
 #[test]
 fn relink_names_when_the_body_count_changes() {
     let dir = folder("names-count");
-    let (one, two) = (dir.join("one.solidcraft"), dir.join("two.solidcraft"));
+    let (one, two) = (dir.join("one.mstudio"), dir.join("two.mstudio"));
     named_parts(&one, &["Body_A"]);
     named_parts(&two, &["Body_B", "Extra"]);
     let mut s = Session::default();
@@ -1960,8 +1960,8 @@ fn assert_variant_length(s: &mut Session, occurrence: u64, length: f64) {
 #[test]
 fn linked_configurations_keep_distinct_sizes_through_reuse_updates_and_offline_reopen() {
     let dir = folder("configuration-lifecycle");
-    let file = dir.join("family.sc");
-    let assembly = dir.join("assembly.sc");
+    let file = dir.join("family.mstudio");
+    let assembly = dir.join("assembly.mstudio");
     let (mut source, short, long) = configured_part(&file);
     let bytes = std::fs::read(&file).unwrap();
     let mut s = Session::default();
@@ -2014,7 +2014,7 @@ fn linked_configurations_keep_distinct_sizes_through_reuse_updates_and_offline_r
 #[test]
 fn linked_configurations_reject_invalid_or_deleted_rows_without_retargeting() {
     let dir = folder("configuration-errors");
-    let file = dir.join("family.sc");
+    let file = dir.join("family.mstudio");
     let (mut source, short, long) = configured_part(&file);
     run(&mut source, "config.row", json!({"name": "Degenerate", "values": {"L": "0 mm"}}));
     run(&mut source, "file.save", json!({"path": file}));
@@ -2063,7 +2063,7 @@ fn linked_configurations_reject_invalid_or_deleted_rows_without_retargeting() {
 #[test]
 fn linked_configurations_follow_a_source_rebuilt_by_the_same_steps() {
     let dir = folder("configuration-rebuilt");
-    let file = dir.join("family.sc");
+    let file = dir.join("family.mstudio");
     let (source, _, long) = configured_part(&file);
     let mut s = Session::default();
     let inserted = run(&mut s, "component.insert_design", json!({"path": file, "configuration": "Long"}));
@@ -2096,7 +2096,7 @@ fn linked_configurations_follow_a_source_rebuilt_by_the_same_steps() {
 #[test]
 fn linked_configurations_follow_a_row_made_again_under_the_same_name_after_undo() {
     let dir = folder("configuration-undo-same-name");
-    let file = dir.join("family.sc");
+    let file = dir.join("family.mstudio");
     let (mut source, _, _) = configured_part(&file);
     run(&mut source, "config.row", json!({"name": "Extra", "values": {"L": "35 mm"}}));
     let row = source.doc.configs.rows.iter().find(|r| r.name == "Extra").unwrap().id;
@@ -2126,8 +2126,8 @@ fn linked_configurations_follow_a_row_made_again_under_the_same_name_after_undo(
 fn linked_configurations_reject_row_ids_recycled_after_source_undo() {
     for legacy in [false, true] {
         let dir = folder(if legacy { "configuration-undo-legacy" } else { "configuration-undo" });
-        let file = dir.join("family.sc");
-        let assembly = dir.join("assembly.sc");
+        let file = dir.join("family.mstudio");
+        let assembly = dir.join("assembly.mstudio");
         let (mut source, _, _) = configured_part(&file);
         run(&mut source, "config.row", json!({"name": "Victim", "values": {"L": "35 mm"}}));
         let row = source.doc.configs.rows.iter().find(|r| r.name == "Victim").unwrap().id;
@@ -2189,7 +2189,7 @@ fn linked_configurations_reject_row_ids_recycled_after_source_undo() {
 fn insert_configuration_identity_accepts_the_same_row_after_a_rename() {
     for legacy in [false, true] {
         let dir = folder(if legacy { "insert-identity-rename-legacy" } else { "insert-identity-rename" });
-        let file = dir.join("family.sc");
+        let file = dir.join("family.mstudio");
         let (mut source, _, row) = configured_part(&file);
         if legacy {
             std::sync::Arc::make_mut(&mut source.doc_mut().configs.row_identities).remove(&row);
@@ -2217,7 +2217,7 @@ fn insert_configuration_identity_accepts_the_same_row_after_a_rename() {
 fn insert_configuration_identity_refuses_a_recycled_row_before_new_or_reused_insert() {
     for legacy in [false, true] {
         let dir = folder(if legacy { "insert-identity-recycled-legacy" } else { "insert-identity-recycled" });
-        let file = dir.join("family.sc");
+        let file = dir.join("family.mstudio");
         let (mut source, _, _) = configured_part(&file);
         run(&mut source, "config.row", json!({"name": "Victim", "values": {"L": "35 mm"}}));
         let row = source.doc.configs.rows.iter().find(|r| r.name == "Victim").unwrap().id;
@@ -2278,7 +2278,7 @@ fn insert_configuration_identity_refuses_a_recycled_row_before_new_or_reused_ins
 #[test]
 fn relinking_one_occurrence_selects_a_configuration_and_keeps_other_placements() {
     let dir = folder("configuration-placement");
-    let file = dir.join("family.sc");
+    let file = dir.join("family.mstudio");
     let (_, short, long) = configured_part(&file);
     let mut s = Session::default();
     let small = run(&mut s, "component.insert_design", json!({"path": file, "configuration": short, "reuse": true}));
@@ -2309,7 +2309,7 @@ fn relinking_one_occurrence_selects_a_configuration_and_keeps_other_placements()
     assert_eq!(s.doc.links[&linked].configuration, None);
     assert_variant_length(&mut s, second, 25.0);
     run(&mut s, "component.relink", json!({"component": linked, "path": file, "configuration": long}));
-    let other = dir.join("other.sc");
+    let other = dir.join("other.mstudio");
     part(&other, 45);
     run(&mut s, "component.relink", json!({"component": linked, "path": other}));
     assert_eq!(s.doc.links[&linked].configuration, None, "a different file does not inherit source-local row ids");
@@ -2321,8 +2321,8 @@ fn relinking_one_occurrence_selects_a_configuration_and_keeps_other_placements()
 #[test]
 fn relinking_through_a_source_alias_preserves_the_selected_configuration() {
     let dir = folder("configuration-alias");
-    let file = dir.join("family.sc");
-    let alias = dir.join("alias.sc");
+    let file = dir.join("family.mstudio");
+    let alias = dir.join("alias.mstudio");
     let (mut source, short, long) = configured_part(&file);
     run(&mut source, "config.activate", json!({"row": long}));
     run(&mut source, "file.save", json!({"path": file}));
@@ -2338,7 +2338,7 @@ fn relinking_through_a_source_alias_preserves_the_selected_configuration() {
         assert_variant_length(&mut s, occurrence, 25.0);
     }
     // Repairing a refused old source must still work, without treating it as an alias.
-    s.doc_mut().links.get_mut(&component).unwrap().path = r"\\blocked-link-server\parts\family.sc".into();
+    s.doc_mut().links.get_mut(&component).unwrap().path = r"\\blocked-link-server\parts\family.mstudio".into();
     run(&mut s, "component.relink", json!({"component": component, "path": file}));
     assert_eq!(s.doc.links[&component].configuration, None);
     run(&mut s, "component.relink", json!({"component": component, "path": file, "configuration": short}));
@@ -2351,7 +2351,7 @@ fn relinking_through_a_source_alias_preserves_the_selected_configuration() {
 #[test]
 fn linked_configuration_cache_keeps_materials_distinct_for_identical_geometry() {
     let dir = folder("configuration-material-cache");
-    let file = dir.join("family.sc");
+    let file = dir.join("family.mstudio");
     let mut source = properties_part(&file, "Steel", None, [12, 34, 56]);
     run(&mut source, "config.configure", json!({"materials": ["Cube"]}));
     run(&mut source, "config.row", json!({"name": "Default", "rename": "Steel row"}));
@@ -2371,7 +2371,7 @@ fn linked_configuration_cache_keeps_materials_distinct_for_identical_geometry() 
 #[test]
 fn replace_with_link_by_path_does_not_reuse_a_pinned_configuration() {
     let dir = folder("configuration-replacement");
-    let file = dir.join("family.sc");
+    let file = dir.join("family.mstudio");
     let (mut source, short, long) = configured_part(&file);
     let mut s = Session::default();
     let pinned = run(&mut s, "component.insert_design", json!({"path": file, "configuration": short}));
@@ -2398,7 +2398,7 @@ fn replace_with_link_by_path_does_not_reuse_a_pinned_configuration() {
 #[test]
 fn insert_design_accepts_matrix_and_rotation_placement() {
     let dir = folder("placement-test");
-    let file = dir.join("part.sc");
+    let file = dir.join("part.mstudio");
     part(&file, 20);
 
     let mut s = Session::default();
@@ -2451,7 +2451,7 @@ fn insert_design_accepts_matrix_and_rotation_placement() {
 #[test]
 fn deleting_a_component_keeps_a_linked_part_another_component_still_places() {
     let dir = folder("delete-shared-link");
-    let file = dir.join("part.sc");
+    let file = dir.join("part.mstudio");
     part(&file, 30);
     let mut s = Session::default();
     let route1 = run(&mut s, "component.create", json!({"name": "Route 1", "grounded": false}))["component"].as_u64().unwrap();
@@ -2494,7 +2494,7 @@ fn deleting_a_component_keeps_a_linked_part_another_component_still_places() {
 #[test]
 fn a_kept_linked_part_moves_up_to_the_component_the_deleted_one_sat_in() {
     let dir = folder("delete-shared-link-nested");
-    let file = dir.join("part.sc");
+    let file = dir.join("part.mstudio");
     part(&file, 30);
     let mut s = Session::default();
     let outer = run(&mut s, "component.create", json!({"name": "Outer", "grounded": false}))["component"].as_u64().unwrap();
@@ -2538,7 +2538,7 @@ fn linked_bodies(s: &Session, component: u64) -> std::collections::BTreeMap<Stri
 /// is replaced by a new one built last, so the design lists the same number of bodies in
 /// another order. The assembly gave the middle box a name of its own.
 fn reordered_versions(dir: &Path) -> (PathBuf, PathBuf) {
-    let (v1, v2) = (dir.join("child_v1.sc"), dir.join("child_v2.sc"));
+    let (v1, v2) = (dir.join("child_v1.mstudio"), dir.join("child_v2.mstudio"));
     boxes(&v1, &[("PartA", 10, 0, "Aluminum"), ("PartB", 20, 50, "Steel"), ("PartC", 30, 100, "Brass")]);
     boxes(&v2, &[("PartB", 20, 50, "Steel"), ("PartC", 30, 100, "Brass"), ("PartA_New", 10, 0, "Steel")]);
     (v1, v2)
@@ -2614,7 +2614,7 @@ fn linked_payloads(file: &Path) -> Vec<bool> {
 #[test]
 fn a_design_saved_without_linked_bodies_reads_them_from_the_linked_files_when_it_opens() {
     let dir = folder("left-out");
-    for (part_name, assembly) in [("part.json", "assembly.json"), ("part.sc", "assembly.sc")] {
+    for (part_name, assembly) in [("part.json", "assembly.json"), ("part.mstudio", "assembly.mstudio")] {
         let source = dir.join(part_name);
         part(&source, 30);
         let mut whole = Session::default();
@@ -2684,7 +2684,7 @@ fn named_boxes(s: &mut Session) -> Vec<(String, Vec<f64>)> {
 #[test]
 fn a_link_that_keeps_the_components_reads_its_bodies_back_once_per_placement() {
     let dir = folder("left-out-structure");
-    let source = dir.join("part.sc");
+    let source = dir.join("part.mstudio");
     let mut part = Session::default();
     let block = run(&mut part, "component.create", json!({"name": "Block", "activate": true}))["occurrence"].as_u64().unwrap();
     run(&mut part, "solid.box", json!({"length": 10, "width": 10, "height": 10, "corner": [0,0,0], "body_name": "Block"}));
@@ -2692,7 +2692,7 @@ fn a_link_that_keeps_the_components_reads_its_bodies_back_once_per_placement() {
     run(&mut part, "file.save", json!({"path": source}));
     // One 10 mm cube for each placement: at the origin, and 30 mm along X.
     let placed = [vec![0.0, 0.0, 0.0, 10.0, 10.0, 10.0], vec![30.0, 0.0, 0.0, 40.0, 10.0, 10.0]];
-    for (assembly, flat_too) in [("assembly.sc", false), ("both.sc", true)] {
+    for (assembly, flat_too) in [("assembly.mstudio", false), ("both.mstudio", true)] {
         let mut s = Session::default();
         run(&mut s, "component.insert_design", json!({"path": source, "structure": true}));
         if flat_too {
@@ -3383,7 +3383,7 @@ fn a_changed_flattened_step_file_keeps_every_placement_when_read_again() {
 #[test]
 fn a_physical_override_survives_a_link_update() {
     let dir = folder("override-update");
-    let file = dir.join("source.solidcraft");
+    let file = dir.join("source.mstudio");
     let mut part = properties_part(&file, "Steel", None, [12, 34, 56]);
     let mut s = Session::default();
     let c = run(&mut s, "component.insert_design", json!({"path": file}))["component"].as_u64().unwrap();
@@ -3398,7 +3398,7 @@ fn a_physical_override_survives_a_link_update() {
 #[test]
 fn a_collision_shape_survives_a_link_update() {
     let dir = folder("collision-update");
-    let file = dir.join("source.solidcraft");
+    let file = dir.join("source.mstudio");
     let mut part = properties_part(&file, "Steel", None, [12, 34, 56]);
     let mut s = Session::default();
     let c = run(&mut s, "component.insert_design", json!({"path": file}))["component"].as_u64().unwrap();
@@ -3419,9 +3419,9 @@ fn a_collision_shape_survives_a_link_update() {
 #[test]
 fn hole_on_linked_qualified_face_survives_relink_when_distant_cut_deleted() {
     let dir = folder("hole-qualified-face-relink");
-    let before = dir.join("beam-before.sc");
-    let after = dir.join("beam-after.sc");
-    let replaced = dir.join("beam-replaced.sc");
+    let before = dir.join("beam-before.mstudio");
+    let after = dir.join("beam-after.mstudio");
+    let replaced = dir.join("beam-replaced.mstudio");
 
     let mut beam = Session::default();
     run(&mut beam, "solid.box", json!({"corner": [0, 0, 0], "length": 200, "width": 40, "height": 20, "body_name": "Beam"}));
@@ -3531,9 +3531,9 @@ fn hole_on_linked_qualified_face_survives_relink_when_distant_cut_deleted() {
 #[test]
 fn relink_reports_incompatible_face_rebinding_and_occurrence_displacement() {
     let dir = folder("relink-incompatible-face");
-    let frame_v1 = dir.join("base_frame_v1.sc");
-    let frame_v2 = dir.join("base_frame_v2.sc");
-    let slide = dir.join("slide_block.sc");
+    let frame_v1 = dir.join("base_frame_v1.mstudio");
+    let frame_v2 = dir.join("base_frame_v2.mstudio");
+    let slide = dir.join("slide_block.mstudio");
 
     let mut v1 = Session::default();
     run(&mut v1, "solid.box", json!({"length": 100, "width": 40, "height": 20, "corner": [0, 0, 0], "body_name": "BaseFrame"}));
@@ -3602,9 +3602,9 @@ fn relink_reports_incompatible_face_rebinding_and_occurrence_displacement() {
 #[test]
 fn relink_reports_mild_face_shift_without_flagging_incompatible() {
     let dir = folder("relink-mild-shift");
-    let plate_short = dir.join("mount_plate_short.sc");
-    let plate_tall = dir.join("mount_plate_tall.sc");
-    let cap_file = dir.join("cap_block.sc");
+    let plate_short = dir.join("mount_plate_short.mstudio");
+    let plate_tall = dir.join("mount_plate_tall.mstudio");
+    let cap_file = dir.join("cap_block.mstudio");
 
     part(&plate_short, 30);
     part(&plate_tall, 45);
@@ -3654,9 +3654,9 @@ fn relink_reports_mild_face_shift_without_flagging_incompatible() {
 #[test]
 fn relink_placement_refuses_incompatible_face_fallback() {
     let dir = folder("relink-placement-opposite-face");
-    let block_v1 = dir.join("mount_block_v1.sc");
-    let block_v2 = dir.join("mount_block_v2.sc");
-    let cap_file = dir.join("cap_block.sc");
+    let block_v1 = dir.join("mount_block_v1.mstudio");
+    let block_v2 = dir.join("mount_block_v2.mstudio");
+    let cap_file = dir.join("cap_block.mstudio");
 
     let mut v1 = Session::default();
     run(&mut v1, "solid.box", json!({"length": 100, "width": 40, "height": 20, "corner": [0, 0, 0], "body_name": "MountBlock"}));
@@ -3708,8 +3708,8 @@ fn relink_placement_refuses_incompatible_face_fallback() {
 #[test]
 fn between_faces_midplane_origin_survives_component_relink() {
     let dir = folder("between-faces-midplane-relink");
-    let clevis_v1 = dir.join("clevis_v1.sc");
-    let clevis_v2 = dir.join("clevis_v2.sc");
+    let clevis_v1 = dir.join("clevis_v1.mstudio");
+    let clevis_v2 = dir.join("clevis_v2.mstudio");
 
     let save_clevis = |path: &Path, upper_z: f64| {
         let mut s = Session::default();
@@ -3761,8 +3761,8 @@ fn between_faces_midplane_origin_survives_component_relink() {
 #[test]
 fn link_status_ignores_cache_only_resaves_and_detects_design_edits() {
     let dir = folder("cache-only-resave");
-    let source = dir.join("source.sc");
-    let assembly = dir.join("assembly.sc");
+    let source = dir.join("source.mstudio");
+    let assembly = dir.join("assembly.mstudio");
     part(&source, 10);
     let mut s = Session::default();
     run(&mut s, "component.insert_design", json!({"path": source}));
@@ -3794,7 +3794,7 @@ fn link_status_ignores_cache_only_resaves_and_detects_design_edits() {
 
 /// A links to B. C links to A. All three files are initially acyclic.
 fn link_chain(dir: &Path) -> (Session, Value) {
-    let (a, b, c) = (dir.join("a.sc"), dir.join("b.sc"), dir.join("c.sc"));
+    let (a, b, c) = (dir.join("a.mstudio"), dir.join("b.mstudio"), dir.join("c.mstudio"));
     part(&b, 10);
     let mut assembly = Session::default();
     let b_component = run(&mut assembly, "component.insert_design", json!({"path": b}))["component"].clone();
@@ -3826,12 +3826,12 @@ fn inserting_a_design_refuses_a_transitive_link_cycle() {
     let dir = folder("insert-transitive");
     link_chain(&dir);
     let mut leaf = Session::default();
-    run(&mut leaf, "doc.open", json!({"path": dir.join("b.sc")}));
+    run(&mut leaf, "doc.open", json!({"path": dir.join("b.mstudio")}));
     let before = leaf.doc.to_json();
     let undo = leaf.undo.len();
     // The proposed B → C edge closes B → C → A → B.
-    let error = leaf.execute("component.insert_design", &json!({"path": dir.join("c.sc"), "reuse": true})).unwrap_err().to_string();
-    assert!(names_link_cycle(&error, &["a.sc", "b.sc", "c.sc"]), "{error}");
+    let error = leaf.execute("component.insert_design", &json!({"path": dir.join("c.mstudio"), "reuse": true})).unwrap_err().to_string();
+    assert!(names_link_cycle(&error, &["a.mstudio", "b.mstudio", "c.mstudio"]), "{error}");
     assert_eq!(leaf.doc.to_json(), before);
     assert_eq!(leaf.undo.len(), undo);
     let _ = std::fs::remove_dir_all(dir);
@@ -3845,9 +3845,9 @@ fn inserting_a_design_refuses_a_transitive_cycle_through_a_path_alias() {
     let alias_dir = dir.join("alias");
     std::fs::create_dir_all(&original_dir).unwrap();
     std::fs::create_dir_all(&alias_dir).unwrap();
-    let a = original_dir.join("a.sc");
-    let a_alias = alias_dir.join("a.sc");
-    let b = dir.join("b.sc");
+    let a = original_dir.join("a.mstudio");
+    let a_alias = alias_dir.join("a.mstudio");
+    let b = dir.join("b.mstudio");
     part(&a, 10);
     std::os::unix::fs::symlink(&a, &a_alias).unwrap();
 
@@ -3859,9 +3859,9 @@ fn inserting_a_design_refuses_a_transitive_cycle_through_a_path_alias() {
     let before = destination.doc.to_json();
     let undo = destination.undo.len();
 
-    // From either directory, ../b.sc is the same design. It already links to A's alias.
+    // From either directory, ../b.mstudio is the same design. It already links to A's alias.
     let error = destination.execute("component.insert_design", &json!({"path": b})).unwrap_err().to_string();
-    assert!(names_link_cycle(&error, &["a.sc", "b.sc"]), "{error}");
+    assert!(names_link_cycle(&error, &["a.mstudio", "b.mstudio"]), "{error}");
     assert_eq!(destination.doc.to_json(), before);
     assert_eq!(destination.undo.len(), undo);
     let _ = std::fs::remove_dir_all(dir);
@@ -3874,8 +3874,8 @@ fn relinking_refuses_a_link_cycle_without_replacing_the_source() {
     let before = assembly.doc.to_json();
     let undo = assembly.undo.len();
     // Replacing A → B with A → C would leave C → A in place.
-    let error = assembly.execute("component.relink", &json!({"component": b_component, "path": dir.join("c.sc")})).unwrap_err().to_string();
-    assert!(names_link_cycle(&error, &["a.sc", "c.sc"]), "{error}");
+    let error = assembly.execute("component.relink", &json!({"component": b_component, "path": dir.join("c.mstudio")})).unwrap_err().to_string();
+    assert!(names_link_cycle(&error, &["a.mstudio", "c.mstudio"]), "{error}");
     assert_eq!(assembly.doc.to_json(), before);
     assert_eq!(assembly.undo.len(), undo);
     let _ = std::fs::remove_dir_all(dir);
@@ -3888,9 +3888,9 @@ fn updating_refuses_a_cycle_introduced_while_the_assembly_is_open() {
     let before = assembly.doc.to_json();
     let undo = assembly.undo.len();
     // Simulate an external change to B. Its replacement has the relative link to A from C.
-    std::fs::copy(dir.join("c.sc"), dir.join("b.sc")).unwrap();
+    std::fs::copy(dir.join("c.mstudio"), dir.join("b.mstudio")).unwrap();
     let error = assembly.execute("component.update_links", &json!({"component": b_component})).unwrap_err().to_string();
-    assert!(names_link_cycle(&error, &["a.sc", "b.sc"]), "{error}");
+    assert!(names_link_cycle(&error, &["a.mstudio", "b.mstudio"]), "{error}");
     assert_eq!(assembly.doc.to_json(), before);
     assert_eq!(assembly.undo.len(), undo);
     let _ = std::fs::remove_dir_all(dir);
@@ -3901,13 +3901,13 @@ fn opening_a_saved_cyclic_design_warns_and_keeps_its_cached_bodies() {
     let dir = folder("open-transitive");
     link_chain(&dir);
     // Reproduce a cycle already present on disk, without asking a command to create one.
-    std::fs::copy(dir.join("c.sc"), dir.join("b.sc")).unwrap();
+    std::fs::copy(dir.join("c.mstudio"), dir.join("b.mstudio")).unwrap();
     let mut opened = Session::default();
-    let reply = run(&mut opened, "doc.open", json!({"path": dir.join("a.sc")}));
+    let reply = run(&mut opened, "doc.open", json!({"path": dir.join("a.mstudio")}));
     assert!(
         reply["warnings"]
             .as_array()
-            .is_some_and(|warnings| warnings.iter().filter_map(Value::as_str).any(|warning| names_link_cycle(warning, &["a.sc", "b.sc"]))),
+            .is_some_and(|warnings| warnings.iter().filter_map(Value::as_str).any(|warning| names_link_cycle(warning, &["a.mstudio", "b.mstudio"]))),
         "{reply}"
     );
     assert!((volume(&mut opened) - 2000.0).abs() < 1e-6);
@@ -3918,12 +3918,12 @@ fn opening_a_saved_cyclic_design_warns_and_keeps_its_cached_bodies() {
 fn updating_a_list_keeps_the_cyclic_link_and_updates_the_valid_link() {
     let dir = folder("update-list-transitive");
     let (mut assembly, b_component) = link_chain(&dir);
-    let valid = dir.join("valid.sc");
+    let valid = dir.join("valid.mstudio");
     part(&valid, 10);
     let valid_component = run(&mut assembly, "component.insert_design", json!({"path": valid, "translate": [20,0,0]}))["component"].clone();
     let b_key = b_component.as_u64().unwrap();
     let before = assembly.doc.links[&b_key].clone();
-    std::fs::copy(dir.join("c.sc"), dir.join("b.sc")).unwrap();
+    std::fs::copy(dir.join("c.mstudio"), dir.join("b.mstudio")).unwrap();
     part(&valid, 20);
 
     let reply = run(&mut assembly, "component.update_links", json!({"components": [b_component, valid_component]}));
@@ -3931,7 +3931,7 @@ fn updating_a_list_keeps_the_cyclic_link_and_updates_the_valid_link() {
     assert_eq!(reply["failed"].as_array().map(Vec::len), Some(1), "{reply}");
     assert_eq!(reply["failed"][0]["component"], b_component, "{reply}");
     let reason = reply["failed"][0]["error"].as_str().unwrap();
-    assert!(names_link_cycle(reason, &["a.sc", "b.sc"]), "{reply}");
+    assert!(names_link_cycle(reason, &["a.mstudio", "b.mstudio"]), "{reply}");
     assert_eq!(assembly.doc.links.get(&b_key), Some(&before));
     assert!((volume(&mut assembly) - 6000.0).abs() < 1e-6);
     let _ = std::fs::remove_dir_all(dir);
@@ -3943,11 +3943,11 @@ fn reusing_a_linked_definition_refuses_a_cycle_introduced_in_its_source() {
     let (mut assembly, _) = link_chain(&dir);
     let occurrences = assembly.doc.occurrences.len();
     let undo = assembly.undo.len();
-    let source = dir.join("b.sc");
-    std::fs::copy(dir.join("c.sc"), &source).unwrap();
+    let source = dir.join("b.mstudio");
+    std::fs::copy(dir.join("c.mstudio"), &source).unwrap();
 
     let error = assembly.execute("component.insert_design", &json!({"path": source, "reuse": true})).unwrap_err().to_string();
-    assert!(names_link_cycle(&error, &["a.sc", "b.sc"]), "{error}");
+    assert!(names_link_cycle(&error, &["a.mstudio", "b.mstudio"]), "{error}");
     assert_eq!(assembly.doc.occurrences.len(), occurrences);
     assert_eq!(assembly.undo.len(), undo);
     let _ = std::fs::remove_dir_all(dir);
@@ -4009,7 +4009,7 @@ fn insert_design_uses_a_whole_file_digest_for_untagged_json() {
 
 #[test]
 fn insert_design_uses_a_whole_file_digest_for_a_damaged_unused_blob() {
-    assert_insert_fingerprint_fallback("insert-damaged.sc");
+    assert_insert_fingerprint_fallback("insert-damaged.mstudio");
 }
 
 fn assert_update_fingerprint_fallback(name: &str) {
@@ -4034,12 +4034,12 @@ fn update_links_uses_a_whole_file_digest_for_untagged_json() {
 
 #[test]
 fn update_links_uses_a_whole_file_digest_for_a_damaged_unused_blob() {
-    assert_update_fingerprint_fallback("update-damaged.sc");
+    assert_update_fingerprint_fallback("update-damaged.mstudio");
 }
 
 fn assert_relink_fingerprint_fallback(name: &str) {
     let dir = folder(name);
-    let previous = dir.join("previous.sc");
+    let previous = dir.join("previous.mstudio");
     part(&previous, 10);
     let source = dir.join(name);
     part(&source, 20);
@@ -4058,7 +4058,7 @@ fn relink_uses_a_whole_file_digest_for_untagged_json() {
 
 #[test]
 fn relink_uses_a_whole_file_digest_for_a_damaged_unused_blob() {
-    assert_relink_fingerprint_fallback("relink-damaged.sc");
+    assert_relink_fingerprint_fallback("relink-damaged.mstudio");
 }
 
 #[test]
@@ -4067,38 +4067,38 @@ fn cycle_walk_follows_links_in_untagged_json_dependencies() {
     let (assembly, _) = link_chain(&dir);
     let untagged = without_design_format(&mstudio_io::write_design(&assembly.doc).unwrap());
     assert_eq!(mstudio_io::read_design(&untagged).unwrap().links.len(), 1);
-    std::fs::write(dir.join("a.sc"), untagged).unwrap();
+    std::fs::write(dir.join("a.mstudio"), untagged).unwrap();
 
     let mut leaf = Session::default();
-    run(&mut leaf, "doc.open", json!({"path": dir.join("b.sc")}));
-    let error = leaf.execute("component.insert_design", &json!({"path": dir.join("c.sc")})).unwrap_err();
+    run(&mut leaf, "doc.open", json!({"path": dir.join("b.mstudio")}));
+    let error = leaf.execute("component.insert_design", &json!({"path": dir.join("c.mstudio")})).unwrap_err();
     assert!(matches!(error, crate::EngineError::LinkCycle { .. }), "{error}");
-    assert!(names_link_cycle(&error.to_string(), &["a.sc", "b.sc", "c.sc"]), "{error}");
+    assert!(names_link_cycle(&error.to_string(), &["a.mstudio", "b.mstudio", "c.mstudio"]), "{error}");
     let _ = std::fs::remove_dir_all(dir);
 }
 
 #[test]
 fn a_long_acyclic_link_graph_opens_and_can_be_inserted() {
     let dir = folder("long-link-chain");
-    let source = dir.join("source.sc");
+    let source = dir.join("source.mstudio");
     part(&source, 10);
     let mut assembly = Session::default();
     run(&mut assembly, "component.insert_design", json!({"path": source}));
-    let entry = dir.join("entry.sc");
+    let entry = dir.join("entry.mstudio");
     run(&mut assembly, "file.save", json!({"path": entry}));
     let mut doc = (*assembly.doc).clone();
-    doc.links.values_mut().next().unwrap().path = "node0.sc".into();
+    doc.links.values_mut().next().unwrap().path = "node0.mstudio".into();
     std::fs::write(&entry, mstudio_io::write_design(&doc).unwrap()).unwrap();
 
     // The descendants need only link metadata. The entry retains the real body's snapshot.
     let mut node = mstudio_doc::Document::new("Dependency");
     for i in 0..4_097 {
         if i < 4_096 {
-            node.links.insert(1, mstudio_doc::DesignLink { path: format!("node{}.sc", i + 1), ..Default::default() });
+            node.links.insert(1, mstudio_doc::DesignLink { path: format!("node{}.mstudio", i + 1), ..Default::default() });
         } else {
             node.links.clear();
         }
-        std::fs::write(dir.join(format!("node{i}.sc")), mstudio_io::write_design(&node).unwrap()).unwrap();
+        std::fs::write(dir.join(format!("node{i}.mstudio")), mstudio_io::write_design(&node).unwrap()).unwrap();
     }
 
     let mut opened = Session::default();
@@ -4110,23 +4110,23 @@ fn a_long_acyclic_link_graph_opens_and_can_be_inserted() {
     // A loop at the far end, node4095 <-> node4096, does not pass through the unsaved session
     // the entry is linked into: nothing can link back to a design that has no file, so the new
     // edge closes no loop and the insert is valid. Opening the entry still warns about the loop.
-    node.links.insert(1, mstudio_doc::DesignLink { path: "node4095.sc".into(), ..Default::default() });
-    std::fs::write(dir.join("node4096.sc"), mstudio_io::write_design(&node).unwrap()).unwrap();
+    node.links.insert(1, mstudio_doc::DesignLink { path: "node4095.mstudio".into(), ..Default::default() });
+    std::fs::write(dir.join("node4096.mstudio"), mstudio_io::write_design(&node).unwrap()).unwrap();
     let inserted = Session::default().execute("component.insert_design", &json!({"path": entry}));
     assert!(inserted.is_ok(), "{}", inserted.unwrap_err());
     let reopened = run(&mut Session::default(), "doc.open", json!({"path": entry}));
     let warning = reopened["link_warning"].as_str().unwrap_or_default();
-    assert!(names_link_cycle(warning, &["node4095.sc", "node4096.sc"]), "{reopened}");
+    assert!(names_link_cycle(warning, &["node4095.mstudio", "node4096.mstudio"]), "{reopened}");
     let _ = std::fs::remove_dir_all(dir);
 }
 
 fn assert_filing_cycle(error: crate::EngineError) {
     assert!(matches!(error, crate::EngineError::LinkCycle { .. }), "{error}");
-    assert!(names_link_cycle(&error.to_string(), &["a.sc", "b.sc"]), "{error}");
+    assert!(names_link_cycle(&error.to_string(), &["a.mstudio", "b.mstudio"]), "{error}");
 }
 
 fn assert_save_as_preserves_session_on_link_cycle(dir: &Path, destination: &Path) {
-    let original = dir.join("c.sc");
+    let original = dir.join("c.mstudio");
     let original_bytes = std::fs::read(&original).unwrap();
     let mut s = Session::default();
     run(&mut s, "doc.open", json!({"path": original}));
@@ -4140,14 +4140,14 @@ fn assert_save_as_preserves_session_on_link_cycle(dir: &Path, destination: &Path
     assert_eq!(s.undo.len(), undo);
     assert_eq!(std::fs::read(&original).unwrap(), original_bytes);
     assert!(!destination.exists());
-    assert!(!dir.join("b.sc").exists());
+    assert!(!dir.join("b.mstudio").exists());
 }
 
 #[test]
 fn save_as_refuses_to_close_a_link_cycle_without_changing_the_session_or_disk() {
     let dir = folder("save-as-link-cycle");
     link_chain(&dir);
-    let destination = dir.join("b.sc");
+    let destination = dir.join("b.mstudio");
     std::fs::remove_file(&destination).unwrap();
     assert_save_as_preserves_session_on_link_cycle(&dir, &destination);
     let _ = std::fs::remove_dir_all(dir);
@@ -4161,10 +4161,10 @@ fn save_as_refuses_a_link_cycle_at_a_missing_destination_through_a_directory_ali
     let alias_dir = dir.join("alias");
     std::fs::create_dir_all(&target_dir).unwrap();
     link_chain(&target_dir);
-    std::fs::remove_file(target_dir.join("b.sc")).unwrap();
+    std::fs::remove_file(target_dir.join("b.mstudio")).unwrap();
     std::os::unix::fs::symlink(&target_dir, &alias_dir).unwrap();
 
-    assert_save_as_preserves_session_on_link_cycle(&target_dir, &alias_dir.join("b.sc"));
+    assert_save_as_preserves_session_on_link_cycle(&target_dir, &alias_dir.join("b.mstudio"));
     let _ = std::fs::remove_dir_all(dir);
 }
 
@@ -4173,11 +4173,11 @@ fn save_as_refuses_a_link_cycle_at_a_missing_destination_through_a_directory_ali
 fn save_as_refuses_a_link_cycle_at_the_missing_target_of_a_symbolic_link() {
     let dir = folder("save-as-dangling-link-cycle");
     link_chain(&dir);
-    std::fs::remove_file(dir.join("b.sc")).unwrap();
+    std::fs::remove_file(dir.join("b.mstudio")).unwrap();
     let alias_dir = dir.join("alias");
     std::fs::create_dir_all(&alias_dir).unwrap();
-    let alias = alias_dir.join("b.sc");
-    let target = Path::new("../b.sc");
+    let alias = alias_dir.join("b.mstudio");
+    let target = Path::new("../b.mstudio");
     std::os::unix::fs::symlink(target, &alias).unwrap();
 
     assert_save_as_preserves_session_on_link_cycle(&dir, &alias);
@@ -4188,7 +4188,7 @@ fn save_as_refuses_a_link_cycle_at_the_missing_target_of_a_symbolic_link() {
 fn assert_transfer_preserves_files_on_link_cycle(command: &str, case: &str) {
     let dir = folder(case);
     link_chain(&dir);
-    let (original, destination) = (dir.join("c.sc"), dir.join("b.sc"));
+    let (original, destination) = (dir.join("c.mstudio"), dir.join("b.mstudio"));
     std::fs::remove_file(&destination).unwrap();
     let original_bytes = std::fs::read(&original).unwrap();
     let error = Session::default().execute(command, &json!({"path": original, "destination": destination})).unwrap_err();
@@ -4222,16 +4222,16 @@ fn design_linking(path: &Path, links: &[&str]) {
 
 /// B links C and C links B, both saved: a loop on disk below B.
 fn loop_below_b(dir: &Path) -> PathBuf {
-    design_linking(&dir.join("b.sc"), &["c.sc"]);
-    design_linking(&dir.join("c.sc"), &["b.sc"]);
-    dir.join("b.sc")
+    design_linking(&dir.join("b.mstudio"), &["c.mstudio"]);
+    design_linking(&dir.join("c.mstudio"), &["b.mstudio"]);
+    dir.join("b.mstudio")
 }
 
 #[test]
 fn a_loop_below_b_does_not_block_linking_b_into_an_unrelated_design() {
     let dir = folder("loop-below-insert");
     let b = loop_below_b(&dir);
-    let a = dir.join("a.sc");
+    let a = dir.join("a.mstudio");
     let mut s = Session::default();
     run(&mut s, "solid.box", json!({"length": 1, "width": 1, "height": 1, "corner": [100, 0, 0]}));
     run(&mut s, "file.save", json!({"path": a}));
@@ -4244,7 +4244,7 @@ fn a_loop_below_b_does_not_block_linking_b_into_an_unrelated_design() {
     assert!(fresh.is_ok(), "{}", fresh.unwrap_err());
     // A loop through the target still refuses: C is linked from B and links B.
     let mut in_loop = Session::default();
-    run(&mut in_loop, "doc.open", json!({"path": dir.join("c.sc")}));
+    run(&mut in_loop, "doc.open", json!({"path": dir.join("c.mstudio")}));
     let error = in_loop.execute("component.insert_design", &json!({"path": b})).unwrap_err();
     assert!(matches!(error, crate::EngineError::LinkCycle { .. }), "{error}");
     let _ = std::fs::remove_dir_all(dir);
@@ -4254,12 +4254,12 @@ fn a_loop_below_b_does_not_block_linking_b_into_an_unrelated_design() {
 fn save_as_and_copy_of_a_design_linking_into_a_loop_are_not_refused() {
     let dir = folder("loop-below-save-as");
     loop_below_b(&dir);
-    let x = dir.join("x.sc");
-    design_linking(&x, &["b.sc"]);
+    let x = dir.join("x.mstudio");
+    design_linking(&x, &["b.mstudio"]);
     let mut open = Session::default();
     let opened = run(&mut open, "doc.open", json!({"path": x}));
     assert!(opened["link_warning"].is_string(), "{opened}");
-    let (y, z) = (dir.join("y.sc"), dir.join("z.sc"));
+    let (y, z) = (dir.join("y.mstudio"), dir.join("z.mstudio"));
     let saved = open.execute("file.save_as", &json!({"path": y}));
     assert!(saved.is_ok(), "{}", saved.unwrap_err());
     let copied = Session::default().execute("file.copy", &json!({"path": x, "destination": z}));
@@ -4269,7 +4269,7 @@ fn save_as_and_copy_of_a_design_linking_into_a_loop_are_not_refused() {
         assert_eq!(doc.links.len(), 1, "{}", file.display());
     }
     // Writing into the loop itself is still refused: C -> B -> C.
-    let error = Session::default().execute("file.copy", &json!({"path": x, "destination": dir.join("c.sc")}));
+    let error = Session::default().execute("file.copy", &json!({"path": x, "destination": dir.join("c.mstudio")}));
     assert!(error.is_err());
     let _ = std::fs::remove_dir_all(dir);
 }
@@ -4277,35 +4277,35 @@ fn save_as_and_copy_of_a_design_linking_into_a_loop_are_not_refused() {
 #[test]
 fn a_loop_past_the_edge_limit_is_never_silent_on_insert_or_open() {
     let dir = folder("loop-past-limit");
-    let (a, b) = (dir.join("a.sc"), dir.join("b.sc"));
+    let (a, b) = (dir.join("a.mstudio"), dir.join("b.mstudio"));
     // B: 65,537 links to a missing file (one past the walk limit), then a link back to A.
     let mut bs = Session::default();
     run(&mut bs, "solid.box", json!({"length": 3, "width": 3, "height": 3, "corner": [0, 0, 0]}));
     let mut doc = (*bs.doc).clone();
     for id in 0..=65_536u64 {
-        doc.links.insert(id, mstudio_doc::DesignLink { path: "missing.sc".into(), feature: 1, ..Default::default() });
+        doc.links.insert(id, mstudio_doc::DesignLink { path: "missing.mstudio".into(), feature: 1, ..Default::default() });
     }
-    doc.links.insert(65_537, mstudio_doc::DesignLink { path: "a.sc".into(), feature: 1, ..Default::default() });
+    doc.links.insert(65_537, mstudio_doc::DesignLink { path: "a.mstudio".into(), feature: 1, ..Default::default() });
     std::fs::write(&b, mstudio_io::write_design_container(&doc).unwrap()).unwrap();
     part(&a, 10);
     let mut s = Session::default();
     run(&mut s, "doc.open", json!({"path": a}));
     let inserted = run(&mut s, "component.insert_design", json!({"path": b}));
     let warnings = inserted["warnings"].as_array().cloned().unwrap_or_default();
-    assert!(warnings.iter().any(|w| w.as_str().is_some_and(|w| w.contains("b.sc") && w.contains("reached its limit"))), "{inserted}");
+    assert!(warnings.iter().any(|w| w.as_str().is_some_and(|w| w.contains("b.mstudio") && w.contains("reached its limit"))), "{inserted}");
     run(&mut s, "file.save", json!({}));
     let reopened = run(&mut Session::default(), "doc.open", json!({"path": a}));
-    assert!(reopened["link_warning"].as_str().is_some_and(|w| w.contains("a.sc") && w.contains("reached its limit")), "{reopened}");
+    assert!(reopened["link_warning"].as_str().is_some_and(|w| w.contains("a.mstudio") && w.contains("reached its limit")), "{reopened}");
     let _ = std::fs::remove_dir_all(dir);
 }
 
 fn transfer_with_missing_links(command: &str, filename: &str, link_count: u64) -> Value {
     let dir = folder(&format!("{command}-{filename}-{link_count}"));
-    let source = dir.join("assembly.sc");
+    let source = dir.join("assembly.mstudio");
     let destination = dir.join(filename);
     let mut assembly = mstudio_doc::Document::new("Assembly");
     assembly.links =
-        (1..=link_count).map(|id| (id, mstudio_doc::DesignLink { path: "Missing.sc".into(), feature: 1, ..Default::default() })).collect();
+        (1..=link_count).map(|id| (id, mstudio_doc::DesignLink { path: "Missing.mstudio".into(), feature: 1, ..Default::default() })).collect();
     let bytes = mstudio_io::write_design(&assembly).unwrap();
     std::fs::write(&source, &bytes).unwrap();
 
@@ -4321,26 +4321,26 @@ fn transfer_with_missing_links(command: &str, filename: &str, link_count: u64) -
 
 #[test]
 fn copy_names_the_destination_in_the_headless_link_check_warning() {
-    let reply = transfer_with_missing_links("file.copy", "copy.sc", 65_537);
+    let reply = transfer_with_missing_links("file.copy", "copy.mstudio", 65_537);
     assert_eq!(
         reply["warnings"],
-        json!(["The link check for copy.sc reached its limit. No cycle was found in the links checked. You can continue using the design."])
+        json!(["The link check for copy.mstudio reached its limit. No cycle was found in the links checked. You can continue using the design."])
     );
 }
 
 #[test]
 fn move_names_the_destination_in_the_headless_link_check_warning() {
-    let reply = transfer_with_missing_links("file.move", "moved.sc", 65_537);
+    let reply = transfer_with_missing_links("file.move", "moved.mstudio", 65_537);
     assert_eq!(
         reply["warnings"],
-        json!(["The link check for moved.sc reached its limit. No cycle was found in the links checked. You can continue using the design."])
+        json!(["The link check for moved.mstudio reached its limit. No cycle was found in the links checked. You can continue using the design."])
     );
 }
 
 #[test]
 fn transfers_have_no_warnings_when_the_link_check_finishes() {
     for command in ["file.copy", "file.move"] {
-        let reply = transfer_with_missing_links(command, "destination.sc", 10);
+        let reply = transfer_with_missing_links(command, "destination.mstudio", 10);
         assert!(reply.get("warnings").is_none_or(|warnings| warnings.as_array().is_some_and(Vec::is_empty)), "{reply}");
     }
 }
@@ -4349,12 +4349,12 @@ fn transfers_have_no_warnings_when_the_link_check_finishes() {
 fn move_can_break_an_existing_link_cycle_when_the_source_path_disappears() {
     let dir = folder("move-breaks-link-cycle");
     link_chain(&dir);
-    let (original, destination) = (dir.join("b.sc"), dir.join("moved.sc"));
+    let (original, destination) = (dir.join("b.mstudio"), dir.join("moved.mstudio"));
     // A already names B. Replace B out of band with a saved design that names A.
-    std::fs::copy(dir.join("c.sc"), &original).unwrap();
+    std::fs::copy(dir.join("c.mstudio"), &original).unwrap();
     let mut s = Session::default();
     let open = run(&mut s, "doc.open", json!({"path": original}));
-    assert!(names_link_cycle(open["link_warning"].as_str().unwrap(), &["a.sc", "b.sc"]), "{open}");
+    assert!(names_link_cycle(open["link_warning"].as_str().unwrap(), &["a.mstudio", "b.mstudio"]), "{open}");
 
     let mut fresh = Session::default();
     run(&mut fresh, "file.move", json!({"path": original, "destination": destination}));
@@ -4367,15 +4367,15 @@ fn move_can_break_an_existing_link_cycle_when_the_source_path_disappears() {
 #[test]
 fn save_as_says_when_the_link_check_stops_at_its_limit_as_opening_the_copy_does() {
     let dir = folder("save-as-link-check-limit");
-    let source = dir.join("assembly.sc");
+    let source = dir.join("assembly.mstudio");
     let mut assembly = mstudio_doc::Document::new("Assembly");
     assembly.links =
-        (1..=65_537).map(|id| (id, mstudio_doc::DesignLink { path: "Missing.sc".into(), feature: 1, ..Default::default() })).collect();
+        (1..=65_537).map(|id| (id, mstudio_doc::DesignLink { path: "Missing.mstudio".into(), feature: 1, ..Default::default() })).collect();
     std::fs::write(&source, mstudio_io::write_design(&assembly).unwrap()).unwrap();
     let mut s = Session::default();
     run(&mut s, "doc.open", json!({"path": source}));
 
-    for (command, filename) in [("file.save_as", "copy.sc"), ("file.save", "other.sc")] {
+    for (command, filename) in [("file.save_as", "copy.mstudio"), ("file.save", "other.mstudio")] {
         let copy = dir.join(filename);
         let saved = run(&mut s, command, json!({"path": copy}));
         let warning = saved["link_warning"].as_str().unwrap_or_else(|| panic!("{command}: {saved}"));
@@ -4393,14 +4393,14 @@ fn save_as_says_when_the_link_check_stops_at_its_limit_as_opening_the_copy_does(
     let _ = std::fs::remove_dir_all(dir);
 }
 
-/// #28246: relinking all instances of a linked `.sc` design to a renamed file must not rename a
+/// #28246: relinking all instances of a linked `.mstudio` design to a renamed file must not rename a
 /// generic-named body (such as `Body3`) to the new filename or unhide hidden bodies across any of
 /// the component's placements.
 #[test]
 fn relink_all_instances_preserves_generic_body_name_and_hidden_visibility() {
     let dir = folder("relink-hidden-generic-body");
-    let old_part = dir.join("Battery.sc");
-    let new_part = dir.join("Battery PAP 20 B3.sc");
+    let old_part = dir.join("Battery.mstudio");
+    let new_part = dir.join("Battery PAP 20 B3.mstudio");
 
     // Source design: visible Housing, hidden solid Body3, hidden surface Surface Partition.
     let mut part = Session::default();
@@ -4443,7 +4443,7 @@ fn relink_all_instances_preserves_generic_body_name_and_hidden_visibility() {
     assert_eq!(world_visibility(&s), before, "all instances must keep the exact same visibility after relink");
 
     // 2. Assembly where the hidden solid body was named `Body3` (matching its source body name),
-    //    relinked to the renamed file `Battery PAP 20 B3.sc`: keeps `Body3` and stays hidden in
+    //    relinked to the renamed file `Battery PAP 20 B3.mstudio`: keeps `Body3` and stays hidden in
     //    both Battery:1 and Battery:2.
     run(&mut s, "body.rename", json!({"body": "Battery", "name": "Body3"}));
     if let Some(link) = s.doc_mut().links.get_mut(&comp) {
@@ -4461,7 +4461,7 @@ fn relink_all_instances_preserves_generic_body_name_and_hidden_visibility() {
     //    unhid `Body3` in Battery:1: surviving visibility stays intact, and the newly added hidden
     //    body starts hidden across every placement.
     run(&mut s, "browser.visibility", json!({"items": ["Body3"], "visible": true}));
-    let v2_part = dir.join("Battery PAP 20 B3 v2.sc");
+    let v2_part = dir.join("Battery PAP 20 B3 v2.mstudio");
     run(&mut part, "solid.box", json!({"length": 5, "width": 5, "height": 5, "corner": [60, 0, 0], "body_name": "Helper"}));
     run(&mut part, "browser.visibility", json!({"items": ["Helper"], "visible": false}));
     run(&mut part, "file.save", json!({"path": v2_part}));
@@ -4475,8 +4475,8 @@ fn relink_all_instances_preserves_generic_body_name_and_hidden_visibility() {
     // 4. Relinking a deleted locally renamed body when the new source introduces a different body
     //    bearing that local assembly name must not falsely match the deleted body via `old_names`
     //    when valid old records exist (the replacement gets a disambiguated name and fresh visibility).
-    let replace_v1 = dir.join("replace_v1.sc");
-    let replace_v2 = dir.join("replace_v2.sc");
+    let replace_v1 = dir.join("replace_v1.mstudio");
+    let replace_v2 = dir.join("replace_v2.mstudio");
     let mut r1 = Session::default();
     run(&mut r1, "solid.box", json!({"length": 10, "width": 10, "height": 10, "body_name": "Keep"}));
     run(&mut r1, "solid.box", json!({"length": 10, "width": 10, "height": 10, "corner": [20, 0, 0], "body_name": "PartA"}));
@@ -4507,8 +4507,8 @@ fn relink_all_instances_preserves_generic_body_name_and_hidden_visibility() {
 #[test]
 fn relink_sync_names_batches_multi_body_and_preserves_refs_and_warnings() {
     let dir = folder("relink-sync-batch");
-    let v1 = dir.join("v1.sc");
-    let v2 = dir.join("v2.sc");
+    let v1 = dir.join("v1.mstudio");
+    let v2 = dir.join("v2.mstudio");
     named_parts(&v1, &["Alpha", "Beta", "Gamma", "Delta"]);
     // All four source names differ from v1 (so realign keeps old slots and sync_names renames
     // by position): SyncA / SyncB succeed, ClashBody collides with a local body, KeptRemoved
@@ -4594,8 +4594,8 @@ fn relink_sync_names_batches_multi_body_and_preserves_refs_and_warnings() {
 #[test]
 fn relink_sync_names_batch_updates_placed_combine_tool_after_freeing_label() {
     let dir = folder("relink-sync-placed-combine");
-    let v1 = dir.join("K.sc");
-    let v2 = dir.join("K_v2.sc");
+    let v1 = dir.join("K.mstudio");
+    let v2 = dir.join("K_v2.mstudio");
     named_parts(&v1, &["X (K:2)", "B"]);
     named_parts(&v2, &["Freed", "X"]);
 

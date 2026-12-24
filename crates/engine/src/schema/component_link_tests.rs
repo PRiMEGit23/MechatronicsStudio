@@ -64,12 +64,12 @@ fn strict_keeps_todays_errors() {
         ("component.insert_design", json!({"path": "x".repeat(4096)})),
         ("component.insert_design", json!({"document": 5})),
         ("component.insert_design", json!({"document": ""})),
-        ("component.insert_design", json!({"path": "plate.solidcraft", "translate": [1, 2]})),
-        ("component.insert_design", json!({"path": "plate.solidcraft", "translate": null})),
-        ("component.insert_design", json!({"path": "plate.solidcraft", "translate": [1e9, 0, 0]})),
-        ("component.insert_design", json!({"path": "plate.sc", "configuration_identity": 1})),
-        ("component.insert_design", json!({"path": "plate.sc", "configuration": null, "configuration_identity": null})),
-        ("component.insert_design", json!({"path": "plate.sc", "configuration": 1, "configuration_identity": true})),
+        ("component.insert_design", json!({"path": "plate.mstudio", "translate": [1, 2]})),
+        ("component.insert_design", json!({"path": "plate.mstudio", "translate": null})),
+        ("component.insert_design", json!({"path": "plate.mstudio", "translate": [1e9, 0, 0]})),
+        ("component.insert_design", json!({"path": "plate.mstudio", "configuration_identity": 1})),
+        ("component.insert_design", json!({"path": "plate.mstudio", "configuration": null, "configuration_identity": null})),
+        ("component.insert_design", json!({"path": "plate.mstudio", "configuration": 1, "configuration_identity": true})),
         ("component.update_links", json!({"component": 0, "components": [0]})),
         ("component.update_links", json!({"component": true})),
         ("component.update_links", json!({"component": null})),
@@ -78,8 +78,8 @@ fn strict_keeps_todays_errors() {
         ("component.update_links", json!({"components": [true]})),
         ("component.update_links", json!({"component": "Nope"})),
         ("component.relink", json!({})),
-        ("component.relink", json!({"component": null, "path": "plate.solidcraft"})),
-        ("component.relink", json!({"component": [1], "path": "plate.solidcraft"})),
+        ("component.relink", json!({"component": null, "path": "plate.mstudio"})),
+        ("component.relink", json!({"component": [1], "path": "plate.mstudio"})),
         ("component.break_link", json!({})),
         ("component.break_link", json!({"component": [1]})),
         ("component.link_mode", json!({})),
@@ -87,7 +87,7 @@ fn strict_keeps_todays_errors() {
         ("component.link_mode", json!({"component": "Nope", "flexible": true})),
         ("component.extract", json!({})),
         ("component.extract", json!({"component": 0})),
-        ("component.extract", json!({"component": true, "path": "plate.solidcraft"})),
+        ("component.extract", json!({"component": true, "path": "plate.mstudio"})),
         ("component.copies", json!({})),
         ("component.copies", json!({"component": false})),
         ("component.replace_with_link", json!({})),
@@ -122,17 +122,17 @@ fn the_schemas_take_what_the_handlers_read() {
     takes(
         input_schema_for::<InsertDesignParams>(),
         &[
-            (json!({"path": "plate.solidcraft"}), true),
+            (json!({"path": "plate.mstudio"}), true),
             (json!({"document": "{\"format\":65}"}), true),
             (json!({"document": ""}), false),
-            (json!({"path": "plate.solidcraft", "name": "P", "parent": "Arm", "translate": [1, 2, 3], "reuse": true}), true),
-            (json!({"path": "plate.solidcraft", "parent": 4, "translate": {"x": 1, "y": 2, "z": 3}}), true),
-            (json!({"path": "plate.solidcraft", "axis": [0, 0, 1], "angle": "90 deg"}), true),
-            (json!({"path": "plate.solidcraft", "to_matrix": [1, 0, 0, 10, 0, 1, 0, 20, 0, 0, 1, 30]}), true),
-            (json!({"path": "plate.solidcraft", "matrix": [1, 0, 0, "10 mm", 0, 1, 0, 0, 0, 0, 1, 0]}), true),
+            (json!({"path": "plate.mstudio", "name": "P", "parent": "Arm", "translate": [1, 2, 3], "reuse": true}), true),
+            (json!({"path": "plate.mstudio", "parent": 4, "translate": {"x": 1, "y": 2, "z": 3}}), true),
+            (json!({"path": "plate.mstudio", "axis": [0, 0, 1], "angle": "90 deg"}), true),
+            (json!({"path": "plate.mstudio", "to_matrix": [1, 0, 0, 10, 0, 1, 0, 20, 0, 0, 1, 30]}), true),
+            (json!({"path": "plate.mstudio", "matrix": [1, 0, 0, "10 mm", 0, 1, 0, 0, 0, 0, 1, 0]}), true),
             (json!({}), false),
-            (json!({"path": "plate.solidcraft", "parent": true}), false),
-            (json!({"path": "plate.solidcraft", "translate": [1, 2]}), false),
+            (json!({"path": "plate.mstudio", "parent": true}), false),
+            (json!({"path": "plate.mstudio", "translate": [1, 2]}), false),
         ],
     );
     takes(
@@ -149,31 +149,31 @@ fn the_schemas_take_what_the_handlers_read() {
     takes(
         input_schema_for::<RelinkParams>(),
         &[
-            (json!({"component": "Plate", "path": "b.solidcraft"}), true),
-            (json!({"component": "Plate", "path": "b.solidcraft", "occurrence": 4}), true),
-            (json!({"component": "Plate", "path": "b.solidcraft", "names": "sync"}), true),
-            (json!({"component": "Plate", "path": "b.solidcraft", "names": "keep"}), true),
-            (json!({"component": "Plate", "path": "b.solidcraft", "configuration": "Short", "configuration_identity": 17}), true),
-            (json!({"component": "Plate", "path": "b.solidcraft", "configuration": 1, "configuration_identity": null}), true),
-            (json!({"component": "Plate", "path": "b.solidcraft", "configuration_identity": 17}), false),
-            (json!({"component": "Plate", "path": "b.solidcraft", "configuration": null, "configuration_identity": 17}), false),
-            (json!({"component": "Plate", "path": "b.solidcraft", "names": "both"}), false),
-            (json!({"component": "Plate", "path": "b.solidcraft", "occurrence": "Plate:2"}), false),
+            (json!({"component": "Plate", "path": "b.mstudio"}), true),
+            (json!({"component": "Plate", "path": "b.mstudio", "occurrence": 4}), true),
+            (json!({"component": "Plate", "path": "b.mstudio", "names": "sync"}), true),
+            (json!({"component": "Plate", "path": "b.mstudio", "names": "keep"}), true),
+            (json!({"component": "Plate", "path": "b.mstudio", "configuration": "Short", "configuration_identity": 17}), true),
+            (json!({"component": "Plate", "path": "b.mstudio", "configuration": 1, "configuration_identity": null}), true),
+            (json!({"component": "Plate", "path": "b.mstudio", "configuration_identity": 17}), false),
+            (json!({"component": "Plate", "path": "b.mstudio", "configuration": null, "configuration_identity": 17}), false),
+            (json!({"component": "Plate", "path": "b.mstudio", "names": "both"}), false),
+            (json!({"component": "Plate", "path": "b.mstudio", "occurrence": "Plate:2"}), false),
             (json!({"component": "Plate"}), false),
-            (json!({"path": "b.solidcraft"}), false),
+            (json!({"path": "b.mstudio"}), false),
         ],
     );
     takes(input_schema_for::<BreakLinkParams>(), &[(json!({"component": 2}), true), (json!({}), false), (json!({"component": null}), false)]);
     takes(
         input_schema_for::<ExtractParams>(),
-        &[(json!({"component": "Plate", "path": "plate.solidcraft"}), true), (json!({"component": "Plate"}), false), (json!({"path": "p"}), false)],
+        &[(json!({"component": "Plate", "path": "plate.mstudio"}), true), (json!({"component": "Plate"}), false), (json!({"path": "p"}), false)],
     );
     takes(input_schema_for::<CopiesParams>(), &[(json!({"component": 2}), true), (json!({}), false)]);
     takes(
         input_schema_for::<ReplaceWithLinkParams>(),
         &[
             (json!({"component": "Copy", "with": "Plate"}), true),
-            (json!({"components": ["A", 2], "path": "plate.solidcraft"}), true),
+            (json!({"components": ["A", 2], "path": "plate.mstudio"}), true),
             (json!({"with": "Plate"}), false),
             (json!({"component": "Copy"}), false),
             (json!({"component": "Copy", "with": true}), false),
@@ -184,8 +184,8 @@ fn the_schemas_take_what_the_handlers_read() {
 #[test]
 fn configuration_selectors_accept_names_ids_and_null() {
     for (command, schema, base) in [
-        ("component.insert_design", input_schema_for::<InsertDesignParams>(), json!({"path": "bolt.sc"})),
-        ("component.relink", input_schema_for::<RelinkParams>(), json!({"component": 1, "path": "bolt.sc"})),
+        ("component.insert_design", input_schema_for::<InsertDesignParams>(), json!({"path": "bolt.mstudio"})),
+        ("component.relink", input_schema_for::<RelinkParams>(), json!({"component": 1, "path": "bolt.mstudio"})),
     ] {
         for (selection, accepted) in [
             (json!("M6x20"), true),
@@ -209,8 +209,8 @@ fn configuration_selectors_accept_names_ids_and_null() {
             }
         }
     }
-    let name: InsertDesignParams = serde_json::from_value(json!({"path": "bolt.sc", "configuration": "17"})).unwrap();
-    let id: RelinkParams = serde_json::from_value(json!({"component": 1, "path": "bolt.sc", "configuration": 17})).unwrap();
+    let name: InsertDesignParams = serde_json::from_value(json!({"path": "bolt.mstudio", "configuration": "17"})).unwrap();
+    let id: RelinkParams = serde_json::from_value(json!({"component": 1, "path": "bolt.mstudio", "configuration": 17})).unwrap();
     assert_eq!(name.configuration, Some(super::RowRef::Name("17".into())));
     assert_eq!(id.configuration, Some(super::RowRef::Id(17)));
 }
@@ -220,7 +220,7 @@ fn insert_configuration_identity_distinguishes_absent_legacy_and_fixed_identitie
     let schema = input_schema_for::<InsertDesignParams>();
     let schema = schema.as_value();
     for (identity, expected) in [(None, None), (Some(Value::Null), Some(None)), (Some(json!(u64::MAX)), Some(Some(u64::MAX)))] {
-        let mut params = json!({"path": "bolt.sc", "configuration": 17});
+        let mut params = json!({"path": "bolt.mstudio", "configuration": 17});
         if let Some(identity) = identity {
             params["configuration_identity"] = identity;
         }
@@ -230,7 +230,7 @@ fn insert_configuration_identity_distinguishes_absent_legacy_and_fixed_identitie
         assert_eq!(parsed.configuration_identity, expected);
     }
     for identity in [json!(-1), json!(1.5), json!(true), json!("17"), json!([]), json!({})] {
-        let params = json!({"path": "bolt.sc", "configuration": 17, "configuration_identity": identity});
+        let params = json!({"path": "bolt.mstudio", "configuration": 17, "configuration_identity": identity});
         assert!(!conforms(schema, schema, &params), "{params}");
         let issues = crate::schema::issues("component.insert_design", &params);
         assert_eq!(issues.len(), 1, "{params}");
@@ -238,7 +238,7 @@ fn insert_configuration_identity_distinguishes_absent_legacy_and_fixed_identitie
     }
     for configuration in [None, Some(Value::Null)] {
         for identity in [Value::Null, json!(17)] {
-            let mut params = json!({"path": "bolt.sc", "configuration_identity": identity});
+            let mut params = json!({"path": "bolt.mstudio", "configuration_identity": identity});
             if let Some(configuration) = &configuration {
                 params["configuration"] = configuration.clone();
             }
@@ -255,16 +255,16 @@ fn insert_configuration_identity_distinguishes_absent_legacy_and_fixed_identitie
 #[test]
 fn the_check_names_what_is_wrong_with_a_key() {
     let issues = |id: &str, p: Value| crate::schema::issues(id, &p).into_iter().map(|i| i.message).collect::<Vec<_>>();
-    assert_eq!(issues("component.insert_design", json!({"path": "p.solidcraft", "translate": [1]})), ["`translate` must be [x, y, z] in mm"]);
-    assert_eq!(issues("component.insert_design", json!({"path": "p.solidcraft", "parent": true})), ["`parent` must be a component id or name"]);
+    assert_eq!(issues("component.insert_design", json!({"path": "p.mstudio", "translate": [1]})), ["`translate` must be [x, y, z] in mm"]);
+    assert_eq!(issues("component.insert_design", json!({"path": "p.mstudio", "parent": true})), ["`parent` must be a component id or name"]);
     assert_eq!(
-        issues("component.insert_design", json!({"path": "p.solidcraft", "to_matrix": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0], "translate": [1, 0, 0]})),
+        issues("component.insert_design", json!({"path": "p.mstudio", "to_matrix": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0], "translate": [1, 0, 0]})),
         ["give either to_matrix or translate, not both"]
     );
     assert_eq!(
         issues(
             "component.insert_design",
-            json!({"path": "p.solidcraft", "matrix": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0], "to_matrix": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]})
+            json!({"path": "p.mstudio", "matrix": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0], "to_matrix": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]})
         ),
         ["give either to_matrix or matrix, not both"]
     );
@@ -272,9 +272,9 @@ fn the_check_names_what_is_wrong_with_a_key() {
     assert_eq!(issues("component.update_links", json!({"components": [true]})), ["`component` must be a component id or name"]);
     assert_eq!(issues("component.replace_with_link", json!({"component": 1})), Vec::<String>::new());
     assert_eq!(issues("component.replace_with_link", json!({"component": 1, "path": 3})), ["`with` or `path` is required"]);
-    assert_eq!(issues("component.relink", json!({"component": 1, "path": "b.solidcraft", "paths": 1})).len(), 1);
+    assert_eq!(issues("component.relink", json!({"component": 1, "path": "b.mstudio", "paths": 1})).len(), 1);
     assert_eq!(
-        issues("component.relink", json!({"component": 1, "path": "b.solidcraft", "occurrence": -1})),
+        issues("component.relink", json!({"component": 1, "path": "b.mstudio", "occurrence": -1})),
         ["`occurrence` must be a placement id"]
     );
 }
@@ -303,7 +303,7 @@ fn matches(schema: schemars::Schema, id: &str, reply: &Value) {
 fn insert_design_refuses_unknown_keys_in_every_check_mode() {
     use crate::schema::{Contract, TypedContract};
     let dir = folder("insert-unknown-keys");
-    let path = dir.join("plate.solidcraft");
+    let path = dir.join("plate.mstudio");
     save_box(&path, 10);
     let allowed = TypedContract::<InsertDesignParams>::new().allowed_keys();
     for mode in ParamCheck::ALL {
@@ -334,7 +334,7 @@ fn insert_design_refuses_unknown_keys_in_every_check_mode() {
 #[test]
 fn link_replies_match_the_output_schema() {
     let dir = folder("links");
-    let (a, b, c) = (dir.join("a.solidcraft"), dir.join("b.solidcraft"), dir.join("c.solidcraft"));
+    let (a, b, c) = (dir.join("a.mstudio"), dir.join("b.mstudio"), dir.join("c.mstudio"));
     for (file, height) in [(&a, 10), (&b, 20), (&c, 30)] {
         save_box(file, height);
     }
@@ -403,7 +403,7 @@ fn link_replies_match_the_output_schema() {
     // Links the network or a device refuses are not looked for, and say why.
     let (feature, component) =
         (s.doc.links[&third["component"].as_u64().unwrap_or_default()].feature, third["component"].as_u64().unwrap_or_default());
-    for (link, host) in [(r"\\evil.example\share\c.solidcraft", true), (r"\\.\COM1", false)] {
+    for (link, host) in [(r"\\evil.example\share\c.mstudio", true), (r"\\.\COM1", false)] {
         s.doc_mut().links.insert(component, DesignLink { path: link.to_string(), feature, ..Default::default() });
         let listed = s.execute("component.links", &json!({})).unwrap_or_else(|e| panic!("{e}"));
         let entry = listed["links"].as_array().and_then(|l| l.iter().find(|e| e["component"] == third["component"])).cloned().unwrap_or_default();
@@ -426,7 +426,7 @@ fn extract_copies_and_replace_replies_match_the_output_schema() {
     run("solid.box", json!({"length": 40, "width": 30, "height": 12, "body_name": "PlateBody"}));
     run("component.activate", json!({"component": 0}));
     let copy = run("component.paste_new", json!({"component": plate, "occurrence": occurrence, "translate": [0, 80, 0]}));
-    let file = dir.join("plate.solidcraft");
+    let file = dir.join("plate.mstudio");
     let extracted = run("component.extract", json!({"component": "Plate", "path": file}));
     assert_eq!(extracted["bodies"], json!(["PlateBody"]), "{extracted}");
     assert_eq!(extracted["copies"].as_array().map(Vec::len), Some(1), "{extracted}");

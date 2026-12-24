@@ -892,7 +892,7 @@ fn a_changed_standard_part_is_refused() {
 fn a_linked_design_replays_and_copies() {
     let dir = std::env::temp_dir().join(format!("solidcraft-link-script-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let source = dir.join("part.solidcraft");
+    let source = dir.join("part.mstudio");
     let mut u = Session::default();
     run(&mut u, "solid.box", json!({"length": 10, "width": 10, "height": 10, "body_name": "Cube"}));
     run(&mut u, "file.save", json!({"path": source.to_string_lossy()}));
@@ -937,18 +937,18 @@ fn a_reordered_features_only_timeline_still_exports() {
 fn a_linked_design_names_its_file_by_its_place() {
     let dir = std::env::temp_dir().join(format!("solidcraft-link-place-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let source = dir.join("part.solidcraft");
+    let source = dir.join("part.mstudio");
     let mut u = Session::default();
     run(&mut u, "solid.box", json!({"length": 10, "width": 10, "height": 10, "body_name": "Cube"}));
     run(&mut u, "file.save", json!({"path": source.to_string_lossy()}));
 
     let mut s = Session::default();
     run(&mut s, "component.insert_design", json!({"path": source.to_string_lossy(), "name": "Cube"}));
-    run(&mut s, "file.save", json!({"path": dir.join("assembly.solidcraft").to_string_lossy()}));
+    run(&mut s, "file.save", json!({"path": dir.join("assembly.mstudio").to_string_lossy()}));
     // The saved file keeps the link relative to its own folder; the design in
     // memory keeps the file's place. A link read as the file keeps it would
     // resolve against wherever the replay runs.
-    s.doc_mut().links.values_mut().next().unwrap().path = "part.solidcraft".to_string();
+    s.doc_mut().links.values_mut().next().unwrap().path = "part.mstudio".to_string();
 
     let r = run(&mut s, "timeline.export_script", json!({}));
     let insert = r["script"]["commands"].as_array().unwrap().iter().find(|c| c["command"] == "component.insert_design").unwrap();

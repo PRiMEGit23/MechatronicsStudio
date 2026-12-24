@@ -59,7 +59,7 @@ class CadBridge:
             ("export", "Export the design: path (.step .3mf .stl .urdf .mjcf …), format?, bodies?, quality?",
              obj({"path": {"type": "string"}, "format": {"type": "string"},
                   "bodies": {"type": "array", "items": {"type": "string"}}, "quality": {"type": "string"}}, ["path"])),
-            ("open", "Open/import a file (STEP, KiCad .kicad_pcb, .sc …) into Mechatronics Studio.",
+            ("open", "Open/import a file (STEP, KiCad .kicad_pcb, .mstudio …) into Mechatronics Studio.",
              obj({"path": {"type": "string"}, "new_tab": {"type": "boolean"}}, ["path"])),
             ("execute", "Run one Mechatronics Studio command: {command, params}.",
              obj({"command": {"type": "string"}, "params": {"type": "object"}}, ["command"])),

@@ -41,7 +41,7 @@ Describe each as steps a person takes, not features:
 - Offline: what must keep working with no connection
 
 ## 5. Data and formats
-- What lives in the .sc file vs. alongside it (properties, part numbers, revision)
+- What lives in the .mstudio file vs. alongside it (properties, part numbers, revision)
 - Which formats must round-trip (STEP, drawings, BOM as CSV, …)
 - Existing tools people want to bring data from or keep using
 

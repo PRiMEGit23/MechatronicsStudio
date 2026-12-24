@@ -101,7 +101,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     assert_ne!(separate, immutable);
     fs::write(out.join("matched-preview.json"), b"{\"immutable_master\":true,\"coverage_bitwise\":true}\n")?;
     let saved = mstudio_io::write_design_container(&scene.doc)?;
-    fs::write(out.join("receiver.solidcraft"), &saved)?;
+    fs::write(out.join("receiver.mstudio"), &saved)?;
     for (name, flux) in [("control", vec![0.0; 128 * 128]), ("caustic", flux)] {
         let mut session = Session::new(mstudio_io::read_design(&saved)?);
         session.set_render_job_host(Some(CpuHost::cooperative()))?;

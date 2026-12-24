@@ -1,7 +1,7 @@
 """Reaching the running Mechatronics Studio from outside the app (the MCP server's CAD tools).
 
 The app writes the port of its control channel to %LOCALAPPDATA%/MechatronicsStudio/control/current.port
-while it runs (the chat panel or "allow agents" turns it on). `mechstudio-cli mcp --connect` speaks
+while it runs (the chat panel or "allow agents" turns it on). `mstudio-cli mcp --connect` speaks
 to it; we start that once and forward calls. Every failure is a plain message, never a crash.
 """
 from __future__ import annotations
@@ -49,15 +49,15 @@ def listening(port: int, timeout: float = 0.5) -> bool:
 
 
 def find_cli() -> str | None:
-    if os.environ.get("MECHSTUDIO_CLI") and Path(os.environ["MECHSTUDIO_CLI"]).exists():
-        return os.environ["MECHSTUDIO_CLI"]
-    exe = "mechstudio-cli.exe" if os.name == "nt" else "mechstudio-cli"
+    if os.environ.get("MSTUDIO_CLI") and Path(os.environ["MSTUDIO_CLI"]).exists():
+        return os.environ["MSTUDIO_CLI"]
+    exe = "mstudio-cli.exe" if os.name == "nt" else "mstudio-cli"
     root = APP_DIR.parent.parent                       # install folder, or the source checkout
     for p in (root / exe, root / "target" / "release" / exe, root.parent / "release" / exe,
               Path(r"C:\Program Files\Mechatronics Studio") / exe):
         if p.exists():
             return str(p)
-    return shutil.which("mechstudio-cli")
+    return shutil.which("mstudio-cli")
 
 
 def status() -> tuple[bool, str]:
@@ -68,12 +68,12 @@ def status() -> tuple[bool, str]:
     if not listening(port):
         return False, f"port {port} is not answering (the app closed?)"
     if not find_cli():
-        return False, f"app on port {port}, but mechstudio-cli was not found"
+        return False, f"app on port {port}, but mstudio-cli was not found"
     return True, f"app on 127.0.0.1:{port}"
 
 
 class Studio:
-    """One lazily started `mechstudio-cli mcp --connect` client; restarted when the app restarts."""
+    """One lazily started `mstudio-cli mcp --connect` client; restarted when the app restarts."""
 
     def __init__(self):
         self.client: McpClient | None = None
@@ -89,9 +89,9 @@ class Studio:
         self.close()
         cli = find_cli()
         if not cli:
-            return "mechstudio-cli was not found next to Mechatronics Studio; reinstall the app."
+            return "mstudio-cli was not found next to Mechatronics Studio; reinstall the app."
         try:
-            self.client = McpClient("mechstudio-app", cli, ["mcp", "--connect", f"127.0.0.1:{port}"]).start(timeout=20)
+            self.client = McpClient("mstudio-app", cli, ["mcp", "--connect", f"127.0.0.1:{port}"]).start(timeout=20)
             self.port = port
         except Exception as e:
             self.close()

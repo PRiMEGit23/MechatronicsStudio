@@ -1,5 +1,5 @@
 ---
-name: solidcraft-crash-safety
+name: mstudio-crash-safety
 description: "Use when writing or reviewing non-test Rust in SolidCraft, handling design files, command parameters or control-channel input, calling the kernel, or investigating a crash report. A crash loses someone's work, so this outranks feature work."
 ---
 
@@ -20,7 +20,7 @@ People trust SolidCraft with their designs. This outranks feature work.
 
 ## Proving a crash fix
 - Every crash fix lands with a regression test. `hostile_params_never_panic` in `crates/engine/src/tests.rs` runs every command with junk parameters; a new command gets this for free.
-- A crash report's `design.sc` and `replay.json` are the test's starting point. Put the test in the area's existing test file (see `.agents/skills/solidcraft-tests/SKILL.md`).
+- A crash report's `design.mstudio` and `replay.json` are the test's starting point. Put the test in the area's existing test file (see `.agents/skills/solidcraft-tests/SKILL.md`).
 
 ## When someone says the app crashed
 The desktop app writes every panic and every unclean exit to a local crash folder, with the design and the commands that reproduce it (`solidcraft_engine::crash`, `docs/crash-reports.md`). Look there first:

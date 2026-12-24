@@ -17,10 +17,10 @@ use std::io::ErrorKind;
 /// The end of a library folder's manifest file name.
 pub const MANIFEST_SUFFIX: &str = ".sclibrary.json";
 /// The manifest's format; a later version is read as made by a newer SolidCraft.
-pub const FORMAT: &str = "solidcraft-library-folder/1";
-const FORMAT_FAMILY: &str = "solidcraft-library-folder/";
+pub const FORMAT: &str = "mstudio-library-folder/1";
+const FORMAT_FAMILY: &str = "mstudio-library-folder/";
 /// The id of the built-in library.
-pub const BUILT_IN_ID: &str = "solidcraft.builtin";
+pub const BUILT_IN_ID: &str = "mstudio.builtin";
 
 /// How much one scan reads, at most. A limit reached is a [`Reason::OverLimit`], never a
 /// shorter list.
@@ -320,8 +320,9 @@ fn decode<T: serde::de::DeserializeOwned>(bytes: &[u8]) -> Result<T, Reason> {
 
 fn read_header(bytes: &[u8]) -> Result<Header, Reason> {
     let header: Header = decode(bytes)?;
-    if header.format != FORMAT {
-        return Err(if header.format.starts_with(FORMAT_FAMILY) {
+    let tag = mstudio_format::legacy::current_tag(&header.format);
+    if tag != FORMAT {
+        return Err(if tag.starts_with(FORMAT_FAMILY) {
             Reason::NewerFormat
         } else {
             Reason::Invalid("not a library folder manifest".into())
@@ -331,8 +332,9 @@ fn read_header(bytes: &[u8]) -> Result<Header, Reason> {
         return Err(Reason::Invalid("a library needs an id (lowercase letters, digits, . _ -) and a 1-128 byte name".into()));
     }
     // A folder can't stand in for SolidCraft's own libraries, wherever it sits in the list.
-    if header.id.starts_with("solidcraft.") {
-        return Err(Reason::Invalid("library ids starting with `solidcraft.` are kept for SolidCraft's own libraries".into()));
+    // An earlier release's spelling of our own ids is kept for us too.
+    if mstudio_format::legacy::current_tag(&header.id).starts_with("mstudio.") {
+        return Err(Reason::Invalid("library ids starting with `mstudio.` are kept for Mechatronics Studio's own libraries".into()));
     }
     header.provenance.validate().map_err(|e| Reason::Invalid(e.to_string()))?;
     Ok(header)

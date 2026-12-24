@@ -1,6 +1,6 @@
 # Browser command API
 
-After the browser app starts, `window.solidcraft` controls the design open in that tab.
+After the browser app starts, `window.mstudio` controls the design open in that tab.
 Calls use the same command ids, parameters, control handlers and undo history as the desktop
 control channel. No separate engine or server is started.
 
@@ -46,11 +46,11 @@ Explicit virtual paths such as `/upload/` stay in memory for the current page.
 
 `?embed=editor` runs the app as an editing embed: the ribbon, browser, timeline and properties,
 without the application bar or start page, and with nothing kept in the browser. A page that
-frames it from the same origin reaches this API as `frame.contentWindow.solidcraft`, keeps the
+frames it from the same origin reaches this API as `frame.contentWindow.mstudio`, keeps the
 designs itself and moves them with three [control methods](control-protocol.md):
 
 ```js
-const app = frame.contentWindow.solidcraft;
+const app = frame.contentWindow.mstudio;
 const kept = await app.request("document.export"); // {document_id, name, revision, dirty, format: "json", text}
 // ...the page stores kept.text, and says so:
 await app.request("document.saved", {revision: kept.revision});

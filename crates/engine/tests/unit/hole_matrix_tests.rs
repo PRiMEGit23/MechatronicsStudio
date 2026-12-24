@@ -900,7 +900,7 @@ fn recessed_drill_point_geometry_roundtrip_preview_and_undo() {
         let probe = Vec3::new(20.0, 15.0, 11.5);
         assert!(solid_at(&s, probe), "legacy absent tip is flat");
         let mut legacy: Value = serde_json::from_str(&s.doc.to_json()).unwrap();
-        legacy["format"] = json!("solidcraft/30");
+        legacy["format"] = json!("mstudio/30");
         legacy.as_object_mut().unwrap().remove("format_pending");
         let old = crate::session_new(mstudio_doc::Document::from_json(&legacy.to_string()).unwrap());
         assert!(solid_at(&old, probe), "format-30 recessed holes keep their flat bottom");

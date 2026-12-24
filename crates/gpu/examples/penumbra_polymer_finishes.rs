@@ -92,7 +92,7 @@ fn open_authored(out: &Path, key: &str, paint: bool) -> R<(ProductScene, Product
     let mut s = authored(paint)?;
     let (before, b) = lower(&mut s)?;
     let data = mstudio_io::write_design_container(&s.doc)?;
-    fs::write(out.join(format!("{key}.sc")), &data)?;
+    fs::write(out.join(format!("{key}.mstudio")), &data)?;
     let mut saved = Session::new(mstudio_io::read_design(&data)?);
     let (after, a) = lower(&mut saved)?;
     assert_eq!(b, a);

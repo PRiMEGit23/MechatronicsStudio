@@ -110,7 +110,7 @@ pub(crate) fn start_with(app: &mut SolveApp, component: u64, occurrence: Option<
     }
     let document = app.session.doc.clone();
     // A design of any release, or a plain JSON design: what Insert Design takes.
-    let mut extensions = mstudio_engine::io::DESIGN_EXTS.to_vec();
+    let mut extensions = mstudio_engine::io::with_old_exts(&mstudio_engine::io::DESIGN_EXTS);
     extensions.push("json");
     app.pick_open_for(&extensions, move |app, path| {
         let Some(path) = path else { return };
@@ -176,7 +176,7 @@ pub(crate) fn extract(app: &mut SolveApp, component: u64) {
     });
 }
 
-/// Ask where the component's part file goes (a `.scprt` beside the design), then move its history
+/// Ask where the component's part file goes (a `.mstudiopart` beside the design), then move its history
 /// there and link it (`component.save_part`): one step of a Linked design.
 pub(crate) fn save_part(app: &mut SolveApp, component: u64) {
     if app.file_picker_busy() || app.file_load_holds() {
@@ -201,7 +201,7 @@ pub(crate) fn save_part(app: &mut SolveApp, component: u64) {
 }
 
 /// Every component at the top of the design to a part file beside it (`component.split_all`),
-/// then the offer to save the design itself as the assembly file (`.scasm`): Save As, which the
+/// then the offer to save the design itself as the assembly file (`.mstudioasm`): Save As, which the
 /// person may cancel to keep the design's own file.
 pub(crate) fn split_all(app: &mut SolveApp) {
     if app.file_picker_busy() || app.file_load_holds() {
@@ -620,8 +620,8 @@ mod tests {
     fn fixture(name: &str) -> (SolveApp, u64, u64, PathBuf, PathBuf) {
         let folder = std::env::temp_dir().join(format!("solidcraft-relink-ui-{name}-{}", std::process::id()));
         std::fs::create_dir_all(&folder).unwrap();
-        let source = folder.join("source.solidcraft");
-        let moved = folder.join("moved.solidcraft");
+        let source = folder.join("source.mstudio");
+        let moved = folder.join("moved.mstudio");
         let mut part = mstudio_engine_app::session();
         part.execute("solid.box", &json!({"length": 10, "width": 20, "height": 30})).unwrap();
         part.execute("file.save", &json!({"path": source})).unwrap();
@@ -639,11 +639,12 @@ mod tests {
 
     fn answer(app: &mut SolveApp, path: Option<String>) {
         app.services.pick_open = Some(Box::new(move |groups| {
-            assert_eq!(
-                crate::OpenFilter::every(groups),
-                ["sc", "scprt", "scasm", "solidcraft", "json"],
-                "a design of any release, or a plain JSON design"
-            );
+            let every = crate::OpenFilter::every(groups);
+            let expected: Vec<&str> = ["mstudio", "mstudiopart", "mstudioasm", "json"]
+                .into_iter()
+                .flat_map(|e| std::iter::once(e).chain(mstudio_format::legacy::old_extensions_of(e)))
+                .collect();
+            assert_eq!(every, expected, "a design of any release, or a plain JSON design");
             let result = path.clone();
             Box::pin(async move { result })
         }));
@@ -665,7 +666,7 @@ mod tests {
     fn insert_designs_panel_asks_how_a_picked_design_comes_in() {
         let mut h = crate::scenario::Harness::new();
         let dir = h.dir.clone();
-        let plate = dir.join("plate.solidcraft");
+        let plate = dir.join("plate.mstudio");
         let mut part = mstudio_engine_app::session();
         part.execute("solid.box", &json!({"length": 10, "width": 20, "height": 30})).unwrap();
         part.execute("file.save", &json!({"path": plate})).unwrap();
@@ -677,13 +678,13 @@ mod tests {
         design
             .execute("joint.create", &json!({"type": "slider", "name": "Slide", "flip": true, "a": origin("plate:1"), "b": origin("plate:2")}))
             .unwrap();
-        design.execute("file.save", &json!({"path": dir.join("unit.solidcraft")})).unwrap();
+        design.execute("file.save", &json!({"path": dir.join("unit.mstudio")})).unwrap();
         let panel = |h: &crate::scenario::Harness| match h.app.dialog.as_ref().map(|d| d.kind.clone()) {
             Some(crate::dialogs::Kind::InsertDesign(f)) => Some(f),
             _ => None,
         };
         let pick = |h: &mut crate::scenario::Harness| {
-            h.step(&json!({"choose_file": "unit.solidcraft"})).unwrap();
+            h.step(&json!({"choose_file": "unit.mstudio"})).unwrap();
             h.app.start("component.insert_design");
             h.frames(3);
         };
@@ -694,7 +695,7 @@ mod tests {
         // Picked: the panel waits, both off, and nothing is read yet.
         pick(&mut h);
         let f = panel(&h).expect("the options panel");
-        assert!(f.path.ends_with("unit.solidcraft") && !f.keep && !f.flexible, "{f:?}");
+        assert!(f.path.ends_with("unit.mstudio") && !f.keep && !f.flexible, "{f:?}");
         assert!(!h.app.file_load.busy() && h.app.session.doc.links.is_empty());
         // Flexible is greyed until the components are kept.
         click(&mut h, "dialog:insert_design:flexible");
@@ -730,7 +731,7 @@ mod tests {
         let folder = std::env::temp_dir().join(format!("solidcraft-link-mode-ui-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&folder);
         std::fs::create_dir_all(&folder).unwrap();
-        let (plate, unit) = (folder.join("plate.sc"), folder.join("unit.sc"));
+        let (plate, unit) = (folder.join("plate.mstudio"), folder.join("unit.mstudio"));
         let mut part = mstudio_engine_app::session();
         part.execute("solid.box", &json!({"length": 10, "width": 20, "height": 30})).unwrap();
         part.execute("file.save", &json!({"path": plate})).unwrap();
@@ -804,7 +805,7 @@ mod tests {
         let folder = std::env::temp_dir().join(format!("solidcraft-keep-components-ui-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&folder);
         std::fs::create_dir_all(&folder).unwrap();
-        let (plate, unit) = (folder.join("plate.sc"), folder.join("unit.sc"));
+        let (plate, unit) = (folder.join("plate.mstudio"), folder.join("unit.mstudio"));
         let mut part = mstudio_engine_app::session();
         part.execute("solid.box", &json!({"length": 10, "width": 20, "height": 30})).unwrap();
         part.execute("file.save", &json!({"path": plate})).unwrap();
@@ -852,7 +853,7 @@ mod tests {
         assert!(Arc::ptr_eq(&before, &app.session.doc), "choosing is not an edit");
         crate::file_picker::tick(&mut app, &egui::Context::default());
         assert!(!app.file_picker_busy());
-        assert!(app.session.doc.links[&component].path.ends_with("moved.solidcraft"));
+        assert!(app.session.doc.links[&component].path.ends_with("moved.mstudio"));
         assert_eq!(app.session.doc.occurrences, occurrences);
         assert!(app.status.as_ref().is_some_and(|(s, _, error)| s.contains("all instances") && !error));
         app.run("edit.undo", json!({})).unwrap();
@@ -883,7 +884,7 @@ mod tests {
         let shows = |app: &SolveApp, o: u64| app.session.doc.occurrences.iter().find(|x| x.id == o).unwrap().component;
         assert_eq!(shows(&app, occurrence), component);
         assert_ne!(shows(&app, second), component);
-        assert!(app.session.doc.links[&shows(&app, second)].path.ends_with("moved.solidcraft"));
+        assert!(app.session.doc.links[&shows(&app, second)].path.ends_with("moved.mstudio"));
         assert!(app.status.as_ref().is_some_and(|(s, _, error)| s.contains("this instance") && !error), "{:?}", app.status);
         let _ = std::fs::remove_dir_all(folder);
     }
@@ -893,7 +894,7 @@ mod tests {
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
         h.app.preferences.language = "en".into();
-        let file = h.dir.join("family.sc");
+        let file = h.dir.join("family.mstudio");
         let mut source = Session::default();
         for (command, params) in [
             ("parameters.add", json!({"name": "L", "expression": "25 mm"})),
@@ -950,7 +951,7 @@ mod tests {
             }
         };
         assert_configurations(&mut h.app.session);
-        let assembly = h.dir.join("assembly.sc");
+        let assembly = h.dir.join("assembly.mstudio");
         h.app.run("file.save", json!({"path": assembly})).unwrap();
         let mut reopened = Session::default();
         reopened.execute("doc.open", &json!({"path": assembly})).unwrap();
@@ -967,7 +968,7 @@ mod tests {
         crate::file_picker::tick(&mut app, &egui::Context::default());
         assert_eq!(serde_json::to_value(&*app.session.doc).unwrap(), before);
         assert_eq!(app.session.undo.len(), undo);
-        answer(&mut app, Some(folder.join("missing.solidcraft").to_string_lossy().into_owned()));
+        answer(&mut app, Some(folder.join("missing.mstudio").to_string_lossy().into_owned()));
         start(&mut app, component, None);
         crate::file_picker::tick(&mut app, &egui::Context::default());
         assert_eq!(serde_json::to_value(&*app.session.doc).unwrap(), before);
@@ -996,7 +997,7 @@ mod tests {
         app.start("component.relink");
         assert!(app.file_picker_busy());
         crate::file_picker::tick(&mut app, &egui::Context::default());
-        assert!(app.session.doc.links[&component].path.ends_with("moved.solidcraft"));
+        assert!(app.session.doc.links[&component].path.ends_with("moved.mstudio"));
         let _ = std::fs::remove_dir_all(folder);
     }
 
@@ -1043,15 +1044,15 @@ mod tests {
         let item = find(&app, component).unwrap();
         let chosen = folder.join("bracket").to_string_lossy().into_owned();
         app.services.pick_save = Some(Box::new(move |name, extensions| {
-            assert_eq!((name, extensions), ("Bracket.sc", &["sc"][..]));
+            assert_eq!((name, extensions), ("Bracket.mstudio", &["mstudio"][..]));
             let result = Some(chosen.clone());
             Box::pin(async move { result })
         }));
         context_menu::run_item(&mut app, &item, egui::Pos2::ZERO);
         assert!(app.file_picker_busy());
         crate::file_picker::tick(&mut app, &egui::Context::default());
-        assert!(folder.join("bracket.sc").is_file());
-        assert!(app.session.doc.links[&component].path.ends_with("bracket.sc"));
+        assert!(folder.join("bracket.mstudio").is_file());
+        assert!(app.session.doc.links[&component].path.ends_with("bracket.mstudio"));
         assert!(app.status.as_ref().is_some_and(|(s, _, error)| s.contains("its own design") && !error));
         assert!(find(&app, component).is_none(), "a linked component is not extracted again");
         assert!(menu(&app, Target::Component { id: component }).is_some());
@@ -1069,7 +1070,7 @@ mod tests {
         app.run("component.activate", json!({"component": 0})).unwrap();
         let copy = app.run("component.paste_new", json!({"component": component, "occurrence": occurrence, "translate": [50, 0, 0]})).unwrap();
         let (copy, copy_occurrence) = (copy["component"].as_u64().unwrap(), copy["occurrence"].as_u64().unwrap());
-        let chosen = folder.join("bracket.solidcraft").to_string_lossy().into_owned();
+        let chosen = folder.join("bracket.mstudio").to_string_lossy().into_owned();
         app.services.pick_save = Some(Box::new(move |_, _| {
             let result = Some(chosen.clone());
             Box::pin(async move { result })
@@ -1093,7 +1094,7 @@ mod tests {
     fn changed_linked_designs_update_the_assembly_when_its_tab_returns() {
         let folder = std::env::temp_dir().join(format!("solidcraft-changed-link-ui-{}", std::process::id()));
         std::fs::create_dir_all(&folder).unwrap();
-        let file = folder.join("plate.solidcraft");
+        let file = folder.join("plate.mstudio");
         let mut part = mstudio_engine_app::session();
         part.execute("solid.box", &json!({"length": 10, "width": 20, "height": 30})).unwrap();
         part.execute("file.save", &json!({"path": file})).unwrap();
@@ -1164,13 +1165,13 @@ mod tests {
         let folder = std::env::temp_dir().join(format!("solidcraft-two-links-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&folder);
         std::fs::create_dir_all(&folder).unwrap();
-        let (plate, cube) = (folder.join("plate.solidcraft"), folder.join("cube.solidcraft"));
+        let (plate, cube) = (folder.join("plate.mstudio"), folder.join("cube.mstudio"));
         save_part(&plate, [10.0, 20.0, 30.0], false);
         save_part(&cube, [10.0, 10.0, 10.0], false);
         let mut app = SolveApp::new(Session::default(), Default::default());
         app.run("component.insert_design", json!({"path": plate})).unwrap();
         app.run("component.insert_design", json!({"path": cube, "translate": [100, 0, 0]})).unwrap();
-        app.run("file.save", json!({"path": folder.join("case.solidcraft")})).unwrap();
+        app.run("file.save", json!({"path": folder.join("case.mstudio")})).unwrap();
         crate::documents::open_tab(&mut app, mstudio_engine_app::session()).unwrap();
         crate::documents::switch(&mut app, 0);
         (app, folder, plate, cube)
@@ -1290,7 +1291,7 @@ mod tests {
         drop(app);
         let mut app = SolveApp::new(Session::default(), Default::default());
         let mut opened = mstudio_engine_app::session();
-        opened.execute("doc.open", &json!({"path": folder.join("case.solidcraft")})).unwrap();
+        opened.execute("doc.open", &json!({"path": folder.join("case.mstudio")})).unwrap();
         crate::documents::adopt(&mut app, opened);
         assert_eq!(app.docs.count(), 1);
         save_part(&plate, [10.0, 20.0, 30.0], true);
@@ -1307,7 +1308,7 @@ mod tests {
     fn a_design_changed_while_the_assembly_was_closed_is_read_when_it_opens() {
         let (app, folder, plate, _) = two_links("closed");
         drop(app);
-        let case = folder.join("case.solidcraft");
+        let case = folder.join("case.mstudio");
         let open = |in_tab: bool| {
             let mut app = SolveApp::new(Session::default(), Default::default());
             if in_tab {
@@ -1339,9 +1340,9 @@ mod tests {
         let folder = std::env::temp_dir().join(format!("solidcraft-links-outside-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&folder);
         std::fs::create_dir_all(folder.join("received")).unwrap();
-        let outside = folder.join("housing.solidcraft");
+        let outside = folder.join("housing.mstudio");
         save_part(&outside, [10.0, 20.0, 30.0], false);
-        let case = folder.join("received").join("case.solidcraft");
+        let case = folder.join("received").join("case.mstudio");
         let mut app = SolveApp::new(Session::default(), Default::default());
         app.run("component.insert_design", json!({"path": outside})).unwrap();
         app.run("file.save", json!({"path": case})).unwrap();
@@ -1355,20 +1356,20 @@ mod tests {
         assert!((volume(&app) - 6000.0).abs() < 1e-6, "{}", volume(&app));
         let links = app.session.execute("component.links", &json!({})).unwrap();
         assert_eq!(links["links"][0]["changed"], true, "it stays marked out of date");
-        let base = folder.join("received").join("case.solidcraft").to_string_lossy().into_owned();
-        assert!(inside_design_folder(Some(&base), "part.sc") && inside_design_folder(Some(&base), "sub/../parts/a.sc"));
-        assert!(!inside_design_folder(Some(&base), "../housing.solidcraft") && !inside_design_folder(Some(&base), "parts/../../x.sc"));
-        assert!(!inside_design_folder(Some(&base), &outside.to_string_lossy()) && !inside_design_folder(None, "part.sc"));
+        let base = folder.join("received").join("case.mstudio").to_string_lossy().into_owned();
+        assert!(inside_design_folder(Some(&base), "part.mstudio") && inside_design_folder(Some(&base), "sub/../parts/a.mstudio"));
+        assert!(!inside_design_folder(Some(&base), "../housing.mstudio") && !inside_design_folder(Some(&base), "parts/../../x.mstudio"));
+        assert!(!inside_design_folder(Some(&base), &outside.to_string_lossy()) && !inside_design_folder(None, "part.mstudio"));
         // A design opened through a symlinked folder: its links, kept with symlinks resolved, are
         // still inside; one out of the real folder is still out.
         #[cfg(unix)]
         {
             let alias = folder.join("alias");
             std::os::unix::fs::symlink(folder.join("received"), &alias).unwrap();
-            let through = alias.join("case.solidcraft").to_string_lossy().into_owned();
+            let through = alias.join("case.mstudio").to_string_lossy().into_owned();
             let real = folder.join("received").canonicalize().unwrap();
-            assert!(inside_design_folder(Some(&through), &real.join("part.sc").to_string_lossy()));
-            assert!(!inside_design_folder(Some(&through), &real.join("../housing.solidcraft").to_string_lossy()));
+            assert!(inside_design_folder(Some(&through), &real.join("part.mstudio").to_string_lossy()));
+            assert!(!inside_design_folder(Some(&through), &real.join("../housing.mstudio").to_string_lossy()));
         }
         let _ = std::fs::remove_dir_all(folder);
     }
@@ -1383,11 +1384,11 @@ mod tests {
         let real = top.join("a").join("r");
         std::fs::create_dir_all(real.join("sub")).unwrap();
         std::fs::create_dir_all(top.join("a").join("view")).unwrap();
-        let up = top.join("x.solidcraft");
-        let beside = top.join("a").join("view").join("x.solidcraft");
+        let up = top.join("x.mstudio");
+        let beside = top.join("a").join("view").join("x.mstudio");
         save_part(&up, [10.0, 20.0, 30.0], false);
         save_part(&beside, [10.0, 20.0, 30.0], false);
-        let case = real.join("case.solidcraft");
+        let case = real.join("case.mstudio");
         let mut app = SolveApp::new(Session::default(), Default::default());
         app.run("component.insert_design", json!({"path": up})).unwrap();
         app.run("component.insert_design", json!({"path": beside})).unwrap();
@@ -1397,12 +1398,12 @@ mod tests {
         let (saved, _) = mstudio_engine::io::read_design_file(&case.to_string_lossy(), None::<fn(mstudio_engine::io::DesignPreview)>).unwrap();
         let mut kept: Vec<&str> = saved.links.values().map(|l| l.path.as_str()).collect();
         kept.sort_unstable();
-        assert_eq!(kept, ["../../x.solidcraft", "../view/x.solidcraft"], "how the design keeps the links");
+        assert_eq!(kept, ["../../x.mstudio", "../view/x.mstudio"], "how the design keeps the links");
         save_part(&up, [10.0, 20.0, 30.0], true);
         save_part(&beside, [10.0, 20.0, 30.0], true);
         let view = real.join("sub").join("view");
         std::os::unix::fs::symlink(&real, &view).unwrap();
-        let through = view.join("case.solidcraft");
+        let through = view.join("case.mstudio");
         let mut opened = mstudio_engine_app::session();
         opened.execute("doc.open", &json!({"path": through})).unwrap();
         let mut app = SolveApp::new(Session::default(), Default::default());
@@ -1420,16 +1421,16 @@ mod tests {
         let _ = std::fs::remove_dir_all(top);
     }
 
-    /// A received design in `<root>/received` linking `<root>/parts/housing.solidcraft`, whose file
+    /// A received design in `<root>/received` linking `<root>/parts/housing.mstudio`, whose file
     /// changed after the design last read it (6000 mm³ when read, 6250 now).
     fn outside_link(name: &str) -> (std::path::PathBuf, std::path::PathBuf, String) {
         let root = std::env::temp_dir().join(format!("solidcraft-link-folders-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(root.join("received")).unwrap();
         std::fs::create_dir_all(root.join("parts")).unwrap();
-        let housing = root.join("parts").join("housing.solidcraft");
+        let housing = root.join("parts").join("housing.mstudio");
         save_part(&housing, [10.0, 20.0, 30.0], false);
-        let case = root.join("received").join("case.solidcraft");
+        let case = root.join("received").join("case.mstudio");
         let mut app = SolveApp::new(Session::default(), Default::default());
         app.run("component.insert_design", json!({"path": housing})).unwrap();
         app.run("file.save", json!({"path": case})).unwrap();
@@ -1494,9 +1495,9 @@ mod tests {
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(root.join("received")).unwrap();
         std::fs::create_dir_all(root.join("parts")).unwrap();
-        let housing = root.join("parts").join("housing.solidcraft");
+        let housing = root.join("parts").join("housing.mstudio");
         save_part(&housing, [10.0, 20.0, 30.0], false);
-        let case = root.join("received").join("case.solidcraft");
+        let case = root.join("received").join("case.mstudio");
         let mut saved = SolveApp::new(Session::default(), Default::default());
         saved.run("component.insert_design", json!({"path": housing})).unwrap();
         saved.run("file.save", json!({"path": case, "linked_bodies": false})).unwrap();
@@ -1525,9 +1526,9 @@ mod tests {
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(root.join("received")).unwrap();
         std::fs::create_dir_all(root.join("parts")).unwrap();
-        let housing = root.join("parts").join("housing.solidcraft");
+        let housing = root.join("parts").join("housing.mstudio");
         save_part(&housing, [10.0, 20.0, 30.0], false);
-        let case = root.join("received").join("case.solidcraft");
+        let case = root.join("received").join("case.mstudio");
         let mut saved = mstudio_engine_app::session();
         saved.execute("component.insert_design", &json!({"path": housing})).unwrap();
         saved.execute("file.save", &json!({"path": case, "linked_bodies": false})).unwrap();
@@ -1571,7 +1572,7 @@ mod tests {
         assert!(app.preferences.linked_file_folders.is_empty());
         // The file changes again while the design is open: coming back to its tab still reads
         // nothing, as the user hasn't allowed the folder.
-        let housing = root.join("parts").join("housing.solidcraft");
+        let housing = root.join("parts").join("housing.mstudio");
         save_part(&housing, [10.0, 20.0, 40.0], false);
         update_changed(&mut app);
         assert!(app.file_load.idle() && app.link_folders_prompt.is_empty(), "not read, not asked again");
@@ -1656,7 +1657,7 @@ mod tests {
     #[test]
     fn removing_an_allowed_folder_stops_reading_its_links_by_themselves() {
         let (root, case, folder) = outside_link("removed");
-        let housing = root.join("parts").join("housing.solidcraft");
+        let housing = root.join("parts").join("housing.mstudio");
         let mut app = SolveApp::new(Session::default(), Default::default());
         app.preferences.linked_file_folders = vec![folder];
         open(&mut app, &case, false);
@@ -1724,9 +1725,9 @@ mod tests {
         let root = std::env::temp_dir().join(format!("solidcraft-links-scope-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(root.join("a").join("b")).unwrap();
-        let part = root.join("a").join("b").join("part.solidcraft");
+        let part = root.join("a").join("b").join("part.mstudio");
         save_part(&part, [10.0, 20.0, 30.0], false);
-        let case = root.join("a").join("case.solidcraft");
+        let case = root.join("a").join("case.mstudio");
         let mut app = SolveApp::new(Session::default(), Default::default());
         app.run("component.insert_design", json!({"path": part})).unwrap();
         app.run("file.save", json!({"path": case})).unwrap();
@@ -1804,9 +1805,9 @@ mod tests {
         let root = std::env::temp_dir().join(format!("solidcraft-links-plugin-scope-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(root.join("a").join("b")).unwrap();
-        let part = root.join("a").join("b").join("part.solidcraft");
+        let part = root.join("a").join("b").join("part.mstudio");
         save_part(&part, [10.0, 20.0, 30.0], false);
-        let case = root.join("a").join("case.solidcraft");
+        let case = root.join("a").join("case.mstudio");
         let mut app = SolveApp::new(Session::default(), Default::default());
         app.run("component.insert_design", json!({"path": part})).unwrap();
         app.run("file.save", json!({"path": case})).unwrap();
@@ -1840,7 +1841,7 @@ mod tests {
         let mut app = SolveApp::new(unsaved, Default::default());
         crate::documents::open_tab(&mut app, mstudio_engine_app::session()).unwrap();
         let mut opened = mstudio_engine_app::session();
-        opened.execute("doc.open", &json!({"path": folder.join("case.solidcraft")})).unwrap();
+        opened.execute("doc.open", &json!({"path": folder.join("case.mstudio")})).unwrap();
         crate::documents::open_tab(&mut app, opened).unwrap();
         settle(&mut app);
         crate::documents::switch(&mut app, 1);
@@ -1851,7 +1852,7 @@ mod tests {
         assert!(app.file_load.idle());
         crate::documents::answer_prompt(&mut app, crate::documents::Answer::Cancel);
         settle(&mut app);
-        assert!(app.session.path.as_deref().is_some_and(|p| p.ends_with("case.solidcraft")));
+        assert!(app.session.path.as_deref().is_some_and(|p| p.ends_with("case.mstudio")));
         assert!((volume(&app) - 7250.0).abs() < 1e-6, "{}", volume(&app));
         let _ = std::fs::remove_dir_all(folder);
     }
@@ -1863,7 +1864,7 @@ mod tests {
         std::fs::remove_file(&plate).unwrap();
         let mut app = SolveApp::new(Session::default(), Default::default());
         let mut opened = mstudio_engine_app::session();
-        opened.execute("doc.open", &json!({"path": folder.join("case.solidcraft")})).unwrap();
+        opened.execute("doc.open", &json!({"path": folder.join("case.mstudio")})).unwrap();
         crate::documents::adopt(&mut app, opened);
         crate::documents::open_tab(&mut app, mstudio_engine_app::session()).unwrap();
         crate::documents::switch(&mut app, 0);
@@ -1916,7 +1917,7 @@ mod tests {
     #[test]
     fn relink_source_and_use_its_names_takes_the_new_sources_body_names() {
         let (mut app, component, _, folder, _) = fixture("names");
-        let named = folder.join("named.solidcraft");
+        let named = folder.join("named.mstudio");
         let mut part = mstudio_engine_app::session();
         part.execute("solid.box", &json!({"length": 10, "width": 20, "height": 30, "body_name": "Plate"})).unwrap();
         part.execute("file.save", &json!({"path": named})).unwrap();
@@ -1974,7 +1975,7 @@ mod tests {
             part.execute("file.export", &json!({"path": source})).unwrap();
         };
         export(10);
-        let case = root.join("received").join("case.solidcraft");
+        let case = root.join("received").join("case.mstudio");
         let mut app = SolveApp::new(Session::default(), Default::default());
         app.run("file.insert_step", json!({"path": source})).unwrap();
         app.run("file.save", json!({"path": case})).unwrap();

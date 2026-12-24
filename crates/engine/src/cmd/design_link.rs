@@ -776,24 +776,24 @@ mod tests {
     #[test]
     fn link_paths_are_kept_relative_to_the_design_and_follow_save_as() {
         let root = absolute(Path::new("projects"));
-        let part = root.join("parts").join("plate.solidcraft");
-        let design = root.join("assembly").join("case.solidcraft");
+        let part = root.join("parts").join("plate.mstudio");
+        let design = root.join("assembly").join("case.mstudio");
         let design = design.to_string_lossy().into_owned();
-        assert_eq!(stored(Some(&design), &part), "../parts/plate.solidcraft");
-        assert_eq!(resolve(Some(&design), "../parts/plate.solidcraft"), part);
+        assert_eq!(stored(Some(&design), &part), "../parts/plate.mstudio");
+        assert_eq!(resolve(Some(&design), "../parts/plate.mstudio"), part);
         // A design path given relative to the working folder works the same.
-        assert_eq!(stored(Some("case.solidcraft"), &absolute(Path::new("parts/plate.solidcraft"))), "parts/plate.solidcraft");
+        assert_eq!(stored(Some("case.mstudio"), &absolute(Path::new("parts/plate.mstudio"))), "parts/plate.mstudio");
         // Before the design has a file the path is kept whole; saving it makes it relative.
         let unsaved = stored(None, &part);
         assert!(Path::new(&unsaved).is_absolute(), "{unsaved}");
         let mut doc = Document::default();
         doc.links.insert(7, DesignLink { path: unsaved, feature: 3, ..Default::default() });
         let moved = links_filed(&doc, None, &design);
-        assert_eq!(moved.get(&7).map(|l| l.path.as_str()), Some("../parts/plate.solidcraft"));
-        let beside = root.join("parts").join("asm.solidcraft").to_string_lossy().into_owned();
+        assert_eq!(moved.get(&7).map(|l| l.path.as_str()), Some("../parts/plate.mstudio"));
+        let beside = root.join("parts").join("asm.mstudio").to_string_lossy().into_owned();
         assert_eq!(
             links_filed(&Document { links: moved, ..Document::default() }, Some(&design), &beside).get(&7).map(|l| l.path.as_str()),
-            Some("plate.solidcraft")
+            Some("plate.mstudio")
         );
     }
 
@@ -813,30 +813,30 @@ mod tests {
         use mstudio_doc::drawing::Source;
         use mstudio_geom::drawing_sheet::{Orientation, PaperSize, Sheet};
         let root = absolute(Path::new("projects"));
-        let design = root.join("asm").join("case.sc").to_string_lossy().into_owned();
+        let design = root.join("asm").join("case.mstudio").to_string_lossy().into_owned();
         let mut doc = Document::default();
-        doc.links.insert(7, DesignLink { path: "../parts/plate.sc".into(), feature: 3, ..Default::default() });
+        doc.links.insert(7, DesignLink { path: "../parts/plate.mstudio".into(), feature: 3, ..Default::default() });
         let mut ids = mstudio_doc::ids::IdSource::seeded(3890);
         let a4 = Sheet::standard(PaperSize::A4, Orientation::Landscape);
         let mut drawing = Drawing::new("Case", "en", "Sheet 1", a4, None, &Default::default(), &mut ids).unwrap();
-        for path in [None, Some("../parts/plate.sc"), Some("../parts/block.sc")] {
+        for path in [None, Some("../parts/plate.mstudio"), Some("../parts/block.mstudio")] {
             let id = drawing.allocate_id(&mut ids).unwrap();
             drawing.sources.push(Source { id, path: path.map(Into::into) });
         }
         drawing.sources.sort_by_key(|s| s.id);
         doc.drawings.push(drawing.into());
-        let (plate, block) = (root.join("parts").join("plate.sc"), root.join("parts").join("block.sc"));
+        let (plate, block) = (root.join("parts").join("plate.mstudio"), root.join("parts").join("block.mstudio"));
         assert_eq!(linked_files(&doc, Some(&design)), [plate.clone(), block.clone()], "as the file keeps them");
         located(&mut doc, Some(&design));
         assert_eq!(doc.links[&7].path, plate.to_string_lossy());
         assert_eq!(linked_files(&doc, None), [plate.clone(), block.clone()], "whole in memory, each file once");
-        let to = root.join("asm").join("v2").join("case.sc").to_string_lossy().into_owned();
+        let to = root.join("asm").join("v2").join("case.mstudio").to_string_lossy().into_owned();
         let mut file = Cow::Borrowed(&doc);
         filed(&mut file, Some(&design), &to);
-        assert_eq!(file.links[&7].path, "../../parts/plate.sc");
+        assert_eq!(file.links[&7].path, "../../parts/plate.mstudio");
         let mut kept: Vec<Option<&str>> = file.drawings[0].sources.iter().map(|s| s.path.as_deref()).collect();
         kept.sort();
-        assert_eq!(kept, [None, Some("../../parts/block.sc"), Some("../../parts/plate.sc")]);
+        assert_eq!(kept, [None, Some("../../parts/block.mstudio"), Some("../../parts/plate.mstudio")]);
         assert_eq!(linked_files(&file, Some(&to)), [plate, block], "the file names what memory does");
         let mut same = Cow::Borrowed(&doc);
         map_paths(&mut same, str::to_string);
@@ -846,12 +846,12 @@ mod tests {
     #[test]
     fn one_rule_rebases_every_link_for_save_as() {
         let root = absolute(Path::new("projects"));
-        let from = root.join("asm").join("case.solidcraft").to_string_lossy().into_owned();
-        let to = root.join("asm").join("v2").join("case.solidcraft").to_string_lossy().into_owned();
-        assert_eq!(rebase("../parts/plate.solidcraft", Some(&from), &to), "../../parts/plate.solidcraft");
+        let from = root.join("asm").join("case.mstudio").to_string_lossy().into_owned();
+        let to = root.join("asm").join("v2").join("case.mstudio").to_string_lossy().into_owned();
+        assert_eq!(rebase("../parts/plate.mstudio", Some(&from), &to), "../../parts/plate.mstudio");
         // A link kept whole (the design had no file yet) becomes relative too.
-        let whole = root.join("parts").join("plate.solidcraft").to_string_lossy().into_owned();
-        assert_eq!(rebase(&whole, None, &to), "../../parts/plate.solidcraft");
+        let whole = root.join("parts").join("plate.mstudio").to_string_lossy().into_owned();
+        assert_eq!(rebase(&whole, None, &to), "../../parts/plate.mstudio");
     }
 
     /// A design deep in folders makes a drawing source's whole path longer than any parameter
@@ -862,24 +862,24 @@ mod tests {
         use mstudio_doc::drawing::{Drawing, Source};
         use mstudio_geom::drawing_sheet::{Orientation, PaperSize, Sheet};
         let deep = (0..25).fold(absolute(Path::new("projects")), |dir, i| dir.join(format!("{i:02}{}", "f".repeat(198))));
-        let design = deep.join("asm").join("case.sc").to_string_lossy().into_owned();
+        let design = deep.join("asm").join("case.mstudio").to_string_lossy().into_owned();
         let mut ids = mstudio_doc::ids::IdSource::seeded(3890);
         let a4 = Sheet::standard(PaperSize::A4, Orientation::Landscape);
         let mut drawing = Drawing::new("Case", "en", "Sheet 1", a4, None, &Default::default(), &mut ids).unwrap();
         let id = drawing.allocate_id(&mut ids).unwrap();
-        drawing.sources.push(Source { id, path: Some("../parts/plate.sc".into()) });
+        drawing.sources.push(Source { id, path: Some("../parts/plate.mstudio".into()) });
         let mut doc = Document { drawings: vec![drawing.into()], ..Document::default() };
         located(&mut doc, Some(&design));
-        let part = deep.join("parts").join("plate.sc");
+        let part = deep.join("parts").join("plate.mstudio");
         let whole = doc.drawings[0].sources[0].path.clone().unwrap();
         assert!(whole.len() > 4096, "{} bytes", whole.len());
         assert_eq!(Path::new(&whole), part);
         doc.drawings[0].validate().unwrap();
-        let to = deep.join("asm").join("sub").join("case.sc").to_string_lossy().into_owned();
+        let to = deep.join("asm").join("sub").join("case.mstudio").to_string_lossy().into_owned();
         let mut file = std::borrow::Cow::Borrowed(&doc);
         filed(&mut file, Some(&design), &to);
         let kept = file.drawings[0].sources[0].path.clone().unwrap();
-        assert_eq!(kept, "../../parts/plate.sc");
+        assert_eq!(kept, "../../parts/plate.mstudio");
         assert_eq!(resolve(Some(&to), &kept), part);
         assert_eq!(doc.drawings[0].sources[0].path.as_deref(), Some(whole.as_str()), "the design in memory is never rewritten");
     }
@@ -894,10 +894,10 @@ mod tests {
         let source_alias = dir.join("source");
         std::os::unix::fs::symlink(project.join("out"), &output_alias).unwrap();
         std::os::unix::fs::symlink(&project, &source_alias).unwrap();
-        std::fs::write(project.join("part.sc"), b"{}").unwrap();
-        for name in ["part.sc", "missing.sc", "missing-dir/part.sc"] {
+        std::fs::write(project.join("part.mstudio"), b"{}").unwrap();
+        for name in ["part.mstudio", "missing.mstudio", "missing-dir/part.mstudio"] {
             let expected = format!("../{name}");
-            for design in [project.join("out/assembly.sc"), output_alias.join("assembly.sc"), output_alias.join("../out/assembly.sc")] {
+            for design in [project.join("out/assembly.mstudio"), output_alias.join("assembly.mstudio"), output_alias.join("../out/assembly.mstudio")] {
                 for source in [project.join(name), source_alias.join(name)] {
                     let design = design.to_str().unwrap();
                     assert_eq!(stored(Some(design), &source), expected);
@@ -905,7 +905,7 @@ mod tests {
                 }
             }
         }
-        assert!(!project.join("missing.sc").exists());
+        assert!(!project.join("missing.mstudio").exists());
         assert!(!project.join("missing-dir").exists());
         let _ = std::fs::remove_dir_all(dir);
     }
@@ -918,15 +918,15 @@ mod tests {
         std::fs::create_dir_all(project.join("out")).unwrap();
         let alias = dir.join("source");
         std::os::unix::fs::symlink(&project, &alias).unwrap();
-        std::fs::write(project.join("first.sc"), b"first").unwrap();
-        std::fs::write(project.join("second.sc"), b"second").unwrap();
-        let current = project.join("current.sc");
-        std::os::unix::fs::symlink("first.sc", &current).unwrap();
-        let design = project.join("out/assembly.sc").to_string_lossy().into_owned();
-        let link = stored(Some(&design), &alias.join("current.sc"));
-        assert_eq!(link, "../current.sc");
+        std::fs::write(project.join("first.mstudio"), b"first").unwrap();
+        std::fs::write(project.join("second.mstudio"), b"second").unwrap();
+        let current = project.join("current.mstudio");
+        std::os::unix::fs::symlink("first.mstudio", &current).unwrap();
+        let design = project.join("out/assembly.mstudio").to_string_lossy().into_owned();
+        let link = stored(Some(&design), &alias.join("current.mstudio"));
+        assert_eq!(link, "../current.mstudio");
         std::fs::remove_file(&current).unwrap();
-        std::os::unix::fs::symlink("second.sc", &current).unwrap();
+        std::os::unix::fs::symlink("second.mstudio", &current).unwrap();
         assert_eq!(std::fs::read(resolve(Some(&design), &link)).unwrap(), b"second");
         let _ = std::fs::remove_dir_all(dir);
     }
@@ -942,30 +942,30 @@ mod tests {
     #[test]
     fn reading_a_linked_design_reports_its_state_and_reason() {
         let dir = folder("read");
-        let good = dir.join("plate.sc");
+        let good = dir.join("plate.mstudio");
         std::fs::write(&good, mstudio_io::write_design(&Document::new("plate")).unwrap()).unwrap();
         let read = read_linked_file(&good, None, false).map(|bytes| mstudio_io::read_design(&bytes).map(|d| d.name).ok());
         assert_eq!(read, Ok(Some("plate".to_string())));
         assert_eq!(link_presence(&good, None), None);
         let state = |file: &Path| read_linked_file(file, None, false).err().map(|e| (e.state, e.reason));
         // Missing: no file there (and the same without reading it).
-        let missing = dir.join("gone.sc");
-        assert!(matches!(state(&missing), Some((LinkState::Missing, r)) if r.contains("gone.sc")));
+        let missing = dir.join("gone.mstudio");
+        assert!(matches!(state(&missing), Some((LinkState::Missing, r)) if r.contains("gone.mstudio")));
         assert_eq!(link_presence(&missing, None).map(|p| p.state), Some(LinkState::Missing));
         // Unreadable: neither a design nor a STEP file name, or a folder.
         std::fs::write(dir.join("part.txt"), b"ISO-10303-21;").unwrap();
-        assert!(matches!(state(&dir.join("part.txt")), Some((LinkState::Unreadable, r)) if r.contains("not a .sc design")));
+        assert!(matches!(state(&dir.join("part.txt")), Some((LinkState::Unreadable, r)) if r.contains("not a .mstudio design")));
         // A STEP file is a link source too (Insert STEP keeps its link), read under the STEP limit.
         std::fs::write(dir.join("part.step"), b"ISO-10303-21;").unwrap();
         assert_eq!(read_linked_file(&dir.join("part.step"), None, false), Ok(b"ISO-10303-21;".to_vec()));
-        std::fs::create_dir_all(dir.join("folder.sc")).unwrap();
-        assert!(matches!(state(&dir.join("folder.sc")), Some((LinkState::Unreadable, _))));
+        std::fs::create_dir_all(dir.join("folder.mstudio")).unwrap();
+        assert!(matches!(state(&dir.join("folder.mstudio")), Some((LinkState::Unreadable, _))));
         // A design a newer SolidCraft saved is read like any other, and opens saying so (#12166).
         let mut newer: serde_json::Value = serde_json::from_slice(&mstudio_io::write_design(&Document::new("next")).unwrap()).unwrap();
         newer["format"] = serde_json::json!(mstudio_doc::format::format_string(mstudio_doc::format::FORMAT + 1));
-        std::fs::write(dir.join("next.sc"), newer.to_string()).unwrap();
+        std::fs::write(dir.join("next.mstudio"), newer.to_string()).unwrap();
         let opened =
-            read_linked_file(&dir.join("next.sc"), None, false).map(|bytes| mstudio_io::read_design(&bytes).map(|d| d.newer_file.is_some()).ok());
+            read_linked_file(&dir.join("next.mstudio"), None, false).map(|bytes| mstudio_io::read_design(&bytes).map(|d| d.newer_file.is_some()).ok());
         assert_eq!(opened, Ok(Some(true)));
         // Not allowed: outside the folders an agent may use, without saying whether it exists.
         let inside = dir.join("inside");
@@ -988,11 +988,11 @@ mod tests {
     #[test]
     fn network_and_device_paths_are_refused_before_anything_is_read() {
         let calls = mstudio_io::vfs::file_calls();
-        let network = Path::new(r"\\fileserver\share\standard.sc");
+        let network = Path::new(r"\\fileserver\share\standard.mstudio");
         let refused = read_linked_file(network, None, false).err();
         assert!(matches!(&refused, Some(p) if p.state == LinkState::NotAllowed && p.reason.contains("fileserver")), "{refused:?}");
         assert_eq!(link_presence(network, None).map(|p| p.state), Some(LinkState::NotAllowed));
-        let device = Path::new(r"\\.\pipe\standard.sc");
+        let device = Path::new(r"\\.\pipe\standard.mstudio");
         assert_eq!(read_linked_file(device, None, false).err().map(|p| p.state), Some(LinkState::Unreadable));
         assert_eq!(mstudio_io::vfs::file_calls(), calls, "a refused path asked the file system");
     }
@@ -1000,13 +1000,13 @@ mod tests {
     #[test]
     fn a_path_and_its_alias_are_the_same_file() {
         let dir = folder("same");
-        let file = dir.join("a.sc");
+        let file = dir.join("a.mstudio");
         std::fs::write(&file, b"{}").unwrap();
-        assert!(same_file(&file, &dir.join(".").join("a.sc")));
-        assert!(!same_file(&file, &dir.join("b.sc")));
+        assert!(same_file(&file, &dir.join(".").join("a.mstudio")));
+        assert!(!same_file(&file, &dir.join("b.mstudio")));
         #[cfg(unix)]
         {
-            let alias = dir.join("alias.sc");
+            let alias = dir.join("alias.mstudio");
             std::os::unix::fs::symlink(&file, &alias).unwrap();
             assert!(same_file(&file, &alias));
         }
@@ -1019,33 +1019,33 @@ mod tests {
     fn a_verbatim_windows_path_compares_in_its_ordinary_form() {
         assert_eq!(ordinary_windows_path(r"\\?\C:\Users\a\board.kicad_pcb").as_deref(), Some(r"C:\Users\a\board.kicad_pcb"));
         assert_eq!(ordinary_windows_path(r"\\?\d:\").as_deref(), Some(r"d:\"));
-        assert_eq!(ordinary_windows_path(r"\\?\UNC\server\share\x.sc").as_deref(), Some(r"\\server\share\x.sc"));
+        assert_eq!(ordinary_windows_path(r"\\?\UNC\server\share\x.mstudio").as_deref(), Some(r"\\server\share\x.mstudio"));
         assert_eq!(ordinary_windows_path(r"\\?\UNC\server\share").as_deref(), Some(r"\\server\share"));
         for kept in [
-            r"C:\Users\a.sc",
+            r"C:\Users\a.mstudio",
             "/home/a/board.kicad_pcb",
-            r"\\server\share\x.sc",
+            r"\\server\share\x.mstudio",
             r"\\?\C:",
-            r"\\?\Volume{0b1c}\a.sc",
+            r"\\?\Volume{0b1c}\a.mstudio",
             r"\\?\UNC\server",
-            r"\\?\C:\dir.\a.sc",
-            r"\\?\C:\dir \a.sc",
-            r"\\?\C:\con\a.sc",
+            r"\\?\C:\dir.\a.mstudio",
+            r"\\?\C:\dir \a.mstudio",
+            r"\\?\C:\con\a.mstudio",
             r"\\?\C:\dir\nul.txt",
             r"\\?\C:\dir\COM1",
             r"\\?\C:\dir\lpt²",
-            r"\\?\UNC\server\share\aux .sc",
-            r"\\?\C:\a\..\b.sc",
-            r"\\?\C:\a\.\b.sc",
-            r"\\?\C:\a\b.sc.",
-            r"\\?\C:\a\b.sc ",
-            r"\\?\C:\a/b.sc",
+            r"\\?\UNC\server\share\aux .mstudio",
+            r"\\?\C:\a\..\b.mstudio",
+            r"\\?\C:\a\.\b.mstudio",
+            r"\\?\C:\a\b.mstudio.",
+            r"\\?\C:\a\b.mstudio ",
+            r"\\?\C:\a/b.mstudio",
             r"\\?\UNC\.\pipe\x",
             r"\\?\UNC\?\C:\x",
         ] {
             assert_eq!(ordinary_windows_path(kept), None, "{kept}");
         }
-        assert_eq!(ordinary_windows_path(r"\\?\C:\dir\console.sc").as_deref(), Some(r"C:\dir\console.sc"));
+        assert_eq!(ordinary_windows_path(r"\\?\C:\dir\console.mstudio").as_deref(), Some(r"C:\dir\console.mstudio"));
         assert_eq!(ordinary_windows_path(r"\\?\C:\dir\COM10").as_deref(), Some(r"C:\dir\COM10"));
     }
 
@@ -1061,37 +1061,37 @@ mod tests {
     #[test]
     fn non_design_alias_does_not_skip_cycle_check_on_real_design() {
         let dir = folder("non-design-alias-cycle").canonicalize().unwrap();
-        let root = dir.join("asm.sc");
-        let part = dir.join("part.sc");
+        let root = dir.join("asm.mstudio");
+        let part = dir.join("part.mstudio");
         let alias = dir.join("part.step");
-        let sub_a = dir.join("sub_a.sc");
-        let sub_b = dir.join("sub_b.sc");
-        let sub_both = dir.join("sub_both.sc");
+        let sub_a = dir.join("sub_a.mstudio");
+        let sub_b = dir.join("sub_b.mstudio");
+        let sub_both = dir.join("sub_both.mstudio");
 
-        write_links_design(&root, &["sub_a.sc", "sub_b.sc"]);
-        write_links_design(&part, &["asm.sc"]);
+        write_links_design(&root, &["sub_a.mstudio", "sub_b.mstudio"]);
+        write_links_design(&part, &["asm.mstudio"]);
         std::os::unix::fs::symlink(&part, &alias).unwrap();
         write_links_design(&sub_a, &["part.step"]);
-        write_links_design(&sub_b, &["part.sc"]);
-        write_links_design(&sub_both, &["part.step", "part.sc"]);
+        write_links_design(&sub_b, &["part.mstudio"]);
+        write_links_design(&sub_both, &["part.step", "part.mstudio"]);
 
         let root_str = root.to_string_lossy().into_owned();
-        // Same-walk: visiting non-design alias `part.step` before `part.sc` must not suppress the cycle.
+        // Same-walk: visiting non-design alias `part.step` before `part.mstudio` must not suppress the cycle.
         assert!(matches!(
-            check_component_cycles(Some(&root_str), &sub_both, vec!["part.step".into(), "part.sc".into()]),
+            check_component_cycles(Some(&root_str), &sub_both, vec!["part.step".into(), "part.mstudio".into()]),
             Err(crate::EngineError::LinkCycle { .. })
         ));
         let single_cache = CycleWalkCache::default();
         assert!(matches!(
-            check_component_cycles_cached(Some(&root_str), &sub_both, vec!["part.step".into(), "part.sc".into()], &single_cache),
+            check_component_cycles_cached(Some(&root_str), &sub_both, vec!["part.step".into(), "part.mstudio".into()], &single_cache),
             Err(crate::EngineError::LinkCycle { .. })
         ));
 
-        // Cross-walk: a sibling walk touching only `part.step` must not poison `part.sc` for `sub_b`.
+        // Cross-walk: a sibling walk touching only `part.step` must not poison `part.mstudio` for `sub_b`.
         let shared = CycleWalkCache::default();
         assert!(check_component_cycles_cached(Some(&root_str), &sub_a, vec!["part.step".into()], &shared).unwrap());
-        let expected = check_component_cycles(Some(&root_str), &sub_b, vec!["part.sc".into()]).unwrap_err();
-        let actual = check_component_cycles_cached(Some(&root_str), &sub_b, vec!["part.sc".into()], &shared).unwrap_err();
+        let expected = check_component_cycles(Some(&root_str), &sub_b, vec!["part.mstudio".into()]).unwrap_err();
+        let actual = check_component_cycles_cached(Some(&root_str), &sub_b, vec!["part.mstudio".into()], &shared).unwrap_err();
         assert_eq!(actual.to_string(), expected.to_string());
 
         let _ = std::fs::remove_dir_all(&dir);
@@ -1100,41 +1100,41 @@ mod tests {
     #[test]
     fn cycle_walk_cache_limits_are_independent_of_walk_order() {
         let dir = folder("cycle-cache-order");
-        let root = dir.join("root.sc");
-        let extra = dir.join("extra.sc");
-        let mid = dir.join("mid.sc");
-        let leaf0 = dir.join("leaf_0.sc");
-        let leaf1 = dir.join("leaf_1.sc");
-        let leaf2 = dir.join("leaf_2.sc");
-        let sub_a = dir.join("sub_a.sc");
-        let sub_b = dir.join("sub_b.sc");
+        let root = dir.join("root.mstudio");
+        let extra = dir.join("extra.mstudio");
+        let mid = dir.join("mid.mstudio");
+        let leaf0 = dir.join("leaf_0.mstudio");
+        let leaf1 = dir.join("leaf_1.mstudio");
+        let leaf2 = dir.join("leaf_2.mstudio");
+        let sub_a = dir.join("sub_a.mstudio");
+        let sub_b = dir.join("sub_b.mstudio");
 
         write_links_design(&extra, &[]);
         write_links_design(&leaf0, &[]);
         write_links_design(&leaf1, &[]);
         write_links_design(&leaf2, &[]);
-        write_links_design(&mid, &["leaf_0.sc", "leaf_1.sc", "leaf_2.sc"]);
-        write_links_design(&sub_a, &["mid.sc"]);
-        write_links_design(&sub_b, &["extra.sc", "mid.sc"]);
-        write_links_design(&root, &["sub_a.sc", "sub_b.sc"]);
+        write_links_design(&mid, &["leaf_0.mstudio", "leaf_1.mstudio", "leaf_2.mstudio"]);
+        write_links_design(&sub_a, &["mid.mstudio"]);
+        write_links_design(&sub_b, &["extra.mstudio", "mid.mstudio"]);
+        write_links_design(&root, &["sub_a.mstudio", "sub_b.mstudio"]);
 
         let root_str = root.to_string_lossy().into_owned();
         // `sub_a -> mid -> (3 leaves)` visits 4 edges (within limit), whereas
         // `sub_b -> (extra, mid -> 3 leaves)` visits 5 edges (exceeds limit).
         let limits = WalkLimits { max_edges: 4, max_path_bytes: MAX_LINK_PATH_BYTES, max_scan_bytes: MAX_LINK_SCAN_BYTES };
-        let expected_a = walk_component_cycles_with_limits(Some(&root_str), &sub_a, vec!["mid.sc".into()], None, false, None, limits).unwrap();
+        let expected_a = walk_component_cycles_with_limits(Some(&root_str), &sub_a, vec!["mid.mstudio".into()], None, false, None, limits).unwrap();
         let expected_b =
-            walk_component_cycles_with_limits(Some(&root_str), &sub_b, vec!["extra.sc".into(), "mid.sc".into()], None, false, None, limits).unwrap();
+            walk_component_cycles_with_limits(Some(&root_str), &sub_b, vec!["extra.mstudio".into(), "mid.mstudio".into()], None, false, None, limits).unwrap();
         assert!(expected_a);
         assert!(!expected_b);
 
         // Order 1: `sub_a` first, then `sub_b`.
         let cache_ab = CycleWalkCache::default();
-        let a1 = walk_component_cycles_with_limits(Some(&root_str), &sub_a, vec!["mid.sc".into()], None, false, Some(&cache_ab), limits).unwrap();
+        let a1 = walk_component_cycles_with_limits(Some(&root_str), &sub_a, vec!["mid.mstudio".into()], None, false, Some(&cache_ab), limits).unwrap();
         let b1 = walk_component_cycles_with_limits(
             Some(&root_str),
             &sub_b,
-            vec!["extra.sc".into(), "mid.sc".into()],
+            vec!["extra.mstudio".into(), "mid.mstudio".into()],
             None,
             false,
             Some(&cache_ab),
@@ -1149,14 +1149,14 @@ mod tests {
         let b2 = walk_component_cycles_with_limits(
             Some(&root_str),
             &sub_b,
-            vec!["extra.sc".into(), "mid.sc".into()],
+            vec!["extra.mstudio".into(), "mid.mstudio".into()],
             None,
             false,
             Some(&cache_ba),
             limits,
         )
         .unwrap();
-        let a2 = walk_component_cycles_with_limits(Some(&root_str), &sub_a, vec!["mid.sc".into()], None, false, Some(&cache_ba), limits).unwrap();
+        let a2 = walk_component_cycles_with_limits(Some(&root_str), &sub_a, vec!["mid.mstudio".into()], None, false, Some(&cache_ba), limits).unwrap();
         assert_eq!((a2, b2), (expected_a, expected_b));
 
         let _ = std::fs::remove_dir_all(&dir);
@@ -1165,39 +1165,39 @@ mod tests {
     #[test]
     fn cycle_walk_cache_charges_unreadable_file_scan_bytes_on_cache_hit() {
         let dir = folder("cycle-cache-unreadable-budget");
-        let root = dir.join("root.sc");
-        let bad = dir.join("bad.sc");
-        let good = dir.join("good.sc");
-        let sub_a = dir.join("sub_a.sc");
-        let sub_b = dir.join("sub_b.sc");
-        let sub_c = dir.join("sub_c.sc");
+        let root = dir.join("root.mstudio");
+        let bad = dir.join("bad.mstudio");
+        let good = dir.join("good.mstudio");
+        let sub_a = dir.join("sub_a.mstudio");
+        let sub_b = dir.join("sub_b.mstudio");
+        let sub_c = dir.join("sub_c.mstudio");
 
-        // Plain-text corrupt `.sc` file of 256 bytes: `read_design_link_paths_file` charges all
+        // Plain-text corrupt `.mstudio` file of 256 bytes: `read_design_link_paths_file` charges all
         // 256 bytes to `scan_left` before JSON parsing fails.
         let mut corrupt = b"{not valid json".to_vec();
         corrupt.resize(256, b' ');
         std::fs::write(&bad, &corrupt).unwrap();
         std::fs::write(&good, br#"{"links":{}}"#).unwrap();
-        write_links_design(&sub_a, &["bad.sc"]);
-        write_links_design(&sub_b, &["bad.sc"]);
-        write_links_design(&sub_c, &["bad.sc", "good.sc"]);
-        write_links_design(&root, &["sub_a.sc", "sub_b.sc", "sub_c.sc"]);
+        write_links_design(&sub_a, &["bad.mstudio"]);
+        write_links_design(&sub_b, &["bad.mstudio"]);
+        write_links_design(&sub_c, &["bad.mstudio", "good.mstudio"]);
+        write_links_design(&root, &["sub_a.mstudio", "sub_b.mstudio", "sub_c.mstudio"]);
 
         let root_str = root.to_string_lossy().into_owned();
         let cache = CycleWalkCache::default();
 
-        // Warm `bad.sc` as cached `Unreadable { charged: 256 }`.
+        // Warm `bad.mstudio` as cached `Unreadable { charged: 256 }`.
         let ample = WalkLimits { max_edges: MAX_LINK_EDGES, max_path_bytes: MAX_LINK_PATH_BYTES, max_scan_bytes: 300 };
-        let expected_a = walk_component_cycles_with_limits(Some(&root_str), &sub_a, vec!["bad.sc".into()], None, false, None, ample).unwrap();
-        let cached_a = walk_component_cycles_with_limits(Some(&root_str), &sub_a, vec!["bad.sc".into()], None, false, Some(&cache), ample).unwrap();
+        let expected_a = walk_component_cycles_with_limits(Some(&root_str), &sub_a, vec!["bad.mstudio".into()], None, false, None, ample).unwrap();
+        let cached_a = walk_component_cycles_with_limits(Some(&root_str), &sub_a, vec!["bad.mstudio".into()], None, false, Some(&cache), ample).unwrap();
         assert!(expected_a);
         assert_eq!(cached_a, expected_a);
         assert_eq!(cache.disk_reads(), 1);
 
         // Cache hit with budget smaller than 256 must report `BudgetExceeded` (`Ok(false)`).
         let tight = WalkLimits { max_edges: MAX_LINK_EDGES, max_path_bytes: MAX_LINK_PATH_BYTES, max_scan_bytes: 100 };
-        let expected_b = walk_component_cycles_with_limits(Some(&root_str), &sub_b, vec!["bad.sc".into()], None, false, None, tight).unwrap();
-        let cached_b = walk_component_cycles_with_limits(Some(&root_str), &sub_b, vec!["bad.sc".into()], None, false, Some(&cache), tight).unwrap();
+        let expected_b = walk_component_cycles_with_limits(Some(&root_str), &sub_b, vec!["bad.mstudio".into()], None, false, None, tight).unwrap();
+        let cached_b = walk_component_cycles_with_limits(Some(&root_str), &sub_b, vec!["bad.mstudio".into()], None, false, Some(&cache), tight).unwrap();
         assert!(!expected_b);
         assert_eq!(cached_b, expected_b);
         assert_eq!(cache.disk_reads(), 1, "cached unreadable file should not re-read disk");
@@ -1205,12 +1205,12 @@ mod tests {
         // Cache hit must subtract 256 bytes so a subsequent readable file exceeds the remaining 5 bytes.
         let just_short = WalkLimits { max_edges: MAX_LINK_EDGES, max_path_bytes: MAX_LINK_PATH_BYTES, max_scan_bytes: 256 + 5 };
         let expected_c =
-            walk_component_cycles_with_limits(Some(&root_str), &sub_c, vec!["bad.sc".into(), "good.sc".into()], None, false, None, just_short)
+            walk_component_cycles_with_limits(Some(&root_str), &sub_c, vec!["bad.mstudio".into(), "good.mstudio".into()], None, false, None, just_short)
                 .unwrap();
         let cached_c = walk_component_cycles_with_limits(
             Some(&root_str),
             &sub_c,
-            vec!["bad.sc".into(), "good.sc".into()],
+            vec!["bad.mstudio".into(), "good.mstudio".into()],
             None,
             false,
             Some(&cache),

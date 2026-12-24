@@ -522,7 +522,7 @@ fn auto_project_off_holds_for_designs_started_and_opened() {
     let dir = std::env::temp_dir().join(format!("solidcraft-auto-project-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let file = dir.join("box.solidcraft");
+    let file = dir.join("box.mstudio");
     let mut s = Session::default();
     box_part(&mut s);
     run(&mut s, "file.save_as", json!({"path": file.to_string_lossy()}));
@@ -4495,7 +4495,7 @@ fn saved_traced_cylinder_projection() -> (Value, u64, f64) {
         }
     }
     // A released format, so this remains a pre-migration file after the pending step is folded.
-    saved["format"] = json!("solidcraft/63");
+    saved["format"] = json!("mstudio/63");
     saved.as_object_mut().unwrap().remove("format_pending");
     // Let q = sqrt(0.866^2 + 0.5^2) normalize the specified plane's y direction.
     // Projected area = ellipse pi*10^2*(0.866/q) + axial rectangle 20*30*(0.5/q).
@@ -5161,7 +5161,7 @@ fn a_ray_through_a_hole_opening_projects_its_rim() {
 /// 60 x 80 x 15 block's top face and a spline whose ends lie on two of those projected lines,
 /// redefined onto the midplane between the block's top and bottom: today the spline keeps its
 /// sketch coordinates on the midplane's own origin (the face centre), so it shifts by (30, 40)
-/// and its ends slide along the lines ([T-181](https://tickets.mechstudio.invalid/t/181), #18260).
+/// and its ends slide along the lines ([T-181](https://tickets.mstudio.invalid/t/181), #18260).
 #[test]
 fn redefining_a_sketch_onto_a_parallel_plane_keeps_its_points_where_they_were() {
     let mut s = Session::default();
@@ -5623,14 +5623,14 @@ fn a_filleted_spline_walls_rim_is_the_profiles_offset_as_one_compact_spline() {
     assert!(n <= rim_points, "the projection holds {n} points, the rim {rim_points}");
 }
 
-/// `fillet-rim-sketch-0.51.2.sc`, saved by the released SolidCraft 0.51.2: the filleted blob, a
+/// `fillet-rim-sketch-0.51.2.mstudio`, saved by the released SolidCraft 0.51.2: the filleted blob, a
 /// sketch Top on its top face holding the rim as the two splines s1 and s2 (the budget split the
 /// rail), and Extrude2, a 3 mm boss on the profile named by exactly those curves. The rim is read
 /// as one spline now; the saved sketch keeps it in its two pieces, cut where they met, so the
 /// boss still finds its profile. Its volume is the profile's area times 3 mm.
 #[test]
 fn a_design_saved_with_the_rim_in_two_pieces_keeps_them() {
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/tests/fixtures/fillet-rim-sketch-0.51.2.sc");
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/tests/fixtures/fillet-rim-sketch-0.51.2.mstudio");
     let mut s = Session::default();
     run(&mut s, "doc.open", json!({"path": path.to_string_lossy()}));
     assert!(s.model.results.iter().all(|r| r.error.is_none()), "{:?}", s.model.results);
@@ -5653,14 +5653,14 @@ fn a_design_saved_with_the_rim_in_two_pieces_keeps_them() {
     assert!((volume - 3.0 * area).abs() <= 1e-6 * volume, "{volume} against {}", 3.0 * area);
 }
 
-/// `fillet-rim-one-spline-0.51.2.sc`, saved by 0.51.2: a smaller filleted blob whose rim fits one
+/// `fillet-rim-one-spline-0.51.2.mstudio`, saved by 0.51.2: a smaller filleted blob whose rim fits one
 /// sketch spline (451 control points), a sketch Top on its top face with a line from the origin,
 /// held horizontal, whose end is on the rim (a coincidence with the projected s1), and a boss on
 /// the profile named by s1. The rim is read with fewer control points now: the link is rebuilt,
 /// and s1, its constraint and the boss stay.
 #[test]
 fn a_design_saved_with_the_rim_as_one_spline_keeps_its_constraints() {
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/tests/fixtures/fillet-rim-one-spline-0.51.2.sc");
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/tests/fixtures/fillet-rim-one-spline-0.51.2.mstudio");
     let saved: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
     let held = saved["features"].as_array().unwrap().iter().find(|f| f["name"] == "Top").unwrap()["sketch"]["constraints"].as_array().unwrap().len();
     let mut s = Session::default();
@@ -5676,7 +5676,7 @@ fn a_design_saved_with_the_rim_as_one_spline_keeps_its_constraints() {
     assert!(st.bodies.iter().any(|b| b.name == "Boss"));
 }
 
-/// `coil-cap-rims-0.51.2.sc`, saved by 0.51.2: a 13 mm rod 90 mm long cut by two coils half a
+/// `coil-cap-rims-0.51.2.mstudio`, saved by 0.51.2: a 13 mm rod 90 mm long cut by two coils half a
 /// turn apart (24 mm across, 80 mm pitch, a 21 mm round section), a sketch Cap on its bottom end
 /// holding the end face (lines, arcs and two helical rims s1 and s2, each a whole edge with no
 /// edge name) and a 6.315 mm circle, and two pads picked by their curves: Extrude2 on the profile
@@ -5686,7 +5686,7 @@ fn a_design_saved_with_the_rim_as_one_spline_keeps_its_constraints() {
 /// and the rod is the one body 0.51.2 made.
 #[test]
 fn a_design_saved_with_two_projected_coil_rims_keeps_its_picked_profiles() {
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/tests/fixtures/coil-cap-rims-0.51.2.sc");
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/tests/fixtures/coil-cap-rims-0.51.2.mstudio");
     let saved: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
     let held = saved["features"].as_array().unwrap().iter().find(|f| f["name"] == "Cap").unwrap()["sketch"]["curves"].clone();
     let mut s = Session::default();

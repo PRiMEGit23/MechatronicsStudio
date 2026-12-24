@@ -149,10 +149,10 @@ class AppLink:
         try:
             if self.client is None:
                 from mstudio_team.mcp_client import McpClient
-                cli = find_program("mechstudio-cli", "mechstudio", env_var="MECHSTUDIO_CLI") or \
-                    (r"C:\Program Files\MechStudio\mechstudio-cli.exe" if Path(r"C:\Program Files\MechStudio\mechstudio-cli.exe").exists() else None)
+                cli = find_program("mstudio-cli", "mstudio", env_var="MSTUDIO_CLI") or \
+                    (r"C:\Program Files\MStudio\mstudio-cli.exe" if Path(r"C:\Program Files\MStudio\mstudio-cli.exe").exists() else None)
                 if not cli:
-                    raise RuntimeError("mechstudio-cli not found")
+                    raise RuntimeError("mstudio-cli not found")
                 self.client = McpClient("app", cli, ["mcp", "--connect", os.environ.get("SC_APP_ADDR", "127.0.0.1:27878")]).start(timeout=20)
                 folder = self._plugin_folder()
                 t, err, _ = self.client.call_tool("execute", {"command": "plugin.inspect", "params": {"path": str(folder)}})
@@ -172,11 +172,11 @@ class AppLink:
     def _plugin_folder() -> Path:
         if platform.system() == "Windows":
             base = Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming"))
-            cands = [base / "Mechatronics Studio" / "plugins", base / "mechstudio" / "plugins"]
+            cands = [base / "Mechatronics Studio" / "plugins", base / "mstudio" / "plugins"]
         elif platform.system() == "Darwin":
             cands = [Path.home() / "Library" / "Application Support" / "Mechatronics Studio" / "plugins"]
         else:
-            cands = [Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share")) / "mechstudio" / "plugins"]
+            cands = [Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share")) / "mstudio" / "plugins"]
         for c in cands:
             if (c / PLUGIN_ID).exists():
                 return c / PLUGIN_ID

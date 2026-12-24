@@ -369,7 +369,7 @@ mod tests {
                 count.set(count.get() + 1);
             };
             if save {
-                h.app.pick_save("part.solidcraft", &["solidcraft"], callback);
+                h.app.pick_save("part.mstudio", &["solidcraft"], callback);
             } else {
                 h.app.pick_open(callback);
             }
@@ -428,7 +428,7 @@ mod tests {
         let mut h = crate::scenario::Harness::new();
         h.app.run("solid.box", json!({"length":10,"width":10,"height":10})).unwrap();
         let answer = picker(&mut h.app, true);
-        let path = h.dir.join("chosen.solidcraft");
+        let path = h.dir.join("chosen.mstudio");
         crate::toolbar::save(&mut h.app);
         h.frames(3);
         assert!(h.app.session.is_dirty() && !path.exists());
@@ -513,11 +513,11 @@ mod tests {
     #[test]
     fn saving_the_design_says_where_it_went() {
         let mut h = crate::scenario::Harness::new();
-        let path = h.dir.join("Bracket.sc").to_string_lossy().into_owned();
+        let path = h.dir.join("Bracket.mstudio").to_string_lossy().into_owned();
         h.app.run("file.save", json!({"path": path})).unwrap();
         assert!(h.app.status.as_ref().is_some_and(|(text, _, error)| *text == format!("Saved {path}") && !error), "{:?}", h.app.status);
         // A save that fails says so instead.
-        let missing = h.dir.join("missing").join("Bracket.sc").to_string_lossy().into_owned();
+        let missing = h.dir.join("missing").join("Bracket.mstudio").to_string_lossy().into_owned();
         assert!(h.app.run("file.save", json!({"path": missing})).is_err());
         assert!(h.app.status.as_ref().is_some_and(|(_, _, error)| *error), "{:?}", h.app.status);
     }
@@ -557,8 +557,8 @@ mod tests {
                 assert!(h.app.file_picker_busy() && !h.app.quit_requested);
                 assert_eq!(h.app.docs.closing, Some(0));
                 let path = match outcome {
-                    "save" => Some(h.dir.join("chosen.solidcraft")),
-                    "fail" => Some(h.dir.join("missing/chosen.solidcraft")),
+                    "save" => Some(h.dir.join("chosen.mstudio")),
+                    "fail" => Some(h.dir.join("missing/chosen.mstudio")),
                     _ => None,
                 };
                 finish(&mut h.app, &answer, path.map(|p| p.to_string_lossy().into_owned()));
@@ -592,7 +592,7 @@ mod tests {
             crate::documents::answer_prompt(&mut h.app, crate::documents::Answer::Save);
             h.frames(2);
             assert!(!h.app.quit_requested);
-            finish(&mut h.app, &answer, Some(h.dir.join(format!("tab{i}.solidcraft")).to_string_lossy().into_owned()));
+            finish(&mut h.app, &answer, Some(h.dir.join(format!("tab{i}.mstudio")).to_string_lossy().into_owned()));
             assert_eq!(h.app.quit_requested, i == 1);
         }
         assert!(!crate::documents::any_dirty(&h.app));

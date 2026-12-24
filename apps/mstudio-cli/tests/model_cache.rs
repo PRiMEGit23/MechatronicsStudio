@@ -12,13 +12,13 @@ use mstudio_engine::doc::{ModelBody, ModelState, SavedModel};
 fn corpus() -> Vec<PathBuf> {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/corpus");
     let mut v: Vec<PathBuf> =
-        std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "solidcraft")).collect();
+        std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "mstudio")).collect();
     v.sort();
     v
 }
 
 fn temp(name: &str) -> PathBuf {
-    std::env::temp_dir().join(format!("solidcraft-model-cache-{}-{name}.solidcraft", std::process::id()))
+    std::env::temp_dir().join(format!("mstudio-model-cache-{}-{name}.mstudio", std::process::id()))
 }
 
 fn open(path: &Path) -> Session {
@@ -241,7 +241,7 @@ fn imported_assemblies_open_from_their_model_as_evaluated() {
     for c in (hinge.script)()["commands"].as_array().unwrap() {
         source.execute(c["command"].as_str().unwrap(), &c["params"]).unwrap();
     }
-    let step = std::env::temp_dir().join(format!("solidcraft-model-cache-{}-hinge.step", std::process::id()));
+    let step = std::env::temp_dir().join(format!("mstudio-model-cache-{}-hinge.step", std::process::id()));
     source.execute("file.export", &json!({"path": step.to_string_lossy()})).unwrap();
     let mut s = mstudio_engine_app::session();
     s.execute("file.insert_step", &json!({"path": step.to_string_lossy()})).unwrap();
@@ -311,7 +311,7 @@ fn check_thinned(name: &str, built: &Session, saved: &SavedModel) {
 /// say until it is evaluated.
 #[test]
 fn thinned_models_open_as_evaluated() {
-    let corpus = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/corpus/components-arm.solidcraft");
+    let corpus = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/corpus/components-arm.mstudio");
     for sample in ["Sample Plate", "Plastic Enclosure", "components-arm"] {
         let built = match mstudio_engine::sample::samples().into_iter().find(|s| s.name == sample) {
             Some(s) => {

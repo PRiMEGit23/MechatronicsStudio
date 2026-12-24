@@ -115,7 +115,7 @@ fn crash_card_has_no_horizontal_bar_but_long_reports_still_scroll_vertically() {
                     std::fs::create_dir_all(folder.join(&id)).unwrap();
                     std::fs::write(
                         folder.join(&id).join("report.json"),
-                        json!({"format":"solidcraft-crash/1", "id":id, "kind":"command_panic", "count":3,
+                        json!({"format":"mstudio-crash/1", "id":id, "kind":"command_panic", "count":3,
                             "first_seen":format!("2026-10-{:02}T21:04:12Z", 18 - index), "message":message,
                             "command":{"command":"solid.fillet","params":{"radius":2}}, "backtrace":[],
                             "app":{"version":"0.16.1"}, "system":{}})

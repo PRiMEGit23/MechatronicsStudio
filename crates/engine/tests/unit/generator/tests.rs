@@ -11,12 +11,12 @@ use super::{GeneratorError, Package, RefusalKind};
 use crate::Session;
 
 const MANIFEST: &str = r#"
-format = "solidcraft-generator/2"
+format = "mstudio-generator/2"
 id = "metric-t-nut"
 name = "Metric T-nut"
 description = "A fixture generator"
 license = "CC0-1.0"
-model = "tnut.sc"
+model = "tnut.mstudio"
 row_from = ["size"]
 
 [parameters]
@@ -88,7 +88,7 @@ fn write_model(path: &Path) {
 /// A package folder with the fixture design and `manifest` (the fixture's own when `None`).
 pub(crate) fn nut_package(manifest: Option<&str>) -> tempfile::TempDir {
     let dir = tempfile::tempdir().unwrap();
-    write_model(&dir.path().join("tnut.sc"));
+    write_model(&dir.path().join("tnut.mstudio"));
     std::fs::write(dir.path().join("generator.toml"), manifest.unwrap_or(MANIFEST)).unwrap();
     dir
 }
@@ -167,11 +167,11 @@ fn a_package_with_a_script_resolves_through_rhai_and_tables() {
 fn hostile_packages_are_refused_in_words() {
     let bad_manifests = [
         MANIFEST.replace("license = \"CC0-1.0\"", "licence = \"CC0-1.0\""),
-        MANIFEST.replace("model = \"tnut.sc\"", "model = \"../tnut.sc\""),
-        MANIFEST.replace("model = \"tnut.sc\"", "model = \"/etc/passwd\""),
-        MANIFEST.replace("model = \"tnut.sc\"", "model = \"missing.sc\""),
-        MANIFEST.replace("solidcraft-generator/2", "solidcraft-generator/1"),
-        MANIFEST.replace("solidcraft-generator/2", "solidcraft-generator/9"),
+        MANIFEST.replace("model = \"tnut.mstudio\"", "model = \"../tnut.mstudio\""),
+        MANIFEST.replace("model = \"tnut.mstudio\"", "model = \"/etc/passwd\""),
+        MANIFEST.replace("model = \"tnut.mstudio\"", "model = \"missing.mstudio\""),
+        MANIFEST.replace("mstudio-generator/2", "mstudio-generator/1"),
+        MANIFEST.replace("mstudio-generator/2", "mstudio-generator/9"),
         MANIFEST.replace("min = 20", "min = 200"),
         MANIFEST.replace("TN-{size}", "TN-{nope}"),
         MANIFEST.replace("row_from = [\"size\"]", "row_from = [\"nope\"]"),
@@ -185,7 +185,7 @@ fn hostile_packages_are_refused_in_words() {
         let dir = nut_package(Some(m.as_str()));
         assert!(Package::load(dir.path()).is_err(), "{m}");
     }
-    let dir = nut_package(Some(MANIFEST.replace("solidcraft-generator/2", "solidcraft-generator/9").as_str()));
+    let dir = nut_package(Some(MANIFEST.replace("mstudio-generator/2", "mstudio-generator/9").as_str()));
     assert!(matches!(Package::load(dir.path()), Err(GeneratorError::NeedsNewer { .. })));
     // x- keys are notes and are ignored.
     let dir = nut_package(Some(format!("x-note = \"hi\"\n{MANIFEST}").as_str()));
@@ -202,9 +202,9 @@ fn hostile_packages_are_refused_in_words() {
 fn a_model_that_links_out_of_the_folder_is_refused() {
     let dir = nut_package(None);
     let outside = tempfile::tempdir().unwrap();
-    std::fs::copy(dir.path().join("tnut.sc"), outside.path().join("other.sc")).unwrap();
-    std::os::unix::fs::symlink(outside.path().join("other.sc"), dir.path().join("linked.sc")).unwrap();
-    let m = MANIFEST.replace("model = \"tnut.sc\"", "model = \"linked.sc\"");
+    std::fs::copy(dir.path().join("tnut.mstudio"), outside.path().join("other.mstudio")).unwrap();
+    std::os::unix::fs::symlink(outside.path().join("other.mstudio"), dir.path().join("linked.mstudio")).unwrap();
+    let m = MANIFEST.replace("model = \"tnut.mstudio\"", "model = \"linked.mstudio\"");
     std::fs::write(dir.path().join("generator.toml"), m).unwrap();
     assert!(Package::load(dir.path()).is_err());
 }
@@ -214,7 +214,7 @@ fn installed_generators_are_listed_by_folder_and_a_broken_one_is_skipped() {
     let base = tempfile::tempdir().unwrap();
     let dir = nut_package(None);
     std::fs::create_dir(base.path().join("metric-t-nut")).unwrap();
-    for f in ["tnut.sc", "generator.toml"] {
+    for f in ["tnut.mstudio", "generator.toml"] {
         std::fs::copy(dir.path().join(f), base.path().join("metric-t-nut").join(f)).unwrap();
     }
     std::fs::create_dir(base.path().join("broken")).unwrap();
@@ -293,10 +293,10 @@ fn table_directory_read_errors_are_not_treated_as_absent_tables() {
 #[test]
 fn printing_an_overlapping_later_template_is_refused() {
     let manifest = r#"
-format = "solidcraft-generator/2"
+format = "mstudio-generator/2"
 id = "overlapping-series"
 name = "Overlapping series"
-model = "tnut.sc"
+model = "tnut.mstudio"
 [[template]]
 pattern = "X{n: int 1..9}"
 fields = { series = "A" }
@@ -315,10 +315,10 @@ fields = { series = "B" }
 #[test]
 fn script_code_template_uses_the_template_that_matched() {
     let manifest = r#"
-format = "solidcraft-generator/2"
+format = "mstudio-generator/2"
 id = "two-series"
 name = "Two series"
-model = "tnut.sc"
+model = "tnut.mstudio"
 [[template]]
 pattern = "A{size: int 1..9}"
 [[template]]
@@ -335,10 +335,10 @@ pattern = "B{size: int 1..9}"
 #[test]
 fn decimal_key_provenance_can_refuse_the_selected_row() {
     let manifest = r#"
-format = "solidcraft-generator/2"
+format = "mstudio-generator/2"
 id = "decimal-keys"
 name = "Decimal keys"
-model = "tnut.sc"
+model = "tnut.mstudio"
 row_from = ["size"]
 [[template]]
 pattern = "X{size: 1.50}"

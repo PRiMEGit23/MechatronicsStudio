@@ -988,7 +988,7 @@ mod tests {
         let (mut app, seen, _) = app_with_fake_slicer("folder");
         let keep = seen.parent().unwrap().join("kept");
         // Only a saved design remembers its folder.
-        let saved = "/designs/plate.solidcraft";
+        let saved = "/designs/plate.mstudio";
         app.session.path = Some(saved.into());
         let key = app.preferences.custom_slicers[0].clone();
         app.preferences.send_slicer = key.clone();
@@ -1012,7 +1012,7 @@ mod tests {
         let (Kind::SaveMesh(again), _) = start(&app, "file.send_to_slicer").unwrap() else { panic!("not the mesh dialog") };
         assert_eq!((again.copy, again.copy_folder.as_str(), again.copy_overwrite), (true, keep.to_str().unwrap(), true));
         // Another design does not take it, and an unsaved one neither takes nor leaves one.
-        for other in [Some("/elsewhere/other.solidcraft"), None] {
+        for other in [Some("/elsewhere/other.mstudio"), None] {
             app.session.path = other.map(Into::into);
             let (Kind::SaveMesh(k), _) = start(&app, "file.send_to_slicer").unwrap() else { panic!("not the mesh dialog") };
             assert!(!k.copy, "{other:?}");

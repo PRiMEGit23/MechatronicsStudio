@@ -13,7 +13,7 @@ or read its JSON.
 
 ```rust
 use solidcraft_exchange::{Direction, Edit, FeatureId, Mm, Options, Plane, Point, Quantity, Tolerance};
-let design = solidcraft_exchange::open(&bytes)?;           // a .sc / .solidcraft / JSON design
+let design = solidcraft_exchange::open(&bytes)?;           // a .mstudio / .mstudio / JSON design
 let params = design.parameters();                         // name, expression, typed value, source
 let options = Options::default()
     .with_override("width", Quantity::Length(Mm(30.0)))   // or .with_override("width", "3 cm")
@@ -46,7 +46,7 @@ typed: `UnknownParameter`, `ParameterValue`, `Overrides`, `NoFeature`, `NoBody`,
 `Invalid`, `Limit`, `Read`, `NotSupported`.
 
 ```text
-solidcraft-cli export-snapshot part.sc --out part.json --param width=30 --param r="1.5 mm" \
+solidcraft-cli export-snapshot part.mstudio --out part.json --param width=30 --param r="1.5 mm" \
     [--tolerance 0.01 | --relative-tolerance 2e-4] [--body Body1]... [--suppress F4]... [--edits edits.json]
 ```
 

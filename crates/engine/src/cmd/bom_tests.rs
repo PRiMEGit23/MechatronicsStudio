@@ -108,7 +108,7 @@ fn part_properties_survive_save_and_open_and_undo_in_one_step() {
     let r = run(&mut s, "component.metadata.set", json!({"component": "Pin", "revision": "C"}));
     assert_eq!(r["changed"], json!([]));
     assert_eq!(s.undo.len(), undo + 1);
-    for (file, format) in [("bom.json", "json"), ("bom.solidcraft", "container")] {
+    for (file, format) in [("bom.json", "json"), ("bom.mstudio", "container")] {
         let path = dir.join(file);
         run(&mut s, "file.save_as", json!({"path": path, "format": format}));
         let mut back = Session::default();
@@ -127,7 +127,7 @@ fn part_properties_survive_save_and_open_and_undo_in_one_step() {
 #[test]
 fn inserted_design_carries_its_part_properties_into_the_bom() {
     let dir = scratch("insert-design");
-    let source = dir.join("plate.solidcraft");
+    let source = dir.join("plate.mstudio");
     let metadata = json!({
         "part_number": "PL-6624", "description": "Mounting plate", "revision": "B",
         "material": "CRS, 16 ga", "finish": "Zinc plate, clear",
@@ -160,7 +160,7 @@ fn inserted_design_carries_its_part_properties_into_the_bom() {
         run(&mut s, "edit.redo", json!({}));
         assert_eq!(run(&mut s, "component.metadata", json!({"component": component}))["metadata"], metadata);
 
-        for (file, format) in [("assembly.json", "json"), ("assembly.solidcraft", "container")] {
+        for (file, format) in [("assembly.json", "json"), ("assembly.mstudio", "container")] {
             let path = dir.join(file);
             run(&mut s, "file.save_as", json!({"path": path, "format": format}));
             let mut back = Session::default();
@@ -184,7 +184,7 @@ fn inserted_design_carries_its_part_properties_into_the_bom() {
 #[test]
 fn insert_design_copies_root_properties() {
     let dir = scratch("insert-design-properties");
-    let source = dir.join("plate.solidcraft");
+    let source = dir.join("plate.mstudio");
     let mut part = Session::default();
     run(&mut part, "component.create", json!({"name": "Plate"}));
     run(&mut part, "solid.box", json!({"length": 40, "width": 20, "height": 3}));
@@ -204,7 +204,7 @@ fn insert_design_copies_root_properties() {
 #[test]
 fn update_links_copies_root_properties() {
     let dir = scratch("update-links-properties");
-    let source = dir.join("plate.solidcraft");
+    let source = dir.join("plate.mstudio");
     let mut part = Session::default();
     run(&mut part, "component.create", json!({"name": "Plate"}));
     run(&mut part, "solid.box", json!({"length": 40, "width": 20, "height": 3}));
@@ -275,7 +275,7 @@ fn a_finish_is_a_part_property_every_list_and_file_shows() {
     let text = std::fs::read_to_string(&csv).unwrap();
     let column: Vec<&str> = text.lines().map(|l| l.rsplit("\",\"").next().unwrap_or("")).collect();
     assert_eq!(column, ["finish\"", "Powder coat, RAL 9005, matt\"", "zinc\""], "the last column: {text}");
-    let path = dir.join("part.solidcraft");
+    let path = dir.join("part.mstudio");
     run(&mut s, "file.save_as", json!({"path": path, "format": "container"}));
     let mut back = Session::default();
     run(&mut back, "doc.open", json!({"path": path}));
@@ -825,7 +825,7 @@ fn a_bom_type_is_one_undo_step_survives_save_and_open_and_evaluates_nothing() {
     assert_eq!(r["changed"], json!(["bom_type"]));
     assert_eq!(s.undo.len(), undo + 1);
     assert_eq!(s.evaluations, 0, "a part property changes no geometry");
-    for (file, format) in [("machine.json", "json"), ("machine.solidcraft", "container")] {
+    for (file, format) in [("machine.json", "json"), ("machine.mstudio", "container")] {
         let path = dir.join(file);
         run(&mut s, "file.save_as", json!({"path": path, "format": format}));
         let mut back = Session::default();
@@ -956,7 +956,7 @@ fn an_occurrence_type_is_one_undo_step_is_saved_and_evaluates_nothing() {
     assert_eq!(s.evaluations, 0, "a bill of materials type changes no geometry");
     let list = run(&mut s, "component.list", json!({"compact": true}));
     assert!(list.to_string().contains(r#""bom_type":"purchased""#), "{list}");
-    for (file, format) in [("machine.json", "json"), ("machine.solidcraft", "container")] {
+    for (file, format) in [("machine.json", "json"), ("machine.mstudio", "container")] {
         let path = dir.join(file);
         run(&mut s, "file.save_as", json!({"path": path, "format": format}));
         let mut back = Session::default();
@@ -1297,7 +1297,7 @@ fn a_static_material_is_what_every_list_says_until_it_is_cleared() {
     let column: Vec<&str> = csv.lines().skip(1).filter_map(|l| l.split("\",\"").nth(6)).collect();
     assert_eq!(column, ["Welded frame", "S355 flat bar", "Aluminum; Steel", "Aluminum; Steel", "", "Default"], "{csv}");
     // Saved with the component and read back.
-    let path = dir.join("frame.solidcraft");
+    let path = dir.join("frame.mstudio");
     run(&mut s, "file.save_as", json!({"path": path, "format": "container"}));
     let mut back = Session::default();
     run(&mut back, "doc.open", json!({"path": path}));
@@ -2085,7 +2085,7 @@ fn a_new_rows_item_number_is_saved_in_the_changes_undo_step() {
     run(&mut s, "edit.redo", json!({}));
     assert_eq!(numbers(&run(&mut s, "assembly.bom", json!({}))), numbers(&after));
     // Saved and opened again, in both formats; the CSV lists by item number.
-    for (file, format) in [("numbers.json", "json"), ("numbers.solidcraft", "container")] {
+    for (file, format) in [("numbers.json", "json"), ("numbers.mstudio", "container")] {
         let path = dir.join(file);
         run(&mut s, "file.save_as", json!({"path": path, "format": format}));
         let mut back = Session::default();
@@ -2238,7 +2238,7 @@ fn a_virtual_component_survives_save_open_and_undo() {
     let mut s = cabled();
     let cable = run(&mut s, "component.metadata", json!({"component": "Cable"}));
     assert_eq!((&cable["virtual"], &cable["bom_quantity"]), (&json!(true), &json!("2 * span")));
-    for (file, format) in [("cable.json", "json"), ("cable.solidcraft", "container")] {
+    for (file, format) in [("cable.json", "json"), ("cable.mstudio", "container")] {
         let path = dir.join(file);
         run(&mut s, "file.save_as", json!({"path": path, "format": format}));
         let mut back = Session::default();
@@ -2516,7 +2516,7 @@ fn the_assembly_sheets_item_numbers_hold_through_edits_undo_and_reopening() {
     assert_eq!(s.doc.assembly.item_numbers.len(), 2);
 
     // Saved and opened again, in both formats: the same rows, counts and numbers in every view.
-    for (file, format) in [("assembly.json", "json"), ("assembly.solidcraft", "container")] {
+    for (file, format) in [("assembly.json", "json"), ("assembly.mstudio", "container")] {
         let path = dir.join(file);
         run(&mut s, "file.save_as", json!({"path": path, "format": format}));
         let mut opened = Session::default();

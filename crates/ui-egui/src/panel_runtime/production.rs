@@ -10,14 +10,14 @@ use mstudio_engine::panels::*;
 
 use super::*;
 
-const VIEWPORT: &str = "solidcraft.panels";
+const VIEWPORT: &str = "mstudio.panels";
 const MAX_ACTIONS: usize = 16;
 const WORKSPACES: [(&str, &str, &str); 5] = [
-    ("solidcraft.classic", "Classic", "classic"),
-    ("solidcraft.modelling", "Modelling", "modelling"),
-    ("solidcraft.sketch", "Sketch", "sketch"),
-    ("solidcraft.render", "Render", "render"),
-    ("solidcraft.review", "Review", "review"),
+    ("mstudio.classic", "Classic", "classic"),
+    ("mstudio.modelling", "Modelling", "modelling"),
+    ("mstudio.sketch", "Sketch", "sketch"),
+    ("mstudio.render", "Render", "render"),
+    ("mstudio.review", "Review", "review"),
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -153,19 +153,19 @@ impl Product {
     }
     fn kind(self) -> &'static str {
         match self {
-            Self::Browser => "solidcraft.browser",
-            Self::History => "solidcraft.history",
-            Self::Assistant => "solidcraft.assistant",
-            Self::RenderBrowser => "solidcraft.render_browser",
-            Self::RenderLibrary => "solidcraft.render_library",
-            Self::RenderInspector => "solidcraft.render_inspector",
-            Self::RenderShots => "solidcraft.render_shots",
-            Self::SketchOptions => "solidcraft.sketch_options",
-            Self::Bom => "solidcraft.bom",
-            Self::DrawingSheets => "solidcraft.drawing_sheets",
-            Self::DrawingInspector => "solidcraft.drawing_inspector",
-            Self::Timeline2d => "solidcraft.timeline_2d",
-            Self::PartsLibrary => "solidcraft.parts_library",
+            Self::Browser => "mstudio.browser",
+            Self::History => "mstudio.history",
+            Self::Assistant => "mstudio.assistant",
+            Self::RenderBrowser => "mstudio.render_browser",
+            Self::RenderLibrary => "mstudio.render_library",
+            Self::RenderInspector => "mstudio.render_inspector",
+            Self::RenderShots => "mstudio.render_shots",
+            Self::SketchOptions => "mstudio.sketch_options",
+            Self::Bom => "mstudio.bom",
+            Self::DrawingSheets => "mstudio.drawing_sheets",
+            Self::DrawingInspector => "mstudio.drawing_inspector",
+            Self::Timeline2d => "mstudio.timeline_2d",
+            Self::PartsLibrary => "mstudio.parts_library",
             Self::Mech(p) => p.kind(),
         }
     }
@@ -797,7 +797,7 @@ pub(crate) fn drain_production_actions(app: &mut crate::SolveApp) -> PanelResult
 }
 
 pub(super) fn shows_history_workspace(workspace: &str) -> bool {
-    WORKSPACES.iter().any(|(id, _, _)| *id == workspace && *id != "solidcraft.render")
+    WORKSPACES.iter().any(|(id, _, _)| *id == workspace && *id != "mstudio.render")
 }
 
 pub(crate) fn after_layout_replace(app: &mut crate::SolveApp, reset: bool) -> PanelResult<()> {

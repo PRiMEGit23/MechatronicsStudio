@@ -241,7 +241,7 @@ fn gruvbox_legacy_profiles_keep_their_selected_contrast_with_empty_option_maps()
     // rather than being mistaken for a built-in contrast selection.
     let profile = json!({"format":FORMAT,"name":"Named theme","preferences":{"theme":"gruvbox-dark-hard",
         "theme_options":{"gruvbox-dark-hard":{"contrast":"personal"}}},
-        "themes":[{"id":"gruvbox-dark-hard","format":"solidcraft-theme/1","name":"Gruvbox Dark Hard","base":"light",
+        "themes":[{"id":"gruvbox-dark-hard","format":"mstudio-theme/1","name":"Gruvbox Dark Hard","base":"light",
             "options":[{"id":"contrast","type":"choice","default":"personal","values":[{"id":"personal","label":{"en":"Personal"}},{"id":"other","label":{"en":"Other"}}]}]}]});
     run(&mut h, "settings.profile.import", json!({"profile":profile}));
     let out = run(&mut h, "settings.profile.apply", json!({"name":"Named theme"}));
@@ -271,7 +271,7 @@ fn gruvbox_profile_migration_keeps_malformed_theme_fields_for_skipped_reporting(
 fn theme_options_profiles_restore_replace_and_preserve_stale_values() {
     let mut h = Harness::new();
     let file = json!({
-        "format":"solidcraft-theme/1", "name":"Profile Options", "base":"dark",
+        "format":"mstudio-theme/1", "name":"Profile Options", "base":"dark",
         "options":[{"id":"enabled","type":"bool","default":false}],
         "overlays":[{"when":{"opt":"enabled","eq":true},"colors":{"panel":"#abcdef"}}]
     });
@@ -333,7 +333,7 @@ fn hostile_profiles_are_refused_or_cut_down_without_panicking() {
     let refused = [
         json!(null),
         json!("text"),
-        json!({"format": "solidcraft-shortcuts/1", "name": "A"}),
+        json!({"format": "mstudio-shortcuts/1", "name": "A"}),
         json!({"format": FORMAT}),
         json!({"format": FORMAT, "name": ""}),
         json!({"format": FORMAT, "name": "x".repeat(65)}),
@@ -352,7 +352,7 @@ fn hostile_profiles_are_refused_or_cut_down_without_panicking() {
         "preferences": {"ui_scale": "big", "msaa": 8, "nav": "solidworks", "space_mouse_speed": 9.0, "no_such": true, "zoom_reverse": true},
         "shortcuts": Value::Object(shortcuts),
         "favourites": (0..500).map(|i| json!(format!("f{i}"))).chain([json!(3), json!("x".repeat(300))]).collect::<Vec<_>>(),
-        "themes": [{"format": "solidcraft-theme/1", "name": "Bad", "base": "grey"}],
+        "themes": [{"format": "mstudio-theme/1", "name": "Bad", "base": "grey"}],
     }))
     .unwrap();
     assert!(doc.get("unknown").is_none());
@@ -397,7 +397,7 @@ fn a_command_with_several_keys_keeps_them_all_in_a_profile() {
 #[test]
 fn a_profile_brings_its_imported_theme_along() {
     let mut h = Harness::new();
-    let file = json!({"format": "solidcraft-theme/1", "name": "Paper", "base": "light", "colors": {"panel": "#fffdf0"}});
+    let file = json!({"format": "mstudio-theme/1", "name": "Paper", "base": "light", "colors": {"panel": "#fffdf0"}});
     h.call("ui.prefs", json!({"theme_import": file}));
     assert_eq!(h.app.preferences.theme, "paper");
     run(&mut h, "settings.profile.save", json!({"name": "Bright"}));

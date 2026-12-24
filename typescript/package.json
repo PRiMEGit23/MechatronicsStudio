@@ -1,7 +1,7 @@
 {
   "name": "solidcraft",
   "version": "0.0.0",
-  "description": "SolidCraft from TypeScript: parametric parts as TSX that build real SolidCraft designs (.sc) with editable history",
+  "description": "SolidCraft from TypeScript: parametric parts as TSX that build real SolidCraft designs (.mstudio) with editable history",
   "type": "module",
   "license": "MIT OR Apache-2.0",
   "repository": {
@@ -9,7 +9,7 @@
     "url": "git+upstream.git",
     "directory": "typescript"
   },
-  "homepage": "https://mechstudio.invalid",
+  "homepage": "https://mstudio.invalid",
   "bin": {
     "solidcraft-ts": "./src/bin.ts"
   },

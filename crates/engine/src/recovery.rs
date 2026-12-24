@@ -1,6 +1,6 @@
 //! Autosave and crash recovery.
 //!
-//! Each open design keeps its own recovery entry in the recovery folder: `<id>.sc` (the design
+//! Each open design keeps its own recovery entry in the recovery folder: `<id>.mstudio` (the design
 //! as of the last autosave), `<id>.json` (its file path, name and time) and `<id>.lock`, which
 //! the app holds locked while it runs. Autosaves are written atomically, only when the design
 //! has unsaved changes it hasn't written yet; a design with nothing unsaved has no entry. An
@@ -86,6 +86,12 @@ fn dir_under(root: &Path, title_case: bool) -> PathBuf {
     root.join(if title_case { "MechatronicsStudio" } else { "mechatronics-studio" }).join("recovery")
 }
 
+/// Every extension an autosave may have: today's, then an earlier release's.
+fn design_exts() -> impl Iterator<Item = &'static str> {
+    mstudio_io::legacy_import::install();
+    mstudio_io::DESIGN_EXTS.into_iter().chain(mstudio_io::legacy_old_design_extensions().iter().copied())
+}
+
 /// What an entry's `<id>.json` holds.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Entry {
@@ -128,9 +134,9 @@ fn read_entry(path: &Path) -> Option<Entry> {
     serde_json::from_slice(&bytes).ok()
 }
 
-/// An entry's design: `<id>.sc`, or `<id>.solidcraft` for an autosave an earlier release wrote (compatibility shim, docs/compatibility.md).
+/// An entry's design: `<id>.mstudio`, or `<id>.mstudio` for an autosave an earlier release wrote (compatibility shim, docs/compatibility.md).
 fn design_file(dir: &Path, id: &str) -> PathBuf {
-    mstudio_io::DESIGN_EXTS.iter().map(|ext| file(dir, id, ext)).find(|p| p.is_file()).unwrap_or_else(|| file(dir, id, mstudio_io::DESIGN_EXT))
+    design_exts().map(|ext| file(dir, id, ext)).find(|p| p.is_file()).unwrap_or_else(|| file(dir, id, mstudio_io::DESIGN_EXT))
 }
 
 fn file(dir: &Path, id: &str, ext: &str) -> PathBuf {
@@ -327,13 +333,13 @@ pub(crate) fn restore_draft(mut session: Session, draft: Option<&[u8]>) -> Resul
 }
 
 /// Delete an entry. Only a real one: `<id>.json` must describe entry `id` and its design must
-/// be there, so a folder and id that merely name someone's `part.sc` delete nothing.
+/// be there, so a folder and id that merely name someone's `part.mstudio` delete nothing.
 pub fn remove(dir: &Path, id: &str) -> Result<()> {
     let is_entry = valid_id(id) && read_entry(&file(dir, id, "json")).is_some_and(|e| e.id == id) && design_file(dir, id).is_file();
     if !is_entry {
         return Err(EngineError::Other(format!("no recovered design `{id}`")));
     }
-    for ext in ["json", "lock"].into_iter().chain(mstudio_io::DESIGN_EXTS) {
+    for ext in ["json", "lock"].into_iter().chain(design_exts()) {
         let _ = fs::remove_file(file(dir, id, ext));
     }
     Ok(())
@@ -787,7 +793,7 @@ impl Autosaver {
         self.last_at = Instant::now();
         if !s.is_dirty() {
             if self.has_entry {
-                for ext in ["json"].into_iter().chain(mstudio_io::DESIGN_EXTS) {
+                for ext in ["json"].into_iter().chain(design_exts()) {
                     let _ = fs::remove_file(file(&self.dir, &self.id, ext));
                 }
                 self.has_entry = false;
@@ -848,7 +854,7 @@ impl Autosaver {
         if let Some(w) = self.writing.take() {
             let _ = w.done.recv();
         }
-        for ext in ["json"].into_iter().chain(mstudio_io::DESIGN_EXTS) {
+        for ext in ["json"].into_iter().chain(design_exts()) {
             let _ = fs::remove_file(file(&self.dir, &self.id, ext));
         }
         self.release_lock();
@@ -870,9 +876,10 @@ impl Autosaver {
 mod tests {
     #[test]
     fn autosave_from_a_legacy_folder_is_listed_and_loads() {
-        // Autosaves written by earlier releases: `.solidcraft` (before designs were saved as `.sc`).
-        for ext in mstudio_io::LEGACY_DESIGN_EXTS {
-            let d = std::env::temp_dir().join(format!("solidcraft-recovery-legacy-{ext}-{}", std::process::id()));
+        // Autosaves an earlier release wrote, under its own extensions.
+        mstudio_io::legacy_import::install();
+        for ext in mstudio_io::legacy_import::OLD_DESIGN_EXTENSIONS {
+            let d = std::env::temp_dir().join(format!("mstudio-recovery-legacy-{ext}-{}", std::process::id()));
             let _ = fs::remove_dir_all(&d);
             fs::create_dir_all(&d).unwrap();
             let id = "1-2-3";
@@ -889,16 +896,18 @@ mod tests {
         }
     }
 
-    /// New autosaves are written as `<id>.sc`.
+    /// New autosaves are written as `<id>.mstudio`.
     #[test]
-    fn autosaves_are_written_as_sc() {
+    fn autosaves_are_written_as_mstudio() {
         let d = dir("sc-ext");
         let mut s = Session::default();
         let mut a = Autosaver::new(&d, Duration::ZERO).unwrap();
         s.execute("solid.box", &json!({"length": 10, "width": 10, "height": 10})).unwrap();
         assert!(a.save(&s).unwrap());
-        assert!(d.join(format!("{}.sc", a.id)).is_file());
-        assert!(!d.join(format!("{}.solidcraft", a.id)).exists());
+        assert!(d.join(format!("{}.mstudio", a.id)).is_file());
+        for old in mstudio_io::legacy_import::OLD_DESIGN_EXTENSIONS {
+            assert!(!d.join(format!("{}.{old}", a.id)).exists());
+        }
         a.discard();
         let _ = fs::remove_dir_all(&d);
     }
@@ -1109,8 +1118,8 @@ mod tests {
         assert_eq!(s.execute("form.prototype.inspect", &json!({})).unwrap()["finish_options"], options);
         let bytes = capture_bytes(&s).unwrap();
         assert_eq!(mstudio_io::read_design(&bytes).unwrap(), *original, "normal Open sees the base document");
-        let mut recovered = restore_bytes(&bytes, Some("Example.sc")).unwrap();
-        assert_eq!(recovered.path.as_deref(), Some("Example.sc"));
+        let mut recovered = restore_bytes(&bytes, Some("Example.mstudio")).unwrap();
+        assert_eq!(recovered.path.as_deref(), Some("Example.mstudio"));
         assert_eq!(*recovered.doc, *original);
         let draft = recovered.execute("form.prototype.inspect", &json!({})).unwrap();
         assert_eq!(draft["editing_feature"], id);
@@ -1120,7 +1129,7 @@ mod tests {
         assert_eq!(recovered.execute("form.prototype.undo", &json!({})).unwrap()["finish_options"], options);
         recovered.execute("form.prototype.redo", &json!({})).unwrap();
 
-        let mut cancel = restore_bytes(&bytes, Some("Example.sc")).unwrap();
+        let mut cancel = restore_bytes(&bytes, Some("Example.mstudio")).unwrap();
         cancel.execute("form.prototype.close", &json!({})).unwrap();
         assert_eq!(*cancel.doc, *original);
         assert!(!cancel.is_dirty());
@@ -1326,7 +1335,7 @@ mod tests {
     fn discarding_refuses_what_is_not_a_recovery_entry() {
         let d = dir("discard");
         fs::create_dir_all(&d).unwrap();
-        let part = d.join("part.solidcraft");
+        let part = d.join("part.mstudio");
         fs::write(&part, mstudio_io::write_design(&Document::default()).unwrap()).unwrap();
         let mut s = Session::default();
         let discard = |s: &mut Session, id: &str| s.execute("doc.recovery_discard", &json!({"dir": d.to_string_lossy(), "id": id}));
@@ -1360,7 +1369,7 @@ mod tests {
         let r = t.execute("doc.recover", &json!({"dir": d.to_string_lossy(), "id": id, "discard": true})).unwrap();
         assert_eq!(r["features"], 1, "{r}");
         assert!(orphans(&d).is_empty() && !file(&d, &id, "json").exists() && !file(&d, &id, mstudio_io::DESIGN_EXT).exists());
-        let part = d.join("part.solidcraft");
+        let part = d.join("part.mstudio");
         fs::write(&part, mstudio_io::write_design(&Document::default()).unwrap()).unwrap();
         assert!(t.execute("doc.recover", &json!({"dir": d.to_string_lossy(), "id": "part", "discard": true})).is_err());
         assert!(part.exists());
@@ -1422,7 +1431,7 @@ mod tests {
     fn recovery_metadata_id_must_match_its_filename() {
         let d = dir("metadata-id");
         fs::create_dir_all(&d).unwrap();
-        let wrong = Entry { id: "other".into(), path: Some("/unrelated-design.solidcraft".into()), name: "wrong".into(), saved_at: 1, features: 0 };
+        let wrong = Entry { id: "other".into(), path: Some("/unrelated-design.mstudio".into()), name: "wrong".into(), saved_at: 1, features: 0 };
         fs::write(file(&d, "actual", "json"), serde_json::to_vec(&wrong).unwrap()).unwrap();
         for id in ["actual", "other"] {
             fs::write(file(&d, id, mstudio_io::DESIGN_EXT), mstudio_io::write_design(&Document::default()).unwrap()).unwrap();
@@ -1459,24 +1468,24 @@ mod tests {
         begin_reopen(&d, &[]);
         assert!(!d.join(REOPEN_MARKER).exists(), "nothing to reopen writes no marker");
 
-        let paths = vec!["/d/one.solidcraft".to_string(), "/d/two.solidcraft".to_string()];
+        let paths = vec!["/d/one.mstudio".to_string(), "/d/two.mstudio".to_string()];
         begin_reopen(&d, &paths);
         assert_eq!(stuck_reopen(&d), paths);
         // The first design opens; the session dies on the second.
-        reopen_finished(&d, "/d/one.solidcraft");
-        assert_eq!(stuck_reopen(&d), vec!["/d/two.solidcraft".to_string()]);
+        reopen_finished(&d, "/d/one.mstudio");
+        assert_eq!(stuck_reopen(&d), vec!["/d/two.mstudio".to_string()]);
         // The skip clears the marker so the launch after it reopens normally.
         clear_reopen(&d);
         assert!(stuck_reopen(&d).is_empty());
         // A healthy session: every design finishes and the marker goes with the last one.
         begin_reopen(&d, &paths);
-        reopen_finished(&d, "/d/one.solidcraft");
-        reopen_finished(&d, "/d/two.solidcraft");
+        reopen_finished(&d, "/d/one.mstudio");
+        reopen_finished(&d, "/d/two.mstudio");
         assert!(stuck_reopen(&d).is_empty() && !d.join(REOPEN_MARKER).exists());
         // A damaged marker is ignored, not fatal.
         fs::write(d.join(REOPEN_MARKER), b"not json").unwrap();
         assert!(stuck_reopen(&d).is_empty());
-        reopen_finished(&d, "/d/one.solidcraft");
+        reopen_finished(&d, "/d/one.mstudio");
         fs::remove_dir_all(&d).unwrap();
     }
 

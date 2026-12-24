@@ -29,9 +29,9 @@ use mstudio_format::container::{Limits, Reader, Writer, digest};
 
 use crate::{IoError, Result, design_metadata::replace};
 
-const VERSION: &str = "solidcraft-container/1";
+const VERSION: &str = "mstudio-container/1";
 const LEGACY_VERSION: &str = "solvecraft-container/1";
-const PREVIEW_VERSION: &str = "solidcraft-preview/1";
+const PREVIEW_VERSION: &str = "mstudio-preview/1";
 const FORM_DRAFT_ENTRY: &str = "recovery/form.json";
 /// Maximum expanded size of the editor source in a recovery package.
 pub const MAX_FORM_DRAFT_BYTES: usize = 64 << 20;
@@ -964,11 +964,11 @@ pub fn read_design_provenance_chain_file(path: &str) -> Option<ProvenanceChain> 
 
 fn read_preview<R: Read + Seek>(reader: &mut PackageReader<R>) -> Result<DesignPreview> {
     let container: Value = serde_json::from_slice(&reader.limited_part("container.json", 4096)?).map_err(invalid)?;
-    if !matches!(container.get("format").and_then(Value::as_str), Some(VERSION | LEGACY_VERSION)) {
+    if !container.get("format").and_then(Value::as_str).is_some_and(is_container_version) {
         return Err(invalid("unsupported container version"));
     }
     let manifest: Value = serde_json::from_slice(&reader.limited_part("cache/preview.json", 65_536)?).map_err(invalid)?;
-    if manifest.get("format").and_then(Value::as_str) != Some(PREVIEW_VERSION)
+    if manifest.get("format").and_then(Value::as_str).map(mstudio_format::legacy::current_tag).as_deref() != Some(PREVIEW_VERSION)
         || manifest.get("build").and_then(Value::as_str) != Some(env!("CARGO_PKG_VERSION"))
     {
         return Err(invalid("incompatible preview"));
@@ -1272,7 +1272,7 @@ pub fn read_design_link_paths_bytes(bytes: &[u8]) -> Result<Vec<String>> {
 /// Inspect a design's component link paths and authored content SHA-256 fingerprint in a single
 /// pass over its bytes.
 ///
-/// For `.sc` containers this opens the ZIP archive once and decompresses `document.json` once,
+/// For `.mstudio` containers this opens the ZIP archive once and decompresses `document.json` once,
 /// computing both [`read_design_link_paths_bytes`] and [`design_content_sha256`] from the same
 /// buffer while preserving each function's independent success/error semantics.
 pub fn inspect_design_links_and_content_sha256(bytes: &[u8]) -> (Result<Vec<String>>, Result<String>) {
@@ -1801,15 +1801,17 @@ fn is_generator_metadata(value: &Value) -> bool {
 fn is_known_container(container: &Value) -> bool {
     container.get("content").is_some_and(|c| c == "drawing")
         || container.as_object().is_some_and(|fields| {
-            matches!(fields.get("format").and_then(Value::as_str), Some(VERSION | LEGACY_VERSION))
+            matches!(fields.get("format").and_then(Value::as_str).map(mstudio_format::legacy::current_tag).as_deref(), Some(VERSION | LEGACY_VERSION))
                 && fields.keys().all(|key| matches!(key.as_str(), "format" | "generator"))
                 && fields.get("generator").is_none_or(is_generator_metadata)
         })
 }
 
-/// A container format of ours, this build's or a later one's: `solidcraft-container/N`.
+/// A container format of ours, this build's or a later one's: `mstudio-container/N`.
 pub(crate) fn is_container_version(format: &str) -> bool {
-    format == LEGACY_VERSION || format.strip_prefix("solidcraft-container/").is_some_and(|n| n.parse::<u32>().is_ok())
+    crate::legacy_import::install();
+    let format = &*mstudio_format::legacy::current_tag(format);
+    format == LEGACY_VERSION || format.strip_prefix("mstudio-container/").is_some_and(|n| n.parse::<u32>().is_ok())
 }
 
 fn read_document<R: Read + Seek>(reader: &mut PackageReader<R>) -> Result<Document> {
@@ -2997,7 +2999,7 @@ mod tests {
 
     #[test]
     fn a_missing_design_file_is_a_check_error_not_an_unsigned_design() {
-        let path = std::env::temp_dir().join(format!("solidcraft-check-missing-{}.sc", std::process::id()));
+        let path = std::env::temp_dir().join(format!("solidcraft-check-missing-{}.mstudio", std::process::id()));
         let _ = std::fs::remove_file(&path);
         assert!(read_design_provenance_file_checked(&path.to_string_lossy()).is_err());
     }
@@ -3005,7 +3007,7 @@ mod tests {
     #[test]
     fn a_readable_unsigned_design_has_no_report_and_no_error() {
         let doc = Document::new("Unsigned");
-        let path = std::env::temp_dir().join(format!("solidcraft-check-unsigned-{}.sc", std::process::id()));
+        let path = std::env::temp_dir().join(format!("solidcraft-check-unsigned-{}.mstudio", std::process::id()));
         std::fs::write(&path, write_design_container(&doc).unwrap()).unwrap();
         assert!(read_design_provenance_file_checked(&path.to_string_lossy()).unwrap().is_none());
         let _ = std::fs::remove_file(&path);
@@ -4315,7 +4317,7 @@ mod tests {
         }
 
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("scan.sc");
+        let path = dir.path().join("scan.mstudio");
         std::fs::write(&path, bytes).unwrap();
         let (opened, cached) = read_design_file(path.to_str().unwrap(), None::<fn(DesignPreview)>).unwrap();
         assert!(opened.point_clouds == doc.point_clouds, "the cloud and its properties round trip");
@@ -4616,7 +4618,7 @@ mod tests {
         );
 
         // Tampering with `measures` in cache/import.json causes a clean cache miss.
-        let path = dir.join(format!("{key}.sc"));
+        let path = dir.join(format!("{key}.mstudio"));
         let raw = std::fs::read(&path).unwrap();
         let mut archive = zip::ZipArchive::new(Cursor::new(&raw)).unwrap();
         let mut out = zip::ZipWriter::new(Cursor::new(Vec::new()));
@@ -4657,7 +4659,7 @@ mod tests {
         let key = ImportCache::key(text.as_bytes(), "box.step", &json!({}));
         let reply = json!({"content_sha256": digest(text.as_bytes())});
         cache.write(&key, &doc, &saved, &reply).unwrap();
-        let path = dir.join(format!("{key}.sc"));
+        let path = dir.join(format!("{key}.mstudio"));
         let original_bytes = std::fs::read(&path).unwrap();
         let (back, saved, out) = cache.read(&key).unwrap();
         assert_eq!(out, reply);
@@ -4686,7 +4688,7 @@ mod tests {
         assert!(cache.read(&key).is_none());
         std::fs::write(&path, &original_bytes).unwrap();
         assert!(cache.read(&key).is_some());
-        let unrelated = dir.join("my-design.sc");
+        let unrelated = dir.join("my-design.mstudio");
         std::fs::write(&unrelated, b"leave me").unwrap();
 
         cache.budget = original_bytes.len() as u64 * 2 + 64;
@@ -4712,7 +4714,7 @@ mod tests {
         {
             let outside = dir.join("outside");
             std::fs::create_dir(&outside).unwrap();
-            let target = outside.join("valuable.sc");
+            let target = outside.join("valuable.mstudio");
             std::fs::write(&target, b"keep this design").unwrap();
             std::os::unix::fs::symlink(&target, &path).unwrap();
             assert!(cache.read(&key).is_none());
@@ -4742,7 +4744,7 @@ mod tests {
         let saved = model.saved(&doc).unwrap();
         let key = ImportCache::key(text.as_bytes(), "box.step", &json!({}));
         let reply = json!({"content_sha256": digest(text.as_bytes())});
-        let path = dir.join(format!("{key}.sc"));
+        let path = dir.join(format!("{key}.mstudio"));
         let (release, held) = std::sync::mpsc::channel::<()>();
         cache.write_after(key.clone(), doc, saved, reply.clone(), move |_| {
             let _ = held.recv();
@@ -4790,11 +4792,11 @@ mod tests {
         // misread.
         let manifest: Value = serde_json::from_slice(&original["cache/model.json"]).unwrap();
         let mut older = manifest.clone();
-        older["format"] = json!("solidcraft-model-cache/4");
+        older["format"] = json!("mstudio-model-cache/4");
         let mut before_markings = manifest.clone();
-        before_markings["format"] = json!("solidcraft-model-cache/8");
+        before_markings["format"] = json!("mstudio-model-cache/8");
         let mut before_surface_sheets = manifest.clone();
-        before_surface_sheets["format"] = json!("solidcraft-model-cache/9");
+        before_surface_sheets["format"] = json!("mstudio-model-cache/9");
         let mut markings_inline = manifest.clone();
         markings_inline["model"].as_object_mut().unwrap().remove("threads");
         let mut inline = manifest.clone();
@@ -4859,7 +4861,7 @@ mod tests {
         }
         assert_eq!(DesignContainerReader::new(Cursor::new(&bytes)).unwrap().cache_before_document().map(|(_, s)| s), Some(CacheStanding::Current));
         // Another format, producer, kernel or document is not shown either.
-        for (key, value) in [("format", "solidcraft-model-cache/9"), ("producer", "other"), ("kernel", "smlib"), ("document", "0")] {
+        for (key, value) in [("format", "mstudio-model-cache/9"), ("producer", "other"), ("kernel", "smlib"), ("document", "0")] {
             let bytes = with(&[("evaluation", other_source.as_str()), (key, value)]);
             assert!(DesignContainerReader::new(Cursor::new(&bytes)).unwrap().cache_before_document().is_none(), "{key}");
         }
@@ -5380,7 +5382,7 @@ mod tests {
 
     /// The parts of a design made a newer build's, by a container format this build does not know.
     fn mark_newer(entries: &mut BTreeMap<String, Vec<u8>>) {
-        entries.insert("container.json".into(), br#"{"format":"solidcraft-container/2"}"#.to_vec());
+        entries.insert("container.json".into(), br#"{"format":"mstudio-container/2"}"#.to_vec());
     }
 
     /// The records of each import of a design, by feature.
@@ -5564,7 +5566,7 @@ mod tests {
 
         // A plain JSON design can't carry them: saving one is refused, naming them.
         let refused = crate::write_design(&opened).unwrap_err().to_string();
-        assert!(refused.contains("plugin files") && refused.contains(".sc"), "{refused}");
+        assert!(refused.contains("plugin files") && refused.contains(".mstudio"), "{refused}");
         assert!(!opened.to_json().contains("plugin_data"), "never written as text");
 
         // An older plain JSON design kept them as base64: it opens with the bytes, and a container
@@ -5596,7 +5598,7 @@ mod tests {
         assert_eq!(crate::read_design(&package(&entries)).unwrap(), doc);
 
         let refused = crate::write_design(&doc).unwrap_err().to_string();
-        assert!(refused.contains("images") && refused.contains(".sc"), "{refused}");
+        assert!(refused.contains("images") && refused.contains(".mstudio"), "{refused}");
         assert!(!doc.to_json().contains(&mstudio_doc::canvas::base64_encode(b"original image bytes")), "never written as text");
 
         // An older plain JSON design kept the image as base64 in `data`.
@@ -5964,7 +5966,7 @@ mod tests {
         for header in [
             json!({"format": VERSION, "generator": {"name": "ExampleTool"}, "future": {"value": 42}}),
             json!({"format": VERSION, "generator": "ExampleTool"}),
-            json!({"format": "solidcraft-container/999", "generator": "ExampleTool"}),
+            json!({"format": "mstudio-container/999", "generator": "ExampleTool"}),
             json!({"format": VERSION, "generator": 42}),
         ] {
             entries.insert("container.json".into(), serde_json::to_vec(&header).unwrap());
@@ -5994,9 +5996,9 @@ mod tests {
         assert!(crate::read_design(&package(&entries)).is_err());
         entries.remove("../escape");
         // A later container still holds a design: it opens, says so, and saving keeps its note.
-        entries.insert("container.json".into(), br#"{"format":"solidcraft-container/999","more":1}"#.to_vec());
+        entries.insert("container.json".into(), br#"{"format":"mstudio-container/999","more":1}"#.to_vec());
         let later = crate::read_design(&package(&entries)).unwrap();
-        assert!(later.newer_file.as_ref().unwrap().notice().contains("solidcraft-container/999"));
+        assert!(later.newer_file.as_ref().unwrap().notice().contains("mstudio-container/999"));
         let resaved = parts(&write_design_container(&later).unwrap());
         assert_eq!(resaved["container.json"], entries["container.json"]);
         entries.insert("container.json".into(), br#"{"format":"another-tool/1"}"#.to_vec());
@@ -6255,7 +6257,7 @@ mod tests {
             assert_eq!(archive.by_name(blob).unwrap().compression(), method);
             // Format 36 is the last release before large mesh blobs. Its payload needs no
             // migration, in either stored or compressed form.
-            metadata["format"] = json!("solidcraft/36");
+            metadata["format"] = json!("mstudio/36");
             metadata.as_object_mut().unwrap().remove("format_pending");
             entries.insert("document.json".into(), serde_json::to_vec(&metadata).unwrap());
             let mut legacy = zip::ZipWriter::new(Cursor::new(Vec::new()));
@@ -6770,7 +6772,7 @@ mod tests {
         let dir = std::env::var_os("CARGO_TARGET_DIR").map(std::path::PathBuf::from).unwrap_or_else(|| std::path::PathBuf::from("target"));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join(format!("issue303-{label}.json")), &json).unwrap();
-        std::fs::write(dir.join(format!("issue303-{label}.solidcraft")), &container).unwrap();
+        std::fs::write(dir.join(format!("issue303-{label}.mstudio")), &container).unwrap();
         let mut timings = [Vec::new(), Vec::new(), Vec::new(), Vec::new()];
         for _ in 0..9 {
             let start = std::time::Instant::now();
@@ -6805,7 +6807,7 @@ mod tests {
             for index in if round % 2 == 0 { [0, 1] } else { [1, 0] } {
                 let start = std::time::Instant::now();
                 let bytes = if index == 0 { crate::write_design(doc).unwrap() } else { write_design_container(doc).unwrap() };
-                crate::write_atomic(&dir.join(format!("issue303-{label}-atomic-{index}.solidcraft")), &bytes, true).unwrap();
+                crate::write_atomic(&dir.join(format!("issue303-{label}-atomic-{index}.mstudio")), &bytes, true).unwrap();
                 saves[index].push(start.elapsed().as_secs_f64() * 1000.0);
             }
         }
@@ -6815,7 +6817,7 @@ mod tests {
         eprintln!("{label}: median atomic-save ms json={:.3} container={:.3}", saves[0][4], saves[1][4]);
     }
 
-    /// Issue #21257: reading a current-version `.sc` container never builds a whole-document
+    /// Issue #21257: reading a current-version `.mstudio` container never builds a whole-document
     /// `serde_json::Value` tree in `read_document_within` or `format::read`, even when
     /// `document.json` holds a large unknown array of tiny objects and blob-backed features.
     #[test]
@@ -6856,10 +6858,10 @@ mod tests {
 
     #[test]
     fn inspect_design_links_and_content_sha256_matches_separate_calls() {
-        // 1. Packaged `.sc` container with component links and authoritative STEP + mesh blobs.
+        // 1. Packaged `.mstudio` container with component links and authoritative STEP + mesh blobs.
         let mut doc = document();
-        doc.links.insert(1, mstudio_doc::DesignLink { path: "parts/bracket.sc".into(), ..Default::default() });
-        doc.links.insert(2, mstudio_doc::DesignLink { path: "parts/bolt.sc".into(), ..Default::default() });
+        doc.links.insert(1, mstudio_doc::DesignLink { path: "parts/bracket.mstudio".into(), ..Default::default() });
+        doc.links.insert(2, mstudio_doc::DesignLink { path: "parts/bolt.mstudio".into(), ..Default::default() });
         let container = write_design_container(&doc).unwrap();
         let (links_single, sha_single) = inspect_design_links_and_content_sha256(&container);
         assert_eq!(links_single.unwrap(), read_design_link_paths_bytes(&container).unwrap());
@@ -6901,7 +6903,7 @@ mod tests {
         }
 
         // 5. Legacy untagged format-1 plain JSON: link paths succeed while content_sha256 rejects missing format.
-        let untagged = br#"{"links":{"1":{"path":"sub.sc"}}}"#;
+        let untagged = br#"{"links":{"1":{"path":"sub.mstudio"}}}"#;
         let (links_single, sha_single) = inspect_design_links_and_content_sha256(untagged);
         assert_eq!(links_single.unwrap(), read_design_link_paths_bytes(untagged).unwrap());
         assert!(sha_single.is_err());

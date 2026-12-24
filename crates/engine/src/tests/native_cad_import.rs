@@ -17,7 +17,7 @@ const EMPTY_BODY_FCSTD: &[u8] = include_bytes!("../../../io/src/native_cad/fixtu
 
 /// `bytes` saved as `name` in a fresh temp directory.
 fn file(tag: &str, name: &str, bytes: &[u8]) -> (std::path::PathBuf, String) {
-    let dir = std::env::temp_dir().join(format!("solidcraft-native-cad-{tag}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-native-cad-{tag}-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join(name);
     std::fs::write(&path, bytes).unwrap();
@@ -397,7 +397,7 @@ fn the_reader_option_chooses_the_iges_reader() {
 /// the global section's native system ID (field 5), written over SolidCraft's at the same width.
 #[test]
 fn either_reader_names_the_program_and_its_up_axis() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-native-cad-producer-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-native-cad-producer-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let step = dir.join("box.step");
     let mut source = Session::default();

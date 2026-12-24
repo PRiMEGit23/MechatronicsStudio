@@ -30,7 +30,7 @@ pub enum ImportTarget {
     PointCloud,
     /// A 2D drawing read into the active sketch (`sketch.insert_dxf` / `sketch.insert_svg`).
     Sketch,
-    /// A SolidCraft drawing file (`.scdwg`): `doc.open` opens the design it draws with the drawing
+    /// A SolidCraft drawing file (`.mstudiodwg`): `doc.open` opens the design it draws with the drawing
     /// open; it is never inserted.
     Drawing,
 }
@@ -148,7 +148,7 @@ const STEP_NAMES: OptionSpec = OptionSpec {
     },
 };
 
-/// Write leaf parts and assemblies as linked `.sc` files (see `file.insert_step`'s `split_to_files`).
+/// Write leaf parts and assemblies as linked `.mstudio` files (see `file.insert_step`'s `split_to_files`).
 const SPLIT_TO_FILES: OptionSpec = OptionSpec { param: "split_to_files", label: "Save as separate files", kind: OptionKind::Bool { default: false } };
 
 /// Destination folder for [`SPLIT_TO_FILES`] (empty: the STEP file's directory).
@@ -280,7 +280,7 @@ pub static FORMATS: &[FormatSpec] = &[
     FormatSpec {
         id: "design",
         label: "SolidCraft design",
-        extensions: &[crate::DESIGN_EXTS[0], crate::DESIGN_EXTS[1], crate::DESIGN_EXTS[2], crate::DESIGN_EXTS[3], "json"],
+        extensions: &[crate::DESIGN_EXTS[0], crate::DESIGN_EXTS[1], crate::DESIGN_EXTS[2], "json"],
         role: Role::Design,
         import: Some(ImportSpec { target: ImportTarget::Design, options: &[], native_only: false }),
         export: None,
@@ -518,7 +518,10 @@ pub fn find(id: &str) -> Option<&'static FormatSpec> {
 }
 
 fn ext_of(path: &str) -> Option<String> {
-    std::path::Path::new(path).extension().and_then(|e| e.to_str()).map(str::to_ascii_lowercase)
+    crate::legacy_import::install();
+    let ext = std::path::Path::new(path).extension().and_then(|e| e.to_str())?.to_ascii_lowercase();
+    // An earlier release's extension reads as today's.
+    Some(mstudio_format::legacy::current_extension(&ext).into_owned())
 }
 
 /// The first row matching the path's extension, any case.
@@ -557,11 +560,13 @@ pub fn import_extensions(native: bool) -> Vec<&'static str> {
 
 /// The extensions of the importing rows whose target `keep` takes, each once, in table order.
 fn extensions_where(native: bool, keep: impl Fn(ImportTarget) -> bool) -> Vec<&'static str> {
+    crate::legacy_import::install();
     let mut exts = Vec::new();
     for f in importable(native).filter(|f| f.import.as_ref().is_some_and(|i| keep(i.target))) {
-        for e in f.extensions {
-            if !exts.contains(e) {
-                exts.push(*e);
+        // An earlier release's extensions beside today's, so its files still show.
+        for e in f.extensions.iter().copied().flat_map(|e| std::iter::once(e).chain(mstudio_format::legacy::old_extensions_of(e))) {
+            if !exts.contains(&e) {
+                exts.push(e);
             }
         }
     }
@@ -571,8 +576,12 @@ fn extensions_where(native: bool, keep: impl Fn(ImportTarget) -> bool) -> Vec<&'
 /// The Open dialog's filter groups beyond the leading "everything importable" one:
 /// (English label, lower-case extensions). Hosts add the case variants their dialogs need.
 pub fn import_filters(native: bool) -> Vec<(&'static str, Vec<&'static str>)> {
+    crate::legacy_import::install();
     let mut groups: Vec<(&'static str, Vec<&'static str>)> = Vec::new();
     let mut add = |label: &'static str, exts: &[&'static str]| {
+        // An earlier release's extensions beside today's, so its files still show.
+        let exts: Vec<&'static str> = exts.iter().copied().flat_map(|e| std::iter::once(e).chain(mstudio_format::legacy::old_extensions_of(e))).collect();
+        let exts = exts.as_slice();
         if let Some((_, g)) = groups.iter_mut().find(|(l, _)| *l == label) {
             for e in exts {
                 if !g.contains(e) {
@@ -726,18 +735,18 @@ mod tests {
     #[test]
     fn design_save_filters_put_the_names_type_first() {
         let exts = |name| design_save_filters(name).into_iter().map(|(_, e)| e).collect::<Vec<_>>();
-        assert_eq!(exts("Plate.sc"), ["sc", "scprt", "scasm", "json"]);
-        assert_eq!(exts("Frame.SCASM"), ["scasm", "sc", "scprt", "json"]);
-        assert_eq!(exts("Plate.json"), ["json", "sc", "scprt", "scasm"]);
-        assert_eq!(exts("Plate"), ["sc", "scprt", "scasm", "json"]);
-        assert_eq!(design_save_filters("Plate.scprt")[0], ("SolidCraft Part", "scprt"));
-        assert_eq!(import_for_path("a.SCDWG").and_then(|f| f.import.as_ref()).map(|i| i.target), Some(ImportTarget::Drawing));
-        assert!(open_extensions(true).contains(&"scdwg") && !import_extensions(true).contains(&"scdwg"));
+        assert_eq!(exts("Plate.mstudio"), ["mstudio", "mstudiopart", "mstudioasm", "json"]);
+        assert_eq!(exts("Frame.MSTUDIOASM"), ["mstudioasm", "mstudio", "mstudiopart", "json"]);
+        assert_eq!(exts("Plate.json"), ["json", "mstudio", "mstudiopart", "mstudioasm"]);
+        assert_eq!(exts("Plate"), ["mstudio", "mstudiopart", "mstudioasm", "json"]);
+        assert_eq!(design_save_filters("Plate.mstudiopart")[0].1, "mstudiopart");
+        assert_eq!(import_for_path("a.MSTUDIODWG").and_then(|f| f.import.as_ref()).map(|i| i.target), Some(ImportTarget::Drawing));
+        assert!(open_extensions(true).contains(&"mstudiodwg") && !import_extensions(true).contains(&"mstudiodwg"));
     }
 
     #[test]
     fn paths_resolve_to_the_canonical_rows() {
-        assert_eq!(for_path("a.SolidCraft").map(|f| f.id), Some("design"));
+        assert_eq!(for_path("a.MSTUDIO").map(|f| f.id), Some("design"));
         assert_eq!(for_path("a.json").map(|f| f.id), Some("design"));
         assert_eq!(for_path("a.STEP").map(|f| f.id), Some("step"));
         assert_eq!(for_path("a.3mf").map(|f| f.id), Some("3mf"));
@@ -807,8 +816,10 @@ mod tests {
     fn import_filter_groups_hold_the_expected_extensions() {
         let native = import_filters(true);
         let find = |label: &str| native.iter().find(|(l, _)| *l == label).map(|(_, e)| e.clone()).unwrap_or_default();
-        assert_eq!(find("SolidCraft design (container or JSON)"), vec!["sc", "scprt", "scasm", "solidcraft", "json"]);
-        assert_eq!(find("SolidCraft drawing"), vec!["scdwg"]);
+        // Today's extensions, each followed by the ones an earlier release used for it.
+        let with_old = |exts: &[&'static str]| exts.iter().flat_map(|e| std::iter::once(*e).chain(mstudio_format::legacy::old_extensions_of(e))).collect::<Vec<_>>();
+        assert_eq!(find("SolidCraft design (container or JSON)"), with_old(&["mstudio", "mstudiopart", "mstudioasm", "json"]));
+        assert_eq!(find("SolidCraft drawing"), with_old(&["mstudiodwg"]));
         assert_eq!(find("STEP"), vec!["step", "stp"]);
         assert_eq!(find("IGES"), vec!["igs", "iges"]);
         assert_eq!(find("FreeCAD and Rhino"), vec!["fcstd", "3dm"]);
@@ -837,7 +848,7 @@ mod tests {
         for e in ["step", "igs", "fcstd", "3dm", "kicad_pcb", "stl", "usdz", "ply"] {
             assert!(import.contains(&e), "{e} missing from {import:?}");
         }
-        for e in ["sc", "solidcraft", "json", "dxf", "svg"] {
+        for e in ["mstudio", "json", "dxf", "svg"] {
             assert!(!import.contains(&e), "{e} is not imported: {import:?}");
         }
         let foreign = [ImportTarget::Brep, ImportTarget::Kicad, ImportTarget::Mesh, ImportTarget::PointCloud];

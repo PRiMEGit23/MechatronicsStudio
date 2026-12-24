@@ -1189,7 +1189,7 @@ mod tests {
         let (inside, outside) = (root.join("inside"), root.join("outside"));
         std::fs::create_dir_all(&inside).expect("a folder");
         std::fs::create_dir_all(&outside).expect("a folder");
-        let (open, secret) = (inside.join("open-part.sc"), outside.join("secret-part.sc"));
+        let (open, secret) = (inside.join("open-part.mstudio"), outside.join("secret-part.mstudio"));
         std::fs::write(&open, b"{}").expect("a file");
         std::fs::write(&secret, b"{}").expect("a file");
         let (mut app, _probe, ctx) = fixture();
@@ -1235,7 +1235,7 @@ mod tests {
         let (inside, outside) = (root.join("inside"), root.join("outside"));
         std::fs::create_dir_all(&inside).expect("a folder");
         std::fs::create_dir_all(&outside).expect("a folder");
-        let secret = outside.join("shown-secret.sc");
+        let secret = outside.join("shown-secret.mstudio");
         std::fs::write(&secret, b"{}").expect("a file");
         let (mut app, _probe, ctx) = fixture();
         app.session.path = Some(secret.to_string_lossy().into_owned());
@@ -1770,7 +1770,7 @@ mod tests {
         app.agent_chat.state = Some(State::Busy);
         let (res, rx) = wait_req(&mut app, &ctx, AssistantWait { timeout_ms: Some(10_000), ..empty_wait() });
         assert!(res.expect("parked").is_none());
-        app.agent_chat.push(Item::Permission { key: 2, title: "Save part.sc".into(), options: Vec::new(), answer: None, plan: None });
+        app.agent_chat.push(Item::Permission { key: 2, title: "Save part.mstudio".into(), options: Vec::new(), answer: None, plan: None });
         poll_waits(&mut app, &ctx);
         let reply = rx.try_recv().expect("completed when approval requested");
         assert_eq!(reply["ok"], true, "{reply}");

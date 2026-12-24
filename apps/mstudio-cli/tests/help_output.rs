@@ -242,7 +242,7 @@ fn max_file_size_raises_the_limit_and_refuses_bad_sizes() {
     // (and refused for what it holds, which is no design).
     let dir = std::env::temp_dir().join(format!("mstudio-cli-4086-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("big.solidcraft");
+    let path = dir.join("big.mstudio");
     std::fs::File::create(&path).unwrap().set_len((256 << 20) + 1).unwrap();
     let path = path.to_string_lossy().to_string();
     let output = Command::new(env!("CARGO_BIN_EXE_mstudio-cli")).args(["eval", &path]).output().unwrap();

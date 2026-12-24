@@ -1,4 +1,4 @@
-//! Split an imported STEP assembly into linked `.sc` files on disk: each leaf product once as a
+//! Split an imported STEP assembly into linked `.mstudio` files on disk: each leaf product once as a
 //! part file, each assembly node as a design that `component.insert_design`s its children. Bodies
 //! owned directly by an assembly node stay in that assembly file alongside the child links.
 
@@ -29,7 +29,7 @@ pub(crate) struct Written {
     pub step_path: String,
     /// The top assembly or the single part file.
     pub root: PathBuf,
-    /// Every `.sc` written, root included, in write order.
+    /// Every `.mstudio` written, root included, in write order.
     pub files: Vec<PathBuf>,
     /// Paths this run created (absent at plan time). Overwritten targets are not listed — callers
     /// that fail after a successful [`write`] must call [`rollback_created`] so only these go.
@@ -75,7 +75,7 @@ pub(super) fn write(path: &str, options: &StepOptions, folder: &Path, overwrite:
     let mut import_options = options.clone();
     import_options.y_up = false;
     // Seed each imported component with the product metadata the file gives it; the split copies
-    // it into the `.sc` files it writes.
+    // it into the `.mstudio` files it writes.
     import_options.seed_metadata = true;
     let imported = super::add_step(&mut temp, path, None, &import_options, false)?;
     let top = imported["component"].as_u64().ok_or_else(|| EngineError::Other(format!("{path}: the import has no component")))?;
@@ -294,7 +294,7 @@ fn is_format_or_bidi(c: char) -> bool {
     )
 }
 
-/// ASCII case-folded key so `Gear.sc` and `gear.sc` collide (Windows / macOS; also within one run on Linux).
+/// ASCII case-folded key so `Gear.mstudio` and `gear.mstudio` collide (Windows / macOS; also within one run on Linux).
 fn name_key(name: &str) -> String {
     name.to_ascii_lowercase()
 }
@@ -344,7 +344,7 @@ fn refuse_non_regular(path: &Path) -> Result<()> {
 fn unique_path(folder: &Path, stem: &str, overwrite: bool, reserved: &HashSet<String>, disk_names: &HashMap<String, String>) -> Result<PathBuf> {
     let mut n = 0u32;
     loop {
-        let name = if n == 0 { format!("{stem}.sc") } else { format!("{stem}_{n}.sc") };
+        let name = if n == 0 { format!("{stem}.mstudio") } else { format!("{stem}_{n}.mstudio") };
         n = n.saturating_add(1);
         let key = name_key(&name);
         if reserved.contains(&key) {
@@ -798,7 +798,7 @@ pub(super) fn annotate(reply: &mut Value, written: &Written) {
 }
 
 /// Shape an `insert_design` reply as `file.insert_step`'s: the STEP path and digest, not the
-/// linked `.sc`, and the required `system` / `content_sha256` fields.
+/// linked `.mstudio`, and the required `system` / `content_sha256` fields.
 fn as_step_inserted(reply: &mut Value, written: &Written) {
     reply["path"] = json!(written.step_path);
     reply["system"] = json!(written.system);

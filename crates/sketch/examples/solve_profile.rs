@@ -288,7 +288,7 @@ fn main() -> Result<()> {
         })
         .collect::<Result<_>>()?;
     let output = serde_json::json!({
-        "schema": "solidcraft/sketch-profile/1", "package_version": env!("CARGO_PKG_VERSION"),
+        "schema": "mstudio/sketch-profile/1", "package_version": env!("CARGO_PKG_VERSION"),
         "os": std::env::consts::OS, "arch": std::env::consts::ARCH, "debug_assertions": cfg!(debug_assertions),
         "seed": opt.seed, "scale": opt.scale, "offset_mm": opt.offset, "size": opt.size,
         "repeats": opt.repeats, "warmup": opt.warmup, "analysis": match opt.analysis { Analysis::Full => "full", Analysis::Freedom => "freedom", Analysis::StatusOnly => "status" },

@@ -1,5 +1,5 @@
-//! Drawing files (`.scdwg`): a drawing kept in a file of its own beside the design it draws, the
-//! Linked design way of working, where a Unified design keeps its drawings in its own `.sc`.
+//! Drawing files (`.mstudiodwg`): a drawing kept in a file of its own beside the design it draws, the
+//! Linked design way of working, where a Unified design keeps its drawings in its own `.mstudio`.
 //!
 //! A drawing file is a drawing container ([`solidcraft_io::write_drawing_container`]): its
 //! `drawing.json` names the design it draws as a source with a path, relative to the drawing
@@ -38,7 +38,7 @@ pub static COMMANDS: &[CommandSpec] = &[
         .contract(&OPEN_FILE_CONTRACT)
         .output(output_schema_for::<OpenFileResult>)
         .params(
-            "path: a .scdwg drawing file of this design → {path, drawing: its id, now the drawing open, name, design: the design file it draws}. The drawing joins this design and opens; saving the design writes it back to its own file and leaves it out of the design's. The design must be saved: a drawing file names the design file it draws, and that must be this one (doc.open with the drawing file opens the design it draws first).",
+            "path: a .mstudiodwg drawing file of this design → {path, drawing: its id, now the drawing open, name, design: the design file it draws}. The drawing joins this design and opens; saving the design writes it back to its own file and leaves it out of the design's. The design must be saved: a drawing file names the design file it draws, and that must be this one (doc.open with the drawing file opens the design it draws first).",
         ),
     CommandSpec::new("drawing.save_file", "Save Drawing to File", crate::checked!("drawing.save_file", save_file))
         .any_part()
@@ -48,7 +48,7 @@ pub static COMMANDS: &[CommandSpec] = &[
         .contract(&SAVE_FILE_CONTRACT)
         .output(output_schema_for::<SaveFileResult>)
         .params(
-            "path: a .scdwg file; drawing?: id or name (default: the drawing open) → {path, bytes, drawing, design: the design file it draws, moved_out?: true when it was in the design's own file, which keeps it until the design is saved again}. Writes the drawing as a drawing file of its own beside the design it draws, and keeps it there: later saves of the design write it to that file and leave it out of the design's. The design must be saved first, as the drawing file names it.",
+            "path: a .mstudiodwg file; drawing?: id or name (default: the drawing open) → {path, bytes, drawing, design: the design file it draws, moved_out?: true when it was in the design's own file, which keeps it until the design is saved again}. Writes the drawing as a drawing file of its own beside the design it draws, and keeps it there: later saves of the design write it to that file and leave it out of the design's. The design must be saved first, as the drawing file names it.",
         ),
 ];
 
@@ -56,7 +56,7 @@ fn to_reply<T: serde::Serialize>(cmd: &str, reply: T) -> Result<Value> {
     serde_json::to_value(reply).map_err(|e| bad(cmd, e.to_string()))
 }
 
-/// A drawing file's path as given: a `.scdwg` name, at most [`MAX_PATH_BYTES`] long.
+/// A drawing file's path as given: a `.mstudiodwg` name, at most [`MAX_PATH_BYTES`] long.
 fn drawing_path<'a>(cmd: &str, given: &'a str) -> Result<&'a str> {
     if given.trim().is_empty() || given.len() > MAX_PATH_BYTES || !mstudio_io::is_drawing_path(given) {
         return Err(bad(cmd, format!("`path` must be a .{} file of at most {MAX_PATH_BYTES} bytes", mstudio_io::DRAWING_EXT)));

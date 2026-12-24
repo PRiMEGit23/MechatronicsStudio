@@ -99,7 +99,7 @@ mod weld_tests {
     }
     /// The joints found among every part of the design `JOINTS_DESIGN` names, written for a
     /// picture to `JOINTS_OUT` (JSON: each part's edges as polylines, each found run with its
-    /// parts and kind). For looking at joint finding on a real design (T352: Test_Frame.sc).
+    /// parts and kind). For looking at joint finding on a real design (T352: Test_Frame.mstudio).
     #[test]
     #[ignore = "writes a picture's data for a design named in JOINTS_DESIGN"]
     fn found_joints_of_a_design_for_a_picture() {
@@ -1215,7 +1215,7 @@ fn box_fillet_cut_part() {
     let step = dir.join("part.step");
     run(&mut s, "file.export", json!({"path": step.to_string_lossy()}));
     assert!(std::fs::read_to_string(&step).unwrap().contains("ISO-10303-21"));
-    let design = dir.join("part.solidcraft");
+    let design = dir.join("part.mstudio");
     run(&mut s, "file.save_as", json!({"path": design.to_string_lossy()}));
     let mut s2 = Session::default();
     run(&mut s2, "doc.open", json!({"path": design.to_string_lossy()}));
@@ -1506,7 +1506,7 @@ fn an_old_split_revolve_reopens_with_both_named_faces() {
     // The old format had no joining option. The planes hold the exact names of the two
     // faces, as they would in a design saved before Revolve could join the arcs.
     let mut legacy: Value = serde_json::from_str(&s.doc.to_json()).unwrap();
-    legacy["format"] = json!("solidcraft/58");
+    legacy["format"] = json!("mstudio/58");
     legacy.as_object_mut().unwrap().remove("format_pending");
     assert!(legacy["features"][1].get("join_profile_arcs").is_none());
     let names = [2, 3].map(|i| legacy["features"][i]["plane"]["face"]["name"].as_str().unwrap().to_owned());
@@ -1514,7 +1514,7 @@ fn an_old_split_revolve_reopens_with_both_named_faces() {
 
     let dir = std::env::temp_dir().join(format!("solidcraft-split-revolve-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("legacy.solidcraft");
+    let path = dir.join("legacy.mstudio");
     std::fs::write(&path, legacy.to_string()).unwrap();
     let mut reopened = Session::default();
     run(&mut reopened, "doc.open", json!({"path": path}));
@@ -2332,7 +2332,7 @@ fn an_opened_step_file_is_an_unchanged_import_until_it_changes() {
     assert!(!s.unchanged_import(), "a new feature is a change");
 
     let mut s = open();
-    let saved = p.with_extension("sc");
+    let saved = p.with_extension("mstudio");
     run(&mut s, "file.save_as", json!({"path": saved.to_string_lossy()}));
     assert!(!s.is_dirty() && !s.unchanged_import(), "saved, it is a design like any other");
     let mut again = Session::default();
@@ -2459,7 +2459,7 @@ fn step_insert_matrix_translation_follows_its_parameters() {
     assert_eq!(x(&d)[..3], [25.0, 2.0, 0.0]);
 
     // Saved and opened, it still follows.
-    let saved = p.with_file_name("placed.sc");
+    let saved = p.with_file_name("placed.mstudio");
     run(&mut d, "file.save", json!({"path": saved.to_string_lossy()}));
     let mut opened = Session::default();
     run(&mut opened, "doc.open", json!({"path": saved.to_string_lossy()}));
@@ -6148,7 +6148,7 @@ mod naming {
                 link.face_name = name.clone();
             }
         }
-        old.format = "solidcraft/10".into();
+        old.format = "mstudio/10".into();
         let legacy = Session::new(mstudio_doc::Document::from_json(&old.to_json()).unwrap());
         let error = |s: &Session, name: &str| s.model.results.iter().find(|r| r.id == s.doc.find_feature(name).unwrap().id).unwrap().error.clone();
         let reference = format!("{}{saved}", mstudio_doc::naming::LEGACY_MARK);
@@ -6969,7 +6969,7 @@ fn a_hole_made_with_a_hidden_body_replays_the_same() {
     // (1) Save and reopen.
     let dir = std::env::temp_dir().join(format!("solidcraft-hole-history-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let file = dir.join("hole.solidcraft");
+    let file = dir.join("hole.mstudio");
     let mut saved = build(5.0);
     run(&mut saved, "file.save_as", json!({"path": file.to_string_lossy()}));
     let mut reopened = Session::default();
@@ -7071,7 +7071,7 @@ fn imported_rgb_appearances_survive_edits_reopen_and_step_export() {
     let dir = std::env::temp_dir().join(format!("solidcraft-imported-rgb-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let input = dir.join("rgb.step");
-    let saved = dir.join("edited.solidcraft");
+    let saved = dir.join("edited.mstudio");
     let output = dir.join("edited.step");
     let mut source = Session::default();
     for (name, x, color) in [("Red", 0, "#ff0000"), ("Green", 40, "#00ff00"), ("Blue", 80, "#0000ff")] {
@@ -7323,7 +7323,7 @@ fn extrude_from_a_slanted_face_starts_on_the_face() {
     assert_eq!(faces["faces"].as_array().map(Vec::len), Some(3), "{faces}");
 
     let mut legacy: Value = serde_json::from_str(&s.doc.to_json()).unwrap();
-    legacy["format"] = json!("solidcraft/57");
+    legacy["format"] = json!("mstudio/57");
     legacy.as_object_mut().unwrap().remove("format_pending");
     // Without the From face's name, as after a paste or in a design named in an older form, the
     // edits below still find the face by where it is.
@@ -7332,7 +7332,7 @@ fn extrude_from_a_slanted_face_starts_on_the_face() {
     assert!(names.is_some(), "the post had stored face names");
     let dir = std::env::temp_dir().join(format!("mstudio-17639-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let design = dir.join("post.solidcraft");
+    let design = dir.join("post.mstudio");
     std::fs::write(&design, legacy.to_string()).unwrap();
     let mut old = Session::default();
     run(&mut old, "doc.open", json!({"path": design.to_string_lossy()}));
@@ -8970,13 +8970,13 @@ fn drawing_on_existing_points_connects_to_them() {
 fn computed_import_preserves_file_and_earlier_undo_history() {
     let mut s = Session::default();
     run(&mut s, "solid.box", json!({"length": 10, "width": 10, "height": 10}));
-    s.path = Some("existing.solidcraft".into());
+    s.path = Some("existing.mstudio".into());
     s.mark_saved();
     let saved = s.doc.clone();
     let mut computed = s.scratch();
     run(&mut computed, "solid.box", json!({"length": 5, "width": 5, "height": 5, "corner": [30, 0, 0]}));
     s.accept_computed(computed).unwrap();
-    assert_eq!(s.path.as_deref(), Some("existing.solidcraft"));
+    assert_eq!(s.path.as_deref(), Some("existing.mstudio"));
     assert!(s.is_dirty());
     assert_eq!(s.model.state().bodies.len(), 2);
     run(&mut s, "edit.undo", json!({}));
@@ -9018,7 +9018,7 @@ fn design_tokens_stay_outside_authored_documents_and_history() {
 #[test]
 fn design_tokens_follow_edits_history_save_and_reopen() {
     let folder = Folder::new("design-revision-token");
-    let path = folder.path("part.sc");
+    let path = folder.path("part.mstudio");
     let mut s = Session::default();
     let initial = s.design_token();
     assert_ne!(initial.document_id, Session::default().design_token().document_id);
@@ -9100,12 +9100,12 @@ fn design_tokens_computed_save_preserves_the_saved_token() {
     let folder = Folder::new("computed-save-token");
     let mut s = Session::default();
     let token = s.design_token();
-    let commands = vec![("file.save_as".to_string(), json!({"path": folder.path("part.sc")}))];
+    let commands = vec![("file.save_as".to_string(), json!({"path": folder.path("part.mstudio")}))];
     let computed = s.scratch().compute_commands(&commands, None).unwrap();
     s.accept_commands(computed).unwrap();
     assert_eq!(s.design_token(), token);
     let mut saved = s.scratch();
-    run(&mut saved, "file.save_as", json!({"path": folder.path("renamed.sc")}));
+    run(&mut saved, "file.save_as", json!({"path": folder.path("renamed.mstudio")}));
     s.adopt_save(&saved);
     let unchanged = s.scratch();
     s.accept_computed(unchanged).unwrap();
@@ -10059,7 +10059,7 @@ fn renaming_an_imported_body_keeps_the_names_of_its_duplicates() {
     assert_eq!(names(&s), ["X", "Second", "Third"]);
     assert_eq!(x_of(&mut s, "Third"), Some(60.0));
     // The names survive a rebuild and a reopen of the saved design.
-    let design = p.with_file_name("Three.solidcraft");
+    let design = p.with_file_name("Three.mstudio");
     run(&mut s, "file.save_as", json!({"path": design.to_string_lossy()}));
     let mut r = Session::default();
     run(&mut r, "doc.open", json!({"path": design.to_string_lossy()}));
@@ -10244,12 +10244,12 @@ fn a_design_saved_before_format_14_with_fewer_body_names_opens_and_names_every_b
     run(&mut s, "sketch.finish", json!({}));
     run(&mut s, "solid.extrude", json!({"sketch": "R", "distance": "10", "operation": "new_body", "body_name": "Ribs"}));
     let mut legacy: Value = serde_json::from_str(&s.doc.to_json()).unwrap();
-    legacy["format"] = json!("solidcraft/13");
+    legacy["format"] = json!("mstudio/13");
     let extrude = legacy["features"].as_array_mut().unwrap().iter_mut().find(|f| f["type"] == "extrude").unwrap();
     extrude["body_names"] = json!(["Ribs"]);
     let dir = std::env::temp_dir().join(format!("mstudio-373-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let design = dir.join("ribs.solidcraft");
+    let design = dir.join("ribs.mstudio");
     std::fs::write(&design, legacy.to_string()).unwrap();
     let mut old = Session::default();
     run(&mut old, "doc.open", json!({"path": design.to_string_lossy()}));

@@ -271,7 +271,7 @@ pub struct RuntimeTextures {
 
 fn compute_content_digest(bindings: &[TextureBinding], filtering: bool) -> [u8; 32] {
     let mut hash = Sha256::new();
-    hash.update(b"solidcraft.runtime-textures/1");
+    hash.update(b"mstudio.runtime-textures/1");
     hash.update([u8::from(filtering)]);
     hash.update((bindings.len() as u64).to_le_bytes());
     for binding in bindings {

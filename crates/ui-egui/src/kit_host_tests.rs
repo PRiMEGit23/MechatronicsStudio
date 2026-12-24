@@ -14,7 +14,7 @@ mod actions {
 
         for base in [crate::theme_files::Base::Dark, crate::theme_files::Base::Light] {
             let old = crate::theme_files::parse(&format!(
-                r##"{{"format":"solidcraft-theme/1","name":"Old","base":"{}","colors":{{"form_primary":"#123456"}}}}"##,
+                r##"{{"format":"mstudio-theme/1","name":"Old","base":"{}","colors":{{"form_primary":"#123456"}}}}"##,
                 if base.is_dark() { "dark" } else { "light" }
             ))
             .unwrap();
@@ -719,8 +719,8 @@ mod layout {
             .map(|theme| theme.id.as_str())
             .collect();
         switched.sort_unstable();
-        assert_eq!(switched, ["cga", "solidcraft-95"]);
-        for id in ["solidcraft-95", "cga"] {
+        assert_eq!(switched, ["cga", "mstudio-95"]);
+        for id in ["mstudio-95", "cga"] {
             let theme = crate::theme_files::builtin().iter().find(|theme| theme.id == id).unwrap();
             let t = crate::theme_files::resolve(theme);
             assert_eq!(t.form_primary, t.selected_bg, "{id}");
@@ -955,7 +955,7 @@ mod panel {
         use crate::{frame::Side, ui_kit::LayoutMode};
         let ctx = crate::ui_kit::test_support::context();
         let mut results = Vec::new();
-        for name in ["solidcraft-95", "blueprint", "cupertino"] {
+        for name in ["mstudio-95", "blueprint", "cupertino"] {
             let t = crate::theme_files::resolve(crate::theme_files::find(name, &[]).unwrap());
             let _theme = mstudio_theme::scoped_tokens(t);
             for surface in [Surface::Panel, Surface::Feature, Surface::Window, Surface::Popup, Surface::Navigation, Surface::Toast] {

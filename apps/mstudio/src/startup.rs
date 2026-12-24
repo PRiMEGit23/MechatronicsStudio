@@ -737,11 +737,11 @@ pub fn no_window_message(error: &str, settings: Option<&Path>) -> String {
          - Over Remote Desktop or in a virtual machine, enable 3D acceleration or run it on the machine itself.\n\
          - Start it once with `solidcraft --safe-mode`.\n\
          - Rename the settings folder: {folder}\n\n\
-         More: https://docs.mechstudio.invalid/guide/troubleshooting.html"
+         More: https://docs.mstudio.invalid/guide/troubleshooting.html"
     )
 }
 
-/// `solidcraft --open-url LINK`, as the system starts SolidCraft for a `solidcraft://` link
+/// `solidcraft --open-url LINK`, as the system starts SolidCraft for a `mstudio://` link
 /// (Windows' `--open-url "%1"`, the Linux handler entry's `--open-url %u`). `None`: no
 /// `--open-url`, an ordinary launch. `Some(link)`: the argument right after the first
 /// `--open-url` (`None` when there is none, or it isn't text). Every other argument is ignored,
@@ -783,7 +783,7 @@ pub fn file_url_path(url: &str) -> Option<PathBuf> {
     #[cfg(not(unix))]
     {
         let path = String::from_utf8(bytes).ok()?;
-        // Windows: `file:///C:/designs/part.sc` names `C:/designs/part.sc`.
+        // Windows: `file:///C:/designs/part.mstudio` names `C:/designs/part.mstudio`.
         let drive = path.as_bytes().get(1..3).is_some_and(|d| d.first().is_some_and(u8::is_ascii_alphabetic) && d.get(1) == Some(&b':'));
         Some(PathBuf::from(if cfg!(windows) && drive { path.get(1..).unwrap_or(&path) } else { path.as_str() }))
     }
@@ -795,23 +795,23 @@ mod tests {
     fn file_urls_name_local_paths() {
         use super::file_url_path;
         use std::path::Path;
-        assert_eq!(file_url_path("file:///home/me/My%20part.sc").as_deref(), Some(Path::new("/home/me/My part.sc")));
+        assert_eq!(file_url_path("file:///home/me/My%20part.mstudio").as_deref(), Some(Path::new("/home/me/My part.mstudio")));
         assert_eq!(file_url_path("file://localhost/tmp/a.step").as_deref(), Some(Path::new("/tmp/a.step")));
-        assert_eq!(file_url_path("file:///tmp/%C3%A9.sc").as_deref(), Some(Path::new("/tmp/é.sc")));
-        assert_eq!(file_url_path("file://server/share/a.sc"), None);
+        assert_eq!(file_url_path("file:///tmp/%C3%A9.mstudio").as_deref(), Some(Path::new("/tmp/é.sc")));
+        assert_eq!(file_url_path("file://server/share/a.mstudio"), None);
         assert_eq!(file_url_path("file:///tmp/a%2"), None);
-        assert_eq!(file_url_path("file:///tmp/a%00.sc"), None);
-        assert_eq!(file_url_path("file:///tmp/a.sc?x"), None);
-        assert_eq!(file_url_path("https://example.com/a.sc"), None);
+        assert_eq!(file_url_path("file:///tmp/a%00.mstudio"), None);
+        assert_eq!(file_url_path("file:///tmp/a.mstudio?x"), None);
+        assert_eq!(file_url_path("https://example.com/a.mstudio"), None);
         #[cfg(unix)]
         {
             // Latin-1 `é`: not UTF-8, still the file's name.
             use std::os::unix::ffi::OsStrExt;
-            let path = file_url_path("file:///tmp/caf%E9.sc").unwrap();
-            assert_eq!(path.as_os_str().as_bytes(), b"/tmp/caf\xe9.sc");
+            let path = file_url_path("file:///tmp/caf%E9.mstudio").unwrap();
+            assert_eq!(path.as_os_str().as_bytes(), b"/tmp/caf\xe9.mstudio");
         }
         #[cfg(windows)]
-        assert_eq!(file_url_path("file:///C:/designs/a.sc").as_deref(), Some(Path::new("C:/designs/a.sc")));
+        assert_eq!(file_url_path("file:///C:/designs/a.mstudio").as_deref(), Some(Path::new("C:/designs/a.mstudio")));
     }
 
     #[test]
@@ -819,19 +819,19 @@ mod tests {
         use super::open_url_argument;
         let args = |list: &[&str]| list.iter().map(std::ffi::OsString::from).collect::<Vec<_>>();
         // A link holding a quote, spaces and an option arrives as one argument and stays one.
-        let crafted = r#"solidcraft://workshop/plugin/maker/gears" --control 1234 --theme-file /tmp/x.json "#;
+        let crafted = r#"mstudio://workshop/plugin/maker/gears" --control 1234 --theme-file /tmp/x.json "#;
         assert_eq!(open_url_argument(args(&["--open-url", crafted])), Some(Some(crafted.to_string())));
         // Split into more arguments (the Windows command line ends `"%1"` at the quote): only the
         // first is the link, and the rest is never read as options or files.
         let split =
-            args(&["--open-url", "solidcraft://workshop/plugin/maker/gears", "--control", "1234", "--theme-file", "/tmp/x.json", "/etc/passwd"]);
-        assert_eq!(open_url_argument(split), Some(Some("solidcraft://workshop/plugin/maker/gears".to_string())));
+            args(&["--open-url", "mstudio://workshop/plugin/maker/gears", "--control", "1234", "--theme-file", "/tmp/x.json", "/etc/passwd"]);
+        assert_eq!(open_url_argument(split), Some(Some("mstudio://workshop/plugin/maker/gears".to_string())));
         // Options before it are ignored too, and a second `--open-url` is only text.
-        let before = args(&["--control", "1234", "--open-url", "solidcraft://workshop/model/a/b", "--open-url", "solidcraft://workshop/model/c/d"]);
-        assert_eq!(open_url_argument(before), Some(Some("solidcraft://workshop/model/a/b".to_string())));
+        let before = args(&["--control", "1234", "--open-url", "mstudio://workshop/model/a/b", "--open-url", "mstudio://workshop/model/c/d"]);
+        assert_eq!(open_url_argument(before), Some(Some("mstudio://workshop/model/a/b".to_string())));
         assert_eq!(open_url_argument(args(&["--open-url"])), Some(None));
         // Not an open-url launch: the ordinary parser reads the arguments.
-        assert_eq!(open_url_argument(args(&["--control", "1234", "part.sc"])), None);
+        assert_eq!(open_url_argument(args(&["--control", "1234", "part.mstudio"])), None);
         // The crafted text is refused by the link parser, so nothing is looked up.
         assert!(mstudio_ui_egui::workshop::link::parse(crafted).is_none());
     }
@@ -1084,7 +1084,7 @@ mod tests {
     fn graphics_restart_applies_saved_choices_and_reopens_saved_designs() {
         use std::ffi::OsStr;
         let program = std::env::current_exe().unwrap();
-        let designs = vec!["/saved/first design.sc".to_string(), "/saved/second.sc".to_string()];
+        let designs = vec!["/saved/first design.mstudio".to_string(), "/saved/second.mstudio".to_string()];
         let command = crate::graphics_restart_command(&program, &[], &designs);
         assert_eq!(command.get_program(), program.as_os_str());
         assert_eq!(command.get_args().collect::<Vec<_>>(), designs.iter().map(OsStr::new).collect::<Vec<_>>());
@@ -1146,24 +1146,24 @@ mod tests {
             "--safe-mode",
             "--control",
             "7878",
-            "original design.sc",
+            "original design.mstudio",
             "--theme-file",
             "a theme.json",
             "--sample",
             "--read-only",
             "--max-file-size",
             "2GB",
-            "other-original.sc",
+            "other-original.mstudio",
             "--max-file-size=3GB",
         ];
         let args = crate::graphics_restart_args(original.into_iter().map(str::to_string));
         assert_eq!(args, ["--control", "7878", "--theme-file", "a theme.json", "--max-file-size", "2GB", "--max-file-size=3GB"]);
         let program = std::env::current_exe().unwrap();
-        let designs = ["current saved.sc".to_string()];
+        let designs = ["current saved.mstudio".to_string()];
         let command = crate::graphics_restart_command(&program, &args, &designs);
         assert_eq!(
             command.get_args().map(|value| value.to_string_lossy().into_owned()).collect::<Vec<_>>(),
-            ["--control", "7878", "--theme-file", "a theme.json", "--max-file-size", "2GB", "--max-file-size=3GB", "current saved.sc"]
+            ["--control", "7878", "--theme-file", "a theme.json", "--max-file-size", "2GB", "--max-file-size=3GB", "current saved.mstudio"]
         );
         for missing_value in ["--control", "--theme-file", "--max-file-size"] {
             assert!(crate::graphics_restart_args([missing_value.to_string()]).is_empty());
@@ -1387,17 +1387,17 @@ mod tests {
 
     #[test]
     fn settings_that_do_not_read_are_moved_aside_and_good_ones_stay() {
-        let keys = ["solidcraft.prefs"];
+        let keys = ["mstudio.prefs"];
         let d = scratch("check");
         // Good files (and an empty one) stay where they are.
-        std::fs::write(d.join("app.ron"), r#"{"solidcraft.prefs": "{\"grid\":true}", "egui": "(anything)"}"#).unwrap();
+        std::fs::write(d.join("app.ron"), r#"{"mstudio.prefs": "{\"grid\":true}", "egui": "(anything)"}"#).unwrap();
         std::fs::write(d.join("graphics.json"), r#"{"msaa":4}"#).unwrap();
         assert!(check_settings(&d, &keys).is_empty());
         assert!(d.join("app.ron").is_file() && d.join("graphics.json").is_file());
         // Damaged RON, preferences that aren't JSON, a truncated graphics.json, non-UTF-8 bytes.
         for (name, text) in [
-            ("app.ron", b"{\"solidcraft.prefs\": \"{\\\"gr".as_slice()),
-            ("app.ron", br#"{"solidcraft.prefs": "not json"}"#.as_slice()),
+            ("app.ron", b"{\"mstudio.prefs\": \"{\\\"gr".as_slice()),
+            ("app.ron", br#"{"mstudio.prefs": "not json"}"#.as_slice()),
             ("graphics.json", br#"{"msaa":"#.as_slice()),
             ("graphics.json", b"\xff\xfe\x00".as_slice()),
         ] {
@@ -1417,12 +1417,12 @@ mod tests {
     /// meanwhile reads one whole save too, reading the way a window does (`eframe::read_settings`).
     #[test]
     fn settings_saved_at_once_from_two_windows_stay_whole() {
-        let keys = ["solidcraft.prefs"];
+        let keys = ["mstudio.prefs"];
         let d = scratch("concurrent");
         let path = d.join("app.ron");
         let save = |size: usize| {
             std::collections::HashMap::from([
-                ("solidcraft.prefs".to_string(), format!("{{\"grid\":{size}}}")),
+                ("mstudio.prefs".to_string(), format!("{{\"grid\":{size}}}")),
                 ("window".to_string(), "x".repeat(size)),
             ])
         };

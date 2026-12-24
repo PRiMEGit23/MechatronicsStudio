@@ -3012,7 +3012,7 @@ mod tests {
         let passed = json!({"commands": [
             step("inspect.measure", json!({})),
             hole(20.0),
-            step("file.save_as", json!({"path": "part.solidcraft"})),
+            step("file.save_as", json!({"path": "part.mstudio"})),
             step("document.inspect", json!({})),
             step("view.front", json!({})),
             step("select.clear", json!({})),
@@ -3052,7 +3052,7 @@ mod tests {
         timed["timings"] = json!(true);
         assert!(ids("engine.batch", &timed).is_empty());
         // Refused before any step runs: the refusal comes at once.
-        let refused = json!({"commands": [step("inspect.measure", json!({})), hole(20.0), step("doc.open", json!({"path": "x.solidcraft"}))]});
+        let refused = json!({"commands": [step("inspect.measure", json!({})), hole(20.0), step("doc.open", json!({"path": "x.mstudio"}))]});
         assert!(ids("engine.batch", &refused).is_empty());
     }
 

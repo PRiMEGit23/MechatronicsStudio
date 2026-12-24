@@ -90,10 +90,10 @@ impl ResourceSubscriptions {
 }
 
 /// Whether `uri` reflects the active design and should receive `notifications/resources/updated`
-/// when the design changes. The static command catalog (`solidcraft://commands`) is unaffected by
+/// when the design changes. The static command catalog (`mstudio://commands`) is unaffected by
 /// design edits.
 fn uri_affected_by_design_change(uri: &str) -> bool {
-    uri != "solidcraft://commands"
+    uri != "mstudio://commands"
 }
 
 /// Whether calling `name` with `args` may mutate the active design or switch tabs, so post-call
@@ -657,9 +657,9 @@ impl Tools for Agent {
 
     fn resources(&self) -> Vec<Value> {
         vec![
-            json!({"uri": "solidcraft://design", "name": "Active design", "description": "document.inspect with measurements", "mimeType": "application/json"}),
-            json!({"uri": "solidcraft://selection", "name": "Active selection", "description": "Active selection and picked context", "mimeType": "application/json"}),
-            json!({"uri": "solidcraft://commands", "name": "Command catalog", "description": "every command with its parameter docs", "mimeType": "application/json"}),
+            json!({"uri": "mstudio://design", "name": "Active design", "description": "document.inspect with measurements", "mimeType": "application/json"}),
+            json!({"uri": "mstudio://selection", "name": "Active selection", "description": "Active selection and picked context", "mimeType": "application/json"}),
+            json!({"uri": "mstudio://commands", "name": "Command catalog", "description": "every command with its parameter docs", "mimeType": "application/json"}),
         ]
     }
 
@@ -669,9 +669,9 @@ impl Tools for Agent {
 
     fn read_resource(&mut self, uri: &str) -> Option<Result<Contents, String>> {
         match uri {
-            "solidcraft://design" => Some(self.backend.call("document.inspect", json!({"measure": true})).map(|v| Contents::json(&v))),
-            "solidcraft://selection" => Some(self.backend.call("document.selection", json!({})).map(|v| Contents::json(&v))),
-            "solidcraft://commands" => Some(self.backend.call("engine.commands", json!({})).map(|v| Contents::json(&v))),
+            "mstudio://design" => Some(self.backend.call("document.inspect", json!({"measure": true})).map(|v| Contents::json(&v))),
+            "mstudio://selection" => Some(self.backend.call("document.selection", json!({})).map(|v| Contents::json(&v))),
+            "mstudio://commands" => Some(self.backend.call("engine.commands", json!({})).map(|v| Contents::json(&v))),
             _ => crate::resources::read_template(self.backend.as_mut(), uri),
         }
     }

@@ -1,6 +1,6 @@
 """Minimal MCP client over stdio (JSON-RPC 2.0, one message per line). Standard library only.
 
-Used to talk to the `mechstudio-app` server that Mechatronics Studio hands the agent in `session/new`,
+Used to talk to the `mstudio-app` server that Mechatronics Studio hands the agent in `session/new`,
 and to any extra MCP servers listed in config.json.
 """
 from __future__ import annotations
@@ -147,4 +147,4 @@ class McpClient:
 def from_acp_server(entry: dict, log=None) -> McpClient:
     """Build a client from an ACP `mcpServers` entry ({name, command, args, env:[{name,value}]})."""
     env = {e["name"]: e["value"] for e in entry.get("env", []) if "name" in e}
-    return McpClient(entry.get("name", "mechstudio-app"), entry["command"], entry.get("args", []), env, log=log)
+    return McpClient(entry.get("name", "mstudio-app"), entry["command"], entry.get("args", []), env, log=log)

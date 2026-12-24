@@ -178,9 +178,9 @@ function Assert-Machine([string] $Version) {
   Check (Test-Path "$MachineDir\mstudio.exe") "all users: $MachineDir\mstudio.exe"
   Check (Test-Path "$MachineDir\mstudio-cli.exe") 'all users: mstudio-cli.exe'
   Check (Test-Path $MachineMenu) 'all users: Start menu shortcut in ProgramData'
-  Check ((Get-Command-Value 'HKLM:\Software\Classes\solidcraft\shell\open\command') -like '*--open-url*') 'all users: solidcraft:// under HKLM\Software\Classes'
-  Check ((Get-Command-Value 'HKLM:\Software\Classes\.sc') -eq 'Solidcraft.Design') 'all users: .sc under HKLM\Software\Classes'
-  foreach ($type in @(@('.scprt', 'Solidcraft.Part', 'part'), @('.scasm', 'Solidcraft.Assembly', 'assembly'), @('.scdwg', 'Solidcraft.Drawing', 'drawing'), @('.scdwgt', 'Solidcraft.DrawingTemplate', 'drawing-template'))) {
+  Check ((Get-Command-Value 'HKLM:\Software\Classes\solidcraft\shell\open\command') -like '*--open-url*') 'all users: mstudio:// under HKLM\Software\Classes'
+  Check ((Get-Command-Value 'HKLM:\Software\Classes\.sc') -eq 'Solidcraft.Design') 'all users: .mstudio under HKLM\Software\Classes'
+  foreach ($type in @(@('.mstudiopart', 'Solidcraft.Part', 'part'), @('.mstudioasm', 'Solidcraft.Assembly', 'assembly'), @('.mstudiodwg', 'Solidcraft.Drawing', 'drawing'), @('.mstudiodwgt', 'Solidcraft.DrawingTemplate', 'drawing-template'))) {
     Check ((Get-Command-Value "HKLM:\Software\Classes\$($type[0])") -eq $type[1]) "all users: $($type[0]) under HKLM\Software\Classes"
     Check ((Get-Command-Value "HKLM:\Software\Classes\$($type[1])\DefaultIcon") -like "*\icons\$($type[2]).ico*") "all users: $($type[1]) shows its own icon"
   }
@@ -191,7 +191,7 @@ function Assert-Machine([string] $Version) {
 }
 function Assert-NoMachine {
   Check (-not (Test-Path "$MachineDir\mstudio.exe")) 'no all-users files'
-  Check (-not (Test-Path 'HKLM:\Software\Classes\solidcraft')) 'no solidcraft:// under HKLM'
+  Check (-not (Test-Path 'HKLM:\Software\Classes\solidcraft')) 'no mstudio:// under HKLM'
   Check (-not (Test-Path 'HKLM:\Software\MechatronicsStudio')) 'no HKLM\Software\MechatronicsStudio'
   Check ((Get-PathEntries 'Machine' $MachineDir) -eq 0) 'not on the system PATH'
   Check ((Get-Installed 4).Count -eq 0) 'no all-users product'
@@ -200,9 +200,9 @@ function Assert-User([string] $Version) {
   Check (Test-Path "$UserDir\mstudio.exe") "just for me: $UserDir\mstudio.exe"
   Check (Test-Path "$UserDir\mstudio-cli.exe") 'just for me: mstudio-cli.exe'
   Check (Test-Path $UserMenu) "just for me: Start menu shortcut in the user's profile"
-  Check ((Get-Command-Value 'HKCU:\Software\Classes\solidcraft\shell\open\command') -like '*--open-url*') 'just for me: solidcraft:// under HKCU\Software\Classes'
-  Check ((Get-Command-Value 'HKCU:\Software\Classes\.sc') -eq 'Solidcraft.Design') 'just for me: .sc under HKCU\Software\Classes'
-  foreach ($type in @(@('.scprt', 'Solidcraft.Part', 'part'), @('.scasm', 'Solidcraft.Assembly', 'assembly'), @('.scdwg', 'Solidcraft.Drawing', 'drawing'), @('.scdwgt', 'Solidcraft.DrawingTemplate', 'drawing-template'))) {
+  Check ((Get-Command-Value 'HKCU:\Software\Classes\solidcraft\shell\open\command') -like '*--open-url*') 'just for me: mstudio:// under HKCU\Software\Classes'
+  Check ((Get-Command-Value 'HKCU:\Software\Classes\.sc') -eq 'Solidcraft.Design') 'just for me: .mstudio under HKCU\Software\Classes'
+  foreach ($type in @(@('.mstudiopart', 'Solidcraft.Part', 'part'), @('.mstudioasm', 'Solidcraft.Assembly', 'assembly'), @('.mstudiodwg', 'Solidcraft.Drawing', 'drawing'), @('.mstudiodwgt', 'Solidcraft.DrawingTemplate', 'drawing-template'))) {
     Check ((Get-Command-Value "HKCU:\Software\Classes\$($type[0])") -eq $type[1]) "just for me: $($type[0]) under HKCU\Software\Classes"
     Check ((Get-Command-Value "HKCU:\Software\Classes\$($type[1])\DefaultIcon") -like "*\icons\$($type[2]).ico*") "just for me: $($type[1]) shows its own icon"
   }
@@ -214,10 +214,10 @@ function Assert-User([string] $Version) {
 }
 function Assert-NoUser {
   Check (-not (Test-Path "$UserDir\mstudio.exe")) 'no per-user files'
-  Check (-not (Test-Path 'HKCU:\Software\Classes\solidcraft')) 'no solidcraft:// under HKCU'
-  Check (-not (Test-Path 'HKCU:\Software\Classes\.sc')) 'no .sc under HKCU'
+  Check (-not (Test-Path 'HKCU:\Software\Classes\solidcraft')) 'no mstudio:// under HKCU'
+  Check (-not (Test-Path 'HKCU:\Software\Classes\.sc')) 'no .mstudio under HKCU'
   Check (-not (Test-Path 'HKCU:\Software\Classes\Solidcraft.Design')) 'no Solidcraft.Design under HKCU'
-  Check (-not (Test-Path 'HKCU:\Software\Classes\.scprt')) 'no .scprt under HKCU'
+  Check (-not (Test-Path 'HKCU:\Software\Classes\.scprt')) 'no .mstudiopart under HKCU'
   Check (-not (Test-Path $UserMenu)) "no Start menu shortcut in the user's profile"
   Check (-not (Test-Path 'HKCU:\Software\MechatronicsStudio')) 'no HKCU\Software\MechatronicsStudio'
   Check ((Get-PathEntries 'User' $UserDir) -eq 0) "not on the user's PATH"
@@ -316,7 +316,7 @@ if (Test-Path $resultFile) {
   Get-Content $resultFile | Write-Output
   Check (-not $r.admin) "standard user $($r.user) is not an administrator"
   Check ($r.perUserExit -eq 0) "standard user: just-for-me install succeeds without an administrator (exit $($r.perUserExit))"
-  Check ($r.perUserExe -and $r.perUserHandler -and -not $r.machineHandler) 'standard user: files and solidcraft:// in the profile and HKCU only'
+  Check ($r.perUserExe -and $r.perUserHandler -and -not $r.machineHandler) 'standard user: files and mstudio:// in the profile and HKCU only'
   Check ($r.perUserUninstallExit -eq 0) 'standard user: uninstall'
   Check ($r.perMachineExit -ne 0) "standard user: the default all-users install still needs an administrator (exit $($r.perMachineExit))"
 } else {

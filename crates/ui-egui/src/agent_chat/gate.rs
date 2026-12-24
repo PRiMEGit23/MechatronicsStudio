@@ -147,11 +147,19 @@ fn approval_key(id: &str, params: &Value) -> String {
 const AMBIGUOUS_KEYS: &[&str] = &["path", "paths", "source", "root"];
 
 /// File extensions that make a bare word a file name.
+/// `ext` (without the dot, any case) is one of [`FILE_EXTENSIONS`], or an earlier release's
+/// spelling of one.
+fn file_ext(ext: &str) -> bool {
+    let ext = ext.to_ascii_lowercase();
+    FILE_EXTENSIONS.contains(&mstudio_format::legacy::current_extension(&ext).as_ref())
+}
+
+/// An earlier release's design extensions count too ([`file_ext`]).
 const FILE_EXTENSIONS: &[&str] = &[
-    "sc",
-    "scprt",
-    "scasm",
-    "solidcraft",
+    "mstudio",
+    "mstudiopart",
+    "mstudioasm",
+    "mstudiodwg",
     "json",
     "csv",
     "step",
@@ -173,8 +181,8 @@ const FILE_EXTENSIONS: &[&str] = &[
     "txt",
     "py",
     "toml",
-    "scdwg",
-    "scdwgt",
+    "mstudiodwg",
+    "mstudiodwgt",
     "hdr",
     "exr",
     "tif",
@@ -248,7 +256,7 @@ fn looks_like_file(s: &str) -> bool {
     if s.contains('/') || s.contains('\\') || s.starts_with('~') || s.starts_with('.') {
         return true;
     }
-    s.rsplit_once('.').is_some_and(|(stem, ext)| !stem.is_empty() && FILE_EXTENSIONS.contains(&ext.to_ascii_lowercase().as_str()))
+    s.rsplit_once('.').is_some_and(|(stem, ext)| !stem.is_empty() && file_ext(ext))
 }
 
 /// Whether `s`, under a key that is not about files or inside a list, still reads as a file or
@@ -264,7 +272,7 @@ fn reads_as_path(s: &str) -> bool {
     drive
         || anchored
         || s.rsplit_once('.')
-            .is_some_and(|(stem, ext)| !stem.trim().is_empty() && !ext.is_empty() && FILE_EXTENSIONS.contains(&ext.to_ascii_lowercase().as_str()))
+            .is_some_and(|(stem, ext)| !stem.trim().is_empty() && !ext.is_empty() && file_ext(ext))
 }
 
 /// Deepest nesting of parameters the gate reads; anything deeper is taken to name a file.
@@ -619,7 +627,7 @@ mod tests {
 
     #[test]
     fn files_and_replacing_the_design_ask_first() {
-        assert!(matches!(exec("file.save", json!({"path": "/tmp/a.solidcraft"})), Verdict::Ask(a) if a.contains("/tmp/a.solidcraft")));
+        assert!(matches!(exec("file.save", json!({"path": "/tmp/a.mstudio"})), Verdict::Ask(a) if a.contains("/tmp/a.mstudio")));
         assert!(matches!(exec("file.new", json!({})), Verdict::Ask(_)));
         assert!(matches!(exec("doc.open", json!({"path": "x.step"})), Verdict::Ask(_)));
         assert!(matches!(exec("file.export", json!({"path": "x.stl"})), Verdict::Ask(_)));
@@ -722,10 +730,10 @@ mod tests {
     /// `ui.screenshot` from `[path]`): a list or a bare value is refused, whatever the method.
     #[test]
     fn method_params_that_are_not_named_fields_are_refused() {
-        let steps = json!([{"command": "file.save", "params": {"path": "/home/u/x.sc"}}]);
+        let steps = json!([{"command": "file.save", "params": {"path": "/home/u/x.mstudio"}}]);
         for (method, p) in [
             ("engine.batch", json!([steps])),
-            ("engine.execute", json!(["file.save", {"path": "/home/u/x.sc"}])),
+            ("engine.execute", json!(["file.save", {"path": "/home/u/x.mstudio"}])),
             ("ui.screenshot", json!(["/home/u/x.png"])),
             ("ui.render", json!(["/home/u/x.png", 100, 100])),
             ("ui.help", json!(["File > Save"])),
@@ -844,9 +852,9 @@ mod tests {
         let exec_as = |id: &str, p: Value, undo_left, reach| request_as("engine.execute", &json!({"command": id, "params": p}), undo_left, reach);
         let cases = [
             ("file.save", json!({})),
-            ("file.save_as", json!({"path": "/home/u/Documents/part.sc"})),
+            ("file.save_as", json!({"path": "/home/u/Documents/part.mstudio"})),
             ("file.export", json!({"path": "/home/u/Documents/part.step"})),
-            ("doc.open", json!({"path": "/home/u/Documents/other.sc"})),
+            ("doc.open", json!({"path": "/home/u/Documents/other.mstudio"})),
             ("plugin.run", json!({"path": "/home/u/plugins/tool.zip", "entry": "make"})),
             ("file.open_in_easyprint", json!({"consent": true})),
             ("solid.box", json!({"options": {"image": ["/home/u/Documents/secret.png"]}})),
@@ -872,7 +880,7 @@ mod tests {
             assert!(matches!(exec_as("edit.undo", json!({}), 0, reach), Verdict::Ask(_)), "{reach:?}");
             assert_eq!(exec_as("edit.undo", json!({}), 1, reach), Verdict::Run { change: true });
             // Malformed requests are refused.
-            assert!(matches!(request_as("engine.execute", &json!({"command": "file.save", "params": ["/x.sc"]}), 5, reach), Verdict::Refuse(_)));
+            assert!(matches!(request_as("engine.execute", &json!({"command": "file.save", "params": ["/x.mstudio"]}), 5, reach), Verdict::Refuse(_)));
             assert!(matches!(request_as("engine.batch", &json!({"steps": []}), 5, reach), Verdict::Refuse(_)));
             assert!(matches!(request_as("engine.execute", &json!(["file.save"]), 5, reach), Verdict::Refuse(_)));
         }
@@ -898,7 +906,7 @@ mod tests {
         }
     }
 
-    /// `root` holds a folder, and `.sc` is a design file: both name a file in the question.
+    /// `root` holds a folder, and `.mstudio` is a design file: both name a file in the question.
     #[test]
     fn root_and_design_files_name_a_file() {
         assert!(matches!(exec("library.export", json!({"root": "designs"})), Verdict::Ask(q) if q.contains("designs")));
@@ -906,10 +914,10 @@ mod tests {
         // A butt weld's root is no folder.
         assert_eq!(exec("weld.create", json!({"weld_type": "butt", "root": "as_welded"})), Verdict::Run { change: true });
         assert!(matches!(exec("solid.box", json!({"root": "/abs/designs", "path": "part"})), Verdict::Ask(q) if q.contains("/abs/designs")));
-        assert!(matches!(exec("inspect.measure", json!({"path": "part.sc"})), Verdict::Ask(q) if q.contains("part.sc")));
-        assert!(matches!(exec("solid.box", json!({"path": "PART.SC"})), Verdict::Ask(_)));
+        assert!(matches!(exec("inspect.measure", json!({"path": "part.mstudio"})), Verdict::Ask(q) if q.contains("part.mstudio")));
+        assert!(matches!(exec("solid.box", json!({"path": "PART.MSTUDIO"})), Verdict::Ask(_)));
         // An edge or curve named like one is still geometry.
-        assert_eq!(exec("solid.sweep", json!({"path": ["sc", "c.1"], "path_sketch": "S"})), Verdict::Run { change: true });
+        assert_eq!(exec("solid.sweep", json!({"path": ["mstudio", "c.1"], "path_sketch": "S"})), Verdict::Run { change: true });
     }
 
     /// A part load case that writes its result to a file asks like any other file writer; one that
@@ -1066,10 +1074,10 @@ mod tests {
             ("diagnostics.crash_report", json!({"id": "x"})),
             ("diagnostics.crash_reports.clear", json!({})),
             ("file.new", json!({})),
-            ("file.save", json!({"path": "part.sc"})),
+            ("file.save", json!({"path": "part.mstudio"})),
             ("file.save", json!({})),
-            ("file.save_as", json!({"path": "part.sc"})),
-            ("doc.open", json!({"path": "other.sc"})),
+            ("file.save_as", json!({"path": "part.mstudio"})),
+            ("doc.open", json!({"path": "other.mstudio"})),
             ("file.export", json!({"path": "x.stl"})),
             ("file.send_to_slicer", json!({"slicer": "prusa"})),
             ("render.export", json!({})),
@@ -1115,7 +1123,7 @@ mod tests {
         {
             for alike in look_alikes(id) {
                 assert!(mstudio_engine_app::find_command(&alike).is_none(), "{alike:?} resolves");
-                let v = exec(&alike, json!({"path": "part.sc"}));
+                let v = exec(&alike, json!({"path": "part.mstudio"}));
                 assert!(matches!(v, Verdict::Unknown(_)), "{alike:?}: {v:?}");
                 let batch = json!({"commands": [{"command": "solid.box"}, {"command": alike}]});
                 assert!(matches!(request("engine.batch", &batch, 0), Verdict::Unknown(_)), "batch {alike:?}");
@@ -1152,9 +1160,9 @@ mod tests {
         mstudio_engine_app::install();
         let batch = json!({"commands": [
             {"command": "solid.box"},
-            {"command": "FILE.SAVE", "params": {"path": "a.sc"}},
+            {"command": "FILE.SAVE", "params": {"path": "a.mstudio"}},
             {"id": "file.export", "params": {"path": "a.stl"}},
-            {"command": "file.save", "params": {"path": "b.sc"}},
+            {"command": "file.save", "params": {"path": "b.mstudio"}},
         ]});
         assert_eq!(asking_keys("engine.batch", &batch, 0), ["file.save", "file.export"]);
         assert_eq!(asking_keys("engine.batch", &json!({"commands": [{"command": "solid.box"}]}), 0), ["batch"]);
@@ -1256,41 +1264,41 @@ mod tests {
     #[test]
     fn a_real_propagation_always_asks() {
         for p in [
-            json!({"path": "part.sc", "root": "designs", "dry_run": false}),
-            json!({"path": "part.sc", "root": "/abs/designs", "dry_run": false}),
+            json!({"path": "part.mstudio", "root": "designs", "dry_run": false}),
+            json!({"path": "part.mstudio", "root": "/abs/designs", "dry_run": false}),
             json!({"path": "part", "root": ".", "dry_run": false}),
-            json!({"path": "part.sc", "root": "designs", "dry_run": "false"}),
-            json!({"path": "part.sc", "root": "designs", "dry_run": 0}),
-            json!({"path": "part.sc", "dry_run": false}),
+            json!({"path": "part.mstudio", "root": "designs", "dry_run": "false"}),
+            json!({"path": "part.mstudio", "root": "designs", "dry_run": 0}),
+            json!({"path": "part.mstudio", "dry_run": false}),
         ] {
             assert!(matches!(exec("assembly.propagate", p.clone()), Verdict::Ask(a) if a.contains("save")), "{p}");
             assert!(matches!(exec("ASSEMBLY.Propagate", p.clone()), Verdict::Ask(_)), "{p}");
             let batch = json!({"commands": [{"command": "solid.box"}, {"command": "assembly.propagate", "params": p}]});
             assert!(matches!(request("engine.batch", &batch, 0), Verdict::Ask(_)), "{p}");
         }
-        let Verdict::Ask(question) = exec("assembly.propagate", json!({"path": "part.sc", "root": "designs", "dry_run": false})) else {
+        let Verdict::Ask(question) = exec("assembly.propagate", json!({"path": "part.mstudio", "root": "designs", "dry_run": false})) else {
             panic!("a real propagation asks")
         };
-        assert!(question.contains("part.sc") && question.contains("designs"), "{question}");
+        assert!(question.contains("part.mstudio") && question.contains("designs"), "{question}");
     }
 
-    /// `root` and `.sc` name files: a dry run (explicit or by default) and the link commands ask
+    /// `root` and `.mstudio` name files: a dry run (explicit or by default) and the link commands ask
     /// naming the folder, and the other commands that carry a `root` keyword are not stopped.
     #[test]
     fn the_link_commands_name_the_folder_they_read() {
         for p in [
-            json!({"path": "part.sc", "root": "designs", "dry_run": true}),
-            json!({"path": "part.sc", "root": "/abs/designs"}),
-            json!({"path": "part.sc", "root": "designs", "dry_run": null}),
+            json!({"path": "part.mstudio", "root": "designs", "dry_run": true}),
+            json!({"path": "part.mstudio", "root": "/abs/designs"}),
+            json!({"path": "part.mstudio", "root": "designs", "dry_run": null}),
         ] {
             assert!(matches!(exec("assembly.propagate", p.clone()), Verdict::Ask(a) if a.contains("designs") && !a.contains("save")), "{p}");
         }
-        assert!(matches!(exec("inspect.where_used", json!({"path": "part.sc", "root": "designs"})), Verdict::Ask(a) if a.contains("designs")));
+        assert!(matches!(exec("inspect.where_used", json!({"path": "part.mstudio", "root": "designs"})), Verdict::Ask(a) if a.contains("designs")));
         assert!(
-            matches!(exec("inspect.where_used", json!({"path": "part.sc", "root": "/abs/designs"})), Verdict::Ask(a) if a.contains("/abs/designs"))
+            matches!(exec("inspect.where_used", json!({"path": "part.mstudio", "root": "/abs/designs"})), Verdict::Ask(a) if a.contains("/abs/designs"))
         );
-        // A `.sc` path names a file in a command whose `path` is ambiguous.
-        assert!(matches!(exec("solid.box", json!({"path": "part.sc"})), Verdict::Ask(a) if a.contains("part.sc")));
+        // A `.mstudio` path names a file in a command whose `path` is ambiguous.
+        assert!(matches!(exec("solid.box", json!({"path": "part.mstudio"})), Verdict::Ask(a) if a.contains("part.mstudio")));
         // A weld's `root` is a keyword, not a folder.
         assert_eq!(exec("weld.create", json!({"root": "melt_through"})), Verdict::Run { change: true });
     }
@@ -1300,10 +1308,10 @@ mod tests {
     #[test]
     fn always_allow_for_a_dry_run_does_not_cover_a_real_run() {
         mstudio_engine_app::install();
-        let dry = json!({"command": "assembly.propagate", "params": {"path": "part.sc", "root": "designs", "dry_run": true}});
-        let default = json!({"command": "assembly.propagate", "params": {"path": "part.sc", "root": "designs"}});
-        let real = json!({"command": "assembly.propagate", "params": {"path": "part.sc", "root": "designs", "dry_run": false}});
-        let spelled = json!({"id": " ASSEMBLY.PROPAGATE ", "params": {"path": "part.sc", "root": "designs", "dry_run": false}});
+        let dry = json!({"command": "assembly.propagate", "params": {"path": "part.mstudio", "root": "designs", "dry_run": true}});
+        let default = json!({"command": "assembly.propagate", "params": {"path": "part.mstudio", "root": "designs"}});
+        let real = json!({"command": "assembly.propagate", "params": {"path": "part.mstudio", "root": "designs", "dry_run": false}});
+        let spelled = json!({"id": " ASSEMBLY.PROPAGATE ", "params": {"path": "part.mstudio", "root": "designs", "dry_run": false}});
         assert_eq!(tool_key("engine.execute", &dry), "assembly.propagate");
         assert_eq!(tool_key("engine.execute", &default), "assembly.propagate");
         assert_ne!(tool_key("engine.execute", &real), "assembly.propagate");

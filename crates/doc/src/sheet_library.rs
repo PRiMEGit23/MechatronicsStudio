@@ -28,7 +28,7 @@ use crate::expr;
 use crate::sheet::{AngleDisplay, ReliefShape, SheetRule, UnfoldMethod};
 
 /// The `format` a JSON pack names.
-pub const FORMAT: &str = "solidcraft-sheet-rules";
+pub const FORMAT: &str = "mstudio-sheet-rules";
 /// The pack version this build writes and reads in full.
 pub const VERSION: u64 = 1;
 /// The largest pack file read.
@@ -330,7 +330,7 @@ fn read_json(text: &str) -> Result<ReadPack, PackError> {
     // serde_json refuses nesting past its recursion limit, so a deep file is an error here.
     let value: Value = serde_json::from_str(text).map_err(|e| PackError::Json(e.to_string()))?;
     let Value::Object(top) = value else { return Err(PackError::NotAPack) };
-    if top.get("format").and_then(Value::as_str) != Some(FORMAT) {
+    if top.get("format").and_then(Value::as_str).map(mstudio_format::legacy::current_tag).as_deref() != Some(FORMAT) {
         return Err(PackError::NotAPack);
     }
     let version = match top.get("version") {

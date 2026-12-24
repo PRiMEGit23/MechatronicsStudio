@@ -3574,7 +3574,7 @@ fn a_relative_font_path_is_read_from_the_design_folder_not_the_working_folder() 
     near(&s, id, 17.6385);
     run(&mut s, "sketch.finish", json!({}));
     run(&mut s, "file.save", json!({"path": design, "cache": false}));
-    // A `.json` design is saved as plain JSON (a `.sc` one is a container), so the text can be read. The file keeps the path as it was typed, so the folder with its fonts moves as one.
+    // A `.json` design is saved as plain JSON (a `.mstudio` one is a container), so the text can be read. The file keeps the path as it was typed, so the folder with its fonts moves as one.
     let saved = std::fs::read_to_string(&design).unwrap();
     assert!(saved.contains("\"fonts/Bold.ttf\""), "{saved}");
     // Opened again, from wherever the program runs, the text is still set in that font.
@@ -5532,7 +5532,7 @@ fn offset_driver_format18_offsets_keep_fixed_distances_on_upgrade() {
     doc.sketch_mut(1).unwrap().constraints.retain(|c| !matches!(c.kind, ConstraintKind::OffsetDistance { .. }));
     doc.params.retain(|p| p.name != param);
     let mut json: Value = serde_json::from_str(&doc.to_json()).unwrap();
-    json["format"] = json!("solidcraft/18");
+    json["format"] = json!("mstudio/18");
     let mut reopened = Session::new(mstudio_doc::Document::from_json(&json.to_string()).unwrap());
     assert_eq!(reopened.doc.format, mstudio_doc::format::format_string(mstudio_doc::format::FORMAT), "upgraded on opening");
     run(&mut reopened, "sketch.edit", json!({"sketch":1}));

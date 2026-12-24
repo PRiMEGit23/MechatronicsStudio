@@ -8,8 +8,8 @@ use std::collections::BTreeMap;
 mod entry;
 pub use entry::*;
 
-pub const FORMAT: &str = "solidcraft-library/2";
-pub const V1_FORMAT: &str = "solidcraft-library/1";
+pub const FORMAT: &str = "mstudio-library/2";
+pub const V1_FORMAT: &str = "mstudio-library/1";
 pub const MAX_BYTES: usize = 4 * 1024 * 1024;
 pub const MAX_ENTRIES: usize = 1024;
 /// Bound source inspection even when many assignments reuse the same definition.
@@ -79,7 +79,7 @@ impl Catalog {
         // Keep the v1 wire schema strict, including newly recognized null fields.
         // This bounded raw preflight is not arbitrary JSON canonicalization.
         let raw: serde_json::Value = serde_json::from_slice(bytes).map_err(|e| invalid(format!("invalid library: {e}")))?;
-        if raw.get("format").and_then(serde_json::Value::as_str) == Some(V1_FORMAT)
+        if raw.get("format").and_then(serde_json::Value::as_str).map(mstudio_format::legacy::current_tag).as_deref() == Some(V1_FORMAT)
             && let Some(entries) = raw.get("entries").and_then(serde_json::Value::as_array)
         {
             if entries.len() > MAX_ENTRIES {
@@ -95,7 +95,8 @@ impl Catalog {
             }
         }
         drop(raw);
-        let catalog: Self = serde_json::from_slice(bytes).map_err(|e| invalid(format!("invalid material library: {e}")))?;
+        let mut catalog: Self = serde_json::from_slice(bytes).map_err(|e| invalid(format!("invalid material library: {e}")))?;
+        catalog.format = mstudio_format::legacy::current_tag(&catalog.format).into_owned();
         catalog.validate()?;
         Ok(catalog)
     }

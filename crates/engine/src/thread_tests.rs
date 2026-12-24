@@ -616,7 +616,7 @@ fn tapped_thread_depth_is_independent_through_preview_redefine_undo_and_reload()
 
         // Version 29 never saved this field: its default remains the full wall.
         let mut legacy: Value = serde_json::from_str(&before).unwrap();
-        legacy["format"] = json!("solidcraft/29");
+        legacy["format"] = json!("mstudio/29");
         let reopened = Session::new(mstudio_doc::Document::from_json(&legacy.to_string()).unwrap());
         assert_tapped_depth(&reopened.model.state(), entry, inward, 0.0, full);
 
@@ -1494,7 +1494,7 @@ fn an_older_designs_custom_threads_open_and_build_as_they_did() {
     run(&mut s, "solid.thread", json!({"face": [46, 0, 7], "designation": "Size", "modeled": true}));
     // What format 76 wrote: the `custom` form and the old designation, here and in the parameter.
     let mut old: Value = serde_json::from_str(&s.doc.to_json()).unwrap();
-    old["format"] = json!("solidcraft/76");
+    old["format"] = json!("mstudio/76");
     old.as_object_mut().unwrap().remove("format_pending");
     for f in old["features"].as_array_mut().unwrap().iter_mut().filter(|f| f["type"] == "thread") {
         let f = f.as_object_mut().unwrap();
@@ -2448,7 +2448,7 @@ fn a_format_39_left_hand_thread_and_tapped_hole_open_left_handed() {
     assert_eq!(hands(&s), [left, left]);
     // What format 39 wrote: the direction as `handedness`, no pending changes.
     let mut v: Value = serde_json::from_str(&s.doc.to_json()).unwrap();
-    v["format"] = json!("solidcraft/39");
+    v["format"] = json!("mstudio/39");
     v.as_object_mut().unwrap().remove("format_pending");
     for f in v["features"].as_array_mut().unwrap() {
         if let Some(h) = f.as_object_mut().unwrap().remove("hand") {
@@ -3544,7 +3544,7 @@ fn a_saved_automatic_thread_keeps_its_old_size() {
     assert_eq!(designations(&s), ["M12"]);
     // As the release before saved it: the last folded format, none of today's pending changes.
     let mut v: Value = serde_json::from_str(&s.doc.to_json()).unwrap();
-    v["format"] = json!("solidcraft/49");
+    v["format"] = json!("mstudio/49");
     v.as_object_mut().unwrap().remove("format_pending");
     let reopened = Session::new(mstudio_doc::Document::from_json(&v.to_string()).unwrap());
     assert_eq!(designations(&reopened), ["M14"]);
@@ -3563,7 +3563,7 @@ fn reopening_an_older_automatic_metric_thread_keeps_its_size_and_bore() {
     assert_eq!(size(&mut s), "M9");
 
     let mut old: Value = serde_json::from_str(&s.doc.to_json()).unwrap();
-    old["format"] = json!("solidcraft/65");
+    old["format"] = json!("mstudio/65");
     old.as_object_mut().unwrap().remove("format_pending");
     let mut reopened = Session::new(mstudio_doc::Document::from_json(&old.to_string()).unwrap());
     assert_eq!(size(&mut reopened), "M10");
@@ -3577,7 +3577,7 @@ fn editing_a_saved_automatic_thread_keeps_its_old_size() {
     let mut s = block_with_bore(12.0);
     let made = run(&mut s, "solid.thread", json!({"face": [6, 0, 10]}));
     let mut v: Value = serde_json::from_str(&s.doc.to_json()).unwrap();
-    v["format"] = json!("solidcraft/49");
+    v["format"] = json!("mstudio/49");
     v.as_object_mut().unwrap().remove("format_pending");
     let mut s = Session::new(mstudio_doc::Document::from_json(&v.to_string()).unwrap());
     let designations = |s: &Session| -> Vec<String> { s.model.state().threads.iter().map(|t| t.designation.clone()).collect() };
@@ -4250,7 +4250,7 @@ fn a_plain_move_carries_the_bodys_thread_record() {
         expect(&mut s, "after redoing both", turned.0, turned.1);
 
         let folder = crate::tests::Folder::new(&format!("plain-move-thread-record-{modeled}"));
-        let path = folder.path("move.sc");
+        let path = folder.path("move.mstudio");
         run(&mut s, "file.save_as", json!({"path":path,"format":"container","cache":true}));
         let mut reopened = Session::default();
         run(&mut reopened, "doc.open", json!({"path":path,"read_only":true}));
@@ -4857,7 +4857,7 @@ fn an_older_designs_threads_reopen_as_their_series() {
     assert_eq!(now, want);
     // What format 72 wrote: the form beside the designation as given, metric's left out.
     let mut old: Value = serde_json::from_str(&s.doc.to_json()).unwrap();
-    old["format"] = json!("solidcraft/72");
+    old["format"] = json!("mstudio/72");
     old.as_object_mut().unwrap().remove("format_pending");
     for f in old["features"].as_array_mut().unwrap().iter_mut().filter(|f| f["type"] == "thread") {
         let f = f.as_object_mut().unwrap();
@@ -4906,7 +4906,7 @@ fn an_older_designs_modelled_threads_keep_their_faces_as_drawn_until_edited() {
     assert!((over_crests(&s, "Shaft") - 10.0).abs() < 1e-6, "made now, the shaft is M10's: {}", over_crests(&s, "Shaft"));
     // What format 72 wrote: no pending changes.
     let mut old: Value = serde_json::from_str(&s.doc.to_json()).unwrap();
-    old["format"] = json!("solidcraft/72");
+    old["format"] = json!("mstudio/72");
     old.as_object_mut().unwrap().remove("format_pending");
     let mut reopened = Session::new(mstudio_doc::Document::from_json(&old.to_string()).unwrap());
     let errors: Vec<&String> = reopened.model.results.iter().filter_map(|r| r.error.as_ref()).collect();
@@ -4979,7 +4979,7 @@ fn an_older_designs_designation_expressions_take_their_series_on_each_rebuild_un
     // What the last release, format 75, wrote: no pending changes, and a Thread with no form names no
     // series.
     let mut old: Value = serde_json::from_str(&s.doc.to_json()).unwrap();
-    old["format"] = json!("solidcraft/75");
+    old["format"] = json!("mstudio/75");
     old.as_object_mut().unwrap().remove("format_pending");
     for f in old["features"].as_array_mut().unwrap().iter_mut().filter(|f| f["type"] == "thread") {
         f.as_object_mut().unwrap().remove("series");
@@ -5056,7 +5056,7 @@ fn a_0_52_designs_tapped_holes_keep_the_drills_they_were_saved_with() {
     assert!(!s.doc.to_json().contains("saved_drill_for"), "a design made now carries no mark");
     // What 0.52.0, format 75, wrote: no pending changes, and its own table's drill for 1/4-28 UNF.
     let mut old: Value = serde_json::from_str(&s.doc.to_json()).unwrap();
-    old["format"] = json!("solidcraft/75");
+    old["format"] = json!("mstudio/75");
     old.as_object_mut().unwrap().remove("format_pending");
     for f in old["features"].as_array_mut().unwrap().iter_mut().filter(|f| f["type"] == "hole") {
         f["diameter"] = json!("5.45 mm");
@@ -5462,7 +5462,7 @@ fn scale_threads_undo_redo_param_edit_and_cached_reopen() {
     let dir = std::env::temp_dir().join(format!("solidcraft-scale-threads-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("scaled.sc");
+    let path = dir.join("scaled.mstudio");
     run(&mut ur, "file.save_as", json!({"path": path, "format": "container", "cache": true}));
     let mut reopened = Session::default();
     let open_res = reopened.execute("doc.open", &json!({"path": path, "read_only": true}));

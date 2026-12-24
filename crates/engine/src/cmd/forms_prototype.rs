@@ -6797,7 +6797,7 @@ mod tests {
         assert!(!s.is_dirty());
         s.execute("form.prototype.create", &json!({})).unwrap();
         assert!(s.is_dirty());
-        let error = s.execute("file.save_as", &json!({"path":"target/forms-save-must-not-be-written.solidcraft"})).unwrap_err();
+        let error = s.execute("file.save_as", &json!({"path":"target/forms-save-must-not-be-written.mstudio"})).unwrap_err();
         assert!(error.to_string().contains("finish or cancel"));
         let before = s.forms_prototype.as_ref().unwrap().inspect();
         let error = s.design_container(mstudio_io::DesignCompression::Fast, false, false).unwrap_err();

@@ -15,7 +15,7 @@ use serde::Deserialize;
 use crate::{open, part};
 
 /// The display cache's format tag (`PREVIEW_VERSION` in crates/io/src/design.rs).
-const FORMAT: &str = "solidcraft-preview/1";
+const FORMAT: &str = "mstudio-preview/1";
 const MAX_MANIFEST: u64 = 64 << 10;
 /// The writer's bounds: bytes, bodies and triangles of the whole cache.
 const MAX_DATA: u64 = 8 << 20;
@@ -58,7 +58,7 @@ pub fn model(path: &Path) -> Option<Model> {
 pub fn decode(manifest: &[u8], data: &[u8]) -> Option<Model> {
     let manifest: Manifest = serde_json::from_slice(manifest).ok()?;
     // The build that wrote it doesn't matter here: an older mesh still shows the design's shape.
-    if manifest.format != FORMAT || manifest.meshes.is_empty() || manifest.meshes.len() > MAX_BODIES {
+    if mstudio_format::legacy::current_tag(&manifest.format) != FORMAT || manifest.meshes.is_empty() || manifest.meshes.len() > MAX_BODIES {
         return None;
     }
     let mut bodies = Vec::with_capacity(manifest.meshes.len());

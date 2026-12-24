@@ -1,6 +1,6 @@
 # solidcraft (TypeScript)
 
-Parametric parts written as TSX that build real [SolidCraft](https://mechstudio.invalid) designs: a `.sc`
+Parametric parts written as TSX that build real [SolidCraft](https://mstudio.invalid) designs: a `.mstudio`
 file with the whole history (sketches, extrudes, fillets, holes, patterns) and the parameters, so
 the part stays editable in the app. It drives `solidcraft-cli mcp` the way the Python client does
 (`python/`), and every engine command is also there, typed, through `Session`.
@@ -33,11 +33,11 @@ export default function MotorMount({ thickness: t, size }: ParamValues<typeof pa
 ```
 
 ```sh
-bunx solidcraft-ts build mount.tsx -o mount.sc     # build, save, reopen and check it rebuilds
-bunx solidcraft-ts build mount.tsx -o mount.sc --param size=80 --script replay.json
+bunx solidcraft-ts build mount.tsx -o mount.mstudio     # build, save, reopen and check it rebuilds
+bunx solidcraft-ts build mount.tsx -o mount.mstudio --param size=80 --script replay.json
 ```
 
-`mount.sc` opens in SolidCraft with parameters `thickness` and `size`, a box whose size is
+`mount.mstudio` opens in SolidCraft with parameters `thickness` and `size`, a box whose size is
 `size` × `size` × `thickness`, a fillet on its four upright edges, a cut, a counterbored hole and
 one 2 × 2 pattern. Change `size` in the app and the plate, the fillet and the holes follow.
 
@@ -82,7 +82,7 @@ import { Session } from "solidcraft";
 
 const s = await Session.open();
 await s.run("solid.box", { length: 60, width: 40, height: 8, body_name: "Plate" });
-await s.run("file.save", { path: "plate.sc" });
+await s.run("file.save", { path: "plate.mstudio" });
 await s.close();
 ```
 

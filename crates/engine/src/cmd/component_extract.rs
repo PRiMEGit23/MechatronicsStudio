@@ -1155,7 +1155,7 @@ pub(in crate::cmd) fn extract(s: &mut Session, p: &Value) -> Result<Value> {
     let given = str_(p, "path").filter(|x| !x.trim().is_empty() && x.len() < 4096).ok_or_else(|| bad(CMD, "`path` is required"))?;
     let file = absolute(Path::new(given));
     if !mstudio_io::is_design_container_path(&file) {
-        return Err(bad(CMD, "the new design must be a design file: .sc, .scprt or .scasm"));
+        return Err(bad(CMD, "the new design must be a design file: .mstudio, .mstudiopart or .mstudioasm"));
     }
     if s.path.as_deref().is_some_and(|own| absolute(Path::new(own)) == file) {
         return Err(bad(CMD, "choose another file than this design's own"));
@@ -1800,13 +1800,13 @@ mod tests {
         let (mut s, plate, _) = assembly();
         let outer = s.doc.occurrence_of(plate).unwrap().id;
         let inner = s.doc.occurrences.iter().find(|o| o.parent == plate).unwrap().id;
-        run(&mut s, "file.save", json!({"path": dir.join("asm.solidcraft")}));
+        run(&mut s, "file.save", json!({"path": dir.join("asm.mstudio")}));
         run(&mut s, "browser.opacity", json!({"percent": 40, "paths": [[outer], [outer, inner]]}));
-        run(&mut s, "component.extract", json!({"component": "Plate", "path": dir.join("plate.solidcraft")}));
+        run(&mut s, "component.extract", json!({"component": "Plate", "path": dir.join("plate.mstudio")}));
         let opacity = &s.visibility.opacity;
         assert_eq!((opacity.placement(&[outer]), opacity.placement(&[outer, inner]), opacity.len()), (40, 100, 1), "{opacity:?}");
         let mut part = Session::default();
-        run(&mut part, "doc.open", json!({"path": dir.join("plate.solidcraft")}));
+        run(&mut part, "doc.open", json!({"path": dir.join("plate.mstudio")}));
         let opacity = &part.visibility.opacity;
         assert_eq!((opacity.placement(&[inner]), opacity.len()), (40, 1), "in the new design: {opacity:?}");
     }
@@ -1818,11 +1818,11 @@ mod tests {
         let (mut s, plate, _) = assembly();
         let outer = s.doc.occurrence_of(plate).unwrap().id;
         let inner = s.doc.occurrences.iter().find(|o| o.parent == plate).unwrap().id;
-        run(&mut s, "file.save", json!({"path": dir.join("asm.solidcraft")}));
+        run(&mut s, "file.save", json!({"path": dir.join("asm.mstudio")}));
         run(&mut s, "occurrence.enable", json!({"paths": [[outer, inner]], "enabled": false}));
-        run(&mut s, "component.extract", json!({"component": "Plate", "path": dir.join("plate.solidcraft")}));
+        run(&mut s, "component.extract", json!({"component": "Plate", "path": dir.join("plate.mstudio")}));
         let mut part = Session::default();
-        run(&mut part, "doc.open", json!({"path": dir.join("plate.solidcraft")}));
+        run(&mut part, "doc.open", json!({"path": dir.join("plate.mstudio")}));
         assert_eq!(part.visibility.disabled_occurrences, vec![vec![inner]], "in the new design");
     }
 
@@ -1889,7 +1889,7 @@ mod tests {
         let before_shapes = shapes(&s);
         assert_eq!(before_shapes.len(), 3 * 6 + 1);
 
-        let file = dir.join("extracted.sc");
+        let file = dir.join("extracted.mstudio");
         let out = run(&mut s, "component.extract", json!({"component": rig, "path": file}));
         assert_eq!(out["warnings"], json!([]), "{out}");
         assert!(s.doc.components.iter().any(|c| c.id == rig));
@@ -1949,7 +1949,7 @@ mod tests {
         assert_eq!(inspected["joints"][0]["errors"], json!([]), "{inspected}");
 
         let before = serde_json::to_value(&*s.doc).unwrap();
-        let file = dir.path().join("extracted.sc");
+        let file = dir.path().join("extracted.mstudio");
         let result = s.execute("component.extract", &json!({"component": rig, "path": file}));
         assert!(
             matches!(&result, Err(EngineError::BadParams { msg, .. }) if msg.contains("joint Hold Beam connects a part of rig to the rest of the design")),
@@ -1987,7 +1987,7 @@ mod tests {
         run(&mut s, "joint.origin", json!({"name": "Beam datum", "occurrence": beam_placement, "point": [10, 0, 0]}));
         run(&mut s, "joint.origin", json!({"name": "Rig datum", "occurrence": rig_placement.id, "point": [0, 0, 0]}));
 
-        let file = dir.join("arm.sc");
+        let file = dir.join("arm.mstudio");
         let out = run(&mut s, "component.extract", json!({"component": arm, "path": file}));
         assert_eq!(out["warnings"], json!([]), "{out}");
         assert!(s.doc.links.contains_key(&arm));
@@ -2008,7 +2008,7 @@ mod tests {
     #[test]
     fn extract_keeps_routes_only_in_the_host_and_undo_restores_their_anchors() {
         let dir = tempfile::tempdir().unwrap();
-        let file = dir.path().join("plate.sc");
+        let file = dir.path().join("plate.mstudio");
         let (mut s, plate, other) = assembly();
         let outer = s.doc.occurrence_of(plate).unwrap().id;
         let inner = s.doc.occurrences.iter().find(|o| o.parent == plate).unwrap().id;
@@ -2093,13 +2093,13 @@ mod tests {
         let dir = folder("basic");
         let (mut s, plate, other) = assembly();
         run(&mut s, "timeline.group", json!({"name":"Internal joints", "joints":["PinHold"]}));
-        run(&mut s, "file.save", json!({"path": dir.join("asm.solidcraft")}));
+        run(&mut s, "file.save", json!({"path": dir.join("asm.mstudio")}));
         let (vol, cen) = (volumes(&s), centroids(&s));
         let other_features: Vec<u64> = s.doc.features.iter().filter(|f| f.component == other).map(|f| f.id).collect();
-        let file = dir.join("parts").join("plate.solidcraft");
+        let file = dir.join("parts").join("plate.mstudio");
         std::fs::create_dir_all(file.parent().unwrap()).unwrap();
         let out = run(&mut s, "component.extract", json!({"component": "Plate", "path": file}));
-        assert_eq!(out["path"], "parts/plate.solidcraft", "{out}");
+        assert_eq!(out["path"], "parts/plate.mstudio", "{out}");
         assert_eq!(out["copies"], json!([]), "{out}");
 
         // This design: Plate holds one linked Import feature, its subcomponent and joint are gone
@@ -2156,7 +2156,7 @@ mod tests {
     fn extract_refuses_what_it_cannot_move_and_changes_nothing() {
         let dir = folder("refuse");
         let (mut s, plate, other) = assembly();
-        let file = dir.join("plate.solidcraft");
+        let file = dir.join("plate.mstudio");
         let refuse = |s: &mut Session, p: Value, why: &str| {
             let before = serde_json::to_value(&*s.doc).unwrap();
             let err = s.execute("component.extract", &p).unwrap_err().to_string();
@@ -2239,7 +2239,7 @@ mod tests {
             );
         }
         let placed: Vec<_> = clips.iter().map(|(occ, _)| (*occ, s.doc.occurrences.iter().find(|o| o.id == *occ).map(|o| o.transform))).collect();
-        let out = run(&mut s, "component.extract", json!({"component": "Frame", "path": dir.join("frame.solidcraft")}));
+        let out = run(&mut s, "component.extract", json!({"component": "Frame", "path": dir.join("frame.mstudio")}));
         assert_eq!(out["warnings"], json!([]), "{out}");
         let st = s.model.state();
         let rail = st.bodies.iter().find(|b| b.name == "Rail").expect("the linked rail");
@@ -2285,7 +2285,7 @@ mod tests {
             json!({"name": "Stack", "type": "rigid", "a": {"occurrence": plate_occ, "face": top}, "b": {"occurrence": other_occ, "face": bottom}}),
         );
         let cen = centroids(&s);
-        let out = run(&mut s, "component.extract", json!({"component": "Plate", "path": dir.join("plate.solidcraft")}));
+        let out = run(&mut s, "component.extract", json!({"component": "Plate", "path": dir.join("plate.mstudio")}));
         assert_eq!(out["warnings"], json!([]), "{out}");
         assert_eq!(out["notices"], json!([]), "{out}");
         let joint = run(&mut s, "joint.inspect", json!({"joint": "Stack"}));
@@ -2320,7 +2320,7 @@ mod tests {
             json!({"name": "On post", "type": "rigid", "a": {"occurrence": frame_occ, "edge": [50, 20, 18], "on": [50, 40, 18]},
                    "b": {"occurrence": clip_occ, "face": [5, 305, 0]}}),
         );
-        let out = run(&mut s, "component.extract", json!({"component": "Frame", "path": dir.join("frame.solidcraft")}));
+        let out = run(&mut s, "component.extract", json!({"component": "Frame", "path": dir.join("frame.mstudio")}));
         assert_eq!(out["warnings"], json!([]), "{out}");
         let joint = run(&mut s, "joint.inspect", json!({"joint": "On post"}));
         assert_eq!(joint["joints"][0]["errors"], json!([]), "{joint}");
@@ -2350,7 +2350,7 @@ mod tests {
     #[test]
     fn break_link_brings_the_history_in_and_keeps_one_component_for_all_placements() {
         let dir = folder("break-history");
-        let file = dir.join("plate.sc");
+        let file = dir.join("plate.mstudio");
         save_part(&file, "20 mm");
         let mut s = Session::default();
         // This design has a `w` of its own: the part's comes in as `w_2`.
@@ -2408,7 +2408,7 @@ mod tests {
             json!({"name": "Stack", "type": "rigid", "a": {"occurrence": plate_occ, "face": top}, "b": {"occurrence": other_occ, "face": bottom}}),
         );
         let cen = centroids(&s);
-        run(&mut s, "component.extract", json!({"component": "Plate", "path": dir.join("plate.solidcraft")}));
+        run(&mut s, "component.extract", json!({"component": "Plate", "path": dir.join("plate.mstudio")}));
         assert!(s.doc.links.contains_key(&plate));
         let out = run(&mut s, "component.break_link", json!({"component": "Plate"}));
         assert_eq!((&out["history"], &out["warnings"]), (&json!(true), &json!([])), "{out}");
@@ -2435,7 +2435,7 @@ mod tests {
     #[test]
     fn break_link_breaks_the_links_inside_the_linked_design_too() {
         let dir = folder("break-nested");
-        let (inner, outer) = (dir.join("inner.sc"), dir.join("outer.sc"));
+        let (inner, outer) = (dir.join("inner.mstudio"), dir.join("outer.mstudio"));
         save_part(&inner, "20 mm");
         let mut middle = Session::default();
         run(&mut middle, "solid.box", json!({"length": 4, "width": 4, "height": 4, "body_name": "Cube"}));
@@ -2459,7 +2459,7 @@ mod tests {
     #[test]
     fn break_link_of_a_missing_design_keeps_the_bodies_and_says_so() {
         let dir = folder("break-missing");
-        let file = dir.join("plate.sc");
+        let file = dir.join("plate.mstudio");
         save_part(&file, "20 mm");
         let mut s = Session::default();
         let comp = run(&mut s, "component.insert_design", json!({"path": file}))["component"].as_u64().unwrap();
@@ -2468,7 +2468,7 @@ mod tests {
         let out = run(&mut s, "component.break_link", json!({"component": comp}));
         assert_eq!(out["history"], false, "{out}");
         let warning = out["warnings"][0].as_str().unwrap();
-        assert!(warning.contains("plate.sc") && warning.contains("history"), "{warning}");
+        assert!(warning.contains("plate.mstudio") && warning.contains("history"), "{warning}");
         assert!(s.doc.links.is_empty());
         assert_eq!(shapes(&s), before);
         assert!(s.doc.features.iter().any(|f| f.component == comp && matches!(f.kind, FeatureKind::Import { .. })));
@@ -2503,7 +2503,7 @@ mod tests {
         };
 
         // Case 1: 4 spacer boxes into an empty design (Tube F2->F5, Slot F7->F10).
-        let part4 = dir.join("part4.sc");
+        let part4 = dir.join("part4.mstudio");
         make_slotted_tube(&part4, 4);
         let mut s = Session::default();
         let comp = run(&mut s, "component.insert_design", json!({"path": part4}))["component"].as_u64().unwrap();
@@ -2515,7 +2515,7 @@ mod tests {
         assert_eq!(shapes(&s), before);
 
         // Case 2: 9 spacer boxes into a design that already has 5 features (Tube F2->F10, Slot F12->F20).
-        let part9 = dir.join("part9.sc");
+        let part9 = dir.join("part9.mstudio");
         make_slotted_tube(&part9, 9);
         let mut s2 = Session::default();
         for i in 0..5 {
@@ -2538,11 +2538,11 @@ mod tests {
         mstudio_io::DesignContainerReader::from_written_bytes(&bytes).unwrap().has_model_cache()
     }
 
-    /// `assembly.sc`, saved in `dir`: a 2 x 3 x 4 Base of its own, a linked plate (10 x 20 x 5,
-    /// its width a parameter) and a linked `outer.sc` (a 4 mm cube) that itself links a second
+    /// `assembly.mstudio`, saved in `dir`: a 2 x 3 x 4 Base of its own, a linked plate (10 x 20 x 5,
+    /// its width a parameter) and a linked `outer.mstudio` (a 4 mm cube) that itself links a second
     /// plate placed at x = 20; 24 + 1000 + 64 + 1000 mm3 in all.
     fn linked_assembly(dir: &Path) -> Session {
-        let (plate, inner, outer) = (dir.join("plate.sc"), dir.join("inner.sc"), dir.join("outer.sc"));
+        let (plate, inner, outer) = (dir.join("plate.mstudio"), dir.join("inner.mstudio"), dir.join("outer.mstudio"));
         save_part(&plate, "20 mm");
         save_part(&inner, "20 mm");
         let mut middle = Session::default();
@@ -2553,7 +2553,7 @@ mod tests {
         run(&mut s, "solid.box", json!({"length": 2, "width": 3, "height": 4, "body_name": "Base"}));
         run(&mut s, "component.insert_design", json!({"path": plate, "translate": [0, 40, 0]}));
         run(&mut s, "component.insert_design", json!({"path": outer, "translate": [0, -40, 0]}));
-        run(&mut s, "file.save", json!({"path": dir.join("assembly.sc")}));
+        run(&mut s, "file.save", json!({"path": dir.join("assembly.mstudio")}));
         s
     }
 
@@ -2561,16 +2561,16 @@ mod tests {
     fn package_saves_the_design_and_everything_it_links_as_one_file_without_links_or_cache() {
         let dir = folder("package");
         let mut s = linked_assembly(&dir);
-        let own = dir.join("assembly.sc");
+        let own = dir.join("assembly.mstudio");
         let original = std::fs::read(&own).unwrap();
         let before = shapes(&s);
         assert!((total_volume(&s) - 2088.0).abs() < 1e-6, "{}", total_volume(&s));
-        let package = dir.join("sent").join("package.sc");
+        let package = dir.join("sent").join("package.mstudio");
         std::fs::create_dir_all(package.parent().unwrap()).unwrap();
         let out = run(&mut s, "file.package", json!({"path": package}));
         assert_eq!(out["not_included"], json!([]), "{out}");
         let brought: Vec<&str> = out["brought_in"].as_array().unwrap().iter().filter_map(Value::as_str).collect();
-        for file in ["plate.sc", "outer.sc", "inner.sc"] {
+        for file in ["plate.mstudio", "outer.mstudio", "inner.mstudio"] {
             assert!(brought.iter().any(|b| b.ends_with(file)), "{file} not in {brought:?}");
         }
         // The open design, its file and its links are as they were.
@@ -2589,13 +2589,13 @@ mod tests {
         let widths: Vec<&str> = opened.doc.params.iter().map(|p| p.name.as_str()).collect();
         assert_eq!(widths, ["w", "w_2"]);
         // The same design with its cache is bigger.
-        let cached = dir.join("sent").join("cached.sc");
+        let cached = dir.join("sent").join("cached.mstudio");
         let saved = run(&mut opened, "file.save_as", json!({"path": cached, "compression": "compact"}));
         assert!(has_cache(&cached));
         let (without, with) = (out["bytes"].as_u64().unwrap(), saved["bytes"].as_u64().unwrap());
         assert!(without < with, "package {without} bytes, with the cache {with}");
         // Not over the design's own file, nor a file it links.
-        for path in [own.clone(), dir.join("plate.sc")] {
+        for path in [own.clone(), dir.join("plate.mstudio")] {
             let e = s.execute("file.package", &json!({"path": path})).unwrap_err().to_string();
             assert!(e.contains("new file"), "{e}");
         }
@@ -2607,7 +2607,7 @@ mod tests {
         let dir = folder("package-flat");
         let mut s = linked_assembly(&dir);
         let bodies = s.world_state().unwrap().bodies.len();
-        let package = dir.join("flat.sc");
+        let package = dir.join("flat.mstudio");
         // Meshes are for a package without history only.
         let e = s.execute("file.package", &json!({"path": package, "as_mesh": ["Base"]})).unwrap_err().to_string();
         assert!(e.contains("keep_history"), "{e}");
@@ -2626,13 +2626,13 @@ mod tests {
     fn package_keeps_a_missing_linked_design_as_its_bodies_and_names_it() {
         let dir = folder("package-missing");
         let mut s = linked_assembly(&dir);
-        std::fs::remove_file(dir.join("inner.sc")).unwrap();
+        std::fs::remove_file(dir.join("inner.mstudio")).unwrap();
         let before = shapes(&s);
-        let package = dir.join("package.sc");
+        let package = dir.join("package.mstudio");
         let out = run(&mut s, "file.package", json!({"path": package}));
         let missing = out["not_included"].as_array().unwrap();
         assert_eq!(missing.len(), 1, "{out}");
-        assert!(missing[0].as_str().unwrap().contains("inner.sc"), "{out}");
+        assert!(missing[0].as_str().unwrap().contains("inner.mstudio"), "{out}");
         let mut opened = Session::default();
         run(&mut opened, "doc.open", json!({"path": package}));
         assert!(opened.doc.links.is_empty());
@@ -2682,7 +2682,7 @@ mod tests {
         assert!(s.settle_import_checks(), "the heal is taken");
         assert_eq!(volumes(&s).into_values().collect::<Vec<_>>(), [27_000], "the part healed");
 
-        let file = dir.join("block.sc");
+        let file = dir.join("block.mstudio");
         let out = run(&mut s, "component.extract", json!({"component": block, "path": file}));
         assert_eq!(out["warnings"], json!([]), "{out}");
         assert!(s.doc.links.contains_key(&block));
@@ -2710,13 +2710,13 @@ mod tests {
         run(&mut s, "solid.extrude", json!({"distance": 3, "operation": "join"}));
         run(&mut s, "component.activate", json!({"component": 0}));
         let vol = volumes(&s);
-        let out = run(&mut s, "component.extract", json!({"component": "cylinder", "path": dir.join("cylinder.solidcraft")}));
+        let out = run(&mut s, "component.extract", json!({"component": "cylinder", "path": dir.join("cylinder.mstudio")}));
         assert_eq!(out["bodies"], json!(["Body2"]), "{out}");
         let linked = volumes(&s);
         assert_eq!(linked.keys().collect::<Vec<_>>(), ["Body1", "Body2", "Body2 (2)"]);
         assert!((linked["Body2"] + linked["Body2 (2)"] - vol["Body2"]).abs() < 100, "{linked:?} {vol:?}");
         let mut part = Session::default();
-        run(&mut part, "doc.open", json!({"path": dir.join("cylinder.solidcraft")}));
+        run(&mut part, "doc.open", json!({"path": dir.join("cylinder.mstudio")}));
         assert!(part.model.results.iter().all(|r| r.error.is_none()));
         assert_eq!(volumes(&part).get("Body2"), vol.get("Body2"));
         // A new body in the extracted design is numbered on from there
@@ -2729,7 +2729,7 @@ mod tests {
     fn an_extracted_component_with_a_body_changed_from_outside_is_refused() {
         let dir = folder("outside");
         let (mut s, _, _) = assembly();
-        let file = dir.join("plate.solidcraft");
+        let file = dir.join("plate.mstudio");
         // A cut owned by the design root that takes a piece out of Plate's body
         run(&mut s, "solid.cylinder", json!({"radius": 3, "height": 50, "base": [110, 10, -5], "operation": "cut", "targets": ["PlateBody"]}));
         let before = serde_json::to_value(&*s.doc).unwrap();
@@ -2752,7 +2752,7 @@ mod tests {
         run(&mut s, "solid.box", json!({"length": 5, "width": 5, "height": 5, "corner": [-30, 0, 0], "body_name": "Stays"}));
         run(&mut s, "component.move_bodies", json!({"bodies": ["Block"], "component": plate}));
         let vol = volumes(&s);
-        let file = dir.join("plate.solidcraft");
+        let file = dir.join("plate.mstudio");
         let out = run(&mut s, "component.extract", json!({"component": "Plate", "path": file}));
         assert_eq!(out["bodies"], json!(["Block", "Own"]), "{out}");
         assert_eq!(volumes(&s), vol);
@@ -2781,7 +2781,7 @@ mod tests {
     #[test]
     fn extract_keeps_a_body_a_feature_outside_uses_up() {
         let dir = folder("used-up");
-        let file = dir.join("holder.sc");
+        let file = dir.join("holder.mstudio");
         let mut s = holder_with_a_spare();
         let world = shapes(&s);
         let out = run(&mut s, "component.extract", json!({"component": "Holder", "path": file}));
@@ -2808,7 +2808,7 @@ mod tests {
     #[test]
     fn extract_keeps_the_material_of_a_removed_body_whose_name_was_reused() {
         let dir = folder("used-up-name");
-        let file = dir.join("holder.sc");
+        let file = dir.join("holder.mstudio");
         let mut s = Session::default();
         run(&mut s, "solid.box", json!({"length":2,"width":2,"height":2,"body_name":"Spare"}));
         run(&mut s, "solid.remove", json!({"bodies":["Spare"]}));
@@ -2832,7 +2832,7 @@ mod tests {
     #[test]
     fn extract_leaves_a_later_body_with_the_same_name_in_the_assembly() {
         let dir = folder("used-up-replaced");
-        let file = dir.join("holder.sc");
+        let file = dir.join("holder.mstudio");
         let mut s = holder_with_a_spare();
         run(&mut s, "solid.box", json!({"corner":[40,0,0],"length":2,"width":2,"height":2,"operation":"new","body_name":"Spare"}));
         run(&mut s, "material.assign", json!({"bodies":["Spare"],"material":"Steel"}));
@@ -2856,7 +2856,7 @@ mod tests {
     #[test]
     fn extract_places_the_link_before_a_cut_that_keeps_the_tool_for_a_later_remove() {
         let dir = folder("read-before-remove");
-        let file = dir.join("holder.sc");
+        let file = dir.join("holder.mstudio");
         let mut s = Session::default();
         run(&mut s, "component.create", json!({"name":"Holder"}));
         run(&mut s, "solid.box", json!({"length":5,"width":5,"height":5,"body_name":"Spare"}));
@@ -2883,7 +2883,7 @@ mod tests {
     #[test]
     fn extract_puts_the_link_before_a_feature_outside_that_uses_up_a_body_of_it() {
         let dir = folder("used-up-early");
-        let file = dir.join("holder.sc");
+        let file = dir.join("holder.mstudio");
         let mut s = holder_with_a_spare();
         let holder = s.doc.components.iter().find(|c| c.name == "Holder").map(|c| c.id).unwrap();
         run(&mut s, "component.activate", json!({"component": holder}));
@@ -2909,7 +2909,7 @@ mod tests {
     #[test]
     fn extract_refuses_to_come_before_a_feature_that_read_a_body_as_it_was() {
         let dir = folder("used-up-read");
-        let file = dir.join("holder.sc");
+        let file = dir.join("holder.mstudio");
         let mut s = holder_with_a_spare();
         run(&mut s, "solid.box", json!({"length": 30, "width": 30, "height": 5, "corner": [-10, -10, 8], "operation": "new", "body_name": "Lid"}));
         run(&mut s, "solid.combine", json!({"target": "Lid", "tools": ["Kept"], "operation": "cut", "keep_tools": true}));
@@ -2943,7 +2943,7 @@ mod tests {
         );
         run(&mut s, "component.move_bodies", json!({"bodies": ["B"], "component": plate}));
         let before = serde_json::to_value(&*s.doc).unwrap();
-        let file = dir.join("plate.solidcraft");
+        let file = dir.join("plate.mstudio");
         let err = s.execute("component.extract", &json!({"component": "Plate", "path": file})).unwrap_err().to_string();
         assert!(err.contains("BothCut"), "{err}");
         assert_eq!(serde_json::to_value(&*s.doc).unwrap(), before);
@@ -2966,7 +2966,7 @@ mod tests {
         run(&mut s, "sketch.rectangle.two_point", json!({"p0": [5, 5], "p1": [15, 15]}));
         run(&mut s, "sketch.finish", json!({}));
         run(&mut s, "solid.extrude", json!({"distance": 10, "operation": "new"}));
-        let file = dir.join("bracket.solidcraft");
+        let file = dir.join("bracket.mstudio");
         let before = serde_json::to_value(&*s.doc).unwrap();
         let err = s.execute("component.extract", &json!({"component": "Bracket", "path": file})).unwrap_err().to_string();
         assert!(err.contains("Sketch1") && err.contains("Body1") && err.contains("Base"), "{err}");
@@ -2992,7 +2992,7 @@ mod tests {
         run(&mut s, "sketch.rectangle.two_point", json!({"p0": [0, 0], "p1": [5, 5]}));
         run(&mut s, "sketch.finish", json!({}));
         run(&mut s, "solid.extrude", json!({"distance": 10, "operation": "new"}));
-        let file = dir.join("bracket.solidcraft");
+        let file = dir.join("bracket.mstudio");
         let before = serde_json::to_value(&*s.doc).unwrap();
         let err = s.execute("component.extract", &json!({"component": "Bracket", "path": file})).unwrap_err().to_string();
         assert!(err.contains("Sketch1") && err.contains("Body1") && err.contains("Base"), "{err}");
@@ -3037,7 +3037,7 @@ mod tests {
         // Nothing is grounded, and the solver places the copy's joint chain either way (holding
         // one of its own where the design has it): OnCopy places Other before PinHold goes with
         // Plate's history as it does after, so the swap moves nothing and warns of nothing (#26373).
-        let out = run(&mut s, "component.extract", json!({"component": "Plate", "path": dir.join("plate.solidcraft")}));
+        let out = run(&mut s, "component.extract", json!({"component": "Plate", "path": dir.join("plate.mstudio")}));
         assert_eq!(out["copies"], json!([{"component": copy, "name": s.doc.components.iter().find(|c| c.id == copy).unwrap().name}]), "{out}");
         assert_eq!(out["warnings"], json!([]), "{out}");
         assert_eq!(run(&mut s, "component.copies", json!({"component": plate}))["copies"], out["copies"]);
@@ -3049,10 +3049,10 @@ mod tests {
             let alias = dir.join("source");
             std::os::unix::fs::symlink(dir.canonicalize().unwrap(), &alias).unwrap();
             let mut reopened = s.scratch();
-            let design = dir.join("assembly.sc");
+            let design = dir.join("assembly.mstudio");
             run(&mut reopened, "file.save", json!({"path": design}));
             run(&mut reopened, "doc.open", json!({"path": design}));
-            let replaced = run(&mut reopened, "component.replace_with_link", json!({"component": copy, "path": alias.join("plate.solidcraft")}));
+            let replaced = run(&mut reopened, "component.replace_with_link", json!({"component": copy, "path": alias.join("plate.mstudio")}));
             assert_eq!(replaced["component"], plate);
             assert_eq!(reopened.doc.links.len(), 1);
         }
@@ -3081,7 +3081,7 @@ mod tests {
     #[test]
     fn a_component_with_only_the_solids_of_a_link_with_mesh_bodies_is_no_copy() {
         let dir = folder("mesh-copies");
-        let (board, stl) = (dir.join("board.solidcraft"), dir.join("Chip.stl"));
+        let (board, stl) = (dir.join("board.mstudio"), dir.join("Chip.stl"));
         std::fs::write(&stl, super::super::tests::tetra_stl()).unwrap();
         {
             let mut b = Session::default();
@@ -3114,9 +3114,9 @@ mod tests {
             .collect()
     }
 
-    /// A part file that other assemblies use too: Block, extracted to block.sc, is placed at the
+    /// A part file that other assemblies use too: Block, extracted to block.mstudio, is placed at the
     /// root and inside Holder. Holder goes to a file of its own with Block placed in it as a link
-    /// of its own to the same block.sc, and this design keeps Block for its placement at the root.
+    /// of its own to the same block.mstudio, and this design keeps Block for its placement at the root.
     /// With history of its own, Block can't be in two designs at once, and Holder is refused.
     #[test]
     fn a_linked_part_placed_inside_and_elsewhere_goes_along_as_a_link_of_its_own() {
@@ -3130,25 +3130,25 @@ mod tests {
         run(&mut s, "component.activate", json!({"component": 0}));
         let copy = run(&mut s, "occurrence.copy", json!({"component": "Block", "translate": [30, 0, 0]}))["occurrence"].as_u64().unwrap();
         run(&mut s, "occurrence.reparent", json!({"occurrence": copy, "parent": holder}));
-        run(&mut s, "file.save", json!({"path": dir.join("asm.sc")}));
+        run(&mut s, "file.save", json!({"path": dir.join("asm.mstudio")}));
         let block = s.doc.components.iter().find(|c| c.name == "Block").map(|c| c.id).unwrap();
 
         // Linked to a file of its own, Block goes along
-        run(&mut s, "component.extract", json!({"component": "Block", "path": dir.join("block.sc")}));
+        run(&mut s, "component.extract", json!({"component": "Block", "path": dir.join("block.mstudio")}));
         {
             let mut edited = s.scratch();
             run(&mut edited, "component.activate", json!({"component":block}));
             run(&mut edited, "solid.box", json!({"name":"LocalBox","length":2,"width":2,"height":2,"corner":[0,30,0],"operation":"new"}));
             run(&mut edited, "component.activate", json!({"component":0}));
             let before = serde_json::to_value(&*edited.doc).unwrap();
-            let target = dir.join("edited-holder.sc");
+            let target = dir.join("edited-holder.mstudio");
             let err = edited.execute("component.extract", &json!({"component":holder,"path":target})).unwrap_err().to_string();
             assert!(err.contains("Block has local feature LocalBox"), "{err}");
             assert_eq!(serde_json::to_value(&*edited.doc).unwrap(), before);
             assert!(!target.exists());
         }
         let world = shapes(&s);
-        let out = run(&mut s, "component.extract", json!({"component": "Holder", "path": dir.join("holder.sc")}));
+        let out = run(&mut s, "component.extract", json!({"component": "Holder", "path": dir.join("holder.mstudio")}));
         assert!(out["notices"].as_array().unwrap().iter().any(|n| n.as_str().unwrap().contains("stay here: Block")), "{out}");
         assert_eq!(out["warnings"], json!([]), "{out}");
         assert_eq!(shapes(&s), world, "the design looks as it did");
@@ -3164,22 +3164,22 @@ mod tests {
         let here = link_files(&mut s);
         assert!(here["Block"].1 && here["Holder"].1, "{here:?}");
 
-        // holder.sc places its own link to the same block.sc
+        // holder.mstudio places its own link to the same block.mstudio
         let mut part = Session::default();
-        run(&mut part, "doc.open", json!({"path": dir.join("holder.sc")}));
+        run(&mut part, "doc.open", json!({"path": dir.join("holder.mstudio")}));
         assert!(part.model.results.iter().all(|r| r.error.is_none()));
         let inner = part.doc.components.iter().find(|c| c.name == "Block").map(|c| c.id).unwrap();
         assert!(part.doc.links.contains_key(&inner));
         assert_eq!(part.doc.occurrences.iter().filter(|o| o.component == inner).count(), 1);
         assert_eq!(part.world_state().unwrap().bodies.len(), 2);
         let there = link_files(&mut part);
-        assert_eq!(there["Block"], here["Block"], "both designs link the one block.sc");
+        assert_eq!(there["Block"], here["Block"], "both designs link the one block.mstudio");
 
         // Block with history of its own can't be in two designs at once
         let mut asm = Session::default();
-        run(&mut asm, "doc.open", json!({"path": dir.join("asm.sc")}));
+        run(&mut asm, "doc.open", json!({"path": dir.join("asm.mstudio")}));
         let before = serde_json::to_value(&*asm.doc).unwrap();
-        let err = asm.execute("component.extract", &json!({"component": "Holder", "path": dir.join("holder2.sc")})).unwrap_err().to_string();
+        let err = asm.execute("component.extract", &json!({"component": "Holder", "path": dir.join("holder2.mstudio")})).unwrap_err().to_string();
         assert!(err.contains("Block is placed inside Holder and elsewhere") && err.contains("extract Block to a file of its own first"), "{err}");
         assert_eq!(serde_json::to_value(&*asm.doc).unwrap(), before);
         let _ = std::fs::remove_dir_all(&dir);
@@ -3188,10 +3188,10 @@ mod tests {
     #[test]
     fn an_inserted_leaf_keeps_its_link_and_does_not_take_a_siblings_body_name() {
         let dir = folder("inserted-shared-leaf");
-        let block = dir.join("Block.sc");
+        let block = dir.join("Block.mstudio");
         let child_dir = dir.join("parts");
         std::fs::create_dir(&child_dir).unwrap();
-        let holder_file = child_dir.join("Holder.sc");
+        let holder_file = child_dir.join("Holder.mstudio");
         let mut part = Session::default();
         run(&mut part, "solid.box", json!({"length":10,"width":10,"height":10,"body_name":"Bolt"}));
         run(&mut part, "file.save", json!({"path":block}));
@@ -3205,7 +3205,7 @@ mod tests {
         run(&mut s, "component.create", json!({"name":"Plate","parent":holder}));
         run(&mut s, "solid.box", json!({"length":60,"width":5,"height":2,"body_name":"Bolt (2)"}));
         run(&mut s, "component.activate", json!({"component":0}));
-        run(&mut s, "file.save", json!({"path":dir.join("asm.sc")}));
+        run(&mut s, "file.save", json!({"path":dir.join("asm.mstudio")}));
         let before = shapes(&s);
         let out = run(&mut s, "component.extract", json!({"component":holder,"path":holder_file}));
         assert_eq!(shapes(&s), before);
@@ -3233,12 +3233,12 @@ mod tests {
         run(&mut s, "component.activate", json!({"component": 0}));
         let copy = run(&mut s, "occurrence.copy", json!({"component": "Block", "translate": [0, 40, 0]}))["occurrence"].as_u64().unwrap();
         run(&mut s, "occurrence.reparent", json!({"occurrence": copy, "parent": 0}));
-        run(&mut s, "file.save", json!({"path": dir.join("asm.sc")}));
+        run(&mut s, "file.save", json!({"path": dir.join("asm.mstudio")}));
         let block = s.doc.components.iter().find(|c| c.name == "Block").map(|c| c.id).unwrap();
 
-        run(&mut s, "component.extract", json!({"component": "Block", "path": dir.join("block.sc")}));
+        run(&mut s, "component.extract", json!({"component": "Block", "path": dir.join("block.mstudio")}));
         let world = shapes(&s);
-        let out = run(&mut s, "component.extract", json!({"component": "Holder", "path": dir.join("holder.sc")}));
+        let out = run(&mut s, "component.extract", json!({"component": "Holder", "path": dir.join("holder.mstudio")}));
         assert!(out["notices"].as_array().unwrap().iter().any(|n| n.as_str().unwrap().contains("moved up out of it: Block")), "{out}");
         assert_eq!(shapes(&s), world);
         assert!(s.model.results.iter().all(|r| r.error.is_none()));
@@ -3248,7 +3248,7 @@ mod tests {
         assert_eq!(s.doc.occurrences.iter().filter(|o| o.component == block).map(|o| o.id).collect::<Vec<_>>(), [copy]);
 
         let mut part = Session::default();
-        run(&mut part, "doc.open", json!({"path": dir.join("holder.sc")}));
+        run(&mut part, "doc.open", json!({"path": dir.join("holder.mstudio")}));
         assert!(part.model.results.iter().all(|r| r.error.is_none()));
         let inner = part.doc.components.iter().find(|c| c.name == "Block").unwrap();
         assert_eq!(inner.parent, 0);
@@ -3256,8 +3256,8 @@ mod tests {
         assert_eq!(link_files(&mut part)["Block"], link_files(&mut s)["Block"]);
 
         let mut asm = Session::default();
-        run(&mut asm, "doc.open", json!({"path": dir.join("asm.sc")}));
-        let err = asm.execute("component.extract", &json!({"component": "Holder", "path": dir.join("holder2.sc")})).unwrap_err().to_string();
+        run(&mut asm, "doc.open", json!({"path": dir.join("asm.mstudio")}));
+        let err = asm.execute("component.extract", &json!({"component": "Holder", "path": dir.join("holder2.mstudio")})).unwrap_err().to_string();
         assert!(err.contains("is placed outside Holder too: extract Block to a file of its own first"), "{err}");
         let _ = std::fs::remove_dir_all(&dir);
     }
@@ -3267,7 +3267,7 @@ mod tests {
         let dir = folder("from-file");
         let (mut s, plate, _) = assembly();
         let plate_occ = s.doc.occurrence_of(plate).map(|o| o.id).unwrap();
-        let file = dir.join("plate.solidcraft");
+        let file = dir.join("plate.mstudio");
         // The design file made elsewhere: the same plate, Pin and all
         {
             let mut other = s.scratch();
@@ -3406,20 +3406,20 @@ mod tests {
     fn split_all_makes_a_linked_design_with_the_same_bodies_mass_and_joints() {
         let dir = folder("split-all");
         let mut s = slider_design();
-        run(&mut s, "file.save", json!({"path": dir.join("rig.sc")}));
+        run(&mut s, "file.save", json!({"path": dir.join("rig.mstudio")}));
         let (before, weight) = (shapes(&s), mass(&s));
         let out = run(&mut s, "component.split_all", json!({}));
         let parts: Vec<&str> = out["parts"].as_array().unwrap().iter().map(|p| p["path"].as_str().unwrap()).collect();
-        assert_eq!(parts, [dir.join("A.scprt").to_str().unwrap(), dir.join("B.scprt").to_str().unwrap()], "{out}");
+        assert_eq!(parts, [dir.join("A.mstudiopart").to_str().unwrap(), dir.join("B.mstudiopart").to_str().unwrap()], "{out}");
         assert_eq!(out["kept"], json!([]), "{out}");
-        assert_eq!(out["assembly"], dir.join("rig.scasm").to_str().unwrap(), "{out}");
+        assert_eq!(out["assembly"], dir.join("rig.mstudioasm").to_str().unwrap(), "{out}");
         assert_eq!(s.doc.links.len(), 2);
         assert_eq!((shapes(&s), mass(&s)), (before.clone(), weight));
 
         // Saved as the assembly file and opened again: the same, and the joint drives B.
-        run(&mut s, "file.save_as", json!({"path": dir.join("rig.scasm")}));
+        run(&mut s, "file.save_as", json!({"path": dir.join("rig.mstudioasm")}));
         let mut linked = Session::default();
-        run(&mut linked, "doc.open", json!({"path": dir.join("rig.scasm")}));
+        run(&mut linked, "doc.open", json!({"path": dir.join("rig.mstudioasm")}));
         assert_eq!(linked.doc.links.len(), 2);
         assert!(linked.model.results.iter().all(|r| r.error.is_none()));
         assert_eq!((shapes(&linked), mass(&linked)), (before.clone(), weight));
@@ -3433,13 +3433,13 @@ mod tests {
 
         // Each part file is a design of its own, with its part's history.
         let mut part = Session::default();
-        run(&mut part, "doc.open", json!({"path": dir.join("B.scprt")}));
+        run(&mut part, "doc.open", json!({"path": dir.join("B.mstudiopart")}));
         assert_eq!(volumes(&part).get("BBody"), Some(&1_000_000));
 
         // One undo step; the files stay.
         run(&mut s, "edit.undo", json!({}));
         assert!(s.doc.links.is_empty() && s.doc.features.iter().all(|f| !matches!(f.kind, FeatureKind::Import { .. })));
-        assert!(dir.join("A.scprt").is_file() && dir.join("B.scprt").is_file());
+        assert!(dir.join("A.mstudiopart").is_file() && dir.join("B.mstudiopart").is_file());
 
         // Split again: the part files are there, so nothing is written without `overwrite`.
         let e = s.execute("component.split_all", &json!({})).unwrap_err().to_string();
@@ -3447,7 +3447,7 @@ mod tests {
         run(&mut s, "component.split_all", json!({"overwrite": true}));
 
         // Package: one Unified design, nothing linked, the same bodies and mass.
-        let flat = dir.join("flat.sc");
+        let flat = dir.join("flat.mstudio");
         run(&mut linked, "edit.undo", json!({}));
         run(&mut linked, "file.package", json!({"path": flat}));
         let mut packed = Session::default();
@@ -3467,13 +3467,13 @@ mod tests {
         let (vol, cen) = (volumes(&s), centroids(&s));
         let e = s.execute("component.save_part", &json!({"component": "Plate"})).unwrap_err().to_string();
         assert!(e.contains("save the design first"), "{e}");
-        run(&mut s, "file.save", json!({"path": dir.join("asm.sc")}));
+        run(&mut s, "file.save", json!({"path": dir.join("asm.mstudio")}));
         let out = run(&mut s, "component.save_part", json!({"component": "Plate"}));
-        assert_eq!(out["path"], "Plate.scprt", "{out}");
+        assert_eq!(out["path"], "Plate.mstudiopart", "{out}");
         assert!(s.doc.links.contains_key(&plate));
         assert_eq!((volumes(&s), centroids(&s)), (vol, cen));
         let mut part = Session::default();
-        run(&mut part, "doc.open", json!({"path": dir.join("Plate.scprt")}));
+        run(&mut part, "doc.open", json!({"path": dir.join("Plate.mstudiopart")}));
         assert!(part.doc.param("plate_h").is_some());
         let _ = std::fs::remove_dir_all(&dir);
     }

@@ -12,6 +12,8 @@ use mstudio_engine::{CommandSpec, Session};
 /// in `main`; tests needn't (the `test-support` feature calls it at load). Calling it again does
 /// nothing.
 pub fn install() {
+    // Files, format tags and links an earlier release wrote read as today's.
+    mstudio_engine::io::legacy_import::install();
     mstudio_engine::cmd::install(&[("cam", mstudio_engine_cam::COMMANDS)]);
 }
 

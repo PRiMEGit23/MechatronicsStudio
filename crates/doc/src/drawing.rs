@@ -1,7 +1,7 @@
 //! A drawing (#3890): sheets of paper that draw a design. A drawing lives in the file of the design
 //! it draws ([`Document::drawings`](crate::Document::drawings)): a design container keeps each in
 //! its own entry, a plain JSON design inline. Each is a record of its own family,
-//! `"format": "solidcraft-drawing/N"`, versioned by the same code as designs ([`DRAWING`]), so a
+//! `"format": "mstudio-drawing/N"`, versioned by the same code as designs ([`DRAWING`]), so a
 //! change to the record is a drawing change, not a design one.
 //!
 //! - Each drawing has an **id**, unique among its design's drawings, and a design lists its
@@ -153,7 +153,7 @@ pub enum Updates {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Drawing {
-    /// `solidcraft-drawing/N`: the format this build writes, whatever the file said.
+    /// `mstudio-drawing/N`: the format this build writes, whatever the file said.
     pub format: String,
     /// The changes of `format` this drawing has while they are pending
     /// ([`Family::pending_names`](crate::format::Family::pending_names)). Empty, and not saved,
@@ -1004,7 +1004,7 @@ impl Drawing {
 
     /// The sources' rules: at most [`MAX_SOURCES`], by id, the design the drawing is in at most once,
     /// and each path keeping [`check_source_path`]. Whether two paths name one file is not judged
-    /// here: only the file system can say (`a/../p.sc` and `p.sc`), so the engine refuses one file
+    /// here: only the file system can say (`a/../p.mstudio` and `p.mstudio`), so the engine refuses one file
     /// twice when a source is added, and a record holding it still opens and can be edited.
     fn check_sources(&self) -> Result<()> {
         require(self.sources.len() <= MAX_SOURCES, || format!("a drawing draws at most {MAX_SOURCES} designs"))?;

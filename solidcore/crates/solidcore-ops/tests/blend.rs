@@ -18532,7 +18532,7 @@ fn a_rim_round_ending_on_a_notch_of_a_large_ring_keeps_its_trims_on_its_edges() 
     assert!(report.is_valid(), "{report}");
 }
 
-/// T-4956 (<https://tickets.mechstudio.invalid/t/4956>, the reporter's design, shared as a test
+/// T-4956 (<https://tickets.mstudio.invalid/t/4956>, the reporter's design, shared as a test
 /// case): a housing 174 x 110 with R20 upright corners and its bottom edges rounded R20, so each
 /// bottom corner is a ball of R20 about (±67, ±35, 20) meeting the rounds of the long and short
 /// sides tangentially, shelled, with a flange at each corner whose top is z = 12. At the corner

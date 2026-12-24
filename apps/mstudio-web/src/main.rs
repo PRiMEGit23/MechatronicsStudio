@@ -283,7 +283,7 @@ fn prefs_key() -> String {
 /// (#23271): the desktop app keeps them in a file in the user's data folder, which a browser has
 /// not.
 #[cfg(target_arch = "wasm32")]
-const VIEW_MEMORY_KEY: &str = "solidcraft.view-memory";
+const VIEW_MEMORY_KEY: &str = "mstudio.view-memory";
 
 /// The remembered views' key of `channel` (see [`channel`]).
 #[cfg(target_arch = "wasm32")]
@@ -1622,7 +1622,7 @@ mod web {
 
     /// Where `?webgl` is remembered. The installed app starts from its manifest's start URL, which
     /// has no query, so the choice has to outlive the page it was made on.
-    const WEBGL_KEY: &str = "solidcraft.webgl"; // stored under crate::channel::key
+    const WEBGL_KEY: &str = "mstudio.webgl"; // stored under crate::channel::key
 
     /// Render with WebGL2: asked for now (`?webgl`, remembered) or before (until `?webgpu`).
     fn webgl() -> bool {
@@ -1931,22 +1931,22 @@ mod tests {
         assert!(!query_flag("?open=https://example.org/webgl?sample", "webgl"));
         assert!(!query_flag("?open=https://example.org/webgl?sample", "sample"));
         assert!(query_flag("?embed&webgl", "webgl"));
-        let launch = Launch::parse("?embed&open=https%3A%2F%2Fexample.org%2Farm.solidcraft%3Fx%3Da%2520b%26y%3D1");
-        assert_eq!(launch.open.as_deref(), Some("https://example.org/arm.solidcraft?x=a%20b&y=1"));
+        let launch = Launch::parse("?embed&open=https%3A%2F%2Fexample.org%2Farm.mstudio%3Fx%3Da%2520b%26y%3D1");
+        assert_eq!(launch.open.as_deref(), Some("https://example.org/arm.mstudio?x=a%20b&y=1"));
         assert!(launch.embed);
         assert!(!launch.persists());
         assert!(!Launch::parse("?embed").embed);
         assert!(!Launch::parse("?other=embed&reopen=https://example.org").embed);
         assert!(Launch::parse("?open=https://example.org/a").persists());
         assert_eq!(Launch::parse("?open=first&open=second").open.as_deref(), Some("first"));
-        let launch = Launch::parse("?embed&open=/dutchman/jobs/abc/part.solidcraft%3Fx%3Da%2520b");
+        let launch = Launch::parse("?embed&open=/dutchman/jobs/abc/part.mstudio%3Fx%3Da%2520b");
         assert!(launch.embed);
         assert!(!launch.persists());
-        let page = url::Url::parse("http://mechstudio.invalid/?embed#view").expect("synthetic page");
+        let page = url::Url::parse("http://mstudio.invalid/?embed#view").expect("synthetic page");
         let full = url::Url::parse(&launch.full_app_url(page)).expect("full app URL");
         let reopened = Launch::parse(full.query().unwrap_or_default());
         assert_eq!(reopened.open, launch.open);
-        assert_eq!(reopened.open.as_deref(), Some("/dutchman/jobs/abc/part.solidcraft?x=a%20b"));
+        assert_eq!(reopened.open.as_deref(), Some("/dutchman/jobs/abc/part.mstudio?x=a%20b"));
         assert!(!reopened.embed);
         assert!(reopened.persists());
         assert!(full.fragment().is_none());
@@ -1956,9 +1956,9 @@ mod tests {
     fn embed_editor_needs_no_design_link_and_keeps_nothing_in_the_browser() {
         let editor = Launch::parse("?embed=editor");
         assert!(editor.editor && !editor.embed && !editor.persists());
-        let linked = Launch::parse("?embed=editor&open=https://example.org/a.sc");
+        let linked = Launch::parse("?embed=editor&open=https://example.org/a.mstudio");
         assert!(linked.editor && !linked.embed, "an editing embed may open a linked design, still editable");
-        let viewer = Launch::parse("?embed=viewer&open=https://example.org/a.sc");
+        let viewer = Launch::parse("?embed=viewer&open=https://example.org/a.mstudio");
         assert!(viewer.embed && !viewer.editor, "any other value is the viewer embed, as before");
         assert!(!Launch::parse("?other=editor").editor);
     }
@@ -1975,7 +1975,7 @@ mod tests {
 
     #[test]
     fn design_links_refuse_hostile_schemes_credentials_and_sizes() {
-        assert!(design_url("https://example.org/arm.solidcraft?download=1", "http://mechstudio.invalid").is_ok());
+        assert!(design_url("https://example.org/arm.mstudio?download=1", "http://mstudio.invalid").is_ok());
         for value in [
             "http://example.org/a",
             "data:application/json,{}",
@@ -1996,17 +1996,17 @@ mod tests {
             "/a%3f/../x",
             "/a/..#view",
             "/a/..?download=1",
-            "https://mechstudio.invalid/a/../x",
-            "http://user:secret@mechstudio.invalid/x",
-            "http://mechstudio.invalid.evil.example/x",
-            "http://mechstudio.invalid:8080/x",
-            "relative.solidcraft",
+            "https://mstudio.invalid/a/../x",
+            "http://user:secret@mstudio.invalid/x",
+            "http://mstudio.invalid.evil.example/x",
+            "http://mstudio.invalid:8080/x",
+            "relative.mstudio",
             "",
         ] {
-            assert!(design_url(value, "http://mechstudio.invalid").is_err(), "{value}");
+            assert!(design_url(value, "http://mstudio.invalid").is_err(), "{value}");
         }
-        assert!(design_url(&format!("https://example.org/{}", "x".repeat(16_384)), "http://mechstudio.invalid").is_err());
-        assert!(design_url("http://redirect.example.org/a", "http://mechstudio.invalid").is_err());
+        assert!(design_url(&format!("https://example.org/{}", "x".repeat(16_384)), "http://mstudio.invalid").is_err());
+        assert!(design_url("http://redirect.example.org/a", "http://mstudio.invalid").is_err());
 
         let cap = mstudio_engine::io::MAX_DESIGN_BYTES;
         assert!(check_download_size(0, cap as u64).is_ok());
@@ -2020,15 +2020,15 @@ mod tests {
 
     #[test]
     fn design_links_allow_same_origin_paths_and_redirects() {
-        for origin in ["http://mechstudio.invalid", "https://mechstudio.invalid", "http://mechstudio.invalid:8080"] {
-            assert_eq!(design_url("/a/b.solidcraft", origin).map(|url| url.to_string()), Ok(format!("{origin}/a/b.solidcraft")));
+        for origin in ["http://mstudio.invalid", "https://mstudio.invalid", "http://mstudio.invalid:8080"] {
+            assert_eq!(design_url("/a/b.mstudio", origin).map(|url| url.to_string()), Ok(format!("{origin}/a/b.mstudio")));
             assert!(design_url(&format!("{origin}/x"), origin).is_ok());
             // Final response URLs follow the same origin and scheme rules as the request.
-            assert!(design_url("https://docs.mechstudio.invalid/x", origin).is_ok());
+            assert!(design_url("https://docs.mstudio.invalid/x", origin).is_ok());
             assert!(design_url("http://other/x", origin).is_err());
         }
-        assert!(design_url("http://mechstudio.invalid/x", "https://mechstudio.invalid").is_err());
-        assert!(design_url("http://MECHSTUDIO.invalid:80/x", "http://mechstudio.invalid").is_ok());
+        assert!(design_url("http://mstudio.invalid/x", "https://mstudio.invalid").is_err());
+        assert!(design_url("http://MSTUDIO.invalid:80/x", "http://mstudio.invalid").is_ok());
     }
 
     #[test]
@@ -2164,10 +2164,10 @@ mod tests {
     fn only_settings_another_tab_wrote_are_loaded() {
         let key = mstudio_ui_egui::prefs::STORAGE_KEY;
         assert_eq!(settings_written(key, Some(key), Some("{}".into())).as_deref(), Some("{}"));
-        assert_eq!(settings_written(key, Some("solidcraft.webgl"), Some("1".into())), None);
+        assert_eq!(settings_written(key, Some("mstudio.webgl"), Some("1".into())), None);
         assert_eq!(settings_written(key, Some(key), None), None, "removed settings leave this tab's");
         assert_eq!(settings_written(key, None, None), None, "clearing all storage leaves this tab's settings");
-        assert_eq!(settings_written(key, Some("rc:solidcraft.prefs"), Some("{}".into())), None, "another channel's settings are not loaded");
+        assert_eq!(settings_written(key, Some("rc:mstudio.prefs"), Some("{}".into())), None, "another channel's settings are not loaded");
     }
 
     /// Each font a drawing's text can ask for on the web is one index.html copies, from an asset

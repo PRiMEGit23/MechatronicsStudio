@@ -156,7 +156,7 @@ impl ImportCache {
     }
 
     fn path(&self, key: &str) -> Option<PathBuf> {
-        self.entry(key, "sc")
+        self.entry(key, crate::DESIGN_EXT)
     }
 
     /// The entry `key` with extension `ext`, when `key` is one this cache makes (64 hex digits).
@@ -381,7 +381,7 @@ impl ImportCache {
             let entry = entry.map_err(invalid)?;
             let path = entry.path();
             let managed = path.file_stem().and_then(|name| name.to_str()).and_then(|key| self.path(key)).is_some();
-            if managed && entry.file_type().map_err(invalid)?.is_file() && path.extension().is_some_and(|e| e == "sc" || e == STORED_EXT) {
+            if managed && entry.file_type().map_err(invalid)?.is_file() && path.extension().is_some_and(|e| e.to_str().is_some_and(crate::is_design_ext) || e == STORED_EXT) {
                 let meta = entry.metadata().map_err(invalid)?;
                 entries.push((meta.modified().map_err(invalid)?, path, meta.len()));
             }

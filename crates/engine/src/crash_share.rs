@@ -434,9 +434,12 @@ fn path_ext(text: &str) -> &'static str {
     let Some(dot) = name.rfind('.') else { return "" };
     let ext = name.get(dot + 1..).unwrap_or_default();
     let ext = ext.trim_end_matches(|c: char| !c.is_ascii_alphanumeric());
-    match ext.to_ascii_lowercase().as_str() {
-        "sc" => "sc",
-        "solidcraft" => "solidcraft",
+    // An earlier release's design extension reads as today's.
+    match mstudio_format::legacy::current_extension(&ext.to_ascii_lowercase()).as_ref() {
+        "mstudio" => "mstudio",
+        "mstudiopart" => "mstudiopart",
+        "mstudioasm" => "mstudioasm",
+        "mstudiodwg" => "mstudiodwg",
         "step" => "step",
         "stp" => "stp",
         "stl" => "stl",
@@ -476,7 +479,7 @@ mod tests {
     fn a_shared_draft_keeps_numbers_and_drops_names_and_paths() {
         let report = json!({
             "kind": "unclean_exit",
-            "message": format!("could not read /home/ada/parts/{CANARY}.sc"),
+            "message": format!("could not read /home/ada/parts/{CANARY}.mstudio"),
             "location": "C:\\Users\\ada\\src\\crash.rs:12",
             "backtrace": ["mstudio_engine::crash (C:\\Users\\ada\\.cargo\\registry\\src\\index\\mstudio-engine-0.40.0\\src\\crash.rs:12)"],
             "command": {
@@ -488,7 +491,7 @@ mod tests {
                     "targets": ["Body3"],
                     "plane": "XY",
                     "expression": format!("width + {CANARY}Two + 2 mm"),
-                    (format!("{CANARY}Key")): "C:\\Users\\ada\\bracket.sc"
+                    (format!("{CANARY}Key")): "C:\\Users\\ada\\bracket.mstudio"
                 }
             }
         });
@@ -560,11 +563,11 @@ mod tests {
     fn original_names_are_replaced_without_rewriting_placeholders() {
         let report = json!({
             "kind": "unclean_exit",
-            "message": "unavailable /home/ada/draft.sc for body path",
+            "message": "unavailable /home/ada/draft.mstudio for body path",
             "command": {"command": "solid.box", "params": {"body_name": "path"}}
         });
         let shared = for_draft(&report);
-        assert_eq!(shared.message, "unavailable <path #1 .sc> for body <name #1>");
+        assert_eq!(shared.message, "unavailable <path #1 .mstudio> for body <name #1>");
     }
 
     #[test]

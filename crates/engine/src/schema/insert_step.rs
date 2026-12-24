@@ -258,16 +258,16 @@ pub struct InsertStepKeys {
     #[serde(default, deserialize_with = "envelope_key", skip_serializing_if = "Option::is_none")]
     #[schemars(with = "Option<EnvelopeParam>")]
     pub envelope: Option<String>,
-    /// On a STEP file (`.step` / `.stp`): true writes each leaf product once as a `.sc` and each
-    /// assembly as a `.sc` that links its children, under `split_folder`, then inserts the top
+    /// On a STEP file (`.step` / `.stp`): true writes each leaf product once as a `.mstudio` and each
+    /// assembly as a `.mstudio` that links its children, under `split_folder`, then inserts the top
     /// assembly. Mutually exclusive with `flatten`. Default: false.
     #[serde(default, deserialize_with = "split_to_files_key", skip_serializing_if = "Option::is_none")]
     #[schemars(with = "Option<bool>")]
     pub split_to_files: Option<bool>,
-    /// With `split_to_files`: folder for the written `.sc` files. Default: the STEP file's directory.
+    /// With `split_to_files`: folder for the written `.mstudio` files. Default: the STEP file's directory.
     #[serde(default)]
     pub split_folder: Option<String>,
-    /// With `split_to_files`: replace an existing `.sc` at the same path. Default: false (refused).
+    /// With `split_to_files`: replace an existing `.mstudio` at the same path. Default: false (refused).
     #[serde(default, deserialize_with = "overwrite_key", skip_serializing_if = "Option::is_none")]
     #[schemars(with = "Option<bool>")]
     pub overwrite: Option<bool>,
@@ -448,10 +448,10 @@ pub struct StepInserted {
     /// In the warn parameter-check mode: what the call's parameters got wrong.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub param_warnings: Vec<String>,
-    /// With `split_to_files`: the top assembly (or part) `.sc` that was written and inserted.
+    /// With `split_to_files`: the top assembly (or part) `.mstudio` that was written and inserted.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub split_root: Option<String>,
-    /// With `split_to_files`: every `.sc` written, including `split_root`.
+    /// With `split_to_files`: every `.mstudio` written, including `split_root`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub split_files: Option<Vec<String>>,
     /// The bodies that came in as open surfaces of their faces because no closed solid could be made
@@ -459,7 +459,7 @@ pub struct StepInserted {
     /// why. Only when there are some.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub surface_bodies: Vec<SurfaceBody>,
-    /// The STEP header the file gives, for `split_to_files` to write into the top-level `.sc` as
+    /// The STEP header the file gives, for `split_to_files` to write into the top-level `.mstudio` as
     /// `step.import`. Only for a STEP file read by SolidCraft's own reader.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub step_import: Option<StepImportHeader>,
@@ -483,7 +483,7 @@ pub struct PmiRead {
     pub not_read: Vec<String>,
 }
 
-/// The STEP header fields a split writes into the top-level `.sc` as `step.import`.
+/// The STEP header fields a split writes into the top-level `.mstudio` as `step.import`.
 #[derive(Debug, Serialize, JsonSchema)]
 pub struct StepImportHeader {
     pub file_name: String,

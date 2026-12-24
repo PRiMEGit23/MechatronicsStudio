@@ -105,6 +105,6 @@ fn main() -> Result<(), Box<dyn Error>> {
     visual["raytrace"]["dielectrics"][0]["model"] = json!({"dispersion":{"abbe_number":14.0}});
     capture(&mut scene, &visual, out, "glass-dispersive-pattern")?;
 
-    fs::write(out.join("design.solidcraft"), mstudio_io::write_design_container(&scene.doc)?)?;
+    fs::write(out.join("design.mstudio"), mstudio_io::write_design_container(&scene.doc)?)?;
     Ok(())
 }

@@ -871,7 +871,7 @@ mod tests {
         crate::toolbar_custom::import(&mut dest, &profile).unwrap();
         assert_eq!(source.preferences.navigation_bar, dest.preferences.navigation_bar);
         let before = dest.preferences.navigation_bar.clone();
-        crate::toolbar_custom::import(&mut dest, &json!({"format":"solidcraft-shortcuts/1"})).unwrap();
+        crate::toolbar_custom::import(&mut dest, &json!({"format":"mstudio-shortcuts/1"})).unwrap();
         assert_eq!(before, dest.preferences.navigation_bar);
     }
 

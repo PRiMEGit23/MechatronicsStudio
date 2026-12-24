@@ -146,7 +146,7 @@ const HIGH_PROPERTY_CLASSES: &[&str] = &["10.9", "12.9"];
 
 /// The key of a standard part's own properties in its component's metadata: an object under a
 /// reverse-DNS key, kept by the metadata as it is (no change to the design format).
-const PART_PROPERTIES: &str = "com.solidcraft.part";
+const PART_PROPERTIES: &str = "com.mstudio.part";
 
 /// ISO 4762: (size, head diameter dk, head height k, socket s, socket depth t).
 const SHCS: [(&str, f64, f64, f64, f64); 14] = [

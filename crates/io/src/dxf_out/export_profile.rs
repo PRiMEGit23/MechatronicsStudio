@@ -15,7 +15,7 @@ use super::DxfLinetype;
 use crate::{IoError, Result};
 
 /// The `format` of a profile file.
-pub const DXF_PROFILE_FORMAT: &str = "solidcraft-dxf-profile";
+pub const DXF_PROFILE_FORMAT: &str = "mstudio-dxf-profile";
 /// The version this code reads and writes.
 pub const DXF_PROFILE_VERSION: u64 = 1;
 /// A profile file is at most this long.
@@ -249,7 +249,7 @@ impl DxfExportProfile {
     pub fn from_json(value: &Value) -> Result<DxfExportProfile> {
         let Value::Object(top) = value else { return Err(refused("a profile is a JSON object")) };
         // Another kind of file, then a later version, are named before a field they would hold.
-        if top.get("format").and_then(Value::as_str) != Some(DXF_PROFILE_FORMAT) {
+        if top.get("format").and_then(Value::as_str).map(mstudio_format::legacy::current_tag).as_deref() != Some(DXF_PROFILE_FORMAT) {
             return Err(refused(format!("`format` must be \"{DXF_PROFILE_FORMAT}\"")));
         }
         match top.get("version") {

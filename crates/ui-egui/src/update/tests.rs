@@ -55,8 +55,8 @@ fn install_kinds_are_told_apart() {
         probe(
             "linux",
             true,
-            &[("SNAP", "/snap/solidcraft/12"), ("SNAP_NAME", "solidcraft"), ("SNAP_REVISION", rev)],
-            "/snap/solidcraft/12/usr/bin/mstudio",
+            &[("SNAP", "/snap/mstudio/12"), ("SNAP_NAME", "solidcraft"), ("SNAP_REVISION", rev)],
+            "/snap/mstudio/12/usr/bin/mstudio",
             &[],
         )
     };
@@ -258,7 +258,7 @@ fn each_installation_gets_its_own_file() {
         InstallKind::Snap { store: false }.update_command(Some("mstudio-linux-x86_64.snap")).as_deref(),
         Some("sudo snap install --dangerous ./mstudio-linux-x86_64.snap")
     );
-    assert_eq!(InstallKind::Flatpak(APP_ID.into()).update_command(None).as_deref(), Some("flatpak update io.tangencylabs.solidcraft"));
+    assert_eq!(InstallKind::Flatpak(APP_ID.into()).update_command(None).as_deref(), Some("flatpak update io.tangencylabs.mstudio"));
     assert_eq!(
         InstallKind::Deb.update_command(Some("mstudio-linux-x86_64.deb")).as_deref(),
         Some("sudo apt install ./mstudio-linux-x86_64.deb")
@@ -1073,10 +1073,10 @@ fn a_pipe_table_reads_as_one_entry_per_row() {
 /// addresses are kept (a relative or other link shows as text that opens nothing).
 #[test]
 fn release_note_links_keep_their_web_targets() {
-    let spans = inline("[guide](https://docs.mechstudio.invalid/guide) and [file](file:///etc/passwd) and [rel](../x)");
+    let spans = inline("[guide](https://docs.mstudio.invalid/guide) and [file](file:///etc/passwd) and [rel](../x)");
     let links: Vec<(String, Option<String>)> =
         spans.into_iter().filter_map(|s| if let Span::Link { text, url } = s { Some((text, url)) } else { None }).collect();
-    assert_eq!(links, vec![("guide".into(), Some("https://docs.mechstudio.invalid/guide".into())), ("file".into(), None), ("rel".into(), None)]);
+    assert_eq!(links, vec![("guide".into(), Some("https://docs.mstudio.invalid/guide".into())), ("file".into(), None), ("rel".into(), None)]);
 }
 
 #[test]
@@ -1126,7 +1126,7 @@ fn the_version_links_to_its_release_notes() {
 fn unavailable_preferences_show_disabled_update_controls_and_real_values() {
     use egui::accesskit::{Role, Toggled};
     let _language = mstudio_ui_text::scope("en");
-    for kind in [InstallKind::Dev, InstallKind::Web, InstallKind::Flatpak("io.solidcraft.SolidCraft".into())] {
+    for kind in [InstallKind::Dev, InstallKind::Web, InstallKind::Flatpak("io.mstudio.MechatronicsStudio".into())] {
         for checked in [false, true] {
             let mut h = crate::scenario::Harness::new();
             h.app.home.open = false;
@@ -1497,11 +1497,11 @@ fn graphics_restart_uses_normal_quit_and_keeps_the_saved_tab_paths() {
     let mut h = crate::scenario::Harness::new();
     let program = std::env::current_exe().unwrap();
     h.app.services.graphics_restart = Some((program.clone(), Vec::new()));
-    h.app.session.path = Some("/saved/design.sc".into());
+    h.app.session.path = Some("/saved/design.mstudio".into());
     h.app.session.mark_saved();
     restart_graphics(&mut h.app);
     assert!(h.app.quit_requested);
-    assert_eq!(h.app.preferences.open_designs, ["/saved/design.sc"]);
+    assert_eq!(h.app.preferences.open_designs, ["/saved/design.mstudio"]);
     assert!(take_graphics_restart(&mut h.app));
     assert_eq!(take_launch(&mut h.app), Some((program, Vec::new())));
     assert!(!take_graphics_restart(&mut h.app));
@@ -1652,10 +1652,10 @@ const FEED: &str = "https://updates.example.org/solidcraft/latest.json";
 /// The least a feed has to say: a tag, the checksum list and one package, on the organization's server.
 fn feed_json(with_sums: bool) -> Vec<u8> {
     let mut assets = vec![
-        json!({"name": "mstudio-linux-x86_64.AppImage", "browser_download_url": "https://updates.example.org/solidcraft/1.2.3/mstudio-linux-x86_64.AppImage", "size": 3}),
+        json!({"name": "mstudio-linux-x86_64.AppImage", "browser_download_url": "https://updates.example.org/mstudio/1.2.3/mstudio-linux-x86_64.AppImage", "size": 3}),
     ];
     if with_sums {
-        assets.push(json!({"name": "SHA256SUMS.txt", "browser_download_url": "https://updates.example.org/solidcraft/1.2.3/SHA256SUMS.txt"}));
+        assets.push(json!({"name": "SHA256SUMS.txt", "browser_download_url": "https://updates.example.org/mstudio/1.2.3/SHA256SUMS.txt"}));
     }
     json!({"tag_name": "v1.2.3", "prerelease": false, "draft": false, "assets": assets}).to_string().into_bytes()
 }

@@ -17,8 +17,8 @@ is gone. The next build to sign it starts a new log.
 
 | Part | Content |
 |---|---|
-| `container.json` | unchanged (`solidcraft-container/1`) |
-| `document.json` | unchanged (`solidcraft/N`); provenance adds no field to it |
+| `container.json` | unchanged (`mstudio-container/1`) |
+| `document.json` | unchanged (`mstudio/N`); provenance adds no field to it |
 | `provenance/log.cbor` | this format's envelope |
 
 The envelope has its own version. A build that asks the version first (ignoring any newer
@@ -78,7 +78,7 @@ COSE_Sign1 = [
 - `kid` is the SHA-256 of the 32-byte public key. The key itself is in the signed manifest, so a
   file can be verified without a separate key distribution; deciding whether the key belongs to
   the person it names is the reader's policy, not the format's.
-- Content type: `application/vnd.solidcraft.provenance-manifest+cbor`.
+- Content type: `application/vnd.mstudio.provenance-manifest+cbor`.
 - The signature covers COSE's `Sig_structure` (`["Signature1", protected, external_aad, payload]`).
   The payload is stored, so a verifier never re-encodes or canonicalises it.
 - No unprotected, critical, counter-signature or unknown protected headers are accepted in
@@ -132,7 +132,7 @@ manifest = {
   "document": bstr .size 32,    ; SHA-256 of the exact document.json bytes
   "container": bstr .size 32,   ; SHA-256 of the exact container.json bytes
   "parts": [* part],
-  "format": text,               ; the document's format tag, e.g. "solidcraft/52"
+  "format": text,               ; the document's format tag, e.g. "mstudio/52"
   "pending": [* text],          ; the document's format_pending, if any
   "prev": bstr .size 32 / absent, ; SHA-256 of the previous record's exact bytes
   "oldest": bstr .size 32 / absent, ; SHA-256 of the file's first record, when this one is not it
@@ -255,7 +255,7 @@ and small parts are hashed while writing.
   user id, empty for GnuPG's default), but only the app's own Save may use them; see above.
 - **Insert and export**: inserting a design as a linked component says when that linked file is
   signed (not checked). Exports (STEP, mesh, DXF, JSON) are new files and carry no provenance; only
-  a saved `.sc` container has the entry. A host design's record covers its own contents, not the
+  a saved `.mstudio` container has the entry. A host design's record covers its own contents, not the
   linked files it references.
 - **YubiKey / OpenPGP smartcard**: put the signing key in GnuPG's signing slot (the usual
   `gpg --card-status` setup) and leave the signing key empty or name its fingerprint. GnuPG, not

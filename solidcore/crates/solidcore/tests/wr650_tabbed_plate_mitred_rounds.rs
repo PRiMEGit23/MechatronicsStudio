@@ -153,7 +153,7 @@ fn top_edges(k: &Kernel, b: &Brep) -> Vec<EdgeId> {
 
 /// The plate's volume, then the rounded body's soundness (a manifold solid passing the
 /// level 2 check) and the volume the rounds took off, or the fillet error code, with
-/// SolidCraft's preset of fixes (all 182 of `solidcraft-flags/612ac9a36`) on.
+/// SolidCraft's preset of fixes (all 182 of `mstudio-flags/612ac9a36`) on.
 fn round() -> (f64, Result<(bool, f64), i32>) {
     let mut k = Kernel::default();
     k.fixes.fillet_chamfer_cone_on_arc = true;

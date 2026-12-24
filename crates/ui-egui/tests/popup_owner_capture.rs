@@ -107,7 +107,7 @@ fn capture() {
     let crashes = format!("{root}/crashes");
     let id = "20261018-210412-bb60791ed6692f1d";
     std::fs::create_dir_all(format!("{crashes}/{id}")).unwrap();
-    std::fs::write(format!("{crashes}/{id}/report.json"),json!({"format":"solidcraft-crash/1","id":id,"kind":"command_panic","count":3,"first_seen":"2026-10-18T21:04:12Z","message":"The radius produced a degenerate face while rebuilding Fillet2.","command":{"command":"solid.fillet","params":{"radius":2}},"backtrace":[],"app":{"version":"0.16.1"},"system":{}}).to_string()).unwrap();
+    std::fs::write(format!("{crashes}/{id}/report.json"),json!({"format":"mstudio-crash/1","id":id,"kind":"command_panic","count":3,"first_seen":"2026-10-18T21:04:12Z","message":"The radius produced a degenerate face while rebuilding Fillet2.","command":{"command":"solid.fillet","params":{"radius":2}},"backtrace":[],"app":{"version":"0.16.1"},"system":{}}).to_string()).unwrap();
     std::fs::write(format!("{crashes}/{id}/replay.json"), "{}").unwrap();
     for dark in [false, true] {
         for mode in ["crash", "appearance", "params", "config", "prefs"] {

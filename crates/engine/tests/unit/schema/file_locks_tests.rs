@@ -122,7 +122,7 @@ fn parameters_are_refused_in_the_handlers_words() {
     // A folder that is not there, or is a file, is an error and not an empty listing.
     let missing = dir.join("missing").to_string_lossy().into_owned();
     assert!(s.execute("file.locks", &json!({"folder": missing})).is_err());
-    let file = saved(&dir, "Part.sc");
+    let file = saved(&dir, "Part.mstudio");
     assert!(s.execute("file.locks", &json!({"folder": file})).is_err());
     // null is "not given", as for any optional key.
     assert!(s.execute("file.locks", &json!({"folder": at, "prune_stale": null})).is_ok());
@@ -170,57 +170,57 @@ fn the_listing_tells_live_stale_and_unknown_locks_apart() {
     let sleeper = Sleeper::start();
     let running = sleeper.identity();
 
-    put(&dir, "Mine.sc", &Lock::mine(now));
-    put(&dir, "Dead.sc", &dead(now));
-    put(&dir, "Expired.sc", &Lock { refreshed: now - STALE_SECS - 10, ..dead(now - 1000) });
-    put(&dir, "Elsewhere.sc", &Lock { host: "WORKSHOP-PC".into(), ..dead(now) });
+    put(&dir, "Mine.mstudio", &Lock::mine(now));
+    put(&dir, "Dead.mstudio", &dead(now));
+    put(&dir, "Expired.mstudio", &Lock { refreshed: now - STALE_SECS - 10, ..dead(now - 1000) });
+    put(&dir, "Elsewhere.mstudio", &Lock { host: "WORKSHOP-PC".into(), ..dead(now) });
     // The owner's pid runs again, as another program.
     put(
         &dir,
-        "Recycled.sc",
+        "Recycled.mstudio",
         &Lock { pid: sleeper.pid(), process_started: None, process_exe: Some("not-this-program.exe".into()), ..Lock::mine(now) },
     );
     // The same process still runs: with its identity, and as an older version wrote it.
-    put(&dir, "Running.sc", &Lock { pid: sleeper.pid(), process_started: running.started, process_exe: running.exe.clone(), ..Lock::mine(now) });
-    put(&dir, "Older.sc", &Lock { pid: sleeper.pid(), process_started: None, process_exe: None, ..Lock::mine(now) });
-    std::fs::write(lock_file(&dir, "Broken.sc"), b"{ not a lock").unwrap();
+    put(&dir, "Running.mstudio", &Lock { pid: sleeper.pid(), process_started: running.started, process_exe: running.exe.clone(), ..Lock::mine(now) });
+    put(&dir, "Older.mstudio", &Lock { pid: sleeper.pid(), process_started: None, process_exe: None, ..Lock::mine(now) });
+    std::fs::write(lock_file(&dir, "Broken.mstudio"), b"{ not a lock").unwrap();
     // Not locks: a design, another file, and a lock one folder down.
-    saved(&dir, "Mine.sc");
+    saved(&dir, "Mine.mstudio");
     std::fs::write(dir.join("notes.lock"), b"x").unwrap();
     std::fs::create_dir(dir.join("sub")).unwrap();
-    put(&dir.join("sub"), "Deep.sc", &dead(now));
+    put(&dir.join("sub"), "Deep.mstudio", &dead(now));
 
     let reply = run(json!({"folder": dir.to_string_lossy()}));
     matches_schema(&reply);
-    assert_eq!(designs(&reply), ["Broken.sc", "Dead.sc", "Elsewhere.sc", "Expired.sc", "Mine.sc", "Older.sc", "Recycled.sc", "Running.sc"]);
+    assert_eq!(designs(&reply), ["Broken.mstudio", "Dead.mstudio", "Elsewhere.mstudio", "Expired.mstudio", "Mine.mstudio", "Older.mstudio", "Recycled.mstudio", "Running.mstudio"]);
     assert!(reply.get("pruned").is_none() && reply.get("truncated").is_none(), "{reply}");
 
     let status = |design: &str| {
         let e = entry(&reply, design);
         (e["status"].as_str().unwrap().to_string(), e.get("reason").and_then(Value::as_str).map(String::from))
     };
-    assert_eq!(status("Mine.sc"), ("live".into(), None));
-    assert_eq!(status("Running.sc"), ("live".into(), None));
-    assert_eq!(status("Older.sc"), ("live".into(), None));
-    assert_eq!(status("Dead.sc"), ("stale".into(), Some("dead_process".into())));
-    assert_eq!(status("Expired.sc"), ("stale".into(), Some("expired".into())));
-    assert_eq!(status("Recycled.sc"), ("stale".into(), Some("recycled_pid".into())));
-    assert_eq!(status("Elsewhere.sc"), ("unknown".into(), None));
-    assert_eq!(status("Broken.sc"), ("unknown".into(), None));
-    assert!(entry(&reply, "Elsewhere.sc")["note"].as_str().is_some_and(|n| n.contains("another computer")), "{reply}");
-    assert!(entry(&reply, "Broken.sc")["note"].as_str().is_some_and(|n| n.contains("not a readable lock")), "{reply}");
-    assert!(entry(&reply, "Broken.sc").get("owner").is_none());
+    assert_eq!(status("Mine.mstudio"), ("live".into(), None));
+    assert_eq!(status("Running.mstudio"), ("live".into(), None));
+    assert_eq!(status("Older.mstudio"), ("live".into(), None));
+    assert_eq!(status("Dead.mstudio"), ("stale".into(), Some("dead_process".into())));
+    assert_eq!(status("Expired.mstudio"), ("stale".into(), Some("expired".into())));
+    assert_eq!(status("Recycled.mstudio"), ("stale".into(), Some("recycled_pid".into())));
+    assert_eq!(status("Elsewhere.mstudio"), ("unknown".into(), None));
+    assert_eq!(status("Broken.mstudio"), ("unknown".into(), None));
+    assert!(entry(&reply, "Elsewhere.mstudio")["note"].as_str().is_some_and(|n| n.contains("another computer")), "{reply}");
+    assert!(entry(&reply, "Broken.mstudio")["note"].as_str().is_some_and(|n| n.contains("not a readable lock")), "{reply}");
+    assert!(entry(&reply, "Broken.mstudio").get("owner").is_none());
 
-    let owner = &entry(&reply, "Dead.sc")["owner"];
+    let owner = &entry(&reply, "Dead.mstudio")["owner"];
     assert_eq!(owner["pid"], json!(NO_SUCH_PID));
     assert_eq!(
         (owner["host"].as_str(), owner["refreshed"].as_u64(), owner["opened"].as_u64()),
         (Some(design_lock::host_name().as_str()), Some(now), Some(now))
     );
     assert!(owner["exe"].is_string() && owner["app"].is_string(), "{owner}");
-    assert_eq!(entry(&reply, "Running.sc")["owner"]["exe"], json!(running.exe));
-    assert!(entry(&reply, "Older.sc")["owner"].get("exe").is_none(), "an older lock has no program name");
-    assert_eq!(entry(&reply, "Mine.sc")["path"], json!(lock_file(&dir, "Mine.sc").to_string_lossy()));
+    assert_eq!(entry(&reply, "Running.mstudio")["owner"]["exe"], json!(running.exe));
+    assert!(entry(&reply, "Older.mstudio")["owner"].get("exe").is_none(), "an older lock has no program name");
+    assert_eq!(entry(&reply, "Mine.mstudio")["path"], json!(lock_file(&dir, "Mine.mstudio").to_string_lossy()));
     // Asking only looks: every lock file is still there, and no entry says it was deleted.
     assert!(designs(&reply).iter().all(|d| lock_file(&dir, d).exists()));
     assert!(reply["locks"].as_array().unwrap().iter().all(|e| e.get("pruned").is_none()), "{reply}");
@@ -238,13 +238,13 @@ fn pruning_deletes_stale_locks_only() {
     let sleeper = Sleeper::start();
     let running = sleeper.identity();
 
-    put(&dir, "Mine.sc", &Lock::mine(now));
-    put(&dir, "Running.sc", &Lock { pid: sleeper.pid(), process_started: running.started, process_exe: running.exe.clone(), ..Lock::mine(now) });
-    put(&dir, "Older.sc", &Lock { pid: sleeper.pid(), process_started: None, process_exe: None, ..Lock::mine(now) });
+    put(&dir, "Mine.mstudio", &Lock::mine(now));
+    put(&dir, "Running.mstudio", &Lock { pid: sleeper.pid(), process_started: running.started, process_exe: running.exe.clone(), ..Lock::mine(now) });
+    put(&dir, "Older.mstudio", &Lock { pid: sleeper.pid(), process_started: None, process_exe: None, ..Lock::mine(now) });
     // Not refreshed in time, but its process is positively the one still running: live.
     put(
         &dir,
-        "Late.sc",
+        "Late.mstudio",
         &Lock {
             pid: sleeper.pid(),
             refreshed: now - STALE_SECS - 10,
@@ -253,45 +253,45 @@ fn pruning_deletes_stale_locks_only() {
             ..Lock::mine(now - 1000)
         },
     );
-    put(&dir, "Elsewhere.sc", &Lock { host: "WORKSHOP-PC".into(), ..dead(now) });
-    put(&dir, "OtherUser.sc", &Lock { user: "someone-else-entirely".into(), ..dead(now) });
-    std::fs::write(lock_file(&dir, "Broken.sc"), b"{ not a lock").unwrap();
-    put(&dir, "Dead.sc", &dead(now));
-    put(&dir, "Expired.sc", &Lock { refreshed: now - STALE_SECS - 10, ..dead(now) });
-    put(&dir, "Ahead.sc", &Lock { refreshed: now + STALE_SECS + 600, ..dead(now) });
+    put(&dir, "Elsewhere.mstudio", &Lock { host: "WORKSHOP-PC".into(), ..dead(now) });
+    put(&dir, "OtherUser.mstudio", &Lock { user: "someone-else-entirely".into(), ..dead(now) });
+    std::fs::write(lock_file(&dir, "Broken.mstudio"), b"{ not a lock").unwrap();
+    put(&dir, "Dead.mstudio", &dead(now));
+    put(&dir, "Expired.mstudio", &Lock { refreshed: now - STALE_SECS - 10, ..dead(now) });
+    put(&dir, "Ahead.mstudio", &Lock { refreshed: now + STALE_SECS + 600, ..dead(now) });
     put(
         &dir,
-        "Recycled.sc",
+        "Recycled.mstudio",
         &Lock { pid: sleeper.pid(), process_started: None, process_exe: Some("not-this-program.exe".into()), ..Lock::mine(now) },
     );
-    let design = saved(&dir, "Dead.sc");
+    let design = saved(&dir, "Dead.mstudio");
     std::fs::write(dir.join("notes.lock"), b"x").unwrap();
     std::fs::create_dir(dir.join("sub")).unwrap();
-    put(&dir.join("sub"), "Deep.sc", &dead(now));
+    put(&dir.join("sub"), "Deep.mstudio", &dead(now));
 
     let reply = run(json!({"folder": dir.to_string_lossy(), "prune_stale": true}));
     matches_schema(&reply);
     assert_eq!(reply["pruned"], json!(4), "{reply}");
-    for gone in ["Dead.sc", "Expired.sc", "Ahead.sc", "Recycled.sc"] {
+    for gone in ["Dead.mstudio", "Expired.mstudio", "Ahead.mstudio", "Recycled.mstudio"] {
         let e = entry(&reply, gone);
         assert_eq!((e["status"].as_str(), e["pruned"].as_bool()), (Some("stale"), Some(true)), "{e}");
         assert!(!lock_file(&dir, gone).exists(), "{gone} was deleted");
     }
-    for kept in ["Mine.sc", "Running.sc", "Older.sc", "Late.sc", "Elsewhere.sc", "OtherUser.sc", "Broken.sc"] {
+    for kept in ["Mine.mstudio", "Running.mstudio", "Older.mstudio", "Late.mstudio", "Elsewhere.mstudio", "OtherUser.mstudio", "Broken.mstudio"] {
         let e = entry(&reply, kept);
         assert!(e.get("pruned").is_none() && e.get("prune_error").is_none(), "{e}");
         assert!(lock_file(&dir, kept).exists(), "{kept} stays");
     }
-    assert_eq!(entry(&reply, "Mine.sc")["status"], json!("live"));
-    assert_eq!(entry(&reply, "Running.sc")["status"], json!("live"));
-    assert_eq!(entry(&reply, "Older.sc")["status"], json!("live"));
-    assert_eq!(entry(&reply, "Late.sc")["status"], json!("live"));
-    assert_eq!(entry(&reply, "Elsewhere.sc")["status"], json!("unknown"));
-    assert_eq!(entry(&reply, "OtherUser.sc")["status"], json!("unknown"));
+    assert_eq!(entry(&reply, "Mine.mstudio")["status"], json!("live"));
+    assert_eq!(entry(&reply, "Running.mstudio")["status"], json!("live"));
+    assert_eq!(entry(&reply, "Older.mstudio")["status"], json!("live"));
+    assert_eq!(entry(&reply, "Late.mstudio")["status"], json!("live"));
+    assert_eq!(entry(&reply, "Elsewhere.mstudio")["status"], json!("unknown"));
+    assert_eq!(entry(&reply, "OtherUser.mstudio")["status"], json!("unknown"));
     // Other files are untouched: the design, a file named like no lock, a lock in a subfolder.
-    assert!(Path::new(&design).exists() && dir.join("notes.lock").exists() && lock_file(&dir.join("sub"), "Deep.sc").exists());
+    assert!(Path::new(&design).exists() && dir.join("notes.lock").exists() && lock_file(&dir.join("sub"), "Deep.mstudio").exists());
     // This process's own lock is still its own after the sweep.
-    assert!(design_lock::read(&dir.join("Mine.sc")).is_some_and(|l| l.is_mine()));
+    assert!(design_lock::read(&dir.join("Mine.mstudio")).is_some_and(|l| l.is_mine()));
 
     // A second sweep finds nothing left to delete.
     let again = run(json!({"folder": dir.to_string_lossy(), "prune_stale": true}));
@@ -307,28 +307,28 @@ fn pruning_deletes_stale_locks_only() {
 fn the_folder_scope_is_respected() {
     let dir = folder("scope");
     let now = design_lock::now_secs();
-    put(&dir, "Dead.sc", &dead(now));
+    put(&dir, "Dead.mstudio", &dead(now));
     let params = json!({"folder": dir.to_string_lossy(), "prune_stale": true});
     let call = |scope: Option<PathScope>| scoped(scope, || crate::session().execute("file.locks", &params));
 
     // Outside the folders the caller may use: refused, and nothing is read or deleted.
     let e = call(Some(PathScope::default())).unwrap_err().to_string();
     assert!(e.contains("outside the folders"), "{e}");
-    assert!(lock_file(&dir, "Dead.sc").exists());
+    assert!(lock_file(&dir, "Dead.mstudio").exists());
 
     // Hidden entries out of reach: the lock is listed, and not deleted.
     let reply = call(Some(PathScope::new([dir.clone()]).without_hidden())).unwrap();
     matches_schema(&reply);
-    let e = entry(&reply, "Dead.sc");
+    let e = entry(&reply, "Dead.mstudio");
     assert_eq!(e["status"], json!("stale"));
     assert!(e.get("pruned").is_none() && e["prune_error"].as_str().is_some_and(|m| m.contains("outside the folders")), "{e}");
     assert_eq!(reply["pruned"], json!(0));
-    assert!(lock_file(&dir, "Dead.sc").exists());
+    assert!(lock_file(&dir, "Dead.mstudio").exists());
 
     // The folder in reach, hidden entries too: deleted.
     let reply = call(Some(PathScope::new([dir.clone()]))).unwrap();
     assert_eq!(reply["pruned"], json!(1), "{reply}");
-    assert!(!lock_file(&dir, "Dead.sc").exists());
+    assert!(!lock_file(&dir, "Dead.mstudio").exists());
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -348,65 +348,65 @@ fn opening_a_design_clears_a_stale_lock_and_says_so() {
         params.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
         crate::session().execute("doc.open", &params).unwrap_or_else(|e| panic!("{params}: {e}"))
     };
-    for name in ["Dead.sc", "Expired.sc", "Recycled.sc", "Mine.sc", "Away.sc", "Quiet.sc"] {
+    for name in ["Dead.mstudio", "Expired.mstudio", "Recycled.mstudio", "Mine.mstudio", "Away.mstudio", "Quiet.mstudio"] {
         saved(&dir, name);
     }
 
     // A dead process.
-    put(&dir, "Dead.sc", &dead(now));
-    let reply = open("Dead.sc", json!({}));
+    put(&dir, "Dead.mstudio", &dead(now));
+    let reply = open("Dead.mstudio", json!({}));
     let said = warnings(&reply);
     assert!(
         said.len() == 1 && said[0].contains("stale lock") && said[0].contains("no longer running") && said[0].ends_with("it was removed"),
         "{said:?}"
     );
     assert!(said[0].contains(&format!("pid {NO_SUCH_PID}")), "{said:?}");
-    assert!(!lock_file(&dir, "Dead.sc").exists());
+    assert!(!lock_file(&dir, "Dead.mstudio").exists());
     assert!(reply.get("open_elsewhere").is_none(), "{reply}");
 
     // Not refreshed for too long, even when it says another computer wrote it.
-    put(&dir, "Expired.sc", &Lock { host: "WORKSHOP-PC".into(), refreshed: now - STALE_SECS - 10, ..dead(now) });
-    let reply = open("Expired.sc", json!({}));
+    put(&dir, "Expired.mstudio", &Lock { host: "WORKSHOP-PC".into(), refreshed: now - STALE_SECS - 10, ..dead(now) });
+    let reply = open("Expired.mstudio", json!({}));
     assert!(warnings(&reply).iter().any(|w| w.contains("not refreshed for too long") && w.contains("WORKSHOP-PC")), "{reply}");
-    assert!(!lock_file(&dir, "Expired.sc").exists());
+    assert!(!lock_file(&dir, "Expired.mstudio").exists());
 
     // The pid runs again as another program.
     put(
         &dir,
-        "Recycled.sc",
+        "Recycled.mstudio",
         &Lock { pid: sleeper.pid(), process_started: None, process_exe: Some("not-this-program.exe".into()), ..Lock::mine(now) },
     );
-    let reply = open("Recycled.sc", json!({}));
+    let reply = open("Recycled.mstudio", json!({}));
     assert!(warnings(&reply).iter().any(|w| w.contains("now belongs to another program") && w.ends_with("it was removed")), "{reply}");
-    assert!(!lock_file(&dir, "Recycled.sc").exists());
+    assert!(!lock_file(&dir, "Recycled.mstudio").exists());
 
     // Read-only: said, and left in place.
-    put(&dir, "Dead.sc", &dead(now));
-    let reply = open("Dead.sc", json!({"read_only": true}));
+    put(&dir, "Dead.mstudio", &dead(now));
+    let reply = open("Dead.mstudio", json!({"read_only": true}));
     assert!(warnings(&reply).iter().any(|w| w.contains("stale lock") && w.contains("left in place")), "{reply}");
-    assert!(lock_file(&dir, "Dead.sc").exists());
+    assert!(lock_file(&dir, "Dead.mstudio").exists());
 
     // A scope that keeps hidden files out of reach: said, and not removed.
     let reply = scoped(Some(PathScope::new([dir.clone()]).without_hidden()), || {
-        crate::session().execute("doc.open", &json!({"path": dir.join("Dead.sc").to_string_lossy()})).unwrap()
+        crate::session().execute("doc.open", &json!({"path": dir.join("Dead.mstudio").to_string_lossy()})).unwrap()
     });
     assert!(warnings(&reply).iter().any(|w| w.contains("stale lock") && w.contains("it was not removed")), "{reply}");
-    assert!(lock_file(&dir, "Dead.sc").exists());
+    assert!(lock_file(&dir, "Dead.mstudio").exists());
 
     // Live locks are never removed: this app's own, and another computer's fresh one (the design
     // is reported as open elsewhere, as before).
-    put(&dir, "Mine.sc", &Lock::mine(now));
-    let reply = open("Mine.sc", json!({}));
+    put(&dir, "Mine.mstudio", &Lock::mine(now));
+    let reply = open("Mine.mstudio", json!({}));
     assert!(reply.get("warnings").is_none() && reply.get("open_elsewhere").is_none(), "{reply}");
-    assert!(lock_file(&dir, "Mine.sc").exists());
-    put(&dir, "Away.sc", &Lock { host: "WORKSHOP-PC".into(), ..dead(now) });
-    let reply = open("Away.sc", json!({}));
+    assert!(lock_file(&dir, "Mine.mstudio").exists());
+    put(&dir, "Away.mstudio", &Lock { host: "WORKSHOP-PC".into(), ..dead(now) });
+    let reply = open("Away.mstudio", json!({}));
     assert!(reply.get("warnings").is_none(), "{reply}");
     assert_eq!(reply["open_elsewhere"]["host"], json!("WORKSHOP-PC"));
-    assert!(lock_file(&dir, "Away.sc").exists());
+    assert!(lock_file(&dir, "Away.mstudio").exists());
 
     // No lock: nothing to say.
-    let reply = open("Quiet.sc", json!({}));
+    let reply = open("Quiet.mstudio", json!({}));
     assert!(reply.get("warnings").is_none(), "{reply}");
     let _ = std::fs::remove_dir_all(&dir);
 }

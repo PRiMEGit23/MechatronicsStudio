@@ -1429,7 +1429,7 @@ fn a_to_object_extrude_to_another_component_moves_rigidly_with_its_slider() {
 /// (format 57, `v57/extrude-to-object-keeps-picked-placements.rs`): that step runs as it opens,
 /// whatever changes are pending after it, and no list of the changes it has says otherwise.
 fn as_last_release_saved(file: &mut Value) {
-    file["format"] = json!("solidcraft/56");
+    file["format"] = json!("mstudio/56");
     if let Some(o) = file.as_object_mut() {
         o.remove("format_pending");
     }
@@ -2989,7 +2989,7 @@ fn older_designs_show_every_joint_and_new_joints_start_shown() {
     let (dir, path) = temp_design("legacy", "json");
     let mut s = hinged();
     let mut legacy: Value = serde_json::from_slice(&mstudio_io::write_design(&s.doc).unwrap()).unwrap();
-    legacy["format"] = json!("solidcraft/19");
+    legacy["format"] = json!("mstudio/19");
     legacy["visibility"] =
         json!({"hidden_bodies": [], "hidden_occurrences": [], "hidden_origin": ["XY"], "hidden_sketches": [], "shown_sketches": []});
     std::fs::write(&path, serde_json::to_vec(&legacy).unwrap()).unwrap();

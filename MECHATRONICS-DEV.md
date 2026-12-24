@@ -48,15 +48,15 @@ One commit per fix, plain messages "<area>: <what>". Git Credential Manager must
 - `packaging/mechatronics/installer.nsi`, `mechatronics/VERSION`, `MECHATRONICS.md` (user docs).
 
 ## Commands (PowerShell, from this folder)
-- Compile check: `cargo check --locked -p mechstudio`
-- Build: `cargo build --release --locked -p mechstudio -p mechstudio-cli --bins`
+- Compile check: `cargo check --locked -p mstudio`
+- Build: `cargo build --release --locked -p mstudio -p mstudio-cli --bins`
   (the full installer: run `build.ps1 -Source <this folder>` from the build kit).
 - Python tests: `cd mechatronics/app; python -m unittest tests.test_pinouts tests.test_mechanical tests.test_fasteners tests.test_live tests.test_preproc tests.test_team`
 - Build a part to check its geometry: `python -c "..."` to dump `P._parts()['<id>'].script()` to
-  JSON, then `target\release\mechstudio-cli.exe run part.json --out part.step --quiet`
-  (`mechstudio-cli commands` lists every command and its parameters).
-- Rebuild the library: `python -m workbench.parts.export_tree <dest> --cli <mechstudio-cli.exe>`;
-  fasteners: `python -m workbench.fasteners.export <dest> --cli <mechstudio-cli.exe>`.
+  JSON, then `target\release\mstudio-cli.exe run part.json --out part.step --quiet`
+  (`mstudio-cli commands` lists every command and its parameters).
+- Rebuild the library: `python -m workbench.parts.export_tree <dest> --cli <mstudio-cli.exe>`;
+  fasteners: `python -m workbench.fasteners.export <dest> --cli <mstudio-cli.exe>`.
 
 ## Conventions
 - Parts: lower-left board corner at the origin, component side up (+Z); bodies named (pins

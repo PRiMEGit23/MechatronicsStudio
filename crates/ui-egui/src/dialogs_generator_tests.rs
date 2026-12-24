@@ -13,15 +13,15 @@ use crate::test_support::run_all;
 
 /// A small generator package in a folder of its own: a plate whose `length` the code gives.
 fn example() -> (PathBuf, Installed) {
-    let dir = std::env::temp_dir().join(format!("solidcraft-generator-dialog-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-generator-dialog-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let mut part = mstudio_engine_app::session();
     part.execute("parameters.add", &json!({"name": "length", "expression": "40 mm"})).unwrap();
     part.execute("solid.box", &json!({"length": "length", "width": 7, "height": 3, "body_name": "Nut"})).unwrap();
-    part.execute("file.save", &json!({"path": dir.join("tnut.sc")})).unwrap();
+    part.execute("file.save", &json!({"path": dir.join("tnut.mstudio")})).unwrap();
     std::fs::write(
         dir.join("generator.toml"),
-        "format = \"solidcraft-generator/2\"\nid = \"metric-t-nut\"\nname = \"Metric T-nut\"\nmodel = \"tnut.sc\"\n\
+        "format = \"mstudio-generator/2\"\nid = \"metric-t-nut\"\nname = \"Metric T-nut\"\nmodel = \"tnut.mstudio\"\n\
          [parameters]\nlength = { type = \"int\", min = 20, max = 100, step = 10, unit = \"mm\" }\n\
          [[template]]\npattern = \"TN-{length}\"\n",
     )

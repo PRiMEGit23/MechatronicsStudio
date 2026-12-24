@@ -112,7 +112,7 @@ fn a_place_or_library_that_cannot_be_read_stays_listed_with_its_reason() {
     assert!(matches!(reason("bad-id"), Reason::Invalid(_)));
 
     let mut h = header(ID);
-    h["format"] = json!("solidcraft-library-folder/2");
+    h["format"] = json!("mstudio-library-folder/2");
     put_json(&dir.path().join("newer-version/N.sclibrary.json"), &h);
     assert_eq!(reason("newer-version"), Reason::NewerFormat);
 
@@ -126,14 +126,14 @@ fn a_place_or_library_that_cannot_be_read_stays_listed_with_its_reason() {
 #[test]
 fn a_library_folder_cannot_take_mstudios_own_ids() {
     let dir = tempfile::tempdir().unwrap();
-    for (folder, id) in [("builtin", BUILT_IN_ID), ("other", "solidcraft.metals")] {
+    for (folder, id) in [("builtin", BUILT_IN_ID), ("other", "mstudio.metals")] {
         shop(&dir.path().join(folder), id);
         let why = unavailable(library_at(&dir.path().join(folder)).status());
-        assert!(matches!(&why, Reason::Invalid(why) if why.contains("solidcraft.")), "{id}: {why:?}");
+        assert!(matches!(&why, Reason::Invalid(why) if why.contains("mstudio.")), "{id}: {why:?}");
     }
     let set = Set::new(vec![scan(&Place::Library(path(&dir.path().join("builtin")))), scan(&Place::BuiltIn)]);
-    assert_eq!(set.get("solidcraft.builtin/s275"), None);
-    assert!(set.get("solidcraft.builtin/material-steel").is_some());
+    assert_eq!(set.get("mstudio.builtin/s275"), None);
+    assert!(set.get("mstudio.builtin/material-steel").is_some());
 }
 
 #[test]
@@ -351,86 +351,86 @@ fn the_built_in_library_has_fixed_ids_and_todays_values() {
     assert_eq!(
         ids.get(40..).unwrap(),
         [
-            "solidcraft.builtin/starter.wood.oak-honey",
-            "solidcraft.builtin/starter.wood.oak-smoked",
-            "solidcraft.builtin/starter.wood.walnut-dark",
-            "solidcraft.builtin/starter.wood.maple-light",
-            "solidcraft.builtin/starter.wood.cherry-warm",
-            "solidcraft.builtin/starter.wood.ash-pale",
-            "solidcraft.builtin/starter.wood.birch-cream",
-            "solidcraft.builtin/starter.wood.teak-golden",
-            "solidcraft.builtin/starter.metal.carbon-steel-polished",
-            "solidcraft.builtin/starter.metal.stainless-soft-satin",
-            "solidcraft.builtin/starter.metal.aluminum-bead-blast",
-            "solidcraft.builtin/starter.metal.aluminum-silver-polish",
-            "solidcraft.builtin/starter.metal.copper-aged-warm",
-            "solidcraft.builtin/starter.metal.brass-champagne",
-            "solidcraft.builtin/starter.metal.bronze-dark-cast",
-            "solidcraft.builtin/starter.metal.titanium-matte",
-            "solidcraft.builtin/starter.metal.gold-warm",
-            "solidcraft.builtin/starter.metal.silver-cool",
-            "solidcraft.builtin/starter.plastic.abs-charcoal",
-            "solidcraft.builtin/starter.plastic.abs-warm-white",
-            "solidcraft.builtin/starter.plastic.pla-coral",
-            "solidcraft.builtin/starter.plastic.petg-cyan-opaque",
-            "solidcraft.builtin/starter.plastic.nylon-ivory",
-            "solidcraft.builtin/starter.plastic.pc-graphite-opaque",
-            "solidcraft.builtin/starter.plastic.hdpe-natural-opaque",
-            "solidcraft.builtin/starter.plastic.pom-black",
-            "solidcraft.builtin/starter.plastic.tpu-matte-black",
-            "solidcraft.builtin/starter.plastic.peek-amber-opaque",
-            "solidcraft.builtin/starter.solar.mono-blue",
-            "solidcraft.builtin/starter.solar.thin-film-dark",
-            "solidcraft.builtin/starter.regolith.mare-charcoal",
-            "solidcraft.builtin/starter.regolith.highland-pale",
-            "solidcraft.builtin/starter.regolith.dust-neutral",
-            "solidcraft.builtin/starter.regolith.agglutinate-dark",
+            "mstudio.builtin/starter.wood.oak-honey",
+            "mstudio.builtin/starter.wood.oak-smoked",
+            "mstudio.builtin/starter.wood.walnut-dark",
+            "mstudio.builtin/starter.wood.maple-light",
+            "mstudio.builtin/starter.wood.cherry-warm",
+            "mstudio.builtin/starter.wood.ash-pale",
+            "mstudio.builtin/starter.wood.birch-cream",
+            "mstudio.builtin/starter.wood.teak-golden",
+            "mstudio.builtin/starter.metal.carbon-steel-polished",
+            "mstudio.builtin/starter.metal.stainless-soft-satin",
+            "mstudio.builtin/starter.metal.aluminum-bead-blast",
+            "mstudio.builtin/starter.metal.aluminum-silver-polish",
+            "mstudio.builtin/starter.metal.copper-aged-warm",
+            "mstudio.builtin/starter.metal.brass-champagne",
+            "mstudio.builtin/starter.metal.bronze-dark-cast",
+            "mstudio.builtin/starter.metal.titanium-matte",
+            "mstudio.builtin/starter.metal.gold-warm",
+            "mstudio.builtin/starter.metal.silver-cool",
+            "mstudio.builtin/starter.plastic.abs-charcoal",
+            "mstudio.builtin/starter.plastic.abs-warm-white",
+            "mstudio.builtin/starter.plastic.pla-coral",
+            "mstudio.builtin/starter.plastic.petg-cyan-opaque",
+            "mstudio.builtin/starter.plastic.nylon-ivory",
+            "mstudio.builtin/starter.plastic.pc-graphite-opaque",
+            "mstudio.builtin/starter.plastic.hdpe-natural-opaque",
+            "mstudio.builtin/starter.plastic.pom-black",
+            "mstudio.builtin/starter.plastic.tpu-matte-black",
+            "mstudio.builtin/starter.plastic.peek-amber-opaque",
+            "mstudio.builtin/starter.solar.mono-blue",
+            "mstudio.builtin/starter.solar.thin-film-dark",
+            "mstudio.builtin/starter.regolith.mare-charcoal",
+            "mstudio.builtin/starter.regolith.highland-pale",
+            "mstudio.builtin/starter.regolith.dust-neutral",
+            "mstudio.builtin/starter.regolith.agglutinate-dark",
         ],
         "the starter presets keep their own ids"
     );
     assert_eq!(
         ids.get(..40).unwrap(),
         [
-            "solidcraft.builtin/material-default",
-            "solidcraft.builtin/material-steel",
-            "solidcraft.builtin/material-stainless-steel",
-            "solidcraft.builtin/material-aluminum",
-            "solidcraft.builtin/material-brass",
-            "solidcraft.builtin/material-copper",
-            "solidcraft.builtin/material-titanium",
-            "solidcraft.builtin/material-cast-iron",
-            "solidcraft.builtin/material-abs-plastic",
-            "solidcraft.builtin/material-pla",
-            "solidcraft.builtin/material-nylon",
-            "solidcraft.builtin/material-polycarbonate",
-            "solidcraft.builtin/material-oak",
-            "solidcraft.builtin/material-glass",
-            "solidcraft.builtin/appearance-aluminum-satin",
-            "solidcraft.builtin/appearance-aluminum-anodized-black",
-            "solidcraft.builtin/appearance-aluminum-anodized-blue",
-            "solidcraft.builtin/appearance-steel-satin",
-            "solidcraft.builtin/appearance-stainless-steel-brushed",
-            "solidcraft.builtin/appearance-cast-iron",
-            "solidcraft.builtin/appearance-brass-polished",
-            "solidcraft.builtin/appearance-copper",
-            "solidcraft.builtin/appearance-titanium",
-            "solidcraft.builtin/appearance-abs-white",
-            "solidcraft.builtin/appearance-abs-black",
-            "solidcraft.builtin/appearance-abs-red",
-            "solidcraft.builtin/appearance-abs-blue",
-            "solidcraft.builtin/appearance-abs-yellow",
-            "solidcraft.builtin/appearance-abs-green",
-            "solidcraft.builtin/appearance-rubber-black",
-            "solidcraft.builtin/appearance-glass-clear",
-            "solidcraft.builtin/appearance-glass-smoked",
-            "solidcraft.builtin/appearance-wood-oak",
-            "solidcraft.builtin/appearance-paint-gloss-white",
-            "solidcraft.builtin/appearance-steel-satin-pbr",
-            "solidcraft.builtin/appearance-aluminum-satin-pbr",
-            "solidcraft.builtin/appearance-copper-clean-pbr",
-            "solidcraft.builtin/appearance-abs-molded-pbr",
-            "solidcraft.builtin/appearance-pla-smooth-pbr",
-            "solidcraft.builtin/appearance-wood-oak-uniform-pbr-preview",
+            "mstudio.builtin/material-default",
+            "mstudio.builtin/material-steel",
+            "mstudio.builtin/material-stainless-steel",
+            "mstudio.builtin/material-aluminum",
+            "mstudio.builtin/material-brass",
+            "mstudio.builtin/material-copper",
+            "mstudio.builtin/material-titanium",
+            "mstudio.builtin/material-cast-iron",
+            "mstudio.builtin/material-abs-plastic",
+            "mstudio.builtin/material-pla",
+            "mstudio.builtin/material-nylon",
+            "mstudio.builtin/material-polycarbonate",
+            "mstudio.builtin/material-oak",
+            "mstudio.builtin/material-glass",
+            "mstudio.builtin/appearance-aluminum-satin",
+            "mstudio.builtin/appearance-aluminum-anodized-black",
+            "mstudio.builtin/appearance-aluminum-anodized-blue",
+            "mstudio.builtin/appearance-steel-satin",
+            "mstudio.builtin/appearance-stainless-steel-brushed",
+            "mstudio.builtin/appearance-cast-iron",
+            "mstudio.builtin/appearance-brass-polished",
+            "mstudio.builtin/appearance-copper",
+            "mstudio.builtin/appearance-titanium",
+            "mstudio.builtin/appearance-abs-white",
+            "mstudio.builtin/appearance-abs-black",
+            "mstudio.builtin/appearance-abs-red",
+            "mstudio.builtin/appearance-abs-blue",
+            "mstudio.builtin/appearance-abs-yellow",
+            "mstudio.builtin/appearance-abs-green",
+            "mstudio.builtin/appearance-rubber-black",
+            "mstudio.builtin/appearance-glass-clear",
+            "mstudio.builtin/appearance-glass-smoked",
+            "mstudio.builtin/appearance-wood-oak",
+            "mstudio.builtin/appearance-paint-gloss-white",
+            "mstudio.builtin/appearance-steel-satin-pbr",
+            "mstudio.builtin/appearance-aluminum-satin-pbr",
+            "mstudio.builtin/appearance-copper-clean-pbr",
+            "mstudio.builtin/appearance-abs-molded-pbr",
+            "mstudio.builtin/appearance-pla-smooth-pbr",
+            "mstudio.builtin/appearance-wood-oak-uniform-pbr-preview",
         ]
     );
     // The glass recipes need real refraction: listed, refused with the reason, never a see-through stand-in.

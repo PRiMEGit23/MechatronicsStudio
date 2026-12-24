@@ -149,13 +149,13 @@ mod tests {
             }
         }
         let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-        let file = Saved(std::env::temp_dir().join(format!("solidcraft-design-report-{}-{stamp}.solidcraft", std::process::id())));
+        let file = Saved(std::env::temp_dir().join(format!("solidcraft-design-report-{}-{stamp}.mstudio", std::process::id())));
         h.app.run("file.save", json!({"path": file.0.to_string_lossy()})).unwrap();
         std::thread::sleep(super::REFRESH);
         h.frames(2);
         let v = h.app.design_report.as_ref().unwrap().result.as_ref().unwrap();
         assert_eq!(v["dirty"], false, "the window follows a save");
-        assert!(v["path"].as_str().is_some_and(|p| p.ends_with(".solidcraft")), "{}", v["path"]);
+        assert!(v["path"].as_str().is_some_and(|p| p.ends_with(".mstudio")), "{}", v["path"]);
         // Closing it changes nothing in the design.
         let undo = h.app.session.undo.len();
         h.frames(4);

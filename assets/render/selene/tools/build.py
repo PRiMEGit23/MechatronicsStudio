@@ -32,7 +32,7 @@ import yaw_supports
 from prepare import inspect_native
 
 PACKAGE = Path(__file__).resolve().parents[1]
-SOURCE = PACKAGE / "source/SELENE-showcase.solidcraft"
+SOURCE = PACKAGE / "source/SELENE-showcase.mstudio"
 
 
 def sha(path: Path) -> str:
@@ -124,7 +124,7 @@ def expected_stages(inventory: dict, source: dict) -> list[tuple[str, list[dict]
 
 def run_stage(cli: Path, current: Path, work: Path, name: str, commands: list[dict], timeout: float) -> tuple[Path, dict]:
     require(bool(commands) and all(isinstance(x, dict) and "command" in x for x in commands), f"Bad stage {name}")
-    recipe, result_path, checkpoint = (work / (name + suffix) for suffix in (".commands.json", ".results.json", ".solidcraft"))
+    recipe, result_path, checkpoint = (work / (name + suffix) for suffix in (".commands.json", ".results.json", ".mstudio"))
     require(not checkpoint.exists(), f"Refusing to replace an unrecorded checkpoint: {checkpoint}")
     write(recipe, {"commands": commands})
     start = time.monotonic()
@@ -165,7 +165,7 @@ def main() -> int:
     parser.add_argument("--until", help="Stop after a named native stage; preserves a resumable checkpoint.")
     parser.add_argument("--inventory", type=Path, help="Reuse an existing evaluated source inventory; only body names are used to generate finishes.")
     parser.add_argument("--stage-timeout", type=float, default=2400)
-    parser.add_argument("--output", type=Path, default=PACKAGE / "models/SELENE-functional.solidcraft")
+    parser.add_argument("--output", type=Path, default=PACKAGE / "models/SELENE-functional.mstudio")
     args = parser.parse_args()
     cli, source, work = args.cli.resolve(), args.source.resolve(), args.work.resolve()
     require(cli.is_file(), "Native CLI is missing.")

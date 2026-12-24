@@ -214,7 +214,7 @@ fn a_drawing_not_saved_is_named_in_the_designs_error() {
     assert_eq!(why, r#"design container: drawing "Huge" (0000000000002) not saved: drawing too large to save (at most 16 MiB)"#);
 }
 
-/// A drawing on its own, as a drawing file holds it: one A3 sheet of the design `plate.sc`.
+/// A drawing on its own, as a drawing file holds it: one A3 sheet of the design `plate.mstudio`.
 fn drawing() -> Drawing {
     let mut ids = IdSource::seeded(3890);
     let a3 = drawing_sheet::Sheet::standard(PaperSize::A3, Orientation::Landscape);
@@ -247,7 +247,7 @@ fn a_drawing_file_round_trips_through_both_forms_byte_for_byte() {
     assert_eq!(write_drawing_container(&read_drawing(&bytes).unwrap()).unwrap(), bytes, "save, open, save: the same bytes");
     let inside = parts(&bytes);
     assert_eq!(inside.keys().map(String::as_str).collect::<Vec<_>>(), ["container.json", "drawing.json"]);
-    assert_eq!(inside["container.json"], br#"{"content":"drawing","format":"solidcraft-container/1"}"#);
+    assert_eq!(inside["container.json"], br#"{"content":"drawing","format":"mstudio-container/1"}"#);
     let json = d.to_json().unwrap();
     assert_eq!(inside["drawing.json"], json.as_bytes(), "the container holds the plain form's text");
     let again = read_drawing(json.as_bytes()).unwrap();
@@ -260,15 +260,15 @@ fn a_drawing_file_round_trips_through_both_forms_byte_for_byte() {
 fn file_kind_tells_designs_and_drawings_apart() {
     let doc = Document::new("Plate");
     let design = write_design_container(&doc).unwrap();
-    assert_eq!(parts(&design)["container.json"], br#"{"format":"solidcraft-container/1"}"#, "a design's container is as it was");
+    assert_eq!(parts(&design)["container.json"], br#"{"format":"mstudio-container/1"}"#, "a design's container is as it was");
     let d = drawing();
     let cases = [
         (design, FileKind::Design),
         (write_design(&doc).unwrap(), FileKind::Design),
         (write_drawing_container(&d).unwrap(), FileKind::Drawing),
         (d.to_json().unwrap().into_bytes(), FileKind::Drawing),
-        (b"{\"format\": \"solidcraft-drawing/1\"}".to_vec(), FileKind::Drawing),
-        (b"{\"format\": \"solidcraft/1\"}".to_vec(), FileKind::Design),
+        (b"{\"format\": \"mstudio-drawing/1\"}".to_vec(), FileKind::Drawing),
+        (b"{\"format\": \"mstudio/1\"}".to_vec(), FileKind::Design),
         (b"not json".to_vec(), FileKind::Design),
     ];
     for (bytes, kind) in cases {
@@ -294,7 +294,7 @@ fn a_design_is_never_read_as_a_drawing_nor_a_drawing_as_a_design() {
 #[test]
 fn a_drawing_container_refuses_what_it_cant_take() {
     let text = drawing().to_json().unwrap();
-    let drawing_json = |content: &str| format!(r#"{{"content":{content},"format":"solidcraft-container/1"}}"#);
+    let drawing_json = |content: &str| format!(r#"{{"content":{content},"format":"mstudio-container/1"}}"#);
     let cases: [(Vec<u8>, &str); 6] = [
         (package(&[("container.json", drawing_json("\"sketch\"").as_bytes()), ("drawing.json", text.as_bytes())]), "it holds \"sketch\""),
         (package(&[("container.json", drawing_json("7").as_bytes()), ("drawing.json", text.as_bytes())]), "it holds 7"),
@@ -315,7 +315,7 @@ fn a_drawing_container_refuses_what_it_cant_take() {
     }
     assert!(error(read_design(&package(&[("container.json", drawing_json("\"sketch\"").as_bytes())]))).contains("this version doesn't know"));
     // A later container of ours still holds a drawing: it opens.
-    let later = package(&[("container.json", &br#"{"content":"drawing","format":"solidcraft-container/9"}"#[..]), ("drawing.json", text.as_bytes())]);
+    let later = package(&[("container.json", &br#"{"content":"drawing","format":"mstudio-container/9"}"#[..]), ("drawing.json", text.as_bytes())]);
     assert!(read_drawing(&later).is_ok());
 }
 
@@ -325,18 +325,18 @@ fn a_drawing_container_refuses_what_it_cant_take() {
 fn drawing_files_open_from_disk_in_either_form() {
     // The browsers' file pickers take only ASCII letters, digits, `+` and `.`, up to 16 long.
     assert!(crate::DRAWING_EXT.len() < 16 && crate::DRAWING_EXT.bytes().all(|b| b.is_ascii_alphanumeric()), "{}", crate::DRAWING_EXT);
-    for (path, drawing) in [("a.scdwg", true), ("A.SCDWG", true), ("a.sc", false), ("scdwg", false), ("a.dwg", false), ("a.scdwgt", false)] {
+    for (path, drawing) in [("a.mstudiodwg", true), ("A.MSTUDIODWG", true), ("a.mstudio", false), ("mstudiodwg", false), ("a.dwg", false), ("a.mstudiodwgt", false)] {
         assert_eq!(is_drawing_path(path), drawing, "{path}");
     }
-    // Templates are saved as .scdwgt and read from that or a drawing file (.scdwg); plain JSON is not a container.
+    // Templates are saved as .mstudiodwgt and read from that or a drawing file (.mstudiodwg); plain JSON is not a container.
     assert!(crate::TEMPLATE_EXT.len() < 16 && crate::TEMPLATE_EXT.bytes().all(|b| b.is_ascii_alphanumeric()), "{}", crate::TEMPLATE_EXT);
-    for (path, template) in [("a.scdwgt", true), ("A.SCDWGT", true), ("a.scdwg", true), ("a.json", false), ("scdwgt", false), ("a.sc", false)] {
+    for (path, template) in [("a.mstudiodwgt", true), ("A.MSTUDIODWGT", true), ("a.mstudiodwg", true), ("a.json", false), ("mstudiodwgt", false), ("a.mstudio", false)] {
         assert_eq!(crate::is_template_path(path), template, "{path}");
     }
     let d = drawing();
-    let dir = std::env::temp_dir().join(format!("solidcraft-drawing-files-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-drawing-files-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    for (name, bytes) in [("container.scdwg", write_drawing_container(&d).unwrap()), ("plain.scdwg", d.to_json().unwrap().into_bytes())] {
+    for (name, bytes) in [("container.mstudiodwg", write_drawing_container(&d).unwrap()), ("plain.mstudiodwg", d.to_json().unwrap().into_bytes())] {
         let path = dir.join(name);
         std::fs::File::create(&path).unwrap().write_all(&bytes).unwrap();
         assert_eq!(read_drawing_file(path.to_str().unwrap()).unwrap(), d, "{name}");
@@ -471,14 +471,14 @@ fn a_bad_sheet_sketch_refuses_the_whole_container_without_owner_fallback() {
 #[test]
 fn what_the_last_release_saves_back_main_reads_whole() {
     let fixtures = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/mixed-version");
-    let ours = std::fs::read(fixtures.join("saved-by-main.sc")).unwrap();
-    let theirs = std::fs::read(fixtures.join("saved-again-by-0.45.0.sc")).unwrap();
+    let ours = std::fs::read(fixtures.join("saved-by-main.mstudio")).unwrap();
+    let theirs = std::fs::read(fixtures.join("saved-again-by-0.45.0.mstudio")).unwrap();
     let (before, after) = (parts(&ours), parts(&theirs));
     for (name, bytes) in before.iter().filter(|(name, _)| name.starts_with("blobs/") || name.starts_with("plugins/")) {
         assert_eq!(after.get(name), Some(bytes), "{name} kept byte for byte");
     }
     let (ours, theirs) = (read_design(&ours).unwrap(), read_design(&theirs).unwrap());
-    assert!(theirs.newer_file.is_none(), "what it saved holds nothing this build can't read");
+    assert!(theirs.newer_file.is_none(), "what it saved holds nothing this build can't read: {:?}", theirs.newer_file);
     assert_eq!(theirs.plugin_data, ours.plugin_data);
     assert_eq!((&theirs.canvases, &theirs.point_clouds, &theirs.render), (&ours.canvases, &ours.point_clouds, &ours.render));
     assert_eq!(theirs.drawings, ours.drawings);
@@ -492,7 +492,7 @@ fn what_the_last_release_saves_back_main_reads_whole() {
 /// `document.json`, the only place that release looks before it keeps a part.
 #[test]
 fn a_design_keeps_the_layout_the_last_release_reads() {
-    let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/mixed-version/saved-by-main.sc");
+    let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/mixed-version/saved-by-main.mstudio");
     let doc = read_design(&std::fs::read(fixture).unwrap()).unwrap();
     let saved = parts(&write_design_container(&doc).unwrap());
     let metadata = String::from_utf8(saved["document.json"].clone()).unwrap();
@@ -589,7 +589,7 @@ fn a_newer_drawing_keeps_opaque_record_text_in_every_file_form() {
 
 #[test]
 fn a_newer_drawing_keeps_unreadable_images_placements_and_container_parts() {
-    let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/mixed-version/saved-by-main.sc");
+    let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/mixed-version/saved-by-main.mstudio");
     let original = parts(&std::fs::read(fixture).unwrap());
     let name = original.keys().find(|name| name.starts_with("drawings/")).unwrap();
     let record: Value = serde_json::from_slice(&original[name]).unwrap();
@@ -679,12 +679,12 @@ fn a_newer_builds_unreadable_drawing_is_kept_and_the_rest_opens() {
     assert!(read_design(&container(&damaged)).is_err());
 }
 
-/// A drawing file (`.scdwg`) saved by main, its placed image and logo parts of it, reads back whole.
+/// A drawing file (`.mstudiodwg`) saved by main, its placed image and logo parts of it, reads back whole.
 /// The last release can't open one at all: it refuses it, by name, and writes nothing
 /// (`tests/fixtures/mixed-version/README.md`), so it never rewrites one without its parts.
 #[test]
 fn a_drawing_file_saved_by_main_reads_back_with_its_images() {
-    let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/mixed-version/drawing-saved-by-main.scdwg");
+    let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/mixed-version/drawing-saved-by-main.mstudiodwg");
     let bytes = std::fs::read(&fixture).unwrap();
     let d = read_drawing(&bytes).unwrap();
     assert!(d.sheet_images.iter().next().is_some() && d.logos().next().is_some(), "the placed image and the logo");

@@ -59,7 +59,7 @@ A slider's value grows as b moves along +z of its origin. Give its two origins t
 {"command":"motion.play","params":{"study":"Open","step":5}}
 {"command":"motion.export","params":{"study":"Open","samples":3}}
 {"command":"occurrence.properties","params":{"occurrence":"Wing:1"}}
-{"command":"component.insert_design","params":{"path":"parts/hinge.sc","translate":[0,0,50]}}
+{"command":"component.insert_design","params":{"path":"parts/hinge.mstudio","translate":[0,0,50]}}
 {"command":"component.link_mode","params":{"component":"hinge","occurrence":"hinge:2","flexible":true}}
 ```
 
@@ -144,19 +144,19 @@ A base and an arm, each a design of its own, make a hinge design; a machine plac
  {"command":"file.new","params":{"name":"base"}},
  {"command":"solid.box","params":{"length":40,"width":20,"height":5,"body_name":"Base"}},
  {"command":"document.metadata.set","params":{"values":{"part_number":"BS-1"}}},
- {"command":"file.save","params":{"path":"DIR/base.sc"}},
+ {"command":"file.save","params":{"path":"DIR/base.mstudio"}},
  {"command":"file.new","params":{"name":"arm"}},
  {"command":"solid.box","params":{"length":30,"width":4,"height":4,"body_name":"Arm"}},
  {"command":"document.metadata.set","params":{"values":{"part_number":"AR-1"}}},
- {"command":"file.save","params":{"path":"DIR/arm.sc"}},
+ {"command":"file.save","params":{"path":"DIR/arm.mstudio"}},
  {"command":"file.new","params":{"name":"hinge"}},
- {"command":"component.insert_design","params":{"path":"DIR/base.sc"}},
- {"command":"component.insert_design","params":{"path":"DIR/arm.sc","translate":[0,8,5]}},
+ {"command":"component.insert_design","params":{"path":"DIR/base.mstudio"}},
+ {"command":"component.insert_design","params":{"path":"DIR/arm.mstudio","translate":[0,8,5]}},
  {"command":"joint.create","params":{"type":"revolute","name":"Hinge","flip":true,"limits":[[-90,90]],"a":{"occurrence":"base","point":[0,10,7],"z":[0,0,1]},"b":{"occurrence":"arm","point":[0,10,7],"z":[0,0,1]}}},
- {"command":"file.save","params":{"path":"DIR/hinge.sc"}},
+ {"command":"file.save","params":{"path":"DIR/hinge.mstudio"}},
  {"command":"file.new","params":{"name":"machine"}},
- {"command":"component.insert_design","params":{"path":"DIR/hinge.sc","translate":[0,0,50],"structure":true}},
- {"command":"component.insert_design","params":{"path":"DIR/hinge.sc","reuse":true,"translate":[0,100,50]}}
+ {"command":"component.insert_design","params":{"path":"DIR/hinge.mstudio","translate":[0,0,50],"structure":true}},
+ {"command":"component.insert_design","params":{"path":"DIR/hinge.mstudio","reuse":true,"translate":[0,100,50]}}
 ]}
 ```
 
@@ -172,7 +172,7 @@ A base and an arm, each a design of its own, make a hinge design; a machine plac
 
 ## At scale: SELENE
 
-The same pattern moved the solar wings of the SELENE rover (`Rover-v7.solidcraft` by 0xlillith, 36 occurrences, 1353 features):
+The same pattern moved the solar wings of the SELENE rover (`Rover-v7.mstudio` by 0xlillith, 36 occurrences, 1353 features):
 - **Actuators split:** each of the four actuators was one component. Its barrel and its rod (with the eyes and pins that move with them) went into components of their own with `component.create` and `component.move_bodies`.
 - **Loops:** per actuator, a revolute root pin (structure and barrel), a slider with the stroke as its limits, `[[-6, 0.4]]` mm, and a revolute wing pin (rod and wing). All `flip: true`, origins by world point, with z along X for the pins and along the actuator (root to tip) for the slider.
 - **Links:** the six wheels follow the first (`ratio: 1`); the starboard tilt mirrors the port one (`ratio: -1`).

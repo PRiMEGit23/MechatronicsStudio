@@ -58,7 +58,7 @@ pub struct SaveParams {
     /// left out.
     #[serde(default)]
     pub path: Option<String>,
-    /// container (`.sc`) or json. Default: json for a path ending in `.json`, otherwise
+    /// container (`.mstudio`) or json. Default: json for a path ending in `.json`, otherwise
     /// container. The handler refuses any other word.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[schemars(schema_with = "format_schema")]
@@ -105,7 +105,7 @@ pub struct SaveParams {
     pub signing_key: Option<String>,
 }
 
-/// Write the design to a new file (a design file name, `.sc` as a rule) and make that file the
+/// Write the design to a new file (a design file name, `.mstudio` as a rule) and make that file the
 /// design's own. A name that opens as another kind of file (`.step`, `.stl`, `.dxf` and the like)
 /// is refused: `file.export` writes those. A design with no name of its own, or one borrowed from
 /// the file it was saved as before, takes the new file's name. Not an undo step.
@@ -117,7 +117,7 @@ pub struct SaveAsParams {
     #[serde(default, deserialize_with = "save_as_path", skip_serializing_if = "Option::is_none")]
     #[schemars(schema_with = "save_as_path_schema")]
     pub path: Option<String>,
-    /// container (`.sc`) or json. Default: json for a path ending in `.json`, otherwise
+    /// container (`.mstudio`) or json. Default: json for a path ending in `.json`, otherwise
     /// container. The handler refuses any other word.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[schemars(schema_with = "format_schema")]
@@ -225,7 +225,7 @@ pub struct PackageParams {
     #[serde(default, deserialize_with = "save_as_path", skip_serializing_if = "Option::is_none")]
     #[schemars(schema_with = "save_as_path_schema")]
     pub path: Option<String>,
-    /// container (`.sc`) or json. Default: json for a path ending in `.json`, otherwise
+    /// container (`.mstudio`) or json. Default: json for a path ending in `.json`, otherwise
     /// container. The handler refuses any other word.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[schemars(schema_with = "format_schema")]

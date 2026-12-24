@@ -35,7 +35,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     session.execute("solid.box", &json!({"length":45,"width":32,"height":18,"body_name":"Wavefront box"}))?;
     session.execute("appearance.assign", &json!({"bodies":["Wavefront box"],"color":"#9d5736","opacity":1.0}))?;
     let saved = mstudio_io::write_design_container(&session.doc)?;
-    fs::write(out.join("example-design.solidcraft"), &saved)?;
+    fs::write(out.join("example-design.mstudio"), &saved)?;
     session = Session::new(mstudio_io::read_design(&saved)?);
     session.set_render_job_host(Some(CpuHost::cooperative()))?;
     let plain = json!({"settings":{"width":128,"height":96}});

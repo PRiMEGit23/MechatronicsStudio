@@ -174,7 +174,7 @@ The change applies the next time SolidCraft starts.</string>
       <string id="ThemeFile">Theme file</string>
       <string id="ThemeFile_Explain">A SolidCraft theme file (.json) that sets the colours for everyone, for example your organization's colours (Preferences, Interface, Theme, Follow a theme file).
 
-Enabled: enter the full path of the file, for example C:\ProgramData\ACME\solidcraft-theme.json or a file on a network share. SolidCraft follows it: its colours replace the chosen theme, and a change to the file shows within a second, without a restart. People cannot stop following it or follow another file, not even with the --theme-file option. Keep the file where people cannot change it.
+Enabled: enter the full path of the file, for example C:\ProgramData\ACME\mstudio-theme.json or a file on a network share. SolidCraft follows it: its colours replace the chosen theme, and a change to the file shows within a second, without a restart. People cannot stop following it or follow another file, not even with the --theme-file option. Keep the file where people cannot change it.
 
 If the file is missing or is not a theme file, the last theme that loaded stays on, and Preferences says why the file was not applied.
 
@@ -192,7 +192,7 @@ The change applies the next time SolidCraft starts.</string>
       <string id="SettingsProfile">Settings profile</string>
       <string id="SettingsProfile_Explain">A settings profile file (.json) that gives each new person your preferred settings, such as the toolbar buttons and the Donate and Discord buttons. Export it in SolidCraft with the settings.profile.export command.
 
-Enabled: enter the full path of the file, for example C:\ProgramData\ACME\solidcraft-profile.json or a file on a network share. SolidCraft applies it once, the first time a person starts it with no saved settings. It locks nothing: people can change every setting afterwards, and a change to the file is not applied again. A setting that another policy sets keeps that policy's value.
+Enabled: enter the full path of the file, for example C:\ProgramData\ACME\mstudio-profile.json or a file on a network share. SolidCraft applies it once, the first time a person starts it with no saved settings. It locks nothing: people can change every setting afterwards, and a change to the file is not applied again. A setting that another policy sets keeps that policy's value.
 
 If the file is missing, cannot be read or is not a settings profile, SolidCraft applies nothing.
 
@@ -206,7 +206,7 @@ Disabled: SolidCraft offers no EasyPrint and sends no model to Printables, wheth
 
 The change applies the next time SolidCraft starts.</string>
       <string id="AllowProblemReports">Allow problem reports</string>
-      <string id="AllowProblemReports_Explain">Report a problem sends a report to SolidCraft's ticket server (tickets.mechstudio.invalid), or opens a draft issue on GitHub, with the details the person chooses: a description, a screenshot, system information and, when they tick them, the design and a crash report.
+      <string id="AllowProblemReports_Explain">Report a problem sends a report to SolidCraft's ticket server (tickets.mstudio.invalid), or opens a draft issue on GitHub, with the details the person chooses: a description, a screenshot, system information and, when they tick them, the design and a crash report.
 
 Enabled or Not configured: people can send reports.
 
@@ -368,7 +368,7 @@ In the export dialog the setting shows as set by the organization. The person's 
       <string id="Theme_platinum-9">Platinum 9</string>
       <string id="Theme_solarized-dark">Solarized Dark</string>
       <string id="Theme_solarized-light">Solarized Light</string>
-      <string id="Theme_solidcraft-95">SolidCraft 95</string>
+      <string id="Theme_mstudio-95">SolidCraft 95</string>
       <string id="Theme_tokyo-night">Tokyo Night</string>
       <string id="LogFolder">Log folder</string>
       <string id="LogFolder_Explain">The folder SolidCraft writes its log in: solidcraft.log, and the run before's solidcraft.previous.log. The log has every command and how it went and every message shown, and a problem report attaches its end.

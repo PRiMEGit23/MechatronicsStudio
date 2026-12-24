@@ -48,12 +48,12 @@ def _llm_up(cfg) -> bool:
 
 TOOLS = [
     # name, finder, purpose, install per OS
-    ("Mechatronics Studio CLI", lambda: shutil.which("mechstudio-cli") or shutil.which("mechstudio")
-     or next((p for p in [r"C:\Program Files\MechStudio\mechstudio-cli.exe"] if Path(p).exists()), None),
+    ("Mechatronics Studio CLI", lambda: shutil.which("mstudio-cli") or shutil.which("mstudio")
+     or next((p for p in [r"C:\Program Files\MStudio\mstudio-cli.exe"] if Path(p).exists()), None),
      "CAD (the app itself hands its tools to the team)",
-     {"Windows": "Install Mechatronics Studio (docs.mechstudio.invalid); CLI is C:\\Program Files\\MechStudio\\mechstudio-cli.exe",
-      "Darwin": "Install Mechatronics Studio .dmg; or `pip install mechstudio` for the headless CLI",
-      "Linux": "Mechatronics Studio AppImage/Snap; or `pip install mechstudio` for the headless CLI"}),
+     {"Windows": "Install Mechatronics Studio (docs.mstudio.invalid); CLI is C:\\Program Files\\MStudio\\mstudio-cli.exe",
+      "Darwin": "Install Mechatronics Studio .dmg; or `pip install mstudio` for the headless CLI",
+      "Linux": "Mechatronics Studio AppImage/Snap; or `pip install mstudio` for the headless CLI"}),
     ("llama-server", lambda: os.environ.get("LLAMA_SERVER") if os.environ.get("LLAMA_SERVER") and Path(os.environ["LLAMA_SERVER"]).exists() else shutil.which("llama-server"),
      "local model server", {"Windows": "llama.cpp release zip (CUDA) → add folder to PATH or set LLAMA_SERVER",
                             "Darwin": "brew install llama.cpp", "Linux": "build llama.cpp with -DGGML_CUDA=ON or use a release binary"}),
@@ -153,26 +153,26 @@ def cmd_setup(args):
     return 0
 
 
-def _find_mechstudio_app(cfg):
-    if cfg.get("mechstudio_app"):
-        return [cfg["mechstudio_app"]]
+def _find_mstudio_app(cfg):
+    if cfg.get("mstudio_app"):
+        return [cfg["mstudio_app"]]
     if OS == "Windows":
-        for p in (r"C:\Program Files\MechStudio\MechStudio.exe", r"C:\Program Files\MechStudio\mechstudio.exe",
-                  os.path.expandvars(r"%LOCALAPPDATA%\Programs\MechStudio\MechStudio.exe")):
+        for p in (r"C:\Program Files\MStudio\MStudio.exe", r"C:\Program Files\MStudio\mstudio.exe",
+                  os.path.expandvars(r"%LOCALAPPDATA%\Programs\MStudio\MStudio.exe")):
             if Path(p).exists():
                 return [p]
     elif OS == "Darwin":
-        if Path("/Applications/MechStudio.app").exists():
+        if Path("/Applications/MStudio.app").exists():
             return ["open", "-a", "Mechatronics Studio"]
     else:
-        for name in ("mechstudio-app", "Mechatronics Studio"):
+        for name in ("mstudio-app", "Mechatronics Studio"):
             if shutil.which(name):
                 return [shutil.which(name)]
-        imgs = sorted(Path.home().glob("Applications/MechStudio*.AppImage")) + sorted(Path.home().glob("Mechatronics Studio*.AppImage"))
+        imgs = sorted(Path.home().glob("Applications/MStudio*.AppImage")) + sorted(Path.home().glob("Mechatronics Studio*.AppImage"))
         if imgs:
             return [str(imgs[-1])]
-        if shutil.which("snap") and Path("/snap/bin/mechstudio").exists():
-            return ["/snap/bin/mechstudio"]
+        if shutil.which("snap") and Path("/snap/bin/mstudio").exists():
+            return ["/snap/bin/mstudio"]
     return None
 
 
@@ -197,9 +197,9 @@ def cmd_studio(args):
         else:
             print("✗ model did not come up in time — check the log; set MODEL / LLAMA_SERVER for start_brain")
             return 1
-    app = _find_mechstudio_app(cfg)
+    app = _find_mstudio_app(cfg)
     if not app:
-        print("✗ Mechatronics Studio app not found — set \"mechstudio_app\" in config/config.json to its executable")
+        print("✗ Mechatronics Studio app not found — set \"mstudio_app\" in config/config.json to its executable")
         return 1
     print("✓ opening Mechatronics Studio:", " ".join(app))
     subprocess.Popen(app, start_new_session=(OS != "Windows"))
@@ -294,16 +294,16 @@ def doctor_data() -> dict:
 
 
 # ------------------------------------------------------------------------------- Mechatronics Studio setup
-def _mechstudio_cli():
-    cands = [shutil.which("mechstudio-cli"), shutil.which("mechstudio")]
+def _mstudio_cli():
+    cands = [shutil.which("mstudio-cli"), shutil.which("mstudio")]
     if OS == "Windows":
         for base in (os.environ.get("ProgramFiles", r"C:\Program Files"), os.environ.get("LOCALAPPDATA", "") + r"\Programs"):
-            cands.append(str(Path(base) / "Mechatronics Studio" / "mechstudio-cli.exe"))
+            cands.append(str(Path(base) / "Mechatronics Studio" / "mstudio-cli.exe"))
     elif OS == "Darwin":
-        cands.append("/Applications/MechStudio.app/Contents/MacOS/mechstudio-cli")
+        cands.append("/Applications/MStudio.app/Contents/MacOS/mstudio-cli")
     cfg = load_config()
-    if cfg.get("mechstudio_cli"):
-        cands.insert(0, cfg["mechstudio_cli"])
+    if cfg.get("mstudio_cli"):
+        cands.insert(0, cfg["mstudio_cli"])
     return next((c for c in cands if c and Path(c).exists()), None)
 
 
@@ -312,7 +312,7 @@ def _run_quiet(cmd):
     return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180, **kw)
 
 
-def cmd_setup_mechstudio(args):
+def cmd_setup_mstudio(args):
     """Install the Mechatronics plugin into Mechatronics Studio with its folder grant, prepare the agent launcher,
     and start the engine (and on Windows, start it at sign-in). Safe to run again."""
     cfg = load_config()
@@ -323,7 +323,7 @@ def cmd_setup_mechstudio(args):
     report = [f"Projects folder: {ws}", f"Plugin bridge folder: {bridge}"]
     ok = True
     zipf = next((p for p in (ROOT / "plugin" / "mechatronics.zip", ROOT / "plugin" / "build" / "mechatronics.zip") if p.exists()), None)
-    cli = _mechstudio_cli()
+    cli = _mstudio_cli()
     if not cli:
         ok = False
         report.append("Mechatronics Studio not found. Install Mechatronics Studio, then run 'Connect to Mechatronics Studio' from the Start menu.")
@@ -381,8 +381,8 @@ def cmd_setup_mechstudio(args):
     return 0 if ok else 1
 
 
-def cmd_uninstall_mechstudio(args):
-    cli = _mechstudio_cli()
+def cmd_uninstall_mstudio(args):
+    cli = _mstudio_cli()
     if cli:
         _run_quiet([cli, "--keep-plugin-approvals", "exec", "plugin.remove", json.dumps({"id": "mechatronics"})])
     if OS == "Windows":
@@ -406,5 +406,5 @@ def cmd_uninstall_mechstudio(args):
     return 0
 
 
-COMMANDS["setup-mechstudio"] = cmd_setup_mechstudio
-COMMANDS["uninstall-mechstudio"] = cmd_uninstall_mechstudio
+COMMANDS["setup-mstudio"] = cmd_setup_mstudio
+COMMANDS["uninstall-mstudio"] = cmd_uninstall_mstudio

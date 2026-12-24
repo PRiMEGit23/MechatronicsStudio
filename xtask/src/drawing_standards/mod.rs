@@ -27,7 +27,7 @@ usage: cargo xtask drawing-standards (--scene FILE | --design FILE | --step FILE
 
 inputs (choose one):
   --scene FILE          check a saved drawing.scene JSON (or enriched bundle) offline
-  --design FILE         open a .sc design headlessly via mstudio-cli and check its drawing
+  --design FILE         open a .mstudio design headlessly via mstudio-cli and check its drawing
   --step FILE           insert a .step file headlessly, create standard views, and check the sheet
 
 options:

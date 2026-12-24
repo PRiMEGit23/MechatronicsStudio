@@ -79,7 +79,7 @@ install -Dm755 "$BIN/mstudio-cli-bundle" "$STAGE/usr/bin/mstudio-cli"
 strip "$STAGE/usr/bin/mstudio" "$STAGE/usr/bin/mstudio-cli" 2>/dev/null || true
 install -Dm644 "$WORK/index/MStudio.sym.gz" "$STAGE/usr/lib/solidcraft/MStudio.sym.gz"
 install -Dm644 "$ROOT/assets/platforms/linux/$APP_ID.desktop" "$STAGE/usr/share/applications/$APP_ID.desktop"
-# solidcraft:// links: a hidden entry of their own, so the visible one opens files as it always has.
+# mstudio:// links: a hidden entry of their own, so the visible one opens files as it always has.
 install -Dm644 "$ROOT/assets/platforms/linux/$APP_ID.workshop-links.desktop" "$STAGE/usr/share/applications/$APP_ID.workshop-links.desktop"
 install -Dm644 "$ROOT/assets/platforms/linux/$APP_ID.mime.xml" "$STAGE/usr/share/mime/packages/$APP_ID.xml"
 mkdir -p "$STAGE/usr/share/metainfo"

@@ -134,7 +134,7 @@ and SolidCraft picks the one matching how it was installed:
 | Installed as | Detected by | Download | How to update |
 |---|---|---|---|
 | AppImage | `APPIMAGE` is set | `mstudio-linux-<arch>.AppImage` | Replace the old AppImage with the new one |
-| Flatpak | `FLATPAK_ID` is set | doesn't check (see below) | `flatpak update io.tangencylabs.solidcraft` |
+| Flatpak | `FLATPAK_ID` is set | doesn't check (see below) | `flatpak update io.tangencylabs.mstudio` |
 | Snap from the Snap Store | `SNAP` is set | release page | `sudo snap refresh solidcraft` (snapd also refreshes by itself) |
 | Snap from a downloaded file | `SNAP_REVISION` starts with `x` | `mstudio-linux-<arch>.snap` | `sudo snap install --dangerous ./mstudio-linux-<arch>.snap` |
 | `.deb` | under `/usr`, dpkg knows `solidcraft` | `mstudio-linux-<arch>.deb` | `sudo apt install ./mstudio-linux-<arch>.deb` |

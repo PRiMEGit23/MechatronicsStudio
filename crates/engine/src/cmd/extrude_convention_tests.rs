@@ -68,7 +68,7 @@ fn symmetric_extrude_switch_from_one_side_keeps_total_thickness() {
 fn symmetric_extrude_legacy_missing_marker_preserves_geometry_and_edits() {
     let s = fixture(json!({"convention":"legacy_per_side"}));
     let mut saved: Value = serde_json::from_str(&s.doc.to_json()).unwrap();
-    saved["format"] = json!("solidcraft/21");
+    saved["format"] = json!("mstudio/21");
     for f in saved["features"].as_array_mut().unwrap() {
         if f["type"] == "extrude" {
             f["extent"].as_object_mut().unwrap().remove("convention");
@@ -174,7 +174,7 @@ fn older_symmetric_surface_extrudes_keep_the_distance_on_each_side() {
     assert_z(&s, "Sheet", -10.0, 10.0);
     let marked: Value = serde_json::from_str(&s.doc.to_json()).unwrap();
     let mut unmarked = marked.clone();
-    unmarked["format"] = json!("solidcraft/21");
+    unmarked["format"] = json!("mstudio/21");
     unmarked.as_object_mut().unwrap().remove("format_pending");
     for f in unmarked["features"].as_array_mut().unwrap() {
         if let Some(extent) = f.get_mut("extent").and_then(Value::as_object_mut) {
@@ -409,7 +409,7 @@ fn an_older_through_all_with_a_negative_distance_keeps_its_side() {
         let reopened = Session::new(Document::from_json(&s.doc.to_json()).unwrap());
         assert!((deep(&reopened) - today).abs() < 0.05, "{direction} reopened: {} deep, want {today}", deep(&reopened));
         let mut saved: Value = serde_json::from_str(&s.doc.to_json()).unwrap();
-        saved["format"] = json!("solidcraft/51");
+        saved["format"] = json!("mstudio/51");
         saved.as_object_mut().unwrap().remove("format_pending");
         let old = Session::new(Document::from_json(&saved.to_string()).unwrap());
         assert!((deep(&old) - older).abs() < 0.05, "{direction} format 51: {} deep, want {older}", deep(&old));
@@ -424,7 +424,7 @@ fn an_older_through_all_with_a_negative_distance_keeps_its_side() {
 fn an_older_reversed_two_sided_extrude_keeps_its_shape() {
     let s = fixture(json!({"direction":"negative","distance":"10 mm","distance2":"4 mm"}));
     let mut saved: Value = serde_json::from_str(&s.doc.to_json()).unwrap();
-    saved["format"] = json!("solidcraft/27");
+    saved["format"] = json!("mstudio/27");
     saved.as_object_mut().unwrap().remove("format_pending");
     let s = Session::new(Document::from_json(&saved.to_string()).unwrap());
     check(&s, -4.0, 10.0);
@@ -442,7 +442,7 @@ fn an_older_two_sided_extrude_with_a_negative_distance_keeps_its_sides() {
     let mut saved: Value = serde_json::from_str(&base.doc.to_json()).unwrap();
     // Format 50 predates the v51 second-side migration. A moving current-1 tag
     // can already include that migration after unrelated format changes.
-    saved["format"] = json!("solidcraft/50");
+    saved["format"] = json!("mstudio/50");
     saved.as_object_mut().unwrap().remove("format_pending");
     for (distance, lo, hi) in [("-width", -20.0, 10.0), ("-0 mm", -10.0, 0.0), ("-10 mm", -10.0, 10.0)] {
         let mut file = saved.clone();

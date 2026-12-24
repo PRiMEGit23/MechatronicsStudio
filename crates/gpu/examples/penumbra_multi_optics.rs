@@ -144,6 +144,6 @@ fn main() -> Result<(), Box<dyn Error>> {
          {"center":[45,35,52],"u":[0,13,0],"v":[14,0,0],"radiance":[3.2,4.1,5.7]}]});
     capture(&mut s, &beauty, &out, "two-finishes")?;
     fs::write(out.join("parameters.json"), serde_json::to_vec_pretty(&beauty)?)?;
-    fs::write(out.join("OPUS-Optics-Study.solidcraft"), mstudio_io::write_design_container(&s.doc)?)?;
+    fs::write(out.join("OPUS-Optics-Study.mstudio"), mstudio_io::write_design_container(&s.doc)?)?;
     Ok(())
 }

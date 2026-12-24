@@ -111,7 +111,7 @@ impl EnvironmentSource {
     pub fn sky(sky: SkyGradient, rotation_rad: f64, intensity: f64) -> Result<Self> {
         sky.validate()?;
         let mut hash = Sha256::new();
-        hash.update(b"solidcraft.original-gradient-sky/1");
+        hash.update(b"mstudio.original-gradient-sky/1");
         for v in sky.zenith.into_iter().chain(sky.horizon).chain(sky.ground) {
             hash.update(v.to_le_bytes());
         }

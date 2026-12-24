@@ -127,7 +127,7 @@ fn a_parameter_edit_rebuilds_like_a_fresh_build_and_reverts_exactly() {
             tried += 1;
             checked += 1;
             let edited = topology(&t);
-            let fresh = topology(&rebuilt(&t, &dir.join(format!("{name}-{}.solidcraft", p.name))));
+            let fresh = topology(&rebuilt(&t, &dir.join(format!("{name}-{}.mstudio", p.name))));
             if edited != fresh {
                 problems.push(format!("{name}: {} = {expr}: edited {edited:?}\n  fresh {fresh:?}", p.name));
             }
@@ -152,7 +152,7 @@ fn a_parameter_edit_rebuilds_like_a_fresh_build_and_reverts_exactly() {
 #[test]
 fn pi_case_sides_stay_whole_at_both_heights() {
     let dir = scratch_dir("pi");
-    let design: Value = serde_json::from_slice(&std::fs::read(root().join("tests/action_matrix/designs/pi-case.sc")).unwrap()).unwrap();
+    let design: Value = serde_json::from_slice(&std::fs::read(root().join("tests/action_matrix/designs/pi-case.mstudio")).unwrap()).unwrap();
     let at = |height: &str, file: &str| {
         let mut d = design.clone();
         for p in d["params"].as_array_mut().unwrap() {
@@ -164,10 +164,10 @@ fn pi_case_sides_stay_whole_at_both_heights() {
         std::fs::write(&path, serde_json::to_vec(&d).unwrap()).unwrap();
         open(&path)
     };
-    let a = at("24 mm", "pi-24.solidcraft");
-    let mut b = at("24 mm", "pi-24-to-32.solidcraft");
+    let a = at("24 mm", "pi-24.mstudio");
+    let mut b = at("24 mm", "pi-24-to-32.mstudio");
     b.execute("parameters.change", &json!({"name": "height", "expression": "32 mm"})).unwrap();
-    let c = at("32 mm", "pi-32.solidcraft");
+    let c = at("32 mm", "pi-32.mstudio");
     let _ = std::fs::remove_dir_all(&dir);
     let mut per_case = Vec::new();
     for (case, s, h) in [("(a) at 24", a, 24.), ("(b) 24 changed to 32", b, 32.), ("(c) at 32", c, 32.)] {

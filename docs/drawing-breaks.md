@@ -61,7 +61,7 @@ renders that actual preview UI without a desktop window to
 
 To render a saved rail in the Drawing workspace at two window sizes, run
 `cargo test --profile ci -p solidcraft-ui-egui --test broken_view_preview render_saved_broken_view_on_sheet -- --ignored --exact`.
-The sheet images and a native design, `broken-rail.sc`, are written to
+The sheet images and a native design, `broken-rail.mstudio`, are written to
 `target/broken-view-review/`. Open the design and its drawing to try changing
 the break on the same dimensioned part.
 

@@ -1,6 +1,6 @@
 //! The design file format version and the migrations that bring older files up to date.
 //!
-//! A design file starts with `"format": "solidcraft/N"`. A file of an older format is read and
+//! A design file starts with `"format": "mstudio/N"`. A file of an older format is read and
 //! upgraded step by step (N → N+1 → … → current): JSON-level steps first, for changes in the
 //! file's shape, then document-level steps. A file a newer build saved opens too, with a warning:
 //! what this build reads is read, what it doesn't is reported by name and kept for the next save
@@ -234,7 +234,7 @@
 //!   in `format_pending`, so a later build applies just the steps a file is missing. At release
 //!   time `scripts/fold-format-pending.sh` moves them into the next `v<N>/`.
 //!
-//! Drawings (`solidcraft-drawing/N`, #3890) are versioned by the same code ([`Family`]) from their
+//! Drawings (`mstudio-drawing/N`, #3890) are versioned by the same code ([`Family`]) from their
 //! own first format, 1 (the record in [`crate::drawing`]): each later change is one file in
 //! `src/drawing/format/`, in `v<N>/` or `pending/` as above, and the release script folds that
 //! folder too.
@@ -289,24 +289,24 @@ const FORMATS: Formats<'static> = Formats { hand: &JSON_STEPS, folded: FOLDED, p
 /// grant support to another reader, so it counts only while this build has the change.
 const DESIGN_ALIASES: [Alias; 1] = [Alias { format: 29, name: "physical-material-cards", known_as: "material-engineering-cards" }];
 
-/// Designs (`solidcraft/N`): the upgrade steps written out up to format 22, then the change files
+/// Designs (`mstudio/N`): the upgrade steps written out up to format 22, then the change files
 /// in `src/format/`.
 pub const DESIGN: Family<'static> = Family {
     app: "SolidCraft",
     noun: "design",
-    prefix: "solidcraft/",
+    prefix: "mstudio/",
     legacy_prefix: Some(LEGACY_FORMAT_PREFIX),
     untagged: Some(1),
     aliases: &DESIGN_ALIASES,
     formats: FORMATS,
 };
 
-/// Drawings (`solidcraft-drawing/N`, #3890): format 1 is the first drawing record, and every later
+/// Drawings (`mstudio-drawing/N`, #3890): format 1 is the first drawing record, and every later
 /// change is a file in `src/drawing/format/`.
 pub const DRAWING: Family<'static> = Family {
     app: "SolidCraft",
     noun: "drawing",
-    prefix: "solidcraft-drawing/",
+    prefix: "mstudio-drawing/",
     legacy_prefix: None,
     untagged: None,
     aliases: &[],
@@ -385,7 +385,7 @@ pub fn format_string(n: u32) -> String {
 /// read, never written.
 pub const LEGACY_FORMAT_PREFIX: &str = "solvecraft/";
 
-/// The version in a design's format string (`solidcraft/N`, or the legacy `solvecraft/N`).
+/// The version in a design's format string (`mstudio/N`, or the legacy `solvecraft/N`).
 pub fn version_of(s: &str) -> Option<u32> {
     DESIGN.version_of(s)
 }
@@ -1623,7 +1623,7 @@ mod tests {
         document.feature_mut(sketch).unwrap().component = component;
         let mut file: Value = serde_json::from_str(&document.to_json()).unwrap();
         // Predates the sketch-reference migration, including after its pending file is folded.
-        file["format"] = Value::from("solidcraft/56");
+        file["format"] = Value::from("mstudio/56");
         file.as_object_mut().unwrap().remove("format_pending");
         (file, sketch)
     }
@@ -1942,24 +1942,24 @@ mod tests {
         }
         for tag in [
             "",
-            "solidcraft-drawing/",
-            "solidcraft-drawing",
-            "solidcraft-drawing/x",
-            "solidcraft-drawing/-1",
-            "solidcraft-drawing/4294967296",
-            "Solidcraft-drawing/1",
-            "solidcraft-drawing/1 ",
-            "solidcraft-drawings/1",
-            "solidcraft/drawing/1",
+            "mstudio-drawing/",
+            "mstudio-drawing",
+            "mstudio-drawing/x",
+            "mstudio-drawing/-1",
+            "mstudio-drawing/4294967296",
+            "Mstudio-drawing/1",
+            "mstudio-drawing/1 ",
+            "mstudio-drawings/1",
+            "mstudio/drawing/1",
         ] {
             assert_eq!(DRAWING.version_of(tag), None, "{tag:?}");
         }
         // The number reads as Rust reads a `u32`, a leading `+` included, as in a design's tag.
-        assert_eq!(DRAWING.version_of("solidcraft-drawing/+1"), Some(1));
+        assert_eq!(DRAWING.version_of("mstudio-drawing/+1"), Some(1));
         let error = DRAWING.take_version(&mut serde_json::json!({"format": format_string(FORMAT)})).unwrap_err().to_string();
-        assert_eq!(error, format!("not a SolidCraft drawing (format `solidcraft/{FORMAT}`)"));
+        assert_eq!(error, format!("not a SolidCraft drawing (format `mstudio/{FORMAT}`)"));
         let error = read(&serde_json::json!({"format": DRAWING.format_string(1)}).to_string()).unwrap_err().to_string();
-        assert_eq!(error, "not a SolidCraft design (format `solidcraft-drawing/1`)");
+        assert_eq!(error, "not a SolidCraft design (format `mstudio-drawing/1`)");
     }
 
     /// Every refusal names its family: a design's read exactly as they did before drawings had one
@@ -2020,7 +2020,7 @@ mod tests {
         use serde_json::json;
         let pending = [traced("a-first")];
         let drawing = Family { formats: Formats { hand: &[], folded: &[], pending: &pending }, ..DRAWING };
-        assert_eq!((drawing.current(), drawing.format_string(drawing.current())), (2, "solidcraft-drawing/2".to_string()));
+        assert_eq!((drawing.current(), drawing.format_string(drawing.current())), (2, "mstudio-drawing/2".to_string()));
         assert_eq!(drawing.pending_names(), ["a-first"]);
         let open = |mut file: Value| -> Result<Vec<String>> {
             let (version, applied) = drawing.take_version(&mut file)?;
@@ -2028,17 +2028,17 @@ mod tests {
             drawing.upgrade(&mut file, version, applied.as_deref())?;
             Ok(trace_of(&file).into_iter().map(str::to_string).collect())
         };
-        assert_eq!(open(json!({"format": "solidcraft-drawing/1"})).unwrap(), ["a"]);
-        assert_eq!(open(json!({"format": "solidcraft-drawing/2", "format_pending": []})).unwrap(), ["a"]);
-        assert_eq!(open(json!({"format": "solidcraft-drawing/2", "format_pending": ["a-first"]})).unwrap(), Vec::<String>::new());
+        assert_eq!(open(json!({"format": "mstudio-drawing/1"})).unwrap(), ["a"]);
+        assert_eq!(open(json!({"format": "mstudio-drawing/2", "format_pending": []})).unwrap(), ["a"]);
+        assert_eq!(open(json!({"format": "mstudio-drawing/2", "format_pending": ["a-first"]})).unwrap(), Vec::<String>::new());
         // A list beside format 1 means nothing: the step still runs.
-        assert_eq!(open(json!({"format": "solidcraft-drawing/1", "format_pending": ["c-later"]})).unwrap(), ["a"]);
+        assert_eq!(open(json!({"format": "mstudio-drawing/1", "format_pending": ["c-later"]})).unwrap(), ["a"]);
         // Of a newer build: said, and what can run runs.
         let list = ["a-first".to_string(), "c-later".to_string()];
         assert_eq!(drawing.newer(2, Some(&list)).unwrap().unknown_changes, ["c-later"]);
-        assert_eq!(open(json!({"format": "solidcraft-drawing/2", "format_pending": list})).unwrap(), Vec::<String>::new());
+        assert_eq!(open(json!({"format": "mstudio-drawing/2", "format_pending": list})).unwrap(), Vec::<String>::new());
         assert_eq!(drawing.newer(3, None).unwrap(), Newer { format: 3, reads_up_to: 2, unknown_changes: vec![] });
-        assert_eq!(open(json!({"format": "solidcraft-drawing/3"})).unwrap(), Vec::<String>::new());
+        assert_eq!(open(json!({"format": "mstudio-drawing/3"})).unwrap(), Vec::<String>::new());
         // An upgrade called without `take_version` still says format 0 isn't one.
         assert_eq!(drawing.upgrade(&mut json!({}), 0, None).unwrap_err().to_string(), "not a SolidCraft drawing (format 0)");
     }
@@ -2178,7 +2178,7 @@ mod tests {
         let before = doc.param_values().0;
         let text = doc.to_json().replace("qqkg", "kg").replace("qqml", "ml").replace("qqlb", "lb").replace("qqg", "g");
         let mut file: Value = serde_json::from_str(&text).unwrap();
-        file["format"] = Value::from("solidcraft/30");
+        file["format"] = Value::from("mstudio/30");
         file.as_object_mut().unwrap().remove("format_pending");
 
         let opened = read(&file.to_string()).unwrap();
@@ -2259,7 +2259,7 @@ mod tests {
         // Format 70 already recognises these units but predates recovery. This fixture
         // remains older than recovery after the pending change is folded.
         let mut file: Value = serde_json::from_str(&doc.to_json().replace("old_ml", "ml")).unwrap();
-        file["format"] = Value::from("solidcraft/70");
+        file["format"] = Value::from("mstudio/70");
         file.as_object_mut().unwrap().remove("format_pending");
         let mut opened = read(&file.to_string()).unwrap();
         assert!(opened.param("ml").is_none());
@@ -2292,7 +2292,7 @@ mod tests {
         let plane = crate::PlaneRef::Origin { name: "XY".into() };
         let id = document.add_feature(crate::FeatureKind::Sketch { plane, sketch }, Some("SketchGP1")).unwrap();
         let mut file: Value = serde_json::from_str(&document.to_json()).unwrap();
-        file["format"] = Value::from("solidcraft/69");
+        file["format"] = Value::from("mstudio/69");
         // An early patch saved widths in screen points.
         file["format_pending"] = serde_json::json!(["grease-pencil-width"]);
         file["features"][0]["sketch"]["wires"][0]["ink_width"] = Value::from(8.0);
@@ -2360,7 +2360,7 @@ mod tests {
         let feature = file["features"].as_array().and_then(|f| f.last()).cloned().unwrap();
         assert_eq!(feature["type"], "sheet_flange");
         assert!(feature.get("corner_relief_shape").is_none() && feature.get("corner_relief").is_none(), "{feature}");
-        file["format"] = Value::from("solidcraft/23");
+        file["format"] = Value::from("mstudio/23");
         let opened = read(&file.to_string()).unwrap();
         assert_eq!(opened.format, format_string(FORMAT));
         let mut kept = plain.features.clone();
@@ -2380,7 +2380,7 @@ mod tests {
     #[test]
     fn version_thirteen_names_keep_their_meaning_under_the_legacy_mark() {
         let file = serde_json::json!({
-            "format": "solidcraft/13",
+            "format": "mstudio/13",
             "features": [
                 {"type": "fillet", "edge_names": ["F2:side:l2|F2:top#2~1", ""], "face_names": ["F2:top#1", ""]},
                 {"type": "sheet_flange", "edge_names": ["base:l1:top"]},
@@ -2427,7 +2427,7 @@ mod tests {
     #[test]
     fn version_thirteen_marking_targets_name_fields_not_key_names() {
         let file = serde_json::json!({
-            "format": "solidcraft/13",
+            "format": "mstudio/13",
             "features": [
                 {"type": "extrude", "options": {"face": "flat", "face_name": "label", "face_names": ["a"]}},
                 {"type": "fillet", "settings": {"edge_names": ["kept"]}},
@@ -2463,7 +2463,7 @@ mod tests {
         let mut doc = Document::new("legacy wire spaces");
         doc.add_feature(crate::FeatureKind::Sketch { plane: crate::PlaneRef::Origin { name: "XY".into() }, sketch }, None).unwrap();
         let mut json: Value = serde_json::from_str(&doc.to_json()).unwrap();
-        json["format"] = Value::from("solidcraft/9");
+        json["format"] = Value::from("mstudio/9");
         for wire in json["features"][0]["sketch"]["wires"].as_array_mut().unwrap() {
             wire.as_object_mut().unwrap().remove("space");
         }
@@ -2604,7 +2604,7 @@ mod tests {
             )
             .unwrap();
         let mut legacy: Value = serde_json::from_str(&document.to_json()).unwrap();
-        legacy["format"] = Value::from("solidcraft/8");
+        legacy["format"] = Value::from("mstudio/8");
         // Version 8 exposed distance and taper, but had no model slot for To Offset.
         legacy["features"][1]["param_names"] = serde_json::json!(["d1", "d2"]);
         legacy["features"][2]["param_names"] = serde_json::json!(["d3", "d4", "d5"]);
@@ -2676,7 +2676,7 @@ mod tests {
     fn large_extrude_cap_anchor_survives_upgrade_and_resave() {
         let mut file: Value = serde_json::from_str(include_str!("old_cap_anchor_fixture.json")).unwrap();
         file["name"] = Value::from("Plate");
-        file["format"] = Value::from("solidcraft/58"); // 0.44.1
+        file["format"] = Value::from("mstudio/58"); // 0.44.1
         let anchor = &mut file["features"][2]["plane"]["anchor"];
         // An extrude-cap certificate can name up to 2,000 curves of up to 128 bytes each.
         anchor["target"]["certificate"]["outer"] = serde_json::json!((0..2000).map(|i| format!("l{i:0127}")).collect::<Vec<_>>());
@@ -2905,7 +2905,7 @@ mod tests {
         ];
         d.configs.active = Some("Default".into());
         let mut legacy: Value = serde_json::from_str(&d.to_json()).unwrap();
-        legacy["format"] = Value::from("solidcraft/6");
+        legacy["format"] = Value::from("mstudio/6");
         let original_table = legacy["configs"].clone();
         let upgraded = read(&legacy.to_string()).unwrap();
         d.features.iter_mut().for_each(|f| (f.shell_piece_order, f.kernel_piece_order, f.least_face_piece_order) = (true, true, true));
@@ -2931,7 +2931,7 @@ mod tests {
         })];
         d.apply_configuration("Blue steel").unwrap();
         let mut value: Value = serde_json::from_str(&d.to_json()).unwrap();
-        value["format"] = Value::from("solidcraft/7");
+        value["format"] = Value::from("mstudio/7");
         let original_table = value["configs"].clone();
         let roundtrip = read(&value.to_string()).unwrap();
         assert_eq!(roundtrip, d);
@@ -3033,7 +3033,7 @@ mod tests {
         sketch.add_constraint(ConstraintKind::Length { l: line, value: 25.0 }, Some(dim)).unwrap();
         d.add_feature(crate::FeatureKind::Sketch { plane: crate::PlaneRef::Origin { name: "XY".into() }, sketch }, Some("Dimensioned")).unwrap();
         let mut legacy: Value = serde_json::from_str(&d.to_json()).unwrap();
-        legacy["format"] = Value::from("solidcraft/7");
+        legacy["format"] = Value::from("mstudio/7");
         let mut features = legacy["features"].clone();
         pieces_in_shell_order(&mut features);
         for f in features.as_array_mut().into_iter().flatten() {
@@ -3343,8 +3343,8 @@ mod tests {
 
     #[test]
     fn versions() {
-        assert_eq!(version_of("solidcraft/1"), Some(1));
-        assert_eq!(version_of("solidcraft/x"), None);
+        assert_eq!(version_of("mstudio/1"), Some(1));
+        assert_eq!(version_of("mstudio/x"), None);
         // Compatibility shim: files saved before the rename carry the legacy tag.
         assert_eq!(version_of("solvecraft/13"), Some(13));
         assert_eq!(version_of("solvecraftx/13"), None);
@@ -3366,7 +3366,7 @@ mod tests {
             )
             .unwrap();
         let mut json: Value = serde_json::from_str(&doc.to_json()).unwrap();
-        json["format"] = Value::from("solidcraft/5");
+        json["format"] = Value::from("mstudio/5");
         let migrated = read(&json.to_string()).unwrap();
         let crate::FeatureKind::ConstructionPlane { plane } = &migrated.feature(id).unwrap().kind else { panic!("plane") };
         let (values, errors) = migrated.param_values();
@@ -3383,26 +3383,26 @@ mod tests {
     #[test]
     fn older_upgraded_newer_opened_others_rejected() {
         let mut v: Value = serde_json::from_str(&Document::new("A").to_json()).unwrap();
-        v["format"] = Value::from("solidcraft/1");
+        v["format"] = Value::from("mstudio/1");
         assert_eq!(read(&v.to_string()).unwrap().format, format_string(FORMAT));
         v.as_object_mut().unwrap().remove("format");
         assert!(read(&v.to_string()).is_ok(), "a file without a format is format 1");
         v["format"] = Value::from(format_string(FORMAT + 1));
         assert_eq!(read(&v.to_string()).unwrap().newer_file.unwrap().format, FORMAT + 1);
-        for bad in ["solidcraft/0", "acad/3", "solidcraft/-1", "solidcraft/99999999999999999999"] {
+        for bad in ["mstudio/0", "acad/3", "mstudio/-1", "mstudio/99999999999999999999"] {
             v["format"] = Value::from(bad);
             assert!(read(&v.to_string()).is_err(), "{bad}");
         }
         assert!(read("[]").is_err());
         // Format 2 body colours become body appearances.
         let mut old: Value = serde_json::from_str(&Document::new("A").to_json()).unwrap();
-        old["format"] = Value::from("solidcraft/2");
+        old["format"] = Value::from("mstudio/2");
         old["appearances"] = serde_json::json!({"Body1": [200, 10, 20]});
         let d = read(&old.to_string()).unwrap();
         let l = d.appearances.bodies.get("Body1").unwrap();
         // Format 3 joints (aligned unless flipped) keep their placement.
         let mut j: Value = serde_json::from_str(&Document::new("A").to_json()).unwrap();
-        j["format"] = Value::from("solidcraft/3");
+        j["format"] = Value::from("mstudio/3");
         j["assembly"] = serde_json::json!({"joints": [{"id": 1, "name": "J", "kind": "rigid", "a": {"occurrence": 0, "snap": {"type": "point", "point": [0, 0, 0]}}, "b": {"occurrence": 0, "snap": {"type": "point", "point": [0, 0, 0]}}}]});
         let dj = read(&j.to_string()).unwrap();
         assert!(dj.assembly.joints[0].flip, "aligned before = not mated now");
@@ -4044,7 +4044,7 @@ mod tests {
         // Header errors match Family::take_version exactly.
         assert_eq!(read("[]").unwrap_err().to_string(), "not a SolidCraft design (expected a JSON object)");
         assert_eq!(read(r#"{"format":123}"#).unwrap_err().to_string(), "not a SolidCraft design (format is not a string)");
-        assert_eq!(read(r#"{"format":"solidcraft/0"}"#).unwrap_err().to_string(), "not a SolidCraft design (format 0)");
+        assert_eq!(read(r#"{"format":"mstudio/0"}"#).unwrap_err().to_string(), "not a SolidCraft design (format 0)");
         assert_eq!(
             read(&format!(r#"{{"format":"{}","format_pending":42}}"#, format_string(FORMAT))).unwrap_err().to_string(),
             "damaged design: `format_pending` is not a short list of names"
@@ -4052,7 +4052,7 @@ mod tests {
         assert!(read("{bad json").unwrap_err().to_string().starts_with("not a SolidCraft design: "));
 
         // Legacy format 1 still upgrades through Value-level migrations identically.
-        let legacy = r#"{"format":"solidcraft/1","name":"Old","params":[],"features":[],"appearances":{"Body1":[51,102,153]}}"#;
+        let legacy = r#"{"format":"mstudio/1","name":"Old","params":[],"features":[],"appearances":{"Body1":[51,102,153]}}"#;
         let upgraded = read(legacy).unwrap();
         assert_eq!(upgraded.format, format_string(FORMAT));
         assert_eq!(upgraded.appearances.bodies.get("Body1").map(|l| l.color), Some([51, 102, 153]));
@@ -4105,7 +4105,7 @@ mod tests {
         }
 
         let u64_max_legacy = serde_json::json!({
-            "format": "solidcraft/56",
+            "format": "mstudio/56",
             "name": "exhausted",
             "params": [],
             "components": [{"id": 1, "name": "A", "parent": 0}, {"id": 2, "name": "B", "parent": 0}],
@@ -4157,7 +4157,7 @@ mod tests {
         });
         let parsed: crate::Metadata = serde_json::from_value(meta.clone()).unwrap();
         d.components.iter_mut().find(|c| c.id == comp).unwrap().metadata = parsed.clone();
-        d.links.insert(comp, crate::DesignLink { path: "part.sc".into(), feature: 0, inherited_metadata: parsed.clone(), ..Default::default() });
+        d.links.insert(comp, crate::DesignLink { path: "part.mstudio".into(), feature: 0, inherited_metadata: parsed.clone(), ..Default::default() });
 
         // Current-format streaming path + check_typed_numbers.
         let json = d.to_json();

@@ -142,7 +142,7 @@ fn program_names_compare_by_their_first_fifteen_characters_ignoring_case() {
 #[test]
 fn an_open_design_ignores_a_lock_whose_process_is_gone_or_replaced() {
     let dir = folder();
-    let design = dir.path().join("Bracket.sc");
+    let design = dir.path().join("Bracket.mstudio");
     let now = now_secs();
     let held = Lock { pid: NO_SUCH_PID, ..theirs(now) };
     write(&design, &held).unwrap();
@@ -160,7 +160,7 @@ fn an_open_design_ignores_a_lock_whose_process_is_gone_or_replaced() {
 #[test]
 fn reclaiming_removes_only_a_stale_lock() {
     let dir = folder();
-    let design = dir.path().join("Bracket.sc");
+    let design = dir.path().join("Bracket.mstudio");
     let file = lock_path(&design);
     let now = now_secs();
 
@@ -196,23 +196,23 @@ fn reclaiming_removes_only_a_stale_lock() {
 fn the_lock_files_of_a_folder_are_listed_by_name_without_its_subfolders() {
     let dir = folder();
     let now = now_secs();
-    let a = dir.path().join("A.sc");
-    let b = dir.path().join("B.solidcraft");
+    let a = dir.path().join("A.mstudio");
+    let b = dir.path().join("B.mstudio");
     write(&b, &Lock::mine(now)).unwrap();
     write(&a, &Lock { pid: NO_SUCH_PID, ..theirs(now) }).unwrap();
-    std::fs::write(dir.path().join(".~Broken.sc.lock"), b"{ nope").unwrap();
+    std::fs::write(dir.path().join(".~Broken.mstudio.lock"), b"{ nope").unwrap();
     // Not locks: other files, a lock-named folder, a bare `.~.lock`, and a lock in a subfolder.
-    std::fs::write(dir.path().join("A.sc"), b"design").unwrap();
+    std::fs::write(dir.path().join("A.mstudio"), b"design").unwrap();
     std::fs::write(dir.path().join("notes.lock"), b"x").unwrap();
     std::fs::write(dir.path().join(".~.lock"), b"x").unwrap();
-    std::fs::create_dir(dir.path().join(".~Folder.sc.lock")).unwrap();
+    std::fs::create_dir(dir.path().join(".~Folder.mstudio.lock")).unwrap();
     std::fs::create_dir(dir.path().join("sub")).unwrap();
-    write(&dir.path().join("sub").join("C.sc"), &Lock::mine(now)).unwrap();
+    write(&dir.path().join("sub").join("C.mstudio"), &Lock::mine(now)).unwrap();
 
     let (found, truncated) = lock_files_in(dir.path()).unwrap();
     assert!(!truncated);
     let names: Vec<&str> = found.iter().map(|f| f.design.as_str()).collect();
-    assert_eq!(names, ["A.sc", "B.solidcraft", "Broken.sc"]);
+    assert_eq!(names, ["A.mstudio", "B.mstudio", "Broken.mstudio"]);
     assert_eq!(found[0].lock.as_ref().map(|l| l.pid), Some(NO_SUCH_PID));
     assert!(found[1].lock.as_ref().is_some_and(Lock::is_mine));
     assert!(found[2].lock.is_none(), "a file that is not a lock reads as none");

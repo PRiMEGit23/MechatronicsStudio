@@ -2152,7 +2152,7 @@ fn component_items(app: &SolveApp, id: u64, occurrence: Option<u64>) -> Vec<Item
         own.push(
             act("ui.extractComponent", "Extract to File…", "export").with(json!({"component": id})).off_because(app.session.extract_refusal(id)),
         );
-        // The part file of a Linked design (`.scprt`), offered only at the top of the design.
+        // The part file of a Linked design (`.mstudiopart`), offered only at the top of the design.
         if doc.components.iter().any(|c| c.id == id && c.parent == 0) {
             own.push(
                 act("ui.savePartFile", "Save as Part File…", "export").with(json!({"component": id})).off_because(app.session.extract_refusal(id)),

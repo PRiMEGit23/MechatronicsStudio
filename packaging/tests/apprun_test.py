@@ -18,7 +18,7 @@ class AppRunCli(unittest.TestCase):
         (self.appdir / "usr/bin").mkdir(parents=True)
         (self.appdir / "usr/share/applications").mkdir(parents=True)
         shutil.copy(ROOT / "packaging/linux/AppRun", self.appdir / "AppRun")
-        (self.appdir / "usr/share/applications/io.tangencylabs.solidcraft.desktop").write_text("[Desktop Entry]\nExec=solidcraft\n")
+        (self.appdir / "usr/share/applications/io.tangencylabs.mstudio.desktop").write_text("[Desktop Entry]\nExec=solidcraft\n")
         for name in ("solidcraft", "mstudio-cli"):
             p = self.appdir / "usr/bin" / name
             p.write_text(f"#!/bin/sh\necho {name} \"$@\"\n")
@@ -80,14 +80,14 @@ class AppRunCli(unittest.TestCase):
         apps.mkdir(parents=True)
         icons = self.home / ".local/share/icons/hicolor/256x256/apps"
         icons.mkdir(parents=True)
-        for old in ("ai.storyteller.solidcraft",):
+        for old in ("ai.storyteller.mstudio",):
             (apps / f"{old}.desktop").write_text(f'[Desktop Entry]\nExec="/old/MStudio.AppImage" %F\nIcon={old}\n')
             (icons / f"{old}.png").write_text("png")
         # An entry this script did not write (a package's, Exec on PATH) is left alone.
         (apps / "ai.storyteller.other.desktop").write_text("[Desktop Entry]\nExec=other\nIcon=ai.storyteller.other\n")
         self.run_apprun()
-        self.assertTrue((apps / "io.tangencylabs.solidcraft.desktop").is_file())
-        for old in ("ai.storyteller.solidcraft",):
+        self.assertTrue((apps / "io.tangencylabs.mstudio.desktop").is_file())
+        for old in ("ai.storyteller.mstudio",):
             self.assertFalse((apps / f"{old}.desktop").exists())
             self.assertFalse((icons / f"{old}.png").exists())
         self.assertTrue((apps / "ai.storyteller.other.desktop").is_file())
@@ -100,60 +100,60 @@ class AppRunCli(unittest.TestCase):
         # Ship a hicolor mark so AppRun can copy it and point Icon= at the install (#10673).
         src = self.appdir / "usr/share/icons/hicolor/256x256/apps"
         src.mkdir(parents=True)
-        (src / "io.tangencylabs.solidcraft.png").write_bytes(b"\x89PNG\r\n\x1a\n")
-        (self.appdir / "usr/share/applications/io.tangencylabs.solidcraft.desktop").write_text(
-            "[Desktop Entry]\nExec=solidcraft\nIcon=io.tangencylabs.solidcraft\n"
+        (src / "io.tangencylabs.mstudio.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+        (self.appdir / "usr/share/applications/io.tangencylabs.mstudio.desktop").write_text(
+            "[Desktop Entry]\nExec=solidcraft\nIcon=io.tangencylabs.mstudio\n"
         )
         self.run_apprun()
-        desk = (self.home / ".local/share/applications/io.tangencylabs.solidcraft.desktop").read_text()
-        installed = self.home / ".local/share/icons/hicolor/256x256/apps/io.tangencylabs.solidcraft.png"
+        desk = (self.home / ".local/share/applications/io.tangencylabs.mstudio.desktop").read_text()
+        installed = self.home / ".local/share/icons/hicolor/256x256/apps/io.tangencylabs.mstudio.png"
         self.assertTrue(installed.is_file())
         self.assertIn(f"Icon={installed}", desk)
-        self.assertNotIn("Icon=io.tangencylabs.solidcraft\n", desk)
+        self.assertNotIn("Icon=io.tangencylabs.mstudio\n", desk)
 
     def test_generated_entry_carries_the_marker(self):
         self.run_apprun()
-        entry = (self.home / ".local/share/applications/io.tangencylabs.solidcraft.desktop").read_text()
+        entry = (self.home / ".local/share/applications/io.tangencylabs.mstudio.desktop").read_text()
         self.assertIn("X-SolidCraft-Generated=true", entry)
         self.assertIn(f'Exec="{self.image}" %F', entry)
 
     def test_workshop_links_get_a_hidden_entry_of_their_own(self):
         # The shipped entries: the visible one opens files as it always has (%f, no scheme), and
-        # solidcraft:// links have a hidden entry that passes the link after --open-url.
+        # mstudio:// links have a hidden entry that passes the link after --open-url.
         linux = ROOT / "assets/platforms/linux"
-        shipped = (linux / "io.tangencylabs.solidcraft.desktop").read_text()
-        handler = (linux / "io.tangencylabs.solidcraft.workshop-links.desktop").read_text()
+        shipped = (linux / "io.tangencylabs.mstudio.desktop").read_text()
+        handler = (linux / "io.tangencylabs.mstudio.workshop-links.desktop").read_text()
         self.assertIn("Exec=solidcraft %f\n", shipped)
         self.assertNotIn("x-scheme-handler", shipped)
         self.assertIn("Exec=solidcraft --open-url %u\n", handler)
         self.assertIn("NoDisplay=true\n", handler)
-        self.assertIn("StartupWMClass=io.tangencylabs.solidcraft\n", shipped)
+        self.assertIn("StartupWMClass=io.tangencylabs.mstudio\n", shipped)
         self.assertNotIn("StartupWMClass=", handler)
         self.assertIn("MimeType=x-scheme-handler/solidcraft;\n", handler)
         apps = self.appdir / "usr/share/applications"
-        (apps / "io.tangencylabs.solidcraft.desktop").write_text(shipped)
-        (apps / "io.tangencylabs.solidcraft.workshop-links.desktop").write_text(handler)
+        (apps / "io.tangencylabs.mstudio.desktop").write_text(shipped)
+        (apps / "io.tangencylabs.mstudio.workshop-links.desktop").write_text(handler)
         self.run_apprun()
         installed = self.home / ".local/share/applications"
-        entry = (installed / "io.tangencylabs.solidcraft.desktop").read_text()
+        entry = (installed / "io.tangencylabs.mstudio.desktop").read_text()
         self.assertIn(f'Exec="{self.image}" %F\n', entry)
         self.assertNotIn("x-scheme-handler", entry)
-        links = (installed / "io.tangencylabs.solidcraft.workshop-links.desktop").read_text()
+        links = (installed / "io.tangencylabs.mstudio.workshop-links.desktop").read_text()
         self.assertIn(f'Exec="{self.image}" --open-url %u\n', links)
         self.assertIn("x-scheme-handler/solidcraft;", links)
         self.assertIn("X-SolidCraft-Generated=true", links)
         self.assertNotIn("TryExec", links)
-        self.assertIn("StartupWMClass=io.tangencylabs.solidcraft\n", entry)
+        self.assertIn("StartupWMClass=io.tangencylabs.mstudio\n", entry)
         self.assertNotIn("StartupWMClass=", links)
         # A launcher that manages AppImages owns the integration: both entries this script wrote go.
         self.run_apprun(DESKTOPINTEGRATION="1")
-        self.assertFalse((installed / "io.tangencylabs.solidcraft.desktop").exists())
-        self.assertFalse((installed / "io.tangencylabs.solidcraft.workshop-links.desktop").exists())
+        self.assertFalse((installed / "io.tangencylabs.mstudio.desktop").exists())
+        self.assertFalse((installed / "io.tangencylabs.mstudio.workshop-links.desktop").exists())
 
     def test_unmarked_entry_is_never_rewritten(self):
         # A user-edited entry (no marker) survives untouched, even when the AppImage
         # moves: rewriting it mid-launch makes GNOME lose the window (#9679).
-        entry = self.home / ".local/share/applications/io.tangencylabs.solidcraft.desktop"
+        entry = self.home / ".local/share/applications/io.tangencylabs.mstudio.desktop"
         entry.parent.mkdir(parents=True)
         edited = '[Desktop Entry]\nExec="/home/you/Applications/mstudio.AppImage" %F\nStartupNotify=false\n'
         entry.write_text(edited)
@@ -166,7 +166,7 @@ class AppRunCli(unittest.TestCase):
         self.assertEqual(entry.read_text(), edited)
 
     def test_marked_entry_follows_a_moved_appimage(self):
-        entry = self.home / ".local/share/applications/io.tangencylabs.solidcraft.desktop"
+        entry = self.home / ".local/share/applications/io.tangencylabs.mstudio.desktop"
         self.run_apprun()
         moved = self.tmp / "moved.AppImage"
         shutil.move(self.image, moved)

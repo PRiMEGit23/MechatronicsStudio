@@ -45,7 +45,7 @@ fn format20_scalar_looks_upgrade_and_format21_setups_keep_their_meaning() {
     s.execute("appearance.assign", &json!({"bodies":["Specimen"],"appearance":"Original legacy look","color":"#b47846","opacity":0.4})).unwrap();
     let before = serde_json::to_value(&s.doc.appearances).unwrap();
     let mut legacy = serde_json::to_value(&*s.doc).unwrap();
-    legacy["format"] = json!("solidcraft/20");
+    legacy["format"] = json!("mstudio/20");
     legacy.as_object_mut().unwrap().remove("render");
     let upgraded = crate::doc::Document::from_json(&legacy.to_string()).unwrap();
     assert_eq!(upgraded.format, crate::doc::format::format_string(crate::doc::format::FORMAT));
@@ -53,7 +53,7 @@ fn format20_scalar_looks_upgrade_and_format21_setups_keep_their_meaning() {
     assert!(upgraded.render.setups.is_empty());
     s.execute("render.settings.set", &json!({"name":"Studio","set":{"width":320,"height":240}})).unwrap();
     let mut saved: serde_json::Value = serde_json::from_str(&s.doc.to_json()).unwrap();
-    saved["format"] = json!("solidcraft/21");
+    saved["format"] = json!("mstudio/21");
     let d = crate::doc::Document::from_json(&saved.to_string()).unwrap();
     assert_eq!(d.format, crate::doc::format::format_string(crate::doc::format::FORMAT));
     assert_eq!(serde_json::to_value(&d.appearances).unwrap(), before);
@@ -550,7 +550,7 @@ fn cold_native_reopen_keeps_owned_opaque_values_without_pack_metadata_or_assets(
     let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
     let dir = std::env::temp_dir().join(format!("solidcraft-pack-{}-{nonce}", std::process::id()));
     std::fs::create_dir(&dir).unwrap();
-    let path = dir.join("opaque.solidcraft");
+    let path = dir.join("opaque.mstudio");
     s.execute("file.save", &json!({"path":path.to_str().unwrap()})).unwrap();
     let mut reopened = Session::default();
     reopened.execute("doc.open", &json!({"path":path.to_str().unwrap()})).unwrap();

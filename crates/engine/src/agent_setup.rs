@@ -19,7 +19,7 @@ use std::path::{Path, PathBuf};
 pub const SERVER: &str = "mechatronics-studio";
 
 /// Entries earlier setups wrote, taken out when their command is ours.
-const LEGACY: &[&str] = &["solidcraft", "solidcraft-live"];
+const LEGACY: &[&str] = &mstudio_io::legacy_import::OLD_MCP_SERVERS;
 
 /// The bridge's program name, without `.exe`.
 pub const BRIDGE: &str = "mstudio-mcp";
@@ -1079,10 +1079,14 @@ mod tests {
         let before = custom.clone();
         assert_eq!(names(&edit_toml(&mut custom, EXE, false, Mode::Add).unwrap()), [(S, &Change::Custom)]);
         assert_eq!(custom, before);
-        // An old `solidcraft` entry of ours goes.
-        let mut old = "[mcp_servers.solidcraft]\ncommand = \"/old/mstudio-cli\"\nargs = [\"mcp\"]\n".to_owned();
-        assert_eq!(names(&edit_toml(&mut old, EXE, false, Mode::Add).unwrap()), [(S, &Change::Added), ("solidcraft", &Change::Removed)]);
-        assert!(!old.contains("[mcp_servers.solidcraft]"), "{old}");
+        // An entry an earlier setup of ours wrote goes.
+        let gone = LEGACY[0];
+        let mut old = format!("[mcp_servers.{gone}]
+command = \"/old/mstudio-cli\"
+args = [\"mcp\"]
+");
+        assert_eq!(names(&edit_toml(&mut old, EXE, false, Mode::Add).unwrap()), [(S, &Change::Added), (gone, &Change::Removed)]);
+        assert!(!old.contains(&format!("[mcp_servers.{gone}]")), "{old}");
         // An empty file works too.
         let mut empty = String::new();
         edit_toml(&mut empty, EXE, false, Mode::Add).unwrap();

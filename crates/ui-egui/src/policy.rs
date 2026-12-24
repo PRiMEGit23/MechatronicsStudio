@@ -38,7 +38,7 @@ pub const MAX_CHECK_HOURS: u32 = 168;
 /// 0: no anonymous usage statistics, and the person cannot turn them on. 1: allowed, the person
 /// chooses. Locks `usage_statistics` when 0.
 pub const USAGE_STATISTICS: &str = "UsageStatistics";
-/// The full path of an exported settings profile (`solidcraft-profile/1`) applied once, at the
+/// The full path of an exported settings profile (`mstudio-profile/1`) applied once, at the
 /// first start of a person who has no saved settings yet. It locks nothing: the person may change
 /// every setting afterwards, and a mandatory value above still wins over the profile's.
 pub const SETTINGS_PROFILE: &str = "SettingsProfile";
@@ -187,7 +187,7 @@ pub const LOG_FOLDER: &str = "LogFolder";
 pub const MAX_LOG_FOLDER: usize = 4096;
 
 /// The macOS preference domain of the managed values: the app's bundle identifier.
-pub const MACOS_DOMAIN: &str = "io.tangencylabs.solidcraft";
+pub const MACOS_DOMAIN: &str = "io.tangencylabs.mstudio";
 
 /// Where macOS keeps the managed preferences a profile installs: the computer's in this folder,
 /// a user's in its subfolder named after the user.
@@ -1422,7 +1422,7 @@ mod tests {
         crate::i18n::install();
         let dir = scratch("profile-invalid");
         let not_a_profile = dir.join("other.json");
-        std::fs::write(&not_a_profile, r#"{"format":"solidcraft-theme/1","name":"x"}"#).unwrap();
+        std::fs::write(&not_a_profile, r#"{"format":"mstudio-theme/1","name":"x"}"#).unwrap();
         let garbage = dir.join("garbage.json");
         std::fs::write(&garbage, "not json {").unwrap();
         for path in [
@@ -1919,7 +1919,7 @@ mod tests {
         let file = dir.join("acme-theme.json");
         let path = file.to_string_lossy().to_string();
         let write = |panel: &str| {
-            let text = format!(r##"{{"format":"solidcraft-theme/1","name":"ACME","base":"light","colors":{{"panel":"{panel}"}}}}"##);
+            let text = format!(r##"{{"format":"mstudio-theme/1","name":"ACME","base":"light","colors":{{"panel":"{panel}"}}}}"##);
             std::fs::write(&file, text).unwrap();
         };
         write("#203040");
@@ -1927,7 +1927,7 @@ mod tests {
         h.app.home.open = false;
         // A file followed with --theme-file gives way to the organization's.
         let other = dir.join("own.json").to_string_lossy().to_string();
-        std::fs::write(&other, r##"{"format":"solidcraft-theme/1","name":"Own","base":"dark","colors":{"panel":"#010203"}}"##).unwrap();
+        std::fs::write(&other, r##"{"format":"mstudio-theme/1","name":"Own","base":"dark","colors":{"panel":"#010203"}}"##).unwrap();
         crate::prefs::follow_theme_file_for_run(&mut h.app, &other).unwrap();
         h.app.policy = Policy::from_json(&json!({ "ThemeFile": path }).to_string());
         h.frames(2);

@@ -108,7 +108,7 @@ When a declared `design.links_changed` event is pending, the entry receives:
 ```json
 {
   "design": {"document_id": "…", "revision": "0123456789abcdef0123456789abcdef:42"},
-  "links": [{"component": 7, "name": "Bracket", "path": "/parts/bracket.sc", "read": false}]
+  "links": [{"component": 7, "name": "Bracket", "path": "/parts/bracket.mstudio", "read": false}]
 }
 ```
 
@@ -1418,7 +1418,7 @@ defer opening until the entry succeeds, and programmatic hosts return `interacti
 the required capabilities and opts in with `dialog_hook`.
 
 `themes@0.1` lets a plugin add colour themes to Preferences > Appearance > Theme from
-`solidcraft-theme/1` files it ships; it needs no runtime. A plugin that does not list it is not
+`mstudio-theme/1` files it ships; it needs no runtime. A plugin that does not list it is not
 affected. See [plugin themes](plugin-themes.md).
 
 0.2 added one error, `plugin-error.unsupported(string)`: the input is valid, but this plugin does

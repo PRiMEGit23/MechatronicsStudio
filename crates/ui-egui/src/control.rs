@@ -4582,7 +4582,7 @@ pub(crate) mod tests {
         assert!(h.app.docs.closing.is_none(), "no interactive prompt blocks an agent");
         assert_eq!(h.app.session.doc.to_json(), old);
 
-        let path = h.dir.join("close-safe.solidcraft");
+        let path = h.dir.join("close-safe.mstudio");
         h.app.run("file.save_as", json!({"path": path.to_string_lossy()})).unwrap();
         assert!(!h.app.session.is_dirty());
         let reply = h.call("document.close", json!({"document_id":first}));
@@ -4595,7 +4595,7 @@ pub(crate) mod tests {
         assert!(path.exists(), "closing never deletes the saved file");
 
         h.app.run("solid.box", json!({"length":3,"width":4,"height":5,"body_name":"Keep"})).unwrap();
-        h.app.run("file.save_as", json!({"path": h.dir.join("keep.solidcraft").to_string_lossy()})).unwrap();
+        h.app.run("file.save_as", json!({"path": h.dir.join("keep.mstudio").to_string_lossy()})).unwrap();
         let kept = h.app.session.document_id.clone();
         let unchanged = h.app.session.doc.to_json();
         let new = h.call("ui.documents", json!({"action":"new"}));
@@ -4880,7 +4880,7 @@ pub(crate) mod tests {
         static WATCH: DocumentWatch = DocumentWatch::new();
         let dir = std::env::temp_dir().join(format!("solidcraft-design-events-tabs-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let second = dir.join("second.solidcraft");
+        let second = dir.join("second.mstudio");
         let mut other = mstudio_engine_app::session();
         other.execute("solid.box", &json!({"length": 10, "width": 10, "height": 10})).unwrap();
         other.execute("file.save_as", &json!({"path": second.to_string_lossy()})).unwrap();
@@ -4969,7 +4969,7 @@ pub(crate) mod tests {
         let sub = WATCH.join();
         let mut cursor = sub.from();
         h.frames(1);
-        let path = dir.join("order.solidcraft");
+        let path = dir.join("order.mstudio");
         let steps = json!([{"command": "file.new", "params": {}}, {"command": "file.save_as", "params": {"path": path.to_string_lossy()}}]);
         let v = h.call("engine.script", json!({"commands": steps}));
         assert_eq!(v["ok"], true, "{v}");
@@ -4987,7 +4987,7 @@ pub(crate) mod tests {
         static WATCH: DocumentWatch = DocumentWatch::new();
         let dir = std::env::temp_dir().join(format!("solidcraft-design-events-saves-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let (first, second) = (dir.join("first.solidcraft"), dir.join("second.solidcraft"));
+        let (first, second) = (dir.join("first.mstudio"), dir.join("second.mstudio"));
         let mut h = crate::scenario::Harness::new();
         h.app.design_watch = &WATCH;
         h.call("engine.execute", json!({"command": "solid.box", "params": {"length": 10, "width": 10, "height": 10}}));
@@ -5016,7 +5016,7 @@ pub(crate) mod tests {
         static WATCH: DocumentWatch = DocumentWatch::new();
         let dir = std::env::temp_dir().join(format!("solidcraft-design-events-file-save-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let (first, second) = (dir.join("first.solidcraft"), dir.join("second.solidcraft"));
+        let (first, second) = (dir.join("first.mstudio"), dir.join("second.mstudio"));
         let mut h = crate::scenario::Harness::new();
         h.app.design_watch = &WATCH;
         h.call("engine.execute", json!({"command": "solid.box", "params": {"length": 10, "width": 10, "height": 10}}));
@@ -5065,7 +5065,7 @@ pub(crate) mod tests {
         let mut h = crate::scenario::Harness::new();
         h.app.design_watch = &WATCH;
         h.call("engine.execute", json!({"command": "solid.box", "params": {"length": 10, "width": 10, "height": 10}}));
-        let saved = h.call("engine.execute", json!({"command": "file.save_as", "params": {"path": dir.join("idle.solidcraft").to_string_lossy()}}));
+        let saved = h.call("engine.execute", json!({"command": "file.save_as", "params": {"path": dir.join("idle.mstudio").to_string_lossy()}}));
         assert_eq!(saved["ok"], true, "{saved}");
         h.frames(2);
         assert!(h.app.open_designs_seen.is_none());
@@ -5153,7 +5153,7 @@ pub(crate) mod tests {
         for _ in 1..crate::documents::MAX_OPEN {
             crate::documents::new_tab(&mut h.app);
         }
-        h.app.session.path = Some("occupied.sc".into());
+        h.app.session.path = Some("occupied.mstudio".into());
         let r = h.call("ui.recover", json!({"action": "recover", "id": id}));
         assert_eq!(r["ok"], false, "{r}");
         assert!(r["error"].as_str().is_some_and(|e| e.contains("too many open designs")), "{r}");
@@ -5970,7 +5970,7 @@ pub(crate) mod tests {
             &mut h,
             json!({"commands": [
                 {"command": "solid.box", "params": {"length": 10, "width": 10, "height": 10}},
-                {"command": "doc.open", "params": {"path": "elsewhere.solidcraft"}},
+                {"command": "doc.open", "params": {"path": "elsewhere.mstudio"}},
             ]}),
         );
         assert_eq!(v["ok"], false, "{v}");
@@ -6052,15 +6052,15 @@ pub(crate) mod tests {
         let mut s = mstudio_engine_app::session();
         s.execute("solid.box", &json!({"length": 10, "width": 10, "height": 10})).unwrap();
         for d in [&root, &out] {
-            std::fs::write(d.join("part.solidcraft"), mstudio_engine::io::write_design(&s.doc).unwrap()).unwrap();
+            std::fs::write(d.join("part.mstudio"), mstudio_engine::io::write_design(&s.doc).unwrap()).unwrap();
         }
         s.execute("file.export", &json!({"path": out.join("part.step").to_string_lossy()})).unwrap();
         let load = |command: &str, d: &std::path::Path, file: &str| json!({"command": command, "params": {"path": d.join(file).to_string_lossy()}, "allow_paths": [root.to_string_lossy()]});
-        for (command, file) in [("doc.open", "part.solidcraft"), ("file.insert_step", "part.step")] {
+        for (command, file) in [("doc.open", "part.mstudio"), ("file.insert_step", "part.step")] {
             let (v, _) = h.call_queued("engine.execute", load(command, &out, file));
             assert!(v["ok"] == false && v.to_string().contains("outside the folders this agent may use"), "{command}: {v}");
         }
-        let (v, _) = h.call_queued("engine.execute", load("doc.open", &root, "part.solidcraft"));
+        let (v, _) = h.call_queued("engine.execute", load("doc.open", &root, "part.mstudio"));
         assert_eq!(v["ok"], true, "{v}");
         let (v, _) = h.call_queued("engine.execute", json!({"command": "doc.open", "params": {"path": "x"}, "allow_paths": "/"}));
         assert!(v["error"].as_str().is_some_and(|e| e.contains("allow_paths")), "{v}");
@@ -6156,8 +6156,8 @@ pub(crate) mod tests {
         for id in ["component.finish_edit", "COMPONENT.FINISH_EDIT"] {
             let mut h = crate::scenario::Harness::new();
             h.frames(4);
-            let part_path = h.dir.join("part.sc");
-            let assembly_path = h.dir.join("assembly.sc");
+            let part_path = h.dir.join("part.mstudio");
+            let assembly_path = h.dir.join("assembly.mstudio");
             let mut part = mstudio_engine_app::session();
             part.execute("solid.box", &json!({"length":80,"width":50,"height":12,"body_name":"Subject"})).unwrap();
             part.execute("file.save", &json!({"path":part_path})).unwrap();
@@ -6266,7 +6266,7 @@ pub(crate) mod tests {
         assert_eq!(call("ui.screenshot", json!({"path": at(&root, "b.png")}), true)["ok"], true);
         // Settings profiles are read and written by the app, not the engine, and stay inside too (#11362).
         let profile = |id: &str, params: Value| json!({"command": id, "params": params});
-        let poc = json!({"format": "solidcraft-profile/1", "name": "scope-poc"});
+        let poc = json!({"format": "mstudio-profile/1", "name": "scope-poc"});
         assert_eq!(call("engine.execute", profile("settings.profile.import", json!({"profile": poc})), true)["ok"], true);
         let inside = json!({"name": "scope-poc", "path": at(&root, "p.json")});
         assert_eq!(call("engine.execute", profile("settings.profile.export", inside), true)["ok"], true);
@@ -6369,7 +6369,7 @@ pub(crate) mod tests {
     }
 
     /// #26031: when two bridged callers have separate `allow_paths` (`dirA` and `dirB`) and
-    /// session B saves `dirB/b.sc` as the active design, session A's commands against the active
+    /// session B saves `dirB/b.mstudio` as the active design, session A's commands against the active
     /// design are refused without leaking B's path, while `document.list`, `document.activate`,
     /// and `new_tab: true` still let session A work on a design inside its own folders.
     #[test]
@@ -6381,8 +6381,8 @@ pub(crate) mod tests {
         let (dir_a, dir_b) = (base.join("dirA"), base.join("dirB"));
         std::fs::create_dir_all(&dir_a).unwrap();
         std::fs::create_dir_all(&dir_b).unwrap();
-        let file_a = dir_a.join("a.sc").to_string_lossy().to_string();
-        let file_b = dir_b.join("b.sc").to_string_lossy().to_string();
+        let file_a = dir_a.join("a.mstudio").to_string_lossy().to_string();
+        let file_b = dir_b.join("b.mstudio").to_string_lossy().to_string();
 
         let call_as = |app: &mut SolveApp, allow: &std::path::Path, method: &str, mut params: Value| {
             params["allow_paths"] = json!([allow.to_string_lossy()]);
@@ -6394,7 +6394,7 @@ pub(crate) mod tests {
             }
         };
 
-        // Session A creates and saves `dirA/a.sc` in tab 0.
+        // Session A creates and saves `dirA/a.mstudio` in tab 0.
         assert_eq!(
             call_as(&mut app, &dir_a, "engine.execute", json!({"command": "solid.box", "params": {"length": 10, "width": 10, "height": 10}}))["ok"],
             true
@@ -6402,7 +6402,7 @@ pub(crate) mod tests {
         assert_eq!(call_as(&mut app, &dir_a, "engine.execute", json!({"command": "file.save_as", "params": {"path": file_a}}))["ok"], true);
         let id_a = app.session.document_id.clone();
 
-        // Session B opens a new tab and saves `dirB/b.sc`, making B's design active.
+        // Session B opens a new tab and saves `dirB/b.mstudio`, making B's design active.
         assert_eq!(call_as(&mut app, &dir_b, "engine.execute", json!({"command": "file.new", "params": {"new_tab": true}}))["ok"], true);
         assert_eq!(
             call_as(&mut app, &dir_b, "engine.execute", json!({"command": "solid.box", "params": {"length": 5, "width": 5, "height": 5}}))["ok"],
@@ -6411,7 +6411,7 @@ pub(crate) mod tests {
         assert_eq!(call_as(&mut app, &dir_b, "engine.execute", json!({"command": "file.save_as", "params": {"path": file_b}}))["ok"], true);
         let id_b = app.session.document_id.clone();
 
-        // Session A's commands targeting the active design (`dirB/b.sc`) are refused and never leak its path.
+        // Session A's commands targeting the active design (`dirB/b.mstudio`) are refused and never leak its path.
         for (method, params) in [
             ("engine.execute", json!({"command": "parameters.add", "params": {"name": "p1", "expression": "3 mm"}})),
             ("engine.execute", json!({"command": "file.export", "params": {"path": dir_b.join("leak.step").to_string_lossy()}})),
@@ -6430,7 +6430,7 @@ pub(crate) mod tests {
             let err_text = reply["error"].as_str().unwrap_or("");
             assert_eq!(reply["ok"], false, "{method} should be refused: {reply}");
             assert!(err_text.contains("outside the folders this caller may use"), "{method}: {reply}");
-            assert!(!err_text.contains("dirB") && !err_text.contains("b.sc"), "error must not leak hidden path: {reply}");
+            assert!(!err_text.contains("dirB") && !err_text.contains("b.mstudio"), "error must not leak hidden path: {reply}");
         }
         assert!(!dir_b.join("leak.step").exists());
 
@@ -6441,7 +6441,7 @@ pub(crate) mod tests {
         assert!(!b_names.iter().any(|n| matches!(*n, "p1" | "p2" | "p3")), "session A parameters must not land in B: {b_names:?}");
 
         // Session A can still list tabs (with B's path hidden), cannot activate B's tab, and can
-        // switch back to its own tab (`dirA/a.sc`) or open a new tab.
+        // switch back to its own tab (`dirA/a.mstudio`) or open a new tab.
         let listed = call_as(&mut app, &dir_a, "engine.execute", json!({"command": "document.list", "params": {}}));
         assert_eq!(listed["ok"], true, "{listed}");
         let docs = listed["result"]["documents"].as_array().unwrap();
@@ -6803,7 +6803,7 @@ pub(crate) mod tests {
         let saved_home = h.app.cam.back();
         let apart = (saved_home.x - plain_home.x).abs() + (saved_home.y - plain_home.y).abs() + (saved_home.z - plain_home.z).abs();
         assert!(apart > 1e-3, "the framed Home must differ from the frameless one: {saved_home:?} vs {plain_home:?}");
-        let path = h.dir.join("framed.solidcraft");
+        let path = h.dir.join("framed.mstudio");
         h.app.run("file.save", json!({"path": path})).unwrap();
         h.app.run("file.new", json!({})).unwrap();
         assert_eq!(h.app.session.doc.view_frame, None);

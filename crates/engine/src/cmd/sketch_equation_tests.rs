@@ -411,7 +411,7 @@ fn a_design_saved_without_the_flag_reopens_the_same() {
     assert!((*want.last().unwrap() - Vec2::new(40.0, 80.0)).len() < 1e-9);
     // An old file used a flat equation record without a variable-unit flag.
     let mut old: Value = serde_json::from_str(&saved).unwrap();
-    old["format"] = json!("solidcraft/66");
+    old["format"] = json!("mstudio/66");
     old.as_object_mut().unwrap().remove("format_pending");
     let record = &mut old["features"][0]["sketch"]["equations"][0];
     *record = record.as_object_mut().unwrap().remove("degrees").unwrap();
@@ -650,7 +650,7 @@ fn new_and_migrated_equation_curves_keep_their_own_angle_convention() {
     let original = curve_points(&before, legacy);
     let mut saved: Value = serde_json::from_str(&before.doc.to_json()).unwrap();
     // Format 66 predates the change, including after pending changes are folded.
-    saved["format"] = json!("solidcraft/66");
+    saved["format"] = json!("mstudio/66");
     saved.as_object_mut().unwrap().remove("format_pending");
     let sketch = &mut saved["features"][0]["sketch"];
     let mut flat = sketch["equations"][0].as_object_mut().unwrap().remove("degrees").expect("new curves have a degrees record");
@@ -669,7 +669,7 @@ fn new_and_migrated_equation_curves_keep_their_own_angle_convention() {
     };
     let mut opened = open(&saved);
     // Nightlies already used 67, but had not applied the degree convention.
-    saved["format"] = json!("solidcraft/67");
+    saved["format"] = json!("mstudio/67");
     saved["format_pending"] = json!([
         "body-collision-shape",
         "component-pattern-history",

@@ -478,7 +478,7 @@ pub const MAX_LISTED_LOCKS: usize = 1000;
 pub struct FoundLock {
     /// The lock file.
     pub file: PathBuf,
-    /// The design it belongs to, by file name (`Bracket.sc` for `.~Bracket.sc.lock`).
+    /// The design it belongs to, by file name (`Bracket.mstudio` for `.~Bracket.mstudio.lock`).
     pub design: String,
     /// What the file says; `None` when it is not a lock (empty, garbled, too large).
     pub lock: Option<Lock>,

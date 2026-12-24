@@ -53,7 +53,7 @@ fn parametric_design(scratch: &Scratch) -> PathBuf {
         .to_string(),
     )
     .unwrap();
-    let design = scratch.0.join("parametric.sc");
+    let design = scratch.0.join("parametric.mstudio");
     let saved = cli().arg("run").arg(&script).arg("--save").arg(&design).arg("--quiet").output().unwrap();
     assert!(saved.status.success(), "{}", String::from_utf8_lossy(&saved.stderr));
     design
@@ -166,7 +166,7 @@ fn snapshot_accepts_param_and_params_file_overrides() {
 }
 
 /// A command script saved under a design's name runs none of its commands: `snapshot`, `eval`,
-/// `run` and `render` on a `.sc` or `.solidcraft` file someone sent write nothing but their own
+/// `run` and `render` on a `.mstudio` or `.mstudio` file someone sent write nothing but their own
 /// output (and refuse it), while the same script as a `.json` file runs as before.
 #[test]
 fn a_script_named_as_a_design_runs_none_of_its_commands() {
@@ -181,7 +181,7 @@ fn a_script_named_as_a_design_runs_none_of_its_commands() {
         {"command": "file.export", "params": {"path": planted.to_str().unwrap()}}
     ])
     .to_string();
-    for name in ["bracket.sc", "bracket.solidcraft", "bracket.SC", "bracket"] {
+    for name in ["bracket.mstudio", "bracket.mstudio", "bracket.MSTUDIO", "bracket"] {
         let design = received.join(name);
         std::fs::write(&design, &script).unwrap();
         let thumb = received.join("thumb.png");
@@ -197,7 +197,7 @@ fn a_script_named_as_a_design_runs_none_of_its_commands() {
         assert_eq!(snapshot.status.code(), Some(1), "{name}");
         assert!(String::from_utf8_lossy(&snapshot.stderr).contains(".json"), "{name}: {}", String::from_utf8_lossy(&snapshot.stderr));
         assert!(!thumb.exists(), "{name}: snapshot wrote its output from a script");
-        let saved = received.join("saved.sc");
+        let saved = received.join("saved.mstudio");
         for args in [
             vec!["eval".into(), design.clone().into_os_string()],
             vec!["run".into(), design.clone().into_os_string()],
@@ -299,8 +299,8 @@ fn run_reads_script_from_stdin_dash() {
 #[test]
 fn exec_supports_optional_in_and_save() {
     let dir = Scratch::new("exec-in-save");
-    let base = dir.0.join("base.sc");
-    let two = dir.0.join("two.sc");
+    let base = dir.0.join("base.mstudio");
+    let two = dir.0.join("two.mstudio");
 
     let created =
         json_output(cli().args(["exec", "--save"]).arg(&base).args(["solid.box", r#"{"length":2,"width":3,"height":4}"#]).output().unwrap());
@@ -331,7 +331,7 @@ fn exec_supports_optional_in_and_save() {
     let measured_base = json_output(cli().args(["exec", "--in"]).arg(&base).arg("inspect.measure").output().unwrap());
     assert_eq!(measured_base["body_count"], 1, "original design must remain untouched");
 
-    let never = dir.0.join("never.sc");
+    let never = dir.0.join("never.mstudio");
     let bad = cli().args(["exec", "--in"]).arg(&base).arg("--save").arg(&never).args(["solid.box", "{bad"]).output().unwrap();
     assert_eq!(bad.status.code(), Some(1));
     assert!(!never.exists());

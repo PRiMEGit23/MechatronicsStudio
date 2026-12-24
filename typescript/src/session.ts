@@ -6,7 +6,7 @@ import { McpClient } from "./mcp.ts";
 import type { CommandId, CommandParams } from "./generated/commands.ts";
 
 export interface SessionOptions {
-  /** A design (.sc) or script to start from. */
+  /** A design (.mstudio) or script to start from. */
   design?: string;
   /** Folders the session may read and write besides the working directory. */
   allowPaths?: string[];

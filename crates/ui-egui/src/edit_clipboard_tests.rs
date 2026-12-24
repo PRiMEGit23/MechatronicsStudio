@@ -402,7 +402,7 @@ struct ContributionPart(std::path::PathBuf);
 impl ContributionPart {
     fn new() -> Self {
         let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-        Self(std::env::temp_dir().join(format!("solidcraft-linked-clipboard-{}-{stamp}.solidcraft", std::process::id())))
+        Self(std::env::temp_dir().join(format!("solidcraft-linked-clipboard-{}-{stamp}.mstudio", std::process::id())))
     }
 }
 impl Drop for ContributionPart {
@@ -1103,8 +1103,8 @@ fn paste_new_from_linked_subassembly_does_not_replay_across_logic_passes() {
     let dir = std::env::temp_dir().join(format!("solidcraft-paste-new-logic-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let part_path = dir.join("part.sc");
-    let sub_path = dir.join("subassembly.sc");
+    let part_path = dir.join("part.mstudio");
+    let sub_path = dir.join("subassembly.mstudio");
 
     // Build and save a linked subassembly containing a child part with a box body.
     let mut part = plain_app();
@@ -1223,7 +1223,7 @@ fn logic_passes_do_not_replay_shortcuts_or_dropped_files_between_painted_frames(
     let dir = std::env::temp_dir().join(format!("solidcraft-logic-input-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let dropped_path = dir.join("dropped.sc");
+    let dropped_path = dir.join("dropped.mstudio");
     let mut seed = plain_app();
     seed.run("solid.box", json!({"length": 5, "width": 5, "height": 5, "body_name": "Seed"})).unwrap();
     seed.run("file.save", json!({"path": dropped_path.to_string_lossy()})).unwrap();

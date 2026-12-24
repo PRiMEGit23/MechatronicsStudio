@@ -9,9 +9,9 @@ Every platform and package. The links point at the latest release.
   and drag SolidCraft into Applications.
 - **Linux:** download the [AppImage][linux-appimage], allow it to run as a program and open it.
   Or install the [.deb][linux-deb] (Ubuntu, Debian, Mint) or [.rpm][linux-rpm] (Fedora,
-  openSUSE), or use [Flatpak](https://docs.mechstudio.invalid/guide/getting-started.html#linux-flatpak).
+  openSUSE), or use [Flatpak](https://docs.mstudio.invalid/guide/getting-started.html#linux-flatpak).
   With Snap: download the [.snap file][linux-snap] (ARM64: [.snap file][linux-arm64-snap]) and follow the
-  [local installation instructions](https://docs.mechstudio.invalid/guide/getting-started.html#linux-snap).
+  [local installation instructions](https://docs.mstudio.invalid/guide/getting-started.html#linux-snap).
   For ARM64: [AppImage][linux-arm64-appimage], [.deb][linux-arm64-deb], [.rpm][linux-arm64-rpm].
   On Arch Linux: `sudo pacman -U` the [package][linux-arch] (ARM64: [package][linux-arm64-arch]).
 - **Web:** [try it in your browser][web-app], no install. This is the latest release. To try
@@ -34,12 +34,12 @@ The Windows downloads aren't signed yet. If SmartScreen warns you, choose **More
 
 **On SolidCraft 0.11 to 0.14?** Its **Update now** can't install 0.15.0 or later, because the
 releases moved to a new address. Download the new version once from the links above; after that,
-updating from inside SolidCraft works again ([details](https://docs.mechstudio.invalid/guide/updates.html#updating-from-011-to-014)).
+updating from inside SolidCraft works again ([details](https://docs.mstudio.invalid/guide/updates.html#updating-from-011-to-014)).
 
 Older versions, checksums and other formats are on the releases page (upstream).
 Install details, upgrading from earlier builds and building from source are in
 
-[Getting started](https://docs.mechstudio.invalid/guide/getting-started.html).
+[Getting started](https://docs.mstudio.invalid/guide/getting-started.html).
 
 [windows-msi]: upstream release latest
 [windows-arm64-msi]: upstream release latest
@@ -57,6 +57,6 @@ Install details, upgrading from earlier builds and building from source are in
 [linux-arch]: upstream release latest
 [linux-arm64-arch]: upstream release latest
 [linux-arm64-snap]: upstream release latest
-[web-app]: https://mechstudio.invalid/app
-[web-rc]: https://docs.mechstudio.invalid/app-rc/
-[web-edge]: https://docs.mechstudio.invalid/app-edge/
+[web-app]: https://mstudio.invalid/app
+[web-rc]: https://docs.mstudio.invalid/app-rc/
+[web-edge]: https://docs.mstudio.invalid/app-edge/

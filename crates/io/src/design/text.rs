@@ -1,5 +1,5 @@
 //! A design file as text, for `git diff` (#626). Git runs `solidcraft-cli textconv` on each side of
-//! a diff and compares the text, so a `.sc` container, which is a ZIP, shows its changes too.
+//! a diff and compares the text, so a `.mstudio` container, which is a ZIP, shows its changes too.
 //!
 //! - A `.json` design is laid out as a `.json` save lays it out (`json_layout`), whatever layout
 //!   it was saved in. A file saved by a build with that layout prints as it is.

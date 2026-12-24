@@ -8,7 +8,7 @@ The selected [3840 x 2400 PNG](exports/SELENE-studio-4k.png) is a completed nati
 
 | Property | Verified value |
 |---|---|
-| Editable authority | `models/SELENE-functional.solidcraft`, original bytes unchanged |
+| Editable authority | `models/SELENE-functional.mstudio`, original bytes unchanged |
 | Functional source commit | `cf8e651022deee528b26c303fde58bf3eb8a22a5` |
 | Native model SHA-256 | `3bd2bfa1c6336394c4a4208d30b52c80d06658a3bd7ea57cc93b774411d1bd68` |
 | Evaluated native bodies | 2,116; zero timeline errors or warnings |
@@ -78,7 +78,7 @@ Regenerate them in a fresh output directory:
 ```sh
 PYTHONDONTWRITEBYTECODE=1 python3 assets/render/selene/tools/export_views.py \
   --cli /path/to/solidcraft-cli \
-  --model assets/render/selene/models/SELENE-functional.solidcraft \
+  --model assets/render/selene/models/SELENE-functional.mstudio \
   --out target/selene/previews
 ```
 

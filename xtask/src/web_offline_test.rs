@@ -108,7 +108,7 @@ pub fn run_api(site: &str, smoke: bool) -> Result<(), String> {
     cdp.call("Emulation.setFocusEmulationEnabled", json!({"enabled": true}))?;
     // Use the app's normal backend selection, including WebGPU where available.
     cdp.call("Page.navigate", json!({"url": format!("http://127.0.0.1:{}{PREFIX}", server.port)}))?;
-    wait_for(&mut cdp, "!!window.solidcraft && !document.getElementById('solidcraft_loading')", "the browser API is ready", |v| v == true)?;
+    wait_for(&mut cdp, "!!window.mstudio && !document.getElementById('solidcraft_loading')", "the browser API is ready", |v| v == true)?;
     println!("web-api-test: mouse buttons: {}", mouse_test(&mut cdp)?);
     let result = cdp.eval(API_TEST)?;
     let path = downloads.join("Untitled-view.dxf");
@@ -134,7 +134,7 @@ pub fn run_api(site: &str, smoke: bool) -> Result<(), String> {
     let mut preview_tab = browser.new_tab()?;
     preview_tab.call("Emulation.setDeviceMetricsOverride", json!({"width": 1280, "height": 900, "deviceScaleFactor": 1, "mobile": false}))?;
     preview_tab.call("Page.navigate", json!({"url": format!("http://127.0.0.1:{}{PREFIX}?embed=editor", server.port)}))?;
-    wait_for(&mut preview_tab, "!!window.solidcraft && !document.getElementById('solidcraft_loading')", "the preview test page is ready", |value| {
+    wait_for(&mut preview_tab, "!!window.mstudio && !document.getElementById('solidcraft_loading')", "the preview test page is ready", |value| {
         value == true
     })?;
     let preview = preview_tab.eval(FORM_PREVIEW_TEST)?;
@@ -153,7 +153,7 @@ fn smoke_test(cdp: &mut Cdp, port: u16, downloads: &Path) -> Result<(), String> 
     cdp.call("Emulation.setDeviceMetricsOverride", json!({"width": 1280, "height": 720, "deviceScaleFactor": 1, "mobile": false}))?;
     cdp.call("Page.navigate", json!({"url": format!("http://127.0.0.1:{port}{PREFIX}")}))?;
     loop {
-        let state = match cdp.eval("({error: window.smokeError, ready: !!window.solidcraft && !document.getElementById('solidcraft_loading')})") {
+        let state = match cdp.eval("({error: window.smokeError, ready: !!window.mstudio && !document.getElementById('solidcraft_loading')})") {
             Ok(state) => state,
             // Navigation can replace about:blank's execution context during the first poll.
             Err(e) if e.contains("Execution context was destroyed") || e.contains("Cannot find context") => Value::Null,
@@ -178,9 +178,9 @@ fn smoke_test(cdp: &mut Cdp, port: u16, downloads: &Path) -> Result<(), String> 
         // with that request's frame, after at least three paints and its GPU readback.
         let shot = cdp.eval(&format!(
             "window.smokeRun(async () => {{
-                await window.solidcraft.request('ui.camera', {{yaw: {yaw}, fit: true}});
-                const shot = await window.solidcraft.request('ui.screenshot', {{path: '/downloads/{name}'}});
-                const ui = await window.solidcraft.request('ui.inspect');
+                await window.mstudio.request('ui.camera', {{yaw: {yaw}, fit: true}});
+                const shot = await window.mstudio.request('ui.screenshot', {{path: '/downloads/{name}'}});
+                const ui = await window.mstudio.request('ui.inspect');
                 if (!Number.isFinite(ui.camera.yaw) || Math.abs(ui.camera.yaw - {yaw}) > 1e-6) throw new Error('camera did not reach yaw {yaw}');
                 return shot;
             }})"
@@ -239,7 +239,7 @@ window.smokeRun = async run => {
 "#;
 
 const SMOKE_TEST: &str = r#"(async () => {
-    const app = window.solidcraft;
+    const app = window.mstudio;
     const check = (ok, message) => { if (!ok) throw new Error(message); };
     await app.request('ui.home', {open: false});
     await app.execute('solid.box', {length: 30, width: 20, height: 10, body_name: 'Browser smoke box'});
@@ -276,7 +276,7 @@ fn drawing_test(browser: &Chrome, port: u16) -> Result<String, String> {
 /// The app started afresh at `?drawing={step}`, then [`DRAWING_TEST`] run in it with `kept`.
 fn start_and_run(tab: &mut Cdp, port: u16, step: &str, kept: &Value) -> Result<Value, String> {
     tab.call("Page.navigate", json!({"url": format!("http://127.0.0.1:{port}{PREFIX}?drawing={step}")}))?;
-    let ready = format!("location.search === '?drawing={step}' && !!window.solidcraft && !document.getElementById('solidcraft_loading')");
+    let ready = format!("location.search === '?drawing={step}' && !!window.mstudio && !document.getElementById('solidcraft_loading')");
     wait_for(tab, &ready, &format!("the app starts ({step})"), |v| v == true)?;
     tab.eval(&format!("{DRAWING_TEST}({PLATE}, {kept})"))
 }
@@ -296,18 +296,18 @@ fn views_test(browser: &Chrome, port: u16) -> Result<String, String> {
 /// The app started afresh at `?views={step}`, then [`VIEWS_TEST`] run in it with `left`.
 fn start_views_step(tab: &mut Cdp, port: u16, step: &str, left: &Value) -> Result<Value, String> {
     tab.call("Page.navigate", json!({"url": format!("http://127.0.0.1:{port}{PREFIX}?views={step}")}))?;
-    let ready = format!("location.search === '?views={step}' && !!window.solidcraft && !document.getElementById('solidcraft_loading')");
+    let ready = format!("location.search === '?views={step}' && !!window.mstudio && !document.getElementById('solidcraft_loading')");
     wait_for(tab, &ready, &format!("the app starts ({step})"), |v| v == true)?;
     tab.eval(&format!("{VIEWS_TEST}({left})"))
 }
 
-/// With `left` null: the setting turned on, a box saved as `Views test.sc` in the browser's storage
+/// With `left` null: the setting turned on, a box saved as `Views test.mstudio` in the browser's storage
 /// (waited for until the browser has the file) and turned to a camera; that camera is the answer.
 /// Else that design opened again, its camera compared with `left`, and the setting turned off.
 const VIEWS_TEST: &str = r#"(async (left) => {
-    const app = window.solidcraft;
+    const app = window.mstudio;
     const check = (condition, message) => { if (!condition) throw new Error(message); };
-    const path = '/opfs/Views test.sc';
+    const path = '/opfs/Views test.mstudio';
     const deadline = performance.now() + 120_000;
     const until = async (ready, message) => {
         while (!(await ready())) {
@@ -327,7 +327,7 @@ const VIEWS_TEST: &str = r#"(async (left) => {
             const dirs = [root];
             for await (const [name, handle] of root.entries()) if (handle.kind === 'directory') dirs.push(handle);
             for (const dir of dirs) {
-                try { await dir.getFileHandle('Views test.sc'); return true; } catch (_) {}
+                try { await dir.getFileHandle('Views test.mstudio'); return true; } catch (_) {}
             }
             return false;
         };
@@ -337,7 +337,7 @@ const VIEWS_TEST: &str = r#"(async (left) => {
         return ui.camera;
     }
     const kept = Object.keys(localStorage).filter(key => key.endsWith('view-memory'));
-    check(kept.some(key => localStorage.getItem(key).includes('Views test.sc')), 'the views were kept when the page was left');
+    check(kept.some(key => localStorage.getItem(key).includes('Views test.mstudio')), 'the views were kept when the page was left');
     const shown = async () => (await app.execute('document.list', {})).documents.some(d => d.active && d.path === path);
     if (!(await shown())) await app.execute('doc.open', {path});
     await until(shown, 'the design opens again');
@@ -362,7 +362,7 @@ const PLATE: &str = include_str!("../../examples/acceptance/drawing_m2.json");
 /// nothing out of date. Last the host keeps the design and says it saved it, so the next start
 /// has nothing to recover. Wasm aborts reject at once instead of leaving the reply unsettled.
 const DRAWING_TEST: &str = r#"(async (plate, kept) => {
-    const app = window.solidcraft;
+    const app = window.mstudio;
     const check = (condition, message) => { if (!condition) throw new Error(message); };
     const crashed = new Promise((_, reject) => {
         window.addEventListener('error', event => reject(event.error || new Error(event.message)), {once: true});
@@ -431,7 +431,7 @@ const DRAWING_TEST: &str = r#"(async (plate, kept) => {
 /// moving inside the page lets go of none (#16209).
 fn mouse_test(cdp: &mut Cdp) -> Result<String, String> {
     // The model viewport, not the start page, under the pointer.
-    let ui = cdp.eval("window.solidcraft.request('ui.home', {open: false}).then(() => window.solidcraft.request('ui.inspect'))")?;
+    let ui = cdp.eval("window.mstudio.request('ui.home', {open: false}).then(() => window.mstudio.request('ui.inspect'))")?;
     let at = |i: usize| ui["viewport"][i].as_f64().ok_or("web-api-test: no model viewport");
     let (x, y) = (at(0)? + at(2)? / 2.0, at(1)? + at(3)? / 2.0);
     let mouse = |cdp: &mut Cdp, kind: &str, (x, y): (f64, f64), button: &str, buttons: u32| {
@@ -441,7 +441,7 @@ fn mouse_test(cdp: &mut Cdp) -> Result<String, String> {
     };
     // The buttons egui holds once two frames have run.
     let held = |cdp: &mut Cdp| -> Result<u64, String> {
-        let v = cdp.eval("(async () => { await window.solidcraft.request('ui.inspect'); await window.solidcraft.request('ui.inspect'); return window.solidcraft.buttons(); })()")?;
+        let v = cdp.eval("(async () => { await window.mstudio.request('ui.inspect'); await window.mstudio.request('ui.inspect'); return window.mstudio.buttons(); })()")?;
         v.as_u64().ok_or_else(|| format!("web-api-test: buttons() gave {v}"))
     };
     let expect = |cdp: &mut Cdp, want: u64, what: &str| -> Result<(), String> {
@@ -511,7 +511,7 @@ const PULLED_BOX: &str = include_str!("../../examples/acceptance/forms_pulled_bo
 // Drive the normal Form panel. The full suite also holds a real worker reply
 // to make supersession deterministic without depending on the time spent fitting.
 const FORM_CHECK_TEST: &str = r#"(async (recipe, roundTripOnly) => {
-    const app = window.solidcraft;
+    const app = window.mstudio;
     const Worker = window.Worker;
     let hold = false;
     let withheld;
@@ -633,7 +633,7 @@ const FORM_CHECK_TEST: &str = r#"(async (recipe, roundTripOnly) => {
 /// Hold the worker's message after it computes the real Boolean. The page must still answer
 /// inspect while the preview waits, then display the result without committing the Form.
 const FORM_PREVIEW_TEST: &str = r#"(async () => {
-    const app = window.solidcraft;
+    const app = window.mstudio;
     const Worker = window.Worker;
     let withheld;
     window.Worker = class extends Worker {
@@ -696,7 +696,7 @@ const KEYS_TEST: &str = r#"(async () => {
 })()"#;
 
 const API_TEST: &str = r#"(async () => {
-    const app = window.solidcraft;
+    const app = window.mstudio;
     const check = (condition, message) => { if (!condition) throw new Error(message); };
     const waitForUi = async (ready, message) => {
         const deadline = performance.now() + 120_000;
@@ -778,12 +778,12 @@ const API_TEST: &str = r#"(async () => {
     {
         const handle = FileSystemFileHandle.prototype;
         const createWritable = handle.createWritable;
-        const sharedPath = '/opfs/concurrent-write.sc';
+        const sharedPath = '/opfs/concurrent-write.mstudio';
         let opened, finish;
         const opening = new Promise(resolve => { opened = resolve; });
         const allowWrite = new Promise(resolve => { finish = resolve; });
         handle.createWritable = function (...args) {
-            if (this.name !== 'concurrent-write.sc') return createWritable.apply(this, args);
+            if (this.name !== 'concurrent-write.mstudio') return createWritable.apply(this, args);
             opened();
             return allowWrite.then(() => createWritable.apply(this, args));
         };
@@ -803,11 +803,11 @@ const API_TEST: &str = r#"(async () => {
         check(imported.imported.includes('newer_value'), 'save completion preserves the newer virtual file');
     }
     // A design saved where the browser keeps nothing is refused (#18522); browser storage keeps it.
-    await rejects(() => app.execute('file.save', {path: '/upload/linked-part.sc'}), 'cannot keep a design at that path');
+    await rejects(() => app.execute('file.save', {path: '/upload/linked-part.mstudio'}), 'cannot keep a design at that path');
     // Browser files exist only in the VFS: native filesystem metadata cannot find them.
-    await app.execute('file.save', {path: '/opfs/linked-part.sc'});
+    await app.execute('file.save', {path: '/opfs/linked-part.mstudio'});
     await app.execute('file.new');
-    const linked = await app.execute('component.insert_design', {path: '/opfs/linked-part.sc'});
+    const linked = await app.execute('component.insert_design', {path: '/opfs/linked-part.mstudio'});
     // The browser's persistence promise controls when Save can acknowledge this revision.
     const handle = FileSystemFileHandle.prototype;
     const createWritable = handle.createWritable;
@@ -815,12 +815,12 @@ const API_TEST: &str = r#"(async () => {
     const writing = new Promise(resolve => { reached = resolve; });
     const fail = new Promise(resolve => { release = resolve; });
     handle.createWritable = function (...args) {
-        if (this.name !== 'linked-assembly.sc') return createWritable.apply(this, args);
+        if (this.name !== 'linked-assembly.mstudio') return createWritable.apply(this, args);
         reached();
         return fail.then(() => { throw new Error('test OPFS write failed'); });
     };
     try {
-        const saving = rejects(() => app.execute('file.save', {path: '/opfs/linked-assembly.sc'}), 'test OPFS write failed');
+        const saving = rejects(() => app.execute('file.save', {path: '/opfs/linked-assembly.mstudio'}), 'test OPFS write failed');
         await writing;
         check((await app.request('document.export')).dirty, 'pending OPFS save leaves the design unsaved');
         release();
@@ -836,7 +836,7 @@ const API_TEST: &str = r#"(async () => {
         let aborted = 0;
         handle.createWritable = async function (...args) {
             const stream = await createWritable.apply(this, args);
-            if (this.name !== 'linked-assembly.sc') return stream;
+            if (this.name !== 'linked-assembly.mstudio') return stream;
             const abort = stream.abort.bind(stream);
             stream.abort = async (...args) => {
                 aborted++;
@@ -853,7 +853,7 @@ const API_TEST: &str = r#"(async () => {
             return stream;
         };
         try {
-            await rejects(() => app.execute('file.save', {path: '/opfs/linked-assembly.sc'}),
+            await rejects(() => app.execute('file.save', {path: '/opfs/linked-assembly.mstudio'}),
                 phase === 'close rejection' ? 'test close failed' : 'test write failed');
             check(aborted === 1, phase + ' aborts the opened stream once');
             check((await app.request('document.export')).dirty, phase + ' leaves the design unsaved');
@@ -861,15 +861,15 @@ const API_TEST: &str = r#"(async () => {
             handle.createWritable = createWritable;
         }
     }
-    await app.execute('file.save', {path: '/opfs/linked-assembly.sc'});
+    await app.execute('file.save', {path: '/opfs/linked-assembly.mstudio'});
     const dir = await navigator.storage.getDirectory();
-    const savedHandle = await dir.getFileHandle('linked-assembly.sc');
+    const savedHandle = await dir.getFileHandle('linked-assembly.mstudio');
     check((await savedHandle.getFile()).size > 0, 'successful save is already readable in OPFS');
     check(!(await app.request('document.export')).dirty, 'successful OPFS save acknowledges its design');
     const links = await app.execute('component.links');
     check(links.links[0].found === true, 'linked part is found in browser storage');
-    check(links.links[0].path === 'linked-part.sc', 'assembly stores a relative link');
-    check(links.links[0].file === '/opfs/linked-part.sc', 'relative link resolves to a browser storage key');
+    check(links.links[0].path === 'linked-part.mstudio', 'assembly stores a relative link');
+    check(links.links[0].file === '/opfs/linked-part.mstudio', 'relative link resolves to a browser storage key');
     await app.request('ui.menu', {x: 200, y: 300, target: {type: 'occurrence', path: [linked.occurrence]}});
     let menu;
     for (let frame = 0; frame < 120; frame++) {

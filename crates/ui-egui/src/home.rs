@@ -145,7 +145,7 @@ impl HomeState {
         // Opened or saved just now, so reachable: the Mac App Store build keeps a bookmark to
         // reopen it after a relaunch (#26091). A no-op in every other build.
         mstudio_bookmarks::remember(std::path::Path::new(path));
-        // The same file spelt another way (`D:/a.sc` and `D:\a.sc` on Windows) is one entry (#27583).
+        // The same file spelt another way (`D:/a.mstudio` and `D:\a.mstudio` on Windows) is one entry (#27583).
         // Text only: the list is kept on the window thread, and a recent design may be on a slow share.
         self.recent.retain(|p| !same_path_text(p, path));
         self.recent.insert(0, path.to_string());
@@ -1057,7 +1057,7 @@ fn start_body(app: &SolveApp) -> start_page::Start<'_, FileAction> {
         .collect();
     tiles.extend(
         [
-            // A Unified design: everything in one .sc, as ever, first.
+            // A Unified design: everything in one .mstudio, as ever, first.
             ("home:new_mm", "new", tr!(app, "home.new_mm"), start_page::Label::from(tr!(app, "home.new_unified_hint")), false, FileAction::New("mm")),
             ("home:new_inches", "new", tr!(app, "home.new_inches"), tr!(app, "home.new_unified_inches_hint").into(), false, FileAction::New("in")),
             // A Linked design: parts, assemblies and drawings in files of their own that link.
@@ -1181,10 +1181,12 @@ fn abbreviated_path(path: &str, home: Option<&std::path::Path>) -> String {
     }
 }
 
-/// Kind column for a recent file: Design for `.sc`/legacy, else STEP, STL, … (#9081).
+/// Kind column for a recent file: Design for `.mstudio`/legacy, else STEP, STL, … (#9081).
 fn recent_kind(app: &SolveApp, path: &str) -> String {
     let ext = std::path::Path::new(path).extension().and_then(|e| e.to_str()).unwrap_or("");
     // The Linked design file types say which they are; each is a design all the same.
+    // An earlier release's extension names the same kind of file.
+    let ext = &*mstudio_engine::io::legacy_current_extension(ext);
     if ext.eq_ignore_ascii_case(mstudio_engine::io::PART_EXT) {
         return tr!(app, "home.kind_part").to_string();
     }
@@ -1450,8 +1452,8 @@ mod tests {
         use std::os::unix::fs::MetadataExt;
 
         let h = crate::scenario::Harness::new();
-        let path = h.dir.join("replaced.sc");
-        let replacement = h.dir.join("replacement.sc");
+        let path = h.dir.join("replaced.mstudio");
+        let replacement = h.dir.join("replacement.mstudio");
         std::fs::write(&path, b"old").unwrap();
         let original = std::fs::metadata(&path).unwrap();
         let before = cache_path(path.to_str().unwrap()).unwrap();
@@ -1474,19 +1476,19 @@ mod tests {
     #[test]
     fn recent_paths_only_abbreviate_complete_home_ancestors() {
         let home = Some(std::path::Path::new("/Users/sample"));
-        assert_eq!(abbreviated_path("/Users/sample/Designs/plate.solidcraft", home), "~/Designs/plate.solidcraft");
+        assert_eq!(abbreviated_path("/Users/sample/Designs/plate.mstudio", home), "~/Designs/plate.mstudio");
         assert_eq!(abbreviated_path("/Users/sample", home), "~");
-        assert_eq!(abbreviated_path("/Users/sample-other/plate.solidcraft", home), "/Users/sample-other/plate.solidcraft");
-        assert_eq!(abbreviated_path("/disk/design.solidcraft", None), "/disk/design.solidcraft");
+        assert_eq!(abbreviated_path("/Users/sample-other/plate.mstudio", home), "/Users/sample-other/plate.mstudio");
+        assert_eq!(abbreviated_path("/disk/design.mstudio", None), "/disk/design.mstudio");
     }
 
     #[test]
     fn a_recent_design_says_who_signed_it_without_opening_it() {
         let mut app = crate::test_support::sample_app();
         let index = app.home.recent.len();
-        app.home.recent.push("/disk/Plate.sc".into());
+        app.home.recent.push("/disk/Plate.mstudio".into());
         app.home.signed.insert(
-            "/disk/Plate.sc".into(),
+            "/disk/Plate.mstudio".into(),
             Some(mstudio_engine::io::ProvenanceSummary {
                 records: 1,
                 signer: Some("Ada Lovelace".into()),
@@ -1494,7 +1496,7 @@ mod tests {
             }),
         );
         app.preferences.trusted_signing_keys = "0123456789ABCDEF".into();
-        let entry = recent_entry(&app, index, "/disk/Plate.sc");
+        let entry = recent_entry(&app, index, "/disk/Plate.mstudio");
         assert!(entry.kind.contains("signed"), "{}", entry.kind);
         assert!(entry.security.as_deref().is_some_and(|security| security.contains("Ada Lovelace")), "{:?}", entry.security);
     }
@@ -1502,8 +1504,8 @@ mod tests {
     #[test]
     fn recent_kind_names_imports_by_extension() {
         let app = crate::test_support::sample_app();
-        assert_eq!(recent_kind(&app, "/tmp/plate.sc"), "Design");
-        assert_eq!(recent_kind(&app, "/tmp/plate.solidcraft"), "Design");
+        assert_eq!(recent_kind(&app, "/tmp/plate.mstudio"), "Design");
+        assert_eq!(recent_kind(&app, "/tmp/plate.mstudio"), "Design");
         assert_eq!(recent_kind(&app, "/tmp/plate.step"), "STEP");
         assert_eq!(recent_kind(&app, "/tmp/plate.STL"), "STL");
         assert_eq!(recent_kind(&app, "/tmp/plate.3mf"), "3MF");
@@ -1560,16 +1562,16 @@ mod tests {
         let sink = asked.clone();
         h.app.services.can_restore = Some(Box::new(|p| p.starts_with("/disk/known/")));
         h.app.services.restore_file = Some(Box::new(move |p| sink.borrow_mut().push(p.to_string())));
-        assert!(available(&h.app, "/disk/known/Bracket.solidcraft"));
+        assert!(available(&h.app, "/disk/known/Bracket.mstudio"));
         // A file is taken to be there until the background check says it is not.
-        assert!(available(&h.app, "/disk/other/Bracket.solidcraft"));
-        h.app.home.present.insert("/disk/other/Bracket.solidcraft".into(), false);
-        assert!(!available(&h.app, "/disk/other/Bracket.solidcraft"));
-        h.app.home.add_recent("/disk/known/Bracket.solidcraft");
+        assert!(available(&h.app, "/disk/other/Bracket.mstudio"));
+        h.app.home.present.insert("/disk/other/Bracket.mstudio".into(), false);
+        assert!(!available(&h.app, "/disk/other/Bracket.mstudio"));
+        h.app.home.add_recent("/disk/known/Bracket.mstudio");
         h.app.home.show(h.app.session.revision);
         click_file(&mut h, "home:recent:0");
-        assert_eq!(*asked.borrow(), ["/disk/known/Bracket.solidcraft"]);
-        open_recent(&mut h.app, "/disk/other/Bracket.solidcraft");
+        assert_eq!(*asked.borrow(), ["/disk/known/Bracket.mstudio"]);
+        open_recent(&mut h.app, "/disk/other/Bracket.mstudio");
         assert_eq!(asked.borrow().len(), 1, "a file the host doesn't remember is not asked for");
         assert!(h.app.status.as_ref().is_some_and(|(text, _, error)| *error && text.contains("no longer there")));
     }
@@ -1609,7 +1611,7 @@ mod tests {
             return;
         }
         let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-        let path = std::env::temp_dir().join(format!("solidcraft-thumb-{}-{nonce}.solidcraft", std::process::id()));
+        let path = std::env::temp_dir().join(format!("solidcraft-thumb-{}-{nonce}.mstudio", std::process::id()));
         // Deliberately invalid design: a cached recent must not parse/evaluate it.
         let bytes = b"{\"thumbnail_test\":true}";
         std::fs::write(&path, bytes).unwrap();
@@ -1645,7 +1647,7 @@ mod tests {
         let image = decode_thumbnail(png).unwrap();
         assert_eq!(image.picture.size, THUMB);
         let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-        let path = std::env::temp_dir().join(format!("solidcraft-portable-thumb-{}-{nonce}.solidcraft", std::process::id()));
+        let path = std::env::temp_dir().join(format!("solidcraft-portable-thumb-{}-{nonce}.mstudio", std::process::id()));
         std::fs::write(&path, bytes).unwrap();
         let key = path.to_string_lossy().to_string();
         assert!(cached(&key).is_none());
@@ -1695,7 +1697,7 @@ mod tests {
                 Some(embedded),
             )
             .unwrap();
-            let path = own.join(format!("{name}.sc"));
+            let path = own.join(format!("{name}.mstudio"));
             std::fs::write(&path, &bytes).unwrap();
             let key = path.to_string_lossy().into_owned();
             let cache = cache_path(&key).unwrap();
@@ -1725,7 +1727,7 @@ mod tests {
         let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
         let own = std::env::temp_dir().join(format!("solidcraft-kept-pictures-{}-{nonce}", std::process::id()));
         TEST_PICTURES.with(|d| *d.borrow_mut() = Some(own.clone()));
-        let design = std::env::temp_dir().join(format!("solidcraft-kept-thumb-{}-{nonce}.sc", std::process::id()));
+        let design = std::env::temp_dir().join(format!("solidcraft-kept-thumb-{}-{nonce}.mstudio", std::process::id()));
         std::fs::write(&design, b"design").unwrap();
         let key = design.to_string_lossy().into_owned();
         let png = cache_path(&key).unwrap();
@@ -1760,7 +1762,7 @@ mod tests {
         let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
         let own = std::env::temp_dir().join(format!("solidcraft-swept-pictures-{}-{nonce}", std::process::id()));
         TEST_PICTURES.with(|d| *d.borrow_mut() = Some(own.clone()));
-        let design = std::env::temp_dir().join(format!("solidcraft-swept-thumb-{}-{nonce}.sc", std::process::id()));
+        let design = std::env::temp_dir().join(format!("solidcraft-swept-thumb-{}-{nonce}.mstudio", std::process::id()));
         std::fs::write(&design, b"design").unwrap();
         let key = design.to_string_lossy().into_owned();
         let png = cache_path(&key).unwrap();
@@ -1791,7 +1793,7 @@ mod tests {
         session.execute("solid.box", &serde_json::json!({"length":10,"width":20,"height":30})).unwrap();
         let keys: Vec<String> = (0..3)
             .map(|i| {
-                let path = std::env::temp_dir().join(format!("solidcraft-each-thumb-{}-{nonce}-{i}.sc", std::process::id()));
+                let path = std::env::temp_dir().join(format!("solidcraft-each-thumb-{}-{nonce}-{i}.mstudio", std::process::id()));
                 std::fs::write(&path, b"identity only").unwrap();
                 path.to_string_lossy().into_owned()
             })
@@ -1878,7 +1880,7 @@ mod tests {
             return;
         }
         let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-        let path = std::env::temp_dir().join(format!("solidcraft-fast-thumb-{}-{nonce}.solidcraft", std::process::id()));
+        let path = std::env::temp_dir().join(format!("solidcraft-fast-thumb-{}-{nonce}.mstudio", std::process::id()));
         let key = path.to_string_lossy().into_owned();
         let mut s = mstudio_engine_app::session();
         s.execute("solid.box", &serde_json::json!({"length":10,"width":20,"height":30})).unwrap();
@@ -2028,12 +2030,12 @@ mod tests {
     fn recent_list_is_newest_first_and_bounded() {
         let mut h = HomeState::default();
         for i in 0..20 {
-            h.add_recent(&format!("/d/{i}.solidcraft"));
+            h.add_recent(&format!("/d/{i}.mstudio"));
         }
-        h.add_recent("/d/5.solidcraft");
+        h.add_recent("/d/5.mstudio");
         assert_eq!(h.recent.len(), MAX_RECENT);
-        assert_eq!(h.recent.first().map(String::as_str), Some("/d/5.solidcraft"));
-        assert_eq!(h.recent.iter().filter(|p| p.as_str() == "/d/5.solidcraft").count(), 1);
+        assert_eq!(h.recent.first().map(String::as_str), Some("/d/5.mstudio"));
+        assert_eq!(h.recent.iter().filter(|p| p.as_str() == "/d/5.mstudio").count(), 1);
     }
 
     /// Preferences that list a design twice (an older version, or two pages writing them) show it
@@ -2041,10 +2043,10 @@ mod tests {
     #[test]
     fn saved_preferences_that_list_a_design_twice_show_it_once() {
         let mut app = crate::SolveApp::new(mstudio_engine::Session::default(), crate::Services::default());
-        let mut listed: Vec<String> = vec!["/d/a.sc".into(), "/d/b.sc".into(), "/d/a.sc".into()];
-        listed.extend((0..20).map(|i| format!("/d/{i}.sc")));
+        let mut listed: Vec<String> = vec!["/d/a.mstudio".into(), "/d/b.mstudio".into(), "/d/a.mstudio".into()];
+        listed.extend((0..20).map(|i| format!("/d/{i}.mstudio")));
         app.load_prefs(&serde_json::json!({ "recent": listed }).to_string());
-        assert_eq!(app.home.recent[..3], ["/d/a.sc", "/d/b.sc", "/d/0.sc"]);
+        assert_eq!(app.home.recent[..3], ["/d/a.mstudio", "/d/b.mstudio", "/d/0.mstudio"]);
         assert_eq!(app.home.recent.len(), MAX_RECENT);
     }
 
@@ -2055,30 +2057,30 @@ mod tests {
     #[test]
     fn one_design_spelt_two_ways_is_listed_once() {
         let spellings: Vec<(&str, &str)> = if cfg!(windows) {
-            vec![(r"D:\d\a.sc", "D:/d/a.sc"), (r"D:\d\a.sc", r"d:\d\a.sc"), (r"D:\d\a.sc", r"D:\d\.\a.sc")]
+            vec![(r"D:\d\a.mstudio", "D:/d/a.mstudio"), (r"D:\d\a.mstudio", r"d:\d\a.mstudio"), (r"D:\d\a.mstudio", r"D:\d\.\a.mstudio")]
         } else {
-            vec![("/d/a.sc", "/d/./a.sc"), ("/d/a.sc", "/d//a.sc")]
+            vec![("/d/a.mstudio", "/d/./a.mstudio"), ("/d/a.mstudio", "/d//a.mstudio")]
         };
         for (one, other) in spellings {
             let mut h = HomeState::default();
             h.add_recent(one);
-            h.add_recent("/d/b.sc");
+            h.add_recent("/d/b.mstudio");
             h.add_recent(other);
-            assert_eq!(h.recent, [other, "/d/b.sc"], "{one} and {other}");
+            assert_eq!(h.recent, [other, "/d/b.mstudio"], "{one} and {other}");
             assert_eq!(h.opened_at.len(), 2, "{one} and {other}");
             h.forget(one);
-            assert_eq!(h.recent, ["/d/b.sc"], "{one} and {other}");
-            assert!(h.opened_at.keys().all(|p| p == "/d/b.sc"), "{one} and {other}");
+            assert_eq!(h.recent, ["/d/b.mstudio"], "{one} and {other}");
+            assert!(h.opened_at.keys().all(|p| p == "/d/b.mstudio"), "{one} and {other}");
 
             let mut app = crate::SolveApp::new(mstudio_engine::Session::default(), crate::Services::default());
-            app.load_prefs(&serde_json::json!({ "recent": [one, "/d/b.sc", other] }).to_string());
-            assert_eq!(app.home.recent, [one, "/d/b.sc"], "{one} and {other}");
+            app.load_prefs(&serde_json::json!({ "recent": [one, "/d/b.mstudio", other] }).to_string());
+            assert_eq!(app.home.recent, [one, "/d/b.mstudio"], "{one} and {other}");
         }
         // Different files stay apart, and case beyond the drive letter is never folded.
-        assert!(!same_path_text("/d/a.sc", "/d/b.sc"));
-        assert!(!same_path_text("/d/A.sc", "/d/a.sc"));
+        assert!(!same_path_text("/d/a.mstudio", "/d/b.mstudio"));
+        assert!(!same_path_text("/d/A.mstudio", "/d/a.mstudio"));
         #[cfg(not(windows))]
-        assert!(!same_path_text("/d/a\\b.sc", "/d/a/b.sc"), "a backslash is part of a Unix file name");
+        assert!(!same_path_text("/d/a\\b.mstudio", "/d/a/b.mstudio"), "a backslash is part of a Unix file name");
     }
 
     /// Samples build in the background and make a picture; picking one opens its design.
@@ -2393,7 +2395,7 @@ mod tests {
     fn file_view_save_as_shortcut_uses_the_picker_without_overwriting_the_source() {
         let mut h = crate::scenario::Harness::new();
         h.app.run("solid.box", serde_json::json!({"length":10,"width":12,"height":14})).unwrap();
-        let source = h.dir.join("source.solidcraft");
+        let source = h.dir.join("source.mstudio");
         h.app.run("file.save_as", serde_json::json!({"path":source})).unwrap();
         let bytes = std::fs::read(&source).unwrap();
         h.app.session.doc = std::sync::Arc::new({
@@ -2407,7 +2409,7 @@ mod tests {
         h.frames(3);
         h.settle();
         assert!(!h.app.home.open);
-        assert_eq!(h.app.session.path.as_deref(), h.dir.join("Copy.sc").to_str());
+        assert_eq!(h.app.session.path.as_deref(), h.dir.join("Copy.mstudio").to_str());
         assert_eq!(std::fs::read(source).unwrap(), bytes);
     }
 
@@ -2436,7 +2438,7 @@ mod tests {
         assert_ne!(stitch, sentence, "the sample is a known engine sentence");
         let mut app = crate::SolveApp::new(Default::default(), Default::default());
         app.preferences.language = "de".into();
-        let path = std::env::temp_dir().join(format!("{sentence}-gone-{}.sc", std::process::id())).to_string_lossy().into_owned();
+        let path = std::env::temp_dir().join(format!("{sentence}-gone-{}.mstudio", std::process::id())).to_string_lossy().into_owned();
         super::open_recent(&mut app, &path);
         let status = app.status.clone().map(|s| s.0).unwrap_or_default();
         assert_eq!(status, format!("{} is no longer there", crate::display_user_path(&path)));

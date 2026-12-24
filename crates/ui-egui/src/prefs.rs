@@ -15,11 +15,13 @@ use mstudio_engine::geom::cell::Projection;
 use mstudio_viewport::Camera;
 
 /// The key the apps keep the preferences under in eframe's storage.
-pub const STORAGE_KEY: &str = "solidcraft.prefs";
+pub const STORAGE_KEY: &str = "mstudio.prefs";
 
-/// The stored preferences.
+/// The stored preferences: under today's key, or what an earlier release left under its own.
+/// Its panel, workspace, theme and keyboard ids are spelled today's way.
 pub fn stored(get: impl Fn(&str) -> Option<String>) -> Option<String> {
-    get(STORAGE_KEY)
+    use mstudio_engine::io::legacy_import;
+    get(STORAGE_KEY).or_else(|| get(legacy_import::OLD_PREFS_KEY)).map(|text| legacy_import::settings(&text))
 }
 
 #[cfg(test)]
@@ -4817,11 +4819,11 @@ pub(crate) fn is_template_for(name: &str, assembly: bool) -> bool {
     template::BUILT_INS.contains(&name) && template::assembly(name) == Some(assembly)
 }
 
-/// Whether `name` is a drawing template file's path (`drawing.template.save`'s `.scdwgt`, a `.scdwg`
+/// Whether `name` is a drawing template file's path (`drawing.template.save`'s `.mstudiodwgt`, a `.mstudiodwg`
 /// drawing or an older `.json`), which `drawing.create` reads as its template (#22120). It may serve either kind.
 pub(crate) fn is_template_file(name: &str) -> bool {
     const MAX_PATH_BYTES: usize = 4096;
-    // The path as saved and as `drawing.create` reads it: a trailing space is no `.scdwgt`.
+    // The path as saved and as `drawing.create` reads it: a trailing space is no `.mstudiodwgt`.
     let json = std::path::Path::new(name).extension().is_some_and(|e| e.eq_ignore_ascii_case("json"));
     !name.trim().is_empty() && name.len() <= MAX_PATH_BYTES && (json || mstudio_engine::io::is_template_path(name))
 }
@@ -4998,7 +5000,7 @@ fn prepare_preferences(
     {
         if !is_new_drawing_template(chosen, assembly) {
             let kind: Vec<&str> = template::BUILT_INS.iter().copied().filter(|name| is_template_for(name, assembly)).collect();
-            return Err(format!("`{key}` must be one of {}, or a .scdwgt, .scdwg or .json template file", kind.join(", ")));
+            return Err(format!("`{key}` must be one of {}, or a .mstudiodwgt, .mstudiodwg or .json template file", kind.join(", ")));
         }
     }
     if !accepted::home_fit_size(&new) {
@@ -5502,7 +5504,7 @@ mod tests {
     fn theme_choices_keep_the_modes_first_and_sort_the_files_by_name() {
         let mut app = SolveApp::new(mstudio_engine::Session::default(), Default::default());
         for name in ["Zz last", "aardvark"] {
-            let file = crate::theme_files::from_value(&json!({"format":"solidcraft-theme/1", "name":name, "base":"dark"})).unwrap();
+            let file = crate::theme_files::from_value(&json!({"format":"mstudio-theme/1", "name":name, "base":"dark"})).unwrap();
             crate::theme_files::add(&mut app.preferences.custom_themes, file).unwrap();
         }
         let choices = theme_choices(&app);
@@ -5520,7 +5522,7 @@ mod tests {
     #[test]
     fn theme_filter_counts_ignore_only_their_own_group() {
         let mut app = SolveApp::new(mstudio_engine::Session::default(), Default::default());
-        let file = crate::theme_files::from_value(&json!({"format":"solidcraft-theme/1", "name":"Imported maximal", "base":"dark", "colors":{"dialog_footer":"#000000", "form_ink":"#ffffff"}})).unwrap();
+        let file = crate::theme_files::from_value(&json!({"format":"mstudio-theme/1", "name":"Imported maximal", "base":"dark", "colors":{"dialog_footer":"#000000", "form_ink":"#ffffff"}})).unwrap();
         crate::theme_files::add(&mut app.preferences.custom_themes, file).unwrap();
         let entries = theme_picker::entries(&app);
         let state = theme_picker::State { tone: Some(true), high: Some(false), imported: false, ..Default::default() };
@@ -6671,7 +6673,7 @@ mod tests {
         for design in ["new", "saved", "content"] {
             let mut app = crate::SolveApp::new(mstudio_engine::Session::default(), Default::default());
             match design {
-                "saved" => app.session.path = Some("empty.solidcraft".into()),
+                "saved" => app.session.path = Some("empty.mstudio".into()),
                 "content" => {
                     app.session.execute("sketch.create", &serde_json::json!({"plane": "XY"})).unwrap();
                     app.session.mark_saved();
@@ -8853,7 +8855,7 @@ mod tests {
         reader.keymap.custom.insert("view.home".into(), vec!["H".into()]);
         reader.toolbar_custom.panels.insert(format!("{}/SOLID/CREATE", crate::toolbar_custom::WORKSPACE), vec!["feature.extrude".into()]);
         reader.tree.collapsed.insert("Bodies".into());
-        reader.home.recent.push("part.solidcraft".into());
+        reader.home.recent.push("part.mstudio".into());
         reader.preferences.ui_scale = 1.5;
         reader.load_prefs(&writer.prefs());
         assert_eq!(reader.sbox.pinned, ["sketch.line"], "the other tab's pins, not this tab's");
@@ -9343,7 +9345,7 @@ mod tests {
         use serde_json::json;
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
-        let theme = |name: &str| format!(r##"{{"format":"solidcraft-theme/1","name":"{name}","base":"dark","colors":{{"panel":"#102030"}}}}"##);
+        let theme = |name: &str| format!(r##"{{"format":"mstudio-theme/1","name":"{name}","base":"dark","colors":{{"panel":"#102030"}}}}"##);
         let has = |h: &crate::scenario::Harness, id: &str| h.app.preferences.custom_themes.iter().any(|t| t.id == id);
 
         // Another page: a theme's text is left to the usual paste.
@@ -9365,7 +9367,7 @@ mod tests {
         assert_eq!(h.app.preferences.theme, "pasted");
 
         // An invalid theme says why, and imports nothing.
-        h.frame_with(vec![egui::Event::Paste(r#"{"format":"solidcraft-theme/1","name":"Bad","base":"sideways"}"#.into())]);
+        h.frame_with(vec![egui::Event::Paste(r#"{"format":"mstudio-theme/1","name":"Bad","base":"sideways"}"#.into())]);
         assert!(!has(&h, "bad"));
 
         // A file dropped on the Import tile is a theme to import, not a design to open.
@@ -9406,7 +9408,7 @@ mod tests {
         let (root, out) = (h.dir.join("root"), h.dir.join("out"));
         std::fs::create_dir_all(&root).unwrap();
         std::fs::create_dir_all(&out).unwrap();
-        let file = json!({"format": "solidcraft-theme/1", "name": "Paper", "base": "light", "colors": {"panel": "#fffdf0"}});
+        let file = json!({"format": "mstudio-theme/1", "name": "Paper", "base": "light", "colors": {"panel": "#fffdf0"}});
         for (path, inside) in [(out.join("Paper.json"), false), (root.join("Paper.json"), true)] {
             std::fs::write(&path, file.to_string()).unwrap();
             let answer = path.to_string_lossy().to_string();
@@ -9439,7 +9441,7 @@ mod tests {
         std::fs::create_dir_all(&outside).unwrap();
         let inside = root.join("theme.json");
         let private = outside.join("theme.json");
-        let theme = json!({"format": "solidcraft-theme/1", "name": "Scoped", "base": "light", "colors": {"panel": "#fffdf0"}});
+        let theme = json!({"format": "mstudio-theme/1", "name": "Scoped", "base": "light", "colors": {"panel": "#fffdf0"}});
         for path in [&inside, &private] {
             std::fs::write(path, theme.to_string()).unwrap();
         }
@@ -9548,7 +9550,7 @@ mod tests {
         let file = dir.join("live.json");
         let path = file.to_string_lossy().to_string();
         let write = |panel: &str, extra: &str| {
-            let text = format!(r##"{{"format":"solidcraft-theme/1","name":"Live","base":"light","colors":{{"panel":"{panel}"{extra}}}}}"##);
+            let text = format!(r##"{{"format":"mstudio-theme/1","name":"Live","base":"light","colors":{{"panel":"{panel}"{extra}}}}}"##);
             std::fs::write(&file, text).unwrap();
         };
         write("#102030", "");
@@ -9569,7 +9571,7 @@ mod tests {
         assert_eq!(Tokens::get().panel, Color32::from_rgb(0x40, 0x50, 0x60));
 
         // Broken or missing: the last good theme stays on and the reply says why.
-        std::fs::write(&file, "{\"format\": \"solidcraft-theme/1\", \"na").unwrap();
+        std::fs::write(&file, "{\"format\": \"mstudio-theme/1\", \"na").unwrap();
         h.frames(70);
         assert_eq!(Tokens::get().panel, Color32::from_rgb(0x40, 0x50, 0x60));
         let out = h.call("ui.prefs", json!({}));
@@ -9904,7 +9906,7 @@ mod tests {
                     let mut h = crate::scenario::Harness::new();
                     h.app.home.open = false;
                     h.call("ui.resize", json!({"width":width,"height":1100}));
-                    let file = json!({"format":"solidcraft-theme/1","name":"Compact options","base":base,"options":[{"id":"accent","type":"none"},
+                    let file = json!({"format":"mstudio-theme/1","name":"Compact options","base":base,"options":[{"id":"accent","type":"none"},
                         {"id":"shadow","type":"bool","default":true,"label":{"en":"Shadow","de":"Schatten"}},
                         {"id":"softness","type":"range","default":5.5,"min":0,"max":10,"step":0.5,"unit":"px","parent":"shadow",
                             "label":{"en":"Softness","de":"Weichheit"}},
@@ -10063,7 +10065,7 @@ mod tests {
         crate::i18n::install();
         use crate::theme_options::{Availability, Provider};
         let file = crate::theme_files::from_value(
-            &json!({"format":"solidcraft-theme/1","name":"Providers","base":"dark","options":[{"id":"accent","type":"none"},
+            &json!({"format":"mstudio-theme/1","name":"Providers","base":"dark","options":[{"id":"accent","type":"none"},
                 {"id":"blur","type":"range","default":0},
                 {"id":"tab_colours","type":"bool","default":true},
                 {"id":"tab_fade_ms","type":"range","default":100},
@@ -10075,7 +10077,7 @@ mod tests {
         .unwrap_err();
         assert!(file.contains("more than one child"));
         let file = crate::theme_files::from_value(
-            &json!({"format":"solidcraft-theme/1","name":"Providers","base":"dark","options":[{"id":"accent","type":"none"},
+            &json!({"format":"mstudio-theme/1","name":"Providers","base":"dark","options":[{"id":"accent","type":"none"},
                 {"id":"blur","type":"range","default":0}, {"id":"tab_colours","type":"bool","default":true},
                 {"id":"tab_fade_ms","type":"range","default":100},
                 {"id":"custom","type":"bool","default":false,"label":{"en":"Custom","de":"Eigene"}},
@@ -10193,7 +10195,7 @@ mod tests {
         use crate::theme_options::{Availability, Provider};
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
-        let source = json!({"format":"solidcraft-theme/1","name":"Blur parent","base":"dark","options":[{"id":"accent","type":"none"},
+        let source = json!({"format":"mstudio-theme/1","name":"Blur parent","base":"dark","options":[{"id":"accent","type":"none"},
             {"id":"enabled","type":"bool","default":true}, {"id":"blur","type":"range","default":0,"parent":"enabled"},
             {"id":"amount","type":"range","default":5,"min":0,"max":10,"step":1,"parent":"enabled"}
         ]});
@@ -10280,7 +10282,7 @@ mod tests {
         assert!(crate::scenario::rect_of("prefs:theme_notice:blur").is_some(), "changed raw value must reappear");
         h.call(
             "ui.prefs",
-            json!({"theme_import":{"format":"solidcraft-theme/1","name":"Future blur","base":"dark","requires":crate::theme_files::REQUIREMENTS_LEVEL + 1,
+            json!({"theme_import":{"format":"mstudio-theme/1","name":"Future blur","base":"dark","requires":crate::theme_files::REQUIREMENTS_LEVEL + 1,
             "options":[{"id":"accent","type":"none"},{"id":"blur","type":"range","default":18}]}}),
         );
         h.frames(2);
@@ -10302,7 +10304,7 @@ mod tests {
 
     fn option_theme_file(name: &str) -> serde_json::Value {
         json!({
-            "format": "solidcraft-theme/1", "name": name, "base": "dark", "colors": {"panel": "#112233"},
+            "format": "mstudio-theme/1", "name": name, "base": "dark", "colors": {"panel": "#112233"},
             "options": [{"id":"accent","type":"none"},
                 {"id":"enabled", "type":"bool", "default":false, "label":{"en":"Enabled", "de":"Aktiv"}, "help":{"en":"Use the overlay", "de":"Farben verwenden"}},
                 {"id":"amount", "type":"range", "default":5, "min":0, "max":10, "step":1, "unit":"px", "advanced":true, "section":"Details"},
@@ -10945,7 +10947,7 @@ mod tests {
             mstudio_viewport::Rgb(hard.viewport_top.r(), hard.viewport_top.g(), hard.viewport_top.b())
         );
 
-        let file = json!({"format": "solidcraft-theme/1", "name": "Paper", "base": "light", "colors": {"panel": "#fffdf0", "accent": "#aa3300"}, "borders":{"primary":{"width":2,"color":"#ffffff"},"tertiary":{"width":0,"color":"#000000"}}, "radii": {"radius_sm": 0, "control_radius": 0, "radius_xl": 16}});
+        let file = json!({"format": "mstudio-theme/1", "name": "Paper", "base": "light", "colors": {"panel": "#fffdf0", "accent": "#aa3300"}, "borders":{"primary":{"width":2,"color":"#ffffff"},"tertiary":{"width":0,"color":"#000000"}}, "radii": {"radius_sm": 0, "control_radius": 0, "radius_xl": 16}});
         let out = h.call("ui.prefs", json!({"theme_import": file, "theme_export": true}));
         assert_eq!(out["result"]["theme_imported"], "paper", "{out}");
         assert_eq!((out["result"]["theme"].as_str(), out["result"]["dark"].as_bool()), (Some("paper"), Some(false)));
@@ -10962,12 +10964,12 @@ mod tests {
         assert_eq!((Tokens::get().control_radius, Tokens::get().radius_xl), (0, 16));
         let invalid = h.call(
             "ui.prefs",
-            json!({"theme_import": {"format": "solidcraft-theme/1", "name": "Bad", "base": "dark", "radii": {"control_radius": -1}}}),
+            json!({"theme_import": {"format": "mstudio-theme/1", "name": "Bad", "base": "dark", "radii": {"control_radius": -1}}}),
         );
         assert!(invalid["error"].as_str().is_some_and(|e| e.contains("radii.control_radius")));
         let out = h.call(
             "ui.prefs",
-            json!({"theme_import": "{\"format\":\"solidcraft-theme/1\",\"name\":\"x\",\"base\":\"dark\",\"colors\":{\"nope\":\"#000000\"}}"}),
+            json!({"theme_import": "{\"format\":\"mstudio-theme/1\",\"name\":\"x\",\"base\":\"dark\",\"colors\":{\"nope\":\"#000000\"}}"}),
         );
         assert!(out["error"].as_str().is_some_and(|e| e.contains("nope")), "{out}");
         assert_eq!(h.app.preferences.theme, "paper", "a refused file changes nothing");
@@ -10999,7 +11001,7 @@ mod tests {
         // it matches a translated label. The theme file itself keeps its original name too.
         let out = h.call(
             "ui.prefs",
-            json!({"language": "ja", "theme_import": {"format": "solidcraft-theme/1", "name": "Blueprint", "base": "light"}, "theme_export": true}),
+            json!({"language": "ja", "theme_import": {"format": "mstudio-theme/1", "name": "Blueprint", "base": "light"}, "theme_export": true}),
         );
         let imported = out["result"]["theme_imported"].as_str().unwrap();
         assert_ne!(imported, "blueprint", "the built-in id remains reserved");
@@ -11381,10 +11383,12 @@ mod tests {
     }
 
     #[test]
-    fn stored_prefs_come_from_the_current_key_only() {
+    fn stored_prefs_come_from_the_current_key_then_the_last_releases() {
         let both = |k: &str| Some(if k == super::STORAGE_KEY { "new" } else { "old" }.to_string());
         assert_eq!(super::stored(both).as_deref(), Some("new"));
         assert_eq!(super::stored(|k| (k == "solvecraft.prefs").then(|| "old".to_string())), None);
+        let last = mstudio_engine::io::legacy_import::OLD_PREFS_KEY;
+        assert_eq!(super::stored(|k| (k == last).then(|| "kept".to_string())).as_deref(), Some("kept"), "settings survive the rename");
         assert_eq!(super::stored(|_| None), None);
     }
 
@@ -14415,15 +14419,15 @@ mod tests {
         let scratch = Scratch(std::env::temp_dir().join(format!("solidcraft-template-pref-{}-{stamp}", std::process::id())));
         std::fs::create_dir(&scratch.0).unwrap();
         let dir = scratch.0.clone();
-        let file = dir.join("Shop A1.scdwgt").to_string_lossy().into_owned();
+        let file = dir.join("Shop A1.mstudiodwgt").to_string_lossy().into_owned();
         let mut app = SolveApp::new(mstudio_engine::Session::default(), Default::default());
         app.run("solid.box", json!({"length": 40, "width": 30, "height": 10})).unwrap();
         app.run("drawing.create", json!({"template": "iso-a1-part"})).unwrap();
         app.run("drawing.template.save", json!({"path": file})).unwrap();
         app.run("drawing.close", json!({})).unwrap();
         assert!(set(&mut app, &json!({"part_drawing_template": dir.join("shop.pdf").to_string_lossy()})).is_err());
-        // A template saved as a .scdwg drawing file before templates had .scdwgt is still taken.
-        assert!(set(&mut app, &json!({"part_drawing_template": dir.join("Shop A2.scdwg").to_string_lossy()})).is_ok());
+        // A template saved as a .mstudiodwg drawing file before templates had .mstudiodwgt is still taken.
+        assert!(set(&mut app, &json!({"part_drawing_template": dir.join("Shop A2.mstudiodwg").to_string_lossy()})).is_ok());
         set(&mut app, &json!({"part_drawing_template": file, "assembly_drawing_template": file})).unwrap();
         let mut other = SolveApp::new(mstudio_engine::Session::default(), Default::default());
         other.load_prefs(&app.prefs());
@@ -14435,10 +14439,10 @@ mod tests {
         let d = app.session.drawing("test").unwrap().clone();
         assert_eq!(d.sheets[0].sheet.size, SheetSize::Standard(PaperSize::A1), "from the file");
         app.run("drawing.close", json!({})).unwrap();
-        let gone = dir.join("gone.scdwgt").to_string_lossy().into_owned();
+        let gone = dir.join("gone.mstudiodwgt").to_string_lossy().into_owned();
         set(&mut app, &json!({"part_drawing_template": gone})).unwrap();
         let refused = app.run("drawing.create", json!({})).unwrap_err();
-        assert!(refused.contains("gone.scdwgt"), "{refused}");
+        assert!(refused.contains("gone.mstudiodwgt"), "{refused}");
         assert_eq!(lenient(&json!({"part_drawing_template": gone})).part_drawing_template, gone, "kept while it can't be read");
         assert!(set(&mut app, &json!({"part_drawing_template": format!("{file} ")})).is_err(), "as drawing.create would read it");
     }
@@ -14454,7 +14458,7 @@ mod tests {
             let response = response.clone();
             Box::pin(std::future::poll_fn(move |_| response.borrow_mut().take().map_or(std::task::Poll::Pending, std::task::Poll::Ready)))
         }));
-        let file = h.dir.join("Shop A3.scdwgt").to_string_lossy().into_owned();
+        let file = h.dir.join("Shop A3.mstudiodwgt").to_string_lossy().into_owned();
         let built_in = h.app.preferences.part_drawing_template.clone();
         for close in [Some("cancel"), Some("ok"), None] {
             h.call("ui.prefs", json!({"open": "Design"}));

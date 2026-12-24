@@ -6,7 +6,7 @@
 #   <site>/app-edge/  edge: <edge-build>, built from main in this run
 #
 # It also adds app-transfer.html and app-transfer.js at the top of the site (packaging/web/transfer):
-# how designs saved at /app/ get to https://app.mechstudio.invalid/, in the browser's storage for this
+# how designs saved at /app/ get to https://app.mstudio.invalid/, in the browser's storage for this
 # address. It stays while people may still have designs here.
 #
 # Stable and the release candidate are not rebuilt: the release workflow already attaches

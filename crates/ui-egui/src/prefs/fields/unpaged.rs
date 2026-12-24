@@ -94,7 +94,7 @@ macro_rules! unpaged_preferences {
             render_library_recent: std::collections::VecDeque<(String, String)> = Default::default();
             /// Render shell preference, independent of the document and Design history.
             render_shots_strip: bool = true;
-            /// A problem report attaches the model (.sc file): ticked or not on the last report, kept for
+            /// A problem report attaches the model (.mstudio file): ticked or not on the last report, kept for
             /// the next, across restarts too. Set by the report's own check box; no Preferences page shows
             /// or resets it. Off until the person first ticks it.
             report_include_design: bool = false;

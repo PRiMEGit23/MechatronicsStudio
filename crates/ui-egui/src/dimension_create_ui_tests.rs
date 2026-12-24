@@ -1152,7 +1152,7 @@ fn invalid_zero_negative_failed_open_leave_no_dimension_and_left_click_outside_a
         h.step(&json!({"key":"Escape"})).unwrap();
     }
     place(&mut h, &[[10., 0.]], [10., 5.]);
-    assert!(h.app.run("doc.open", json!({"path":"missing-dimension-draft-design.solidcraft"})).is_err());
+    assert!(h.app.run("doc.open", json!({"path":"missing-dimension-draft-design.mstudio"})).is_err());
     assert!(crate::dim_view::editing(), "failed replacement must preserve the draft");
     assert_eq!(h.app.session.doc.to_json(), baseline);
     type_value(&mut h, "25 mm");
@@ -3043,7 +3043,7 @@ fn shown_dimensions_in_a_conflict_take_the_conflict_colour() {
     // A conflict colour nothing else in a sketch uses, so the assertions cannot pass by accident.
     h.call(
         "ui.prefs",
-        json!({"theme_import": {"format":"solidcraft-theme/1","name":"Conflict marker","base":"light","colors":{"sketch_conflict":"#12ab34"}}}),
+        json!({"theme_import": {"format":"mstudio-theme/1","name":"Conflict marker","base":"light","colors":{"sketch_conflict":"#12ab34"}}}),
     );
     h.frame();
     let conflict = mstudio_theme::Tokens::get().sketch_conflict;

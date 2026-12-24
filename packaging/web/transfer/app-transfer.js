@@ -1,5 +1,5 @@
 // The old address's side of moving designs out of the browser's storage for
-// https://docs.mechstudio.invalid/app/ (browsers keep storage per address).
+// https://docs.mstudio.invalid/app/ (browsers keep storage per address).
 //
 // In a frame of the exact origin NEW_ORIGIN (its move-designs.html, in tangency-labs/solidcraft-app)
 // this answers that page's requests and shows nothing. Opened on its own it lists the designs with
@@ -15,7 +15,7 @@
 // from that parent. The ancestor check adds a refusal when another page sits above the parent.
 "use strict";
 (() => {
-  const NEW_ORIGIN = "https://app.mechstudio.invalid";
+  const NEW_ORIGIN = "https://app.mstudio.invalid";
   const PROTOCOL = 1;
   /** mstudio_io::MAX_DESIGN_BYTES: the largest design the app opens. */
   const MAX_FILE_BYTES = 256 * 1024 * 1024;
@@ -24,11 +24,11 @@
   const MAX_FORMAT_SCAN_BYTES = 64 * 1024 * 1024;
   const MAX_SETTING_CHARS = 8 * 1024 * 1024;
   /** apps/mstudio-web/src/files.rs: the stable channel's names, newest first. */
-  const LOCAL_PREFIXES = ["solidcraft.file."];
-  const RECOVERY = ["recovery.sc", "recovery.solidcraft"];
+  const LOCAL_PREFIXES = ["mstudio.file."];
+  const RECOVERY = ["recovery.mstudio", "recovery.mstudio"];
   const RECOVERY_META = "recovery.json";
   /** Everything else in this site's local storage belongs to the documentation. */
-  const SETTINGS = ["solidcraft.prefs", "solidcraft.webgl", "egui_memory_ron"];
+  const SETTINGS = ["mstudio.prefs", "mstudio.webgl", "egui_memory_ron"];
 
   const storage = () => {
     try {
@@ -79,7 +79,7 @@
     return files;
   }
 
-  /** The design format of a design file (`solidcraft/N`), or null when it can't be told. */
+  /** The design format of a design file (`mstudio/N`), or null when it can't be told. */
   async function formatOf(blob) {
     if (blob.size > MAX_FORMAT_SCAN_BYTES) return null;
     try {
@@ -203,14 +203,14 @@
     const status = document.getElementById("status");
     const entries = [...(await listing()).values()].sort((a, b) => a.name.localeCompare(b.name));
     if (entries.length === 0) {
-      status.textContent = "This browser keeps no designs for the old address. Designs you saved to a file on your computer are still there: open them at app.mechstudio.invalid with File > Open.";
+      status.textContent = "This browser keeps no designs for the old address. Designs you saved to a file on your computer are still there: open them at app.mstudio.invalid with File > Open.";
       return;
     }
     status.textContent = entries.length === 1 ? "1 design found." : `${entries.length} designs found.`;
     document.getElementById("table").hidden = false;
     const rows = document.getElementById("rows");
     for (const entry of entries) {
-      const shown = entry.autosave ? `${(entry.autosaveName || "Untitled").replace(/[\\/]/g, "-")} (unsaved work).sc` : entry.name;
+      const shown = entry.autosave ? `${(entry.autosaveName || "Untitled").replace(/[\\/]/g, "-")} (unsaved work).mstudio` : entry.name;
       const row = rows.insertRow();
       row.insertCell().textContent = shown;
       const sizeCell = row.insertCell();

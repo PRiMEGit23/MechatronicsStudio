@@ -77,7 +77,7 @@ fn legacy_offset_capture_persists_reserved_curves_without_a_transient_associatio
     let reserved = raw.offsets[0].outputs.clone();
     assert_eq!(reserved.len(), 8);
     raw.offsets[0].topology = None;
-    document.format = "solidcraft/11".into();
+    document.format = "mstudio/11".into();
     let mut session = crate::session_new(Document::from_json(&document.to_json()).unwrap());
     assert!(session.doc.sketch(sketch).unwrap().offsets[0].topology.is_none());
     let state = session.model.state();
@@ -173,7 +173,7 @@ fn pasted_offset_boundary_has_scoped_identity_and_independent_dimensions_and_mat
 }
 
 /// A design saved by the released SolidCraft 0.46.2, before picks that close a shape offset as one
-/// joined outline (#14788): `sketch-offsets-0.46.2.sc`, with the face and edge names 0.46.2 gave
+/// joined outline (#14788): `sketch-offsets-0.46.2.mstudio`, with the face and edge names 0.46.2 gave
 /// its bodies in `sketch-offsets-0.46.2.names.txt`. Sketch Arch holds a 20 × 20 mm rectangle and an
 /// arc across its top line, offset inwards by `gap` with the arc and the three lines below it
 /// picked; Sides holds the same arch, offset with its left and top lines picked; Box holds a plain
@@ -182,7 +182,7 @@ fn pasted_offset_boundary_has_scoped_identity_and_independent_dimensions_and_mat
 #[test]
 fn offsets_of_a_design_saved_before_closed_picks_joined_replay_as_saved() {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/tests/fixtures");
-    let path = dir.join("sketch-offsets-0.46.2.sc");
+    let path = dir.join("sketch-offsets-0.46.2.mstudio");
     let saved: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
     let mut session = crate::session();
     run(&mut session, "doc.open", json!({"path": path.to_string_lossy()}));

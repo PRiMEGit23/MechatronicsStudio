@@ -185,7 +185,7 @@ drawing.note.edit                 a drawing: its tests in crates/engine/src/cmd/
 drawing.note.inspect              a drawing: its tests in crates/engine/src/cmd/drawing*_tests.rs
 drawing.object.move               a drawing: its tests in crates/engine/tests/unit/cmd/drawing_object_tests.rs
 drawing.open                      a drawing: its tests in crates/engine/src/cmd/drawing*_tests.rs
-drawing.open_file                 a drawing file (.scdwg): tested in crates/engine/src/cmd/drawing_tests.rs (a_drawing_file_opens_*)
+drawing.open_file                 a drawing file (.mstudiodwg): tested in crates/engine/src/cmd/drawing_tests.rs (a_drawing_file_opens_*)
 drawing.pattern.delete            paper hatch patterns: crates/engine/src/cmd/drawing_tests.rs
 drawing.pattern.import            paper hatch patterns: crates/engine/src/cmd/drawing_tests.rs and crates/io/src/pat_tests.rs
 drawing.pattern.inspect           paper hatch patterns: crates/engine/src/cmd/drawing_tests.rs
@@ -200,7 +200,7 @@ drawing.revision.edit             a drawing: its tests in crates/engine/src/cmd/
 drawing.revision.tag.add          a drawing: its tests in crates/engine/src/cmd/drawing*_tests.rs
 drawing.revision.tag.delete       a drawing: its tests in crates/engine/src/cmd/drawing*_tests.rs
 drawing.revision.tag.edit         a drawing: its tests in crates/engine/src/cmd/drawing*_tests.rs
-drawing.save_file                 a drawing file (.scdwg): tested in crates/engine/src/cmd/drawing_tests.rs (a_drawing_file_opens_*)
+drawing.save_file                 a drawing file (.mstudiodwg): tested in crates/engine/src/cmd/drawing_tests.rs (a_drawing_file_opens_*)
 drawing.scene                     a drawing: its tests in crates/engine/src/cmd/drawing*_tests.rs
 drawing.scene.hit                 a drawing: its tests in crates/engine/src/drawing_scene_tests.rs
 drawing.scene.line                a drawing: its tests in crates/engine/src/drawing_scene_tests.rs
@@ -267,7 +267,7 @@ file.insert_gerber                board import, tested in crates/engine/src/cmd/
 file.locks                        lists a folder's design lock files and deletes the stale ones: tested in crates/engine/tests/unit/schema/file_locks_tests.rs
 file.move                        file operations: tested in crates/engine/src/cmd/file_library.rs tests
 file.open_in_easyprint            hands the file to another program
-file.package                     one .sc with every linked design, with or without history: tested in crates/engine/src/cmd/component_extract.rs and crates/engine/src/cmd/edit_tests.rs
+file.package                     one .mstudio with every linked design, with or without history: tested in crates/engine/src/cmd/component_extract.rs and crates/engine/src/cmd/edit_tests.rs
 file.revert_saved                 reads the open design again from its file: tested in crates/engine/src/cmd/file.rs tests
 file.save                         saving the design
 file.save_all                     saving every open design: tested in crates/engine/src/cmd/file.rs and crates/ui-egui/src/save_job.rs tests

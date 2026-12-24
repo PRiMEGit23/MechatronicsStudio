@@ -15,8 +15,8 @@ The opt-in Render Workspace control forwards a clean saved GPU shot when not in 
 First generate the [material-library demo](MATERIAL_LIBRARY.md) and its portable CAD file. Then run the saved-setup adapter per device:
 
 ```sh
-MSTUDIO_GPU=hardware cargo run -p solidcraft-gpu --example penumbra_saved_material_setup -- ./library-radeon/material-library.sc ./saved-radeon
-MSTUDIO_GPU=software cargo run -p solidcraft-gpu --example penumbra_saved_material_setup -- ./library-radeon/material-library.sc ./saved-software
+MSTUDIO_GPU=hardware cargo run -p solidcraft-gpu --example penumbra_saved_material_setup -- ./library-radeon/material-library.mstudio ./saved-radeon
+MSTUDIO_GPU=software cargo run -p solidcraft-gpu --example penumbra_saved_material_setup -- ./library-radeon/material-library.mstudio ./saved-software
 ```
 
 The example exercises schema validation, preflight, retained job preparation, start, completion and PNG/EXR export with the saved shot. Expected evidence is that named and inline setup requests resolve identically, saved settings and embedded appearance data survive, and explicit refusal never turns into a fallback. Testing the native command pipeline does not substitute for a live desktop UI acceptance run.

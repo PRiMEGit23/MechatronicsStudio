@@ -444,7 +444,7 @@ mod feed {
     use super::*;
 
     const FEED: &str = "https://updates.example.org/solidcraft/latest.json";
-    const HOME: &str = "https://updates.example.org/solidcraft/1.2.3/";
+    const HOME: &str = "https://updates.example.org/mstudio/1.2.3/";
     const NAME: &str = "mstudio-linux-x86_64.AppImage";
 
     fn feed_json(with_sums: bool) -> Vec<u8> {

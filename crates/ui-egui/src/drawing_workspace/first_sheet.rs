@@ -163,7 +163,7 @@ fn thumbnail(ui: &mut egui::Ui, choice: &Choice) {
 
 fn choose_template(app: &mut SolveApp) {
     let uid = app.session.uid;
-    app.pick_open_for(&[mstudio_engine::io::TEMPLATE_EXT, mstudio_engine::io::DRAWING_EXT, "json"], move |app, path| {
+    app.pick_open_for(&mstudio_engine::io::with_old_exts(&[mstudio_engine::io::TEMPLATE_EXT, mstudio_engine::io::DRAWING_EXT, "json"]), move |app, path| {
         if super::active(app)
             && app.session.uid == uid
             && app.session.open_drawing.is_none()

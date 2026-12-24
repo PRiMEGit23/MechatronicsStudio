@@ -212,14 +212,14 @@ change release infrastructure does not itself request publication of the applica
 5. Confirm that the release is public and its tag resolves to the recorded SHA. Report the
    release URL, version, checks performed, and any remaining limitations.
 6. When a release becomes Latest (published as one, or a pre-release flipped to a release), update
-   mechstudio.invalid's download links. The website builds its pages from a checked-in snapshot of the
+   mstudio.invalid's download links. The website builds its pages from a checked-in snapshot of the
    latest release; its Release sync workflow refreshes it on a schedule, but start it right away:
 
    ```sh
    gh workflow run release-sync.yml -R tangency-labs/website
    ```
 
-   When the run has pushed and Cloudflare Pages has deployed, `curl -s https://mechstudio.invalid/download/`
+   When the run has pushed and Cloudflare Pages has deployed, `curl -s https://mstudio.invalid/download/`
    (no JavaScript) shows the new version in its links. A failed run leaves the site on the older
    release, so check it rather than assume.
 
@@ -322,8 +322,8 @@ connect with `sudo snap connect solidcraft:removable-media` (getting-started.md)
 ## WinGet (Windows Package Manager)
 
 SolidCraft is not in [winget-pkgs](https://github.com/microsoft/winget-pkgs) yet: its first
-version, as `bherbruck.SolidCraft`, has to be submitted and merged there once (by hand, with
-Komac or `wingetcreate`) before `winget install bherbruck.SolidCraft` finds it. A first
+version, as `bherbruck.MechatronicsStudio`, has to be submitted and merged there once (by hand, with
+Komac or `wingetcreate`) before `winget install bherbruck.MechatronicsStudio` finds it. A first
 submission, for 0.21.0, is already open as
 [microsoft/winget-pkgs#452486](https://github.com/microsoft/winget-pkgs/pull/452486) (flagged
 `Validation-Executable-Error`): take that one up rather than opening another. Until then the
@@ -497,7 +497,7 @@ is not affected.
 
 `APPLE_API_ISSUER` and `APPLE_TEAM_ID` are shared with the DMG's signing. Without the four secrets
 the workflow skips and says so. `packaging/macos/mas-signing.sh --setup` downloads the active Mac
-App Store provisioning profiles of `io.tangencylabs.solidcraft` and its two Quick Look extensions
+App Store provisioning profiles of `io.tangencylabs.mstudio` and its two Quick Look extensions
 through the API, so they never go into a secret. Every upload gets the run number as
 `CFBundleVersion`, which App Store Connect requires to grow.
 

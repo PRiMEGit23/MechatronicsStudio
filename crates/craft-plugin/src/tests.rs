@@ -2447,8 +2447,8 @@ fn declared_property_order_follows_shared_definitions_at_the_reference() {
 #[test]
 fn updates_name_a_github_repository() {
     let mut value = manifest();
-    value["updates"] = json!({"github": "maker-1/gear_tools.sc"});
-    assert_eq!(parse(&value).unwrap().updates, Some(Updates { github: "maker-1/gear_tools.sc".into() }));
+    value["updates"] = json!({"github": "maker-1/gear_tools.mstudio"});
+    assert_eq!(parse(&value).unwrap().updates, Some(Updates { github: "maker-1/gear_tools.mstudio".into() }));
     for bad in ["maker", "maker/", "/gears", "-maker/gears", "maker/gears/x", "maker/..", "maker/gears?tab=1", "https://github.com/maker/gears"] {
         value["updates"] = json!({"github": bad});
         assert!(matches!(parse(&value), Err(HostError::InvalidManifest { field, .. }) if field == "updates.github"), "{bad}");
@@ -2480,13 +2480,13 @@ fn theme_manifests_are_checked() {
 
 #[test]
 fn theme_files_must_be_theme_json() {
-    let good = br#"{"format":"solidcraft-theme/1","name":"Night","base":"dark"}"#;
+    let good = br#"{"format":"mstudio-theme/1","name":"Night","base":"dark"}"#;
     assert!(theme::check_file("night", good).is_ok());
-    assert!(theme::check_file("night", br#"{"format":"solidcraft-theme/2","name":"Night"}"#).is_err());
-    assert!(theme::check_file("night", br#"{"format":"solidcraft-theme/1"}"#).is_err());
-    assert!(theme::check_file("night", br#"["solidcraft-theme/1"]"#).is_err());
+    assert!(theme::check_file("night", br#"{"format":"mstudio-theme/2","name":"Night"}"#).is_err());
+    assert!(theme::check_file("night", br#"{"format":"mstudio-theme/1"}"#).is_err());
+    assert!(theme::check_file("night", br#"["mstudio-theme/1"]"#).is_err());
     assert!(theme::check_file("night", b"not json").is_err());
-    let big = format!(r#"{{"format":"solidcraft-theme/1","name":"N","pad":"{}"}}"#, "x".repeat(theme::MAX_THEME_BYTES));
+    let big = format!(r#"{{"format":"mstudio-theme/1","name":"N","pad":"{}"}}"#, "x".repeat(theme::MAX_THEME_BYTES));
     assert!(matches!(theme::check_file("night", big.as_bytes()), Err(HostError::LimitExceeded { .. })));
 }
 

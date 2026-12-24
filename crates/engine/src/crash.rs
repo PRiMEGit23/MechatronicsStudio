@@ -3,7 +3,7 @@
 //!
 //! - **Panics** are caught by a hook. One inside a command becomes a report with the design as
 //!   it was before the command and the command itself, so `solidcraft-cli run replay.json --in
-//!   design.sc` reproduces it. Panics the vendored kernel raises (and
+//!   design.mstudio` reproduces it. Panics the vendored kernel raises (and
 //!   `solidcraft_kernel::guard` turns into errors) are reported the same way, marked recovered.
 //!   A panic on a Rayon worker does not see this thread's command scope. While a command is
 //!   running it is held and reported with that command when the command ends. It is marked
@@ -34,7 +34,7 @@
 //!   the run that lost its device writes a `device_lost` report first, so the next start offers it.
 //!
 //! Reports are folders `crashes/<time>-<signature>/` holding `report.json`, and when known
-//! `design.sc` (`design.solidcraft` in reports from earlier releases), `replay.json` and `minidump.dmp`. Nothing is ever sent anywhere.
+//! `design.mstudio` (`design.mstudio` in reports from earlier releases), `replay.json` and `minidump.dmp`. Nothing is ever sent anywhere.
 
 use std::backtrace::Backtrace;
 use std::cell::{Cell, RefCell};
@@ -70,7 +70,7 @@ const RECENT: usize = 32;
 const MAX_FRAMES: usize = 60;
 const MAX_MESSAGE: usize = 2000;
 /// The report format.
-pub const FORMAT: &str = "solidcraft-crash/1";
+pub const FORMAT: &str = "mstudio-crash/1";
 
 /// What the app is (shown in every report).
 #[derive(Clone, Debug, Default)]
@@ -101,7 +101,7 @@ pub struct Summary {
     pub version: String,
     /// The report's folder.
     pub path: String,
-    /// `replay.json` and the design (`design.sc`) are there: the crash can be replayed.
+    /// `replay.json` and the design (`design.mstudio`) are there: the crash can be replayed.
     pub replayable: bool,
     /// The renderer of the run that crashed, as it recorded it ([`set_environment`]), if it did.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -2021,8 +2021,8 @@ pub fn read(dir: &Path, id: &str) -> std::result::Result<Value, String> {
     let folder = dir.join(id);
     let mut v = read_report_file(&folder.join("report.json")).ok_or_else(|| format!("no crash report `{id}`"))?;
     v["path"] = json!(folder.to_string_lossy());
-    // Reports from earlier releases hold `design.solidcraft`.
-    if let Some(design) = mstudio_io::DESIGN_EXTS.iter().map(|ext| folder.join(format!("design.{ext}"))).find(|p| p.is_file()) {
+    // Reports from earlier releases hold the design under an old extension.
+    if let Some(design) = mstudio_io::with_old_exts(&mstudio_io::DESIGN_EXTS).iter().map(|ext| folder.join(format!("design.{ext}"))).find(|p| p.is_file()) {
         v["design_path"] = json!(design.to_string_lossy());
     }
     for (k, f) in [("replay_path", "replay.json"), ("minidump_path", "minidump.dmp")] {

@@ -15,8 +15,8 @@ def cad(cli,command,params,opened=None,save=None):
 def prepare(cli,out):
     out.mkdir()
     body="Printed PLA coupon"
-    base=out/"base.sc"
-    plastic=out/"plain-pla.sc"
+    base=out/"base.mstudio"
+    plastic=out/"plain-pla.mstudio"
     cad(cli,"solid.box",dict(length=8,width=8,height=2,corner=[-4,-4,0],body_name=body),save=base)
     cad(cli,"appearance.assign",dict(bodies=[body],color="#4d8eb4",opacity=1,
         pbr=dict(metallic=0,roughness=.50,dielectric_ior=1.46)),opened=base,save=plastic)
@@ -24,7 +24,7 @@ def prepare(cli,out):
         payload=out/(name+"-source")
         payload.mkdir()
         args=authored(Layer(pitch,.024),[1,-2,2],axis,[0,0,1],0,body,name,payload)
-        target=out/(name+".sc")
+        target=out/(name+".mstudio")
         initial=cad(cli,"render.surface.import",args["cad_params"],opened=plastic,save=target)
         if not initial["self_contained"]:
             raise ValueError(f"{name}: expected an embedded map")

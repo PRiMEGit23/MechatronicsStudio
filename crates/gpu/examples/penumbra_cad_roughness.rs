@@ -21,7 +21,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             &json!({"bodies":["Reflectance coupon"],"color":"#d6d6d6","pbr":{"metallic":1.0,"roughness":roughness,"dielectric_ior":1.5}}),
         )?;
         let saved = mstudio_io::write_design_container(&cad.doc)?;
-        fs::write(output.join(format!("{finish}.solidcraft")), &saved)?;
+        fs::write(output.join(format!("{finish}.mstudio")), &saved)?;
         for (illumination, lights) in
             [("light", json!([{"center":[-19.,0.,7.],"u":[0.,1.3,0.],"v":[0.,0.,5.],"radiance":[24.,24.,24.]}])), ("dark", json!([]))]
         {

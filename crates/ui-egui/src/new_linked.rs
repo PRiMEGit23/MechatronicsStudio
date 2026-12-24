@@ -1,9 +1,9 @@
 //! New Part, New Assembly and New Drawing File: the Linked design way of starting, beside New
 //! Design's Unified design (after MisterMakerNL's New window in #26746). The extension is only a
 //! label and a starting point: a new part or assembly is a new design whose first Save offers
-//! `.scprt` or `.scasm`, and nothing it may hold changes. New Drawing File asks for the part or
+//! `.mstudiopart` or `.mstudioasm`, and nothing it may hold changes. New Drawing File asks for the part or
 //! assembly file to draw, opens it (in its tab when it is open already), and makes a drawing of it
-//! kept in a `.scdwg` beside it (`drawing.create`, then `drawing.save_file`), open in Drawing. When
+//! kept in a `.mstudiodwg` beside it (`drawing.create`, then `drawing.save_file`), open in Drawing. When
 //! that drawing file is there already it asks whether to open it or make another.
 
 use serde_json::json;
@@ -19,12 +19,12 @@ fn new_with_extension(app: &mut SolveApp, extension: &'static str) {
     }
 }
 
-/// File › New Part: a design saved as `.scprt`.
+/// File › New Part: a design saved as `.mstudiopart`.
 pub(crate) fn new_part(app: &mut SolveApp) {
     new_with_extension(app, mstudio_engine::io::PART_EXT);
 }
 
-/// File › New Assembly: a design saved as `.scasm`.
+/// File › New Assembly: a design saved as `.mstudioasm`.
 pub(crate) fn new_assembly(app: &mut SolveApp) {
     new_with_extension(app, mstudio_engine::io::ASSEMBLY_EXT);
 }
@@ -34,15 +34,15 @@ pub(crate) fn new_drawing_file(app: &mut SolveApp) {
     if app.file_picker_busy() {
         return;
     }
-    app.pick_open_for(&mstudio_engine::io::DESIGN_EXTS, |app, path| {
+    app.pick_open_for(&mstudio_engine::io::with_old_exts(&mstudio_engine::io::DESIGN_EXTS), |app, path| {
         if let Some(path) = path {
             make_drawing_file(app, &path);
         }
     });
 }
 
-/// The drawing file a new drawing of the design at `design` is kept in: `<stem>.scdwg` beside it,
-/// or with `another`, the first of `<stem> 2.scdwg`, `<stem> 3.scdwg`, ... not there yet.
+/// The drawing file a new drawing of the design at `design` is kept in: `<stem>.mstudiodwg` beside it,
+/// or with `another`, the first of `<stem> 2.mstudiodwg`, `<stem> 3.mstudiodwg`, ... not there yet.
 pub(crate) fn drawing_file_for(design: &str, another: bool) -> String {
     let file = std::path::Path::new(design);
     let stem = file.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
@@ -156,10 +156,10 @@ mod tests {
     }
 
     /// New Part and New Assembly make a design whose first Save offers its type; New Design after
-    /// them offers `.sc` again, even in the blank tab it keeps.
+    /// them offers `.mstudio` again, even in the blank tab it keeps.
     #[test]
     fn new_part_and_assembly_offer_their_type_on_the_first_save() {
-        for (new, extension) in [(new_part as fn(&mut SolveApp), "scprt"), (new_assembly, "scasm")] {
+        for (new, extension) in [(new_part as fn(&mut SolveApp), "mstudiopart"), (new_assembly, "mstudioasm")] {
             let mut h = Harness::new();
             let offered = std::rc::Rc::new(std::cell::RefCell::new(Vec::<String>::new()));
             let seen = offered.clone();
@@ -183,17 +183,17 @@ mod tests {
         }
     }
 
-    /// New Drawing File of a saved part: its drawing is kept in `<part>.scdwg` beside it, open in
+    /// New Drawing File of a saved part: its drawing is kept in `<part>.mstudiodwg` beside it, open in
     /// Drawing, and the part's own file holds no drawing after it is saved. A second one asks
-    /// first, and its New Drawing makes `<part> 2.scdwg`.
+    /// first, and its New Drawing makes `<part> 2.mstudiodwg`.
     #[test]
     fn new_drawing_file_keeps_the_drawing_beside_the_part() {
         let mut h = Harness::new();
         h.app.home.open = false;
-        let part = saved_part(&mut h, "bracket.scprt");
+        let part = saved_part(&mut h, "bracket.mstudiopart");
         make_drawing_file(&mut h.app, &part);
         h.frames(2);
-        let drawing = h.dir.join("bracket.scdwg");
+        let drawing = h.dir.join("bracket.mstudiodwg");
         assert!(drawing.is_file(), "the drawing file is written");
         assert!(crate::drawing_workspace::active(&h.app) && h.app.session.open_drawing.is_some());
         assert!(!h.app.session.is_dirty(), "a new drawing kept in its own file leaves nothing to save");
@@ -203,6 +203,6 @@ mod tests {
         make_drawing_file(&mut h.app, &part);
         assert_eq!(h.app.existing_drawing, Some((part.clone(), drawing.to_string_lossy().into_owned())), "asks first");
         h.app.existing_drawing = None;
-        assert_eq!(drawing_file_for(&part, true), h.dir.join("bracket 2.scdwg").to_string_lossy());
+        assert_eq!(drawing_file_for(&part, true), h.dir.join("bracket 2.mstudiodwg").to_string_lossy());
     }
 }

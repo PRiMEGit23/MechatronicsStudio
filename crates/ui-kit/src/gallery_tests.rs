@@ -1155,7 +1155,7 @@ pub const ELEMENTS: &[Element] = &[
             super::file_view::RecoveryMessage {
                 title: "1 design was recovered",
                 before_filename: " after SolidCraft closed unexpectedly: ",
-                filename: "enclosure-lid.sc",
+                filename: "enclosure-lid.mstudio",
                 after_filename: ", 2 minutes ago.",
             },
             "Recover",
@@ -1173,7 +1173,7 @@ pub const ELEMENTS: &[Element] = &[
                     id,
                     RecentRow {
                         title: "Sample Plate",
-                        path: "Designs/sample-plate.sc",
+                        path: "Designs/sample-plate.mstudio",
                         when: "Open now",
                         workspace: "Design",
                         thumbnail: None,
@@ -1190,7 +1190,7 @@ pub const ELEMENTS: &[Element] = &[
             "gallery:file:recent",
             RecentRow {
                 title: "Sample Plate",
-                path: "Designs/sample-plate.sc",
+                path: "Designs/sample-plate.mstudio",
                 when: "Open now",
                 workspace: "Design",
                 thumbnail: None,
@@ -1684,10 +1684,10 @@ pub const ELEMENTS: &[Element] = &[
             });
         });
     }),
-    element!("name_list", "dialog:table:gallery_names:Bracket.solidcraft", None, |ui, _| {
+    element!("name_list", "dialog:table:gallery_names:Bracket.mstudio", None, |ui, _| {
         name_list(ui, "gallery_names", &["Name", "Size", "Actions"], "No files", |list| {
-            list.row("Bracket.solidcraft", |row| {
-                row.name("Bracket.solidcraft");
+            list.row("Bracket.mstudio", |row| {
+                row.name("Bracket.mstudio");
                 row.cell(|ui| text(ui, "12.3 KB", Text::Inline));
                 row.cell(|ui| button(ui, "Open", Button::Small));
             });

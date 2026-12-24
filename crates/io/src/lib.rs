@@ -1,4 +1,4 @@
-//! File formats. Designs use JSON or versioned containers (`.sc`; `.solidcraft` still opens); the authoritative
+//! File formats. Designs use JSON or versioned containers (`.mstudio`; `.mstudio` still opens); the authoritative
 //! document rebuilds on load and optional display caches remain provisional. Bodies export
 //! as STL (binary or ASCII), OBJ, STEP and 3MF, and assemblies as URDF ([`urdf()`]) and MJCF ([`mjcf()`]); STEP, IGES,
 //! FreeCAD and Rhino files import as a base feature (see [`step_import_feature`]), 3MF and
@@ -238,6 +238,8 @@ pub use legacy_import::APP_ID;
 pub use legacy_import::PREVIOUS_APP_IDS;
 pub use legacy_import::adopt_legacy_dir;
 pub use legacy_import::legacy_flatpak_paths;
+pub use mstudio_format::legacy::current_extension as legacy_current_extension;
+pub use mstudio_format::legacy::old_design_extensions as legacy_old_design_extensions;
 pub use pat::PatImportOptions;
 pub use pat::PatUnits;
 pub use pat::read_pat;
@@ -351,58 +353,66 @@ pub(crate) fn source_commit_set() -> Option<&'static str> {
     SOURCE_COMMIT.get().copied()
 }
 
-/// Design file extension: new designs, autosaves and recovery files are written as `.sc`.
-pub const DESIGN_EXT: &str = "sc";
+/// Design file extension: new designs, autosaves and recovery files are written as `.mstudio`.
+pub const DESIGN_EXT: &str = "mstudio";
 /// A design saved as a part: the same design file as [`DESIGN_EXT`], byte for byte. The extension
-/// is only a label and a starting template: a `.scprt` may hold anything a `.sc` holds, and renaming
-/// one to `.sc` (or `.scasm`) loses nothing. Short and plain for the browsers' file pickers.
-pub const PART_EXT: &str = "scprt";
+/// is only a label and a starting template: a `.mstudiopart` may hold anything a `.mstudio` holds, and renaming
+/// one to `.mstudio` (or `.mstudioasm`) loses nothing. Short and plain for the browsers' file pickers.
+pub const PART_EXT: &str = "mstudiopart";
 /// A design saved as an assembly: the same design file as [`DESIGN_EXT`], as [`PART_EXT`] is.
-pub const ASSEMBLY_EXT: &str = "scasm";
-/// The design extensions of earlier releases, newest first. Compatibility shim
-/// (docs/compatibility.md): such files still open everywhere a design opens, and Save keeps
-/// writing an opened file under its own name; new designs are saved as [`DESIGN_EXT`].
-pub const LEGACY_DESIGN_EXTS: [&str; 1] = ["solidcraft"];
+pub const ASSEMBLY_EXT: &str = "mstudioasm";
 /// The extensions a design is saved as today, the default first: what Save As offers.
 pub const SAVED_DESIGN_EXTS: [&str; 3] = [DESIGN_EXT, PART_EXT, ASSEMBLY_EXT];
-/// Every extension a design file may have, current first.
-pub const DESIGN_EXTS: [&str; 4] = [DESIGN_EXT, PART_EXT, ASSEMBLY_EXT, LEGACY_DESIGN_EXTS[0]];
+/// Every extension a design file is written with. Files with an extension of an earlier release
+/// still open ([`legacy_import`] spells it today's way); Save keeps writing an opened file under
+/// its own name.
+pub const DESIGN_EXTS: [&str; 3] = SAVED_DESIGN_EXTS;
 
-/// Is this extension (without the dot) one a design file may have (`sc` or a legacy one), any case?
+/// `exts` as a file picker or a folder scan needs them: each of today's extensions followed by
+/// the ones an earlier release used for it, so files it saved still show.
+pub fn with_old_exts(exts: &[&'static str]) -> Vec<&'static str> {
+    legacy_import::install();
+    exts.iter().flat_map(|e| std::iter::once(*e).chain(mstudio_format::legacy::old_extensions_of(e))).collect()
+}
+
+/// Is this extension (without the dot) one a design file may have (today's or an earlier
+/// release's), any case?
 pub fn is_design_ext(ext: &str) -> bool {
+    legacy_import::install();
+    let ext = mstudio_format::legacy::current_extension(ext);
     DESIGN_EXTS.iter().any(|x| ext.eq_ignore_ascii_case(x))
 }
 
-/// Is this a design file name (`.sc`, a legacy extension, or plain `.json`), any case?
+/// Is this a design file name (`.mstudio`, a legacy extension, or plain `.json`), any case?
 pub fn is_design_path(path: &str) -> bool {
     std::path::Path::new(path).extension().and_then(|e| e.to_str()).is_some_and(|e| is_design_ext(e) || e.eq_ignore_ascii_case("json"))
 }
 
-/// Is this a design container file (`.sc` or a legacy extension, not plain JSON), any case?
+/// Is this a design container file (`.mstudio` or a legacy extension, not plain JSON), any case?
 pub fn is_design_container_path(path: &std::path::Path) -> bool {
     path.extension().and_then(|e| e.to_str()).is_some_and(is_design_ext)
 }
 /// Drawing file extension: a drawing is a file of its own beside the designs it draws. Short and
 /// plain, as the browsers' file pickers take only ASCII letters, digits, `+` and `.`, up to 16 long.
-pub const DRAWING_EXT: &str = "scdwg";
+pub const DRAWING_EXT: &str = "mstudiodwg";
 
-/// Is this a drawing file name (`.scdwg`, any case)?
+/// Is this a drawing file name (`.mstudiodwg`, any case)?
 pub fn is_drawing_path(path: &str) -> bool {
-    std::path::Path::new(path).extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case(DRAWING_EXT))
+    std::path::Path::new(path).extension().and_then(|e| e.to_str()).is_some_and(|e| mstudio_format::legacy::current_extension(e).eq_ignore_ascii_case(DRAWING_EXT))
 }
 
 /// Drawing template file extension (`drawing.template.save`): a drawing container holding the
 /// template's sheets. Short and plain for the browsers' file pickers, as [`DRAWING_EXT`].
-pub const TEMPLATE_EXT: &str = "scdwgt";
+pub const TEMPLATE_EXT: &str = "mstudiodwgt";
 /// Every container extension a template is read from: [`TEMPLATE_EXT`], and [`DRAWING_EXT`], as a
 /// template is a drawing container without views (templates were saved as drawing files before).
 /// Templates are only written as [`TEMPLATE_EXT`].
 pub const TEMPLATE_EXTS: [&str; 2] = [TEMPLATE_EXT, DRAWING_EXT];
 
-/// Is this a file name a template container is read from (`.scdwgt`, or a `.scdwg` drawing), any
+/// Is this a file name a template container is read from (`.mstudiodwgt`, or a `.mstudiodwg` drawing), any
 /// case? A plain `.json` template is not a container and is not one.
 pub fn is_template_path(path: &str) -> bool {
-    std::path::Path::new(path).extension().and_then(|e| e.to_str()).is_some_and(|e| TEMPLATE_EXTS.iter().any(|x| e.eq_ignore_ascii_case(x)))
+    std::path::Path::new(path).extension().and_then(|e| e.to_str()).is_some_and(|e| TEMPLATE_EXTS.iter().any(|x| mstudio_format::legacy::current_extension(e).eq_ignore_ascii_case(x)))
 }
 /// Largest design file read by default; the desktop app may raise it ([`limits`], #4086).
 pub const MAX_DESIGN_BYTES: usize = 256 << 20;
@@ -2507,6 +2517,8 @@ pub(crate) fn is_dwg(bytes: &[u8]) -> bool {
 
 /// Read a design file's bytes.
 pub fn read_design(bytes: &[u8]) -> Result<Document> {
+    // Files an earlier release wrote read as today's, wherever io reads them.
+    legacy_import::install();
     let _span = mstudio_profile::span("io", "read_design");
     limits::check(limits::Kind::Design, bytes.len() as u64).map_err(|e| IoError::Invalid(format!("design {e}")))?;
     if is_design_container(bytes) {
@@ -3307,18 +3319,18 @@ mod tests {
         assert!(Format::from_name("a.dwg").is_err());
         // Compatibility shim: the legacy design extensions are still designs.
         assert!(Format::from_name("old.solvecraft").is_err(), "the pre-rename extension is no longer a name we know; its files open by content");
-        assert_eq!(Format::from_name("older.solidcraft").unwrap(), Format::Design);
-        assert_eq!(Format::from_name("new.sc").unwrap(), Format::Design);
-        assert_eq!(Format::from_name("NEW.SC").unwrap(), Format::Design);
-        assert!(!is_design_path("/d/old.SOLVECRAFT") && is_design_path("older.solidcraft") && is_design_path("new.sc") && !is_design_path("a.step"));
-        assert_eq!(DESIGN_EXT, "sc");
-        assert_eq!(DESIGN_EXTS, ["sc", "scprt", "scasm", "solidcraft"], "the extensions saved today first, then every older one");
+        assert_eq!(Format::from_name("older.mstudio").unwrap(), Format::Design);
+        assert_eq!(Format::from_name("new.mstudio").unwrap(), Format::Design);
+        assert_eq!(Format::from_name("NEW.MSTUDIO").unwrap(), Format::Design);
+        assert!(!is_design_path("/d/old.SOLVECRAFT") && is_design_path("older.mstudio") && is_design_path("new.mstudio") && !is_design_path("a.step"));
+        assert_eq!(DESIGN_EXT, "mstudio");
+        assert_eq!(DESIGN_EXTS, ["mstudio", "mstudiopart", "mstudioasm"], "the extensions saved today, the default first");
         // A part and an assembly file are design files under another name.
-        for name in ["bracket.scprt", "FRAME.SCASM"] {
+        for name in ["bracket.mstudiopart", "FRAME.MSTUDIOASM"] {
             assert!(is_design_path(name) && is_design_container_path(std::path::Path::new(name)), "{name}");
             assert_eq!(Format::from_name(name).unwrap(), Format::Design, "{name}");
         }
-        assert!(!is_design_path("bracket.scdwg") && is_drawing_path("bracket.scdwg"), "a drawing file is no design");
+        assert!(!is_design_path("bracket.mstudiodwg") && is_drawing_path("bracket.mstudiodwg"), "a drawing file is no design");
         assert!(read_stl(&[0u8; 10]).is_err());
         let mut fake = vec![0u8; 84];
         fake[80..84].copy_from_slice(&u32::MAX.to_le_bytes());

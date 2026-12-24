@@ -8,7 +8,7 @@
 //! An enabled panel runtime contributes the selected layout workspace and every
 //! workspace's current arrangement, without its named library or native window geometry.
 //!
-//! A profile is kept, exported and imported as one `solidcraft-profile/1` document. Every
+//! A profile is kept, exported and imported as one `mstudio-profile/1` document. Every
 //! document is checked by [`sanitize`] first: unknown keys are dropped, sizes are capped, and a
 //! preference this version can't read is left out. Applying one sets each preference through
 //! [`prefs::set`], so it is checked again and has the same effects as a change in Preferences;
@@ -26,7 +26,7 @@ use crate::ui_kit::BackingTooltipExt as _;
 use crate::{SolveApp, prefs, theme_files, ui_kit};
 
 /// The format tag of a profile document.
-pub const FORMAT: &str = "solidcraft-profile/1";
+pub const FORMAT: &str = "mstudio-profile/1";
 /// Most profiles kept.
 pub const MAX_PROFILES: usize = 32;
 /// Most bytes read from a profile file.
@@ -176,7 +176,7 @@ pub fn keys() -> impl Iterator<Item = &'static str> {
 /// The kept profiles, which one was applied or saved last, and the Preferences section's state.
 #[derive(Default)]
 pub struct Profiles {
-    /// Checked `solidcraft-profile/1` documents, in the order they were added.
+    /// Checked `mstudio-profile/1` documents, in the order they were added.
     pub list: Vec<Value>,
     /// The profile applied or saved last, while it exists.
     pub active: Option<String>,
@@ -310,8 +310,10 @@ fn theme_id(id: &str) -> Option<&str> {
 /// name are required; unknown keys, preferences this version can't read, and themes that fail
 /// their checks are dropped; lists and texts are capped.
 pub fn sanitize(v: &Value) -> Result<Value, String> {
+    // A profile an earlier release saved names panels and themes its own way.
+    let v: Value = serde_json::from_str(&mstudio_engine::io::legacy_import::settings(&v.to_string())).map_err(|e| e.to_string())?;
     let o = v.as_object().ok_or("not a Mechatronics Studio settings profile")?;
-    if o.get("format").and_then(Value::as_str) != Some(FORMAT) {
+    if o.get("format").and_then(Value::as_str).map(mstudio_format::legacy::current_tag).as_deref() != Some(FORMAT) {
         return Err(format!("not a Mechatronics Studio settings profile: `format` must be \"{FORMAT}\""));
     }
     let name = o

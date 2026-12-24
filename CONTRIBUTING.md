@@ -224,12 +224,12 @@ document, engine and UI) holds state and maps input to commands, with no geometr
    `navigation::handle`; never read drags, the wheel or pinch to move the camera yourself. The
    `hand_rolled_camera_input_is_rejected` test fails if a page does.
 7. **Build UI from the kit.** See the component gallery at
-   [docs.mechstudio.invalid/kit/](https://docs.mechstudio.invalid/kit/) before adding UI: every `ui_kit`
+   [docs.mstudio.invalid/kit/](https://docs.mstudio.invalid/kit/) before adding UI: every `ui_kit`
    component live, with how to call it and its do's and don'ts (`cargo run -p ui-kit-gallery`
    opens it on the desktop).
 
 Labels, parameter docs, messages and docs use the terms in the
-[glossary](https://docs.mechstudio.invalid/reference/glossary.html): one term for each idea. A change that adds a new
+[glossary](https://docs.mstudio.invalid/reference/glossary.html): one term for each idea. A change that adds a new
 idea adds its term there.
 
 [AGENTS.md](AGENTS.md) has the long form of these rules. It's written for AI agents, but it's
@@ -376,7 +376,7 @@ test and delete the line. A test that fails every time belongs on `KNOWN_FAILING
 
 ## Changing the design file format
 
-A design file says which format it is in (`"format": "solidcraft/N"`). If your change saves
+A design file says which format it is in (`"format": "mstudio/N"`). If your change saves
 something new in a design (a field, a feature type, a new kind of name), or makes older designs
 mean something else, it needs a format change. **Add one file, and edit nothing shared:**
 

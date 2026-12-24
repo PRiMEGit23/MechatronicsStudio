@@ -856,7 +856,7 @@ fn bend_lines_can_be_left_out_and_everything_put_on_layer_0() {
 /// out.
 fn shop_profile() -> Value {
     json!({
-        "format": "solidcraft-dxf-profile",
+        "format": "mstudio-dxf-profile",
         "version": 1,
         "name": "Example laser",
         "roles": {
@@ -898,7 +898,7 @@ fn a_dxf_profile_gives_each_role_its_layer_colour_and_linetype() {
     );
     let neutral = mstudio_io::DxfExportProfile::neutral().to_json();
     assert_eq!(export(&mut s, json!({"bend_notes": true, "profile": neutral})), standard_dxf);
-    assert_eq!(export(&mut s, json!({"bend_notes": true, "profile": {"format": "solidcraft-dxf-profile"}})), standard_dxf);
+    assert_eq!(export(&mut s, json!({"bend_notes": true, "profile": {"format": "mstudio-dxf-profile"}})), standard_dxf);
     for options in [json!({}), json!({"curves": "arcs", "text": "etch", "bend_lines": false})] {
         let mut with = options.clone();
         with["profile"] = neutral.clone();
@@ -932,7 +932,7 @@ fn a_dxf_profile_gives_each_role_its_layer_colour_and_linetype() {
     assert_eq!(on_layer(&etched, "MARK"), on_layer(&standard, "TEXT"));
 
     // A profile file is the same profile. Every sheet body's file is written with it.
-    let dir = mstudio_io::vfs::temp_dir().join(format!("solidcraft-dxf-profile-{}", std::process::id()));
+    let dir = mstudio_io::vfs::temp_dir().join(format!("mstudio-dxf-profile-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap_or_default();
     let file = dir.join("example-laser.json").to_string_lossy().to_string();
@@ -973,26 +973,26 @@ fn a_dxf_profile_keeps_a_pockets_depth_in_its_layer_name() {
 #[test]
 fn a_dxf_profile_that_cannot_be_used_is_refused_and_writes_nothing() {
     let mut s = tray_with(&[]);
-    let dir = mstudio_io::vfs::temp_dir().join(format!("solidcraft-dxf-profile-refused-{}", std::process::id()));
+    let dir = mstudio_io::vfs::temp_dir().join(format!("mstudio-dxf-profile-refused-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap_or_default();
     let out = dir.join("flat.dxf").to_string_lossy().to_string();
     let missing = dir.join("no-such-profile.json").to_string_lossy().to_string();
     let not_a_profile = dir.join("rules.json").to_string_lossy().to_string();
-    std::fs::write(&not_a_profile, r#"{"format": "solidcraft-sheet-rules", "rules": []}"#).unwrap_or_default();
-    let profile = |roles: Value| json!({"format": "solidcraft-dxf-profile", "roles": roles});
+    std::fs::write(&not_a_profile, r#"{"format": "mstudio-sheet-rules", "rules": []}"#).unwrap_or_default();
+    let profile = |roles: Value| json!({"format": "mstudio-dxf-profile", "roles": roles});
     for (given, why) in [
         (profile(json!({"bend_sideways": {"layer": "FOLD"}})), "role `bend_sideways` is not known; the roles are outline, cut,"),
         (profile(json!({"cut": {"color": 300}})), "role `cut`: `color` must be an AutoCAD colour index, a whole number from 1 to 255, not 300"),
         (profile(json!({"cut": {"color": "red"}})), "role `cut`: `color` must be"),
         (profile(json!({"bend_up": {"linetype": "center"}})), "role `bend_up`: `linetype` must be continuous, dashed or hidden"),
         (profile(json!({"outline": {"layer": "CUT"}})), "roles `outline` and `cut` share layer \"CUT\" but give it different colours or linetypes"),
-        (json!({"format": "solidcraft-dxf-profile", "version": 2}), "the profile is version 2"),
+        (json!({"format": "mstudio-dxf-profile", "version": 2}), "the profile is version 2"),
         (json!({"roles": {}}), "format"),
         (json!(7), "`profile` must be a DXF profile file's path or a profile object"),
         (json!(""), "`profile` must be a DXF profile file's path or a profile object"),
         (json!(missing), "no-such-profile.json"),
-        (json!(not_a_profile), "`format` must be \"solidcraft-dxf-profile\""),
+        (json!(not_a_profile), "`format` must be \"mstudio-dxf-profile\""),
     ] {
         let error = s.execute("sheet.export_dxf", &json!({"profile": given, "path": out})).err().map(|e| e.to_string()).unwrap_or_default();
         assert!(error.contains(why), "{given}: {error}");

@@ -417,10 +417,10 @@ fn check_hdr(root: &Path, entry: &Environment) -> Result<HdrReceipt> {
     })
 }
 fn validate(root: &Path) -> Result<Report> {
-    let mut report = Report { schema: "solidcraft-native-starter-check/1", ..Default::default() };
+    let mut report = Report { schema: "mstudio-native-starter-check/1", ..Default::default() };
     let surfaces: Surfaces = serde_json::from_slice(&read_bounded(root, &format!("{PACK}/materials/manifest.json"), 4 * 1024 * 1024)?)?;
     require(
-        surfaces.schema == "solidcraft-authored-surface-manifest/1"
+        surfaces.schema == "mstudio-authored-surface-manifest/1"
             && surfaces.generator_version == "1.0.0"
             && surfaces.license == "MIT OR Apache-2.0",
         "unknown surface manifest",
@@ -459,7 +459,7 @@ fn validate(root: &Path) -> Result<Report> {
     }
     let environments: Environments = serde_json::from_slice(&read_bounded(root, &format!("{PACK}/environments/manifest.json"), 4 * 1024 * 1024)?)?;
     require(
-        environments.schema == "solidcraft.render-environment-manifest/1"
+        environments.schema == "mstudio.render-environment-manifest/1"
             && environments.version == "1.0.0"
             && environments.license == "MIT OR Apache-2.0"
             && !environments.runtime_ready,

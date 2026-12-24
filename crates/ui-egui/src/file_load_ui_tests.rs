@@ -71,7 +71,7 @@ fn large_design(dir: &std::path::Path, n: usize) -> String {
         s.execute("solid.cylinder", &json!({"radius": 6, "height": 20, "base": [x, y, 5], "operation": "join"})).unwrap();
         s.execute("solid.cylinder", &json!({"radius": 2, "height": 40, "base": [x + 9.0, y + 9.0, -5], "operation": "cut"})).unwrap();
     }
-    let path = dir.join("large.solidcraft").to_string_lossy().to_string();
+    let path = dir.join("large.mstudio").to_string_lossy().to_string();
     s.execute("file.save", &json!({"path": path})).unwrap();
     path
 }
@@ -198,8 +198,8 @@ fn cancel_stops_the_open_and_keeps_the_current_design() {
 #[test]
 fn update_links_names_the_design_it_reads_while_the_window_draws() {
     let dir = scratch("links");
-    let part = dir.join("plate.solidcraft");
-    let case = dir.join("case.solidcraft");
+    let part = dir.join("plate.mstudio");
+    let case = dir.join("case.mstudio");
     // A plate with two holes (three features: the read can be held at the third), saved without
     // its model so reading it rebuilds the features.
     let save_part = |height: f64| {
@@ -276,7 +276,7 @@ fn insert_design_reads_the_saved_design_while_the_window_draws() {
     h.app.home.open = false;
     // A plate with two holes (three features: the read can be held at the third), saved without
     // its model so inserting it rebuilds the features.
-    let part = h.dir.join("plate.solidcraft");
+    let part = h.dir.join("plate.mstudio");
     let mut s = mstudio_engine_app::session();
     s.execute("solid.box", &json!({"length": 40, "width": 20, "height": 5})).unwrap();
     for x in [10, 30] {
@@ -303,7 +303,7 @@ fn insert_design_reads_the_saved_design_while_the_window_draws() {
     };
     // Insert Design, and the plate picked in its file dialog.
     let insert = |h: &mut crate::scenario::Harness| {
-        h.step(&json!({"choose_file": "plate.solidcraft"})).unwrap();
+        h.step(&json!({"choose_file": "plate.mstudio"})).unwrap();
         h.app.start("component.insert_design");
         h.frames(2);
         // OK in its options panel inserts it, clicked frame by frame as the overlay's Cancel is
@@ -325,7 +325,7 @@ fn insert_design_reads_the_saved_design_while_the_window_draws() {
     until(&mut h, &|app| app.file_load.features().is_some_and(|(done, total)| done >= 2 && total == 3));
     assert!(h.app.file_load.busy(), "Insert Design is still reading the plate");
     assert!(h.widget(mstudio_ui_text::tr_by_id("file_load.inserting")).is_some(), "the overlay says a file is going in");
-    assert!(h.widget("plate.solidcraft…").is_some(), "and names the design being read");
+    assert!(h.widget("plate.mstudio…").is_some(), "and names the design being read");
     assert_eq!(h.app.file_load.features(), Some((2, 3)), "and the plate's rebuild progress, held before its third feature");
     assert!(std::sync::Arc::ptr_eq(&h.app.session.doc, &design), "the design waits");
     // Cancel on the overlay keeps the design as it was.
@@ -489,7 +489,7 @@ fn scoped_update_links_asks_only_for_its_components_host() {
             .session
             .doc_mut()
             .links
-            .insert(id, mstudio_engine::doc::DesignLink { path: format!(r"\\{host}\share\part.solidcraft"), ..Default::default() });
+            .insert(id, mstudio_engine::doc::DesignLink { path: format!(r"\\{host}\share\part.mstudio"), ..Default::default() });
         ids.push(id);
     }
     crate::network_prompt::update_links_for(&mut h.app, Some(vec![ids[0]]));
@@ -513,9 +513,9 @@ fn scoped_update_links_asks_only_for_its_components_host() {
 fn update_links_and_open_linked_design_ask_before_a_network_location() {
     use crate::network_prompt::{Answer, NetworkPrompt, Then, answer};
     let dir = scratch("network");
-    let part = dir.join("plate.solidcraft");
-    let case = dir.join("case.solidcraft");
-    let crafted = r"\\evil.example\share\plate.solidcraft";
+    let part = dir.join("plate.mstudio");
+    let case = dir.join("case.mstudio");
+    let crafted = r"\\evil.example\share\plate.mstudio";
     let save_part = |height: f64| {
         let mut s = mstudio_engine_app::session();
         s.execute("solid.box", &json!({"length": 10, "width": 10, "height": height})).unwrap();
@@ -658,7 +658,7 @@ fn a_control_open_with_new_tab_lands_in_a_tab_of_its_own() {
         .map(|(name, side)| {
             let mut s = mstudio_engine_app::session();
             s.execute("solid.box", &json!({"length": side, "width": side, "height": side})).unwrap();
-            let path = dir.join(format!("{name}.solidcraft")).to_string_lossy().into_owned();
+            let path = dir.join(format!("{name}.mstudio")).to_string_lossy().into_owned();
             s.execute("file.save", &json!({"path": path})).unwrap();
             path
         })
@@ -692,7 +692,7 @@ fn a_control_open_with_new_tab_lands_in_a_tab_of_its_own() {
     assert_eq!(shown[0], (blank, None), "the design that was open is as it was");
     assert_eq!(shown[1].1.as_deref(), Some(paths[0].as_str()));
 
-    let missing = dir.join("missing.solidcraft").to_string_lossy().into_owned();
+    let missing = dir.join("missing.mstudio").to_string_lossy().into_owned();
     let reply = open(&mut w, json!({"path": missing, "new_tab": true}));
     assert_eq!(reply["ok"], false, "{reply}");
     assert_eq!((w.app.docs.count(), w.app.docs.active), (3, 2), "a failed open opens no tab");
@@ -1064,7 +1064,7 @@ fn opening_a_large_design_never_stalls_the_window() {
     let (mut w, (ms, phase)) = open_timed(&step);
     assert!(ms < BUDGET_MS, "STEP import: a {ms:.0} ms frame while {phase}");
     assert!(w.app.session.world_state().unwrap().bodies.len() >= 200);
-    for (name, cache) in [("cached.solidcraft", true), ("plain.solidcraft", false)] {
+    for (name, cache) in [("cached.mstudio", true), ("plain.mstudio", false)] {
         let path = dir.join(name).to_string_lossy().to_string();
         w.app.session.execute("file.save_as", &json!({"path": path, "cache": cache})).unwrap();
         let (_, (ms, phase)) = open_timed(&path);
@@ -1286,7 +1286,7 @@ fn a_design_with_a_missing_plugins_data_opens_and_names_the_plugin() {
     let data = design.doc_mut();
     data.plugin_data.insert("manufacture/meta.json".into(), meta.into());
     data.plugin_data.insert("manufacture/data.json".into(), br#"{"setups":[]}"#.into());
-    let path = dir.join("with-data.sc");
+    let path = dir.join("with-data.mstudio");
     std::fs::write(&path, mstudio_engine::io::write_design_container(&design.doc).unwrap()).unwrap();
 
     app.open_path(&path.to_string_lossy());
@@ -2184,7 +2184,7 @@ fn insert_design_configuration_picker_uses_the_chosen_row_or_the_saved_state() {
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
         h.app.preferences.language = "en".into();
-        let path = h.dir.join("family.sc");
+        let path = h.dir.join("family.mstudio");
         let (source, long) = insert_design_configuration_source(&path);
         let short = source.doc.configs.active_row().unwrap().id;
         let saved = std::fs::read(&path).unwrap();
@@ -2192,7 +2192,7 @@ fn insert_design_configuration_picker_uses_the_chosen_row_or_the_saved_state() {
         let undo = h.app.session.undo.len();
 
         // The real Browse entry point, not a test-only setter or engine command.
-        h.step(&json!({"choose_file": "family.sc"})).unwrap();
+        h.step(&json!({"choose_file": "family.mstudio"})).unwrap();
         h.app.start("component.insert_design");
         h.frames(2);
         h.step(&json!({"click": {"handle": "dialog:ok"}})).unwrap();
@@ -2234,11 +2234,11 @@ fn insert_design_configuration_picker_can_be_used_in_clean_view() {
     let mut h = crate::scenario::Harness::new();
     h.app.home.open = false;
     h.app.preferences.language = "en".into();
-    let (_, long) = insert_design_configuration_source(&h.dir.join("family.sc"));
+    let (_, long) = insert_design_configuration_source(&h.dir.join("family.mstudio"));
     h.app.run("tab.window.clean", json!({"window": 0, "on": true})).unwrap();
     assert!(crate::view_windows::is_clean(&h.app));
 
-    h.step(&json!({"choose_file": "family.sc"})).unwrap();
+    h.step(&json!({"choose_file": "family.mstudio"})).unwrap();
     h.app.start("component.insert_design");
     h.frames(2);
     h.step(&json!({"click": {"handle": "dialog:ok"}})).unwrap();
@@ -2254,7 +2254,7 @@ fn insert_design_configuration_picker_can_be_used_in_clean_view() {
 
     let before = h.app.session.doc.clone();
     let undo = h.app.session.undo.len();
-    h.step(&json!({"choose_file": "family.sc"})).unwrap();
+    h.step(&json!({"choose_file": "family.mstudio"})).unwrap();
     h.app.start("component.insert_design");
     h.frames(2);
     h.step(&json!({"click": {"handle": "dialog:ok"}})).unwrap();
@@ -2276,7 +2276,7 @@ fn insert_design_configuration_cancel_and_escape_leave_the_design_and_source_unc
     for escape in [false, true] {
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
-        let path = h.dir.join("family.solidcraft");
+        let path = h.dir.join("family.mstudio");
         insert_design_configuration_source(&path);
         let source = std::fs::read(&path).unwrap();
         let before = h.app.session.doc.clone();
@@ -2301,7 +2301,7 @@ fn insert_design_configuration_cancel_and_escape_leave_the_design_and_source_unc
 fn insert_design_configuration_picker_keeps_the_saved_rows_of_an_unsaved_open_source() {
     let mut h = crate::scenario::Harness::new();
     h.app.home.open = false;
-    let path = h.dir.join("family.sc");
+    let path = h.dir.join("family.mstudio");
     let (mut source, _) = insert_design_configuration_source(&path);
     source.execute("config.row", &json!({"name": "Unsaved", "values": {"L": "40 mm"}})).unwrap();
     crate::documents::open_tab(&mut h.app, source).unwrap();
@@ -2324,7 +2324,7 @@ fn insert_design_configuration_picker_keeps_the_saved_rows_of_an_unsaved_open_so
 fn insert_design_configuration_list_errors_do_not_fall_back_to_inserting() {
     let mut h = crate::scenario::Harness::new();
     h.app.home.open = false;
-    let path = h.dir.join("bad.sc");
+    let path = h.dir.join("bad.mstudio");
     std::fs::write(&path, "not a design").unwrap();
     let before = h.app.session.doc.clone();
     h.app.insert_design_async(&path.to_string_lossy(), None, &[]);
@@ -2338,7 +2338,7 @@ fn insert_design_configuration_list_errors_do_not_fall_back_to_inserting() {
 fn insert_design_configuration_picker_refuses_a_row_replaced_after_it_was_offered() {
     let mut h = crate::scenario::Harness::new();
     h.app.home.open = false;
-    let path = h.dir.join("family.sc");
+    let path = h.dir.join("family.mstudio");
     let (mut source, _) = insert_design_configuration_source(&path);
     source.execute("config.row", &json!({"name": "Victim", "values": {"L": "35 mm"}})).unwrap();
     let row = source.doc.configs.rows.iter().find(|row| row.name == "Victim").unwrap().id;
@@ -2371,7 +2371,7 @@ fn insert_design_configuration_picker_preserves_user_row_names_in_a_translated_w
         h.app.home.open = false;
         h.app.preferences.language = "ja".into();
         h.call("ui.resize", json!({"width": 800, "height": 600}));
-        let path = h.dir.join("family.sc");
+        let path = h.dir.join("family.mstudio");
         let (mut source, long) = insert_design_configuration_source(&path);
         source.execute("config.row", &json!({"name": long, "rename": name})).unwrap();
         source.execute("file.save", &json!({"path": path})).unwrap();
@@ -2391,7 +2391,7 @@ fn insert_design_configuration_picker_preserves_user_row_names_in_a_translated_w
 fn insert_design_configuration_programmatic_insertion_never_opens_the_picker() {
     let mut h = crate::scenario::Harness::new();
     h.app.home.open = false;
-    let path = h.dir.join("family.sc");
+    let path = h.dir.join("family.mstudio");
     let (_, long) = insert_design_configuration_source(&path);
     let reply = h.call("engine.execute", json!({"command": "component.insert_design", "params": {"path": path, "configuration": long}}));
     assert_eq!(reply["ok"], true, "{reply}");
@@ -2403,7 +2403,7 @@ fn insert_design_configuration_programmatic_insertion_never_opens_the_picker() {
 fn insert_design_configuration_picker_skips_a_design_without_saved_rows() {
     let mut h = crate::scenario::Harness::new();
     h.app.home.open = false;
-    let path = h.dir.join("ordinary.sc");
+    let path = h.dir.join("ordinary.mstudio");
     let mut source = Session::default();
     source.execute("solid.box", &json!({"length": 10, "width": 10, "height": 10})).unwrap();
     source.execute("file.save", &json!({"path": path})).unwrap();
@@ -2427,7 +2427,7 @@ fn importer_folder_prompt_is_reserved_for_interactive_opens() {
 #[test]
 fn opening_a_saved_link_cycle_in_the_background_warns_and_keeps_the_model() {
     let dir = scratch("open-link-cycle");
-    let (a, b, c) = (dir.join("a.sc"), dir.join("b.sc"), dir.join("c.sc"));
+    let (a, b, c) = (dir.join("a.mstudio"), dir.join("b.mstudio"), dir.join("c.mstudio"));
     let mut part = mstudio_engine_app::session();
     part.execute("solid.box", &json!({"length": 2, "width": 3, "height": 4})).unwrap();
     part.execute("file.save", &json!({"path": b})).unwrap();
@@ -2452,7 +2452,7 @@ fn opening_a_saved_link_cycle_in_the_background_warns_and_keeps_the_model() {
     assert!(desktop.app.dialog.is_none());
     let (text, _, is_error) = desktop.app.status.as_ref().expect("opening the design warns about the cycle");
     let diagnostic = text.to_ascii_lowercase();
-    assert!(!is_error && diagnostic.contains("cycl") && diagnostic.contains("a.sc") && diagnostic.contains("b.sc"), "{text}");
+    assert!(!is_error && diagnostic.contains("cycl") && diagnostic.contains("a.mstudio") && diagnostic.contains("b.mstudio"), "{text}");
     // Reject the import-warning wrapper for every count: render it with a marker in place of
     // the count, then check its longest count-free wording is absent from this status.
     let marker = "\u{1}";
@@ -2504,7 +2504,7 @@ fn meshes_dropped_at_once_join_the_empty_design_instead_of_opening_tabs() {
     let bodies: Vec<String> = h.app.session.world_state().unwrap().bodies.iter().map(|b| b.name.clone()).collect();
     assert_eq!(bodies.len(), 2, "both meshes are bodies of the one design: {bodies:?}");
 
-    let design = h.dir.join("plate.sc");
+    let design = h.dir.join("plate.mstudio");
     let mut saved = mstudio_engine_app::session();
     saved.execute("solid.box", &json!({"length": 40, "width": 30, "height": 2})).unwrap();
     saved.execute("file.save_as", &json!({"path": design})).unwrap();
@@ -2722,7 +2722,7 @@ fn read_only_inspection_requests_bypass_hold_while_file_load_waits() {
     let (sketch_inspect, _) = crate::control::ControlRequest::new("engine.execute", json!({"command": "sketch.inspect", "params": {}}));
     let (joint_inspect, _) = crate::control::ControlRequest::new("engine.execute", json!({"command": "joint.inspect", "params": {}}));
     let (mutate_box, _) = crate::control::ControlRequest::new("engine.execute", json!({"command": "solid.box", "params": {}}));
-    let (open_req, _) = crate::control::ControlRequest::new("engine.execute", json!({"command": "doc.open", "params": {"path": "a.sc"}}));
+    let (open_req, _) = crate::control::ControlRequest::new("engine.execute", json!({"command": "doc.open", "params": {"path": "a.mstudio"}}));
     let (plugin_cmd, _) = crate::control::ControlRequest::new("engine.execute", json!({"command": "acme.gear", "params": {}}));
 
     assert!(crate::control_job::is_read_only_request(&inspect_exec));

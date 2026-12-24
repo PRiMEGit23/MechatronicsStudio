@@ -1847,7 +1847,7 @@ mod tests {
             })
             .unwrap();
         let saved = crate::panel_runtime::persistent_preferences_value(&h.app).unwrap().unwrap();
-        assert_eq!(saved["selected"], "solidcraft.classic");
+        assert_eq!(saved["selected"], "mstudio.classic");
         let mut reopened = crate::scenario::Harness::new();
         // The persisted preference record restores the host workspace before discovery.
         reopened.app.disable_panel_runtime().unwrap();
@@ -2702,7 +2702,7 @@ mod tests {
         h.app.run("sheet.flange", json!({"name":"Sheet", "body_name":"Sheet"})).unwrap();
         assert_eq!(h.app.ui.tab, "SHEET METAL");
         assert!(visible_tabs(&h.app).contains(&"SHEET METAL"));
-        let path = h.dir.join("sheet.solidcraft");
+        let path = h.dir.join("sheet.mstudio");
         h.app.run("file.save", json!({"path":path})).unwrap();
         h.app.ui.tab = "INSPECT".into();
         h.app.run("doc.open", json!({"path":path})).unwrap();
@@ -2899,7 +2899,7 @@ mod tests {
         assert!(!visible_tabs(&h.app).contains(&"SHEET METAL"));
         assert!(crate::scenario::handle_at("tab:SHEET METAL").is_none());
         assert_eq!(h.app.preferences.hidden_toolbar_tabs, ["SHEET METAL"], "features do not change the saved choice");
-        let path = h.dir.join("hidden-sheet.solidcraft");
+        let path = h.dir.join("hidden-sheet.mstudio");
         h.app.run("file.save", json!({"path":path})).unwrap();
         other.run("doc.open", json!({"path":path})).unwrap();
         assert!(!visible_tabs(&other).contains(&"SHEET METAL"), "opening a sheet design respects the saved hiding choice");
@@ -3140,12 +3140,12 @@ mod tests {
         let specs = mstudio_engine_app::command_specs();
         assert!(layout("ASSEMBLE", "COMPONENTS", &specs).unwrap().0.iter().any(|c| c.id == "component.insert_design"));
         let mut h = crate::scenario::Harness::new();
-        let part = h.dir.join("part1.solidcraft");
+        let part = h.dir.join("part1.mstudio");
         let mut s = mstudio_engine_app::session();
         s.execute("solid.box", &json!({"length": 10, "width": 20, "height": 30})).unwrap();
         s.execute("file.save", &json!({"path": part})).unwrap();
         s.execute("file.export", &json!({"path": h.dir.join("part2.step")})).unwrap();
-        h.step(&json!({"choose_file": "part1.solidcraft"})).unwrap();
+        h.step(&json!({"choose_file": "part1.mstudio"})).unwrap();
         h.step(&json!({"start": "component.insert_design"})).unwrap();
         // The picked design waits in Insert Design's options panel; OK inserts it.
         for _ in 0..600 {

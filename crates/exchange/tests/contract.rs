@@ -49,7 +49,7 @@ fn a_box_is_six_named_outward_planes_closed_with_its_volume() {
 #[test]
 fn a_hole_is_a_cylinder_face_with_its_axis_and_radius() {
     let doc = holed_doc();
-    // A design container (`.sc`) opens as the JSON does.
+    // A design container (`.mstudio`) opens as the JSON does.
     let container = mstudio_io::write_design_container(&doc).unwrap();
     let s = open(&container).unwrap().snapshot(&Options::default()).unwrap();
     assert_eq!(to_json(&s).unwrap(), to_json(&snap(&doc)).unwrap());

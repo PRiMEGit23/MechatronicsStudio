@@ -1,6 +1,6 @@
 # SELENE mechanism acceptance
 
-This directory records the source-level acceptance contract for **`SELENE-showcase.solidcraft`**. The source is now pinned and its persisted assembly records have been inspected. The checklist binds exact source IDs and parameters; it makes no native runtime claim from that container inspection.
+This directory records the source-level acceptance contract for **`SELENE-showcase.mstudio`**. The source is now pinned and its persisted assembly records have been inspected. The checklist binds exact source IDs and parameters; it makes no native runtime claim from that container inspection.
 
 [The source lock](../source-lock.json) selects the unchanged file supplied by SychPL, matching the author's public commit byte for byte. [SOURCE.md](../SOURCE.md) records that evidence. The functional derivative has a separate mechanism contract in [MECHANISMS.md](../MECHANISMS.md) and an executable native validator in [validate_native.py](../tools/validate_native.py).
 

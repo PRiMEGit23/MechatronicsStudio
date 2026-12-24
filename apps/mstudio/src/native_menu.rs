@@ -288,7 +288,7 @@ mod tests {
     /// Every action the menu offers, Open Recent with a path.
     fn actions() -> Vec<FileAction> {
         let mut all: Vec<FileAction> = FIXED.iter().cloned().chain(INSERTS.map(|(_, a)| a)).chain(EXPORTS.map(|(_, a)| a)).collect();
-        all.push(FileAction::OpenRecent("/work/a.solidcraft".into()));
+        all.push(FileAction::OpenRecent("/work/a.mstudio".into()));
         all
     }
 
@@ -366,7 +366,7 @@ mod tests {
             }
         }
         let app = SolveApp::new(mstudio_engine::Session::default(), Default::default());
-        let bar = menu_bar(&app, &["/work/a.solidcraft".to_string()]);
+        let bar = menu_bar(&app, &["/work/a.mstudio".to_string()]);
         let mut entries = vec![];
         leaves(&bar.app, &mut entries);
         leaves(std::slice::from_ref(&bar.quit), &mut entries);

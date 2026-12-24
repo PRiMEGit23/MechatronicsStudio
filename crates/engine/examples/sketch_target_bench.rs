@@ -46,7 +46,7 @@ fn main() -> Result<()> {
         }
     }
     let mut out = std::io::BufWriter::new(std::fs::File::create(path)?);
-    serde_json::to_writer_pretty(&mut out, &json!({"schema":"solidcraft/sketch-target-bench/1","repeats":repeats,"warmup":2,"cases":cases}))?;
+    serde_json::to_writer_pretty(&mut out, &json!({"schema":"mstudio/sketch-target-bench/1","repeats":repeats,"warmup":2,"cases":cases}))?;
     writeln!(out)?;
     out.flush()?;
     Ok(())

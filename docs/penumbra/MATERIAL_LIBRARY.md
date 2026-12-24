@@ -24,7 +24,7 @@ The example writes one scene containing all five finishes, a second wood coupon 
 ## Apply to your own design copy
 
 ```sh
-cargo run -p solidcraft-gpu --example penumbra_material_library -- apply INPUT.sc plan.json ./finish-assets NEW_OUTPUT.sc
+cargo run -p solidcraft-gpu --example penumbra_material_library -- apply INPUT.mstudio plan.json ./finish-assets NEW_OUTPUT.mstudio
 ```
 
 The demo produces a complete reference `material-plan.json`. Its target IDs belong to the demonstration only. For a different design, use SolidCraft’s `render.scene` inventory to populate each exact body `name` and `stable_target`. Set the intended `kind`; only FDM and wood take a `frame` with `origin`, `u` and `v` in scene millimeters. The FDM U span must cover four physical layer periods (0.80 mm at 0.20 mm pitch). The wood frame spans one tile and controls the grain direction. A `pigment` override is optional for the scalar finishes and rejected for wood because its base-color map is authoritative.

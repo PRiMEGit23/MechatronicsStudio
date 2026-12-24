@@ -1514,7 +1514,7 @@ fn a_line_of_four_faces_written_as_two_edges_keeps_the_shells_sides_however_pair
     }
 }
 
-/// solidcore#3292 ([T-24](https://tickets.mechstudio.invalid/t/24)): a wall no wider than the
+/// solidcore#3292 ([T-24](https://tickets.mstudio.invalid/t/24)): a wall no wider than the
 /// tolerance, its two sides one line written twice, its ends closed edges that stay within the
 /// tolerance of their vertex, is left out. The 10 x 20 x 30 box at 0.01 mm with such a wall at
 /// its edge from corner 1 to corner 5: a cylinder 0.002 in radius touching that edge, bounded by

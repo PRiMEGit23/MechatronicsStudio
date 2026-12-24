@@ -1,13 +1,13 @@
 //! Splitting a Unified design into a Linked design (owner, 2026-12-05). A design can stay one
-//! Unified design (`.sc`, the default, holding anything) or keep its parts in `.scprt` files, its
-//! assembly in a `.scasm` and its drawings in `.scdwg` files, which link each other. The extension
-//! restricts nothing: a part file is a design file like `.sc`, and a design may mix its own
+//! Unified design (`.mstudio`, the default, holding anything) or keep its parts in `.mstudiopart` files, its
+//! assembly in a `.mstudioasm` and its drawings in `.mstudiodwg` files, which link each other. The extension
+//! restricts nothing: a part file is a design file like `.mstudio`, and a design may mix its own
 //! components with links to any of them.
 //!
 //! - `component.save_part`: one component's history moves to a part file and the component links
 //!   it, as `component.extract` does it ([`super::component_link`]).
 //! - `component.split_all`: the same for every component at the top of the design that isn't
-//!   linked yet; the reply names the `.scasm` to save the design as.
+//!   linked yet; the reply names the `.mstudioasm` to save the design as.
 //!
 //! File › Package flattens a Linked design back into one Unified design.
 
@@ -38,7 +38,7 @@ pub static COMMANDS: &[CommandSpec] = &[
         .output(output_schema_for::<ExtractResult>)
         .params(
             "component: id or name of a component that is not linked; path?: the part file to write (default: the component's name \
-             with .scprt, in the design's folder; any design file name, .scprt as a rule) → its history, sketches, the parameters it \
+             with .mstudiopart, in the design's folder; any design file name, .mstudiopart as a rule) → its history, sketches, the parameters it \
              uses, its materials and looks, its subcomponents and their joints move to that file, and the component links it at the \
              same placement, so joints and references to its faces and edges keep working (a Linked design). One undo step; the file \
              written stays. Returns as component.extract",
@@ -50,9 +50,9 @@ pub static COMMANDS: &[CommandSpec] = &[
         .params(
             "folder?: where the part files go (default: the design's folder); overwrite?: bool (default false: refused, with nothing \
              written, when a part file is already there) → every component at the top of the design that is not linked becomes a \
-             part file named after it (.scprt) and a link to it, as component.save_part makes each, as one undo step; parts: \
+             part file named after it (.mstudiopart) and a link to it, as component.save_part makes each, as one undo step; parts: \
              [{component, name, path}], kept: [{component, name, why}] (the components that can't go, with the reason), assembly: \
-             the .scasm file to save this design as with file.save_as, so the split design is a Linked design, warnings",
+             the .mstudioasm file to save this design as with file.save_as, so the split design is a Linked design, warnings",
         ),
 ];
 
@@ -125,7 +125,7 @@ fn split_all(s: &mut Session, p: &Value) -> Result<Value> {
             kept.push(KeptComponent { component: c.id, name: c.name.clone(), why });
             continue;
         }
-        // Two components of one name get files of their own: `Plate.scprt`, `Plate (2).scprt`.
+        // Two components of one name get files of their own: `Plate.mstudiopart`, `Plate (2).mstudiopart`.
         let stem = file_stem(&c.name);
         let mut n = 1;
         let file = loop {

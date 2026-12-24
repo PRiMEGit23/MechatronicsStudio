@@ -829,14 +829,14 @@ fn doc_info_answers_for_the_open_designs_file() {
     let mut s = Session { param_check: ParamCheck::Warn, ..Session::default() };
     let untitled = run(&mut s, "doc.info", json!({}));
     matches::<DocInfoResult>("doc.info", &untitled, false);
-    matches::<DocInfoResult>("doc.info", &run(&mut s, "doc.info", json!({"pth": "a.sc"})), true);
+    matches::<DocInfoResult>("doc.info", &run(&mut s, "doc.info", json!({"pth": "a.mstudio"})), true);
     let id = s.document_id.clone();
     assert_eq!(untitled, json!({"path": null, "read_only": false, "unsaved": false, "disk": null, "document_id": id}));
     run(&mut s, "solid.box", json!({"length": 10, "width": 10, "height": 10}));
     assert_eq!(run(&mut s, "doc.info", json!({}))["unsaved"], true);
     let dir = std::env::temp_dir().join(format!("mstudio-doc-info-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let file = dir.join("Bracket.sc").to_string_lossy().into_owned();
+    let file = dir.join("Bracket.mstudio").to_string_lossy().into_owned();
     run(&mut s, "file.save_as", json!({"path": file}));
     let saved = run(&mut s, "doc.info", json!({}));
     matches::<DocInfoResult>("doc.info", &saved, false);

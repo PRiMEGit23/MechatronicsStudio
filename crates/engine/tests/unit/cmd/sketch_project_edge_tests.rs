@@ -271,7 +271,7 @@ fn an_edge_link_saved_without_a_name_is_found_as_before_and_named_by_the_next_ed
     let links = saved["features"].as_array_mut().unwrap().iter_mut().filter_map(|f| f.pointer_mut("/sketch/links")?.as_array_mut());
     let removed = links.flatten().filter_map(|l| l.as_object_mut()?.remove("edge_name")).count();
     assert_eq!(removed, 1, "the one projected edge");
-    saved["format"] = json!("solidcraft/16");
+    saved["format"] = json!("mstudio/16");
     let mut s = crate::session_new(mstudio_doc::Document::from_json(&saved.to_string()).unwrap());
     assert_eq!(s.doc.format, mstudio_doc::format::format_string(mstudio_doc::format::FORMAT), "upgraded on opening");
     assert_eq!(stored(&s).edge_name, None);

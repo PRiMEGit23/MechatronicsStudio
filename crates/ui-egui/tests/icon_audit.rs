@@ -756,12 +756,12 @@ fn requested_menu_icons_have_artwork_and_match_manifest() {
     }
     panels(&mut geometry, &mut requested);
     // Home recent-file context menus have their own native popup dispatch.
-    let path = geometry.dir.join("audit.solidcraft");
+    let path = geometry.dir.join("audit.mstudio");
     geometry.app.run("file.save", json!({"path":path})).unwrap();
     geometry.app.home.recent = vec![path.to_string_lossy().into_owned()];
     geometry.app.recoverable.push(mstudio_engine::recovery::Entry {
         id: "icon-audit".into(),
-        path: Some("audit.solidcraft".into()),
+        path: Some("audit.mstudio".into()),
         name: "Audit design".into(),
         saved_at: 0,
         features: 1,

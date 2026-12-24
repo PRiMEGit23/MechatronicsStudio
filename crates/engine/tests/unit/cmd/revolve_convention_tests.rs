@@ -104,7 +104,7 @@ fn legacy_missing_convention_keeps_geometry_through_edit_redefine_undo_and_reope
     profile(&mut s, false);
     turn(&mut s, -1.0, json!({"convention":"legacy_axis_start"}));
     let mut saved: Value = serde_json::from_str(&s.doc.to_json()).unwrap();
-    saved["format"] = json!("solidcraft/10");
+    saved["format"] = json!("mstudio/10");
     for f in saved["features"].as_array_mut().unwrap() {
         f.as_object_mut().unwrap().remove("convention");
     }

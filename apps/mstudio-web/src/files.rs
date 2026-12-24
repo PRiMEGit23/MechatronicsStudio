@@ -29,13 +29,15 @@ pub const OPFS: &str = disk::OPFS_PREFIX;
 pub const DOWNLOADS: &str = disk::DOWNLOADS_PREFIX;
 /// Files brought in from the computer.
 pub const UPLOAD: &str = "/upload/";
-/// The autosave of unsaved work (in OPFS: `recovery.sc` and `recovery.json`), named with
+/// The autosave of unsaved work (in OPFS: `recovery.mstudio` and `recovery.json`), named with
 /// `solidcraft_engine::io::DESIGN_EXT`.
-const RECOVERY: &str = "recovery.sc";
-/// The autosaves earlier releases kept, newest first, one per entry of
-/// `solidcraft_engine::io::LEGACY_DESIGN_EXTS` (compatibility shim, docs/compatibility.md): the
-/// newest is recovered when there is no current one.
-const LEGACY_RECOVERY: [&str; 1] = ["recovery.solidcraft"];
+const RECOVERY: &str = "recovery.mstudio";
+/// The autosaves earlier releases kept, newest first, one per old design extension the legacy
+/// module knows (mstudio_engine::io::legacy_import): the newest is recovered when there is no
+/// current one.
+fn legacy_recovery() -> Vec<String> {
+    mstudio_engine::io::legacy_old_design_extensions().iter().map(|ext| format!("recovery.{ext}")).collect()
+}
 const RECOVERY_META: &str = "recovery.json";
 
 /// A kept copy includes both the document and its unfinished Form revision.
@@ -150,7 +152,7 @@ thread_local! {
 }
 
 /// Local storage keys of stored files (under the channel's name, see `channel.rs`).
-const LOCAL_PREFIX: &str = "solidcraft.file.";
+const LOCAL_PREFIX: &str = "mstudio.file.";
 
 fn local() -> Result<web_sys::Storage, String> {
     web_sys::window().and_then(|w| w.local_storage().ok().flatten()).ok_or_else(|| "this browser keeps no local storage".to_string())
@@ -375,10 +377,11 @@ pub fn start(files: &Rc<Files>, suppress_recovery_after_leave: bool) {
                     _ => false,
                 };
                 let has_recovery = all.iter().any(|(n, _, _)| n == RECOVERY);
-                let legacy = (!has_recovery).then(|| LEGACY_RECOVERY.into_iter().find(|l| all.iter().any(|(n, _, _)| n == l))).flatten();
+                let old = legacy_recovery();
+                let legacy = (!has_recovery).then(|| old.iter().find(|l| all.iter().any(|(n, _, _)| n == *l)).cloned()).flatten();
                 for (name, bytes, modified) in all {
-                    if LEGACY_RECOVERY.contains(&name.as_str()) {
-                        if legacy == Some(name.as_str()) {
+                    if old.contains(&name) {
+                        if legacy.as_deref() == Some(name.as_str()) {
                             vfs::insert(&format!("{OPFS}{RECOVERY}"), bytes);
                         }
                         continue;
@@ -580,7 +583,8 @@ pub fn delete(files: &Rc<Files>, name: &str) {
 /// then, and if it fails, the design keeps its old name.
 pub fn rename(files: &Rc<Files>, from: &str, to: &str) -> Result<Receiver<SaveOutcome>, String> {
     let to = to.trim();
-    let reserved: Vec<&str> = [RECOVERY, RECOVERY_META].into_iter().chain(LEGACY_RECOVERY).collect();
+    let old = legacy_recovery();
+    let reserved: Vec<&str> = [RECOVERY, RECOVERY_META].into_iter().chain(old.iter().map(String::as_str)).collect();
     if let Some(why) = disk::stored_name_refusal(to, &reserved) {
         return Err(why);
     }
@@ -635,7 +639,8 @@ pub fn autosave(files: &Rc<Files>, session: Option<&mstudio_engine::Session>, fi
         None => {
             spawn_local(async move {
                 let mut deleted = true;
-                for name in [RECOVERY, RECOVERY_META].into_iter().chain(LEGACY_RECOVERY) {
+                let old = legacy_recovery();
+                for name in [RECOVERY, RECOVERY_META].into_iter().chain(old.iter().map(String::as_str)) {
                     if let Err(error) = remove_file(name).await {
                         deleted = false;
                         files.say(format!("autosave: {error}"), true);
@@ -787,7 +792,7 @@ fn recovered_copy(path: String, original_path: Option<&str>) -> Result<Recovered
         let (mut document, draft) = io::read_recovery_container(&bytes).map_err(|error| error.to_string())?;
         mstudio_engine::resolve_design_links(&mut document, original_path);
         let draft = draft.ok_or("Form recovery draft is missing")?;
-        let staged_path = format!("{path}.base.sc");
+        let staged_path = format!("{path}.base.mstudio");
         vfs::insert(&staged_path, io::write_design_container(&document).map_err(|error| error.to_string())?);
         // Recovery restores the base exactly; ordinary Open may omit legacy
         // print-face metadata according to a preference after opening.

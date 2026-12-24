@@ -1418,6 +1418,7 @@ name = "craft-plugin"
 version = "0.59.0"
 dependencies = [
  "image",
+ "mstudio-format",
  "naga",
  "schemars",
  "semver",
@@ -3895,6 +3896,7 @@ dependencies = [
 name = "mstudio-design-preview"
 version = "0.59.0"
 dependencies = [
+ "mstudio-format",
  "serde",
  "serde_json",
  "zip",
@@ -3986,6 +3988,7 @@ dependencies = [
  "mstudio-feature-shaft-spline",
  "mstudio-feature-sheet-metal",
  "mstudio-feature-weld",
+ "mstudio-format",
  "mstudio-geom",
  "mstudio-icon-svg",
  "mstudio-io",
@@ -4619,6 +4622,7 @@ dependencies = [
  "mstudio-feature-forms",
  "mstudio-feature-frames",
  "mstudio-feature-weld",
+ "mstudio-format",
  "mstudio-gpu",
  "mstudio-io",
  "mstudio-kernel",
@@ -4674,6 +4678,7 @@ dependencies = [
  "image",
  "log",
  "mstudio-color",
+ "mstudio-format",
  "mstudio-icon-svg",
  "mstudio-panel-layout",
  "mstudio-space-mouse",

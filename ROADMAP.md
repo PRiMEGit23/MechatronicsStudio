@@ -7,7 +7,7 @@ tables, limitations, measurements) is in [docs/roadmap-detail.md](docs/roadmap-d
 
 SolidCraft is open-source parametric 3D CAD written in Rust. You sketch, constrain, extrude, and
 change a parameter to watch the timeline rebuild. It runs as a desktop app and in the browser
-([try it](https://mechstudio.invalid/app)), and it has a command-line tool and an MCP server so that
+([try it](https://mstudio.invalid/app)), and it has a command-line tool and an MCP server so that
 scripts and AI agents can drive the same commands you use.
 
 ## Works today

@@ -1292,12 +1292,12 @@ pub struct Session {
     /// The drawing open (by id): drawing commands change it. The model's commands work with it
     /// open too ([`cmd::Part`]); the views they leave out of date wait for the drawing's Update.
     pub open_drawing: Option<u64>,
-    /// The design's drawings kept in a drawing file (`.scdwg`) of their own, by id, each with its
+    /// The design's drawings kept in a drawing file (`.mstudiodwg`) of their own, by id, each with its
     /// file, whole: saving the design writes each there and leaves it out of the design's own file
     /// (`drawing.open_file`, `drawing.save_file`). Not part of the design: opening another forgets them.
     pub drawing_files: std::collections::BTreeMap<u64, String>,
     /// The extension an unsaved design's first Save offers: `scprt` for New Part, `scasm` for New
-    /// Assembly, none (`.sc`) otherwise. Only a label for the file: the design is the same.
+    /// Assembly, none (`.mstudio`) otherwise. Only a label for the file: the design is the same.
     pub save_extension: Option<&'static str>,
     /// The host shows the model (the app's Design and Render): undo, redo and the shared sketch
     /// tools take the model's part even with a drawing open or a sheet sketch entered in it, so
@@ -1425,7 +1425,7 @@ pub struct Session {
     /// do not pin superseded states across evaluation.
     keep_step_evaluations: bool,
     /// The local appearance library the user keeps (the Appearance panel's, a
-    /// `solidcraft-library` file): `appearance.assign` finds a look in it by name when the
+    /// `mstudio-library` file): `appearance.assign` finds a look in it by name when the
     /// built-in library has none (#23643). The app sets it from its preference before each
     /// command; `None` in scripts and on the command line. The user's, like `keep_print_faces`.
     pub appearance_library: Option<String>,
@@ -2798,8 +2798,8 @@ impl Session {
     /// The name Save As offers for the design's file, without its extension: the name of the
     /// file it was opened from or last saved to, unless the design has been renamed since, and
     /// the design's own name otherwise. The name stored in a file need not be the file's: a
-    /// design named `Plate` saved as `Plate-a.sc` and copied to `Plate-b.sc` is `Plate` in both,
-    /// and offering `Plate.sc` for each invites replacing one file with the other (#8329).
+    /// design named `Plate` saved as `Plate-a.mstudio` and copied to `Plate-b.mstudio` is `Plate` in both,
+    /// and offering `Plate.mstudio` for each invites replacing one file with the other (#8329).
     pub fn save_as_name(&self) -> String {
         let stem = self.path.as_deref().and_then(|p| std::path::Path::new(p).file_stem()).map(|s| s.to_string_lossy().trim().to_string());
         match stem {

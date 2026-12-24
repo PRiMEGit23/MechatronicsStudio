@@ -1,6 +1,6 @@
 //! A saved design's picture and 3D display meshes, read for file browsers without the kernel.
 //!
-//! Finder icons and Quick Look (apps/mstudio-quicklook) show a `.sc` design without opening it:
+//! Finder icons and Quick Look (apps/mstudio-quicklook) show a `.mstudio` design without opening it:
 //! they read the picture a desktop save keeps at `cache/thumbnail.png` ([`picture`]) and the
 //! display meshes a save may keep at `cache/preview.bin` ([`model`]). Nothing here evaluates or
 //! tessellates the model, and nothing depends on the kernel, so an extension that links this
@@ -23,7 +23,7 @@ pub use model::{Grab, Matrices, Model, Orbit, Pan, Vertex, model};
 
 /// The container formats this reader knows (docs/design-container.md; the second is the
 /// pre-rename draft, docs/compatibility.md).
-const CONTAINERS: &[&str] = &["solidcraft-container/1", "solvecraft-container/1"];
+const CONTAINERS: &[&str] = &["mstudio-container/1", "solvecraft-container/1"];
 /// The largest design file looked at, as the app's own cap on a design (`io::max_design`).
 const MAX_FILE: u64 = 2 << 30;
 /// More entries than any design the app writes (docs/design-container.md, "Bounds").

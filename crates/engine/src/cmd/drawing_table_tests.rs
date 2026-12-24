@@ -290,7 +290,7 @@ fn a_list_of_a_linked_design_is_never_filled_from_this_one() {
     let table = id_of(&run(&mut s, ADD, json!({"sheet": sheet, "kind": "parts_list"})));
     let mut d = (**s.drawing("test").unwrap()).clone();
     let linked = d.sources.iter().map(|source| source.id).max().unwrap() + 1;
-    d.sources.push(mstudio_doc::drawing::Source { id: linked, path: Some("plate.solidcraft".into()) });
+    d.sources.push(mstudio_doc::drawing::Source { id: linked, path: Some("plate.mstudio".into()) });
     s.doc_mut().put_drawing(Arc::new(d));
     put_table(&mut s, table, |table| {
         if let Kind::PartsList(list) = &mut table.kind {
@@ -1005,7 +1005,7 @@ fn the_assembly_sheet_keeps_its_parts_list_revisions_and_tag_through_the_model()
     w23_assert_assembly_annotations(&s, &balloons, tag_id);
     // Saved, the design takes its file's name, which its title block shows (#19009): the sheet is
     // exported once it has its name.
-    let mut opened = crate::drawing_scene::tests::reopened(&mut s, drawing, "assembly.solidcraft");
+    let mut opened = crate::drawing_scene::tests::reopened(&mut s, drawing, "assembly.mstudio");
     let before = svg(&mut s);
     for object in [list_id, revision_table, balloons[0], balloons[1], tag_id] {
         let marker = format!("data-object=\"{object}\"");

@@ -1188,7 +1188,7 @@ fn a_title_block_reads_name_split_properties_through_rename_undo_and_reopen() {
     shown(&mut s, ["MANUAL", "Housing"]);
     in_the_model(&mut s, "edit.redo", json!({}));
     shown(&mut s, ["MANUAL", "Lid_Assembly"]);
-    let mut s = reopened(&mut s, drawing, "derived-title.sc");
+    let mut s = reopened(&mut s, drawing, "derived-title.mstudio");
     shown(&mut s, ["MANUAL", "Lid_Assembly"]);
 
     in_the_model(&mut s, "component.metadata.set", json!({"component": component, "properties": {"Num": null}}));
@@ -5312,7 +5312,7 @@ fn manual_centre_mark_is_shared_by_one_shot_and_cached_scenes() {
     assert_eq!(group(&once), group(&cached));
     let original = group(&once);
     let folder = crate::tests::Folder::new("manual-centre-mark");
-    let path = folder.path("mark.solidcraft");
+    let path = folder.path("mark.mstudio");
     let drawing = ids::encode(s.open_drawing.unwrap());
     run(&mut s, "file.save", json!({"path":path}));
     let mut reopened = Session::default();
@@ -5390,7 +5390,7 @@ fn manual_centre_line_tracks_view_scale_and_cached_scene() {
     let initial = group(&built(&s, sheet).scene);
     assert_eq!(group(&settled(&mut s, sheet).scene), initial);
     let folder = crate::tests::Folder::new("manual-centre-line");
-    let path = folder.path("line.solidcraft");
+    let path = folder.path("line.mstudio");
     let drawing = ids::encode(s.open_drawing.unwrap());
     run(&mut s, "file.save", json!({"path":path}));
     let mut reopened = Session::default();
@@ -5992,7 +5992,7 @@ fn automatic_marks_share_manual_strokes_and_refresh_the_cached_scene() {
     assert!(excluded.groups.iter().any(|g| g.object == manual_id && g.kind == ObjectKind::CentreMark));
     // Exercise the saved rule through the actual design-file lifecycle, not just record JSON.
     let folder = crate::tests::Folder::new("auto-centre-marks");
-    let path = folder.path("marks.solidcraft");
+    let path = folder.path("marks.mstudio");
     let drawing_id = ids::encode(s.open_drawing.unwrap());
     run(&mut s, "file.save", json!({"path":path}));
     let mut reopened = Session::default();
@@ -8778,7 +8778,7 @@ fn automatic_marks_do_not_scan_or_retain_host_circles_for_another_design() {
     assert_eq!(excluded["exclusions"][0]["status"], "ok");
 
     let folder = crate::tests::Folder::new("automatic-centre-another-design");
-    let path = folder.path("foreign.sc");
+    let path = folder.path("foreign.mstudio");
     let mut foreign = Session::default();
     run(&mut foreign, "solid.box", json!({"length":24,"width":12,"height":8,"body_name":"Foreign"}));
     run(&mut foreign, "file.save", json!({"path":path}));

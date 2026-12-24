@@ -83,7 +83,7 @@ def number(value, lower, upper, label):
 def validate_source(data):
     if not isinstance(data, dict):
         raise ValueError("source must be a JSON object")
-    if data.get("schema") != "solidcraft-authored-surfaces/1":
+    if data.get("schema") != "mstudio-authored-surfaces/1":
         raise ValueError("unknown authoring schema")
     if data.get("generator_version") != VERSION:
         raise ValueError("generator version mismatch")
@@ -330,7 +330,7 @@ def build():
                 "encoding": ROLES[role][2], "minimum": int(array.min()), "maximum": int(array.max()),
                 "consumer": "authoring_only_requires_explicit_height_adapter" if role == "height" else "bounded_texture_input_compatible_not_runtime_bound"}
         records.append(record)
-    manifest = {"schema": "solidcraft-authored-surface-manifest/1", "generator_version": VERSION,
+    manifest = {"schema": "mstudio-authored-surface-manifest/1", "generator_version": VERSION,
                 "source_path": RECIPES.relative_to(ROOT).as_posix(),
                 "source_sha256": digest(RECIPES.read_bytes()),
                 "generator_sha256": digest(Path(__file__).read_bytes()),
@@ -345,7 +345,7 @@ def build():
 def validate(reproduce=False):
     data = validate_source(load_json(RECIPES))
     manifest = load_json(MANIFEST)
-    if not isinstance(manifest, dict) or manifest.get("schema") != "solidcraft-authored-surface-manifest/1":
+    if not isinstance(manifest, dict) or manifest.get("schema") != "mstudio-authored-surface-manifest/1":
         raise ValueError("unknown manifest schema")
     if manifest.get("source_sha256") != digest(RECIPES.read_bytes()):
         raise ValueError("source receipt mismatch")

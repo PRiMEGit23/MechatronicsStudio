@@ -512,7 +512,7 @@
       "type": "extrude"
     }
   ],
-  "format": "solidcraft/14",
+  "format": "mstudio/14",
   "name": "Untitled",
   "next_id": 6,
   "params": [

@@ -39,7 +39,7 @@ Dev: `.agents/skills/` (`.claude/skills` symlink; Windows: Developer Mode, `git 
 | `.agents/skills/solidcraft-takeover/SKILL.md` | finishing someone else's PR |
 | `.agents/skills/solidcraft-modernize/SKILL.md` | an old PR |
 | `.agents/skills/solidcraft-ground-rules/SKILL.md` | licences, assets, the name |
-| `.agents/skills/solidcraft-crash-safety/SKILL.md` | non-test Rust, crashes |
+| `.agents/skills/mstudio-crash-safety/SKILL.md` | non-test Rust, crashes |
 | `.agents/skills/solidcraft-commands/SKILL.md` | a command, a crate boundary |
 | `.agents/skills/solidcraft-layers/SKILL.md` | SolidCraft or solidcore |
 | `.agents/skills/mstudio-kernel-rules/SKILL.md` | geometry, test expectations |

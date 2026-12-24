@@ -35,7 +35,7 @@ These are proposed here and are open for comment until the RFC is accepted.
 
 **Where it stands.** The maintainers have agreed to start with Part 1, a user-added Send to App target next to Slicer, local only. The first implementation is the host-only step of section 4 (no plugin, no `launch` permission), in #22350. Two parts of this RFC are held:
 - **The plugin `launch` permission** (sections 5 and 7) is **pending security review**, because it lets a plugin ask the host to start programs.
-- **The app report-back callback** (section 9) is **parked**, because it needs the `solidcraft://` handler and a token design that are not wanted yet.
+- **The app report-back callback** (section 9) is **parked**, because it needs the `mstudio://` handler and a token design that are not wanted yet.
 
 ## 1. Goals and non-goals
 
@@ -66,7 +66,7 @@ This is how the code on main behaves; the RFC builds on it.
 - **A folder of the user's choice:** `copy_to` (and "Keep in a folder" in the window) saves `<design name>-v1.3mf`, `-v2.3mf`, … and never overwrites; `copy_overwrite` keeps one file instead (#18311).
 - **Web:** disabled, "can't be started from the browser". The one exception is the EasyPrint row, which uploads after the user agrees.
 - **Plugins:** there is no permission that starts a program or opens a link. `net` is reserved and refused at install. A plugin gets command groups, folder grants (`grant:<name>/<path>`), `clock` and `input_folder`. RFC 0017 says an installable is sandboxed WebAssembly or data, with "no native executables, no separate processes".
-- **A way back:** there is no `solidcraft://` link handler. The only thing a local program can talk to is the control channel, which listens on 127.0.0.1 only, needs a token from a file, is on by default on desktop and can be turned off under Preferences > Assistant.
+- **A way back:** there is no `mstudio://` link handler. The only thing a local program can talk to is the control channel, which listens on 127.0.0.1 only, needs a token from a file, is on by default on desktop and can be turned off under Preferences > Assistant.
 
 ## 3. Part 1: the quick solution that works today
 
@@ -177,7 +177,7 @@ and asks for the permission that covers it:
 ### 5.2 The approval
 
 - `launch` is a new permission in RFC 0002's list, with the target ids it covers. A target not listed under `launch` is ignored.
-- The approval screen shows, for each target: the target's name, **the program that was found, as a full path**, **the exact command with sample values** (`/usr/bin/syncapp --publish "/…/My part-v1.sc" --title="My part"`), the formats, and where the file is kept. The user approves each target separately and may approve fewer than the manifest asks for.
+- The approval screen shows, for each target: the target's name, **the program that was found, as a full path**, **the exact command with sample values** (`/usr/bin/syncapp --publish "/…/My part-v1.mstudio" --title="My part"`), the formats, and where the file is kept. The user approves each target separately and may approve fewer than the manifest asks for.
 - The approval is stored with the plugin's other approvals and is bound to the plugin's `package_hash`, and also to the resolved program path and the argument template. A changed package, a different program path or a different template asks again. A program that has moved or vanished disables the button until the user chooses it again.
 - Nothing runs at install. Nothing runs unless the user presses the button (or an agent's request is approved, as for every command that acts).
 
@@ -252,7 +252,7 @@ A toast that says "started" is the least that can be said. An upload app can kno
 - Nothing new listens. If the user turned the control channel off (Preferences > Assistant), reporting back is unavailable and the toast says "started".
 - The trade-off: a channel that is on becomes reachable by one more kind of caller, with one scoped, expiring ability. The access token never leaves SolidCraft.
 
-**B. A `solidcraft://` link, opt-in, later.** The app opens `solidcraft://app-report?send=<id>&token=<token>&status=ok&url=<https link>`. For this we register a link handler with the operating system (a desktop entry on Linux, the app's bundle on macOS, the registry on Windows). That is a bigger step, so:
+**B. A `mstudio://` link, opt-in, later.** The app opens `mstudio://app-report?send=<id>&token=<token>&status=ok&url=<https link>`. For this we register a link handler with the operating system (a desktop entry on Linux, the app's bundle on macOS, the registry on Windows). That is a bigger step, so:
 - It is **off until the user turns it on** in the Send to App window, which also says what it does.
 - **Any web page or program can open such a link,** so the handler does exactly what A does and nothing more: it checks the send id and the token, sets a status, and drops anything else. It never opens a design, runs a command or installs anything. This route, `app-report`, also never starts SolidCraft from nothing: if SolidCraft is not running, the link is ignored. The handler is shared with [RFC 0017](0017-workshop.md) (section 13.1), whose `install` route may start the app, but only to show the install screen; nothing installs without the user's click there.
 - Forwarding the link to the running window is different on each operating system, and the installers are in packaging's area (`skills/solidcraft-packaging/SKILL.md`). This is why B comes later and is the open question in section 14.
@@ -261,7 +261,7 @@ A toast that says "started" is the least that can be said. An upload app can kno
 
 - The report token is random, single-use, ten minutes, bound to one send, and useless for any other command.
 - A process that can read the child's environment is the same user's process, which could already read the exported file.
-- A hostile page opening a `solidcraft://` link can only try tokens it cannot guess; failures are ignored silently and are rate limited.
+- A hostile page opening a `mstudio://` link can only try tokens it cannot guess; failures are ignored silently and are rate limited.
 - No report text is rendered as markup, as a path or as a command, and the link needs two deliberate clicks.
 - With `report_back` off (the default), nothing here is active.
 
@@ -269,11 +269,11 @@ A toast that says "started" is the least that can be said. An upload app can kno
 
 The upload app is separate software that someone writes. This is the shape that works with the above, so a developer can build to it and we can test against it.
 
-- **Watch a folder, or take the file as an argument.** Either the app watches the copy folder SolidCraft writes into (`<design name>-v1.sc`, `-v2.sc`, …, never overwritten), or it is started with `{file}`. Watching is the more robust: it works when the app is closed and later started. Files appear complete (they are written to a temporary name and renamed), so the app may read a file as soon as it sees it.
+- **Watch a folder, or take the file as an argument.** Either the app watches the copy folder SolidCraft writes into (`<design name>-v1.mstudio`, `-v2.mstudio`, …, never overwritten), or it is started with `{file}`. Watching is the more robust: it works when the app is closed and later started. Files appear complete (they are written to a temporary name and renamed), so the app may read a file as soon as it sees it.
 - **Upload on demand.** The app shows the new version and lets the user press Upload, or uploads at once if the user chose that in the app. SolidCraft never decides.
 - **Authentication stays in the app.** SolidCraft never holds the site's password, key or token, never passes one to a plugin and never stores one in a design. A plugin never sees any of it.
-- **Conflicts and versions.** The `-vN` number is a local counter, not an identity on the site. The app keeps its own record, keyed by the design (its name, and the `.sc` file's own stable identifier if it has one), and decides whether a new file is a new version of the same item or a new item, and what to do when the site has a newer one. It asks the user rather than overwriting on the site.
-- **What it may read of a `.sc` file.** The `.sc` file is a SolidCraft design, and its internals can change between releases. The app should treat it as an opaque file to upload, and take the name from the argument (`{name}`) rather than opening it. Anything more, such as a thumbnail or the design's name and version, should come from a small, documented, read-only part of the format that we add, if needed, as one new file under `crates/doc/src/format/pending/` as every format change is. This RFC does not add it.
+- **Conflicts and versions.** The `-vN` number is a local counter, not an identity on the site. The app keeps its own record, keyed by the design (its name, and the `.mstudio` file's own stable identifier if it has one), and decides whether a new file is a new version of the same item or a new item, and what to do when the site has a newer one. It asks the user rather than overwriting on the site.
+- **What it may read of a `.mstudio` file.** The `.mstudio` file is a SolidCraft design, and its internals can change between releases. The app should treat it as an opaque file to upload, and take the name from the argument (`{name}`) rather than opening it. Anything more, such as a thumbnail or the design's name and version, should come from a small, documented, read-only part of the format that we add, if needed, as one new file under `crates/doc/src/format/pending/` as every format change is. This RFC does not add it.
 - **Reporting.** If it supports section 9, it reads `MSTUDIO_REPLY_TOKEN` and `MSTUDIO_SEND_ID`, and makes one call.
 - **Licence.** Separate software is the author's own and may have any licence; SolidCraft's rules about GPL code apply to code in this repository only.
 
@@ -301,7 +301,7 @@ A phase is done when its tests pass and the screenshots (English and German, lan
 
 ## 14. Open questions
 
-1. **Option B (`solidcraft://`).** Is registering a link handler worth it, given the installers and the single-window forwarding it needs, or is A enough?
+1. **Option B (`mstudio://`).** Is registering a link handler worth it, given the installers and the single-window forwarding it needs, or is A enough?
 2. **Pinning a program.** Is the canonical path enough, or should the approval also pin the program's size and hash and ask again when it changes (which would ask on every update of the app)?
 3. **Which placeholders.** `{file}`, `{name}`, `{dir}` and `{format}` are proposed. Is a design version or a stable design id a placeholder worth adding?
 4. **One program, two kinds.** Does a "Send to App" entry that takes the same program as a slicer confuse people? We propose one program may be in the list as both.

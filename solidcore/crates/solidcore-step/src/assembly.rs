@@ -1730,7 +1730,7 @@ impl<'t> Assembly<'t> {
     /// ([`Self::merge_twin_edges`]). Faces are renumbered in `shells`. Returns how many walls were
     /// left out.
     ///
-    /// [T-24]: https://tickets.mechstudio.invalid/t/24
+    /// [T-24]: https://tickets.mstudio.invalid/t/24
     fn drop_hairpin_faces(&mut self, shells: &mut [Vec<(u32, bool)>]) -> R<usize> {
         let mut gone: Vec<usize> = Vec::new();
         let mut points: HashSet<u32> = HashSet::new();

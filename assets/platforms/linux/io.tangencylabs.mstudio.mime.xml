@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Russian translation © 2026 SuperSfera LLC, MIT OR Apache-2.0 -->
+<!-- shared-mime-info definitions for types the system database may not have.
+     Installed to /usr/share/mime/packages/ (update-mime-database runs on install). -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-mstudio">
+    <comment>SolidCraft design</comment>
+    <comment xml:lang="ru">Дизайн SolidCraft</comment>
+    <icon name="io.tangencylabs.mstudio"/>
+    <sub-class-of type="application/json"/>
+    <!-- shared-mime-info also gives *.mstudio to Scala scripts (text/x-scala, weight 50); with
+         SolidCraft installed its designs win. -->
+    <glob pattern="*.mstudio" weight="60"/>
+    <!-- Compatibility shim (docs/compatibility.md): designs saved before .mstudio. -->
+    <glob pattern="*.mstudio"/>
+  </mime-type>
+  <!-- Linked design files (docs/book/src/guide/files.md): the same design container as .mstudio, named
+       for what they hold. Each has its own document icon (assets/icons/documents). -->
+  <mime-type type="application/x-mstudio-part">
+    <comment>SolidCraft Part</comment>
+    <icon name="io.tangencylabs.mstudio.part"/>
+    <sub-class-of type="application/x-mstudio"/>
+    <glob pattern="*.mstudiopart"/>
+  </mime-type>
+  <mime-type type="application/x-mstudio-assembly">
+    <comment>SolidCraft Assembly</comment>
+    <icon name="io.tangencylabs.mstudio.assembly"/>
+    <sub-class-of type="application/x-mstudio"/>
+    <glob pattern="*.mstudioasm"/>
+  </mime-type>
+  <mime-type type="application/x-mstudio-drawing">
+    <comment>SolidCraft Drawing</comment>
+    <icon name="io.tangencylabs.mstudio.drawing"/>
+    <sub-class-of type="application/json"/>
+    <glob pattern="*.mstudiodwg"/>
+  </mime-type>
+  <mime-type type="application/x-mstudio-drawing-template">
+    <comment>SolidCraft Drawing Template</comment>
+    <icon name="io.tangencylabs.mstudio.drawing-template"/>
+    <sub-class-of type="application/json"/>
+    <glob pattern="*.mstudiodwgt"/>
+  </mime-type>
+</mime-info>

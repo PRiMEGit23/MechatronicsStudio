@@ -16,8 +16,8 @@ checkpoint `10ada1b45a4eb285ce752ac72f9aaa968ff8b5c4`, on the fixed
 The stable `MAT-*`, `ENV-*`, `LUZ-*` and `STU-*` concept identities remain in the
 [catalog](../../../docs/render-materials/README.md). This pack supplies authored
 realizations; it does not change all 1,160 concepts to "available". Neither
-`pack.json` nor the child manifests are a native `solidcraft-library/1` or
-`solidcraft-library/2` import file. Python is an offline authoring dependency only.
+`pack.json` nor the child manifests are a native `mstudio-library/1` or
+`mstudio-library/2` import file. Python is an offline authoring dependency only.
 
 ## Entry points and ownership
 

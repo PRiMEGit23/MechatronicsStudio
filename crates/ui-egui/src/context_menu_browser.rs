@@ -404,7 +404,7 @@ pub(crate) fn run(app: &mut SolveApp, item: &Item, p: &Value, bodies: &[String],
 /// Replace Sketch from a file: the design file's sketches to choose from, in a menu at `at`;
 /// a file with one sketch replaces at once.
 fn replace_sketch_from_file(app: &mut SolveApp, sketch: u64, at: Pos2) {
-    app.pick_open_for(&mstudio_engine::io::DESIGN_EXTS, move |app, path| {
+    app.pick_open_for(&mstudio_engine::io::with_old_exts(&mstudio_engine::io::DESIGN_EXTS), move |app, path| {
         let Some(path) = path else { return };
         let sketches: Vec<(u64, String)> = match mstudio_engine::io::read_design_file(&path, None::<fn(mstudio_engine::io::DesignPreview)>) {
             Ok((doc, _)) => doc.features.iter().filter(|f| matches!(f.kind, FeatureKind::Sketch { .. })).map(|f| (f.id, f.name.clone())).collect(),

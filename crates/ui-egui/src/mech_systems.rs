@@ -620,7 +620,7 @@ fn refresh_templates(app: &mut SolveApp) {
     if let Ok(dir) = std::fs::read_dir(templates_dir()) {
         for e in dir.flatten() {
             let p = e.path();
-            if p.extension().and_then(|x| x.to_str()) == Some("sc") {
+            if p.extension().and_then(|x| x.to_str()).is_some_and(mstudio_engine::io::is_design_ext) {
                 let params = std::fs::read_to_string(p.with_extension("params.txt")).unwrap_or_default();
                 out.push((p.file_stem().and_then(|x| x.to_str()).unwrap_or("").to_owned(), p, params.trim().to_owned()));
             }
@@ -666,7 +666,7 @@ fn publish_template(app: &mut SolveApp) {
     }
     let dir = templates_dir();
     let name = design_key(app);
-    let dest = dir.join(format!("{name}.sc"));
+    let dest = dir.join(format!("{name}.mstudio"));
     let r = std::fs::create_dir_all(&dir)
         .and_then(|_| std::fs::copy(&path, &dest).map(|_| ()))
         .and_then(|_| std::fs::write(dest.with_extension("params.txt"), params.join(", ")));

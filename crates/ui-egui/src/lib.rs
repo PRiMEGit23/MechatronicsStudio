@@ -815,7 +815,7 @@ pub struct Services {
     pub usage_http: Option<tickets::Http>,
     /// Linux: the window system this run uses, `wayland` or `x11` (Preferences shows it, #3083).
     pub window_system: Option<&'static str>,
-    /// HTTPS GET to workshop.mechstudio.invalid with the signature headers, for Workshop links
+    /// HTTPS GET to workshop.mstudio.invalid with the signature headers, for Workshop links
     /// (`workshop`); None: links are not opened (browser, tests).
     pub workshop_get: Option<workshop::HttpGet>,
 }
@@ -1181,7 +1181,7 @@ pub struct SolveApp {
     /// The status message offers Undo (a click on it undoes the last step), as after an automatic stand-up.
     pub status_undo: bool,
     /// The status message is a refused JSON save of a design with binary data in it, and offers
-    /// Save as .sc, so that data is never left out.
+    /// Save as .mstudio, so that data is never left out.
     pub status_save_sc: bool,
     /// The status message that came at this time stays until it is dismissed, instead of going
     /// after a few seconds (an export that left bodies out).
@@ -2955,7 +2955,7 @@ impl SolveApp {
                 if id == "occurrence.ground" {
                     unground_joint_status(self, language, v);
                 }
-                // A template asked for as .json or .scdwg is saved as .scdwgt beside it: say so.
+                // A template asked for as .json or .mstudiodwg is saved as .mstudiodwgt beside it: say so.
                 if id == "drawing.template.save"
                     && v.get("renamed_from").is_some_and(|from| !from.is_null())
                     && let Some(path) = v.get("path").and_then(Value::as_str)
@@ -5125,7 +5125,7 @@ impl SolveApp {
     /// Open a chosen file read-only (`solidcraft --read-only`): a design's Save then asks for a new
     /// file. A file the format registry imports (STEP, mesh, KiCad, DXF, ...) opens as
     /// [`Self::open_chosen_file`] opens it: it becomes a new, unsaved design, with no file of its own
-    /// to protect. Any other file is read as a design, whatever its name (`part.sc.bak`), so it opens
+    /// to protect. Any other file is read as a design, whatever its name (`part.mstudio.bak`), so it opens
     /// read-only too.
     pub fn open_chosen_file_read_only(&mut self, path: &str) {
         use mstudio_engine::io::formats::{ImportTarget, import_for_path};

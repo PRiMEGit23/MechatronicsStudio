@@ -201,7 +201,7 @@ fn large(s: &mut Session, out: &std::path::Path, profile: &str) -> Result<(), Bo
     if bodies != 29 + target as usize || triangles != 22620 + 4832 * u64::from(target) {
         return Err(format!("large native geometry differs: {bodies}/{triangles}").into());
     }
-    fs::write(out.join("OPUS-Extreme-Large.solidcraft"), mstudio_io::write_design_container(&s.doc)?)?;
+    fs::write(out.join("OPUS-Extreme-Large.mstudio"), mstudio_io::write_design_container(&s.doc)?)?;
     let mut params = shot(0.0, 0);
     params["samples"] = json!(18);
     params["settings"] = json!({"width":460,"height":248,"camera":{"target":[148.,16.,3.],"yaw":0.0,"pitch":0.92,
@@ -314,7 +314,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     for b in bodies {
         triangles = triangles.checked_add(b["triangles"].as_u64().ok_or("missing triangle count")?).ok_or("triangle count overflow")?;
     }
-    fs::write(out.join("OPUS-Extreme-pilot.solidcraft"), mstudio_io::write_design_container(&s.doc)?)?;
+    fs::write(out.join("OPUS-Extreme-pilot.mstudio"), mstudio_io::write_design_container(&s.doc)?)?;
     fs::write(out.join("scene.json"), serde_json::to_vec_pretty(&scene)?)?;
     let mut results = Vec::new();
     for (k, yaw) in [-0.48, 0.02, 0.54].into_iter().enumerate().take(if frames == 0 { 1 } else { frames }) {

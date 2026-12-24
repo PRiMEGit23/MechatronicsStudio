@@ -1212,7 +1212,7 @@ fn configuration_escape_discards_a_cell_edit() {
     assert_eq!(config_cell(&h, &first, 0), before, "Escape discards");
 }
 
-/// A suppression column is a check box ([T-692](https://tickets.mechstudio.invalid/t/692)): a click or
+/// A suppression column is a check box ([T-692](https://tickets.mstudio.invalid/t/692)): a click or
 /// Space toggles it, and Tab and Enter move on from it, as from a value cell, without toggling.
 #[test]
 fn configuration_suppression_cells_are_check_boxes() {
@@ -1290,7 +1290,7 @@ fn card_resize_edges_follow_slow_and_fast_drags() {
 
 /// The Configurations card resizes by its edges and remembers it; a column's header divider sets
 /// that column's width, kept by its column so adding another column doesn't move it; and long
-/// headings get room for their names ([T-693](https://tickets.mechstudio.invalid/t/693)).
+/// headings get room for their names ([T-693](https://tickets.mstudio.invalid/t/693)).
 #[test]
 fn configuration_card_and_columns_resize_and_remember() {
     let mut h = fixture();
@@ -1336,7 +1336,7 @@ fn configuration_card_and_columns_resize_and_remember() {
 
 /// When the design no longer matches the active configuration, Update sits beside Apply and takes
 /// the design's values into the row; a change the table has no column for is named below it
-/// ([T-686](https://tickets.mechstudio.invalid/t/686)).
+/// ([T-686](https://tickets.mstudio.invalid/t/686)).
 #[test]
 fn configuration_update_takes_the_designs_values_into_the_active_row() {
     let mut h = fixture();
@@ -1356,7 +1356,7 @@ fn configuration_update_takes_the_designs_values_into_the_active_row() {
     assert!(scenario::rect_of("dialog:report:not_captured").is_some(), "the suppression without a column is named");
 }
 
-/// Configurations as columns ([T-690](https://tickets.mechstudio.invalid/t/690)): the same table the
+/// Configurations as columns ([T-690](https://tickets.mstudio.invalid/t/690)): the same table the
 /// other way round, a row per parameter and a column per configuration. Cells edit as before;
 /// Enter goes down to the configuration's next value and Tab across to the next configuration.
 #[test]

@@ -256,10 +256,10 @@ mod tests {
 
     #[test]
     fn the_name_is_stable_per_design_and_bodies() {
-        let a = |names: &[&str]| stem("Bracket", Some("/d/bracket.solidcraft"), 1, &names.iter().map(|s| s.to_string()).collect::<Vec<_>>());
+        let a = |names: &[&str]| stem("Bracket", Some("/d/bracket.mstudio"), 1, &names.iter().map(|s| s.to_string()).collect::<Vec<_>>());
         assert_eq!(a(&["Arm", "Base"]), a(&["Base", "Arm"]));
         assert_ne!(a(&["Arm", "Base"]), a(&["Arm"]));
-        assert_ne!(a(&["Arm"]), stem("Bracket", Some("/other/bracket.solidcraft"), 1, &["Arm".to_string()]));
+        assert_ne!(a(&["Arm"]), stem("Bracket", Some("/other/bracket.mstudio"), 1, &["Arm".to_string()]));
         assert!(a(&["Arm", "Base"]).starts_with("Bracket-"));
         assert_eq!(stem("a/b:c", None, 1, &[]).split('-').next(), Some("a_b_c"));
         assert!(stem("", None, 1, &[]).starts_with("design-"));
@@ -269,12 +269,12 @@ mod tests {
     fn one_body_sent_is_named_after_the_body() {
         // #24790: "Base test 2" of "Card clip" goes to the slicer as "Base test 2", made safe.
         let one = ["Base test 2".to_string()];
-        assert!(stem("Card clip", Some("/d/clip.solidcraft"), 1, &one).starts_with("Base test 2-"));
+        assert!(stem("Card clip", Some("/d/clip.mstudio"), 1, &one).starts_with("Base test 2-"));
         assert_eq!(copy_stem("Card clip", &one), "Base test 2");
         assert_eq!(copy_stem("Card clip", &["Arm/1:a".to_string()]), "Arm_1_a");
         assert_eq!(copy_stem("Card clip", &[" ".to_string()]), "design");
         // Two designs with a body of the same name still get different files in the slicer folder.
-        assert_ne!(stem("Card clip", Some("/d/a.solidcraft"), 1, &one), stem("Card clip", Some("/d/b.solidcraft"), 1, &one));
+        assert_ne!(stem("Card clip", Some("/d/a.mstudio"), 1, &one), stem("Card clip", Some("/d/b.mstudio"), 1, &one));
     }
 
     #[test]

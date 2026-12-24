@@ -1,7 +1,7 @@
 # Generators: interface (version 2)
 
 A generator turns a manufacturer's ordering code (`MGN15CH2R600`) into a **parametric part** and
-back. It is a parametric `.sc` modelled once in SolidCraft, a configuration table of catalogue
+back. It is a parametric `.mstudio` modelled once in SolidCraft, a configuration table of catalogue
 rows, and a short ordering-code template. Inserted parts stay parametric. No third-party program
 runs; logic is sandboxed Rhai. Part of #22331 (RFC 0017). This replaces the version 1 JSON
 package (`generator-package.md`), which is removed when the new backend lands.
@@ -33,18 +33,18 @@ letters, digits, dashes, 3..64 chars):
 ```
 mgn-rail/
   generator.toml      required: metadata, templates, provenance
-  mgn-rail.sc         required: the parametric model + its configuration table
+  mgn-rail.mstudio         required: the parametric model + its configuration table
   generator.rhai      optional: logic (section 5)
   tables/*.csv        optional: lookup tables read by `table()` (UTF-8, <= 256 KiB, <= 5000 rows)
 ```
 
-- The `.sc` is an ordinary design. Its **user parameters** are the generator's parameters. Its
+- The `.mstudio` is an ordinary design. Its **user parameters** are the generator's parameters. Its
   **configuration table** holds one row per catalogue row (parameter columns, suppression
   columns). Its **rules** hold the declared limits (`parameter_range`) and conditional
-  suppression. Nothing generator-specific is stored in the `.sc`, so the format does not change
+  suppression. Nothing generator-specific is stored in the `.mstudio`, so the format does not change
   for the model itself.
 - Limits: `generator.toml` <= 256 KiB, the script <= 32 KiB, each table <= 256 KiB, <= 32 tables,
-  <= 32 templates, <= 512 examples; unknown keys in `generator.toml` are refused except `x-` keys; `format = "solidcraft-generator/2"`; `min_solidcraft = "0.52.0"` (an older build
+  <= 32 templates, <= 512 examples; unknown keys in `generator.toml` are refused except `x-` keys; `format = "mstudio-generator/2"`; `min_solidcraft = "0.52.0"` (an older build
   says which version it needs).
 - No file is read outside the folder (a path with `..`, an absolute path or a link out of the
   folder is refused). No network, no other program. A zipped form (`.scgen`) is not read yet; use the folder.
@@ -52,11 +52,11 @@ mgn-rail/
 `generator.toml`:
 
 ```toml
-format = "solidcraft-generator/2"
+format = "mstudio-generator/2"
 id = "mgn-rail"
 name = "HIWIN MGN linear guide set"
 license = "CC0-1.0"
-model = "mgn-rail.sc"
+model = "mgn-rail.mstudio"
 row_from = ["block", "size"]         # no script: the row is named by these fields joined with "-"
 
 [parameters]                         # what a template's bare {name} means; units for numbers sent to the design
@@ -141,7 +141,7 @@ trying a template before a package exists.
    numeric field named like a user parameter becomes an override.
 3. The row and every override are checked against the source's declared limits (`parameter_range`
    rules and `[parameters]` ranges); a value outside refuses with the field and limit.
-4. `generator.insert` inserts the `.sc` with `configuration` and `parameters`. The link keeps
+4. `generator.insert` inserts the `.mstudio` with `configuration` and `parameters`. The link keeps
    both, so editing `length` later (`component.set_link_parameters`) rebuilds the part within
    its limits, and `component.update_links` re-reads the file.
 
@@ -199,7 +199,7 @@ Measurement for a `generator.check` or a harness: `measure {body, summary: true}
 
 ## 8. Fixture and tests
 
-The engine ships a tiny hand-made generator (metric T-nut: `.sc` with `length`, a 4-row
+The engine ships a tiny hand-made generator (metric T-nut: `.mstudio` with `length`, a 4-row
 configuration table, a range rule) used to test: parse, print round trip, insert from a code,
 then edit `length` and see it rebuild; out-of-range refusal; hostile input and runaway scripts.
 

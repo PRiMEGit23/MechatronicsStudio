@@ -123,7 +123,7 @@ fn legacy_v9_imported_emboss_anchor_and_ordinary_face_paint_replay_without_renam
     assert!((volume - before_volume - 16.).abs() < 0.01, "addedvolume {} baseline {before_volume}", volume - before_volume);
     let paint = s.doc.appearances.faces.clone();
     let mut legacy: Value = serde_json::from_str(&s.doc.to_json()).unwrap();
-    legacy["format"] = json!("solidcraft/9");
+    legacy["format"] = json!("mstudio/9");
     let reopened = Session::new(mstudio_doc::Document::from_json(&legacy.to_string()).unwrap());
     // Saved before format 14, it keeps naming the pieces it makes in the kernel's shell order,
     // and numbering the pieces of its faces as that build did (#3902); saved before joins split
@@ -215,7 +215,7 @@ fn legacy_v9_annulus_outer_side_emboss_asks_for_its_face_again() {
     let volume = s.model.state().body("Sleeve").unwrap().body.mesh(&mstudio_kernel::MeshTolerance::chord(1e-4)).unwrap().measure().volume;
     assert!((volume - std::f64::consts::PI * 380. - 21.).abs() < 0.2, "volume {volume}");
     let mut legacy: Value = serde_json::from_str(&s.doc.to_json()).unwrap();
-    legacy["format"] = json!("solidcraft/9");
+    legacy["format"] = json!("mstudio/9");
     // What a version 9 design stored for that pick: the centroid-family name of the outer wall
     // piece holding the point, worked out from geometry. It names no face today (the outer wall
     // is one face, named after its own curve): the emboss fails and asks for its face again,

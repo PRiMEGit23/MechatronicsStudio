@@ -535,7 +535,7 @@ fn an_older_sweep_along_a_3d_spline_keeps_its_faces_for_what_refers_to_them() {
         .collect();
     let on_plane = json!({"feature": 1, "type": "construction"});
     let saved = json!({
-        "format": "solidcraft/57",
+        "format": "mstudio/57",
         "name": "Old",
         "units": "mm",
         "params": [],

@@ -110,7 +110,7 @@ check something, it says "we believe" or is left out.
 | Part | Where | Status |
 |---|---|---|
 | Stock eframe and egui-wgpu setup | `apps/mstudio/src/main.rs` (`wgpu_options`) | on main (#23352) |
-| D3D12 alone on Windows in Automatic | `startup::window_backends` | in progress ([T-2962](https://tickets.mechstudio.invalid/t/2962)) |
+| D3D12 alone on Windows in Automatic | `startup::window_backends` | in progress ([T-2962](https://tickets.mstudio.invalid/t/2962)) |
 | Start-up probe child process | `apps/mstudio/src/gpu_probe.rs` | in progress |
 | Software after one failed start | `startup::SafeGraphics`, `startup::begin` | on main |
 | Crash recording before graphics | `solidcraft_engine::crash`, `native_crash` | on main |
@@ -142,7 +142,7 @@ Automatic on Windows names D3D12 as the instance's only backend, as Firefox does
 initialises every backend in the instance and enumerates Vulkan adapters first, so a stock
 instance loaded Intel's Vulkan driver (`igvk64.dll`) even on machines where D3D12 works, and on
 some Intel iGPUs that driver crashed the process before any window
-([T-2962](https://tickets.mechstudio.invalid/t/2962)). Vulkan and OpenGL load only when the user picks
+([T-2962](https://tickets.mstudio.invalid/t/2962)). Vulkan and OpenGL load only when the user picks
 them. macOS and Linux keep eframe's own set.
 
 Known costs, to watch:
@@ -257,7 +257,7 @@ The history behind them:
 - **An RX 6800 lost its device while idle** on 0.51.1. The render audit found no long submissions
   or unbounded dispatches; the likeliest cause is wgpu marking a device lost whenever a Vulkan call
   returns a code it doesn't expect (section 5.3).
-- **[T-2962](https://tickets.mechstudio.invalid/t/2962):** an Intel Iris Xe crashed at start on 0.51.2,
+- **[T-2962](https://tickets.mstudio.invalid/t/2962):** an Intel Iris Xe crashed at start on 0.51.2,
   before the window opened, because the stock backend set still loaded the Intel Vulkan driver. That
   is what moved Windows to D3D12 alone.
 
@@ -350,7 +350,7 @@ Each one we land upstream is one less thing in our code.
    everyone else takes. GPU test changes pass on our CI runners in the PR's own run.
 5. **No new preference** to work around a bug, and a change to a default is a maintainer's call
    ([preferences](../../.agents/skills/solidcraft-preferences/SKILL.md)).
-6. **Never crash** ([crash safety](../../.agents/skills/solidcraft-crash-safety/SKILL.md)): if the
+6. **Never crash** ([crash safety](../../.agents/skills/mstudio-crash-safety/SKILL.md)): if the
    GPU can't do something, say so and carry on with what it can.
 
 A PR that changes the default graphics path without these goes on hold with a note saying which

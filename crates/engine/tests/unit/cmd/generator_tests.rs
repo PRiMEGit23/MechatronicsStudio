@@ -68,7 +68,7 @@ fn the_inserted_part_stays_parametric_and_stays_within_its_limits() {
 fn parameters_are_kept_by_the_link_and_saved_with_the_design() {
     let dir = nut_package(None);
     let out = tempfile::tempdir().unwrap();
-    let file = out.path().join("assembly.sc");
+    let file = out.path().join("assembly.mstudio");
     let mut s = crate::session();
     run(&mut s, "generator.insert", json!({"generator": path(&dir), "parameters": {"size": "M6", "length": 80}}));
     let want = 10.0 * 5.0 * 80.0 + 4.0 * 8.0;
@@ -80,7 +80,7 @@ fn parameters_are_kept_by_the_link_and_saved_with_the_design() {
     let c = again.doc.components.iter().find(|c| c.id != 0).unwrap();
     let metadata = serde_json::to_value(&c.metadata).unwrap();
     let saved = metadata.to_string();
-    assert!(saved.contains("org.solidcraft.generator"), "{saved}");
+    assert!(saved.contains("org.mstudio.generator"), "{saved}");
     assert!(saved.contains("metric-t-nut") && saved.contains("M6"), "{saved}");
     let component = run(&mut again, "component.links", json!({}))["links"][0]["component"].as_u64().unwrap();
     // Update Links builds it again with the saved values.

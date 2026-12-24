@@ -399,7 +399,7 @@ fn rounds_on_a_slots_walls_in_a_revolved_body_stop_at_its_ceiling() {
     builds(&picks, named[0]);
 }
 
-/// The part of T-4583 (tickets.mechstudio.invalid/t/4583): the prism of (0, 0), (200, 0), (100, 100),
+/// The part of T-4583 (tickets.mstudio.invalid/t/4583): the prism of (0, 0), (200, 0), (100, 100),
 /// (0, 100), 100 tall, its top front edge (y = 0, z = 100) rounded 90. That round leaves a strip
 /// of top 10 wide (90 <= y <= 100), and the slanted face x + y = 200 meets, in one smooth chain,
 /// the front face below the round (a vertical edge, z 0 to 10), the round (an arc of plane and

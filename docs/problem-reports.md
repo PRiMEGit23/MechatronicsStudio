@@ -2,7 +2,7 @@
 
 Report a bug (the title bar's button), Help › Report an Issue, a dialog's Create Issue and the
 Crash Reports window open **Report a problem**: an in-app form for a ticket on
-[tickets.mechstudio.invalid](https://tickets.mechstudio.invalid). Only the reporter, triagers and admins
+[tickets.mstudio.invalid](https://tickets.mstudio.invalid). Only the reporter, triagers and admins
 can see a ticket unless the reporter makes it public.
 
 The form has the app (SolidCraft unless another is picked), the type (bug, feature or question),
@@ -12,7 +12,7 @@ and ends with "What were you trying to do?" (dropped on Send when nothing was wr
 A long error is cut at a line break or a space and ends with "…"; the whole error goes with the
 failed operation details.
 
-Right under the description is **Include your model (.sc file)**, off by default: the design with
+Right under the description is **Include your model (.mstudio file)**, off by default: the design with
 its full history, which is what reproduces a problem. A report made from a crash report attaches
 the crashed session's design as the crash report kept it (its last autosave or its file), never
 the design open now; when the crash left no copy, no design is offered and the dialog and the
@@ -69,12 +69,12 @@ An agent cannot agree to send the person's design or crash report. Asking for th
 
 ## Replaying a failure
 
-The attached `.sc` holds the design's whole history, so a failure replays on the same build
+The attached `.mstudio` holds the design's whole history, so a failure replays on the same build
 (`system.commit`) with the failed command from `repro.failing`:
 
 ```sh
 echo '{"commands":[{"command":"solid.fillet","params":{...}}]}' > replay.json
-solidcraft-cli run replay.json --in design.sc
+solidcraft-cli run replay.json --in design.mstudio
 ```
 
 ## Network use

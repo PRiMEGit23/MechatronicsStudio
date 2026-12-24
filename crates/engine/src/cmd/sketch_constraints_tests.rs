@@ -1322,7 +1322,7 @@ fn line_symmetry_endpoint_mode_matches_the_default() {
 fn line_symmetry_reopens_a_historical_endpoint_pair() {
     // A format 64 sketch with the two `symmetric` records written for an endpoint pair.
     let saved = r#"{
-        "format": "solidcraft/64", "name": "Old symmetry", "params": [], "next_id": 2,
+        "format": "mstudio/64", "name": "Old symmetry", "params": [], "next_id": 2,
         "features": [{
             "id": 1, "name": "S", "type": "sketch", "plane": {"type": "origin", "name": "XY"},
             "sketch": {

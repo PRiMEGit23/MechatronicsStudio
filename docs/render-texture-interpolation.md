@@ -46,7 +46,7 @@ of that caller policy. GPU interpolation/gradient precision requires separate pa
 evidence. Anisotropy, normal filtering, grain-frame inference and a visible texture
 consumer remain separate work. No HDRI or final renderer capability is advertised.
 
-Version identifier `solidcraft.perspective-uv-differential/1` documents the input,
+Version identifier `mstudio.perspective-uv-differential/1` documents the input,
 partition, precision and refusal policy. Original analytic tests cover affine and
 perspective values/derivatives, reciprocal-w scaling, vertex order, large constant
 offsets, edges, supersampling units and hostile/refused outputs. This invisible

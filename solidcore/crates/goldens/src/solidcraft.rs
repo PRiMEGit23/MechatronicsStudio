@@ -2904,7 +2904,7 @@ mod tests {
     #[test]
     fn sheet_corner_rejects_invalid_parameters_and_expectations() {
         let file: Value = serde_json::from_str(include_str!(
-            "../../../fixtures/solidcraft/3170-sheet-corner-overlap.json"
+            "../../../fixtures/mstudio/3170-sheet-corner-overlap.json"
         ))
         .unwrap();
         let original = &file["cases"][0];

@@ -81,7 +81,7 @@ fn the_json_list_holds_each_weld_with_its_sides_and_null_for_what_no_record_hold
     let list: Value = serde_json::from_str(reply["text"].as_str().unwrap()).unwrap();
     assert_eq!(
         (&list["format"], &list["version"], &list["units"]),
-        (&json!("solidcraft.weld_qa"), &json!(1), &json!({"length": "mm", "ndt": "percent"}))
+        (&json!("mstudio.weld_qa"), &json!(1), &json!({"length": "mm", "ndt": "percent"}))
     );
     // In number order, not the order saved.
     let welds = list["welds"].as_array().unwrap();

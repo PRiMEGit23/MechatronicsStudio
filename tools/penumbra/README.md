@@ -23,7 +23,7 @@ python3 tools/penumbra/fdm.py ./fdm-demo --body-name "PLA coupon" --body-index 0
 
 The Python probes require NumPy, Pillow and (for EXR verification) the OpenEXR Python bindings. The first example writes only to a new output directory. Set `MSTUDIO_GPU=hardware` or `MSTUDIO_GPU=software` to run a backend separately. Additional fixture examples report required parameters when called without arguments.
 
-For a qualified native Opus fixture, `penumbra_opus_resumable DESIGN.sc FLUX_ROOT CAPTURE_DIR all` expects separately sourced inputs. It commits matching EXR/PNG pairs. Only a complete capture produces `delivery-plan.json` and its seal. Use a digest recorded at the trusted capture boundary:
+For a qualified native Opus fixture, `penumbra_opus_resumable DESIGN.mstudio FLUX_ROOT CAPTURE_DIR all` expects separately sourced inputs. It commits matching EXR/PNG pairs. Only a complete capture produces `delivery-plan.json` and its seal. Use a digest recorded at the trusted capture boundary:
 
 ```sh
 python3 tools/penumbra/publish.py CAPTURE_DIR/delivery-plan.json PLAN_DIGEST CAPTURE_DIR NEW_DELIVERY_DIR

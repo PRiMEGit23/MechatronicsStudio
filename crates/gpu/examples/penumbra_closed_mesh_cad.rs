@@ -87,6 +87,6 @@ fn main() -> Result<(), Box<dyn Error>> {
     params["raytrace"]["dielectrics"][0]["absorption_per_mm"] = json!([0.028, 0.004, 0.018]);
     capture(&mut scene, &params, &out, "closed-mesh")?;
     fs::write(out.join("parameters.json"), serde_json::to_vec_pretty(&params)?)?;
-    fs::write(out.join("OPUS-Shape-Study.solidcraft"), mstudio_io::write_design_container(&scene.doc)?)?;
+    fs::write(out.join("OPUS-Shape-Study.mstudio"), mstudio_io::write_design_container(&scene.doc)?)?;
     Ok(())
 }

@@ -240,7 +240,7 @@ The runtime has no permissions of its own. Each caller gets exactly what that ca
 **Generators.** A generator's script gets its parameters (the fields read from an ordering
 code, or the values the user chose) and returns data: which configuration row, which parameter
 values, a line of description, or a refusal. It calls no design commands. The host inserts the
-part from the generator's `.sc`, so the result is an ordinary parametric part that stays
+part from the generator's `.mstudio`, so the result is an ordinary parametric part that stays
 editable. This is how #23175 already works.
 
 **Plugins.** A script plugin is one more runtime on the plugin host's trait, next to

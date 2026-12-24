@@ -308,7 +308,7 @@ fn a_list_whose_design_cant_be_read_numbers_none() {
         let at = d.balloons.index_of(balloon).unwrap();
         Arc::make_mut(&mut d.balloons[at]).parts_list = Some(list);
     }
-    d.sources.push(Source { id: unread, path: Some("plate.solidcraft".into()) });
+    d.sources.push(Source { id: unread, path: Some("plate.mstudio".into()) });
     d.sources.sort_by_key(|source| source.id);
     let at = d.tables.index_of(lists[1]).unwrap();
     if let Kind::PartsList(list) = &mut Arc::make_mut(&mut d.tables[at]).kind {

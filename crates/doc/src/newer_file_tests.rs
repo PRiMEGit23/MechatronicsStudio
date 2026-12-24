@@ -211,7 +211,7 @@ fn a_feature_this_version_reads_wrongly_is_kept_whole() {
 fn what_truly_cant_be_read_says_why() {
     for (text, says) in [
         ("not json", "HDR resource admission"),
-        ("{\"format\":\"solidcraft/0\",\"name\":\"x\"}", "format 0"),
+        ("{\"format\":\"mstudio/0\",\"name\":\"x\"}", "format 0"),
         ("{\"format\":\"someone-else/9\"}", "not a SolidCraft design (format `someone-else/9`)"),
     ] {
         let why = Document::from_json(text).unwrap_err().to_string();

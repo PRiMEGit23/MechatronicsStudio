@@ -597,7 +597,7 @@ pub fn draft_for(app: &SolveApp, dialog: Option<&dialogs::Dialog>, error: Option
     // More than the details show of it, so a rebuild shows the same.
     draft.origin = Origin::View { error: error.map(|e| limited(e, 8000)) };
     // The failed operation exactly as the command API takes it: the attached design plus this
-    // command replays the failure (`solidcraft-cli run replay.json --in design.sc`).
+    // command replays the failure (`solidcraft-cli run replay.json --in design.mstudio`).
     if error.is_some()
         && let Some(d) = dialog
     {
@@ -657,7 +657,7 @@ pub fn crash_draft(report: &serde_json::Value) -> Draft {
         if recent.is_empty() { "(none recorded)".to_string() } else { recent.join(", ") },
         s("id"),
         match (report.get("design_path").is_some(), report.get("replay_path").is_some()) {
-            (true, true) => "the design as it was before the crash (design.sc) and the commands that crash it (replay.json)",
+            (true, true) => "the design as it was before the crash (design.mstudio) and the commands that crash it (replay.json)",
             (false, true) => "the commands that crash it on a new design (replay.json)",
             _ => "no replay (see its notes)",
         },
@@ -1755,7 +1755,7 @@ mod tests {
     fn public_crash_draft_does_not_print_private_paths_or_names() {
         mstudio_engine_app::install();
         let marker = "Batch21PrivatePart";
-        let path = format!("/Users/Example/Design Work/{marker}.sc");
+        let path = format!("/Users/Example/Design Work/{marker}.mstudio");
         let report = json!({
             "id": "crash-1", "kind": "command_panic",
             "message": format!("could not read \"{path}\" while opening {marker} with UnrecordedPrivateText"),
@@ -2913,7 +2913,7 @@ mod tests {
         assert!(app.issue_report.draft.as_ref().unwrap().note.contains("dimensions"));
     }
 
-    // ---- the in-app report (tickets.mechstudio.invalid) ---------------------------------------------
+    // ---- the in-app report (tickets.mstudio.invalid) ---------------------------------------------
 
     use crate::tickets::{self, payload};
     use std::sync::Mutex;
@@ -3019,7 +3019,7 @@ mod tests {
             }),
             log: vec!["[error] radius too large".into()],
             screenshot: Some(vec![1, 2, 3]),
-            design: Some(("SecretBracket.sc".into(), b"SECRET-DESIGN-BYTES".to_vec())),
+            design: Some(("SecretBracket.mstudio".into(), b"SECRET-DESIGN-BYTES".to_vec())),
             crash: None,
             ..Default::default()
         }
@@ -3074,7 +3074,7 @@ mod tests {
         let ticked = payload::Ticks { design: true, ..Default::default() };
         let out = payload::build(&form(), ticked, &evidence, "solidcraft test");
         let design = out.files.iter().find(|f| f.kind == "design").unwrap();
-        assert_eq!((design.name.as_str(), design.bytes.as_slice()), ("SecretBracket.sc", &b"SECRET-DESIGN-BYTES"[..]));
+        assert_eq!((design.name.as_str(), design.bytes.as_slice()), ("SecretBracket.mstudio", &b"SECRET-DESIGN-BYTES"[..]));
 
         // The dialog's own evidence: System info and the failed operation's details say nothing
         // of the design but its hash.
@@ -3083,7 +3083,7 @@ mod tests {
         Arc::make_mut(&mut app.session.doc).name = "PrivateWidget".into();
         let evidence = ticket::evidence(&app, None, None, None);
         assert!(!evidence.system.contains("PrivateWidget"), "{}", evidence.system);
-        assert!(evidence.design.as_ref().is_some_and(|(name, bytes)| name == "PrivateWidget.sc" && !bytes.is_empty()));
+        assert!(evidence.design.as_ref().is_some_and(|(name, bytes)| name == "PrivateWidget.mstudio" && !bytes.is_empty()));
         assert_eq!(evidence.session["session_start"], "new");
         assert_eq!(evidence.session["design_sha256"].as_str().map(str::len), Some(64));
         let out = payload::build(&form(), payload::Ticks::default(), &evidence, "t");
@@ -3718,13 +3718,13 @@ mod tests {
         // The server's own page, whatever its path (it moved to /d/).
         let moved = json!({"draft_id": "d2", "upload_token": "tdu_x", "url": format!("{server}/d/d2#s")});
         assert_eq!(tickets::api::parse_draft(&moved).map(|d| d.url), Ok(format!("{server}/d/d2#s")));
-        let elsewhere = json!({"draft_id": "d2", "upload_token": "tdu_x", "url": "https://tickets.mechstudio.invalid.evil.example/d/d2#s"});
+        let elsewhere = json!({"draft_id": "d2", "upload_token": "tdu_x", "url": "https://tickets.mstudio.invalid.evil.example/d/d2#s"});
         assert!(tickets::api::parse_draft(&elsewhere).is_err());
         for fake in [
-            "https://tickets.mechstudio.invalid.evil.example/draft/x",
-            "https://tickets.mechstudio.invalid@evil.example/draft/x",
-            "https://evil.example/https://tickets.mechstudio.invalid/draft/x",
-            "http://tickets.mechstudio.invalid/draft/x",
+            "https://tickets.mstudio.invalid.evil.example/draft/x",
+            "https://tickets.mstudio.invalid@evil.example/draft/x",
+            "https://evil.example/https://tickets.mstudio.invalid/draft/x",
+            "http://tickets.mstudio.invalid/draft/x",
         ] {
             assert!(!on_server(fake, "/draft/"), "{fake}");
         }
@@ -3770,15 +3770,15 @@ mod tests {
         let mut crashed = mstudio_engine_app::session();
         crashed.execute("solid.box", &json!({"length": 10, "width": 10, "height": 10})).unwrap();
         let bytes = mstudio_engine::io::write_design(&crashed.doc).unwrap();
-        let design = dir.join("design.sc");
+        let design = dir.join("design.mstudio");
         std::fs::write(&design, &bytes).unwrap();
         let report = json!({
             "id": "c1", "kind": "unclean_exit", "message": "ended without a clean exit",
             "command": {"command": "solid.pattern.rectangular", "params": {"count1": 5}},
-            "base": {"file": "/somewhere/Vent Panel.sc"},
+            "base": {"file": "/somewhere/Vent Panel.mstudio"},
             "design_path": design.to_string_lossy(),
             "recent_commands": [
-                {"command": "doc.open", "params": {"path": "/somewhere/Vent Panel.sc"}, "ok": true},
+                {"command": "doc.open", "params": {"path": "/somewhere/Vent Panel.mstudio"}, "ok": true},
                 {"command": "select.set", "params": {"items": [{"type": "body", "name": "Body1"}]}, "ok": true},
                 {"command": "solid.fillet", "params": {"radius": 9}, "ok": false, "error": "radius too large"},
             ],
@@ -3787,7 +3787,7 @@ mod tests {
         let draft = app.issue_report.draft.take().unwrap();
         let t = ticket::new_ticket(&mut app, &draft, None);
         let ev = &t.evidence;
-        assert_eq!(ev.design.as_ref().map(|(n, b)| (n.as_str(), b.as_slice())), Some(("Vent Panel.sc", bytes.as_slice())));
+        assert_eq!(ev.design.as_ref().map(|(n, b)| (n.as_str(), b.as_slice())), Some(("Vent Panel.mstudio", bytes.as_slice())));
         assert_ne!(ev.design.as_ref().unwrap().1, mstudio_engine::io::write_design(&app.session.doc).unwrap(), "not the design open now");
         assert_eq!(ev.design_from, Some("report.design_from_crash"));
         assert_eq!(ev.session["session_start"], "crashed");
@@ -3795,11 +3795,11 @@ mod tests {
         // The crashed session's steps, opens included; a file's path is reduced to its name.
         let steps: Vec<&str> = ev.steps.iter().filter_map(|s| s["command"].as_str()).collect();
         assert_eq!(steps, ["doc.open", "select.set", "solid.fillet"]);
-        assert_eq!((ev.steps[0]["file"].as_str(), ev.steps[0].get("params")), (Some("Vent Panel.sc"), None));
+        assert_eq!((ev.steps[0]["file"].as_str(), ev.steps[0].get("params")), (Some("Vent Panel.mstudio"), None));
         assert_eq!(ev.steps[2]["error"], "radius too large");
         let sent = payload::build(&form(), payload::Ticks { design: true, ..Default::default() }, ev, "t");
         assert_eq!(sent.ticket["repro"]["steps"].as_array().map(Vec::len), Some(3));
-        assert!(sent.files.iter().any(|f| f.kind == "design" && f.name == "Vent Panel.sc" && f.bytes == bytes));
+        assert!(sent.files.iter().any(|f| f.kind == "design" && f.name == "Vent Panel.mstudio" && f.bytes == bytes));
 
         // No copy of the design: nothing attached, and the report and the dialog say why.
         let mut report = report;
@@ -3833,7 +3833,7 @@ mod tests {
         let draft = draft_for(&app, None, None);
         let t = ticket::new_ticket(&mut app, &draft, None);
         let (name, bytes) = t.evidence.design.clone().unwrap();
-        assert_eq!(name, "Light Switch.sc");
+        assert_eq!(name, "Light Switch.mstudio");
         assert_eq!(mstudio_engine::io::read_design(&bytes).unwrap().features.len(), left.doc.features.len());
         assert_eq!((t.evidence.design_from, &t.evidence.session["session_start"]), (Some("report.design_from_recovery"), &json!("recovered")));
 
@@ -3859,8 +3859,8 @@ mod tests {
         app.run("select.set", json!({"items": [{"type": "body", "name": "Body1"}]})).unwrap();
         assert!(app.run("solid.fillet", json!({"edges": [], "radius": -1})).is_err());
         // An open finishes on a worker: it is recorded without its folders.
-        app.finish_command("doc.open", &Ok(json!({"path": "/home/someone/clients/Bracket.sc"})));
-        ticket::step_params(&mut app, "doc.open", &json!({"path": "/home/someone/clients/Bracket.sc"}));
+        app.finish_command("doc.open", &Ok(json!({"path": "/home/someone/clients/Bracket.mstudio"})));
+        ticket::step_params(&mut app, "doc.open", &json!({"path": "/home/someone/clients/Bracket.mstudio"}));
         app.finish_command("view.navigate", &Ok(json!({"continuous": true})));
         let draft = draft_for(&app, None, None);
         let t = ticket::new_ticket(&mut app, &draft, None);
@@ -3870,7 +3870,7 @@ mod tests {
         assert_eq!(steps[0]["params"]["length"], 10);
         assert_eq!(steps[1]["params"]["items"][0]["name"], "Body1");
         assert!(steps[2]["ok"] == false && steps[2]["error"].as_str().is_some_and(|e| !e.is_empty()));
-        assert!(steps[3].get("params").is_none() && steps[3]["file"] == "Bracket.sc");
+        assert!(steps[3].get("params").is_none() && steps[3]["file"] == "Bracket.mstudio");
         // The parameters (names in the design) go only with the design, which holds them anyway.
         let with_design = payload::build(&form(), payload::Ticks { design: true, ..Default::default() }, &t.evidence, "t");
         assert_eq!(with_design.ticket["repro"]["steps"], json!(steps));

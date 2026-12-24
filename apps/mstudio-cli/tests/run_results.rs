@@ -25,7 +25,7 @@ impl Scratch {
 
     fn saving_script(&self) -> (PathBuf, PathBuf) {
         let path = self.0.join("saving.json");
-        let saved = self.0.join("script-ran.solidcraft");
+        let saved = self.0.join("script-ran.mstudio");
         std::fs::write(
             &path,
             json!({"commands": [{"command": "solid.box", "params": {"length": 2, "width": 3, "height": 4}},
@@ -59,12 +59,12 @@ fn body_count(path: &Path) -> Value {
 #[test]
 fn run_results_prints_the_copy_link_check_warning() {
     let dir = Scratch::new();
-    let source = dir.0.join("assembly.sc");
-    let destination = dir.0.join("copy.sc");
+    let source = dir.0.join("assembly.mstudio");
+    let destination = dir.0.join("copy.mstudio");
     let script = dir.0.join("copy.json");
     let mut assembly = mstudio_engine::doc::Document::new("Assembly");
     assembly.links =
-        (1..=65_537).map(|id| (id, mstudio_engine::doc::DesignLink { path: "Missing.sc".into(), feature: 1, ..Default::default() })).collect();
+        (1..=65_537).map(|id| (id, mstudio_engine::doc::DesignLink { path: "Missing.mstudio".into(), feature: 1, ..Default::default() })).collect();
     std::fs::write(&source, mstudio_engine::io::write_design(&assembly).unwrap()).unwrap();
     std::fs::write(&script, json!({"commands": [{"command": "file.copy", "params": {"path": source, "destination": destination}}]}).to_string())
         .unwrap();
@@ -73,7 +73,7 @@ fn run_results_prints_the_copy_link_check_warning() {
     assert!(destination.is_file());
     assert_eq!(
         results[0]["warnings"],
-        json!(["The link check for copy.sc reached its limit. No cycle was found in the links checked. You can continue using the design."])
+        json!(["The link check for copy.mstudio reached its limit. No cycle was found in the links checked. You can continue using the design."])
     );
 }
 
@@ -103,7 +103,7 @@ fn script_relative_keeps_script_files_beside_the_script_and_cli_files_in_the_cal
             .current_dir(&dir.0)
             .args(["run", "--script-relative"])
             .arg(input)
-            .args(["--in", "base.step", "--out", "cli-out.stl", "--out", "cli-out.step", "--save", "cli-save.sc", "--json-out", "report.json"])
+            .args(["--in", "base.step", "--out", "cli-out.stl", "--out", "cli-out.step", "--save", "cli-save.mstudio", "--json-out", "report.json"])
             .args(&reporting)
             .output()
             .unwrap();
@@ -111,11 +111,11 @@ fn script_relative_keeps_script_files_beside_the_script_and_cli_files_in_the_cal
         assert!(output.stdout.is_empty());
         assert!(scripts.join("script-out.stl").is_file());
         assert!(!dir.0.join("script-out.stl").exists());
-        for name in ["cli-out.stl", "cli-out.step", "cli-save.sc", "report.json"] {
+        for name in ["cli-out.stl", "cli-out.step", "cli-save.mstudio", "report.json"] {
             assert!(dir.0.join(name).is_file(), "{name}");
             assert!(!scripts.join(name).exists(), "{name}");
         }
-        assert_eq!(body_count(&dir.0.join("cli-save.sc")), 2);
+        assert_eq!(body_count(&dir.0.join("cli-save.mstudio")), 2);
         let report: Value = serde_json::from_slice(&std::fs::read(dir.0.join("report.json")).unwrap()).unwrap();
         if reporting.contains(&"--timings") {
             assert_eq!(report["timings"].as_array().unwrap().len(), 2);
@@ -158,12 +158,12 @@ fn script_relative_requires_a_positional_script_before_writing_outputs() {
             .current_dir(&dir.0)
             .args(["run", "--script-relative"])
             .args(&args)
-            .args(["--out", "out.stl", "--save", "out.sc", "--json-out", "report.json"])
+            .args(["--out", "out.stl", "--save", "out.mstudio", "--json-out", "report.json"])
             .output()
             .unwrap();
         assert!(!output.status.success(), "{args:?}");
         assert!(String::from_utf8_lossy(&output.stderr).contains("--script-relative needs a positional command script"));
-        for name in ["out.stl", "out.sc", "report.json"] {
+        for name in ["out.stl", "out.mstudio", "report.json"] {
             assert!(!dir.0.join(name).exists());
         }
     }
@@ -255,7 +255,7 @@ fn run_rejects_invalid_options_before_script_execution_or_output_writes() {
         (&["second.json", "--params-file", "missing.json"][..], "run takes one script or design, and `second.json` is a second one"),
     ];
     for existing in [false, true] {
-        let saved = dir.0.join(format!("{existing}.solidcraft"));
+        let saved = dir.0.join(format!("{existing}.mstudio"));
         let exported = dir.0.join(format!("{existing}.step"));
         let report = dir.0.join(format!("{existing}.json"));
         let outputs = [&saved, &exported, &report];
@@ -307,9 +307,9 @@ fn eval_and_inspect_reject_invalid_options_before_script_execution_or_reporting(
         (&["--in", "--quiet"][..], "--in needs a value"),
         (&["--out", "part.step"][..], "doesn't take --out"),
         (&["--unknown"][..], "doesn't take --unknown"),
-        // `eval edit.json part.sc` measured the script on an empty design: the design goes after --in.
-        (&["part.sc"][..], "takes one script or design, and `part.sc` is a second one; to run a script on a design, give the design with --in"),
-        (&["part.sc", "--params-file", "missing.json"][..], "takes one script or design, and `part.sc` is a second one"),
+        // `eval edit.json part.mstudio` measured the script on an empty design: the design goes after --in.
+        (&["part.mstudio"][..], "takes one script or design, and `part.mstudio` is a second one; to run a script on a design, give the design with --in"),
+        (&["part.mstudio", "--params-file", "missing.json"][..], "takes one script or design, and `part.mstudio` is a second one"),
     ];
     for command in ["eval", "inspect"] {
         for existing in [false, true] {
@@ -340,7 +340,7 @@ fn eval_and_inspect_reject_invalid_options_before_script_execution_or_reporting(
 #[test]
 fn cli_loads_both_design_encodings_by_contents() {
     let dir = Scratch::new();
-    for extension in ["sc", "solidcraft", "json"] {
+    for extension in ["mstudio", "mstudioasm", "json"] {
         let saved = dir.0.join(format!("box.{extension}"));
         json_output(cli().arg("run").arg(dir.script()).arg("--save").arg(&saved).output().unwrap());
         let bytes = std::fs::read(&saved).unwrap();
@@ -365,7 +365,7 @@ fn unknown_pending_concepts_preserve_the_open_design_and_output_files() {
         experimental.format = doc::format::format_string(version);
         experimental.format_pending.push("experimental-card".into());
         for (extension, bytes) in
-            [("json", io::write_design(&experimental).unwrap()), ("solidcraft", io::write_design_container(&experimental).unwrap())]
+            [("json", io::write_design(&experimental).unwrap()), ("mstudio", io::write_design_container(&experimental).unwrap())]
         {
             let source = dir.0.join(format!("experimental-{version}.{extension}"));
             std::fs::write(&source, &bytes).unwrap();
@@ -426,7 +426,7 @@ fn the_cli_opens_a_newer_design_and_saving_keeps_what_it_cant_read() {
     assert!(reply["newer_file"]["not_understood"][0].as_str().unwrap().contains("gyroid_lattice"), "{reply}");
     assert!(reply["warnings"][0].as_str().unwrap().starts_with("Saved by a newer SolidCraft"), "{reply}");
 
-    for extension in ["json", "sc"] {
+    for extension in ["json", "mstudio"] {
         let destination = dir.0.join(format!("saved.{extension}"));
         let output = cli().args(["run", "--in"]).arg(&source).arg("--save").arg(&destination).output().unwrap();
         assert_eq!(output.status.code(), Some(0), "{}", String::from_utf8_lossy(&output.stderr));
@@ -450,7 +450,7 @@ fn known_pending_concepts_and_released_files_round_trip_with_inert_metadata() {
     experimental.format_pending.push("reserved-body-names".into());
     for (index, mut document) in [current, released, experimental].into_iter().enumerate() {
         document.metadata.0.insert("com.example.tool".into(), json!({"format_pending": ["experimental-card"], "physical_card": {"density": 700}}));
-        for (extension, bytes) in [("json", io::write_design(&document).unwrap()), ("solidcraft", io::write_design_container(&document).unwrap())] {
+        for (extension, bytes) in [("json", io::write_design(&document).unwrap()), ("mstudio", io::write_design_container(&document).unwrap())] {
             let source = dir.0.join(format!("supported-{index}.{extension}"));
             let destination = dir.0.join(format!("resaved-{index}.{extension}"));
             std::fs::write(&source, &bytes).unwrap();
@@ -535,8 +535,8 @@ fn run_exports_meshes_at_the_quality_asked_for() {
 fn results_with_base_design_and_quiet_still_report_and_save() {
     let dir = Scratch::new();
     let script = dir.script();
-    let base = dir.0.join("base.solidcraft");
-    let saved = dir.0.join("combined.solidcraft");
+    let base = dir.0.join("base.mstudio");
+    let saved = dir.0.join("combined.mstudio");
     json_output(cli().arg("run").arg(&script).arg("--save").arg(&base).output().unwrap());
     let result = json_output(cli().args(["run", "--results", "--quiet", "--in"]).arg(&base).arg(&script).arg("--save").arg(&saved).output().unwrap());
     assert_eq!(result.as_array().unwrap().len(), 1);
@@ -549,7 +549,7 @@ fn results_with_base_design_and_quiet_still_report_and_save() {
 #[test]
 fn eval_runs_its_script_on_the_in_design() {
     let dir = Scratch::new();
-    let base = dir.0.join("base.solidcraft");
+    let base = dir.0.join("base.mstudio");
     let script = dir.0.join("add.json");
     json_output(cli().arg("run").arg(dir.script()).arg("--save").arg(&base).output().unwrap());
     let original = std::fs::read(&base).unwrap();
@@ -672,7 +672,7 @@ fn eval_rejects_unknown_options_and_missing_input_values_before_writing_a_report
 fn results_propagate_output_errors() {
     let dir = Scratch::new();
     for flag in ["--save", "--out"] {
-        let path = dir.0.join("missing").join(if flag == "--save" { "box.solidcraft" } else { "box.stl" });
+        let path = dir.0.join("missing").join(if flag == "--save" { "box.mstudio" } else { "box.stl" });
         let output = cli().arg("run").arg(dir.script()).arg("--results").arg(flag).arg(&path).output().unwrap();
         assert_eq!(output.status.code(), Some(1));
         assert!(!output.stderr.is_empty());
@@ -684,7 +684,7 @@ fn results_propagate_output_errors() {
 #[test]
 fn results_without_script_still_fail() {
     let dir = Scratch::new();
-    let base = dir.0.join("base.solidcraft");
+    let base = dir.0.join("base.mstudio");
     json_output(cli().arg("run").arg(dir.script()).arg("--save").arg(&base).output().unwrap());
     let output = cli().args(["run", "--results", "--in"]).arg(&base).output().unwrap();
     assert_eq!(output.status.code(), Some(1));
@@ -700,20 +700,20 @@ fn legacy_extension_and_format_tag_still_open() {
     let saved = dir.0.join("box.json");
     json_output(cli().arg("run").arg(dir.script()).arg("--save").arg(&saved).output().unwrap());
     let text = std::fs::read_to_string(&saved).unwrap();
-    assert!(text.contains("\"solidcraft/"), "new designs carry the current tag");
+    assert!(text.contains("\"mstudio/"), "new designs carry the current tag");
     let legacy = dir.0.join("old.solvecraft");
-    std::fs::write(&legacy, text.replace("\"solidcraft/", "\"solvecraft/")).unwrap();
+    std::fs::write(&legacy, text.replace("\"mstudio/", "\"solvecraft/")).unwrap();
     assert_eq!(body_count(&legacy), 1);
-    let resaved = dir.0.join("resaved.solidcraft");
+    let resaved = dir.0.join("resaved.mstudio");
     json_output(cli().args(["run", "--in"]).arg(&legacy).arg(dir.script()).arg("--save").arg(&resaved).output().unwrap());
     assert_eq!(body_count(&resaved), 2);
     let reopened = mstudio_engine::io::read_design(&std::fs::read(&resaved).unwrap()).unwrap();
-    assert!(reopened.to_json().contains("\"solidcraft/"));
-    // `.solidcraft` (before `.sc`) opens as `--in` and as the design to evaluate; `.sc` too.
-    let current = dir.0.join("current.sc");
+    assert!(reopened.to_json().contains("\"mstudio/"));
+    // `.mstudio` (before `.mstudio`) opens as `--in` and as the design to evaluate; `.mstudio` too.
+    let current = dir.0.join("current.mstudio");
     json_output(cli().args(["run", "--in"]).arg(&resaved).arg(dir.script()).arg("--save").arg(&current).output().unwrap());
     assert_eq!(body_count(&current), 3);
-    assert!(mstudio_engine::io::is_design_container(&std::fs::read(&current).unwrap()), "a .sc file is a design container");
+    assert!(mstudio_engine::io::is_design_container(&std::fs::read(&current).unwrap()), "a .mstudio file is a design container");
     // The pre-rename extension is no longer ours, but a container saved under it opens by contents.
     let legacy_container = dir.0.join("container.solvecraft");
     std::fs::copy(&current, &legacy_container).unwrap();
@@ -725,7 +725,7 @@ fn legacy_extension_and_format_tag_still_open() {
 #[test]
 fn snapshot_runs_its_script_on_the_in_design() {
     let dir = Scratch::new();
-    let base = dir.0.join("base.solidcraft");
+    let base = dir.0.join("base.mstudio");
     json_output(cli().arg("run").arg(dir.script()).arg("--save").arg(&base).output().unwrap());
     let shifted = dir.0.join("shifted.json");
     std::fs::write(
@@ -791,7 +791,7 @@ fn unknown_command_suggests_the_closest_id() {
 #[test]
 fn timings_and_profile_report_each_command() {
     let dir = Scratch::new();
-    let saved = dir.0.join("timed.solidcraft");
+    let saved = dir.0.join("timed.mstudio");
     let t = json_output(cli().arg("run").arg(dir.script()).arg("--timings").arg("--save").arg(&saved).output().unwrap());
     let rows = t["timings"].as_array().unwrap();
     assert_eq!(rows.len(), 1);
@@ -825,9 +825,9 @@ fn param_check_reaches_every_script_run_takes() {
     let typo = dir.0.join("typo.json");
     let step = json!({"command": "solid.box", "params": {"length": 2, "width": 3, "height": 4, "operaton": "new"}});
     std::fs::write(&typo, json!({"commands": [step.clone()]}).to_string()).unwrap();
-    let base = dir.0.join("base.solidcraft");
+    let base = dir.0.join("base.mstudio");
     json_output(cli().arg("run").arg(dir.script()).arg("--save").arg(&base).output().unwrap());
-    let saved = dir.0.join("saved.solidcraft");
+    let saved = dir.0.join("saved.mstudio");
     let start = dir.script();
     let (typo, base, saved_arg, start) = (typo.to_str().unwrap(), base.to_str().unwrap(), saved.to_str().unwrap(), start.to_str().unwrap());
     let paths = [&[][..], &["--in", base], &["--in", start], &["--results"], &["--timings"], &["--timings", "--profile"]];
@@ -927,7 +927,7 @@ fn render_uses_typed_cpu_setups_from_scripts_and_saved_designs() {
         let png = image::load_from_memory(&std::fs::read(&image).unwrap()).unwrap();
         assert_eq!((png.width(), png.height()), (16, 16));
 
-        let saved = dir.0.join("portable.solidcraft");
+        let saved = dir.0.join("portable.mstudio");
         json_output(cli().arg("run").arg(&script).arg("--save").arg(&saved).output().unwrap());
         let original = std::fs::read(&saved).unwrap();
         let overridden = dir.0.join("overridden.png");
@@ -1214,8 +1214,8 @@ fn plugin_approvals_are_kept_between_runs_only_when_asked() {
 fn run_save_warns_when_another_mstudio_has_the_design_open() {
     let scratch = Scratch::new();
     let script = scratch.script();
-    let design = scratch.0.join("b.sc");
-    let lock = scratch.0.join(".~b.sc.lock");
+    let design = scratch.0.join("b.mstudio");
+    let lock = scratch.0.join(".~b.mstudio.lock");
     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs();
     let save = || cli().arg("run").arg(&script).arg("--save").arg(&design).arg("--quiet").output().unwrap();
 
@@ -1253,7 +1253,7 @@ fn parametric_design(scratch: &Scratch) -> PathBuf {
         .to_string(),
     )
     .unwrap();
-    let design = scratch.0.join("parametric.sc");
+    let design = scratch.0.join("parametric.mstudio");
     let saved = cli().arg("run").arg(&script).arg("--save").arg(&design).arg("--quiet").output().unwrap();
     assert!(saved.status.success(), "{}", String::from_utf8_lossy(&saved.stderr));
     design
@@ -1345,7 +1345,7 @@ fn run_param_sets_a_parameter_the_script_adds_itself() {
     let from_file = json_output(cli().arg("run").arg(&template).arg("--params-file").arg(&file).output().unwrap());
     assert!((volume(&from_file) - 3000.0).abs() < 1e-6, "{from_file}");
     // A design saved from it carries the value given.
-    let saved = scratch.0.join("cabinet.sc");
+    let saved = scratch.0.join("cabinet.mstudio");
     let made = cli().arg("run").arg(&template).args(["--param", "width=30mm", "--quiet", "--save"]).arg(&saved).output().unwrap();
     assert!(made.status.success(), "{}", String::from_utf8_lossy(&made.stderr));
     assert!((volume(&json_output(cli().arg("run").arg(&saved).output().unwrap())) - 1500.0).abs() < 1e-6);
@@ -1407,7 +1407,7 @@ fn run_param_names_an_unknown_parameter_and_a_script_with_no_design() {
     let unknown = cli().arg("run").arg(&design).args(["--param", "height_typo=3mm"]).output().unwrap();
     assert!(!unknown.status.success());
     assert!(String::from_utf8_lossy(&unknown.stderr).contains("height_typo"), "{}", String::from_utf8_lossy(&unknown.stderr));
-    let bad_name = scratch.0.join("never.sc");
+    let bad_name = scratch.0.join("never.mstudio");
     let none = cli().arg("run").arg(scratch.script()).args(["--param", "width=30mm"]).arg("--save").arg(&bad_name).output().unwrap();
     assert!(!none.status.success() && !bad_name.exists());
     assert!(String::from_utf8_lossy(&none.stderr).contains("--param"), "{}", String::from_utf8_lossy(&none.stderr));
@@ -1447,7 +1447,7 @@ fn run_param_refuses_malformed_arguments_before_anything_is_written() {
 fn pulled_form_acceptance_reopens_as_the_same_editable_solid() {
     let dir = Scratch::new();
     let recipe = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/acceptance/forms_pulled_box.json");
-    let saved = dir.0.join("pulled-box.solidcraft");
+    let saved = dir.0.join("pulled-box.mstudio");
     let made = json_output(cli().arg("run").arg(recipe).arg("--save").arg(&saved).arg("--results").output().unwrap());
     assert!(mstudio_engine::io::is_design_container(&std::fs::read(&saved).unwrap()));
 

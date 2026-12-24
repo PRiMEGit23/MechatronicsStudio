@@ -386,7 +386,7 @@ fn detached_panel_host_follows_workspace_and_remembers_its_own_placement() {
     let mut app = crate::SolveApp::new(mstudio_engine::Session::default(), Default::default());
     super::production::enable_production(&mut app).unwrap();
     let root = app.panel_runtime().unwrap().environment().window.clone();
-    let review = WorkspaceId::new("solidcraft.review").unwrap();
+    let review = WorkspaceId::new("mstudio.review").unwrap();
     let rect = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1280.0, 800.0));
     let ctx = egui::Context::default();
     let mut detached = PopOutPanels::default();
@@ -538,7 +538,7 @@ fn an_older_base64_catalogue_still_reads_and_saves_as_plain_json() {
 fn corrupt_saved_preset(value: &mut serde_json::Value, name: &str) {
     let presets = value["catalogue"]["users"].as_array_mut().unwrap();
     let preset = presets.iter_mut().find(|preset| preset["name"] == name).unwrap();
-    let text = preset["record"]["text"].as_str().unwrap().replacen("solidcraft.panel-layout", "xolidcraft.panel-layout", 1);
+    let text = preset["record"]["text"].as_str().unwrap().replacen("mstudio.panel-layout", "xolidcraft.panel-layout", 1);
     preset["record"]["text"] = text.into();
 }
 
@@ -6423,7 +6423,7 @@ fn local_keyboard_drops_overlays_clipboard_and_picking_reject_wrong_scope() {
     let mut other = scope.clone();
     other.viewport = ViewportId::new("other").unwrap();
     let requests = [
-        LocalRequest::FileDrop { instance: id("one"), name: "part.sc".into(), bytes: vec![0; 10] },
+        LocalRequest::FileDrop { instance: id("one"), name: "part.mstudio".into(), bytes: vec![0; 10] },
         LocalRequest::PointerDrop { instance: id("one"), at: Point { x: 1.0, y: 2.0 }, payload: "fixture".into() },
         LocalRequest::Overlay {
             instance: id("one"),
@@ -15643,7 +15643,7 @@ fn production_bottom_history_is_a_strip_that_does_not_collapse_and_skips_the_gap
         let frame = h.app.universal_panel_frame().unwrap();
         frame.layout.sections.iter().find(|card| card.instance == id("history")).unwrap().outer.size.height
     };
-    let shots = h.app.panel_runtime().unwrap().layout().registry().get(&PanelKind::new("solidcraft.render_shots").unwrap()).unwrap();
+    let shots = h.app.panel_runtime().unwrap().layout().registry().get(&PanelKind::new("mstudio.render_shots").unwrap()).unwrap();
     let one_row = shots.fixed_bottom_height.unwrap();
     assert_eq!(strip(&h), one_row);
     let frame = h.app.universal_panel_frame().unwrap();

@@ -1,5 +1,5 @@
 {
-  "format": "solidcraft/13",
+  "format": "mstudio/13",
   "name": "Untitled",
   "units": "mm",
   "params": [],
@@ -161,32 +161,32 @@
           {
             "id": "p1",
             "pos": [
-              15.0,
-              -5.0
+              -5.0,
+              12.0
             ],
             "fixed": false
           },
           {
             "id": "p2",
             "pos": [
-              25.0,
-              -5.0
+              45.0,
+              12.0
             ],
             "fixed": false
           },
           {
             "id": "p3",
             "pos": [
-              25.0,
-              35.0
+              45.0,
+              18.0
             ],
             "fixed": false
           },
           {
             "id": "p4",
             "pos": [
-              15.0,
-              35.0
+              -5.0,
+              18.0
             ],
             "fixed": false
           }
@@ -255,8 +255,7 @@
       "name": "Slot",
       "suppressed": false,
       "param_names": [
-        "d2",
-        "d3"
+        "d2"
       ],
       "type": "extrude",
       "sketch": 3,
@@ -265,14 +264,53 @@
       },
       "extent": {
         "distance": "10",
-        "direction": "positive",
-        "start_offset": "5"
+        "direction": "positive"
       },
       "operation": "cut"
     },
     {
       "id": 5,
-      "name": "Round",
+      "name": "NearRound",
+      "suppressed": false,
+      "param_names": [
+        "d3"
+      ],
+      "edge_refs": [
+        {
+          "dir": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "min": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max": [
+            40.0,
+            12.000000000000002,
+            10.0
+          ]
+        }
+      ],
+      "edge_names": [
+        "F2:side:l1|F2:top"
+      ],
+      "type": "fillet",
+      "edges": [
+        [
+          20.0,
+          0.0,
+          10.0
+        ]
+      ],
+      "radius": "2",
+      "body": "Body1 (1)"
+    },
+    {
+      "id": 6,
+      "name": "FarBevel",
       "suppressed": false,
       "param_names": [
         "d4"
@@ -280,13 +318,13 @@
       "edge_refs": [
         {
           "dir": [
+            1.0,
             0.0,
-            -1.0,
             0.0
           ],
           "min": [
             0.0,
-            0.0,
+            18.0,
             0.0
           ],
           "max": [
@@ -297,77 +335,32 @@
         }
       ],
       "edge_names": [
-        "F2:side:l2|F2:top#2"
-      ],
-      "type": "fillet",
-      "edges": [
-        [
-          40.0,
-          15.0,
-          10.0
-        ]
-      ],
-      "radius": "2"
-    },
-    {
-      "id": 6,
-      "name": "Bevel",
-      "suppressed": false,
-      "param_names": [
-        "d5"
-      ],
-      "edge_refs": [
-        {
-          "dir": [
-            0.0,
-            1.0,
-            0.0
-          ],
-          "min": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "max": [
-            40.0,
-            30.000000000000007,
-            10.0
-          ]
-        }
-      ],
-      "edge_names": [
-        "F2:side:l4|F2:top#1"
+        "F2:side:l3|F2:top"
       ],
       "type": "chamfer",
       "edges": [
         [
-          0.0,
-          15.0,
+          20.0,
+          30.0,
           10.0
         ]
       ],
-      "distance": "1.5"
-    },
-    {
-      "id": 7,
-      "name": "Raise",
-      "suppressed": false,
-      "param_names": [
-        "d6"
-      ],
-      "face_names": [
-        "F2:top#1"
-      ],
-      "type": "offset_face",
-      "faces": [
-        [
-          7.0,
-          15.0,
-          10.0
-        ]
-      ],
-      "distance": "2"
+      "distance": "1.5",
+      "body": "Body1"
     }
   ],
-  "next_id": 8
+  "next_id": 7,
+  "appearances": {
+    "bodies": {
+      "Body1 (1)": {
+        "name": "Custom",
+        "color": [
+          204,
+          51,
+          51
+        ],
+        "opacity": 1.0
+      }
+    }
+  }
 }

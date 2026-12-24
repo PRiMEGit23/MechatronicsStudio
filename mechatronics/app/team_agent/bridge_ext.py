@@ -74,9 +74,9 @@ class EngineExt:
 
         def work():
             try:
-                cli = parts.mechstudio_cli()
+                cli = parts.mstudio_cli()
                 if not cli:
-                    raise RuntimeError("mechstudio-cli was not found next to the app")
+                    raise RuntimeError("mstudio-cli was not found next to the app")
                 out = self.bridge / "outbox" / f"gen-{int(time.time() * 1000)}.step"
                 with tempfile.TemporaryDirectory() as td:
                     script = Path(td) / "gen.json"

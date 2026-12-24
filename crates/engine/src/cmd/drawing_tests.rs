@@ -233,13 +233,13 @@ fn a_template_applied_restyles_the_sheets_and_moves_nothing() {
 
 /// A drawing saved as a template file starts new drawings and restyles others, with nothing of its
 /// model: a copy of the built-in with a company's changes is a template of its own. A later save
-/// changes no drawing made from it. Only a .scdwgt path (or a .scdwg or .json name) is taken,
+/// changes no drawing made from it. Only a .mstudiodwgt path (or a .mstudiodwg or .json name) is taken,
 /// and only inside the folders an agent may use while a scope is active.
 #[test]
 fn a_template_file_saves_and_starts_drawings() {
     let (mut s, _) = crate::cmd::drawing_view::tests::three_views();
     let folder = Folder::new("drawing-template");
-    let path = folder.path("company-a3.scdwgt");
+    let path = folder.path("company-a3.mstudiodwgt");
     // The company's name written into the built-in block, and its general tolerances typed over it.
     let mut block = mstudio_geom::title_block::default_block();
     let owner = block.cells.iter_mut().find(|cell| cell.name == "legal_owner").unwrap();
@@ -267,8 +267,8 @@ fn a_template_file_saves_and_starts_drawings() {
     let applied = run(&mut s, "drawing.template.apply", json!({"template": path, "dry_run": true}));
     assert_eq!(applied["changed"], json!([]), "the file now holds this drawing's own format: {applied}");
     for (command, p, why) in [
-        ("drawing.template.save", json!({"path": folder.path("company.txt")}), "`path` must be a .scdwgt file"),
-        ("drawing.template.save", json!({}), "`path` must be a .scdwgt file"),
+        ("drawing.template.save", json!({"path": folder.path("company.txt")}), "`path` must be a .mstudiodwgt file"),
+        ("drawing.template.save", json!({}), "`path` must be a .mstudiodwgt file"),
         ("drawing.create", json!({"template": folder.path("missing.json")}), "template `"),
         ("drawing.create", json!({"template": "company"}), "no template `company`"),
     ] {
@@ -286,36 +286,36 @@ fn a_template_file_saves_and_starts_drawings() {
         let refusal = refused(&mut s, "drawing.create", json!({"template": path}));
         assert!(refusal.contains("outside the folders this agent may use"), "{refusal}");
     });
-    // A .json name gets the .scdwgt file beside it, inside the scope as the name asked.
-    assert!(std::path::Path::new(&inside.path("ok.scdwgt")).is_file() && !std::path::Path::new(&outside.path("no.scdwgt")).exists());
+    // A .json name gets the .mstudiodwgt file beside it, inside the scope as the name asked.
+    assert!(std::path::Path::new(&inside.path("ok.mstudiodwgt")).is_file() && !std::path::Path::new(&outside.path("no.mstudiodwgt")).exists());
 }
 
-/// Templates are .scdwgt files. One saved before as .scdwg (the same drawing container, only named
-/// so) still starts drawings and applies, and a save asked for under a .scdwg or .json name goes
-/// beside it as .scdwgt, the reply naming the name asked for.
+/// Templates are .mstudiodwgt files. One saved before as .mstudiodwg (the same drawing container, only named
+/// so) still starts drawings and applies, and a save asked for under a .mstudiodwg or .json name goes
+/// beside it as .mstudiodwgt, the reply naming the name asked for.
 #[test]
 fn templates_save_as_scdwgt_and_scdwg_templates_still_open() {
     let (mut s, _) = crate::cmd::drawing_view::tests::three_views();
     let folder = Folder::new("drawing-template-extension");
-    let current = folder.path("Shop.scdwgt");
+    let current = folder.path("Shop.mstudiodwgt");
     let saved = run(&mut s, "drawing.template.save", json!({"path": current}));
     assert_eq!((saved["path"].as_str(), saved.get("renamed_from")), (Some(current.as_str()), None), "{saved}");
-    let upper = folder.path("Upper.SCDWGT");
+    let upper = folder.path("Upper.MSTUDIODWGT");
     assert_eq!(run(&mut s, "drawing.template.save", json!({"path": upper}))["path"].as_str(), Some(upper.as_str()), "any case");
     // A template saved before as a drawing file: the same bytes under the drawing extension.
-    let older = folder.path("Older.scdwg");
+    let older = folder.path("Older.mstudiodwg");
     std::fs::copy(&current, &older).unwrap();
     let first = open_one(&s);
     run(&mut s, "drawing.template.apply", json!({"template": "iso-a4-part"}));
     let applied = run(&mut s, "drawing.template.apply", json!({"template": older, "dry_run": true}));
-    assert_ne!(applied["changed"], json!([]), "the .scdwg file is read and differs from A4: {applied}");
+    assert_ne!(applied["changed"], json!([]), "the .mstudiodwg file is read and differs from A4: {applied}");
     run(&mut s, "drawing.close", json!({}));
     run(&mut s, "drawing.create", json!({"name": "From the drawing file", "template": older}));
-    assert_eq!(open_one(&s).sheets[0].sheet, first.sheets[0].sheet, "the .scdwg file's sheet");
-    // Saving under a .scdwg or .json name writes .scdwgt beside it and never the name asked.
-    for asked in [folder.path("Again.scdwg"), folder.path("Again.SCDWG"), folder.path("Plain.json")] {
+    assert_eq!(open_one(&s).sheets[0].sheet, first.sheets[0].sheet, "the .mstudiodwg file's sheet");
+    // Saving under a .mstudiodwg or .json name writes .mstudiodwgt beside it and never the name asked.
+    for asked in [folder.path("Again.mstudiodwg"), folder.path("Again.MSTUDIODWG"), folder.path("Plain.json")] {
         let saved = run(&mut s, "drawing.template.save", json!({"path": asked}));
-        let written = std::path::Path::new(&asked).with_extension("scdwgt").to_string_lossy().into_owned();
+        let written = std::path::Path::new(&asked).with_extension("mstudiodwgt").to_string_lossy().into_owned();
         assert_eq!((saved["path"].as_str(), saved["renamed_from"].as_str()), (Some(written.as_str()), Some(asked.as_str())), "{saved}");
         assert!(std::path::Path::new(&written).is_file() && !std::path::Path::new(&asked).exists(), "{asked}");
     }
@@ -360,10 +360,10 @@ fn file_template_keeps_parts_list_layout_for_the_new_design() {
 #[test]
 fn file_template_with_a_parts_list_refuses_a_linked_source() {
     let folder = Folder::new("template-linked-parts-list");
-    let source = folder.path("plate.sc");
+    let source = folder.path("plate.mstudio");
     run(&mut design(), "file.save", json!({"path": source}));
     let mut s = design();
-    run(&mut s, "file.save", json!({"path": folder.path("case.sc")}));
+    run(&mut s, "file.save", json!({"path": folder.path("case.mstudio")}));
     run(&mut s, "drawing.create", json!({}));
     run(&mut s, "drawing.table.add", json!({"sheet": "Sheet 1", "kind": "parts_list"}));
     let saved = run(&mut s, "drawing.template.save", json!({"path": folder.path("layout.json")}));
@@ -502,7 +502,7 @@ fn a_new_drawings_title_block_shows_the_design() {
     let applied = run(&mut s, "drawing.inspect", json!({}));
     assert_eq!((&applied["sheets"][0]["documents"], cell(&applied, "title")), (&own(&s), json!(s.doc.name)), "kept by a template");
     let folder = Folder::new("drawing-documents-template");
-    let template = run(&mut s, "drawing.template.save", json!({"path": folder.path("plain.scdwgt")}))["path"].clone();
+    let template = run(&mut s, "drawing.template.save", json!({"path": folder.path("plain.mstudiodwgt")}))["path"].clone();
     run(&mut s, "drawing.close", json!({}));
     let made = run(&mut s, "drawing.create", json!({"template": template}));
     assert_eq!(made["sheets"][0]["documents"], own(&s), "a drawing from a saved template documents its own design");
@@ -565,15 +565,15 @@ fn a_drawing_is_made_only_of_a_design_with_something_in_it() {
 #[test]
 fn a_drawing_of_another_designs_file_is_made_only_of_a_design_there() {
     let folder = Folder::new("drawing-source-create");
-    run(&mut design(), "file.save", json!({"path": folder.path("plate.sc")}));
+    run(&mut design(), "file.save", json!({"path": folder.path("plate.mstudio")}));
     std::fs::write(folder.path("part.step"), b"ISO-10303-21;").unwrap();
     std::fs::create_dir_all(folder.path("sub")).unwrap();
     let mut s = Session::default();
-    run(&mut s, "file.save", json!({"path": folder.path("case.sc")}));
+    run(&mut s, "file.save", json!({"path": folder.path("case.mstudio")}));
     let before = s.doc.clone();
-    let fits = "x".repeat(4093) + ".sc";
+    let fits = "x".repeat(4096 - ".mstudio".len()) + ".mstudio";
     let calls = mstudio_io::vfs::file_calls();
-    for (source, says) in [(r"\\fileserver\share\p.sc".to_string(), "fileserver"), (r"\\fileserver\share\p.step".to_string(), "fileserver")] {
+    for (source, says) in [(r"\\fileserver\share\p.mstudio".to_string(), "fileserver"), (r"\\fileserver\share\p.step".to_string(), "fileserver")] {
         let e = refused(&mut s, "drawing.create", json!({"source": source}));
         assert!(e.contains(says), "{source}: {e}");
         assert!(Arc::ptr_eq(&s.doc, &before) && s.open_drawing.is_none(), "{source}: nothing changed");
@@ -583,12 +583,12 @@ fn a_drawing_of_another_designs_file_is_made_only_of_a_design_there() {
     for (source, says) in [
         (String::new(), path_rule),
         ("  ".into(), path_rule),
-        ("a\0b.sc".into(), path_rule),
-        ("x".repeat(4094) + ".sc", "at most 4096 bytes"),
-        (folder.path("part.step"), "not a .sc design"),
-        (folder.path("case.sc"), "the design it is in"),
-        (folder.path("sub/../case.sc"), "the design it is in"),
-        (folder.path("gone.sc"), "not found"),
+        ("a\0b.mstudio".into(), path_rule),
+        ("x".repeat(4097 - ".mstudio".len()) + ".mstudio", "at most 4096 bytes"),
+        (folder.path("part.step"), "not a .mstudio design"),
+        (folder.path("case.mstudio"), "the design it is in"),
+        (folder.path("sub/../case.mstudio"), "the design it is in"),
+        (folder.path("gone.mstudio"), "not found"),
     ] {
         let e = refused(&mut s, "drawing.create", json!({"source": source}));
         assert!(e.contains(says), "{source:?}: {e}");
@@ -597,8 +597,8 @@ fn a_drawing_of_another_designs_file_is_made_only_of_a_design_there() {
     // 4,096 bytes is still a path to look for.
     let e = refused(&mut s, "drawing.create", json!({"source": fits}));
     assert!(!e.contains("at most 4096 bytes"), "{e}");
-    let made = run(&mut s, "drawing.create", json!({"source": folder.path("plate.sc")}));
-    assert_eq!(made["sources"], json!([{"id": made["sources"][0]["id"], "path": "plate.sc"}]), "kept beside the design");
+    let made = run(&mut s, "drawing.create", json!({"source": folder.path("plate.mstudio")}));
+    assert_eq!(made["sources"], json!([{"id": made["sources"][0]["id"], "path": "plate.mstudio"}]), "kept beside the design");
     assert_eq!(open_one(&s).own_source(), None);
     assert_eq!(made["sheets"][0]["documents"], Value::Null, "a linked design's file can't be read yet, so it documents nothing");
     let drawn = s.doc.clone();
@@ -616,10 +616,10 @@ fn a_drawing_of_another_designs_file_is_made_only_of_a_design_there() {
 fn a_linked_source_is_never_read_as_the_design_the_drawing_is_in() {
     use mstudio_doc::drawing::SheetComponent;
     let folder = Folder::new("drawing-source-drawn");
-    run(&mut design(), "file.save", json!({"path": folder.path("plate.sc")}));
+    run(&mut design(), "file.save", json!({"path": folder.path("plate.mstudio")}));
     let mut s = design();
-    run(&mut s, "file.save", json!({"path": folder.path("case.sc")}));
-    let made = run(&mut s, "drawing.create", json!({"name": "Of the plate", "source": folder.path("plate.sc")}));
+    run(&mut s, "file.save", json!({"path": folder.path("case.mstudio")}));
+    let made = run(&mut s, "drawing.create", json!({"name": "Of the plate", "source": folder.path("plate.mstudio")}));
     let (sheet, linked) = (made["sheets"][0]["id"].clone(), made["sources"][0]["id"].clone());
     let before = s.doc.clone();
     for (id, p) in [
@@ -791,9 +791,9 @@ fn a_drawings_projection_is_first_or_third_angle() {
     let steps = s.undo.len();
     assert_eq!(run(&mut s, "drawing.set", json!({"projection": "first"}))["projection"], "first");
     assert_eq!(s.undo.len(), steps + 1);
-    run(&mut s, "file.save", json!({"path": folder.path("plate.solidcraft")}));
+    run(&mut s, "file.save", json!({"path": folder.path("plate.mstudio")}));
     let mut opened = Session::default();
-    run(&mut opened, "doc.open", json!({"path": folder.path("plate.solidcraft")}));
+    run(&mut opened, "doc.open", json!({"path": folder.path("plate.mstudio")}));
     assert_eq!(opened.doc.drawings[0].projection, Projection::First);
     run(&mut s, "edit.undo", json!({}));
     assert_eq!(run(&mut s, "drawing.inspect", json!({}))["projection"], "third");
@@ -815,9 +815,9 @@ fn a_drawings_updates_are_automatic_or_deferred() {
     let steps = s.undo.len();
     assert_eq!(run(&mut s, "drawing.set", json!({"updates": "deferred"}))["updates"], "deferred");
     assert_eq!(s.undo.len(), steps + 1);
-    run(&mut s, "file.save", json!({"path": folder.path("plate.solidcraft")}));
+    run(&mut s, "file.save", json!({"path": folder.path("plate.mstudio")}));
     let mut opened = Session::default();
-    run(&mut opened, "doc.open", json!({"path": folder.path("plate.solidcraft")}));
+    run(&mut opened, "doc.open", json!({"path": folder.path("plate.mstudio")}));
     assert_eq!(opened.doc.drawings[0].updates, drawing::Updates::Deferred);
     run(&mut s, "edit.undo", json!({}));
     assert_eq!(run(&mut s, "drawing.inspect", json!({}))["updates"], "automatic");
@@ -838,9 +838,9 @@ fn a_drawings_line_group_is_set_as_one_undo_step_and_saved() {
     let steps = s.undo.len();
     assert_eq!(run(&mut s, "drawing.set", json!({"line_group": "0.7"}))["line_group"], "0.7");
     assert_eq!(s.undo.len(), steps + 1);
-    run(&mut s, "file.save", json!({"path": folder.path("plate.solidcraft")}));
+    run(&mut s, "file.save", json!({"path": folder.path("plate.mstudio")}));
     let mut opened = Session::default();
-    run(&mut opened, "doc.open", json!({"path": folder.path("plate.solidcraft")}));
+    run(&mut opened, "doc.open", json!({"path": folder.path("plate.mstudio")}));
     assert_eq!(opened.doc.drawings[0].line_group, LineGroup::Mm0_7);
     run(&mut s, "edit.undo", json!({}));
     assert_eq!(run(&mut s, "drawing.inspect", json!({}))["line_group"], "0.5");
@@ -882,11 +882,11 @@ fn a_drawings_tangent_edges_reach_its_views_and_its_templates() {
     run(&mut s, "drawing.view.edit", json!({"view": ids::encode(top), "set": {"tangent_edges": "hide"}}));
     assert_eq!((&edges(&mut s, top)["value"], &edges(&mut s, top)["from"]), (&json!("hide"), &json!("this")));
 
-    let path = folder.path("shop-a3.scdwgt");
+    let path = folder.path("shop-a3.mstudiodwgt");
     run(&mut s, "drawing.template.save", json!({"path": path}));
-    run(&mut s, "file.save", json!({"path": folder.path("block.solidcraft")}));
+    run(&mut s, "file.save", json!({"path": folder.path("block.mstudio")}));
     let mut opened = Session::default();
-    run(&mut opened, "doc.open", json!({"path": folder.path("block.solidcraft")}));
+    run(&mut opened, "doc.open", json!({"path": folder.path("block.mstudio")}));
     assert_eq!(opened.doc.drawings[0].tangent_edges, Some(mstudio_doc::drawing_view::TangentEdges::Show));
     let mut fresh = design();
     assert_eq!(run(&mut fresh, "drawing.create", json!({"template": path}))["tangent_edges"], "show", "the template's choice");
@@ -937,9 +937,9 @@ fn a_drawings_font_is_a_family_by_name() {
     let steps = s.undo.len();
     let set = run(&mut s, "drawing.set", json!({"font": "Liberation Sans"}));
     assert_eq!((&set["font"], &set["font_note"], s.undo.len()), (&json!("Liberation Sans"), &Value::Null, steps + 1));
-    run(&mut s, "file.save", json!({"path": folder.path("plate.solidcraft")}));
+    run(&mut s, "file.save", json!({"path": folder.path("plate.mstudio")}));
     let mut opened = Session::default();
-    run(&mut opened, "doc.open", json!({"path": folder.path("plate.solidcraft")}));
+    run(&mut opened, "doc.open", json!({"path": folder.path("plate.mstudio")}));
     assert_eq!(opened.doc.drawings[0].font, "Liberation Sans");
     run(&mut s, "edit.undo", json!({}));
     assert_eq!(run(&mut s, "drawing.inspect", json!({}))["font"], "No Such Family Q7");
@@ -1162,7 +1162,7 @@ fn a_designs_drawings_are_saved_with_it_and_come_back() {
     run(&mut s, "drawing.properties.set", json!({"values": {"author": "Jane Doe", "com.acme.shop": {"shop_id": 88}}}));
     run(&mut s, "drawing.create", json!({"name": "B", "units": "mm"}));
     let drawings = s.doc.drawings.clone();
-    for file in ["plate.solidcraft", "plate.json"] {
+    for file in ["plate.mstudio", "plate.json"] {
         run(&mut s, "file.save", json!({"path": folder.path(file)}));
         assert!(!s.is_dirty(), "{file}");
         let mut opened = Session::default();
@@ -1184,9 +1184,9 @@ fn save_as_keeps_drawing_sources_through_undo_redo_and_checkpoints() {
         let dir = folder.0.clone();
         std::fs::create_dir_all(dir.join("parts")).unwrap();
         std::fs::create_dir_all(dir.join("asm/sub/deeper")).unwrap();
-        let part = dir.join("parts/plate.sc");
+        let part = dir.join("parts/plate.mstudio");
         run(&mut design(), "file.save", json!({"path": part}));
-        let case = dir.join("asm/case.sc");
+        let case = dir.join("asm/case.mstudio");
         let mut s = Session::default();
         run(&mut s, "drawing.create", json!({"source": part}));
         run(&mut s, "drawing.close", json!({}));
@@ -1203,18 +1203,18 @@ fn save_as_keeps_drawing_sources_through_undo_redo_and_checkpoints() {
             (listed, file)
         };
         run(&mut s, "file.save", json!({"path": case}));
-        assert_eq!(on_disk(&case), "../parts/plate.sc");
+        assert_eq!(on_disk(&case), "../parts/plate.mstudio");
         // Opening starts from the relative path written to disk.
         run(&mut s, "doc.open", json!({"path": case}));
-        assert_eq!(source(&mut s), ("../parts/plate.sc".to_string(), absolute(&part)));
+        assert_eq!(source(&mut s), ("../parts/plate.mstudio".to_string(), absolute(&part)));
         run(&mut s, "solid.box", json!({"length": 5, "width": 5, "height": 5}));
         let checkpoint = s.checkpoint();
         run(&mut s, "solid.box", json!({"length": 5, "width": 5, "height": 5, "corner": [20, 0, 0]}));
         run(&mut s, "edit.undo", json!({}));
         let before = s.doc.clone();
         let undo_before = s.undo.last().unwrap().doc.clone();
-        for (sub, kept) in [("asm/sub", "../../parts/plate.sc"), ("asm/sub/deeper", "../../../parts/plate.sc")] {
-            let path = dir.join(sub).join("case.sc");
+        for (sub, kept) in [("asm/sub", "../../parts/plate.mstudio"), ("asm/sub/deeper", "../../../parts/plate.mstudio")] {
+            let path = dir.join(sub).join("case.mstudio");
             if on_copy {
                 let mut copy = s.scratch();
                 run(&mut copy, "file.save_as", json!({"path": path}));
@@ -1235,7 +1235,7 @@ fn save_as_keeps_drawing_sources_through_undo_redo_and_checkpoints() {
         let path = s.path.clone().unwrap();
         for format in ["json", "container"] {
             run(&mut s, "file.save", json!({"format": format}));
-            assert_eq!(on_disk(Path::new(&path)), "../../../parts/plate.sc", "{format}");
+            assert_eq!(on_disk(Path::new(&path)), "../../../parts/plate.mstudio", "{format}");
             run(&mut s, "doc.open", json!({"path": path}));
             assert_eq!(source(&mut s).1, absolute(&part), "{format}");
         }
@@ -3160,7 +3160,7 @@ fn sheet_next_accept_computed_adopts_the_open_owner_entry_and_cancel_boundary() 
     run(&mut s, "drawing.close", json!({}));
     run(&mut s, "drawing.open", json!({"drawing":a["id"]}));
     let checkpoint = run(&mut s, "edit.checkpoint", json!({}))["checkpoint"].clone();
-    s.path = Some("computed-sheet.synthetic.solidcraft".into());
+    s.path = Some("computed-sheet.synthetic.mstudio".into());
     let before = s.doc.clone();
     let model = s.model.state();
     let steps = s.undo.len();
@@ -3178,7 +3178,7 @@ fn sheet_next_accept_computed_adopts_the_open_owner_entry_and_cancel_boundary() 
     s.accept_computed(computed).unwrap();
     assert_eq!(s.open_drawing, Some(drawing));
     assert_eq!(s.active_sheet_sketch, entry);
-    assert_eq!(s.path.as_deref(), Some("computed-sheet.synthetic.solidcraft"));
+    assert_eq!(s.path.as_deref(), Some("computed-sheet.synthetic.mstudio"));
     assert_eq!(s.undo.len(), steps + additional_steps);
     assert!(s.undo[steps..].iter().all(|step| step.part == Some(drawing)));
     assert_eq!(s.evaluations, evaluations);
@@ -5427,7 +5427,7 @@ fn sheet_circumscribed_polygon_keeps_a_parameter_named_size_as_a_sheet_expressio
     }
 }
 
-/// A drawing kept in a drawing file of its own (`.scdwg`, a Linked design): `drawing.save_file`
+/// A drawing kept in a drawing file of its own (`.mstudiodwg`, a Linked design): `drawing.save_file`
 /// writes it beside the part it draws, which it names relative to its folder, and the part's own
 /// file leaves it out from its next save. `doc.open` of the drawing file opens the part with the
 /// drawing open and nothing to save; an edit of the drawing saved with the design goes back to the
@@ -5435,18 +5435,18 @@ fn sheet_circumscribed_polygon_keeps_a_parameter_named_size_as_a_sheet_expressio
 #[test]
 fn a_drawing_file_opens_on_the_design_it_draws_and_saves_back_to_its_file() {
     let folder = Folder::new("drawing-file");
-    let (part, file) = (folder.path("bracket.scprt"), folder.path("bracket.scdwg"));
+    let (part, file) = (folder.path("bracket.mstudiopart"), folder.path("bracket.mstudiodwg"));
     let mut s = design();
     run(&mut s, "file.save_as", json!({"path": part}));
     let made = run(&mut s, "drawing.create", json!({"name": "Bracket drawing"}));
     run(&mut s, "file.save", json!({}));
     assert_eq!(mstudio_io::read_design(&std::fs::read(&part).unwrap()).unwrap().drawings.len(), 1, "a Unified design keeps it");
-    assert!(refused(&mut s, "drawing.save_file", json!({"path": folder.path("bracket.sc")})).contains(".scdwg"));
+    assert!(refused(&mut s, "drawing.save_file", json!({"path": folder.path("bracket.mstudio")})).contains(".mstudiodwg"));
     let saved = run(&mut s, "drawing.save_file", json!({"path": file}));
     assert_eq!((&saved["drawing"], &saved["moved_out"]), (&made["id"], &json!(true)), "the part's file holds it until saved");
     let on_disk = mstudio_io::read_drawing_file(&file).unwrap();
     let paths: Vec<Option<&str>> = on_disk.sources.iter().map(|source| source.path.as_deref()).collect();
-    assert_eq!(paths, [Some("bracket.scprt")], "the part, relative to the drawing file's folder");
+    assert_eq!(paths, [Some("bracket.mstudiopart")], "the part, relative to the drawing file's folder");
     run(&mut s, "file.save", json!({}));
     assert!(mstudio_io::read_design(&std::fs::read(&part).unwrap()).unwrap().drawings.is_empty(), "the part's file leaves it out");
 
@@ -5471,17 +5471,17 @@ fn a_drawing_file_opens_on_the_design_it_draws_and_saves_back_to_its_file() {
 #[test]
 fn a_drawing_file_opens_only_on_the_design_it_draws() {
     let folder = Folder::new("drawing-file-other");
-    let (part, file) = (folder.path("plate.scprt"), folder.path("plate.scdwg"));
+    let (part, file) = (folder.path("plate.mstudiopart"), folder.path("plate.mstudiodwg"));
     let mut s = design();
     run(&mut s, "file.save_as", json!({"path": part}));
     run(&mut s, "drawing.create", json!({}));
     let saved = run(&mut s, "drawing.save_file", json!({"path": file}));
     assert!(saved.get("moved_out").is_none() && !s.is_dirty(), "a new drawing kept in its own file is saved: {saved}");
     let mut other = design();
-    let why = refused(&mut other, "drawing.save_file", json!({"path": folder.path("other.scdwg")}));
+    let why = refused(&mut other, "drawing.save_file", json!({"path": folder.path("other.mstudiodwg")}));
     assert!(why.contains("open a drawing") || why.contains("save the design first"), "{why}");
     assert!(refused(&mut other, "drawing.open_file", json!({"path": file})).contains("save the design first"));
-    run(&mut other, "file.save_as", json!({"path": folder.path("other.scasm")}));
+    run(&mut other, "file.save_as", json!({"path": folder.path("other.mstudioasm")}));
     let why = refused(&mut other, "drawing.open_file", json!({"path": file}));
     assert!(why.contains("not this design") && other.doc.drawings.is_empty(), "{why}");
 }

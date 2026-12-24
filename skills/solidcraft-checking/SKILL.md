@@ -27,7 +27,7 @@ When you can run Python, a check that walks values or compares many numbers is s
 ```python
 import solidcraft as sc
 
-with sc.headless("bracket.sc") as d:
+with sc.headless("bracket.mstudio") as d:
     d.mark()
     d.call("parameters.change", name="L", expression="80")
     print(d.changes())  # ~ Plate: vol 19200 -> 25600  bbox [0, 0, 0]..[80, 40, 8]  faces 6

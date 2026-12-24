@@ -4,7 +4,7 @@ use mstudio_doc::{UserMaterial, appearance::Look, pbr_appearance::PbrParameters,
 
 // Exact bytes and revisions captured from the pre-v2 writer at 75e66eea.
 const V1: &str = r#"{
-  "format": "solidcraft-library/1",
+  "format": "mstudio-library/1",
   "id": "user.test",
   "name": "Original v1 fixture",
   "entries": [

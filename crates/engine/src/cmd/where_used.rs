@@ -3,7 +3,7 @@
 //!
 //! A design stores the file of each linked component in its `document.json`
 //! (`DesignLink::path`, relative to its own folder once saved). The scan reads only that part of
-//! every `.sc` design under the folder it is given (`solidcraft_io::read_design_link_paths`): no
+//! every `.mstudio` design under the folder it is given (`solidcraft_io::read_design_link_paths`): no
 //! geometry, cache or blob is read, and nothing is evaluated. Every folder and file goes through
 //! the caller's folder scope (`solidcraft_io::vfs`), as the files a link names do; a link that
 //! the scope or the network rules refuse is not followed.
@@ -51,13 +51,13 @@ pub static COMMANDS: &[CommandSpec] = &[
         .contract(&WHERE_USED_CONTRACT)
         .output(output_schema_for::<WhereUsedResult>)
         .params(
-        "path: the design to look for (.sc); root: a folder scanned recursively for .sc designs; max_depth?: levels of parents to follow, 1 to 256 \
+        "path: the design to look for (.mstudio); root: a folder scanned recursively for .mstudio designs; max_depth?: levels of parents to follow, 1 to 256 \
          (default 32; 1 is the designs that link `path` themselves) → parents [{path, depth, uses, cycle?}] (every design under root that links \
          `path`, directly or through other designs, each once, nearest first), order (the same designs, children before parents, designs in or above a \
          cycle last), scanned, truncated, unreadable, unreadable_count, warnings. Only the link information of each design is read (no geometry is \
          opened or evaluated), inside the folders the caller may read; links are followed only to files the caller may reach, and symbolic links \
-         are not entered, nor are folders whose name starts with a dot. Only .sc (and legacy .solidcraft) designs are scanned, for their component \
-         links: a drawing's sources, plain .json designs and .scdwg drawings are not. At most 10000 designs (unreadable ones count), 20000 folders, \
+         are not entered, nor are folders whose name starts with a dot. Only .mstudio (and legacy .mstudio) designs are scanned, for their component \
+         links: a drawing's sources, plain .json designs and .mstudiodwg drawings are not. At most 10000 designs (unreadable ones count), 20000 folders, \
          32 folder levels, 10000 links a design and 100000 links in all are read (truncated says a cap was reached); a relative path is read from \
          the app's working folder",
     ),
@@ -69,7 +69,7 @@ pub static COMMANDS: &[CommandSpec] = &[
         .contract(&PROPAGATE_CONTRACT)
         .output(output_schema_for::<PropagateResult>)
         .params(
-        "path: the design that changed (.sc); root: a folder scanned recursively for the designs above it (see inspect.where_used); \
+        "path: the design that changed (.mstudio); root: a folder scanned recursively for the designs above it (see inspect.where_used); \
          dry_run?: bool (default true: evaluate each update in memory, report what it would do and write nothing); max_depth?: levels of \
          parents, 1 to 256 (default 32) → steps [{path, depth, status, updated, unchanged, warnings, saved, error?}] in bottom-up order \
          (children before parents, each design once), direct, transitive, saved, problems, scanned, truncated, unreadable?, unreadable_count? \
@@ -127,7 +127,7 @@ fn key_of(file: &Path, known: &mut HashMap<PathBuf, PathBuf>) -> PathBuf {
     known.entry(file.to_path_buf()).or_insert_with(|| real_file(file).unwrap_or_else(|| file.to_path_buf())).clone()
 }
 
-/// Read the link information of every `.sc` design under `root`, within the caps. `link_budget`:
+/// Read the link information of every `.mstudio` design under `root`, within the caps. `link_budget`:
 /// the most links followed over the whole scan ([`MAX_TOTAL_LINKS`]).
 fn scan(root: &Path, cmd: &str, known: &mut HashMap<PathBuf, PathBuf>, link_budget: usize) -> Result<Scan> {
     let mut out = Scan { designs: Vec::new(), truncated: false, unreadable: Vec::new(), unreadable_count: 0, warnings: Vec::new() };
@@ -372,7 +372,7 @@ fn find(s: &Session, path: &str, root: &str, max_depth: u32, cmd: &str) -> Resul
 
 fn where_used_command(s: &mut Session, p: &Value) -> Result<Value> {
     let cmd = "inspect.where_used";
-    let path = path_param(p, "path", cmd, "the design to look for, a .sc file")?;
+    let path = path_param(p, "path", cmd, "the design to look for, a .mstudio file")?;
     let root = path_param(p, "root", cmd, "the folder to scan for designs that link it")?;
     let max_depth = depth_param(p, cmd)?;
     let found = find(s, path, root, max_depth, cmd)?;
@@ -546,7 +546,7 @@ fn update_parent(session: &Session, file: &str, step: &mut PropagateStep, write:
 
 fn propagate_command(s: &mut Session, p: &Value) -> Result<Value> {
     let cmd = "assembly.propagate";
-    let path = path_param(p, "path", cmd, "the design that changed, a .sc file")?;
+    let path = path_param(p, "path", cmd, "the design that changed, a .mstudio file")?;
     let root = path_param(p, "root", cmd, "the folder to scan for the designs above it")?;
     let max_depth = depth_param(p, cmd)?;
     let dry_run = match p.get("dry_run") {

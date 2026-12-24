@@ -1421,7 +1421,7 @@ fn step_and_component_link_schema_keys_and_replies() {
         ),
         (
             "component.break_link",
-            json!({"component": 1, "path": "plate.sc", "history": true, "features": ["Box1"], "components": 0, "parameters": ["w_2"], "renamed_parameters": [{"from": "w", "to": "w_2"}], "nested_links": [], "notices": [], "warnings": []}),
+            json!({"component": 1, "path": "plate.mstudio", "history": true, "features": ["Box1"], "components": 0, "parameters": ["w_2"], "renamed_parameters": [{"from": "w", "to": "w_2"}], "nested_links": [], "notices": [], "warnings": []}),
         ),
         ("component.links", json!({"links": [], "param_warnings": ["unknown parameter"]})),
         (

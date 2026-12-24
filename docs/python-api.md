@@ -59,7 +59,7 @@ uvx solidcraft mcp              # the MCP server over stdio, nothing installed f
 ```
 
 The package's `solidcraft` command is `solidcraft-cli` with the same arguments, stdin, stdout and
-exit code (`uvx solidcraft --version`, `uvx solidcraft run replay.json --in part.sc`); with no
+exit code (`uvx solidcraft --version`, `uvx solidcraft run replay.json --in part.mstudio`); with no
 arguments it prints the CLI's help. An MCP client takes it as command `uvx`, args
 `["solidcraft", "mcp"]`.
 
@@ -158,7 +158,7 @@ python/
 ### Export a named face selection to STEP
 
 Select the exterior faces of the air box, save them as a Named Selection called `outer`, and
-save the design. Run this example from the directory containing `airbox.sc`. Replace the
+save the design. Run this example from the directory containing `airbox.mstudio`. Replace the
 body names with the placed body names in your design.
 
 ```python
@@ -171,7 +171,7 @@ group = "outer"
 bodies = ["Air", "Magnet", "Steel"]
 output = Path("airbox.step")
 
-with sc.headless("airbox.sc") as design:
+with sc.headless("airbox.mstudio") as design:
     placed = design.call("inspect.measure", names_only=True)
     missing = sorted(set(bodies) - {body["name"] for body in placed["bodies"]})
     if missing:

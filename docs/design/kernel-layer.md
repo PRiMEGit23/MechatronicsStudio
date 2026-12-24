@@ -930,7 +930,7 @@ metal's role rules read geometry, not topology. They move with stage 3's queries
   unless asked: the proof that names come out identical without the record;
 - the app's tests for the crates it touches, and NLT with no REGRESSION lines (the kernel rig
   only when it changes solidcore, as above);
-- real saved designs (the corpus's `.sc` files and the action-matrix designs) opened, rebuilt and
+- real saved designs (the corpus's `.mstudio` files and the action-matrix designs) opened, rebuilt and
   saved before and after, with identical stored names and identical rebuilt bodies;
 - the record-read counter from stage 0, showing naming and lookup of a held body read no record.
 
@@ -998,7 +998,7 @@ versions. This covers the in-app bug report, a crash report, the system block a 
   non-solidcore backend's `operation` starts with its adapter's crate path (§6). A report also
   names the backend that made each body the failing feature read, which the router knows.
 - **Triage replays on solidcore first.** A report on a non-default route is replayed with
-  `solidcraft-cli run replay.json --in <design>.sc --kernel solidcore`, then on the reported
+  `solidcraft-cli run replay.json --in <design>.mstudio --kernel solidcore`, then on the reported
   route. That separates the cases:
   - fails on both routes: an app or solidcore bug, triaged as today;
   - fails only on the reported route: a bug in that backend or its adapter, labelled with the

@@ -5,7 +5,7 @@ connection is `mstudio_team.llm`; LM Studio's chat reaches the same core through
 `mstudio_team.mcp_server`.
 
 Mechatronics Studio: Preferences → AI → Agents → Add agent… → Custom command →  sc-eng-team
-(or: python -m team_agent). Mechatronics Studio passes its `mechstudio-app` MCP server in session/new; the
+(or: python -m team_agent). Mechatronics Studio passes its `mstudio-app` MCP server in session/new; the
 team drives the open design through it, and every delegation/tool call shows as a card in the panel.
 """
 from __future__ import annotations
@@ -55,9 +55,9 @@ class Session:
         self.clients: list[McpClient] = []
         cad = None
         entries = list(mcp_entries or [])
-        if not entries and cfg.get("mechstudio_fallback"):
-            fb = cfg["mechstudio_fallback"]
-            entries = [{"name": "mechstudio", "command": fb["command"], "args": fb.get("args", []), "env": []}]
+        if not entries and cfg.get("mstudio_fallback"):
+            fb = cfg["mstudio_fallback"]
+            entries = [{"name": "mstudio", "command": fb["command"], "args": fb.get("args", []), "env": []}]
         for e in entries:
             try:
                 c = from_acp_server(e, log=log).start()

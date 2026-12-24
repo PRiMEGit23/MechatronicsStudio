@@ -673,7 +673,7 @@ fn a_balloon_on_a_list_of_a_linked_design_is_never_numbered() {
     assert_eq!(read(&mut s, &balloon)["row_status"], json!("ok"), "read from this design while it lists it");
     let mut d = (**s.drawing("test").unwrap()).clone();
     let linked = d.sources.iter().map(|source| source.id).max().unwrap() + 1;
-    d.sources.push(mstudio_doc::drawing::Source { id: linked, path: Some("plate.solidcraft".into()) });
+    d.sources.push(mstudio_doc::drawing::Source { id: linked, path: Some("plate.mstudio".into()) });
     let at = d.tables.index_of(ids::decode(&table).unwrap()).unwrap();
     if let mstudio_doc::drawing::table::Kind::PartsList(list) = &mut Arc::make_mut(d.tables.get_mut(at).unwrap()).kind {
         list.of.source = linked;
@@ -1079,7 +1079,7 @@ fn balloons_on_the_assembly_sheet_follow_the_model_and_its_revision_rows_stay() 
     assert_eq!(saved(&s), record);
 
     // Saved with the holder deleted and opened again: the same record, statuses and revisions.
-    let mut opened = crate::drawing_scene::tests::reopened(&mut s, drawing, "assembly.solidcraft");
+    let mut opened = crate::drawing_scene::tests::reopened(&mut s, drawing, "assembly.mstudio");
     assert_eq!(saved(&opened), record, "opened again");
     let again = read(&mut opened);
     assert_eq!(statuses(&again), statuses(&gone));

@@ -2853,9 +2853,9 @@ fn two_views_one_exploded_draw_differently_and_both_come_back() {
     let folder = crate::tests::Folder::new("exploded-views");
     let drawing = ids::encode(s.open_drawing.unwrap());
     run(&mut s, "drawing.close", json!({}));
-    run(&mut s, "file.save", json!({"path": folder.path("pair.solidcraft")}));
+    run(&mut s, "file.save", json!({"path": folder.path("pair.mstudio")}));
     let mut opened = Session::default();
-    run(&mut opened, "doc.open", json!({"path": folder.path("pair.solidcraft")}));
+    run(&mut opened, "doc.open", json!({"path": folder.path("pair.mstudio")}));
     assert_eq!(opened.doc.drawings, s.doc.drawings);
     run(&mut opened, "drawing.open", json!({"drawing": drawing}));
     assert!((width(&mut opened, assembled) - 40.0).abs() < 1e-6);
@@ -3420,9 +3420,9 @@ fn two_views_one_posed_draw_differently_and_both_come_back() {
     let folder = crate::tests::Folder::new("posed-views");
     let drawing = ids::encode(s.open_drawing.unwrap());
     run(&mut s, "drawing.close", json!({}));
-    run(&mut s, "file.save", json!({"path": folder.path("hinge.solidcraft")}));
+    run(&mut s, "file.save", json!({"path": folder.path("hinge.mstudio")}));
     let mut opened = Session::default();
-    run(&mut opened, "doc.open", json!({"path": folder.path("hinge.solidcraft")}));
+    run(&mut opened, "doc.open", json!({"path": folder.path("hinge.mstudio")}));
     assert_eq!(opened.doc.drawings, s.doc.drawings);
     run(&mut opened, "drawing.open", json!({"drawing": drawing}));
     assert!((height(&mut opened, designed) - 40.0).abs() < 1e-6);
@@ -6919,7 +6919,7 @@ fn a_view_of_a_linked_design_cant_follow_its_eyes() {
     let (_, view) = create(&mut s, BASE, json!({"sheet": sheet, "scale": "1:1", "position_mm": [200, 150]}));
     let mut d = (**s.drawing("test").unwrap()).clone();
     let linked = d.sources.iter().map(|source| source.id).max().unwrap() + 1;
-    d.sources.push(mstudio_doc::drawing::Source { id: linked, path: Some("plate.solidcraft".into()) });
+    d.sources.push(mstudio_doc::drawing::Source { id: linked, path: Some("plate.mstudio".into()) });
     let mut record = View::clone(d.view(view).unwrap());
     if let ViewKind::Base { source, .. } = &mut record.kind {
         *source = linked;
@@ -7022,7 +7022,7 @@ fn the_assembly_sheets_views_keep_what_they_show_through_the_model() {
     expect(&mut s, "delete undone", as_made);
 
     // Saved and opened again: the same record and the same sizes.
-    let mut opened = crate::drawing_scene::tests::reopened(&mut s, drawing, "assembly.solidcraft");
+    let mut opened = crate::drawing_scene::tests::reopened(&mut s, drawing, "assembly.mstudio");
     assert_eq!(opened.drawing("test").unwrap().to_json().unwrap(), authored, "opened again");
     expect(&mut opened, "opened again", as_made);
 }

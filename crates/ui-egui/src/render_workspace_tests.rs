@@ -1809,7 +1809,7 @@ fn render_preview_tab_surfaces_preserve_scene_backplates_and_viewport_overrides(
         // A theme without tabs keeps the legacy Render background, as do built-in themes.
         h.app.render_workspace.view.name = "Unsaved".into();
         setups::load(&mut h.app);
-        crate::prefs::control(&mut h.app, &json!({"theme_import":{"format":"solidcraft-theme/1","name":"No tabs","base":base}})).unwrap();
+        crate::prefs::control(&mut h.app, &json!({"theme_import":{"format":"mstudio-theme/1","name":"No tabs","base":base}})).unwrap();
         assert_eq!(render_preview_background_frame(&mut h, 12.0), scene);
         crate::prefs::control(&mut h.app, &json!({"theme":base})).unwrap();
         assert_eq!(render_preview_background_frame(&mut h, 13.0), scene);
@@ -5752,7 +5752,7 @@ fn render_workspace_shots_toggle_persists_and_design_roundtrip_preserves_state()
     h.frames(3);
     use mstudio_engine::panels::PanelKind;
     let shots = test_panel(&h.app, "render-shots").unwrap();
-    let spec = h.app.panel_runtime().unwrap().layout().registry().get(&PanelKind::new("solidcraft.render_shots").unwrap()).unwrap();
+    let spec = h.app.panel_runtime().unwrap().layout().registry().get(&PanelKind::new("mstudio.render_shots").unwrap()).unwrap();
     assert!(shots.inline);
     assert_eq!(shots.outer.size.height, spec.fixed_bottom_height.unwrap());
     h.step(&json!({"click":{"handle":"render:shots:hide"}})).unwrap();
@@ -16087,7 +16087,7 @@ fn advanced_glass_pointer_edit_keeps_saved_dispersion_film_and_independent_optic
         assert_eq!(h.app.session.doc.features, document.features);
         assert_eq!(h.app.session.doc.materials, document.materials);
         assert_eq!(h.app.session.doc.appearances, document.appearances);
-        let path = h.dir.join(format!("advanced-glass-{method:?}.solidcraft"));
+        let path = h.dir.join(format!("advanced-glass-{method:?}.mstudio"));
         h.app.run("file.save", json!({"path":path})).unwrap();
         h.app.run("doc.open", json!({"path":path})).unwrap();
         assert_eq!(h.app.session.doc.render.setups["Studio"], expected, "actual native save/open retains the advanced stable assignment");
@@ -16249,7 +16249,7 @@ fn caustic_quality_survives_cpu_gpu_ui_save_load_and_changes_the_paused_live_req
             assert_eq!(h.app.render_workspace.view.raytrace.caustics, Some(quality));
             assert!(h.app.render_workspace.view.raytrace.environment_importance_sampling);
         }
-        let path = h.dir.join(format!("caustic-quality-{method:?}.solidcraft"));
+        let path = h.dir.join(format!("caustic-quality-{method:?}.mstudio"));
         h.app.run("file.save", json!({"path":path})).unwrap();
         h.app.run("doc.open", json!({"path":path})).unwrap();
         assert_eq!(h.app.session.doc.render.setups["Studio"], expected);
@@ -16287,7 +16287,7 @@ fn texture_filtering_keeps_exact_cpu_gpu_saved_and_temporary_intent_after_reopen
             assert_eq!(runtime["metal_energy_compensation"], true);
         }
         setups::save(&mut h.app).unwrap();
-        let path = h.dir.join(format!("filtered-{method:?}.sc"));
+        let path = h.dir.join(format!("filtered-{method:?}.mstudio"));
         h.app.run("file.save", json!({"path":path})).unwrap();
         h.app.run("doc.open", json!({"path":path})).unwrap();
         h.app.render_workspace.view.name = "Studio".into();

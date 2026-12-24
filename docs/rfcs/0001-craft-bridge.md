@@ -19,12 +19,12 @@ Nothing here is built yet.
 
 **Non-goals**
 - No merged app and no shared process. Each app runs and ships on its own.
-- No shared file format. `.sc`, `.camproj` and PCBCraft's project stay as they are. The bridge adds one small exchange format between them.
+- No shared file format. `.mstudio`, `.camproj` and PCBCraft's project stay as they are. The bridge adds one small exchange format between them.
 - No editing another app's data. Each item has one owner app.
 
 ## 2. What crosses the bridge
 
-One **exchange file**, `*.craftx`: a ZIP like the `.sc` container, with parts addressed by SHA-256 and a manifest.
+One **exchange file**, `*.craftx`: a ZIP like the `.mstudio` container, with parts addressed by SHA-256 and a manifest.
 
 | Part | Content | Notes |
 |---|---|---|
@@ -124,7 +124,7 @@ Inserted exchanges ride the existing Import feature link fields. An older releas
 2. Does `camcraft-ui` accept a file path at launch, and can a running window take a second file instead of opening a new one?
 3. Should a linked model update automatically and mark paths stale, or regenerate them too, and with what confirmation?
 4. Should stock and material come from SolidCraft (a stock hint in `meta.json`), or stay CamCraft-only?
-5. Where should the exchange file live: beside the `.sc`, beside the `.camproj`, or copied into the project, as CamCraft keeps facets today?
+5. Where should the exchange file live: beside the `.mstudio`, beside the `.camproj`, or copied into the project, as CamCraft keeps facets today?
 6. Is there anything CamCraft wants to send back, such as the as-machined body for drawings, or fixture bodies for assemblies?
 7. What's the timing for Solidcore (M12.1), so we know when to put the B-rep record first?
 8. Would CamCraft add the optional live session over a socket, or is watching the file enough?

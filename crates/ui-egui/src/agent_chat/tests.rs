@@ -530,7 +530,7 @@ fn boxed(x: f64) -> Value {
 fn files_ask_an_endpoint_but_not_an_agent_program() {
     let path_text = json!({"command": "solid.box", "params": {"name": "/home/u/Documents/secret.png"}});
     let file_param = json!({"command": "solid.box", "params": {"file": "/home/u/Documents/secret.png"}});
-    let save = json!({"command": "file.save_as", "params": {"path": "/home/u/Documents/part.sc"}});
+    let save = json!({"command": "file.save_as", "params": {"path": "/home/u/Documents/part.mstudio"}});
     let mut cases = Vec::new();
     for request in [path_text, file_param, save] {
         cases.push((None, request.clone(), true));
@@ -896,7 +896,7 @@ fn file_actions_wait_for_the_user() {
     let (mut app, tx) = app_in_a_turn();
     let dir = mstudio_engine::io::vfs::temp_dir().join(format!("sc-agent-chat-approve-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("a.solidcraft");
+    let path = dir.join("a.mstudio");
     let save = json!({"command": "file.save", "params": {"path": path.to_string_lossy()}, "allow_paths": [dir.to_string_lossy()]});
     let denied = ask(&tx, "engine.execute", save.clone());
     frame(&mut app);
@@ -1285,7 +1285,7 @@ fn permission_modes_decide_what_asks() {
     app.preferences.agent_permissions.insert("codex".into(), agents::Mode::All);
     let dir = mstudio_engine::io::vfs::temp_dir().join(format!("sc-agent-chat-all-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("b.solidcraft");
+    let path = dir.join("b.mstudio");
     let save = ask(
         &tx,
         "engine.execute",
@@ -1324,7 +1324,7 @@ fn always_allowing_one_batch_does_not_allow_a_later_batchs_file_steps() {
     let dir = mstudio_engine::io::vfs::temp_dir().join(format!("sc-agent-chat-batch-always-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let saving = json!({
-        "commands": [{"command": "solid.box"}, {"command": "FILE.SAVE", "params": {"path": dir.join("x.solidcraft").to_string_lossy()}}],
+        "commands": [{"command": "solid.box"}, {"command": "FILE.SAVE", "params": {"path": dir.join("x.mstudio").to_string_lossy()}}],
         "allow_paths": [dir.to_string_lossy()],
     });
     let _third = ask(&tx, "engine.batch", saving.clone());
@@ -1702,7 +1702,7 @@ fn plan_mode_changes_nothing_in_the_design() {
         app.agent_chat.mode = "plan".into();
         let undo = app.session.undo.len();
         let change = ask(&tx, "engine.execute", boxed(0.0));
-        let save = ask(&tx, "engine.execute", json!({"command": "file.save", "params": {"path": "/tmp/x.sc"}}));
+        let save = ask(&tx, "engine.execute", json!({"command": "file.save", "params": {"path": "/tmp/x.mstudio"}}));
         let read = ask(&tx, "document.inspect", json!({}));
         frame(&mut app);
         let refused = get(change);
@@ -2153,7 +2153,7 @@ fn an_agents_opened_design_keeps_its_conversation_and_undo_ownership() {
     for blank in [true, false] {
         let dir = std::env::temp_dir().join(format!("solidcraft-chat-open-{}-{blank}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("next.solidcraft");
+        let path = dir.join("next.mstudio");
         let mut next = mstudio_engine_app::session();
         next.execute("solid.box", &boxed(100.0)["params"]).unwrap();
         next.execute("file.save_as", &json!({"path": path})).unwrap();
@@ -2163,7 +2163,7 @@ fn an_agents_opened_design_keeps_its_conversation_and_undo_ownership() {
         app.preferences.ai_permissions = agents::Mode::All;
         if !blank {
             app.run("solid.box", boxed(0.0)["params"].clone()).unwrap();
-            app.run("file.save_as", json!({"path": dir.join("first.solidcraft")})).unwrap();
+            app.run("file.save_as", json!({"path": dir.join("first.mstudio")})).unwrap();
         }
         send(&mut app, &ctx, "open another design and add a box".into());
         let active = app.agent_chat.turn.as_ref().unwrap().active.clone();
@@ -2184,7 +2184,7 @@ fn an_agents_opened_design_keeps_its_conversation_and_undo_ownership() {
                 &ctx,
                 "engine.execute",
                 json!({
-                    "command": "doc.open", "params": {"path": dir.join("first.solidcraft")}, "allow_paths": [dir]
+                    "command": "doc.open", "params": {"path": dir.join("first.mstudio")}, "allow_paths": [dir]
                 }),
             );
             assert_eq!(response["ok"], false, "another tab must keep its own conversation: {response}");
@@ -2231,7 +2231,7 @@ fn shared_session_keeps_conversation_and_backend_across_tab_switches() {
 
     let mut sub = mstudio_engine_app::session();
     sub.doc_mut().name = "SubAssembly".into();
-    sub.path = Some("sub_assembly.sc".into());
+    sub.path = Some("sub_assembly.mstudio".into());
     crate::documents::open_tab(&mut app, sub).unwrap();
     assert!(app.agent_chat.backend.is_some());
     assert!(app.agent_chat.items.iter().any(|i| matches!(i, Item::User { text, .. } if text == "inspect master")));
@@ -2245,7 +2245,7 @@ fn shared_session_keeps_conversation_and_backend_across_tab_switches() {
     send(&mut app, &ctx, "inspect sub".into());
     let prompt = script.calls().pop().unwrap_or_default();
     assert!(prompt.contains("The active design tab changed from \"MasterAssembly\" to \"SubAssembly\""), "{prompt}");
-    assert!(prompt.contains("(sub_assembly.sc)"), "{prompt}");
+    assert!(prompt.contains("(sub_assembly.mstudio)"), "{prompt}");
     script.report(Event::Text { thought: false, text: "Sub inspected.".into() });
     ended(&script, "");
     poll(&mut app, &ctx);
@@ -2263,8 +2263,8 @@ fn shared_session_allows_doc_open_to_switch_to_already_open_tab() {
     let dir = std::env::temp_dir().join(format!("solidcraft-shared-chat-open-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let next_path = dir.join("next.solidcraft");
-    let first_path = dir.join("first.solidcraft");
+    let next_path = dir.join("next.mstudio");
+    let first_path = dir.join("first.mstudio");
     let mut next = mstudio_engine_app::session();
     next.execute("solid.box", &boxed(100.0)["params"]).unwrap();
     next.execute("file.save_as", &json!({"path": next_path})).unwrap();
@@ -2421,8 +2421,8 @@ fn shared_session_allows_document_activate_and_close_while_per_tab_refuses() {
     let dir = std::env::temp_dir().join(format!("solidcraft-shared-doc-ops-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let first_path = dir.join("first.solidcraft");
-    let second_path = dir.join("second.solidcraft");
+    let first_path = dir.join("first.mstudio");
+    let second_path = dir.join("second.mstudio");
 
     let mut second = mstudio_engine_app::session();
     second.execute("solid.box", &boxed(100.0)["params"]).unwrap();
@@ -2544,9 +2544,9 @@ fn shared_session_allows_edit_in_place_and_finish_edit_mid_turn() {
     let dir = std::env::temp_dir().join(format!("solidcraft-shared-eip-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let plate_path = dir.join("plate.solidcraft");
-    let post_path = dir.join("post.solidcraft");
-    let case_path = dir.join("case.solidcraft");
+    let plate_path = dir.join("plate.mstudio");
+    let post_path = dir.join("post.mstudio");
+    let case_path = dir.join("case.mstudio");
 
     let mut plate_session = mstudio_engine_app::session();
     plate_session.execute("solid.box", &json!({"length": 10, "width": 20, "height": 30})).unwrap();
@@ -2671,7 +2671,7 @@ fn an_agents_failed_new_design_batch_restores_its_undo_boundary() {
 fn an_agents_cancelled_open_cannot_replace_the_design_later() {
     let dir = std::env::temp_dir().join(format!("solidcraft-chat-cancel-open-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("next.solidcraft");
+    let path = dir.join("next.mstudio");
     mstudio_engine_app::session().execute("file.save_as", &json!({"path": path})).unwrap();
     let (mut app, script, ctx) = app_with_script();
     let (tx, rx) = channel();
@@ -7029,10 +7029,10 @@ fn tool_calls_read_as_what_they_did() {
     assert_eq!(said("batch: solid.box, solid.fillet", batch, None).as_deref(), Some("Box 40 × 30 × 20 mm, then Fillet 4 edges (r 4 mm)"));
     let measured = r#"{"body_count": 1, "bodies": [{"name": "Block", "volume_mm3": 23620.4, "bbox": {"min": [0, 0, 0], "max": [40, 30, 20]}}]}"#;
     assert_eq!(said("measure", json!({"body": "Block"}), Some(measured)).as_deref(), Some("Measured Block: 40 × 30 × 20 mm, 23.6 cm³"));
-    assert_eq!(said("save", json!({"path": "C:\\designs\\block.solidcraft"}), None).as_deref(), Some("Saved block.solidcraft"));
+    assert_eq!(said("save", json!({"path": "C:\\designs\\block.mstudio"}), None).as_deref(), Some("Saved block.mstudio"));
     // Still running, or failed: what it does, not what it did.
-    let running = summary::summary("save", Some(&json!({"path": "/home/me/block.solidcraft"})), None, false, in_mm());
-    assert_eq!(running.as_deref(), Some("Save block.solidcraft"));
+    let running = summary::summary("save", Some(&json!({"path": "/home/me/block.mstudio"})), None, false, in_mm());
+    assert_eq!(running.as_deref(), Some("Save block.mstudio"));
     // Lengths in the design's units; an expression as written; one edge is one.
     let inches = summary::Units { units: "in", decimals: 3 };
     let one = json!({"command": "solid.fillet", "params": {"edges": [[0, 0, 0]], "radius": 2.54}});
@@ -7056,7 +7056,7 @@ fn tool_cards_show_file_names_never_paths() {
     // The fallback title (another agent's tools) is cut to file names; temp files drop out.
     assert_eq!(summary::plain_title(shot), "ui.screenshot");
     assert_eq!(summary::plain_title(r"Read C:\Users\Jane Doe\Documents\part.step"), "Read part.step");
-    assert_eq!(summary::plain_title(r"Write D:/work/out/block.solidcraft now"), "Write block.solidcraft now");
+    assert_eq!(summary::plain_title(r"Write D:/work/out/block.mstudio now"), "Write block.mstudio now");
     assert_eq!(summary::plain_title(r"Open \\nas\share\parts\bracket.step"), "Open bracket.step");
     assert_eq!(summary::plain_title("Read /home/bherbruck/designs/part.step"), "Read part.step");
     assert_eq!(summary::plain_title("Edit ~/designs/part.step."), "Edit part.step.");
@@ -7070,11 +7070,11 @@ fn tool_cards_show_file_names_never_paths() {
         Some(true)
     );
     assert_eq!(
-        said("open", json!({"path": r"C:\cad\block.solidcraft"}), None).as_deref().map(|s| s.ends_with(" block.solidcraft") && !s.contains('\\')),
+        said("open", json!({"path": r"C:\cad\block.mstudio"}), None).as_deref().map(|s| s.ends_with(" block.mstudio") && !s.contains('\\')),
         Some(true)
     );
-    assert_eq!(said("save", json!({"path": "/tmp/x/block.solidcraft"}), None).as_deref(), Some("Save"));
-    assert_eq!(said("save", json!({"path": r"C:\Users\me\AppData\Local\Temp\a.solidcraft"}), Some("")).as_deref(), Some("Save"));
+    assert_eq!(said("save", json!({"path": "/tmp/x/block.mstudio"}), None).as_deref(), Some("Save"));
+    assert_eq!(said("save", json!({"path": r"C:\Users\me\AppData\Local\Temp\a.mstudio"}), Some("")).as_deref(), Some("Save"));
 }
 
 /// Another agent's own tools, an unknown command and malformed or hostile calls keep the card's
@@ -7082,7 +7082,7 @@ fn tool_cards_show_file_names_never_paths() {
 #[test]
 fn unknown_or_malformed_tool_calls_keep_their_title_and_never_panic() {
     for title in ["Read /etc/hosts", "mcp__github__create_issue", "mcp__github__save", "save /tmp/x.txt", "", "  ", "__", "mcp____"] {
-        assert_eq!(said(title, json!({"path": "x.solidcraft", "command": "solid.box"}), None), None, "{title}");
+        assert_eq!(said(title, json!({"path": "x.mstudio", "command": "solid.box"}), None), None, "{title}");
     }
     assert_eq!(said("execute: solid.nope", json!({"command": "solid.nope"}), None), None, "an unknown command");
     assert_eq!(summary::summary("execute: solid.box", None, None, true, in_mm()), None, "arguments that did not parse");
@@ -7307,7 +7307,7 @@ fn consecutive_tool_calls_collapse_with_live_count_failures_and_active_command()
         title: "save".into(),
         kind: String::new(),
         status: Some(ToolStatus::Failed),
-        input: Some(json!({"path": "/home/me/block.solidcraft"})),
+        input: Some(json!({"path": "/home/me/block.mstudio"})),
         output: None,
     });
     h.app.agent_chat.items.push(Item::Tool {
@@ -7326,7 +7326,7 @@ fn consecutive_tool_calls_collapse_with_live_count_failures_and_active_command()
     assert!(handle_at(&format!("agent_chat:tool:{}", n + 1)).is_some(), "failed tool card stays visible when collapsed");
     assert!(handle_at(&format!("agent_chat:tool:{}", n + 2)).is_none());
     assert!(h.widget("Extrude Sketch1 by 10 mm").is_none());
-    assert!(h.widget("Save block.solidcraft").is_some());
+    assert!(h.widget("Save block.mstudio").is_some());
     assert!(h.widget("3 commands").is_some(), "collapsed header keeps total command count");
     assert!(h.widget("1 failed").is_some(), "collapsed header keeps failure badge");
     assert!(h.widget("mcp__github__create_issue").is_some(), "collapsed header shows active command hint");
@@ -7360,7 +7360,7 @@ fn consecutive_tool_calls_collapse_with_live_count_failures_and_active_command()
     assert!(handle_at(&format!("agent_chat:tool:{}", n + 2)).is_some());
     assert!(handle_at(&format!("agent_chat:tool:{}", n + 3)).is_some());
     assert!(h.widget("Extrude Sketch1 by 10 mm").is_some());
-    assert!(h.widget("Save block.solidcraft").is_some());
+    assert!(h.widget("Save block.mstudio").is_some());
     assert!(h.widget("mcp__github__create_issue").is_some());
     assert!(h.widget("Fillet 1 edge (r 2 mm)").is_some());
 
@@ -7398,7 +7398,7 @@ fn pending_tool_call_stays_visible_when_run_is_collapsed() {
         title: "save".into(),
         kind: String::new(),
         status: Some(ToolStatus::Pending),
-        input: Some(json!({"path": "/home/me/block.solidcraft"})),
+        input: Some(json!({"path": "/home/me/block.mstudio"})),
         output: None,
     });
     h.frames(3);
@@ -7406,7 +7406,7 @@ fn pending_tool_call_stays_visible_when_run_is_collapsed() {
     assert!(handle_at(&format!("agent_chat:tools:{n}")).is_some(), "collapsed header exists");
     assert!(handle_at(&format!("agent_chat:tool:{n}")).is_none(), "completed card stays hidden when collapsed");
     assert!(handle_at(&format!("agent_chat:tool:{}", n + 1)).is_some(), "pending card stays visible when collapsed");
-    assert!(h.widget("Save block.solidcraft").is_some());
+    assert!(h.widget("Save block.mstudio").is_some());
 }
 
 /// The composer's input box fills its parent composer area on all four sides, in every layout:
@@ -7830,7 +7830,7 @@ fn a_waiting_allow_card_stays_in_view_in_a_short_docked_assistant() {
     h.app.agent_chat.state = Some(State::Busy);
     h.app.agent_chat.items.push(Item::Approval {
         id: 1,
-        title: "Save a copy of the design to /tmp/copy.solidcraft".into(),
+        title: "Save a copy of the design to /tmp/copy.mstudio".into(),
         tool: "file.save".into(),
         answer: None,
     });
@@ -8619,7 +8619,7 @@ fn allowed_folders_preference_manages_chips_and_extends_chat_scope() {
 
     // Runtime scope: `pump_tools` appends `agent_allowed_paths` to requests that carry `allow_paths`
     // (bridged MCP) as well as requests without one (API backend), letting `doc.open` reach them.
-    let design = sub_a.join("part.sc");
+    let design = sub_a.join("part.mstudio");
     let mut s = mstudio_engine_app::session();
     s.execute("solid.box", &json!({"length": 10, "width": 10, "height": 10})).unwrap();
     s.execute("file.save", &json!({"path": design.to_string_lossy()})).unwrap();
@@ -8668,7 +8668,7 @@ fn allowed_folders_preference_manages_chips_and_extends_chat_scope() {
 #[test]
 fn a_denied_call_says_it_was_not_run() {
     let (mut app, tx) = app_in_a_turn();
-    let denied = ask(&tx, "engine.execute", json!({"command": "file.save", "params": {"path": "/tmp/never.solidcraft"}, "allow_paths": ["/tmp"]}));
+    let denied = ask(&tx, "engine.execute", json!({"command": "file.save", "params": {"path": "/tmp/never.mstudio"}, "allow_paths": ["/tmp"]}));
     frame(&mut app);
     let id = app.agent_chat.held[0].id;
     approve(&mut app, id, false);
@@ -9884,7 +9884,7 @@ fn shared_session_doc_open_new_tab_inspect_and_document_activate_back_keeps_undo
     let dir = std::env::temp_dir().join(format!("solidcraft-shared-newtab-return-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let first_path = dir.join("first.solidcraft");
+    let first_path = dir.join("first.mstudio");
     let step_path = dir.join("imported.step");
 
     let mut step_source = mstudio_engine_app::session();
@@ -10520,7 +10520,7 @@ fn user_open_document_on_blank_tab_keeps_busy_or_starting_assistant_alive() {
     let dir = std::env::temp_dir().join(format!("solidcraft-open-blank-keep-chat-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let doc_path = dir.join("opened_part.solidcraft");
+    let doc_path = dir.join("opened_part.mstudio");
     save_box_design(&doc_path, 90.0);
 
     for shared in [false, true] {
@@ -10609,7 +10609,7 @@ fn user_open_document_on_non_blank_tab_keeps_busy_or_starting_assistant_alive() 
     let dir = std::env::temp_dir().join(format!("solidcraft-open-nonblank-keep-chat-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let doc_path = dir.join("other_part.solidcraft");
+    let doc_path = dir.join("other_part.mstudio");
     save_box_design(&doc_path, 90.0);
 
     for shared in [false, true] {
@@ -10676,7 +10676,7 @@ fn shared_session_open_document_on_blank_other_tab_preserves_busy_turn() {
     let dir = std::env::temp_dir().join(format!("solidcraft-shared-open-blank-tab2-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let doc_path = dir.join("tab1_part.solidcraft");
+    let doc_path = dir.join("tab1_part.mstudio");
     save_box_design(&doc_path, 90.0);
 
     let (mut app, script, ctx) = app_with_script();
@@ -10730,7 +10730,7 @@ fn external_mcp_doc_open_and_document_activate_keep_busy_assistant_turn_alive() 
     let dir = std::env::temp_dir().join(format!("mstudio-mcp-open-activate-keep-chat-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let doc_path = dir.join("mcp_part.solidcraft");
+    let doc_path = dir.join("mcp_part.mstudio");
     save_box_design(&doc_path, 90.0);
 
     for shared in [false, true] {
@@ -10980,8 +10980,8 @@ fn assistant_follow_opened_tabs_controls_background_opening_without_stealing_act
     let dir = std::env::temp_dir().join(format!("solidcraft-follow-opened-tabs-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let first_path = dir.join("first.solidcraft");
-    let next_path = dir.join("next.solidcraft");
+    let first_path = dir.join("first.mstudio");
+    let next_path = dir.join("next.mstudio");
     save_box_design(&first_path, 20.0);
     save_box_design(&next_path, 90.0);
 
@@ -11095,8 +11095,8 @@ fn assistant_follow_opened_tabs_off_opens_in_background_with_file_operations_wai
     let dir = std::env::temp_dir().join(format!("solidcraft-follow-off-wait-blank-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let first_path = dir.join("first.solidcraft");
-    let next_path = dir.join("next.solidcraft");
+    let first_path = dir.join("first.mstudio");
+    let next_path = dir.join("next.mstudio");
     save_box_design(&first_path, 20.0);
     save_box_design(&next_path, 90.0);
 
@@ -11337,8 +11337,8 @@ fn external_mcp_document_selector_targets_background_tab_without_switching_activ
     std::fs::create_dir_all(&dir).unwrap();
     let other_dir = dir.join("outside");
     std::fs::create_dir_all(&other_dir).unwrap();
-    let part_path = dir.join("bg_part.solidcraft");
-    let out_path = other_dir.join("outside_part.solidcraft");
+    let part_path = dir.join("bg_part.mstudio");
+    let out_path = other_dir.join("outside_part.mstudio");
     save_box_design(&part_path, 40.0);
     save_box_design(&out_path, 60.0);
 
@@ -11416,7 +11416,7 @@ fn in_app_assistant_document_selector_targets_background_tab_without_switching_a
     let dir = std::env::temp_dir().join(format!("solidcraft-in-app-doc-selector-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let part_path = dir.join("bg_part.solidcraft");
+    let part_path = dir.join("bg_part.mstudio");
     save_box_design(&part_path, 40.0);
 
     let (mut app, tools_tx) = app_in_a_turn();
@@ -11488,8 +11488,8 @@ fn linked_assembly_hierarchy_reservation_protects_open_linked_tabs() {
     let dir = std::env::temp_dir().join(format!("solidcraft-linked-hierarchy-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let plate_path = dir.join("plate.solidcraft");
-    let assy_path = dir.join("assembly.solidcraft");
+    let plate_path = dir.join("plate.mstudio");
+    let assy_path = dir.join("assembly.mstudio");
     save_box_design(&plate_path, 30.0);
 
     let mut assy = mstudio_engine_app::session();

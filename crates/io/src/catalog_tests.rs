@@ -35,7 +35,7 @@ fn strict_schema_rejects_unknown_kinds_fields_versions_and_bad_identity() {
     for changed in [
         {
             let mut v = value.clone();
-            v["format"] = json!("solidcraft-library/99");
+            v["format"] = json!("mstudio-library/99");
             v
         },
         {
@@ -168,7 +168,7 @@ fn scalar_export_refuses_pbr_in_every_design_owned_appearance_location() {
 
 // Exact bytes and revisions captured from the pre-v2 writer at 75e66eea.
 const V1: &str = r#"{
-  "format": "solidcraft-library/1",
+  "format": "mstudio-library/1",
   "id": "user.test",
   "name": "Original v1 fixture",
   "entries": [

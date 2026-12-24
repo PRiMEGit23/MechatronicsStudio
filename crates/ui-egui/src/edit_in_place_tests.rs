@@ -76,13 +76,13 @@ fn assembly(name: &str) -> Fixture {
     let folder = std::env::temp_dir().join(format!("solidcraft-edit-in-place-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&folder);
     std::fs::create_dir_all(&folder).unwrap();
-    let (plate_file, post_file) = (folder.join("plate.solidcraft"), folder.join("post.solidcraft"));
+    let (plate_file, post_file) = (folder.join("plate.mstudio"), folder.join("post.mstudio"));
     save_box(&plate_file, [10.0, 20.0, 30.0], false);
     save_box(&post_file, [10.0, 10.0, 10.0], false);
     let mut app = SolveApp::new(Session::default(), Default::default());
     let plate = app.run("component.insert_design", json!({"path": plate_file, "translate": [50, 0, 0]})).unwrap()["component"].as_u64().unwrap();
     app.run("component.insert_design", json!({"path": post_file, "translate": [-100, 0, 0]})).unwrap();
-    app.run("file.save", json!({"path": folder.join("case.solidcraft")})).unwrap();
+    app.run("file.save", json!({"path": folder.join("case.mstudio")})).unwrap();
     assert!((volume(&app) - 7000.0).abs() < 1e-6);
     Fixture { app, folder, plate, plate_file, post_file }
 }
@@ -140,7 +140,7 @@ fn a_selected_configuration_opens_on_its_row_and_restores_the_saved_row_on_finis
     settle(&mut f.app);
     assert!(f.app.edit_in_place.active.is_none());
     assert_eq!(f.app.docs.count(), 1);
-    assert!(showing(&f.app, &f.folder.join("case.solidcraft")));
+    assert!(showing(&f.app, &f.folder.join("case.mstudio")));
 
     let mut reopened = mstudio_engine_app::session();
     reopened.execute("doc.open", &json!({"path": f.plate_file})).unwrap();
@@ -211,7 +211,7 @@ fn finishing_a_configured_edit_without_changes_does_not_rewrite_the_file() {
     finish(&mut f.app);
     settle(&mut f.app);
     assert_eq!(f.app.docs.count(), 2);
-    assert!(showing(&f.app, &f.folder.join("case.solidcraft")));
+    assert!(showing(&f.app, &f.folder.join("case.mstudio")));
     let part_tab = crate::documents::session_at(&f.app, &f.plate_file.to_string_lossy()).unwrap();
     assert_eq!(part_tab.doc.configs.active.as_deref(), Some("Short"));
     assert!(!part_tab.is_dirty() && part_tab.undo.is_empty());
@@ -260,7 +260,7 @@ fn already_open_dirty_source_on_another_configuration_refuses_edit_in_place() {
 
     let err = f.app.run("component.edit_in_place", json!({"component": f.plate})).unwrap_err();
     assert!(err.contains("Save or switch"), "{err}");
-    assert!(showing(&f.app, &f.folder.join("case.solidcraft")));
+    assert!(showing(&f.app, &f.folder.join("case.mstudio")));
     assert!(f.app.edit_in_place.active.is_none() && f.app.edit_in_place.pending.is_none());
     let part_tab = crate::documents::session_at(&f.app, &f.plate_file.to_string_lossy()).unwrap();
     assert_eq!(part_tab.doc.configs.active.as_deref(), Some("Short"));
@@ -292,7 +292,7 @@ fn deleted_or_replaced_configuration_row_refuses_edit_in_place_without_leaving_t
 
     double_click_component(&mut f.app, json!({"component": f.plate}));
     settle(&mut f.app);
-    assert!(showing(&f.app, &f.folder.join("case.solidcraft")));
+    assert!(showing(&f.app, &f.folder.join("case.mstudio")));
     assert_eq!(f.app.docs.count(), 1);
     assert!(f.app.edit_in_place.active.is_none() && f.app.edit_in_place.pending.is_none());
     assert!(f.app.status.as_ref().is_some_and(|(s, _, err)| *err && s.contains("no longer")), "{:?}", f.app.status);
@@ -312,7 +312,7 @@ fn deleted_or_replaced_configuration_row_refuses_edit_in_place_without_leaving_t
     }
     double_click_component(&mut f.app, json!({"component": f.plate}));
     settle(&mut f.app);
-    assert!(showing(&f.app, &f.folder.join("case.solidcraft")));
+    assert!(showing(&f.app, &f.folder.join("case.mstudio")));
     assert_eq!(f.app.docs.count(), 1);
     assert!(f.app.edit_in_place.active.is_none() && f.app.edit_in_place.pending.is_none());
     assert!(f.app.status.as_ref().is_some_and(|(s, _, err)| *err && s.contains("replaced")), "{:?}", f.app.status);
@@ -499,7 +499,7 @@ fn clean_unmatched_source_refuses_configured_edit_in_place() {
     // Case 1: closed source file opens, attach rejects unmatched state and closes tab cleanly.
     double_click_component(&mut f.app, json!({"component": f.plate}));
     settle(&mut f.app);
-    assert!(showing(&f.app, &f.folder.join("case.solidcraft")));
+    assert!(showing(&f.app, &f.folder.join("case.mstudio")));
     assert_eq!(f.app.docs.count(), 1);
     assert!(f.app.edit_in_place.active.is_none());
     assert!(f.app.status.as_ref().is_some_and(|(s, _, err)| *err && s.contains("custom saved values")), "{:?}", f.app.status);
@@ -552,7 +552,7 @@ fn command_finish_edit_waits_for_browser_persist_design_and_saves_restored_row()
 
     let (saved_path, restored_bytes, finish_tx) = saved_payloads.lock().unwrap().pop().expect("finish host save queued");
     assert!(crate::documents::same_path(&saved_path, &f.plate_file.to_string_lossy()));
-    let check_path = f.folder.join("host-saved-check.solidcraft");
+    let check_path = f.folder.join("host-saved-check.mstudio");
     std::fs::write(&check_path, &restored_bytes).unwrap();
     let mut check = mstudio_engine_app::session();
     check.execute("doc.open", &json!({"path": check_path})).unwrap();
@@ -843,7 +843,7 @@ fn saved_state_reentry_refuses_when_original_row_was_deleted() {
     ctx.configuration = None;
     f.app.edit_in_place.pending = Some(ctx);
     assert!(crate::documents::reuse_path(&mut f.app, &f.plate_file.to_string_lossy()).unwrap());
-    assert!(showing(&f.app, &f.folder.join("case.solidcraft")));
+    assert!(showing(&f.app, &f.folder.join("case.mstudio")));
     assert!(f.app.status.as_ref().is_some_and(|(s, _, is_err)| *is_err && s.contains("Could not restore")), "{:?}", f.app.status);
     crate::documents::switch(&mut f.app, 1);
     assert!(context(&f.app).restore.is_some(), "prior restore record must remain intact");
@@ -890,7 +890,7 @@ fn reentry_refuses_while_clean_part_has_pending_host_save() {
     ctx.configuration = None;
     f.app.edit_in_place.pending = Some(ctx);
     assert!(crate::documents::reuse_path(&mut f.app, &f.plate_file.to_string_lossy()).unwrap());
-    assert!(showing(&f.app, &f.folder.join("case.solidcraft")));
+    assert!(showing(&f.app, &f.folder.join("case.mstudio")));
     assert!(f.app.status.as_ref().is_some_and(|(s, _, is_err)| *is_err && s.contains("Save or switch")), "{:?}", f.app.status);
 
     // Completing the Long host save preserves disk_needs_save on the background part tab.
@@ -919,7 +919,7 @@ fn a_linked_component_is_edited_in_place_and_finish_editing_updates_the_assembly
     settle(&mut f.app);
     assert!(f.app.edit_in_place.active.is_none());
     assert_eq!(f.app.docs.count(), 1);
-    assert!(f.app.session.path.as_deref().is_some_and(|p| p.ends_with("case.solidcraft")));
+    assert!(f.app.session.path.as_deref().is_some_and(|p| p.ends_with("case.mstudio")));
     assert!((volume(&f.app) - 8000.0).abs() < 1e-6, "{}", volume(&f.app));
 }
 
@@ -1024,11 +1024,11 @@ fn finishing_a_part_saved_to_another_file_keeps_the_edit_and_says_so() {
     let mut f = assembly("elsewhere");
     double_click_component(&mut f.app, json!({"component": f.plate}));
     settle(&mut f.app);
-    f.app.run("file.save", json!({"path": f.folder.join("copy.solidcraft")})).unwrap();
+    f.app.run("file.save", json!({"path": f.folder.join("copy.mstudio")})).unwrap();
     finish(&mut f.app);
     settle(&mut f.app);
     assert!(f.app.edit_in_place.active.is_some(), "the assembly still links the part, not the copy");
-    assert!(f.app.session.path.as_deref().is_some_and(|p| p.ends_with("copy.solidcraft")));
+    assert!(f.app.session.path.as_deref().is_some_and(|p| p.ends_with("copy.mstudio")));
     assert!(f.app.status.as_ref().is_some_and(|(s, _, error)| *error && s.contains("plate")), "{:?}", f.app.status);
 }
 
@@ -1091,7 +1091,7 @@ fn a_part_already_open_is_reused_and_stays_open() {
     finish(&mut f.app);
     settle(&mut f.app);
     assert_eq!(f.app.docs.count(), 2, "the tab was there before the edit, so it stays");
-    assert!(f.app.session.path.as_deref().is_some_and(|p| p.ends_with("case.solidcraft")));
+    assert!(f.app.session.path.as_deref().is_some_and(|p| p.ends_with("case.mstudio")));
 }
 
 #[test]
@@ -1124,7 +1124,7 @@ fn finish_edit_waits_for_the_browser_to_save_an_already_open_part() {
     std::fs::write(&path, bytes).unwrap();
     done.send(Ok(())).unwrap();
     settle(&mut f.app);
-    assert!(showing(&f.app, &f.folder.join("case.solidcraft")));
+    assert!(showing(&f.app, &f.folder.join("case.mstudio")));
     assert!(f.app.edit_in_place.active.is_none());
     assert_eq!(f.app.docs.count(), 2, "the already-open part's tab stays");
     assert!((volume(&f.app) - 8000.0).abs() < 1e-6);
@@ -1154,7 +1154,7 @@ fn a_turned_placement_draws_the_assembly_turned_the_other_way() {
 fn the_parts_of_a_linked_assembly_are_not_context_around_it() {
     let mut f = assembly("subassembly");
     // A unit that links the plate, linked into the assembly beside the plate and the post.
-    let unit_file = f.folder.join("unit.solidcraft");
+    let unit_file = f.folder.join("unit.mstudio");
     let mut unit = mstudio_engine_app::session();
     unit.execute("component.insert_design", &json!({"path": f.plate_file, "translate": [0, 0, 40]})).unwrap();
     unit.execute("file.save", &json!({"path": unit_file})).unwrap();
@@ -1722,8 +1722,8 @@ fn a_queued_edit_is_checked_when_asked_for_and_waits_for_what_runs() {
     let mut f = assembly("queued-checks");
     f.app.agent_chat.set_state(crate::agent_chat::State::Busy);
     // What would fail at the turn's end fails now, where the agent sees it
-    let gone = f.folder.join("post.solidcraft");
-    std::fs::rename(&gone, f.folder.join("moved.solidcraft")).unwrap();
+    let gone = f.folder.join("post.mstudio");
+    std::fs::rename(&gone, f.folder.join("moved.mstudio")).unwrap();
     let post = f.app.session.doc.links.keys().copied().find(|c| *c != f.plate).unwrap();
     assert!(f.app.run("component.edit_in_place", json!({"component": post})).is_err());
     assert_eq!(f.app.run("component.edit_in_place", json!({"component": f.plate})).unwrap()["queued"], json!(true));
@@ -1857,7 +1857,7 @@ fn editing_the_part_reuses_context_shared_tris_and_key_without_rebuilding() {
 #[test]
 fn context_visibility_filtering_and_non_pickability_stay_exact() {
     let mut f = assembly("vis-and-pick");
-    let hidden_file = f.folder.join("hidden.solidcraft");
+    let hidden_file = f.folder.join("hidden.mstudio");
     save_box(&hidden_file, [10.0, 10.0, 10.0], false);
     let hidden_comp =
         f.app.run("component.insert_design", json!({"path": hidden_file, "translate": [200, 0, 0]})).unwrap()["component"].as_u64().unwrap();
@@ -1924,10 +1924,10 @@ fn multi_level_edit_in_place_guards_cycles_and_cross_assembly_conflicts() {
     let folder = std::env::temp_dir().join(format!("solidcraft-eip-multilevel-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&folder);
     std::fs::create_dir_all(&folder).unwrap();
-    let leaf_file = folder.join("leaf.solidcraft");
-    let sub_file = folder.join("sub_assy.solidcraft");
-    let root_file = folder.join("root_assy.solidcraft");
-    let other_file = folder.join("other_assy.solidcraft");
+    let leaf_file = folder.join("leaf.mstudio");
+    let sub_file = folder.join("sub_assy.mstudio");
+    let root_file = folder.join("root_assy.mstudio");
+    let other_file = folder.join("other_assy.mstudio");
     save_box(&leaf_file, [10.0, 10.0, 10.0], false);
 
     let mut sub = mstudio_engine_app::session();

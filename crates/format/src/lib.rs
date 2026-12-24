@@ -24,6 +24,7 @@ use serde_json::Value;
 
 pub mod build;
 pub mod container;
+pub mod legacy;
 pub mod newer;
 
 /// Why a file is refused: its text says what is wrong, as the user reads it.
@@ -157,6 +158,7 @@ impl<E> Family<'_, E> {
     /// The version in one of this family's format tags; `None` for any other tag, another
     /// family's included.
     pub fn version_of(&self, s: &str) -> Option<u32> {
+        let s = legacy::current_tag(s);
         s.strip_prefix(self.prefix).or_else(|| self.legacy_prefix.and_then(|p| s.strip_prefix(p)))?.parse().ok()
     }
 

@@ -258,7 +258,7 @@
     "status.menus_unavailable": "Egoera-barra pantailan dagoen bitartean soilik erakusten da",
     "boundary_fill.cell_label": "{number}. gelaxka · {label}",
     "inspect.hint.control_net": "Kontrol-sarea: egin klik aurpegietan",
-    "drawing.template_saved_as_scdwgt": "{name} gisa gorde da (plano-txantiloiak .scdwgt gisa gordetzen dira)",
+    "drawing.template_saved_as_scdwgt": "{name} gisa gorde da (plano-txantiloiak .mstudiodwgt gisa gordetzen dira)",
     "drive.all_constrained": "Juntura guztiak guztiz murriztuta daude; beraz, ez dago gidatzeko ezer.",
     "drive.fully_constrained": "{joint} guztiz murriztuta dago (0 askatasun-gradu): bere piezak ezin dira elkarrekiko mugitu; beraz, ez du gidatzeko ezer.",
     "drive.suppressed": "{joint} desaktibatuta dago; beraz, ez du gidatzeko ezer. Berraktibatu mugitzen uzteko.",

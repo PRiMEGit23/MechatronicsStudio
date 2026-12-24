@@ -15,7 +15,7 @@ These are not built into the app. The skills for agents that model through Solid
 | [`solidcraft-takeover`](solidcraft-takeover/SKILL.md) | finishes someone else's pull request or stalled claim and keeps their credit |
 | [`solidcraft-modernize`](solidcraft-modernize/SKILL.md) | brings an old pull request up to date and decides whether to keep, rework or close it |
 | [`solidcraft-ground-rules`](solidcraft-ground-rules/SKILL.md) | adds a dependency, asset or wording: independence, licences, attribution, the product name |
-| [`solidcraft-crash-safety`](solidcraft-crash-safety/SKILL.md) | writes non-test Rust, handles hostile input or investigates a crash report |
+| [`mstudio-crash-safety`](mstudio-crash-safety/SKILL.md) | writes non-test Rust, handles hostile input or investigates a crash report |
 | [`solidcraft-commands`](solidcraft-commands/SKILL.md) | adds a command or decides which crate code belongs in |
 | [`solidcraft-layers`](solidcraft-layers/SKILL.md) | decides whether code goes in SolidCraft or solidcore (kernel, ops), or works on kernel or geometry code |
 | [`solidcraft-ui`](solidcraft-ui/SKILL.md) | adds a dialog, panel, camera input, icon or colour |

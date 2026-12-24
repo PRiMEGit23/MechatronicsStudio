@@ -54,7 +54,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     capture(&mut scene, &params, &out, "prism-neutral")?;
     params["raytrace"]["dielectrics"][0]["model"] = json!({"dispersion":{"abbe_number":25.0}});
     capture(&mut scene, &params, &out, "prism-dispersive")?;
-    fs::write(out.join("design.solidcraft"), mstudio_io::write_design_container(&scene.doc)?)?;
+    fs::write(out.join("design.mstudio"), mstudio_io::write_design_container(&scene.doc)?)?;
     fs::write(out.join("parameters.json"), serde_json::to_vec_pretty(&params)?)?;
     Ok(())
 }

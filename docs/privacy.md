@@ -80,7 +80,7 @@ of the next report.
 - Only release builds send reports; a build you compile yourself never does.
 - A finished day is sent once, the next time SolidCraft runs (a minute after it starts), in the
   background: the window never waits on it.
-- Reports go only to `https://metrics.mechstudio.invalid/v1/report`, over HTTPS, without cookies. They
+- Reports go only to `https://metrics.mstudio.invalid/v1/report`, over HTTPS, without cookies. They
   pass through Cloudflare's network on the way to our server. That service is separate from the
   ticket server and keeps its own database.
 - Offline, a report waits and is tried once per start and once a day; a report not sent within

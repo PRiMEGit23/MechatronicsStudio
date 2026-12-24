@@ -18,7 +18,7 @@ fn properties_leave_with_the_document_but_survive_a_failed_open() {
     app.menu.props = Some(("Prior body".into(), json!({"volume_mm3":42})));
     app.start("config.table");
     assert!(app.dialog.is_some());
-    assert!(app.run("doc.open", json!({"path":"__missing_properties_regression__.solidcraft"})).is_err());
+    assert!(app.run("doc.open", json!({"path":"__missing_properties_regression__.mstudio"})).is_err());
     assert!(app.menu.props.is_some());
     assert!(app.dialog.is_some());
     app.run("file.new", json!({"name":"New design"})).unwrap();
@@ -49,15 +49,15 @@ fn act(app: &mut SolveApp, t: &Target, label: &str) {
 #[test]
 fn linked_component_opens_its_part_in_a_tab_and_reports_a_missing_source() {
     let mut h = crate::scenario::Harness::new();
-    let part = h.dir.join("part.solidcraft");
-    let assembly = h.dir.join("assembly.solidcraft");
+    let part = h.dir.join("part.mstudio");
+    let assembly = h.dir.join("assembly.mstudio");
     let mut source = mstudio_engine_app::session();
     source.execute("solid.box", &json!({"length": 10, "width": 20, "height": 30})).unwrap();
     source.execute("file.save", &json!({"path": part})).unwrap();
     let inserted = h.app.run("component.insert_design", json!({"path": part})).unwrap();
     let component = inserted["component"].as_u64().unwrap();
     let occurrence = inserted["occurrence"].as_u64().unwrap();
-    let other_part = h.dir.join("other-part.solidcraft");
+    let other_part = h.dir.join("other-part.mstudio");
     let mut other_source = mstudio_engine_app::session();
     other_source.execute("solid.box", &json!({"length": 5, "width": 5, "height": 5})).unwrap();
     other_source.execute("file.save", &json!({"path": other_part})).unwrap();
@@ -615,7 +615,7 @@ fn sketch_menu_replaces_a_sketch_with_another_sketchs_contents() {
 
     let dir = std::env::temp_dir().join(format!("solidcraft-menu-replace-sketch-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("Other.sc").to_string_lossy().to_string();
+    let path = dir.join("Other.mstudio").to_string_lossy().to_string();
     let mut other = mstudio_engine_app::session();
     other.execute("sketch.create", &json!({"plane": "XY", "name": "Lines"})).unwrap();
     other.execute("sketch.line", &json!({"points": [[0, 0], [10, 0]]})).unwrap();
@@ -1953,7 +1953,7 @@ fn an_uncaptured_move_asks_before_the_next_command() {
 fn closing_with_an_uncaptured_move_asks_to_save_and_to_capture() {
     let dir = std::env::temp_dir().join(format!("solidcraft-close-pending-move-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("two.sc");
+    let path = dir.join("two.mstudio");
     let mut app = sample_app();
     let b = body(&app);
     app.run("component.from_bodies", json!({"bodies": [b]})).unwrap();
@@ -2691,7 +2691,7 @@ fn a_body_transfer_names_what_it_moves_and_leads_back_to_where_it_was_built() {
 #[test]
 fn faces_of_an_inserted_design_keep_their_menu() {
     let mut h = crate::scenario::Harness::new();
-    let part = h.dir.join("part.solidcraft");
+    let part = h.dir.join("part.mstudio");
     let mut source = mstudio_engine_app::session();
     source.execute("solid.box", &json!({"length": 10, "width": 20, "height": 30})).unwrap();
     source.execute("solid.fillet", &json!({"edges": [[0, 0, 10]], "radius": 2})).unwrap();
@@ -3477,7 +3477,7 @@ fn insert_design_offers_the_other_open_designs_then_browse() {
     };
 
     // Alone: the picker, as before.
-    h.step(&json!({"choose_file": "none.solidcraft"})).unwrap();
+    h.step(&json!({"choose_file": "none.mstudio"})).unwrap();
     h.app.start("component.insert_design");
     assert!(!menu_open(&h.app));
     h.frames(3);
@@ -3487,8 +3487,8 @@ fn insert_design_offers_the_other_open_designs_then_browse() {
     context_menu::close(&mut h.app);
 
     let dir = h.dir.clone();
-    crate::documents::open_tab(&mut h.app, open(&dir, "bracket.solidcraft", 10.0)).unwrap();
-    crate::documents::open_tab(&mut h.app, open(&dir, "plate.solidcraft", 20.0)).unwrap();
+    crate::documents::open_tab(&mut h.app, open(&dir, "bracket.mstudio", 10.0)).unwrap();
+    crate::documents::open_tab(&mut h.app, open(&dir, "plate.mstudio", 20.0)).unwrap();
     h.app.run("solid.box", json!({"length": 5, "width": 5, "height": 5, "corner": [40, 0, 0]})).unwrap();
     crate::documents::open_tab(&mut h.app, mstudio_engine_app::session()).unwrap();
     h.app.run("solid.box", json!({"length": 5, "width": 5, "height": 5})).unwrap();
@@ -3505,7 +3505,7 @@ fn insert_design_offers_the_other_open_designs_then_browse() {
         rows,
         [
             ("Open designs", "", false),
-            (names[0].as_str(), "bracket.solidcraft", true),
+            (names[0].as_str(), "bracket.mstudio", true),
             (names[1].as_str(), "Unsaved changes", true),
             (names[2].as_str(), "Not saved yet", false),
             ("", "", false),
@@ -3522,12 +3522,12 @@ fn insert_design_offers_the_other_open_designs_then_browse() {
     crate::dialogs_insert_design::run(&mut h.app, &panel).unwrap();
     assert!(h.app.file_load.busy(), "the design is read off the window thread");
     h.settle();
-    assert_eq!(linked(&h.app, "bracket.solidcraft"), 1);
+    assert_eq!(linked(&h.app, "bracket.mstudio"), 1);
     assert!(h.app.status.as_ref().is_none_or(|(s, _, _)| !s.contains("unsaved")), "{:?}", h.app.status);
     act(&mut h.app, &Target::InsertDesign, &names[1]);
     ok(&mut h);
     h.settle();
-    assert_eq!(linked(&h.app, "plate.solidcraft"), 1);
+    assert_eq!(linked(&h.app, "plate.mstudio"), 1);
     assert!(
         h.app.status.as_ref().is_some_and(|(s, _, error)| !*error && s.contains("unsaved changes") && s.contains("Update Links")),
         "{:?}",
@@ -3535,23 +3535,23 @@ fn insert_design_offers_the_other_open_designs_then_browse() {
     );
 
     // Browse…: the picker, for any file on disk.
-    h.step(&json!({"choose_file": "bracket.solidcraft"})).unwrap();
+    h.step(&json!({"choose_file": "bracket.mstudio"})).unwrap();
     act(&mut h.app, &Target::InsertDesign, "Browse…");
     h.frames(3);
     ok(&mut h);
     h.settle();
-    assert_eq!(linked(&h.app, "bracket.solidcraft"), 2);
+    assert_eq!(linked(&h.app, "bracket.mstudio"), 2);
 
     // The preference off: straight to the picker.
     h.app.preferences.insert_lists_open_designs = false;
     context_menu::close(&mut h.app);
-    h.step(&json!({"choose_file": "plate.solidcraft"})).unwrap();
+    h.step(&json!({"choose_file": "plate.mstudio"})).unwrap();
     h.app.start("component.insert_design");
     assert!(!menu_open(&h.app));
     h.frames(3);
     ok(&mut h);
     h.settle();
-    assert_eq!(linked(&h.app, "plate.solidcraft"), 2);
+    assert_eq!(linked(&h.app, "plate.mstudio"), 2);
 }
 
 /// `ui.menu` opens a menu only on something the design has, as a right-click can (#10745).

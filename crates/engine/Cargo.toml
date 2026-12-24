@@ -66,6 +66,8 @@ name = "sketch_target_bench"
 required-features = ["solver-profiling"]
 
 [dependencies]
+# Format tags an earlier release wrote, read as today's (mstudio_format::legacy).
+mstudio-format = { workspace = true }
 # Security-scoped bookmarks of opened files and linked designs (Mac App Store build, #26091);
 # does nothing in any other build.
 mstudio-bookmarks = { workspace = true }

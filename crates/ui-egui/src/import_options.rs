@@ -401,7 +401,7 @@ mod tests {
         history.value = Choice::Choice(0);
         assert_eq!(Value::Object(fc.params()), json!({"history": "features"}));
 
-        for path in ["mesh.stl", "design.solidcraft", "cloud.ply", "notes.txt"] {
+        for path in ["mesh.stl", "design.mstudio", "cloud.ply", "notes.txt"] {
             assert!(Values::for_path(path, &[], &none).is_none_or(|v| v.fields.is_empty()), "{path} has nothing to ask");
         }
         // No stand-up offer follows a glTF import: its up axis is asked here, Y up first.
@@ -690,7 +690,7 @@ mod tests {
         file_load::begin(&mut app, "part.stl", true);
         assert!(app.import_options.is_none() && app.mesh_units.is_some(), "an STL asks its unit only");
         let mut app = SolveApp::new(mstudio_engine::Session::default(), Default::default());
-        file_load::begin(&mut app, "design.solidcraft", false);
+        file_load::begin(&mut app, "design.mstudio", false);
         assert!(app.import_options.is_none(), "a design has nothing to ask");
     }
 

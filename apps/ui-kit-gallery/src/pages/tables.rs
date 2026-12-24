@@ -269,8 +269,8 @@ pub const NAME_LIST: Page = Page {
     what: "A read-only list of named things with a few columns and row actions, such as the files of a folder or the plugins installed. Long names cut in the middle and show in full on hover.",
     usage: r#"
 ui_kit::name_list(ui, "files", &["Name", "Size", ""], "No files", |list| {
-    list.row("Bracket.solidcraft", |row| {
-        row.name("Bracket.solidcraft");
+    list.row("Bracket.mstudio", |row| {
+        row.name("Bracket.mstudio");
         row.cell(|ui| ui_kit::text(ui, "12.3 KB", ui_kit::Text::Inline));
         row.cell(|ui| ui_kit::button(ui, "Open", ui_kit::Button::Small));
     });
@@ -281,7 +281,7 @@ ui_kit::name_list(ui, "files", &["Name", "Size", ""], "No files", |list| {
     demo: |ui, d| {
         state(ui, "Default", |ui| {
             ui_kit::name_list(ui, "gallery_names", &["Name", "Size", "Actions"], "No files", |list| {
-                for (name, size) in [("Bracket.solidcraft", "12.3 KB"), ("Gearbox housing with a very long name.solidcraft", "1.2 MB")] {
+                for (name, size) in [("Bracket.mstudio", "12.3 KB"), ("Gearbox housing with a very long name.mstudio", "1.2 MB")] {
                     list.row(name, |row| {
                         row.name(name);
                         row.cell(|ui| ui_kit::text(ui, size, ui_kit::Text::Inline));

@@ -126,8 +126,8 @@ remains authoritative for the remaining packages. All the 24–25 October
 evidence below is dated; a draft is not an implemented product feature.
 
 - **G3 has changed:** [the maintainer's embedded storage decision][g3]
-  replaces separate `.scdwg` files. Drawings now belong inside the parent
-  design's `.solidcraft` container, as separate `drawings/<id>.json` entries,
+  replaces separate `.mstudiodwg` files. Drawings now belong inside the parent
+  design's `.mstudio` container, as separate `drawings/<id>.json` entries,
   or inline in plain JSON. Model and drawing have distinct undo histories.
   K3 #7098 merged;
   K3b #7490
@@ -541,7 +541,7 @@ adaptation to an existing producer's schema.
 | --- | --- | --- | --- |
 | W09 formats | W09a integrated; W09b claim [#5315][number-pr], armin0411; broader claim [#4897][dimensions-pr], CamWight | W00 | Shared numbers below UI, then typed tolerances/profiles; retain raw values and locale-independent meaning. |
 | W10 paper/layout | A1 integrated; parent claim [#4891][export-pr], CamWight | W01; W09/font contract for text | SVG/shared prepared traversal and earlier clipping, then text, dimensions/tables and pictures. |
-| W11 storage decision | Embedded-in-design G3 [#3890][storage]; K3 #7098 merged, K3b #7490 draft | W00 | Per-drawing undo/revisions within one design, no independent .scdwg file. Old linked-source acceptance rows are historical and require new in-file fixtures. |
+| W11 storage decision | Embedded-in-design G3 [#3890][storage]; K3 #7098 merged, K3b #7490 draft | W00 | Per-drawing undo/revisions within one design, no independent .mstudiodwg file. Old linked-source acceptance rows are historical and require new in-file fixtures. |
 | W12 saved records | CamWight [#3891][storage-pr] at 36cf48a3; K3b (upstream PR #7490) remains draft | W11, W01, W09 | Bounded in-design records, versioned drawing entries and old-reader refusal. Complete saved/reopen acceptance is pending. |
 | W13 references | Claim [#4893][refs-pr], CamWight | W01; first read-only slices can precede W12 | Full placement/name/intent; explicit ambiguous/lost/unverified states; bounded repair candidates. |
 | W14 invalidation/update | Same claim [#4893][refs-pr] | W12/W13; W06 for projected results | Source/layout/display keys; coherent publication and late-result rejection across edit/undo/close/cancel. |

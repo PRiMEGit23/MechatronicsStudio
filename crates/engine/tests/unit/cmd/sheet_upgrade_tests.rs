@@ -70,7 +70,7 @@ fn saved_by_main() -> Value {
         "corner_relief": "Thickness * 4.0", "corner_relief_shape": "notch", "hem_gap": "0.01 mm", "gap": "Thickness",
     });
     json!({
-        "format": "solidcraft/55", "format_pending": MAINS_PENDING, "name": "Bracket", "units": "mm", "params": [], "features": features, "next_id": 6,
+        "format": "mstudio/55", "format_pending": MAINS_PENDING, "name": "Bracket", "units": "mm", "params": [], "features": features, "next_id": 6,
         "sheet": {"rules": [rule], "active": "R1"},
     })
 }
@@ -306,7 +306,7 @@ fn multi_component_sheet_flanges_rebuild_for_every_component() {
             "edges": [[50.0, 1.0, 20.0]], "edge_names": ["F5.0:far:top"], "length": "8", "gap": "1 mm"
         }));
         let design = json!({
-            "format": "solidcraft/57",
+            "format": "mstudio/57",
             "name": "TwoParts",
             "units": "mm",
             "params": [],

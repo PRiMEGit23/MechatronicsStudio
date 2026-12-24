@@ -93,7 +93,7 @@ fn a_step_body_the_file_marks_invisible_comes_in_hidden() {
     assert!(!s.body_visible("Hidden"), "the file's invisible body starts hidden");
     assert!(s.model.state().bodies.iter().any(|b| b.name == "Hidden"), "the body stays in the model");
     // Hiding is saved with the design, so reopening keeps it hidden.
-    let design = dir.join("hidden.solidcraft");
+    let design = dir.join("hidden.mstudio");
     run(&mut s, "file.save_as", json!({"path": design.to_string_lossy()}));
     let mut again = Session::default();
     run(&mut again, "doc.open", json!({"path": design.to_string_lossy()}));
@@ -160,7 +160,7 @@ fn a_y_up_step_file_comes_in_standing_up() {
     assert!(near(lo, [0.0, -20.0, 0.0]) && near(hi, [105.0, 106.0, 107.0]), "{lo:?} {hi:?}");
 
     // The turn is the component's placement: the saved design has it.
-    let design = std::path::Path::new(&path).with_file_name("frame.solidcraft");
+    let design = std::path::Path::new(&path).with_file_name("frame.mstudio");
     run(&mut s, "edit.undo", json!({}));
     run(&mut s, "file.insert_step", json!({"path": path, "up": "y"}));
     run(&mut s, "file.save_as", json!({"path": design.to_string_lossy()}));
@@ -182,7 +182,7 @@ fn opening_a_y_up_step_file_can_stand_it_up() {
     assert_eq!(kinds(&s), ["BaseFeature"]);
 
     // The options belong to STEP files: a design file does not take them.
-    let design = std::path::Path::new(&path).with_file_name("kept.solidcraft");
+    let design = std::path::Path::new(&path).with_file_name("kept.mstudio");
     run(&mut s, "file.save_as", json!({"path": design.to_string_lossy()}));
     let before = s.doc.clone();
     for p in [json!({"up": "y"}), json!({"names": "product"})] {
@@ -246,7 +246,7 @@ fn the_bodies_are_named_after_the_solid_the_product_or_the_instance() {
     let mut s = Session::default();
     run(&mut s, "doc.open", json!({"path": path, "names": "instance", "up": "y"}));
     assert_eq!(body_names(&s), ["Plate-1", "Post-1"]);
-    let design = std::path::Path::new(&path).with_file_name("frame-named.solidcraft");
+    let design = std::path::Path::new(&path).with_file_name("frame-named.mstudio");
     run(&mut s, "file.save_as", json!({"path": design.to_string_lossy()}));
     let mut again = Session::default();
     run(&mut again, "doc.open", json!({"path": design.to_string_lossy()}));
@@ -295,7 +295,7 @@ fn original_step_face_labels_name_none_bodies_when_opened_and_inserted() {
         assert!(near(extent(&s).0, [0.0, 0.0, 0.0]));
         assert!(near(extent(&s).1, [6.0, 3.0, 4.0]));
 
-        let design = std::path::Path::new(&path).with_file_name(format!("{command}.solidcraft"));
+        let design = std::path::Path::new(&path).with_file_name(format!("{command}.mstudio"));
         run(&mut s, "file.save_as", json!({"path": design.to_string_lossy()}));
         let mut again = Session::default();
         run(&mut again, "doc.open", json!({"path": design.to_string_lossy()}));
@@ -348,7 +348,7 @@ fn automatic_part_names_and_assembly_survive_reopening() {
     let parts: Vec<_> = s.doc.components.iter().filter(|c| c.parent == top).collect();
     assert_eq!(parts.iter().map(|c| c.name.as_str()).collect::<Vec<_>>(), ["Plate", "Post"]);
     assert_eq!(s.doc.occurrences.iter().filter(|o| o.component == parts[1].id && o.parent == top).count(), 2);
-    let design = std::path::Path::new(&path).with_file_name("automatic.solidcraft");
+    let design = std::path::Path::new(&path).with_file_name("automatic.mstudio");
     run(&mut s, "file.save_as", json!({"path": design.to_string_lossy()}));
     std::fs::remove_file(&path).unwrap();
     let mut again = Session::default();
@@ -482,7 +482,7 @@ fn the_indexed_step_body_rebuilds_without_the_source_file() {
     let path = frame_file("body-index-save");
     let mut s = Session::default();
     run(&mut s, "file.insert_step", json!({"path": path, "body_index": 2}));
-    let design = std::path::Path::new(&path).with_file_name("indexed.sc");
+    let design = std::path::Path::new(&path).with_file_name("indexed.mstudio");
     run(&mut s, "file.save_as", json!({"path": design.to_string_lossy(), "cache": false}));
     std::fs::remove_file(&path).unwrap();
 

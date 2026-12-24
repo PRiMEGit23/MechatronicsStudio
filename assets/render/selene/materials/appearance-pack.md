@@ -39,7 +39,7 @@ The body name in this example is a placeholder, not a ready-to-run model binding
 
 Current bounds are metallic 0 to 1, perceptual roughness 0.045 to 1, relative dielectric IOR 1 to 3, and opacity exactly 1 for PBR. Colors are sRGB8 hex values decoded by the existing renderer. All values here are original illustrative authoring choices. The common IOR control of 1.5 is not a measured value; it controls reflection of the nonmetal fraction and does not enable transmission. The metal recipes use metallic 1 and the dielectric recipes use metallic 0; no mechanical or electrical properties follow from either choice.
 
-The pack JSON is **not** `solidcraft-library/1` and cannot be passed directly to `library.inspect` or `library.apply`. That scalar library format cannot preserve PBR. Use the prepared script, an explicit appearance overlay, or a native format-21 design. A future catalog importer needs its own versioned admission contract.
+The pack JSON is **not** `mstudio-library/1` and cannot be passed directly to `library.inspect` or `library.apply`. That scalar library format cannot preserve PBR. Use the prepared script, an explicit appearance overlay, or a native format-21 design. A future catalog importer needs its own versioned admission contract.
 
 ## Prepared swatch script
 
@@ -51,8 +51,8 @@ Prepared commands for a built native CLI, run from the repository root:
 
 ```sh
 mkdir -p target/selene-render
-solidcraft-cli run assets/render/selene/materials/appearance-swatches.json --save target/selene-render/appearance-swatches.solidcraft --results --json-out target/selene-render/appearance-swatches-results.json
-solidcraft-cli render target/selene-render/appearance-swatches.solidcraft --out target/selene-render/appearance-swatches.png --width 768 --height 576
+solidcraft-cli run assets/render/selene/materials/appearance-swatches.json --save target/selene-render/appearance-swatches.mstudio --results --json-out target/selene-render/appearance-swatches-results.json
+solidcraft-cli render target/selene-render/appearance-swatches.mstudio --out target/selene-render/appearance-swatches.png --width 768 --height 576
 ```
 
 These commands have been prepared, not executed. The render CLI automatically fits a camera when none is supplied. Existing output is protected unless `--overwrite` is explicitly provided. Keep local render evidence under ignored `target/`; this pack does not bundle unreviewed preview exports.
@@ -60,7 +60,7 @@ These commands have been prepared, not executed. The render CLI automatically fi
 To style a pinned SELENE design, prepare a separate overlay containing only `appearance.assign` commands with verified target names, then run:
 
 ```sh
-solidcraft-cli run target/selene-render/verified-appearance-overlay.json --in path/to/pinned-selene.solidcraft --save target/selene-render/selene-styled.solidcraft --results
+solidcraft-cli run target/selene-render/verified-appearance-overlay.json --in path/to/pinned-selene.mstudio --save target/selene-render/selene-styled.mstudio --results
 ```
 
 Both input paths above are placeholders until the model and overlay are prepared. The overlay must contain no `file.new`, geometry edits, physical-material edits, joint edits or pose changes. Native save is the preservation path. `timeline.export_script` currently omits appearance overrides and refuses component/joint assemblies; it is not an appearance or articulated-model round-trip mechanism. A multi-command script stops at the first error and is not a whole-script transaction, so verify targets before applying it to the review copy.

@@ -5509,7 +5509,7 @@ mod tests {
             note: None,
             created: None,
             app: "test".into(),
-            format: "solidcraft/55".into(),
+            format: "mstudio/55".into(),
             pending: Vec::new(),
             document: [0; 32],
             container: [0; 32],
@@ -5540,7 +5540,7 @@ mod tests {
             note: None,
             created: None,
             app: "test".into(),
-            format: "solidcraft/55".into(),
+            format: "mstudio/55".into(),
             pending: Vec::new(),
             document: [0; 32],
             container: [0; 32],
@@ -5577,7 +5577,7 @@ mod tests {
         assert!(title_commands(&mut a).is_empty(), "unchanged frames send no command");
         a.session.execute("component.rename", &json!({"component": 0, "name": "Bracket"})).unwrap();
         assert_eq!(title_commands(&mut a), ["Bracket * — Mechatronics Studio"]);
-        let path = std::env::temp_dir().join(format!("solidcraft-window-title-{}.solidcraft", std::process::id()));
+        let path = std::env::temp_dir().join(format!("solidcraft-window-title-{}.mstudio", std::process::id()));
         let path = path.to_string_lossy().into_owned();
         a.session.execute("file.save", &json!({"path": path})).unwrap();
         let saved = a.session.doc.name.clone();
@@ -5597,7 +5597,7 @@ mod tests {
         assert_eq!(title_commands(&mut a), [format!("{saved} — Mechatronics Studio")]);
         a.session.execute("component.rename", &json!({"component": 0, "name": "Saved copy"})).unwrap();
         assert_eq!(title_commands(&mut a), ["Saved copy * — Mechatronics Studio"]);
-        let copy = format!("{path}.copy.solidcraft");
+        let copy = format!("{path}.copy.mstudio");
         a.session.execute("file.save_as", &json!({"path": copy})).unwrap();
         let copy_name = std::path::Path::new(&copy).file_stem().unwrap().to_str().unwrap();
         assert_eq!(title_commands(&mut a), [format!("{copy_name} — Mechatronics Studio")]);
@@ -5650,7 +5650,7 @@ mod tests {
     #[test]
     fn reopening_saved_design_preserves_dirty_session_and_view() {
         let mut a = super::SolveApp::new(mstudio_engine::Session::default(), Default::default());
-        let path = std::env::temp_dir().join(format!("solidcraft-reopen-{}.solidcraft", std::process::id()));
+        let path = std::env::temp_dir().join(format!("solidcraft-reopen-{}.mstudio", std::process::id()));
         let path = path.to_string_lossy().into_owned();
         a.session.execute("file.save", &serde_json::json!({"path": path})).unwrap();
         a.session.execute("solid.box", &serde_json::json!({"length": 10, "width": 12, "height": 14})).unwrap();
@@ -5688,18 +5688,18 @@ mod tests {
     fn follow_file_rename_updates_every_open_tab_title() {
         let mut a = app();
         a.session.doc_mut().name = "Plate".into();
-        a.session.path = Some("opfs://Plate.solidcraft".into());
+        a.session.path = Some("opfs://Plate.mstudio".into());
         a.session.user_named = false;
         new_tab(&mut a);
         a.session.doc_mut().name = "Other".into();
-        a.session.path = Some("opfs://Other.solidcraft".into());
+        a.session.path = Some("opfs://Other.mstudio".into());
         // Background tab is Plate; active is Other.
-        follow_file_rename(&mut a, "opfs://Plate.solidcraft", "opfs://Bracket.solidcraft");
+        follow_file_rename(&mut a, "opfs://Plate.mstudio", "opfs://Bracket.mstudio");
         assert_eq!(a.session.doc.name, "Other");
-        assert_eq!(a.session.path.as_deref(), Some("opfs://Other.solidcraft"));
+        assert_eq!(a.session.path.as_deref(), Some("opfs://Other.mstudio"));
         let bg = a.docs.background().next().expect("background Plate");
         assert_eq!(bg.doc.name, "Bracket");
-        assert_eq!(bg.path.as_deref(), Some("opfs://Bracket.solidcraft"));
+        assert_eq!(bg.path.as_deref(), Some("opfs://Bracket.mstudio"));
         switch(&mut a, 0);
         assert_eq!(a.session.doc.name, "Bracket");
     }
@@ -5707,22 +5707,22 @@ mod tests {
     #[test]
     fn reuse_tracks_save_as_missing_files_and_full_capacity() {
         let mut a = app();
-        a.session.path = Some("original.solidcraft".into());
+        a.session.path = Some("original.mstudio".into());
         let original = a.session.doc.clone();
         // Save As updates the live path; lookup must not retain the old identity.
-        a.session.path = Some("renamed.solidcraft".into());
-        assert!(!reuse_path(&mut a, "original.solidcraft").unwrap());
+        a.session.path = Some("renamed.mstudio".into());
+        assert!(!reuse_path(&mut a, "original.mstudio").unwrap());
         for _ in 1..MAX_OPEN {
             new_tab(&mut a);
         }
         assert_eq!(a.docs.count(), MAX_OPEN);
-        assert!(reuse_path(&mut a, "renamed.solidcraft").unwrap());
+        assert!(reuse_path(&mut a, "renamed.mstudio").unwrap());
         assert_eq!(a.docs.active, 0);
         assert!(std::sync::Arc::ptr_eq(&original, &a.session.doc));
-        assert!(!reuse_path(&mut a, "elsewhere/renamed.solidcraft").unwrap());
+        assert!(!reuse_path(&mut a, "elsewhere/renamed.mstudio").unwrap());
         assert_eq!(a.docs.count(), MAX_OPEN);
         a.home.open = true;
-        assert!(reuse_path(&mut a, "renamed.solidcraft").unwrap());
+        assert!(reuse_path(&mut a, "renamed.mstudio").unwrap());
         assert!(!a.home.open);
     }
 
@@ -5731,10 +5731,10 @@ mod tests {
         let mut a = app();
         let design = a.session.doc.name.clone();
         assert_eq!(tabs_info(&a)[0].0, design);
-        a.session.path = Some("parts/bracket.solidcraft".into());
+        a.session.path = Some("parts/bracket.mstudio".into());
         assert_eq!(tabs_info(&a)[0].0, "bracket");
         // Save As under a new revision name: the tab follows the file, not the design's first name.
-        a.session.path = Some("parts/bracket rev B.solidcraft".into());
+        a.session.path = Some("parts/bracket rev B.mstudio".into());
         assert_eq!(tabs_info(&a)[0].0, "bracket rev B");
         new_tab(&mut a);
         let names: Vec<String> = tabs_info(&a).into_iter().map(|(n, _)| n).collect();
@@ -5745,12 +5745,12 @@ mod tests {
     #[test]
     fn reuse_does_not_claim_a_switch_while_a_picker_is_open() {
         let mut a = app();
-        a.session.path = Some("picker.solidcraft".into());
+        a.session.path = Some("picker.mstudio".into());
         new_tab(&mut a);
         a.services.pick_open = Some(Box::new(|_| Box::pin(std::future::pending())));
         a.pick_open(|_, _| {});
         assert!(a.file_picker_busy());
-        assert!(reuse_path(&mut a, "picker.solidcraft").is_err());
+        assert!(reuse_path(&mut a, "picker.mstudio").is_err());
         assert_eq!(a.docs.active, 1);
         assert_eq!(a.docs.count(), 2);
     }
@@ -6012,20 +6012,20 @@ mod tests {
     #[test]
     fn tab_tooltip_says_where_the_design_is_saved() {
         crate::i18n::install();
-        assert_eq!(tab_tooltip("plate", Some("/srv/designs/plate.solidcraft"), false, false), "/srv/designs/plate.solidcraft");
-        assert_eq!(tab_tooltip("a-long-name", Some("/srv/a-long-name.solidcraft"), true, false), "a-long-name\n/srv/a-long-name.solidcraft");
+        assert_eq!(tab_tooltip("plate", Some("/srv/designs/plate.mstudio"), false, false), "/srv/designs/plate.mstudio");
+        assert_eq!(tab_tooltip("a-long-name", Some("/srv/a-long-name.mstudio"), true, false), "a-long-name\n/srv/a-long-name.mstudio");
         assert_eq!(tab_tooltip("Untitled", None, false, false), "Not saved yet");
         assert_eq!(tab_tooltip("Untitled", None, true, false), "Untitled\nNot saved yet");
-        assert_eq!(tab_tooltip("plate", Some("/srv/designs/plate.solidcraft"), false, true), "/srv/designs/plate.solidcraft\nUnsaved changes");
+        assert_eq!(tab_tooltip("plate", Some("/srv/designs/plate.mstudio"), false, true), "/srv/designs/plate.mstudio\nUnsaved changes");
         assert_eq!(
-            tab_tooltip("a-long-name", Some("/srv/a-long-name.solidcraft"), true, true),
-            "a-long-name\n/srv/a-long-name.solidcraft\nUnsaved changes"
+            tab_tooltip("a-long-name", Some("/srv/a-long-name.mstudio"), true, true),
+            "a-long-name\n/srv/a-long-name.mstudio\nUnsaved changes"
         );
         // A design never saved says so already, changed or not.
         assert_eq!(tab_tooltip("Untitled", None, true, true), "Untitled\nNot saved yet");
         if let Some(home) = std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE")).filter(|h| !h.is_empty()) {
             // The abbreviation keeps the relative path's native separators after `~/`.
-            let relative = std::path::Path::new("Designs").join("bracket.solidcraft");
+            let relative = std::path::Path::new("Designs").join("bracket.mstudio");
             let path = std::path::Path::new(&home).join(&relative);
             assert_eq!(tab_tooltip("bracket", path.to_str(), false, false), format!("~/{}", relative.display()));
         }
@@ -6362,7 +6362,7 @@ mod tests {
     fn grouped_row_save_closes_only_its_tab_and_keeps_the_last_row_grouped() {
         let mut h = crate::scenario::Harness::new();
         *h.app = four_tabs();
-        let file = h.dir.join("row.solidcraft");
+        let file = h.dir.join("row.mstudio");
         let to = file.to_string_lossy().into_owned();
         h.app.services.pick_save = Some(Box::new(move |_: &str, _: &[&str]| Box::pin(std::future::ready(Some(to.clone())))));
         control(&mut h.app, &json!({"action":"close_all", "save_indices":[2]}));
@@ -6383,7 +6383,7 @@ mod tests {
 
     /// A design saved to a file, then changed in the app and not saved again.
     fn saved_then_changed(h: &mut crate::scenario::Harness) -> std::path::PathBuf {
-        let file = h.dir.join("revert.solidcraft");
+        let file = h.dir.join("revert.mstudio");
         h.app.run("solid.sphere", json!({"diameter":4})).unwrap();
         h.app.run("file.save_as", json!({"path":file.to_string_lossy()})).unwrap();
         h.app.run("solid.sphere", json!({"diameter":6})).unwrap();
@@ -6412,7 +6412,7 @@ mod tests {
     #[test]
     fn revert_to_saved_without_changes_reloads_what_another_program_wrote() {
         let mut h = crate::scenario::Harness::new();
-        let file = h.dir.join("outside.solidcraft");
+        let file = h.dir.join("outside.mstudio");
         h.app.run("solid.sphere", json!({"diameter":4})).unwrap();
         h.app.run("file.save_as", json!({"path":file.to_string_lossy()})).unwrap();
         // Another copy of the app adds a second feature to the same file.
@@ -6430,7 +6430,7 @@ mod tests {
     #[test]
     fn revert_to_saved_preserves_read_only() {
         let mut h = crate::scenario::Harness::new();
-        let file = h.dir.join("readonly.solidcraft");
+        let file = h.dir.join("readonly.mstudio");
         h.app.run("solid.sphere", json!({"diameter":4})).unwrap();
         h.app.run("file.save_as", json!({"path":file.to_string_lossy()})).unwrap();
         h.app.open_path_async_with_options(&file.to_string_lossy(), json!({"read_only": true}));
@@ -6462,7 +6462,7 @@ mod tests {
     fn grouped_row_discard_closes_only_its_tab_without_saving() {
         let mut h = crate::scenario::Harness::new();
         *h.app = four_tabs();
-        let file = h.dir.join("discard.solidcraft");
+        let file = h.dir.join("discard.mstudio");
         switch(&mut h.app, 0);
         h.app.run("file.save_as", json!({"path":file.to_string_lossy()})).unwrap();
         let before = std::fs::read(&file).unwrap();
@@ -6479,7 +6479,7 @@ mod tests {
         for quit in [false, true] {
             let mut h = crate::scenario::Harness::new();
             *h.app = four_tabs();
-            let file = h.dir.join("last.solidcraft");
+            let file = h.dir.join("last.mstudio");
             let to = file.to_string_lossy().into_owned();
             h.app.services.pick_save = Some(Box::new(move |_: &str, _: &[&str]| Box::pin(std::future::ready(Some(to.clone())))));
             control(&mut h.app, &json!({"action":if quit { "quit" } else { "close_all" }}));
@@ -6518,7 +6518,7 @@ mod tests {
         for fail in [false, true] {
             let mut h = crate::scenario::Harness::new();
             *h.app = four_tabs();
-            let bad = h.dir.join("missing").join("row.solidcraft").to_string_lossy().into_owned();
+            let bad = h.dir.join("missing").join("row.mstudio").to_string_lossy().into_owned();
             h.app.services.pick_save = Some(Box::new(move |_: &str, _: &[&str]| Box::pin(std::future::ready(fail.then(|| bad.clone())))));
             let before = control(&mut h.app, &json!({"action":"quit", "save_indices":[2]}));
             control(&mut h.app, &json!({"save_row":0}));
@@ -6536,7 +6536,7 @@ mod tests {
     fn grouped_save_selected_writes_only_checked_designs() {
         let mut h = crate::scenario::Harness::new();
         *h.app = four_tabs();
-        let file = h.dir.join("selected.solidcraft");
+        let file = h.dir.join("selected.mstudio");
         let to = file.to_string_lossy().into_owned();
         h.app.services.pick_save = Some(Box::new(move |_: &str, _: &[&str]| Box::pin(std::future::ready(Some(to.clone())))));
         control(&mut h.app, &json!({"action":"close_all"}));
@@ -6554,8 +6554,8 @@ mod tests {
     fn grouped_existing_paths_save_only_selected_and_failure_keeps_tabs() {
         let mut h = crate::scenario::Harness::new();
         *h.app = four_tabs();
-        let first = h.dir.join("first.solidcraft");
-        let second = h.dir.join("second.solidcraft");
+        let first = h.dir.join("first.mstudio");
+        let second = h.dir.join("second.mstudio");
         for (i, file) in [(0, &first), (2, &second)] {
             switch(&mut h.app, i);
             h.app.run("file.save_as", json!({"path":file.to_string_lossy()})).unwrap();
@@ -6571,7 +6571,7 @@ mod tests {
             assert_eq!(design.features.len(), features);
         }
         *h.app = four_tabs();
-        let bad = h.dir.join("missing").join("bad.solidcraft").to_string_lossy().into_owned();
+        let bad = h.dir.join("missing").join("bad.mstudio").to_string_lossy().into_owned();
         h.app.services.pick_save = Some(Box::new(move |_: &str, _: &[&str]| Box::pin(std::future::ready(Some(bad.clone())))));
         control(&mut h.app, &json!({"action":"quit"}));
         control(&mut h.app, &json!({"answer":"save"}));
@@ -6586,7 +6586,7 @@ mod tests {
     fn grouped_later_save_as_cancel_keeps_all_tabs_and_saves_in_order() {
         let mut h = crate::scenario::Harness::new();
         *h.app = four_tabs();
-        let file = h.dir.join("first.solidcraft");
+        let file = h.dir.join("first.mstudio");
         let to = file.to_string_lossy().into_owned();
         let calls = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
         let picked = calls.clone();
@@ -6615,12 +6615,12 @@ mod tests {
         h.app.home.open = false;
         h.app.preferences.language = "en".into();
         switch(&mut h.app, 0);
-        let file = h.dir.join("Bracket.sc");
+        let file = h.dir.join("Bracket.mstudio");
         h.app.run("file.save_as", json!({"path":file.to_string_lossy()})).unwrap();
         h.app.run("solid.sphere", json!({"diameter":4})).unwrap();
         switch(&mut h.app, 1);
         h.app.run("solid.box", json!({"length":8,"width":8,"height":8})).unwrap();
-        let second_file = h.dir.join("Housing.sc");
+        let second_file = h.dir.join("Housing.mstudio");
         h.app.run("file.save_as", json!({"path":second_file.to_string_lossy()})).unwrap();
         h.app.run("solid.sphere", json!({"diameter":4})).unwrap();
         switch(&mut h.app, 3);
@@ -6761,7 +6761,7 @@ mod tests {
     fn files_dropped_on_the_tab_bar_open_in_new_tabs_there() {
         let dir = std::env::temp_dir().join(format!("solidcraft-tab-drop-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let plate = dir.join("plate.sc");
+        let plate = dir.join("plate.mstudio");
         let mut saved = mstudio_engine_app::session();
         saved.execute("solid.box", &json!({"length": 40, "width": 30, "height": 2})).unwrap();
         saved.execute("file.save_as", &json!({"path": plate})).unwrap();
@@ -6859,7 +6859,7 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         let mut paths = Vec::new();
         for name in ["first", "last"] {
-            let path = dir.join(format!("{name}.sc"));
+            let path = dir.join(format!("{name}.mstudio"));
             let mut s = mstudio_engine_app::session();
             s.execute("solid.box", &json!({"length": 5, "width": 5, "height": 5})).unwrap();
             s.execute("file.save_as", &json!({"path": path})).unwrap();
@@ -6894,7 +6894,7 @@ mod tests {
     fn doc_open_with_a_tab_place_and_new_tab_opens_at_the_place() {
         let dir = std::env::temp_dir().join(format!("solidcraft-tab-and-new-tab-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("first.sc");
+        let path = dir.join("first.mstudio");
         let mut s = mstudio_engine_app::session();
         s.execute("solid.box", &json!({"length": 5, "width": 5, "height": 5})).unwrap();
         s.execute("file.save_as", &json!({"path": path})).unwrap();
@@ -6958,7 +6958,7 @@ mod tests {
         h.app.custom_titlebar = true;
         h.call("ui.resize", json!({"width": 1400, "height": 720}));
         h.app.run("solid.box", json!({"length": 1, "width": 1, "height": 1})).unwrap();
-        let first = h.dir.join("first.sc");
+        let first = h.dir.join("first.mstudio");
         h.app.run("file.save_as", json!({"path": first})).unwrap();
         h.app.run("solid.box", json!({"length": 2, "width": 2, "height": 2})).unwrap();
         assert!(h.app.session.is_dirty());
@@ -6990,7 +6990,7 @@ mod tests {
         h.frames(2);
         menu(&mut h, 0, "ui.saveTabAs");
         assert_eq!(h.app.docs.active, 0);
-        assert_eq!(h.app.session.path.as_deref(), h.dir.join("Plate Mk2.sc").to_str(), "Save As offers the design's name");
+        assert_eq!(h.app.session.path.as_deref(), h.dir.join("Plate Mk2.mstudio").to_str(), "Save As offers the design's name");
         assert_eq!(std::fs::read(&first).unwrap(), on_disk, "the first file is kept as it was");
         switch(&mut h.app, 1);
         assert_eq!(h.app.session.path, before, "the other design keeps its own file");
@@ -7177,7 +7177,7 @@ mod tests {
                 let a = &mut h.app;
                 a.preferences.show_home_on_startup = home;
                 a.home.open = false;
-                let path = h.dir.join("Close preference.solidcraft");
+                let path = h.dir.join("Close preference.mstudio");
                 a.run("solid.box", json!({"length":4,"width":5,"height":6})).unwrap();
                 a.run("file.save_as", json!({"path":path.to_string_lossy()})).unwrap();
                 a.run("solid.sphere", json!({"diameter":2})).unwrap();
@@ -7672,7 +7672,7 @@ mod tests {
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
         h.app.preferences.design_reopen_views = true;
-        let path = h.dir.join("background.solidcraft").to_string_lossy().into_owned();
+        let path = h.dir.join("background.mstudio").to_string_lossy().into_owned();
         h.app.session.path = Some(path.clone());
         h.app.cam.yaw = 1.7;
         open_tab(&mut h.app, mstudio_engine_app::session()).unwrap();
@@ -7708,7 +7708,7 @@ mod tests {
                 h.app.docs.view_memory = crate::view_memory::Store::Folder(h.dir.join("view-memory"));
             }
             h.app.run("solid.box", json!({"length": 40, "width": 30, "height": 20})).unwrap();
-            let path = h.dir.join("closed.sc").to_string_lossy().into_owned();
+            let path = h.dir.join("closed.mstudio").to_string_lossy().into_owned();
             h.app.run("file.save_as", json!({"path": path})).unwrap();
             h.settle();
             let camera = Camera { yaw: 2.3, pitch: 0.25, distance: 150.0, target: cad_values::Vec3::new(5.0, -3.0, 8.0), ..h.app.cam };
@@ -7755,7 +7755,7 @@ mod tests {
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
         h.app.preferences.design_reopen_views = true;
-        let path = h.dir.join("restored.solidcraft").to_string_lossy().into_owned();
+        let path = h.dir.join("restored.mstudio").to_string_lossy().into_owned();
         let mut incoming = mstudio_engine_app::session();
         incoming.path = Some(path.clone());
         open_tab_behind(&mut h.app, incoming).unwrap();
@@ -8065,7 +8065,7 @@ mod tests {
         let mut h = crate::scenario::Harness::new();
         h.app.preferences.design_reopen_views = true;
         let root = h.app.docs.active_tab();
-        let path = h.dir.join("background.solidcraft").to_string_lossy().into_owned();
+        let path = h.dir.join("background.mstudio").to_string_lossy().into_owned();
         let mut session = mstudio_engine_app::session();
         session.path = Some(path.clone());
         open_tab_behind(&mut h.app, session).unwrap();
@@ -8105,7 +8105,7 @@ mod tests {
         let mut h = crate::scenario::Harness::new();
         h.app.preferences.design_reopen_views = true;
         h.app.preferences.workspace_follows_view = true;
-        let path = h.dir.join("projection.solidcraft").to_string_lossy().into_owned();
+        let path = h.dir.join("projection.mstudio").to_string_lossy().into_owned();
         h.app.session.path = Some(path.clone());
         for kind in [ViewKind::Model, ViewKind::Render] {
             for fov in [0.0, 0.52] {
@@ -8387,7 +8387,7 @@ mod tests {
         let (inside, outside) = (base.join("inside"), base.join("outside"));
         std::fs::create_dir_all(&inside).unwrap();
         std::fs::create_dir_all(&outside).unwrap();
-        let (mine, theirs) = (inside.join("a.solidcraft"), outside.join("b.solidcraft"));
+        let (mine, theirs) = (inside.join("a.mstudio"), outside.join("b.mstudio"));
         let text = |p: &std::path::Path| p.to_string_lossy().into_owned();
 
         let (mut a, ids) = three_sheets();
@@ -8408,7 +8408,7 @@ mod tests {
 
         let refused = vfs::scoped(scope(), || a.run("document.activate", json!({"document_id": ids[1]}))).unwrap_err();
         assert!(refused.contains("outside the folders this caller may use"), "{refused}");
-        assert!(!refused.contains(&text(&theirs)) && !refused.contains("b.solidcraft"), "the refusal names the hidden path: {refused}");
+        assert!(!refused.contains(&text(&theirs)) && !refused.contains("b.mstudio"), "the refusal names the hidden path: {refused}");
         assert_eq!(a.docs.active, 2, "a refused design is not shown");
         vfs::scoped(scope(), || a.run("document.activate", json!({"document_id": ids[0]}))).unwrap();
         assert_eq!(a.docs.active, 0);
@@ -8443,7 +8443,7 @@ mod tests {
     fn doc_open_with_new_tab_keeps_the_open_design() {
         let dir = std::env::temp_dir().join(format!("mstudio-doc-open-tab-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let file = dir.join("sheet.solidcraft").to_string_lossy().into_owned();
+        let file = dir.join("sheet.mstudio").to_string_lossy().into_owned();
         let mut saved = mstudio_engine_app::session();
         saved.execute("solid.box", &json!({"length": 5, "width": 5, "height": 5})).unwrap();
         saved.execute("file.save_as", &json!({"path": file})).unwrap();
@@ -8465,7 +8465,7 @@ mod tests {
         assert_eq!(shown["path"], json!(file));
         switch(&mut a, 0);
 
-        let missing = dir.join("missing.solidcraft").to_string_lossy().into_owned();
+        let missing = dir.join("missing.mstudio").to_string_lossy().into_owned();
         assert!(a.run("doc.open", json!({"path": missing, "new_tab": true})).is_err());
         assert_eq!((a.docs.count(), a.docs.active), (2, 0), "no stray tab");
         assert_eq!(a.session.document_id, first);
@@ -8526,7 +8526,7 @@ mod tests {
 
         let mut a = app();
         a.preferences.save_prompt_one_at_a_time = true;
-        let file = std::env::temp_dir().join(format!("solidcraft-quit-save-{}.solidcraft", std::process::id()));
+        let file = std::env::temp_dir().join(format!("solidcraft-quit-save-{}.mstudio", std::process::id()));
         let _ = std::fs::remove_file(&file);
         a.run("solid.box", json!({"length": 10, "width": 10, "height": 10})).unwrap();
         a.run("file.save_as", json!({"path": file.to_string_lossy()})).unwrap();
@@ -8571,7 +8571,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("solidcraft-reopen-plan-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let file = dir.join("part.solidcraft");
+        let file = dir.join("part.mstudio");
         std::fs::write(&file, []).unwrap();
         let path = file.to_string_lossy().to_string();
         let mut a = app();
@@ -8611,7 +8611,7 @@ mod tests {
         assert!(!a.quit_requested && a.docs.quitting.is_none() && a.session.is_dirty());
 
         // A picked file: saved, then quit.
-        let file = std::env::temp_dir().join(format!("solidcraft-quit-saveas-{}.solidcraft", std::process::id()));
+        let file = std::env::temp_dir().join(format!("solidcraft-quit-saveas-{}.mstudio", std::process::id()));
         let _ = std::fs::remove_file(&file);
         let to = file.to_string_lossy().to_string();
         a.services.pick_save = Some(Box::new(move |_: &str, _: &[&str]| Box::pin(std::future::ready(Some(to.clone())))));

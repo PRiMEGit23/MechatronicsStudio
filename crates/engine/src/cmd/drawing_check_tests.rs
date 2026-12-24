@@ -51,7 +51,7 @@ fn id(v: &Value) -> u64 {
 
 /// A folder of this test's own.
 fn folder(test: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("solidcraft-drawing-check-{}-{test}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("mstudio-drawing-check-{}-{test}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     dir
 }
@@ -805,7 +805,7 @@ fn the_check_changes_nothing_and_answers_the_same() {
     assert_eq!(found(&first).len(), 3, "lost, overridden, empty: {first}");
     assert_eq!(checked(&mut s, json!({})), first);
     // Saved under the design's own name: Save As names an untitled design after its file.
-    let (drawing, file) = (s.open_drawing.unwrap(), format!("{}.solidcraft", s.doc.name));
+    let (drawing, file) = (s.open_drawing.unwrap(), format!("{}.mstudio", s.doc.name));
     let mut cold = reopened(&mut s, drawing, &file);
     assert_eq!(checked(&mut cold, json!({})), first, "a cold session answers the same");
 }

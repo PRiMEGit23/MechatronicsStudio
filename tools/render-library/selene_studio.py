@@ -165,7 +165,7 @@ class Studio:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", type=Path, required=True)
-    parser.add_argument("--model", type=Path, default=ROOT / "assets/render/selene/models/SELENE-functional.solidcraft")
+    parser.add_argument("--model", type=Path, default=ROOT / "assets/render/selene/models/SELENE-functional.mstudio")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     studio = Studio(args.cli, args.model, args.out)

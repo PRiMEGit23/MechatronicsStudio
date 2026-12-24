@@ -109,9 +109,9 @@ fn rows_are_saved_with_the_drawing() {
     per_sheet["revisions"]["rows"][0]["sheet"] = v["sheets"][0]["id"].clone();
     let why = Drawing::from_json(&per_sheet.to_string()).unwrap_err().to_string();
     assert!(why.contains("one revision record for all its sheets"), "{why}");
-    s.execute("file.save", &json!({"path": folder.path("box.solidcraft")})).unwrap();
+    s.execute("file.save", &json!({"path": folder.path("box.mstudio")})).unwrap();
     let mut opened = Session::default();
-    opened.execute("doc.open", &json!({"path": folder.path("box.solidcraft")})).unwrap();
+    opened.execute("doc.open", &json!({"path": folder.path("box.mstudio")})).unwrap();
     assert_eq!(opened.doc.drawings[0].revisions, s.drawing("test").unwrap().revisions);
     // A row's id is one of the drawing's: no other object may take it, so no new id is it either.
     let mut d = (**s.drawing("test").unwrap()).clone();
@@ -253,9 +253,9 @@ fn an_issued_copy_keeps_what_it_read() {
 #[test]
 fn a_revision_names_the_version_it_was_issued_against() {
     let mut s = drawing_session();
-    let version = |change: &str| ModelVersion { path: "parts/bracket.solidcraft".into(), change: change.into() };
+    let version = |change: &str| ModelVersion { path: "parts/bracket.mstudio".into(), change: change.into() };
     let first = revise_against(&mut s, &json!({"set": {"description": "One"}}), Some(version("kpqmzrts"))).unwrap();
-    assert_eq!(first["version"], json!({"path": "parts/bracket.solidcraft", "change": "kpqmzrts"}), "{first}");
+    assert_eq!(first["version"], json!({"path": "parts/bracket.mstudio", "change": "kpqmzrts"}), "{first}");
     assert_eq!(first["issued"][0]["version"]["change"], json!("kpqmzrts"));
     assert_eq!(first["rows"][0].get("version"), None, "a row has none, only its copy");
     let second = revise_against(&mut s, &json!({}), None).unwrap();

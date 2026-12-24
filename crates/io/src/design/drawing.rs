@@ -2,7 +2,7 @@
 //!
 //! A drawing container is a design container holding `drawing.json` (Deflate, as
 //! `document.json`) in place of `document.json`, and saying so in `container.json`:
-//! `{"content": "drawing", "format": "solidcraft-container/1"}`. A design's `container.json` has no
+//! `{"content": "drawing", "format": "mstudio-container/1"}`. A design's `container.json` has no
 //! `content`, as before. The container's own checks (budgets, entries, the ZIP directory) are the
 //! design container's. The plain JSON form is [`Drawing::to_json`]'s text, the same bytes each
 //! save, so a drawing can live in version control as text.
@@ -45,6 +45,7 @@ pub enum FileKind {
 /// Which kind of file `bytes` are, from the container's `container.json` or the JSON's `format`.
 /// JSON that isn't a drawing's counts as a design, which the design reader then checks.
 pub fn file_kind(bytes: &[u8]) -> Result<FileKind> {
+    crate::legacy_import::install();
     if is_design_container(bytes) {
         return container_kind(&mut PackageReader::new(Cursor::new(bytes))?);
     }
@@ -83,6 +84,7 @@ pub fn write_drawing_container(drawing: &Drawing) -> Result<Vec<u8>> {
 
 /// Read a drawing file's bytes: a container or plain JSON.
 pub fn read_drawing(bytes: &[u8]) -> Result<Drawing> {
+    crate::legacy_import::install();
     if bytes.len() > MAX_DESIGN_BYTES {
         return Err(IoError::Invalid("drawing file too large".into()));
     }

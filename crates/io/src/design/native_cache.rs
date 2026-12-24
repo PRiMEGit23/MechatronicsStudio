@@ -7,8 +7,8 @@ use super::*;
 use sha2::{Digest, Sha256};
 use mstudio_doc::{ModelState, SavedModel};
 
-const FORMAT: &str = "solidcraft-model-cache/10";
-const PRODUCER: &str = "solidcraft-truck-adapter/4";
+const FORMAT: &str = "mstudio-model-cache/10";
+const PRODUCER: &str = "mstudio-truck-adapter/4";
 const MANIFEST: &str = "cache/model.json";
 const PAYLOAD: &str = "cache/bodies.bin";
 /// Body records (a placed copy is one record; its part is stored once).
@@ -888,7 +888,7 @@ pub(super) fn read_geometry_before_document<R: Read + Seek>(reader: &mut Package
 /// current one has: it is the same untrusted input.
 fn read_geometry<R: Read + Seek>(reader: &mut PackageReader<R>, document: &[u8], validate: bool) -> Result<(SavedModel, CacheStanding)> {
     let container: Value = serde_json::from_slice(&reader.limited_part("container.json", 4096)?).map_err(invalid)?;
-    if container.get("format").and_then(Value::as_str) != Some(VERSION) {
+    if container.get("format").and_then(Value::as_str).map(mstudio_format::legacy::current_tag).as_deref() != Some(VERSION) {
         return Err(invalid("container version"));
     }
     let mut manifest: Value = serde_json::from_slice(&reader.limited_part(MANIFEST, max_manifest())?).map_err(invalid)?;

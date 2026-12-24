@@ -329,7 +329,7 @@ colours and corner radii by name:
 
 ```json
 {
-  "format": "solidcraft-theme/1",
+  "format": "mstudio-theme/1",
   "name": "My Theme",
   "base": "dark",
   "colors": {
@@ -397,7 +397,7 @@ vision modes still apply on top of any theme.
 
 #### Theme-file options and overlays
 
-Theme authors can add `options` and `overlays` to `solidcraft-theme/1`. Offered options appear
+Theme authors can add `options` and `overlays` to `mstudio-theme/1`. Offered options appear
 below the theme cards in Interface, with the theme's name. Switches, sliders, segmented choices
 and dropdowns apply immediately and are saved per theme, including a followed theme file.
 **Reset** appears when an offered value differs from its default and restores that theme's
@@ -512,7 +512,7 @@ and tints keep their own tokens. For example, save this original theme as a JSON
 
 ```json
 {
-  "format": "solidcraft-theme/1",
+  "format": "mstudio-theme/1",
   "name": "Garden tabs",
   "base": "dark",
   "options": [
@@ -608,7 +608,7 @@ In the desktop app, **Follow a theme file** (under the themes) takes a theme fil
 tool writes and keeps it as the theme: whenever the file changes, SolidCraft reloads it within
 about a second, and again when its window comes back to the front, without a restart. This suits
 tools that generate a colour scheme from your wallpaper or keep one scheme across your desktop
-and applications (pywal and matugen are two examples); have them write a `solidcraft-theme/1`
+and applications (pywal and matugen are two examples); have them write a `mstudio-theme/1`
 file from a template. **Choose…** picks the file, **Stop following** (or choosing any theme)
 turns it off; it is off until you choose a file. Only a file that reads completely is applied:
 while it is being written, or if it is broken, missing or larger than 256 KiB, the last good
@@ -651,7 +651,7 @@ buttons), graphics, units and decimals, the AI page, recent files and window pos
 - **Save** keeps the current settings under the typed name, replacing a profile of that name,
   and makes it the active one.
 - **Rename** and **Delete** act on the active profile.
-- **Export…** saves the active profile as one `solidcraft-profile/1` file; **Import…** adds one
+- **Export…** saves the active profile as one `mstudio-profile/1` file; **Import…** adds one
   without switching to it (a name already taken gets a number).
 
 Switching, like any other change in Preferences, is taken back by Cancel. A setting a profile

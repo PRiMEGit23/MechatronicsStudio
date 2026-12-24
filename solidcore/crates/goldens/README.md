@@ -457,7 +457,7 @@ nice -n 10 cargo run -p goldens -- --solidcraft-cases '3526-*'        # ids (<fi
 
 ### Sheet flange corner overlap (SolidCraft #3170, PR #3472)
 
-`fixtures/solidcraft/3170-sheet-corner-overlap.json` ports
+`fixtures/mstudio/3170-sheet-corner-overlap.json` ports
 `overlapping_corners_keep_surface_clearance_and_flat_material` from SolidCraft
 PR #3472 (published revision `0420e385`). The 16 original combinations are signed
 90/72 degree bends, Partial/Full overlap (1/2 mm), and front/left covering choices.

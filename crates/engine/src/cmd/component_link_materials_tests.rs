@@ -79,7 +79,7 @@ fn properties_part(path: &Path, material: &str, density: Option<f64>, color: [u8
 /// Three linked designs in `dir`, one box each with a user material `Custom alloy` that conflicts
 /// with the assembly's own, so each is inherited as a `(linked N)` copy.
 fn sources(dir: &Path) -> (Vec<PathBuf>, Vec<Session>) {
-    let sources: Vec<PathBuf> = (0..3).map(|i| dir.join(format!("source{i}.solidcraft"))).collect();
+    let sources: Vec<PathBuf> = (0..3).map(|i| dir.join(format!("source{i}.mstudio"))).collect();
     let parts = sources
         .iter()
         .enumerate()

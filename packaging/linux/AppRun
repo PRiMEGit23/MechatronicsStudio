@@ -3,7 +3,7 @@
 # Adapted from PhotoCraft's AppRun (storytold/photocraft, Apache-2.0; see ATTRIBUTION.md).
 #
 # On Wayland the compositor resolves a window's dock icon by taking the window's
-# app_id (io.tangencylabs.solidcraft) and looking up an installed .desktop file.
+# app_id (io.tangencylabs.mstudio) and looking up an installed .desktop file.
 # An AppImage installs nothing, so every AppImage run would otherwise show the
 # generic "Wayland" icon. Best-effort desktop integration: on first run
 # (and whenever the AppImage's path changes) install the .desktop entry and the
@@ -28,16 +28,16 @@
 set -u
 
 APPDIR="$(dirname "$(readlink -f "$0")")"
-DESK_ID=io.tangencylabs.solidcraft
-# The hidden entry that handles solidcraft:// links (Workshop links, docs/workshop-links.md).
-HANDLER_ID=io.tangencylabs.solidcraft.workshop-links
+DESK_ID=io.tangencylabs.mstudio
+# The hidden entry that handles mstudio:// links (Workshop links, docs/workshop-links.md).
+HANDLER_ID=io.tangencylabs.mstudio.workshop-links
 CLI_MARKER="# mstudio-cli wrapper written by the SolidCraft AppImage"
 # Marks a .desktop entry this script wrote. An entry without it is the user's
 # (hand-edited, or written by an older release) and is never overwritten (#9679).
 DESK_MARKER="X-SolidCraft-Generated=true"
 # Compatibility shim (docs/compatibility.md): the desktop id of earlier releases (0.8 until the
 # move to Tangency Labs).
-OLD_DESK_IDS="ai.storyteller.solidcraft"
+OLD_DESK_IDS="ai.storyteller.mstudio"
 
 # The wrapper in ~/.local/bin: $1 is the AppImage's path, $2 the home folder.
 install_cli() {
@@ -48,7 +48,7 @@ install_cli() {
     [ -f "$wrapper" ] && [ ! -L "$wrapper" ] && grep -qF "$CLI_MARKER" "$wrapper" 2>/dev/null || return 0
   fi
   mkdir -p "$bin" 2>/dev/null || return 0
-  tmp="$bin/.solidcraft-cli.tmp.$$"
+  tmp="$bin/.mstudio-cli.tmp.$$"
   # The AppImage can be moved or deleted after this is written: then the wrapper says so in one
   # line instead of the shell's "exec: ...: not found". Running the AppImage from its new place
   # rewrites the wrapper with that path (integrate, on every launch). The $ in the single-quoted
@@ -176,7 +176,7 @@ integrate() {
   # left alone for good, so it can never trigger such a rewrite.
   mkdir -p "$apps" 2>/dev/null || return 0
   write_entry "$DESK_ID" "$src_desktop" '%F' || return 0
-  # solidcraft:// links: a hidden entry of its own, so the visible one above opens files exactly
+  # mstudio:// links: a hidden entry of its own, so the visible one above opens files exactly
   # as it always has. The link is the one argument the app reads after --open-url.
   if [ -f "$src_handler" ]; then
     write_entry "$HANDLER_ID" "$src_handler" '--open-url %u' || return 0

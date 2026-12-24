@@ -87,7 +87,7 @@ for (const c of cases) {
   test(`${c.file} builds a design that reopens, rebuilds and follows its parameters`, async () => {
     const cli = (await locateCli()).path;
     const mod = (await import(`../examples/${c.file}`)) as Module;
-    const out = join(dir, c.file.replace(/\.tsx$/, ".sc"));
+    const out = join(dir, c.file.replace(/\.tsx$/, ".mstudio"));
     const r = await build(mod, { out, cli });
     const body = r.bodies.find((b) => b.name === c.body);
     expect(body).toBeDefined();

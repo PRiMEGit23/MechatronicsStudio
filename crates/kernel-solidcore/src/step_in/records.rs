@@ -792,7 +792,7 @@ fn parse_issue_kind_tag(tag: &str) -> Option<IssueKind> {
 }
 
 /// Encode a body-level [`ImportIssue`] into [`ImportRecords::warnings`] without changing the
-/// `.sc` JSON schema.
+/// `.mstudio` JSON schema.
 fn encode_native_issue(item: u64, kind: IssueKind, faces: usize, detail: &str) -> String {
     let tag = issue_kind_tag(kind);
     if faces == 0 { format!("[body #{item}: {tag}] {detail}") } else { format!("[body #{item}: {tag}, {faces} faces] {detail}") }

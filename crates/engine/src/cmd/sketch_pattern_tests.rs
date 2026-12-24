@@ -352,7 +352,7 @@ fn default_second_direction_follows_the_first_line_and_legacy_vectors_keep_their
     run(&mut s, "sketch.circle.center", json!({"center":[5,5],"radius":2,"id":"seed"}));
     run(&mut s, "sketch.pattern.rectangular", json!({"entities":["seed"],"dir":[0,1],"count":2,"spacing":10,"count2":2,"spacing2":20}));
     let mut saved: Value = serde_json::from_str(&s.doc.to_json()).unwrap();
-    saved["format"] = json!("solidcraft/21");
+    saved["format"] = json!("mstudio/21");
     let sk = &mut saved["features"][0]["sketch"];
     for c in sk["constraints"].as_array_mut().unwrap() {
         c.as_object_mut().unwrap().remove("directions");
@@ -609,7 +609,7 @@ fn malformed_saved_pattern_settings_and_relations_are_refused() {
         assert!(mstudio_doc::format::read(&value.to_string()).is_err(), "{key}");
     }
     let mut legacy = saved;
-    legacy["format"] = json!("solidcraft/19");
+    legacy["format"] = json!("mstudio/19");
     let sk = legacy["features"][0]["sketch"].as_object_mut().unwrap();
     sk.remove("patterns");
     sk.insert("constraints".into(), json!([]));
@@ -722,7 +722,7 @@ fn an_older_pattern_count_on_a_parameter_named_after_a_unit_follows_its_rename()
     assert_eq!(sketch(&s).curves.len(), 6);
     // Saved by an older build, where `g` could name a parameter.
     let mut file: serde_json::Value = serde_json::from_str(&s.doc.to_json().replace("qqg", "g")).unwrap();
-    file["format"] = json!("solidcraft/30");
+    file["format"] = json!("mstudio/30");
     file.as_object_mut().unwrap().remove("format_pending");
     let doc = mstudio_doc::format::read(&file.to_string()).unwrap();
     let mut opened = Session { doc: doc.into(), active_sketch: s.active_sketch, ..Default::default() };

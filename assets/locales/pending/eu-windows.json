@@ -56,7 +56,7 @@
     "document.overwrite": "Gainidatzi",
     "document.read_only_save": "Diseinu hau irakurtzeko soilik ireki da: gorde fitxategi berri gisa",
     "document.revert_changes": "{name} diseinuaren gorde gabeko aldaketak galduko dira, eta fitxategitik irakurriko da berriro.",
-    "document.save_as_sc": "Gorde .sc gisa",
+    "document.save_as_sc": "Gorde .mstudio gisa",
     "document.save_changes": "{name} diseinuaren aldaketak gorde?",
     "document.save_copy": "Gorde kopia bat…",
     "document.save_many": "{n} diseinuren aldaketak gorde?",

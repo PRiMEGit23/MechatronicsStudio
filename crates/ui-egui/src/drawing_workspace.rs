@@ -171,7 +171,7 @@ fn beside_in_picker(app: &SolveApp, id: u64) -> Option<u64> {
     drawings.get(at + 1).or_else(|| drawings.get(at.checked_sub(1)?)).map(|drawing| drawing.id)
 }
 
-/// A drawing file just opened (`doc.open` of a `.scdwg`): Drawing shows it, fitted on its first
+/// A drawing file just opened (`doc.open` of a `.mstudiodwg`): Drawing shows it, fitted on its first
 /// sheet. The engine opened it already.
 pub(crate) fn show_drawing_file(app: &mut SolveApp, id: u64) {
     if app.session.open_drawing != Some(id) {
@@ -1738,9 +1738,9 @@ mod tests {
     /// on its first sheet, not the page that starts a new drawing.
     #[test]
     fn a_saved_drawing_opens_again_when_drawing_is_entered() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-drawing-reopen-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mstudio-drawing-reopen-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("plate.solidcraft").to_string_lossy().into_owned();
+        let path = dir.join("plate.mstudio").to_string_lossy().into_owned();
         let mut h = Harness::new();
         let drawing = drawing_with_a_view(&mut h);
         assert!(drawing.is_some());
@@ -2787,10 +2787,10 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("solidcraft-add-sheet-linked-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = |name: &str| dir.join(name).to_string_lossy().into_owned();
-        h.app.run("file.save", serde_json::json!({"path": path("plate.solidcraft")})).unwrap();
-        h.app.run("file.save", serde_json::json!({"path": path("case.solidcraft")})).unwrap();
+        h.app.run("file.save", serde_json::json!({"path": path("plate.mstudio")})).unwrap();
+        h.app.run("file.save", serde_json::json!({"path": path("case.mstudio")})).unwrap();
         h.app.run("drawing.close", serde_json::json!({})).unwrap();
-        h.app.run("drawing.create", serde_json::json!({"source": path("plate.solidcraft")})).unwrap();
+        h.app.run("drawing.create", serde_json::json!({"source": path("plate.mstudio")})).unwrap();
         let mut linked = (**h.app.session.drawing("test").unwrap()).clone();
         let source = linked.sources[0].id;
         std::sync::Arc::make_mut(&mut linked.sheets[0]).documents = Some(mstudio_engine::doc::drawing::SheetComponent { source, component: 0 });
@@ -3297,7 +3297,7 @@ mod tests {
         assert_eq!(edges(&h), Some(TangentEdges::Hide));
     }
 
-    /// A template asked for as .json, or under a .scdwg drawing name, goes beside it as .scdwgt, and
+    /// A template asked for as .json, or under a .mstudiodwg drawing name, goes beside it as .mstudiodwgt, and
     /// the status line says so.
     #[test]
     fn a_json_or_scdwg_template_name_is_saved_as_scdwgt_and_says_so() {
@@ -3307,13 +3307,13 @@ mod tests {
         h.app.run("solid.box", json!({"length":60,"width":35,"height":12})).unwrap();
         enter(&mut h.app, true).unwrap();
         h.app.run("drawing.create", json!({})).unwrap();
-        for (asked, written) in [("Shop.json", "Shop.scdwgt"), ("Older.scdwg", "Older.scdwgt")] {
+        for (asked, written) in [("Shop.json", "Shop.mstudiodwgt"), ("Older.mstudiodwg", "Older.mstudiodwgt")] {
             h.app.status = None;
             let path = h.dir.join(asked);
             let saved = h.app.run("drawing.template.save", json!({"path": path.to_string_lossy()})).unwrap();
             assert!(saved["path"].as_str().is_some_and(|p| p.ends_with(written)), "{saved}");
             let (text, _, error) = h.app.status.clone().unwrap();
-            assert!(!error && text.contains(written) && text.contains(".scdwgt"), "{text}");
+            assert!(!error && text.contains(written) && text.contains(".mstudiodwgt"), "{text}");
             assert!(!path.exists() && h.dir.join(written).is_file(), "{asked}");
         }
     }

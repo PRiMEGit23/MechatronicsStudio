@@ -4,17 +4,20 @@
 
 mod dir;
 mod folders;
+mod names;
 #[cfg(windows)]
 mod registry;
 
 pub use dir::{APP_ID, PREVIOUS_APP_IDS, adopt_legacy_dir, legacy_flatpak_paths};
 pub use folders::{data_folder_moves, move_folder};
+pub use names::{OLD_DESIGN_EXTENSIONS, OLD_MCP_SERVERS, OLD_PREFS_KEY, OLD_PROVENANCE_CONTENT_TYPE, install, settings};
 #[cfg(windows)]
 pub use registry::{migrate_registry, registry_moves};
 
 /// Move every old data folder (and, on Windows, registry key) to its new place. Safe to call on
 /// every start: once the old ones are gone it does nothing. Returns one line per problem.
 pub fn migrate_on_start() -> Vec<String> {
+    install();
     let mut problems = Vec::new();
     for (old, new) in data_folder_moves() {
         if let Err(e) = move_folder(&old, &new) {

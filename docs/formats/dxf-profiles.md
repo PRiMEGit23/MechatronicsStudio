@@ -17,7 +17,7 @@ The neutral profile, every role in full:
 
 ```json
 {
-  "format": "solidcraft-dxf-profile",
+  "format": "mstudio-dxf-profile",
   "version": 1,
   "name": "Neutral",
   "roles": {
@@ -43,7 +43,7 @@ cutter would take for a contour:
 
 ```json
 {
-  "format": "solidcraft-dxf-profile",
+  "format": "mstudio-dxf-profile",
   "version": 1,
   "name": "Example laser",
   "note": "Both bend directions on FOLD; no text, notes, roll or bead lines.",
@@ -62,7 +62,7 @@ cutter would take for a contour:
 }
 ```
 
-- `format` must be `solidcraft-dxf-profile`. `version` is a whole number; left out, it is 1.
+- `format` must be `mstudio-dxf-profile`. `version` is a whole number; left out, it is 1.
 - `name` and `note` describe the profile.
 - `roles` holds the roles the profile changes. A role left out, and a value left out of a role,
   keep the neutral profile's.

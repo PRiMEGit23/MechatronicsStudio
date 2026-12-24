@@ -7,7 +7,7 @@ use std::rc::Rc;
 use wasm_bindgen::{JsCast, JsValue, closure::Closure};
 use wasm_bindgen_futures::JsFuture;
 
-const STORAGE: &str = "solidcraft.pen.permission-descriptor.v1";
+const STORAGE: &str = "mstudio.pen.permission-descriptor.v1";
 
 struct Candidate {
     device: JsValue,

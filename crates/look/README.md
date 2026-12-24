@@ -18,7 +18,7 @@ A host that draws SolidCraft's icons plus a few masters of its own installs
 `solidcraft_ui_kit::icons::install`, then the other parts (`glyphs::install`, `themes::install`,
 `fonts::install`). The extension's masters, aliases and default accents win a name both have.
 
-The workspace tab table is the app's, not the look's. The accent ramps are in `solidcraft-theme`.
+The workspace tab table is the app's, not the look's. The accent ramps are in `mstudio-theme`.
 
 Read `icons/AGENTS.md` and `icons/STYLE_GUIDE.md` before icon work.
 

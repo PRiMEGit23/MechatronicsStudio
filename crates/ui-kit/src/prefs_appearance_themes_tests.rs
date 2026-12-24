@@ -42,7 +42,7 @@ impl AppearanceHost for Plain {
 }
 
 fn imported(name: &str, base: &str, _accent: bool) -> ThemeFile {
-    crate::theme_files::from_value(&serde_json::json!({"format": "solidcraft-theme/1", "name": name, "base": base})).unwrap()
+    crate::theme_files::from_value(&serde_json::json!({"format": "mstudio-theme/1", "name": name, "base": base})).unwrap()
 }
 
 fn frame(ctx: &egui::Context, host: &mut Plain, events: Vec<egui::Event>) {
@@ -167,7 +167,7 @@ fn apply_appearance_leaves_the_window_to_follow_the_system() {
 #[test]
 fn only_a_host_that_edits_theme_options_badges_them() {
     let file = crate::theme_files::from_value(&serde_json::json!({
-        "format": "solidcraft-theme/1",
+        "format": "mstudio-theme/1",
         "name": "With options",
         "base": "dark",
         "options": [{"id": "opacity", "type": "range", "default": 100}]

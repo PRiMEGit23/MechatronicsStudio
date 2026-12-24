@@ -357,12 +357,12 @@ mod tests {
     use serde_json::json;
 
     fn folder(tag: &str) -> std::path::PathBuf {
-        let d = std::env::temp_dir().join(format!("solidcraft-crash-ui-{tag}-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("mstudio-crash-ui-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         let id = "20261012-162341-bb60791ed6692f1d";
         std::fs::create_dir_all(d.join(id)).unwrap();
         let report = json!({
-            "format": "solidcraft-crash/1", "id": id, "kind": "unclean_exit", "count": 2,
+            "format": "mstudio-crash/1", "id": id, "kind": "unclean_exit", "count": 2,
             "first_seen": "2026-10-12T16:23:41Z", "message": "SolidCraft ended without a clean exit while running `solid.fillet`",
             "location": "unclean exit in solid.fillet", "thread": "(unknown)", "backtrace": [],
             "command": {"command": "solid.fillet", "params": {"radius": 2}},
@@ -508,7 +508,7 @@ mod tests {
     /// saves the API as Preferences › Graphics does and restarts. Without the failure, no offer.
     #[test]
     fn the_offer_after_a_graphics_failure_saves_the_api_and_restarts() {
-        let d = std::env::temp_dir().join(format!("solidcraft-crash-ui-retry-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("mstudio-crash-ui-retry-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         let mut h = crate::scenario::Harness::new();
