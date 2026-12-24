@@ -45,6 +45,7 @@ jobs:
           Copy-Item "$bin/mstudio.exe" $stage
           Copy-Item "$bin/mstudio-cli-bundle.exe" "$stage/mstudio-cli.exe"
           Copy-Item "$bin/mstudio-cli.exe" "$stage/mstudio-cli-full.exe"
+          Copy-Item "$bin/mstudio-mcp.exe" $stage
           foreach ($f in 'LICENSE-MIT','LICENSE-APACHE','NOTICE','THIRD-PARTY-LICENSES.txt') { Copy-Item $f $stage }
           Copy-Item mechatronics/studio.ico $stage
           Copy-Item mechatronics/app/LICENSE "$stage/LICENSE.txt"

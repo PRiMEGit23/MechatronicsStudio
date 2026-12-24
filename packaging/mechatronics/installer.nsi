@@ -60,6 +60,8 @@ Section "${APPNAME}" SecMain
   SetOutPath "$INSTDIR\mechatronics\app"
   nsExec::Exec '"$INSTDIR\mechatronics\python\python.exe" -m mstudio_team setup-lmstudio --quiet'
   SetOutPath "$INSTDIR"
+  ; design files (this and earlier releases') and mstudio:// links list this app
+  nsExec::Exec '"$INSTDIR\mstudio-cli-full.exe" file-types register'
   CreateShortCut "$SMPROGRAMS\${APPNAME}.lnk" "$INSTDIR\mstudio.exe" "" "$INSTDIR\studio.ico" 0
   WriteRegStr HKCU "Software\${APPID}" "InstallDir" "$INSTDIR"
   WriteRegStr HKCU "${UNINSTKEY}" "DisplayName" "${APPNAME}"
@@ -78,31 +80,24 @@ Section "Desktop shortcut" SecDesktop
 SectionEnd
 
 Section /o "Open .mstudio designs with ${APPNAME}" SecAssoc
-  WriteRegStr HKCU "Software\Classes\.mstudio\OpenWithProgids" "MechatronicsStudio.Design" ""
-  WriteRegStr HKCU "Software\Classes\MechatronicsStudio.Design" "" "Mechatronics Studio design"
-  WriteRegStr HKCU "Software\Classes\MechatronicsStudio.Design\DefaultIcon" "" "$INSTDIR\studio.ico"
-  WriteRegStr HKCU "Software\Classes\MechatronicsStudio.Design\shell\open\command" "" '"$INSTDIR\mstudio.exe" "%1"'
-  WriteRegStr HKCU "Software\Classes\.mstudio" "" "MechatronicsStudio.Design"
+  nsExec::Exec '"$INSTDIR\mstudio-cli-full.exe" file-types register --default'
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
 SectionEnd
 
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
   !insertmacro MUI_DESCRIPTION_TEXT ${SecMain} "The program, its engineering engine, the parts library and the fasteners."
   !insertmacro MUI_DESCRIPTION_TEXT ${SecDesktop} "A shortcut on the desktop."
-  !insertmacro MUI_DESCRIPTION_TEXT ${SecAssoc} "Double-clicking a .mstudio design opens it here (leave off if Mechatronics Studio itself should open them)."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecAssoc} "Double-clicking a design opens it here, including designs from earlier versions, unless another program already opens that file type."
 !insertmacro MUI_FUNCTION_DESCRIPTION_END
 
 Section "Uninstall"
   nsExec::Exec '"$SYSDIR\taskkill.exe" /F /IM pythonw.exe /FI "MODULES eq python312.dll"'
   Delete "$SMPROGRAMS\${APPNAME}.lnk"
   Delete "$DESKTOP\${APPNAME}.lnk"
+  nsExec::Exec '"$INSTDIR\mstudio-cli-full.exe" file-types unregister'
+  System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
   RMDir /r "$INSTDIR"
   DeleteRegKey HKCU "${UNINSTKEY}"
   DeleteRegKey HKCU "Software\${APPID}"
-  DeleteRegValue HKCU "Software\Classes\.mstudio\OpenWithProgids" "MechatronicsStudio.Design"
-  ReadRegStr $0 HKCU "Software\Classes\.mstudio" ""
-  StrCmp $0 "MechatronicsStudio.Design" 0 +2
-    DeleteRegValue HKCU "Software\Classes\.mstudio" ""
-  DeleteRegKey HKCU "Software\Classes\MechatronicsStudio.Design"
   ; Projects (%USERPROFILE%\mstudio-team) and settings are kept.
 SectionEnd

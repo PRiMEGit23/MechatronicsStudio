@@ -23,6 +23,8 @@ mod dxf_out;
 mod e57;
 mod excellon;
 pub mod export_stamp;
+#[cfg(windows)]
+pub mod file_types;
 pub mod formats;
 mod gerber;
 mod gerber_area;
