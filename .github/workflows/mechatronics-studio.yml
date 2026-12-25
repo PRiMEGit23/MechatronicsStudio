@@ -69,7 +69,7 @@ jobs:
       - name: Installer
         shell: pwsh
         run: |
-          $version = (Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"' | Select-Object -First 1).Matches[0].Groups[1].Value
+          $version = (Get-Content mechatronics/VERSION -Raw).Trim()
           $makensis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
           if (-not (Test-Path $makensis)) { choco install nsis -y --no-progress; $makensis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe" }
           & $makensis "/DVERSION=$version" packaging/mechatronics/installer.nsi

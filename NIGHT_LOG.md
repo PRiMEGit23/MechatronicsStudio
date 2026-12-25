@@ -13,6 +13,12 @@ Builds use 2 jobs (`CARGO_BUILD_JOBS=2`). Each task: build + tests green, commit
 | 1d | Rename d: link scheme, file extensions, format ids | done | 8bfae323 | 31,955 Rust lib tests pass, 36 known failures, no new ones; 49 Python tests pass |
 | 1e | Rename e: MCP names, plugin keys, skills, Python package | done | df39b7b3 | About 31,950 Rust library tests pass, no new failures; 49 Python engine tests and 6 package tests pass (3 skipped); four geometry integration tests fail, and fail the same way on the original code (see below) |
 | 1f, 2 | Rename f: docs, translations, branding, licences, README | done | 3d4dcc5f | Full check: 37 failures came from the rename, all fixed and rerun. Last run: clippy clean, 15,398 tests pass in the engine, doc, CLI and xtask suites; the 10 failures were known or need `python3`, which this PC does not have |
+| 1g | Rename g: team folders, launchers, `SC_TEAM_*`, GPU labels | done | c4565424 | Full check over 1g to 7: 95 test programs, 25,406 passed, 36 failed: 22 known, 14 fixed and rerun (4 from the new work, 10 in the ui-egui `tests/` suite, which this fork had never run: rail and prompt bar) |
+| 4 | Old file test | done | 6ad64ff2 | All five old design extensions, drawing, template and old format ids open, save under the new names, open again. Samples are real files made with the installed old CLI |
+| 5 | First-start move test | done | 6ad64ff2 | On a made-up profile and its own registry key: folders, team settings, registry; old ones go only after count and size checks. Not yet run on the real profile: it runs at the first start of the new app |
+| 6 | MCP bridge | done | 62e34ae0 | One bridge serves across app restarts on other ports; `--doctor` and safe setup tested |
+| 7 | Team MCP server | done | c4565424 | 20 tests with a mocked LLM pass; new `mstudio-team` launcher, `mstudio-team doctor` runs (LM Studio was not running) |
+| 8 | Code health | done | 62e34ae0 | `cargo clippy --workspace`: no warnings in our crates (one in vendored egui); `cargo fmt` clean |
 
 ## Decisions
 

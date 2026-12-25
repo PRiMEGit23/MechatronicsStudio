@@ -9708,7 +9708,7 @@ mod glass_tests {
             s.time_passes = true;
         }
         let gpu = frames(&mut timed).expect("a timed frame's passes are read back within a few frames");
-        assert!(gpu.passes >= 1 && gpu.slowest.starts_with("sc_"), "the view's own passes are timed: {gpu:?}");
+        assert!(gpu.passes >= 1 && gpu.slowest.starts_with("mstudio_"), "the view's own passes are timed: {gpu:?}");
         assert!(gpu.slowest_us <= gpu.span_us, "no pass outlasts the span of them all: {gpu:?}");
         if let Ok(mut s) = timed.stats().lock() {
             s.time_passes = false;

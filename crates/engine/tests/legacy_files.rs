@@ -68,7 +68,7 @@ fn free_of_the_old_name(path: &Path) {
 #[test]
 fn every_old_design_file_opens_saves_under_the_new_name_and_opens_again() {
     let samples = Samples::new("designs");
-    for ext in OLD_DESIGN_EXTENSIONS {
+    for (i, ext) in OLD_DESIGN_EXTENSIONS.into_iter().enumerate() {
         let old = samples.path(&format!("old-part.{ext}"));
         let before = std::fs::read(&old).unwrap();
         let mut s = open(&old);
@@ -78,7 +78,8 @@ fn every_old_design_file_opens_saves_under_the_new_name_and_opens_again() {
 
         let new_ext = mstudio_format::legacy::current_extension(ext);
         assert!(new_ext.starts_with("mstudio"), "{ext} -> {new_ext}");
-        let new = samples.path(&format!("new-{ext}.{new_ext}"));
+        // Save As names the design after the file, so the file is not named after the old extension.
+        let new = samples.path(&format!("new-{i}.{new_ext}"));
         s.execute("file.save_as", &json!({"path": new})).unwrap();
         free_of_the_old_name(&new);
         assert_eq!(std::fs::read(&old).unwrap(), before, "{ext}: Save As leaves the old file alone");

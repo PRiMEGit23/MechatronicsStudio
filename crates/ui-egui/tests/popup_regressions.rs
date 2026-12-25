@@ -102,6 +102,8 @@ fn crash_card_has_no_horizontal_bar_but_long_reports_still_scroll_vertically() {
         for ppp in [1.0, 2.0] {
             for long in [false, true] {
                 let mut h = setup(dark, ppp);
+                // The prompt bar would lie over the picks and is not under test.
+                h.app.mechatronics.ui.prompt.off = true;
                 let folder = h.dir.join("crashes");
                 // Diagnostic previews are bounded now. Overflow comes from several cards,
                 // including one with a long line and hundreds of diagnostic lines.

@@ -114,7 +114,8 @@ mod tests {
     }
 
     /// The shared viewport crates read no variable of Mechatronics Studio's and name neither Mechatronics Studio nor
-    /// its CLI, in their code or their tests: what the app wants, it passes in.
+    /// its CLI, in their code or their tests: what the app wants, it passes in. The `"mstudio_…"`
+    /// labels of GPU resources may: crash reports and the log show them.
     #[test]
     fn the_viewport_crate_reads_no_variable_of_the_apps() {
         let crates = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
@@ -137,7 +138,8 @@ mod tests {
                         .replace("mstudio_color", "")
                         .replace("mstudio-color", "")
                         .replace("mstudio_viewport", "")
-                        .replace("mstudio-viewport", "");
+                        .replace("mstudio-viewport", "")
+                        .replace("\"mstudio_", "");
                     assert!(!lower.contains("mstudio"), "{}:{}: {line}", path.display(), n + 1);
                 }
             }

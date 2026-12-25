@@ -39,6 +39,8 @@ mod mcp_param_check;
 mod mcp_render_host;
 #[path = "model_cache.rs"]
 mod model_cache;
+#[path = "mstudio_mcp_bridge.rs"]
+mod mstudio_mcp_bridge;
 #[path = "oracle_cases.rs"]
 mod oracle_cases;
 #[path = "plugin_tools.rs"]

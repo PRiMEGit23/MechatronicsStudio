@@ -82,6 +82,8 @@ fn assert_parameter_header_fits(h: &Harness) {
 
 fn fresh() -> Harness {
     let mut h = Harness::new();
+    // The prompt bar would lie over the picks and is not under test.
+    h.app.mechatronics.ui.prompt.off = true;
     h.call("engine.execute", json!({"command": "solid.box", "params": {"length": 40, "width": 30, "height": 20}}));
     h.frames(3);
     h

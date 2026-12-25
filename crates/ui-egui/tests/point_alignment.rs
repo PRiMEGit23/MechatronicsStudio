@@ -275,6 +275,8 @@ fn shift_picks_midpoint_in_either_order_and_persists_ordinary_constraints() {
     for (target, horizontal) in [([50., 18.], true), ([23., 50.], false)] {
         for midpoint_first in [true, false] {
             let mut h = Harness::new();
+            // The prompt bar would lie over the picks and is not under test.
+            h.app.mechatronics.ui.prompt.off = true;
             h.app.run("sketch.create", json!({"plane":"XY"})).unwrap();
             h.app.run("sketch.line", json!({"points":[[10,10],[30,20]],"infer":false,"connect":false})).unwrap();
             h.app.run("sketch.circle.center", json!({"center":target,"radius":3})).unwrap();
@@ -359,6 +361,8 @@ fn shift_midpoint_pick_cancels_and_ignores_round_curves() {
 #[test]
 fn shift_can_align_two_midpoints_and_reveal_one_from_anywhere_on_the_line() {
     let mut h = Harness::new();
+    // The prompt bar would lie over the picks and is not under test.
+    h.app.mechatronics.ui.prompt.off = true;
     h.app.run("sketch.create", json!({"plane":"XY"})).unwrap();
     for points in [json!([[10, 10], [30, 20]]), json!([[15, 40], [35, 50]])] {
         h.app.run("sketch.line", json!({"points":points,"infer":false,"connect":false})).unwrap();
@@ -409,6 +413,8 @@ fn midpoint_aligns_to_the_fixed_origin_without_straightening_the_line() {
 #[test]
 fn conflicting_midpoint_pick_keeps_pending_preview_without_creating_geometry() {
     let mut h = Harness::new();
+    // The prompt bar would lie over the picks and is not under test.
+    h.app.mechatronics.ui.prompt.off = true;
     h.app.run("sketch.create", json!({"plane":"XY"})).unwrap();
     h.app.run("sketch.line", json!({"points":[[10,10],[30,20]],"infer":false,"connect":false})).unwrap();
     h.app.run("sketch.circle.center", json!({"center":[24,50],"radius":3})).unwrap();
@@ -739,6 +745,8 @@ fn midpoint_menu_aligns_rectangle_sides_and_refuses_conflicts_atomically() {
     for horizontal in [true, false] {
         for fixed in [true, false] {
             let mut h = Harness::new();
+            // The prompt bar would lie over the picks and is not under test.
+            h.app.mechatronics.ui.prompt.off = true;
             h.app.run("sketch.create", json!({"plane":"XY"})).unwrap();
             h.app.run("sketch.rectangle.two_point", json!({"p0":[0,0],"p1":[80,70]})).unwrap();
             h.app.run("sketch.rectangle.two_point", json!({"p0":[15,15],"p1":[50,55]})).unwrap();

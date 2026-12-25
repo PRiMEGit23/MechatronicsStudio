@@ -88,7 +88,8 @@ fn docked_ribbon_geometry_and_search() {
         h.call("ui.set", json!({"layout":"docked"}));
         h.app.preferences.theme = theme.into();
         for width in [1600.0, 640.0, 320.0] {
-            h.call("ui.resize", json!({"width":width,"height":1000}));
+            // The department rail takes its width from the ribbon.
+            h.call("ui.resize", json!({"width":width + mstudio_ui_egui::mech_rail::WIDTH,"height":1000}));
             h.frames(4);
             let ribbon = rect_of("toolbar").unwrap();
             let workspace = rect_of("ribbon:workspace").unwrap();
@@ -128,7 +129,7 @@ fn docked_ribbon_geometry_and_search() {
             assert!(h.app.ui.palette_open);
             h.frames(10);
             let field = rect_of("ribbon:search").unwrap();
-            assert_eq!(field.width(), 520.0_f32.min(width - 8.0));
+            assert_eq!(field.width(), 520.0_f32.min(width + mstudio_ui_egui::mech_rail::WIDTH - 8.0));
             assert_eq!(field.height(), 40.0);
             assert_eq!(field.right(), search.right());
             assert_eq!(Some(field), rect_of("shortcut:search"));
@@ -175,7 +176,8 @@ fn finish_sketch_stays_at_the_right_when_groups_collapse() {
         h.call("ui.set", json!({"layout":layout}));
         h.call("engine.execute", json!({"command":"sketch.create","params":{"plane":"XY"}}));
         for width in [1600.0, 640.0, 320.0] {
-            h.call("ui.resize", json!({"width":width,"height":1000}));
+            // The department rail takes its width from the ribbon.
+            h.call("ui.resize", json!({"width":width + mstudio_ui_egui::mech_rail::WIDTH,"height":1000}));
             h.frames(5);
             let ribbon = rect_of("toolbar").unwrap();
             let exit = rect_of("ribbon:section:SKETCH:FINISH SKETCH").unwrap();

@@ -69,6 +69,8 @@ fn fixed_line_pair_rejects_without_changing_document_or_history() {
 #[test]
 fn clicking_a_3d_lines_end_holds_that_end_to_the_2d_point() {
     let mut h = Harness::new();
+    // The prompt bar would lie over the picks and is not under test.
+    h.app.mechatronics.ui.prompt.off = true;
     h.run(&json!([
         {"call":"engine.execute","params":{"command":"sketch.create","params":{"plane":"XY"}}},
         {"call":"engine.execute","params":{"command":"sketch.line","params":{"points":[[10,10],[30,10]],"infer":false}}},
