@@ -1,6 +1,40 @@
 # Night log
 
-Morning report goes here at the end of the run.
+## Morning report (2026-12-25)
+
+**Done:** all nine work items of the queue: rename d to g, README and docs, name check, old file test, first-start move test, MCP bridge, team MCP server, code health, installer. Everything is committed and pushed.
+
+**Failed:** nothing was given up. One gap in the installer: the AI team server cannot start from an installed copy (first point under "Needs your decision").
+
+**Installer:** `C:\Users\Admin\mstudio-overnight\Mechatronics-Studio-Setup-1.0.0.exe` (360 MB, also in `target\`). Checked by unpacking it, reading its script and running its command-line programs and Python parts from the unpacked copy. It was **not** installed on this PC, because it would replace the 1.0.0 you use.
+
+- Folder `%LOCALAPPDATA%\Programs\MechatronicsStudio`; Start menu, uninstall entry and `mstudio://` links all say Mechatronics Studio.
+- `.mstudio*` and the old extensions list the app under "Open with". Opening on double-click stays a tick box, off by default, as before.
+
+**Name check:** the text of the tree holds the old name only in `legacy_import`, `THIRD_PARTY_LICENSES.md`, this log, copyright lines (4 files), 2 example scripts' copyright lines and the 3 frozen seeds. In the installer only `LICENSE-MIT` and the programs have it; in the programs it is licence text, the old-file import and the seeds.
+
+**Tests** (full check, then reruns of what was fixed): 25,406 passed, 36 failed, 160 ignored in 95 test programs. 22 of the failures were known; the other 14 are fixed and pass on rerun. 49 Python engine tests pass; clippy has no warnings in our crates. The known ones are upstream failures on Windows, geometry tests that also fail on the original code, and tests that need `python3`.
+
+### Needs your decision
+
+1. **`mcp` package in the installer.** The bundled Python does not have it, so the team server does not start from an installed copy and LM Studio is not set up. Adding it means a download from PyPI into the bundled Python, its licences in the list, and packing again.
+2. **Git history (step 4):** fresh repository or rewritten history. Nothing was touched, including the tag `solidcraft-base` and the folder `C:\Users\Admin\MechatronicsStudio-base`.
+3. **15 old sample designs** still hold the old name inside the compressed files. They also test the import of old files.
+4. **Upstream artwork.** `LICENSE-BRAND` is a branding licence: personal builds and forks are fine; giving a changed build to others under the old name, logo or icon, or reusing that art, needs written permission. Some upstream art is still in the tree.
+5. **Shader names for plugin authors** (`sc_encode`, `sc_backdrop`, `sc_clamp`, `sc_repeat`, `sc_state*`) were kept; renaming them breaks existing plugins.
+
+### Next steps for you
+
+1. Save your work and close the app, then run the installer above. The first start moves the old settings and `~/sc-eng-team` to the new names. This is tested on a made-up profile only, so first copy these three folders somewhere safe (all exist on this PC): `%APPDATA%\SolidCraft`, `~\sc-eng-team`, `~\.sc-eng-team`.
+2. Run `& "$env:LOCALAPPDATA\Programs\MechatronicsStudio\mstudio-mcp.exe" --setup`, then the same with `--doctor`. Claude Code still has a broken `solidcraft` entry that points at a program that is gone; if `--doctor` still shows it, remove it with `claude mcp remove solidcraft`.
+3. Open each department once (P0 item 1 in the guide). This was not done.
+4. Optional: delete the empty folder `solidcore\fixtures\solidcraft`.
+
+### Good to know
+
+- `packaging/macos` scripts no longer work without the deleted icon.
+- `cargo xtask lists` fails because the fork's panel lists are in panel order, not sorted.
+- The full release build took 1 h 56 min with 2 jobs.
 
 ## Log
 
@@ -19,6 +53,8 @@ Builds use 2 jobs (`CARGO_BUILD_JOBS=2`). Each task: build + tests green, commit
 | 6 | MCP bridge | done | 62e34ae0 | One bridge serves across app restarts on other ports; `--doctor` and safe setup tested |
 | 7 | Team MCP server | done | c4565424 | 20 tests with a mocked LLM pass; new `mstudio-team` launcher, `mstudio-team doctor` runs (LM Studio was not running) |
 | 8 | Code health | done | 62e34ae0 | `cargo clippy --workspace`: no warnings in our crates (one in vendored egui); `cargo fmt` clean |
+| 3 | Final name check | done | this commit | See the morning report. 3,758 STEP files of the parts and fastener libraries had the old name in their header; built again with the new program, identical apart from the name |
+| 9 | Windows installer | done, one gap | this commit | `Mechatronics-Studio-Setup-1.0.0.exe`; packed from `target/installer-stage`, a real copy without tests and Python caches (`target/mechatronics-stage/mechatronics/app` is a link to the source, so the first try shipped old caches). The `mcp` package is missing in the bundled Python: NEEDS REVIEW |
 
 ## Decisions
 
