@@ -13,7 +13,7 @@ autotests = false
 workspace = true
 
 [features]
-default = ["usage-stats", "solidcore"]
+default = ["solidcore"]
 # solidcore, the kernel we ship (crates/kernel's `solidcore`); off in the kernel stub build
 # (`cargo xtask kernel-stub`, docs/design/kernel-layer.md §3).
 solidcore = ["mstudio-kernel/solidcore", "mstudio-engine-app/solidcore"]
@@ -23,7 +23,7 @@ bench-support = []
 # counting, the notice, the network code or the endpoint is compiled in.
 usage-stats = ["dep:getrandom", "mstudio-engine/usage-stats"]
 # The Mac App Store build (issue #26091): the store updates the app, so the updater is left out
-# (`update::STORE_BUILD`), and plugins install from a file only: no Workshop, URL or GitHub
+# (`update::UPDATER_OFF`), and plugins install from a file only: no Workshop, URL or GitHub
 # update installs (App Review guideline 2.5.2). Never a default feature; every other build is
 # unchanged.
 mas = ["mstudio-engine/mas"]
@@ -142,6 +142,7 @@ pollster = { workspace = true }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
 eframe = { workspace = true, features = ["default_fonts", "wgpu", "wayland", "x11"] }
+tempfile = "3.27"
 wat = "1"
 
 [build-dependencies]

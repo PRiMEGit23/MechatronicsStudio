@@ -332,13 +332,13 @@ impl Package {
         let m: Manifest = toml::Value::Table(table).try_into().map_err(|e| GeneratorError::Package(format!("generator.toml: {e}")))?;
         if mstudio_format::legacy::current_tag(&m.format) != FORMAT {
             return if mstudio_format::legacy::current_tag(&m.format).starts_with("mstudio-generator/") {
-                Err(GeneratorError::NeedsNewer { needs: "a newer version".into(), have: env!("CARGO_PKG_VERSION").into() })
+                Err(GeneratorError::NeedsNewer { needs: "a newer version".into(), have: craft_plugin::HOST_VERSION.into() })
             } else {
                 pkg(format!("`format` must be \"{FORMAT}\""))
             };
         }
         if let Some(need) = &m.min_mstudio {
-            let have = env!("CARGO_PKG_VERSION");
+            let have = craft_plugin::HOST_VERSION;
             match (version_tuple(need), version_tuple(have)) {
                 (Some(n), Some(h)) if n > h => return Err(GeneratorError::NeedsNewer { needs: need.clone(), have: have.into() }),
                 (Some(_), _) => {}

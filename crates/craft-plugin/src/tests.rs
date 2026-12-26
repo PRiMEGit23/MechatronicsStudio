@@ -1298,7 +1298,7 @@ fn minimum_host_version_is_checked_before_fields_capabilities_and_legacy_api() {
         assert!(!message.contains("future_field") && !message.contains("future@") && !message.contains("future:plugin"), "{message}");
     }
     assert!(parse_manifest_for_version(value.to_string().as_bytes(), "sample", "Mechatronics Studio", "2.1.0").is_ok());
-    value["min_host_version"] = json!(env!("CARGO_PKG_VERSION"));
+    value["min_host_version"] = json!(HOST_VERSION);
     assert!(parse(&value).is_ok(), "the default parser uses the crate's host version");
 }
 

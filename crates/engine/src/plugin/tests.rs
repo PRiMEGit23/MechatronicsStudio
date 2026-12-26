@@ -415,13 +415,13 @@ fn manifest_checks_the_host_version_before_unknown_fields_and_capabilities() {
     let refused = parse_manifest(&serde_json::to_vec(&m).unwrap(), "sample").unwrap_err();
     assert!(matches!(refused.host_error(), Some(HostError::InvalidManifest { field, .. }) if field == "min_host_version"), "{refused}");
     let text = refused.to_string();
-    assert!(text.contains("Mechatronics Studio") && text.contains("999999.0.0") && text.contains(env!("CARGO_PKG_VERSION")), "{text}");
+    assert!(text.contains("Mechatronics Studio") && text.contains("999999.0.0") && text.contains(craft_plugin::HOST_VERSION), "{text}");
 }
 
 #[test]
 fn optional_storage_is_a_capability_without_permission_grants() {
     let mut m = manifest();
-    m["min_host_version"] = json!(env!("CARGO_PKG_VERSION"));
+    m["min_host_version"] = json!(craft_plugin::HOST_VERSION);
     m["optional_capabilities"] = json!(["storage@0.1", "future@0.1"]);
     m["runtime"]["commands"] = json!(["storage.get"]);
     m["runtime"]["data_format"] = json!(1);
@@ -574,9 +574,13 @@ fn layout_file_budgets_are_separate_from_manifest_and_count_distinct_files() {
     let mut bytes = serde_json::to_vec(&panel["layout"]).unwrap();
     bytes.resize(craft_plugin::ui::MAX_LAYOUT_FILE_BYTES, b' ');
     let parse = |m: &Value| {
-        craft_plugin::parse_manifest_with_layouts(&serde_json::to_vec(m).unwrap(), "sample", "Mechatronics Studio", env!("CARGO_PKG_VERSION"), |_| {
-            Ok(bytes.clone())
-        })
+        craft_plugin::parse_manifest_with_layouts(
+            &serde_json::to_vec(m).unwrap(),
+            "sample",
+            "Mechatronics Studio",
+            craft_plugin::HOST_VERSION,
+            |_| Ok(bytes.clone()),
+        )
     };
     let error = parse(&m).unwrap_err().to_string();
     assert!(error.contains("layouts/4.json") && error.contains("1 MiB"), "{error}");
@@ -604,7 +608,7 @@ fn layout_file_budgets_are_separate_from_manifest_and_count_distinct_files() {
     let mut oversized = serde_json::to_vec(&m).unwrap();
     oversized.resize(MAX_MANIFEST_BYTES + 1, b' ');
     assert!(
-        craft_plugin::parse_manifest_with_layouts(&oversized, "sample", "Mechatronics Studio", env!("CARGO_PKG_VERSION"), |_| Ok(Vec::new()))
+        craft_plugin::parse_manifest_with_layouts(&oversized, "sample", "Mechatronics Studio", craft_plugin::HOST_VERSION, |_| Ok(Vec::new()))
             .is_err()
     );
 }
@@ -3801,7 +3805,7 @@ mod native {
     fn inspect_and_check_describe_capability_negotiation_without_running_plugins() {
         let f = Fixture::new("unreachable");
         let mut m = manifest();
-        m["min_host_version"] = json!(env!("CARGO_PKG_VERSION"));
+        m["min_host_version"] = json!(craft_plugin::HOST_VERSION);
         m["optional_capabilities"] = json!(["storage@0.1", "future@0.1"]);
         m["runtime"]["data_format"] = json!(1);
         m["extensions"] = json!({"future":{"revision":2},"permissions":{"net":true}});
@@ -3826,7 +3830,7 @@ mod native {
         assert_eq!(checked["ok"], false);
         assert_eq!(checked["problems"][0]["field"], "min_host_version");
         let problem = checked["problems"][0]["problem"].as_str().unwrap();
-        assert!(problem.contains("999999.0.0") && problem.contains(env!("CARGO_PKG_VERSION")), "{checked}");
+        assert!(problem.contains("999999.0.0") && problem.contains(craft_plugin::HOST_VERSION), "{checked}");
         assert!(!checked["problems"][0]["fix"].as_str().unwrap().is_empty());
         assert!(s.execute("plugin.inspect", &json!({"path":f.path()})).is_err());
     }
@@ -6673,7 +6677,7 @@ fn background(px: ScPixel) -> vec4<f32> { return sc.top; }
     fn install_describes_optional_capabilities_and_preserves_permissions_and_metadata() {
         let (mut s, root) = session("optional-capabilities");
         let mut m = manifest();
-        m["min_host_version"] = json!(env!("CARGO_PKG_VERSION"));
+        m["min_host_version"] = json!(craft_plugin::HOST_VERSION);
         m["optional_capabilities"] = json!(["storage@0.1", "future@0.1"]);
         m["runtime"]["data_format"] = json!(1);
         m["extensions"] = json!({"future":{"revision":2},"permissions":{"net":true,"command_groups":["app"]}});
@@ -6706,7 +6710,7 @@ fn background(px: ScPixel) -> vec4<f32> { return sc.top; }
             let refused = s.execute("plugin.install", &json!({"path":path,"dry_run":dry_run})).unwrap_err();
             assert!(matches!(refused.host_error(), Some(HostError::InvalidManifest { field, .. }) if field == "min_host_version"), "{refused}");
             let text = refused.to_string();
-            assert!(text.contains("Mechatronics Studio") && text.contains("999999.0.0") && text.contains(env!("CARGO_PKG_VERSION")), "{text}");
+            assert!(text.contains("Mechatronics Studio") && text.contains("999999.0.0") && text.contains(craft_plugin::HOST_VERSION), "{text}");
             assert!(!root.join("plugins").exists() && s.plugin_state.grants.is_empty());
         }
         std::fs::remove_dir_all(root).unwrap();

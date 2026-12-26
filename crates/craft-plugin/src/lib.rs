@@ -1506,13 +1506,18 @@ fn check_storage(manifest: &Manifest) -> Result<()> {
     Ok(())
 }
 
+/// The host version that plugins and generators state their minimum against (`min_host_version`,
+/// `min_mstudio`). It is the plugin interface's own number, not the app's: the app started again at
+/// 0.1.0, and packages that ask for up to 0.59.0 still run. Raise it when the interface grows.
+pub const HOST_VERSION: &str = "0.59.0";
+
 pub fn parse_manifest(text: &[u8], folder: &str) -> Result<Manifest> {
     parse_manifest_for(text, folder, "the app")
 }
 
 /// [`parse_manifest`], naming the host `app` in a capability refusal.
 pub fn parse_manifest_for(text: &[u8], folder: &str, app: &str) -> Result<Manifest> {
-    parse_manifest_for_version(text, folder, app, env!("CARGO_PKG_VERSION"))
+    parse_manifest_for_version(text, folder, app, HOST_VERSION)
 }
 
 /// [`parse_manifest_for`], using an explicit host semantic version. The minimum host version is
