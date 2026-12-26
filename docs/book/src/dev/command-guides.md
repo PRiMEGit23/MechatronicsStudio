@@ -10,7 +10,7 @@ guide; adding a guide does not require editing an index or Rust code.
 
 1. Find the command in the [reference](../reference/commands.md). Its ID is in
    **Automation details**.
-2. Copy the guide template (upstream docs/book/command-guide-template.md)
+2. Copy the [guide template](https://github.com/PRiMEGit23/MechatronicsStudio/blob/mechatronics-studio/docs/book/command-guide-template.md)
    to `docs/book/command-guides/<command-id>.md`, or edit its existing file.
    For example, Extrude lives in `solid.extrude.md`.
 3. Explain what the tool does, what must exist or be selected first, the dialog's

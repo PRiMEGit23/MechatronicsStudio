@@ -22,8 +22,8 @@ agreements take precedence in turn, as recorded below.
 
 ## 4 November 2026 — review and dependency checkpoint
 
-This checkpoint pins `drawings` at `fd4b7a7b` (upstream)
-and `main` at `6bca7d28` (upstream).
+This checkpoint pins upstream's `drawings` at `fd4b7a7b`
+and `main` at `6bca7d28`.
 The opening 24 October pin and the 24–27 October inventories below are historical.
 Their status observations apply to their own dates. All 83 §18.10 rows, fourteen
 examples and 48 packages remain represented. This checkpoint does not certify

@@ -2,18 +2,17 @@
 
 The desktop executable is `mstudio`, the CLI is `mstudio-cli`, and designs are saved as
 `.mstudio` (designs from earlier releases still open, and Save keeps their name). Designs, settings and setups from builds released under the previous product name keep
-working (see the compatibility notes (upstream docs/compatibility.md)).
+working (see the [compatibility notes](https://github.com/PRiMEGit23/MechatronicsStudio/blob/mechatronics-studio/docs/compatibility.md)).
 
 ## Desktop
 
-Download the installer for your system from the
-[Download section of the README](upstream#download) or the
-releases page (upstream), or build it yourself with
+Download the Windows installer from the
+[releases page](https://github.com/PRiMEGit23/MechatronicsStudio/releases), or build the app yourself with
 [rustup](https://rustup.rs/), which installs the Rust version the repository pins
 (`rust-toolchain.toml`, 1.99.1) the first time you run `cargo` in it:
 
 ```sh
-git clone upstream && cd mstudio
+git clone https://github.com/PRiMEGit23/MechatronicsStudio.git && cd MechatronicsStudio
 cargo run --release -p mstudio -- --sample   # opens with a sample part
 ```
 
@@ -92,7 +91,7 @@ xattr -dr com.apple.quarantine /Applications/MStudio.app
 ```
 
 When updating from a build released under the previous product name, follow the
-macOS upgrade notes (upstream docs/compatibility.md) so you replace it rather than install a second copy.
+[macOS upgrade notes](https://github.com/PRiMEGit23/MechatronicsStudio/blob/mechatronics-studio/docs/compatibility.md) so you replace it rather than install a second copy.
 
 Tip: For command line convenience, symlink the executable to your `usr/local/bin`, or other location in your `PATH`.
 
@@ -140,7 +139,7 @@ Earlier releases used the application ID `ai.storyteller.mstudio`. If you instal
 `io.tangencylabs.mstudio`; accept, and your settings and autosaves move with it. If you
 installed a `.flatpak` bundle, install the new bundle, launch it once (it copies your settings),
 then run `flatpak uninstall --user ai.storyteller.mstudio` (see the
-compatibility notes (upstream docs/compatibility.md)).
+[compatibility notes](https://github.com/PRiMEGit23/MechatronicsStudio/blob/mechatronics-studio/docs/compatibility.md#linux-app-id)).
 
 Alternatively, download the release's `.flatpak` file for your architecture and run
 `flatpak install --user ./mstudio-VERSION-linux-ARCH.flatpak`. The bundle supplies the
@@ -151,10 +150,8 @@ command-line paths outside Documents may need a specific additional filesystem p
 
 ### Linux Snap
 
-On Ubuntu and other distributions with snapd, download the latest release's
-Snap package for x86-64 (upstream release latest)
-or Snap package for ARM64 (upstream release latest).
-Open a terminal in the download folder and install the package for your computer.
+No Snap package is published for this version. If you build one yourself, open a terminal in its
+folder and install the package for your computer.
 
 For x86-64:
 
@@ -169,7 +166,7 @@ sudo snap install --dangerous ./mstudio-linux-aarch64.snap
 ```
 
 `--dangerous` is required for a local package without a Snap Store signature. These installs
-do not update automatically. Check the releases page (upstream)
+do not update automatically. Check the [releases page](https://github.com/PRiMEGit23/MechatronicsStudio/releases)
 for newer packages.
 
 After installation:
@@ -537,7 +534,7 @@ Mechatronics Studio was renamed from an earlier working name, and that name is g
 and `mstudio-cli` programs, `.mstudio` designs, `MSTUDIO_*` environment variables, settings
 folders and the `mstudio` MCP server all use the current name. Designs saved by earlier
 builds still open, whatever their file extension. Every compatibility shim is listed in the
-compatibility notes (upstream docs/compatibility.md).
+[compatibility notes](https://github.com/PRiMEGit23/MechatronicsStudio/blob/mechatronics-studio/docs/compatibility.md).
 
 Use the Mechatronics Studio documentation and web-app URLs. GitHub redirects links to the renamed
 repository; old-name Pages and Flatpak URLs are not maintained as permanent aliases.

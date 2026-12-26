@@ -95,7 +95,7 @@ A sketch with nothing else to write is not saved: the export says so instead of 
 empty file.
 **File → Export Current View as DXF…** instead writes a projected drawing made of straight
 segments, so circles and arcs become segmented curves. See
-view DXF export (upstream docs/view-dxf.md)
+[view DXF export](https://github.com/PRiMEGit23/MechatronicsStudio/blob/mechatronics-studio/docs/view-dxf.md)
 for projection and tolerance settings.
 
 Opening a STEP, IGES, FreeCAD or Rhino file creates a design with the file's bodies as a base feature, and

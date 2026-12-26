@@ -25,29 +25,29 @@ scripts and AI agents can drive the same commands you use.
 - Autosave and crash recovery, and the browser build of the same app.
 
 The full list of commands is in [docs/features.md](docs/features.md). Release notes for each
-version are on the releases page (upstream).
+version are on the [releases page](https://github.com/PRiMEGit23/MechatronicsStudio/releases).
 
 ## In progress now
 
-Each feature below is a milestone (upstream) holding
+Each feature below was a milestone in the upstream project, holding
 the issues for it, so the count shows how far along it is. Counts are as of 2026-10-25, one per
 feature or request. Work merged on a feature branch (`drawings`, `render`) counts as built but
 reaches the app only when that branch merges. They are rough, not a promise.
 
-- **Rendering & materials (upstream)**: in progress, 9 of 34 pieces done, 3 of them built only on the `render` branch and in the app when it merges. The basic Render workspace is already in releases (0.22.0); the interface rework (#6281) and the material and light libraries are what is left.
-- **Drawings (upstream)**: in progress, 3 of 21 pieces built (2 in releases, 1 on the `drawings` branch), and 3 more partly built there (sheets and borders, bill-of-materials types, the paper scene). Not in the app yet: it lands when the `drawings` branch merges. Today you can export the current view as a DXF. A test runs the first checkpoint of the drawings plan (its milestone M2, #4894) by commands. One part's drawing is made and exported, follows edits to the part when it is updated, keeps a lost dimension until it is repaired, and is saved, opened again and undone. What the program reads, what the sheet shows and the SVG and PNG files agree at each step ([what it checks](docs/drawing-delivery.md#m2-checkpoint-w23)). The browser half of the checkpoint is its own test (#17648).
-- **Sheet metal (upstream)**: in progress, 1 of 30 requests done. Flanges, hems, unfold and flat patterns already work; the 30 are extensions, mostly the per-edge flange options (segments, miters, partial flanges, reliefs) and bend allowance.
-- **Sketching (upstream)**: in progress, 12 of 50 pieces done. Dimension types, selection and snapping options.
-- **Solid modeling (upstream)**: in progress, 9 of 50 pieces done. Blends, holes, threads and patterns.
-- **Assemblies & joints (upstream)**: in progress, 4 of 19 pieces done. Joints, motion studies and exploded views already work; placement rules, linked sub-assemblies, fastener stacks and weldment corners are the pieces left.
-- **Import & export (upstream)**: in progress, 7 of 39 pieces done. FreeCAD, SolidWorks and point-cloud import, and mesh export options.
-- **AI agents & MCP (upstream)**: in progress, 2 of 8 pieces done. Agent chat and the MCP server.
-- **Interface, web app & plugins (upstream)**: in progress, 31 of 96 pieces done. Ribbon redesign, navigation, themes, the web app and plugins.
+- **Rendering & materials**: in progress, 9 of 34 pieces done, 3 of them built only on the `render` branch and in the app when it merges. The basic Render workspace is already in releases (0.22.0); the interface rework (#6281) and the material and light libraries are what is left.
+- **Drawings**: in progress, 3 of 21 pieces built (2 in releases, 1 on the `drawings` branch), and 3 more partly built there (sheets and borders, bill-of-materials types, the paper scene). Not in the app yet: it lands when the `drawings` branch merges. Today you can export the current view as a DXF. A test runs the first checkpoint of the drawings plan (its milestone M2, #4894) by commands. One part's drawing is made and exported, follows edits to the part when it is updated, keeps a lost dimension until it is repaired, and is saved, opened again and undone. What the program reads, what the sheet shows and the SVG and PNG files agree at each step ([what it checks](docs/drawing-delivery.md#m2-checkpoint-w23)). The browser half of the checkpoint is its own test (#17648).
+- **Sheet metal**: in progress, 1 of 30 requests done. Flanges, hems, unfold and flat patterns already work; the 30 are extensions, mostly the per-edge flange options (segments, miters, partial flanges, reliefs) and bend allowance.
+- **Sketching**: in progress, 12 of 50 pieces done. Dimension types, selection and snapping options.
+- **Solid modeling**: in progress, 9 of 50 pieces done. Blends, holes, threads and patterns.
+- **Assemblies & joints**: in progress, 4 of 19 pieces done. Joints, motion studies and exploded views already work; placement rules, linked sub-assemblies, fastener stacks and weldment corners are the pieces left.
+- **Import & export**: in progress, 7 of 39 pieces done. FreeCAD, SolidWorks and point-cloud import, and mesh export options.
+- **AI agents & MCP**: in progress, 2 of 8 pieces done. Agent chat and the MCP server.
+- **Interface, web app & plugins**: in progress, 31 of 96 pieces done. Ribbon redesign, navigation, themes, the web app and plugins.
 
 ## Next
 
-- **Surfacing (upstream)**: next, 6 of 14 pieces done. Patch, trim, blend and match exist; the rest of the surface toolset is planned.
-- **Manufacturing / CAM (upstream)**: next, 1 pieces tracked, none done. There is no CAM in Mechatronics Studio yet. Send to Slicer and a first toolpath slice are in review; proposals are #1153 and #1621.
+- **Surfacing**: next, 6 of 14 pieces done. Patch, trim, blend and match exist; the rest of the surface toolset is planned.
+- **Manufacturing / CAM**: next, 1 pieces tracked, none done. There is no CAM in Mechatronics Studio yet. Send to Slicer and a first toolpath slice are in review; proposals are #1153 and #1621.
 
 Features are not tied to a release or a date. Work lands in the daily releases as it is finished.
 Anything without a milestone, such as bug fixes, is not a feature and is not listed here.

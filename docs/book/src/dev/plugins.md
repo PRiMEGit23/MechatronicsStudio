@@ -6,7 +6,7 @@ example adds a docked panel to a command plugin. It covers the
 manifest, the WIT interface, building the component, permissions, limits, checking, testing and
 installing.
 
-The reference for everything here is Plugins (upstream docs/plugins.md) (placement, dialogs, package
+The reference for everything here is [Plugins](https://github.com/PRiMEGit23/MechatronicsStudio/blob/mechatronics-studio/docs/plugins.md) (placement, dialogs, package
 limits, importers, exporters) and [the runtime reference](../../../plugin-runtime.md) (execution and file
 scope). The design behind them is [RFC 0002](../../../rfcs/0002-plugins.md).
 
@@ -22,7 +22,7 @@ component. Mechatronics Studio runs the component in a sandbox:
   The design opens as a new, unsaved design, with a report of what could not be carried over.
 - An **exporter** writes the open design as a file of a format Mechatronics Studio doesn't write. It reads
   the design through read-only commands and returns the file's bytes; Mechatronics Studio writes them where
-  the user chose. See Exporters (upstream docs/plugins.md).
+  the user chose. See [Exporters](https://github.com/PRiMEGit23/MechatronicsStudio/blob/mechatronics-studio/docs/plugins.md#exporters).
 
 A plugin has no network access, ever. It reads and writes files only in folders the user approved,
 and it runs within fuel, memory and time limits. It ships no UI code: Mechatronics Studio draws its dialog
@@ -109,7 +109,7 @@ Create `plate-maker/plugin.json`:
 The input schema is the entry's dialog: Mechatronics Studio draws a field per property, with the `title`,
 `default`, limits and `unit`, and passes the values to the plugin as JSON. A field can also take
 geometry picked in the viewport, a dropdown, or a picture per option: see
-Plugins (upstream docs/plugins.md). `slots` place the entry in a ribbon tab or the
+[Plugins](https://github.com/PRiMEGit23/MechatronicsStudio/blob/mechatronics-studio/docs/plugins.md#integration-apis). `slots` place the entry in a ribbon tab or the
 File or Help menu; every entry is in the Plugins menu anyway.
 
 ## Step 2: the crate
@@ -310,7 +310,7 @@ In Mechatronics Studio, open **Preferences › Plugins**, choose **Install plugi
 The confirmation screen shows what the plugin asks for; **Install** approves it. The entry appears
 in the Plugins menu and the Model tab at once. A program installs it with `plugin.install`, which
 never opens a dialog: send `"dry_run": true` first to review what it asks for (see
-Installing (upstream docs/plugins.md)).
+[Installing](https://github.com/PRiMEGit23/MechatronicsStudio/blob/mechatronics-studio/docs/plugins.md#installing)).
 
 ## Check every push and publish releases
 
@@ -338,7 +338,7 @@ repository. For release automation:
 4. Verify the release asset has a SHA-256 digest listed by GitHub. Mechatronics Studio uses this digest
    to verify downloads.
 
-See Updates (upstream docs/plugins.md) for version and archive requirements.
+See [Updates](https://github.com/PRiMEGit23/MechatronicsStudio/blob/mechatronics-studio/docs/plugins.md#updates) for version and archive requirements.
 
 ## Permissions
 
@@ -511,7 +511,7 @@ valid file the importer does not convert answers `unsupported`, which Mechatroni
 Once installed, **File › Open** offers `.box` files, and `doc.open` and `file.import` open them.
 An importer that converts a large file can ask for more guest compute time (`deadline_ms` up to
 600,000 under the default host policy, or more with a raised `max_deadline_ms`), stack
-(`stack_kib`) and memory; see Importers (upstream docs/plugins.md), which also covers reading
+(`stack_kib`) and memory; see [Importers](https://github.com/PRiMEGit23/MechatronicsStudio/blob/mechatronics-studio/docs/plugins.md#importers), which also covers reading
 an assembly's other files and checking the result with `evaluate`.
 
 ## A plugin with a panel
@@ -597,9 +597,9 @@ What is new beside a command plugin:
   names is one of `runtime.entries`.
 - `"storage@0.1"` and `data_format`: the jobs live in the design, written with the `storage.set`
   command and read with `storage.get`, so each change is one undo step and a saved design keeps
-  them. See Plugin data in a design (upstream docs/plugins.md).
+  them. See [Plugin data in a design](https://github.com/PRiMEGit23/MechatronicsStudio/blob/mechatronics-studio/docs/plugins.md#plugin-data-in-a-design).
 - `"forms@0.1"`: lets `edit` open the form of another of the plugin's entries, `update`, filled
-  with values. See Edit a stored operation through its normal form (upstream docs/plugins.md).
+  with values. See [Edit a stored operation through its normal form](https://github.com/PRiMEGit23/MechatronicsStudio/blob/mechatronics-studio/docs/plugins.md#edit-a-stored-operation-through-its-normal-form).
 - `update`'s schema has `"additionalProperties": true`, so the job's `id`, which the form has no
   field for, comes back with the values the person applied.
 
@@ -776,7 +776,7 @@ default values, which `edit` and `update` refuse, so they need tests of their ow
 
 The panel docks on the right the first time a job is added, with its title, the plugin's name and
 a plugin badge. The other widgets, the events each one sends and the limits (eight panels per
-plugin, 512 widgets per layout) are in Docked panels (upstream docs/plugins.md).
+plugin, 512 widgets per layout) are in [Docked panels](https://github.com/PRiMEGit23/MechatronicsStudio/blob/mechatronics-studio/docs/plugins.md#docked-panels).
 
 ## When something goes wrong
 

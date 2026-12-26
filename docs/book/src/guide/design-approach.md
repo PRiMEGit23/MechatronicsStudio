@@ -123,4 +123,4 @@ The full list, with what each term must not be confused with, is in the
 - **Report a bug**, in the title bar, drafts an issue report with the details the maintainers
   need, for you to review and file on GitHub; the app doesn't send anything itself.
 - Questions and ideas: the [Discord](https://discord.gg/FtU4NQNVDH) and the
-  issue tracker (upstream).
+  [issue tracker](https://github.com/PRiMEGit23/MechatronicsStudio/issues).

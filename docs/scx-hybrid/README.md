@@ -1,6 +1,6 @@
 # scx: a script-first "hybrid" MCP server for Mechatronics Studio
 
-scx lets a language model build CAD parts in Mechatronics Studio (upstream) by
+scx lets a language model build CAD parts in [Mechatronics Studio](https://github.com/PRiMEGit23/MechatronicsStudio) by
 writing short Python scripts in Mechatronics Studio's own words (`box`, `cylinder`, `sketch`, `hole`, `fillet`,
 `part`, ...) instead of calling dozens of separate tools. Every script runs at once in Mechatronics Studio, and every
 reply ends with a short list of what changed, with volumes and bounding boxes, so the model can check its

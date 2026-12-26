@@ -101,7 +101,7 @@ you also need [`trunk`](https://github.com/trunk-rs/trunk)
 ([documentation](https://trunk-rs.github.io/trunk/)).
 
 ```sh
-git clone upstream && cd mstudio
+git clone https://github.com/PRiMEGit23/MechatronicsStudio.git && cd MechatronicsStudio
 cargo run --release -p mstudio -- --sample      # desktop app with a sample part
 cargo xtask test                                   # unit, engine and UI-scenario tests
 cargo xtask ci                                     # before pushing: runs what your change needs
@@ -459,7 +459,7 @@ and a fresh CI run:
 
 ## Sending a change
 
-1. Work is tracked in GitHub issues (upstream), labelled
+1. Work is tracked in [GitHub issues](https://github.com/PRiMEGit23/MechatronicsStudio/issues), labelled
    by area (`area:kernel`, `area:sketch`, `area:doc`, `area:ui`, `area:infra`). For anything
    bigger than a bug fix that has no issue yet, open one first. **Claim the issue with a draft
    PR** before you start, so two people don't build the same thing:
@@ -603,14 +603,14 @@ correct them freely and it won't put them back.
   steps, removes the label; an issue that stays in `needs-info` for 14 days is closed, and can be
   reopened any time. Feature requests, app reports with their details, and maintainers' issues
   are never asked.
-- `needs-triage` is the queue: open issues with it (upstream).
+- `needs-triage` is the queue: open issues with that label.
 
 ## Where help is wanted most
 
 **Kernel speed (slow fillets, booleans, STEP):** report slow cases with a file under the `kernel-perf` label, and put kernel effort into the vendored kernel, [solidcore](https://github.com/tangency-labs/solidcore) ([progress](https://tangency-labs.github.io/solidcore/)). See #1597.
 
-See the `help wanted` (upstream) and
-`good first issue` (upstream) labels.
+See the [`help wanted`](https://github.com/PRiMEGit23/MechatronicsStudio/labels/help%20wanted) and
+[`good first issue`](https://github.com/PRiMEGit23/MechatronicsStudio/labels/good%20first%20issue) labels.
 In order of how much they'd help users:
 
 1. **Fillet and blend robustness.** Fillets are the vendored kernel's code (`solidcore`).

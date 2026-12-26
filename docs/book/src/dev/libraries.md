@@ -111,7 +111,7 @@ Face/edge assignments require durable identities and must refuse a lost associat
 rather than paint a nearby replacement face.
 
 Keep texture role, color space, normal-map convention and physical scale explicit.
-Coordinate with the render capability contract (upstream docs/render-backends.md):
+Coordinate with the [render capability contract](https://github.com/PRiMEGit23/MechatronicsStudio/blob/mechatronics-studio/docs/render-backends.md):
 the existing color/opacity viewport is not proof of PBR or texture support. A renderer
 must report what it supports; unavailable maps use a documented preview fallback with
 a visible notice. Export either preserves supported mapping/resources or reports loss.

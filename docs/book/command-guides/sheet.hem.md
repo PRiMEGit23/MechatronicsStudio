@@ -40,7 +40,7 @@ when you need a doubled-over edge, rather than an upright wall.
 
 | Resource | What to explore | Author and licence |
 | --- | --- | --- |
-| Editable hem demo (upstream docs/book/scripts/hem.json) | The sheet rule, base flange and 8 mm return used in this illustration. | Mechatronics Studio contributors; MIT OR Apache-2.0. |
+| [Editable hem demo](https://github.com/PRiMEGit23/MechatronicsStudio/blob/mechatronics-studio/docs/book/scripts/hem.json) | The sheet rule, base flange and 8 mm return used in this illustration. | Mechatronics Studio contributors; MIT OR Apache-2.0. |
 
 [Contribute a tip, demo, model or screenshot](../dev/command-guides.md), explaining
 the selected edge and dimensions.

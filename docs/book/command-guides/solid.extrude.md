@@ -76,7 +76,7 @@ the two holes. Its dimensions are controlled by design parameters.
 
 | Resource | What to explore | Author and licence |
 | --- | --- | --- |
-| Editable bracket recipe (upstream examples/bracket.json) | A complete Mechatronics Studio example using an extrusion, a fillet and a cut. | Mechatronics Studio contributors; MIT OR Apache-2.0. |
+| [Editable bracket recipe](https://github.com/PRiMEGit23/MechatronicsStudio/blob/mechatronics-studio/examples/bracket.json) | A complete Mechatronics Studio example using an extrusion, a fillet and a cut. | Mechatronics Studio contributors; MIT OR Apache-2.0. |
 
 [Contribute a tip, demo, model or screenshot](../dev/command-guides.md) to add a
 reviewed resource beside this explanation.

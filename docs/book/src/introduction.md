@@ -20,7 +20,7 @@ also script, test or hand to an agent.
 
 Mechatronics Studio is early. Sketching, solid modelling, parameters, components with joints, sheet metal
 and a plastic-enclosure subset work; surfaces, drawings, CAM and simulation are deferred. The
-roadmap (upstream ROADMAP.md) has the details, and
+[roadmap](https://github.com/PRiMEGit23/MechatronicsStudio/blob/mechatronics-studio/ROADMAP.md) has the details, and
 the [feature list](dev/features.md) lists every command by area, and the
 [reference tests](dev/oracle.md) check modelling results against analytic and FreeCAD values.
 

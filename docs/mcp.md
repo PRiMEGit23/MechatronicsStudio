@@ -634,7 +634,7 @@ To configure a client by hand instead, these are the entries. OpenCode (`opencod
 ```
 
 Claude Code (project `.mcp.json`, or `claude mcp add mstudio -- mstudio-cli mcp`; a setup
-added under the previous name keeps working, see the compatibility notes (upstream docs/compatibility.md)):
+added under the previous name keeps working, see the [compatibility notes](compatibility.md)):
 
 ```json
 {

@@ -42,7 +42,7 @@ Where Mechatronics Studio can replace itself safely, the window also has **Updat
 Every download is verified before anything changes: its SHA-256 must match the release's
 `SHA256SUMS.txt`, fetched over HTTPS from the same release, and, once the project signs its
 releases, that list must carry a valid signature by Mechatronics Studio's release key that names the
-release (see releasing (upstream docs/releasing.md)).
+release (see [releasing](https://github.com/PRiMEGit23/MechatronicsStudio/blob/mechatronics-studio/docs/releasing.md#update-signing)).
 A download that doesn't verify is deleted and the installed copy is left as it was; **Download**
 still gets the package for a manual install. On macOS Mechatronics Studio opens the disk image rather than
 replacing the app itself: you drag the new app to Applications, as you did the first time. The
@@ -59,8 +59,7 @@ the repository moved to `upstream`, every release names the new address,
 so these versions see that a newer release is out but find no package in it: **Update now** can't
 install it, and **Download** opens the release page.
 
-Download 0.15.0 or later once yourself, from the release page or the
-[download links](upstream#download), and install it over the old
+Download 0.15.0 or later once yourself, from the [releases page](https://github.com/PRiMEGit23/MechatronicsStudio/releases), and install it over the old
 version as you first installed it. From 0.15.0 on, Mechatronics Studio accepts either address, and
 **Update now** works again. Package managers (Flatpak, Snap, WinGet, `.deb`, `.rpm`) aren't
 affected.
@@ -128,7 +127,7 @@ off.
 
 ## Which file Download gets
 
-Releases attach the main packages under fixed names (see releasing (upstream docs/releasing.md)),
+Releases attach the main packages under fixed names (see [releasing](https://github.com/PRiMEGit23/MechatronicsStudio/blob/mechatronics-studio/docs/releasing.md)),
 and Mechatronics Studio picks the one matching how it was installed:
 
 | Installed as | Detected by | Download | How to update |

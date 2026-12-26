@@ -56,7 +56,7 @@ solid edge does not become a sheet metal edge just by selecting Flange.
 
 | Resource | What to explore | Author and licence |
 | --- | --- | --- |
-| Editable sheet metal demo (upstream docs/book/scripts/sheet-metal.json) | The rule, base sketch and two edge flanges used in this illustration. | Mechatronics Studio contributors; MIT OR Apache-2.0. |
+| [Editable sheet metal demo](https://github.com/PRiMEGit23/MechatronicsStudio/blob/mechatronics-studio/docs/book/scripts/sheet-metal.json) | The rule, base sketch and two edge flanges used in this illustration. | Mechatronics Studio contributors; MIT OR Apache-2.0. |
 
 [Contribute a tip, demo, model or screenshot](../dev/command-guides.md), explaining
 the edge or region that must be selected.

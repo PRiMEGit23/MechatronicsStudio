@@ -23,7 +23,7 @@ can run it. People without administrator rights can install it just for themselv
 |---|---|---|---|
 | Check for updates | `CheckForUpdates` | `REG_DWORD` | `1`: checks at start and once a day, and people cannot turn them off. `0`: no checks at all, as with `MSTUDIO_UPDATE_CHECK=0` ([Updates and privacy](updates.md)). |
 | Hours between update checks | `UpdateCheckInterval` | `REG_DWORD` | `1` to `168`: how many hours an open Mechatronics Studio waits between automatic update checks (an hour to a week). The check at start stays. Not set, or a number outside that range: every 24 hours. After a failed check it still retries after an hour, and after a GitHub rate limit it still waits as long as GitHub says. GitHub allows 60 anonymous requests an hour per IP address, shared by every computer behind it. Mechatronics Studio 0.54 or later. |
-| Anonymous usage statistics | `UsageStatistics` | `REG_DWORD` | `0`: Mechatronics Studio sends no usage statistics, keeps none to send later and shows no notice about them, and people cannot turn them on. `1`: each person chooses. Mechatronics Studio 0.46 or later; what is sent is in Privacy (upstream docs/privacy.md). |
+| Anonymous usage statistics | `UsageStatistics` | `REG_DWORD` | `0`: Mechatronics Studio sends no usage statistics, keeps none to send later and shows no notice about them, and people cannot turn them on. `1`: each person chooses. Mechatronics Studio 0.46 or later; what is sent is in [Privacy](https://github.com/PRiMEGit23/MechatronicsStudio/blob/mechatronics-studio/docs/privacy.md). |
 | Organization name | `OrganizationName` | `REG_SZ` | The name shown as **Managed by** and the name, up to 64 characters on one line. It changes no setting. |
 | Update feed | `UpdateFeedUrl` | `REG_SZ` | An `https://` address, up to 2048 characters on one line, that Mechatronics Studio asks for the latest release instead of GitHub. See [Your own update feed](#your-own-update-feed). An address that is not https, has a user name or password, or is too long counts as not configured. Mechatronics Studio 0.54 or later. |
 | Units of new designs | `DefaultUnits` | `REG_SZ` | `mm`, `cm`, `m`, `in` or `ft` (Preferences, Design). Designs that already exist keep their units. Mechatronics Studio 0.46 or later. |
@@ -37,7 +37,7 @@ can run it. People without administrator rights can install it just for themselv
 | AI agent permissions | `AiPermissions` | `REG_SZ` | `ask` (every change asks first), `edits` (modelling runs, files and destructive actions ask) or `all` (nothing asks). An agent's own permissions and the **Always allowed** answers don't apply while it is set. Mechatronics Studio 0.46 or later. |
 | Changes per message | `AgentTurnLimit` | `REG_DWORD` | `1` to `200`: the most changes an agent in the chat makes for one message. `0`: no limit. Mechatronics Studio 0.46 or later. |
 | Let AI agents connect | `AgentControl` | `REG_DWORD` | `1`: the control channel (MCP, this computer only) is on. `0`: Mechatronics Studio opens no port for agents, not even one named with `--control` or `MSTUDIO_CONTROL_PORT`. Mechatronics Studio 0.46 or later. |
-| Allow crash reports | `AllowCrashReports` | `REG_DWORD` | `0`: Mechatronics Studio writes no crash report (upstream docs/crash-reports.md), so it keeps no copy of a design for one. Reports written before stay until deleted. `1` or not set: it writes them. Mechatronics Studio 0.54 or later. |
+| Allow crash reports | `AllowCrashReports` | `REG_DWORD` | `0`: Mechatronics Studio writes no [crash report](https://github.com/PRiMEGit23/MechatronicsStudio/blob/mechatronics-studio/docs/crash-reports.md), so it keeps no copy of a design for one. Reports written before stay until deleted. `1` or not set: it writes them. Mechatronics Studio 0.54 or later. |
 | Allow Open with EasyPrint | `AllowEasyPrint` | `REG_DWORD` | `0`: Mechatronics Studio offers no EasyPrint and sends no model to Printables, whoever asks. `1` or not set: people can use it after agreeing once. Mechatronics Studio 0.46 or later. |
 | Allow problem reports | `AllowProblemReports` | `REG_DWORD` | `0`: no problem report opens or is sent, to Mechatronics Studio's ticket server or GitHub. Help, About Mechatronics Studio, **Copy diagnostic information** still copies the details. `1` or not set: people can send reports. Mechatronics Studio 0.46 or later. |
 | Add Mechatronics Studio to AI apps | `ConnectAiApps` | `REG_DWORD` | `1`: Mechatronics Studio adds its MCP server to the AI apps on the computer at start. `0`: it adds none and takes out the entries it added. Mechatronics Studio 0.46 or later. |
@@ -135,7 +135,7 @@ organization, and the policy that turns each off:
 | What leaves the computer | Where it goes | Policy |
 |---|---|---|
 | Update checks | GitHub's `api.github.com`, or your own update feed | `CheckForUpdates` = `0`, or `UpdateFeedUrl` to ask your own server |
-| Anonymous usage statistics | Mechatronics Studio's metrics server (`metrics.mstudio.invalid`, Privacy (upstream docs/privacy.md)) | `UsageStatistics` = `0` |
+| Anonymous usage statistics | Mechatronics Studio's metrics server (`metrics.mstudio.invalid`, [Privacy](https://github.com/PRiMEGit23/MechatronicsStudio/blob/mechatronics-studio/docs/privacy.md)) | `UsageStatistics` = `0` |
 | What a person asks an AI agent, and what the agent sees | The AI provider the agent uses | `AiFeatures` = `0`, `AgentControl` = `0`, `ConnectAiApps` = `0` |
 | Problem reports, with what the person ticks | Mechatronics Studio's ticket server, or GitHub | `AllowProblemReports` = `0` |
 | A model sent to Open with EasyPrint | Printables | `AllowEasyPrint` = `0` |
@@ -164,7 +164,7 @@ unavailable too. A Donate or Discord button the policy shows has no way to hide 
 An agent or a script sees the same through the control channel: the reply of `ui.prefs` has a
 `policy` object that lists the locked settings, their values in force (`settings`), the
 features turned off (`off`: `crash_reports`, `easyprint`, `problem_reports`) and the organization's name. The settings themselves report each person's own stored choice, and a
-request that changes a locked setting is refused (control protocol (upstream docs/control-protocol.md)).
+request that changes a locked setting is refused ([control protocol](https://github.com/PRiMEGit23/MechatronicsStudio/blob/mechatronics-studio/docs/control-protocol.md)).
 
 ## Your own update feed
 

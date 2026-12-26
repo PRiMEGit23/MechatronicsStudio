@@ -1,12 +1,12 @@
 Mechatronics Studio is open-source parametric 3D CAD in Rust: sketch, constrain, extrude, and change a
 parameter to watch the timeline rebuild. [Documentation](https://docs.mstudio.invalid/)
 · [try it in the browser](https://mstudio.invalid/app) ·
-contributing (upstream CONTRIBUTING.md) ·
-issues (upstream). AI agents can model with it over MCP:
+[contributing](https://github.com/PRiMEGit23/MechatronicsStudio/blob/mechatronics-studio/CONTRIBUTING.md) ·
+[issues](https://github.com/PRiMEGit23/MechatronicsStudio/issues). AI agents can model with it over MCP:
 `mstudio-cli mcp` ([how](https://docs.mstudio.invalid/guide/mcp.html)).
 
 **What's new** in Mechatronics Studio {version} is listed below, and the
-roadmap detail (upstream docs/roadmap-detail.md) lists
+[roadmap detail](https://github.com/PRiMEGit23/MechatronicsStudio/blob/mechatronics-studio/docs/roadmap-detail.md) lists
 the known limitations. Designs from every earlier version open in this one.
 
 <details>
@@ -20,14 +20,14 @@ changed too, so macOS asks once more for the permissions it had granted.
 **File ▸ Save As JSON…** or `--save design.json`. Designs saved by earlier versions, including
 `.solvecraft` files, still open; the `solvecraft-cli` command, `SOLVECRAFT_*` variables and the
 `.solvecraft` file association are gone. Details:
-compatibility notes (upstream docs/compatibility.md).
+[compatibility notes](https://github.com/PRiMEGit23/MechatronicsStudio/blob/mechatronics-studio/docs/compatibility.md).
 
 Documentation, the browser app and the Flatpak feed use the Mechatronics Studio project Pages URLs.
 
 **Which file?**
 - **Windows:** install the `.msi`, or unzip the `-portable.zip` and run `mstudio.exe`
   (x64, x86 and arm64). IT admins: `mstudio-{version}-windows-policy-templates.zip`
-  holds the Intune and Group Policy templates (Managing Mechatronics Studio in an organization (upstream docs/book/src/guide/managed-deployment.md)).
+  holds the Intune and Group Policy templates ([Managing Mechatronics Studio in an organization](https://github.com/PRiMEGit23/MechatronicsStudio/blob/mechatronics-studio/docs/book/src/guide/managed-deployment.md)).
 - **macOS 11+**: open the `.dmg` for your Mac (`-macos-aarch64` for Apple silicon, `-macos-x86_64` for
   Intel) and drag `MStudio.app` onto Applications. The CLI is in `mstudio-cli-{version}-macos-<arch>.zip`.
   `-macos-universal.dmg` runs on both and is there for Mechatronics Studio 0.56 and older to update from.

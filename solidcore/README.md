@@ -1,4 +1,4 @@
-> **solidcore is developed inside Mechatronics Studio (upstream), at `solidcore/`.** The [tangency-labs/solidcore](https://github.com/tangency-labs/solidcore) repository is an automatic, read-only mirror of that folder. Open issues and pull requests in PRiMEGit23/MechatronicsStudio (upstream): kernel-only work against the `kernel` branch.
+> **solidcore is developed inside [Mechatronics Studio](https://github.com/PRiMEGit23/MechatronicsStudio), at `solidcore/`.** The [tangency-labs/solidcore](https://github.com/tangency-labs/solidcore) repository is the upstream project's own copy. Open issues and pull requests in [PRiMEGit23/MechatronicsStudio](https://github.com/PRiMEGit23/MechatronicsStudio).
 
 <p align="center"><img src="assets/logo.svg" width="140" alt="solidcore logo: an isometric solid with one filleted edge and a NURBS curve on its top face"></p>
 

@@ -169,7 +169,7 @@ MSTUDIO_WAYLAND=1 mstudio
 
 On native Wayland, dropping files onto the window doesn't work; use File > Open or pass the file
 on the command line.
-Wayland, XWayland, niri and Hyprland (upstream docs/nix.md)
+[Wayland, XWayland, niri and Hyprland](https://github.com/PRiMEGit23/MechatronicsStudio/blob/mechatronics-studio/docs/nix.md#wayland-xwayland-niri-and-hyprland)
 has the details.
 
 ## Trackpad pinch does nothing on Linux

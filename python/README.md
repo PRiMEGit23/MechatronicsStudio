@@ -1,6 +1,6 @@
 # mechatronics-studio (Python)
 
-Drive Mechatronics Studio (upstream) from Python. Every engine command
+Drive [Mechatronics Studio](https://github.com/PRiMEGit23/MechatronicsStudio) from Python. Every engine command
 and every MCP tool is a typed method, generated from the build, and NumPy, SciPy or pandas values
 can be passed straight in.
 
