@@ -1,14 +1,14 @@
 # Mechatronics Studio: instructions for Claude Code (read first)
 
-This folder is **Mechatronics Studio**, a private fork of Mechatronics Studio 0.59.0 (base commit
+This folder is **Mechatronics Studio**, a fork of Mechatronics Studio 0.59.0 (base commit
 `ba908dc3313d842d5fd2e65413b3d0110fb4f10b`, branch `mechatronics-studio`). It is built and used on
 this Windows PC only. AGENTS.md below is upstream's guide: follow its engineering rules (no
 panics/unwrap in app code, commands for everything, theme colours, no GPL code), but **ignore its
-PR, claim, CI-push and GitHub workflow**. No pull requests or upstream workflow; private remote
-'origin' for backup only; push after each finished item. `origin` =
-`https://PRiMEGit23@github.com/PRiMEGit23/MechatronicsStudio.git` (keep it private).
+PR, claim, CI-push and GitHub workflow**. No pull requests or upstream workflow; remote
+'origin' is public since 2026-12-26: never commit personal details, keys or private notes; push after each finished item. `origin` =
+`https://PRiMEGit23@github.com/PRiMEGit23/MechatronicsStudio.git`.
 One commit per fix, plain messages "<area>: <what>". Git Credential Manager must sign in as PRiMEGit23
-(another account, maadeshkumar-prem, is also saved on this PC and gets "Repository not found").
+(another account saved on this PC gets a permission error).
 
 ## Layout (what the fork added)
 - `mechatronics/app/` Python engine and AI team (runs in the bundled Python 3.12)

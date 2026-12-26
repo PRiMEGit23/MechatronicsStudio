@@ -60,7 +60,6 @@ The app does not check for updates. Look at the release page for new versions.
 - Plugins made for earlier releases keep working; a few internal shader names still start with `sc_`.
 - A few of the sample designs in the source code still use the older file format. They open normally and are not part of the installer.
 - The Arabic, Hebrew, Japanese, Vietnamese and Chinese texts of the setup window and the privacy page have not been checked by a native speaker. Other languages show some of these texts in English.
-- The project page and "report an issue" links open only once the project page is public.
 
 ## Licence
 

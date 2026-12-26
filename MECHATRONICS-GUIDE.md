@@ -25,7 +25,7 @@ A desktop CAD + engineering workspace for a mechatronics design engineer, built 
 
 Owner: a mechatronics design engineer (Arduino, ESP32, Pico, 3D printing, CAD) working alone or with
 2–3 people. Runs on Windows 11, AMD RX 9070 XT (16 GB), local LLMs through LM Studio (Qwen3.6
-35B-A3B with expert weights on the CPU, or gpt-oss-20b), OpenRouter possible. **Git remote: private `github.com/PRiMEGit23/MechatronicsStudio` (branch
+35B-A3B with expert weights on the CPU, or gpt-oss-20b), OpenRouter possible. **Git remote: public `github.com/PRiMEGit23/MechatronicsStudio` (branch
 `mechatronics-studio`); push after commits, no PRs or CI.**
 
 ## 2. How the pieces talk

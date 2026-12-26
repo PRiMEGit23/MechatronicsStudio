@@ -4,7 +4,7 @@ Work towards the first public pre-release (Windows).
 
 ## Final report (2026-12-26)
 
-**The installer is built and the release folder is ready, but it has not been installed anywhere yet.** The clean-machine test (task 8) is the one task left. Nothing has been published.
+**The installer is built and the release folder is ready, but it has not been installed anywhere yet.** The clean-machine test (task 8) is the one task left. The source repository is public; the installer is not published.
 
 ### Done
 
@@ -21,8 +21,8 @@ Work towards the first public pre-release (Windows).
 
 ### Needs your decision
 
-1. **Where the public finds it.** "Report an issue" and the release page link in the app point to the private GitHub repository, so other people get "not found". Name the public address before the final build, or make that repository public.
-2. **Git history.** It still holds the old product name and upstream's brand art. Publishing the source means either a fresh repository or a history rewrite; nothing was rewritten.
+1. **Public address: decided.** On 2026-12-26 the owner had `PRiMEGit23/MechatronicsStudio` made public. The project, issues and releases links in the app open without signing in (a new issue needs a GitHub account). The releases page stays empty until the installer is uploaded.
+2. **Git history: public as it is.** It holds the old product name and upstream's brand art. A scan of the fork's commits for known key formats found none. Nothing was rewritten.
 3. **`DISCLAIMER.md`** names "Tangency Labs" (upstream) as the party that is not liable. Say whose name belongs there.
 4. **LM Studio registration.** Setup adds the AI team to LM Studio's list without asking (a backup is kept, uninstalling removes it). Keep it, or make it a choice?
 5. **Your own PC.** The private 1.0.0 installed here still has the old program names and a higher version number. Setup does not compare versions, uses the same folder and would leave the old programs in it. Uninstall 1.0.0 first, then install the beta. Only this PC is affected: 1.0.0 was never public.
