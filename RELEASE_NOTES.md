@@ -1,0 +1,65 @@
+# Mechatronics Studio 0.1.0-beta.1
+
+The first public pre-release, for Windows.
+
+> **This is a beta.** Save often, keep copies of designs that matter, and check every result before
+> you build something from it. AI suggestions can be wrong: verify calculations before manufacturing.
+
+## What it is
+
+A desktop workspace for mechatronics design: 3D CAD, a parts library, fasteners, wiring, PCB,
+firmware, simulation and an AI engineering team in one program. It runs locally. Nothing is sent
+online unless you add an API key.
+
+## Features
+
+- **Design**: constrained sketches, a parametric timeline, assemblies with joints, sheet metal, drawings
+- **Parts and fasteners**: about 2,900 parts, 1,219 of them with pinouts, and 64 fastener families with hole sizes and torque
+- **Electronics**: schematic, PCB layout, rule checks, Gerbers, wiring harness, circuit simulation
+- **Live**: boards in the model run your Arduino, MicroPython or Raspberry Pi program and light their LEDs
+- **Simulate and Prep**: meshing, load cases and stress analysis
+- **Studio and Systems**: surfacing and surface checks; rules, design tables, tubing, composites
+- **AI team (beta)**: mechanical, electronics, communication, systems and review agents on your own model in LM Studio. Answers with numbers that no tool or source backs are marked "estimate"; 👍 and 👎 are kept on your computer
+- **Files**: `.mstudio` designs; STEP, IGES, 3MF, STL, OBJ and glTF in and out; designs from earlier releases (`.sc` and the others) still open
+
+## System requirements
+
+| | |
+|---|---|
+| Windows | 10 or 11, 64-bit |
+| Graphics | Direct3D 12 or Vulkan with a current driver. Without one a slower software renderer is used |
+| Memory | 8 GB; 16 GB or more for large assemblies |
+| Disk | about 3 GB |
+| AI team (optional) | [LM Studio](https://lmstudio.ai) with a model that can call tools. Suggested: Qwen3.6-35B-A3B, Q4_K_M, with expert offload to the CPU on 16 GB graphics cards. No model is included |
+| Optional programs | Gmsh and CalculiX (stress analysis), KiCad (footprints and 3D models), ngspice (circuits), PlatformIO (firmware) |
+
+## Install
+
+1. Download `Mechatronics-Studio-Setup-0.1.0-beta.1.exe` and compare its SHA-256 with `SHA256SUMS.txt`:
+   `Get-FileHash .\Mechatronics-Studio-Setup-0.1.0-beta.1.exe`
+2. Run it. **Windows SmartScreen will warn that it is from an unknown publisher**, because this beta is
+   not code-signed. If the checksum matches, choose **More info**, then **Run anyway**.
+3. It installs for your Windows account only and needs no administrator rights.
+4. At the first start a window checks LM Studio, the loaded model and the AI team, and says how to fix
+   what is missing. Everything except the AI team works without it.
+
+Uninstall it from Windows Settings › Apps. Your designs, `%USERPROFILE%\mstudio-team` and your settings stay.
+
+The app does not check for updates. Look at the release page for new versions.
+
+## Known issues
+
+- Many panels have automated tests but have not all been tried by hand on Windows: PCB, Studio, Systems and Prep most of all.
+- Local models can lose track in long tasks with many tools. Ask for one step at a time.
+- "Estimate" marks answers where no tool ran and no source is linked. An answer without the mark can still be wrong.
+- **Live**: every board counts as powered, wired or not; servo angles do not move joints; Arduino support is a subset (no classes, structs or pointers).
+- **Parts**: positions of LEDs and connectors on less common boards are typical, not measured. Check the maker's drawing before you cut an enclosure.
+- **Fasteners**: parts built by the app are several bodies, not one solid.
+- Moving a board outline between PCB and the 3D model is a manual push or pull.
+- Some geometry operations fail on unusual shapes; the feature then shows an error and the design stays as it was.
+- Plugins made for earlier releases keep working; a few internal shader names still start with `sc_`.
+
+## Licence
+
+MIT or Apache-2.0, at your choice. The licences of everything it includes are in the install folder
+and in **Help › About › Third-party licences**.

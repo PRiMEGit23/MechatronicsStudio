@@ -71,7 +71,7 @@ Legend: ✅ works and tested · 🟡 works, known gaps · 🔴 written, never ru
 | Studio (Alias) | 🔴 GUI | G2 checks use kernel `inspect.continuity`; G3 never benchmarked. |
 | Systems (CATIA) | 🔴 GUI | Laminate/tube maths tested standalone. |
 | Sim prep (ANSA) | ✅ engine tests, 🔴 GUI | Needs Gmsh + CalculiX installed (listed in README). |
-| AI team / prompt bar | 🟡 | 2026-12-22: one core (`mstudio_team`) for the chat panel and LM Studio's chat (MCP server "mechatronics-team", registered by the installer and app start); 20 tests incl. stdio MCP pass; `doctor` passes against LM Studio. Local models lose track on long tool chains; text-only models get views as notes. MCP CAD tools need the rebuilt `mstudio-cli.exe`. The bundled Python lacks the `mcp` package, so the MCP server does not start from an installed copy. |
+| AI team / prompt bar | 🟡 | 2026-12-22: one core (`mstudio_team`) for the chat panel and LM Studio's chat (MCP server "mechatronics-team", registered by the installer and app start); 20 tests incl. stdio MCP pass; `doctor` passes against LM Studio. Local models lose track on long tool chains; text-only models get views as notes. MCP CAD tools need the rebuilt `mstudio-cli.exe`. 2026-12-25: the bundled Python has the `mcp` package. Answers with numbers and no tool or source are marked "estimate" (`core/estimate.py`, `agent_chat/estimate.rs`); 👎 is saved in `feedback/*.jsonl` (`agent_chat/feedback.rs`). The first-start window (`mech_setup.rs`, Help › Set up the AI team…) runs `mstudio_team.cli doctor --json`. |
 | Agent chat | ✅ fixes in | `control.subscribe` refusal hidden; image refusal → text-only. |
 
 ## 4. What to work on next (in order)
