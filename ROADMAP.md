@@ -6,8 +6,7 @@ tables, limitations, measurements) is in [docs/roadmap-detail.md](docs/roadmap-d
 ## What Mechatronics Studio is
 
 Mechatronics Studio is open-source parametric 3D CAD written in Rust. You sketch, constrain, extrude, and
-change a parameter to watch the timeline rebuild. It runs as a desktop app and in the browser
-([try it](https://mstudio.invalid/app)), and it has a command-line tool and an MCP server so that
+change a parameter to watch the timeline rebuild. It runs as a desktop app on Windows, and it has a command-line tool and an MCP server so that
 scripts and AI agents can drive the same commands you use.
 
 ## Works today
@@ -49,17 +48,13 @@ reaches the app only when that branch merges. They are rough, not a promise.
 - **Surfacing**: next, 6 of 14 pieces done. Patch, trim, blend and match exist; the rest of the surface toolset is planned.
 - **Manufacturing / CAM**: next, 1 pieces tracked, none done. There is no CAM in Mechatronics Studio yet. Send to Slicer and a first toolpath slice are in review; proposals are #1153 and #1621.
 
-Features are not tied to a release or a date. Work lands in the daily releases as it is finished.
+Features are not tied to a release or a date. Work lands in a release when it is finished.
 Anything without a milestone, such as bug fixes, is not a feature and is not listed here.
 
 ## How releases work
 
-- Releases ship daily, as numbered versions (v0.22.0, v0.22.1) with nightly pre-releases in
-  between. They are delivered through the in-app updater.
-- Mechatronics Studio tells you when a newer stable release exists and never updates without asking.
-  Where it can replace itself safely (AppImage, Windows installer and portable builds) there is
-  an **Update now** button; downloads are checked against the release's SHA-256 list. See
-  [updates and privacy](docs/book/src/guide/updates.md).
+- Releases are published on the [releases page](https://github.com/PRiMEGit23/MechatronicsStudio/releases). The app does not check
+  for updates; see [updates and privacy](docs/book/src/guide/updates.md).
 - Design files carry a format number. A new version opens designs from older versions, but an
   older version refuses a design saved by a newer one (0.22.0 writes format 35, and 0.21.0 and
   earlier will not open it). Each release's notes say when the format changed. Keep a copy of
@@ -73,9 +68,6 @@ permanently.
 
 ## How to follow along
 
-- Feature milestones: upstream
-- Issues: upstream (area labels such as
-  `area:kernel`, `area:sketch` and `area:ui` group them)
-- Discord: <https://discord.gg/FtU4NQNVDH>
-- Releases: upstream
+- Issues: <https://github.com/PRiMEGit23/MechatronicsStudio/issues>
+- Releases: <https://github.com/PRiMEGit23/MechatronicsStudio/releases>
 - Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)

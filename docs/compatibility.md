@@ -81,14 +81,6 @@ and `legacy_flatpak_paths` can go at the same time. `<replaces>`, `<provides>` a
 Tests: `flatpak_twins_map_our_sandbox_data_to_the_old_app_ids`,
 `first_launch_adopts_the_previous_release_settings`.
 
-## Flatpak remotes added from the former website address
-
-The feed has moved twice: from the old address, then from `bherbruck.github.io/mstudio`
-when the project moved to `docs.mstudio.invalid` (#1920). A remote added from either address no
-longer finds updates. Point it at the current one:
-`flatpak remote-modify --user --url=https://docs.mstudio.invalid/flatpak/repo/ mstudio`
-(use your remote's name), then `flatpak update --user`.
-
 ## Split pieces in designs saved before format 14
 
 Builds before format 14 named the pieces a cut splits a body into in the old kernel's shell

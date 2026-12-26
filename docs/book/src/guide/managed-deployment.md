@@ -19,11 +19,14 @@ can run it. People without administrator rights can install it just for themselv
 
 ## The policies
 
+This version never checks for updates, so the update policies (`CheckForUpdates`,
+`UpdateCheckInterval`, `UpdateFeedUrl`) have no effect.
+
 | Policy | Registry value | Type | Values |
 |---|---|---|---|
 | Check for updates | `CheckForUpdates` | `REG_DWORD` | `1`: checks at start and once a day, and people cannot turn them off. `0`: no checks at all, as with `MSTUDIO_UPDATE_CHECK=0` ([Updates and privacy](updates.md)). |
 | Hours between update checks | `UpdateCheckInterval` | `REG_DWORD` | `1` to `168`: how many hours an open Mechatronics Studio waits between automatic update checks (an hour to a week). The check at start stays. Not set, or a number outside that range: every 24 hours. After a failed check it still retries after an hour, and after a GitHub rate limit it still waits as long as GitHub says. GitHub allows 60 anonymous requests an hour per IP address, shared by every computer behind it. Mechatronics Studio 0.54 or later. |
-| Anonymous usage statistics | `UsageStatistics` | `REG_DWORD` | `0`: Mechatronics Studio sends no usage statistics, keeps none to send later and shows no notice about them, and people cannot turn them on. `1`: each person chooses. Mechatronics Studio 0.46 or later; what is sent is in [Privacy](https://github.com/PRiMEGit23/MechatronicsStudio/blob/mechatronics-studio/docs/privacy.md). |
+| Anonymous usage statistics | `UsageStatistics` | `REG_DWORD` | No effect in this version: it is built without usage statistics. |
 | Organization name | `OrganizationName` | `REG_SZ` | The name shown as **Managed by** and the name, up to 64 characters on one line. It changes no setting. |
 | Update feed | `UpdateFeedUrl` | `REG_SZ` | An `https://` address, up to 2048 characters on one line, that Mechatronics Studio asks for the latest release instead of GitHub. See [Your own update feed](#your-own-update-feed). An address that is not https, has a user name or password, or is too long counts as not configured. Mechatronics Studio 0.54 or later. |
 | Units of new designs | `DefaultUnits` | `REG_SZ` | `mm`, `cm`, `m`, `in` or `ft` (Preferences, Design). Designs that already exist keep their units. Mechatronics Studio 0.46 or later. |
@@ -134,10 +137,8 @@ organization, and the policy that turns each off:
 
 | What leaves the computer | Where it goes | Policy |
 |---|---|---|
-| Update checks | GitHub's `api.github.com`, or your own update feed | `CheckForUpdates` = `0`, or `UpdateFeedUrl` to ask your own server |
-| Anonymous usage statistics | Mechatronics Studio's metrics server (`metrics.mstudio.invalid`, [Privacy](https://github.com/PRiMEGit23/MechatronicsStudio/blob/mechatronics-studio/docs/privacy.md)) | `UsageStatistics` = `0` |
 | What a person asks an AI agent, and what the agent sees | The AI provider the agent uses | `AiFeatures` = `0`, `AgentControl` = `0`, `ConnectAiApps` = `0` |
-| Problem reports, with what the person ticks | Mechatronics Studio's ticket server, or GitHub | `AllowProblemReports` = `0` |
+| Problem reports, when the person files one | GitHub | `AllowProblemReports` = `0` |
 | A model sent to Open with EasyPrint | Printables | `AllowEasyPrint` = `0` |
 
 Crash reports never leave the computer on their own, but a report often holds the design it
@@ -251,11 +252,9 @@ read it, for example `C:\ProgramData\ACME\mstudio-profile.json`,
   a line break, a file that is missing or cannot be read, and a file that is not a settings
   profile each count as not set. Mechatronics Studio writes one line to its log and starts with the usual
   defaults.
-- A profile carries the Donate and Discord buttons as ordinary preferences, but not the usage
-  statistics choice: use the `UsageStatistics` policy for that.
 
 ## A policy is not a launcher
 
-[Managed by a launcher](updates.md#managed-by-a-launcher) is about a program that installs and
+A launcher is a program that installs and
 updates Mechatronics Studio for one person. A policy is an organization's setting. The two do not affect
 each other.

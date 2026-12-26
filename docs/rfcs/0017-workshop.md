@@ -1,5 +1,8 @@
 # RFC 0017: the Workshop, a marketplace for plugins, generators and themes
 
+> An upstream proposal, kept for reference. This version has no Workshop site; its address below is a
+> placeholder.
+
 | | |
 |---|---|
 | Status | Draft, open for comment |
@@ -9,7 +12,7 @@
 | Extends | [RFC 0002](0002-plugins.md) (plugins; this RFC is its phase 6, "curated, signed index") |
 | Related | [RFC 0015](0015-plugin-ui-workspaces.md) (plugin UI), #20425 (`min_host_version` and `optional_capabilities`), #5586 (install from a GitHub link), #7558 (extras and accessory packs: what users want), RFC 0018 / #22338 (Send to App; the same `mstudio://` link handler) |
 
-The **Workshop** is a community site for sharing Mechatronics Studio models and plugins at <https://workshop.mstudio.invalid>: an image grid with 3D previews. People publish there. The site is the index the app reads, and the review and the trust tiers live there. The index and its signing are ours (`tangency-labs`). The app's Workshop browser is a client of the site, and so is the "Open in Mechatronics Studio" button on every model and plugin page. Custom is the "not in the Workshop" banner for a repository the user adds by hand in the app.
+The **Workshop** is a community site for sharing Mechatronics Studio models and plugins at `https://workshop.mstudio.invalid`: an image grid with 3D previews. People publish there. The site is the index the app reads, and the review and the trust tiers live there. The index and its signing are ours (`tangency-labs`). The app's Workshop browser is a client of the site, and so is the "Open in Mechatronics Studio" button on every model and plugin page. Custom is the "not in the Workshop" banner for a repository the user adds by hand in the app.
 
 People should be able to find a plugin, a part generator, a theme or a model on the Workshop, read who made it and what it may do, and open it in Mechatronics Studio in a few clicks, without us shipping every one of them and without us pretending to have vetted code we have not. This RFC says how, with three trust badges (Official, Community and Unverified) and a Custom banner for user-added repositories, on top of the sandbox, permissions and approval screen RFC 0002 already built. The site comes first. The in-app side has no rush until the site exists, and the phases say so (section 14).
 

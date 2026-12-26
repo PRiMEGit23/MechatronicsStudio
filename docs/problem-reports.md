@@ -1,8 +1,11 @@
 # Problem reports
 
+> This describes the upstream ticket server, which this version does not have. Reports go to GitHub
+> issues, and only when you file one.
+
 Report a bug (the title bar's button), Help › Report an Issue, a dialog's Create Issue and the
 Crash Reports window open **Report a problem**: an in-app form for a ticket on
-[tickets.mstudio.invalid](https://tickets.mstudio.invalid). Only the reporter, triagers and admins
+the ticket server. Only the reporter, triagers and admins
 can see a ticket unless the reporter makes it public.
 
 The form has the app (Mechatronics Studio unless another is picked), the type (bug, feature or question),

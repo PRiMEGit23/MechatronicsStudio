@@ -118,21 +118,7 @@ betas; 3.0.0-beta-3 or newer works), or remove it.
 
 ### Linux Flatpak
 
-Install Flatpak using your distribution's package manager. For an installation that receives
-updates, add Flathub for the required Freedesktop runtime and the Mechatronics Studio application feed
-to the same user installation:
-
-```sh
-flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-flatpak remote-add --user --if-not-exists mstudio https://docs.mstudio.invalid/flatpak/mstudio.flatpakrepo
-flatpak install --user mstudio io.tangencylabs.mstudio
-flatpak run io.tangencylabs.mstudio
-```
-
-A Mechatronics Studio remote added before the project moved to `docs.mstudio.invalid` (from
-`bherbruck.github.io`) no longer finds updates. Point it at the new address, then update:
-`flatpak remote-modify --user --url=https://docs.mstudio.invalid/flatpak/repo/ mstudio` and
-`flatpak update --user`.
+No Flatpak feed is published for this version; you can install a bundle you built yourself.
 
 Earlier releases used the application ID `ai.storyteller.mstudio`. If you installed that from the Mechatronics Studio remote,
 `flatpak update --user` reports it as end-of-life and offers to replace it with
@@ -141,7 +127,7 @@ installed a `.flatpak` bundle, install the new bundle, launch it once (it copies
 then run `flatpak uninstall --user ai.storyteller.mstudio` (see the
 [compatibility notes](https://github.com/PRiMEGit23/MechatronicsStudio/blob/mechatronics-studio/docs/compatibility.md#linux-app-id)).
 
-Alternatively, download the release's `.flatpak` file for your architecture and run
+With a `.flatpak` bundle for your architecture, run
 `flatpak install --user ./mstudio-VERSION-linux-ARCH.flatpak`. The bundle supplies the
 Flathub runtime repository address; installation still needs internet access to fetch any
 missing runtime. Launch with `flatpak run io.tangencylabs.mstudio`, rather than looking for
@@ -239,7 +225,7 @@ Add `embed` to show the viewport, timeline, browser tree, and joint controls wit
 the ribbon, file menus, or start page:
 
 ```html
-<iframe src="https://docs.mstudio.invalid/app/?embed&open=https://example.org/arm.mstudio"
+<iframe src="https://your-server.example/?embed&open=https://example.org/arm.mstudio"
         width="960" height="540" title="Arm design"></iframe>
 ```
 
@@ -251,7 +237,7 @@ Use `embed=editor` instead for a page that keeps the designs itself and has peop
 the frame. It needs no `open`:
 
 ```html
-<iframe src="https://docs.mstudio.invalid/app/?embed=editor"
+<iframe src="https://your-server.example/?embed=editor"
         width="1280" height="800" title="Modelling"></iframe>
 ```
 

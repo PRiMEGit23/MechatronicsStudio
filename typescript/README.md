@@ -1,6 +1,6 @@
 # mstudio (TypeScript)
 
-Parametric parts written as TSX that build real [Mechatronics Studio](https://mstudio.invalid) designs: a `.mstudio`
+Parametric parts written as TSX that build real [Mechatronics Studio](https://github.com/PRiMEGit23/MechatronicsStudio) designs: a `.mstudio`
 file with the whole history (sketches, extrudes, fillets, holes, patterns) and the parameters, so
 the part stays editable in the app. It drives `mstudio-cli mcp` the way the Python client does
 (`python/`), and every engine command is also there, typed, through `Session`.

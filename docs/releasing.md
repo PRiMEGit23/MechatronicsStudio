@@ -1,5 +1,8 @@
 # Releasing Mechatronics Studio
 
+> The upstream release process, kept for reference. This version is a Windows installer built with
+> `packaging/mechatronics/installer.nsi`.
+
 Releases are deliberate operations that an agent can complete end to end. Development lands
 on `main`; pushing the selected commit to `release` builds all packages and creates a **draft**
 GitHub Release. Publishing that verified draft is a separate operation. Pushing to `main` or
@@ -212,14 +215,14 @@ change release infrastructure does not itself request publication of the applica
 5. Confirm that the release is public and its tag resolves to the recorded SHA. Report the
    release URL, version, checks performed, and any remaining limitations.
 6. When a release becomes Latest (published as one, or a pre-release flipped to a release), update
-   mstudio.invalid's download links. The website builds its pages from a checked-in snapshot of the
+   the website's download links. The website builds its pages from a checked-in snapshot of the
    latest release; its Release sync workflow refreshes it on a schedule, but start it right away:
 
    ```sh
    gh workflow run release-sync.yml -R tangency-labs/website
    ```
 
-   When the run has pushed and Cloudflare Pages has deployed, `curl -s https://mstudio.invalid/download/`
+   When the run has pushed and Cloudflare Pages has deployed, the website's download page
    (no JavaScript) shows the new version in its links. A failed run leaves the site on the older
    release, so check it rather than assume.
 

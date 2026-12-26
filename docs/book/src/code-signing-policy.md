@@ -2,41 +2,21 @@
 
 ## What is signed
 
+Nothing yet. The Windows installer and the programs in it are not code-signed, so SmartScreen warns
+that they are from an unknown publisher. Each release lists the SHA-256 of the installer in
+`SHA256SUMS.txt`: compare it before you run the file.
+
 Mechatronics Studio is built from the public source in
-[PRiMEGit23/MechatronicsStudio](https://github.com/PRiMEGit23/MechatronicsStudio) by the release workflow,
-and published by Tangency Labs.
-
-- **macOS:** the app is signed with Tangency Labs' Apple Developer ID and notarized by Apple.
-- **Windows:** the app (`mstudio.exe`), the command-line tool (`mstudio-cli.exe`) and the
-  MSI installer are unsigned for now. They will be signed by Tangency Labs through Azure Artifact
-  Signing once its validation is complete; this page will say so when it happens.
-- **Linux and the other packages:** unsigned. Each release lists the SHA-256 of every file in
-  `SHA256SUMS.txt`.
-
-Only files built by the release workflow from this repository are ever signed.
+[PRiMEGit23/MechatronicsStudio](https://github.com/PRiMEGit23/MechatronicsStudio).
 
 ## Who maintains it
 
-Mechatronics Studio is maintained by [Brennen Herbruck](https://github.com/bherbruck) at Tangency Labs.
-Contributions from others land through pull requests that are reviewed before they merge, and
-every release is approved by hand before it is published. Multi-factor authentication is required
-on the accounts that publish releases.
+[PRiMEGit23](https://github.com/PRiMEGit23) maintains and publishes Mechatronics Studio. It is a fork of
+an open-source CAD project; [THIRD_PARTY_LICENSES.md](https://github.com/PRiMEGit23/MechatronicsStudio/blob/mechatronics-studio/THIRD_PARTY_LICENSES.md)
+credits that project and everything else it includes.
 
 ## Privacy
 
-Mechatronics Studio sends nothing about you or your designs unless you ask it to, with two exceptions, both
-of which you can turn off:
-
-- **The update check** asks GitHub whether a newer release exists, at start and once a day. See
-  [Updates and privacy](guide/updates.md).
-- **Anonymous usage statistics** (release builds): once a day, a random installation ID, the
-  version, operating system and architecture, the minutes you used the app, and for each tool and
-  operation how often it was used or failed and how long it took, as counts. Never your designs,
-  file names, parameters, error messages or anything you type. Turn them off in
-  **Preferences › Privacy**, with `DO_NOT_TRACK=1` or `MSTUDIO_NO_TELEMETRY=1`, or by your
-  organization's policy `UsageStatistics`
-  ([Managing Mechatronics Studio in an organization](guide/managed-deployment.md)). The full list of what
-  is sent is in [Privacy](https://github.com/PRiMEGit23/MechatronicsStudio/blob/mechatronics-studio/docs/privacy.md).
-
-Features that reach the network otherwise, such as sending a problem report or the Assistant
-with an online model, do so only when you set them up and use them.
+Mechatronics Studio runs locally. Nothing is sent online unless you add an API key or ask for something
+that needs the internet. There are no usage statistics, no crash uploads and no update check.
+[Privacy](https://github.com/PRiMEGit23/MechatronicsStudio/blob/mechatronics-studio/docs/privacy.md) lists what can go online, and only when you choose it.

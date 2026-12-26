@@ -15,7 +15,7 @@ needed most.
 Before choosing a task, check the [command inventory](docs/features.md) and
 [roadmap](docs/roadmap-detail.md) for implemented capabilities and current priorities.
 
-Questions, ideas or want to say what you're working on? Join the [Discord](https://discord.gg/FtU4NQNVDH).
+Questions, ideas or want to say what you're working on? [Open an issue](https://github.com/PRiMEGit23/MechatronicsStudio/issues).
 
 ## Kernel work goes in solidcore/
 
@@ -223,13 +223,12 @@ document, engine and UI) holds state and maps input to commands, with no geometr
    `NavCaps` saying whether it can orbit (off for flat 2D pages) and pick. New canvases must use
    `navigation::handle`; never read drags, the wheel or pinch to move the camera yourself. The
    `hand_rolled_camera_input_is_rejected` test fails if a page does.
-7. **Build UI from the kit.** See the component gallery at
-   [docs.mstudio.invalid/kit/](https://docs.mstudio.invalid/kit/) before adding UI: every `ui_kit`
-   component live, with how to call it and its do's and don'ts (`cargo run -p ui-kit-gallery`
-   opens it on the desktop).
+7. **Build UI from the kit.** See the component gallery
+   (`cargo run -p ui-kit-gallery`) before adding UI: every `ui_kit` component live, with how to
+   call it and its do's and don'ts.
 
 Labels, parameter docs, messages and docs use the terms in the
-[glossary](https://docs.mstudio.invalid/reference/glossary.html): one term for each idea. A change that adds a new
+[glossary](docs/book/src/reference/glossary.md): one term for each idea. A change that adds a new
 idea adds its term there.
 
 [AGENTS.md](AGENTS.md) has the long form of these rules. It's written for AI agents, but it's
