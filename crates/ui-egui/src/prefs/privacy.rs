@@ -1,17 +1,25 @@
-//! Privacy preferences: anonymous usage statistics (`usage_stats`, docs/privacy.md).
+//! Privacy preferences: what stays on this computer, saved feedback, and (in a build that has them) anonymous usage statistics (`usage_stats`, docs/privacy.md).
 use super::*;
 
 pub(super) fn show(app: &mut SolveApp, ui: &mut egui::Ui) {
     ui_kit::settings_page(ui, |ui| {
         ui_kit::settings_heading(ui, tr!(app, "prefs.privacy"), tr!(app, "prefs.privacy_note"));
+        ui_kit::settings_section(ui, "privacy_local", tr!(app, "privacy.local_title"), |ui| {
+            ui.horizontal_wrapped(|ui| ui_kit::text(ui, tr!("privacy.local"), ui_kit::Text::Inline));
+            ui.horizontal_wrapped(|ui| ui_kit::settings_inline_note(ui, tr!("privacy.asked")));
+        });
+        #[cfg(not(target_arch = "wasm32"))]
+        ui_kit::settings_section(ui, "feedback", tr!(app, "feedback.title"), |ui| {
+            ui.horizontal_wrapped(|ui| ui_kit::settings_inline_note(ui, tr!("feedback.about")));
+            let export = ui_kit::button(ui, tr!("feedback.export"), ui_kit::Button::Normal);
+            crate::scenario::publish_target("prefs:feedback:export", export.rect);
+            if export.clicked() {
+                crate::agent_chat::feedback::export(app);
+            }
+        });
+        #[cfg(feature = "usage-stats")]
         ui_kit::settings_section(ui, "usage_statistics", tr!(app, "prefs.privacy.usage"), |ui| usage(app, ui));
     });
-}
-
-/// A build without the `usage-stats` feature has none of it.
-#[cfg(not(feature = "usage-stats"))]
-fn usage(app: &mut SolveApp, ui: &mut egui::Ui) {
-    ui_kit::settings_inline_note(ui, tr!(app, "prefs.privacy.not_included"));
 }
 
 #[cfg(feature = "usage-stats")]

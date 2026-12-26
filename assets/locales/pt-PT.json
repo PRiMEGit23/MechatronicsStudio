@@ -1219,7 +1219,6 @@
   "help.connect_note": "Reinicie cada assistente para carregar o servidor Mechatronics Studio. Foi criada uma cópia de segurança .bak de cada ficheiro antes de ser alterado.",
   "help.connect_title": "Ligar assistentes de IA",
   "help.face.delete": "Remove as faces selecionadas e deixa as faces vizinhas fechar a abertura, ou deixa a abertura aberta como superfície. Use-o para retirar uma aresta arredondada, um furo ou um ressalto que esteja a atrapalhar.",
-  "help.font_details": "A interface usa os tipos de letra incorporados do egui (Ubuntu Light e Hack, sob a Ubuntu Font Licence e a licença MIT/Bitstream Vera; Noto Emoji e o tipo de letra de ícones emoji, sob a OFL e a MIT). O texto dos esboços usa Liberation Sans (SIL OFL 1.1). O pacote opcional de tipos de letra das Crafting Apps, craft-fonts (BIZ UDPGothic, Shippori Mincho, BIZ UDMincho, Noto Sans CJK SC, Noto Sans Arabic; SIL OFL 1.1), não está incluído nas compilações do Mechatronics Studio.",
   "help.fonts": "Tipos de letra",
   "help.licences": "Licenças",
   "help.material.assign": "Define o material de que os corpos selecionados são feitos, como aço, alumínio ou ABS. Use-o para que a massa e o peso correspondam à peça real.",

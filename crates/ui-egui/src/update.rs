@@ -32,12 +32,16 @@ use mstudio_theme::Tokens;
 /// The Mac App Store build (the `mas` cargo feature, issue #26091): the store updates the app, so
 /// it never checks, offers, downloads or installs an update, and Help and Preferences leave the
 /// update entries out (App Review guideline 2.4.5(vii)). Every other build leaves it false.
-pub const STORE_BUILD: bool = cfg!(feature = "mas");
+///
+/// Mechatronics Studio's beta has no update server either: the updater is off in every build, and
+/// [`LATEST_API`] names a host that cannot exist. Only the tests keep it on, so the code still works
+/// when there is a server to ask.
+pub const UPDATER_OFF: bool = cfg!(feature = "mas") || !cfg!(test);
 
-/// The repository releases come from.
-pub const REPO: &str = "PRiMEGit23/MechatronicsStudio";
+/// Where the release pages are (opened in the browser, never asked by the app).
+pub const RELEASES: &str = "https://github.com/PRiMEGit23/MechatronicsStudio/releases";
 /// The one request an update check makes.
-pub const LATEST_API: &str = "https://api.github.com/repos/PRiMEGit23/MechatronicsStudio/releases/latest";
+pub const LATEST_API: &str = "https://updates.mstudio.invalid/releases/latest";
 /// Where Download goes when no package fits this installation.
 pub const RELEASES_PAGE: &str = "upstream release latest";
 /// Release pages and assets must be on GitHub, under this repository. The repository moved to the
@@ -104,11 +108,10 @@ pub fn comparable(v: &semver::Version) -> semver::Version {
 /// candidate and nightly releases are all tagged `v<version>`), else, for a development build or
 /// a string that is not a version, the release history.
 pub fn release_notes_url(version: &str, release_build: bool) -> String {
-    const HISTORY: &str = "upstream";
     if release_build && parse_version(version).is_some() && version.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '+')) {
-        format!("{HISTORY}/tag/v{version}")
+        format!("{RELEASES}/tag/v{version}")
     } else {
-        HISTORY.to_string()
+        RELEASES.to_string()
     }
 }
 
@@ -752,7 +755,7 @@ pub fn offered(app: &SolveApp) -> Option<&Release> {
 /// Checks may run here: a release build with the host's HTTP client, or a test feed, unless the
 /// organization's policy turned checks off.
 pub fn available(app: &mut SolveApp) -> bool {
-    !STORE_BUILD
+    !UPDATER_OFF
         && !app.updater.off
         && app.policy.mandatory.check_for_updates() != Some(false)
         && (app.updater.feed.is_some() || (app.services.http_get.is_some() && app.updater.kind().checks()))
@@ -761,7 +764,7 @@ pub fn available(app: &mut SolveApp) -> bool {
 /// Per frame: the first frame of each launch starts an automatic check, the open app checks
 /// again once a day (an hour after a failure), and a finished check is collected.
 pub fn tick(app: &mut SolveApp, ctx: &egui::Context) {
-    if STORE_BUILD {
+    if UPDATER_OFF {
         return;
     }
     poll_install(app);
@@ -799,7 +802,7 @@ pub fn tick(app: &mut SolveApp, ctx: &egui::Context) {
 /// Check now (Help or Preferences): show progress and the result, ignoring the daily interval,
 /// but not GitHub's rate limit. A check already in flight serves the manual request too.
 pub fn check_now(app: &mut SolveApp, ctx: &egui::Context) {
-    if STORE_BUILD {
+    if UPDATER_OFF {
         return;
     }
     app.updater.open = true;
@@ -919,7 +922,7 @@ fn poll(app: &mut SolveApp) {
 
 /// How this installation updates in place, when the host can download (None: Download only).
 pub fn install_method(app: &mut SolveApp) -> Option<install::Method> {
-    if STORE_BUILD {
+    if UPDATER_OFF {
         return None;
     }
     // A launcher updates its copies itself: no Update now, no replacing the AppImage under it.

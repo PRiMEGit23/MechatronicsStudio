@@ -201,10 +201,10 @@ fn menu_bar(app: &SolveApp, recent: &[String]) -> MenuBar {
     file.extend([Item::sep(), item(app.tr_label("Design Properties"), &DESIGN_PROPERTIES)]);
     let edit = vec![item(mstudio_ui_egui::tr!(app, "ui.undo"), &FileAction::Undo), item(mstudio_ui_egui::tr!(app, "ui.redo"), &FileAction::Redo)];
     let window = vec![item(app.tr_label("Agent Chat"), &FileAction::AgentChat)];
-    // The Mac App Store build has no Check for Updates (`update::STORE_BUILD`).
+    // The Mac App Store build has no Check for Updates (`update::UPDATER_OFF`).
     let help = HELP
         .iter()
-        .filter(|h| **h != "updates" || !mstudio_ui_egui::update::STORE_BUILD)
+        .filter(|h| **h != "updates" || !mstudio_ui_egui::update::UPDATER_OFF)
         .map(|h| Item::action(HELP_ID, help_label(app, h), "").with(json!({ "item": h })))
         .collect();
     MenuBar {
@@ -373,8 +373,8 @@ mod tests {
         entries.retain(|i| i.id != "-");
         // App menu 2 + Quit; File: New, New Drawing, New Part, New Assembly, New Drawing File, Open,
         // 1 recent, Clear, 3 inserts, Save, Save As, Save All, Revert, JSON, Verify Signature,
-        // 9 exports, Properties; Edit 2; Window 1; Help 7.
-        assert_eq!(entries.len(), 3 + 8 + 3 + 5 + 1 + 9 + 1 + 2 + 1 + 7, "{:?}", entries.iter().map(|i| &i.id).collect::<Vec<_>>());
+        // 9 exports, Properties; Edit 2; Window 1; Help 6 (no Check for Updates: `UPDATER_OFF`).
+        assert_eq!(entries.len(), 3 + 8 + 3 + 5 + 1 + 9 + 1 + 2 + 1 + 6, "{:?}", entries.iter().map(|i| &i.id).collect::<Vec<_>>());
         for item in &entries {
             assert!(entry_of(&item.id, item.params.as_ref()).is_some(), "`{}` {:?} runs nothing", item.id, item.params);
         }

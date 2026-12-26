@@ -1391,7 +1391,6 @@
   "help.connect_note": "ກະລຸນາປິດແລ້ວເປີດຜູ້ຊ່ວຍແຕ່ລະຕົວໃໝ່ ເພື່ອໃຫ້ໂຫຼດເຊີບເວີ Mechatronics Studio. ແຕ່ລະໄຟລ໌ຖືກສຳຮອງເປັນ .bak ໄວ້ກ່ອນການປ່ຽນແປງ.",
   "help.connect_title": "ເຊື່ອມຕໍ່ຜູ້ຊ່ວຍ AI",
   "help.face.delete": "ລຶບພື້ນຜິວທີ່ເລືອກ ແລະ ໃຫ້ຜິວຂ້າງຄຽງປິດຊ່ອງວ່າງ ຫຼື ປະຊ່ອງວ່າງໄວ້ເປັນພື້ນຜິວເປີດ. ໃຊ້ເພື່ອລຶບຂອບມົນ, ຮູ ຫຼື ເດືອຍທີ່ກີດຂວາງອອກ.",
-  "help.font_details": "ສ່ວນຕິດຕໍ່ຜູ້ໃຊ້ໃຊ້ຟອນຕ໌ທີ່ຕິດມານຳຂອງ egui (Ubuntu Light ແລະ Hack, ພາຍໃຕ້ໃບອະນຸຍາດ Ubuntu Font ແລະ MIT/Bitstream Vera; Noto Emoji ແລະ ຟອນຕ໌ໄອຄອນອີໂມຈິ, ພາຍໃຕ້ OFL ແລະ MIT). ຂໍ້ຄວາມເສັ້ນຮ່າງໃຊ້ Liberation Sans (SIL OFL 1.1). ຊຸດຟອນຕ໌ທາງເລືອກ craft-fonts ຂອງ Crafting Apps (BIZ UDPGothic, Shippori Mincho, BIZ UDMincho, Noto Sans CJK SC, Noto Sans Arabic; SIL OFL 1.1) ບໍ່ໄດ້ຮວມຢູ່ໃນລຸ້ນປະກອບຂອງ Mechatronics Studio.",
   "help.fonts": "ຟອນຕ໌",
   "help.licences": "ໃບອະນຸຍາດ",
   "help.material.assign": "ກຳນົດວັດສະດຸທີ່ໃຊ້ສ້າງວັດຖຸທີ່ເລືອກ ເຊັ່ນ: ເຫຼັກກ້າ, ອາລູມິນຽມ ຫຼື ພລາສຕິກ ABS. ໃຊ້ເພື່ອໃຫ້ມວນສານ ແລະ ນ້ຳໜັກກົງກັບຊິ້ນສ່ວນຕົວຈິງ.",

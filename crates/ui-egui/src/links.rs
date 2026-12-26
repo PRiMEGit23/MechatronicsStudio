@@ -10,9 +10,6 @@
 use crate::SolveApp;
 use crate::prefs::Prefs;
 
-pub const KOFI_URL: &str = "https://ko-fi.com/bherbruck";
-pub const DISCORD_URL: &str = "https://discord.gg/FtU4NQNVDH";
-
 /// One link and every place that shows it.
 pub struct Link {
     /// The id the Help menu and the start page's links go by.
@@ -40,7 +37,7 @@ pub struct Link {
     pub pref: &'static str,
 }
 
-/// Mechatronics Studio carries none of Mechatronics Studio's donation or community links.
+/// Mechatronics Studio carries no donation or community links.
 pub const LINKS: &[Link] = &[];
 
 pub fn by_id(id: &str) -> Option<&'static Link> {
@@ -89,8 +86,6 @@ mod tests {
     fn each_link_opens_its_own_page_and_only_that() {
         crate::i18n::install();
         let ctx = egui::Context::default();
-        let urls: Vec<_> = LINKS.iter().map(|l| l.url).collect();
-        assert_eq!(urls, ["https://ko-fi.com/bherbruck", "https://discord.gg/FtU4NQNVDH"]);
         for link in LINKS {
             ctx.begin_pass(egui::RawInput::default());
             assert!(run(&ctx, link.id), "{}", link.id);

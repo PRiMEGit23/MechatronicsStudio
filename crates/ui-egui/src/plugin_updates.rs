@@ -89,7 +89,8 @@ pub(crate) fn offered<'a>(app: &'a SolveApp, plugin: &Plugin) -> Option<&'a Offe
 }
 
 fn checks_allowed(app: &SolveApp) -> bool {
-    crate::plugin_install::available()
+    !crate::update::UPDATER_OFF
+        && crate::plugin_install::available()
         && crate::plugin_install::from_addresses()
         && app.services.http_get.is_some()
         && crate::policy::check_updates(app)

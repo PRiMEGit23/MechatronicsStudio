@@ -953,8 +953,6 @@ pub(crate) fn page_in_dir(app: &mut SolveApp, ui: &mut egui::Ui, dir: Option<&Pa
             // global host resource limits, which are rarely useful without a plugin (#18764).
             let intro = crate::ui_kit::text(ui, tr!("prefs.plugins_get_started"), crate::ui_kit::Text::Hint("plugins_get_started"));
             crate::scenario::publish_rect("prefs:plugins:get_started", intro.rect);
-            let guide = ui.hyperlink_to(RichText::new(tr!("prefs.plugins_guide")), "upstream docs/plugins.md");
-            crate::scenario::publish_target("prefs:plugins:guide", guide.rect);
             ui.add_space(8.0);
         }
         ui.horizontal_wrapped(|ui| {
@@ -1998,10 +1996,8 @@ mod tests {
             page_frame(&mut h.app, &ctx, &dir, vec![]);
         }
         let help = crate::scenario::rect_of("prefs:plugins:get_started").expect("how to install a plugin");
-        let guide = crate::scenario::rect_of("prefs:plugins:guide").expect("link to plugin guide");
         let install = crate::scenario::rect_of("prefs:plugins:install").expect("Install plugin button");
-        assert!(help.bottom() < guide.top(), "help comes before documentation");
-        assert!(guide.bottom() < install.top(), "the page leads with how to get plugins");
+        assert!(help.bottom() < install.top(), "the page leads with how to get plugins");
         assert!(!h.app.preferences.plugin_limits_expanded);
         assert!(h.app.prefs_window.plugin_limit_inputs.is_none(), "global resource fields start folded");
         assert!(!dir.exists(), "looking at an empty page creates no plugin folder");

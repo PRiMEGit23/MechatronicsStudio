@@ -1099,12 +1099,12 @@ fn releases_under_either_owner_are_accepted() {
 fn the_version_links_to_its_release_notes() {
     // A release build opens the page of its own release; stable, candidate and nightly tags all exist.
     for v in ["0.17.0", "0.21.0-rc.2", "0.20.0-nightly.20261023.69.1"] {
-        assert_eq!(release_notes_url(v, true), format!("upstream release v{v}"));
+        assert_eq!(release_notes_url(v, true), format!("{RELEASES}/tag/v{v}"));
     }
     // A development build has no release of its own: the release history, which is what the issue asks for.
-    assert_eq!(release_notes_url("0.17.0", false), "upstream");
+    assert_eq!(release_notes_url("0.17.0", false), RELEASES);
     // Anything that is not a version never ends up in a URL.
-    assert_eq!(release_notes_url("0.1/../../x", true), "upstream");
+    assert_eq!(release_notes_url("0.1/../../x", true), RELEASES);
 }
 
 #[test]
@@ -1754,9 +1754,11 @@ fn a_check_started_by_the_app_reads_the_policy_feed() {
     assert_eq!(h.app.updater.release.as_ref().map(|r| r.tag.as_str()), Some("v1.2.3"));
 }
 
-/// Every build but the Mac App Store one keeps the updater (`STORE_BUILD`, issue #26091).
+/// The updater still works where it is on (`UPDATER_OFF`: only in the tests until there is an update
+/// server); what it asks can never be a real host.
 #[test]
-fn every_other_build_keeps_the_updater() {
+fn the_updater_works_when_it_is_on() {
+    assert!(LATEST_API.starts_with("https://updates.mstudio.invalid/"));
     assert!(crate::help::listed("updates"));
     let dir = scratch();
     let (feed, version) = next_release_feed(&dir.0);

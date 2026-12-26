@@ -1357,7 +1357,7 @@ fn services(cc: &eframe::CreationContext<'_>, folder: &DialogFolder) -> Services
         })),
         open_path: Some(Box::new(open_with::open_with_default_app)),
         open_bytes: None,
-        workshop_get: Some(std::sync::Arc::new(workshop_get)),
+        workshop_get: None, // the Workshop was the original project's server; Mechatronics Studio has none
     }
 }
 
@@ -1374,6 +1374,7 @@ fn http_download(url: &str, to: &std::path::Path, progress: &dyn Fn(u64, Option<
 /// HTTPS GET for Workshop links (docs/workshop-links.md): workshop.mstudio.invalid only, no
 /// redirects, certificates from the operating system, a 30 s limit, at most 32 MB, and the
 /// response's signature headers, which the index is checked against.
+#[allow(dead_code)] // kept for upstream merges; nothing calls it
 fn workshop_get(url: &str) -> Result<mstudio_ui_egui::workshop::Signed, String> {
     use std::time::Duration;
     let host = mstudio_ui_egui::workshop::index::HOST;
@@ -1647,6 +1648,19 @@ impl mstudio_ui_egui::agent_chat::backend::Secrets for Keychain {
     }
 }
 
+/// The start only prints its help or version, so it must change nothing on the computer.
+fn asks_only(mut args: impl Iterator<Item = std::ffi::OsString>) -> bool {
+    args.any(|a| matches!(a.to_str(), Some("--help" | "-h" | "--version" | "-V")))
+}
+
+#[cfg(test)]
+#[test]
+fn only_help_and_version_leave_old_settings_where_they_are() {
+    let asks = |args: &[&str]| asks_only(args.iter().map(std::ffi::OsString::from));
+    assert!(asks(&["--help"]) && asks(&["-h"]) && asks(&["--safe-mode", "--version"]) && asks(&["-V"]));
+    assert!(!asks(&[]) && !asks(&["help.mstudio"]) && !asks(&["--control", "7878"]));
+}
+
 /// The per-user settings folder: eframe's storage (`app.ron`) and the anti-aliasing preference.
 fn settings_dir() -> Result<Option<std::path::PathBuf>, String> {
     let selected = std::env::var_os("MSTUDIO_SETTINGS_DIR");
@@ -1852,9 +1866,12 @@ fn main() -> eframe::Result {
     // The agent chat starts this executable with `--cli` as its agent's MCP server.
     mstudio_ui_egui::agent_chat::set_runs_cli();
     // Data folders and registry keys from before the rename move to the new names, before
-    // anything reads or writes them (once: the old ones are gone afterwards).
-    for problem in mstudio_engine::io::legacy_import::migrate_on_start() {
-        mstudio_engine::note!("Mechatronics Studio: {problem}");
+    // anything reads or writes them (once: the old ones are gone afterwards). Asking for the help
+    // or the version moves nothing.
+    if !asks_only(std::env::args_os().skip(1)) {
+        for problem in mstudio_engine::io::legacy_import::migrate_on_start() {
+            mstudio_engine::note!("Mechatronics Studio: {problem}");
+        }
     }
     // macOS: the helper that starts the app again after a crash; it never shows anything.
     #[cfg(target_os = "macos")]

@@ -109,6 +109,8 @@ macro_rules! unpaged_preferences {
             send_formats: std::collections::BTreeMap<String, String> = std::collections::BTreeMap::new();
             /// Send to Slicer: the last slicer used (an installed slicer's id or a program path).
             send_slicer: String = String::new();
+            /// The first-start window (`mech_setup`) was shown and closed.
+            setup_seen: bool = false;
             /// A shape's shortcut (C, R, ...) starts the tool the menu lists it next to (#22247). A mode of
             /// the shape tools, set in the Sketch Palette's Feature Options while one runs and kept; no
             /// Preferences page shows or resets it. Off (the default): the key starts the family's tool

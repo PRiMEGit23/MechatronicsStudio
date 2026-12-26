@@ -34,6 +34,8 @@ pub mod mech_panels;
 pub mod mech_prep;
 pub mod mech_prompt;
 pub mod mech_rail;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod mech_setup;
 pub mod mech_studio;
 pub mod mech_systems;
 pub mod mechatronics;

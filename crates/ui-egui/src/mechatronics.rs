@@ -33,6 +33,9 @@ pub struct State {
     #[cfg(not(target_arch = "wasm32"))]
     engine: Option<std::process::Child>,
     engine_tried: bool,
+    /// The first-start window.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub setup: crate::mech_setup::State,
     last_check: Option<web_time::Instant>,
 }
 
@@ -110,6 +113,9 @@ pub fn tick(app: &mut SolveApp, ctx: &egui::Context) {
             prepare_bridge();
             remove_old_plugin(app);
             default_parts_library(app);
+        }
+        if app.mechatronics.install_done {
+            crate::mech_setup::first_start(app, ctx);
         }
         crate::mech_panels::tick(app);
         run_engine_commands(app);

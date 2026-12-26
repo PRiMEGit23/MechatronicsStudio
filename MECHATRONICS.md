@@ -2,7 +2,7 @@
 
 Mechatronics Studio is a CAD program for mechatronics, built on open-source Rust CAD code
 (MIT OR Apache-2.0; credits in `THIRD_PARTY_LICENSES.md`). It has its own look (the Graphite workshop theme: charcoal and amber, the
-Archivo typeface, recoloured icons) and a department rail down the left edge: Design, Parts,
+Archivo typeface, its own icons) and a department rail down the left edge: Design, Parts,
 Fasteners, Wiring, Circuits, Firmware, Simulate, Live, Motion, Make, Calculate and Project, then the AI team and
 Settings. Besides part, assembly and drawing modelling, it has:
 
@@ -129,14 +129,15 @@ a release. The upstream project's workflows are kept, switched off, in `.github/
 
 ## Own name, own data, no calls home
 
-The app's name is Mechatronics Studio in every language and message. Settings and data live in
-`%LOCALAPPDATA%\MechatronicsStudio`. It sends no usage statistics and no problem reports, does not
-check for updates, and does not add itself to other AI apps unless the user turns that on.
+The app's name is Mechatronics Studio in every language and message. Settings live in
+`%APPDATA%\MechatronicsStudio`, projects in `%USERPROFILE%\mstudio-team`. It runs locally: no usage
+statistics, no crash uploads, no update check. What can go online, and only when you choose it, is
+listed in `docs/privacy.md`. Setup adds the engineering team to LM Studio's chat on this computer.
 New files are saved as `.mstudio`; designs saved by earlier releases still open.
 
 ## Name and icon
 
-The upstream project's name, logo and app icon are covered by its brand licence, printed in
-`THIRD_PARTY_LICENSES.md`. This build uses its own name and app icon. The upstream interface icon
-artwork, also covered by that licence, is still used: before you give this build to other people,
-ask the upstream maintainers for written permission or replace that artwork.
+The app's name, icon and interface icons are its own, under MIT OR Apache-2.0. The upstream
+project's name, logo and app icon are covered by its brand licence, printed in
+`THIRD_PARTY_LICENSES.md`; none of them is in the installer. Some of those files are still in the
+source tree (`assets/branding`, `assets/icons/app`).

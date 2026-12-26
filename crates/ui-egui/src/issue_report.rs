@@ -23,7 +23,7 @@ const MAX_BODY: usize = 24_000;
 // context.
 const MAX_REPORT: usize = 3 * 4 * MAX_ANSWER + MAX_BODY + 1000;
 const MAX_IMAGE_PIXELS: usize = 16_000_000;
-const ISSUE_URL: &str = "upstream";
+const ISSUE_URL: &str = "https://github.com/PRiMEGit23/MechatronicsStudio/issues/new";
 /// GitHub turns away a request whose link and headers together pass about 7,000 bytes: someone
 /// who isn't signed in gets "Whoops, something went wrong!" instead of the form (#20510).
 const GITHUB_REQUEST: usize = 7000;
@@ -1921,7 +1921,7 @@ mod tests {
         let mut app = app();
         app.run("solid.box", json!({"length":10,"width":10,"height":10})).unwrap();
         let mut draft = draft_for(&app, None, None);
-        draft.description = "The fillet fails: \"radius 6 > 5\" & the preview shows #3 + 50% of the edge 🚀\n".repeat(8);
+        draft.description = "The fillet fails: \"radius 6 > 5\" & the preview shows #3 + 50% of the edge 🚀\n".repeat(7);
         draft.steps = "1. Sketch a circle on XY\n2. Extrude it 10 mm\n3. Fillet the top edge with 6 mm".into();
         let body = draft.report_body();
         assert!(body.len() >= 1600, "as long as a typical report: {}", body.len());

@@ -29,11 +29,12 @@ pub fn build_date() -> &'static str {
     BUILD.get().map_or("unknown", |build| build.1)
 }
 /// The user and developer guide (docs/book, published by .github/workflows/pages.yml).
-pub const DOCS_URL: &str = "https://docs.mstudio.invalid/";
+/// The user guide in the installed bundle, as plain text any computer opens.
+const GUIDE: &str = "Guide.txt";
 const ATTRIBUTION: &str = include_str!(concat!(env!("OUT_DIR"), "/package-inputs/THIRD_PARTY_LICENSES.md"));
 /// THIRD_PARTY_LICENSES.md as Markdown, parsed once: its tables run to a thousand rows (#7776).
 static ATTRIBUTION_BLOCKS: std::sync::LazyLock<Vec<crate::update::Block>> = std::sync::LazyLock::new(|| crate::update::parse_markdown(ATTRIBUTION));
-use mstudio_engine::licences::{LICENSE_APACHE, LICENSE_MIT, NOTICE, THIRD_PARTY};
+use mstudio_engine::licences::{LICENSE_APACHE, LICENSE_MIT, NOTICE, PYTHON, THIRD_PARTY};
 
 #[derive(Default)]
 pub struct HelpState {
@@ -87,11 +88,12 @@ fn policy_line_for(policy: &crate::policy::Policy) -> String {
 
 /// Whether this build has a Help menu item at all: Install mstudio-cli command is macOS only,
 /// and the Mac App Store build has no Check for Updates (the store updates it,
-/// [`crate::update::STORE_BUILD`]).
+/// [`crate::update::UPDATER_OFF`]).
 pub fn listed(item: &str) -> bool {
     match item {
         "install_cli" => cfg!(target_os = "macos"),
-        "updates" => !crate::update::STORE_BUILD,
+        "updates" => !crate::update::UPDATER_OFF,
+        "setup" => cfg!(not(target_arch = "wasm32")),
         _ => true,
     }
 }
@@ -99,10 +101,22 @@ pub fn listed(item: &str) -> bool {
 /// Whether a Help menu item can run now: behind an open bug report, the items that open a
 /// window would cover it (#7188). Report an Issue… shows the report.
 pub fn available(app: &SolveApp, item: &str) -> bool {
-    if item == "updates" && crate::update::STORE_BUILD {
+    if item == "updates" && crate::update::UPDATER_OFF {
         return false;
     }
-    app.issue_report.draft.is_none() || !matches!(item, "about" | "shortcuts" | "messages" | "crashes" | "connect" | "updates")
+    app.issue_report.draft.is_none() || !matches!(item, "about" | "shortcuts" | "messages" | "crashes" | "connect" | "updates" | "setup")
+}
+
+/// Help › Documentation: the guide that ships with the app, in the system's text viewer.
+fn open_guide(app: &mut SolveApp) {
+    let file = crate::mechatronics::bundle_dir().map(|d| d.join(GUIDE)).filter(|f| f.is_file());
+    let opened = match (&file, &app.services.open_path) {
+        (Some(file), Some(open)) => open(&file.to_string_lossy()),
+        _ => Err(tr!("help.no_guide").to_owned()),
+    };
+    if let Err(error) = opened {
+        app.set_status(error, true);
+    }
 }
 
 /// Run a Help menu item: `docs`, `about`, `updates`, `version` (the release notes), `shortcuts`, `messages`, `report`, `crashes`,
@@ -113,7 +127,7 @@ pub fn run(app: &mut SolveApp, ctx: &egui::Context, item: &str) {
         return;
     }
     match item {
-        "docs" => ctx.open_url(egui::OpenUrl::new_tab(DOCS_URL)),
+        "docs" => open_guide(app),
         "about" => app.help.about = true,
         "version" => {
             ctx.open_url(egui::OpenUrl::new_tab(crate::update::release_notes_url(crate::update::current_version(), crate::update::release_build())))
@@ -129,6 +143,8 @@ pub fn run(app: &mut SolveApp, ctx: &egui::Context, item: &str) {
             app.set_status(msg, error);
         }
         "messages" => app.messages.open = true,
+        #[cfg(not(target_arch = "wasm32"))]
+        "setup" => crate::mech_setup::open(app, ctx),
         id if crate::links::by_id(id).is_some() => {
             crate::links::run(ctx, id);
         }
@@ -288,6 +304,7 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context, anchor: egui::Pos2) {
             ("messages", "Messages…", "list"),
             ("report", "Report an Issue…", "bug_report"),
             ("crashes", "Crash Reports…", "status_error"),
+            ("setup", tr!("setup.menu"), "assistant"),
             ("connect", "Connect AI assistants…", "settings"),
             ("install_cli", "Install mstudio-cli command", "settings"),
         ]
@@ -324,6 +341,8 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context, anchor: egui::Pos2) {
     about(app, ctx);
     connect(app, ctx);
     crate::crash_ui::show(app, ctx);
+    #[cfg(not(target_arch = "wasm32"))]
+    crate::mech_setup::show(app, ctx);
     crate::messages::show(app, ctx);
 }
 
@@ -374,12 +393,16 @@ fn about(app: &mut SolveApp, ctx: &egui::Context) {
                                 ui_kit::text(ui, text, ui_kit::Text::Report(id, false));
                             });
                         }
-                        ui_kit::section(ui, "third_party", tr!("help.third_party"), false, |ui| {
-                            if ui_kit::button(ui, mstudio_ui_text::tr_label("Copy all licences"), ui_kit::Button::Normal).clicked() {
-                                ctx.copy_text(mstudio_engine::licences::all());
-                            }
-                            ui_kit::text_lines(ui, "sc_third_party", THIRD_PARTY);
-                        });
+                    });
+                });
+                ui_kit::section(ui, "third_party", tr!("help.third_party"), false, |ui| {
+                    if ui_kit::button(ui, mstudio_ui_text::tr_label("Copy all licences"), ui_kit::Button::Normal).clicked() {
+                        ctx.copy_text(mstudio_engine::licences::all());
+                    }
+                    ui.spacing_mut().indent = mstudio_theme::Tokens::get().space_14;
+                    ui.indent("third_party_list", |ui| {
+                        ui_kit::section(ui, "crates", tr!("help.licences_crates"), false, |ui| ui_kit::text_lines(ui, "sc_third_party", THIRD_PARTY));
+                        ui_kit::section(ui, "python", tr!("help.licences_python"), false, |ui| ui_kit::text_lines(ui, "python_licences", PYTHON));
                     });
                 });
             });
@@ -429,10 +452,17 @@ mod tests {
         let left = |id: &str| mstudio_ui_registry::rect_of(&key(id)).map(|r| r.left());
         let parent = left("help.licences").expect("the Licences heading");
         assert_eq!(left("help.fonts"), Some(parent), "Fonts stays beside Licences");
-        for child in ["help.notice", "help.mit", "help.apache", "help.third_party"] {
+        let indented = |child: &str| {
             let x = left(child).unwrap_or_else(|| panic!("{child} is not shown"));
             assert!(x >= parent + mstudio_theme::Tokens::get().space_14 - 0.5, "{child} at {x}, Licences at {parent}");
-        }
+        };
+        ["help.notice", "help.mit", "help.apache"].map(indented);
+        // Third-party licences has its own heading: the crates, then the bundled Python.
+        h.step(&serde_json::json!({"click": {"handle": key("help.licences")}})).unwrap();
+        h.step(&serde_json::json!({"click": {"handle": key("help.third_party")}})).unwrap();
+        h.frames(2);
+        assert_eq!(left("help.third_party"), Some(parent));
+        ["help.licences_crates", "help.licences_python"].map(indented);
     }
 
     #[test]

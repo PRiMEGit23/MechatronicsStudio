@@ -1228,7 +1228,6 @@
   "help.connect_note": "Рестартирайте всеки асистент, за да зареди сървъра на Mechatronics Studio. Всеки файл беше архивиран като .bak, преди да бъде променен.",
   "help.connect_title": "Свързване на AI асистенти",
   "help.face.delete": "Премахва избраните повърхности и позволява на съседните повърхности да затворят празнината, или оставя празнината отворена като повърхност. Използвайте го, за да премахнете заоблен ръб, отвор или издатина, които пречат.",
-  "help.font_details": "Интерфейсът използва вградените шрифтове на egui (Ubuntu Light и Hack, под лиценза Ubuntu Font Licence и лиценза MIT/Bitstream Vera; Noto Emoji и шрифтът за емотикони, под OFL и MIT). Текстът в скиците използва Liberation Sans (SIL OFL 1.1). Опционалният пакет с шрифтове на Crafting Apps, craft-fonts (BIZ UDPGothic, Shippori Mincho, BIZ UDMincho, Noto Sans CJK SC, Noto Sans Arabic; SIL OFL 1.1), не е включен в компилациите на Mechatronics Studio.",
   "help.fonts": "Шрифтове",
   "help.licences": "Лицензи",
   "help.material.assign": "Задава от какво са направени избраните тела, като стомана, алуминий или ABS. Използвайте го, за да съответстват масата и теглото на реалната част.",
