@@ -46,17 +46,21 @@ jobs:
           Copy-Item "$bin/mstudio-cli-bundle.exe" "$stage/mstudio-cli.exe"
           Copy-Item "$bin/mstudio-cli.exe" "$stage/mstudio-cli-full.exe"
           Copy-Item "$bin/mstudio-mcp.exe" $stage
-          foreach ($f in 'LICENSE-MIT','LICENSE-APACHE','NOTICE','THIRD-PARTY-LICENSES.txt') { Copy-Item $f $stage }
+          foreach ($f in 'LICENSE-MIT','LICENSE-APACHE','NOTICE','THIRD-PARTY-LICENSES.txt','THIRD_PARTY_LICENSES.md','mechatronics/PYTHON-LICENSES.txt') { Copy-Item $f $stage }
           Copy-Item mechatronics/studio.ico $stage
-          Copy-Item mechatronics/app/LICENSE "$stage/LICENSE.txt"
+          Copy-Item LICENSE "$stage/LICENSE.txt"
           New-Item -ItemType Directory -Force "$stage/mechatronics" | Out-Null
           Copy-Item -Recurse mechatronics/app "$stage/mechatronics/app"
+          Copy-Item MECHATRONICS.md "$stage/mechatronics/Guide.txt"
           Remove-Item -Recurse -Force "$stage/mechatronics/app/tests" -ErrorAction SilentlyContinue
           # Python for the engine and the team (CPython, PSF licence)
           Invoke-WebRequest $env:PY_URL -OutFile py.tar.gz
           tar -xzf py.tar.gz -C "$stage/mechatronics"
-          & "$stage/mechatronics/python/python.exe" -m pip install --no-warn-script-location pyserial
+          & "$stage/mechatronics/python/python.exe" -m pip install --no-warn-script-location --no-compile --only-binary :all: -r mechatronics/bundled-python.txt
           if ($LASTEXITCODE -ne 0) { throw "pip failed" }
+          & "$stage/mechatronics/python/python.exe" mechatronics/tools/trim_python.py "$stage/mechatronics/python"
+          & "$stage/mechatronics/python/python.exe" mechatronics/tools/python_licences.py "$stage/mechatronics/python" --check
+          if ($LASTEXITCODE -ne 0) { throw "PYTHON-LICENSES.txt does not match the bundle" }
           Remove-Item -Recurse -Force "$stage/mechatronics/python/Lib/test" -ErrorAction SilentlyContinue
 
       - name: Check the engine and the team start

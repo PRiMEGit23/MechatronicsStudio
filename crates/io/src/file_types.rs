@@ -51,7 +51,9 @@ fn register_in(classes: &RegKey, app: &Path, icon: &Path, default: bool) -> std:
     set(LINK, "", "URL:Mechatronics Studio link")?;
     set(LINK, "URL Protocol", "")?;
     set(&format!(r"{LINK}\DefaultIcon"), "", &icon)?;
-    set(&format!(r"{LINK}\shell\open\command"), "", &open)?;
+    // A web page chooses the link's text: after `--open-url` the app takes it as a link only, never
+    // as options or a file, whatever quotes it holds.
+    set(&format!(r"{LINK}\shell\open\command"), "", &format!("\"{}\" --open-url \"%1\"", app.display()))?;
     for ext in extensions() {
         set(&format!(r".{ext}\OpenWithProgids"), PROG_ID, "")?;
         let (key, _) = classes.create_subkey(format!(".{ext}"))?;
@@ -111,7 +113,7 @@ mod tests {
         let (app, icon) = (Path::new(r"C:\a b\mstudio.exe"), Path::new(r"C:\a b\studio.ico"));
         register_in(&classes, app, icon, false).unwrap();
         assert_eq!(text(r"MechatronicsStudio.Design\shell\open\command", "").as_deref(), Some(r#""C:\a b\mstudio.exe" "%1""#));
-        assert_eq!(text(r"mstudio\shell\open\command", "").as_deref(), Some(r#""C:\a b\mstudio.exe" "%1""#));
+        assert_eq!(text(r"mstudio\shell\open\command", "").as_deref(), Some(r#""C:\a b\mstudio.exe" --open-url "%1""#));
         assert_eq!(text("mstudio", "URL Protocol").as_deref(), Some(""));
         for ext in &all {
             assert!(text(&format!(r".{ext}\OpenWithProgids"), PROG_ID).is_some(), "{ext}");

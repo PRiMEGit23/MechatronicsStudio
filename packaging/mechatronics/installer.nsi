@@ -20,6 +20,41 @@ RequestExecutionLevel user
 SetCompressor /SOLID lzma
 BrandingText "${APPNAME} ${VERSION}"
 
+; what Explorer's Details tab shows; the four numbers leave out "-beta.1"
+!searchparse "${VERSION}-" "" VERSION_NUMBERS "-"
+VIProductVersion "${VERSION_NUMBERS}.0"
+VIFileVersion "${VERSION_NUMBERS}.0"
+VIAddVersionKey "ProductName" "${APPNAME}"
+VIAddVersionKey "ProductVersion" "${VERSION}"
+VIAddVersionKey "FileVersion" "${VERSION}"
+VIAddVersionKey "FileDescription" "${APPNAME} setup"
+VIAddVersionKey "CompanyName" "Mechatronics Studio contributors"
+VIAddVersionKey "LegalCopyright" "MIT OR Apache-2.0"
+
+; Before files are replaced or removed: ask for the app to be closed, then stop this copy's own
+; background programs (its engine, the team server LM Studio started). Only programs that run from
+; the install folder are touched.
+!macro StopApp un
+Function ${un}StopApp
+  retry:
+  IfFileExists "$INSTDIR\mstudio.exe" 0 stopped
+  ClearErrors
+  FileOpen $0 "$INSTDIR\mstudio.exe" a
+  IfErrors 0 closed
+  MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "${APPNAME} is open. Save your work and close it, then choose Retry." /SD IDCANCEL IDRETRY retry
+  SetErrorLevel 2
+  Abort "${APPNAME} is still open."
+  closed:
+  FileClose $0
+  System::Call 'kernel32::SetEnvironmentVariable(t "MSTUDIO_INSTALL", t "$INSTDIR")'
+  nsExec::Exec '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command "Get-Process python,pythonw,mstudio-mcp,mstudio-cli,mstudio-cli-full -ErrorAction SilentlyContinue | Where-Object { $$_.Path -and $$_.Path.StartsWith($$env:MSTUDIO_INSTALL + [char]92, [StringComparison]::OrdinalIgnoreCase) } | Stop-Process -Force"'
+  Pop $0
+  stopped:
+FunctionEnd
+!macroend
+!insertmacro StopApp ""
+!insertmacro StopApp "un."
+
 !define MUI_ICON "${STAGE}\studio.ico"
 !define MUI_WELCOMEFINISHPAGE_BITMAP "..\..\mechatronics\installer-welcome.bmp"
 !define MUI_UNWELCOMEFINISHPAGE_BITMAP "..\..\mechatronics\installer-welcome.bmp"
@@ -43,14 +78,16 @@ BrandingText "${APPNAME} ${VERSION}"
 
 Section "${APPNAME}" SecMain
   SectionIn RO
-  ; an engine left from an earlier version, and the old separate-program setup
-  nsExec::Exec '"$SYSDIR\taskkill.exe" /F /IM pythonw.exe /FI "MODULES eq python312.dll"'
+  Call StopApp
+  ; an earlier version's files, and the old separate-program setup
   DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "MechatronicsEngine"
   RMDir /r "$SMPROGRAMS\Mechatronics"
   Delete "$SMPROGRAMS\Mechatronics Studio (troubleshoot).lnk"
+  IfFileExists "$INSTDIR\mstudio.exe" 0 +3
   RMDir /r "$INSTDIR\app"
   RMDir /r "$INSTDIR\python"
   RMDir /r "$INSTDIR\mechatronics\app"
+  RMDir /r "$INSTDIR\mechatronics\python"
   RMDir /r "$INSTDIR\mechatronics\library"
   RMDir /r "$INSTDIR\mechatronics\fasteners"
   SetOutPath "$INSTDIR"
@@ -91,12 +128,31 @@ SectionEnd
 !insertmacro MUI_FUNCTION_DESCRIPTION_END
 
 Section "Uninstall"
-  nsExec::Exec '"$SYSDIR\taskkill.exe" /F /IM pythonw.exe /FI "MODULES eq python312.dll"'
+  Call un.StopApp
+  ; the team's entry in LM Studio's mcp.json, when it is this copy's
+  SetOutPath "$INSTDIR\mechatronics\app"
+  nsExec::Exec '"$INSTDIR\mechatronics\python\python.exe" -m mstudio_team remove-lmstudio --quiet'
+  SetOutPath "$TEMP"
   Delete "$SMPROGRAMS\${APPNAME}.lnk"
   Delete "$DESKTOP\${APPNAME}.lnk"
   nsExec::Exec '"$INSTDIR\mstudio-cli-full.exe" file-types unregister'
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
-  RMDir /r "$INSTDIR"
+  ; only what setup put there: designs someone saved in this folder stay
+  RMDir /r "$INSTDIR\mechatronics"
+  Delete "$INSTDIR\mstudio.exe"
+  Delete "$INSTDIR\mstudio-cli.exe"
+  Delete "$INSTDIR\mstudio-cli-full.exe"
+  Delete "$INSTDIR\mstudio-mcp.exe"
+  Delete "$INSTDIR\studio.ico"
+  Delete "$INSTDIR\LICENSE.txt"
+  Delete "$INSTDIR\LICENSE-MIT"
+  Delete "$INSTDIR\LICENSE-APACHE"
+  Delete "$INSTDIR\NOTICE"
+  Delete "$INSTDIR\THIRD-PARTY-LICENSES.txt"
+  Delete "$INSTDIR\THIRD_PARTY_LICENSES.md"
+  Delete "$INSTDIR\PYTHON-LICENSES.txt"
+  Delete "$INSTDIR\Uninstall.exe"
+  RMDir "$INSTDIR"
   DeleteRegKey HKCU "${UNINSTKEY}"
   DeleteRegKey HKCU "Software\${APPID}"
   ; Projects (%USERPROFILE%\mstudio-team) and settings are kept.
