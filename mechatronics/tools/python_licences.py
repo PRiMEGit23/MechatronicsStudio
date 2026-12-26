@@ -1,0 +1,118 @@
+"""Write mechatronics/PYTHON-LICENSES.txt: the licences of the Python that ships with the app and of
+every package in it, read from the bundle itself, so the list matches what is shipped.
+
+    python mechatronics/tools/python_licences.py <bundled python folder> [--check]
+
+--check writes nothing and fails when the file is out of date or a package has no licence text.
+"""
+from __future__ import annotations
+
+import sys
+from importlib.metadata import distributions
+from pathlib import Path
+
+OUT = Path(__file__).resolve().parents[1] / "PYTHON-LICENSES.txt"
+RULE = "=" * 80
+
+BSD3 = """Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+  * Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimer.
+  * Redistributions in binary form must reproduce the above copyright
+    notice, this list of conditions and the following disclaimer in the
+    documentation and/or other materials provided with the distribution.
+  * Neither the name of the copyright holder nor the names of its
+    contributors may be used to endorse or promote products derived from
+    this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE."""
+
+# Packages that ship no licence file of their own.
+WITHOUT_FILE = {"pyserial": "Copyright (c) 2001-2020 Chris Liechti <cliechti@gmx.net>\nAll Rights Reserved.\n\n" + BSD3}
+
+LIBRARIES = """Libraries inside the Python build (python-build-standalone, https://github.com/astral-sh/python-build-standalone):
+
+- OpenSSL, The OpenSSL Project Authors (https://www.openssl.org): Apache License 2.0 (text in LICENSE-APACHE)
+- libffi, Anthony Green, Red Hat, Inc and others (https://github.com/libffi/libffi): MIT License
+- Expat, Thai Open Source Software Center Ltd, Clark Cooper and the Expat maintainers (https://github.com/libexpat/libexpat): MIT License
+- zlib, Jean-loup Gailly and Mark Adler (https://zlib.net): zlib licence
+- mpdecimal, Stefan Krah (https://www.bytereef.org/mpdecimal): BSD 2-Clause licence
+- SQLite (https://www.sqlite.org) and liblzma from XZ Utils (https://tukaani.org/xz): public domain
+- bzip2, Tcl/Tk and Tix: their texts are part of Python's licence below
+
+pip carries copies of these packages (pip/_vendor), each under its own licence:
+
+- MIT: platformdirs, pyproject-hooks, rich, tomli, truststore, urllib3, setuptools (pkg_resources)
+- Apache-2.0: CacheControl, distro, msgpack, requests
+- Apache-2.0 OR BSD-2-Clause: packaging
+- BSD-2-Clause: Pygments; BSD-3-Clause: idna
+- ISC: resolvelib; PSF-2.0: distlib, typing_extensions
+- MPL-2.0: certifi, unmodified; its source is the package itself (https://github.com/certifi/python-certifi)
+"""
+
+
+def read(p: Path) -> str:
+    return p.read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n").replace("\r", "\n").replace("\f", "\n").strip()
+
+
+def is_licence(name: str) -> bool:
+    n = name.lower()
+    return any(w in n for w in ("licen", "copying", "notice")) and not n.endswith((".py", ".pyc", ".pyi"))
+
+
+def generate(python: Path) -> tuple[str, list[str]]:
+    site = python / "Lib" / "site-packages"
+    dists = sorted(distributions(path=[str(site)]), key=lambda d: d.metadata["Name"].lower())
+    names, texts, missing = [], {}, []
+    for d in dists:
+        md, label = d.metadata, f"{d.metadata['Name']} {d.version}"
+        licence = md.get("License-Expression") or (md.get("License") or "").strip().split("\n")[0][:80]
+        names.append(f"{label}  ({licence or 'see its text'})")
+        files = [Path(d.locate_file(f)) for f in d.files or [] if is_licence(f.name)]
+        found = {read(f): f for f in files if f.is_file()}
+        for text in found:
+            texts.setdefault(text, []).append(label)
+        if not found:
+            text = WITHOUT_FILE.get(md["Name"].lower())
+            if text is None:
+                missing.append(label)
+            else:
+                texts.setdefault(text, []).append(label)
+    out = ["Python in Mechatronics Studio", "",
+           "The engineering engine and the AI team run in a bundled CPython with the packages below.",
+           "Generated by mechatronics/tools/python_licences.py from the bundle itself.", "", *names, "",
+           LIBRARIES, RULE, "CPython", RULE, "", read(python / "LICENSE.txt"), ""]
+    for text, who in sorted(texts.items(), key=lambda t: t[1][0].lower()):
+        out += [RULE, ", ".join(sorted(set(who), key=str.lower)), RULE, "", text, ""]
+    return "\n".join(line.rstrip() for line in "\n".join(out).split("\n")), missing
+
+
+def main() -> int:
+    if len(sys.argv) < 2:
+        print(__doc__)
+        return 2
+    text, missing = generate(Path(sys.argv[1]))
+    if missing:
+        print("no licence text:", ", ".join(missing), file=sys.stderr)
+        return 1
+    if "--check" in sys.argv:
+        same = OUT.exists() and read(OUT) == text.strip()
+        print("PYTHON-LICENSES.txt is", "up to date" if same else "OUT OF DATE")
+        return 0 if same else 1
+    OUT.write_text(text, encoding="utf-8", newline="\n")
+    print(f"wrote {OUT} ({len(text) // 1024} KB)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

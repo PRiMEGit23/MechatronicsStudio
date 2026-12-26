@@ -236,3 +236,4 @@ docs/plugin-examples/panorama/plugin.json
 examples/acceptance/midsurface_isogrid_drafted.json
 examples/acceptance/midsurface_stiffened_panel.json
 examples/acceptance/sensor_enclosure.json
+mechatronics/PYTHON-LICENSES.txt

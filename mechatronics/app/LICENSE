@@ -1,6 +1,21 @@
+Mechatronics Studio is licensed under either of
+
+  - the MIT License (below, and in LICENSE-MIT)
+  - the Apache License, Version 2.0 (in LICENSE-APACHE)
+
+at your option. It is built from SolidCraft, licensed the same way, and includes other
+third-party software under its own licences: see NOTICE, THIRD_PARTY_LICENSES.md,
+THIRD-PARTY-LICENSES.txt and PYTHON-LICENSES.txt, or Help > About > Third-party licences.
+
+This is a beta version. AI suggestions and calculations can be wrong: verify them before
+you manufacture anything.
+
+--------------------------------------------------------------------------------
+
 MIT License
 
 Copyright (c) 2026 Mechatronics Studio contributors
+Copyright (c) 2026 SolidCraft contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

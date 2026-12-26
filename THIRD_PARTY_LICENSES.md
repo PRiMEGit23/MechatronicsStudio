@@ -3,7 +3,8 @@
 Mechatronics Studio is built from SolidCraft, open-source parametric CAD. This file keeps the
 notices, credits and licence texts that come with that code and with the other material in it. It is
 shown in Help > About. The licences of the Rust crates the programs are built from are in
-THIRD-PARTY-LICENSES.txt, and the full MIT and Apache 2.0 texts in LICENSE-MIT and LICENSE-APACHE.
+THIRD-PARTY-LICENSES.txt, those of the bundled Python and its packages in
+mechatronics/PYTHON-LICENSES.txt, and the full MIT and Apache 2.0 texts in LICENSE-MIT and LICENSE-APACHE.
 
 ## SolidCraft
 
@@ -1711,6 +1712,24 @@ copied into SolidCraft.
 
 | Directory | Source | Licence | Changes |
 |---|---|---|---|
+| vendor/egui | https://github.com/emilk/egui, tag 0.37.0, Emil Ernerfeldt and contributors | MIT OR Apache-2.0; its fonts SIL OFL 1.1, Ubuntu Font Licence 1.0, MIT and the Hack licence (texts in THIRD-PARTY-LICENSES.txt) | listed in vendor/README.md |
+| vendor/winit | https://github.com/rust-windowing/winit, 0.30 series, the winit contributors | Apache-2.0 (vendor/winit/LICENSE) | listed in vendor/README.md |
+| vendor/occt-capi | build files and C++ shim from https://github.com/bherbruck/text-to-cad-rs | MIT OR Apache-2.0 | an experiment that is off in every build; Open CASCADE itself is not included or linked |
+| solidcore | https://github.com/tangency-labs/solidcore, The solidcore contributors; USD BRep, NVIDIA CORPORATION & AFFILIATES | Apache-2.0 (solidcore/LICENSE, NOTICE, ATTRIBUTION.md) | see Geometry kernel crates above |
+
+## Bundled Python
+
+The Windows installer carries CPython 3.12 from python-build-standalone
+(https://github.com/astral-sh/python-build-standalone) under the PSF licence, with pyserial (serial
+monitor) and mcp (the AI team's server) and the packages mcp needs. Every package, its version and
+its full licence text are in mechatronics/PYTHON-LICENSES.txt, generated from the bundle by
+mechatronics/tools/python_licences.py. The LGPL module adodbapi that pywin32 includes is taken out
+before packing (mechatronics/tools/trim_python.py).
+
+## AI models
+
+No model weights are included. The AI team uses a model the user downloads in LM Studio or a service
+the user sets up; each has its own licence and terms.
 
 ## Vendored renderer compatibility fix
 

@@ -3,13 +3,12 @@
 ## Bundled with Mechatronics Studio
 | Component | License | Use |
 |---|---|---|
-| three.js 0.170 | MIT (licenses/MIT-three.js.txt) | 3D viewer |
-| CodeMirror 6 | MIT (licenses/MIT-CodeMirror.txt) | firmware editor |
-| Barlow, Barlow Semi Condensed | SIL Open Font License 1.1 (licenses/OFL-Barlow.txt) | interface type |
-| JetBrains Mono | SIL Open Font License 1.1 (licenses/OFL-JetBrainsMono.txt) | code type |
-| pywebview | BSD-3-Clause | app window |
 | pyserial | BSD-3-Clause | serial monitor |
-| Python runtime (PyInstaller build) | PSF License | runtime |
+| mcp and the packages it needs | MIT and other permissive licences | the AI team's server |
+| CPython 3.12 (python-build-standalone) | PSF License | runtime |
+
+Every package and its full licence text: PYTHON-LICENSES.txt, also in Help > About >
+Third-party licences.
 
 ## Separate programs the studio starts (not bundled; the user installs them)
 These run as separate processes and talk to the studio through files, command lines or MCP. They
