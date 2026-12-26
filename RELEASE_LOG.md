@@ -1,6 +1,41 @@
 # Release log: 0.1.0-beta.1
 
-Work towards the first public pre-release (Windows). The final report goes at the top when it is done.
+Work towards the first public pre-release (Windows).
+
+## Final report (2026-12-26)
+
+**The installer is built and the release folder is ready, but it has not been installed anywhere yet.** The clean-machine test (task 8) is the one task left. Nothing has been published.
+
+### Done
+
+- Tasks 1 to 6 and 9: licences, AI team beta label and estimates, privacy, feedback, first-start setup, version, release folder.
+- Task 7, in part: the installer is built and its contents checked. Installing, shortcuts, file types, links and uninstalling wait for task 8.
+- Tests: no new failures. The interface tests have 20 known failures that upstream has on Windows too (`docs/mechatronics/ui-egui-test-failures.txt`).
+
+### Blocked
+
+- **Task 8, clean-machine test.** Windows Sandbox is off on this PC. To run it:
+  1. In PowerShell as administrator: `Enable-WindowsOptionalFeature -Online -FeatureName Containers-DisposableClientVM -All`
+  2. Restart Windows.
+  3. Double-click `packaging\mechatronics\clean-machine-test\Run the clean-machine test.cmd` (about 10 minutes, runs by itself).
+
+### Needs your decision
+
+1. **Where the public finds it.** "Report an issue" and the release page link in the app point to the private GitHub repository, so other people get "not found". Name the public address before the final build, or make that repository public.
+2. **Git history.** It still holds the old product name and upstream's brand art. Publishing the source means either a fresh repository or a history rewrite; nothing was rewritten.
+3. **`DISCLAIMER.md`** names "Tangency Labs" (upstream) as the party that is not liable. Say whose name belongs there.
+4. **LM Studio registration.** Setup adds the AI team to LM Studio's list without asking (a backup is kept, uninstalling removes it). Keep it, or make it a choice?
+5. **Your own PC.** The private 1.0.0 installed here still has the old program names and a higher version number. Setup does not compare versions, uses the same folder and would leave the old programs in it. Uninstall 1.0.0 first, then install the beta. Only this PC is affected: 1.0.0 was never public.
+6. **Requirements.** 8 GB memory and 3 GB disk in the release notes are estimates, not measured limits.
+
+### Not checked
+
+- The setup window and privacy page have not been looked at on screen; the clean-machine test takes pictures of the first start.
+- Not every department has been opened by hand (PCB, Studio, Systems and Prep most of all).
+- The Sandbox test uses a stand-in for LM Studio. The checks passed with the real one on this PC on 2026-12-22, with an earlier build.
+- Translations of the new texts in five languages need a native speaker.
+- NEEDS REVIEW items from `NIGHT_LOG.md`: the bundled `mcp` package is fixed; 15 old sample designs and the `sc_` plugin shader names are kept and listed in the release notes.
+- `cargo xtask lists` still fails, and macOS packaging has no icon; neither affects the Windows installer.
 
 ## Log
 
@@ -12,6 +47,10 @@ Work towards the first public pre-release (Windows). The final report goes at th
 | 4 | Feedback | Done | 👍/👎 on each answer; 👎 saves to `%APPDATA%\MechatronicsStudio\feedback\feedback-YYYY-MM.jsonl` on this computer only. Settings › Privacy › Export feedback writes one file. |
 | 5 | First-start setup | Done | Checks LM Studio, the loaded model, tool calling, the team server and the bridge; each is OK or "To fix" with a hint. Help › Set up the AI team… opens it again. |
 | 6 | Version | Done | 0.1.0-beta.1 in the programs, installer, About and Windows file details (the command-line programs had no file details before). Plugins compare against a separate interface number (0.59.0). The updater is off (`UPDATER_OFF`): it contacts nothing. |
+| 7 | Installer | Built, install not tested | `Mechatronics-Studio-Setup-0.1.0-beta.1.exe`, 340 MB, 1.8 GB installed. Unpacked and compared: all 9,427 files identical; versions right in all programs; the engine's six modules load with the bundled Python; no AI model weights; the old name appears only in copyright notices. Install folder, Start menu, desktop icon, file types, `mstudio://` and uninstall are written and wait for task 8. Not code-signed: **SmartScreen will warn**, and the release notes say so. |
+| 8 | Clean-machine test | Blocked | Written (`packaging/mechatronics/clean-machine-test/`), not run: Windows Sandbox is off on this PC. |
+| 9 | Release folder | Done | `dist/0.1.0-beta.1/`: installer, release notes, `SHA256SUMS.txt`, licences. Git ignores the folder. Not published. |
+| 10 | Final report | Done | At the top. To be updated after task 8. |
 
 ## What can still use the network
 
