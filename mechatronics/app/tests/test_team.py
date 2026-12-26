@@ -23,6 +23,7 @@ sys.path.insert(0, str(APP))
 from mstudio_team import cli as team_cli  # noqa: E402
 from mstudio_team import config as team_config  # noqa: E402
 from mstudio_team.core import Team  # noqa: E402
+from mstudio_team.core.estimate import NOTE, has_numbers, is_estimate  # noqa: E402
 from mstudio_team.core.team import keyword_route, parse_departments, parse_findings  # noqa: E402
 from mstudio_team.llm import pick_model  # noqa: E402
 from mstudio_team.mcp_server import TeamService  # noqa: E402
@@ -109,6 +110,23 @@ class TestRouting(unittest.TestCase):
         for banned in ("project_write", "log_decision", "write_spec", "delegate_to_lead", "ask_team"):
             self.assertNotIn(banned, used)
 
+    def test_numbers_without_a_tool_are_marked_estimate(self):
+        r = Team(cfg(), llm=FakeLLM()).ask_team("servo bracket?")
+        self.assertTrue(r["estimate"])
+        self.assertTrue(r["answer"].endswith(NOTE))
+        r = Team(cfg(), llm=FakeLLM()).ask_department("electronics", "supply?")   # "ELEC: advice."
+        self.assertFalse(r["estimate"])
+        self.assertNotIn(NOTE, r["answer"])
+
+    def test_estimate_rule(self):
+        for text in ("Use 3 mm walls.", "Ø4 hole", "about .5 A", "1. Wall: 2 mm"):
+            self.assertTrue(has_numbers(text), text)
+        for text in ("Use an ESP32 and M3 screws.", "1. Pick a servo\n2) Print it", "firmware v1.2", "```\nx = 5\n```", ""):
+            self.assertFalse(has_numbers(text), text)
+        self.assertTrue(is_estimate("3 mm", 0))
+        self.assertFalse(is_estimate("3 mm", 1))
+        self.assertFalse(is_estimate("3 mm, see https://example.com/sheet", 0))
+
     def test_unknown_department(self):
         self.assertIn("error", Team(cfg(), llm=FakeLLM()).ask_department("marketing", "q"))
 
@@ -168,6 +186,32 @@ class TestSetupLmStudio(unittest.TestCase):
             self.assertEqual(team_cli.setup_lmstudio(quiet=True), 0)        # no-op when present
             self.assertEqual(f.read_text(encoding="utf-8"), before)
             self.assertEqual(len(list(d.glob("mcp.json.bak-*"))), 1)
+
+    def test_remove_takes_only_our_entry(self):
+        d = Path(tempfile.mkdtemp())
+        f = d / "mcp.json"
+        f.write_text(json.dumps({"mcpServers": {"other": {"command": "x"}}}), encoding="utf-8")
+        with mock.patch.dict(os.environ, {"LMSTUDIO_MCP_JSON": str(f), "MSTUDIO_TEAM_CONFIG": str(d / "team.toml")}):
+            team_cli.setup_lmstudio(quiet=True)
+            self.assertEqual(team_cli.remove_lmstudio(quiet=True), 0)
+            self.assertEqual(json.loads(f.read_text(encoding="utf-8")), {"mcpServers": {"other": {"command": "x"}}})
+            another = {"mcpServers": {"mechatronics-team": {"command": str(d / "elsewhere" / "python.exe")}}}
+            f.write_text(json.dumps(another), encoding="utf-8")
+            self.assertEqual(team_cli.remove_lmstudio(quiet=True), 0)
+            self.assertEqual(json.loads(f.read_text(encoding="utf-8")), another)
+
+    def test_doctor_checks_without_lm_studio(self):
+        d = Path(tempfile.mkdtemp())
+        env = {"LMSTUDIO_MCP_JSON": str(d / "none" / "mcp.json"), "MSTUDIO_TEAM_CONFIG": str(d / "team.toml"), "LOCALAPPDATA": str(d)}
+        with mock.patch.dict(os.environ, env), mock.patch("mstudio_team.llm.list_models", return_value=[]), \
+                mock.patch.object(team_cli, "_team_server_tools", return_value=["ask_team"]), \
+                mock.patch.object(team_cli, "_bridge", return_value=(True, "app")):
+            found = {r["id"]: r for r in team_cli.checks()}
+        self.assertEqual(list(found), ["server", "model", "tools", "team", "bridge", "chat"])
+        self.assertIs(found["server"]["installed"], False)
+        self.assertIn("https://lmstudio.ai", found["server"]["fix"])
+        self.assertIn("Qwen3.6-35B-A3B", found["server"]["fix"])
+        self.assertTrue(found["team"]["ok"] and found["bridge"]["ok"] and not found["chat"]["ok"])
 
     def test_broken_file_is_left_alone(self):
         d = Path(tempfile.mkdtemp())

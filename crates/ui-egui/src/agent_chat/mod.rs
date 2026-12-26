@@ -30,8 +30,11 @@ pub mod context;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod discover;
 mod entity_links;
+pub(crate) mod estimate;
 #[cfg(not(target_arch = "wasm32"))]
 mod export;
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) mod feedback;
 pub mod gate;
 mod hole_review;
 mod markdown;
@@ -79,6 +82,8 @@ pub use panel::tip as panel_tip;
 pub use panel::toggle;
 pub use panel::toggle_shortcut;
 pub(crate) use panel::tool_space;
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) use panel::{estimate_mark, feedback_note, rating_buttons};
 
 /// Most entries kept in the conversation; older ones are dropped.
 const MAX_ITEMS: usize = 2000;
@@ -594,6 +599,12 @@ pub struct AgentChat {
     /// external cursors (`assistant.read` / `assistant.wait`) keep monotonic indices and detect
     /// dropped items.
     pub(crate) evicted_items: u64,
+    /// 👍 and 👎 given in this conversation, by [`Self::rating_key`].
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) ratings: HashMap<u64, feedback::Rating>,
+    /// Where the tests keep feedback; none: the settings folder.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) feedback_dir: Option<std::path::PathBuf>,
     /// When each item came in, beside it (`times[n]` is `items[n]`'s); shorter when items were
     /// added without one, which then show no time.
     pub(crate) times: Vec<times::Stamp>,

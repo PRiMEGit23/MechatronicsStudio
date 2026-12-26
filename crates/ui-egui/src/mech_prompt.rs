@@ -44,6 +44,8 @@ enum Menu {
 
 const MAX_W: f32 = 760.0;
 const MIN_W: f32 = 380.0;
+/// The line under the controls that says to verify the answers.
+const CAUTION_H: f32 = 16.0;
 
 fn bar(app: &mut SolveApp) -> &mut Bar {
     &mut app.mechatronics.ui.prompt
@@ -153,7 +155,7 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context, fallback: Rect) {
     let width = (free.width() - 48.0).clamp(MIN_W, MAX_W);
     let lines = bar(app).text.lines().count().clamp(1, 6) as f32 + if bar(app).text.ends_with('\n') { 1.0 } else { 0.0 };
     let line_h = t.font_body * 1.45;
-    let height = 58.0 + (lines.min(6.0) - 1.0) * line_h + 22.0;
+    let height = 58.0 + (lines.min(6.0) - 1.0) * line_h + 22.0 + CAUTION_H;
     let left = (free.center().x - width / 2.0).max(free.left() + 8.0);
     let rect = Rect::from_min_size(pos2(left, floor.min(free.bottom() - 26.0) - height), vec2(width, height));
     shield(app, 0, Some(rect));
@@ -170,7 +172,7 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context, fallback: Rect) {
             let busy = app.agent_chat.state() == State::Busy;
 
             // the text box
-            let text_rect = Rect::from_min_max(rect.min + vec2(16.0, 10.0), pos2(rect.right() - 16.0, rect.bottom() - 44.0));
+            let text_rect = Rect::from_min_max(rect.min + vec2(16.0, 10.0), pos2(rect.right() - 16.0, rect.bottom() - 44.0 - CAUTION_H));
             let id = Id::unique("mech_prompt_text");
             // Enter sends (Shift+Enter is a new line): take the key before the text box sees it.
             let focused = ui.memory(|m| m.has_focus(id));
@@ -186,7 +188,14 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context, fallback: Rect) {
             }
 
             // the row of controls
-            let row_y = rect.bottom() - 26.0;
+            let row_y = rect.bottom() - 26.0 - CAUTION_H;
+            painter.text(
+                pos2(rect.center().x, rect.bottom() - 13.0),
+                Align2::CENTER_CENTER,
+                tr!("ui.assistant_verify"),
+                FontId::proportional(t.font_small),
+                t.text_dim,
+            );
             let mut x = rect.left() + 14.0;
             let round = |ui: &mut egui::Ui, center: Pos2, r: f32, tip: &str, on: bool| -> egui::Response {
                 let br = Rect::from_center_size(center, vec2(r * 2.0, r * 2.0));
@@ -518,11 +527,15 @@ fn card(app: &mut SolveApp, ctx: &egui::Context, bar_rect: Rect) {
     let items = &app.agent_chat.items;
     let start = since.min(items.len());
     let mut answer = String::new();
+    let mut answer_at = None;
     let mut doing = None;
     let mut waiting = false;
-    for item in &items[start..] {
+    for (n, item) in items.iter().enumerate().skip(start) {
         match item {
-            Item::Agent { thought: false, text } => answer = text.clone(),
+            Item::Agent { thought: false, text } => {
+                answer.clone_from(text);
+                answer_at = Some(n);
+            }
             Item::Tool { title, .. } => doing = Some(title.clone()),
             Item::Permission { answer: None, .. } => waiting = true,
             Item::Approval { .. } => waiting = true,
@@ -538,6 +551,12 @@ fn card(app: &mut SolveApp, ctx: &egui::Context, bar_rect: Rect) {
     if shown.chars().count() > 700 {
         shown = format!("…{}", shown.chars().rev().take(700).collect::<String>().chars().rev().collect::<String>());
     }
+    // A finished answer can be rated, as in the conversation.
+    let rated = answer_at.filter(|_| !busy && !waiting);
+    let estimate = answer_at.is_some_and(|n| crate::agent_chat::estimate::is_estimate(&app.agent_chat.items, n));
+    let mut rating = rated.and_then(|n| app.agent_chat.ratings.get(&app.agent_chat.rating_key(n)).cloned());
+    let mut rate = None;
+    let mut save_note = false;
     let width = bar_rect.width();
     let mut open_chat = false;
     let mut close = false;
@@ -561,7 +580,7 @@ fn card(app: &mut SolveApp, ctx: &egui::Context, bar_rect: Rect) {
                         } else if busy {
                             doing.clone().map_or("Working…".to_owned(), |d| format!("Working: {d}"))
                         } else {
-                            "Engineering team".to_owned()
+                            tr!("ui.assistant_beta").to_owned()
                         };
                         ui.label(egui::RichText::new(status).color(if waiting { t.accent } else { t.text_dim }).size(t.font_small));
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -578,10 +597,28 @@ fn card(app: &mut SolveApp, ctx: &egui::Context, bar_rect: Rect) {
                             ui.label(egui::RichText::new(&shown).color(t.text));
                         });
                     }
+                    if let (true, Some(n)) = (estimate, answer_at) {
+                        crate::agent_chat::estimate_mark(ui, n);
+                    }
+                    if let Some(n) = rated {
+                        ui.horizontal(|ui| rate = crate::agent_chat::rating_buttons(ui, n, rating.as_ref().map(|r| r.up)));
+                        if let Some(note) = rating.as_mut().and_then(|r| r.note.as_mut()) {
+                            save_note = crate::agent_chat::feedback_note(ui, n, note);
+                        }
+                    }
                 });
         })
         .response;
     shield(app, 1, Some(resp.rect));
+    if let (Some(n), Some(rating)) = (rated, rating) {
+        let key = app.agent_chat.rating_key(n);
+        app.agent_chat.ratings.insert(key, rating);
+    }
+    if let (Some(n), Some(up)) = (rated, rate) {
+        crate::agent_chat::feedback::rate(app, n, up);
+    } else if let (Some(n), true) = (rated, save_note) {
+        crate::agent_chat::feedback::save_note(app, n);
+    }
     if close {
         bar(app).card_closed = true;
     }

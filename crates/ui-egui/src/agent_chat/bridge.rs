@@ -707,6 +707,7 @@ fn clear_conversation(
     #[cfg(not(target_arch = "wasm32"))]
     {
         chat.export_tools = None;
+        chat.ratings.clear();
     }
     chat.items.clear();
     chat.evicted_items = 0;

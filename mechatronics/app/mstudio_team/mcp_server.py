@@ -24,7 +24,8 @@ from .llm import LLMError
 DEPTH_ENV = "MSTUDIO_TEAM_DEPTH"
 INSTRUCTIONS = ("Mechatronics engineering team (mechanical, electronics, communication leads with specialists). "
                 "Use ask_team for design questions; ask_department for one discipline; design_review to check a "
-                "spec. Answers are short; `summary` holds each department's details. CAD tools change the design "
+                "spec. Answers are short; `summary` holds each department's details. When `estimate` is true, no "
+                "tool or source is behind the numbers: keep that note when you pass the answer on. CAD tools change the design "
                 "open in Mechatronics Studio.")
 
 

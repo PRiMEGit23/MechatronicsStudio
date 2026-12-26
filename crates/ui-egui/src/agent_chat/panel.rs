@@ -48,6 +48,15 @@ pub enum PanelAction {
     ExportConversation {
         include_tools: bool,
     },
+    /// 👍 (`up`) or 👎 on the answer at this index; the same again takes it back.
+    #[cfg(not(target_arch = "wasm32"))]
+    Rate {
+        at: usize,
+        up: bool,
+    },
+    /// Save the note typed for the 👎 on the answer at this index.
+    #[cfg(not(target_arch = "wasm32"))]
+    SaveFeedbackNote(usize),
     /// Look for installed agents again (desktop only, as discovery and agents are).
     #[cfg(not(target_arch = "wasm32"))]
     Refresh,
@@ -135,6 +144,10 @@ pub fn run(app: &mut SolveApp, ctx: &egui::Context, action: PanelAction) {
         PanelAction::NewChat => new_chat(app),
         #[cfg(not(target_arch = "wasm32"))]
         PanelAction::ExportConversation { include_tools } => save_conversation(app, ctx, include_tools),
+        #[cfg(not(target_arch = "wasm32"))]
+        PanelAction::Rate { at, up } => super::feedback::rate(app, at, up),
+        #[cfg(not(target_arch = "wasm32"))]
+        PanelAction::SaveFeedbackNote(at) => super::feedback::save_note(app, at),
         #[cfg(not(target_arch = "wasm32"))]
         PanelAction::Refresh => refresh(app, ctx),
         #[cfg(not(target_arch = "wasm32"))]
@@ -1145,7 +1158,7 @@ fn header(chat: &mut AgentChat, view: &PanelView, ui: &mut egui::Ui, prefs: &mut
     ui_kit::assistant_header(ui, |ui| {
         ui.horizontal(|ui| {
             ui.allocate_exact_size(vec2(0.0, t.space_16 + t.space_2), Sense::hover());
-            ui.label(RichText::new(tr!("ui.assistant")).semibold().color(t.text).size(t.font_heading));
+            ui.label(RichText::new(tr!("ui.assistant_beta")).semibold().color(t.text).size(t.font_heading));
             let waiting = chat.waiting();
             // Ready without Mechatronics Studio's tools can't reach the design: say so, and how to fix it (#12283).
             let without_design = waiting == 0 && chat.without_design();
@@ -1565,6 +1578,12 @@ fn composer(chat: &mut AgentChat, view: &PanelView, ui: &mut egui::Ui, state: St
                 }
             });
             mstudio_ui_registry::publish_rect("agent_chat:composer_box", boxed.response.rect);
+            ui.scope(|ui| {
+                let t = Tokens::get();
+                let caution = RichText::new(tr!("ui.assistant_verify")).color(t.text_dim).size(t.font_small);
+                let caution = ui.add(egui::Label::new(caution).wrap().selectable(false));
+                mstudio_ui_registry::publish_rect("agent_chat:verify", caution.rect);
+            });
             ui.allocate_ui_with_layout(
                 vec2(ui.available_width().max(0.0), Tokens::get().control_height),
                 Layout::left_to_right(Align::Center).with_main_wrap(true),
@@ -2664,6 +2683,50 @@ fn copy_message_button(ui: &mut egui::Ui, n: usize, text: &str) {
     }
 }
 
+/// "Estimate" on an answer whose numbers no tool and no source is behind.
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) fn estimate_mark(ui: &mut egui::Ui, n: usize) {
+    let t = Tokens::get();
+    let row = ui.horizontal_wrapped(|ui| {
+        ui_kit::assistant_badge(ui, tr!("ui.estimate"), ui_kit::AssistantTone::Warning);
+        ui.add(egui::Label::new(RichText::new(tr!("ui.estimate_why")).size(t.font_small).color(t.text_dim)).wrap().selectable(false));
+    });
+    crate::scenario::publish_rect(&format!("agent_chat:estimate:{n}"), row.response.rect);
+}
+
+/// 👍 and 👎 for one answer, the given one lit; the one clicked (`true`: 👍).
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) fn rating_buttons(ui: &mut egui::Ui, n: usize, given: Option<bool>) -> Option<bool> {
+    let mut clicked = None;
+    for (up, face, name, tip) in [(true, "👍", "up", tr!("feedback.up_tip")), (false, "👎", "down", tr!("feedback.down_tip"))] {
+        let style = if given == Some(up) { ui_kit::Button::SmallSelected } else { ui_kit::Button::Small };
+        let b = ui_kit::button(ui, face, style).backing_on_hover_text(tip);
+        b.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tip));
+        mstudio_ui_registry::publish_handle(&format!("agent_chat:rate_{name}:{n}"), b.rect.center());
+        if b.clicked() {
+            clicked = Some(up);
+        }
+    }
+    clicked
+}
+
+/// The optional note under a 👎; whether to save it (Enter or the button).
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) fn feedback_note(ui: &mut egui::Ui, n: usize, note: &mut String) -> bool {
+    let mut save = false;
+    ui.push_id(("agent_chat_feedback", n), |ui| {
+        let (enter, _) = ui_kit::text_field(ui, note, tr!("feedback.note_hint"));
+        ui.horizontal_wrapped(|ui| {
+            let b = ui_kit::button(ui, tr!("feedback.note_save"), ui_kit::Button::Small);
+            mstudio_ui_registry::publish_handle(&format!("agent_chat:note_save:{n}"), b.rect.center());
+            save = enter || b.clicked();
+            let t = Tokens::get();
+            ui.add(egui::Label::new(RichText::new(tr!("feedback.local")).size(t.font_small).color(t.text_dim)).wrap().selectable(false));
+        });
+    });
+    save
+}
+
 /// When a message or tool call came in, small and dim ("3 min ago"); its exact time on hover.
 #[cfg(not(target_arch = "wasm32"))]
 fn time_label(ui: &mut egui::Ui, n: usize, stamp: &times::Stamp, now: f64) {
@@ -2884,10 +2947,24 @@ fn conversation(chat: &mut AgentChat, view: &PanelView, ui: &mut egui::Ui, room:
                         if visible_prose.is_positive() {
                             prose_rects.push(visible_prose);
                         }
-                        ui.horizontal(|ui| {
+                        if super::estimate::is_estimate(&chat.items, n) {
+                            estimate_mark(ui, n);
+                        }
+                        // An answer still being written is not rated yet.
+                        let whole = !(busy && n + 1 == chat.items.len());
+                        let rating = chat.ratings.get_mut(&chat.evicted_items.saturating_add(n as u64));
+                        ui.horizontal_wrapped(|ui| {
                             copy_message_button(ui, n, text);
+                            if whole && let Some(up) = rating_buttons(ui, n, rating.as_deref().map(|r| r.up)) {
+                                chat.actions.push(PanelAction::Rate { at: n, up });
+                            }
                             time_label(ui, n, &stamp, now);
                         });
+                        if let Some(note) = rating.and_then(|r| r.note.as_mut())
+                            && feedback_note(ui, n, note)
+                        {
+                            chat.actions.push(PanelAction::SaveFeedbackNote(n));
+                        }
                         let drawn = egui::Rect::from_x_y_ranges(before.x_range(), before.min.y..=ui.cursor().min.y);
                         let resp = ui.interact(drawn, Id::unique(("agent_chat_msg", n)), Sense::hover());
                         if let Some(quote) = copy_message_menu(ui, &resp, n, text, true) {

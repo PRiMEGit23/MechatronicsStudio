@@ -1,7 +1,8 @@
 """mstudio-team command line.
 
   python -m mstudio_team setup-lmstudio [--dry-run]   add "mechatronics-team" to LM Studio's mcp.json
-  python -m mstudio_team doctor [--no-probe]          check LM Studio, the model, tool calling, mcp.json, the app
+  python -m mstudio_team remove-lmstudio               take it out again (the uninstaller runs this)
+  python -m mstudio_team doctor [--no-probe] [--json]  check LM Studio, the model, tool calling, the team, the app
   python -m mstudio_team ask "question"               ask the team from a terminal
   python -m mstudio_team mcp                          run the MCP server (same as -m mstudio_team.mcp_server)
 """
@@ -98,76 +99,149 @@ def setup_lmstudio(dry_run: bool = False, quiet: bool = False) -> int:
     return 0
 
 
+def remove_lmstudio(quiet: bool = False) -> int:
+    """Take this copy's entry out of LM Studio's mcp.json; another copy's entry and all others stay."""
+    f = lmstudio_mcp_json()
+    say = (lambda *a: None) if quiet else print
+    try:
+        data = json.loads(f.read_text(encoding="utf-8-sig"))
+        entry = data["mcpServers"][SERVER]
+        mine = Path(entry["command"]) == Path(server_python())
+    except (OSError, ValueError, KeyError, TypeError):
+        say(f"No '{SERVER}' entry to take out of {f}.")
+        return 0
+    if not mine:
+        say(f"'{SERVER}' in {f} belongs to another copy of the app; left as it is.")
+        return 0
+    del data["mcpServers"][SERVER]
+    tmp = f.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    os.replace(tmp, f)
+    say(f"'{SERVER}' taken out of {f}.")
+    return 0
+
+
 # ---------------------------------------------------------------------------- doctor
-def doctor(probe: bool = True) -> int:
+LMSTUDIO_URL = "https://lmstudio.ai"
+MODEL_HINT = ("Qwen3.6-35B-A3B, Q4_K_M. On a 16 GB graphics card turn on expert offload "
+              "(\"Force model expert weights onto CPU\") when you load it")
+
+
+def lmstudio_installed() -> bool:
+    if lmstudio_mcp_json().parent.exists():
+        return True
+    local = Path(os.environ.get("LOCALAPPDATA") or "")
+    return any((local / "Programs" / d / "LM Studio.exe").exists() for d in ("LM Studio", "lm-studio"))
+
+
+def _team_server_tools() -> list[str]:
+    """Start the team's MCP server the way LM Studio does and list its tools."""
+    from .mcp_client import McpClient
+    e = server_entry()
+    client = McpClient("mechatronics-team", e["command"], e["args"], e["env"])
+    try:
+        return [t["name"] for t in client.start(timeout=30).tools]
+    finally:
+        client.close()
+
+
+def _bridge(wait: float) -> tuple[bool, str]:
+    """The team's way into the open design: connect to the app and list its tools."""
+    from .studio import Studio, status
+    end = time.monotonic() + wait
+    ok, detail = status()
+    while not ok and time.monotonic() < end:
+        time.sleep(0.5)
+        ok, detail = status()
+    if not ok:
+        return False, detail
+    app = Studio()
+    try:
+        err = app._connect()
+        return (False, err) if err else (True, f"{detail}, {len(app.client.tools)} tools")
+    finally:
+        app.close()
+
+
+def checks(probe: bool = True, wait_app: float = 0.0):
+    """The checks one by one, as they finish: {id, ok, what, detail, fix}. The app's setup window
+    shows the same ones (`doctor --json`)."""
     from .llm import LLM, list_models, pick_model
-    from .studio import status as studio_status
     cfg = load_config()
     c = cfg["llm"]
-    bad = 0
 
-    def line(ok, what, detail, fix=""):
-        nonlocal bad
-        bad += 0 if ok else 1
-        mark = "ok  " if ok else "FIX "
-        print(f"  {mark}{what:18} {detail}")
-        if fix and not ok:
-            print(f"      -> {fix}")
+    def result(cid, ok, what, detail, fix="", **more):
+        return {"id": cid, "ok": bool(ok), "what": what, "detail": str(detail), "fix": "" if ok else fix, **more}
 
-    print(f"mstudio-team doctor (settings: {team_toml()})\n")
-    try:
-        import mcp  # noqa: F401
-        line(True, "mcp package", "installed")
-    except ImportError:
-        line(False, "mcp package", "missing", f"\"{server_python()}\" -m pip install mcp")
     models = list_models(c["base_url"], c.get("api_key", ""))
-    line(bool(models), "model server", c["base_url"] + ("" if models else " not reachable"),
-         "Start LM Studio and its local server (Developer tab > Start server, port 1234), "
-         "or set [llm] base_url in team.toml.")
+    installed = lmstudio_installed()
+    if models:
+        yield result("server", True, "Model server", c["base_url"])
+    elif installed:
+        yield result("server", False, "Model server", f"{c['base_url']} not reachable",
+                     "Open LM Studio, go to the Developer tab and start the server (port 1234).", installed=True)
+    else:
+        yield result("server", False, "Model server", "LM Studio was not found on this computer",
+                     f"Install LM Studio ({LMSTUDIO_URL}), then download a model: {MODEL_HINT}.", installed=False)
     model = pick_model(c.get("model", ""), models) if models else ""
     loaded = [m for m in models if m.get("loaded")]
     known = any(m.get("loaded") is not None for m in models)
-    if models:
-        ok = bool(loaded) or not known
-        line(ok, "model loaded", model or "none",
-             "Load one model in LM Studio (one only: 16 GB VRAM).")
-        if c.get("model") and model and model != c["model"]:
-            print(f"      note: the settings name '{c['model']}', which is not loaded; the team uses '{model}'.")
-        info = next((m for m in models if m["id"] == model), None)
-        if info and info.get("tool_use") is False:
-            line(False, "tool calling", f"{model} has no tool use", "Load a model with tool use (Qwen3, gpt-oss).")
-        elif probe and model and (loaded or not known):
-            tool = {"type": "function", "function": {"name": "eng_calc", "description": "run a calculation",
-                                                      "parameters": {"type": "object", "properties": {"name": {"type": "string"}},
-                                                                     "required": ["name"]}}}
-            t = time.time()
-            try:
-                r = LLM(c["base_url"], model, c.get("api_key", ""), 0.0, 512, 120).chat(
-                    [{"role": "user", "content": "Call eng_calc with name 'heatsink'. Do not answer in text."}], [tool])
-                good = any(x["name"] == "eng_calc" for x in r["tool_calls"])
-                line(good, "tool calling", f"{'works' if good else 'the model did not call the tool'} ({time.time() - t:.0f}s)",
-                     "Use a tool-capable model (Qwen3, gpt-oss) with its chat template.")
-            except Exception as e:
-                line(False, "tool calling", str(e)[:200])
-        elif info and info.get("tool_use"):
-            line(True, "tool calling", "model reports tool use")
+    ready = bool(loaded) or (bool(models) and not known)
+    yield result("model", ready, "Loaded model", model or "none", f"Load one model in LM Studio. Suggested: {MODEL_HINT}.")
+    info = next((m for m in models if m["id"] == model), None)
+    if ready and info and info.get("tool_use") is False:
+        yield result("tools", False, "Tool calling", f"{model} cannot use tools", "Load a model that can (Qwen3 or gpt-oss).")
+    elif ready and probe:
+        tool = {"type": "function", "function": {"name": "eng_calc", "description": "run a calculation",
+                                                  "parameters": {"type": "object", "properties": {"name": {"type": "string"}},
+                                                                 "required": ["name"]}}}
+        t = time.time()
+        try:
+            r = LLM(c["base_url"], model, c.get("api_key", ""), 0.0, 512, 120).chat(
+                [{"role": "user", "content": "Call eng_calc with name 'heatsink'. Do not answer in text."}], [tool])
+            good = any(x["name"] == "eng_calc" for x in r["tool_calls"])
+            yield result("tools", good, "Tool calling", f"{'works' if good else 'the model did not call the tool'} ({time.time() - t:.0f} s)",
+                         "Use a model that can call tools (Qwen3 or gpt-oss) with its own chat template.")
+        except Exception as e:
+            yield result("tools", False, "Tool calling", str(e)[:200], "Load the model again in LM Studio, then check again.")
+    else:
+        yield result("tools", ready, "Tool calling", "not tried" if ready else "needs a loaded model", "Load a model first.")
+    try:
+        names = _team_server_tools()
+        yield result("team", "ask_team" in names, "Team server", f"starts, {len(names)} tools",
+                     "Reinstall Mechatronics Studio: its team server is not complete.")
+    except Exception as e:
+        yield result("team", False, "Team server", f"does not start ({type(e).__name__}: {str(e)[:160]})",
+                     f"Reinstall Mechatronics Studio, or run: \"{server_python()}\" -m pip install mcp")
+    ok, detail = _bridge(wait_app)
+    yield result("bridge", ok, "MCP bridge", detail,
+                 "Start Mechatronics Studio and open its AI team chat (only the CAD tools need it).")
     f = lmstudio_mcp_json()
     entry = None
     try:
         entry = json.loads(f.read_text(encoding="utf-8-sig") or "{}").get("mcpServers", {}).get(SERVER)
     except (OSError, ValueError, AttributeError):
         pass
-    want = server_entry()
-    line(entry is not None and entry.get("command") == want["command"], "LM Studio mcp.json",
-         f"{f}: " + ("entry present" if entry else "no entry") +
-         ("" if not entry or entry.get("command") == want["command"] else " (other Python)"),
-         "python -m mstudio_team setup-lmstudio")
-    if entry and not Path(entry.get("command", "")).exists():
-        line(False, "server program", entry.get("command", ""), "python -m mstudio_team setup-lmstudio")
-    ok, detail = studio_status()
-    line(ok, "Mechatronics Studio", detail,
-         "Start Mechatronics Studio and open its chat (CAD tools only; team tools work without it).")
-    print("\nAll good." if not bad else f"\n{bad} thing(s) to fix.")
+    mine = bool(entry) and entry.get("command") == server_entry()["command"] and Path(entry["command"]).exists()
+    yield result("chat", mine, "Team in LM Studio's chat",
+                 "added" if mine else ("added for another copy of the app" if entry else "not added"),
+                 "python -m mstudio_team setup-lmstudio" if installed else "Open LM Studio once, then check again.")
+
+
+def doctor(probe: bool = True, as_json: bool = False, wait_app: float = 0.0) -> int:
+    bad = 0
+    if not as_json:
+        print(f"mstudio-team doctor (settings: {team_toml()})\n")
+    for r in checks(probe, wait_app):
+        bad += not r["ok"]
+        if as_json:
+            print(json.dumps(r, ensure_ascii=False), flush=True)
+            continue
+        print(f"  {'ok  ' if r['ok'] else 'FIX '}{r['what']:26} {r['detail']}", flush=True)
+        if r["fix"]:
+            print(f"      -> {r['fix']}")
+    if not as_json:
+        print("\nAll good." if not bad else f"\n{bad} thing(s) to fix.")
     return 0 if not bad else 1
 
 
@@ -194,7 +268,10 @@ def main(argv: list[str] | None = None) -> int:
     if cmd == "setup-lmstudio":
         return setup_lmstudio(dry_run="--dry-run" in args, quiet="--quiet" in args)
     if cmd == "doctor":
-        return doctor(probe="--no-probe" not in args)
+        return doctor(probe="--no-probe" not in args, as_json="--json" in args,
+                      wait_app=20.0 if "--wait-app" in args else 0.0)
+    if cmd == "remove-lmstudio":
+        return remove_lmstudio(quiet="--quiet" in args)
     if cmd == "ask" and len(args) > 1:
         return ask(" ".join(args[1:]))
     if cmd == "mcp":

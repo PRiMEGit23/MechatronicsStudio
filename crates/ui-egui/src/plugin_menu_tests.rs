@@ -5099,6 +5099,7 @@ fn import_options_long_help_does_not_cover_footer() {
         h.app.plugin_menu.listed = vec![listed("sample", vec![importer])];
         h.app.plugin_menu.loaded = true;
         h.app.home.open = false;
+        h.app.mechatronics.ui.prompt.off = true;
         open_entry(&mut h.app, 0, 0);
         h.app.plugin_menu.dialogs.last_mut().unwrap().source = Some("part.smp".into());
         h.ctx.global_style_mut(|style| style.interaction.tooltip_delay = 0.0);

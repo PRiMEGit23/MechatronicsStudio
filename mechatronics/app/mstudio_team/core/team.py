@@ -16,6 +16,7 @@ import json
 import os
 import re
 import time
+import uuid
 from pathlib import Path
 from typing import Any
 
@@ -24,6 +25,7 @@ from workbench.common import clip
 from ..config import ROOT, load_config
 from ..llm import LLMError
 from .blackboard import Blackboard
+from .estimate import NOTE, is_estimate
 from .roster import AgentDef, Roster
 from .runtime import Cancelled, CadBridge, TeamRuntime, consult_def
 
@@ -87,10 +89,25 @@ class Team:
         if lead is None:
             return f"(no {dept} lead in the team)"
         brief = question if not context else f"{question}\n\nContext:\n{context}"
+        # A card in the Studio chat: who is answering (a rated answer names the department from it).
+        cid = f"lead-{uuid.uuid4().hex[:8]}"
+        rt.ev.tool_start(cid, f"{self.roster.label(lead)} answers: {clip(question, 90)}", "think", {"question": question})
         try:
-            return rt._loop(consult_def(lead), [{"role": "user", "content": brief}], depth=1)
+            report = rt._loop(consult_def(lead), [{"role": "user", "content": brief}], depth=1)
         except Cancelled:
+            rt.ev.tool_end(cid, False, "Stopped")
             return f"({dept} lead ran out of time)"
+        except LLMError:
+            rt.ev.tool_end(cid, False, "Model error")
+            raise
+        rt.ev.tool_end(cid, True, report)
+        return report
+
+    def _marked(self, rt: TeamRuntime, text: str) -> dict:
+        """The answer cut to length, with the estimate note when its numbers have nothing behind them."""
+        guess = is_estimate(text, rt.tool_results)
+        answer = clip(text, self.max_chars)
+        return {"answer": f"{answer}\n\n{NOTE}" if guess else answer, "estimate": guess}
 
     def _chat(self, rt: TeamRuntime, system: str, user: str) -> str:
         resp = rt._llm(self.roster.chief).chat([{"role": "system", "content": system},
@@ -137,7 +154,7 @@ class Team:
                                     f"Question: {question}\n\n{joined}") or joined
             except LLMError:
                 answer = joined
-        return {"answer": clip(answer, self.max_chars), "departments": list(reports),
+        return {**self._marked(rt, answer), "departments": list(reports),
                 "summary": summarize(reports)}
 
     def ask_department(self, dept: str, question: str, context: str = "") -> dict:
@@ -146,7 +163,7 @@ class Team:
             return {"error": f"unknown department '{dept}'; use one of: {', '.join(DEPARTMENTS)}"}
         rt = self._runtime(time.monotonic() + self.timeout)
         report = self._ask_lead(rt, dept, question, context)
-        return {"department": dept, "answer": clip(report, self.max_chars), "summary": clip(report, 6000)}
+        return {"department": dept, **self._marked(rt, report), "summary": clip(report, 6000)}
 
     def design_review(self, spec: str) -> dict:
         deadline = time.monotonic() + self.timeout
@@ -165,7 +182,9 @@ class Team:
                 findings.append({"department": d, **f})
         sev = {f.get("severity") for f in findings}
         verdict = "fail" if "critical" in sev else ("pass_with_actions" if findings else "pass")
-        return {"verdict": verdict, "findings": findings[:15], "summary": summarize(reports)}
+        guess = is_estimate("\n".join(f"{f['finding']} {f['action']}" for f in findings), rt.tool_results)
+        out = {"verdict": verdict, "findings": findings[:15], "estimate": guess, "summary": summarize(reports)}
+        return {**out, "note": NOTE} if guess else out
 
 
 # ---------------------------------------------------------------------------- parsing helpers

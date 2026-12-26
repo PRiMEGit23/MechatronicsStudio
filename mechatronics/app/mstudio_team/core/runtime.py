@@ -110,6 +110,7 @@ class TeamRuntime:
         self.consult_fn: Callable[..., dict] | None = None   # the chief's consult_team tool
         self._wb = {t.name: t for t in build_workbench_tools(lambda: self.board.root)}
         self._lock = threading.Lock()
+        self.tool_results = 0                  # successful calculation, library, material and CAD calls
 
     # ================================================================ public
     def user_turn(self, text: str, images: list[dict] | None = None) -> str:
@@ -271,6 +272,7 @@ class TeamRuntime:
         text = clip(text, self.cfg.get("max_tool_chars", 6000))
         ok = not (isinstance(out, dict) and out.get("ok") is False)
         if not is_team:
+            self.tool_results += ok
             self.ev.tool_end(cid, ok, text)
         return {"text": text, "images": images}
 

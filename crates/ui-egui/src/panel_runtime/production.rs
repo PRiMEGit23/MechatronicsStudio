@@ -173,7 +173,7 @@ impl Product {
         match self {
             Self::Browser => "ui.browser_title",
             Self::History | Self::Timeline2d => "ui.history_title",
-            Self::Assistant => "ui.assistant",
+            Self::Assistant => "ui.assistant_beta",
             Self::RenderBrowser => "render.page_scene",
             Self::RenderLibrary => "render.library_title",
             Self::RenderInspector => "render.inspector",

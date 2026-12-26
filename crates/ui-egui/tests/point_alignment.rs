@@ -632,6 +632,7 @@ fn idle_midpoints_are_selectable_without_modifying_the_sketch() {
     };
     for (plane, view) in [("XY", "top"), ("XZ", "front"), ("YZ", "right")] {
         let mut h = Harness::new();
+        h.app.mechatronics.ui.prompt.off = true;
         h.app.run("sketch.create", json!({"plane":plane})).unwrap();
         h.app.run("sketch.line", json!({"points":[[10,10],[50,20]],"infer":false,"connect":false})).unwrap();
         h.app.run("sketch.line", json!({"points":[[-10,40],[70,50]],"infer":false,"connect":false})).unwrap();
@@ -660,7 +661,7 @@ fn idle_midpoints_are_selectable_without_modifying_the_sketch() {
         h.step(&json!({"click":{"sketch":[20,12.5]}})).unwrap();
         assert_eq!(h.app.session.selection, vec![Sel::SketchCurve { id: "l1".into(), sketch: None }]);
         h.step(&json!({"click":{"sketch":[10,10]}})).unwrap();
-        assert!(matches!(h.app.session.selection.as_slice(), [Sel::SketchPoint { .. }]));
+        assert!(matches!(h.app.session.selection.as_slice(), [Sel::SketchPoint { .. }]), "{plane}: {:?}", h.app.session.selection);
         h.app.ui.pick_off.push("sketch_points".into());
         h.step(&json!({"move":{"sketch":[30,15]}})).unwrap();
         assert!(!matches!(h.app.viewport.hover, Some(Hit::SketchMidpoint { .. })));

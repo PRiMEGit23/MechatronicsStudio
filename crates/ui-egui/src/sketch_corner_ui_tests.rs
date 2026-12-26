@@ -1541,6 +1541,7 @@ fn a_two_point_rectangle_corner_clicked_on_a_projected_edge_stays_on_it() {
 #[test]
 fn a_two_point_rectangle_corner_clicked_on_a_body_vertex_is_joined_to_it() {
     let mut h = crate::scenario::Harness::new();
+    h.app.mechatronics.ui.prompt.off = true;
     h.app.run("solid.box", json!({"length":60,"width":40,"height":10})).unwrap();
     h.app.run("sketch.create", json!({"plane":{"face":[30,20,10]},"project_edges":false})).unwrap();
     // A point level with the vertex. A click snapped to a body vertex takes no level or plumb
