@@ -2,22 +2,20 @@
 
 ## Supported versions
 
-Mechatronics Studio is young and moves quickly, so only the latest release gets security fixes. Please
-update to the latest release before
-reporting, and check whether the problem is still on `main`.
+Mechatronics Studio is in beta, so only the latest release gets security fixes. Please update to the
+[latest release](https://github.com/PRiMEGit23/MechatronicsStudio/releases) before reporting.
 
 | Version | Supported |
 | --- | --- |
 | Latest release | ✅ |
-| Nightly builds | ✅ (fixes land here first) |
 | Older releases | ❌ |
 
 ## Reporting a vulnerability
 
 Please **don't open a public issue** for a security problem. Report it privately through GitHub:
-open the repository's Security tab (upstream) and choose
-**Report a vulnerability**
-(direct link (upstream)).
+open the repository's [Security tab](https://github.com/PRiMEGit23/MechatronicsStudio/security) and choose **Report a vulnerability**
+([direct link](https://github.com/PRiMEGit23/MechatronicsStudio/security/advisories/new)). You need a GitHub account; only the maintainer sees
+the report.
 
 Please include what you found, the steps you ran to reproduce it (a design file, command or MCP
 request), the version and platform, and what an attacker gains. I'll acknowledge the report as soon
@@ -39,8 +37,7 @@ access to your computer or your account. For example:
 
 ## What to report as a normal bug
 
-Please open an issue (upstream) for these. They're
-still worth fixing, but they aren't security issues:
+Please [open an issue](https://github.com/PRiMEGit23/MechatronicsStudio/issues/new) for these. They're still worth fixing, but they aren't security issues:
 
 - anything that needs a program already running on your computer, or the control token. A program
   running as you can already do what you can.
