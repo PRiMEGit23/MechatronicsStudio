@@ -19,12 +19,12 @@ Work towards the first public pre-release (Windows).
   2. Restart Windows.
   3. Double-click `packaging\mechatronics\clean-machine-test\Run the clean-machine test.cmd` (about 10 minutes, runs by itself).
 
-### Decisions (1 to 3 are settled)
+### Decisions (1 to 4 are settled)
 
 1. **Public address: decided.** On 2026-12-26 the owner had `PRiMEGit23/MechatronicsStudio` made public. The project, issues and releases links in the app open without signing in (a new issue needs a GitHub account). The releases page stays empty until the installer is uploaded.
 2. **Git history: public as it is.** It holds the old product name and upstream's brand art. A scan of the fork's commits for known key formats found none. Nothing was rewritten.
 3. **Names: decided.** PRiMEGit23 replaces upstream's names in `DISCLAIMER.md` and the docs. The signing, updates and privacy pages now describe this version; sponsor and Discord links are gone. Upstream's copyright and licence notices stay.
-4. **LM Studio registration.** Setup adds the AI team to LM Studio's list without asking (a backup is kept, uninstalling removes it). Keep it, or make it a choice?
+4. **LM Studio registration: decided.** Setup keeps adding the AI team to LM Studio's list automatically. A backup is kept, other entries are left alone, and uninstalling removes it. The release notes tell users.
 5. **Your own PC.** The private 1.0.0 installed here still has the old program names and a higher version number. Setup does not compare versions, uses the same folder and would leave the old programs in it. Uninstall 1.0.0 first, then install the beta. Only this PC is affected: 1.0.0 was never public.
 6. **Requirements.** 8 GB memory and 3 GB disk in the release notes are estimates, not measured limits.
 

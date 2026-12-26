@@ -43,6 +43,9 @@ online unless you add an API key.
 4. At the first start a window checks LM Studio, the loaded model and the AI team, and says how to fix
    what is missing. Everything except the AI team works without it.
 
+Setup also adds the AI team to LM Studio's list of tool servers (`~/.lmstudio/mcp.json`). It keeps a
+backup, leaves your other entries alone, and uninstalling removes the entry.
+
 Uninstall it from Windows Settings › Apps. Your designs, `%USERPROFILE%\mstudio-team` and your settings stay.
 
 The app does not check for updates. Look at the release page for new versions.
