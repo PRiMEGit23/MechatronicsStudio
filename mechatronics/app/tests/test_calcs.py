@@ -16,6 +16,9 @@ def check(label, value, expected, tol_pct=2.0):
     print(f"[{'OK ' if ok else 'BAD'}] {label}: {value} (expected {expected})")
 
 
+st = run("stepper_steps", {"microsteps": 16, "reduction": 5, "travel_mm_per_rev": 40})
+check("200 steps, 1/16, 5:1: output deg per microstep", st["output_deg_per_microstep"], 0.0225, 0.01)
+check("the same with 40 mm per rev: steps per mm", st["steps_per_mm"], 400, 0.01)
 bb = run("beam_bending", {"length_mm": 120, "load_N": 10, "height_mm": 5, "width_mm": 20, "E_MPa": 68900})
 check("cantilever 120x20x5 Al, 10 N: deflection mm (FL^3/3EI)", bb["deflection_mm"], 0.4013, 0.2)
 check("cantilever 120x20x5 Al, 10 N: stress MPa (6FL/bh^2)", bb["max_stress_MPa"], 14.4, 0.1)

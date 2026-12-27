@@ -164,6 +164,22 @@ def battery_pack(cells_series: int, cells_parallel: int, cell_capacity_Ah: float
     return res
 
 
+@calc("elec", "Stepper positioning: angle per microstep at the output, steps per revolution, and steps per mm for a screw or belt.",
+      steps_per_rev="full steps per motor revolution", microsteps="16 for 1/16 microstepping",
+      reduction="gear reduction N of N:1 (5 for a 5:1 gearbox)", travel_mm_per_rev="screw lead, or pulley teeth x belt pitch, per output revolution")
+def stepper_steps(steps_per_rev: float = 200, microsteps: float = 16, reduction: float = 1.0, travel_mm_per_rev: float | None = None):
+    if min(steps_per_rev, microsteps, reduction) <= 0:
+        raise ValueError("steps_per_rev, microsteps and reduction must be positive")
+    per_rev = steps_per_rev * microsteps * reduction
+    out = {"microsteps_per_output_rev": r(per_rev), "output_deg_per_microstep": r(360 / per_rev),
+           "output_deg_per_full_step": r(360 / (steps_per_rev * reduction)),
+           "formula": "deg = 360/(steps x microsteps x N); steps/mm = steps x microsteps x N / travel per rev",
+           "assumptions": ["microsteps improve smoothness; true accuracy stays near +/-5 % of a full step, before backlash"]}
+    if travel_mm_per_rev:
+        out.update(steps_per_mm=r(per_rev / travel_mm_per_rev), mm_per_microstep=r(travel_mm_per_rev / per_rev))
+    return out
+
+
 @calc("elec", "Stepper motor high-speed limit from supply voltage and winding inductance (rough).",
       supply_V="driver supply", inductance_mH="phase inductance", current_A="phase current",
       steps_per_rev="full steps per revolution")
