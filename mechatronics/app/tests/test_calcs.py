@@ -16,6 +16,9 @@ def check(label, value, expected, tol_pct=2.0):
     print(f"[{'OK ' if ok else 'BAD'}] {label}: {value} (expected {expected})")
 
 
+bb = run("beam_bending", {"length_mm": 120, "load_N": 10, "height_mm": 5, "width_mm": 20, "E_MPa": 68900})
+check("cantilever 120x20x5 Al, 10 N: deflection mm (FL^3/3EI)", bb["deflection_mm"], 0.4013, 0.2)
+check("cantilever 120x20x5 Al, 10 N: stress MPa (6FL/bh^2)", bb["max_stress_MPa"], 14.4, 0.1)
 b = run("bolt_joint", {"d_mm": 8, "property_class": "8.8"})
 check("M8 8.8 stress area mm2 (ISO 898: 36.6)", b["stress_area_mm2"], 36.6)
 check("M8 8.8 proof load N (ISO 898: 22000)", b["proof_load_N"], 22000)

@@ -55,6 +55,35 @@ def bolt_joint(d_mm: float, property_class: str = "8.8", pitch_mm: float | None 
     return res
 
 
+@calc("mech", "Beam under one load: deflection, bending stress and safety factor (rectangle, round or tube section).",
+      length_mm="span or cantilever length", load_N="load", support="cantilever (load at the tip)|simple (load in the middle)",
+      height_mm="section height in the direction of the load, or diameter when width_mm is omitted", width_mm="section width (omit for round)",
+      wall_mm="wall thickness of a tube (omit for solid)", E_MPa="Young's modulus (aluminium 68900, steel 205000, PETG 1800)",
+      yield_MPa="yield strength, for the safety factor")
+def beam_bending(length_mm: float, load_N: float, height_mm: float, E_MPa: float, width_mm: float | None = None,
+                 wall_mm: float | None = None, support: str = "cantilever", yield_MPa: float | None = None):
+    if min(length_mm, height_mm, E_MPa, width_mm or 1) <= 0:
+        raise ValueError("sizes and E_MPa must be positive")
+    if wall_mm and 2 * wall_mm >= min(height_mm, width_mm or height_mm):
+        raise ValueError("wall_mm is too thick for a hollow section")
+
+    def second(h, b):
+        return b * h ** 3 / 12 if width_mm else math.pi * h ** 4 / 64
+    inertia = second(height_mm, width_mm)
+    if wall_mm:
+        inertia -= second(height_mm - 2 * wall_mm, (width_mm or 0) - 2 * wall_mm)
+    simple = support.lower().startswith("simpl")
+    moment = load_N * length_mm / (4 if simple else 1)
+    stress = moment * height_mm / 2 / inertia
+    out = {"I_mm4": r(inertia), "deflection_mm": r(load_N * length_mm ** 3 / ((48 if simple else 3) * E_MPa * inertia)),
+           "moment_N_mm": r(moment), "max_stress_MPa": r(stress),
+           "formula": "d=F L^3/(48 E I), s=(F L/4) c/I" if simple else "d=F L^3/(3 E I), s=F L c/I",
+           "assumptions": ["elastic, slender beam; the beam's own weight is ignored"]}
+    if yield_MPa and stress:
+        out["safety_factor"] = r(yield_MPa / stress)
+    return out
+
+
 @calc("mech", "Rolling bearing life L10 (ISO 281 basic) and static safety.",
       C_kN="dynamic load rating", C0_kN="static load rating", Fr_N="radial load", Fa_N="axial load",
       rpm="speed", bearing_type="ball|roller", reliability_pct="90|95|96|97|98|99")
