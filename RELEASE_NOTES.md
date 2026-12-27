@@ -1,15 +1,21 @@
-# Mechatronics Studio 0.1.0-beta.2
+# Mechatronics Studio 0.1.0-beta.3
 
-The second public pre-release, for Windows. It replaces 0.1.0-beta.1.
+The third public pre-release, for Windows. It replaces 0.1.0-beta.2.
 
 > **This is a beta.** Save often, keep copies of designs that matter, and check every result before
 > you build something from it. AI suggestions can be wrong: verify calculations before manufacturing.
 
-## Changes since 0.1.0-beta.1
+## Changes since 0.1.0-beta.2
 
-- The engineering engine starts with the app again. In 0.1.0-beta.1 the message "The engineering engine stopped (exit code: 1)" appeared at every start, and the Engineering panels only worked once the AI team's chat had started.
+- The AI team no longer stays on "thinking" for ever. A symbol such as → or Ω in its text ended the answer without telling the app.
+- Design specs, requirements, FMEA, cost reports and analysis scripts can hold such symbols too. Projects from earlier versions still open.
+- An error in the AI team now always ends the answer, so you can ask again.
 
 To update, close the app and run the new setup. Your designs and settings stay.
+
+## Changes in 0.1.0-beta.2
+
+- The engineering engine starts with the app again. In 0.1.0-beta.1 the message "The engineering engine stopped (exit code: 1)" appeared at every start, and the Engineering panels only worked once the AI team's chat had started.
 
 ## What it is
 
@@ -41,8 +47,8 @@ online unless you add an API key.
 
 ## Install
 
-1. Download `Mechatronics-Studio-Setup-0.1.0-beta.2.exe` and compare its SHA-256 with `SHA256SUMS.txt`:
-   `Get-FileHash .\Mechatronics-Studio-Setup-0.1.0-beta.2.exe`
+1. Download `Mechatronics-Studio-Setup-0.1.0-beta.3.exe` and compare its SHA-256 with `SHA256SUMS.txt`:
+   `Get-FileHash .\Mechatronics-Studio-Setup-0.1.0-beta.3.exe`
 2. Run it. **Windows SmartScreen will warn that it is from an unknown publisher**, because this beta is
    not code-signed. If the checksum matches, choose **More info**, then **Run anyway**.
 3. It installs for your Windows account only and needs no administrator rights.

@@ -1415,7 +1415,7 @@ dependencies = [
 
 [[package]]
 name = "craft-plugin"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "image",
  "legacy-names",
@@ -1430,7 +1430,7 @@ dependencies = [
 
 [[package]]
 name = "craft-plugin-wasm"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "cap-std",
  "craft-plugin",
@@ -1442,7 +1442,7 @@ dependencies = [
 
 [[package]]
 name = "craft-script"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "rhai",
  "serde",
@@ -3570,7 +3570,7 @@ checksum = "09edd9e8b54e49e587e4f6295a7d29c3ea94d469cb40ab8ca70b288248a81db2"
 
 [[package]]
 name = "legacy-names"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 
 [[package]]
 name = "libc"
@@ -3759,7 +3759,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "block2 0.6.2",
  "eframe",
@@ -3812,11 +3812,11 @@ dependencies = [
 
 [[package]]
 name = "mstudio-3dx-client"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 
 [[package]]
 name = "mstudio-bookmarks"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "objc2 0.6.5",
  "objc2-foundation 0.3.2",
@@ -3825,7 +3825,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-cadmpeg"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "cad-values",
  "cadmpeg-core",
@@ -3844,7 +3844,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-cli"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "cad-values",
  "embed-resource",
@@ -3867,11 +3867,11 @@ dependencies = [
 
 [[package]]
 name = "mstudio-color"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 
 [[package]]
 name = "mstudio-control"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "getrandom 0.3.4",
  "serde",
@@ -3880,7 +3880,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-control-egui"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "egui",
  "image",
@@ -3890,7 +3890,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-derive"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -3899,7 +3899,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-design-preview"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "serde",
  "serde_json",
@@ -3908,11 +3908,11 @@ dependencies = [
 
 [[package]]
 name = "mstudio-display-units"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 
 [[package]]
 name = "mstudio-doc"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "cad-geom",
  "cad-values",
@@ -3949,7 +3949,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-dynamics"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "mstudio-geom",
  "mstudio-kernel-api",
@@ -3960,7 +3960,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-engine"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "backtrace",
  "cad-geom",
@@ -4028,7 +4028,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-engine-app"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "mstudio-engine",
  "mstudio-engine-cam",
@@ -4036,7 +4036,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-engine-cam"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "mstudio-engine",
  "mstudio-feature-cam",
@@ -4047,7 +4047,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-exchange"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "cad-values",
  "mstudio-doc",
@@ -4062,14 +4062,14 @@ dependencies = [
 
 [[package]]
 name = "mstudio-feature-cam"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "mstudio-feature-cell-grid"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "cad-values",
  "mstudio-geom",
@@ -4083,7 +4083,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-feature-contact"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "cad-values",
  "mstudio-kernel",
@@ -4092,7 +4092,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-feature-drawing"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "cad-values",
  "mstudio-geom",
@@ -4103,7 +4103,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-feature-fabrication"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "cad-values",
  "mstudio-feature-holes",
@@ -4116,7 +4116,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-feature-forms"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "cad-values",
  "mstudio-geom",
@@ -4127,7 +4127,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-feature-frames"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "cad-values",
  "mstudio-kernel",
@@ -4140,7 +4140,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-feature-holes"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "cad-values",
  "mstudio-geom",
@@ -4153,7 +4153,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-feature-mesh-fit"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "cad-values",
  "mstudio-kernel",
@@ -4168,7 +4168,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-feature-plastic"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "cad-values",
  "mstudio-feature-sheet-metal",
@@ -4181,7 +4181,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-feature-route"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "cad-geom",
  "cad-values",
@@ -4190,7 +4190,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-feature-shaft-spline"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "cad-geom",
  "cad-values",
@@ -4204,7 +4204,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-feature-sheet-metal"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "cad-values",
  "mstudio-kernel",
@@ -4216,7 +4216,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-feature-weld"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "cad-values",
  "mstudio-geom",
@@ -4229,7 +4229,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-format"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "crc32fast",
  "legacy-names",
@@ -4240,7 +4240,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-geom"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "cad-geom",
  "cad-mesh",
@@ -4258,7 +4258,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-gpu"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "cad-geom",
  "image",
@@ -4286,14 +4286,14 @@ dependencies = [
 
 [[package]]
 name = "mstudio-icon-svg"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "tiny-skia",
 ]
 
 [[package]]
 name = "mstudio-image-orientation"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "image",
  "png",
@@ -4301,7 +4301,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-io"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "cad-values",
  "cavalier_contours",
@@ -4351,7 +4351,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-kernel"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "cad-geom",
  "log",
@@ -4364,7 +4364,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-kernel-api"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "cad-geom",
  "cad-mesh",
@@ -4378,14 +4378,14 @@ dependencies = [
 
 [[package]]
 name = "mstudio-kernel-probe"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "mstudio-kernel-api",
 ]
 
 [[package]]
 name = "mstudio-kernel-services"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "cad-geom",
  "cad-mesh",
@@ -4400,7 +4400,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-kernel-solidcore"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "cad-geom",
  "log",
@@ -4430,7 +4430,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-look"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "egui",
  "log",
@@ -4443,7 +4443,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-math"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "cad-geom",
  "cad-values",
@@ -4458,7 +4458,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-mcp"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "image",
  "mstudio-control",
@@ -4476,14 +4476,14 @@ dependencies = [
 
 [[package]]
 name = "mstudio-mcp-server"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
 name = "mstudio-panel-layout"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "schemars",
  "serde",
@@ -4493,7 +4493,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-profile"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "serde_json",
  "web-time",
@@ -4501,7 +4501,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-quicklook"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "block2 0.6.2",
  "mstudio-design-preview",
@@ -4518,7 +4518,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-render"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "cad-values",
  "flate2",
@@ -4542,7 +4542,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-sketch"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "cad-geom",
  "cad-values",
@@ -4561,7 +4561,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-smlib"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "flate2",
  "log",
@@ -4576,21 +4576,21 @@ dependencies = [
 
 [[package]]
 name = "mstudio-space-mouse"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "mstudio-testkit"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "rustix 1.1.6",
 ]
 
 [[package]]
 name = "mstudio-theme"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "egui",
  "mstudio-color",
@@ -4600,7 +4600,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-ui-egui"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "arboard",
  "cad-values",
@@ -4667,7 +4667,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-ui-intent"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "schemars",
  "serde",
@@ -4677,7 +4677,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-ui-kit"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "arboard",
  "egui",
@@ -4706,14 +4706,14 @@ dependencies = [
 
 [[package]]
 name = "mstudio-ui-registry"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "egui",
 ]
 
 [[package]]
 name = "mstudio-ui-text"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "flate2",
  "log",
@@ -4724,7 +4724,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-ui-text-macros"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -4734,7 +4734,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-viewport"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "cad-geom",
  "cad-mesh",
@@ -4747,7 +4747,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-viewport-egui"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "egui",
  "egui-wgpu",
@@ -4758,7 +4758,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-viewport-gpu"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "cad-mesh",
  "cad-values",
@@ -4775,7 +4775,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-views"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "mstudio-viewport",
  "schemars",
@@ -4785,7 +4785,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-web"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "eframe",
  "egui",
@@ -4810,7 +4810,7 @@ dependencies = [
 
 [[package]]
 name = "mstudio-window-gpu"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "egui",
  "egui-wgpu",
@@ -7911,7 +7911,7 @@ dependencies = [
 
 [[package]]
 name = "ui-kit-gallery"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "eframe",
  "egui",
@@ -9501,7 +9501,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
 
 [[package]]
 name = "xtask"
-version = "0.1.0-beta.2"
+version = "0.1.0-beta.3"
 dependencies = [
  "flate2",
  "object 0.40.0",
