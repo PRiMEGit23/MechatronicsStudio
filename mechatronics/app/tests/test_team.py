@@ -230,6 +230,34 @@ def free_port() -> int:
         return s.getsockname()[1]
 
 
+class TestEngineStart(unittest.TestCase):
+    """engine.pyw, started as the app starts it, in an empty home folder."""
+
+    def test_starts_and_a_second_one_leaves_it_alone(self):
+        app = Path(__file__).resolve().parent.parent
+        with tempfile.TemporaryDirectory() as home:
+            env = {**os.environ, "USERPROFILE": home, "HOME": home, "APPDATA": str(Path(home) / "AppData")}
+            cmd = [sys.executable, str(app / "engine.pyw"), "--no-app-refresh"]
+            err = Path(home) / "stderr.txt"
+            with err.open("w") as f:
+                first = subprocess.Popen(cmd, cwd=app, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=f)
+            try:
+                bridge = Path(home) / "mstudio-team" / "bridge"
+                lock = bridge / "engine.lock"          # written after the panels
+                end = time.time() + 40
+                while not (lock.exists() and lock.read_text()) and first.poll() is None and time.time() < end:
+                    time.sleep(0.1)
+                self.assertIsNone(first.poll(), err.read_text(errors="replace"))
+                self.assertTrue((bridge / "panels" / "calculate.tsv").exists(), "the engine wrote no panels")
+                self.assertEqual(lock.read_text(), str(first.pid))
+                second = subprocess.run(cmd, cwd=app, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=40)
+                self.assertEqual(second.returncode, 0, second.stderr)
+                self.assertIsNone(first.poll())
+            finally:
+                first.kill()
+                first.wait()
+
+
 class TestMcpTools(unittest.TestCase):
     def service(self, **team):
         return TeamService(cfg(**team), llm=FakeLLM())
