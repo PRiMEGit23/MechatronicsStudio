@@ -521,6 +521,34 @@ class TestLoop(unittest.TestCase):
         rt, _, _ = self.runtime({"content": "The bracket ", "finish_reason": "length"}, {"content": "needs 3 mm."})
         self.assertEqual(rt.user_turn("walls?"), "The bracket needs 3 mm.")
 
+    def test_the_retry_switches_thinking_off_where_the_server_can(self):
+        from mstudio_team.llm import LLM
+        bodies = []
+
+        class Server(BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def do_POST(self):
+                body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                bodies.append(body)
+                refused = "reasoning_effort" in body
+                data = json.dumps({"choices": [{"message": {"content": "ok"}, "finish_reason": "stop"}]}).encode()
+                self.send_response(400 if refused else 200)
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+        httpd = ThreadingHTTPServer(("127.0.0.1", 0), Server)
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        try:
+            llm = LLM(f"http://127.0.0.1:{httpd.server_port}/v1", "m", top_p=0.95)
+            self.assertEqual(llm.chat([{"role": "user", "content": "x"}], None, again=True)["content"], "ok")
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
+        self.assertEqual([b.get("reasoning_effort") for b in bodies], ["none", None])
+        self.assertEqual(bodies[0]["max_tokens"], 2 * bodies[1]["max_tokens"])
+
     def test_a_model_that_never_answers_is_said_so(self):
         rt, model, _ = self.runtime({"finish_reason": "length"})
         self.assertIn("gave no answer", rt.user_turn("hi"))
@@ -600,6 +628,14 @@ class TestCalcInputs(unittest.TestCase):
             self.assertIsNone(get_material(name), name)
         self.assertEqual(fasteners.info("heat-set insert", "m3")["holes"]["insert_hole_mm"], 4.0)
         self.assertIn("use_one_of", fasteners.info("screw", "M3"))
+
+    def test_a_parts_search_with_a_word_too_many_finds_the_nearest(self):
+        from workbench.registry import parts_search
+        found = parts_search("buck converter 6v to 5v", limit=5)
+        self.assertTrue(all("buck" in p["name"].lower() for p in found["parts"]) and found["parts"])
+        self.assertIn("6v", found["note"])
+        self.assertEqual(parts_search("unicorn flux sensor")["parts"], [])
+        self.assertNotIn("note", parts_search("MG996R"))
 
 
 if __name__ == "__main__":

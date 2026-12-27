@@ -29,7 +29,7 @@ class LLM:
     """`model` may be empty: it is then resolved on the first chat (see `resolve_model`)."""
 
     def __init__(self, base_url: str, model: str, api_key: str = "", temperature: float = 0.3,
-                 max_tokens: int = 4096, timeout: float = 900.0, extra: dict | None = None):
+                 max_tokens: int = 4096, timeout: float = 900.0, extra: dict | None = None, top_p: float | None = None):
         self.base_url = base_url.rstrip("/")
         self.model = model
         self.api_key = api_key
@@ -37,12 +37,17 @@ class LLM:
         self.max_tokens = max_tokens
         self.timeout = timeout
         self.extra = extra or {}
+        self.top_p = top_p
 
-    def chat(self, messages: list[dict], tools: list[dict] | None = None) -> dict:
+    def chat(self, messages: list[dict], tools: list[dict] | None = None, again: bool = False) -> dict:
+        """One reply. `again`: the last one was empty or cut off, so answer without thinking first (where
+        the server can switch that off) and with room for twice the length."""
         if not self.model:
             self.model = resolve_model(self.base_url, "", self.api_key)
         body = {"model": self.model, "messages": messages, "temperature": self.temperature,
-                "max_tokens": self.max_tokens, **self.extra}
+                "max_tokens": self.max_tokens, **({"top_p": self.top_p} if self.top_p else {}), **self.extra}
+        if again:
+            body.update(reasoning_effort="none", max_tokens=self.max_tokens * 2)
         if tools:
             body["tools"] = tools
             body["tool_choice"] = "auto"
@@ -53,6 +58,8 @@ class LLM:
             with urllib.request.urlopen(req, timeout=self.timeout) as r:
                 data = json.loads(r.read())
         except urllib.error.HTTPError as e:
+            if again and e.code in (400, 422):       # a model that cannot switch thinking off
+                return self.chat(messages, tools)
             raise LLMError(f"LLM HTTP {e.code}: {e.read()[:500].decode(errors='replace')}") from e
         except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
             raise LLMError(f"cannot reach LLM at {self.base_url}: {e}") from e
@@ -196,4 +203,4 @@ def from_config(cfg: dict, model: str = "") -> LLM:
     c = cfg["llm"]
     return LLM(c["base_url"], resolve_model(c["base_url"], model or c.get("model", ""), c.get("api_key", "")),
                c.get("api_key", ""), c.get("temperature", 0.3), c.get("max_tokens", 4096),
-               c.get("timeout_s", 900), c.get("extra", {}))
+               c.get("timeout_s", 900), c.get("extra", {}), c.get("top_p"))

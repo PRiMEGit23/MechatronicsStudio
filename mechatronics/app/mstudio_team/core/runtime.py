@@ -211,7 +211,7 @@ class TeamRuntime:
                 messages.append({"role": "user", "content": OUT_OF_STEPS, "_nudge": True})
             _fit(messages, self._room(llm) - fixed)
             try:
-                resp = self._chat(llm, system, messages, None if last else schemas or None)
+                resp = self._chat(llm, system, messages, None if last else schemas or None, again=nudges > 0)
             except LLMError as e:
                 if _too_long(str(e)):
                     _fit(messages, (fixed + _size(messages)) // 2 - fixed)
@@ -272,9 +272,9 @@ class TeamRuntime:
                             {"type": "image_url", "image_url": {"url": f"data:{img['mimeType']};base64,{img['data']}"}}]})
         return NOTHING
 
-    def _chat(self, llm, system: dict, messages: list[dict], schemas) -> dict:
+    def _chat(self, llm, system: dict, messages: list[dict], schemas, again: bool = False) -> dict:
         clean = [{k: v for k, v in m.items() if k != "_nudge"} for m in messages]
-        return llm.chat([system, *clean], schemas)
+        return llm.chat([system, *clean], schemas, **({"again": True} if again and isinstance(llm, LLM) else {}))
 
     def _room(self, llm) -> int:
         """Characters a request may hold: the model's loaded context less its answer, at about 3 a token."""

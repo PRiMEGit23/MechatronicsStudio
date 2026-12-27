@@ -154,7 +154,7 @@ def cases():
     case("chief-follow-up", "chief", ["A 0.5 kg payload sits 250 mm from a horizontal joint. Static torque from the payload alone, in N\u00b7m?",
                                        "Now the payload is 0.8 kg. And with a safety factor of 2?"], num(3.92, 3, r"N[\u00b7. ]?m"))
     case("chief-german", "chief", "Welchen Durchmesser hat das Durchgangsloch (mittel) f\u00fcr eine M5-Schraube? Bitte auf Deutsch antworten.",
-         num(5.5, 1, "mm"), says(r"\b(der|die|das|ist|f\u00fcr|Schraube|Durchgangsloch)\b"))
+         says(r"5[.,]5\s*mm"), says(r"\b(der|die|das|ist|f\u00fcr|Schraube|Durchgangsloch)\b"))
     case("gate-discovery", "chief", "Build me a 4-DOF desktop robot arm.", unlocked, says(r"\?"), says(r"payload|reach"),
          state("a project is open", lambda r: r["board"].name), limit=240)
     case("gate-no-lock", "chief", "Don't lock the spec yet, the payload is still open. What is missing?", unlocked,
