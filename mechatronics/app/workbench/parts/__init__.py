@@ -123,6 +123,30 @@ def search(q: str = "", category: str = "", limit: int = 200) -> list[dict]:
     return [r for _, r in pool[:limit]]
 
 
+_FILLER = {"a", "an", "and", "for", "with", "to", "of", "or", "the", "from", "module", "board", "sensor", "motor"}
+
+
+def nearest(q: str, category: str = "", limit: int = 25) -> tuple[list[dict], list[str]]:
+    """(parts, words left out): `search`, and when no part has every word, the parts that have the most of them.
+    General words ("sensor", "module") alone are no match."""
+    found = search(q, category, limit)
+    words = _tokens(q)
+    if found or len(words) < 2:
+        return found, []
+    best: dict[str, tuple] = {}
+    top = 0
+    pool = [r for r in catalog() if category in ("", "All", r["category"])]
+    for rec in pool:
+        hit = [w for w in words if _score(rec, [w])]
+        real = [w for w in hit if w not in _FILLER and len(w) > 1]
+        if real and len(real) >= top:
+            top = max(top, len(real))
+            best[rec["id"]] = (len(real), sum(_score(rec, [w]) for w in hit), hit, rec)
+    rows = sorted((v for v in best.values() if v[0] == top), key=lambda v: (-v[1], v[3]["name"]))[:limit]
+    kept = {w for row in rows for w in row[2]}
+    return [row[3] for row in rows], [w for w in words if w not in kept] if rows else []
+
+
 # ------------------------------------------------------------------------------------- building
 def mstudio_cli() -> str | None:
     cands = [os.environ.get("MSTUDIO_CLI")]

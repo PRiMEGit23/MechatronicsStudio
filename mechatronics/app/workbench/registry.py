@@ -27,6 +27,17 @@ SEL = {"description": "'x_min'|'x_max'|'y_min'|'y_max'|'z_min'|'z_max' or [xmin,
 VEC3 = {"type": "array", "items": N, "minItems": 3, "maxItems": 3}
 
 
+def parts_search(query: str = "", category: str = "", limit: int = 25) -> dict:
+    found, left_out = parts.nearest(query, category, int(limit or 25))
+    out = {"ok": True, "parts": [{k: r.get(k) for k in ("id", "name", "category", "size", "mount", "source", "desc", "pins")}
+                                 for r in found]}
+    if left_out:
+        out["note"] = "No part matches every word; nearest matches, without: " + ", ".join(left_out)
+    elif not found:
+        out["note"] = "The library has no such part. Try one or two words, such as 'buck converter'."
+    return out
+
+
 def build_workbench_tools(project_root: Callable[[], Path]) -> list[ToolSpec]:
     def P(rel: str) -> str:
         return str(resolve_in(project_root(), rel))
@@ -148,8 +159,7 @@ def build_workbench_tools(project_root: Callable[[], Path]) -> list[ToolSpec]:
           "KiCad's 3D models "
           "when KiCad is installed). Returns id, name, size, mounting, and whether dimensions are standard/datasheet/typical.",
           obj({"query": S, "category": S, "limit": {"type": "integer"}}),
-          lambda query="", category="", limit=25: {"ok": True, "parts": [{k: r.get(k) for k in ("id", "name", "category", "size", "mount", "source", "desc", "pins")}
-                                                                       for r in parts.search(query, category, int(limit or 25))]},
+          parts_search,
           "library", kind="read"),
         T("parts_get", "Get a library part as a STEP file to insert into the design: returns its path. Then insert it with the CAD "
           "tool: call_command file.insert_step {path, name}, and place it with occurrence.move {occurrence, translate}. "
