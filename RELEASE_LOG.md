@@ -4,7 +4,7 @@ Work towards the first public pre-release (Windows).
 
 ## Final report (2026-12-27)
 
-**All ten tasks are done and the installer is ready to publish.** It passed every step of the clean-machine test on a fresh Windows 11 in Windows Sandbox. The source repository is public; the installer is not published, that is the owner's step.
+**All ten tasks are done and the installer is published.** It passed every step of the clean-machine test on a fresh Windows 11 in Windows Sandbox. The source repository is public, and the installer was published on 2026-12-27 as a GitHub pre-release: <https://github.com/PRiMEGit23/MechatronicsStudio/releases/tag/0.1.0-beta.1>.
 
 SHA-256 of `Mechatronics-Studio-Setup-0.1.0-beta.1.exe`: `9e296344babefc50608fbc6a40e25dc7b262aa05ce27f2dcba5417a17e67ceec`
 
@@ -15,7 +15,7 @@ SHA-256 of `Mechatronics-Studio-Setup-0.1.0-beta.1.exe`: `9e296344babefc50608fbc
 
 ### Decisions (1 to 4 are settled)
 
-1. **Public address: decided.** On 2026-12-26 the owner had `PRiMEGit23/MechatronicsStudio` made public. The project, issues and releases links in the app open without signing in (a new issue needs a GitHub account). The releases page stays empty until the installer is uploaded.
+1. **Public address: decided.** On 2026-12-26 the owner had `PRiMEGit23/MechatronicsStudio` made public. The project, issues and releases links in the app open without signing in (a new issue needs a GitHub account). The releases page has the installer since 2026-12-27.
 2. **Git history: public as it is.** It holds the old product name and upstream's brand art. A scan of the fork's commits for known key formats found none. Nothing was rewritten.
 3. **Names: decided.** PRiMEGit23 replaces upstream's names in `DISCLAIMER.md` and the docs. The signing, updates and privacy pages now describe this version; sponsor and Discord links are gone. Upstream's copyright and licence notices stay.
 4. **LM Studio registration: decided.** Setup keeps adding the AI team to LM Studio's list automatically. A backup is kept, other entries are left alone, and uninstalling removes it. The release notes tell users.
@@ -43,7 +43,7 @@ SHA-256 of `Mechatronics-Studio-Setup-0.1.0-beta.1.exe`: `9e296344babefc50608fbc
 | 6 | Version | Done | 0.1.0-beta.1 in the programs, installer, About and Windows file details (the command-line programs had no file details before). Plugins compare against a separate interface number (0.59.0). The updater is off (`UPDATER_OFF`): it contacts nothing. |
 | 7 | Installer | Done | `Mechatronics-Studio-Setup-0.1.0-beta.1.exe`, 340 MB, 1.8 GB installed. Unpacked and compared: all 9,427 files identical; versions right in all programs; the engine's six modules load with the bundled Python; no AI model weights; the old name appears only in copyright notices. Install folder, Start menu, desktop icon, file types, `mstudio://` and uninstall passed in task 8. Not code-signed: **SmartScreen will warn**, and the release notes say so. |
 | 8 | Clean-machine test | Done | 2026-12-27, Windows Sandbox (Windows 11, no network), third run: every step passed. Installs in 50 s without administrator rights; an old `.sc` and a new `.mstudio` design open, save and reopen; the team's checks work with a stand-in for LM Studio; uninstalling removes every app file, shortcut and registry entry and keeps designs. The first run failed on mistakes in the test itself; the second found the three bugs below. |
-| 9 | Release folder | Done | `dist/0.1.0-beta.1/`: installer, release notes, `SHA256SUMS.txt`, licences. Git ignores the folder. Not published. |
+| 9 | Release folder | Done | `dist/0.1.0-beta.1/`: installer, release notes, `SHA256SUMS.txt`, licences. Git ignores the folder. Published on 2026-12-27: [0.1.0-beta.1](https://github.com/PRiMEGit23/MechatronicsStudio/releases/tag/0.1.0-beta.1). |
 | 10 | Final report | Done | At the top. |
 
 ## What can still use the network
