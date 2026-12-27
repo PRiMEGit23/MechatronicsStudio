@@ -2,7 +2,7 @@
 
 ## 0.1.0-beta.2 (2026-12-28)
 
-**Built and tested, not published yet.** It passed every step of the clean-machine test in Windows Sandbox, including two new checks of the engineering engine.
+**Published on 2026-12-28** as a GitHub pre-release: <https://github.com/PRiMEGit23/MechatronicsStudio/releases/tag/0.1.0-beta.2>. It passed every step of the clean-machine test in Windows Sandbox, including two new checks of the engineering engine.
 
 SHA-256 of `Mechatronics-Studio-Setup-0.1.0-beta.2.exe` (356,933,590 bytes): `0fd1a4185cad393bdfa2d761b64836d626d51fd80b74ff52f7ed383635e3969a`
 
