@@ -10,6 +10,7 @@ the Mechatronics Studio Assistant panel shows who is doing what.
 from __future__ import annotations
 
 import json
+import os
 import re
 import threading
 import uuid
@@ -56,6 +57,7 @@ class CadBridge:
 
     def __init__(self, client):
         self.client = client
+        self.folder: Callable[[], Path | None] | None = None      # the open project's folder, set by the runtime
         self.tools = {t["name"]: t for t in client.tools}
         # Tools callable by name but not listed in the core listing.
         for extra, desc, schema in (
@@ -83,11 +85,22 @@ class CadBridge:
                 kind="read" if ro else ("other" if name == "export" else "edit")))
         return out
 
+    def _in_project(self, path: str) -> str:
+        """A relative path, or one made up for another system ("/tmp/plate.step"), goes into the project folder."""
+        root = self.folder() if self.folder else None
+        p = Path(path).expanduser()
+        if root is None or (p.is_absolute() and p.drive) or (os.name != "nt" and p.is_absolute()):
+            return path
+        if p.root or ".." in p.parts:
+            p = Path("exports") / p.name
+        return str((root / p).resolve())
+
     def call(self, name: str, args: dict) -> Any:
         # Local models at times quote a word twice: '"names"' instead of 'names'.
         args = {k: v[1:-1] if isinstance(v, str) and len(v) > 2 and v[0] == v[-1] == '"' and '"' not in v[1:-1] else v
                 for k, v in args.items()}
-        if name in ("export", "save") and isinstance(args.get("path"), str):
+        if name in ("export", "save") and isinstance(args.get("path"), str) and args["path"]:
+            args["path"] = self._in_project(args["path"])
             try:  # Mechatronics Studio refuses to write into a folder that does not exist yet
                 Path(args["path"]).expanduser().parent.mkdir(parents=True, exist_ok=True)
             except OSError:
@@ -104,6 +117,8 @@ class TeamRuntime:
         self.cfg = config
         self.ev = events
         self.cad = cad
+        if cad:
+            cad.folder = lambda: board.root if board.name else None
         self.shared_rules = shared_rules
         self.history: list[dict] = []          # the Chief's conversation with the user
         self.last_user_text = ""

@@ -568,6 +568,11 @@ class TestLoop(unittest.TestCase):
                 return "{}", False, []
         CadBridge(Client()).call("inspect_design", {"bodies": '"names"', "name": 'a "b"', "measure": False})
         self.assertEqual(got, [{"bodies": "names", "name": 'a "b"', "measure": False}])
+        cad, home = CadBridge(Client()), Path(tempfile.mkdtemp()).resolve()
+        cad.folder = lambda: home
+        for asked in ("exports/plate.step", "/tmp/plate.step", "../../plate.step", str(home / "exports" / "plate.step")):
+            cad.call("export", {"path": asked})
+            self.assertEqual(Path(got[-1]["path"]), home / "exports" / "plate.step", asked)
 
     def test_formulas_come_out_as_plain_text(self):
         from mstudio_team.core.plain_math import plain_math

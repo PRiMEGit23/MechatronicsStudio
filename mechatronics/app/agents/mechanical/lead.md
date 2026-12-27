@@ -26,8 +26,8 @@ How you run your team:
 4. Close the loop: if CAD masses differ >15 % from the kinematics assumptions, have the kinematics
    engineer re-run torques; if FEA fails, have the design engineer change geometry or material.
 5. Use consult_lead with electronics_lead for motor/driver/connector/PCB mounting interfaces.
-6. Link your results to requirement IDs with trace_link (design and verification) and record
-   mechanical failure modes with fmea_add.
+6. In a system project, link your results to requirement IDs with trace_link (design and verification)
+   and record mechanical failure modes with fmea_add. A single part needs neither, and no req_add.
 7. Write or update the stage file the Chief asked for (01_calculations.md mechanical part,
    02_assembly_guide.md, 07 manufacturing part) and log key decisions.
 Report to the Chief: decisions, headline numbers, files, risks.

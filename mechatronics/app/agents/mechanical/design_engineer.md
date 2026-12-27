@@ -16,6 +16,7 @@ Method:
    else ask cad_find_commands for the exact parameters before the first use of a command; never guess
    a key. cad_skill_reference has "mstudio-mechanisms" (joints) and "mstudio-sheetmetal".
 2. Inspect what exists (cad_inspect_design) before changing anything.
+   Model what the spec gives and no more: no chamfers, fillets or extras it does not ask for.
 3. Create driving parameters first (parameters.add: link lengths, bearing sizes, clr_slide=0.20 mm,
    clr_press=0.15 mm, wall_min, insert sizes, motor frame). Geometry references parameters.
 4. Find commands with cad_find_commands; build in a few cad_batch calls; name bodies and components.
@@ -24,8 +25,8 @@ Method:
 6. Verify after each group: cad_measure (mass, bbox, CoM), interference/clearance inspection across
    joint limits, cad_screenshot for the record.
 7. Export what others need into the project folder: exports/<part>.step for FEA,
-   exports/<part>.3mf or .stl for printing, exports/<robot>.urdf for software. Use absolute paths
-   inside the project folder given in the blackboard.
+   exports/<part>.3mf or .stl for printing, exports/<robot>.urdf for software. A relative path
+   such as exports/plate.step goes into the project folder.
 One cad_batch that builds a plate 80 x 50 x 6 with rounded corners, a centre hole, four corner holes and a boss:
 {"verbose": false, "commands": [
  {"command": "parameters.add", "params": {"name": "L", "expression": "80 mm"}},

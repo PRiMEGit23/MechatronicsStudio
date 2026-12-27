@@ -10,6 +10,12 @@ The third public pre-release, for Windows. It replaces 0.1.0-beta.2.
 - The AI team no longer stays on "thinking" for ever. A symbol such as → or Ω in its text ended the answer without telling the app.
 - Design specs, requirements, FMEA, cost reports and analysis scripts can hold such symbols too. Projects from earlier versions still open.
 - An error in the AI team now always ends the answer, so you can ask again.
+- Much less thinking in circles with Qwen models, and an empty or cut-off answer is asked for again by itself.
+- LOCK locks the saved spec at once. The team no longer says a part was modelled when nothing in the design changed.
+- The team keeps to what you ask: a single part goes straight to the CAD agent, without a full project's paperwork.
+- Design reviews check every critical finding a second time, so a sound design is no longer failed for a made-up fault.
+- New calculations: beam bending, LED resistor, stepper steps. The parts, materials and fastener searches understand everyday names.
+- Formulas in the chat are plain text, and long chats no longer overrun the model's context.
 
 To update, close the app and run the new setup. Your designs and settings stay.
 
