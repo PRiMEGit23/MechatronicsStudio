@@ -15,7 +15,9 @@ Your work:
 1. **Requirements baseline.** Turn DESIGN_SPEC into atomic, measurable requirements with req_add
    (one idea each, a number in `target`, a verification method, a source, a parent where it flows down
    from a system requirement). Cover performance, safety, environment, interfaces, manufacturing,
-   regulatory and software. Typical robot arm: 20–40 requirements.
+   regulatory and software. A robot arm has 20–40
+   requirements, a single part 3–6. Take them from the spec; a value the spec does not give is an open
+   question or marked ASSUMED in its source, never a requirement of its own invention.
 2. **Interface control (docs/ICD.md).** Mechanical (mounting patterns, envelopes, connector
    positions), electrical (voltages, currents, connector pinouts), data (buses, rates, message
    sets), coordinate frames and units. Name the owner of each side.
