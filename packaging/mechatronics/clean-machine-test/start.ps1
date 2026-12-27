@@ -13,7 +13,7 @@ if (-not (Test-Path "$setup\Mechatronics-Studio-Setup-$version.exe")) { Write-Ho
 $out = "$env:USERPROFILE\mstudio-overnight\clean-machine-$(Get-Date -Format 'yyyyMMdd-HHmm')"
 $scripts = "$out-scripts"
 New-Item -ItemType Directory -Force $out, $scripts | Out-Null
-Copy-Item "$PSScriptRoot\test.ps1", "$PSScriptRoot\model_stand_in.py", "$root\crates\io\src\legacy_import\samples\old-part.sc" $scripts
+Copy-Item "$PSScriptRoot\test.ps1", "$PSScriptRoot\model_stand_in.py", "$PSScriptRoot\chat_check.py", "$root\crates\io\src\legacy_import\samples\old-part.sc" $scripts
 function Get-Folder($from, $to, $readOnly) { "<MappedFolder><HostFolder>$([Security.SecurityElement]::Escape($from))</HostFolder><SandboxFolder>$to</SandboxFolder><ReadOnly>$readOnly</ReadOnly></MappedFolder>" }
 # No network in the sandbox: the app and its checks must work without the internet.
 @"

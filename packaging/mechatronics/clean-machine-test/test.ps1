@@ -136,6 +136,8 @@ Test-Engine
 Test-Team 'a stand-in model server and the app running' @{ server = $true; model = $true; tools = $true; team = $true; bridge = $false } -WithApp
 Save-Picture 'setup-window'
 Close-App
+$chat = & "$app\mechatronics\python\python.exe" "$Here\chat_check.py" "$app\mechatronics\app"
+Test-Step 'The AI team answers with symbols and the answer ends' ($LASTEXITCODE -eq 0) "$(@($chat)[0])"
 # "Let AI agents connect" is off until the user turns it on; this switches it on for one run
 $env:MSTUDIO_CONTROL_PORT = '27878'
 Open-App "$work\changed.mstudio" 'new-design'

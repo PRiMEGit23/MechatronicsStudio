@@ -1,6 +1,7 @@
 """A stand-in for LM Studio's server on port 1234, for the clean-machine test only.
 
-It lists one loaded model and answers every chat with a call to the first tool offered, so the
+It lists one loaded model and answers a chat with a call to the first tool offered, then, once that
+tool has answered, with a sentence full of symbols (Windows' old code pages have none of them), so the
 doctor's checks can be run where no model fits. It shows that the app talks to such a server; it
 says nothing about a real model.
 """
@@ -29,7 +30,10 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         asked = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
         tools = asked.get("tools") or []
-        message = {"role": "assistant", "content": None if tools else "ok"}
+        if any(m.get("role") == "tool" for m in asked.get("messages") or []):
+            tools = []
+        message = {"role": "assistant", "content": None if tools else "10 k\u03a9 \u2192 3.3 V is fine \u26a0\ufe0f",
+                   "reasoning_content": "pull-up \u2192 10 k\u03a9"}
         if tools:
             message["tool_calls"] = [{"index": 0, "id": "call_1", "type": "function", "function": {
                 "name": tools[0]["function"]["name"], "arguments": json.dumps({"name": "heatsink"})}}]
