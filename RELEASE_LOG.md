@@ -2,22 +2,16 @@
 
 Work towards the first public pre-release (Windows).
 
-## Final report (2026-12-26)
+## Final report (2026-12-27)
 
-**The installer is built and the release folder is ready, but it has not been installed anywhere yet.** The clean-machine test (task 8) is the one task left. The source repository is public; the installer is not published.
+**All ten tasks are done and the installer is ready to publish.** It passed every step of the clean-machine test on a fresh Windows 11 in Windows Sandbox. The source repository is public; the installer is not published, that is the owner's step.
+
+SHA-256 of `Mechatronics-Studio-Setup-0.1.0-beta.1.exe`: `9e296344babefc50608fbc6a40e25dc7b262aa05ce27f2dcba5417a17e67ceec`
 
 ### Done
 
-- Tasks 1 to 6 and 9: licences, AI team beta label and estimates, privacy, feedback, first-start setup, version, release folder.
-- Task 7, in part: the installer is built and its contents checked. Installing, shortcuts, file types, links and uninstalling wait for task 8.
-- Tests: no new failures. The interface tests have 20 known failures that upstream has on Windows too (`docs/mechatronics/ui-egui-test-failures.txt`).
-
-### Blocked
-
-- **Task 8, clean-machine test.** Windows Sandbox is off on this PC. To run it:
-  1. In PowerShell as administrator: `Enable-WindowsOptionalFeature -Online -FeatureName Containers-DisposableClientVM -All`
-  2. Restart Windows.
-  3. Double-click `packaging\mechatronics\clean-machine-test\Run the clean-machine test.cmd` (about 10 minutes, runs by itself).
+- Tasks 1 to 10. Nothing is blocked.
+- Tests: no new failures. The interface tests have 20 known failures that upstream has on Windows too (`docs/mechatronics/ui-egui-test-failures.txt`). All 54 Python tests pass.
 
 ### Decisions (1 to 4 are settled)
 
@@ -30,9 +24,9 @@ Work towards the first public pre-release (Windows).
 
 ### Not checked
 
-- The setup window and privacy page have not been looked at on screen; the clean-machine test takes pictures of the first start.
+- Settings › Privacy has not been looked at on screen. The first-start window has: it reads well.
 - Not every department has been opened by hand (PCB, Studio, Systems and Prep most of all).
-- The Sandbox test uses a stand-in for LM Studio. The checks passed with the real one on this PC on 2026-12-22, with an earlier build.
+- The Sandbox test uses a stand-in for LM Studio, and Windows 11 only. The checks passed with the real one on this PC on 2026-12-22, with an earlier build.
 - Translations of the new texts in five languages need a native speaker.
 - NEEDS REVIEW items from `NIGHT_LOG.md`: the bundled `mcp` package is fixed; 15 old sample designs and the `sc_` plugin shader names are kept and listed in the release notes.
 - `cargo xtask lists` still fails, and macOS packaging has no icon; neither affects the Windows installer.
@@ -47,10 +41,10 @@ Work towards the first public pre-release (Windows).
 | 4 | Feedback | Done | 👍/👎 on each answer; 👎 saves to `%APPDATA%\MechatronicsStudio\feedback\feedback-YYYY-MM.jsonl` on this computer only. Settings › Privacy › Export feedback writes one file. |
 | 5 | First-start setup | Done | Checks LM Studio, the loaded model, tool calling, the team server and the bridge; each is OK or "To fix" with a hint. Help › Set up the AI team… opens it again. |
 | 6 | Version | Done | 0.1.0-beta.1 in the programs, installer, About and Windows file details (the command-line programs had no file details before). Plugins compare against a separate interface number (0.59.0). The updater is off (`UPDATER_OFF`): it contacts nothing. |
-| 7 | Installer | Built, install not tested | `Mechatronics-Studio-Setup-0.1.0-beta.1.exe`, 340 MB, 1.8 GB installed. Unpacked and compared: all 9,427 files identical; versions right in all programs; the engine's six modules load with the bundled Python; no AI model weights; the old name appears only in copyright notices. Install folder, Start menu, desktop icon, file types, `mstudio://` and uninstall are written and wait for task 8. Not code-signed: **SmartScreen will warn**, and the release notes say so. |
-| 8 | Clean-machine test | Blocked | Written (`packaging/mechatronics/clean-machine-test/`), not run: Windows Sandbox is off on this PC. |
+| 7 | Installer | Done | `Mechatronics-Studio-Setup-0.1.0-beta.1.exe`, 340 MB, 1.8 GB installed. Unpacked and compared: all 9,427 files identical; versions right in all programs; the engine's six modules load with the bundled Python; no AI model weights; the old name appears only in copyright notices. Install folder, Start menu, desktop icon, file types, `mstudio://` and uninstall passed in task 8. Not code-signed: **SmartScreen will warn**, and the release notes say so. |
+| 8 | Clean-machine test | Done | 2026-12-27, Windows Sandbox (Windows 11, no network), third run: every step passed. Installs in 50 s without administrator rights; an old `.sc` and a new `.mstudio` design open, save and reopen; the team's checks work with a stand-in for LM Studio; uninstalling removes every app file, shortcut and registry entry and keeps designs. The first run failed on mistakes in the test itself; the second found the three bugs below. |
 | 9 | Release folder | Done | `dist/0.1.0-beta.1/`: installer, release notes, `SHA256SUMS.txt`, licences. Git ignores the folder. Not published. |
-| 10 | Final report | Done | At the top. To be updated after task 8. |
+| 10 | Final report | Done | At the top. |
 
 ## What can still use the network
 
@@ -69,6 +63,9 @@ Setup also adds the AI team to LM Studio's own list (`~/.lmstudio/mcp.json`, a b
 
 ## Found and fixed on the way
 
+- Uninstalling left 20 Python files behind: the 32-bit setup could not see the app's 64-bit helper, so it did not stop it.
+- A Python helper kept running after the app closed. It now ends with the app.
+- The setup window's hint for "MCP bridge" named the wrong step. It is optional and off until the user turns on Settings › Assistant › Let AI agents connect.
 - A crafted `mstudio://` link could pass extra options to the app. It is now taken as a link only.
 - The uninstaller deleted its whole folder, designs saved there included. It now removes only its own files.
 - Setup could stop unrelated Python programs. It now stops only programs running from its own folder.
