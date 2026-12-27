@@ -32,6 +32,7 @@ function Get-Size($design) {
 }
 # The app runs behind a small crash watcher with no window, so look at every mstudio.exe of this copy.
 function Get-App { @(Get-Process mstudio -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq "$app\mstudio.exe" }) }
+function Get-Helper { @(Get-Process python, pythonw, mstudio-mcp, mstudio-cli, mstudio-cli-full -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$app\*" }) }
 function Open-App($design, $picture) {
     Start-Process "$app\mstudio.exe" -ArgumentList "`"$design`""
     $name = [IO.Path]::GetFileNameWithoutExtension($design)
@@ -113,12 +114,19 @@ Start-Sleep 3
 # the Start menu opens by itself in a new sandbox and would cover the pictures
 (New-Object -ComObject WScript.Shell).SendKeys('{ESC}')
 Open-App "$work\old-part.sc" 'first-start-old-design'
-Test-Team 'a stand-in model server and the app running' @{ server = $true; model = $true; tools = $true; team = $true; bridge = $true } -WithApp
+Test-Team 'a stand-in model server and the app running' @{ server = $true; model = $true; tools = $true; team = $true; bridge = $false } -WithApp
 Save-Picture 'setup-window'
 Close-App
+# "Let AI agents connect" is off until the user turns it on; this switches it on for one run
+$env:MSTUDIO_CONTROL_PORT = '27878'
 Open-App "$work\changed.mstudio" 'new-design'
+Test-Team 'agents allowed to connect' @{ server = $true; model = $true; tools = $true; team = $true; bridge = $true } -WithApp
 Close-App
-if (-not $server.HasExited) { $server.Kill() }
+Remove-Item Env:MSTUDIO_CONTROL_PORT
+if (-not $server.HasExited) { $server.Kill(); [void]$server.WaitForExit(5000) }
+$end = (Get-Date).AddSeconds(15)
+while ((Get-Helper).Count -and (Get-Date) -lt $end) { Start-Sleep 1 }
+Test-Step 'Nothing keeps running after the app is closed' (-not (Get-Helper).Count) ((Get-Helper | ForEach-Object { $_.Name }) -join ', ')
 $crash = @(Get-ChildItem "$env:LOCALAPPDATA\MechatronicsStudio\crashes" -Recurse -File -ErrorAction SilentlyContinue |
     Where-Object { $_.Name -ne '.seen' -and $_.Directory.Name -ne 'sessions' }) # sessions: the record every run keeps
 Test-Step 'No crash reports' ($crash.Count -eq 0) ($crash.Name -join ', ')
@@ -126,8 +134,12 @@ $crash | Copy-Item -Destination $Out
 
 # 4. uninstall
 Copy-Item "$work\changed.mstudio" "$app\kept-in-the-app-folder.mstudio"
+# a helper still running, as when LM Studio uses the team: uninstalling must stop it
+$busy = Start-Process "$app\mechatronics\python\pythonw.exe" -ArgumentList '-c', '"import time; time.sleep(600)"' -PassThru
+Start-Sleep 2
 $p = Start-Process "$app\Uninstall.exe" -ArgumentList '/S', "_?=$app" -PassThru -Wait
 $left = @(Get-ChildItem $app -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -notin 'Uninstall.exe', 'kept-in-the-app-folder.mstudio' })
+Test-Step 'Uninstall stops its own helpers' ($busy.HasExited)
 Test-Step 'Uninstall removes the app files' ($p.ExitCode -eq 0 -and $left.Count -eq 0) "$($left.Count) left $(($left | Select-Object -First 3).Name -join ', ')"
 Test-Step 'Uninstall keeps designs' ((Test-Path "$work\old-part.sc") -and (Test-Path "$work\changed.mstudio") -and (Test-Path "$app\kept-in-the-app-folder.mstudio"))
 Test-Step 'Shortcuts are gone' (-not (Test-Path $start) -and -not (Test-Path $desk))
