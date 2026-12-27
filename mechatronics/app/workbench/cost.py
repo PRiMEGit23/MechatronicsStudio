@@ -41,7 +41,7 @@ def bom_rollup(root: Path, bom_csv: str = "", path: str = "", build_qty: int = 1
     md += [f"{i + 1}. {x['item']} — ₹{x['ext_inr']:,}" for i, x in enumerate(items[:5])]
     if missing:
         md += ["", "Missing prices: " + ", ".join(missing)]
-    (root / "BOM_COST.md").write_text("\n".join(md) + "\n")
+    (root / "BOM_COST.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     return {"ok": True, "unit_total_inr": round(total), "unit_total_usd": round(total / usd_inr, 2),
             "build_total_inr": round(total * build_qty * disc), "by_category_inr": {k: round(v) for k, v in by_cat.items()},
             "top_drivers": items[:5], "missing_prices": missing, "file": "BOM_COST.md"}

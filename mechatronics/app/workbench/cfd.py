@@ -19,7 +19,7 @@ HDR = """FoamFile {{ version 2.0; format ascii; class {cls}; object {obj}; }}
 def _w(case: Path, rel: str, cls: str, body: str):
     p = case / rel
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(HDR.format(cls=cls, obj=p.name) + body)
+    p.write_text(HDR.format(cls=cls, obj=p.name) + body, encoding="utf-8")
 
 
 def cfd_case(stl_path: str, case_dir: str, velocity_m_s: float = 5.0, domain_scale: float = 4.0,
@@ -104,7 +104,7 @@ relaxationFactors { equations { U 0.9; ".*" 0.9; } }
 cd "${0%/*}" || exit 1
 surfaceTransformPoints -scale '(0.001 0.001 0.001)' constant/triSurface/part.stl constant/triSurface/part.stl
 blockMesh && snappyHexMesh -overwrite && checkMesh && simpleFoam
-""")
+""", encoding="utf-8")
     (case / "Allrun").chmod(0o755)
     res = {"ok": True, "case": str(case), "cells_background": nx * ny * nz, "domain_m": [bx0, bx1, by0, by1, bz0, bz1],
            "reference": {"L_m": L, "A_m2": L * L, "U_m_s": velocity_m_s}}

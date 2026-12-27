@@ -220,7 +220,7 @@ def run_spice(netlist: Path, probe: str = "", tstop: str = "") -> dict:
         nodes = probe or "all"
         lines += [".control", "run", f"wrdata {out.as_posix()} {nodes if nodes != 'all' else 'v(*)'}", "quit", ".endc", ".end"]
         net = Path(td) / "run.cir"
-        net.write_text("\n".join(lines))
+        net.write_text("\n".join(lines), encoding="utf-8")
         r = subprocess.run([ng, "-b", str(net)], capture_output=True, text=True, timeout=120)
         if not out.exists():
             raise RuntimeError((r.stdout + r.stderr)[-600:] or "ngspice wrote nothing")

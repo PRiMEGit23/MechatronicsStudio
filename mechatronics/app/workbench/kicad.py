@@ -122,7 +122,7 @@ def kicad_board_outline(path: str, width_mm: float, height_mm: float, corner_rad
 '''
     p = Path(path)
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(text)
+    p.write_text(text, encoding="utf-8")
     return {"ok": True, "board": str(p), "outline_mm": [w, h], "corner_radius_mm": r,
             "holes_mm": holes, "next": "Open in KiCad to place parts and route; import the board into "
                                          "Mechatronics Studio with the `open` tool (it stays linked; use Update Links)."}

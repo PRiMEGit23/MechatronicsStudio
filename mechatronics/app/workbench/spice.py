@@ -23,7 +23,7 @@ def spice_run(netlist: str, name: str = "circuit", workdir: str = ".") -> dict:
         text += "\n.end"
     if not text.startswith("*") and not text.lower().startswith("."):
         text = f"* {name}\n" + text
-    cir.write_text(text + "\n")
+    cir.write_text(text + "\n", encoding="utf-8")
     log = wd / f"{name}.log"
     r = run([ng, "-b", "-o", str(log), str(cir)], cwd=wd, timeout=600)
     out = log.read_text(errors="replace") if log.exists() else r.get("stdout", "")

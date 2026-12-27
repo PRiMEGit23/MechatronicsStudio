@@ -154,13 +154,13 @@ def mesh(step: str | Path, kind: str = "solid_tet10", size: float | None = None,
     with tempfile.TemporaryDirectory() as td:
         geo = Path(td) / "mesh.geo"
         out = Path(td) / "mesh.msh"
-        geo.write_text(_geo(step, kind, size, min_size, curvature, optimise, smoothing))
+        geo.write_text(_geo(step, kind, size, min_size, curvature, optimise, smoothing), encoding="utf-8")
         r = run([exe, str(geo), "-o", str(out), "-format", "msh2", "-save"] + (["-3"] if kind.startswith("solid") else ["-2"]),
                 timeout=timeout)
         note = ""
         if not out.exists() and kind == "solid_hex":
             # hex-dominant recombination failed on this shape: quadratic tets are the honest fallback
-            geo.write_text(_geo(step, "solid_tet10", size, min_size, curvature, optimise, smoothing))
+            geo.write_text(_geo(step, "solid_tet10", size, min_size, curvature, optimise, smoothing), encoding="utf-8")
             r = run([exe, str(geo), "-o", str(out), "-format", "msh2", "-save", "-3"], timeout=timeout)
             kind, note = "solid_tet10", "hex-dominant could not recombine this shape; meshed with quadratic tets instead"
         if not out.exists():
@@ -583,7 +583,7 @@ def write_inp(m: Mesh, model: Model, path: Path) -> dict:
         if dl:
             L += ["*DLOAD"] + dl
         L += ["*NODE FILE", "U", "*EL FILE", "S", "*NODE PRINT, NSET=NALL", "U", "*EL PRINT, ELSET=EALL", "S", "*END STEP"]
-    path.write_text("\n".join(L) + "\n")
+    path.write_text("\n".join(L) + "\n", encoding="utf-8")
     return {"path": str(path), "format": "CalculiX/Abaqus .inp", "cases": _cases(model), "beams": len(beams), "rigid": len(rigid),
             "contacts": len(contacts)}
 
@@ -677,7 +677,7 @@ def write_bdf(m: Mesh, model: Model, path: Path) -> dict:
                 gm = math.sqrt(sum(x * x for x in g)) or 1
                 L.append(_nas(["GRAV", sid, "", float(gm), g[0] / gm, g[1] / gm, g[2] / gm]))
     L.append("ENDDATA")
-    path.write_text("\n".join(L) + "\n")
+    path.write_text("\n".join(L) + "\n", encoding="utf-8")
     return {"path": str(path), "format": "Nastran .bdf (SOL 101)", "cases": cases, "rbe2": len(rigid), "rods": len(beams)}
 
 
@@ -744,7 +744,7 @@ def write_k(m: Mesh, model: Model, path: Path) -> dict:
     for k, (mf, sf, mu, name) in enumerate(contacts):
         L += ["*CONTACT_AUTOMATIC_SURFACE_TO_SURFACE", f"{1:10d}{1:10d}{3:10d}{3:10d}", f"{mu:10.4g}{mu:10.4g}", ""]
     L.append("*END")
-    path.write_text("\n".join(L) + "\n")
+    path.write_text("\n".join(L) + "\n", encoding="utf-8")
     return {"path": str(path), "format": "LS-DYNA .k", "rigid": len(rigid), "beams": len(beams), "contacts": len(contacts),
             "note": "multiple load cases go to one implicit run; split the deck per case for separate results"}
 

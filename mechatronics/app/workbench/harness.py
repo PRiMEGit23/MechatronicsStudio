@@ -78,7 +78,7 @@ def load(root) -> dict:
 def save(root, h: dict):
     f = path_of(root)
     f.parent.mkdir(parents=True, exist_ok=True)
-    f.write_text(json.dumps(h, indent=1))
+    f.write_text(json.dumps(h, indent=1), encoding="utf-8")
 
 
 def wire_od(awg: int, insulation: str = "PVC") -> float:

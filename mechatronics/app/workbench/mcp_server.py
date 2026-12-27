@@ -22,6 +22,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--project", default=".", help="project folder that tool paths are relative to")
     a = ap.parse_args(argv)
+    for stream in (sys.stdin, sys.stdout):   # JSON lines are UTF-8, whatever Windows' code page is
+        stream.reconfigure(encoding="utf-8", errors="replace")
     root = Path(a.project).expanduser().resolve()
     root.mkdir(parents=True, exist_ok=True)
     tools = {t.name: t for t in build_workbench_tools(lambda: root)}

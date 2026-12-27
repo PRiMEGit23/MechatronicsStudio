@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 import shlex
 import subprocess
+import os
 import sys
 from pathlib import Path
 from typing import Callable
@@ -67,6 +68,7 @@ def build_workbench_tools(project_root: Callable[[], Path]) -> list[ToolSpec]:
         try:
             from .common import NO_WINDOW
             p = subprocess.run([py, "-c", code], cwd=wd, capture_output=True, text=True,
+                               encoding="utf-8", errors="replace", env={**os.environ, "PYTHONUTF8": "1"},
                                timeout=max(1, min(timeout_s, 900)), **NO_WINDOW)
         except subprocess.TimeoutExpired:
             return {"ok": False, "error": f"timeout {timeout_s}s"}

@@ -22,7 +22,7 @@ def _load(root: Path, name: str, default):
 
 def _save(root: Path, name: str, data):
     (root / ".team").mkdir(parents=True, exist_ok=True)
-    (root / ".team" / f"{name}.json").write_text(json.dumps(data, indent=2))
+    (root / ".team" / f"{name}.json").write_text(json.dumps(data, indent=2), encoding="utf-8")
 
 
 def _md_table(rows: list[dict], cols: list[str]) -> str:
@@ -71,7 +71,7 @@ def req_list(root: Path, category: str = "") -> dict:
 def _render_reqs(root: Path, reqs):
     (root / "REQUIREMENTS.md").write_text(
         "# Requirements\n\nVerification methods: analysis · test · inspection · demonstration.\n\n"
-        + _md_table(reqs, ["id", "text", "target", "verification", "priority", "source", "status", "parent"]) + "\n")
+        + _md_table(reqs, ["id", "text", "target", "verification", "priority", "source", "status", "parent"]) + "\n", encoding="utf-8")
 
 
 # ------------------------------------------------------------------ traceability
@@ -112,7 +112,7 @@ def trace_matrix(root: Path) -> dict:
     (root / "TRACEABILITY.md").write_text(
         "# Requirements traceability & verification matrix\n\n"
         f"Design coverage **{stats['design_coverage_pct']} %** · verified **{stats['verified_pct']} %** · "
-        f"failed {len(failed)}\n\n" + _md_table(rows, ["req", "requirement", "design", "verification", "V&V"]) + "\n")
+        f"failed {len(failed)}\n\n" + _md_table(rows, ["req", "requirement", "design", "verification", "V&V"]) + "\n", encoding="utf-8")
     return {"ok": True, **stats}
 
 
@@ -145,7 +145,7 @@ def fmea_report(root: Path) -> dict:
     (root / "FMEA.md").write_text(
         "# Design FMEA\n\nS = severity, O = occurrence, D = detection (1-10). AP = action priority "
         "(simplified AIAG-VDA: H must act, M should act, L could act).\n\n"
-        + _md_table(rows, ["id", "item", "failure_mode", "effect", "S", "cause", "O", "controls", "D", "RPN", "AP", "action", "owner"]) + "\n")
+        + _md_table(rows, ["id", "item", "failure_mode", "effect", "S", "cause", "O", "controls", "D", "RPN", "AP", "action", "owner"]) + "\n", encoding="utf-8")
     high = [r["id"] for r in rows if r["AP"] == "H" and not r["action"]]
     return {"ok": True, "entries": len(rows), "high_priority": [r["id"] for r in rows if r["AP"] == "H"],
             "high_without_action": high, "top": rows[:5]}
@@ -162,7 +162,7 @@ def risk_add(root: Path, title: str, category: str, likelihood: int, impact: int
     _save(root, "risks", rows)
     srt = sorted(rows, key=lambda r: -r["score"])
     (root / "RISKS.md").write_text("# Risk register\n\nL x I on 1-5 scales; >= 15 HIGH, >= 8 MEDIUM.\n\n"
-                                   + _md_table(srt, ["id", "title", "category", "L", "I", "score", "level", "mitigation", "trigger", "owner", "status"]) + "\n")
+                                   + _md_table(srt, ["id", "title", "category", "L", "I", "score", "level", "mitigation", "trigger", "owner", "status"]) + "\n", encoding="utf-8")
     return {"ok": True, "id": rows[-1]["id"], "level": level, "open_high": [r["id"] for r in rows if r["level"] == "HIGH"]}
 
 
@@ -195,6 +195,6 @@ def trade_study(root: Path, title: str, options: list[str], criteria: list[dict]
         f"# Trade study: {title}\n\nWeights: " + ", ".join(f"{c['name']} {c['weight']}" for c in criteria)
         + "\n\n" + _md_table(rows, ["option", "weighted_score"] + [c["name"] for c in criteria])
         + f"\n\nWinner **{base[0][1]}** by {margin}. Robust to ±20 % weight changes: "
-        + ("yes" if not flips else "NO — flips when " + ", ".join(flips)) + "\n")
+        + ("yes" if not flips else "NO — flips when " + ", ".join(flips)) + "\n", encoding="utf-8")
     return {"ok": True, "winner": base[0][1], "margin": margin, "ranking": rows, "robust": not flips,
             "sensitive_to": flips, "file": f"trade_studies/{slug}.md"}

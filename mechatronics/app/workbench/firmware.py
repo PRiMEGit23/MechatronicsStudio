@@ -43,7 +43,7 @@ lib_deps =
 platform = native
 test_framework = unity
 build_src_filter = -<*>
-""")
+""", encoding="utf-8")
     if not (d / "src" / "main.cpp").exists():
         (d / "src" / "main.cpp").write_text("""#include <Arduino.h>
 #include "config.h"
@@ -56,11 +56,11 @@ void setup() {
 void loop() {
   // TODO: motion + comms loop
 }
-""")
+""", encoding="utf-8")
     if not (d / "include" / "config.h").exists():
         (d / "include" / "config.h").write_text("""#pragma once
 // Single source of truth for pins, ratios and limits (from DESIGN_SPEC / electronics BOM).
-""")
+""", encoding="utf-8")
     return {"ok": True, "project": str(d), "board": board, "platform": platform,
             "note": "Host-side unit tests go in test/ and run with pio_test(env='native')."}
 

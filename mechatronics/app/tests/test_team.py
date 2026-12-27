@@ -434,5 +434,51 @@ class TestEngineLife(unittest.TestCase):
                         p.wait()
 
 
+
+class TestSymbols(unittest.TestCase):
+    """Windows gives pipes and files a code page without "→" and "Ω"; the team must not depend on it."""
+
+    def test_a_turn_with_symbols_reaches_the_app_and_ends(self):
+        script = (
+            "import sys; sys.path.insert(0, sys.argv[1])\n"
+            "from team_agent import acp_server as a\n"
+            "class S(a.Session):\n"
+            "    def __init__(self, server):\n"
+            "        self.server, self.id, self.cfg = server, 's', server.cfg\n"
+            "        self.clients = []\n"
+            "    def prompt(self, blocks):\n"
+            "        text = blocks[0]['text']\n"
+            "        if text == 'fail': raise RuntimeError('broken')\n"
+            "        self.thought(text)\n"
+            "        return 'end_turn'\n"
+            "srv = a.AcpServer(); srv.sessions['s'] = S(srv); srv.serve()\n"
+            "import time; time.sleep(1)\n")
+        with tempfile.TemporaryDirectory() as d:
+            env = {**os.environ, "HOME": d, "USERPROFILE": d, "APPDATA": d, "LOCALAPPDATA": d,
+                   "PYTHONIOENCODING": "cp1252"}
+            env.pop("PYTHONUTF8", None)
+            text = "3.3 V → 10 kΩ ⚠️"
+            lines = [json.dumps({"jsonrpc": "2.0", "id": i, "method": "session/prompt",
+                                 "params": {"sessionId": "s", "prompt": [{"type": "text", "text": t}]}}, ensure_ascii=False)
+                     for i, t in ((1, text), (2, "fail"))]
+            root = str(Path(__file__).resolve().parents[1])
+            run = subprocess.run([sys.executable, "-c", script, root], input=("\n".join(lines) + "\n").encode("utf-8"),
+                                 capture_output=True, env=env, timeout=30)
+        out = [json.loads(x) for x in run.stdout.decode("utf-8").splitlines()]
+        self.assertIn(text, [m["params"]["update"]["content"]["text"] for m in out if m.get("method") == "session/update"])
+        self.assertEqual({m["id"] for m in out if "result" in m}, {1, 2}, "every prompt is answered, also a failed one")
+
+    def test_project_files_keep_symbols_and_older_ones_open(self):
+        from mstudio_team.core import Blackboard
+        with tempfile.TemporaryDirectory() as d:
+            board = Blackboard(Path(d))
+            board.open("lamp")
+            spec = board.root / "DESIGN_SPEC.md"
+            board.write_spec("# Spec\nR1 = 10 kΩ → LED")
+            self.assertIn("10 kΩ → LED", board.spec_text())
+            spec.write_bytes("# Spec\n20 °C — dry".encode("cp1252"))   # as 0.1.0-beta.2 wrote it
+            self.assertIn("20 °C — dry", board.spec_text())
+
+
 if __name__ == "__main__":
     unittest.main()

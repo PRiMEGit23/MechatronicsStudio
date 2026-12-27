@@ -19,6 +19,8 @@ def main() -> int:
     ap.add_argument("--board", help="the board's indicators.json entry, as a file")
     ap.add_argument("--transpile-only", action="store_true", help="print the Python an Arduino sketch becomes")
     a = ap.parse_args()
+    for stream in (sys.stdin, sys.stdout):   # JSON lines are UTF-8, whatever Windows' code page is
+        stream.reconfigure(encoding="utf-8", errors="replace")
     info = json.loads(Path(a.board).read_text(encoding="utf-8")) if a.board else {"kind": "mcu", "consts": {}, "led_builtin": "13"}
     prog = Path(a.program)
     src = prog.read_text(encoding="utf-8", errors="replace")

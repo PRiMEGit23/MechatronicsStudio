@@ -310,7 +310,7 @@ class TeamRuntime:
         if "project" in groups:
             team("project_files", "List files in the project folder.", obj({}), lambda depth: {"files": bb.files()}, "read")
             team("project_read", "Read a project file (relative path).", obj({"path": S}, ["path"]),
-                 lambda depth, path: {"text": clip(resolve_in(bb.root, path).read_text(errors="replace"), 20000)}, "read")
+                 lambda depth, path: {"text": clip(resolve_in(bb.root, path).read_text(encoding="utf-8", errors="replace"), 20000)}, "read")
             team("project_write", "Write/overwrite a project file (relative path), e.g. 01_calculations.md, "
                  "firmware/src/main.cpp, pcb/netlist.csv.", obj({"path": S, "content": S}, ["path", "content"]),
                  self._write_file(a), "edit")

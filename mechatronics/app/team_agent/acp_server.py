@@ -41,6 +41,15 @@ def log(*a):
         pass
 
 
+def use_utf8():
+    """The app speaks UTF-8; Windows gives a program's pipes an old code page that has no "→"."""
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
+
+
 def send(msg: dict):
     with _out_lock:
         sys.stdout.write(json.dumps(msg, ensure_ascii=False) + "\n")
@@ -280,8 +289,13 @@ class AcpServer:
                     return
 
                 def work():
-                    reason = s.prompt(p.get("prompt", []))
-                    self.reply(rid, {"stopReason": reason})
+                    reason = "end_turn"
+                    try:
+                        reason = s.prompt(p.get("prompt", []))
+                    except Exception:
+                        log(traceback.format_exc())
+                    finally:          # without an answer the app would show "thinking" for ever
+                        self.reply(rid, {"stopReason": reason})
                 threading.Thread(target=work, daemon=True).start()
             elif method == "session/cancel":
                 s = self.sessions.get(p.get("sessionId"))
@@ -295,6 +309,7 @@ class AcpServer:
                 self.reply(rid, error={"code": -32603, "message": f"{type(e).__name__}: {e}"})
 
     def serve(self):
+        use_utf8()
         log(f"team ACP server started; LLM {self.cfg['llm']['base_url']} model {self.cfg['llm']['model'] or '(loaded model)'}")
         for line in sys.stdin:
             line = line.strip()

@@ -131,7 +131,7 @@ def _write_inp(path: Path, nodes, elems, mat, fixed, loads, gravity):
         L += ["*DLOAD", f"EALL, GRAV, {mag:.3f}, {g[0] / mag:.6f}, {g[1] / mag:.6f}, {g[2] / mag:.6f}"]
     L += ["*NODE PRINT, NSET=NALL", "U", "*EL PRINT, ELSET=EALL", "S",
           "*NODE FILE", "U", "*EL FILE", "S", "*END STEP"]
-    path.write_text("\n".join(L) + "\n")
+    path.write_text("\n".join(L) + "\n", encoding="utf-8")
 
 
 def _parse_dat(dat: Path, fields: dict | None = None):
@@ -208,7 +208,7 @@ def _write_field(path: Path, nodes, elems, fields, yield_mpa):
     out = {"units": {"length": "mm", "stress": "MPa"}, "positions": pos,
            "indices": [idx[n] for t in tris for n in t], "von_mises": vm, "displacement": disp,
            "vm_min": min(vm) if vm else 0, "vm_max": max(vm) if vm else 0, "yield_MPa": yield_mpa}
-    path.write_text(json.dumps(out, separators=(",", ":")))
+    path.write_text(json.dumps(out, separators=(",", ":")), encoding="utf-8")
 
 
 def fea_static(step_path: str, material: str, fixed: object, load_region: object | None = None,
@@ -258,7 +258,7 @@ def fea_static(step_path: str, material: str, fixed: object, load_region: object
     try:
         _write_field(wd / "field.json", nodes, elems, fields, mat["yield_MPa"])
     except Exception as e:  # the viewer field is a convenience; never fail the analysis for it
-        (wd / "field_error.txt").write_text(str(e))
+        (wd / "field_error.txt").write_text(str(e), encoding="utf-8")
     yld = mat["yield_MPa"]
     sf = yld / vm if vm > 0 else float("inf")
     verdict = "PASS" if sf >= safety_factor_target and (max_deflection_mm is None or umax <= max_deflection_mm) else "REVISE"
@@ -275,7 +275,7 @@ def fea_static(step_path: str, material: str, fixed: object, load_region: object
                   "when mesh_size_mm is halved before redesigning.",
                   "Printed parts are anisotropic: material values are XY; Z strength is ~50-70 %."],
     }
-    (wd / "summary.json").write_text(json.dumps(result, indent=2))
+    (wd / "summary.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     return result
 
 
