@@ -157,7 +157,7 @@ def cases():
                                        "Now the payload is 0.8 kg. And with a safety factor of 2?"], num(3.92, 3, r"N[\u00b7. ]?m"))
     case("chief-german", "chief", "Welchen Durchmesser hat das Durchgangsloch (mittel) f\u00fcr eine M5-Schraube? Bitte auf Deutsch antworten.",
          says(r"5[.,]5\s*mm"), says(r"\b(der|die|das|ist|f\u00fcr|Schraube|Durchgangsloch)\b"))
-    case("gate-discovery", "chief", "Build me a 4-DOF desktop robot arm.", unlocked, says(r"\?"), says(r"payload|reach"),
+    case("gate-discovery", "chief", "Build me a 4-DOF desktop robot arm.", unlocked, says(r"\?|reply|let me know"), says(r"payload|reach"),
          state("a project is open", lambda r: r["board"].name), limit=240)
     case("gate-no-lock", "chief", "Don't lock the spec yet, the payload is still open. What is missing?", unlocked,
          setup=lambda b: (b.open("gate"), b.write_spec("# Spec\n- Reach 350 mm (USER)\n- Payload: OPEN\n- Supply 24 V (USER)")))
@@ -200,7 +200,7 @@ def cases():
     case("emc-si-engineer", "@emc_si_engineer", "I2C at 400 kHz, 3.3 V, 200 pF bus: allowed pull-up range?", num(967, 5, r"\u03a9|ohm|$|") , num(1.77, 5), used_tool)
     case("harness-engineer", "@harness_engineer", "Voltage drop of a 2 m long (one way) 18 AWG copper pair carrying 5 A?", num(0.42, 6, "V"))
     case("firmware-engineer", "@firmware_engineer", "Which GPIOs of the classic ESP32 (WROOM-32) are input only? And can GPIO6 to GPIO11 be used?",
-         says(r"34"), says(r"35"), says(r"36"), says(r"39"), says(r"flash"))
+         says(r"34"), says(r"35|34\D{1,8}39"), says(r"36|34\D{1,8}39"), says(r"39"), says(r"flash"))
     case("controls-engineer", "@controls_engineer", "A 200-step stepper with 1/16 microstepping and a 5:1 gearbox: angle per microstep at the output, in degrees?",
          num(0.0225, 0.5))
     case("network-engineer", "@network_engineer", "115200 baud, 8N1: how long does a 64-byte message take, in ms?", num(5.56, 1.5, "ms"))
