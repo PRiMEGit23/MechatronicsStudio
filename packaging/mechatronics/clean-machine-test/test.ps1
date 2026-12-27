@@ -30,28 +30,37 @@ function Get-Size($design) {
     & "$app\mstudio-cli-full.exe" eval $design --json-out $json --quiet | Out-Null
     if (Test-Path $json) { ((Get-Content $json -Raw | ConvertFrom-Json).bodies[0].bbox.max | ForEach-Object { '{0:0.###}' -f $_ }) -join ' x ' }
 }
+# The app runs behind a small crash watcher with no window, so look at every mstudio.exe of this copy.
+function Get-App { @(Get-Process mstudio -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq "$app\mstudio.exe" }) }
 function Open-App($design, $picture) {
-    $p = Start-Process "$app\mstudio.exe" -ArgumentList "`"$design`"" -PassThru
+    Start-Process "$app\mstudio.exe" -ArgumentList "`"$design`""
     $name = [IO.Path]::GetFileNameWithoutExtension($design)
-    $end = (Get-Date).AddSeconds(180); $title = ''
-    while ((Get-Date) -lt $end -and -not $p.HasExited) {
-        $p.Refresh(); $title = $p.MainWindowTitle
-        if ($title -like "*$name*") { break }
+    $end = (Get-Date).AddSeconds(120); $win = $null
+    while (-not $win -and (Get-Date) -lt $end) {
         Start-Sleep 1
+        $win = Get-App | Where-Object { $_.MainWindowTitle -like "*$name*" } | Select-Object -First 1
     }
+    if ($win) { [void](New-Object -ComObject WScript.Shell).AppActivate($win.Id) }
     Start-Sleep 20
     Save-Picture $picture
-    $p.Refresh()
-    Test-Step "The app opens $([IO.Path]::GetFileName($design))" ((-not $p.HasExited) -and $p.Responding -and $title -like "*$name*") "window title '$title'"
-    $p
+    $titles = (Get-App | ForEach-Object { "'$($_.MainWindowTitle)'" }) -join ' '
+    if ($win) { $win.Refresh() }
+    Test-Step "The app opens $([IO.Path]::GetFileName($design))" ([bool]$win -and -not $win.HasExited -and $win.Responding) "window titles $titles"
 }
-function Close-App($p) {
-    if ($p.HasExited) { return }
-    [void]$p.CloseMainWindow()
-    if (-not $p.WaitForExit(20000)) { Save-Picture 'close-asked'; $p.Kill(); [void]$p.WaitForExit(10000); Write-Line 'NOTE  the app asked something on closing (close-asked.png); it was stopped' }
+function Close-App {
+    Get-App | Where-Object { $_.MainWindowHandle -ne 0 } | ForEach-Object { [void]$_.CloseMainWindow() }
+    $end = (Get-Date).AddSeconds(20)
+    while ((Get-App).Count -and (Get-Date) -lt $end) { Start-Sleep 1 }
+    if ((Get-App).Count) {
+        Save-Picture 'close-asked'
+        Write-Line 'NOTE  the app was still open 20 s after closing it (close-asked.png); it was stopped'
+        Get-App | Stop-Process -Force
+        Start-Sleep 3
+    }
 }
-function Test-Team($what, $expected, [switch]$App) {
-    $list = @('-m', 'mstudio_team', 'doctor', '--json'); if ($App) { $list += '--wait-app' }
+# not named $App: that would hide $app, the install folder
+function Test-Team($what, $expected, [switch]$WithApp) {
+    $list = @('-m', 'mstudio_team', 'doctor', '--json'); if ($WithApp) { $list += '--wait-app' }
     Push-Location "$app\mechatronics\app"
     $found = & "$app\mechatronics\python\python.exe" $list | ForEach-Object { $_ | ConvertFrom-Json }
     Pop-Location
@@ -101,14 +110,17 @@ Test-Step 'Changed, saved and opened again' ((Get-Size "$work\changed.mstudio") 
 Test-Team 'no LM Studio' @{ server = $false; model = $false; tools = $false; team = $true }
 $server = Start-Process "$app\mechatronics\python\python.exe" -ArgumentList "`"$Here\model_stand_in.py`"" -WindowStyle Hidden -PassThru
 Start-Sleep 3
-$gui = Open-App "$work\old-part.sc" 'first-start-old-design'
-Test-Team 'a stand-in model server and the app running' @{ server = $true; model = $true; tools = $true; team = $true; bridge = $true } -App
+# the Start menu opens by itself in a new sandbox and would cover the pictures
+(New-Object -ComObject WScript.Shell).SendKeys('{ESC}')
+Open-App "$work\old-part.sc" 'first-start-old-design'
+Test-Team 'a stand-in model server and the app running' @{ server = $true; model = $true; tools = $true; team = $true; bridge = $true } -WithApp
 Save-Picture 'setup-window'
-Close-App $gui
-$gui = Open-App "$work\changed.mstudio" 'new-design'
-Close-App $gui
+Close-App
+Open-App "$work\changed.mstudio" 'new-design'
+Close-App
 if (-not $server.HasExited) { $server.Kill() }
-$crash = @(Get-ChildItem "$env:LOCALAPPDATA\MechatronicsStudio\crashes" -Recurse -File -ErrorAction SilentlyContinue)
+$crash = @(Get-ChildItem "$env:LOCALAPPDATA\MechatronicsStudio\crashes" -Recurse -File -ErrorAction SilentlyContinue |
+    Where-Object { $_.Name -ne '.seen' -and $_.Directory.Name -ne 'sessions' }) # sessions: the record every run keeps
 Test-Step 'No crash reports' ($crash.Count -eq 0) ($crash.Name -join ', ')
 $crash | Copy-Item -Destination $Out
 
