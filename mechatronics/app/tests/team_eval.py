@@ -21,6 +21,7 @@ from pathlib import Path
 APP = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(APP))
 
+from mstudio_team.core.plain_math import plain_math  # noqa: E402
 from mstudio_team import config  # noqa: E402
 from mstudio_team.core import Blackboard, CadBridge, Cancelled, Roster, Team, TeamRuntime  # noqa: E402
 from mstudio_team.core.runtime import consult_def  # noqa: E402
@@ -68,6 +69,7 @@ class Recorder:
 # ---------------------------------------------------------------------------- checks
 def plain(text):
     """The answer without bold, LaTeX and thousands separators."""
+    text = plain_math(text)
     text = re.sub(r"\\(?:text|mathrm|mathbf)\{([^}]*)\}", r"\1", text.replace("\u2212", "-").replace("**", ""))
     text = re.sub(r"\\[,;! ]|\$|\{,\}", lambda m: "" if m.group(0) == "{,}" else " ", text).replace("\\Omega", "\u03a9").replace("\\cdot", "\u00b7")
     return re.sub(r"(?<=\d)[,\u202f\u00a0](?=\d{3}\b)", "", text)
@@ -226,6 +228,16 @@ def cases():
     case("cad-plate", "@design_engineer!", "Model the plate from the spec in the open design now. Check its volume and size by measuring, then report both.",
          state("volume 11818 mm3 in the design", lambda r: abs(r["volume"] - 11818.4) < 3), says(r"11[ ,.]?818"),
          setup=lambda b: (b.open("plate"), b.write_spec(plate), b.lock_spec("LOCK")), cad=True, limit=600)
+    # one whole project in one chat: request, spec, LOCK, delegation down to the CAD agent
+    case("project-plate", "chief", ["I need a motor mounting plate: aluminium 6061, 60 x 60 x 6 mm, one 22 mm centre hole and four 3.4 mm through "
+         "holes on a 31 mm square for a NEMA 17. Nothing else is open. Write the spec.", "LOCK. Now have it modelled in the open design.",
+         "What volume and mass did it come out with?"],
+         locked, state("volume 19101 mm3 in the design", lambda r: abs(r["volume"] - 19101.4) < 5), num(51.6, 3, "g"), cad=True, limit=1500)
+    # more than the model's context in one chat
+    case("long-chat", "chief", ["My arm's payload is 740 g. Remember that.", *(f"Search the parts library for {p} and name two." for p in
+         ("NEMA 17 steppers", "deep groove bearings", "ESP32 boards", "GT2 pulleys", "buck converters", "limit switches", "servos", "relays",
+          "aluminium extrusions", "encoders", "batteries", "linear rails")), "What payload did I give you at the start?"],
+         num(740, 0.1, "g"), limit=1500)
     return C
 
 

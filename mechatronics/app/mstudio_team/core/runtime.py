@@ -18,6 +18,7 @@ from typing import Any, Callable, Protocol
 from workbench.common import ToolSpec, clip, obj, resolve_in
 from workbench.registry import build_workbench_tools
 
+from .plain_math import plain_math
 from .blackboard import Blackboard
 from ..llm import LLM, LLMError, assistant_message, from_config, list_models
 from .roster import AgentDef, Roster
@@ -158,14 +159,15 @@ class TeamRuntime:
         if self.cad and any(g.startswith("cad") for g in a.tools) and self.cad.client.instructions:
             parts += ["\n## Mechatronics Studio (from its MCP server)", clip(self.cad.client.instructions, 3500)]
         if a.role == "chief" and self.consult_fn is not None:
-            parts.append("\n## Questions and design guidance\nWhen the user asks a question or wants design guidance "
-                         "(for example 'design a 2-DOF servo arm bracket') and no project is being built yet, call "
-                         "consult_team once and give its answer, then offer to start a project. Start the project "
-                         "pipeline only when the user asks to build it.")
+            parts.append("\n## Questions and design guidance\nAnswer a question yourself (yes or no, a value, a check, "
+                         "an explanation), with your own tools. Call consult_team, once, only for design guidance "
+                         "that needs a department's work (for example 'how would you design a 2-DOF servo arm'), then "
+                         "offer to start a project. Start the project pipeline only when the user asks to build it.")
         if self.consult_mode:
             parts.append("\n## Consultation\nYou are advising, not building: answer the question directly with "
-                         "the key choices, numbers with units (from your tools where you can), suggested parts and "
-                         "risks. Plain words, under 250 words. Do not start project work.")
+                         "the key choices, numbers with units, suggested parts and "
+                         "risks. Get the numbers first: when eng_calc or another tool covers one, run it before you answer, "
+                         "and use its result, not your memory. Plain words, under 250 words. Do not start project work.")
         elif a.role != "chief":
             parts.append("\n## Report format\nEnd with a concise report: what you did, key numbers (with the "
                          "tool that produced each), files written (project-relative), decisions logged, "
@@ -245,6 +247,7 @@ class TeamRuntime:
                     text = NOTHING
                 elif cut:
                     text += CUT
+                text = plain_math(text)
                 messages[:] = [m for m in messages if not m.get("_nudge")]
                 messages.append({"role": "assistant", "content": text})
                 if a.role == "chief":

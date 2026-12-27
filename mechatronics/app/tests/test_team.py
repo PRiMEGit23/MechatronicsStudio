@@ -549,6 +549,17 @@ class TestLoop(unittest.TestCase):
         self.assertEqual([b.get("reasoning_effort") for b in bodies], ["none", None])
         self.assertEqual(bodies[0]["max_tokens"], 2 * bodies[1]["max_tokens"])
 
+    def test_formulas_come_out_as_plain_text(self):
+        from mstudio_team.core.plain_math import plain_math
+        for latex, plain in (
+                (r"$$R = \frac{12\,\text{V} - 3.2\,\text{V}}{0.015\,\text{A}} \approx 587\,\Omega$$", "R = (12 V - 3.2 V) / 0.015 A \u2248 587 \u03a9"),
+                (r"$\mathbf{5.89 \text{ N}\cdot\text{m}}$", "5.89 N\u00b7m"),
+                (r"\[ \delta = \frac{F L^3}{3 E I} \]", "\u03b4 = (F L\u00b3) / (3 E I)"),
+                (r"$80^\circ\text{C}$, $V_{out}$", "80\u00b0C, V_out")):
+            self.assertEqual(plain_math(latex), plain)
+        for same in ("$5 and $10 today", r"C:\Users\new\frac", "`echo $PATH $HOME`", "```\ncost = '$a^2$'\n```", "a $20 board", ""):
+            self.assertEqual(plain_math(same), same)
+
     def test_a_model_that_never_answers_is_said_so(self):
         rt, model, _ = self.runtime({"finish_reason": "length"})
         self.assertIn("gave no answer", rt.user_turn("hi"))
