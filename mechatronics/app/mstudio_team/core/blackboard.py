@@ -11,6 +11,22 @@ import time
 from pathlib import Path
 
 CONFIRM = re.compile(r"\b(lock|locked|confirm(ed)?|approved?|go ahead|looks good|lgtm|proceed)\b", re.I)
+_REFUSE = re.compile(r"\b(not|never|no|cannot|without|unlock|before|until|unless|once|if|when|after)\b|n['\u2019]t\b", re.I)
+_CHANGE = re.compile(r"^\W*(but|except|only|however|first|wait|hold on|change)\b|\bfirst\W*$", re.I)
+
+
+def confirms(message: str) -> bool:
+    """The user's message confirms the spec: "LOCK" does; "don't lock yet", "is it locked?" and
+    "looks good, but make it 300 mm" do not. In doubt it is no: the user can always reply LOCK."""
+    yes = False
+    for clause in re.findall(r"[^.!?;,\n]+[.!?;,\n]?", message or ""):
+        if _CHANGE.search(clause):
+            return False
+        if CONFIRM.search(clause):
+            if _REFUSE.search(clause) or clause.rstrip().endswith("?"):
+                return False
+            yes = True
+    return yes
 
 
 def read_text(path: Path) -> str:
@@ -76,7 +92,7 @@ class Blackboard:
     def lock_spec(self, last_user_message: str) -> dict:
         if not (self.root / "DESIGN_SPEC.md").exists():
             return {"ok": False, "error": "write_spec first"}
-        if not CONFIRM.search(last_user_message or ""):
+        if not confirms(last_user_message):
             return {"ok": False, "error": "The user has not confirmed the spec in their latest message. "
                                           "Show the spec summary and ask them to reply LOCK."}
         v = self.state["spec_version"]
@@ -114,6 +130,7 @@ class Blackboard:
         return {"ok": True, "stage": stage}
 
     def log_decision(self, author: str, decision: str, rationale: str = "", affects: str = "") -> dict:
+        self.root                               # says so when no project is open
         entry = {"t": time.strftime("%Y-%m-%d %H:%M"), "by": author, "decision": decision,
                  "why": rationale, "affects": affects}
         self.state["decisions"].append(entry)
@@ -125,6 +142,7 @@ class Blackboard:
         return {"ok": True, "decisions": len(self.state["decisions"])}
 
     def raise_issue(self, author: str, issue: str, owner: str = "") -> dict:
+        self.root                               # says so when no project is open
         self.state["issues"].append({"by": author, "issue": issue, "owner": owner, "open": True})
         self._save()
         return {"ok": True, "open_issues": sum(1 for i in self.state["issues"] if i["open"])}

@@ -48,7 +48,9 @@ def build_workbench_tools(project_root: Callable[[], Path]) -> list[ToolSpec]:
         try:
             return json.loads(out)
         except json.JSONDecodeError:
-            return {"ok": False, "output": clip(out)}
+            if argv and argv[0][:1] != "-" and "-h" not in argv and "--help" not in argv:
+                return {"ok": False, "error": clip(out), "options": systems_calc(argv[0] + " --help").get("output", "")}
+            return {"ok": "usage:" in out and ("-h" in argv or "--help" in argv), "output": clip(out)}
 
     def library_list() -> dict:
         return {"sheets": sorted(f.name for f in LIBRARY.glob("*.md"))}

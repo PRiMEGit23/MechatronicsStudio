@@ -19,7 +19,7 @@ from workbench.common import ToolSpec, clip, obj, resolve_in
 from workbench.registry import build_workbench_tools
 
 from .blackboard import Blackboard
-from ..llm import LLM, LLMError, assistant_message, from_config
+from ..llm import LLM, LLMError, assistant_message, from_config, list_models
 from .roster import AgentDef, Roster
 
 CAD_READ = {"inspect_design", "measure", "screenshot", "body_topology", "find_commands",
@@ -104,6 +104,7 @@ class TeamRuntime:
         self.always_allowed: set[str] = set()
         self.plan: list[dict] = []
         self._llms: dict[str, LLM] = {}
+        self._window: int | None = None        # the model's loaded context, once known
         self._llm_override = llm               # tests: a fake with .chat(messages, tools)
         self.consult_mode = consult_mode       # advice only: no blackboard, no project files, no lock gate
         self.max_depth = int(config.get("team", {}).get("max_depth", 2))
@@ -122,7 +123,11 @@ class TeamRuntime:
                 for i in images]
         self.history.append({"role": "user", "content": content})
         chief = self.roster.chief
-        reply = self._loop(chief, self.history, depth=0, persistent=True)
+        try:
+            reply = self._loop(chief, self.history, depth=0, persistent=True)
+        except Exception:
+            _answer_open_calls(self.history)      # stopped or failed half-way: the next turn still works
+            raise
         self._compact_history()
         return reply
 
@@ -196,43 +201,91 @@ class TeamRuntime:
         llm = self._llm(a)
         label = self.roster.label(a)
         max_steps = a.max_steps if a.role != "chief" else self.cfg.get("chief_max_steps", 40)
-        for step in range(max_steps):
+        fixed = len(system["content"]) + len(json.dumps(schemas))
+        nudges, partial, seen = 0, "", {}
+        for step in range(max_steps + 1):
             if self.ev.cancelled():
                 raise Cancelled()
+            last = step == max_steps             # out of steps: no more tools, report what there is
+            if last:
+                messages.append({"role": "user", "content": OUT_OF_STEPS, "_nudge": True})
+            _fit(messages, self._room(llm) - fixed)
             try:
-                resp = llm.chat([system, *messages], schemas or None)
+                resp = self._chat(llm, system, messages, None if last else schemas or None)
             except LLMError as e:
-                if not _images_refused(str(e)):
+                if _too_long(str(e)):
+                    _fit(messages, (fixed + _size(messages)) // 2 - fixed)
+                elif _images_refused(str(e)):
+                    # a text-only model (gpt-oss, most small local models): pictures go as notes from now on
+                    self.cfg["vision"] = False
+                    for ms in (messages, self.history):
+                        _strip_images(ms)
+                else:
                     raise
-                # a text-only model (gpt-oss, most small local models): pictures go as notes from now on
-                self.cfg["vision"] = False
-                for ms in (messages, self.history):
-                    _strip_images(ms)
-                resp = llm.chat([system, *messages], schemas or None)
+                resp = self._chat(llm, system, messages, None if last else schemas or None)
             if a.role == "chief" and hasattr(self.ev, "usage"):
                 self.ev.usage(resp.get("usage") or {})
             if resp["reasoning"] and self.cfg.get("show_thoughts", True):
                 self.ev.thought(f"[{label}] {clip(resp['reasoning'], 1200)}\n")
-            messages.append(assistant_message(resp))
+            if last:
+                resp["tool_calls"] = []
             if not resp["tool_calls"]:
-                text = resp["content"] or "(no reply)"
+                # Local models at times think until the length limit, or stop without a word.
+                cut = resp.get("finish_reason") == "length"
+                if (cut or not resp["content"].strip()) and nudges < 2 and not last:
+                    nudges += 1
+                    if resp["content"].strip():
+                        partial += resp["content"]
+                        messages.append({"role": "assistant", "content": resp["content"], "_nudge": True})
+                    messages.append({"role": "user", "content": GO_ON if resp["content"].strip() else NO_ANSWER,
+                                     "_nudge": True})
+                    continue
+                text = (partial + resp["content"]).strip()
+                if not text:
+                    text = NOTHING
+                elif cut:
+                    text += CUT
+                messages[:] = [m for m in messages if not m.get("_nudge")]
+                messages.append({"role": "assistant", "content": text})
                 if a.role == "chief":
                     self.ev.message(text)
                 return text
+            messages.append(assistant_message(resp))
             for call in resp["tool_calls"]:
                 if self.ev.cancelled():
                     raise Cancelled()
-                result = self._execute(a, tools, call, depth)
+                key = call["name"] + json.dumps(call["arguments"], sort_keys=True, default=str)
+                if seen.get("last") == key:
+                    seen["times"] += 1
+                else:
+                    seen = {"last": key, "times": 1}
+                if seen["times"] > 3:
+                    result = {"text": json.dumps({"ok": False, "error": "you made this same call three times already and "
+                                                  "its result does not change; use that result or do something else"})}
+                else:
+                    result = self._execute(a, tools, call, depth)
                 messages.append({"role": "tool", "tool_call_id": call["id"], "content": result["text"]})
                 for img in result.get("images", [])[:1]:
                     if self.cfg.get("vision"):
                         messages.append({"role": "user", "content": [
                             {"type": "text", "text": f"(image returned by {call['name']})"},
                             {"type": "image_url", "image_url": {"url": f"data:{img['mimeType']};base64,{img['data']}"}}]})
-        msg = f"[{label}] stopped after {max_steps} steps without a final report."
-        if a.role == "chief":
-            self.ev.message(msg)
-        return msg
+        return NOTHING
+
+    def _chat(self, llm, system: dict, messages: list[dict], schemas) -> dict:
+        clean = [{k: v for k, v in m.items() if k != "_nudge"} for m in messages]
+        return llm.chat([system, *clean], schemas)
+
+    def _room(self, llm) -> int:
+        """Characters a request may hold: the model's loaded context less its answer, at about 3 a token."""
+        if self._window is None:
+            window = self.cfg["llm"].get("context_window")
+            if not window and isinstance(llm, LLM):
+                window = next((m.get("context") for m in list_models(llm.base_url, llm.api_key)
+                               if m["id"] == llm.model and m.get("loaded")), None)
+            self._window = int(window or 0)
+        answer = int(self.cfg["llm"].get("max_tokens", 4096))
+        return max(self._window - answer, self._window // 2) * 3 if self._window else 10 ** 9
 
     def _execute(self, a: AgentDef, tools: dict[str, ToolSpec], call: dict, depth: int) -> dict:
         name, args = call["name"], call["arguments"]
@@ -467,6 +520,50 @@ class TeamRuntime:
             while cut < len(self.history) and self.history[cut].get("role") != "user":
                 cut += 1
             self.history[:] = self.history[cut:]
+
+
+NO_ANSWER = ("(System: your last reply was empty or used up its length while thinking. Answer now, in plain text and "
+             "briefly, from what you already have; call a tool only if you really need it.)")
+GO_ON = "(System: your reply was cut off at the length limit. Continue exactly where it stopped, without repeating anything.)"
+OUT_OF_STEPS = ("(System: no more tool calls are possible. Report now, in plain text: what is done, with the results you "
+                "have, and what is not done.)")
+NOTHING = ("The model gave no answer. Ask again, or ask for less at once. If it keeps happening, load the model again in "
+           "LM Studio with a larger context length, or use another model.")
+CUT = "\n\n(This answer was cut off at the model's length limit. Ask me to continue.)"
+_TRIMMED = "\u2026(shortened to fit the model's context; call the tool again if you need all of it)"
+
+
+def _size(messages: list[dict]) -> int:
+    return sum(len(m["content"]) if isinstance(m.get("content"), str) else 0 for m in messages) + \
+        sum(len(json.dumps(m["tool_calls"])) for m in messages if m.get("tool_calls"))
+
+
+def _fit(messages: list[dict], room: int) -> None:
+    """Shorten the oldest tool results until the conversation fits; the newest ones and all that people
+    and agents wrote stay whole."""
+    over = _size(messages) - room
+    for m in messages[:-3]:
+        if over <= 0:
+            return
+        c = m.get("content")
+        if m.get("role") == "tool" and isinstance(c, str) and len(c) > 400:
+            m["content"] = c[:300] + _TRIMMED
+            over -= len(c) - len(m["content"])
+
+
+def _too_long(err: str) -> bool:
+    e = err.lower()
+    return "context" in e and any(k in e for k in ("length", "size", "window", "exceed", "overflow", "too long", "too many"))
+
+
+def _answer_open_calls(messages: list[dict]) -> None:
+    """Give every tool call without a result one: model servers refuse a conversation with open calls."""
+    messages[:] = [m for m in messages if not m.get("_nudge")]
+    done = {m.get("tool_call_id") for m in messages if m.get("role") == "tool"}
+    for i in range(len(messages) - 1, -1, -1):
+        for c in messages[i].get("tool_calls") or []:
+            if c["id"] not in done:
+                messages.append({"role": "tool", "tool_call_id": c["id"], "content": '{"ok": false, "error": "stopped"}'})
 
 
 def _images_refused(err: str) -> bool:

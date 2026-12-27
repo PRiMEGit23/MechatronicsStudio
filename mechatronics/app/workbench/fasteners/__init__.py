@@ -24,6 +24,7 @@ tight fit, as for heat-set inserts and T-nuts).
 from __future__ import annotations
 
 import math
+import re
 from functools import lru_cache
 
 from ..parts.build import Part
@@ -804,14 +805,34 @@ def search(query: str = "", category: str = "") -> dict:
     return {"ok": True, "families": out, "categories": sorted({f.category for f in families()})}
 
 
-def info(key: str, size: str) -> dict:
+def _find(key: str, size: str, first: bool = False):
+    """(family, size, None) for a family's key or plain name in any spelling, or (None, "", what to use instead).
+    With `first`, "M3" also finds the first of several M3 sizes."""
     f = family(key)
     if not f:
-        return {"ok": False, "error": f"no fastener family '{key}': use fasteners_search"}
-    if size not in f.sizes:
-        return {"ok": False, "error": f"{f.name} comes in {', '.join(f.sizes)}"}
+        words = re.findall(r"[a-z0-9]+", key.lower())
+        near = [x for x in families() if words and all(w in f"{x.key} {x.name} {x.standard}".lower() for w in words)]
+        if len(near) != 1:
+            near = near or [x for x in families() if any(len(w) > 3 and w in f"{x.key} {x.name}".lower() for w in words)]
+            return None, "", {"ok": False, "error": f"no fastener family '{key}'",
+                              "use_one_of": {x.key: x.name for x in near[:12]} or "fasteners_search"}
+        f = near[0]
+    want = size.lower().replace(" ", "")
+    sizes = [s for s in f.sizes if s.lower().replace(" ", "") == want] or [s for s in f.sizes if s.lower().split()[0] == want]
+    if not sizes or len(sizes) > 1 and not first:
+        return None, "", {"ok": False, "error": f"{f.name} comes in {', '.join(f.sizes)}"}
+    return f, sizes[0], None
+
+
+def info(key: str, size: str) -> dict:
+    f, size, error = _find(key, size, first=True)
+    if error:
+        return error
     out = {"ok": True, "family": f.name, "standard": f.standard, "size": size, "dims": f.sizes[size],
            "lengths": (f.lengths or {}).get(size), "notes": f.notes, "source": f.source}
+    others = [s for s in f.sizes if s != size and s.split()[0] == size.split()[0]]
+    if others:
+        out["also_in"] = others
     if f.hole:
         out["holes"] = f.hole(size, f.sizes[size])
     return out
@@ -820,11 +841,9 @@ def info(key: str, size: str) -> dict:
 def get(key: str, size: str, length: float | None = None) -> dict:
     """How to put the fastener in the design: a kernel family's `parts.insert` command (seats itself in picked
     holes and sizes its length from the hole when `auto_length` is set), or a built family's STEP file."""
-    f = family(key)
-    if not f:
-        return {"ok": False, "error": f"no fastener family '{key}': use fasteners_search"}
-    if size not in f.sizes:
-        return {"ok": False, "error": f"{f.name} comes in {', '.join(f.sizes)}"}
+    f, size, error = _find(key, size)
+    if error:
+        return error
     if f.kernel:
         prm = {"family": f.kernel, "size": size}
         if length:

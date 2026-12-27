@@ -480,5 +480,127 @@ class TestSymbols(unittest.TestCase):
             self.assertIn("20 °C — dry", board.spec_text())
 
 
+
+class Scripted:
+    """A model that gives the listed replies one after the other, the last one for ever."""
+
+    def __init__(self, *replies):
+        self.replies, self.asked = list(replies), []
+
+    def chat(self, messages, tools=None):
+        self.asked.append((json.loads(json.dumps(messages)), tools))
+        r = self.replies.pop(0) if len(self.replies) > 1 else self.replies[0]
+        if isinstance(r, Exception):
+            raise r
+        return {"content": "", "reasoning": "", "tool_calls": [], "finish_reason": "stop", "usage": {}, **r}
+
+
+def tool(name, **arguments):
+    return {"tool_calls": [{"id": "c1", "name": name, "arguments": arguments}], "finish_reason": "tool_calls"}
+
+
+class TestLoop(unittest.TestCase):
+    """What the agent loop does when the model does not behave (seen with local models)."""
+
+    def runtime(self, *replies, **settings):
+        from mstudio_team.core import Blackboard, Roster, TeamRuntime
+        c = cfg()
+        c["llm"] = {**c["llm"], **settings}
+        events = mock.Mock()
+        events.cancelled.return_value = False
+        model = Scripted(*replies)
+        rt = TeamRuntime(Roster(APP / "agents"), Blackboard(Path(c["workspace"])), c, events, None, "", llm=model)
+        return rt, model, events
+
+    def test_an_empty_or_cut_answer_is_asked_for_again(self):
+        rt, model, events = self.runtime({"finish_reason": "length", "reasoning": "hm"}, {"content": "4 mm"})
+        self.assertEqual(rt.user_turn("hole?"), "4 mm")
+        events.message.assert_called_once_with("4 mm")
+        self.assertEqual([m["role"] for m in rt.history], ["user", "assistant"])
+        self.assertFalse(any("_nudge" in m for asked, _ in model.asked for m in asked))
+        rt, _, _ = self.runtime({"content": "The bracket ", "finish_reason": "length"}, {"content": "needs 3 mm."})
+        self.assertEqual(rt.user_turn("walls?"), "The bracket needs 3 mm.")
+
+    def test_a_model_that_never_answers_is_said_so(self):
+        rt, model, _ = self.runtime({"finish_reason": "length"})
+        self.assertIn("gave no answer", rt.user_turn("hi"))
+        self.assertEqual(len(model.asked), 3)
+
+    def test_the_same_call_is_not_repeated_for_ever(self):
+        rt, model, events = self.runtime(tool("library_list"))
+        rt.cfg["chief_max_steps"] = 8
+        rt.user_turn("hi")
+        self.assertEqual(events.tool_start.call_count, 3)
+        self.assertIsNone(model.asked[-1][1], "the last request has no tools, so a report must come")
+
+    def test_a_long_chat_is_shortened_to_the_context(self):
+        rt, model, _ = self.runtime({"content": "ok"}, context_window=16000)
+        for i in range(12):
+            rt.history += [{"role": "assistant", "content": None, "tool_calls": [{"id": f"t{i}", "type": "function",
+                            "function": {"name": "library_read", "arguments": "{}"}}]},
+                           {"role": "tool", "tool_call_id": f"t{i}", "content": f"{i} " + "x" * 6000}]
+        rt.user_turn("and now?")
+        sent = [m for m in model.asked[-1][0] if m["role"] == "tool"]
+        self.assertLess(len(sent[0]["content"]), 500)
+        self.assertGreater(len(sent[-1]["content"]), 6000, "the newest result stays whole")
+
+    def test_too_long_is_retried_shorter(self):
+        from mstudio_team.llm import LLMError
+        rt, model, _ = self.runtime(LLMError("LLM HTTP 400: the request exceeds the context length"), {"content": "ok"})
+        rt.history += [{"role": "tool", "tool_call_id": f"t{i}", "content": "x" * 5000} for i in range(30)]
+        self.assertEqual(rt.user_turn("hi"), "ok")
+        size = [sum(len(m["content"] or "") for m in asked) for asked, _ in model.asked]
+        self.assertLess(size[1], size[0] * 0.7)
+
+    def test_a_stopped_turn_leaves_a_chat_that_works(self):
+        from mstudio_team.core import Cancelled
+        rt, model, events = self.runtime(tool("library_list"), {"content": "ok"})
+        events.cancelled.side_effect = [False, True]
+        with self.assertRaises(Cancelled):
+            rt.user_turn("hi")
+        events.cancelled.side_effect = None
+        self.assertEqual(rt.user_turn("again"), "ok")
+        self.assertEqual([m["role"] for m in model.asked[-1][0]], ["system", "user", "assistant", "tool", "user"])
+
+    def test_notes_without_a_project_say_what_to_do(self):
+        rt, _, _ = self.runtime(tool("log_decision", decision="PETG"), {"content": "ok"})
+        rt.user_turn("hi")
+        self.assertIn("open_project", rt.history[2]["content"])
+
+
+class TestLockWords(unittest.TestCase):
+    def test_only_a_clear_yes_locks_the_spec(self):
+        from mstudio_team.core.blackboard import confirms
+        for yes in ("LOCK", "lock it", "Lock the spec and proceed with CAD, don't order anything", "Looks good. Go ahead.",
+                    "LOCK. Stop after locking, do no other work yet.", "yes, approved!"):
+            self.assertTrue(confirms(yes), yes)
+        for no in ("Don't lock yet, change the payload", "don\u2019t lock it", "do not proceed", "not approved", "Looks good, but make it 300 mm",
+                   "I haven't confirmed the budget", "what does lock mean?", "lock it once I send the budget", "", "ok",
+                   "looks good, change the reach to 300 mm first", "unlock the spec"):
+            self.assertFalse(confirms(no), no)
+
+
+class TestCalcInputs(unittest.TestCase):
+    def test_loose_inputs_of_small_models(self):
+        from workbench.calcs import run
+        self.assertEqual(run("heatsink", '{"power_W": "10"}')["ok"], True)
+        self.assertIn("heatsink", run("heat_sink", {})["did_you_mean"])
+        self.assertIn("plain number", run("heatsink", {"power_W": "ten"})["error"])
+        self.assertFalse(run("heatsink", "ten watts")["ok"])
+        led = run("led_resistor", {"supply_V": 12, "led_V": 3.2, "current_mA": 15})
+        self.assertEqual((led["exact_ohm"], led["e24_ohm"], led["e12_ohm"]), (586.7, 620, 680))
+
+    def test_common_names_find_their_entry_and_other_grades_do_not(self):
+        from workbench import fasteners
+        from workbench.materials import get_material
+        for name, key in (("aluminium 6061", "al6061-t6"), ("6061-T6 aluminum", "al6061-t6"), ("PETG filament", "petg"),
+                          ("stainless steel 304", "ss304"), ("steel", "steel-1018")):
+            self.assertEqual((get_material(name) or {}).get("id"), key, name)
+        for name in ("S355 steel", "stainless 316", "titanium grade 5", ""):
+            self.assertIsNone(get_material(name), name)
+        self.assertEqual(fasteners.info("heat-set insert", "m3")["holes"]["insert_hole_mm"], 4.0)
+        self.assertIn("use_one_of", fasteners.info("screw", "M3"))
+
+
 if __name__ == "__main__":
     unittest.main()

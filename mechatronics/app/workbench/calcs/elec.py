@@ -14,6 +14,23 @@ def _series(name):
     return [b * 10 ** k for k in range(0, 7) for b in base]
 
 
+@calc("elec", "LED series resistor: exact value, nearest E12/E24 values that do not exceed the current, power and rating.",
+      supply_V="supply voltage", led_V="forward voltage of the LED (red ~2.0, white/blue ~3.2)", current_mA="LED current",
+      n_series="LEDs in series on this resistor")
+def led_resistor(supply_V: float, led_V: float, current_mA: float, n_series: int = 1):
+    drop = supply_V - led_V * n_series
+    if drop <= 0 or current_mA <= 0:
+        raise ValueError(f"the supply ({supply_V} V) must be higher than the LEDs need ({led_V * n_series} V)")
+    exact = drop / (current_mA / 1000)
+    e24 = next(v for v in _series("E24") if v >= exact * 0.999)
+    e12 = next(b * 10 ** k for k in range(0, 7) for b in E24[::2] if b * 10 ** k >= exact * 0.999)
+    power = drop ** 2 / e24
+    rating = next((w for w in (0.125, 0.25, 0.5, 1, 2, 3, 5, 10) if w >= power * 1.6), None)
+    return {"exact_ohm": r(exact), "e24_ohm": r(e24), "e12_ohm": r(e12), "current_with_e24_mA": r(drop / e24 * 1000),
+            "power_with_e24_W": r(power), "resistor_rating_W": rating or "more than 10",
+            "formula": "R=(Vs-n*Vf)/I; P=(Vs-n*Vf)^2/R"}
+
+
 @calc("elec", "Voltage divider: output, current, and the best standard resistor pair for a target ratio.",
       vin_V="input voltage", vout_target_V="desired output", r_total_kohm="approximate R1+R2 to aim for",
       series="E24|E96", r1_ohm="top resistor (to analyse an existing divider)", r2_ohm="bottom resistor")

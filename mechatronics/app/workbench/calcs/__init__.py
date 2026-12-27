@@ -9,7 +9,10 @@ uF, kHz, C). Every result carries `formula` and `assumptions` so a reviewer can 
 """
 from __future__ import annotations
 
+import difflib
 import inspect
+import json
+import re
 from dataclasses import dataclass
 from typing import Callable
 
@@ -56,15 +59,30 @@ def run(name: str, inputs: dict | None = None) -> dict:
     _load()
     c = REGISTRY.get(name)
     if not c:
+        plain = {n.replace("_", ""): n for n in REGISTRY}
         close = [n for n in REGISTRY if name.lower() in n or n in name.lower()]
+        close += [plain[m] for m in difflib.get_close_matches(re.sub(r"[^a-z0-9]", "", name.lower()), plain, 4, 0.6)
+                  if plain[m] not in close]
         return {"ok": False, "error": f"unknown calculation '{name}'", "did_you_mean": close[:8],
                 "hint": "call eng_calc_catalog to list calculations"}
+    if isinstance(inputs, str):        # small models send the inputs as a JSON text
+        try:
+            inputs = json.loads(inputs)
+        except ValueError:
+            inputs = None
+        if not isinstance(inputs, dict):
+            return {"ok": False, "error": "inputs must be an object, like {\"power_W\": 10}", "inputs": c.inputs}
     inputs = dict(inputs or {})
     params = inspect.signature(c.fn).parameters
     for k, v in list(inputs.items()):  # forms send "8.8" as a number; class names etc. are strings
         if k in params and "str" in str(params[k].annotation) and "float" not in str(params[k].annotation) \
                 and not isinstance(v, str) and v is not None:
             inputs[k] = str(v)
+        elif isinstance(v, str) and k in params and any(t in str(params[k].annotation) for t in ("float", "int")):
+            try:                           # "10" for 10
+                inputs[k] = float(v) if "float" in str(params[k].annotation) else int(v)
+            except ValueError:
+                return {"ok": False, "error": f"{k} must be a plain number, not '{v}'", "inputs": c.inputs}
     try:
         res = c.fn(**inputs)
     except (TypeError, AttributeError) as e:
