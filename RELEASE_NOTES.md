@@ -1,9 +1,15 @@
-# Mechatronics Studio 0.1.0-beta.1
+# Mechatronics Studio 0.1.0-beta.2
 
-The first public pre-release, for Windows.
+The second public pre-release, for Windows. It replaces 0.1.0-beta.1.
 
 > **This is a beta.** Save often, keep copies of designs that matter, and check every result before
 > you build something from it. AI suggestions can be wrong: verify calculations before manufacturing.
+
+## Changes since 0.1.0-beta.1
+
+- The engineering engine starts with the app again. In 0.1.0-beta.1 the message "The engineering engine stopped (exit code: 1)" appeared at every start, and the Engineering panels only worked once the AI team's chat had started.
+
+To update, close the app and run the new setup. Your designs and settings stay.
 
 ## What it is
 
@@ -35,8 +41,8 @@ online unless you add an API key.
 
 ## Install
 
-1. Download `Mechatronics-Studio-Setup-0.1.0-beta.1.exe` and compare its SHA-256 with `SHA256SUMS.txt`:
-   `Get-FileHash .\Mechatronics-Studio-Setup-0.1.0-beta.1.exe`
+1. Download `Mechatronics-Studio-Setup-0.1.0-beta.2.exe` and compare its SHA-256 with `SHA256SUMS.txt`:
+   `Get-FileHash .\Mechatronics-Studio-Setup-0.1.0-beta.2.exe`
 2. Run it. **Windows SmartScreen will warn that it is from an unknown publisher**, because this beta is
    not code-signed. If the checksum matches, choose **More info**, then **Run anyway**.
 3. It installs for your Windows account only and needs no administrator rights.
