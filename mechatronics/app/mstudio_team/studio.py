@@ -16,7 +16,7 @@ from . import APP_DIR
 from .mcp_client import McpClient
 
 NOT_RUNNING = ("Mechatronics Studio not running (or not accepting agents). Start Mechatronics Studio and "
-               "open its chat panel, or turn on Preferences > AI > Allow agents, then try again.")
+               "turn on Settings > Assistant > Let AI agents connect, then try again.")
 
 
 def data_dir() -> Path | None:
@@ -64,7 +64,7 @@ def status() -> tuple[bool, str]:
     """(reachable, what we found) for `doctor`."""
     port = current_port()
     if port is None:
-        return False, "no running app found (no current.port)"
+        return False, "off, or Mechatronics Studio is closed"
     if not listening(port):
         return False, f"port {port} is not answering (the app closed?)"
     if not find_cli():

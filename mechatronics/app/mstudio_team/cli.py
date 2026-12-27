@@ -215,7 +215,8 @@ def checks(probe: bool = True, wait_app: float = 0.0):
                      f"Reinstall Mechatronics Studio, or run: \"{server_python()}\" -m pip install mcp")
     ok, detail = _bridge(wait_app)
     yield result("bridge", ok, "MCP bridge", detail,
-                 "Start Mechatronics Studio and open its AI team chat (only the CAD tools need it).")
+                 "Optional: it lets LM Studio's chat work in your open design. In Mechatronics Studio turn on "
+                 "Settings › Assistant › Let AI agents connect. The chat in the app works without it.")
     f = lmstudio_mcp_json()
     entry = None
     try:
@@ -269,7 +270,7 @@ def main(argv: list[str] | None = None) -> int:
         return setup_lmstudio(dry_run="--dry-run" in args, quiet="--quiet" in args)
     if cmd == "doctor":
         return doctor(probe="--no-probe" not in args, as_json="--json" in args,
-                      wait_app=20.0 if "--wait-app" in args else 0.0)
+                      wait_app=5.0 if "--wait-app" in args else 0.0)
     if cmd == "remove-lmstudio":
         return remove_lmstudio(quiet="--quiet" in args)
     if cmd == "ask" and len(args) > 1:
