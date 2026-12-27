@@ -1068,6 +1068,31 @@ def parent_gone(pid: int):
     return lambda: k.WaitForSingleObject(handle, 0) == 0
 
 
+def claim_bridge(bridge: Path, wait: float = 3.0):
+    """The open file that makes this process the bridge's only engine, or None when another engine has
+    it. The app and the Assistant both start an engine, often at the same moment, and two would carry
+    out every request twice. The system frees the claim when the process ends, also after a crash;
+    `wait` covers an engine that is just ending."""
+    bridge.mkdir(parents=True, exist_ok=True)
+    f = (bridge / "engine.claim").open("a+b")
+    end = time.monotonic() + wait
+    while True:
+        try:
+            if os.name == "nt":
+                import msvcrt
+                f.seek(0)
+                msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return f
+        except OSError:
+            if time.monotonic() >= end:
+                f.close()
+                return None
+            time.sleep(0.2)
+
+
 def engine_running(bridge: Path) -> bool:
     lock = bridge / "engine.lock"
     if not lock.exists():
@@ -1108,4 +1133,10 @@ def main(argv=None):
     ap.add_argument("--no-app-refresh", action="store_true")
     ap.add_argument("--parent", type=int, default=0)
     a = ap.parse_args(argv)
-    Engine(Path(a.bridge) if a.bridge else None, app_refresh=not a.no_app_refresh).serve(parent=a.parent)
+    bridge = Path(os.path.expanduser(a.bridge or load_config().get("bridge", "~/mstudio-team/bridge")))
+    claim = claim_bridge(bridge)
+    if claim is None:
+        log("another engine already serves", bridge)
+        return
+    with claim:
+        Engine(bridge, app_refresh=not a.no_app_refresh).serve(parent=a.parent)

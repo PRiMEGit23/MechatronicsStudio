@@ -258,6 +258,29 @@ class TestEngineStart(unittest.TestCase):
                 first.wait()
 
 
+class TestOneEngine(unittest.TestCase):
+    def test_app_and_chat_start_together(self):
+        """The app and the Assistant start an engine at the same moment: one stays, the other leaves quietly."""
+        app = Path(__file__).resolve().parent.parent
+        with tempfile.TemporaryDirectory() as home:
+            env = {**os.environ, "USERPROFILE": home, "HOME": home, "APPDATA": str(Path(home) / "AppData")}
+            quiet = {"cwd": app, "env": env, "stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+            both = [subprocess.Popen([sys.executable, "engine.pyw", "--no-app-refresh"], **quiet),
+                    subprocess.Popen([sys.executable, "-m", "team_agent", "engine", "--parent", str(os.getpid())], **quiet)]
+            try:
+                lock = Path(home) / "mstudio-team" / "bridge" / "engine.lock"
+                end = time.time() + 40
+                while (all(p.poll() is None for p in both) or not lock.exists()) and time.time() < end:
+                    time.sleep(0.1)
+                time.sleep(0.5)
+                self.assertEqual(sorted(str(p.poll()) for p in both), ["0", "None"])
+                self.assertEqual(lock.read_text(), str(next(p.pid for p in both if p.poll() is None)))
+            finally:
+                for p in both:
+                    p.kill()
+                    p.wait()
+
+
 class TestMcpTools(unittest.TestCase):
     def service(self, **team):
         return TeamService(cfg(**team), llm=FakeLLM())

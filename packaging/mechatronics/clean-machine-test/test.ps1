@@ -70,13 +70,13 @@ function Test-Team($what, $expected, [switch]$WithApp) {
     $wrong = @($expected.Keys | Where-Object { $id = $_; $one = $found | Where-Object { $_.id -eq $id }; (-not $one) -or $one.ok -ne $expected[$id] })
     Test-Step "Doctor, $what" ($wrong.Count -eq 0) $(if ($wrong) { "unexpected: $($wrong -join ', ')" } else { 'every check as expected' })
 }
-# The engine behind the Engineering panels: started by the app itself, not by the AI team's chat.
+# The engine behind the Engineering panels: the app and the AI team's chat each start one, and only one may stay.
 $bridge = "$env:USERPROFILE\mstudio-team\bridge"
 function Test-Engine {
-    $own = @(Get-CimInstance Win32_Process -Filter "Name='pythonw.exe'" | Where-Object { $_.CommandLine -like "*$app\*engine.pyw*" })
+    $own = @(Get-CimInstance Win32_Process -Filter "Name='pythonw.exe'" | Where-Object { $_.CommandLine -like "*$app\*engine*" })
     $lock = (Get-Content "$bridge\engine.lock" -ErrorAction SilentlyContinue) -join ''
     $panels = @(Get-ChildItem "$bridge\panels\*.tsv" -ErrorAction SilentlyContinue).Count
-    Test-Step 'The app started its engine' ($own.Count -eq 1 -and "$($own[0].ProcessId)" -eq $lock -and $panels -gt 0) "engine.pyw running: $($own.Count), engine in use: $lock, panels: $panels"
+    Test-Step 'One engine runs with the app' ($own.Count -eq 1 -and "$($own[0].ProcessId)" -eq $lock -and $panels -gt 0) "engines running: $($own.Count), engine in use: $lock, panels: $panels"
 }
 function Test-EngineFile {
     Remove-Item "$bridge\engine.lock" -ErrorAction SilentlyContinue
