@@ -1,5 +1,5 @@
 # The clean-machine test: runs by itself inside Windows Sandbox (see "Run the clean-machine test.cmd").
-# Installs, opens an old and a new design, saves, reopens, runs the AI team's checks, uninstalls.
+# Installs, opens an old and a new design, saves, reopens, checks the engine and the AI team, uninstalls.
 # Writes C:\Test\results\result.txt and pictures. It must never run on a real computer.
 param([string]$Setup = 'C:\Test\setup', [string]$Here = 'C:\Test\scripts', [string]$Out = 'C:\Test\results')
 if ($env:USERNAME -ne 'WDAGUtilityAccount') { Write-Host 'This test runs only inside Windows Sandbox.'; exit 1 }
@@ -70,6 +70,24 @@ function Test-Team($what, $expected, [switch]$WithApp) {
     $wrong = @($expected.Keys | Where-Object { $id = $_; $one = $found | Where-Object { $_.id -eq $id }; (-not $one) -or $one.ok -ne $expected[$id] })
     Test-Step "Doctor, $what" ($wrong.Count -eq 0) $(if ($wrong) { "unexpected: $($wrong -join ', ')" } else { 'every check as expected' })
 }
+# The engine behind the Engineering panels: started by the app itself, not by the AI team's chat.
+$bridge = "$env:USERPROFILE\mstudio-team\bridge"
+function Test-Engine {
+    $own = @(Get-CimInstance Win32_Process -Filter "Name='pythonw.exe'" | Where-Object { $_.CommandLine -like "*$app\*engine.pyw*" })
+    $lock = (Get-Content "$bridge\engine.lock" -ErrorAction SilentlyContinue) -join ''
+    $panels = @(Get-ChildItem "$bridge\panels\*.tsv" -ErrorAction SilentlyContinue).Count
+    Test-Step 'The app started its engine' ($own.Count -eq 1 -and "$($own[0].ProcessId)" -eq $lock -and $panels -gt 0) "engine.pyw running: $($own.Count), engine in use: $lock, panels: $panels"
+}
+function Test-EngineFile {
+    Remove-Item "$bridge\engine.lock" -ErrorAction SilentlyContinue
+    $err = "$env:TEMP\engine-error.txt"
+    $e = Start-Process "$app\mechatronics\python\pythonw.exe" -ArgumentList "`"$app\mechatronics\app\engine.pyw`"", '--no-app-refresh' -WorkingDirectory "$app\mechatronics\app" -RedirectStandardError $err -PassThru
+    $end = (Get-Date).AddSeconds(30)
+    while (-not (Test-Path "$bridge\engine.lock") -and -not $e.HasExited -and (Get-Date) -lt $end) { Start-Sleep -Milliseconds 200 }
+    Test-Step 'The engine starts without the app' ((Test-Path "$bridge\engine.lock") -and -not $e.HasExited) ((Get-Content $err -ErrorAction SilentlyContinue | Select-Object -Last 1) -join '')
+    if (-not $e.HasExited) { $e.Kill(); [void]$e.WaitForExit(5000) }
+    Remove-Item "$bridge\engine.lock" -ErrorAction SilentlyContinue
+}
 
 # 1. install
 $exe = Get-ChildItem "$Setup\Mechatronics-Studio-Setup-*.exe" | Select-Object -First 1
@@ -114,6 +132,7 @@ Start-Sleep 3
 # the Start menu opens by itself in a new sandbox and would cover the pictures
 (New-Object -ComObject WScript.Shell).SendKeys('{ESC}')
 Open-App "$work\old-part.sc" 'first-start-old-design'
+Test-Engine
 Test-Team 'a stand-in model server and the app running' @{ server = $true; model = $true; tools = $true; team = $true; bridge = $false } -WithApp
 Save-Picture 'setup-window'
 Close-App
@@ -131,6 +150,8 @@ $crash = @(Get-ChildItem "$env:LOCALAPPDATA\MechatronicsStudio\crashes" -Recurse
     Where-Object { $_.Name -ne '.seen' -and $_.Directory.Name -ne 'sessions' }) # sessions: the record every run keeps
 Test-Step 'No crash reports' ($crash.Count -eq 0) ($crash.Name -join ', ')
 $crash | Copy-Item -Destination $Out
+
+Test-EngineFile
 
 # 4. uninstall
 Copy-Item "$work\changed.mstudio" "$app\kept-in-the-app-folder.mstudio"
