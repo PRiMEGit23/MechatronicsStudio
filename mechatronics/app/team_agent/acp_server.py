@@ -239,7 +239,7 @@ class AcpServer:
             elif method == "session/new":
                 try:  # the Mechatronics plugin's engine: start it with the Assistant if it isn't running
                     from .bridge import ensure_engine
-                    ensure_engine(self.cfg)
+                    ensure_engine(self.cfg, parent=os.getppid())  # the app: the engine ends with it
                 except Exception as e:
                     log("engine start skipped:", e)
                 sid = f"team-{uuid.uuid4().hex[:10]}"

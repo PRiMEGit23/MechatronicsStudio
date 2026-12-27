@@ -9,9 +9,11 @@ from __future__ import annotations
 import json
 import os
 import socket
+import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -352,6 +354,33 @@ class TestMcpServerStdio(unittest.TestCase):
         self.assertTrue(out["answer"]["answer"].startswith("COMBINED"), out["answer"])
         self.assertEqual(out["answer"]["departments"], ["mechanical", "electronics"])
         self.assertEqual(out["cad"]["error"], NOT_RUNNING)
+
+
+
+class TestEngineLife(unittest.TestCase):
+    def test_the_engine_ends_with_the_app(self):
+        with tempfile.TemporaryDirectory() as d:
+            env = {**os.environ, "HOME": d, "USERPROFILE": d, "APPDATA": d, "LOCALAPPDATA": d}
+            root = Path(__file__).resolve().parents[1]
+            app = subprocess.Popen([sys.executable, "-c", "import sys; sys.stdin.read()"], stdin=subprocess.PIPE)
+            engine = subprocess.Popen([sys.executable, "-m", "team_agent", "engine", "--bridge", d, "--no-app-refresh",
+                                       "--parent", str(app.pid)], cwd=root, env=env,
+                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            try:
+                lock, end = Path(d, "engine.lock"), time.monotonic() + 30
+                while not lock.exists() and time.monotonic() < end:
+                    time.sleep(0.1)
+                time.sleep(1)
+                self.assertTrue(lock.exists())
+                self.assertIsNone(engine.poll(), "it runs while the app does")
+                app.communicate()
+                self.assertEqual(engine.wait(timeout=10), 0)
+                self.assertFalse(lock.exists())
+            finally:
+                for p in (app, engine):
+                    if p.poll() is None:
+                        p.kill()
+                        p.wait()
 
 
 if __name__ == "__main__":

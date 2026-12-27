@@ -1018,11 +1018,21 @@ class Engine(EngineExt, PrepExt):
         self.status["wiring"] = ("Documents written", f"Cut list, BOM, connection diagram and checks in {res['folder']} ({res['issues']} issues).")
 
     # ------------------------------------------------------------------ loop
-    def serve(self, interval: float = 0.3):
+    def serve(self, interval: float = 0.3, parent: int = 0):
+        """Answer the panels; with `parent` (the app's process id) only as long as that runs."""
         log(f"engine watching {self.bridge}")
         lock = self.bridge / "engine.lock"
         lock.write_text(str(os.getpid()))
+        gone = parent_gone(parent) if parent else (lambda: False)
         while True:
+            if gone():
+                log("engine stops: the app has closed")
+                try:
+                    if lock.read_text().strip() == str(os.getpid()):
+                        lock.unlink()
+                except OSError:
+                    pass
+                return
             try:
                 self.poll()
             except Exception:
@@ -1040,6 +1050,22 @@ def open_path(p: Path):
             subprocess.Popen(["xdg-open", str(p)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     except Exception as e:
         log("could not open", p, e)
+
+
+def parent_gone(pid: int):
+    """A function that says whether process `pid` has ended. It holds the process itself, so a later
+    program with the same id is not mistaken for it."""
+    if os.name != "nt":
+        return lambda: os.getppid() != pid
+    import ctypes
+    from ctypes import wintypes
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    k.OpenProcess.argtypes, k.OpenProcess.restype = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD], wintypes.HANDLE
+    k.WaitForSingleObject.argtypes, k.WaitForSingleObject.restype = [wintypes.HANDLE, wintypes.DWORD], wintypes.DWORD
+    handle = k.OpenProcess(0x00100000, False, pid)      # SYNCHRONIZE: only to see it end
+    if not handle:
+        return lambda: True
+    return lambda: k.WaitForSingleObject(handle, 0) == 0
 
 
 def engine_running(bridge: Path) -> bool:
@@ -1060,8 +1086,9 @@ def engine_running(bridge: Path) -> bool:
         return False
 
 
-def ensure_engine(cfg: dict | None = None):
-    """Start the engine in the background if it isn't running (used by the Assistant agent)."""
+def ensure_engine(cfg: dict | None = None, parent: int = 0):
+    """Start the engine in the background if it isn't running (used by the Assistant agent). With
+    `parent` it ends when that process does."""
     cfg = cfg or load_config()
     bridge = Path(os.path.expanduser(cfg.get("bridge", "~/mstudio-team/bridge")))
     if engine_running(bridge):
@@ -1070,7 +1097,7 @@ def ensure_engine(cfg: dict | None = None):
     if py.name.lower() == "python.exe" and (py.parent / "pythonw.exe").exists():
         py = py.parent / "pythonw.exe"
     kw = {"creationflags": 0x00000008 | 0x08000000} if os.name == "nt" else {"start_new_session": True}
-    subprocess.Popen([str(py), "-m", "team_agent", "engine"], cwd=str(ROOT), stdout=subprocess.DEVNULL,
+    subprocess.Popen([str(py), "-m", "team_agent", "engine", *(["--parent", str(parent)] if parent else [])], cwd=str(ROOT), stdout=subprocess.DEVNULL,
                      stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL, **kw)
 
 
@@ -1079,5 +1106,6 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="mstudio-agent engine")
     ap.add_argument("--bridge", default=None)
     ap.add_argument("--no-app-refresh", action="store_true")
+    ap.add_argument("--parent", type=int, default=0)
     a = ap.parse_args(argv)
-    Engine(Path(a.bridge) if a.bridge else None, app_refresh=not a.no_app_refresh).serve()
+    Engine(Path(a.bridge) if a.bridge else None, app_refresh=not a.no_app_refresh).serve(parent=a.parent)

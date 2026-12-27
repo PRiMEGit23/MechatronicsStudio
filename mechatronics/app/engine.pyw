@@ -9,4 +9,6 @@ from team_agent.config import load_config  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 if not engine_running(Path(os.path.expanduser(load_config().get("bridge", "~/mstudio-team/bridge")))):
-    main(sys.argv[1:])
+    # the app passes --no-app-refresh: this engine then ends when the app does, even after a crash
+    own = ["--parent", str(os.getppid())] if "--no-app-refresh" in sys.argv else []
+    main(sys.argv[1:] + own)
