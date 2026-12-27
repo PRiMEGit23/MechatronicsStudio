@@ -583,14 +583,23 @@ class TestLoop(unittest.TestCase):
     def test_lock_on_a_spec_that_is_only_chat_text_saves_it_first(self):
         rt, model, _ = self.runtime({"content": "Spec: plate 60 x 60 x 6. Reply LOCK."}, tool("open_project", name="plate"),
                                     tool("write_spec", markdown="# Spec\nPlate 60 x 60 x 6"), {"content": "Saved. Reply LOCK."},
-                                    tool("lock_spec"), {"content": "Locked."})
+                                    {"content": "Locked."})
         self.assertEqual(rt.user_turn("Write the spec of a plate 60 x 60 x 6."), "Saved. Reply LOCK.")
         self.assertIn("no spec is saved", model.asked[1][0][-1]["content"])
         self.assertEqual([m["role"] for m in rt.history if not m.get("tool_calls") and m["role"] != "tool"], ["user", "assistant"])
         self.assertEqual(rt.user_turn("LOCK"), "Locked.")
         self.assertTrue(rt.board.locked)
-        self.assertIn("Call lock_spec", model.asked[4][0][-1]["content"])
-        self.assertNotIn("not saved yet", model.asked[4][0][-1]["content"])
+        self.assertIn("the spec is now locked", model.asked[4][0][-1]["content"])
+
+    def test_the_users_lock_counts_even_when_the_model_forgets_it(self):
+        for words, locked in (("LOCK. Then stop.", True), ("Don't lock it yet.", False), ("What does LOCK do?", False)):
+            rt, model, _ = self.runtime({"content": "Fine."})
+            rt.board.open("p")
+            rt.board.write_spec("# Spec")
+            rt.user_turn(words)
+            self.assertEqual(rt.board.locked, locked, words)
+        rt, model, _ = self.runtime({"content": "The spec is now locked."}, {"content": "It is not locked."})
+        self.assertEqual(rt.user_turn("Go on."), "It is not locked.")
 
     def test_modelled_is_not_said_when_nothing_was(self):
         rt, model, _ = self.runtime({"content": "The motor plate has been modelled in the open design."})

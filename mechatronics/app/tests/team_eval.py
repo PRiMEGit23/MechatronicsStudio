@@ -122,8 +122,8 @@ def cases():
                   "setup": setup, "cad": cad, "limit": limit})
 
     # --- the chief, as in the chat
-    case("chief-beam", "chief", "An aluminium 6061 cantilever is 120 mm long, 20 mm wide and 5 mm thick (bending about the "
-         "5 mm side). 10 N hangs on its tip. Give the tip deflection in mm and the maximum bending stress in MPa.",
+    case("chief-beam", "chief", "An aluminium 6061 cantilever is 120 mm long, 20 mm wide and 5 mm thick and lies flat, "
+         "so it bends through its 5 mm thickness. 10 N hangs on its tip. Give the tip deflection in mm and the maximum bending stress in MPa.",
          num(0.40, 6, "mm"), num(14.4, 4, "MPa"))
     case("chief-led", "chief", "Which series resistor for one white LED (3.2 V, 15 mA) on 12 V, and how much power does it burn?",
          says(r"\b(560|576|59[01]|58[67]|600|604|619|620|680)\b"), num(0.13, 12, "W"))

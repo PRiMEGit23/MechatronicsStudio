@@ -73,7 +73,7 @@ class Team:
         rules = ROOT / "config" / "shared_rules.md"
         self.rules = rules.read_text(encoding="utf-8") if rules.exists() else ""
         self.timeout = float(self.cfg.get("team", {}).get("timeout_s", 600))
-        self.max_chars = int(self.cfg.get("team", {}).get("max_answer_chars", 1800))
+        self.max_chars = int(self.cfg.get("team", {}).get("max_answer_chars", 4000))
 
     # ------------------------------------------------------------------ plumbing
     def _runtime(self, deadline: float) -> TeamRuntime:
@@ -106,7 +106,10 @@ class Team:
     def _marked(self, rt: TeamRuntime, text: str) -> dict:
         """The answer cut to length, with the estimate note when its numbers have nothing behind them."""
         guess = is_estimate(text, rt.tool_results)
-        answer = clip(text, self.max_chars)
+        answer = text
+        if len(text) > self.max_chars:            # the end goes, at a line, and not the middle
+            kept = text[:self.max_chars]
+            answer = kept[:max(kept.rfind("\n"), self.max_chars // 2)].rstrip() + "\n\n(Shortened. Ask for the rest.)"
         return {"answer": f"{answer}\n\n{NOTE}" if guess else answer, "estimate": guess}
 
     def _chat(self, rt: TeamRuntime, system: str, user: str) -> str:

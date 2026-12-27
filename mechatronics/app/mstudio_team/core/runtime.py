@@ -146,9 +146,10 @@ class TeamRuntime:
         if self.board.locked or not confirms(text):
             return ""
         saved = self.board.name and (self.board.root / "DESIGN_SPEC.md").exists()
+        if saved and re.search(r"\block(?:ed)?\b", text, re.I) and self.board.lock_spec(text).get("ok"):
+            return "(System: the spec is now locked. Do what else the message asks, if anything; modelling goes through delegate_to_lead.)"
         return ("(System: the user has confirmed the spec. " + ("" if saved else "It is not saved yet: call open_project, then "
-                "write_spec with exactly the spec you showed above. ") + "Call lock_spec, then do what the message asks "
-                "through delegate_to_lead. If this chat holds no spec, say so.)")
+                "write_spec with exactly the spec you showed above. ") + "Call lock_spec first. If this chat holds no spec, say so.)")
 
     def _doubt(self, a: AgentDef, text: str, changes: int) -> str:
         """What to say to an agent whose answer does not fit what the tools did, or ""."""
@@ -157,6 +158,8 @@ class TeamRuntime:
         if (a.role == "chief" and re.search(r"\bLOCK\b", text) and not self.last_user_text.rstrip().endswith("?")
                 and not (self.board.name and (self.board.root / "DESIGN_SPEC.md").exists())):
             return NOT_SAVED
+        if a.role == "chief" and not self.board.locked and re.search(r"\bspec\w*\b[^.\n]{0,30}\b(?:is|has been) (?:now |successfully )*locked\b", text, re.I):
+            return NOT_LOCKED
         if self.cad and changes == self.cad_changes and _MODELLED.search(text):
             return NOT_MODELLED
         return ""
@@ -594,6 +597,8 @@ OUT_OF_STEPS = ("(System: no more tool calls are possible. Report now, in plain 
 NO_CHANGE = " No tool has changed the design in this task: do not say that anything was modelled."
 NOT_SAVED = ("(System: you ask for LOCK, but no spec is saved, so there is nothing to lock. Call open_project and write_spec "
              "with this spec now, then show the short summary and ask for LOCK again.)")
+NOT_LOCKED = ("(System: the spec is not locked. Call lock_spec if the user has confirmed it, or answer again and say that it is "
+              "not locked.)")
 NOT_MODELLED = ("(System: you say something was modelled, but no tool changed the design in this task. Have it done now with "
                 "the tools you have, or by handing it on. If that is not possible or not wanted, answer again and say plainly "
                 "what is not done. If you only described earlier work, repeat your answer.)")
