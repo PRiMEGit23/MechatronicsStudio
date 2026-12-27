@@ -502,8 +502,8 @@ class Scripted:
         return {"content": "", "reasoning": "", "tool_calls": [], "finish_reason": "stop", "usage": {}, **r}
 
 
-def tool(name, **arguments):
-    return {"tool_calls": [{"id": "c1", "name": name, "arguments": arguments}], "finish_reason": "tool_calls"}
+def tool(tool_name, **arguments):
+    return {"tool_calls": [{"id": "c1", "name": tool_name, "arguments": arguments}], "finish_reason": "tool_calls"}
 
 
 class TestLoop(unittest.TestCase):
@@ -556,6 +556,19 @@ class TestLoop(unittest.TestCase):
         self.assertEqual([b.get("reasoning_effort") for b in bodies], ["none", None])
         self.assertEqual(bodies[0]["max_tokens"], 2 * bodies[1]["max_tokens"])
 
+    def test_a_twice_quoted_word_reaches_the_cad_plain(self):
+        from mstudio_team.core import CadBridge
+        got = []
+
+        class Client:
+            tools = [{"name": "inspect_design", "description": "", "inputSchema": {}}]
+
+            def call_tool(self, name, args):
+                got.append(args)
+                return "{}", False, []
+        CadBridge(Client()).call("inspect_design", {"bodies": '"names"', "name": 'a "b"', "measure": False})
+        self.assertEqual(got, [{"bodies": "names", "name": 'a "b"', "measure": False}])
+
     def test_formulas_come_out_as_plain_text(self):
         from mstudio_team.core.plain_math import plain_math
         for latex, plain in (
@@ -566,6 +579,39 @@ class TestLoop(unittest.TestCase):
             self.assertEqual(plain_math(latex), plain)
         for same in ("$5 and $10 today", r"C:\Users\new\frac", "`echo $PATH $HOME`", "```\ncost = '$a^2$'\n```", "a $20 board", ""):
             self.assertEqual(plain_math(same), same)
+
+    def test_lock_on_a_spec_that_is_only_chat_text_saves_it_first(self):
+        rt, model, _ = self.runtime({"content": "Spec: plate 60 x 60 x 6. Reply LOCK."}, tool("open_project", name="plate"),
+                                    tool("write_spec", markdown="# Spec\nPlate 60 x 60 x 6"), {"content": "Saved. Reply LOCK."},
+                                    tool("lock_spec"), {"content": "Locked."})
+        self.assertEqual(rt.user_turn("Write the spec of a plate 60 x 60 x 6."), "Saved. Reply LOCK.")
+        self.assertIn("no spec is saved", model.asked[1][0][-1]["content"])
+        self.assertEqual([m["role"] for m in rt.history if not m.get("tool_calls") and m["role"] != "tool"], ["user", "assistant"])
+        self.assertEqual(rt.user_turn("LOCK"), "Locked.")
+        self.assertTrue(rt.board.locked)
+        self.assertIn("Call lock_spec", model.asked[4][0][-1]["content"])
+        self.assertNotIn("not saved yet", model.asked[4][0][-1]["content"])
+
+    def test_modelled_is_not_said_when_nothing_was(self):
+        rt, model, _ = self.runtime({"content": "The motor plate has been modelled in the open design."})
+        rt.cad = mock.Mock(**{"specs.return_value": []})
+        self.assertIn("nothing has been modelled yet", rt.user_turn("Model the plate."))
+        self.assertIn("no tool changed the design", model.asked[1][0][-1]["content"])
+        for honest in ("The plate is not modelled yet.", "I can model the plate in the design.", "Use a 3 mm wall."):
+            rt, model, _ = self.runtime({"content": honest})
+            rt.cad = mock.Mock(**{"specs.return_value": []})
+            self.assertEqual((rt.user_turn("How far are you?"), len(model.asked)), (honest, 1))
+        rt, model, _ = self.runtime({"content": "The plate has been modelled in the design."})
+        rt.cad = mock.Mock(**{"specs.return_value": []})
+        loop = rt._doubt
+        rt._doubt = lambda a, text, changes: loop(a, text, changes - 1)      # as if a CAD call had worked
+        self.assertNotIn("Note:", rt.user_turn("Model the plate."))
+
+    def test_going_in_circles_ends_with_a_report(self):
+        rt, model, _ = self.runtime(*[tool("read_spec")] * 6, {"content": "Nothing is locked."})
+        self.assertEqual(rt.user_turn("status"), "Nothing is locked.")
+        self.assertEqual(len(model.asked), 7)
+        self.assertIsNone(model.asked[-1][1])
 
     def test_a_model_that_never_answers_is_said_so(self):
         rt, model, _ = self.runtime({"finish_reason": "length"})

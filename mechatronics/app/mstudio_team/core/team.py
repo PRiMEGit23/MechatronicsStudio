@@ -170,7 +170,12 @@ class Team:
         rt = self._runtime(deadline)
         ask = ("Review this design spec from your department's point of view. Reply with a JSON list only: "
                "[{\"severity\": \"critical|major|minor\", \"finding\": \"...\", \"action\": \"...\"}], "
-               "at most five findings, most serious first.\n\nSPEC:\n" + clip(spec, 12000))
+               "at most five findings, most serious first. critical: built as specified it will hurt someone, break "
+               "or not work, and you can show it with a number or a rule; major: a requirement or margin is missed; "
+               "minor: an improvement. Judge the design for the use the spec states, not a harsher one. A detail the "
+               "spec leaves open is at most minor. Standard modules contain what they are sold with (a dev board has "
+               "its regulator and USB protection). A sound design has few findings or none: then reply [].\n\nSPEC:\n"
+               + clip(spec, 12000))
         findings, reports = [], {}
         for d in DEPARTMENTS:
             if time.monotonic() > deadline:
@@ -180,11 +185,37 @@ class Team:
             reports[d] = text
             for f in parse_findings(text):
                 findings.append({"department": d, **f})
+        findings = self._confirm(rt, spec, findings)
+        findings.sort(key=lambda f: ("critical", "major", "minor").index(f["severity"]))
         sev = {f.get("severity") for f in findings}
         verdict = "fail" if "critical" in sev else ("pass_with_actions" if findings else "pass")
         guess = is_estimate("\n".join(f"{f['finding']} {f['action']}" for f in findings), rt.tool_results)
         out = {"verdict": verdict, "findings": findings[:15], "estimate": guess, "summary": summarize(reports)}
         return {**out, "note": NOTE} if guess else out
+
+
+    def _confirm(self, rt: TeamRuntime, spec: str, findings: list[dict]) -> list[dict]:
+        """A second look at every critical finding, since one alone fails the design: those the spec does not
+        bear out become major, with the reason. No clear answer about a finding leaves it critical."""
+        critical = [f for f in findings if f["severity"] == "critical"]
+        if not critical:
+            return findings
+        listed = "\n".join(f"{i}. {f['finding']}" for i, f in enumerate(critical, 1))
+        try:
+            reply = self._chat(rt, "You check review findings against a design spec. A finding is confirmed when the spec as "
+                               "written leads to injury, damage or a design that does not work. It is not confirmed when it "
+                               "rests on something the spec does not say, on a harsher use than stated, or on a fault that a "
+                               "standard module does not have (a dev board has its own 3.3 V regulator and runs from USB "
+                               "500 mA). When in doubt, confirm.\n" + self.rules[self.rules.find("### Facts"):][:2500] +
+                               "\nReply with a JSON list only: [{\"n\": 1, \"confirmed\": true, \"why\": \"...\"}]",
+                               f"SPEC:\n{clip(spec, 12000)}\n\nFINDINGS:\n{listed}")
+            for row in json.loads(re.search(r"\[.*\]", reply, re.S).group(0), strict=False):
+                n = row.get("n")
+                if row.get("confirmed") is False and isinstance(n, int) and 0 < n <= len(critical):
+                    critical[n - 1].update(severity="major", checked=clip(str(row.get("why", "")), 200))
+        except (LLMError, ValueError, AttributeError, TypeError):
+            pass
+        return findings
 
 
 # ---------------------------------------------------------------------------- parsing helpers

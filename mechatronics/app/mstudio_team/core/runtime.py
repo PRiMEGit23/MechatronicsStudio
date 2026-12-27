@@ -10,6 +10,7 @@ the Mechatronics Studio Assistant panel shows who is doing what.
 from __future__ import annotations
 
 import json
+import re
 import threading
 import uuid
 from pathlib import Path
@@ -19,12 +20,13 @@ from workbench.common import ToolSpec, clip, obj, resolve_in
 from workbench.registry import build_workbench_tools
 
 from .plain_math import plain_math
-from .blackboard import Blackboard
+from .blackboard import Blackboard, confirms
 from ..llm import LLM, LLMError, assistant_message, from_config, list_models
 from .roster import AgentDef, Roster
 
 CAD_READ = {"inspect_design", "measure", "screenshot", "body_topology", "find_commands",
             "skill_reference", "pending", "list_commands", "describe_command", "check_parameters"}
+CAD_LOOK = {"inspect_design", "measure", "screenshot", "body_topology", "pending"}   # for those who do not model
 CAD_EXPORT = {"export"}
 # What an agent may use when it only advises (ask_team, ask_department, design_review): reading
 # the design, the parts library, materials and calculations; nothing that writes.
@@ -82,6 +84,9 @@ class CadBridge:
         return out
 
     def call(self, name: str, args: dict) -> Any:
+        # Local models at times quote a word twice: '"names"' instead of 'names'.
+        args = {k: v[1:-1] if isinstance(v, str) and len(v) > 2 and v[0] == v[-1] == '"' and '"' not in v[1:-1] else v
+                for k, v in args.items()}
         if name in ("export", "save") and isinstance(args.get("path"), str):
             try:  # Mechatronics Studio refuses to write into a folder that does not exist yet
                 Path(args["path"]).expanduser().parent.mkdir(parents=True, exist_ok=True)
@@ -112,6 +117,7 @@ class TeamRuntime:
         self.consult_fn: Callable[..., dict] | None = None   # the chief's consult_team tool
         self._wb = {t.name: t for t in build_workbench_tools(lambda: self.board.root)}
         self._lock = threading.Lock()
+        self.cad_changes = 0                   # successful CAD calls that can change the design
         self.tool_results = 0                  # successful calculation, library, material and CAD calls
 
     # ================================================================ public
@@ -123,6 +129,9 @@ class TeamRuntime:
                 {"type": "image_url", "image_url": {"url": f"data:{i['mimeType']};base64,{i['data']}"}}
                 for i in images]
         self.history.append({"role": "user", "content": content})
+        note = self._lock_note(text)
+        if note:
+            self.history.append({"role": "user", "content": note, "_nudge": True})
         chief = self.roster.chief
         try:
             reply = self._loop(chief, self.history, depth=0, persistent=True)
@@ -131,6 +140,26 @@ class TeamRuntime:
             raise
         self._compact_history()
         return reply
+
+    def _lock_note(self, text: str) -> str:
+        """What LOCK asks of the chief now. Local models show a spec as chat text without saving it."""
+        if self.board.locked or not confirms(text):
+            return ""
+        saved = self.board.name and (self.board.root / "DESIGN_SPEC.md").exists()
+        return ("(System: the user has confirmed the spec. " + ("" if saved else "It is not saved yet: call open_project, then "
+                "write_spec with exactly the spec you showed above. ") + "Call lock_spec, then do what the message asks "
+                "through delegate_to_lead. If this chat holds no spec, say so.)")
+
+    def _doubt(self, a: AgentDef, text: str, changes: int) -> str:
+        """What to say to an agent whose answer does not fit what the tools did, or ""."""
+        if self.consult_mode:
+            return ""
+        if (a.role == "chief" and re.search(r"\bLOCK\b", text) and not self.last_user_text.rstrip().endswith("?")
+                and not (self.board.name and (self.board.root / "DESIGN_SPEC.md").exists())):
+            return NOT_SAVED
+        if self.cad and changes == self.cad_changes and _MODELLED.search(text):
+            return NOT_MODELLED
+        return ""
 
     # ================================================================ agent loop
     def _llm(self, a: AgentDef) -> LLM:
@@ -156,7 +185,11 @@ class TeamRuntime:
             parts += ["\n## DESIGN_SPEC", self.board.spec_text()]
         if self.shared_rules:
             parts += ["\n## Shared engineering rules", self.shared_rules]
-        if self.cad and any(g.startswith("cad") for g in a.tools) and self.cad.client.instructions:
+        if self.cad and "cad_full" not in a.tools and "cad_read" in a.tools:
+            parts.append("\n## The open design\nYour cad_ tools look at the design in Mechatronics Studio; they cannot change it. "
+                         + ("" if self.consult_mode else "Modelling is done by the design_engineer: the chief hands it to "
+                            "mechanical_lead (delegate_to_lead), the mechanical lead to design_engineer (delegate_to_member)."))
+        elif self.cad and any(g.startswith("cad") for g in a.tools) and self.cad.client.instructions:
             parts += ["\n## Mechatronics Studio (from its MCP server)", clip(self.cad.client.instructions, 3500)]
         if a.role == "chief" and self.consult_fn is not None:
             parts.append("\n## Questions and design guidance\nAnswer a question yourself (yes or no, a value, a check, "
@@ -184,7 +217,7 @@ class TeamRuntime:
             else:
                 names = set()
                 if "cad_read" in groups:
-                    names |= CAD_READ
+                    names |= CAD_LOOK
                 if "cad_export" in groups:
                     names |= CAD_EXPORT
                 for t in self.cad.specs(names):
@@ -205,15 +238,18 @@ class TeamRuntime:
         max_steps = a.max_steps if a.role != "chief" else self.cfg.get("chief_max_steps", 40)
         fixed = len(system["content"]) + len(json.dumps(schemas))
         nudges, partial, seen = 0, "", {}
+        again, stuck, doubted, changes = False, 0, False, self.cad_changes
         for step in range(max_steps + 1):
             if self.ev.cancelled():
                 raise Cancelled()
-            last = step == max_steps             # out of steps: no more tools, report what there is
+            # out of steps or going in circles: no more tools, report what there is
+            last = step == max_steps or stuck > 2
             if last:
-                messages.append({"role": "user", "content": OUT_OF_STEPS, "_nudge": True})
+                messages.append({"role": "user", "content": OUT_OF_STEPS + (
+                    NO_CHANGE if self.cad and changes == self.cad_changes else ""), "_nudge": True})
             _fit(messages, self._room(llm) - fixed)
             try:
-                resp = self._chat(llm, system, messages, None if last else schemas or None, again=nudges > 0)
+                resp = self._chat(llm, system, messages, None if last else schemas or None, again=again)
             except LLMError as e:
                 if _too_long(str(e)):
                     _fit(messages, (fixed + _size(messages)) // 2 - fixed)
@@ -225,6 +261,7 @@ class TeamRuntime:
                 else:
                     raise
                 resp = self._chat(llm, system, messages, None if last else schemas or None)
+            again = False
             if a.role == "chief" and hasattr(self.ev, "usage"):
                 self.ev.usage(resp.get("usage") or {})
             if resp["reasoning"] and self.cfg.get("show_thoughts", True):
@@ -236,6 +273,7 @@ class TeamRuntime:
                 cut = resp.get("finish_reason") == "length"
                 if (cut or not resp["content"].strip()) and nudges < 2 and not last:
                     nudges += 1
+                    again = True
                     if resp["content"].strip():
                         partial += resp["content"]
                         messages.append({"role": "assistant", "content": resp["content"], "_nudge": True})
@@ -248,6 +286,14 @@ class TeamRuntime:
                 elif cut:
                     text += CUT
                 text = plain_math(text)
+                doubt = self._doubt(a, text, changes)
+                if doubt and not doubted and not last:
+                    doubted, partial = True, ""
+                    messages += [{"role": "assistant", "content": text, "_nudge": True},
+                                 {"role": "user", "content": doubt, "_nudge": True}]
+                    continue
+                if doubt == NOT_MODELLED and not self.cad_changes:
+                    text += UNCHANGED
                 messages[:] = [m for m in messages if not m.get("_nudge")]
                 messages.append({"role": "assistant", "content": text})
                 if a.role == "chief":
@@ -263,6 +309,7 @@ class TeamRuntime:
                 else:
                     seen = {"last": key, "times": 1}
                 if seen["times"] > 3:
+                    stuck += 1
                     result = {"text": json.dumps({"ok": False, "error": "you made this same call three times already and "
                                                   "its result does not change; use that result or do something else"})}
                 else:
@@ -276,7 +323,14 @@ class TeamRuntime:
         return NOTHING
 
     def _chat(self, llm, system: dict, messages: list[dict], schemas, again: bool = False) -> dict:
-        clean = [{k: v for k, v in m.items() if k != "_nudge"} for m in messages]
+        clean = []
+        for m in messages:
+            m = {k: v for k, v in m.items() if k != "_nudge"}
+            before = clean[-1] if clean else {}
+            if m["role"] == before.get("role") == "user" and isinstance(m["content"], str) and isinstance(before["content"], str):
+                before["content"] += "\n\n" + m["content"]      # some chat templates refuse two in a row
+            else:
+                clean.append(m)
         return llm.chat([system, *clean], schemas, **({"again": True} if again and isinstance(llm, LLM) else {}))
 
     def _room(self, llm) -> int:
@@ -329,6 +383,7 @@ class TeamRuntime:
         ok = not (isinstance(out, dict) and out.get("ok") is False)
         if not is_team:
             self.tool_results += ok
+            self.cad_changes += ok and spec.group == "cad" and spec.kind == "edit"
             self.ev.tool_end(cid, ok, text)
         return {"text": text, "images": images}
 
@@ -341,15 +396,21 @@ class TeamRuntime:
         def team(name, desc, params, fn, kind="think"):
             T.append(ToolSpec(name, desc, params, fn, "team", kind=kind))
 
-        # --- advice only: leads may ask their specialists; nothing else
+        # --- advice only: a lead may ask one specialist one question (more took a local model many minutes)
         if self.consult_mode:
             if a.role == "lead":
                 members = {m.id: m for m in r.members_of(a.id)}
+                asked: list[str] = []
+
+                def ask_member(depth, member, task, deliverables=""):
+                    if asked:
+                        return {"ok": False, "error": "one specialist question per answer: answer now with what you have"}
+                    asked.append(member)
+                    return self._delegate(a, member, task, "", depth, kind="member")
                 if members and depth + 1 <= self.max_depth:
-                    team("delegate_to_member", "Ask one of your specialists a focused question: "
-                         + "; ".join(f"{m.id} ({m.summary})" for m in members.values()),
-                         obj({"member": {"type": "string", "enum": list(members)}, "task": S}, ["member", "task"]),
-                         lambda depth, member, task, deliverables="": self._delegate(a, member, task, "", depth, kind="member"))
+                    team("delegate_to_member", "Ask one of your specialists one focused question, only when you and your tools "
+                         "cannot answer it: " + "; ".join(f"{m.id} ({m.summary})" for m in members.values()),
+                         obj({"member": {"type": "string", "enum": list(members)}, "task": S}, ["member", "task"]), ask_member)
             return T
 
         # --- blackboard (everyone)
@@ -409,8 +470,7 @@ class TeamRuntime:
                  lambda depth, gate, verdict, findings, summary="": bb.record_review(gate, verdict, findings, a.name, summary), "edit")
 
         # --- leads
-        # Advice comes from the lead alone: handing it on took a local model many minutes for one question.
-        if a.role == "lead" and not self.consult_mode:
+        if a.role == "lead":
             members = {m.id: m for m in r.members_of(a.id)}
             if members:
                 team("delegate_to_member", "Assign a focused task to one of your specialists: "
@@ -531,6 +591,17 @@ NO_ANSWER = ("(System: your last reply was empty or used up its length while thi
 GO_ON = "(System: your reply was cut off at the length limit. Continue exactly where it stopped, without repeating anything.)"
 OUT_OF_STEPS = ("(System: no more tool calls are possible. Report now, in plain text: what is done, with the results you "
                 "have, and what is not done.)")
+NO_CHANGE = " No tool has changed the design in this task: do not say that anything was modelled."
+NOT_SAVED = ("(System: you ask for LOCK, but no spec is saved, so there is nothing to lock. Call open_project and write_spec "
+             "with this spec now, then show the short summary and ask for LOCK again.)")
+NOT_MODELLED = ("(System: you say something was modelled, but no tool changed the design in this task. Have it done now with "
+                "the tools you have, or by handing it on. If that is not possible or not wanted, answer again and say plainly "
+                "what is not done. If you only described earlier work, repeat your answer.)")
+UNCHANGED = "\n\n(Note: no tool has changed the open design in this chat, so nothing has been modelled yet.)"
+_MODELLED = re.compile(r"\b(?:(?:has|have) been|is now|are now|was|were|I(?:'ve| have)?|we(?:'ve| have)?|successfully) (?:now |successfully |just )*"
+                       r"(?:modell?ed|built|created|drawn|extruded|added)\b[^.\n]{0,80}\b(?:design|model|CAD|Mechatronics Studio|plate|part|body|bodies|"
+                       r"bracket|window)\b|\b(?:design|model|CAD|plate|part|body|bodies|bracket|enclosure)\b[^.\n]{0,40}\b(?:(?:has|have) been|is now|are "
+                       r"now|was|were) (?:now |successfully )*(?:modell?ed|built|created|drawn)\b", re.I)
 NOTHING = ("The model gave no answer. Ask again, or ask for less at once. If it keeps happening, load the model again in "
            "LM Studio with a larger context length, or use another model.")
 CUT = "\n\n(This answer was cut off at the model's length limit. Ask me to continue.)"
