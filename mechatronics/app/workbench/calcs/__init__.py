@@ -45,6 +45,13 @@ def calc(domain: str, summary: str, **inputs: str):
     return deco
 
 
+def signatures() -> str:
+    """Every calculation with its input names on one line; "?" marks the ones that may be left out."""
+    return "; ".join(
+        f"{c['name']}({', '.join(k + ('' if '(required)' in v else '?') for k, v in c['inputs'].items())})"
+        for rows in catalog()["calculations"].values() for c in rows)
+
+
 def catalog(domain: str = "") -> dict:
     _load()
     out = {}

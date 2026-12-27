@@ -139,7 +139,8 @@ def build_workbench_tools(project_root: Callable[[], Path]) -> list[ToolSpec]:
           "fatigue, buckling, vibration, ISO 286 fits, ISO 2768, tolerance stack-up, inertia, divider, RC, buck, MOSFET, "
           "I2C, CAN, NTC, battery, stepper speed, resolution, heatsink, enclosure, motor heating). domain: mech|fits|elec|thermal.",
           obj({"domain": S}), lambda domain="": calcs.catalog(domain), "calc", kind="read"),
-        T("eng_calc", "Run one calculation from eng_calc_catalog: name + inputs object (units are in the input names).",
+        T("eng_calc", "Run one engineering calculation: name + inputs object (units are in the input names, ? may be left out). "
+          "Use it before stating any such number. Calculations: " + calcs.signatures(),
           obj({"name": S, "inputs": {"type": "object"}}, ["name"]),
           lambda name, inputs=None: calcs.run(name, inputs or {}), "calc", kind="other"),
         # ---- parts library ----
