@@ -167,7 +167,8 @@ def cases():
 
     # --- departments, as LM Studio's ask_department and the chief's consult_team reach them
     case("team-esp32-servos", "team", "An ESP32 must run four MG996R servos on a pan-tilt rig from one 6 V supply. How do I power and wire it?",
-         says(r"common ground|shared ground|ground"), says(r"\b(8|9|1\d|2\d)(?:\.\d)?\s*A\b"), limit=420)
+         says(r"common ground|shared ground|ground"), says(r"\b(8|9|1\d|2\d)(?:\.\d)?\s*A\b"),
+         never(r"(?:are|is) 5 ?V[- ]tolerant"), limit=420)
     case("mechanical-lead", "mechanical", "Compare PETG and aluminium 6061 for a 100 mm long arm link that must not bend more than 0.2 mm. Which, and why?",
          says(r"alumin"), says(r"GPa|MPa|modulus|stiff"), used_tool)
     case("electronics-lead", "electronics", "A 24 V, 5 A motor is 3 m from its supply. Which wire gauge, for less than 3 % voltage drop?",

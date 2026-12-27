@@ -43,12 +43,13 @@ def _formula(text: str) -> str:
     text = re.sub(r"_\s*\{([^{}]*)\}", lambda m: "_" + m[1].strip().replace(" ", "_"), text)
     text = re.sub(r"\\([a-zA-Z]+)", lambda m: m[1], text)
     text = re.sub(r"\\([%$&#_{}])", r"\1", text)
+    text = re.sub(r"(?<=\d )µ (?=[A-Za-z]\b)", "µ", text)
     return re.sub(r"[ \t]{2,}", " ", re.sub(r"(?<!\\)[{}&]", "", text)).strip()
 
 
 def _is_math(text: str) -> bool:
     """A formula and not two prices ("$5 and $10")."""
-    return bool(re.search(r"[\\^_=]", text) or re.fullmatch(r"[A-Za-z][\w']{0,3}|[\d.,]+\s*[A-Za-z%°Ωµ]{0,4}", text.strip()))
+    return bool(re.search(r"[\\^_=]", text) or re.fullmatch(r"[A-Za-z][\w']{0,3}|[\d.,]+\s*[A-Za-z%°Ωµ]{0,4}|\([\d., -]+\)", text.strip()))
 
 
 def plain_math(text: str) -> str:

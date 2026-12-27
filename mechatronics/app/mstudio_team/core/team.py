@@ -215,21 +215,33 @@ def keyword_route(text: str) -> list[str]:
 
 
 def parse_findings(text: str) -> list[dict]:
-    m = re.search(r"\[.*\]", text or "", re.S)
-    if m:
-        try:
-            v = json.loads(m.group(0))
-            out = []
-            for f in v if isinstance(v, list) else []:
-                if isinstance(f, dict) and f.get("finding"):
-                    s = str(f.get("severity", "minor")).lower()
-                    out.append({"severity": s if s in ("critical", "major", "minor") else "minor",
-                                "finding": clip(str(f["finding"]), 400), "action": clip(str(f.get("action", "")), 300)})
-            return out
-        except ValueError:
-            pass
+    """The findings in a department's reply. One broken entry (local models drop a quote now and then) costs
+    nothing but that entry's own punctuation."""
     text = (text or "").strip()
-    return [{"severity": "minor", "finding": clip(text, 400), "action": ""}] if text else []
+    found = re.search(r"\[.*\]", text, re.S)
+    if not found:
+        return [{"severity": "minor", "finding": clip(text, 400), "action": ""}] if text else []
+    try:
+        rows = json.loads(found.group(0), strict=False)
+    except ValueError:
+        rows = []
+        for item in re.findall(r"\{[^{}]*\}", found.group(0)):
+            try:
+                rows.append(json.loads(item, strict=False))
+            except ValueError:
+                row = dict(re.findall(r'"(finding|action)"\s*:\s*"((?:[^"\\]|\\.)*)"', item))
+                level = re.search(r'"severity"[^a-z]*(critical|major|minor)', item, re.I)
+                rows.append({**row, "severity": level.group(1) if level else "minor"})
+        if not any(isinstance(f, dict) and f.get("finding") for f in rows):
+            return [{"severity": "minor", "finding": clip(text, 400), "action": ""}]
+    out, seen = [], set()
+    for f in rows if isinstance(rows, list) else []:
+        if isinstance(f, dict) and f.get("finding") and f["finding"] not in seen:
+            seen.add(f["finding"])
+            s = str(f.get("severity", "minor")).lower()
+            out.append({"severity": s if s in ("critical", "major", "minor") else "minor",
+                        "finding": clip(str(f["finding"]), 400), "action": clip(str(f.get("action", "")), 300)})
+    return out
 
 
 def summarize(reports: dict[str, str]) -> str:

@@ -385,7 +385,7 @@ class TeamRuntime:
             leads = {l.id: l for l in r.leads()}
             if self.consult_fn is not None:
                 team("consult_team", "Ask the department leads for advice (no project needed): they pick who "
-                     "answers, their specialists help, and you get one combined answer. Use it for questions and "
+                     "answers and you get one combined answer. Use it for questions and "
                      "design guidance before a project exists.", obj({"question": S, "context": S}, ["question"]),
                      lambda depth, question, context="": self.consult_fn(question, context))
             if r.reviewers():
@@ -409,7 +409,8 @@ class TeamRuntime:
                  lambda depth, gate, verdict, findings, summary="": bb.record_review(gate, verdict, findings, a.name, summary), "edit")
 
         # --- leads
-        if a.role == "lead":
+        # Advice comes from the lead alone: handing it on took a local model many minutes for one question.
+        if a.role == "lead" and not self.consult_mode:
             members = {m.id: m for m in r.members_of(a.id)}
             if members:
                 team("delegate_to_member", "Assign a focused task to one of your specialists: "

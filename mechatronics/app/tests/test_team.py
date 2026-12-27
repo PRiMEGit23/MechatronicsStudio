@@ -137,6 +137,13 @@ class TestRouting(unittest.TestCase):
         self.assertEqual(r["verdict"], "fail")
         self.assertEqual({f["department"] for f in r["findings"]}, {"mechanical", "electronics", "communication"})
 
+    def test_one_broken_finding_does_not_hide_the_others(self):
+        text = ('```json\n[{"severity": "critical", "finding": "PLA by the motor", "action": "ASA"},\n'
+                '{"severity"critical", "finding": "No fuse", "action": "Add one"}, {"severity": "major", "finding": "Weak supply"}]\n```')
+        self.assertEqual([(f["severity"], f["finding"]) for f in parse_findings(text)],
+                         [("critical", "PLA by the motor"), ("critical", "No fuse"), ("major", "Weak supply")])
+        self.assertEqual(parse_findings("[]"), [])
+
     def test_parse_findings_fallback(self):
         self.assertEqual(parse_findings("looks fine")[0]["severity"], "minor")
         self.assertEqual(parse_findings(""), [])
@@ -647,6 +654,8 @@ class TestCalcInputs(unittest.TestCase):
         self.assertIn("6v", found["note"])
         self.assertEqual(parts_search("unicorn flux sensor")["parts"], [])
         self.assertNotIn("note", parts_search("MG996R"))
+        from workbench import parts
+        self.assertIn("esp32", " ".join(parts.pinout("esp32-devkitc-36")["did_you_mean"]))
 
 
 if __name__ == "__main__":

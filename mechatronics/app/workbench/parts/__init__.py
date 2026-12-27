@@ -183,11 +183,17 @@ def bundled_step(pid: str) -> Path | None:
     return f if f and f.is_file() else None
 
 
+def _unknown(pid: str) -> dict:
+    out = {"ok": False, "error": f"no part '{pid}': search the library first"}
+    near = {r["id"]: r["name"] for r in nearest(pid, limit=8)[0]}
+    return {**out, "did_you_mean": near} if near else out
+
+
 def pinout(pid: str) -> dict:
     """A part's named connections (see pinouts.py)."""
     p = part(pid)
     if not p:
-        return {"ok": False, "error": f"no part '{pid}': search the library first"}
+        return _unknown(pid)
     if not p.pinout:
         return {"ok": True, "name": p.name, "pins": [], "note": "this part has no electrical connections in the library"}
     return {"ok": True, "name": p.name, "source": p.pin_source, "pins": p.pinout, "table": p.pinout_text()}
@@ -202,7 +208,7 @@ def step_for(pid: str, rebuild: bool = False) -> dict:
         return {"ok": True, "path": rec["path"], "record": rec}
     p = part(pid)
     if not p:
-        return {"ok": False, "error": f"no part '{pid}' — search the library first"}
+        return _unknown(pid)
     bundled = bundled_step(pid)
     if bundled and not rebuild:
         return {"ok": True, "path": str(bundled), "record": p.record(), "cached": True}
