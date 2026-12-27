@@ -1,4 +1,16 @@
-# Release log: 0.1.0-beta.1
+# Release log
+
+## 0.1.0-beta.2 (2026-12-28)
+
+**Built and tested, not published yet.** It passed every step of the clean-machine test in Windows Sandbox, including two new checks of the engineering engine.
+
+SHA-256 of `Mechatronics-Studio-Setup-0.1.0-beta.2.exe` (356,933,590 bytes): `0fd1a4185cad393bdfa2d761b64836d626d51fd80b74ff52f7ed383635e3969a`
+
+- **Fixed: the engine did not start with the app.** In 0.1.0-beta.1 its start file imported a module that had moved, so every start showed "The engineering engine stopped (exit code: 1)", and the panels only worked once the AI team's chat had started an engine. No test started the engine the way the app does; two do now.
+- **Fixed: two engines at once.** With the first bug gone, the app and the chat each started an engine and both stayed, so a request could be carried out twice. The new check found it in the first Sandbox run. Only one can run now.
+- All 56 Python tests pass. The Rust code changed only in its version number; its tests were not run again.
+
+# 0.1.0-beta.1
 
 Work towards the first public pre-release (Windows).
 
