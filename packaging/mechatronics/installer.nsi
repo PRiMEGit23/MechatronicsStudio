@@ -47,7 +47,8 @@ Function ${un}StopApp
   closed:
   FileClose $0
   System::Call 'kernel32::SetEnvironmentVariable(t "MSTUDIO_INSTALL", t "$INSTDIR")'
-  nsExec::Exec '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command "Get-Process python,pythonw,mstudio-mcp,mstudio-cli,mstudio-cli-full -ErrorAction SilentlyContinue | Where-Object { $$_.Path -and $$_.Path.StartsWith($$env:MSTUDIO_INSTALL + [char]92, [StringComparison]::OrdinalIgnoreCase) } | Stop-Process -Force"'
+  ; Sysnative: this setup is a 32-bit program, and 32-bit PowerShell cannot see where 64-bit programs run
+  nsExec::Exec '"$WINDIR\Sysnative\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command "Get-Process python,pythonw,mstudio-mcp,mstudio-cli,mstudio-cli-full -ErrorAction SilentlyContinue | Where-Object { $$_.Path -and $$_.Path.StartsWith($$env:MSTUDIO_INSTALL + [char]92, [StringComparison]::OrdinalIgnoreCase) } | Stop-Process -Force -PassThru | Wait-Process -Timeout 15"'
   Pop $0
   stopped:
 FunctionEnd
