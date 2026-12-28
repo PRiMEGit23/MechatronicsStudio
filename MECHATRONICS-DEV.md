@@ -12,12 +12,14 @@ One commit per fix, plain messages "<area>: <what>". Git Credential Manager must
 
 ## Layout (what the fork added)
 - `mechatronics/app/` Python engine and AI team (runs in the bundled Python 3.12)
-  - `mstudio_team/` the AI team's one core: `core/` (roster, `runtime.py` agent loop, `team.py`
-    ask_team/ask_department/design_review, blackboard memory), `llm.py` the only model client
+  - `mstudio_team/` the AI team's one core: `core/` (roster, `router.py` fast/normal/deep
+    level and departments, `runtime.py` agent loop, `verify.py` checks of answers and CAD edits in code,
+    `team.py` ask_team/ask_department/design_review, blackboard memory), `llm.py` the only model client
     (settings `%APPDATA%/MechatronicsStudio/team.toml` [llm] base_url, api_key, model; empty model =
     the model LM Studio has loaded, never a second), `mcp_server.py` (the team in LM Studio's chat,
     stdio, `mcp` SDK), `studio.py` (CAD tools to the running app), `cli.py`
-    (`python -m mstudio_team setup-lmstudio | doctor | ask "..."`). Tests: `tests/test_team.py`.
+    (`python -m mstudio_team setup-lmstudio | doctor | ask "..."`). Tests: `tests/test_team.py`;
+    with the real model: `tests/team_eval.py` (answers), `tests/team_bench.py` (time, tokens, errors, `--compare`).
   - `team_agent/` transports only: `acp_server.py` (the chat panel's ACP agent, uses the core),
     `bridge.py` (+ `bridge_ext.py`, `bridge_prep.py`) answers the native panels.
   - `agents/<department>/*.md` agent briefs. `workbench/registry.py` the agents' tools.
