@@ -24,7 +24,11 @@ One commit per fix, plain messages "<area>: <what>". Git Credential Manager must
   - `workbench/parts/` parts library (about 2,900 parts) built as STEP by the CLI:
     `families_*.py` builders, `build.py` Part API (box, cyl, ring, hexagon, prism, revolve, side_prism,
     coil, header …), `pinouts.py` real pin layouts, `indicators.py` board LEDs and their drives,
-    `families_sbc.py` ~100 SBCs, `families_mechanical.py` machine elements, `export_tree.py` builds
+    `families_sbc.py` ~100 SBCs, `families_mechanical.py` machine elements,
+    `packages.py` electronic packages (pads, silkscreen, 3D body from one table) and `components.py`
+    (285 electronic components: symbol kind, pins per package, ratings, SPICE model); after changing
+    either run `python -m workbench.parts.ecad_export`, which writes `crates/ui-egui/src/mech_ecad_parts.rs`
+    (never edit that file); `export_tree.py` builds
     the library folder + `index.json`, `pinouts.json`, `indicators.json`. Bump `LIB_VERSION` in
     `parts/__init__.py` when part geometry changes.
   - `workbench/fasteners/` Fasteners section (kernel ISO families via `parts.insert` + built families),
@@ -33,7 +37,7 @@ One commit per fix, plain messages "<area>: <what>". Git Credential Manager must
     simulated pins/serial/Servo/NeoPixel, MicroPython/CircuitPython/RPi.GPIO/gpiozero fakes;
     `python -m workbench.live <program> --board <json>` speaks JSON lines (see `live/__init__.py`).
   - `workbench/preproc.py` ANSA-style meshing (Gmsh) and decks (CalculiX/Nastran/LS-DYNA).
-  - `tests/` unittest files: `test_pinouts`, `test_mechanical`, `test_fasteners`, `test_live`,
+  - `tests/` unittest files: `test_pinouts`, `test_components`, `test_mechanical`, `test_fasteners`, `test_live`,
     `test_preproc` (`test_calcs` is a script: `python tests/test_calcs.py`).
 - `crates/ui-egui/src/mech_*.rs` native panels: `mech_panels.rs` (Panel enum, arrays sized to the
   panel count, UiState), `mech_rail.rs` (left department rail + icons), `mech_live.rs` (Live: board
@@ -51,7 +55,7 @@ One commit per fix, plain messages "<area>: <what>". Git Credential Manager must
 - Compile check: `cargo check --locked -p mstudio`
 - Build: `cargo build --release --locked -p mstudio -p mstudio-cli --bins`
   (the full installer: run `build.ps1 -Source <this folder>` from the build kit).
-- Python tests: `cd mechatronics/app; python -m unittest tests.test_pinouts tests.test_mechanical tests.test_fasteners tests.test_live tests.test_preproc tests.test_team`
+- Python tests: `cd mechatronics/app; python -m unittest tests.test_pinouts tests.test_components tests.test_mechanical tests.test_fasteners tests.test_live tests.test_preproc tests.test_team`
 - Build a part to check its geometry: `python -c "..."` to dump `P._parts()['<id>'].script()` to
   JSON, then `target\release\mstudio-cli.exe run part.json --out part.step --quiet`
   (`mstudio-cli commands` lists every command and its parameters).
