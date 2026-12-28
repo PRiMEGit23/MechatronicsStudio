@@ -179,10 +179,13 @@ def battery_pack(cells_series: int, cells_parallel: int, cell_capacity_Ah: float
     Rpack = cell_ir_mohm / 1000 * cells_series / cells_parallel
     res = {"nominal_V": r(V), "full_V": r(cells_series * (4.2 if cell_nominal_V > 3.4 else 3.65)),
            "empty_V": r(cells_series * (3.0 if cell_nominal_V > 3.4 else 2.5)), "capacity_Ah": r(Ah), "energy_Wh": r(Wh),
+           "usable_Wh": r(Wh * dod), "dod_used": dod,
            "max_continuous_A": r(cell_max_A * cells_parallel), "pack_resistance_mohm": r(Rpack * 1000),
            "assumptions": ["use a BMS with cell balancing and over-current cut-off", "Wh > 100 has air-travel limits"]}
     if load_W:
         res["runtime_h"] = r(Wh * dod / load_W)
+    else:
+        res["note"] = "no load_W given, so no runtime: runtime = usable_Wh / load"
     if load_peak_A:
         res["sag_at_peak_V"] = r(load_peak_A * Rpack)
         res["peak_ok"] = load_peak_A <= cell_max_A * cells_parallel
