@@ -819,6 +819,8 @@ def _find(key: str, size: str, first: bool = False):
         f = near[0]
     want = size.lower().replace(" ", "")
     sizes = [s for s in f.sizes if s.lower().replace(" ", "") == want] or [s for s in f.sizes if s.lower().split()[0] == want]
+    if not sizes and first and (m := re.match(r"m\d+(?:\.\d+)?(?=[-x×/@]|8\.8|10\.9|12\.9)", want)):   # "M6-8.8", "M6x20"
+        sizes = [s for s in f.sizes if s.lower().split()[0] == m.group()]
     if not sizes or len(sizes) > 1 and not first:
         return None, "", {"ok": False, "error": f"{f.name} comes in {', '.join(f.sizes)}"}
     return f, sizes[0], None

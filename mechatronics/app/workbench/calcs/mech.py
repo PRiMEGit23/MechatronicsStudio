@@ -2,8 +2,9 @@
 from __future__ import annotations
 
 import math
+import re
 
-from . import calc, r
+from . import calc, evaluate, r
 
 # ISO 898-1 proof strength (MPa) and yield for metric bolts; A2-70 per ISO 3506 (yield 450 used as proof)
 BOLT_CLASSES = {"4.6": (225, 240), "5.6": (280, 300), "8.8": (600, 640), "10.9": (830, 940),
@@ -11,6 +12,37 @@ BOLT_CLASSES = {"4.6": (225, 240), "5.6": (280, 300), "8.8": (600, 640), "10.9":
 COARSE_PITCH = {1.6: 0.35, 2: 0.4, 2.5: 0.45, 3: 0.5, 4: 0.7, 5: 0.8, 6: 1.0, 8: 1.25, 10: 1.5, 12: 1.75,
                 14: 2.0, 16: 2.0, 20: 2.5, 24: 3.0}
 TAP_DRILL = {2: 1.6, 2.5: 2.05, 3: 2.5, 4: 3.3, 5: 4.2, 6: 5.0, 8: 6.8, 10: 8.5, 12: 10.2, 16: 14.0}
+
+
+@calc("mech", "Only what no other calculation covers (battery packs, beams, wires, LEDs, joints and more have their own): Ohm's law, power, a formula with the numbers filled in.",
+      expression="numbers with + - * / ** ( ) sqrt pi sin cos tan (radians), no units, like 2*0.75 + 5*1/(0.9*12)")
+def arithmetic(expression: str):
+    return {"result": r(evaluate(expression), 6), "expression": expression}
+
+
+_FACTORS = {
+    "length": {"mm": 1e-3, "cm": 1e-2, "m": 1.0, "um": 1e-6, "in": 0.0254, "ft": 0.3048, "mil": 2.54e-5},
+    "force": {"n": 1.0, "kn": 1e3, "kgf": 9.80665, "gf": 9.80665e-3, "lbf": 4.4482216},
+    "torque": {"nm": 1.0, "nmm": 1e-3, "ncm": 1e-2, "mnm": 1e-3, "kgcm": 0.0980665, "kgfcm": 0.0980665, "kgm": 9.80665, "gcm": 9.80665e-5,
+               "ozin": 7.0615518e-3, "lbin": 0.11298483, "lbft": 1.3558179},
+    "pressure": {"pa": 1.0, "kpa": 1e3, "mpa": 1e6, "gpa": 1e9, "bar": 1e5, "psi": 6894.7573, "n/mm2": 1e6},
+    "mass": {"g": 1e-3, "kg": 1.0, "lb": 0.45359237, "oz": 0.028349523},
+    "power": {"w": 1.0, "kw": 1e3, "mw": 1e-3, "hp": 745.69987},
+    "energy": {"j": 1.0, "kj": 1e3, "wh": 3600.0, "kwh": 3.6e6},
+    "speed": {"rpm": math.pi / 30, "rad/s": 1.0, "deg/s": math.pi / 180, "rev/s": 2 * math.pi},
+}
+
+
+@calc("mech", "Convert a value to another unit: length, force, torque, pressure, mass, power, energy, turning speed.",
+      value="the number", from_unit="like kg cm, oz in, N mm, psi, rpm", to_unit="like N m, MPa, rad/s")
+def convert_units(value: float, from_unit: str, to_unit: str):
+    def key(u):
+        return re.sub(r"[\s·.*_-]|(?<=[a-z])/(?=(?:cm|in|ft)$)", "", u.strip().lower().replace("²", "2").replace("µ", "u"))
+    a, b = key(from_unit), key(to_unit)
+    for kind, units in _FACTORS.items():
+        if a in units and b in units:
+            return {"result": r(value * units[a] / units[b], 6), "unit": to_unit, "kind": kind}
+    raise ValueError(f"cannot convert {from_unit} to {to_unit}; known: " + "; ".join(f"{k}: {', '.join(u)}" for k, u in _FACTORS.items()))
 
 
 @calc("mech", "Bolted joint: stress area, preload, tightening torque, slip/separation and thread-strip checks (VDI 2230-lite).",
@@ -81,6 +113,20 @@ def beam_bending(length_mm: float, load_N: float, height_mm: float, E_MPa: float
            "assumptions": ["elastic, slender beam; the beam's own weight is ignored"]}
     if yield_MPa and stress:
         out["safety_factor"] = r(yield_MPa / stress)
+    return out
+
+
+@calc("mech", "Torque that holds weights on a horizontal arm at one joint (servo, motor): every weight times its distance from the joint.",
+      masses_kg="list of all weights: payload, link, further motors", distances_mm="list: distance of each weight's centre from the joint, "
+      "same order (a uniform link: half its length)", safety_factor="margin wanted on the torque",
+      stall_torque_N_m="the actuator's stall torque, to compare (1 kg.cm = 0.0981 N.m)")
+def joint_torque(masses_kg: list, distances_mm: list, safety_factor: float = 2.0, stall_torque_N_m: float | None = None):
+    if not isinstance(masses_kg, list) or not isinstance(distances_mm, list) or len(masses_kg) != len(distances_mm) or not masses_kg:
+        raise ValueError("masses_kg and distances_mm must be lists of the same length")
+    hold = sum(9.81 * float(m) * float(d) / 1000 for m, d in zip(masses_kg, distances_mm))
+    out = {"holding_torque_N_m": r(hold), "required_torque_N_m": r(hold * safety_factor), "formula": "T = sum(m g d); required = T * safety factor"}
+    if stall_torque_N_m:
+        out.update(actual_factor=r(stall_torque_N_m / hold), actuator_strong_enough=stall_torque_N_m >= hold * safety_factor)
     return out
 
 
@@ -235,7 +281,9 @@ def column_buckling(E_MPa: float, I_mm4: float, length_mm: float, end_condition:
 @calc("mech", "First natural frequency of a cantilever with tip mass (Rayleigh), to keep structure above control/step frequencies.",
       E_MPa="Young's modulus", I_mm4="second moment of area", length_mm="length",
       beam_mass_kg="distributed beam mass", tip_mass_kg="mass at the tip")
-def cantilever_frequency(E_MPa: float, I_mm4: float, length_mm: float, beam_mass_kg: float, tip_mass_kg: float = 0.0):
+def natural_frequency(E_MPa: float, I_mm4: float, length_mm: float, beam_mass_kg: float, tip_mass_kg: float = 0.0):
+    if beam_mass_kg + tip_mass_kg <= 0:
+        raise ValueError("this gives a frequency and needs a mass; for the deflection or stress under a load use beam_bending")
     k = 3 * E_MPa * I_mm4 / length_mm ** 3 * 1000  # N/m
     m = tip_mass_kg + 0.2357 * beam_mass_kg
     f = math.sqrt(k / m) / (2 * math.pi)

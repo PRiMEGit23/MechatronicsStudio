@@ -9,6 +9,9 @@ uF, kHz, C). Every result carries `formula` and `assumptions` so a reviewer can 
 """
 from __future__ import annotations
 
+import ast
+import math
+import operator
 import difflib
 import inspect
 import json
@@ -45,6 +48,13 @@ def calc(domain: str, summary: str, **inputs: str):
     return deco
 
 
+def guide() -> str:
+    """Every calculation on its own line: name, what it is for, inputs ("?": may be left out)."""
+    return "\n".join(f"- {c['name']}: {c['summary']} Inputs: "
+                     + ", ".join(k + ("" if "(required)" in v else "?") for k, v in c["inputs"].items())
+                     for rows in catalog()["calculations"].values() for c in rows)
+
+
 def signatures() -> str:
     """Every calculation with its input names on one line; "?" marks the ones that may be left out."""
     return "; ".join(
@@ -64,6 +74,7 @@ def catalog(domain: str = "") -> dict:
 
 def run(name: str, inputs: dict | None = None) -> dict:
     _load()
+    name = {"cantilever_frequency": "natural_frequency"}.get(name, name)      # its name before
     c = REGISTRY.get(name)
     if not c:
         plain = {n.replace("_", ""): n for n in REGISTRY}
@@ -81,6 +92,12 @@ def run(name: str, inputs: dict | None = None) -> dict:
             return {"ok": False, "error": "inputs must be an object, like {\"power_W\": 10}", "inputs": c.inputs}
     inputs = dict(inputs or {})
     params = inspect.signature(c.fn).parameters
+    for k, v in list(inputs.items()):  # "0.3, 0.2" or "[0.3, 0.2]" for a list
+        if isinstance(v, str) and k in params and str(params[k].annotation).startswith("list"):
+            try:
+                inputs[k] = json.loads(v if v.strip().startswith("[") else f"[{v}]")
+            except ValueError:
+                return {"ok": False, "error": f"{k} must be a list, like [350, 175]", "inputs": c.inputs}
     for k, v in list(inputs.items()):  # forms send "8.8" as a number; class names etc. are strings
         if k in params and "str" in str(params[k].annotation) and "float" not in str(params[k].annotation) \
                 and not isinstance(v, str) and v is not None:
@@ -103,6 +120,39 @@ def run(name: str, inputs: dict | None = None) -> dict:
 
 def _load():
     from . import elec, fits, mech, thermal  # noqa: F401  (registers on import)
+
+
+_OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv,
+        ast.USub: operator.neg, ast.UAdd: operator.pos}
+_NAMES = {"pi": math.pi, "sqrt": math.sqrt, "sin": math.sin, "cos": math.cos, "tan": math.tan}
+
+
+def evaluate(text: str) -> float:
+    """The value of a plain arithmetic expression. Nothing else runs: no names but those above, no attributes."""
+    def val(n):
+        if isinstance(n, ast.Constant) and type(n.value) in (int, float):
+            return float(n.value)
+        if isinstance(n, ast.BinOp) and isinstance(n.op, ast.Pow):
+            a, b = val(n.left), val(n.right)
+            if abs(b) > 20 or a < 0 and b != int(b):
+                raise ValueError("power out of range")
+            return a ** b
+        if isinstance(n, ast.BinOp) and type(n.op) in _OPS:
+            return _OPS[type(n.op)](val(n.left), val(n.right))
+        if isinstance(n, ast.UnaryOp) and type(n.op) in _OPS:
+            return _OPS[type(n.op)](val(n.operand))
+        if isinstance(n, ast.Name) and n.id == "pi":
+            return math.pi
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in _NAMES and n.func.id != "pi" and len(n.args) == 1:
+            return _NAMES[n.func.id](val(n.args[0]))
+        raise ValueError("only numbers, + - * / ** ( ), sqrt, sin, cos, tan and pi, without units")
+    text = str(text).replace("^", "**").replace("×", "*").replace("÷", "/").replace("−", "-")
+    if len(text) > 500:
+        raise ValueError("expression too long")
+    try:
+        return val(ast.parse(text.strip(), mode="eval").body)
+    except (SyntaxError, OverflowError, RecursionError) as e:
+        raise ValueError(f"cannot read the expression: {e}") from e
 
 
 def r(x, n=4):

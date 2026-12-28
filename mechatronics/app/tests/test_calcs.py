@@ -64,6 +64,20 @@ d = run("voltage_divider", {"vin_V": 12, "vout_target_V": 3.0})
 check("divider 12->3 V |error| % within 2", min(abs(d["error_pct"]), 2.0), abs(d["error_pct"]), 0)
 assert abs(d["error_pct"]) < 2
 
+j = run("joint_torque", {"masses_kg": [0.3, 0.2], "distances_mm": [350, 175], "stall_torque_N_m": 1.08})
+check("joint 0.3 kg at 350 + 0.2 kg at 175 mm, factor 2 (2.747 N.m)", j["required_torque_N_m"], 2.747, 0.1)
+assert j["actuator_strong_enough"] is False and run("joint_torque", {"masses_kg": [1], "distances_mm": []})["ok"] is False
+assert run("joint_torque", {"masses_kg": "0.3, 0.2", "distances_mm": "[350, 175]"})["required_torque_N_m"] == j["required_torque_N_m"]
+
+w = run("wire_size", {"current_A": 5, "distance_m": 3, "supply_V": 24})
+assert w["awg"]["size"] == 18 and abs(w["awg"]["drop_V"] - 0.638) < 0.002 and w["set_by"] == "current", w
+assert run("wire_size", {"current_A": 5, "distance_m": 0.1, "supply_V": 24})["awg"]["size"] == 18
+
+for v, a, b, want in ((20, "kg·cm", "N·m", 1.96133), (1, "oz-in", "N mm", 7.06155), (145.0377, "psi", "MPa", 1.0), (60, "rpm", "rad/s", 6.28319), (1, "lb/ft", "Nm", 1.35582)):
+    assert abs(run("convert_units", {"value": v, "from_unit": a, "to_unit": b})["result"] - want) < 1e-4 * want, (a, b)
+assert not run("convert_units", {"value": 1, "from_unit": "kg", "to_unit": "N"})["ok"]
+assert "beam_bending" in run("natural_frequency", {"E_MPa": 1500, "I_mm4": 853, "length_mm": 100, "beam_mass_kg": 0})["error"]
+
 cat = catalog()
 print(f"\n{sum(len(v) for v in cat['calculations'].values())} calculations in {cat['domains']}")
 print("FAILURES:", fails)

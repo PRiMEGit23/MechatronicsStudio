@@ -51,6 +51,7 @@ Rules: usable dynamic torque ≈ 50–60 % of holding; drive at 24 V (or higher)
 | Dynamixel XM430-W350-T | 4.1 Nm @ 12 V | 10–14.8 V | + current | TTL / RS-485 (-R) | ~$290 |
 | **Feetech STS3215** | ~1.9 Nm (7.4 V) / ~2.9 Nm (12 V variant) | 6–12.6 V | 12-bit magnetic encoder | TTL serial bus | ~$15–20 (used by SO-100/SO-101 arms) |
 | MG996R (hobby) | ~1.0 Nm | 4.8–6 V | none | PWM | ~$5 |
+| SG90 (hobby, micro) | ~0.18 Nm | 4.8–6 V | none | PWM | ~$2 |
 | DS3218 (hobby) | ~2.0 Nm | 5–6.8 V | none | PWM | ~$12 |
 
 ## 5. BLDC actuators (quasi-direct-drive)

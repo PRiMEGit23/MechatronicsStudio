@@ -4,6 +4,7 @@ Paths given by agents are relative to the active project folder (absolute paths 
 """
 from __future__ import annotations
 
+import re
 import json
 import shlex
 import subprocess
@@ -27,10 +28,31 @@ SEL = {"description": "'x_min'|'x_max'|'y_min'|'y_max'|'z_min'|'z_max' or [xmin,
 VEC3 = {"type": "array", "items": N, "minItems": 3, "maxItems": 3}
 
 
+def ratings(query: str, limit: int = 3) -> list[dict]:
+    """The rows of the hardware sheets for the part numbers in `query` ("MG996R servo"): torque, voltage, current."""
+    wanted = [w for w in re.findall(r"[a-z0-9]{4,}", query.lower()) if re.search(r"\d", w) and re.search(r"[a-z]", w)]
+    found = []
+    for sheet in sorted(LIBRARY.glob("*.md")) if wanted else []:
+        head: list[str] = []
+        for line in sheet.read_text(encoding="utf-8").splitlines():
+            if not line.startswith("|"):
+                head = []
+                continue
+            cells = [c.strip(" *") for c in line.strip().strip("|").split("|")]
+            if not head:
+                head = cells
+            elif any(w in re.sub(r"[^a-z0-9]", "", cells[0].lower()) for w in wanted):
+                found.append({k: v for k, v in zip(head, cells) if v} | {"sheet": sheet.name})
+    return found[:limit]
+
+
 def parts_search(query: str = "", category: str = "", limit: int = 25) -> dict:
     found, left_out = parts.nearest(query, category, int(limit or 25))
     out = {"ok": True, "parts": [{k: r.get(k) for k in ("id", "name", "category", "size", "mount", "source", "desc", "pins")}
                                  for r in found]}
+    known = ratings(str(query))
+    if known:
+        out["ratings"] = known
     if left_out:
         out["note"] = "No part matches every word; nearest matches, without: " + ", ".join(left_out)
     elif not found:
@@ -140,7 +162,7 @@ def build_workbench_tools(project_root: Callable[[], Path]) -> list[ToolSpec]:
           "I2C, CAN, NTC, battery, stepper speed, resolution, heatsink, enclosure, motor heating). domain: mech|fits|elec|thermal.",
           obj({"domain": S}), lambda domain="": calcs.catalog(domain), "calc", kind="read"),
         T("eng_calc", "Run one engineering calculation: name + inputs object (units are in the input names, ? may be left out). "
-          "Use it before stating any such number. Calculations: " + calcs.signatures(),
+          "Use it before stating any such number; for a plain sum use arithmetic. Give the inputs in the first call. Calculations: " + calcs.signatures(),
           obj({"name": S, "inputs": {"type": "object"}}, ["name"]),
           lambda name, inputs=None: calcs.run(name, inputs or {}), "calc", kind="other"),
         # ---- parts library ----
@@ -189,7 +211,9 @@ def build_workbench_tools(project_root: Callable[[], Path]) -> list[ToolSpec]:
           obj({"query": S, "category": S}), lambda query="", category="": fasteners.search(query, category), "library", kind="read"),
         T("fasteners_info", "A fastener's dimensions and the holes for it: clearance (ISO 273 fine/medium/coarse), tap drill, "
           "heat-set insert hole and depth, rivet-nut sheet hole, circlip groove, pin fits, tightening torque for 8.8.",
-          obj({"family": S, "size": S}, ["family", "size"]), lambda family, size: fasteners.info(family, size), "library", kind="read"),
+          obj({"family": S, "size": S}, ["family", "size"]), lambda family, size: fasteners.info(
+              "socket_head_cap_screw" if re.fullmatch(r"(?i)\W*(?:metric )?(?:bolts?|screws?|clearance(?: holes?)?|holes?|iso ?273.*|tap(?:ping)?(?: drill)?)\W*",
+                                                      str(family)) else family, size), "library", kind="read"),
         T("fasteners_get", "How to put a fastener in the design. Kernel families (cap/button/countersunk screws, hex bolts and "
           "nuts, washers, set and shoulder screws, dowels) return a parts.insert command: add `at` (points on hole rims) and it "
           "seats itself with a joint and picks its length from the hole stack. Other families return a STEP path for "

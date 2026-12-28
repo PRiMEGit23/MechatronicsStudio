@@ -14,6 +14,31 @@ def _series(name):
     return [b * 10 ** k for k in range(0, 7) for b in base]
 
 
+_AWG = {24: 0.205, 22: 0.326, 20: 0.518, 18: 0.823, 16: 1.31, 14: 2.08, 12: 3.31, 10: 5.26, 8: 8.37, 6: 13.3}
+_MM2 = (0.25, 0.5, 0.75, 1.0, 1.5, 2.5, 4.0, 6.0, 10.0, 16.0)
+
+
+@calc("elec", "Copper wire size for a DC run: smallest AWG and mm2 size within the voltage drop and 6.5 A/mm2, with the drop.",
+      current_A="load current", distance_m="from supply to load, one way: the return wire is added here", supply_V="supply voltage", max_drop_pct="allowed drop in percent")
+def wire_size(current_A: float, distance_m: float, supply_V: float, max_drop_pct: float = 3.0):
+    if min(current_A, distance_m, supply_V, max_drop_pct) <= 0:
+        raise ValueError("every input must be above zero")
+    rho = 0.0175
+    by_drop = rho * 2 * distance_m * current_A / (supply_V * max_drop_pct / 100)
+    need = max(by_drop, current_A / 6.5)
+
+    def drop(area):
+        v = rho * 2 * distance_m * current_A / area
+        return {"drop_V": r(v, 3), "drop_pct": r(100 * v / supply_V, 3)}
+    awg = next(((g, a) for g, a in _AWG.items() if a >= need), None)
+    mm2 = next((a for a in _MM2 if a >= need), None)
+    return {"needed_mm2": r(need, 3), "set_by": "voltage drop" if by_drop >= need else "current",
+            "awg": {"size": awg[0], "area_mm2": awg[1], **drop(awg[1])} if awg else "thicker than AWG 6",
+            "metric": {"area_mm2": mm2, **drop(mm2)} if mm2 else "thicker than 16 mm2",
+            "formula": "A = rho * 2 L * I / dV", "assumptions": ["copper at 20 C, 0.0175 ohm mm2/m", "wire out and back",
+                                                                  "bundled or hot wire carries less: check its insulation"]}
+
+
 @calc("elec", "LED series resistor: exact value, nearest E12/E24 values that do not exceed the current, power and rating.",
       supply_V="supply voltage", led_V="forward voltage of the LED (red ~2.0, white/blue ~3.2)", current_mA="LED current",
       n_series="LEDs in series on this resistor")
