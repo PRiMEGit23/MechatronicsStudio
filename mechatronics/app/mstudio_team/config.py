@@ -15,6 +15,7 @@ team.toml:
     [team]
     max_depth = 2        # how deep leads may hand work down (lead -> specialist)
     timeout_s = 600      # one team answer, end to end
+    think_tokens = 1000  # longest thinking before one reply of the chief or a lead, for deep requests only
 """
 from __future__ import annotations
 
@@ -35,7 +36,9 @@ DEFAULTS = {
     "llm": {"base_url": "http://localhost:1234/v1", "model": "", "api_key": "",
             # 0.6 and 0.95: at lower temperatures Qwen models often think in circles until the length limit
             "temperature": 0.6, "top_p": 0.95, "max_tokens": 4096, "timeout_s": 900, "extra": {}},
-    "team": {"max_depth": 2, "timeout_s": 600, "max_answer_chars": 4000},
+    "team": {"max_depth": 2, "timeout_s": 600, "max_answer_chars": 4000,
+             # deep requests: how long the chief or a lead may think before one reply, and in one piece of work
+             "think_tokens": 1000, "think_total": 2000},
     "workspace": "~/mstudio-team/projects",
     "bridge": "~/mstudio-team/bridge",
     "agents_dir": "agents",

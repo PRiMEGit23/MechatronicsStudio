@@ -82,7 +82,7 @@ class Session:
                               rules_file.read_text(encoding="utf-8") if rules_file.exists() else "")
         # The same advice path LM Studio's ask_team uses, shown as cards in this panel.
         team = Team(cfg, cad=cad, events=self, roster=roster)
-        self.rt.consult_fn = lambda question, context="": team.ask_team(question, context)
+        self.rt.use_team(team)
         self.cad_ok = cad is not None
 
     # ----------------------------------------------------------- Events protocol (used by runtime)

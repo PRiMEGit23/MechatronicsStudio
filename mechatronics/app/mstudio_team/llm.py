@@ -9,13 +9,16 @@ Handles native `tool_calls` and the text fallbacks local models sometimes emit i
 """
 from __future__ import annotations
 
+import http.client
 import json
 import re
+import socket
 import sys
 import threading
 import urllib.error
 import urllib.request
 import uuid
+from typing import Callable
 
 _TC = re.compile(r"<tool_call>\s*(\{.*?\})\s*</tool_call>", re.S)
 _THINK = re.compile(r"<think>(.*?)</think>", re.S)
@@ -39,34 +42,95 @@ class LLM:
         self.extra = extra or {}
         self.top_p = top_p
 
-    def chat(self, messages: list[dict], tools: list[dict] | None = None, again: bool = False) -> dict:
-        """One reply. `again`: the last one was empty or cut off, so answer without thinking first (where
-        the server can switch that off) and with room for twice the length."""
+    def chat(self, messages: list[dict], tools: list[dict] | None = None, again: bool = False, think: int | None = None,
+             max_tokens: int = 0, form: dict | None = None, on_thought: Callable[[str], None] | None = None, stop: Callable[[], bool] | None = None) -> dict:
+        """One reply, streamed.
+
+        `think`: None leaves thinking to the model; 0 switches it off; a number lets it think for that many
+        tokens, then stops it and has it answer from its own notes (no server setting does this reliably).
+        `again`: the last reply was empty or cut off, so no thinking and room for twice the length.
+        `form`: a JSON schema that the reply must follow, enforced by the server; without tools and without thinking.
+        `on_thought` gets the thoughts as they come; `stop` ends the reply early when it returns True."""
         if not self.model:
             self.model = resolve_model(self.base_url, "", self.api_key)
-        body = {"model": self.model, "messages": messages, "temperature": self.temperature,
-                "max_tokens": self.max_tokens, **({"top_p": self.top_p} if self.top_p else {}), **self.extra}
+        limit = max_tokens or self.max_tokens
         if again:
-            body.update(reasoning_effort="none", max_tokens=self.max_tokens * 2)
+            think, limit = 0, limit * 2
+        if form:
+            return self._without_thinking(messages, None, limit, on_thought, stop, {"response_format": {
+                "type": "json_schema", "json_schema": {"name": "reply", "strict": True, "schema": form}}})
+        if think == 0:
+            return self._without_thinking(messages, tools, limit, on_thought, stop)
+        r = self._send(messages, tools, {"max_tokens": limit + (think or 0)}, think or 0, on_thought, stop)
+        if r["finish_reason"] != "thought enough":
+            return r
+        notes, spent = r["reasoning"], r["usage"]
+        if _TAGGED.search(self.model):           # the model goes on from its own notes
+            r = self._send([*messages, {"role": "assistant", "content": f"<think>\n{notes.strip()}\n</think>\n\n"}],
+                           tools, {"max_tokens": limit}, 0, None, stop)
+        else:
+            r = self._without_thinking(messages, tools, limit, None, stop)
+        r["reasoning"] = notes
+        u, detail = r["usage"], r["usage"].get("completion_tokens_details") or {}
+        used = spent["completion_tokens"]
+        r["usage"] = {**u, "completion_tokens": (u.get("completion_tokens") or 0) + used,
+                      "completion_tokens_details": {**detail, "reasoning_tokens": (detail.get("reasoning_tokens") or 0) + used}}
+        return r
+
+    def _without_thinking(self, messages, tools, limit, on_thought, stop, more: dict | None = None) -> dict:
+        """Servers differ in what switches thinking off, and take settings without a word that do nothing. So look at
+        what came back: when the model thought all the same, the next call uses the next way."""
+        key = (self.base_url, self.model)
+        way = _off_way.get(key, "effort")
+        if way == "empty" and not _TAGGED.search(self.model):
+            way = "none"
+        extra = {"max_tokens": limit, **(more or {})}
+        if way == "effort":
+            extra["reasoning_effort"] = "none"
+        elif way == "empty":
+            messages = [*messages, {"role": "assistant", "content": "<think>\n\n</think>\n\n"}]
+        r = self._send(messages, tools, extra, 0, on_thought, stop)
+        if r["reasoning"].strip() and way != "none":
+            _off_way[key] = "empty" if way == "effort" else "none"
+        return r
+
+    def _send(self, messages, tools, extra: dict, cap: int, on_thought, stop) -> dict:
+        body = {"model": self.model, "messages": messages, "temperature": self.temperature,
+                **({"top_p": self.top_p} if self.top_p else {}), "stream": True,
+                "stream_options": {"include_usage": True}, **self.extra, **extra}
         if tools:
             body["tools"] = tools
             body["tool_choice"] = "auto"
-        req = urllib.request.Request(f"{self.base_url}/chat/completions", data=json.dumps(body).encode(),
-                                     headers={"Content-Type": "application/json",
-                                              **({"Authorization": f"Bearer {self.api_key}"} if self.api_key else {})})
-        try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as r:
-                data = json.loads(r.read())
-        except urllib.error.HTTPError as e:
-            if again and e.code in (400, 422):       # a model that cannot switch thinking off
-                return self.chat(messages, tools)
-            raise LLMError(f"LLM HTTP {e.code}: {e.read()[:500].decode(errors='replace')}") from e
-        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
-            raise LLMError(f"cannot reach LLM at {self.base_url}: {e}") from e
-        choice = (data.get("choices") or [{}])[0]
-        msg = choice.get("message", {}) or {}
+        plain = (self.base_url, self.model, "plain")
+        if plain in _off_way:                    # this server refused streaming
+            body.pop("stream"), body.pop("stream_options")
+        while True:
+            req = urllib.request.Request(f"{real_url(self.base_url)}/chat/completions", data=json.dumps(body).encode(),
+                                         headers={"Content-Type": "application/json",
+                                                  **({"Authorization": f"Bearer {self.api_key}"} if self.api_key else {})})
+            try:
+                with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                    if "event-stream" in (r.headers.get("Content-Type") or ""):
+                        msg, finish, usage = _read_stream(r, cap, on_thought, stop)
+                    else:
+                        data = json.loads(r.read())
+                        choice = (data.get("choices") or [{}])[0]
+                        msg, finish, usage = choice.get("message") or {}, choice.get("finish_reason"), data.get("usage") or {}
+                break
+            except urllib.error.HTTPError as e:
+                text = e.read()[:500].decode(errors="replace")
+                if e.code in (400, 422) and "reasoning_effort" in extra and body.pop("reasoning_effort", None):
+                    _off_way[(self.base_url, self.model)] = "empty"      # a model that cannot switch thinking off this way
+                    continue
+                if e.code in (400, 422) and "stream" in text.lower() and body.pop("stream", None):
+                    body.pop("stream_options", None)
+                    _off_way[plain] = "yes"
+                    continue
+                raise LLMError(f"LLM HTTP {e.code}: {text}") from e
+            except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException) as e:
+                raise LLMError(f"cannot reach LLM at {self.base_url}: {e}") from e
         content = msg.get("content") or ""
-        reasoning = msg.get("reasoning_content") or ""
+        reasoning = msg.get("reasoning_content") or msg.get("reasoning") or ""
         m = _THINK.search(content)
         if m:
             reasoning = (reasoning + "\n" + m.group(1)).strip()
@@ -78,8 +142,80 @@ class LLM:
                           "arguments": _parse_args(fn.get("arguments"))})
         if not calls and tools:
             calls, content = _fallback_calls(content)
-        return {"content": content, "reasoning": reasoning, "tool_calls": calls,
-                "finish_reason": choice.get("finish_reason"), "usage": data.get("usage", {})}
+        return {"content": content, "reasoning": reasoning, "tool_calls": calls, "finish_reason": finish, "usage": usage}
+
+
+# How to switch thinking off, by server and model, as found out from the replies: "effort" (reasoning_effort "none", the
+# way LM Studio follows), "empty" (an empty <think> block to go on from), "none" (nothing works).
+_off_way: dict[tuple, str] = {}
+_TAGGED = re.compile(r"qwen|qwq|deepseek|glm|bonsai", re.I)      # models that think between <think> tags
+
+
+def _read_stream(r, cap: int, on_thought, stop) -> tuple[dict, str | None, dict]:
+    """The message, finish reason and usage of a streamed reply. Ends it after `cap` thinking tokens
+    ("thought enough") or when `stop` says so ("stopped"): closing the connection stops the model."""
+    text, thought, shown, tokens = [], [], 0, 0
+    calls: dict[int, dict] = {}
+    finish, usage = None, {}
+    for raw in r:
+        line = raw.decode("utf-8", "replace").strip()
+        if not line.startswith("data:") or line.endswith("[DONE]"):
+            continue
+        try:
+            d = json.loads(line[5:])
+        except json.JSONDecodeError:
+            continue
+        if d.get("error"):
+            e = d["error"]
+            raise LLMError(f"LLM: {e.get('message') if isinstance(e, dict) else e}")
+        usage = d.get("usage") or usage
+        choice = (d.get("choices") or [{}])[0]
+        delta = choice.get("delta") or {}
+        finish = choice.get("finish_reason") or finish
+        text.append(delta.get("content") or "")
+        for tc in delta.get("tool_calls") or []:
+            c = calls.setdefault(tc.get("index", len(calls)), {"id": "", "function": {"name": "", "arguments": ""}})
+            c["id"] = tc.get("id") or c["id"]
+            for k in ("name", "arguments"):
+                c["function"][k] += (tc.get("function") or {}).get(k) or ""
+        piece = delta.get("reasoning_content") or delta.get("reasoning") or ""
+        if piece:
+            thought.append(piece)
+            tokens += 1
+            if on_thought and (piece.endswith("\n") or tokens - shown >= 40):
+                on_thought("".join(thought[shown:]))
+                shown = tokens
+        if stop and stop():
+            finish = "stopped"
+        elif cap and tokens >= cap and not calls and not "".join(text).strip():
+            finish = "thought enough"
+        else:
+            continue
+        usage = {"completion_tokens": tokens, "completion_tokens_details": {"reasoning_tokens": tokens}}
+        break
+    if on_thought and shown < tokens:
+        on_thought("".join(thought[shown:]))
+    return ({"content": "".join(text), "reasoning_content": "".join(thought),
+             "tool_calls": [calls[i] for i in sorted(calls)] if finish not in ("stopped", "length") else []}, finish, usage)
+
+
+_ipv4: dict[str, bool] = {}
+
+
+def real_url(url: str) -> str:
+    """`localhost` as 127.0.0.1 where the server listens there: Windows tries IPv6 first and loses two
+    seconds on every request."""
+    m = re.match(r"(https?://)localhost(:\d+)?(?=/|$)", url)
+    if not m:
+        return url
+    if url not in _ipv4:
+        port = int((m.group(2) or (":443" if m.group(1) == "https://" else ":80"))[1:])
+        try:
+            socket.create_connection(("127.0.0.1", port), timeout=0.5).close()
+            _ipv4[url] = True
+        except OSError:
+            return url                           # not there, or not yet: ask again next time
+    return m.group(1) + "127.0.0.1" + (m.group(2) or "") + url[m.end():]
 
 
 def _parse_args(a) -> dict:
@@ -124,7 +260,7 @@ _lock = threading.Lock()
 
 
 def _get_json(url: str, api_key: str = "", timeout: float = 4.0):
-    req = urllib.request.Request(url)
+    req = urllib.request.Request(real_url(url))
     if api_key:
         req.add_header("Authorization", f"Bearer {api_key}")
     with urllib.request.urlopen(req, timeout=timeout) as r:

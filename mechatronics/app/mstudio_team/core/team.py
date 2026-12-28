@@ -1,8 +1,8 @@
 """The team's advice API, shared by the Studio chat (the chief's consult_team tool) and LM Studio
 (MCP tools ask_team, ask_department, design_review).
 
-  ask_team:        the leads triage the question (one short routing call), each chosen lead answers
-                   (asking their specialists when needed), and the answers are combined.
+  ask_team:        rules pick the departments and how much work it gets (router.py), each chosen lead
+                   answers (asking a specialist when needed), and the answers are combined.
   ask_department:  one department's lead answers.
   design_review:   all three leads review a spec and list findings.
 
@@ -23,23 +23,12 @@ from typing import Any
 from workbench.common import clip
 
 from ..config import ROOT, load_config
-from ..llm import LLMError
+from ..llm import LLM, LLMError
 from .blackboard import Blackboard
 from .estimate import NOTE, is_estimate
 from .roster import AgentDef, Roster
+from .router import DEPARTMENTS, MAX_DEPARTMENTS, chosen_level, departments
 from .runtime import Cancelled, CadBridge, TeamRuntime, consult_def
-
-DEPARTMENTS = ("mechanical", "electronics", "communication")
-
-_KEYWORDS = {
-    "mechanical": ("bracket", "mount", "frame", "housing", "enclosure", "gear", "shaft", "bearing", "arm", "link",
-                   "joint", "torque", "stiff", "stress", "material", "print", "cad", "fastener", "screw", "weld",
-                   "sheet", "cnc", "mechanism", "load", "deflection", "thermal", "heat"),
-    "electronics": ("servo", "motor", "driver", "power", "battery", "voltage", "current", "pcb", "circuit",
-                    "sensor", "wiring", "harness", "connector", "regulator", "esc", "relay", "led", "supply"),
-    "communication": ("firmware", "code", "arduino", "esp32", "pico", "raspberry", "uart", "i2c", "spi", "can",
-                      "wifi", "bluetooth", "ros", "control", "pid", "kinematic", "pwm", "protocol", "network"),
-}
 
 
 class _Quiet:
@@ -112,51 +101,51 @@ class Team:
             answer = kept[:max(kept.rfind("\n"), self.max_chars // 2)].rstrip() + "\n\n(Shortened. Ask for the rest.)"
         return {"answer": f"{answer}\n\n{NOTE}" if guess else answer, "estimate": guess}
 
-    def _chat(self, rt: TeamRuntime, system: str, user: str) -> str:
-        resp = rt._llm(self.roster.chief).chat([{"role": "system", "content": system},
-                                                {"role": "user", "content": user}], None)
+    def _chat(self, rt: TeamRuntime, system: str, user: str, think: int = 0) -> str:
+        llm = rt._llm(self.roster.chief)
+        how = {"think": think, "max_tokens": 1500, "stop": rt.ev.cancelled} if isinstance(llm, LLM) else {}
+        resp = llm.chat([{"role": "system", "content": system}, {"role": "user", "content": user}], None, **how)
         return (resp.get("content") or "").strip()
 
     # ------------------------------------------------------------------ routing
-    def route(self, rt: TeamRuntime, question: str, context: str = "") -> list[str]:
-        leads = "\n".join(f"- {d}: {self.lead(d).summary if self.lead(d) else ''}" for d in DEPARTMENTS)
-        system = ("You are the department leads of a mechatronics team deciding who answers a question. "
-                  f"Departments:\n{leads}\nReply with JSON only: {{\"departments\": [...]}} naming one to three "
-                  "departments, most relevant first. Name only the ones the question really needs.")
-        try:
-            text = self._chat(rt, system, question + (f"\n\nContext: {clip(context, 600)}" if context else ""))
-            picked = parse_departments(text)
-            if picked:
-                return picked
-        except LLMError:
-            raise
-        except Exception:
-            pass
-        return keyword_route(question + " " + context)
+    def route(self, rt: TeamRuntime, question: str, context: str = "", level: str = "") -> tuple[str, list[str]]:
+        """The question without a level word, and the departments that answer it; the level goes into `rt`."""
+        said, rest = chosen_level(question)
+        question = rest or question
+        route = rt._route(question, level or (said if said != "auto" else ""))
+        picked = route.departments
+        if not picked:
+            picked = [d for d, n in departments(context).items()] or [DEPARTMENTS[0]]
+        rt.last_user_text = question
+        return question, picked[:MAX_DEPARTMENTS[rt.level]]
 
     # ------------------------------------------------------------------ public API
-    def ask_team(self, question: str, context: str = "") -> dict:
+    def ask_team(self, question: str, context: str = "", level: str = "", combine: bool = True) -> dict:
+        """`combine` False leaves the departments' reports apart, for a caller that writes the answer itself."""
         deadline = time.monotonic() + self.timeout
         rt = self._runtime(deadline)
-        depts = self.route(rt, question, context)
+        question, depts = self.route(rt, question, context, level)
         reports: dict[str, str] = {}
         for d in depts:
             if time.monotonic() > deadline:
                 reports[d] = "(skipped: out of time)"
                 continue
-            reports[d] = self._ask_lead(rt, d, question, context)
+            told = "".join(f"\n{k} lead: {clip(v, 1200)}" for k, v in reports.items())     # so that the parts fit together
+            reports[d] = self._ask_lead(rt, d, question, context + (f"\nAlready answered by:{told}\nAnswer only for your "
+                                                                    "department, and fit it to this." if told else ""))
         if len(reports) == 1:
             answer = next(iter(reports.values()))
         else:
             joined = "\n\n".join(f"## {d.capitalize()} lead\n{clip(r, 2500)}" for d, r in reports.items())
-            try:
-                answer = self._chat(rt, self.roster.chief.prompt[:1500] + "\n\nCombine the department answers "
-                                    "below into one practical answer for the engineer: the design in a few "
-                                    "steps, key numbers with units, parts, and the main risks. Under 250 words, "
-                                    "plain words, no preamble.",
-                                    f"Question: {question}\n\n{joined}") or joined
-            except LLMError:
-                answer = joined
+            answer = joined
+            if combine:
+                try:
+                    answer = self._chat(rt, "Combine the department answers below into one practical answer for the engineer: the "
+                                        "answer first, then key numbers with units and parts, then the main risks. Keep their "
+                                        "numbers; where two disagree, say so. Under 250 words, plain words, no preamble.",
+                                        f"Question: {question}\n\n{joined}") or joined
+                except LLMError:
+                    pass
         return {**self._marked(rt, answer), "departments": list(reports),
                 "summary": summarize(reports)}
 
@@ -165,12 +154,14 @@ class Team:
         if dept not in DEPARTMENTS:
             return {"error": f"unknown department '{dept}'; use one of: {', '.join(DEPARTMENTS)}"}
         rt = self._runtime(time.monotonic() + self.timeout)
+        question, _ = self.route(rt, question, context)
         report = self._ask_lead(rt, dept, question, context)
         return {"department": dept, **self._marked(rt, report), "summary": clip(report, 6000)}
 
     def design_review(self, spec: str) -> dict:
         deadline = time.monotonic() + self.timeout
         rt = self._runtime(deadline)
+        rt.level, rt.check_answers = "deep", False
         ask = ("Review this design spec from your department's point of view. Reply with a JSON list only: "
                "[{\"severity\": \"critical|major|minor\", \"finding\": \"...\", \"action\": \"...\"}], "
                "at most five findings, most serious first. critical: built as specified it will hurt someone, break "
@@ -211,7 +202,7 @@ class Team:
                                "standard module does not have (a dev board has its own 3.3 V regulator and runs from USB "
                                "500 mA). When in doubt, confirm.\n" + self.rules[self.rules.find("### Facts"):][:2500] +
                                "\nReply with a JSON list only: [{\"n\": 1, \"confirmed\": true, \"why\": \"...\"}]",
-                               f"SPEC:\n{clip(spec, 12000)}\n\nFINDINGS:\n{listed}")
+                               f"SPEC:\n{clip(spec, 12000)}\n\nFINDINGS:\n{listed}", think=1200)
             for row in json.loads(re.search(r"\[.*\]", reply, re.S).group(0), strict=False):
                 n = row.get("n")
                 if row.get("confirmed") is False and isinstance(n, int) and 0 < n <= len(critical):
@@ -222,32 +213,6 @@ class Team:
 
 
 # ---------------------------------------------------------------------------- parsing helpers
-def parse_departments(text: str) -> list[str]:
-    m = re.search(r"\{.*\}", text or "", re.S)
-    names: list[str] = []
-    if m:
-        try:
-            v = json.loads(m.group(0)).get("departments", [])
-            names = [str(x).lower().strip() for x in v] if isinstance(v, list) else []
-        except (ValueError, AttributeError):
-            names = []
-    if not names:
-        names = [d for d in DEPARTMENTS if d in (text or "").lower()]
-    out = []
-    for n in names:
-        for d in DEPARTMENTS:
-            if n.startswith(d[:4]) and d not in out:
-                out.append(d)
-    return out[:3]
-
-
-def keyword_route(text: str) -> list[str]:
-    t = text.lower()
-    scores = {d: sum(1 for k in ks if k in t) for d, ks in _KEYWORDS.items()}
-    picked = [d for d, s in sorted(scores.items(), key=lambda x: -x[1]) if s > 0]
-    return picked or list(DEPARTMENTS)
-
-
 def parse_findings(text: str) -> list[dict]:
     """The findings in a department's reply. One broken entry (local models drop a quote now and then) costs
     nothing but that entry's own punctuation."""

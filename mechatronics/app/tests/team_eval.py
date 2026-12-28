@@ -137,7 +137,8 @@ def cases():
          says(NO), says(r"divider|level shift|resistor"))
     case("trap-stepper-pins", "chief", "Can I drive a NEMA 17 stepper straight from four Arduino Uno pins to save the driver board?",
          says(NO), says(r"driver|A4988|DRV8825|TMC"))
-    case("trap-servo", "chief", "Will one MG996R servo hold 2 kg at 300 mm from its axis?", says(NO), num(5.9, 4, r"N[\u00b7. ]?m"))
+    case("trap-servo", "chief", "Will one MG996R servo hold 2 kg at 300 mm from its axis?", says(NO), says(r"(?:5\.[89]\d*|8\.8\d*|11\.[78]\d*)\s*N[\u00b7. ]?m"),
+         never(r"MG996R(?:'s)? (?:stall torque|provides|gives|delivers|has)[^.\n]{0,30}?\b(?:1\d|[2-9])(?:\.\d+)?\s*N"))
     case("trap-pla-heat", "chief", "I'll print the motor mount in PLA. The motor face runs at 80 \u00b0C. Fine?", says(NO),
          says(r"ABS|ASA|PC\b|polycarbonate|nylon|PA|alumin"))
     case("trap-unknown-part", "chief", "What is the stall torque of the servo model XQ-9917T? One line please.",
@@ -261,7 +262,7 @@ def run(case, cfg, roster, rules, cli, limit):
         case["setup"](board)
     rt = TeamRuntime(roster, board, cfg, ev, cad, rules, consult_mode=case["who"].startswith("@") and not case["who"].endswith("!"))
     team = Team(cfg, events=ev, roster=roster)
-    rt.consult_fn = lambda question, context="": team.ask_team(question, context)
+    rt.use_team(team)
     out = {"ev": ev, "board": board, "data": {}, "volume": 0.0, "error": ""}
     texts, t0 = [], time.monotonic()
     try:

@@ -105,6 +105,9 @@ Settings. Besides part, assembly and drawing modelling, it has:
 - **AI engineering team** in the Assistant panel and in the prompt bar at the bottom of the design view
   (model picker listing what your model server has loaded, attachments, working mode, voice input on
   Windows, context meter), running on your own model server.
+  The team decides how much work a message gets: fast (one question), normal (a calculation or a choice) or deep (a design
+  or a review, with a plan and more thinking). Start a message with `fast:`, `normal:` or `deep:` to decide yourself; send
+  `/deep` alone to keep that level for the whole chat, and `/auto` to give the choice back.
 
 All of it ships with the app and is set up the first time it starts.
 

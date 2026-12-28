@@ -26,7 +26,8 @@ from mstudio_team import cli as team_cli  # noqa: E402
 from mstudio_team import config as team_config  # noqa: E402
 from mstudio_team.core import Team  # noqa: E402
 from mstudio_team.core.estimate import NOTE, has_numbers, is_estimate  # noqa: E402
-from mstudio_team.core.team import keyword_route, parse_departments, parse_findings  # noqa: E402
+from mstudio_team.core.router import keyword_route, parse_departments  # noqa: E402
+from mstudio_team.core.team import parse_findings  # noqa: E402
 from mstudio_team.llm import pick_model  # noqa: E402
 from mstudio_team.mcp_server import TeamService  # noqa: E402
 from mstudio_team.studio import NOT_RUNNING, Studio  # noqa: E402
@@ -42,18 +43,18 @@ def fake_reply(messages: list[dict], tools: list[dict] | None) -> dict:
     if "Combine the department answers" in system:
         return {"content": "COMBINED: 3 mm PETG bracket, two MG996R servos, 6 V 5 A supply.", "tool_calls": []}
     if "Review this design spec" in last:
-        dept = "mech" if "Mechanical" in system[:400] else "other"
+        dept = "mech" if "**Mechanical" in system else "other"
         return {"content": '[{"severity": "critical", "finding": "no stall torque margin (' + dept + ')", '
                            '"action": "size servos for 2x the static torque"}]', "tool_calls": []}
     if "delegate_to_member" in names and messages[-1].get("role") == "user" and "servo" in last.lower() \
-            and "Mechanical" in system[:400]:
+            and "**Mechanical" in system:
         return {"content": "", "tool_calls": [{"id": "c1", "name": "delegate_to_member",
                                                "arguments": {"member": "design_engineer", "task": "bracket wall thickness?"}}]}
     if messages[-1].get("role") == "tool":
         return {"content": "MECH: 3 mm walls (from the design engineer).", "tool_calls": []}
     if "Task from" in last:
         return {"content": "3 mm walls, M3 inserts.", "tool_calls": []}
-    who = "MECH" if "Mechanical" in system[:400] else ("ELEC" if "Electronics" in system[:400] else "COMM")
+    who = "MECH" if "**Mechanical" in system else ("ELEC" if "**Electronics" in system else "COMM")
     return {"content": f"{who}: advice.", "tool_calls": []}
 
 
@@ -554,7 +555,7 @@ class TestLoop(unittest.TestCase):
             httpd.shutdown()
             httpd.server_close()
         self.assertEqual([b.get("reasoning_effort") for b in bodies], ["none", None])
-        self.assertEqual(bodies[0]["max_tokens"], 2 * bodies[1]["max_tokens"])
+        self.assertEqual([b["max_tokens"] for b in bodies], [2 * llm.max_tokens] * 2)
 
     def test_a_twice_quoted_word_reaches_the_cad_plain(self):
         from mstudio_team.core import CadBridge
@@ -672,6 +673,269 @@ class TestLoop(unittest.TestCase):
         rt, _, _ = self.runtime(tool("log_decision", decision="PETG"), {"content": "ok"})
         rt.user_turn("hi")
         self.assertIn("open_project", rt.history[2]["content"])
+
+
+class TestLevels(unittest.TestCase):
+    """How much work a request gets, by rules, by the user's word, and by the model where neither tells."""
+
+    def test_rules(self):
+        from mstudio_team.core.router import by_rules
+        for text, level in (("What clearance hole does an M4 screw need?", "fast"),
+                            ("Is GPIO34 of an ESP32 an output?", "fast"),
+                            ("A 200 mm arm carries 0.5 kg at its tip. Which torque does the servo need with a safety factor of 2?", "normal"),
+                            ("A steel shaft takes 5 N.m at 300 rpm, 40 mm between bearings. How thick should it be?", "normal"),
+                            ("Design a pan-tilt mount with servos, an ESP32 and one supply.", "deep"),
+                            ("Build me a 4-DOF desktop robot arm.", "deep"),
+                            ("Review this whole gripper design and list what could fail.", "deep")):
+            self.assertEqual(by_rules(text).level, level, text)
+        self.assertEqual(by_rules("Which fuse for a 12 V, 5 A supply?").departments, ["electronics"])
+        self.assertFalse(by_rules("Our printer in the lab behaves strangely since the last change and nobody knows").sure)
+
+    def test_a_request_to_build_starts_a_project(self):
+        from mstudio_team.core.router import by_rules
+        for text, build in (("Build me a 4-DOF desktop robot arm.", True), ("Please model a 40 mm cube.", True),
+                            ("How do I build a robot arm?", False), ("What does the servo make?", False)):
+            self.assertEqual(by_rules(text).build, build, text)
+        self.assertFalse(by_rules("Make the plate 2 mm thicker.", project=True).build)
+
+    def test_the_user_chooses(self):
+        from mstudio_team.core.router import chosen_level
+        self.assertEqual(chosen_level("deep: which fuse?"), ("deep", "which fuse?"))
+        self.assertEqual(chosen_level("/fast which fuse?"), ("fast", "which fuse?"))
+        self.assertEqual(chosen_level("/deep"), ("deep", ""))
+        self.assertEqual(chosen_level("Think carefully: which fuse?")[0], "deep")
+        self.assertEqual(chosen_level("Deep drawing steel: which grade?")[0], "")
+
+    def test_a_level_alone_holds_for_the_chat(self):
+        rt, model, events = TestLoop.runtime(self, {"content": "2 A"}, {"content": "2 A"})
+        rt.user_turn("/deep")
+        self.assertEqual(model.asked, [])
+        rt.user_turn("Which fuse?")
+        self.assertEqual(rt.level, "deep")
+        rt.user_turn("fast: which fuse?")
+        self.assertEqual((rt.level, rt.last_user_text), ("fast", "which fuse?"))
+
+    def test_only_leads_think_and_only_for_deep_work(self):
+        rt, _, _ = TestLoop.runtime(self)
+        a = rt.roster.agents
+        rt.level = "normal"
+        self.assertEqual([rt._thinking(a[x], 0) for x in ("chief_engineer", "mechanical_lead", "design_engineer")], [0, 0, 0])
+        rt.level = "deep"
+        self.assertEqual([rt._thinking(a[x], 0) for x in ("chief_engineer", "mechanical_lead", "design_engineer")], [1000, 1000, 0])
+        self.assertEqual(rt._thinking(a["mechanical_lead"], 1900), 0)
+
+    def test_the_fixed_prompt_stays_the_same_when_the_project_changes(self):
+        rt, _, _ = TestLoop.runtime(self)
+        rt.board.open("arm")
+        before = rt._system(rt.roster.chief)
+        rt.board.log_decision("x", "PETG")
+        rt.board.set_stage("STAGE_2_CAD")
+        self.assertEqual(rt._system(rt.roster.chief), before)
+
+
+def fact(name, out, **args):
+    return {"tool": "eng_calc", "args": {"name": name, "inputs": args}, "ok": True, "out": out}
+
+
+class TestChecks(unittest.TestCase):
+    """What the code finds wrong with an answer or a CAD step."""
+
+    def check(self, answer, *facts, asked="", level="normal"):
+        from mstudio_team.core.verify import check_answer
+        return check_answer(answer, list(facts), asked, level)
+
+    def test_numbers_need_a_tool(self):
+        self.assertIn("no tool", self.check("Use a 3 mm wall."))
+        self.assertEqual(self.check("Use a 3 mm wall (estimate)."), "")
+        self.assertEqual(self.check("Use a 3 mm wall.", level="fast"), "")
+        self.assertIn("no tool", self.check("T = 0.3 * 9.81 * 0.35 = 1.03 N.m"))
+        self.assertIn("joint_torque", self.check("`joint_torque` gives 1.03 N.m", fact("beam_bending", {"deflection_mm": 1.03})))
+
+    def test_wrong_unit(self):
+        torque = fact("lever", {"torque_N_m": 2.747})
+        self.assertIn("unit", self.check("It needs 2.747 N·cm.", torque))
+        for right in ("It needs 2.747 N·m.", "It needs 2.75 N.m, 2747 N·mm.", "The arm is 2.747 mm long."):
+            self.assertEqual(self.check(right, torque, asked="2.747 mm"), "", right)
+
+    def test_a_given_value_is_kept(self):
+        def pack(v):
+            return fact("battery_pack", {"runtime_h": 2.1}, cell_nominal_V=v, load_W=25)
+        asked = "3S2P of 3.6 V cells feeds 25 W"
+        self.assertIn("3.6 V", self.check("It runs 2.1 h.", pack(3.7), asked=asked))
+        self.assertEqual(self.check("It runs 2.1 h.", pack(3.6), asked=asked), "")
+        self.assertEqual(self.check("It runs 2.1 h.", pack(3.7), pack(3.6), asked=asked), "")
+        self.assertEqual(self.check("It runs 2.1 h.", pack(5), asked=asked), "")
+
+    def test_sums_are_checked(self):
+        from mstudio_team.core.verify import wrong_sum
+        for wrong in ("Input current 0.74 A (5 V × 1 A / (12 V × 0.9)).", "T = 0.3 kg × 9.81 m/s² × 0.35 m = 1.96 N·m", "20 * 0.0981 = 2.62"):
+            self.assertTrue(wrong_sum(wrong), wrong)
+        for right in ("0.46 A (5 V × 1 A / (12 V × 0.9))", "I = (20 · 8³) / 12 ≈ 853.33 mm⁴", "0.5 × 9.81 × 60 = 0.294 N·m", "R = (12 V - 3.2 V) / 15 mA = 587 Ω",
+                      "V = π × (11)² × 6 = 2,280.8", "0.343 + 1.030 = 1.373 N·m", "T = 1.03 + 0.34", "4 × M3 = 4 screws", "ratio 3:1 = 3"):
+            self.assertEqual(wrong_sum(right), "", right)
+
+    def test_the_tools_value_comes_first(self):
+        from mstudio_team.core.verify import first_number
+        bolt = [fact("bolt_joint", {"tightening_torque_N_m": 10.1})]
+        self.assertIn("20 Nm", first_number("The torque is 20 Nm.", bolt, "M6 torque?"))
+        self.assertEqual(first_number("The torque is 10 Nm.", bolt, "M6 torque?"), "")
+        self.assertEqual(first_number("The torque is 20 Nm.", [], "M6 torque?"), "")
+
+    def test_a_single_part_gets_no_paperwork(self):
+        rt, _, _ = TestLoop.runtime(self)
+        chief = rt.roster.chief
+        rt.last_user_text = "I need an aluminium plate, 60 x 60 x 6 mm, with four holes. Write the spec."
+        rt._open("plate")
+        names = set(rt._tools_for(chief))
+        self.assertTrue({"write_spec", "delegate_to_lead"} <= names)
+        self.assertFalse({"design_review", "req_add", "fmea_add"} & names)
+        rt.board.state["small"] = False
+        self.assertTrue({"design_review", "req_add", "fmea_add"} <= set(rt._tools_for(chief)))
+        rt.last_user_text = "Build me a 4-DOF desktop robot arm."
+        rt._open("arm")
+        self.assertIn("design_review", rt._tools_for(chief))
+
+    def test_a_tool_that_keeps_failing_is_closed(self):
+        rt, model, _ = TestLoop.runtime(self, *[tool("eng_calc", name=f"x{i}") for i in range(9)], {"content": "ok"})
+        rt.user_turn("hi there")
+        self.assertIn("closed for this task", model.asked[4][0][-1]["content"])
+
+    def test_grades_get_the_cad_name(self):
+        from mstudio_team.core.verify import cad_material, design_now
+        self.assertEqual([cad_material(x) for x in ("al6061-t6", "Aluminium 6061", "S235 steel", "PETG")], ["Aluminum", "Aluminum", "Steel", "PETG"])
+        self.assertIn("60 x 60 x 6 mm", design_now(json.dumps({"bodies": [{"name": "A", "bbox": {"min": [0, 0, 0], "max": [60, 60, 6]}, "volume_mm3": 5}]})))
+
+    def test_the_plans_calculations_are_run_before_the_answer(self):
+        rt, model, _ = TestLoop.runtime(self, {"content": json.dumps({
+            "goal": "deflection", "constraints": ["5 N"], "unknowns": [], "assume": [], "steps": [], "calls": [
+                {"finds": "torque", "formula": "m g d", "name": "arithmetic", "inputs": {"expression": "2*9.81*0.3"}},
+                {"finds": "stall", "formula": "", "name": "convert_units", "inputs": {"value": 11.5, "from_unit": "kg cm", "to_unit": "N m"}}]})})
+        rt._chat = lambda llm, system, messages, schemas, **k: model.chat([system, *messages], schemas)
+        rt.last_user_text = "Will one MG996R servo hold 2 kg at 300 mm from its axis?"
+        self.assertTrue(rt._plan_and_calculate(rt.roster.chief))
+        told = rt.history[-1]["content"]
+        self.assertIn("5.886", told)
+        self.assertIn("1.0 Nm", told)
+        self.assertNotIn("11.5", told)
+
+    def test_failed_calculations_give_no_numbers(self):
+        from mstudio_team.core.verify import check_answer
+        from workbench import fasteners
+        self.assertEqual(fasteners.info("bolt" if fasteners.family("bolt") else "socket_head_cap_screw", "m6-8.8")["size"], "M6")
+        failed = {"tool": "eng_calc", "args": {"name": "cantilever_frequency"}, "ok": False, "out": {"ok": False}}
+        self.assertIn("failed", check_answer("PETG bends 3.3 mm.", [{**failed, "tool": "material_get", "ok": True, "out": {"E_MPa": 1800}}, failed], "Which bends less?", "normal"))
+        self.assertTrue(check_answer("Use 20 Nm.", [{**failed, "tool": "fasteners_info"}], "M6 torque?", "fast"))
+        self.assertEqual(check_answer("It is not in the library.", [{**failed, "tool": "parts_search"}], "XQ?", "fast"), "")
+
+    def test_a_stall_torque_needs_a_source(self):
+        from mstudio_team.core.verify import unknown_rating
+        from workbench.registry import parts_search, ratings
+        found = [fact("parts_search", parts_search("MG996R servo", limit=2))]
+        self.assertIn("1.0 Nm", found[0]["out"]["ratings"][0]["Stall torque"])
+        self.assertEqual(ratings("servo motor"), [])
+        self.assertTrue(unknown_rating("The MG996R stall torque is **12.0 Nm**.", found, ""))
+        self.assertTrue(unknown_rating("MG996R Stall Torque: ~18.5 N·m (at 6V).", found, ""))
+        for right in ("Its stall torque is about 1.08 N·m.", "Stall torque: 10 kg·cm", "No torque is needed."):
+            self.assertEqual(unknown_rating(right, found, ""), "", right)
+
+    def test_low_safety_factor(self):
+        beam = fact("beam", {"safety_factor": 1.3, "max_stress_MPa": 30})
+        self.assertIn("1.3", self.check("The beam is fine at 30 MPa.", beam))
+        self.assertEqual(self.check("The beam is too weak at 30 MPa.", beam), "")
+        self.assertEqual(self.check("The beam is fine.", beam, asked="safety factor of 1.2 is enough"), "")
+        self.assertEqual(self.check("The beam is fine.", beam, fact("beam", {"safety_factor": 2.6})), "")
+
+    def test_a_limit_that_is_not_met(self):
+        self.assertIn("limit", self.check("Use this MOSFET.", fact("mosfet", {"ok": False, "Tj_C": 140})))
+
+    def test_cad_steps_that_did_nothing(self):
+        from mstudio_team.core.verify import check_edit
+        idle = {"changed_bodies": [], "created_bodies": [], "removed_bodies": [], "name": "Hole1", "warning": "the hole removes no material"}
+        done = {**idle, "changed_bodies": ["A"], "warning": None}
+        step = {"command": "solid.hole", "params": {}}
+        self.assertIn("Hole1", check_edit("execute", step, json.dumps(idle)))
+        self.assertEqual(check_edit("execute", step, json.dumps(done)), "")
+        self.assertIn("Hole1", check_edit("batch", {"commands": [step, step]}, json.dumps({"ok": True, "results": [done, idle]})))
+
+    def test_the_design_itself(self):
+        from mstudio_team.core.verify import check_design
+        body = {"name": "A", "closed": True, "volume_mm3": 5}
+        self.assertIn("no body", check_design('{"bodies": []}', ""))
+        self.assertIn("closed", check_design(json.dumps({"bodies": [{**body, "closed": False}]}), ""))
+        self.assertIn("A and B", check_design(json.dumps({"bodies": [body]}), '{"interferences": [{"a": "A", "b": "B", "volume_mm3": 1000}]}'))
+        self.assertEqual(check_design(json.dumps({"bodies": [body]}), '{"interferences": []}'), "")
+
+    def test_two_fix_rounds_then_an_honest_answer(self):
+        rt, model, events = TestLoop.runtime(self, *[{"content": "Use a 3 mm wall."}] * 4)
+        answer = rt.user_turn("normal: how thick should the wall be?")
+        self.assertEqual(len(model.asked), 3)
+        self.assertIn("**Not solved:**", answer)
+        self.assertEqual([m["role"] for m in rt.history], ["user", "assistant"])
+
+
+class _Streams(BaseHTTPRequestHandler):
+    """A model server that streams: thinks unless `reasoning_effort` is none, or (`deaf`) whatever it is told."""
+    deaf, bodies = False, []
+
+    def log_message(self, *a):
+        pass
+
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        type(self).bodies.append(body)
+        went_on = body["messages"][-1]["role"] == "assistant"
+        thinks = not went_on and (self.deaf or body.get("reasoning_effort") != "none")
+        parts = [{"reasoning_content": f"t{i} "} for i in range(50)] if thinks else []
+        parts += [{"content": "4 "}, {"content": "mm"},
+                  {"tool_calls": [{"index": 0, "id": "a", "function": {"name": "f", "arguments": '{"x": '}}]},
+                  {"tool_calls": [{"index": 0, "function": {"arguments": "1}"}}]}]
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream")
+        self.end_headers()
+        try:
+            for p in parts:
+                self.wfile.write(b"data: " + json.dumps({"choices": [{"delta": p}]}).encode() + b"\n\n")
+            self.wfile.write(b'data: {"choices": [{"delta": {}, "finish_reason": "stop"}], "usage": {"completion_tokens": 9}}\n\ndata: [DONE]\n\n')
+        except OSError:
+            pass                                 # the client had enough
+
+
+class TestStreaming(unittest.TestCase):
+    def llm(self, deaf=False, model="qwen-x"):
+        from mstudio_team.llm import LLM
+        handler = type("H", (_Streams,), {"deaf": deaf, "bodies": []})
+        httpd = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        self.addCleanup(httpd.server_close)
+        self.addCleanup(httpd.shutdown)
+        return LLM(f"http://localhost:{httpd.server_port}/v1", model), handler.bodies
+
+    ASK = [{"role": "user", "content": "x"}]
+
+    def test_a_streamed_reply_and_its_tool_call(self):
+        llm, _ = self.llm()
+        shown = []
+        r = llm.chat(self.ASK, on_thought=shown.append)
+        self.assertEqual((r["content"], r["tool_calls"][0]["arguments"], r["finish_reason"]), ("4 mm", {"x": 1}, "stop"))
+        self.assertEqual("".join(shown), r["reasoning"])
+        self.assertEqual(llm.chat(self.ASK, think=0)["reasoning"], "")
+
+    def test_thinking_stops_at_the_cap(self):
+        llm, bodies = self.llm()
+        r = llm.chat(self.ASK, think=20)
+        self.assertEqual((r["content"], len(r["reasoning"].split())), ("4 mm", 20))
+        self.assertIn("t19", bodies[1]["messages"][-1]["content"])
+        self.assertEqual(r["usage"]["completion_tokens"], 29)
+
+    def test_a_server_that_ignores_the_switch_gets_the_next_way(self):
+        llm, bodies = self.llm(deaf=True)
+        self.assertTrue(llm.chat(self.ASK, think=0)["reasoning"])
+        self.assertEqual(llm.chat(self.ASK, think=0)["reasoning"], "")
+        self.assertIn("<think>", bodies[-1]["messages"][-1]["content"])
+
+    def test_stop_ends_a_reply(self):
+        llm, _ = self.llm()
+        self.assertEqual(llm.chat(self.ASK, stop=lambda: True)["finish_reason"], "stopped")
 
 
 class TestLockWords(unittest.TestCase):

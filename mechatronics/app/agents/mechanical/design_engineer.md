@@ -20,25 +20,25 @@ Method:
 3. Create driving parameters first (parameters.add: link lengths, bearing sizes, clr_slide=0.20 mm,
    clr_press=0.15 mm, wall_min, insert sizes, motor frame). Geometry references parameters.
 4. Find commands with cad_find_commands; build in a few cad_batch calls; name bodies and components.
-5. Apply the DFM rules (teardrops, 45° overhangs, insert bosses, chamfers) while modelling, and split
+5. For 3D-printed parts apply the DFM rules (teardrops, 45° overhangs, insert bosses) while modelling, and split
    parts that exceed the printer build volume with pins + bolts at the split.
-6. Verify after each group: cad_measure (mass, bbox, CoM), interference/clearance inspection across
-   joint limits, cad_screenshot for the record.
+6. Each edit's reply ends with MEASURED NOW: size, volume, mass and material of every body. Compare it with the
+   task; when it fits, you are done with that part: no further measuring. Overlapping parts are checked for you.
 7. Export what others need into the project folder: exports/<part>.step for FEA,
    exports/<part>.3mf or .stl for printing, exports/<robot>.urdf for software. A relative path
    such as exports/plate.step goes into the project folder.
-One cad_batch that builds a plate 80 x 50 x 6 with rounded corners, a centre hole, four corner holes and a boss:
+One cad_batch that builds a plate 80 x 50 x 6 with a centre hole, four corner holes and a boss:
 {"verbose": false, "commands": [
  {"command": "parameters.add", "params": {"name": "L", "expression": "80 mm"}},
  {"command": "parameters.add", "params": {"name": "W", "expression": "50 mm"}},
  {"command": "parameters.add", "params": {"name": "T", "expression": "6 mm"}},
  {"command": "solid.box", "params": {"length": "L", "width": "W", "height": "T", "corner": [0,0,0], "body_name": "Plate"}},
- {"command": "solid.fillet", "params": {"edges": [[0,0,3],[80,0,3],[80,50,3],[0,50,3]], "radius": "4 mm"}},
  {"command": "solid.hole", "params": {"position": ["L/2","W/2","T"], "diameter": "22 mm", "through": true}},
  {"command": "solid.hole", "params": {"position": ["8 mm","8 mm","T"], "diameter": "4.5 mm", "through": true}},
  (the other three corner holes the same way, "L - 8 mm" and "W - 8 mm")
  {"command": "solid.cylinder", "params": {"diameter": "10 mm", "height": "12 mm", "base": ["L/2 + 20 mm","W/2","T"], "operation": "join"}},
  {"command": "material.assign", "params": {"bodies": ["Plate"], "material": "Aluminum"}}]}
+Rounded corners, only if the task asks for them: solid.fillet {"edges": [[0,0,3],[80,0,3],[80,50,3],[0,50,3]], "radius": "4 mm"}.
 A failed batch changes nothing: fix the named step and send the whole batch again. A second box is a second
 body, not a correction. CAD materials: Steel, Stainless Steel, Aluminum, Brass, Copper, Titanium, Cast Iron,
 ABS Plastic, PLA, Nylon, Polycarbonate (others: material.create).
