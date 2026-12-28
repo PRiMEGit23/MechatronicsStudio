@@ -35,6 +35,29 @@ pub enum Kind {
     Crystal,
     Power,
     Ground,
+    Potentiometer,
+    Thermistor,
+    Varistor,
+    Ldr,
+    Ferrite,
+    Transformer,
+    Fuse,
+    Zener,
+    Schottky,
+    Tvs,
+    Bridge,
+    Pnp,
+    Pmos,
+    Njf,
+    Pjf,
+    Igbt,
+    Scr,
+    Triac,
+    Opto,
+    Relay,
+    SwitchSpdt,
+    Buzzer,
+    TestPoint,
 }
 
 /// A pad of a footprint.
@@ -48,6 +71,9 @@ pub struct Pad {
     pub round: bool,
     /// Through-hole drill diameter, 0 for SMD.
     pub drill: f64,
+    /// A slot instead of a round hole: how much longer than `drill` it is, along the pad's long side.
+    #[cfg_attr(not(standalone), serde(default))]
+    pub slot: f64,
 }
 
 #[cfg_attr(not(standalone), derive(serde::Serialize, serde::Deserialize))]
@@ -59,279 +85,204 @@ pub struct Footprint {
     pub half: P,
     /// Body height for the 3D board (mm).
     pub height: f64,
+    /// Silkscreen lines: [x0, y0, x1, y1].
+    #[cfg_attr(not(standalone), serde(default))]
+    pub silk: Vec<[f64; 4]>,
+    /// Where the dimensions come from: "standard", "datasheet" or "typical"; empty for one read from a file.
+    #[cfg_attr(not(standalone), serde(default))]
+    pub source: String,
 }
 
-fn chip(name: &str, pitch: f64, pad: P, half: P, height: f64) -> Footprint {
-    Footprint {
-        name: name.into(),
-        pads: vec![
-            Pad { num: "1".into(), at: [-pitch / 2.0, 0.0], size: pad, round: false, drill: 0.0 },
-            Pad { num: "2".into(), at: [pitch / 2.0, 0.0], size: pad, round: false, drill: 0.0 },
-        ],
-        half,
-        height,
-    }
+/// One pad of a built-in package: number, x, y, width, height, round, drill, slot length.
+pub type PadRow = (&'static str, f64, f64, f64, f64, bool, f64, f64);
+
+/// A built-in package (see `mechatronics/app/workbench/parts/packages.py`).
+pub struct PackageData {
+    pub name: &'static str,
+    /// The id of its 3D part in the parts library, empty for bare copper.
+    pub model: &'static str,
+    pub source: &'static str,
+    pub half: P,
+    pub height: f64,
+    pub pads: &'static [PadRow],
+    pub silk: &'static [[f64; 4]],
 }
 
-fn dual_row(name: &str, n: usize, pitch: f64, row_x: f64, pad: P, drill: f64, half: P, height: f64) -> Footprint {
-    let per = n / 2;
-    let top = (per as f64 - 1.0) * pitch / 2.0;
-    let mut pads = Vec::new();
-    for i in 0..per {
-        pads.push(Pad { num: format!("{}", i + 1), at: [-row_x, top - i as f64 * pitch], size: pad, round: drill > 0.0 && i > 0, drill });
-    }
-    for i in 0..per {
-        pads.push(Pad { num: format!("{}", per + i + 1), at: [row_x, -top + i as f64 * pitch], size: pad, round: drill > 0.0, drill });
-    }
-    Footprint { name: name.into(), pads, half, height }
-}
-
-fn quad(name: &str, n: usize, pitch: f64, row: f64, pad: P, exposed: f64, half: P, height: f64) -> Footprint {
-    let per = n / 4;
-    let first = (per as f64 - 1.0) * pitch / 2.0;
-    let mut pads = Vec::new();
-    for side in 0..4 {
-        for i in 0..per {
-            let t = first - i as f64 * pitch;
-            let (at, size) = match side {
-                0 => ([-row, t], pad),
-                1 => ([-t, -row], [pad[1], pad[0]]),
-                2 => ([row, -t], pad),
-                _ => ([t, row], [pad[1], pad[0]]),
-            };
-            pads.push(Pad { num: format!("{}", side * per + i + 1), at, size, round: false, drill: 0.0 });
-        }
-    }
-    if exposed > 0.0 {
-        pads.push(Pad { num: format!("{}", n + 1), at: [0.0, 0.0], size: [exposed, exposed], round: false, drill: 0.0 });
-    }
-    Footprint { name: name.into(), pads, half, height }
-}
-
-fn single_row(name: &str, n: usize, pitch: f64, pad: f64, drill: f64, height: f64) -> Footprint {
-    let first = (n as f64 - 1.0) * pitch / 2.0;
-    let pads =
-        (0..n).map(|i| Pad { num: format!("{}", i + 1), at: [0.0, first - i as f64 * pitch], size: [pad, pad], round: i > 0, drill }).collect();
-    Footprint { name: name.into(), pads, half: [pitch / 2.0 + 0.2, first + pitch / 2.0 + 0.2], height }
-}
-
-/// The built-in footprints, by name.
-pub fn footprint(name: &str) -> Option<Footprint> {
-    let f = match name {
-        "0402" => chip(name, 1.0, [0.6, 0.6], [1.0, 0.5], 0.35),
-        "0603" => chip(name, 1.6, [0.9, 0.95], [1.5, 0.75], 0.45),
-        "0805" => chip(name, 1.9, [1.0, 1.45], [1.75, 1.0], 0.6),
-        "1206" => chip(name, 2.9, [1.15, 1.8], [2.3, 1.2], 0.7),
-        "SOD-123" => chip(name, 3.3, [0.9, 1.2], [2.35, 0.95], 1.2),
-        "SMA" => chip(name, 4.0, [1.5, 2.0], [3.2, 1.6], 2.3),
-        "Electrolytic 6.3x5.4" => chip(name, 4.9, [2.2, 1.6], [3.6, 3.4], 5.4),
-        "Inductor 1210" => chip(name, 3.0, [1.4, 2.6], [2.4, 1.6], 2.0),
-        "Crystal 3225" => Footprint {
-            name: name.into(),
-            pads: vec![
-                Pad { num: "1".into(), at: [-1.1, -0.8], size: [1.4, 1.15], round: false, drill: 0.0 },
-                Pad { num: "2".into(), at: [1.1, -0.8], size: [1.4, 1.15], round: false, drill: 0.0 },
-                Pad { num: "3".into(), at: [1.1, 0.8], size: [1.4, 1.15], round: false, drill: 0.0 },
-                Pad { num: "4".into(), at: [-1.1, 0.8], size: [1.4, 1.15], round: false, drill: 0.0 },
-            ],
-            half: [2.1, 1.7],
-            height: 0.8,
-        },
-        "SOT-23" => Footprint {
-            name: name.into(),
-            pads: vec![
-                Pad { num: "1".into(), at: [-0.95, -1.1], size: [0.6, 1.0], round: false, drill: 0.0 },
-                Pad { num: "2".into(), at: [0.95, -1.1], size: [0.6, 1.0], round: false, drill: 0.0 },
-                Pad { num: "3".into(), at: [0.0, 1.1], size: [0.6, 1.0], round: false, drill: 0.0 },
-            ],
-            half: [1.7, 1.75],
-            height: 1.1,
-        },
-        "SOT-223" => Footprint {
-            name: name.into(),
-            pads: vec![
-                Pad { num: "1".into(), at: [-2.3, -3.15], size: [1.2, 2.0], round: false, drill: 0.0 },
-                Pad { num: "2".into(), at: [0.0, -3.15], size: [1.2, 2.0], round: false, drill: 0.0 },
-                Pad { num: "3".into(), at: [2.3, -3.15], size: [1.2, 2.0], round: false, drill: 0.0 },
-                Pad { num: "4".into(), at: [0.0, 3.15], size: [3.6, 2.0], round: false, drill: 0.0 },
-            ],
-            half: [3.6, 4.5],
-            height: 1.8,
-        },
-        "SOIC-8" => dual_row(name, 8, 1.27, 2.7, [1.55, 0.6], 0.0, [3.7, 2.7], 1.75),
-        "SOIC-14" => dual_row(name, 14, 1.27, 2.7, [1.55, 0.6], 0.0, [3.7, 4.6], 1.75),
-        "SOIC-16" => dual_row(name, 16, 1.27, 2.7, [1.55, 0.6], 0.0, [3.7, 5.2], 1.75),
-        "DIP-8" => dual_row(name, 8, 2.54, 3.81, [1.6, 1.6], 0.8, [4.9, 5.3], 4.5),
-        "DIP-14" => dual_row(name, 14, 2.54, 3.81, [1.6, 1.6], 0.8, [4.9, 9.1], 4.5),
-        "TQFP-32" => quad(name, 32, 0.8, 4.25, [1.5, 0.55], 0.0, [5.3, 5.3], 1.2),
-        "QFN-32 5x5" => quad(name, 32, 0.5, 2.45, [0.8, 0.3], 3.45, [3.0, 3.0], 0.9),
-        "Tactile 6x6 THT" => Footprint {
-            name: name.into(),
-            pads: vec![
-                Pad { num: "1".into(), at: [-3.25, 2.25], size: [2.0, 2.0], round: true, drill: 1.0 },
-                Pad { num: "2".into(), at: [3.25, 2.25], size: [2.0, 2.0], round: true, drill: 1.0 },
-                Pad { num: "1".into(), at: [-3.25, -2.25], size: [2.0, 2.0], round: true, drill: 1.0 },
-                Pad { num: "2".into(), at: [3.25, -2.25], size: [2.0, 2.0], round: true, drill: 1.0 },
-            ],
-            half: [4.2, 3.6],
-            height: 5.0,
-        },
-        "Mounting hole M3" => Footprint {
-            name: name.into(),
-            pads: vec![Pad { num: "1".into(), at: [0.0, 0.0], size: [6.0, 6.0], round: true, drill: 3.2 }],
-            half: [3.2, 3.2],
-            height: 0.0,
-        },
-        _ => {
-            for n in 1..=20 {
-                if name == format!("Header 1x{n} 2.54") {
-                    return Some(single_row(name, n, 2.54, 1.7, 1.0, 8.5));
-                }
-                if name == format!("JST XH 1x{n}") {
-                    let mut f = single_row(name, n, 2.5, 1.7, 0.95, 7.0);
-                    f.half[0] = 3.0;
-                    return Some(f);
-                }
-            }
-            return None;
-        }
-    };
-    Some(f)
-}
-
-pub fn footprint_names() -> Vec<String> {
-    let mut v: Vec<String> = [
-        "0402",
-        "0603",
-        "0805",
-        "1206",
-        "SOD-123",
-        "SMA",
-        "Electrolytic 6.3x5.4",
-        "Inductor 1210",
-        "Crystal 3225",
-        "SOT-23",
-        "SOT-223",
-        "SOIC-8",
-        "SOIC-14",
-        "SOIC-16",
-        "DIP-8",
-        "DIP-14",
-        "TQFP-32",
-        "QFN-32 5x5",
-        "Tactile 6x6 THT",
-        "Mounting hole M3",
-    ]
-    .iter()
-    .map(|s| s.to_string())
-    .collect();
-    for n in 1..=12 {
-        v.push(format!("Header 1x{n} 2.54"));
-    }
-    for n in 2..=8 {
-        v.push(format!("JST XH 1x{n}"));
-    }
-    v
+/// A library part in one of its packages.
+pub struct LibOption {
+    pub footprint: &'static str,
+    pub model: &'static str,
+    pub mpn: &'static str,
+    /// Pin names, pin 1 first; "A4=VBUS" names pad A4. Empty: numbered pins.
+    pub pins: &'static [&'static str],
 }
 
 /// A library part: what the place tool offers.
 pub struct LibPart {
     pub name: &'static str,
+    pub group: &'static str,
     pub kind: Kind,
     pub prefix: &'static str,
+    /// The value it is placed with; empty: its package's name.
     pub value: &'static str,
-    pub footprint: &'static str,
-    /// Pin names by pin number (pin 1 first), for ICs and connectors.
-    pub pins: &'static [&'static str],
-    pub mpn: &'static str,
+    pub ratings: &'static str,
+    /// An approximate SPICE model, empty when there is none.
+    pub spice: &'static str,
+    pub source: &'static str,
+    pub tags: &'static str,
+    pub options: &'static [LibOption],
 }
 
-pub const LIBRARY: &[LibPart] = &[
-    LibPart { name: "Resistor 0603", kind: Kind::Resistor, prefix: "R", value: "10k", footprint: "0603", pins: &[], mpn: "" },
-    LibPart { name: "Resistor 0805", kind: Kind::Resistor, prefix: "R", value: "10k", footprint: "0805", pins: &[], mpn: "" },
-    LibPart { name: "Capacitor 0603", kind: Kind::Capacitor, prefix: "C", value: "100n", footprint: "0603", pins: &[], mpn: "" },
-    LibPart { name: "Capacitor 0805", kind: Kind::Capacitor, prefix: "C", value: "10u", footprint: "0805", pins: &[], mpn: "" },
-    LibPart {
-        name: "Electrolytic SMD",
-        kind: Kind::Polarized,
-        prefix: "C",
-        value: "100u 16V",
-        footprint: "Electrolytic 6.3x5.4",
-        pins: &[],
-        mpn: "",
-    },
-    LibPart { name: "Inductor 1210", kind: Kind::Inductor, prefix: "L", value: "10u", footprint: "Inductor 1210", pins: &[], mpn: "" },
-    LibPart { name: "Diode SOD-123", kind: Kind::Diode, prefix: "D", value: "1N4148W", footprint: "SOD-123", pins: &["K", "A"], mpn: "1N4148W" },
-    LibPart { name: "Schottky SMA", kind: Kind::Diode, prefix: "D", value: "SS34", footprint: "SMA", pins: &["K", "A"], mpn: "SS34" },
-    LibPart { name: "LED 0603", kind: Kind::Led, prefix: "D", value: "Green", footprint: "0603", pins: &["K", "A"], mpn: "" },
-    LibPart { name: "NPN SOT-23", kind: Kind::Npn, prefix: "Q", value: "MMBT3904", footprint: "SOT-23", pins: &["B", "E", "C"], mpn: "MMBT3904" },
-    LibPart { name: "N-MOSFET SOT-23", kind: Kind::Nmos, prefix: "Q", value: "AO3400A", footprint: "SOT-23", pins: &["G", "S", "D"], mpn: "AO3400A" },
-    LibPart {
-        name: "LDO 3.3 V SOT-223",
-        kind: Kind::Regulator,
-        prefix: "U",
-        value: "AMS1117-3.3",
-        footprint: "SOT-223",
-        pins: &["GND", "OUT", "IN", "OUT"],
-        mpn: "AMS1117-3.3",
-    },
-    LibPart {
-        name: "Dual op-amp SOIC-8",
-        kind: Kind::Ic,
-        prefix: "U",
-        value: "LM358",
-        footprint: "SOIC-8",
-        pins: &["OUT1", "IN1-", "IN1+", "GND", "IN2+", "IN2-", "OUT2", "VCC"],
-        mpn: "LM358DR",
-    },
-    LibPart {
-        name: "555 timer SOIC-8",
-        kind: Kind::Ic,
-        prefix: "U",
-        value: "NE555",
-        footprint: "SOIC-8",
-        pins: &["GND", "TRIG", "OUT", "RESET", "CTRL", "THR", "DIS", "VCC"],
-        mpn: "NE555DR",
-    },
-    LibPart {
-        name: "ATmega328P TQFP-32",
-        kind: Kind::Ic,
-        prefix: "U",
-        value: "ATmega328P-AU",
-        footprint: "TQFP-32",
-        pins: &[
-            "PD3", "PD4", "GND", "VCC", "GND", "VCC", "PB6", "PB7", "PD5", "PD6", "PD7", "PB0", "PB1", "PB2", "PB3", "PB4", "PB5", "AVCC", "ADC6",
-            "AREF", "GND", "ADC7", "PC0", "PC1", "PC2", "PC3", "PC4", "PC5", "RESET", "PD0", "PD1", "PD2",
-        ],
-        mpn: "ATMEGA328P-AU",
-    },
-    LibPart { name: "IC SOIC-8", kind: Kind::Ic, prefix: "U", value: "IC", footprint: "SOIC-8", pins: &[], mpn: "" },
-    LibPart { name: "IC SOIC-14", kind: Kind::Ic, prefix: "U", value: "IC", footprint: "SOIC-14", pins: &[], mpn: "" },
-    LibPart { name: "IC SOIC-16", kind: Kind::Ic, prefix: "U", value: "IC", footprint: "SOIC-16", pins: &[], mpn: "" },
-    LibPart { name: "IC QFN-32", kind: Kind::Ic, prefix: "U", value: "IC", footprint: "QFN-32 5x5", pins: &[], mpn: "" },
-    LibPart {
-        name: "Crystal 3225",
-        kind: Kind::Crystal,
-        prefix: "Y",
-        value: "16MHz",
-        footprint: "Crystal 3225",
-        pins: &["1", "GND", "2", "GND"],
-        mpn: "",
-    },
-    LibPart { name: "Tactile switch", kind: Kind::Switch, prefix: "SW", value: "SW_Push", footprint: "Tactile 6x6 THT", pins: &[], mpn: "" },
-    LibPart { name: "Header 1x2", kind: Kind::Connector, prefix: "J", value: "Conn_01x02", footprint: "Header 1x2 2.54", pins: &[], mpn: "" },
-    LibPart { name: "Header 1x3", kind: Kind::Connector, prefix: "J", value: "Conn_01x03", footprint: "Header 1x3 2.54", pins: &[], mpn: "" },
-    LibPart { name: "Header 1x4", kind: Kind::Connector, prefix: "J", value: "Conn_01x04", footprint: "Header 1x4 2.54", pins: &[], mpn: "" },
-    LibPart { name: "Header 1x6", kind: Kind::Connector, prefix: "J", value: "Conn_01x06", footprint: "Header 1x6 2.54", pins: &[], mpn: "" },
-    LibPart { name: "JST XH 2-pin", kind: Kind::Connector, prefix: "J", value: "B2B-XH-A", footprint: "JST XH 1x2", pins: &[], mpn: "B2B-XH-A" },
-    LibPart { name: "JST XH 3-pin", kind: Kind::Connector, prefix: "J", value: "B3B-XH-A", footprint: "JST XH 1x3", pins: &[], mpn: "B3B-XH-A" },
-    LibPart { name: "JST XH 4-pin", kind: Kind::Connector, prefix: "J", value: "B4B-XH-A", footprint: "JST XH 1x4", pins: &[], mpn: "B4B-XH-A" },
-    LibPart { name: "Mounting hole M3", kind: Kind::Connector, prefix: "H", value: "M3", footprint: "Mounting hole M3", pins: &[], mpn: "" },
-    LibPart { name: "GND", kind: Kind::Ground, prefix: "#PWR", value: "GND", footprint: "", pins: &[], mpn: "" },
-    LibPart { name: "+3V3", kind: Kind::Power, prefix: "#PWR", value: "+3V3", footprint: "", pins: &[], mpn: "" },
-    LibPart { name: "+5V", kind: Kind::Power, prefix: "#PWR", value: "+5V", footprint: "", pins: &[], mpn: "" },
-    LibPart { name: "VBAT", kind: Kind::Power, prefix: "#PWR", value: "VBAT", footprint: "", pins: &[], mpn: "" },
-];
+#[rustfmt::skip]
+#[allow(clippy::approx_constant)]
+#[path = "mech_ecad_parts.rs"]
+mod parts;
+pub use parts::{LIBRARY, PACKAGES};
+
+/// A built-in package's data, by name.
+pub fn package(name: &str) -> Option<&'static PackageData> {
+    PACKAGES.binary_search_by(|p| p.name.cmp(name)).ok().and_then(|i| PACKAGES.get(i))
+}
+
+/// The built-in footprints, by name.
+pub fn footprint(name: &str) -> Option<Footprint> {
+    let p = package(name)?;
+    let pads =
+        p.pads.iter().map(|&(num, x, y, w, h, round, drill, slot)| Pad { num: num.into(), at: [x, y], size: [w, h], round, drill, slot }).collect();
+    Some(Footprint { name: name.into(), pads, half: p.half, height: p.height, silk: p.silk.to_vec(), source: p.source.into() })
+}
+
+/// The built-in footprints' names, numbers in counting order (1x2 before 1x10).
+pub fn footprint_names() -> Vec<String> {
+    let key = |s: &str| -> Vec<(u64, char)> {
+        let mut out = Vec::new();
+        let mut number: Option<u64> = None;
+        for c in s.chars() {
+            if let Some(d) = c.to_digit(10) {
+                number = Some(number.unwrap_or(0).saturating_mul(10).saturating_add(u64::from(d)));
+            } else {
+                if let Some(n) = number.take() {
+                    out.push((n, '0'));
+                }
+                out.push((0, c));
+            }
+        }
+        if let Some(n) = number {
+            out.push((n, '0'));
+        }
+        out
+    };
+    let mut v: Vec<String> = PACKAGES.iter().map(|p| p.name.to_string()).collect();
+    v.sort_by_cached_key(|n| key(n));
+    v
+}
+
+pub fn lib_part(name: &str) -> Option<&'static LibPart> {
+    LIBRARY.iter().find(|l| l.name == name)
+}
+
+/// The library parts' groups, in library order.
+pub fn lib_groups() -> Vec<&'static str> {
+    let mut v: Vec<&'static str> = Vec::new();
+    for l in LIBRARY {
+        if !v.contains(&l.group) {
+            v.push(l.group);
+        }
+    }
+    v
+}
+
+impl LibPart {
+    /// Whether every word of `query` (lower case) is in the part's name, value, tags, group, packages or part numbers,
+    /// and the package that matches the most words best (None: the part does not match).
+    pub fn matches(&self, query: &str) -> Option<usize> {
+        let own = format!("{} {} {} {}", self.name, self.value, self.tags, self.group).to_lowercase();
+        let words: Vec<&str> = query.split_whitespace().filter(|w| !own.contains(w)).collect();
+        if words.is_empty() {
+            return Some(0);
+        }
+        self.options.iter().position(|o| {
+            let t = format!("{} {}", o.footprint, o.mpn).to_lowercase();
+            // "1x4" must not find "1x40"
+            words.iter().all(|w| {
+                t.match_indices(w)
+                    .any(|(i, _)| !(w.ends_with(|c: char| c.is_ascii_digit()) && t[i + w.len()..].starts_with(|c: char| c.is_ascii_digit())))
+            })
+        })
+    }
+}
+
+// ------------------------------------------------------------------------------------------ values
+
+pub const E24: [f64; 24] = [1.0, 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 2.0, 2.2, 2.4, 2.7, 3.0, 3.3, 3.6, 3.9, 4.3, 4.7, 5.1, 5.6, 6.2, 6.8, 7.5, 8.2, 9.1];
+
+/// A preferred-number series.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Series {
+    E12,
+    E24,
+    E96,
+}
+
+/// The value of the series nearest to `v` (by ratio).
+pub fn nearest(series: Series, v: f64) -> f64 {
+    if !v.is_finite() || v <= 0.0 {
+        return v;
+    }
+    let decade = 10f64.powf(v.log10().floor());
+    let steps: Vec<f64> = match series {
+        Series::E12 => E24.iter().step_by(2).copied().collect(),
+        Series::E24 => E24.to_vec(),
+        Series::E96 => (0..96).map(|i| (10f64.powf(f64::from(i) / 96.0) * 100.0).round() / 100.0).collect(),
+    };
+    let off = |x: f64| (x / v).ln().abs();
+    steps.iter().copied().chain([10.0]).map(|x| x * decade).min_by(|a, b| off(*a).total_cmp(&off(*b))).unwrap_or(v)
+}
+
+/// The number in a component value: "4k7", "0R1", "100n", "100u 16V", "5V1", "600R@100MHz", "1M".
+pub fn parse_value(text: &str) -> Option<f64> {
+    let t = text.trim().trim_start_matches('+');
+    let (sign, t) = t.strip_prefix('-').map_or((1.0, t), |r| (-1.0, r));
+    let end = t.find(|c: char| !(c.is_ascii_digit() || c == '.')).unwrap_or(t.len());
+    let (whole, rest) = t.split_at(end);
+    let base: f64 = whole.parse().ok()?;
+    let rest = rest.trim_start();
+    let Some(unit) = rest.chars().next() else { return Some(sign * base) };
+    let mult = match unit {
+        'p' => 1e-12,
+        'n' => 1e-9,
+        'u' | 'µ' | 'μ' => 1e-6,
+        'm' => 1e-3,
+        'k' | 'K' => 1e3,
+        'M' => 1e6,
+        'G' => 1e9,
+        _ => 1.0,
+    };
+    // The unit letter may stand for the decimal point: 4k7.
+    let decimals: String = rest[unit.len_utf8()..].chars().take_while(char::is_ascii_digit).collect();
+    let number = if decimals.is_empty() || whole.contains('.') { base } else { format!("{whole}.{decimals}").parse().ok()? };
+    Some(sign * number * mult)
+}
+
+/// A value the way it is written on a schematic: 4.7k, 100n, 10u.
+pub fn write_value(v: f64) -> String {
+    for (m, s) in [(1e9, "G"), (1e6, "M"), (1e3, "k"), (1.0, ""), (1e-3, "m"), (1e-6, "u"), (1e-9, "n"), (1e-12, "p")] {
+        if v.abs() >= m * 0.9995 {
+            let q = v / m;
+            let digits = if q >= 99.95 {
+                0
+            } else if q >= 9.995 {
+                1
+            } else {
+                2
+            };
+            let t = format!("{q:.digits$}");
+            let t = if t.contains('.') { t.trim_end_matches('0').trim_end_matches('.') } else { &t };
+            return format!("{t}{s}");
+        }
+    }
+    format!("{v}")
+}
 
 // ------------------------------------------------------------------------------------------ design
 
@@ -342,7 +293,7 @@ pub struct Part {
     pub kind: Kind,
     pub value: String,
     pub footprint: String,
-    /// Pin names by number (empty: numbered pins).
+    /// Pin names, pin 1 first; "A4=VBUS" names pad A4 (empty: numbered pins).
     pub pins: Vec<String>,
     pub mpn: String,
     pub manufacturer: String,
@@ -353,64 +304,183 @@ pub struct Part {
     pub rot: u8,
     /// Board position (mm), rotation (degrees) and side.
     pub pcb: Option<(P, f64, bool)>,
+    /// The library part it was placed from, empty when unknown.
+    #[cfg_attr(not(standalone), serde(default))]
+    pub lib: String,
+}
+
+/// A pin entry's pad number and name.
+fn split_pin(entry: &str, i: usize) -> (String, String) {
+    match entry.split_once('=') {
+        Some((num, name)) if !num.is_empty() && !name.is_empty() => (num.to_string(), name.to_string()),
+        _ => (format!("{}", i + 1), entry.to_string()),
+    }
 }
 
 impl Part {
     pub fn is_power(&self) -> bool {
         matches!(self.kind, Kind::Power | Kind::Ground)
     }
+    /// A library part in one of its packages.
+    pub fn from_lib(lib: &LibPart, option: usize, refdes: String, at: P, rot: u8) -> Part {
+        let o = lib.options.get(option).or_else(|| lib.options.first());
+        let fp = o.map_or("", |o| o.footprint);
+        Part {
+            refdes,
+            kind: lib.kind,
+            value: if lib.value.is_empty() { fp.to_string() } else { lib.value.to_string() },
+            footprint: fp.to_string(),
+            pins: o.map(|o| o.pins.iter().map(|s| s.to_string()).collect()).unwrap_or_default(),
+            mpn: o.map_or("", |o| o.mpn).to_string(),
+            manufacturer: String::new(),
+            supplier_pn: String::new(),
+            price: 0.0,
+            at,
+            rot,
+            pcb: None,
+            lib: lib.name.to_string(),
+        }
+    }
+    /// Its library part's data for the package it has now.
+    pub fn option(&self) -> Option<&'static LibOption> {
+        lib_part(&self.lib)?.options.iter().find(|o| o.footprint == self.footprint)
+    }
+    /// Change the package. A library part takes that package's pins and part number with it, unless they were edited.
+    pub fn set_footprint(&mut self, name: &str) {
+        let old = self.option();
+        let was = std::mem::replace(&mut self.footprint, name.to_string());
+        let Some(new) = self.option() else { return };
+        let same = |pins: &[String], o: &LibOption| pins.iter().map(String::as_str).eq(o.pins.iter().copied());
+        if old.is_none_or(|o| same(&self.pins, o)) {
+            self.pins = new.pins.iter().map(|s| s.to_string()).collect();
+        }
+        if old.is_none_or(|o| o.mpn == self.mpn) {
+            self.mpn = new.mpn.to_string();
+        }
+        if self.value == was {
+            self.value = name.to_string();
+        }
+    }
+    /// The id of its 3D part in the parts library, empty when it has none.
+    pub fn model(&self) -> &'static str {
+        self.option().map(|o| o.model).or_else(|| package(&self.footprint).map(|p| p.model)).unwrap_or("")
+    }
     /// The number of schematic pins: from the footprint's distinct pad numbers, else the kind's.
     pub fn pin_count(&self) -> usize {
         match self.kind {
-            Kind::Power | Kind::Ground => 1,
-            Kind::Resistor | Kind::Capacitor | Kind::Polarized | Kind::Inductor | Kind::Diode | Kind::Led | Kind::Switch => 2,
-            Kind::Npn | Kind::Nmos | Kind::Regulator => 3,
-            Kind::Crystal => 2,
-            _ => {
-                let fp = footprint(&self.footprint).map(|f| f.pads.iter().map(|p| p.num.clone()).collect::<BTreeSet<_>>().len()).unwrap_or(0);
-                fp.max(self.pins.len()).max(1)
-            }
+            Kind::Ic | Kind::Connector => self.pin_table().len(),
+            _ => self.sch_pins().len(),
         }
     }
-    pub fn pin_name(&self, i: usize) -> String {
-        self.pins.get(i).cloned().unwrap_or_else(|| format!("{}", i + 1))
+    /// Every pin's (pad number, name): the named ones, then the footprint's remaining pads by number.
+    pub fn pin_table(&self) -> Vec<(String, String)> {
+        let mut out: Vec<(String, String)> = self.pins.iter().enumerate().map(|(i, e)| split_pin(e, i)).collect();
+        for pad in package(&self.footprint).map_or(&[][..], |p| p.pads) {
+            if !out.iter().any(|(n, _)| n == pad.0) {
+                out.push((pad.0.to_string(), pad.0.to_string()));
+            }
+        }
+        if out.is_empty() {
+            out.push(("1".into(), "1".into()));
+        }
+        out
+    }
+    /// A pad's pin name, by its number.
+    pub fn name_of(&self, num: &str) -> String {
+        self.pins.iter().enumerate().map(|(i, e)| split_pin(e, i)).find(|(n, _)| n == num).map_or_else(|| num.to_string(), |(_, name)| name)
+    }
+    /// The pad a symbol's pin sits on: the one with that name, else `pad` (parts placed before pins had names).
+    fn slot(&self, name: &str, pad: &str) -> String {
+        self.pins.iter().enumerate().map(|(i, e)| split_pin(e, i)).find(|(_, n)| n == name).map_or_else(|| pad.to_string(), |(num, _)| num)
     }
     /// The schematic pins: (pad number, offset at rotation 0, outward direction).
     pub fn sch_pins(&self) -> Vec<(String, P, P)> {
-        let two = |a: &str, b: &str| vec![(a.to_string(), [-2.0 * GRID, 0.0], [-1.0, 0.0]), (b.to_string(), [2.0 * GRID, 0.0], [1.0, 0.0])];
+        const G: f64 = GRID;
+        const LEFT: P = [-1.0, 0.0];
+        const RIGHT: P = [1.0, 0.0];
+        const UP: P = [0.0, -1.0];
+        const DOWN: P = [0.0, 1.0];
+        let pin = |name: &str, pad: &str, at: P, dir: P| (self.slot(name, pad), at, dir);
+        let two = |a: (&str, &str), b: (&str, &str)| vec![pin(a.0, a.1, [-2.0 * G, 0.0], LEFT), pin(b.0, b.1, [2.0 * G, 0.0], RIGHT)];
+        // A transistor: the control pin on the left, one pin up and one down.
+        let three = |a: (&str, &str), b: (&str, &str), c: (&str, &str)| {
+            vec![pin(a.0, a.1, [-2.0 * G, 0.0], LEFT), pin(b.0, b.1, [G, -2.0 * G], UP), pin(c.0, c.1, [G, 2.0 * G], DOWN)]
+        };
         match self.kind {
-            Kind::Power => vec![("1".into(), [0.0, 0.0], [0.0, 1.0])],
-            Kind::Ground => vec![("1".into(), [0.0, 0.0], [0.0, -1.0])],
-            Kind::Resistor | Kind::Capacitor | Kind::Polarized | Kind::Inductor | Kind::Switch => two("1", "2"),
+            Kind::Power | Kind::TestPoint => vec![("1".into(), [0.0, 0.0], DOWN)],
+            Kind::Ground => vec![("1".into(), [0.0, 0.0], UP)],
+            Kind::Resistor
+            | Kind::Capacitor
+            | Kind::Polarized
+            | Kind::Inductor
+            | Kind::Switch
+            | Kind::Thermistor
+            | Kind::Varistor
+            | Kind::Ldr
+            | Kind::Ferrite
+            | Kind::Fuse
+            | Kind::Buzzer => two(("1", "1"), ("2", "2")),
             // Diodes: anode on the left, cathode on the right (pad 1 is the cathode).
-            Kind::Diode | Kind::Led => two("2", "1"),
-            Kind::Crystal => two("1", "3"),
-            Kind::Npn | Kind::Nmos => vec![
-                ("1".into(), [-2.0 * GRID, 0.0], [-1.0, 0.0]),
-                ("3".into(), [GRID, -2.0 * GRID], [0.0, -1.0]),
-                ("2".into(), [GRID, 2.0 * GRID], [0.0, 1.0]),
-            ],
-            Kind::Regulator => vec![
-                ("3".into(), [-3.0 * GRID, 0.0], [-1.0, 0.0]),
-                ("2".into(), [3.0 * GRID, 0.0], [1.0, 0.0]),
-                ("1".into(), [0.0, 2.0 * GRID], [0.0, 1.0]),
-            ],
-            Kind::Connector => {
-                let n = self.pin_count();
-                (0..n).map(|i| (format!("{}", i + 1), [-2.0 * GRID, i as f64 * GRID], [-1.0, 0.0])).collect()
+            Kind::Diode | Kind::Led | Kind::Zener | Kind::Schottky | Kind::Tvs => two(("A", "2"), ("K", "1")),
+            // A four-pad crystal has its second end on pad 3.
+            Kind::Crystal => {
+                let far = if package(&self.footprint).is_some_and(|p| p.pads.len() < 3) { "2" } else { "3" };
+                two(("1", "1"), ("2", far))
             }
+            Kind::Npn => three(("B", "1"), ("C", "3"), ("E", "2")),
+            Kind::Pnp => three(("B", "1"), ("E", "2"), ("C", "3")),
+            Kind::Nmos | Kind::Njf => three(("G", "1"), ("D", "3"), ("S", "2")),
+            Kind::Pmos | Kind::Pjf => three(("G", "1"), ("S", "2"), ("D", "3")),
+            Kind::Igbt => three(("G", "1"), ("C", "2"), ("E", "3")),
+            Kind::Regulator => {
+                vec![pin("IN", "3", [-3.0 * G, 0.0], LEFT), pin("OUT", "2", [3.0 * G, 0.0], RIGHT), pin("GND", "1", [0.0, 2.0 * G], DOWN)]
+            }
+            Kind::Potentiometer => {
+                vec![pin("1", "1", [-2.0 * G, 0.0], LEFT), pin("3", "3", [2.0 * G, 0.0], RIGHT), pin("W", "2", [0.0, 2.0 * G], DOWN)]
+            }
+            Kind::Scr => vec![pin("A", "2", [-2.0 * G, 0.0], LEFT), pin("K", "1", [2.0 * G, 0.0], RIGHT), pin("G", "3", [G, 2.0 * G], DOWN)],
+            Kind::Triac => vec![pin("MT2", "2", [-2.0 * G, 0.0], LEFT), pin("MT1", "1", [2.0 * G, 0.0], RIGHT), pin("G", "3", [G, 2.0 * G], DOWN)],
+            Kind::Transformer => vec![
+                pin("P1", "1", [-2.0 * G, -G], LEFT),
+                pin("P2", "2", [-2.0 * G, G], LEFT),
+                pin("S1", "4", [2.0 * G, -G], RIGHT),
+                pin("S2", "3", [2.0 * G, G], RIGHT),
+            ],
+            Kind::Bridge => vec![
+                pin("AC1", "1", [0.0, -2.0 * G], UP),
+                pin("AC2", "2", [0.0, 2.0 * G], DOWN),
+                pin("+", "3", [2.0 * G, 0.0], RIGHT),
+                pin("-", "4", [-2.0 * G, 0.0], LEFT),
+            ],
+            Kind::Opto => vec![
+                pin("A", "1", [-3.0 * G, -G], LEFT),
+                pin("K", "2", [-3.0 * G, G], LEFT),
+                pin("C", "4", [3.0 * G, -G], RIGHT),
+                pin("E", "3", [3.0 * G, G], RIGHT),
+            ],
+            Kind::Relay => vec![
+                pin("COIL1", "2", [-2.0 * G, -2.0 * G], UP),
+                pin("COIL2", "5", [-2.0 * G, 2.0 * G], DOWN),
+                pin("COM", "1", [G, 2.0 * G], DOWN),
+                pin("NC", "4", [0.0, -2.0 * G], UP),
+                pin("NO", "3", [2.0 * G, -2.0 * G], UP),
+            ],
+            Kind::SwitchSpdt => {
+                vec![pin("COM", "2", [-2.0 * G, 0.0], LEFT), pin("NC", "1", [2.0 * G, -G], RIGHT), pin("NO", "3", [2.0 * G, G], RIGHT)]
+            }
+            Kind::Connector => self.pin_table().into_iter().enumerate().map(|(i, (num, _))| (num, [-2.0 * G, i as f64 * G], LEFT)).collect(),
             Kind::Ic => {
-                let n = self.pin_count();
+                let table = self.pin_table();
+                let n = table.len();
                 let left = n.div_ceil(2);
-                (0..n)
-                    .map(|i| {
-                        if i < left {
-                            (format!("{}", i + 1), [-4.0 * GRID, i as f64 * GRID], [-1.0, 0.0])
-                        } else {
-                            let k = n - 1 - i;
-                            (format!("{}", i + 1), [4.0 * GRID, k as f64 * GRID], [1.0, 0.0])
-                        }
-                    })
+                table
+                    .into_iter()
+                    .enumerate()
+                    .map(
+                        |(i, (num, _))| {
+                            if i < left { (num, [-4.0 * G, i as f64 * G], LEFT) } else { (num, [4.0 * G, (n - 1 - i) as f64 * G], RIGHT) }
+                        },
+                    )
                     .collect()
             }
         }
@@ -422,6 +492,10 @@ impl Part {
             Kind::Connector => [GRID, (self.pin_count() as f64) * GRID / 2.0],
             Kind::Regulator => [2.0 * GRID, 1.5 * GRID],
             Kind::Power | Kind::Ground => [GRID, GRID],
+            Kind::Transformer | Kind::Bridge | Kind::SwitchSpdt => [1.5 * GRID, 1.5 * GRID],
+            Kind::Opto => [2.0 * GRID, 1.6 * GRID],
+            Kind::Relay => [2.7 * GRID, 1.4 * GRID],
+            Kind::TestPoint => [0.6 * GRID, 0.7 * GRID],
             _ => [1.5 * GRID, GRID],
         }
     }
@@ -433,6 +507,7 @@ impl Part {
             Kind::Regulator => [0.0, 0.5 * GRID],
             Kind::Power => [0.0, -GRID * 0.6],
             Kind::Ground => [0.0, GRID * 0.6],
+            Kind::TestPoint => [0.0, -GRID * 0.6],
             _ => [0.0, 0.0],
         }
     }
@@ -686,6 +761,15 @@ impl Design {
             used.insert(name.clone());
             for pin in &pins {
                 out.of_pin.insert(pin.clone(), name.clone());
+                // A symbol shows one pin where the package has several pads of that name (a regulator's
+                // tab, a power transistor's drain pads): they are all on the net.
+                let part = &self.parts[pin.0];
+                if !matches!(part.kind, Kind::Ic | Kind::Connector) {
+                    let pin_name = part.name_of(&pin.1);
+                    for (num, _) in part.pin_table().into_iter().filter(|(_, n)| *n == pin_name) {
+                        out.of_pin.insert((pin.0, num), name.clone());
+                    }
+                }
             }
             if pins.len() == 1 && !touched {
                 out.unconnected.push(pins[0].clone());
@@ -714,8 +798,7 @@ impl Design {
         let nl = self.netlist();
         for (p, num) in &nl.unconnected {
             let part = &self.parts[*p];
-            let idx = num.parse::<usize>().unwrap_or(1).saturating_sub(1);
-            let name = part.pin_name(idx);
+            let name = part.name_of(num);
             if !name.eq_ignore_ascii_case("NC") {
                 out.push(format!("{} pin {num} ({name}) is not connected", part.refdes));
             }
@@ -799,12 +882,31 @@ impl Design {
                     size,
                     round: pad.round,
                     drill: pad.drill,
+                    slot: pad.slot,
                     top,
                     net: nl.of_pin.get(&(i, pad.num.clone())).cloned().unwrap_or_default(),
                 });
             }
         }
         out
+    }
+
+    /// A placed part's silkscreen on the board: its package's lines, or its courtyard when the
+    /// footprint was read from a file.
+    pub fn silk(&self, i: usize) -> Vec<(P, P)> {
+        let Some(part) = self.parts.get(i) else { return Vec::new() };
+        let (Some((at, angle, top)), Some(f)) = (part.pcb, self.fp(&part.footprint)) else { return Vec::new() };
+        let h = f.half;
+        let lines = if f.source.is_empty() {
+            vec![[-h[0], -h[1], h[0], -h[1]], [h[0], -h[1], h[0], h[1]], [h[0], h[1], -h[0], h[1]], [-h[0], h[1], -h[0], -h[1]]]
+        } else {
+            f.silk
+        };
+        let place = |x: f64, y: f64| {
+            let r = rot_deg([if top { x } else { -x }, y], angle);
+            [at[0] + r[0], at[1] + r[1]]
+        };
+        lines.iter().map(|l| (place(l[0], l[1]), place(l[2], l[3]))).collect()
     }
 
     /// Which nets still need copper: for each net, the pad pairs of a spanning tree between the
@@ -955,6 +1057,10 @@ impl Design {
                 if a.3 & b.3 == 0 || (a.4 == b.4 && !a.4.is_empty()) {
                     continue;
                 }
+                // Pads that share a number are one terminal.
+                if j < pads.len() && pads[i].part == pads[j].part && pads[i].num == pads[j].num {
+                    continue;
+                }
                 let gap = seg_seg(a.0, a.1, b.0, b.1) - a.2 - b.2;
                 if gap + 1e-6 < r.clearance {
                     let at = [(a.0[0] + b.0[0]) / 2.0, (a.0[1] + b.0[1]) / 2.0];
@@ -1003,8 +1109,17 @@ pub struct BoardPad {
     pub size: P,
     pub round: bool,
     pub drill: f64,
+    pub slot: f64,
     pub top: bool,
     pub net: String,
+}
+
+impl BoardPad {
+    /// The two ends of the hole's centre line (the same point for a round hole).
+    pub fn hole(&self) -> (P, P) {
+        let d = if self.size[0] >= self.size[1] { [self.slot / 2.0, 0.0] } else { [0.0, self.slot / 2.0] };
+        ([self.at[0] - d[0], self.at[1] - d[1]], [self.at[0] + d[0], self.at[1] + d[1]])
+    }
 }
 
 pub fn rot_deg(p: P, deg: f64) -> P {
@@ -1124,13 +1239,13 @@ impl Design {
         s
     }
 
-    /// Pick-and-place (centroid) file.
+    /// Pick-and-place (centroid) file: the parts with surface-mount pads, not bare copper.
     pub fn cpl(&self) -> String {
         let mut s = String::from("Designator,Mid X,Mid Y,Layer,Rotation\n");
         for i in self.board_parts() {
             let p = &self.parts[i];
             if let Some((at, rot, top)) = p.pcb {
-                let smd = self.fp(&p.footprint).is_some_and(|f| f.pads.iter().all(|x| x.drill == 0.0));
+                let smd = self.fp(&p.footprint).is_some_and(|f| f.height > 0.0 && f.pads.iter().any(|x| x.drill == 0.0));
                 if smd {
                     let _ =
                         writeln!(s, "{},{:.3}mm,{:.3}mm,{},{:.0}", p.refdes, at[0], at[1], if top { "Top" } else { "Bottom" }, rot.rem_euclid(360.0));
@@ -1305,21 +1420,11 @@ impl Design {
             // Silkscreen: part outlines.
             let mut s = Gerber::new();
             for i in self.board_parts() {
-                let p = &self.parts[i];
-                let Some((at, rot, top)) = p.pcb else { continue };
-                if top != side {
+                if self.parts[i].pcb.is_none_or(|(_, _, top)| top != side) {
                     continue;
                 }
-                let Some(f) = self.fp(&p.footprint) else { continue };
-                let half = rot_half(f.half, rot);
-                let c = [
-                    [at[0] - half[0], at[1] - half[1]],
-                    [at[0] + half[0], at[1] - half[1]],
-                    [at[0] + half[0], at[1] + half[1]],
-                    [at[0] - half[0], at[1] + half[1]],
-                ];
-                for k in 0..4 {
-                    s.draw(c[k], c[(k + 1) % 4], 0.15);
+                for (a, b) in self.silk(i) {
+                    s.draw(a, b, 0.15);
                 }
             }
             let silk = if side { "F_Silkscreen.gto" } else { "B_Silkscreen.gbo" };
@@ -1331,12 +1436,12 @@ impl Design {
         }
         files.push((format!("{}-Edge_Cuts.gm1", self.name), e.finish("Profile,NP")));
         // Excellon drill, plated holes and vias by size.
-        let mut tools: BTreeMap<i64, Vec<P>> = BTreeMap::new();
+        let mut tools: BTreeMap<i64, Vec<(P, P)>> = BTreeMap::new();
         for p in pads.iter().filter(|p| p.drill > 0.0) {
-            tools.entry((p.drill * 1000.0).round() as i64).or_default().push(p.at);
+            tools.entry((p.drill * 1000.0).round() as i64).or_default().push(p.hole());
         }
         for v in &self.vias {
-            tools.entry((v.drill * 1000.0).round() as i64).or_default().push(v.at);
+            tools.entry((v.drill * 1000.0).round() as i64).or_default().push((v.at, v.at));
         }
         let mut d = String::from("M48\n; Mechatronics Studio drill file\nFMAT,2\nMETRIC\n");
         for (k, (size, _)) in tools.iter().enumerate() {
@@ -1345,13 +1450,113 @@ impl Design {
         d.push_str("%\nG90\nG05\n");
         for (k, (_, pts)) in tools.iter().enumerate() {
             let _ = writeln!(d, "T{}", k + 1);
-            for p in pts {
-                let _ = writeln!(d, "X{:.3}Y{:.3}", p[0], p[1]);
+            for (p, q) in pts {
+                if close(*p, *q) {
+                    let _ = writeln!(d, "X{:.3}Y{:.3}", p[0], p[1]);
+                } else {
+                    let _ = writeln!(d, "X{:.3}Y{:.3}G85X{:.3}Y{:.3}", p[0], p[1], q[0], q[1]);
+                }
             }
         }
         d.push_str("T0\nM30\n");
         files.push((format!("{}-PTH.drl", self.name), d));
         files
+    }
+}
+
+// ------------------------------------------------------------------------------------------ SPICE
+
+impl Design {
+    /// The schematic as a SPICE netlist (ngspice's dialect), with approximate models worked out from
+    /// each part's headline ratings. Parts without a model are listed as comments, and so left out.
+    pub fn spice(&self) -> String {
+        let nl = self.netlist();
+        let clean = |s: &str| s.chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '_' }).collect::<String>();
+        let node = |i: usize, name: &str, pad: &str| {
+            let num = self.parts[i].slot(name, pad);
+            match nl.of_pin.get(&(i, num.clone())) {
+                Some(n) if n.eq_ignore_ascii_case("GND") || n == "0" => "0".to_string(),
+                Some(n) => {
+                    let sign = if n.starts_with('-') { "neg_" } else { "" };
+                    format!("{sign}{}", clean(n.trim_start_matches(['+', '-'])))
+                }
+                None => format!("open_{}_{}", clean(&self.parts[i].refdes), clean(&num)),
+            }
+        };
+        let mut body = String::new();
+        let mut models: BTreeMap<String, String> = BTreeMap::new();
+        let mut left_out = Vec::new();
+        for (i, p) in self.parts.iter().enumerate().filter(|(_, p)| !p.is_power()) {
+            let named = |letter: char| if p.refdes.starts_with(letter) { clean(&p.refdes) } else { format!("{letter}{}", clean(&p.refdes)) };
+            let ends = || format!("{} {}", node(i, "1", "1"), node(i, "2", "2"));
+            let value = parse_value(&p.value).filter(|v| *v > 0.0);
+            let spice = lib_part(&p.lib).or_else(|| LIBRARY.iter().find(|l| l.name == p.value)).map_or("", |l| l.spice);
+            let mut model = |text: String| {
+                let name = format!("m_{}", clean(&format!("{} {}", p.lib, p.value)));
+                models.insert(name.clone(), text);
+                name
+            };
+            let line = match p.kind {
+                Kind::Resistor | Kind::Thermistor => value.map(|v| format!("{} {} {v:e}", named('R'), ends())),
+                Kind::Capacitor | Kind::Polarized => value.map(|v| format!("{} {} {v:e}", named('C'), ends())),
+                Kind::Inductor => value.map(|v| format!("{} {} {v:e}", named('L'), ends())),
+                Kind::Potentiometer => value.map(|v| {
+                    let (a, w, b) = (node(i, "1", "1"), node(i, "W", "2"), node(i, "3", "3"));
+                    let n = named('R');
+                    format!("* {}: wiper at the middle\n{n}_a {a} {w} {:e}\n{n}_b {w} {b} {:e}", p.refdes, v / 2.0, v / 2.0)
+                }),
+                Kind::Fuse | Kind::Ferrite => Some(format!("* {}: as a small resistance\n{} {} 0.05", p.refdes, named('R'), ends())),
+                Kind::Switch => Some(format!("* {}: open\n{} {} 1e9", p.refdes, named('R'), ends())),
+                Kind::Diode | Kind::Led | Kind::Schottky if !spice.is_empty() => {
+                    Some(format!("{} {} {} {}", named('D'), node(i, "A", "2"), node(i, "K", "1"), model(spice.into())))
+                }
+                Kind::Zener if !spice.is_empty() => value.map(|v| {
+                    let text = format!("{} BV={v} IBV=5m)", spice.trim_end_matches(')'));
+                    format!("{} {} {} {}", named('D'), node(i, "A", "2"), node(i, "K", "1"), model(text))
+                }),
+                Kind::Npn | Kind::Pnp if !spice.is_empty() => {
+                    Some(format!("{} {} {} {} {}", named('Q'), node(i, "C", "3"), node(i, "B", "1"), node(i, "E", "2"), model(spice.into())))
+                }
+                Kind::Nmos | Kind::Pmos if !spice.is_empty() => {
+                    let s = node(i, "S", "2");
+                    Some(format!("{} {} {} {s} {s} {} L=1u W=1u", named('M'), node(i, "D", "3"), node(i, "G", "1"), model(spice.into())))
+                }
+                Kind::Njf | Kind::Pjf if !spice.is_empty() => {
+                    Some(format!("{} {} {} {} {}", named('J'), node(i, "D", "3"), node(i, "G", "1"), node(i, "S", "2"), model(spice.into())))
+                }
+                _ => None,
+            };
+            match line {
+                Some(l) => {
+                    let _ = writeln!(body, "{l}");
+                }
+                None => left_out.push(format!("{} ({})", p.refdes, p.value)),
+            }
+        }
+        let mut s =
+            format!("{} - from Mechatronics Studio\n* Approximate models from headline ratings: not the makers' models.\n", clean(&self.name));
+        let rails: BTreeSet<&str> = self.parts.iter().filter(|p| p.kind == Kind::Power).map(|p| p.value.as_str()).collect();
+        for r in rails {
+            let sign = if r.starts_with('-') { "neg_" } else { "" };
+            let n = format!("{sign}{}", clean(r.trim_start_matches(['+', '-'])));
+            match parse_value(r) {
+                Some(v) => {
+                    let _ = writeln!(s, "V_{n} {n} 0 DC {v}");
+                }
+                None => {
+                    let _ = writeln!(s, "* {r}: give it a voltage, for example  V_{n} {n} 0 DC 5");
+                }
+            }
+        }
+        s.push_str(&body);
+        for (name, text) in models {
+            let _ = writeln!(s, ".model {name} {text}");
+        }
+        for l in left_out {
+            let _ = writeln!(s, "* left out, no model: {l}");
+        }
+        s.push_str(".op\n.end\n");
+        s
     }
 }
 
@@ -1392,6 +1597,7 @@ pub fn read_kicad_mod(name: &str, text: &str) -> Option<Footprint> {
             size: [size[0], *size.get(1).unwrap_or(&size[0])],
             round: shape == "circle" || shape == "oval",
             drill,
+            slot: 0.0,
         };
         for k in 0..2 {
             lo[k] = lo[k].min(pad.at[k] - pad.size[k] / 2.0);
@@ -1403,7 +1609,7 @@ pub fn read_kicad_mod(name: &str, text: &str) -> Option<Footprint> {
         return None;
     }
     let half = [(hi[0] - lo[0]) / 2.0 + 0.5, (hi[1] - lo[1]) / 2.0 + 0.5];
-    Some(Footprint { name: name.into(), pads, half, height: 2.0 })
+    Some(Footprint { name: name.into(), pads, half, height: 2.0, silk: Vec::new(), source: String::new() })
 }
 
 fn matching_paren(s: &str) -> Option<usize> {
@@ -1428,31 +1634,23 @@ mod tests {
     use super::*;
 
     fn part(lib: &str, refdes: &str, at: P) -> Part {
-        let l = LIBRARY.iter().find(|x| x.name == lib).unwrap();
-        Part {
-            refdes: refdes.into(),
-            kind: l.kind,
-            value: l.value.into(),
-            footprint: l.footprint.into(),
-            pins: l.pins.iter().map(|s| s.to_string()).collect(),
-            mpn: l.mpn.into(),
-            manufacturer: String::new(),
-            supplier_pn: String::new(),
-            price: 0.0,
-            at,
-            rot: 0,
-            pcb: None,
-        }
+        Part::from_lib(lib_part(lib).unwrap(), 0, refdes.into(), at, 0)
+    }
+
+    fn packed(lib: &str, footprint: &str, refdes: &str, at: P) -> Part {
+        let l = lib_part(lib).unwrap();
+        let o = l.options.iter().position(|o| o.footprint == footprint).unwrap();
+        Part::from_lib(l, o, refdes.into(), at, 0)
     }
 
     /// A divider: +5V — R1 — mid — R2 — GND, mid labelled OUT and taken to J1 pin 1.
     fn divider() -> Design {
         let mut d = Design { name: "t".into(), ..Default::default() };
-        d.parts.push(part("Resistor 0603", "R1", [0.0, 0.0]));
-        d.parts.push(part("Resistor 0603", "R2", [20.32, 0.0]));
+        d.parts.push(part("Resistor", "R1", [0.0, 0.0]));
+        d.parts.push(part("Resistor", "R2", [20.32, 0.0]));
         d.parts.push(part("+5V", "#PWR1", [-5.08, -5.08]));
         d.parts.push(part("GND", "#PWR2", [25.4, 5.08]));
-        d.parts.push(part("Header 1x2", "J1", [12.7, 10.16]));
+        d.parts.push(packed("Pin header, 1 row", "Header 1x2 2.54", "J1", [12.7, 10.16]));
         // R1 pin2 (5.08,0) to R2 pin1 (15.24,0)
         d.wires.push(Wire { a: [5.08, 0.0], b: [15.24, 0.0] });
         // +5V to R1 pin1
@@ -1545,5 +1743,171 @@ mod tests {
         let q = footprint("TQFP-32").unwrap();
         assert_eq!(q.pads.len(), 32);
         assert_eq!(footprint("QFN-32 5x5").unwrap().pads.len(), 33);
+        assert!(PACKAGES.windows(2).all(|w| w[0].name < w[1].name), "sorted, so that a name is found");
+        let names = footprint_names();
+        let at = |n: &str| names.iter().position(|x| x == n).unwrap();
+        assert!(at("Header 1x2 2.54") < at("Header 1x10 2.54"));
+    }
+
+    #[test]
+    fn every_library_symbol_reaches_its_pads() {
+        for l in LIBRARY {
+            for (k, o) in l.options.iter().enumerate() {
+                let p = Part::from_lib(l, k, "X1".into(), [0.0, 0.0], 0);
+                let fp = footprint(o.footprint).unwrap_or_else(|| panic!("{}: no footprint {}", l.name, o.footprint));
+                let pads: BTreeSet<&str> = fp.pads.iter().map(|q| q.num.as_str()).collect();
+                let pins = p.sch_pins();
+                let nums: BTreeSet<&str> = pins.iter().map(|(n, _, _)| n.as_str()).collect();
+                assert_eq!(nums.len(), pins.len(), "{} {}: two symbol pins on one pad", l.name, o.footprint);
+                assert!(nums.is_subset(&pads), "{} {}: {nums:?} not in {pads:?}", l.name, o.footprint);
+                if matches!(l.kind, Kind::Ic | Kind::Connector) {
+                    assert_eq!(nums, pads, "{} {}", l.name, o.footprint);
+                }
+                let spots: BTreeSet<(i64, i64)> = pins.iter().map(|(_, at, _)| ((at[0] * 100.0) as i64, (at[1] * 100.0) as i64)).collect();
+                assert_eq!(spots.len(), pins.len(), "{}: pins on top of each other", l.name);
+            }
+        }
+        // The same part number, two packages, two pin orders.
+        let base = |fp: &str| packed("2N3904", fp, "Q1", [0.0, 0.0]).sch_pins()[0].0.clone();
+        assert_eq!((base("SOT-23"), base("TO-92")), ("1".to_string(), "2".to_string()));
+    }
+
+    #[test]
+    fn changing_the_package_keeps_the_part_right() {
+        let mut q = part("BC547B", "Q1", [0.0, 0.0]);
+        assert_eq!(q.mpn, "BC847B");
+        q.set_footprint("TO-92");
+        assert_eq!((q.mpn.as_str(), q.name_of("1").as_str()), ("BC547B", "C"));
+        q.mpn = "BC547BTA".into();
+        q.set_footprint("SOT-23");
+        assert_eq!((q.mpn.as_str(), q.name_of("1").as_str()), ("BC547BTA", "B"), "an edited part number stays");
+        // A part saved before the library had names keeps its pins.
+        let mut old = part("AMS1117-3.3", "U1", [0.0, 0.0]);
+        old.lib.clear();
+        old.pins = ["GND", "OUT", "IN", "OUT"].map(String::from).to_vec();
+        assert_eq!(old.sch_pins().iter().map(|p| p.0.as_str()).collect::<Vec<_>>(), ["3", "2", "1"]);
+        let mut led = part("LED, green", "D1", [0.0, 0.0]);
+        led.pins.clear();
+        assert_eq!(led.sch_pins()[0].0, "2", "the anode is pad 2");
+    }
+
+    #[test]
+    fn pads_that_share_a_pin_share_its_net() {
+        let mut d = Design { name: "t".into(), ..Default::default() };
+        d.parts.push(part("AMS1117-3.3", "U1", [0.0, 0.0]));
+        d.parts.push(part("Push button", "SW1", [50.8, 0.0]));
+        d.labels.push(Label { name: "3V3".into(), at: [7.62, 0.0] });
+        d.labels.push(Label { name: "3V3".into(), at: [45.72, 0.0] });
+        d.update_board();
+        d.parts[0].pcb = Some(([15.0, 20.0], 0.0, true));
+        d.parts[1].pcb = Some(([35.0, 20.0], 0.0, true));
+        let nl = d.netlist();
+        assert_eq!(nl.of_pin.get(&(0, "4".to_string())), Some(&"3V3".to_string()), "the tab is on OUT");
+        assert_eq!(d.pads(&nl).iter().filter(|p| p.net == "3V3").count(), 4);
+        // The button's two legs of one contact are the ones 6.5 mm apart.
+        let ys: Vec<f64> = footprint("Tactile 6x6 THT").unwrap().pads.iter().filter(|p| p.num == "1").map(|p| p.at[1]).collect();
+        assert_eq!(ys, vec![2.25, 2.25]);
+    }
+
+    #[test]
+    fn a_board_with_every_package_checks_and_exports() {
+        // Each package on its own board: no clearance fault inside a part, and files that hold its pads.
+        for k in PACKAGES {
+            let mut p = part("Test point", "X1", [0.0, 0.0]);
+            p.kind = Kind::Ic;
+            p.lib.clear();
+            p.pins.clear();
+            p.footprint = k.name.into();
+            p.pcb = Some(([60.0, 60.0], 90.0, true));
+            let mut d = Design { name: "t".into(), parts: vec![p], ..Default::default() };
+            d.board.width = 120.0;
+            d.board.height = 120.0;
+            assert!(d.drc().is_empty(), "{}: {:?}", k.name, d.drc());
+            let files = d.fabrication();
+            assert_eq!(files.len(), 8);
+            assert_eq!(files[0].1.matches("D03*").count(), k.pads.len(), "{}", k.name);
+            let holes = files[7].1.lines().filter(|l| l.starts_with('X')).count();
+            assert_eq!(holes, k.pads.iter().filter(|p| p.6 > 0.0).count(), "{}", k.name);
+            let smd = k.pads.iter().any(|p| p.6 == 0.0) && k.height > 0.0;
+            assert_eq!(d.cpl().contains("X1,"), smd, "{}", k.name);
+        }
+        // The jack's slots are routed, turned with the part.
+        let mut j = part("DC jack", "J1", [0.0, 0.0]);
+        j.pcb = Some(([30.0, 20.0], 0.0, true));
+        let d = Design { name: "t".into(), parts: vec![j], ..Default::default() };
+        let drl = &d.fabrication()[7].1;
+        assert_eq!(drl.matches("G85").count(), 3, "{drl}");
+    }
+
+    #[test]
+    fn silkscreen_follows_the_part() {
+        let mut d = Design { name: "t".into(), parts: vec![part("1N4007", "D1", [0.0, 0.0])], ..Default::default() };
+        // Lines wholly left and right of the part's middle.
+        let sides = |d: &Design| {
+            let mid = d.silk(0).iter().map(|(a, b)| (a[0] + b[0]) / 2.0).collect::<Vec<_>>();
+            (mid.iter().filter(|x| **x < 29.9).count(), mid.iter().filter(|x| **x > 30.1).count())
+        };
+        d.parts[0].pcb = Some(([30.0, 20.0], 0.0, true));
+        assert_eq!(sides(&d), (2, 1), "the end and the cathode band on the left");
+        d.parts[0].pcb = Some(([30.0, 20.0], 0.0, false));
+        assert_eq!(sides(&d), (1, 2), "mirrored on the bottom");
+    }
+
+    #[test]
+    fn values_and_series() {
+        for (t, v) in [
+            ("4k7", 4700.0),
+            ("0R1", 0.1),
+            ("100n", 100e-9),
+            ("100u 16V", 100e-6),
+            ("5V1", 5.1),
+            ("1M", 1e6),
+            ("10", 10.0),
+            ("2.2k", 2200.0),
+            ("600R@100MHz", 600.0),
+            ("+3V3", 3.3),
+            ("-12V", -12.0),
+            ("10k B3950", 10e3),
+        ] {
+            let got = parse_value(t).unwrap();
+            assert!((got - v).abs() < v.abs() * 1e-9, "{t}: {got}");
+        }
+        assert_eq!(parse_value("VBAT"), None);
+        assert_eq!(parse_value(""), None);
+        assert_eq!(write_value(nearest(Series::E12, 5000.0)), "4.7k");
+        assert_eq!(write_value(nearest(Series::E24, 5000.0)), "5.1k");
+        assert_eq!(write_value(nearest(Series::E96, 5000.0)), "4.99k");
+        assert_eq!(write_value(nearest(Series::E12, 9.7e-9)), "10n");
+        assert_eq!(write_value(100e-9), "100n");
+        assert_eq!(write_value(4.7e-12), "4.7p");
+        assert_eq!(nearest(Series::E24, 0.0), 0.0);
+    }
+
+    #[test]
+    fn search_finds_parts_packages_and_numbers() {
+        let find =
+            |q: &str| LIBRARY.iter().filter_map(|l| l.matches(q).map(|o| (l.name, l.options.get(o).map_or("", |o| o.footprint)))).collect::<Vec<_>>();
+        assert!(find("resistor 0805").contains(&("Resistor", "0805")));
+        assert!(find("header 1x4").contains(&("Pin header, 1 row", "Header 1x4 2.54")), "not 1x40");
+        assert!(find("mmbt3904").contains(&("2N3904", "SOT-23")));
+        assert!(find("b4b-xh").contains(&("JST XH", "JST XH 1x4")));
+        assert!(find("esp32").len() >= 2);
+        assert!(find("no such thing").is_empty());
+    }
+
+    #[test]
+    fn spice_netlist() {
+        let mut d = divider();
+        d.parts[0].value = "1M".into();
+        d.parts.push(part("2N3904", "Q1", [50.8, 50.8]));
+        d.parts.push(part("NE555", "U1", [101.6, 101.6]));
+        d.labels.push(Label { name: "OUT".into(), at: [45.72, 50.8] });
+        let s = d.spice();
+        assert!(s.contains("V_5V 5V 0 DC 5"), "{s}");
+        assert!(s.contains("R1 5V OUT 1e6"), "M is mega here, milli in SPICE: {s}");
+        assert!(s.contains("R2 OUT 0 1e4"), "{s}");
+        assert!(s.contains("Q1 open_Q1_3 OUT open_Q1_2 m_2N3904_2N3904"), "{s}");
+        assert!(s.contains(".model m_2N3904_2N3904 NPN("), "{s}");
+        assert!(s.contains("* left out, no model: U1 (NE555)"), "{s}");
     }
 }

@@ -11,6 +11,7 @@
 //!   the enclosure, and check the board fits (clearance to every other body).
 //! * BOM: lines grouped by value, footprint and part number, with part numbers, supplier codes and
 //!   prices, costed for a number of boards; BOM and JLCPCB exports; the AI team can source parts.
+use std::collections::HashMap;
 use std::path::PathBuf;
 
 use egui::{Color32, Pos2, Rect, Sense, Stroke, Vec2, pos2, vec2};
@@ -52,6 +53,10 @@ pub struct State {
     sch_zoom: f32,
     tool: Tool,
     lib: usize,
+    /// The package the picked library part is placed in.
+    lib_option: usize,
+    /// The library group shown: 0 is all of them.
+    lib_group: usize,
     lib_filter: String,
     place_rot: u8,
     wire_from: Option<P>,
@@ -82,6 +87,8 @@ pub struct State {
     // 3D
     origin: String,
     pushed: Vec<String>,
+    /// The designator each pushed body belongs to.
+    owner: HashMap<String, String>,
     fit: Vec<String>,
     name_edit: String,
 }
@@ -100,6 +107,8 @@ impl Default for State {
             sch_zoom: 6.0,
             tool: Tool::Select,
             lib: 0,
+            lib_option: 0,
+            lib_group: 0,
             lib_filter: String::new(),
             place_rot: 0,
             wire_from: None,
@@ -126,6 +135,7 @@ impl Default for State {
             fp_hits: Vec::new(),
             origin: "0 0 0".into(),
             pushed: Vec::new(),
+            owner: HashMap::new(),
             fit: Vec::new(),
             name_edit: String::new(),
         }
@@ -347,9 +357,13 @@ pub fn draw(app: &mut SolveApp, ui: &mut egui::Ui) {
     ui_kit::text(ui, "Outputs", ui_kit::Text::Heading("Outputs"));
     let mut out = None;
     ui.horizontal_wrapped(|ui| {
-        for (label, id) in
-            [("Gerbers + drill", "fab"), ("BOM + pick-and-place", "bom"), ("Netlist", "net"), ("Ask the AI team to source parts", "ai")]
-        {
+        for (label, id) in [
+            ("Gerbers + drill", "fab"),
+            ("BOM + pick-and-place", "bom"),
+            ("Netlist", "net"),
+            ("SPICE netlist", "spice"),
+            ("Ask the AI team to source parts", "ai"),
+        ] {
             if ui_kit::button(ui, label, ui_kit::Button::Normal).clicked() {
                 out = Some(id);
             }
@@ -359,6 +373,7 @@ pub fn draw(app: &mut SolveApp, ui: &mut egui::Ui) {
         Some("fab") => fabrication(st(app)),
         Some("bom") => write_bom(st(app)),
         Some("net") => write_netlist(st(app)),
+        Some("spice") => write_spice(st(app)),
         Some("ai") => ask_sourcing(app, ui.ctx()),
         _ => {}
     }
@@ -419,16 +434,33 @@ fn write_bom(s: &mut State) {
 fn write_netlist(s: &mut State) {
     let nl = s.d.netlist();
     let mut t = String::from("net,designator,pad,pin name\n");
-    for (net, pins) in &nl.nets {
-        for (p, pad) in pins {
-            let part = &s.d.parts[*p];
-            let idx = pad.parse::<usize>().unwrap_or(1).saturating_sub(1);
-            t.push_str(&format!("\"{net}\",{},{pad},\"{}\"\n", part.refdes, part.pin_name(idx)));
-        }
+    let mut pads: Vec<(&String, &m::PinRef)> = nl.of_pin.iter().map(|(pin, net)| (net, pin)).collect();
+    pads.sort();
+    for (net, (p, pad)) in pads {
+        let part = &s.d.parts[*p];
+        t.push_str(&format!("\"{net}\",{},{pad},\"{}\"\n", part.refdes, part.name_of(pad)));
     }
     let path = out_dir(s).join(format!("{}-netlist.csv", s.d.name));
     match path.parent().map(std::fs::create_dir_all).unwrap_or(Ok(())).and_then(|_| std::fs::write(&path, t)) {
         Ok(()) => say(s, format!("Netlist: {}", path.display()), false),
+        Err(e) => say(s, e.to_string(), true),
+    }
+}
+
+fn write_spice(s: &mut State) {
+    let text = s.d.spice();
+    let left_out = text.lines().filter(|l| l.starts_with("* left out")).count();
+    let path = out_dir(s).join(format!("{}.cir", s.d.name));
+    match path.parent().map(std::fs::create_dir_all).unwrap_or(Ok(())).and_then(|_| std::fs::write(&path, text)) {
+        Ok(()) => say(
+            s,
+            format!(
+                "SPICE netlist with approximate models: {}{}",
+                path.display(),
+                if left_out == 0 { String::new() } else { format!(". {left_out} parts have no model and are left out.") }
+            ),
+            left_out > 0,
+        ),
         Err(e) => say(s, e.to_string(), true),
     }
 }
@@ -455,6 +487,15 @@ fn origin(s: &State) -> [f64; 3] {
 
 fn remove_3d(app: &mut SolveApp) {
     let pushed = std::mem::take(&mut st(app).pushed);
+    st(app).owner.clear();
+    // Parts from the library are components named after the board and the part.
+    let stem = format!("PCB {} ", st(app).d.name);
+    let list = run(app, "component.list", json!({"compact": true})).unwrap_or(Value::Null);
+    for c in list["components"].as_array().into_iter().flatten().filter_map(|c| c["name"].as_str()) {
+        if c.strip_prefix(&stem).is_some_and(|r| !r.is_empty() && !r.contains(' ')) {
+            let _ = run(app, "component.delete", json!({"component": c}));
+        }
+    }
     let existing: Vec<String> = run(app, "document.inspect", json!({}))
         .ok()
         .and_then(|v| v["bodies"].as_array().cloned())
@@ -469,8 +510,25 @@ fn remove_3d(app: &mut SolveApp) {
     }
 }
 
+/// The parts library's STEP files by part id; None when it is missing or older than the packages.
+fn library_steps() -> Option<HashMap<String, PathBuf>> {
+    let dir = crate::mechatronics::parts_folder()?;
+    let index: HashMap<String, String> = serde_json::from_str(&std::fs::read_to_string(dir.join("index.json")).ok()?).ok()?;
+    // Older libraries have parts of the same names whose pins are elsewhere; this one came with the packages.
+    index.contains_key("multiwatt-15-package-vertical").then(|| index.into_iter().map(|(id, rel)| (id, dir.join(rel))).collect())
+}
+
+/// Where a part goes on the 3D board: three rows, the translation last. A part on the bottom is turned
+/// over about its y axis, as its pads are mirrored.
+fn placement(at: P, deg: f64, top: bool, z: f64) -> [f64; 12] {
+    let (sn, c) = deg.to_radians().sin_cos();
+    let f = if top { 1.0 } else { -1.0 };
+    [c * f, -sn, 0.0, at[0], sn * f, c, 0.0, at[1], 0.0, 0.0, f, z]
+}
+
 fn push_3d(app: &mut SolveApp) {
     remove_3d(app);
+    let steps = library_steps();
     let (d, o) = {
         let s = &app.mechatronics.ui.ecad;
         (s.d.clone(), origin(s))
@@ -485,6 +543,8 @@ fn push_3d(app: &mut SolveApp) {
         return say(st(app), e, true);
     }
     let mut made = vec![board.clone()];
+    let mut owner = HashMap::new();
+    let (mut parts, mut boxes) = (0, 0);
     let r = b.corner.min(b.width.min(b.height) / 2.0 - 0.01);
     if r > 0.05 {
         let z = o[2] + b.thickness / 2.0;
@@ -510,11 +570,25 @@ fn push_3d(app: &mut SolveApp) {
         if f.height <= 0.0 {
             continue;
         }
+        let name = format!("{board} {}", p.refdes);
+        // A footprint read from a file may not match the library part, so it stays a box.
+        let step = steps.as_ref().filter(|_| !d.custom.contains_key(&p.footprint)).and_then(|m| m.get(p.model())).filter(|f| f.is_file());
+        if let Some(step) = step {
+            let at = [o[0] + at[0], o[1] + at[1]];
+            let m = placement(at, rot, top, if top { o[2] + b.thickness } else { o[2] });
+            if let Ok(v) = run(app, "file.insert_step", json!({"path": step.to_string_lossy(), "name": name, "matrix": m.to_vec()})) {
+                for body in v["bodies"].as_array().into_iter().flatten().filter_map(|x| x.as_str()) {
+                    owner.insert(body.to_owned(), p.refdes.clone());
+                    made.push(body.to_owned());
+                }
+                parts += 1;
+                continue;
+            }
+        }
         let quarter = ((rot / 90.0).round() as i64).rem_euclid(2) == 1;
         let h = if quarter { [f.half[1], f.half[0]] } else { f.half };
         let (lx, ly) = (2.0 * h[0] * 0.9, 2.0 * h[1] * 0.9);
         let z = if top { o[2] + b.thickness } else { o[2] - f.height };
-        let name = format!("{board} {}", p.refdes);
         let r = run(
             app,
             "solid.box",
@@ -529,14 +603,26 @@ fn push_3d(app: &mut SolveApp) {
             };
             let _ = run(app, "appearance.assign", json!({"bodies": [name.clone()], "color": colour}));
             made.push(name);
+            boxes += 1;
         }
     }
-    let n = made.len();
     let s = st(app);
     s.pushed = made;
+    s.owner = owner;
     say(
         s,
-        format!("The board and {} parts are in the model at {:?} mm (top face up, +Z). Check fit tests them against the enclosure.", n - 1, o),
+        format!(
+            "The board and {} parts are in the model at {:?} mm (top face up, +Z). Check fit tests them against the enclosure.{}",
+            parts + boxes,
+            o,
+            if boxes == 0 {
+                String::new()
+            } else if steps.is_none() {
+                " The installed parts library is older than this version, so parts are plain boxes.".to_owned()
+            } else {
+                format!(" {boxes} have no 3D part and are plain boxes.")
+            }
+        ),
         false,
     );
 }
@@ -581,24 +667,19 @@ fn check_fit(app: &mut SolveApp) {
     if all.is_empty() {
         return say(st(app), "There is nothing else in the model to check the board against.", true);
     }
+    let owner = st(app).owner.clone();
+    let who = |v: &Value| {
+        let b = v.as_str().unwrap_or("");
+        owner.get(b).map_or_else(|| b.to_owned(), |r| format!("{r} ({b})"))
+    };
     match run(app, "inspect.clearance", json!({"bodies": pushed, "against": all, "clearance": 1.0})) {
         Ok(v) => {
             let mut lines = Vec::new();
             for o in v["overlaps"].as_array().into_iter().flatten() {
-                lines.push(format!(
-                    "{} hits {} ({:.1} mm³)",
-                    o["a"].as_str().unwrap_or(""),
-                    o["b"].as_str().unwrap_or(""),
-                    o["volume_mm3"].as_f64().unwrap_or(0.0)
-                ));
+                lines.push(format!("{} hits {} ({:.1} mm³)", who(&o["a"]), who(&o["b"]), o["volume_mm3"].as_f64().unwrap_or(0.0)));
             }
             for o in v["near"].as_array().into_iter().flatten() {
-                lines.push(format!(
-                    "{} is {:.2} mm from {}",
-                    o["a"].as_str().unwrap_or(""),
-                    o["distance_mm"].as_f64().unwrap_or(0.0),
-                    o["b"].as_str().unwrap_or("")
-                ));
+                lines.push(format!("{} is {:.2} mm from {}", who(&o["a"]), o["distance_mm"].as_f64().unwrap_or(0.0), who(&o["b"])));
             }
             let n = lines.len();
             let s = st(app);
@@ -675,22 +756,8 @@ fn sch_screen(s: &State, rect: Rect, p: P) -> Pos2 {
     pos2(rect.min.x + s.sch_off.x + p[0] as f32 * s.sch_zoom, rect.min.y + s.sch_off.y + p[1] as f32 * s.sch_zoom)
 }
 
-fn new_part(d: &Design, lib: &m::LibPart, at: P, rot: u8) -> Part {
-    let refdes = if lib.prefix == "#PWR" { d.next_ref("#PWR") } else { d.next_ref(lib.prefix) };
-    Part {
-        refdes,
-        kind: lib.kind,
-        value: lib.value.into(),
-        footprint: lib.footprint.into(),
-        pins: lib.pins.iter().map(|x| x.to_string()).collect(),
-        mpn: lib.mpn.into(),
-        manufacturer: String::new(),
-        supplier_pn: String::new(),
-        price: 0.0,
-        at,
-        rot,
-        pcb: None,
-    }
+fn new_part(d: &Design, lib: &m::LibPart, option: usize, at: P, rot: u8) -> Part {
+    Part::from_lib(lib, option, d.next_ref(lib.prefix), at, rot)
 }
 
 fn part_box(p: &Part) -> (P, P) {
@@ -763,24 +830,30 @@ fn schematic(s: &mut State, ui: &mut egui::Ui) {
                 });
                 ui.separator();
                 ui_kit::text_field(ui, &mut s.lib_filter, "Search parts");
-                egui::ScrollArea::vertical().id_salt("mech-ecad-lib").max_height(avail.y * 0.55).show(ui, |ui| {
+                let groups = m::lib_groups();
+                let options: Vec<&str> = std::iter::once("All parts").chain(groups.iter().copied()).collect();
+                ui_kit::dropdown_picked(ui, "mech-ecad-lib-group", &mut s.lib_group, &options);
+                let group = s.lib_group.checked_sub(1).and_then(|k| groups.get(k).copied());
+                egui::ScrollArea::vertical().id_salt("mech-ecad-lib").max_height(avail.y * 0.5).show(ui, |ui| {
                     let f = s.lib_filter.to_lowercase();
-                    for (i, l) in LIBRARY.iter().enumerate() {
-                        if !f.is_empty() && !l.name.to_lowercase().contains(&f) && !l.value.to_lowercase().contains(&f) {
-                            continue;
-                        }
-                        if ui_kit::button(
-                            ui,
-                            l.name,
-                            if s.tool == Tool::Place && s.lib == i { ui_kit::Button::SmallSelected } else { ui_kit::Button::Small },
-                        )
-                        .clicked()
-                        {
+                    for (i, l) in LIBRARY.iter().enumerate().filter(|(_, l)| group.is_none_or(|g| l.group == g)) {
+                        let Some(option) = l.matches(&f) else { continue };
+                        let picked = s.tool == Tool::Place && s.lib == i;
+                        if ui_kit::button(ui, l.name, if picked { ui_kit::Button::SmallSelected } else { ui_kit::Button::Small }).clicked() {
                             s.tool = Tool::Place;
                             s.lib = i;
+                            s.lib_option = option;
                         }
                     }
                 });
+                if s.tool == Tool::Place
+                    && let Some(l) = LIBRARY.get(s.lib)
+                    && l.options.len() > 1
+                {
+                    let options: Vec<&str> = l.options.iter().map(|o| o.footprint).collect();
+                    ui.label("Package");
+                    ui_kit::dropdown_picked(ui, "mech-ecad-lib-package", &mut s.lib_option, &options);
+                }
                 ui.separator();
                 if !s.erc.is_empty() {
                     egui::ScrollArea::vertical().id_salt("mech-ecad-erc").max_height(avail.y * 0.25).show(ui, |ui| {
@@ -854,7 +927,7 @@ fn sch_canvas(s: &mut State, ui: &mut egui::Ui, size: Vec2) {
         let raw = resp.interact_pointer_pos().map(|p| sch_world(s, rect, p)).unwrap_or(w);
         match s.tool {
             Tool::Place => {
-                let part = new_part(&s.d, &LIBRARY[s.lib], w, s.place_rot);
+                let part = new_part(&s.d, &LIBRARY[s.lib], s.lib_option, w, s.place_rot);
                 s.d.parts.push(part);
                 s.sel = Some(s.d.parts.len() - 1);
                 s.dirty = true;
@@ -993,7 +1066,7 @@ fn sch_canvas(s: &mut State, ui: &mut egui::Ui, size: Vec2) {
     if let Some(w) = hover {
         match s.tool {
             Tool::Place => {
-                let ghost = new_part(&s.d, &LIBRARY[s.lib], w, s.place_rot);
+                let ghost = new_part(&s.d, &LIBRARY[s.lib], s.lib_option, w, s.place_rot);
                 draw_symbol(&painter, s, rect, &ghost, Stroke::new(1.0, ink.gamma_multiply(0.5)), pin_c.gamma_multiply(0.5));
             }
             Tool::Wire => {
@@ -1030,10 +1103,39 @@ fn draw_symbol(painter: &egui::Painter, s: &State, rect: Rect, part: &Part, stro
     let font = egui::FontId::proportional((z * 1.5).clamp(8.0, 20.0));
     let small = egui::FontId::proportional((z * 1.1).clamp(7.0, 15.0));
     match part.kind {
-        Kind::Resistor => {
+        Kind::Resistor | Kind::Potentiometer | Kind::Thermistor | Kind::Varistor | Kind::Ldr | Kind::Ferrite | Kind::Fuse => {
             line([-2.0 * g, 0.0], [-g, 0.0]);
             line([g, 0.0], [2.0 * g, 0.0]);
             poly(&[[-g, -0.9], [g, -0.9], [g, 0.9], [-g, 0.9], [-g, -0.9]]);
+            match part.kind {
+                Kind::Potentiometer => {
+                    line([0.0, 2.0 * g], [0.0, 0.9]);
+                    poly(&[[-0.6, 1.8], [0.0, 0.9], [0.6, 1.8]]);
+                }
+                Kind::Thermistor | Kind::Varistor => {
+                    poly(&[[-2.4, 1.7], [-1.5, 1.7], [1.7, -1.7]]);
+                    painter.text(
+                        tr([2.4, 1.8]),
+                        egui::Align2::CENTER_CENTER,
+                        if part.kind == Kind::Varistor { "U" } else { "t°" },
+                        small.clone(),
+                        stroke.color,
+                    );
+                }
+                Kind::Ldr => {
+                    for x in [-1.2, 0.2] {
+                        line([x - 1.0, -2.6], [x, -1.2]);
+                        poly(&[[x - 0.7, -1.4], [x, -1.2], [x, -1.9]]);
+                    }
+                }
+                Kind::Ferrite => {
+                    line([-1.6, 1.5], [1.6, -1.5]);
+                }
+                Kind::Fuse => {
+                    line([-g, 0.0], [g, 0.0]);
+                }
+                _ => {}
+            }
         }
         Kind::Capacitor | Kind::Polarized => {
             line([-2.0 * g, 0.0], [-0.6, 0.0]);
@@ -1061,7 +1163,7 @@ fn draw_symbol(painter: &egui::Painter, s: &State, rect: Rect, part: &Part, stro
                 poly(&arc);
             }
         }
-        Kind::Diode | Kind::Led => {
+        Kind::Diode | Kind::Led | Kind::Zener | Kind::Schottky | Kind::Tvs | Kind::Scr => {
             line([-2.0 * g, 0.0], [-1.2, 0.0]);
             line([1.2, 0.0], [2.0 * g, 0.0]);
             poly(&[[-1.2, -1.3], [1.2, 0.0], [-1.2, 1.3], [-1.2, -1.3]]);
@@ -1070,33 +1172,165 @@ fn draw_symbol(painter: &egui::Painter, s: &State, rect: Rect, part: &Part, stro
                 line([0.0, -1.8], [1.0, -3.0]);
                 line([1.0, -1.6], [2.0, -2.8]);
             }
+            match part.kind {
+                Kind::Zener => {
+                    line([1.2, -1.3], [0.6, -1.7]);
+                    line([1.2, 1.3], [1.8, 1.7]);
+                }
+                Kind::Tvs => {
+                    line([1.2, -1.3], [0.6, -1.3]);
+                    line([1.2, 1.3], [0.6, 1.3]);
+                }
+                Kind::Schottky => {
+                    poly(&[[1.2, -1.3], [1.8, -1.3], [1.8, -0.8]]);
+                    poly(&[[1.2, 1.3], [0.6, 1.3], [0.6, 0.8]]);
+                }
+                Kind::Scr => poly(&[[1.2, 0.4], [g, 1.6], [g, 2.0 * g]]),
+                _ => {}
+            }
         }
-        Kind::Npn | Kind::Nmos => {
+        Kind::Triac => {
+            line([-2.0 * g, 0.0], [-1.2, 0.0]);
+            line([1.2, 0.0], [2.0 * g, 0.0]);
+            line([-1.2, -2.0], [-1.2, 2.0]);
+            line([1.2, -2.0], [1.2, 2.0]);
+            poly(&[[-1.2, -2.0], [1.2, -1.0], [-1.2, 0.0]]);
+            poly(&[[1.2, 0.0], [-1.2, 1.0], [1.2, 2.0]]);
+            poly(&[[1.2, 1.0], [g, 1.8], [g, 2.0 * g]]);
+        }
+        Kind::Npn | Kind::Pnp | Kind::Nmos | Kind::Pmos | Kind::Njf | Kind::Pjf | Kind::Igbt => {
+            // An arrow head at `tip`, pointing away from `from`.
+            let arrow = |from: P, tip: P| {
+                let (dx, dy) = (tip[0] - from[0], tip[1] - from[1]);
+                let len = (dx * dx + dy * dy).sqrt().max(1e-9);
+                let (ux, uy) = (dx / len * 0.8, dy / len * 0.8);
+                poly(&[[tip[0] - ux - uy * 0.5, tip[1] - uy + ux * 0.5], tip, [tip[0] - ux + uy * 0.5, tip[1] - uy - ux * 0.5]]);
+            };
             line([-2.0 * g, 0.0], [-0.6, 0.0]);
-            if part.kind == Kind::Npn {
-                line([-0.6, -1.6], [-0.6, 1.6]);
-                line([-0.6, -0.6], [g, -1.9]);
-                line([-0.6, 0.6], [g, 1.9]);
-                poly(&[[0.6, 1.1], [g, 1.9], [0.3, 1.9]]);
-            } else {
-                line([-0.6, -1.4], [-0.6, 1.4]);
-                line([0.0, -1.6], [0.0, 1.6]);
-                line([0.0, -1.2], [g, -1.2]);
-                line([0.0, 1.2], [g, 1.2]);
-                line([g, -1.2], [g, -1.9]);
-                line([g, 1.2], [g, 1.9]);
+            match part.kind {
+                Kind::Npn | Kind::Pnp | Kind::Igbt => {
+                    if part.kind == Kind::Igbt {
+                        line([-0.6, -1.4], [-0.6, 1.4]);
+                        line([0.0, -1.6], [0.0, 1.6]);
+                    } else {
+                        line([-0.6, -1.6], [-0.6, 1.6]);
+                    }
+                    let x = if part.kind == Kind::Igbt { 0.0 } else { -0.6 };
+                    line([x, -0.6], [g, -1.9]);
+                    line([x, 0.6], [g, 1.9]);
+                    // The emitter's arrow: out at the bottom, or in at the top on a PNP.
+                    if part.kind == Kind::Pnp { arrow([g, -1.9], [0.3, -0.98]) } else { arrow([x, 0.6], [g * 0.9, 1.75]) }
+                }
+                Kind::Njf | Kind::Pjf => {
+                    line([0.0, -1.6], [0.0, 1.6]);
+                    line([-0.6, 0.0], [0.0, 0.0]);
+                    if part.kind == Kind::Njf { arrow([-1.6, 0.0], [0.0, 0.0]) } else { arrow([0.0, 0.0], [-1.0, 0.0]) }
+                }
+                _ => {
+                    line([-0.6, -1.4], [-0.6, 1.4]);
+                    line([0.0, -1.6], [0.0, 1.6]);
+                    // The channel's arrow on the source: out of an N-channel part, into a P-channel one.
+                    if part.kind == Kind::Nmos { arrow([0.0, 1.2], [g * 0.8, 1.2]) } else { arrow([g, -1.2], [0.2, -1.2]) }
+                }
+            }
+            if matches!(part.kind, Kind::Nmos | Kind::Pmos | Kind::Njf | Kind::Pjf) {
+                poly(&[[0.0, -1.2], [g, -1.2], [g, -1.9]]);
+                poly(&[[0.0, 1.2], [g, 1.2], [g, 1.9]]);
             }
             line([g, -1.9], [g, -2.0 * g]);
             line([g, 1.9], [g, 2.0 * g]);
             let c = tr([0.5, 0.0]);
             painter.circle_stroke(c, (2.9 * z as f64) as f32, stroke);
         }
+        Kind::Bridge => {
+            let k = 1.5 * g;
+            poly(&[[0.0, -k], [k, 0.0], [0.0, k], [-k, 0.0], [0.0, -k]]);
+            for (off, x) in [([-2.0 * g, 0.0], [-k, 0.0]), ([2.0 * g, 0.0], [k, 0.0]), ([0.0, -2.0 * g], [0.0, -k]), ([0.0, 2.0 * g], [0.0, k])] {
+                line(off, x);
+            }
+            poly(&[[-1.0, -0.9], [1.0, 0.0], [-1.0, 0.9], [-1.0, -0.9]]);
+            line([1.0, -0.9], [1.0, 0.9]);
+            for (t, at) in [("-", [-2.6, 0.0]), ("+", [2.6, 0.0]), ("~", [0.0, -2.5]), ("~", [0.0, 2.5])] {
+                painter.text(tr(at), egui::Align2::CENTER_CENTER, t, small.clone(), stroke.color);
+            }
+        }
+        Kind::Transformer => {
+            for (x, side) in [(-1.0, -1.0), (1.0, 1.0)] {
+                for k in 0..4 {
+                    let c = -g + 0.635 + k as f64 * 1.27;
+                    let arc: Vec<P> = (0..=8)
+                        .map(|i| {
+                            let a = std::f64::consts::PI * i as f64 / 8.0;
+                            [x - side * 0.635 * a.sin(), c - 0.635 * a.cos()]
+                        })
+                        .collect();
+                    poly(&arc);
+                }
+                line([side * 2.0 * g, -g], [x, -g]);
+                line([side * 2.0 * g, g], [x, g]);
+            }
+            line([-0.15, -g], [-0.15, g]);
+            line([0.15, -g], [0.15, g]);
+        }
+        Kind::Opto => {
+            let (x, y) = (2.0 * g, 1.6 * g);
+            poly(&[[-x, -y], [x, -y], [x, y], [-x, y], [-x, -y]]);
+            poly(&[[-3.0 * g, -g], [-2.8, -g], [-2.8, g], [-3.0 * g, g]]);
+            poly(&[[-3.7, -0.8], [-1.9, -0.8], [-2.8, 0.8], [-3.7, -0.8]]);
+            line([-3.7, 0.8], [-1.9, 0.8]);
+            for y in [-0.6, 0.6] {
+                line([-1.2, y], [0.6, y]);
+                poly(&[[0.1, y - 0.35], [0.6, y], [0.1, y + 0.35]]);
+            }
+            line([1.4, -1.5], [1.4, 1.5]);
+            poly(&[[1.4, -0.6], [3.2, -g], [3.0 * g, -g]]);
+            poly(&[[1.4, 0.6], [3.2, g], [3.0 * g, g]]);
+            poly(&[[2.3, 1.9], [3.2, g], [2.0, 2.4]]);
+        }
+        Kind::Relay => {
+            let (x, y) = (2.7 * g, 1.4 * g);
+            poly(&[[-x, -y], [x, -y], [x, y], [-x, y], [-x, -y]]);
+            line([-2.0 * g, -2.0 * g], [-2.0 * g, -1.2]);
+            line([-2.0 * g, 2.0 * g], [-2.0 * g, 1.2]);
+            poly(&[[-2.0 * g - 1.4, -1.2], [-2.0 * g + 1.4, -1.2], [-2.0 * g + 1.4, 1.2], [-2.0 * g - 1.4, 1.2], [-2.0 * g - 1.4, -1.2]]);
+            line([-2.0 * g - 1.4, 1.2], [-2.0 * g + 1.4, -1.2]);
+            // The contact rests on NC.
+            line([g, 2.0 * g], [g, 1.4]);
+            line([g, 1.4], [0.3, -1.6]);
+            line([0.0, -2.0 * g], [0.0, -1.6]);
+            line([2.0 * g, -2.0 * g], [2.0 * g, -1.6]);
+            for (t, at) in [("NC", [0.0, -2.0 * g - 1.0]), ("NO", [2.0 * g, -2.0 * g - 1.0])] {
+                painter.text(tr(at), egui::Align2::CENTER_CENTER, t, small.clone(), stroke.color);
+            }
+        }
+        Kind::SwitchSpdt => {
+            line([-2.0 * g, 0.0], [-g, 0.0]);
+            line([g, -g], [2.0 * g, -g]);
+            line([g, g], [2.0 * g, g]);
+            for at in [[-g, 0.0], [g, -g], [g, g]] {
+                painter.circle_stroke(tr(at), 2.0, stroke);
+            }
+            line([-g, 0.0], [g, -g + 0.4]);
+        }
+        Kind::Buzzer => {
+            line([-2.0 * g, 0.0], [-g, 0.0]);
+            line([g, 0.0], [2.0 * g, 0.0]);
+            painter.circle_stroke(tr([0.0, 0.0]), (g * z as f64) as f32, stroke);
+            painter.circle_stroke(tr([0.0, 0.0]), (0.5 * z as f64) as f32, stroke);
+            line([-g - 1.2, -1.6], [-g - 0.4, -1.6]);
+            line([-g - 0.8, -2.0], [-g - 0.8, -1.2]);
+        }
+        Kind::TestPoint => {
+            line([0.0, 0.0], [0.0, -1.2]);
+            painter.circle_stroke(tr([0.0, -1.9]), (0.7 * z as f64) as f32, stroke);
+        }
         Kind::Regulator => {
             poly(&[[-2.0 * g, -g], [2.0 * g, -g], [2.0 * g, g + 0.5 * g], [-2.0 * g, g + 0.5 * g], [-2.0 * g, -g]]);
             line([-3.0 * g, 0.0], [-2.0 * g, 0.0]);
             line([2.0 * g, 0.0], [3.0 * g, 0.0]);
             line([0.0, 1.5 * g], [0.0, 2.0 * g]);
-            for (t, at) in [("IN", [-1.4 * g, 0.0]), ("OUT", [1.2 * g, 0.0]), ("GND", [0.0, 1.0 * g])] {
+            let adjustable = part.value.ends_with("ADJ") || part.value.starts_with("LM317") || part.value.starts_with("LM337");
+            for (t, at) in [("IN", [-1.4 * g, 0.0]), ("OUT", [1.2 * g, 0.0]), (if adjustable { "ADJ" } else { "GND" }, [0.0, 1.0 * g])] {
                 painter.text(tr(at), egui::Align2::CENTER_CENTER, t, small.clone(), stroke.color);
             }
         }
@@ -1108,9 +1342,13 @@ fn draw_symbol(painter: &egui::Painter, s: &State, rect: Rect, part: &Part, stro
             for (num, off, dir) in part.sch_pins() {
                 let inner = [off[0] - dir[0] * g, off[1] - dir[1] * g];
                 line(inner, off);
-                let idx = num.parse::<usize>().unwrap_or(1) - 1;
+                let name = part.name_of(&num);
+                // A connector's names go beside its box, when it has any.
+                if part.kind == Kind::Connector && name != num {
+                    let align = if part.rot == 2 { egui::Align2::RIGHT_CENTER } else { egui::Align2::LEFT_CENTER };
+                    painter.text(tr([x1 + 0.5, off[1]]), align, &name, small.clone(), stroke.color);
+                }
                 if part.kind == Kind::Ic {
-                    let name = part.pin_name(idx);
                     let anchor = [inner[0] - dir[0] * 0.5, inner[1]];
                     let align = if dir[0] < 0.0 { egui::Align2::LEFT_CENTER } else { egui::Align2::RIGHT_CENTER };
                     let align = if part.rot == 2 { if dir[0] < 0.0 { egui::Align2::RIGHT_CENTER } else { egui::Align2::LEFT_CENTER } } else { align };
@@ -1186,6 +1424,41 @@ fn properties(s: &mut State, ui: &mut egui::Ui) {
         ui.strong(format!("{}  ({:?})", p.refdes, p.kind));
         changed |= field(ui, "Designator", &mut p.refdes);
         changed |= field(ui, "Value", &mut p.value);
+        if matches!(p.kind, Kind::Resistor | Kind::Capacitor | Kind::Inductor)
+            && let Some(v) = m::parse_value(&p.value).filter(|v| *v > 0.0)
+        {
+            // The nearest values that can be bought.
+            ui.horizontal_wrapped(|ui| {
+                for (name, series) in [("E12", m::Series::E12), ("E24", m::Series::E24), ("E96", m::Series::E96)] {
+                    let near = m::write_value(m::nearest(series, v));
+                    if ui_kit::button(ui, format!("{name}: {near}"), ui_kit::Button::Small).clicked() {
+                        p.value = near;
+                        changed = true;
+                    }
+                }
+            });
+        }
+        if let Some(l) = m::lib_part(&p.lib) {
+            if l.options.len() > 1 {
+                ui.horizontal(|ui| {
+                    ui.add_sized([86.0, 18.0], egui::Label::new("Package"));
+                    let options: Vec<&str> = l.options.iter().map(|o| o.footprint).collect();
+                    let mut k = options.iter().position(|n| *n == p.footprint).unwrap_or(usize::MAX);
+                    if ui_kit::dropdown_picked(ui, "mech-ecad-package", &mut k, &options)
+                        && let Some(n) = options.get(k)
+                    {
+                        p.set_footprint(n);
+                        changed = true;
+                    }
+                });
+            }
+            if !l.ratings.is_empty() {
+                ui.label(egui::RichText::new(l.ratings).small());
+            }
+            if l.source == "typical" {
+                ui.label(egui::RichText::new("Typical pins and ratings: check the datasheet before ordering.").small().weak());
+            }
+        }
         if !p.is_power() {
             ui.horizontal(|ui| {
                 ui.add_sized([86.0, 18.0], egui::Label::new("Footprint"));
@@ -1194,7 +1467,7 @@ fn properties(s: &mut State, ui: &mut egui::Ui) {
                 if ui_kit::dropdown_picked(ui, "mech-ecad-fp", &mut k, &options)
                     && let Some(n) = names.get(k)
                 {
-                    p.footprint = n.clone();
+                    p.set_footprint(n);
                     changed = true;
                 }
             });
@@ -1612,7 +1885,13 @@ fn pcb_canvas(s: &mut State, ui: &mut egui::Ui, size: Vec2) {
             painter.rect_filled(Rect::from_center_size(ctr, sz), 0.0, c);
         }
         if p.drill > 0.0 {
-            painter.circle_filled(ctr, p.drill as f32 * z / 2.0, Color32::from_rgb(18, 20, 22));
+            let (a, b) = p.hole();
+            let (hole, dark) = (p.drill as f32 * z, Color32::from_rgb(18, 20, 22));
+            painter.circle_filled(pcb_screen(s, rect, a), hole / 2.0, dark);
+            if p.slot > 0.0 {
+                painter.circle_filled(pcb_screen(s, rect, b), hole / 2.0, dark);
+                painter.line_segment([pcb_screen(s, rect, a), pcb_screen(s, rect, b)], Stroke::new(hole, dark));
+            }
         }
         if z > 10.0 && !p.net.is_empty() {
             painter.text(
@@ -1637,12 +1916,11 @@ fn pcb_canvas(s: &mut State, ui: &mut egui::Ui, size: Vec2) {
         let r = Rect::from_two_pos(pcb_screen(s, rect, [at[0] - h[0], at[1] - h[1]]), pcb_screen(s, rect, [at[0] + h[0], at[1] + h[1]]));
         let silk = if top { Color32::from_rgb(235, 235, 225) } else { Color32::from_rgb(150, 170, 210) };
         let sel = s.sel == Some(i);
-        painter.rect_stroke(
-            r,
-            0.0,
-            Stroke::new(if sel { 2.0 } else { 1.0 }, if sel { Color32::from_rgb(242, 178, 41) } else { silk }),
-            egui::StrokeKind::Middle,
-        );
+        for (a, b) in s.d.silk(i) {
+            painter.line_segment([pcb_screen(s, rect, a), pcb_screen(s, rect, b)], Stroke::new((0.15 * z).max(1.0), silk));
+        }
+        let edge = if sel { Stroke::new(2.0, Color32::from_rgb(242, 178, 41)) } else { Stroke::new(1.0, silk.gamma_multiply(0.25)) };
+        painter.rect_stroke(r, 0.0, edge, egui::StrokeKind::Middle);
         painter.text(
             r.center_top() + vec2(0.0, -1.0),
             egui::Align2::CENTER_BOTTOM,
