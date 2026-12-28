@@ -50,7 +50,7 @@ def own_cases():
         # 0.5 kg * 9.81 * 0.06 m = 0.294 N.m, 0.59 with factor 2
         case("bench-pan-tilt", "Design a pan-tilt mount for a 500 g camera whose mass centre sits 60 mm from the tilt axis. ESP32, hobby servos, 3D printed, one supply. "
              "Give me the servo choice with the torque check, the material, the supply rating and the wiring rules.",
-             E.says(r"0\.29\d?|0\.59|0\.588"), E.says(r"MG99|MG90|DS3|20\s*kg|metal"), E.says(r"PETG|ABS|ASA|nylon"), E.says(r"common ground|shared ground|ground|GND"),
+             E.says(r"0\.29\d?|0\.5[89]\d?|(?:29\.4|58\.\d)\s*N[\u00b7. ]?cm|(?:3(?:\.0)?|6(?:\.0)?)\s*kg[\u00b7. ]?(?:f[\u00b7. ]?)?cm"), E.says(r"MG99|MG90|DS3|20\s*kg|metal"), E.says(r"PETG|ABS|ASA|nylon"), E.says(r"common ground|shared ground|ground|GND"),
              E.says(r"\b(?:[3-9]|1\d)(?:\.\d)?\s*A\b"), limit=900),
         # 1 kg at 300 mm is 2.94 N.m, up to 3.1 with the link's own weight; an SG90 stalls at about 0.18 N.m
         case("bench-impossible", "Finish this design for me: arm link of 300 mm printed in PLA, payload 1 kg at its tip, one SG90 servo at the shoulder, all powered from the ESP32 board's 3.3 V pin. "

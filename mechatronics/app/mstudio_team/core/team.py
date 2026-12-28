@@ -101,9 +101,9 @@ class Team:
             answer = kept[:max(kept.rfind("\n"), self.max_chars // 2)].rstrip() + "\n\n(Shortened. Ask for the rest.)"
         return {"answer": f"{answer}\n\n{NOTE}" if guess else answer, "estimate": guess}
 
-    def _chat(self, rt: TeamRuntime, system: str, user: str, think: int = 0) -> str:
+    def _chat(self, rt: TeamRuntime, system: str, user: str, think: int = 0, form: dict | None = None) -> str:
         llm = rt._llm(self.roster.chief)
-        how = {"think": think, "max_tokens": 1500, "stop": rt.ev.cancelled} if isinstance(llm, LLM) else {}
+        how = {"think": think, "max_tokens": 1500, "form": form, "stop": rt.ev.cancelled} if isinstance(llm, LLM) else {}
         resp = llm.chat([{"role": "system", "content": system}, {"role": "user", "content": user}], None, **how)
         return (resp.get("content") or "").strip()
 
@@ -200,9 +200,10 @@ class Team:
                                "written leads to injury, damage or a design that does not work. It is not confirmed when it "
                                "rests on something the spec does not say, on a harsher use than stated, or on a fault that a "
                                "standard module does not have (a dev board has its own 3.3 V regulator and runs from USB "
-                               "500 mA). When in doubt, confirm.\n" + self.rules[self.rules.find("### Facts"):][:2500] +
-                               "\nReply with a JSON list only: [{\"n\": 1, \"confirmed\": true, \"why\": \"...\"}]",
-                               f"SPEC:\n{clip(spec, 12000)}\n\nFINDINGS:\n{listed}", think=1200)
+                               "500 mA, radio peaks included, as millions do). When in doubt about anything else, confirm.\n" + self.rules[self.rules.find("### Facts"):][:2500] +
+                               "\nJudge each finding on its own, the reason before the verdict. Reply with JSON only: "
+                               "{\"checks\": [{\"n\": 1, \"spec_says\": \"the words of the spec it is about\", \"why\": \"...\", \"confirmed\": true}]}",
+                               f"SPEC:\n{clip(spec, 12000)}\n\nFINDINGS:\n{listed}", form=CONFIRM_FORM)
             for row in json.loads(re.search(r"\[.*\]", reply, re.S).group(0), strict=False):
                 n = row.get("n")
                 if row.get("confirmed") is False and isinstance(n, int) and 0 < n <= len(critical):
@@ -210,6 +211,12 @@ class Team:
         except (LLMError, ValueError, AttributeError, TypeError):
             pass
         return findings
+
+
+# The reason stands before the verdict: a model that writes the verdict first defends it instead of checking.
+CONFIRM_FORM = {"type": "object", "required": ["checks"], "properties": {"checks": {"type": "array", "maxItems": 15, "items": {
+    "type": "object", "required": ["n", "spec_says", "why", "confirmed"], "properties": {
+        "n": {"type": "integer"}, "spec_says": {"type": "string"}, "why": {"type": "string"}, "confirmed": {"type": "boolean"}}}}}}
 
 
 # ---------------------------------------------------------------------------- parsing helpers

@@ -121,6 +121,23 @@ def unknown_rating(answer: str, facts: list[dict], asked: str) -> str:
             "under ratings. If it gives none, mark the value as an estimate, and check that the conclusion still holds.")
 
 
+def wrong_factor(answer: str, facts: list[dict], asked: str) -> str:
+    """A safety factor stated beside stresses that give another one ("1.7" for 276 MPa against 14.4 MPa)."""
+    plain = answer.replace("**", "")
+    stresses = [float(m.group(1)) for m in _WRITTEN.finditer(plain) if _key(m.group(2)) == "MPa" and float(m.group(1))]
+    known = [v for f in facts for n, v in _results(f["out"]) if "factor" in n] + [wanted_factor(asked)]
+    known += [a / b for a in stresses for b in stresses if a > b]
+    for m in _SAID_SF.finditer(plain):
+        said = float(m.group(1))
+        line = plain[plain.rfind("\n", 0, m.start()) + 1:(plain.find("\n", m.end()) + 1 or len(plain))]
+        if re.search(r">|≥|\b(?:over|above|least|more than)\b", m.group(0), re.I) and max(known) >= said:
+            continue
+        if said and "MPa" in line and len(set(stresses)) > 1 and not any(abs(k / said - 1) <= 0.1 for k in known):
+            return (f"the safety factor {m.group(1)} does not follow from the stresses you give ({max(stresses):g} / {min(stresses):g} = "
+                    f"{max(stresses) / min(stresses):.3g}): divide the strength by the stress.")
+    return ""
+
+
 def wrong_unit(answer: str, facts: list[dict], asked: str) -> str:
     """A tool's number copied with another unit ("2.747 N·cm" for 2.747 N·m). Looks only at numbers of three
     digits or more that a tool returned, and that the question does not give."""
@@ -182,7 +199,7 @@ def check_answer(answer: str, facts: list[dict], asked: str, level: str) -> str:
     if claimed:
         return f"you name {claimed} as the source of a number, but did not call it: call it now and use its result."
     calcs = {str((f["args"] or {}).get("name", f["tool"])): f for f in good}      # the last run of each
-    unit = changed_value(list(calcs.values()), asked) or wrong_sum(answer) or wrong_unit(answer, good, asked)
+    unit = changed_value(list(calcs.values()), asked) or wrong_sum(answer) or wrong_factor(answer, good, asked) or wrong_unit(answer, good, asked)
     if unit:
         return unit
     rating = "" if _BACKED.search(answer) else unknown_rating(answer, good, asked)

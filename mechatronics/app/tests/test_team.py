@@ -774,6 +774,14 @@ class TestChecks(unittest.TestCase):
                       "V = π × (11)² × 6 = 2,280.8", "0.343 + 1.030 = 1.373 N·m", "T = 1.03 + 0.34", "4 × M3 = 4 screws", "ratio 3:1 = 3"):
             self.assertEqual(wrong_sum(right), "", right)
 
+    def test_a_safety_factor_follows_from_the_stresses(self):
+        from mstudio_team.core.verify import wrong_factor
+        beam = [fact("arithmetic", {"result": 14.4})]
+        self.assertIn("19.2", wrong_factor("Stress is 14.4 MPa.\nWith a safety factor of ~1.7 against 6061 yield (~276 MPa) it is safe.", beam, ""))
+        for right in ("Stress 14.4 MPa.\nSafety factor 19 against 276 MPa.", "14.4 MPa is far below 276 MPa, safety factor of 2 included.", "2.3 MPa against 276 MPa: safety factor > 100.",
+                      "Safety factor 1.7 for the torque.\nStress 14.4 MPa, yield 276 MPa."):
+            self.assertEqual(wrong_factor(right, beam, ""), "", right)
+
     def test_the_tools_value_comes_first(self):
         from mstudio_team.core.verify import first_number
         bolt = [fact("bolt_joint", {"tightening_torque_N_m": 10.1})]
