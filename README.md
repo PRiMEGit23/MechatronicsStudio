@@ -4,8 +4,6 @@ A Windows desktop workspace for mechatronics design: parametric 3D CAD, a parts 
 wiring, PCB, firmware, simulation and an AI engineering team in one app. The CAD core is written in
 Rust; the engineering tools run in a bundled Python 3.12.
 
-![A Raspberry Pi 4 case modelled from an empty design](docs/screenshots/demo.gif)
-
 ## What it does
 
 | Area | What you get |
