@@ -22,9 +22,9 @@ from functools import lru_cache
 from pathlib import Path
 
 from . import (families_boards, families_components, families_electronics, families_hardware, families_mechanical, families_motion, families_robotics, families_sbc,
-               families_transmission)
+               families_transmission, packages)
 
-LIB_VERSION = 4
+LIB_VERSION = 5
 
 
 def library_dir() -> Path:
@@ -59,6 +59,8 @@ def _parts():
                 pid, k = f"{p.id}-{k}", k + 1
             p.id = pid
             parts[pid] = p
+    # the electronic packages of the PCB panel replace the plain envelopes of the same name
+    parts.update((m.id, m) for m in packages.models())
     from .pinouts import apply
     from . import indicators
     for p in parts.values():

@@ -453,7 +453,7 @@ class Part:
             groups.setdefault(p["group"], []).append(p)
         for g, pins in groups.items():
             out.append(f"{g} ({pins[0]['kind'].replace('_', ' ')}, {len(pins)} pins)")
-            for p in sorted(pins, key=lambda q: q["num"]):
+            for p in sorted(pins, key=lambda q: (isinstance(q["num"], str), q["num"])):
                 where = f"at x {p['at'][0]:.2f}, y {p['at'][1]:.2f} mm" if p.get("at") else ""
                 out.append(f"  {p['num']:>3}  {p['name']:<16} {where}".rstrip())
             out.append("")

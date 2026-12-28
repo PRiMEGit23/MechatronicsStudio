@@ -1119,6 +1119,8 @@ def _named(p) -> bool:
 
 def apply(p) -> bool:
     """Give `p` its named pinout, if there is one. Returns whether it has one."""
+    if p.pinout:                     # drawn from a PCB package, with its pins (packages.py)
+        return True
     entry = SPECS.get(p.name)
     if not entry:
         return _named(p)
