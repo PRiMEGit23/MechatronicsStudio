@@ -1,5 +1,16 @@
 # Release log
 
+## 0.1.0-beta.3 (2026-12-28)
+
+**Published on 2026-12-28** as a GitHub pre-release: <https://github.com/PRiMEGit23/MechatronicsStudio/releases/tag/0.1.0-beta.3>. The owner installed it on the build PC and tested it by hand. The scripted clean-machine test in Windows Sandbox has not been run for this version; beta.2 passed it, and the installer script has not changed since.
+
+SHA-256 of `Mechatronics-Studio-Setup-0.1.0-beta.3.exe` (356,908,112 bytes): `07c1939ac71e5e5ed7d6689603394190f8b6d15f08a5dc614a70c8272223975c`
+
+- **Fixed: the AI team stayed on "thinking" for ever.** A symbol such as an arrow or Ω in its text could not be sent to the app on Windows.
+- **AI team tested on a real model** (Qwen3.6-35B-A3B in LM Studio) with 52 questions that have known answers, `mechatronics/app/tests/team_eval.py`. The full round passed 47 of 51 and `long-chat` passed on its own; the real faults were fixed. The final code was tried on the 6 most important cases: 5 passed, and the sixth was a good answer that the check refused.
+- Still slow on that model: advice from two departments can take 9 minutes, a design review 6 to 7. Side remarks can be wrong.
+- All Python tests pass. The Rust code changed only in its version number; its tests were not run again.
+
 ## 0.1.0-beta.2 (2026-12-28)
 
 **Published on 2026-12-28** as a GitHub pre-release: <https://github.com/PRiMEGit23/MechatronicsStudio/releases/tag/0.1.0-beta.2>. It passed every step of the clean-machine test in Windows Sandbox, including two new checks of the engineering engine.
