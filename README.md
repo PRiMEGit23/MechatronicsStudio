@@ -1,5 +1,16 @@
 # Mechatronics Studio
 
+[![Download for Windows (.exe)](https://img.shields.io/badge/Download%20for%20Windows%20%28.exe%29-0.1.0--beta.3-2ea44f?style=for-the-badge)](https://github.com/PRiMEGit23/MechatronicsStudio/releases/download/0.1.0-beta.3/Mechatronics-Studio-Setup-0.1.0-beta.3.exe)
+
+**Beta** 0.1.0-beta.3 · 357 MB · Windows 10 and 11, 64-bit ·
+[SHA-256](https://github.com/PRiMEGit23/MechatronicsStudio/releases/download/0.1.0-beta.3/SHA256SUMS.txt) ·
+[release notes](https://github.com/PRiMEGit23/MechatronicsStudio/releases/tag/0.1.0-beta.3)
+
+Windows SmartScreen warns that the installer is from an unknown publisher, because this beta is not
+code-signed. Compare its SHA-256 with the file above, then choose **More info** and **Run anyway**.
+
+**[Contribute / fix a bug](CONTRIBUTING.md)**
+
 A Windows desktop workspace for mechatronics design: parametric 3D CAD, a parts library, fasteners,
 wiring, PCB, firmware, simulation and an AI engineering team in one app. The CAD core is written in
 Rust; the engineering tools run in a bundled Python 3.12.
@@ -28,13 +39,14 @@ Files: STEP, IGES, 3MF, STL, OBJ and glTF in and out, and URDF export. Designs a
 cargo build --release --locked -p mstudio -p mstudio-cli --bins
 ```
 
-`run-dev.cmd` starts that build with the staged Python bundle. The installer script is
-`packaging/mechatronics/installer.nsi`. More commands are in [docs/building.md](docs/building.md).
+[CONTRIBUTING.md](CONTRIBUTING.md) lists what you need first and how to start that build with the
+engineering panels. The installer script is `packaging/mechatronics/installer.nsi`. More commands are in
+[docs/building.md](docs/building.md).
 
 Python tests:
 
 ```powershell
-cd mechatronics/app; python -m unittest tests.test_pinouts tests.test_mechanical tests.test_fasteners tests.test_live tests.test_preproc tests.test_team
+cd mechatronics/app; python -m unittest tests.test_pinouts tests.test_components tests.test_mechanical tests.test_fasteners tests.test_live tests.test_preproc tests.test_team
 ```
 
 ## Command line and AI clients
