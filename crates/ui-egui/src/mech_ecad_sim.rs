@@ -170,10 +170,16 @@ fn rated_volts(value: &str) -> Option<f64> {
     value.split_whitespace().skip(1).find(|w| w.to_ascii_uppercase().contains('V')).and_then(m::parse_value).filter(|v| *v > 0.0)
 }
 
-/// An op-amp's unity-gain frequency, from ratings such as "Dual, 3–32 V, 0.7 MHz".
-fn megahertz(ratings: &str) -> Option<f64> {
-    let before = ratings.split(" MHz").next().filter(|b| b.len() < ratings.len())?;
-    before.rsplit([' ', ',']).next()?.parse().ok()
+/// Kinds of part whose model has not been shown to agree with ngspice within 2 %: the app says so.
+/// A bridge's output agrees; the voltages of its AC side to ground do not while none of its diodes
+/// conduct, as only leakage and stray capacitance set them then (docs/mechatronics/ngspice-comparison.md).
+pub fn experimental(kind: Kind) -> bool {
+    kind == Kind::Bridge
+}
+
+/// Whether a part is simulated with such a model.
+pub fn is_experimental(p: &Part) -> bool {
+    experimental(p.kind) && (p.kind != Kind::Ic || p.amplifiers().is_some())
 }
 
 /// Turn the schematic into a circuit.
@@ -351,28 +357,24 @@ pub fn build(d: &Design, nl: &Netlist) -> Result<Built, Problem> {
                     parts.push(Element::Voltage { plus, minus, wave });
                 }
             }
-            Kind::Ic if lib.is_some_and(|l| l.tags.split_whitespace().any(|t| t == "op-amp")) => {
-                let model = OpAmp { gain: 1e5, hertz: lib.and_then(|l| megahertz(l.ratings)).unwrap_or(1.0) * 1e6 };
-                let names: Vec<String> = p.pin_table().into_iter().map(|(_, n)| n).collect();
-                let one = |options: [&str; 2]| options.into_iter().find(|o| names.iter().any(|n| n == o)).unwrap_or("").to_string();
-                let (high, low) = (one(["V+", "VDD"]), one(["V-", "VSS"]));
-                let (high, low) = (pin(&high, ""), pin(&low, ""));
-                read = (String::new(), Vec::new());
-                for k in ["", "1", "2", "3", "4"] {
-                    let (plus, minus, out) = (format!("IN{k}+"), format!("IN{k}-"), format!("OUT{k}"));
-                    if [&plus, &minus, &out].iter().all(|n| names.contains(n)) {
+            Kind::Ic => {
+                if let Some(amps) = p.amplifiers() {
+                    let model = OpAmp { gain: m::AMP_GAIN, hertz: amps.hertz };
+                    let (high, low) = (pin("", &amps.high), pin("", &amps.low));
+                    read = (String::new(), Vec::new());
+                    for [plus, minus, out] in amps.each {
                         // An amplifier with nothing on its output is not in use.
-                        if !nl.of_pin.contains_key(&(i, p.slot(&out, ""))) {
+                        if !nl.of_pin.contains_key(&(i, out.clone())) {
                             continue;
                         }
                         if read.0.is_empty() {
-                            read.0 = p.slot(&out, "");
+                            read.0.clone_from(&out);
                             read.1 = vec![(parts.len(), 2)];
                         }
-                        parts.push(Element::OpAmp { plus: pin(&plus, ""), minus: pin(&minus, ""), out: pin(&out, ""), high, low, model });
+                        parts.push(Element::OpAmp { plus: pin("", &plus), minus: pin("", &minus), out: pin("", &out), high, low, model });
                     }
+                    limits.push((Quantity::Volts, Measure::Across(high, low), 0.0));
                 }
-                limits.push((Quantity::Volts, Measure::Across(high, low), 0.0));
             }
             Kind::Connector => {
                 // A mounting hole has nothing to plug in.

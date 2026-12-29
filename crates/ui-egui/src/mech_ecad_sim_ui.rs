@@ -274,6 +274,9 @@ pub fn overlay(s: &State, painter: &egui::Painter, rect: Rect) {
 pub fn part_settings(s: &mut State, ui: &mut egui::Ui, i: usize) -> bool {
     let mut changed = false;
     let Some(p) = s.d.parts.get_mut(i) else { return false };
+    if s.sim.open && sim::is_experimental(p) {
+        ui.label(tr!("sim.experimental.part"));
+    }
     match p.kind {
         Kind::Switch | Kind::SwitchSpdt => {
             let mut on = p.thrown();
@@ -413,6 +416,10 @@ fn messages(s: &State, ui: &mut egui::Ui) {
     }
     if !run.unchecked.is_empty() {
         note(ui, "mech-ecad-sim-unchecked", &tr!("sim.unchecked", parts = &names(&run.unchecked)));
+    }
+    let trial: Vec<usize> = (0..done.of.parts.len()).filter(|i| sim::is_experimental(&done.of.parts[*i]) && !run.left_out.contains(i)).collect();
+    if !trial.is_empty() {
+        ui_kit::text(ui, &tr!("sim.experimental", parts = &names(&trial)), ui_kit::Text::Report("mech-ecad-sim-experimental", true));
     }
     note(ui, "mech-ecad-sim-models", tr!("sim.models"));
 }

@@ -14,7 +14,7 @@ fn schematic(parts: &[(&str, &str, &str, &[(&str, &str)])]) -> Design {
             let num =
                 p.pin_table().into_iter().find(|(_, n)| n == name).map_or_else(|| p.slot(name, if *name == "-" { "2" } else { "1" }), |(n, _)| n);
             let (_, off, _) = p.sch_pins().into_iter().find(|(n, _, _)| *n == num).unwrap_or_else(|| panic!("{refdes} {name}"));
-            if *net == "GND" || net.starts_with('+') || *net == "VCC" {
+            if *net == "GND" || net.starts_with(['+', '-']) || *net == "VCC" {
                 let symbol = lib_part(net).unwrap_or_else(|| panic!("{net}"));
                 d.parts.push(Part::from_lib(symbol, 0, "#PWR".into(), p.place(off), 0));
             } else {
@@ -264,3 +264,6 @@ fn a_moved_part_makes_a_result_old_but_a_routed_board_does_not() {
     b.parts[2].setting = Some(1.0);
     assert!(!same_schematic(&a, &b));
 }
+
+#[path = "mech_ecad_ngspice_tests.rs"]
+mod ngspice;
