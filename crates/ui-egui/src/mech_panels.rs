@@ -38,7 +38,7 @@ pub enum Panel {
 }
 
 impl Panel {
-    pub const ALL: [Panel; 14] = [
+    pub const ALL: &'static [Panel] = &[
         Panel::Wiring,
         Panel::Simulate,
         Panel::Electronics,
@@ -325,7 +325,7 @@ pub fn tick(app: &mut SolveApp) {
         return;
     }
     app.mechatronics.ui.checked = Some(now);
-    for panel in Panel::ALL {
+    for &panel in Panel::ALL {
         if open(app, panel) {
             reload(app, panel, false);
         }

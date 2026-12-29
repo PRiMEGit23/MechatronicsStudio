@@ -35,7 +35,7 @@ pub enum Department {
 }
 
 impl Department {
-    pub const ALL: [Department; 16] = [
+    pub const ALL: &'static [Department] = &[
         Department::Design,
         Department::Studio,
         Department::Parts,
@@ -122,7 +122,7 @@ pub fn current(app: &SolveApp) -> Department {
     {
         return d;
     }
-    for d in Department::ALL {
+    for &d in Department::ALL {
         if d.panel().is_some_and(|p| crate::mech_panels::open(app, p)) {
             return d;
         }
@@ -131,7 +131,7 @@ pub fn current(app: &SolveApp) -> Department {
 }
 
 pub fn select(app: &mut SolveApp, d: Department) {
-    for p in Panel::ALL {
+    for &p in Panel::ALL {
         if Some(p) != d.panel() && crate::mech_panels::open(app, p) && !p.left() {
             crate::mech_panels::set_open(app, p, false);
         }
@@ -175,7 +175,7 @@ pub fn show(app: &mut SolveApp, ui: &mut egui::Ui, rect: Rect) {
     let cell = ((rect.height() - 40.0) / (Department::ALL.len() as f32 + 2.6)).clamp(40.0, 56.0);
     let mut y = rect.top() + 8.0;
     let mut picked = None;
-    for d in Department::ALL {
+    for &d in Department::ALL {
         let r = Rect::from_min_size(pos2(rect.left(), y), vec2(rect.width() - 1.0, cell));
         if button(ui, &painter, r, d.label(), d.tip(), active == d, |p, c, s| icon(p, d, c, s)) {
             picked = Some(d);
