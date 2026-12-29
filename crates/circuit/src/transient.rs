@@ -37,7 +37,7 @@ pub fn transient(circuit: &Circuit, span: &Span, each: &mut dyn FnMut(&Solution)
     let mut s = System::new(circuit)?;
     let waves: Vec<_> = circuit.elements.iter().filter_map(|e| e.wave()).collect();
     let fastest = waves.iter().filter_map(|w| w.hertz()).fold(0.0, f64::max);
-    let mut longest = span.stop / 200.0;
+    let mut longest = span.stop / 1000.0;
     if fastest > 0.0 {
         longest = longest.min(1.0 / (40.0 * fastest));
     }

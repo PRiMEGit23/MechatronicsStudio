@@ -162,8 +162,8 @@ impl Fet {
     /// The channel current from drain to source for `vds ≥ 0` (as an N channel), and its slopes along
     /// `vgs` and `vds`.
     fn channel(&self, vgs: f64, vds: f64) -> (f64, f64, f64) {
-        // The square law's start is rounded off over a few tens of millivolts, as a real channel's is.
-        const W: f64 = 2.0 * 1.4 * VT;
+        // The square law's start is rounded off just enough for the solver: SPICE's level 1 has a sharp corner there.
+        const W: f64 = 5e-3;
         let (over, slope) = soft((vgs - self.vt) / W);
         let over = over * W;
         let long = 1.0 + self.lambda * vds;
