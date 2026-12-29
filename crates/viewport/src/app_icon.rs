@@ -1,5 +1,5 @@
 //! Application mark: Mechatronics Studio's M with its amber joint, shared by desktop, packaging and
-//! CLI. (Mechatronics Studio's mark is not used: its name, logo and app icon are not ours to ship.)
+//! CLI. (The upstream project's mark is not used: its name, logo and app icon are not ours to ship.)
 
 /// Render the application mark as row-major, straight-alpha RGBA pixels.
 ///

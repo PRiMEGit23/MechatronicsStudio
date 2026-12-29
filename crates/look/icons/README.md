@@ -132,7 +132,7 @@ actually opens; document unreachable or untested contexts in the audit report.
 
 ## Licence
 
-The SVG masters in `design/svg/` are Mechatronics Studio's interface icon artwork, under the Mechatronics Studio
-Brand Licence ([THIRD_PARTY_LICENSES.md](../../../THIRD_PARTY_LICENSES.md)) unless their row in THIRD_PARTY_LICENSES.md names
+The SVG masters in `design/svg/` are Mechatronics Studio's interface icon artwork, under
+MIT OR Apache-2.0 ([THIRD_PARTY_LICENSES.md](../../../THIRD_PARTY_LICENSES.md)) unless their row in THIRD_PARTY_LICENSES.md names
 another licence. The tools in `design/tools/`, the tables in `design/*.toml` and the code that
 compiles the masters are MIT OR Apache-2.0. THIRD_PARTY_LICENSES.md lists every file with its licence.

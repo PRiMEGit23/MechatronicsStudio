@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <title>Mechatronics Studio</title>
+  <rect width="256" height="256" rx="56" fill="#20252b"/>
+  <path d="M40 200 L104 72 L152 152 L184 104 L216 200" fill="none" stroke="#e3e6ea" stroke-width="20" stroke-linejoin="round"/>
+  <circle cx="104" cy="72" r="23" fill="#f2b229"/>
+</svg>

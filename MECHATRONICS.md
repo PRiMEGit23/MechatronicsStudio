@@ -145,5 +145,5 @@ New files are saved as `.mstudio`; designs saved by earlier releases still open.
 
 The app's name, icon and interface icons are its own, under MIT OR Apache-2.0. The upstream
 project's name, logo and app icon are covered by its brand licence, printed in
-`THIRD_PARTY_LICENSES.md`; none of them is in the installer. Some of those files are still in the
-source tree (`assets/branding`, `assets/icons/app`).
+`THIRD_PARTY_LICENSES.md`; none of them is in the program, the installer or the
+current source tree. Earlier commits still hold some of those files.

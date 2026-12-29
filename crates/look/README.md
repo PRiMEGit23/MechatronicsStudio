@@ -24,15 +24,14 @@ Read `icons/AGENTS.md` and `icons/STYLE_GUIDE.md` before icon work.
 
 ## Licence
 
-The crate's licence expression is `(MIT OR Apache-2.0) AND LicenseRef-Upstream-Brand AND OFL-1.1`,
-because it ships three kinds of file:
+The crate's licence expression is `(MIT OR Apache-2.0) AND OFL-1.1`,
+because it ships two kinds of file:
 
 - **Code** (`src/`, `build.rs`, the icon tools in `icons/design/tools/`), the palette and alias
   tables and the built-in themes (`themes/*.json`): MIT OR Apache-2.0, like the rest of Mechatronics Studio.
-- **Interface icon artwork**, the SVG masters in `icons/design/svg/`: the Mechatronics Studio Brand Licence
-  ([THIRD_PARTY_LICENSES.md](../../THIRD_PARTY_LICENSES.md)), except masters whose row in THIRD_PARTY_LICENSES.md names another
-  licence. Use them as part of Mechatronics Studio; using them in another program needs the maintainers'
-  written permission first. A host that installs the kit with its own icon set uses none of them.
+- **Interface icon artwork**, the SVG masters in `icons/design/svg/`: original artwork, MIT OR Apache-2.0
+  too, except masters whose row in [THIRD_PARTY_LICENSES.md](../../THIRD_PARTY_LICENSES.md) names
+  another licence. A host that installs the kit with its own icon set uses none of them.
 - **IBM Plex faces** (`fonts/`): SIL OFL 1.1, with the licence text beside each (`fonts/*/OFL.txt`).
 
 Every file has a row in the repository's THIRD_PARTY_LICENSES.md naming its licence.

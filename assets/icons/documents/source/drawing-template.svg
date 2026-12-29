@@ -1,8 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Mechatronics Studio Drawing Template</title>
-  <path d="M17 4L40 4L52 16L52 55.5Q52 60 47.5 60L16.5 60Q12 60 12 55.5L12 8.5Q12 4 16.5 4Z" fill="#e2e8ef" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M40 4L40 13Q40 16 43 16L52 16Z" fill="#9567e2" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M17.5 20.5L46.5 20.5L46.5 54L17.5 54Z" fill="none" stroke="#7349cd" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M29 44L46.5 44L46.5 54L29 54Z" fill="#decff8" stroke="#7349cd" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M29 49L46.5 49" fill="none" stroke="#7349cd" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M14 4H40L52 16V56a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V6a2 2 0 0 1 2-2Z" fill="#20252b" stroke="#e3e6ea" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M19 22H45V52H19Z" fill="none" stroke="#e3e6ea" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M31 43.5H45V52H31Z" fill="#f2b229" stroke="#f2b229" stroke-width="3.2" stroke-linejoin="round"/>
 </svg>

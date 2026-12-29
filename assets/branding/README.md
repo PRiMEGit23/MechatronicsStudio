@@ -1,79 +1,27 @@
 # Mechatronics Studio brand kit
 
-Logo files for stickers, shirts, the web and social posts. Everything in `logo/` is drawn
-from the upstream app icon,
-which is also the last frame of the loading animation (`assets/styles/web/loading-logo.svg`).
-The SVGs are plain paths: no scripts, fonts, animation or external links, so any printer can use them.
-
-## Files
+Logo files for the web, posts and print. The mark is the app icon: a light M on a dark tile, with
+an amber joint. Its original drawing is `mechatronics/studio-mark.svg`. The SVGs are plain
+paths: no scripts, fonts or external links.
 
 | File | Use it for |
 |---|---|
-| `logo/mstudio-mark.svg` | The mark in full colour. First choice for stickers, print and the web. |
-| `logo/mstudio-mark-mono-black.svg` | One-colour print on light material: screen-printed shirts, stamps, engraving, vinyl. |
-| `logo/mstudio-mark-mono-white.svg` | One-colour print on dark material, such as a white print on a dark shirt. |
-| `logo/mstudio-mark-512.png`, `-1024.png`, `-2048.png` | Transparent square PNGs for places that don't take SVG: avatars, social posts, slides, print shops that ask for a bitmap (send the 2048). |
-| `logo/mstudio-wordmark.svg` | The name on its own, outlined to paths. |
-| `logo/mstudio-lockup-horizontal.svg` | Mark and name side by side: headers, banners, shirt fronts, wide stickers. |
-| `web/source/og.png` | The existing link preview card for the docs site. |
+| `logo/mstudio-mark.svg` | The mark. First choice everywhere. |
+| `logo/mstudio-mark-512.png`, `-1024.png`, `-2048.png` | Places that don't take SVG. The corners are transparent. |
+| `logo/mstudio-wordmark.svg` | The name on its own, for light backgrounds. |
+| `logo/mstudio-lockup-horizontal.svg` | Mark and name side by side, for light backgrounds. |
+| `web/source/og.png` | The link preview card of the docs site. |
 
-The gaps between the faces are part of the logo. In the colour and one-colour files they are
-transparent, so the material shows through. For a die-cut sticker, cut around the outer shape
-and let the backing colour (white is best) fill the gaps.
+| Colour | Hex |
+|---|---|
+| Tile and name | `#20252b` |
+| Line | `#e3e6ea` |
+| Joint | `#f2b229` |
 
-## Colours
-
-The mark's five faces each use a two-stop gradient from the icon source:
-
-| Face | From | To |
-|---|---|---|
-| Top | `#51adff` | `#2b83f1` |
-| Left | `#258df5` | `#1461da` |
-| Right | `#1b66cf` | `#124596` |
-| Lower step (top) | `#459fff` | `#2379e7` |
-| Upper step (inner side) | `#1d63c6` | `#15499e` |
-
-Other colours, all already used in the project:
-
-| Colour | Hex | Where it comes from |
-|---|---|---|
-| Wordmark blue | `#15499e` | loading logo `--word` |
-| Interface accent | `#2678da` | light theme `accent` token (`crates/theme/src/palettes.rs`) |
-| Light background | `#e8ebf0` | web loading screen (`assets/styles/web/loading.css`) |
-| Dark background | `#1f232b` | dark theme `file_background` token |
-| Black / white | `#000000` / `#ffffff` | one-colour versions only |
-
-If a printer can't do gradients, use the one-colour files, or fill every face with `#2678da`.
-
-## Clear space and size
-
-- Keep empty space around the mark of at least one fifth of its height on every side. Treat
-  the lockup the same way, measured from the mark.
-- Smallest mark: 16 px tall on screen, 12 mm tall in print. Below that the gaps fill in.
-- Smallest lockup: 120 px wide on screen, 40 mm wide in print.
-
-## Don'ts
-
-- Don't recolour it outside the colours above.
-- Don't stretch, squash, rotate, skew or crop it. Scale it evenly.
-- Don't add shadows, outlines, glows, bevels or other effects.
-- Don't fill or close the gaps between the faces, or move the faces apart.
-- Don't rearrange the lockup, retype the name in another font, or put the mark on a busy
-  background where it loses contrast.
-
-## Name and logo
-
-The Mechatronics Studio code is licensed MIT OR Apache-2.0 (see the [README](../../README.md#licence)); these
-files are not (see Licence below). The name Mechatronics Studio and this logo identify the Mechatronics Studio
-project. Use them to refer to the project, for example in an article, a talk, or a sticker for a
-meetup. If you publish a fork or a modified build, give it its own name and logo so people
-don't mistake it for Mechatronics Studio.
-
-The wordmark is set in IBM Plex Sans Bold (SIL Open Font License 1.1, the interface font in
-`crates/look/fonts/ibm-plex-sans/`) and outlined, so you don't need the font to print it.
+Scale the mark evenly and keep it at least 16 px tall. The name is set in Archivo Bold
+(SIL Open Font License 1.1, `crates/look/fonts/archivo/`) and outlined.
 
 ## Licence
 
-The Mechatronics Studio name, logo and brand kit are under the Mechatronics Studio Brand Licence
-([THIRD_PARTY_LICENSES.md](../../THIRD_PARTY_LICENSES.md)). Using them for anything other than Mechatronics Studio needs the
-maintainers' written permission first.
+MIT OR Apache-2.0, like the rest of Mechatronics Studio. If you publish a modified build, please give it its own
+name and logo, so people can tell the two apart.

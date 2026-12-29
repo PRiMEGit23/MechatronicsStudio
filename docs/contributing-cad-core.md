@@ -655,6 +655,4 @@ about 250 KB and a clip under about 1 MB.
 ## Licence
 
 By contributing you agree that your contribution is licensed as MIT OR Apache-2.0, like the rest
-of Mechatronics Studio. A contribution to the branding or the interface icon artwork (`assets/branding`,
-`assets/icons/app`, the SVG masters in `crates/look/icons/design/svg`) is licensed under
-[THIRD_PARTY_LICENSES.md](../THIRD_PARTY_LICENSES.md), which lets the maintainers also license it as MIT OR Apache-2.0. Mechatronics Studio isn't affiliated with any CAD vendor; product names are trademarks of their owners (see NOTICE).
+of Mechatronics Studio, artwork included. Mechatronics Studio isn't affiliated with any CAD vendor; product names are trademarks of their owners (see NOTICE).
