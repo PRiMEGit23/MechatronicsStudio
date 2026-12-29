@@ -16,6 +16,7 @@ const ALLOWED_LITERALS: &[(&str, usize, &str)] = &[
         "(fork) net, pin and reference text drawn on the board and schematic at the zoom's scale: graphic size, not \
          typography; its two fixed 11 px captions should become tokens",
     ),
+    ("mech_ecad_sim_ui.rs", 1, "(fork) voltages and currents drawn on the schematic at the zoom's scale: graphic size, not typography"),
 ];
 
 pub(crate) fn test_only(attrs: &[syn::Attribute]) -> bool {

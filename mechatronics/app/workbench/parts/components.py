@@ -11,6 +11,7 @@ everything else is "typical": check pins and ratings against the datasheet befor
 from __future__ import annotations
 
 import math
+import re
 from dataclasses import dataclass, field
 
 from .packages import PACKAGES
@@ -22,12 +23,12 @@ SLOTS = {
     "Diode": "A K", "Led": "A K", "Zener": "A K", "Schottky": "A K", "Tvs": "A K", "Bridge": "AC1 AC2 + -",
     "Npn": "B C E", "Pnp": "B C E", "Nmos": "G D S", "Pmos": "G D S", "Njf": "G D S", "Pjf": "G D S", "Igbt": "G C E",
     "Scr": "A K G", "Triac": "MT1 MT2 G", "Opto": "A K C E", "Regulator": "IN OUT GND", "Relay": "COIL1 COIL2 COM NO NC", "SwitchSpdt": "COM NO NC",
-    "TestPoint": "1", "Ic": "", "Connector": "", "Power": "", "Ground": "",
+    "TestPoint": "1", "Source": "+ -", "Ic": "", "Connector": "", "Power": "", "Ground": "",
 }
 PREFIX = {"Resistor": "R", "Capacitor": "C", "Polarized": "C", "Inductor": "L", "Ferrite": "FB", "Fuse": "F", "Thermistor": "TH", "Varistor": "RV",
           "Ldr": "LDR", "Switch": "SW", "SwitchSpdt": "SW", "Crystal": "Y", "Buzzer": "BZ", "Potentiometer": "RV", "Transformer": "T", "Relay": "K",
           "Npn": "Q", "Pnp": "Q", "Nmos": "Q", "Pmos": "Q", "Njf": "Q", "Pjf": "Q", "Igbt": "Q", "Scr": "D", "Triac": "D", "Connector": "J",
-          "TestPoint": "TP", "Diode": "D", "Led": "D", "Zener": "D", "Schottky": "D", "Tvs": "D", "Bridge": "D", "Power": "#PWR", "Ground": "#PWR"}
+          "TestPoint": "TP", "Diode": "D", "Led": "D", "Zener": "D", "Schottky": "D", "Tvs": "D", "Bridge": "D", "Power": "#PWR", "Ground": "#PWR", "Source": "V"}
 
 
 @dataclass
@@ -57,6 +58,13 @@ class Component:
     spice: str = ""
     source: str = "typical"
     tags: str = ""
+    limits: tuple = (0.0, 0.0, 0.0)     # the most volts, amps and watts, as in `ratings`; 0: not known
+
+
+# The power a package can lose in still air on a small board, with no heatsink (W): typical values.
+WATTS = {"0201": 0.05, "0402": 0.0625, "0603": 0.1, "0805": 0.125, "1206": 0.25, "1210": 0.5, "1812": 0.75, "2010": 0.75, "2512": 1.0,
+         "Axial 1/8W P7.62": 0.125, "Axial 1/4W P10.16": 0.25, "Axial 1/2W P12.7": 0.5, "Axial 1W P15.24": 1.0, "Axial 2W P20.32": 2.0,
+         "SOT-23": 0.35, "TO-92": 0.625, "TO-92 wide": 0.625, "TO-126": 1.25, "TO-220": 2.0, "TO-252": 1.5}
 
 
 COMPONENTS: list[Component] = []
@@ -70,18 +78,25 @@ def _pins(p):
     return [(str(i + 1), n) for i, n in enumerate(p)]
 
 
-def add(group, name, kind, value, pins, options, ratings="", spice="", prefix="", source="typical", tags="", variant=""):
+def add(group, name, kind, value, pins, options, ratings="", spice="", prefix="", source="typical", tags="", variant="", limits=(0, 0, 0)):
     """`options`: footprints, or (footprint, part number[, its own pins])."""
     out = []
     for o in options:
         o = (o,) if isinstance(o, str) else o
         out.append(Option(o[0], o[1] if len(o) > 1 else "", _pins(o[2] if len(o) > 2 else pins), variant))
-    COMPONENTS.append(Component(name, group, kind, prefix or PREFIX.get(kind, "U"), value, out, ratings, spice, source, tags))
+    COMPONENTS.append(Component(name, group, kind, prefix or PREFIX.get(kind, "U"), value, out, ratings, spice, source, tags, limits))
 
 
 # ------------------------------------------------------------------------------------------ models from ratings
 def _f(v):
     return f"{v:.4g}"
+
+
+def most(ratings):
+    """The first voltage and current of a rating such as "40 V, 200 mA"."""
+    v = re.search(r"([\d.]+) V\b", ratings)
+    a = re.search(r"([\d.]+) (m?)A\b", ratings)
+    return (float(v[1]) if v else 0.0, float(a[1]) * (1e-3 if a[2] else 1.0) if a else 0.0, 0.0)
 
 
 def d_model(vf, i, n=1.8, rs=0.05, bv=0.0, cj=0.0):
@@ -128,8 +143,8 @@ def _passives():
     add(g, "Ferrite bead", "Ferrite", "600R@100MHz", "1 2", ["0603", "0402", "0805", "1206"], "Value is the impedance at 100 MHz", source="standard", tags="emi filter", variant="L")
     add(g, "Common-mode choke", "Transformer", "10mH", {"1": "P1", "2": "P2", "3": "S2", "4": "S1"}, ["Choke common-mode 4-pin"], "Pin positions differ by maker", prefix="L", tags="emi mains filter")
     add(g, "Transformer, mains", "Transformer", "230V/12V 2VA", {"1": "P1", "2": "P2", "3": "S2", "4": "S1"}, ["Transformer PCB 4-pin"], "Pin positions differ by maker; keep mains clearances", tags="power supply")
-    add(g, "Potentiometer", "Potentiometer", "10k", {"1": "1", "2": "W", "3": "3", "MP": "LUG"}, ["Potentiometer RV09"], "9 mm, 0.05 W; two lugs hold it to the board", tags="pot variable knob volume")
-    add(g, "Trimmer", "Potentiometer", "10k", "1 W 3", [("Trimmer 3296W", "3296W-1-103LF"), ("Trimmer 3362P", "3362P-1-103LF")], "0.5 W", tags="trimpot preset variable bourns")
+    add(g, "Potentiometer", "Potentiometer", "10k", {"1": "1", "2": "W", "3": "3", "MP": "LUG"}, ["Potentiometer RV09"], "9 mm, 0.05 W; two lugs hold it to the board", tags="pot variable knob volume", limits=(0, 0, 0.05))
+    add(g, "Trimmer", "Potentiometer", "10k", "1 W 3", [("Trimmer 3296W", "3296W-1-103LF"), ("Trimmer 3362P", "3362P-1-103LF")], "0.5 W", tags="trimpot preset variable bourns", limits=(0, 0, 0.5))
     add(g, "Resistor array, 4 isolated", "Ic", "10k", "R1A R2A R3A R4A R4B R3B R2B R1B", ["Array 4x0603"], "1/16 W each", prefix="RN", tags="network")
     add(g, "Resistor network, 8 bussed", "Ic", "10k", "COM R1 R2 R3 R4 R5 R6 R7 R8", ["SIP-9"], "1/8 W each", prefix="RN", tags="network array pull-up")
     add(g, "Thermistor, NTC", "Thermistor", "10k B3950", "1 2", ["NTC disc D5 P5", "0603", "0805"], "Value is the resistance at 25 °C and the B constant", tags="temperature sensor", variant="R")
@@ -154,7 +169,7 @@ def _diodes():
             ("1N4007", [("DO-41", "1N4007"), ("SMA", "M7")], "1000 V, 1 A", d_model(0.93, 1, 1.8, 0.04, 1000, 15e-12)),
             ("1N5408", [("DO-201AD", "1N5408")], "1000 V, 3 A", d_model(0.95, 3, 1.8, 0.02, 1000, 40e-12)),
             ("UF4007", [("DO-41", "UF4007")], "1000 V, 1 A, 75 ns", d_model(1.4, 1, 2.0, 0.15, 1000, 15e-12))):
-        add(g, name, "Diode", name, ka, opts, rat, sp, tags="rectifier signal switching")
+        add(g, name, "Diode", name, ka, opts, rat, sp, tags="rectifier signal switching", limits=most(rat))
     for name, opts, rat, sp in (
             ("1N5819", [("DO-41", "1N5819"), ("SOD-123", "B5819W")], "40 V, 1 A", d_model(0.55, 1, 1.1, 0.06, 40, 110e-12)),
             ("1N5822", [("DO-201AD", "1N5822")], "40 V, 3 A", d_model(0.5, 3, 1.1, 0.03, 40, 190e-12)),
@@ -163,19 +178,19 @@ def _diodes():
             ("SS54", [("SMC", "SS54"), ("SMA", "SS54")], "40 V, 5 A", d_model(0.55, 5, 1.1, 0.02, 40, 300e-12)),
             ("MBR1045", [("TO-220-2", "MBR1045")], "45 V, 10 A", d_model(0.57, 10, 1.1, 0.012, 45, 500e-12)),
             ("BAT54", [("SOT-23", "BAT54", "A NC K")], "30 V, 200 mA", d_model(0.4, 0.01, 1.1, 2.0, 30, 10e-12))):
-        add(g, name, "Schottky", name, ka, opts, rat, sp, tags="schottky low drop")
-    add(g, "Zener diode, 0.5 W", "Zener", "5V1", ka, [("SOD-123", "BZT52C5V1"), ("DO-35", "BZX55C5V1")], "0.5 W, 5 %; value is the Zener voltage", d_model(0.9, 0.01, 1.5, 1.0), tags="bzt52 bzx55 voltage reference")
-    add(g, "Zener diode, 1 W", "Zener", "5V1", ka, [("DO-41", "1N4733A"), ("SMA", "SMAZ5V1")], "1 W; value is the Zener voltage (1N4728A 3V3 to 1N4764A 100 V)", d_model(1.0, 0.1, 1.5, 0.5), tags="1n47 voltage reference")
+        add(g, name, "Schottky", name, ka, opts, rat, sp, tags="schottky low drop", limits=most(rat))
+    add(g, "Zener diode, 0.5 W", "Zener", "5V1", ka, [("SOD-123", "BZT52C5V1"), ("DO-35", "BZX55C5V1")], "0.5 W, 5 %; value is the Zener voltage", d_model(0.9, 0.01, 1.5, 1.0), tags="bzt52 bzx55 voltage reference", limits=(0, 0, 0.5))
+    add(g, "Zener diode, 1 W", "Zener", "5V1", ka, [("DO-41", "1N4733A"), ("SMA", "SMAZ5V1")], "1 W; value is the Zener voltage (1N4728A 3V3 to 1N4764A 100 V)", d_model(1.0, 0.1, 1.5, 0.5), tags="1n47 voltage reference", limits=(0, 0, 1))
     add(g, "TVS diode, one way", "Tvs", "5V0", ka, [("SMA", "SMAJ5.0A"), ("SMB", "SMBJ5.0A"), ("SMC", "SMCJ5.0A"), ("DO-15", "P6KE6.8A"), ("DO-201AD", "1.5KE6.8A"), ("SOD-323", "PESD5V0S1BA")],
         "SMA 400 W, SMB 600 W, SMC 1500 W; value is the standing voltage", tags="esd surge protection transient")
     add(g, "USBLC6-2", "Ic", "USBLC6-2SC6", "IO1 GND IO2 IO2 VBUS IO1", [("SOT-23-6", "USBLC6-2SC6")], "USB data line ESD protection, 3.5 pF", prefix="D", tags="tvs esd usb")
     add(g, "BAV99", "Ic", "BAV99", "A1 K2 K1A2", [("SOT-23", "BAV99")], "Two diodes in series, 100 V, 200 mA", prefix="D", tags="dual clamp")
-    add(g, "Bridge rectifier MB6S", "Bridge", "MB6S", "AC1 AC2 + -", [("MBS (TO-269AA)", "MB6S")], "600 V, 0.5 A", source="datasheet", tags="mb10s rectifier")
+    add(g, "Bridge rectifier MB6S", "Bridge", "MB6S", "AC1 AC2 + -", [("MBS (TO-269AA)", "MB6S")], "600 V, 0.5 A", d_model(0.95, 0.4, 1.8, 0.1, 600), source="datasheet", tags="mb10s rectifier", limits=(600, 0.5, 0))
     g = "LEDs"
     for c, vf in (("Red", 1.9), ("Green", 2.9), ("Blue", 3.0), ("Yellow", 2.0), ("White", 3.0)):
         # chip LEDs share one 3D body, so only the round LEDs differ by colour
         add(g, f"LED, {c.lower()}", "Led", c, ka, ["0603", "0402", "0805", "1206", "LED 5mm", "LED 3mm"] + (["LED 10mm"] if c != "Yellow" else []),
-            f"About {vf} V, 20 mA at most; pin 1 is the cathode", d_model(vf, 0.01, 2.5, 5), tags="light indicator", variant=c.lower())
+            f"About {vf} V, 20 mA at most; pin 1 is the cathode", d_model(vf, 0.01, 2.5, 5), tags="light indicator", variant=c.lower(), limits=(0, 0.02, 0))
         for o in COMPONENTS[-1].options:
             if o.footprint[0].isdigit():
                 o.variant = "LED"
@@ -196,14 +211,14 @@ def _transistors():
             ("S8050", "NPN", "E B C", "S8050", "25 V, 500 mA", 200, 150e6), ("S8550", "PNP", "E B C", "S8550", "25 V, 500 mA", 200, 150e6),
             ("2N5551", "NPN", "E B C", "MMBT5551", "160 V, 600 mA", 150, 100e6), ("2N5401", "PNP", "E B C", "MMBT5401", "150 V, 600 mA", 150, 100e6)):
         mpn = {"2N2222A": "PN2222A", "2N2907A": "PN2907A"}.get(name, name)
-        add(g, name, k.capitalize(), name, to92, [("SOT-23", sot, "B E C"), ("TO-92", mpn), ("TO-92 wide", mpn)], rat, q_model(k, beta, ft), tags=f"bjt bipolar {k.lower()} {sot}")
+        add(g, name, k.capitalize(), name, to92, [("SOT-23", sot, "B E C"), ("TO-92", mpn), ("TO-92 wide", mpn)], rat, q_model(k, beta, ft), tags=f"bjt bipolar {k.lower()} {sot}", limits=most(rat))
     for name, k, rat, beta in (("TIP31C", "NPN", "100 V, 3 A", 40), ("TIP32C", "PNP", "100 V, 3 A", 40), ("TIP41C", "NPN", "100 V, 6 A", 40), ("TIP42C", "PNP", "100 V, 6 A", 40)):
-        add(g, name, k.capitalize(), name, "B C E", [("TO-220", name)], rat + "; the tab is the collector", q_model(k, beta, 3e6, 80e-12), tags=f"bjt power {k.lower()}")
+        add(g, name, k.capitalize(), name, "B C E", [("TO-220", name)], rat + "; the tab is the collector", q_model(k, beta, 3e6, 80e-12), tags=f"bjt power {k.lower()}", limits=most(rat))
     for name, k in (("TIP120", "NPN"), ("TIP122", "NPN"), ("TIP125", "PNP"), ("TIP127", "PNP")):
         v = 60 if name in ("TIP120", "TIP125") else 100
         add(g, name, k.capitalize(), name, "B C E", [("TO-220", name)], f"{v} V, 5 A Darlington, hFE 1000; the tab is the collector", tags=f"darlington power {k.lower()}")
     for name, k in (("BD139", "NPN"), ("BD140", "PNP")):
-        add(g, name, k.capitalize(), name, "E C B", [("TO-126", name)], "80 V, 1.5 A", q_model(k, 100, 50e6, 20e-12), tags=f"bjt power {k.lower()}")
+        add(g, name, k.capitalize(), name, "E C B", [("TO-126", name)], "80 V, 1.5 A", q_model(k, 100, 50e6, 20e-12), tags=f"bjt power {k.lower()}", limits=(80, 1.5, 0))
     for name, ch, opts, rat, vth, rds, vgs in (
             ("2N7002", "N", [("SOT-23", "2N7002"), ("TO-92", "2N7000", "S G D")], "60 V, 115 mA (200 mA 2N7000), 5 Ω", 2.1, 3.0, 10),
             ("BSS138", "N", [("SOT-23", "BSS138")], "50 V, 200 mA, 3.5 Ω; for level shifting", 1.3, 1.5, 4.5),
@@ -213,7 +228,7 @@ def _transistors():
             ("SI2301", "P", [("SOT-23", "SI2301")], "20 V, 2.3 A, 110 mΩ; logic level", 0.8, 0.09, 4.5),
             ("IRLML6402", "P", [("SOT-23", "IRLML6402")], "20 V, 3.7 A, 65 mΩ; logic level", 0.55, 0.05, 4.5),
             ("BSS84", "P", [("SOT-23", "BSS84")], "50 V, 130 mA, 10 Ω", 1.6, 5.0, 5)):
-        add(g, name, "Nmos" if ch == "N" else "Pmos", name, "G S D", opts, rat, m_model(ch, vth, rds, vgs), tags=f"mosfet {ch.lower()}-channel" + (" 2N7000" if name == "2N7002" else ""))
+        add(g, name, "Nmos" if ch == "N" else "Pmos", name, "G S D", opts, rat, m_model(ch, vth, rds, vgs), tags=f"mosfet {ch.lower()}-channel" + (" 2N7000" if name == "2N7002" else ""), limits=most(rat))
     for name, ch, opts, rat, vth, rds, vgs in (
             ("IRLZ44N", "N", ["TO-220"], "55 V, 47 A, 22 mΩ; logic level", 1.5, 0.022, 10), ("IRFZ44N", "N", ["TO-220"], "55 V, 49 A, 17.5 mΩ; needs 10 V on the gate", 3.0, 0.0175, 10),
             ("IRLB8721", "N", ["TO-220"], "30 V, 62 A, 8.7 mΩ; logic level", 1.8, 0.0065, 10), ("IRF3205", "N", ["TO-220"], "55 V, 110 A, 8 mΩ; needs 10 V on the gate", 3.0, 0.008, 10),
@@ -221,11 +236,11 @@ def _transistors():
             ("IRF840", "N", ["TO-220"], "500 V, 8 A, 850 mΩ", 3.0, 0.85, 10), ("IRF9540N", "P", ["TO-220"], "100 V, 23 A, 117 mΩ; needs 10 V on the gate", 3.0, 0.117, 10),
             ("IRF4905", "P", ["TO-220"], "55 V, 74 A, 20 mΩ; needs 10 V on the gate", 3.0, 0.02, 10), ("AOD4184A", "N", ["TO-252"], "40 V, 50 A, 7 mΩ", 2.1, 0.007, 10),
             ("IRLR7843", "N", ["TO-252"], "30 V, 161 A, 3.3 mΩ; logic level", 1.9, 0.0033, 10)):
-        add(g, name, "Nmos" if ch == "N" else "Pmos", name, "G D S", [(o, name) for o in opts], rat + "; the tab is the drain", m_model(ch, vth, rds, vgs), tags=f"mosfet power {ch.lower()}-channel")
+        add(g, name, "Nmos" if ch == "N" else "Pmos", name, "G D S", [(o, name) for o in opts], rat + "; the tab is the drain", m_model(ch, vth, rds, vgs), tags=f"mosfet power {ch.lower()}-channel", limits=most(rat))
     add(g, "N-MOSFET, PowerPAK SO-8", "Nmos", "NMOS", "S S S G D D D D D", ["PowerPAK SO-8"], "Usual pin order for 5 × 6 mm power MOSFETs", tags="mosfet power son 5x6")
-    add(g, "J113", "Njf", "J113", "D S G", [("TO-92", "J113")], "35 V, 2 mA at least, 100 Ω; drain and source can be swapped", j_model("N", 1.5, 0.01), tags="jfet n-channel")
-    add(g, "2N5457", "Njf", "2N5457", "D S G", [("TO-92", "2N5457")], "25 V, 1–5 mA", j_model("N", 1.8, 0.003), tags="jfet n-channel")
-    add(g, "2N5460", "Pjf", "2N5460", "S D G", [("TO-92", "2N5460")], "40 V, 1–5 mA", j_model("P", 2.5, 0.003), source="datasheet", tags="jfet p-channel")
+    add(g, "J113", "Njf", "J113", "D S G", [("TO-92", "J113")], "35 V, 2 mA at least, 100 Ω; drain and source can be swapped", j_model("N", 1.5, 0.01), tags="jfet n-channel", limits=(35, 0, 0))
+    add(g, "2N5457", "Njf", "2N5457", "D S G", [("TO-92", "2N5457")], "25 V, 1–5 mA", j_model("N", 1.8, 0.003), tags="jfet n-channel", limits=(25, 0, 0))
+    add(g, "2N5460", "Pjf", "2N5460", "S D G", [("TO-92", "2N5460")], "40 V, 1–5 mA", j_model("P", 2.5, 0.003), source="datasheet", tags="jfet p-channel", limits=(40, 0, 0))
     add(g, "FGH40N60SMD", "Igbt", "FGH40N60SMD", "G C E", [("TO-247", "FGH40N60SMD")], "600 V, 40 A, 1.9 V, diode inside", tags="igbt power")
     add(g, "IKW25N120", "Igbt", "IKW25N120", "G C E", [("TO-247", "IKW25N120")], "1200 V, 25 A, diode inside", tags="igbt power")
     add(g, "BT151", "Scr", "BT151", "K A G", [("TO-220", "BT151-500R")], "500 V, 12 A RMS, 15 mA gate; the tab is the anode", tags="thyristor scr")
@@ -439,9 +454,9 @@ def _digital():
 # ------------------------------------------------------------------------------------------ electromechanical
 def _electromech():
     g = "Switches and relays"
-    add(g, "Push button", "Switch", "Push", "1 2", [("Tactile 6x6 THT", "B3F-1000"), "Tactile 6x6 SMD", "Tactile 12x12 THT"], "12–24 V, 50 mA", source="datasheet", tags="tactile switch momentary sw")
-    add(g, "Slide switch", "SwitchSpdt", "SPDT", "NC COM NO", [("Slide switch SS12D00", "SS12D00G4")], "30 V, 0.3 A", tags="spdt on-on")
-    add(g, "Toggle switch", "SwitchSpdt", "SPDT", "NC COM NO", [("Toggle switch MTS-102", "MTS-102")], "125 VAC, 6 A", tags="spdt on-on lever")
+    add(g, "Push button", "Switch", "Push", "1 2", [("Tactile 6x6 THT", "B3F-1000"), "Tactile 6x6 SMD", "Tactile 12x12 THT"], "12–24 V, 50 mA", source="datasheet", tags="tactile switch momentary sw", limits=(24, 0.05, 0))
+    add(g, "Slide switch", "SwitchSpdt", "SPDT", "NC COM NO", [("Slide switch SS12D00", "SS12D00G4")], "30 V, 0.3 A", tags="spdt on-on", limits=(30, 0.3, 0))
+    add(g, "Toggle switch", "SwitchSpdt", "SPDT", "NC COM NO", [("Toggle switch MTS-102", "MTS-102")], "125 VAC, 6 A", tags="spdt on-on lever", limits=(125, 6, 0))
     for n in (2, 4, 8):
         add(g, f"DIP switch, {n} way", "Ic", f"DIP x{n}", " ".join([f"{i}A" for i in range(1, n + 1)] + [f"{i}B" for i in range(n, 0, -1)]), [f"DIP switch {n}"], "24 V, 25 mA", prefix="SW", tags="setting")
     add(g, "Rotary encoder", "Ic", "EC11", {"A": "A", "C": "C", "B": "B", "S1": "S1", "S2": "S2", "MP": "LUG"}, [("Rotary encoder EC11", "EC11")], "Push switch between S1 and S2", prefix="SW", tags="knob")
@@ -490,6 +505,10 @@ def _electromech():
     add(g, "GND", "Ground", "GND", [], [])
     for v in ("+3V3", "+5V", "+12V", "VBAT", "VCC", "-12V"):
         add(g, v, "Power", v, [], [])
+    g = "Simulation sources"
+    how = "Only for the simulation: not on the board or in the BOM. "
+    add(g, "Voltage source", "Source", "5V", [], [], how + "Examples: 5V, 12V 50Hz (sine, peak voltage), 12Vrms 50Hz, 5V 1kHz 50% (pulse, time high); +2.5V at the end shifts it", tags="battery supply dc ac sine pulse signal generator")
+    add(g, "Current source", "Source", "10mA", [], [], how + "The current comes out at +. Examples: 10mA, 1mA 1kHz (sine), 20mA 100Hz 50% (pulse)", prefix="I", tags="dc ac sine pulse")
 
 
 for _fn in (_passives, _diodes, _transistors, _power_ics, _analog, _logic, _drivers, _digital, _electromech):

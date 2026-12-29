@@ -4625,6 +4625,7 @@ dependencies = [
  "log",
  "minisign-verify",
  "mstudio-bookmarks",
+ "mstudio-circuit",
  "mstudio-color",
  "mstudio-control",
  "mstudio-control-egui",

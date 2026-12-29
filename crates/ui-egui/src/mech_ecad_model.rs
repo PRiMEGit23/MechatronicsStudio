@@ -58,6 +58,8 @@ pub enum Kind {
     SwitchSpdt,
     Buzzer,
     TestPoint,
+    /// A source of the circuit simulation: drawn and simulated, never built.
+    Source,
 }
 
 /// A pad of a footprint.
@@ -128,6 +130,8 @@ pub struct LibPart {
     pub ratings: &'static str,
     /// An approximate SPICE model, empty when there is none.
     pub spice: &'static str,
+    /// The most volts, amps and watts it stands; 0 where that is not known.
+    pub limits: [f64; 3],
     pub source: &'static str,
     pub tags: &'static str,
     pub options: &'static [LibOption],
@@ -137,7 +141,7 @@ pub struct LibPart {
 #[allow(clippy::approx_constant)]
 #[path = "mech_ecad_parts.rs"]
 mod parts;
-pub use parts::{LIBRARY, PACKAGES};
+pub use parts::{LIBRARY, PACKAGES, WATTS};
 
 /// A built-in package's data, by name.
 pub fn package(name: &str) -> Option<&'static PackageData> {
@@ -264,6 +268,54 @@ pub fn parse_value(text: &str) -> Option<f64> {
     Some(sign * number * mult)
 }
 
+/// What a simulation source gives, from its value.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SourceValue {
+    /// A current source (A), not a voltage source (V).
+    pub current: bool,
+    /// The steady value, a sine's peak, or a pulse's height.
+    pub size: f64,
+    pub offset: f64,
+    pub hertz: Option<f64>,
+    /// The part of the time a pulse is high (0 to 1); None: not a pulse.
+    pub duty: Option<f64>,
+}
+
+/// Read a source's value: "5V", "10mA", "12V 50Hz" (sine, peak), "12Vrms 50Hz", "5V 1kHz 50%" (pulse),
+/// "1V 1kHz +2.5V" (shifted).
+pub fn parse_source(text: &str) -> Option<SourceValue> {
+    // A unit written apart belongs to the number before it.
+    let mut words: Vec<String> = Vec::new();
+    for w in text.split_whitespace() {
+        match words.last_mut() {
+            Some(last) if !w.contains(|c: char| c.is_ascii_digit()) => last.push_str(w),
+            _ => words.push(w.to_string()),
+        }
+    }
+    let (mut size, mut offset, mut hertz, mut duty) = (None, None, None, None);
+    for w in &words {
+        let l = w.to_ascii_lowercase();
+        let v = parse_value(w).filter(|v| v.is_finite())?;
+        let place = if l.ends_with("hz") {
+            &mut hertz
+        } else if l.ends_with('%') {
+            &mut duty
+        } else if size.is_none() {
+            let effective = l.ends_with("vrms") || l.ends_with("vac") || l.ends_with("arms");
+            size = Some((v * if effective { std::f64::consts::SQRT_2 } else { 1.0 }, l.trim_end_matches("rms").ends_with('a')));
+            continue;
+        } else {
+            &mut offset
+        };
+        if place.replace(v).is_some() {
+            return None;
+        }
+    }
+    let (size, current) = size?;
+    let good = hertz.is_none_or(|h| h > 0.0) && duty.is_none_or(|d| (0.0..=100.0).contains(&d) && hertz.is_some());
+    good.then(|| SourceValue { current, size, offset: offset.unwrap_or(0.0), hertz, duty: duty.map(|d| d / 100.0) })
+}
+
 /// A value the way it is written on a schematic: 4.7k, 100n, 10u.
 pub fn write_value(v: f64) -> String {
     for (m, s) in [(1e9, "G"), (1e6, "M"), (1e3, "k"), (1.0, ""), (1e-3, "m"), (1e-6, "u"), (1e-9, "n"), (1e-12, "p")] {
@@ -307,6 +359,10 @@ pub struct Part {
     /// The library part it was placed from, empty when unknown.
     #[cfg_attr(not(standalone), serde(default))]
     pub lib: String,
+    /// How it is set for the simulation: a switch's position (0 open or NC, 1 closed or NO), a
+    /// potentiometer's wiper (0 at pin 1, 1 at pin 3).
+    #[cfg_attr(not(standalone), serde(default))]
+    pub setting: Option<f64>,
 }
 
 /// A pin entry's pad number and name.
@@ -320,6 +376,22 @@ fn split_pin(entry: &str, i: usize) -> (String, String) {
 impl Part {
     pub fn is_power(&self) -> bool {
         matches!(self.kind, Kind::Power | Kind::Ground)
+    }
+    /// Whether it is a real part, that is bought and put on the board.
+    pub fn is_real(&self) -> bool {
+        !self.is_power() && self.kind != Kind::Source
+    }
+    /// Its library entry, also for a part placed before it was noted down.
+    pub fn library(&self) -> Option<&'static LibPart> {
+        lib_part(&self.lib).or_else(|| LIBRARY.iter().find(|l| l.name == self.value))
+    }
+    /// Whether a switch is closed (or thrown over to NO).
+    pub fn thrown(&self) -> bool {
+        self.setting.is_some_and(|v| v >= 0.5)
+    }
+    /// Where a potentiometer's wiper stands, from pin 1 (0) to pin 3 (1).
+    pub fn wiper(&self) -> f64 {
+        self.setting.unwrap_or(0.5).clamp(0.0, 1.0)
     }
     /// A library part in one of its packages.
     pub fn from_lib(lib: &LibPart, option: usize, refdes: String, at: P, rot: u8) -> Part {
@@ -339,6 +411,7 @@ impl Part {
             rot,
             pcb: None,
             lib: lib.name.to_string(),
+            setting: None,
         }
     }
     /// Its library part's data for the package it has now.
@@ -390,7 +463,7 @@ impl Part {
         self.pins.iter().enumerate().map(|(i, e)| split_pin(e, i)).find(|(n, _)| n == num).map_or_else(|| num.to_string(), |(_, name)| name)
     }
     /// The pad a symbol's pin sits on: the one with that name, else `pad` (parts placed before pins had names).
-    fn slot(&self, name: &str, pad: &str) -> String {
+    pub fn slot(&self, name: &str, pad: &str) -> String {
         self.pins.iter().enumerate().map(|(i, e)| split_pin(e, i)).find(|(_, n)| n == name).map_or_else(|| pad.to_string(), |(num, _)| num)
     }
     /// The schematic pins: (pad number, offset at rotation 0, outward direction).
@@ -446,6 +519,7 @@ impl Part {
                 pin("S1", "4", [2.0 * G, -G], RIGHT),
                 pin("S2", "3", [2.0 * G, G], RIGHT),
             ],
+            Kind::Source => vec![pin("+", "1", [0.0, -2.0 * G], UP), pin("-", "2", [0.0, 2.0 * G], DOWN)],
             Kind::Bridge => vec![
                 pin("AC1", "1", [0.0, -2.0 * G], UP),
                 pin("AC2", "2", [0.0, 2.0 * G], DOWN),
@@ -492,7 +566,7 @@ impl Part {
             Kind::Connector => [GRID, (self.pin_count() as f64) * GRID / 2.0],
             Kind::Regulator => [2.0 * GRID, 1.5 * GRID],
             Kind::Power | Kind::Ground => [GRID, GRID],
-            Kind::Transformer | Kind::Bridge | Kind::SwitchSpdt => [1.5 * GRID, 1.5 * GRID],
+            Kind::Transformer | Kind::Bridge | Kind::SwitchSpdt | Kind::Source => [1.5 * GRID, 1.5 * GRID],
             Kind::Opto => [2.0 * GRID, 1.6 * GRID],
             Kind::Relay => [2.7 * GRID, 1.4 * GRID],
             Kind::TestPoint => [0.6 * GRID, 0.7 * GRID],
@@ -608,6 +682,39 @@ pub struct Design {
     /// Footprints read from KiCad files, by name (they take precedence over the built-in ones).
     #[cfg_attr(not(standalone), serde(default))]
     pub custom: BTreeMap<String, Footprint>,
+    #[cfg_attr(not(standalone), serde(default))]
+    pub sim: SimSetup,
+}
+
+/// How the circuit is simulated.
+#[cfg_attr(not(standalone), derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(not(standalone), serde(default))]
+#[derive(Clone, Debug, PartialEq)]
+pub struct SimSetup {
+    /// The time a run covers (s).
+    pub seconds: f64,
+    /// Whether a run starts with nothing charged, as when the power is switched on.
+    pub from_nothing: bool,
+    /// The voltages of power symbols whose name does not say it (VCC, VBAT).
+    pub rails: BTreeMap<String, f64>,
+}
+
+impl Default for SimSetup {
+    fn default() -> Self {
+        SimSetup { seconds: 0.01, from_nothing: true, rails: BTreeMap::new() }
+    }
+}
+
+impl SimSetup {
+    /// A power symbol's voltage: from its name (+5V, -12V, +3V3), else the one given to it.
+    pub fn rail(&self, name: &str) -> Option<f64> {
+        parse_value(name).or_else(|| self.rails.get(name).copied())
+    }
+}
+
+/// Whether a net is the one voltages are measured from.
+pub fn is_ground(net: &str) -> bool {
+    net.eq_ignore_ascii_case("GND") || net == "0"
 }
 
 fn close(a: P, b: P) -> bool {
@@ -665,6 +772,10 @@ pub struct Netlist {
     pub of_pin: HashMap<(usize, String), String>,
     /// Pins no wire or label reaches.
     pub unconnected: Vec<PinRef>,
+    /// Each wire's net, empty for one that reaches no pin.
+    pub of_wire: Vec<String>,
+    /// The power and ground symbols on each net that has any.
+    pub rails: BTreeMap<String, BTreeSet<String>>,
 }
 
 impl Design {
@@ -738,7 +849,7 @@ impl Design {
         for i in 0..n {
             groups.entry(d.find(i)).or_default().push(i);
         }
-        let mut out = Netlist::default();
+        let mut out = Netlist { of_wire: vec![String::new(); self.wires.len()], ..Default::default() };
         let mut used = BTreeSet::new();
         for members in groups.values() {
             let pins: Vec<PinRef> = members.iter().filter_map(|i| owner[*i].clone()).filter(|(p, _)| !self.parts[*p].is_power()).collect();
@@ -759,6 +870,14 @@ impl Design {
                 name.push('_');
             }
             used.insert(name.clone());
+            for i in members {
+                if let Some(w) = i.checked_sub(wire_start).map(|k| k / 2).and_then(|k| out.of_wire.get_mut(k)) {
+                    w.clone_from(&name);
+                }
+                if let Some((p, _)) = owner[*i].as_ref().filter(|(p, _)| self.parts[*p].is_power()) {
+                    out.rails.entry(name.clone()).or_default().insert(self.parts[*p].value.clone());
+                }
+            }
             for pin in &pins {
                 out.of_pin.insert(pin.clone(), name.clone());
                 // A symbol shows one pin where the package has several pads of that name (a regulator's
@@ -786,7 +905,7 @@ impl Design {
         let mut seen = BTreeMap::new();
         for p in self.parts.iter().filter(|p| !p.is_power()) {
             *seen.entry(p.refdes.clone()).or_insert(0) += 1;
-            if self.fp(&p.footprint).is_none() {
+            if p.is_real() && self.fp(&p.footprint).is_none() {
                 out.push(format!("{}: no footprint", p.refdes));
             }
         }
@@ -841,7 +960,7 @@ impl Design {
 
     /// The parts that go on the board (not power symbols, with a known footprint).
     pub fn board_parts(&self) -> Vec<usize> {
-        (0..self.parts.len()).filter(|i| !self.parts[*i].is_power() && self.fp(&self.parts[*i].footprint).is_some()).collect()
+        (0..self.parts.len()).filter(|i| self.parts[*i].is_real() && self.fp(&self.parts[*i].footprint).is_some()).collect()
     }
 
     /// Bring the board up to the schematic: new parts are set out in a row beside the board.
@@ -1176,7 +1295,7 @@ impl Design {
     /// Parts grouped by value, footprint and part number.
     pub fn bom(&self) -> Vec<BomLine> {
         let mut map: BTreeMap<(String, String, String), BomLine> = BTreeMap::new();
-        for p in self.parts.iter().filter(|p| !p.is_power()) {
+        for p in self.parts.iter().filter(|p| p.is_real()) {
             let key = (p.value.clone(), p.footprint.clone(), p.mpn.clone());
             let line = map.entry(key).or_insert_with(|| BomLine {
                 refs: Vec::new(),
@@ -1475,7 +1594,7 @@ impl Design {
         let node = |i: usize, name: &str, pad: &str| {
             let num = self.parts[i].slot(name, pad);
             match nl.of_pin.get(&(i, num.clone())) {
-                Some(n) if n.eq_ignore_ascii_case("GND") || n == "0" => "0".to_string(),
+                Some(n) if is_ground(n) => "0".to_string(),
                 Some(n) => {
                     let sign = if n.starts_with('-') { "neg_" } else { "" };
                     format!("{sign}{}", clean(n.trim_start_matches(['+', '-'])))
@@ -1490,7 +1609,7 @@ impl Design {
             let named = |letter: char| if p.refdes.starts_with(letter) { clean(&p.refdes) } else { format!("{letter}{}", clean(&p.refdes)) };
             let ends = || format!("{} {}", node(i, "1", "1"), node(i, "2", "2"));
             let value = parse_value(&p.value).filter(|v| *v > 0.0);
-            let spice = lib_part(&p.lib).or_else(|| LIBRARY.iter().find(|l| l.name == p.value)).map_or("", |l| l.spice);
+            let spice = p.library().map_or("", |l| l.spice);
             let mut model = |text: String| {
                 let name = format!("m_{}", clean(&format!("{} {}", p.lib, p.value)));
                 models.insert(name.clone(), text);
@@ -1503,10 +1622,39 @@ impl Design {
                 Kind::Potentiometer => value.map(|v| {
                     let (a, w, b) = (node(i, "1", "1"), node(i, "W", "2"), node(i, "3", "3"));
                     let n = named('R');
-                    format!("* {}: wiper at the middle\n{n}_a {a} {w} {:e}\n{n}_b {w} {b} {:e}", p.refdes, v / 2.0, v / 2.0)
+                    let at = p.wiper();
+                    let (low, high) = ((v * at).max(1e-3), (v * (1.0 - at)).max(1e-3));
+                    format!("* {}: wiper at {:.0} %\n{n}_a {a} {w} {low:e}\n{n}_b {w} {b} {high:e}", p.refdes, at * 100.0)
                 }),
                 Kind::Fuse | Kind::Ferrite => Some(format!("* {}: as a small resistance\n{} {} 0.05", p.refdes, named('R'), ends())),
-                Kind::Switch => Some(format!("* {}: open\n{} {} 1e9", p.refdes, named('R'), ends())),
+                Kind::Switch => {
+                    let (word, ohms) = if p.thrown() { ("closed", "0.01") } else { ("open", "1e9") };
+                    Some(format!("* {}: {word}\n{} {} {ohms}", p.refdes, named('R'), ends()))
+                }
+                Kind::SwitchSpdt => {
+                    let (com, nc, no) = (node(i, "COM", "2"), node(i, "NC", "1"), node(i, "NO", "3"));
+                    let (to, open, word) = if p.thrown() { (no, nc, "NO") } else { (nc, no, "NC") };
+                    let n = named('R');
+                    Some(format!("* {}: at {word}\n{n}_a {com} {to} 0.01\n{n}_b {com} {open} 1e9", p.refdes))
+                }
+                Kind::Source => parse_source(&p.value).map(|v| {
+                    let wave = match (v.hertz, v.duty) {
+                        (None, _) => format!("DC {}", v.size + v.offset),
+                        (Some(f), None) => format!("DC {} SIN({} {} {f})", v.offset, v.offset, v.size),
+                        (Some(f), Some(d)) => {
+                            let (low, high, edge) = (v.offset, v.offset + v.size, 1e-3 / f);
+                            format!("DC {low} PULSE({low} {high} 0 {edge:e} {edge:e} {:e} {:e})", (d / f - edge).max(edge), 1.0 / f)
+                        }
+                    };
+                    let (plus, minus) = (node(i, "+", "1"), node(i, "-", "2"));
+                    // In SPICE a current source's current runs through it from its first node to its second.
+                    if v.current { format!("{} {minus} {plus} {wave}", named('I')) } else { format!("{} {plus} {minus} {wave}", named('V')) }
+                }),
+                Kind::Bridge if !spice.is_empty() => {
+                    let (a, b, plus, minus) = (node(i, "AC1", "1"), node(i, "AC2", "2"), node(i, "+", "3"), node(i, "-", "4"));
+                    let (n, m) = (named('D'), model(spice.into()));
+                    Some(format!("{n}_1 {a} {plus} {m}\n{n}_2 {b} {plus} {m}\n{n}_3 {minus} {a} {m}\n{n}_4 {minus} {b} {m}"))
+                }
                 Kind::Diode | Kind::Led | Kind::Schottky if !spice.is_empty() => {
                     Some(format!("{} {} {} {}", named('D'), node(i, "A", "2"), node(i, "K", "1"), model(spice.into())))
                 }
@@ -1539,7 +1687,7 @@ impl Design {
         for r in rails {
             let sign = if r.starts_with('-') { "neg_" } else { "" };
             let n = format!("{sign}{}", clean(r.trim_start_matches(['+', '-'])));
-            match parse_value(r) {
+            match self.sim.rail(r) {
                 Some(v) => {
                     let _ = writeln!(s, "V_{n} {n} 0 DC {v}");
                 }
@@ -1893,6 +2041,46 @@ mod tests {
         assert!(find("b4b-xh").contains(&("JST XH", "JST XH 1x4")));
         assert!(find("esp32").len() >= 2);
         assert!(find("no such thing").is_empty());
+    }
+
+    #[test]
+    fn source_values() {
+        let v = |t: &str| parse_source(t).unwrap_or_else(|| panic!("{t}"));
+        let dc = SourceValue { current: false, size: 5.0, offset: 0.0, hertz: None, duty: None };
+        assert_eq!(v("5V"), dc);
+        assert_eq!(v("+5 V"), dc);
+        assert_eq!(v("10mA"), SourceValue { current: true, size: 0.01, ..dc });
+        assert_eq!(v("12V 50Hz"), SourceValue { size: 12.0, hertz: Some(50.0), ..dc });
+        assert!((v("230 Vrms 50 Hz").size - 325.27).abs() < 0.01 && !v("230Vrms 50Hz").current);
+        assert_eq!(v("5V 1kHz 25%"), SourceValue { hertz: Some(1e3), duty: Some(0.25), ..dc });
+        assert_eq!(v("1V 1kHz +2.5V"), SourceValue { size: 1.0, offset: 2.5, hertz: Some(1e3), ..dc });
+        for bad in ["", "V", "50Hz", "5V 50%", "5V 0Hz", "5V 1kHz 120%", "5V 1V 2V", "5V 1Hz 2Hz", "five"] {
+            assert_eq!(parse_source(bad), None, "{bad}");
+        }
+    }
+
+    #[test]
+    fn sources_are_drawn_but_never_built() {
+        let mut d = divider();
+        d.parts.push(part("Voltage source", "V1", [50.8, 50.8]));
+        let v = d.parts.len() - 1;
+        assert!(!d.board_parts().contains(&v));
+        assert!(!d.bom().iter().any(|l| l.refs.contains(&"V1".to_string())));
+        assert!(!d.erc().iter().any(|e| e.contains("V1: no footprint")));
+        d.labels.push(Label { name: "OUT".into(), at: [50.8, 45.72] });
+        d.labels.push(Label { name: "GND".into(), at: [50.8, 55.88] });
+        d.parts[v].value = "12V 50Hz".into();
+        assert!(d.spice().contains("V1 OUT 0 DC 0 SIN(0 12 50)"), "{}", d.spice());
+    }
+
+    #[test]
+    fn a_design_saved_before_the_simulation_opens() {
+        let mut v = serde_json::to_value(divider()).unwrap();
+        v.as_object_mut().unwrap().remove("sim");
+        for p in v["parts"].as_array_mut().unwrap() {
+            p.as_object_mut().unwrap().remove("setting");
+        }
+        assert_eq!(serde_json::from_value::<Design>(v).unwrap(), divider());
     }
 
     #[test]

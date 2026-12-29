@@ -45,7 +45,8 @@ One commit per fix, plain messages "<area>: <what>". Git Credential Manager must
   panel count, UiState), `mech_rail.rs` (left department rail + icons), `mech_live.rs` (Live: board
   LEDs, programs, connections; lit LEDs via `State::colour` hooked in `viewport.rs`
   `resolve_appearance`/`scene_key_for`), `mech_fasteners.rs`, `mech_ecad.rs` + `mech_ecad_model.rs`
-  (PCB/schematic), `mech_studio.rs` (Alias-style surfacing), `mech_systems.rs` (CATIA-style),
+  (PCB/schematic), `mech_ecad_sim.rs` (the drawn schematic as a circuit, ratings) + `mech_ecad_sim_ui.rs`
+  (its strip, plot and readings; the solver is `crates/circuit`), `mech_studio.rs` (Alias-style surfacing), `mech_systems.rs` (CATIA-style),
   `mech_prep.rs`, `parts_library.rs`, `mechatronics.rs` (bundle paths, Python launcher, rail).
   Adding a panel: Panel variant + every match in `mech_panels.rs`, array sizes, `ALL`, UiState field,
   `panel_runtime/production.rs`, `lib.rs` mod, rail Department + icon, `assets/locales/en.json`

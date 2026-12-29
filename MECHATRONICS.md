@@ -73,6 +73,9 @@ Settings. Besides part, assembly and drawing modelling, it has:
   check; Gerber, drill and pick-and-place outputs. The board goes into the 3D model with its parts,
   takes its size from an enclosure body and is checked for fit. Parts and BOM manager with part
   numbers, supplier codes and prices, costed per batch, with JLCPCB exports and AI sourcing.
+  "Simulate" works out the drawn circuit: voltages and currents written on the schematic, a plot over
+  time, switches and potentiometers set by hand, and a warning when a part is past its rating. Parts
+  without a model are left out and named. Its models are approximate.
 - **Studio**: styling and surfacing in the manner of Alias. Class-A curve and surface tools in one
   place (CV, blend and 3D curves, conics; boundary, loft, sweep, patch, blend, extend, match to
   G1/G2/G3, fair, trim, stitch, SubD forms); surface checks (zebra, highlight reflection, curvature

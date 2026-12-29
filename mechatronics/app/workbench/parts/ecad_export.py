@@ -8,7 +8,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from .components import COMPONENTS
+from .components import COMPONENTS, WATTS
 from .packages import PACKAGES
 
 TARGET = Path(__file__).resolve().parents[4] / "crates" / "ui-egui" / "src" / "mech_ecad_parts.rs"
@@ -44,7 +44,9 @@ def render() -> str:
     for c in COMPONENTS:
         opts = ", ".join(f"LibOption {{ footprint: {_s(p.footprint)}, model: {_s(p.model)}, mpn: {_s(p.mpn)}, pins: &[{', '.join(_s(t) for t in pin_text(p.pins))}] }}" for p in c.options)
         o.append(f"    LibPart {{ name: {_s(c.name)}, group: {_s(c.group)}, kind: Kind::{c.kind}, prefix: {_s(c.prefix)}, value: {_s(c.value)}, ratings: {_s(c.ratings)}, "
-                 f"spice: {_s(c.spice)}, source: {_s(c.source)}, tags: {_s(c.tags)}, options: &[{opts}] }},")
+                 f"spice: {_s(c.spice)}, limits: [{', '.join(repr(float(v)) for v in c.limits)}], source: {_s(c.source)}, tags: {_s(c.tags)}, options: &[{opts}] }},")
+    o += ["];", "", "/// What a package can lose with no heatsink (W), typical.", "pub static WATTS: &[(&str, f64)] = &["]
+    o += [f"    ({_s(k)}, {float(v)!r})," for k, v in WATTS.items()]
     return "\n".join(o + ["];", ""])
 
 

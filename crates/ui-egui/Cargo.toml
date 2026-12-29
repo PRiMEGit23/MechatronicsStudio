@@ -49,6 +49,8 @@ mstudio-kernel = { workspace = true }
 mstudio-kernel-api = { workspace = true }
 mstudio-engine = { workspace = true }
 mstudio-engine-app = { workspace = true }
+# The circuit simulation of the PCB panel's schematics.
+mstudio-circuit = { workspace = true }
 mstudio-feature-forms = { workspace = true }
 mstudio-control = { workspace = true }
 mstudio-control-egui = { workspace = true }

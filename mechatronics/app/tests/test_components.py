@@ -3,7 +3,7 @@ import unittest
 
 from workbench import parts
 from workbench.parts import ecad_export
-from workbench.parts.components import COMPONENTS, SLOTS
+from workbench.parts.components import COMPONENTS, SLOTS, WATTS
 from workbench.parts.packages import PACKAGES
 
 
@@ -120,6 +120,16 @@ class Components(unittest.TestCase):
             for o in c.options:
                 if PACKAGES[o.footprint].height > 0:
                     self.assertIn(o.model, lib, f"{c.name} {o.footprint}")
+
+    def test_limits_are_the_ratings(self):
+        by = {c.name: c for c in COMPONENTS}
+        for name, limits in (("2N3904", (40, 0.2, 0)), ("1N4007", (1000, 1, 0)), ("1N4148", (100, 0.15, 0)), ("IRLZ44N", (55, 47, 0)), ("AO3400A", (30, 5.7, 0)),
+                             ("BD139", (80, 1.5, 0)), ("LED, red", (0, 0.02, 0)), ("Resistor", (0, 0, 0))):
+            self.assertEqual(by[name].limits, limits, name)
+        for c in COMPONENTS:
+            if c.spice and c.kind != "Zener":
+                self.assertTrue(any(c.limits), f"{c.name} is simulated, and nothing says what it stands")
+        self.assertLessEqual(set(WATTS), set(PACKAGES))
 
     def test_the_apps_table_is_current(self):
         self.assertTrue(ecad_export.TARGET.is_file() and ecad_export.TARGET.read_text(encoding="utf-8") == ecad_export.render(),

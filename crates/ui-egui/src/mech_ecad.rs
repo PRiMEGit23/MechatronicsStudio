@@ -21,6 +21,9 @@ use crate::SolveApp;
 use crate::mech_ecad_model::{self as m, Design, GRID, Kind, LIBRARY, Label, P, Part, Track, Via, Wire};
 use crate::ui_kit;
 
+#[path = "mech_ecad_sim_ui.rs"]
+mod sim_ui;
+
 #[derive(Clone, Copy, PartialEq, Eq, Default)]
 enum Tool {
     #[default]
@@ -64,6 +67,7 @@ pub struct State {
     drag: Option<(usize, P, Vec<(usize, bool)>)>,
     label_name: String,
     erc: Vec<String>,
+    sim: sim_ui::Sim,
     // pcb
     pcb_off: Vec2,
     pcb_zoom: f32,
@@ -116,6 +120,7 @@ impl Default for State {
             drag: None,
             label_name: "SDA".into(),
             erc: Vec::new(),
+            sim: Default::default(),
             pcb_off: vec2(80.0, 420.0),
             pcb_zoom: 8.0,
             ptool: PTool::Select,
@@ -245,7 +250,7 @@ pub fn draw(app: &mut SolveApp, ui: &mut egui::Ui) {
         if !msg.is_empty() {
             ui_kit::text(ui, &msg, ui_kit::Text::Report("mech-ecad-status", bad));
         }
-        let parts = s.d.parts.iter().filter(|p| !p.is_power()).count();
+        let parts = s.d.parts.iter().filter(|p| p.is_real()).count();
         let nets = s.d.netlist().nets.len();
         let routed = if s.d.tracks.is_empty() { String::from("not routed") } else { format!("{} tracks, {} vias", s.d.tracks.len(), s.d.vias.len()) };
         ui_kit::text(
@@ -793,11 +798,16 @@ fn is_terminal(d: &Design, p: P) -> bool {
 }
 
 fn schematic(s: &mut State, ui: &mut egui::Ui) {
-    let avail = ui.available_size();
-    ui.horizontal_top(|ui| {
+    let mut avail = ui.available_size();
+    // The strip waits a frame when it is opened: this one's height is already given away.
+    let simulating = s.sim.open;
+    if simulating {
+        avail.y = (avail.y - sim_ui::HEIGHT).max(160.0);
+    }
+    ui.allocate_ui_with_layout(avail, egui::Layout::left_to_right(egui::Align::TOP), |ui| {
         // Library and tools.
         ui.allocate_ui(vec2(210.0, avail.y), |ui| {
-            ui.vertical(|ui| {
+            side_column(ui, "mech-ecad-sch-left", s.sim.open, avail.y, |ui| {
                 ui.horizontal_wrapped(|ui| {
                     for (t, label) in [(Tool::Select, "Select"), (Tool::Wire, "Wire"), (Tool::Label, "Label"), (Tool::Delete, "Delete")] {
                         if ui_kit::button(ui, label, if s.tool == t { ui_kit::Button::SmallSelected } else { ui_kit::Button::Small }).clicked() {
@@ -826,6 +836,10 @@ fn schematic(s: &mut State, ui: &mut egui::Ui) {
                     if ui_kit::button(ui, "Fit", ui_kit::Button::Normal).clicked() {
                         s.sch_off = vec2(120.0, 80.0);
                         s.sch_zoom = 6.0;
+                    }
+                    let look = if s.sim.open { ui_kit::Button::SmallSelected } else { ui_kit::Button::Normal };
+                    if ui_kit::button(ui, tr!("sim.title"), look).clicked() {
+                        s.sim.open = !s.sim.open;
                     }
                 });
                 ui.separator();
@@ -869,9 +883,22 @@ fn schematic(s: &mut State, ui: &mut egui::Ui) {
         sch_canvas(s, ui, vec2(canvas_w, avail.y - 6.0));
         ui.separator();
         ui.allocate_ui(vec2(250.0, avail.y), |ui| {
-            ui.vertical(|ui| properties(s, ui));
+            let open = s.sim.open;
+            side_column(ui, "mech-ecad-sch-right", open, avail.y, |ui| properties(s, ui));
         });
     });
+    if simulating && s.sim.open {
+        sim_ui::strip(s, ui);
+    }
+}
+
+/// A column beside the drawing; it scrolls while the simulation takes part of the height.
+fn side_column(ui: &mut egui::Ui, id: &str, scroll: bool, height: f32, add: impl FnOnce(&mut egui::Ui)) {
+    if scroll {
+        egui::ScrollArea::vertical().id_salt(id).max_height(height).auto_shrink([false, false]).show(ui, |ui| ui.vertical(add));
+    } else {
+        ui.vertical(add);
+    }
 }
 
 fn sch_canvas(s: &mut State, ui: &mut egui::Ui, size: Vec2) {
@@ -1062,6 +1089,7 @@ fn sch_canvas(s: &mut State, ui: &mut egui::Ui, size: Vec2) {
         let sel = s.sel == Some(i);
         draw_symbol(&painter, s, rect, part, if sel { Stroke::new(stroke.width + 0.6, Color32::from_rgb(242, 178, 41)) } else { stroke }, pin_c);
     }
+    sim_ui::overlay(s, &painter, rect);
     // Ghosts.
     if let Some(w) = hover {
         match s.tool {
@@ -1310,7 +1338,7 @@ fn draw_symbol(painter: &egui::Painter, s: &State, rect: Rect, part: &Part, stro
             for at in [[-g, 0.0], [g, -g], [g, g]] {
                 painter.circle_stroke(tr(at), 2.0, stroke);
             }
-            line([-g, 0.0], [g, -g + 0.4]);
+            line([-g, 0.0], [g, if part.thrown() { g - 0.4 } else { -g + 0.4 }]);
         }
         Kind::Buzzer => {
             line([-2.0 * g, 0.0], [-g, 0.0]);
@@ -1368,7 +1396,7 @@ fn draw_symbol(painter: &egui::Painter, s: &State, rect: Rect, part: &Part, stro
             line([g, 0.0], [2.0 * g, 0.0]);
             painter.circle_stroke(tr([-g, 0.0]), 2.0, stroke);
             painter.circle_stroke(tr([g, 0.0]), 2.0, stroke);
-            line([-g, -0.4], [g, -1.6]);
+            line([-g, -0.4], [g, if part.thrown() { -0.4 } else { -1.6 }]);
         }
         Kind::Crystal => {
             line([-2.0 * g, 0.0], [-1.2, 0.0]);
@@ -1376,6 +1404,14 @@ fn draw_symbol(painter: &egui::Painter, s: &State, rect: Rect, part: &Part, stro
             line([-1.2, -1.6], [-1.2, 1.6]);
             line([1.2, -1.6], [1.2, 1.6]);
             poly(&[[-0.6, -1.4], [0.6, -1.4], [0.6, 1.4], [-0.6, 1.4], [-0.6, -1.4]]);
+        }
+        Kind::Source => {
+            line([0.0, -2.0 * g], [0.0, -g]);
+            line([0.0, g], [0.0, 2.0 * g]);
+            painter.circle_stroke(tr([0.0, 0.0]), g as f32 * z, stroke);
+            line([-0.5, -1.3], [0.5, -1.3]);
+            line([0.0, -1.8], [0.0, -0.8]);
+            line([-0.5, 1.3], [0.5, 1.3]);
         }
         Kind::Power => {
             line([0.0, 0.0], [0.0, -1.5]);
@@ -1459,7 +1495,7 @@ fn properties(s: &mut State, ui: &mut egui::Ui) {
                 ui.label(egui::RichText::new("Typical pins and ratings: check the datasheet before ordering.").small().weak());
             }
         }
-        if !p.is_power() {
+        if p.is_real() {
             ui.horizontal(|ui| {
                 ui.add_sized([86.0, 18.0], egui::Label::new("Footprint"));
                 let options: Vec<&str> = names.iter().map(String::as_str).collect();
@@ -1494,6 +1530,7 @@ fn properties(s: &mut State, ui: &mut egui::Ui) {
             }
         });
     }
+    changed |= sim_ui::part_settings(s, ui, i);
     ui.separator();
     ui.label("KiCad footprint");
     if s.kicad_dir.is_empty() {
