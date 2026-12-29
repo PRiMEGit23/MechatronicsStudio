@@ -1,0 +1,81 @@
+name: Bug report
+description: Something in Mechatronics Studio does the wrong thing
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. Everything here is public: **remove private data and API keys first.**
+        For a security problem, use a [private report](https://github.com/PRiMEGit23/MechatronicsStudio/security/advisories/new) instead.
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Help › About shows it. For your own build, add the commit.
+      placeholder: 0.1.0-beta.3
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      description: Press Win+R and run `winver`.
+      placeholder: Windows 11 25H2
+    validations:
+      required: true
+  - type: input
+    id: gpu
+    attributes:
+      label: Graphics card (GPU)
+      description: Task Manager › Performance › GPU shows it. Add the driver version for a display problem.
+      placeholder: NVIDIA GeForce RTX 4060
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What you clicked or typed, in order.
+      placeholder: |
+        1. Sketch a circle on the XY plane
+        2. Extrude it 10 mm
+        3. Fillet the top edge with 6 mm
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: The exact error text helps. For anything you can see, add a screenshot.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        App: `%LOCALAPPDATA%\MechatronicsStudio\logs\mstudio.log` (after a restart, `mstudio.previous.log` is the run before).
+        Crash reports: `%LOCALAPPDATA%\MechatronicsStudio\crashes`.
+        AI team and Engineering panels: `agent.log` and `engine.log` in `%USERPROFILE%\.mstudio-team`.
+        They can name your files and folders. Read them before you paste them.
+      render: text
+  - type: textarea
+    id: sample
+    attributes:
+      label: Sample file
+      description: |
+        The smallest file that shows the bug: drag a zipped `.mstudio`, STEP or other file here.
+        Never attach a private design. Make a small new one that shows the same bug.
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Before you send it
+      options:
+        - label: I removed private data and API keys from the text, logs and files.
+          required: true

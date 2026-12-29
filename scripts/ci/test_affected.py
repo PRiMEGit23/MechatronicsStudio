@@ -75,7 +75,7 @@ class Synthetic(unittest.TestCase):
 
     def test_no_code_paths_select_nothing(self):
         # What CI reads as "no code changed", on pull requests and pushes to main alike.
-        for p in [".github/workflows/docker.yml", ".github/ISSUE_TEMPLATE/bug.yml", "scripts/claim/claim.js",
+        for p in [".github/workflows/docker.yml", ".github/ISSUE_TEMPLATE/bug_report.yml", "scripts/claim/claim.js",
                   "scripts/triage/triage.test.js", "vendor/README.md", "SECURITY.md"]:
             self.assertEqual(affected.select(SYNTH, [p]), (False, []), p)
 
