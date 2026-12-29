@@ -194,7 +194,7 @@ const ALLOWED_LITERALS: &[(&str, usize, &str)] = &[
     // Mechatronics Studio (fork) files.
     (
         "mech_ecad.rs",
-        29,
+        32,
         "the PCB editor's board and schematic media: copper layer, mask, silk, drill and via colours and the schematic \
          paper and ink are fixed board-drawing conventions, the same in every theme; its error red and selection amber \
          should become tokens",

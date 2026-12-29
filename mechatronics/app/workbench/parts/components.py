@@ -7,6 +7,10 @@ app. Pins are listed by pad number: a list is pads 1, 2, 3 …, a dict gives the
 `source` is "datasheet" only where the pin order was read from the maker's drawing for this table;
 everything else is "typical": check pins and ratings against the datasheet before ordering a board.
 `spice` holds approximate models worked out from the headline ratings, not the makers' models.
+
+Every rating has a source: `SHEETS` gives, for a part number, the maker's datasheet and the ratings that
+were read in it. A rating that is not there is "typical", and the app says so. Add one only after reading
+the number in that document, for that very part number.
 """
 from __future__ import annotations
 
@@ -39,6 +43,11 @@ class Option:
     variant: str = ""
 
     @property
+    def sheet(self) -> tuple[str, tuple]:
+        """The datasheet its ratings were read in, and which ones; ("", ()) for none."""
+        return SHEETS.get(self.mpn, ("", ()))
+
+    @property
     def model(self) -> str:
         """The id of the 3D part in the parts library ("" for bare copper)."""
         ms = PACKAGES[self.footprint].models
@@ -59,6 +68,30 @@ class Component:
     source: str = "typical"
     tags: str = ""
     limits: tuple = (0.0, 0.0, 0.0)     # the most volts, amps and watts, as in `ratings`; 0: not known
+
+    @property
+    def rated(self) -> list[str]:
+        """The single ratings of `ratings`: its pieces with a number in them."""
+        return [t for t in re.split(r"[,;] (?![^()]*\))", self.ratings) if re.search(r"\d", t)]
+
+
+# Part number -> (the maker's datasheet, the ratings read in it). Read on 2026-12-29.
+SHEETS = {
+    "1N4148": ("https://www.vishay.com/docs/81857/1n4148.pdf", ("100 V", "150 mA (300 mA DO-35)")),
+    "1N4007": ("https://www.vishay.com/docs/88503/1n4001.pdf", ("1000 V", "1 A")),
+    "1N5819": ("https://www.vishay.com/docs/88525/1n5817.pdf", ("40 V", "1 A")),
+    "SS14": ("https://www.vishay.com/docs/88746/ss12.pdf", ("40 V", "1 A")),
+    "MMBT3904": ("https://www.diodes.com/assets/Datasheets/ds30036.pdf", ("40 V", "200 mA")),
+    "AO3400A": ("https://www.aosmd.com/pdfs/datasheet/AO3400A.pdf", ("30 V", "5.7 A", "27 mΩ at 10 V")),
+    "AO3401A": ("https://www.aosmd.com/pdfs/datasheet/AO3401A.pdf", ("30 V", "4 A", "50 mΩ at 10 V")),
+    "LM358DR": ("https://www.ti.com/lit/ds/symlink/lm358.pdf", ("3–30 V", "0.7 MHz")),
+    "LM358P": ("https://www.ti.com/lit/ds/symlink/lm358.pdf", ("3–30 V", "0.7 MHz")),
+    "NE555DR": ("https://www.ti.com/lit/ds/symlink/ne555.pdf", ("4.5–16 V", "200 mA output")),
+    "NE555P": ("https://www.ti.com/lit/ds/symlink/ne555.pdf", ("4.5–16 V", "200 mA output")),
+    "DRV8833PWPR": ("https://www.ti.com/lit/ds/symlink/drv8833.pdf", ("2.7–10.8 V", "1.5 A")),
+    "MCP6001T-I/OT": ("https://ww1.microchip.com/downloads/en/DeviceDoc/MCP6001-1R-1U-2-4-1-MHz-Low-Power-Op-Amp-DS20001733L.pdf", ("1.8–6 V", "1 MHz")),
+    "ESP32-WROOM-32E-N4": ("https://documentation.espressif.com/esp32-wroom-32e_esp32-wroom-32ue_datasheet_en.pdf", ("3.3 V", "supply of 500 mA or more")),
+}
 
 
 # The power a package can lose in still air on a small board, with no heatsink (W): typical values.
@@ -304,7 +337,7 @@ def _analog():
     g = "Analog"
     dual = "OUT1 IN1- IN1+ V- IN2+ IN2- OUT2 V+"
     quad = "OUT1 IN1- IN1+ V+ IN2+ IN2- OUT2 OUT3 IN3- IN3+ V- IN4+ IN4- OUT4"
-    for n, a, b, r in (("LM358", "LM358DR", "LM358P", "Dual, 3–32 V, 0.7 MHz, output reaches ground"), ("TL072", "TL072CDR", "TL072CP", "Dual JFET input, ±15 V, 3 MHz"),
+    for n, a, b, r in (("LM358", "LM358DR", "LM358P", "Dual, 3–30 V, 0.7 MHz, output reaches ground"), ("TL072", "TL072CDR", "TL072CP", "Dual JFET input, ±15 V, 3 MHz"),
                        ("NE5532", "NE5532DR", "NE5532P", "Dual low noise, ±15 V, 10 MHz"), ("MCP6002", "MCP6002-I/SN", "MCP6002-I/P", "Dual rail-to-rail, 1.8–6 V, 1 MHz")):
         ic(g, n, dual, [("SOIC-8", a), ("DIP-8", b)], r, "op-amp opamp operational amplifier")
     for n, a, b, r in (("LM324", "LM324DR", "LM324N", "Quad, 3–32 V, 1.2 MHz"), ("TL074", "TL074CDR", "TL074CN", "Quad JFET input, ±15 V, 3 MHz"),
@@ -442,9 +475,9 @@ def _digital():
        "8-bit, 14 KB flash, 5 V, 20 MHz", "microchip pic mcu")
     ic(g, "CH32V003F4", "PD4 PD5 PD6 PD7 PA1 PA2 VSS PD0 VDD " + _run("PC", 0, 7) + " PD1 PD2 PD3", [("TSSOP-20", "CH32V003F4P6")], "32-bit RISC-V, 16 KB flash, 48 MHz, 3.3–5 V", "wch riscv mcu")
     ic(g, "ESP32-WROOM-32E", "GND 3V3 EN SENSOR_VP SENSOR_VN IO34 IO35 IO32 IO33 IO25 IO26 IO27 IO14 IO12 GND IO13 NC NC NC NC NC NC IO15 IO2 IO0 IO4 IO16 IO17 IO5 IO18 IO19 NC IO21 RXD0 TXD0 IO22 IO23 GND GND",
-       [("ESP32-WROOM-32", "ESP32-WROOM-32E-N4")], "Wi-Fi and Bluetooth, 3.3 V, 500 mA peaks", "esp32 espressif wifi module mcu")
+       [("ESP32-WROOM-32", "ESP32-WROOM-32E-N4")], "Wi-Fi and Bluetooth, 3.3 V, supply of 500 mA or more", "esp32 espressif wifi module mcu")
     ic(g, "ESP32-S3-WROOM-1", "GND 3V3 EN IO4 IO5 IO6 IO7 IO15 IO16 IO17 IO18 IO8 IO19 IO20 IO3 IO46 IO9 IO10 IO11 IO12 IO13 IO14 IO21 IO47 IO48 IO45 IO0 IO35 IO36 IO37 IO38 IO39 IO40 IO41 IO42 RXD0 TXD0 IO2 IO1 GND GND",
-       [("ESP32-S3-WROOM-1", "ESP32-S3-WROOM-1-N8")], "Wi-Fi and Bluetooth LE, USB, 3.3 V, 500 mA peaks", "esp32 espressif wifi module mcu usb")
+       [("ESP32-S3-WROOM-1", "ESP32-S3-WROOM-1-N8")], "Wi-Fi and Bluetooth LE, USB, 3.3 V, supply of 500 mA or more", "esp32 espressif wifi module mcu usb")
     ic(g, "ESP-12F", "RST ADC EN GPIO16 GPIO14 GPIO12 GPIO13 VCC CS0 MISO GPIO9 GPIO10 MOSI SCLK GND GPIO15 GPIO2 GPIO0 GPIO4 GPIO5 RXD0 TXD0", [("ESP-12F", "ESP-12F")], "ESP8266 Wi-Fi, 3.3 V, 350 mA peaks",
        "esp8266 wifi module mcu")
     ic("Generic ICs", "IC, any package", [], [(n, "", {k: k for k in PACKAGES[n].nums()}) for n in PACKAGES if n.startswith(("SOIC", "DIP-", "TSSOP", "SSOP", "MSOP", "LQFP", "TQFP", "QFN", "SOT-23-", "TO-263-5"))],

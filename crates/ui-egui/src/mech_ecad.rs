@@ -18,11 +18,14 @@ use egui::{Color32, Pos2, Rect, Sense, Stroke, Vec2, pos2, vec2};
 use serde_json::{Value, json};
 
 use crate::SolveApp;
-use crate::mech_ecad_model::{self as m, Design, GRID, Kind, LIBRARY, Label, P, Part, Track, Via, Wire};
-use crate::ui_kit;
+use crate::mech_ecad_model::{self as m, Design, GRID, Kind, LIBRARY, Label, P, Part, Wire};
+use crate::ui_kit::{self, BackingTooltipExt as _};
 
+#[path = "mech_ecad_edit.rs"]
+mod edit;
 #[path = "mech_ecad_sim_ui.rs"]
 mod sim_ui;
+pub use edit::owns_keys;
 
 #[derive(Clone, Copy, PartialEq, Eq, Default)]
 enum Tool {
@@ -34,7 +37,7 @@ enum Tool {
     Delete,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Default)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 enum PTool {
     #[default]
     Select,
@@ -51,6 +54,10 @@ pub struct State {
     open: bool,
     view: usize,
     status: (String, bool),
+    history: edit::History,
+    /// Whether the editor window has the keys, and the last frame it was drawn in.
+    focused: bool,
+    drawn: u64,
     // schematic
     sch_off: Vec2,
     sch_zoom: f32,
@@ -80,7 +87,11 @@ pub struct State {
     layer: u8,
     width: String,
     pdrag: Option<(usize, P)>,
+    /// The picked piece of track.
+    tsel: Option<usize>,
     drc: Vec<(String, P)>,
+    /// The board changed since that check.
+    drc_old: bool,
     rats: bool,
     pour_net: usize,
     // bom
@@ -96,6 +107,10 @@ pub struct State {
     pushed: Vec<String>,
     /// The designator each pushed body belongs to.
     owner: HashMap<String, String>,
+    /// The design the 3D model shows.
+    shown: Option<Design>,
+    /// What Check fit found, once it was run.
+    fit_done: bool,
     fit: Vec<String>,
     name_edit: String,
 }
@@ -110,6 +125,9 @@ impl Default for State {
             open: false,
             view: 0,
             status: (String::new(), false),
+            history: Default::default(),
+            focused: false,
+            drawn: 0,
             sch_off: vec2(120.0, 80.0),
             sch_zoom: 6.0,
             sch_fit: false,
@@ -134,7 +152,9 @@ impl Default for State {
             layer: 0,
             width: "0.25".into(),
             pdrag: None,
+            tsel: None,
             drc: Vec::new(),
+            drc_old: false,
             rats: true,
             pour_net: 0,
             boards: "5".into(),
@@ -146,6 +166,8 @@ impl Default for State {
             origin: "0 0 0".into(),
             pushed: Vec::new(),
             owner: HashMap::new(),
+            shown: None,
+            fit_done: false,
             fit: Vec::new(),
             name_edit: String::new(),
         }
@@ -187,10 +209,20 @@ fn file_for(s: &State) -> PathBuf {
     s.path.clone().unwrap_or_else(|| ecad_dir().join(safe(&s.d.name)).join(format!("{}.ecad.json", safe(&s.d.name))))
 }
 
+/// Write a file whole or not at all: a write that fails leaves the old one.
+fn write_whole(path: &std::path::Path, text: &str) -> std::io::Result<()> {
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir)?;
+    }
+    let part = path.with_extension("part");
+    std::fs::write(&part, text)?;
+    std::fs::rename(&part, path)
+}
+
 fn save(s: &mut State) {
+    edit::settle(s);
     let path = file_for(s);
-    let text = serde_json::to_string_pretty(&s.d).unwrap_or_default();
-    match path.parent().map(std::fs::create_dir_all).unwrap_or(Ok(())).and_then(|_| std::fs::write(&path, text)) {
+    match serde_json::to_string_pretty(&s.d).map_err(std::io::Error::from).and_then(|text| write_whole(&path, &text)) {
         Ok(()) => {
             s.path = Some(path.clone());
             s.dirty = false;
@@ -204,8 +236,17 @@ fn save(s: &mut State) {
 fn forget_findings(s: &mut State) {
     s.erc.clear();
     s.drc.clear();
+    s.drc_old = false;
     s.fit.clear();
     s.bom_sel = None;
+}
+
+/// Save changes before another board takes their place; false when that failed.
+fn keep_changes(s: &mut State) -> bool {
+    if s.dirty {
+        save(s);
+    }
+    !s.dirty
 }
 
 fn load_from(s: &mut State, path: PathBuf) {
@@ -214,9 +255,9 @@ fn load_from(s: &mut State, path: PathBuf) {
             s.d = d;
             s.path = Some(path);
             s.dirty = false;
-            s.sel = None;
-            s.route.clear();
             forget_findings(s);
+            (s.shown, s.fit_done) = (None, false);
+            edit::restart(s);
             say(s, format!("Opened {}.", s.d.name), false);
         }
         Err(e) => say(s, e, true),
@@ -294,6 +335,9 @@ pub fn draw(app: &mut SolveApp, ui: &mut egui::Ui) {
             }
         }
     });
+    if matches!(action, Some("editor" | "sch" | "pcb" | "bom")) {
+        st(app).focused = true;
+    }
     match action {
         Some("editor") => st(app).open = true,
         Some("sch") => {
@@ -311,12 +355,23 @@ pub fn draw(app: &mut SolveApp, ui: &mut egui::Ui) {
         Some("save") => save(st(app)),
         Some("new") => {
             let s = st(app);
-            let name = if s.name_edit.trim().is_empty() { format!("board{}", saved_boards().len() + 1) } else { s.name_edit.trim().to_owned() };
+            // An earlier board of that name keeps its file.
+            let taken = |name: &str| ecad_dir().join(safe(name)).join(format!("{}.ecad.json", safe(name))).exists();
+            if taken(s.name_edit.trim()) && !s.name_edit.trim().is_empty() {
+                return say(s, tr!("pcb.new.taken", name = s.name_edit.trim()), true);
+            }
+            if !keep_changes(s) {
+                return;
+            }
+            let free = || (1..).map(|k| format!("board{k}")).find(|n| !taken(n)).unwrap_or_default();
+            let name = if s.name_edit.trim().is_empty() { free() } else { s.name_edit.trim().to_owned() };
             s.d = Design { name: name.clone(), ..Default::default() };
             s.path = None;
-            s.sel = None;
             forget_findings(s);
+            (s.shown, s.fit_done) = (None, false);
+            edit::restart(s);
             s.dirty = true;
+            s.focused = true;
             s.open = true;
             s.view = 0;
             say(s, format!("New board {name}: place parts in the schematic."), false);
@@ -342,7 +397,9 @@ pub fn draw(app: &mut SolveApp, ui: &mut egui::Ui) {
             pick = Some(b.clone());
         }
     }
-    if let Some(p) = pick {
+    if let Some(p) = pick
+        && keep_changes(st(app))
+    {
         load_from(st(app), p);
     }
     ui.add_space(6.0);
@@ -371,6 +428,13 @@ pub fn draw(app: &mut SolveApp, ui: &mut egui::Ui) {
             say(st(app), "The board is out of the 3D model.", false);
         }
         _ => {}
+    }
+    let behind = {
+        let s = st(app);
+        s.shown.as_ref().is_some_and(|d| !same_in_3d(d, &s.d))
+    };
+    if behind {
+        ui_kit::text(ui, tr!("pcb.3d.old"), ui_kit::Text::Note("mech-ecad-3d-old"));
     }
     let fit = st(app).fit.clone();
     for f in fit {
@@ -412,6 +476,7 @@ fn out_dir(s: &State) -> PathBuf {
 }
 
 fn fabrication(s: &mut State) {
+    edit::settle(s);
     let drc = s.d.drc();
     let dir = out_dir(s).join("fabrication");
     let files = s.d.fabrication();
@@ -439,6 +504,7 @@ fn fabrication(s: &mut State) {
         Err(e) => say(s, e.to_string(), true),
     }
     s.drc = drc;
+    s.drc_old = false;
 }
 
 fn write_bom(s: &mut State) {
@@ -512,6 +578,7 @@ fn remove_3d(app: &mut SolveApp) {
     let pushed = std::mem::take(&mut st(app).pushed);
     st(app).owner.clear();
     st(app).fit.clear();
+    (st(app).shown, st(app).fit_done) = (None, false);
     // Parts from the library are components named after the board and the part.
     let stem = format!("PCB {} ", st(app).d.name);
     let list = run(app, "component.list", json!({"compact": true})).unwrap_or(Value::Null);
@@ -548,6 +615,117 @@ fn placement(at: P, deg: f64, top: bool, z: f64) -> [f64; 12] {
     let (sn, c) = deg.to_radians().sin_cos();
     let f = if top { 1.0 } else { -1.0 };
     [c * f, -sn, 0.0, at[0], sn * f, c, 0.0, at[1], 0.0, 0.0, f, z]
+}
+
+/// Put one part on the 3D board: its bodies, and whether it is the library's part and not a plain box.
+fn place_3d(app: &mut SolveApp, d: &Design, i: usize, o: [f64; 3], steps: Option<&HashMap<String, PathBuf>>) -> Option<(Vec<String>, bool)> {
+    let (p, thick) = (d.parts.get(i)?, d.board.thickness);
+    let (at, rot, top) = p.pcb?;
+    let f = d.fp(&p.footprint).filter(|f| f.height > 0.0)?;
+    let name = format!("PCB {} {}", d.name, p.refdes);
+    // A footprint read from a file may not match the library part, so it stays a box.
+    let step = steps.filter(|_| !d.custom.contains_key(&p.footprint)).and_then(|m| m.get(p.model())).filter(|f| f.is_file());
+    if let Some(step) = step {
+        let at = [o[0] + at[0], o[1] + at[1]];
+        let m = placement(at, rot, top, if top { o[2] + thick } else { o[2] });
+        if let Ok(v) = run(app, "file.insert_step", json!({"path": step.to_string_lossy(), "name": name, "matrix": m.to_vec()})) {
+            return Some((v["bodies"].as_array().into_iter().flatten().filter_map(|x| x.as_str().map(str::to_owned)).collect(), true));
+        }
+    }
+    let quarter = ((rot / 90.0).round() as i64).rem_euclid(2) == 1;
+    let h = if quarter { [f.half[1], f.half[0]] } else { f.half };
+    let (lx, ly) = (2.0 * h[0] * 0.9, 2.0 * h[1] * 0.9);
+    let z = if top { o[2] + thick } else { o[2] - f.height };
+    run(
+        app,
+        "solid.box",
+        json!({"length": lx, "width": ly, "height": f.height, "center": [o[0] + at[0], o[1] + at[1], z + f.height / 2.0], "body_name": name, "operation": "new"}),
+    )
+    .ok()?;
+    let colour = match p.kind {
+        Kind::Connector => "#e8e4da",
+        Kind::Led => "#8bd17c",
+        Kind::Polarized => "#5b6f8f",
+        _ => "#2a2c30",
+    };
+    let _ = run(app, "appearance.assign", json!({"bodies": [name.clone()], "color": colour}));
+    Some((vec![name], false))
+}
+
+/// What the 3D model shows of a part.
+fn in_3d(p: &Part) -> (&str, &str, &str, Option<(P, f64, bool)>) {
+    (&p.refdes, &p.footprint, p.model(), p.pcb)
+}
+
+/// Whether the 3D board itself is the same: its size and the holes of 2 mm and over.
+fn same_board_in_3d(a: &Design, b: &Design) -> bool {
+    let holes = |d: &Design| -> Vec<(P, f64)> { d.pads(&m::Netlist::default()).iter().filter(|p| p.drill >= 2.0).map(|p| (p.at, p.drill)).collect() };
+    let size = |d: &Design| (d.board.width, d.board.height, d.board.thickness, d.board.corner);
+    a.name == b.name && size(a) == size(b) && holes(a) == holes(b)
+}
+
+fn same_in_3d(a: &Design, b: &Design) -> bool {
+    a.board_parts().iter().map(|i| in_3d(&a.parts[*i])).eq(b.board_parts().iter().map(|i| in_3d(&b.parts[*i]))) && same_board_in_3d(a, b)
+}
+
+/// Whether a part that the 3D model shows has another package now.
+fn other_packages(shown: &Design, d: &Design) -> bool {
+    shown.parts.iter().any(|a| d.parts.iter().any(|b| a.refdes == b.refdes && a.pcb.is_some() && a.footprint != b.footprint))
+}
+
+/// Bring the 3D model up to the board: only the parts that changed, or everything when the board did.
+/// Check fit runs again if it was run before.
+fn sync_3d(app: &mut SolveApp) {
+    let (d, o, fitted) = {
+        let s = &app.mechatronics.ui.ecad;
+        (s.d.clone(), origin(s), s.fit_done)
+    };
+    let Some(shown) = st(app).shown.clone() else { return };
+    let said = st(app).status.clone();
+    if same_board_in_3d(&shown, &d) {
+        let steps = library_steps();
+        let (old, new) = (shown.board_parts(), d.board_parts());
+        for i in &old {
+            let a = in_3d(&shown.parts[*i]);
+            if new.iter().any(|k| in_3d(&d.parts[*k]) == a) {
+                continue;
+            }
+            let name = format!("PCB {} {}", shown.name, a.0);
+            if run(app, "component.delete", json!({"component": name})).is_err() {
+                let _ = run(app, "solid.remove", json!({"bodies": [name.clone()]}));
+            }
+            let s = st(app);
+            let refdes = a.0;
+            let gone: Vec<String> = s.owner.iter().filter(|(_, r)| r.as_str() == refdes).map(|(b, _)| b.clone()).collect();
+            s.pushed.retain(|b| *b != name && !gone.contains(b));
+            s.owner.retain(|_, r| r.as_str() != refdes);
+        }
+        for i in &new {
+            let b = in_3d(&d.parts[*i]);
+            if old.iter().any(|k| in_3d(&shown.parts[*k]) == b) {
+                continue;
+            }
+            if let Some((bodies, library)) = place_3d(app, &d, *i, o, steps.as_ref()) {
+                let s = st(app);
+                if library {
+                    s.owner.extend(bodies.iter().map(|x| (x.clone(), b.0.to_owned())));
+                }
+                s.pushed.extend(bodies);
+            }
+        }
+        st(app).shown = Some(d);
+    } else {
+        push_3d(app);
+    }
+    if fitted {
+        check_fit(app);
+    }
+    // What was said about the change matters more than that the model followed.
+    if !said.0.is_empty() {
+        let s = st(app);
+        let text = if fitted { format!("{} {}", said.0, s.status.0) } else { said.0 };
+        s.status = (text, said.1 || (fitted && s.status.1));
+    }
 }
 
 fn push_3d(app: &mut SolveApp) {
@@ -588,51 +766,23 @@ fn push_3d(app: &mut SolveApp) {
     }
     let _ = run(app, "appearance.assign", json!({"bodies": [board], "color": "#1d6b45"}));
     for i in d.board_parts() {
-        let p = &d.parts[i];
-        let Some((at, rot, top)) = p.pcb else { continue };
-        let Some(f) = d.fp(&p.footprint) else { continue };
-        if f.height <= 0.0 {
-            continue;
-        }
-        let name = format!("{board} {}", p.refdes);
-        // A footprint read from a file may not match the library part, so it stays a box.
-        let step = steps.as_ref().filter(|_| !d.custom.contains_key(&p.footprint)).and_then(|m| m.get(p.model())).filter(|f| f.is_file());
-        if let Some(step) = step {
-            let at = [o[0] + at[0], o[1] + at[1]];
-            let m = placement(at, rot, top, if top { o[2] + b.thickness } else { o[2] });
-            if let Ok(v) = run(app, "file.insert_step", json!({"path": step.to_string_lossy(), "name": name, "matrix": m.to_vec()})) {
-                for body in v["bodies"].as_array().into_iter().flatten().filter_map(|x| x.as_str()) {
-                    owner.insert(body.to_owned(), p.refdes.clone());
-                    made.push(body.to_owned());
-                }
+        match place_3d(app, &d, i, o, steps.as_ref()) {
+            Some((bodies, true)) => {
                 parts += 1;
-                continue;
+                owner.extend(bodies.iter().map(|x| (x.clone(), d.parts[i].refdes.clone())));
+                made.extend(bodies);
             }
-        }
-        let quarter = ((rot / 90.0).round() as i64).rem_euclid(2) == 1;
-        let h = if quarter { [f.half[1], f.half[0]] } else { f.half };
-        let (lx, ly) = (2.0 * h[0] * 0.9, 2.0 * h[1] * 0.9);
-        let z = if top { o[2] + b.thickness } else { o[2] - f.height };
-        let r = run(
-            app,
-            "solid.box",
-            json!({"length": lx, "width": ly, "height": f.height, "center": [o[0] + at[0], o[1] + at[1], z + f.height / 2.0], "body_name": name, "operation": "new"}),
-        );
-        if r.is_ok() {
-            let colour = match p.kind {
-                Kind::Connector => "#e8e4da",
-                Kind::Led => "#8bd17c",
-                Kind::Polarized => "#5b6f8f",
-                _ => "#2a2c30",
-            };
-            let _ = run(app, "appearance.assign", json!({"bodies": [name.clone()], "color": colour}));
-            made.push(name);
-            boxes += 1;
+            Some((bodies, false)) => {
+                boxes += 1;
+                made.extend(bodies);
+            }
+            None => {}
         }
     }
     let s = st(app);
     s.pushed = made;
     s.owner = owner;
+    s.shown = Some(d);
     say(
         s,
         format!(
@@ -701,6 +851,13 @@ fn fit_lines(found: &Value, owner: &HashMap<String, String>) -> Vec<String> {
 }
 
 fn check_fit(app: &mut SolveApp) {
+    let s = st(app);
+    // A model that is behind the board would be checked in its place.
+    if s.shown.as_ref().is_some_and(|d| !same_in_3d(d, &s.d)) {
+        s.fit_done = false;
+        s.status = (String::new(), false);
+        sync_3d(app);
+    }
     let pushed = st(app).pushed.clone();
     if pushed.is_empty() {
         return say(st(app), "Push the board to 3D first.", true);
@@ -723,6 +880,7 @@ fn check_fit(app: &mut SolveApp) {
             let n = lines.len();
             let s = st(app);
             s.fit = lines;
+            s.fit_done = true;
             say(
                 s,
                 if n == 0 {
@@ -745,7 +903,7 @@ fn editor(app: &mut SolveApp, ctx: &egui::Context) {
         let s = &app.mechatronics.ui.ecad;
         format!("PCB design: {}{}", s.d.name, if s.dirty { " •" } else { "" })
     };
-    egui::Window::new(title)
+    let shown = egui::Window::new(title)
         .id(egui::Id::unique("mech-ecad-editor"))
         .open(&mut open)
         .default_size([1180.0, 760.0])
@@ -761,6 +919,11 @@ fn editor(app: &mut SolveApp, ctx: &egui::Context) {
                 if ui_kit::button(ui, "Save", ui_kit::Button::Normal).clicked() {
                     save(s);
                 }
+                for (label, on, back) in [(tr!("pcb.undo"), s.history.can_undo(), true), (tr!("pcb.redo"), s.history.can_redo(), false)] {
+                    if ui_kit::button(ui, label, ui_kit::Button::Enabled(on)).clicked() {
+                        edit::step(s, back);
+                    }
+                }
                 let (msg, bad) = s.status.clone();
                 if !msg.is_empty() {
                     ui.label(egui::RichText::new(msg).color(if bad { Color32::from_rgb(220, 90, 70) } else { ui.visuals().weak_text_color() }));
@@ -773,6 +936,18 @@ fn editor(app: &mut SolveApp, ctx: &egui::Context) {
                 _ => bom(s, ui),
             }
         });
+    let s = st(app);
+    if let Some(w) = shown {
+        edit::follow_focus(s, ctx, w.response.layer_id);
+    }
+    edit::undo_keys(s, ctx);
+    // A drag or a word being typed is one step, taken in when it is done.
+    if !ctx.input(|i| i.pointer.any_down()) && !ctx.text_edit_focused() {
+        edit::settle(s);
+        if s.shown.as_ref().is_some_and(|d| other_packages(d, &s.d)) {
+            sync_3d(app);
+        }
+    }
     if !open {
         let s = st(app);
         s.open = false;
@@ -1007,7 +1182,7 @@ fn sch_canvas(s: &mut State, ui: &mut egui::Ui, size: Vec2) {
     let keys = ui.input(|i| {
         (i.key_pressed(egui::Key::R), i.key_pressed(egui::Key::Delete) || i.key_pressed(egui::Key::Backspace), i.key_pressed(egui::Key::Escape))
     });
-    let typing = ui.ctx().egui_wants_keyboard_input();
+    let typing = !s.focused || ui.ctx().egui_wants_keyboard_input();
     // Editing.
     if resp.clicked_by(egui::PointerButton::Primary)
         && let Some(w) = hover
@@ -1518,6 +1693,7 @@ fn properties(s: &mut State, ui: &mut egui::Ui) {
         return;
     };
     let mut changed = false;
+    let mut package: Option<(String, Vec<String>)> = None;
     let names = {
         let mut n = m::footprint_names();
         n.extend(s.d.custom.keys().cloned());
@@ -1551,17 +1727,27 @@ fn properties(s: &mut State, ui: &mut egui::Ui) {
                     if ui_kit::dropdown_picked(ui, "mech-ecad-package", &mut k, &options)
                         && let Some(n) = options.get(k)
                     {
-                        p.set_footprint(n);
-                        changed = true;
+                        package = Some((n.to_string(), Vec::new()));
                     }
                 });
             }
-            if !l.ratings.is_empty() {
-                ui.label(egui::RichText::new(l.ratings).small());
-            }
             if l.source == "typical" {
-                ui.label(egui::RichText::new("Typical pins and ratings: check the datasheet before ordering.").small().weak());
+                ui.label(egui::RichText::new(tr!("pcb.pins.typical")).small().weak());
             }
+        }
+        let ratings = p.ratings();
+        if !ratings.is_empty() {
+            ui.label(tr!("pcb.ratings"));
+        }
+        for (text, source) in ratings {
+            ui.horizontal_wrapped(|ui| {
+                ui.label(egui::RichText::new(text).small());
+                if source == m::TYPICAL {
+                    ui.label(egui::RichText::new(tr!("pcb.rating.typical")).small().weak());
+                } else if ui_kit::button(ui, tr!("pcb.rating.sheet"), ui_kit::Button::Small).backing_on_hover_text(source).clicked() {
+                    ui.ctx().open_url(egui::OpenUrl::new_tab(source));
+                }
+            });
         }
         if p.is_real() {
             ui.horizontal(|ui| {
@@ -1571,8 +1757,7 @@ fn properties(s: &mut State, ui: &mut egui::Ui) {
                 if ui_kit::dropdown_picked(ui, "mech-ecad-fp", &mut k, &options)
                     && let Some(n) = names.get(k)
                 {
-                    p.set_footprint(n);
-                    changed = true;
+                    package = Some((n.clone(), Vec::new()));
                 }
             });
             changed |= field(ui, "Part number", &mut p.mpn);
@@ -1623,22 +1808,24 @@ fn properties(s: &mut State, ui: &mut egui::Ui) {
             Some(f) => {
                 let pads: std::collections::BTreeSet<String> = f.pads.iter().map(|p| p.num.clone()).collect();
                 s.d.custom.insert(name.clone(), f);
-                let p = &mut s.d.parts[i];
-                p.footprint = name.clone();
+                let p = &s.d.parts[i];
+                let mut extra = Vec::new();
                 if matches!(p.kind, Kind::Ic | Kind::Connector) && p.pins.len() < pads.len() {
                     let mut nums: Vec<String> = pads.into_iter().collect();
                     nums.sort_by_key(|x| x.parse::<usize>().unwrap_or(usize::MAX));
                     let have = p.pins.len();
-                    p.pins.extend(nums.into_iter().skip(have));
+                    extra.extend(nums.into_iter().skip(have));
                 }
-                changed = true;
-                say(s, format!("{name} read from KiCad and given to {}.", s.d.parts[i].refdes), false);
+                package = Some((name, extra));
             }
             None => say(s, "That file has no pads I can read.", true),
         }
     }
     if changed {
         s.dirty = true;
+    }
+    if let Some((name, extra)) = package {
+        edit::change_package(s, i, &name, &extra);
     }
 }
 
@@ -1724,14 +1911,15 @@ fn pcb(s: &mut State, ui: &mut egui::Ui) {
                 });
                 ui.horizontal(|ui| {
                     ui.label("Layer");
-                    if ui_kit::button(ui, "Top", if s.layer == 0 { ui_kit::Button::SmallSelected } else { ui_kit::Button::Small }).clicked() {
-                        s.layer = 0;
-                    }
-                    if ui_kit::button(ui, "Bottom", if s.layer == 1 { ui_kit::Button::SmallSelected } else { ui_kit::Button::Small }).clicked() {
-                        s.layer = 1;
+                    for (l, label) in [(0, "Top"), (1, "Bottom")] {
+                        let look = if s.layer == l { ui_kit::Button::SmallSelected } else { ui_kit::Button::Small };
+                        if ui_kit::button(ui, label, look).clicked() && s.layer != l {
+                            edit::other_layer(s, &s.d.pads(&s.d.netlist()));
+                        }
                     }
                 });
                 field(ui, "Track (mm)", &mut s.width);
+                picked_track(s, ui);
                 ui.horizontal_wrapped(|ui| {
                     if ui_kit::button(ui, "Update from schematic", ui_kit::Button::Normal).clicked() {
                         let n = s.d.update_board();
@@ -1739,7 +1927,9 @@ fn pcb(s: &mut State, ui: &mut egui::Ui) {
                         say(s, format!("{n} new parts set out below the board: drag them into place."), false);
                     }
                     if ui_kit::button(ui, "Check (DRC)", ui_kit::Button::Normal).clicked() {
+                        edit::settle(s);
                         s.drc = s.d.drc();
+                        s.drc_old = false;
                         let n = s.drc.len();
                         say(s, if n == 0 { "Design rules: clean.".to_string() } else { format!("Design rules: {n} findings (red rings).") }, n > 0);
                     }
@@ -1799,6 +1989,12 @@ fn pcb(s: &mut State, ui: &mut egui::Ui) {
                     s.dirty = true;
                 }
                 ui.separator();
+                if !s.history.loose.is_empty() {
+                    ui.label(tr!("pcb.loose", count = &s.history.loose.len().to_string()));
+                }
+                if s.drc_old {
+                    ui.label(egui::RichText::new(tr!("pcb.drc.old")).small().weak());
+                }
                 egui::ScrollArea::vertical().id_salt("mech-ecad-drc").max_height(avail.y * 0.25).show(ui, |ui| {
                     for (msg, _) in &s.drc {
                         ui.label(egui::RichText::new(msg).small());
@@ -1810,6 +2006,31 @@ fn pcb(s: &mut State, ui: &mut egui::Ui) {
         let canvas_w = ui.available_width().max(200.0);
         pcb_canvas(s, ui, vec2(canvas_w, avail.y - 6.0));
     });
+}
+
+/// What can be done with the picked piece of track.
+fn picked_track(s: &mut State, ui: &mut egui::Ui) {
+    let Some(t) = s.tsel.and_then(|k| s.d.tracks.get(k)) else { return };
+    let layer = if t.layer == 0 { tr!("pcb.top") } else { tr!("pcb.bottom") };
+    ui.label(tr!("pcb.picked", net = &t.net, width = &format!("{}", t.width), layer = layer));
+    let mut act = None;
+    ui.horizontal_wrapped(|ui| {
+        for (k, label) in
+            [tr!("pcb.width.piece"), tr!("pcb.width.all"), tr!("pcb.delete.piece"), tr!("pcb.delete.all"), tr!("pcb.reroute")].into_iter().enumerate()
+        {
+            if ui_kit::button(ui, label, ui_kit::Button::Small).clicked() {
+                act = Some(k);
+            }
+        }
+    });
+    let Some(act) = act else { return };
+    let pads = s.d.pads(&s.d.netlist());
+    let width = num(&s.width, s.d.rules.track).max(0.05);
+    match act {
+        0 | 1 => edit::set_width(s, &pads, act == 1, width),
+        2 => edit::delete_picked(s),
+        _ => edit::delete_connection(s, &pads, act == 4),
+    }
 }
 
 fn pcb_canvas(s: &mut State, ui: &mut egui::Ui, size: Vec2) {
@@ -1836,7 +2057,6 @@ fn pcb_canvas(s: &mut State, ui: &mut egui::Ui, size: Vec2) {
     }
     let nl = s.d.netlist();
     let pads = s.d.pads(&nl);
-    let hover = resp.hover_pos().map(|p| psnap(pcb_world(s, rect, p)));
     let raw_hover = resp.hover_pos().map(|p| pcb_world(s, rect, p));
     let (key_r, key_f, key_v, key_esc, key_del) = ui.input(|i| {
         (
@@ -1844,71 +2064,29 @@ fn pcb_canvas(s: &mut State, ui: &mut egui::Ui, size: Vec2) {
             i.key_pressed(egui::Key::F),
             i.key_pressed(egui::Key::V),
             i.key_pressed(egui::Key::Escape),
-            i.key_pressed(egui::Key::Delete),
+            i.key_pressed(egui::Key::Delete) || i.key_pressed(egui::Key::Backspace),
         )
     });
-    let typing = ui.ctx().egui_wants_keyboard_input();
+    let typing = !s.focused || ui.ctx().egui_wants_keyboard_input();
     let width = num(&s.width, s.d.rules.track).max(0.05);
-    let pad_at = |w: P| pads.iter().find(|p| m::inside_pad(p, w) && (p.drill > 0.0 || p.top == (s.layer == 0)));
+    // Pads and tracks catch the pointer from a few pixels away.
+    let tol = (6.0 / f64::from(s.pcb_zoom)).min(0.6);
     // Edit.
     if resp.clicked_by(egui::PointerButton::Primary)
-        && let (Some(w), Some(raw)) = (hover, raw_hover)
+        && let Some(raw) = raw_hover
     {
         match s.ptool {
-            PTool::Route => {
-                if s.route.is_empty() {
-                    if let Some(p) = pad_at(raw) {
-                        s.route = vec![p.at];
-                        s.route_net = p.net.clone();
-                    } else if let Some(t) = s.d.tracks.iter().find(|t| m::dist(t.b, raw) < t.width.max(0.4) || m::dist(t.a, raw) < t.width.max(0.4)) {
-                        let start = if m::dist(t.b, raw) < m::dist(t.a, raw) { t.b } else { t.a };
-                        s.route_net = t.net.clone();
-                        s.route = vec![start];
-                    } else {
-                        say(s, "Start a route on a pad (or a track end).", true);
-                    }
-                } else if let Some(&last) = s.route.last() {
-                    let target = pad_at(raw).filter(|p| p.net == s.route_net || s.route_net.is_empty());
-                    let end = match target {
-                        Some(p) => p.at,
-                        None => diag(last, w),
-                    };
-                    if m::dist(last, end) > 1e-6 {
-                        s.d.tracks.push(Track { a: last, b: end, width, layer: s.layer, net: s.route_net.clone() });
-                        s.dirty = true;
-                        s.route.push(end);
-                    }
-                    if target.is_some() {
-                        s.route.clear();
-                    }
-                }
+            PTool::Route => edit::route_click(s, &pads, raw, width, tol),
+            PTool::Via => edit::via_click(s, &pads, raw, tol),
+            PTool::Delete => edit::delete_click(s, raw, tol),
+            PTool::Select => {
+                s.tsel = if pads.iter().any(|p| m::inside_pad(p, raw)) { None } else { edit::track_at(s, raw, tol / 2.0) };
+                s.sel = if s.tsel.is_some() { None } else { pcb_hit_part(&s.d, raw) };
             }
-            PTool::Via => {
-                let net = s.d.tracks.iter().find(|t| m::dist(t.a, w) < 0.3 || m::dist(t.b, w) < 0.3).map(|t| t.net.clone()).unwrap_or_default();
-                let r = s.d.rules.clone();
-                s.d.vias.push(Via { at: w, size: r.via, drill: r.via_drill, net });
-                s.dirty = true;
-            }
-            PTool::Delete => {
-                if let Some(i) = s.d.vias.iter().position(|v| m::dist(v.at, raw) <= v.size / 2.0 + 0.2) {
-                    s.d.vias.remove(i);
-                    s.dirty = true;
-                } else if let Some(i) = s.d.tracks.iter().position(|t| seg_dist(raw, t.a, t.b) <= t.width / 2.0 + 0.2) {
-                    s.d.tracks.remove(i);
-                    s.dirty = true;
-                }
-            }
-            PTool::Select => s.sel = pcb_hit_part(&s.d, raw),
         }
     }
-    if let (false, true, PTool::Route, Some(&at)) = (typing, key_v, &s.ptool, s.route.last()) {
-        // Change layer: a via where the route stands.
-        let r = s.d.rules.clone();
-        if !s.d.vias.iter().any(|v| m::dist(v.at, at) < 0.01) && !pads.iter().any(|p| p.drill > 0.0 && m::inside_pad(p, at)) {
-            s.d.vias.push(Via { at, size: r.via, drill: r.via_drill, net: s.route_net.clone() });
-        }
-        s.layer = 1 - s.layer;
-        s.dirty = true;
+    if !typing && key_v && s.ptool == PTool::Route && !s.route.is_empty() {
+        edit::other_layer(s, &pads);
     }
     if key_esc || resp.double_clicked() || (resp.clicked_by(egui::PointerButton::Secondary) && !s.route.is_empty()) {
         s.route.clear();
@@ -1919,7 +2097,7 @@ fn pcb_canvas(s: &mut State, ui: &mut egui::Ui, size: Vec2) {
             && let Some(i) = pcb_hit_part(&s.d, raw)
         {
             let at = s.d.parts[i].pcb.map(|x| x.0).unwrap_or(raw);
-            s.sel = Some(i);
+            (s.sel, s.tsel) = (Some(i), None);
             s.pdrag = Some((i, [raw[0] - at[0], raw[1] - at[1]]));
         }
         if resp.dragged_by(egui::PointerButton::Primary)
@@ -1952,7 +2130,7 @@ fn pcb_canvas(s: &mut State, ui: &mut egui::Ui, size: Vec2) {
         }
     }
     if !typing && key_del && s.ptool == PTool::Select {
-        s.sel = None;
+        edit::delete_picked(s);
     }
     // Draw: board, pours, copper, silk, ratsnest, markers.
     let outline: Vec<Pos2> = s.d.board.outline().iter().map(|p| pcb_screen(s, rect, *p)).collect();
@@ -1979,6 +2157,12 @@ fn pcb_canvas(s: &mut State, ui: &mut egui::Ui, size: Vec2) {
             painter.circle_filled(pcb_screen(s, rect, t.a), (t.width as f32 * z / 2.0).max(0.5), layer_c(l, a));
             painter.circle_filled(pcb_screen(s, rect, t.b), (t.width as f32 * z / 2.0).max(0.5), layer_c(l, a));
         }
+    }
+    if let Some(t) = s.tsel.and_then(|k| s.d.tracks.get(k)) {
+        painter.line_segment(
+            [pcb_screen(s, rect, t.a), pcb_screen(s, rect, t.b)],
+            Stroke::new((t.width as f32 * z).max(1.0) + 3.0, Color32::from_rgb(242, 178, 41)),
+        );
     }
     for p in &pads {
         let c = if p.drill > 0.0 {
@@ -2049,14 +2233,26 @@ fn pcb_canvas(s: &mut State, ui: &mut egui::Ui, size: Vec2) {
     for (_, at) in &s.drc {
         painter.circle_stroke(pcb_screen(s, rect, *at), 9.0, Stroke::new(2.0, Color32::from_rgb(255, 60, 60)));
     }
-    if let (Some(last), Some(w)) = (s.route.last().copied(), hover) {
-        let end = diag(last, w);
-        painter.line_segment([pcb_screen(s, rect, last), pcb_screen(s, rect, end)], Stroke::new((width as f32 * z).max(1.0), layer_c(s.layer, 0.7)));
+    // Copper that leads nowhere, but for the end being drawn.
+    for (_, at) in s.history.loose.iter().filter(|(_, at)| s.route.last().is_none_or(|l| m::dist(*l, *at) > 1e-6)) {
+        painter.circle_stroke(pcb_screen(s, rect, *at), 7.0, Stroke::new(2.0, Color32::from_rgb(255, 150, 40)));
+    }
+    if let (Some(last), Some(raw)) = (s.route.last().copied(), raw_hover) {
+        let (points, end) = edit::route_to(s, &pads, raw, tol);
+        let mut from = last;
+        for p in points {
+            painter
+                .line_segment([pcb_screen(s, rect, from), pcb_screen(s, rect, p)], Stroke::new((width as f32 * z).max(1.0), layer_c(s.layer, 0.7)));
+            from = p;
+        }
+        if let Some(h) = end {
+            painter.circle_stroke(pcb_screen(s, rect, h.at), 8.0, Stroke::new(1.5, Color32::from_white_alpha(170)));
+        }
     }
     painter.text(
         rect.left_bottom() + vec2(6.0, -6.0),
         egui::Align2::LEFT_BOTTOM,
-        "Route: click a pad, click corners (45°), end on a pad · V changes layer with a via · Esc stops · R rotates · F flips side · middle-drag pans · wheel zooms",
+        tr!("pcb.hint"),
         egui::FontId::proportional(11.0),
         Color32::from_gray(150),
     );
@@ -2095,7 +2291,8 @@ fn bom(s: &mut State, ui: &mut egui::Ui) {
         ui_kit::Column::new("Footprint", 2.4),
         ui_kit::Column::new("Part number", 1.8),
         ui_kit::Column::new("Supplier code", 1.0),
-        ui_kit::Column::new("Unit price", 1.0).flex(),
+        ui_kit::Column::new("Unit price", 1.0),
+        ui_kit::Column::new(tr!("pcb.bom.ratings"), 2.6).flex(),
     ];
     let mut clicked = None;
     // The table scrolls, or a long list makes the window taller than the screen; the line picked is edited below it.
@@ -2114,6 +2311,7 @@ fn bom(s: &mut State, ui: &mut egui::Ui) {
                         l.mpn.clone(),
                         l.supplier_pn.clone(),
                         if l.price > 0.0 { format!("{:.4}", l.price) } else { String::new() },
+                        l.ratings.clone(),
                     ] {
                         cells.cell(|ui| ui_kit::text(ui, &c, ui_kit::Text::Cell));
                     }
@@ -2148,6 +2346,7 @@ fn bom(s: &mut State, ui: &mut egui::Ui) {
                 p.price = num(&e[3], 0.0);
             }
             s.dirty = true;
+            s.bom_sel = None;
             say(s, format!("{} updated.", refs.join(", ")), false);
         }
     }

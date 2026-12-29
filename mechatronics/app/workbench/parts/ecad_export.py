@@ -42,8 +42,8 @@ def render() -> str:
         o.append(f"    PackageData {{ name: {_s(name)}, model: {_s(model)}, source: {_s(pk.source)}, half: [{_n(pk.half[0])}, {_n(pk.half[1])}], height: {_n(pk.height)}, pads: &[{pads}], silk: &[{silk}] }},")
     o += ["];", "", "pub static LIBRARY: &[LibPart] = &["]
     for c in COMPONENTS:
-        opts = ", ".join(f"LibOption {{ footprint: {_s(p.footprint)}, model: {_s(p.model)}, mpn: {_s(p.mpn)}, pins: &[{', '.join(_s(t) for t in pin_text(p.pins))}] }}" for p in c.options)
-        o.append(f"    LibPart {{ name: {_s(c.name)}, group: {_s(c.group)}, kind: Kind::{c.kind}, prefix: {_s(c.prefix)}, value: {_s(c.value)}, ratings: {_s(c.ratings)}, "
+        opts = ", ".join(f"LibOption {{ footprint: {_s(p.footprint)}, model: {_s(p.model)}, mpn: {_s(p.mpn)}, pins: &[{', '.join(_s(t) for t in pin_text(p.pins))}], sheet: {_s(p.sheet[0])}, read: &[{', '.join(_s(t) for t in p.sheet[1])}] }}" for p in c.options)
+        o.append(f"    LibPart {{ name: {_s(c.name)}, group: {_s(c.group)}, kind: Kind::{c.kind}, prefix: {_s(c.prefix)}, value: {_s(c.value)}, ratings: {_s(c.ratings)}, rated: &[{', '.join(_s(t) for t in c.rated)}], "
                  f"spice: {_s(c.spice)}, limits: [{', '.join(repr(float(v)) for v in c.limits)}], source: {_s(c.source)}, tags: {_s(c.tags)}, options: &[{opts}] }},")
     o += ["];", "", "/// What a package can lose with no heatsink (W), typical.", "pub static WATTS: &[(&str, f64)] = &["]
     o += [f"    ({_s(k)}, {float(v)!r})," for k, v in WATTS.items()]

@@ -3466,6 +3466,10 @@ fn shortcuts_focused(app: &mut SolveApp, ctx: &egui::Context) {
         app.viewport.key_hold = None;
         return;
     }
+    // The PCB editor was clicked last: Ctrl+Z, Delete and its letters are for the board, not for the model behind it.
+    if crate::mech_ecad::owns_keys(&app.mechatronics.ui.ecad, ctx) {
+        return;
+    }
     if crate::view_window_drag::keyboard_active(app, ctx) {
         return;
     }

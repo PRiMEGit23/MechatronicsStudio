@@ -117,6 +117,9 @@ pub struct LibOption {
     pub mpn: &'static str,
     /// Pin names, pin 1 first; "A4=VBUS" names pad A4. Empty: numbered pins.
     pub pins: &'static [&'static str],
+    /// The maker's datasheet its ratings were read in (empty for none), and which of them.
+    pub sheet: &'static str,
+    pub read: &'static [&'static str],
 }
 
 /// A library part: what the place tool offers.
@@ -128,6 +131,8 @@ pub struct LibPart {
     /// The value it is placed with; empty: its package's name.
     pub value: &'static str,
     pub ratings: &'static str,
+    /// The single ratings in that text.
+    pub rated: &'static [&'static str],
     /// An approximate SPICE model, empty when there is none.
     pub spice: &'static str,
     /// The most volts, amps and watts it stands; 0 where that is not known.
@@ -142,6 +147,13 @@ pub struct LibPart {
 #[path = "mech_ecad_parts.rs"]
 mod parts;
 pub use parts::{LIBRARY, PACKAGES, WATTS};
+
+#[path = "mech_ecad_copper.rs"]
+mod copper;
+pub use copper::{corner, on_layer, on_track, via_at};
+
+/// What stands behind a rating that was not read in a datasheet.
+pub const TYPICAL: &str = "typical";
 
 /// A built-in package's data, by name.
 pub fn package(name: &str) -> Option<&'static PackageData> {
@@ -422,6 +434,11 @@ impl Part {
     pub fn set_footprint(&mut self, name: &str) {
         let old = self.option();
         let was = std::mem::replace(&mut self.footprint, name.to_string());
+        // A supplier's code and price are for the package they were given for.
+        if was != name {
+            self.supplier_pn.clear();
+            self.price = 0.0;
+        }
         let Some(new) = self.option() else { return };
         let same = |pins: &[String], o: &LibOption| pins.iter().map(String::as_str).eq(o.pins.iter().copied());
         if old.is_none_or(|o| same(&self.pins, o)) {
@@ -432,6 +449,32 @@ impl Part {
         }
         if self.value == was {
             self.value = name.to_string();
+        }
+    }
+    /// Its ratings, each with its source: the link of the datasheet it was read in, or "typical".
+    pub fn ratings(&self) -> Vec<(String, &'static str)> {
+        let lib = self.library();
+        // The datasheet is of one part number: another one typed in has ratings of its own.
+        let o = self.option().filter(|o| o.mpn == self.mpn && !o.sheet.is_empty());
+        let source = |t: &str| o.filter(|o| o.read.contains(&t)).map_or(TYPICAL, |o| o.sheet);
+        let mut out: Vec<(String, &'static str)> = lib.map_or(&[][..], |l| l.rated).iter().map(|t| (t.to_string(), source(t))).collect();
+        // The heat the simulator lets the package have.
+        let heats = matches!(self.kind, Kind::Resistor | Kind::Npn | Kind::Pnp | Kind::Nmos | Kind::Pmos | Kind::Njf | Kind::Pjf);
+        if let Some((name, w)) = WATTS.iter().find(|(n, _)| heats && *n == self.footprint) {
+            out.push((format!("{w} W in {name}"), TYPICAL));
+        }
+        out
+    }
+    /// Where its ratings come from, in one line for the BOM.
+    pub fn rating_source(&self) -> String {
+        const CHECK: &str = "typical: check datasheet";
+        let all = self.ratings();
+        let link = all.iter().map(|(_, s)| *s).find(|s| *s != TYPICAL);
+        let typical: Vec<&str> = all.iter().filter(|(_, s)| *s == TYPICAL).map(|(t, _)| t.as_str()).collect();
+        match link {
+            None => CHECK.to_string(),
+            Some(url) if typical.is_empty() => format!("datasheet: {url}"),
+            Some(url) => format!("datasheet: {url}; {CHECK} for {}", typical.join(", ")),
         }
     }
     /// The id of its 3D part in the parts library, empty when it has none.
@@ -914,6 +957,7 @@ impl Design {
                 out.push(format!("{r} is used {n} times: Annotate"));
             }
         }
+        out.extend(self.pins_without_pads());
         let nl = self.netlist();
         for (p, num) in &nl.unconnected {
             let part = &self.parts[*p];
@@ -1031,6 +1075,11 @@ impl Design {
     /// Which nets still need copper: for each net, the pad pairs of a spanning tree between the
     /// islands that tracks, vias and pours have not joined yet.
     pub fn ratsnest(&self, nl: &Netlist) -> Vec<(String, P, P)> {
+        self.missing(nl, false)
+    }
+
+    /// The ratsnest; `cut` also finds pads that a pour cut apart by other copper leaves unjoined.
+    fn missing(&self, nl: &Netlist, cut: bool) -> Vec<(String, P, P)> {
         let pads = self.pads(nl);
         let mut out = Vec::new();
         for net in nl.nets.keys() {
@@ -1038,7 +1087,7 @@ impl Design {
             if idx.len() < 2 {
                 continue;
             }
-            let islands = self.islands(&pads, net);
+            let islands = self.islands(&pads, net, cut);
             // Prim's over islands with pad-to-pad distances.
             let mut in_tree: BTreeSet<usize> = BTreeSet::new();
             in_tree.insert(islands[&idx[0]]);
@@ -1067,136 +1116,28 @@ impl Design {
         out
     }
 
-    /// Copper islands of one net: pad index → island id (pads joined by tracks, vias or a pour).
-    fn islands(&self, pads: &[BoardPad], net: &str) -> HashMap<usize, usize> {
-        let tracks: Vec<&Track> = self.tracks.iter().filter(|t| t.net == net).collect();
-        let vias: Vec<&Via> = self.vias.iter().filter(|v| v.net == net).collect();
-        let pad_idx: Vec<usize> = (0..pads.len()).filter(|i| pads[*i].net == net).collect();
-        let n = pad_idx.len() + tracks.len() + vias.len();
-        let mut d = Dsu::new(n + 2);
-        let (np, nt) = (pad_idx.len(), tracks.len());
-        let pour_node = [n, n + 1];
-        let on_layer = |pad: &BoardPad, layer: u8| pad.drill > 0.0 || (pad.top == (layer == 0));
-        for (ti, t) in tracks.iter().enumerate() {
-            for (pi, &p) in pad_idx.iter().enumerate() {
-                let pad = &pads[p];
-                if on_layer(pad, t.layer) && (inside_pad(pad, t.a) || inside_pad(pad, t.b)) {
-                    d.union(np + ti, pi);
-                }
-            }
-            for (tj, u) in tracks.iter().enumerate().skip(ti + 1) {
-                if u.layer == t.layer
-                    && (close(t.a, u.a)
-                        || close(t.a, u.b)
-                        || close(t.b, u.a)
-                        || close(t.b, u.b)
-                        || on_segment(t.a, u.a, u.b)
-                        || on_segment(t.b, u.a, u.b)
-                        || on_segment(u.a, t.a, t.b)
-                        || on_segment(u.b, t.a, t.b))
-                {
-                    d.union(np + ti, np + tj);
-                }
-            }
-            for (vi, v) in vias.iter().enumerate() {
-                if dist(v.at, t.a) <= v.size / 2.0 || dist(v.at, t.b) <= v.size / 2.0 {
-                    d.union(np + ti, np + nt + vi);
-                }
-            }
-            if self.board.pours.iter().any(|(pn, l)| pn == net && *l == t.layer) {
-                d.union(np + ti, pour_node[t.layer as usize]);
-            }
-        }
-        for (vi, v) in vias.iter().enumerate() {
-            for (pi, &p) in pad_idx.iter().enumerate() {
-                if inside_pad(&pads[p], v.at) {
-                    d.union(np + nt + vi, pi);
-                }
-            }
-            for (l, node) in pour_node.iter().enumerate() {
-                if self.board.pours.iter().any(|(pn, pl)| pn == net && *pl as usize == l) {
-                    d.union(np + nt + vi, *node);
-                }
-            }
-        }
-        for (pi, &p) in pad_idx.iter().enumerate() {
-            for (l, node) in pour_node.iter().enumerate() {
-                if on_layer(&pads[p], l as u8) && self.board.pours.iter().any(|(pn, pl)| pn == net && *pl as usize == l) {
-                    d.union(pi, *node);
-                }
-            }
-        }
-        pad_idx.iter().enumerate().map(|(pi, p)| (*p, d.find(pi))).collect()
-    }
-
-    /// Design rule check: clearance between copper of different nets, track width, drill and via
-    /// sizes, copper off the board or too near its edge, parts overlapping, and nets left unrouted.
+    /// Design rule check: shorts and clearance between copper of different nets, copper off the board or
+    /// too near its edge, track width, via and drill sizes, copper left disconnected, parts overlapping,
+    /// pins without a pad, and nets left unrouted.
     pub fn drc(&self) -> Vec<(String, P)> {
         let nl = self.netlist();
         let pads = self.pads(&nl);
         let r = &self.rules;
         let mut out = Vec::new();
-        // Copper shapes as capsules: (a, b, radius, layer mask, net, what).
-        let mut cu: Vec<(P, P, f64, u8, String, String)> = Vec::new();
-        for p in &pads {
-            let mask = if p.drill > 0.0 {
-                3
-            } else if p.top {
-                1
-            } else {
-                2
-            };
-            let half = [p.size[0] / 2.0, p.size[1] / 2.0];
-            let (a, b, rad) = if half[0] >= half[1] {
-                (
-                    [p.at[0] - half[0] + half[1], p.at[1]],
-                    [p.at[0] + half[0] - half[1], p.at[1]],
-                    if p.round { half[1] } else { (half[1] * half[1] + 0.0).sqrt() },
-                )
-            } else {
-                ([p.at[0], p.at[1] - half[1] + half[0]], [p.at[0], p.at[1] + half[1] - half[0]], half[0])
-            };
-            cu.push((a, b, rad, mask, p.net.clone(), format!("{} pad {}", self.parts[p.part].refdes, p.num)));
-        }
-        for t in &self.tracks {
-            cu.push((t.a, t.b, t.width / 2.0, 1 << t.layer, t.net.clone(), format!("track {}", if t.net.is_empty() { "(no net)" } else { &t.net })));
-            if t.width + 1e-9 < r.track {
-                out.push((format!("track on {} is {:.2} mm, under the {:.2} mm rule", t.net, t.width, r.track), t.a));
-            }
+        for t in self.tracks.iter().filter(|t| t.width + 1e-9 < r.track) {
+            out.push((format!("track on {} is {:.2} mm, under the {:.2} mm rule", t.net, t.width, r.track), t.a));
         }
         for v in &self.vias {
-            cu.push((v.at, v.at, v.size / 2.0, 3, v.net.clone(), format!("via {}", v.net)));
             if v.drill + 1e-9 < r.via_drill {
                 out.push((format!("via drill {:.2} mm under the {:.2} mm rule", v.drill, r.via_drill), v.at));
             }
-        }
-        for i in 0..cu.len() {
-            for j in i + 1..cu.len() {
-                let (a, b) = (&cu[i], &cu[j]);
-                if a.3 & b.3 == 0 || (a.4 == b.4 && !a.4.is_empty()) {
-                    continue;
-                }
-                // Pads that share a number are one terminal.
-                if j < pads.len() && pads[i].part == pads[j].part && pads[i].num == pads[j].num {
-                    continue;
-                }
-                let gap = seg_seg(a.0, a.1, b.0, b.1) - a.2 - b.2;
-                if gap + 1e-6 < r.clearance {
-                    let at = [(a.0[0] + b.0[0]) / 2.0, (a.0[1] + b.0[1]) / 2.0];
-                    out.push((format!("{} and {} are {:.2} mm apart (rule {:.2})", a.5, b.5, gap.max(0.0), r.clearance), at));
-                }
+            if v.size + 1e-9 < r.via {
+                out.push((format!("via {:.2} mm wide, under the {:.2} mm rule", v.size, r.via), v.at));
             }
         }
-        let (w, h) = (self.board.width, self.board.height);
-        for c in &cu {
-            for p in [c.0, c.1] {
-                let edge = p[0].min(p[1]).min(w - p[0]).min(h - p[1]) - c.2;
-                if edge < r.edge {
-                    out.push((format!("{} is {:.2} mm from the board edge (rule {:.2})", c.5, edge, r.edge), p));
-                    break;
-                }
-            }
-        }
+        self.check_copper(&pads, &mut out);
+        out.extend(self.loose_ends(&nl, &pads));
+        out.extend(self.pins_without_pads().into_iter().map(|t| (t, [0.0, 0.0])));
         // Courtyards that overlap on one side.
         let bp = self.board_parts();
         for (k, &i) in bp.iter().enumerate() {
@@ -1213,8 +1154,13 @@ impl Design {
                 }
             }
         }
-        for (net, a, _) in self.ratsnest(&nl) {
-            out.push((format!("{net} is not fully routed"), a));
+        let open = self.ratsnest(&nl);
+        for (net, a, b) in self.missing(&nl, true) {
+            let cut = !open.iter().any(|(n, _, _)| *n == net);
+            out.push((
+                if cut { format!("{net}: its pour is cut apart, so a pad is not joined") } else { format!("{net} is not fully routed") },
+                if cut { b } else { a },
+            ));
         }
         out
     }
@@ -1255,11 +1201,12 @@ pub fn dist(a: P, b: P) -> f64 {
 }
 
 pub fn inside_pad(p: &BoardPad, q: P) -> bool {
-    if p.round {
-        dist(p.at, q) <= p.size[0].max(p.size[1]) / 2.0 + 1e-6
-    } else {
-        (q[0] - p.at[0]).abs() <= p.size[0] / 2.0 + 1e-6 && (q[1] - p.at[1]).abs() <= p.size[1] / 2.0 + 1e-6
-    }
+    pad_gap(p, q) <= 1e-6
+}
+
+/// How far a point is from a pad's copper; zero or less inside.
+pub fn pad_gap(p: &BoardPad, q: P) -> f64 {
+    copper::Shape::pad(p).gap(&copper::Shape::disc(q, 0.0))
 }
 
 fn pt_seg(p: P, a: P, b: P) -> f64 {
@@ -1289,6 +1236,8 @@ pub struct BomLine {
     pub manufacturer: String,
     pub supplier_pn: String,
     pub price: f64,
+    /// Where the ratings come from: a datasheet's link, or "typical: check datasheet".
+    pub ratings: String,
 }
 
 impl Design {
@@ -1305,6 +1254,7 @@ impl Design {
                 manufacturer: p.manufacturer.clone(),
                 supplier_pn: p.supplier_pn.clone(),
                 price: p.price,
+                ratings: p.rating_source(),
             });
             line.refs.push(p.refdes.clone());
             if line.supplier_pn.is_empty() {
@@ -1323,12 +1273,12 @@ impl Design {
     }
 
     pub fn bom_csv(&self, boards: usize) -> String {
-        let mut s = String::from("Designator,Quantity,Value,Footprint,Manufacturer,MPN,Supplier part,Unit price,Line total\n");
+        let mut s = String::from("Designator,Quantity,Value,Footprint,Manufacturer,MPN,Supplier part,Unit price,Line total,Rating source\n");
         for l in self.bom() {
             let q = l.refs.len() * boards;
             let _ = writeln!(
                 s,
-                "\"{}\",{q},\"{}\",\"{}\",\"{}\",\"{}\",\"{}\",{:.4},{:.2}",
+                "\"{}\",{q},\"{}\",\"{}\",\"{}\",\"{}\",\"{}\",{:.4},{:.2},\"{}\"",
                 l.refs.join(","),
                 l.value,
                 l.footprint,
@@ -1336,23 +1286,25 @@ impl Design {
                 l.mpn,
                 l.supplier_pn,
                 l.price,
-                l.price * q as f64
+                l.price * q as f64,
+                l.ratings
             );
         }
         s
     }
 
-    /// JLCPCB's assembly BOM (Comment, Designator, Footprint, LCSC part).
+    /// JLCPCB's assembly BOM (Comment, Designator, Footprint, LCSC part), and last where the ratings come from.
     pub fn jlc_bom(&self) -> String {
-        let mut s = String::from("Comment,Designator,Footprint,LCSC Part #\n");
+        let mut s = String::from("Comment,Designator,Footprint,LCSC Part #,Rating source\n");
         for l in self.bom() {
             let _ = writeln!(
                 s,
-                "\"{}\",\"{}\",\"{}\",\"{}\"",
+                "\"{}\",\"{}\",\"{}\",\"{}\",\"{}\"",
                 if l.mpn.is_empty() { &l.value } else { &l.mpn },
                 l.refs.join(","),
                 l.footprint,
-                l.supplier_pn
+                l.supplier_pn,
+                l.ratings
             );
         }
         s
@@ -1495,14 +1447,7 @@ impl Design {
             for (net, l) in self.board.pours.iter().filter(|(_, l)| *l == layer) {
                 // The pour: the board inset by the edge rule, cut clear around other nets' copper.
                 g.polarity(true);
-                let inset: Vec<P> = outline
-                    .iter()
-                    .map(|p| {
-                        let c = [self.board.width / 2.0, self.board.height / 2.0];
-                        let d = dist(*p, c).max(1e-9);
-                        [p[0] - (p[0] - c[0]) / d * (r.edge + 0.2), p[1] - (p[1] - c[1]) / d * (r.edge + 0.2)]
-                    })
-                    .collect();
+                let inset = self.board.inset(self.pour_inset());
                 g.region(&inset);
                 g.polarity(false);
                 for p in pads.iter().filter(|p| (p.drill > 0.0 || p.top == side) && p.net != *net) {
@@ -1585,23 +1530,58 @@ impl Design {
 
 // ------------------------------------------------------------------------------------------ SPICE
 
+/// An op-amp's open-loop gain and input offset, in the simulator and in the SPICE netlist.
+pub const AMP_GAIN: f64 = 1e5;
+pub const AMP_OFFSET: f64 = 1e-5;
+
+/// The pads of an op-amp package.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Amplifiers {
+    /// The supply pads, positive and negative.
+    pub high: String,
+    pub low: String,
+    /// The frequency where the gain has dropped to 1 (Hz).
+    pub hertz: f64,
+    /// Each amplifier's IN+, IN- and OUT.
+    pub each: Vec<[String; 3]>,
+}
+
+impl Part {
+    /// Its amplifiers, when it is an op-amp.
+    pub fn amplifiers(&self) -> Option<Amplifiers> {
+        let lib = self.library().filter(|l| self.kind == Kind::Ic && l.tags.split_whitespace().any(|t| t == "op-amp"))?;
+        let table = self.pin_table();
+        let pad = |name: &str| table.iter().find(|(_, n)| n == name).map(|(num, _)| num.clone());
+        // From ratings such as "Dual, 3–30 V, 0.7 MHz".
+        let megahertz = lib.rated.iter().find_map(|t| t.strip_suffix(" MHz")?.parse::<f64>().ok());
+        let each = ["", "1", "2", "3", "4"]
+            .iter()
+            .filter_map(|k| Some([pad(&format!("IN{k}+"))?, pad(&format!("IN{k}-"))?, pad(&format!("OUT{k}"))?]))
+            .collect();
+        Some(Amplifiers {
+            high: pad("V+").or_else(|| pad("VDD"))?,
+            low: pad("V-").or_else(|| pad("VSS"))?,
+            hertz: megahertz.unwrap_or(1.0) * 1e6,
+            each,
+        })
+    }
+}
+
 impl Design {
     /// The schematic as a SPICE netlist (ngspice's dialect), with approximate models worked out from
     /// each part's headline ratings. Parts without a model are listed as comments, and so left out.
     pub fn spice(&self) -> String {
         let nl = self.netlist();
         let clean = |s: &str| s.chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '_' }).collect::<String>();
-        let node = |i: usize, name: &str, pad: &str| {
-            let num = self.parts[i].slot(name, pad);
-            match nl.of_pin.get(&(i, num.clone())) {
-                Some(n) if is_ground(n) => "0".to_string(),
-                Some(n) => {
-                    let sign = if n.starts_with('-') { "neg_" } else { "" };
-                    format!("{sign}{}", clean(n.trim_start_matches(['+', '-'])))
-                }
-                None => format!("open_{}_{}", clean(&self.parts[i].refdes), clean(&num)),
+        let at = |i: usize, num: String| match nl.of_pin.get(&(i, num.clone())) {
+            Some(n) if is_ground(n) => "0".to_string(),
+            Some(n) => {
+                let sign = if n.starts_with('-') { "neg_" } else { "" };
+                format!("{sign}{}", clean(n.trim_start_matches(['+', '-'])))
             }
+            None => format!("open_{}_{}", clean(&self.parts[i].refdes), clean(&num)),
         };
+        let node = |i: usize, name: &str, pad: &str| at(i, self.parts[i].slot(name, pad));
         let mut body = String::new();
         let mut models: BTreeMap<String, String> = BTreeMap::new();
         let mut left_out = Vec::new();
@@ -1672,6 +1652,25 @@ impl Design {
                 Kind::Njf | Kind::Pjf if !spice.is_empty() => {
                     Some(format!("{} {} {} {} {}", named('J'), node(i, "D", "3"), node(i, "G", "1"), node(i, "S", "2"), model(spice.into())))
                 }
+                Kind::Ic => p.amplifiers().map(|a| {
+                    // As the simulator has it: gain and one pole, an output that stops at its supplies and
+                    // draws its current from them. X is the output before the supplies stop it.
+                    let (high, low, n) = (at(i, a.high), at(i, a.low), clean(&p.refdes));
+                    let mut t = format!("* {}: op-amp, gain {AMP_GAIN:e}, {} MHz", p.refdes, a.hertz / 1e6);
+                    let used = a.each.into_iter().enumerate().filter(|(_, [_, _, out])| nl.of_pin.contains_key(&(i, out.clone())));
+                    for (k, [plus, minus, out]) in used {
+                        let (plus, minus, out, x) = (at(i, plus), at(i, minus), at(i, out), format!("{n}_{}_x", k + 1));
+                        let rate = std::f64::consts::TAU * a.hertz / AMP_GAIN * 1e-6;
+                        let stop = format!("1e3*(max(V({x})-V({high}),0)+min(V({x})-V({low}),0))").replace("V(0)", "0");
+                        let input = format!("V({plus})-V({minus})").replace("V(0)", "0");
+                        let _ = write!(
+                            t,
+                            "\nB{x}i 0 {x} I={rate:e}*({AMP_GAIN:e}*({input}+{AMP_OFFSET:e})-V({x}))-{stop}\nC{x} {x} 0 1u\nB{x}o {x}o 0 V=V({x})\nV{x} {x}o {out} 0\n\
+                             B{x}h {high} 0 I=max(I(V{x}),0)\nB{x}l 0 {low} I=max(-I(V{x}),0)"
+                        );
+                    }
+                    t
+                }),
                 _ => None,
             };
             match line {
@@ -1703,7 +1702,17 @@ impl Design {
         for l in left_out {
             let _ = writeln!(s, "* left out, no model: {l}");
         }
-        s.push_str(".op\n.end\n");
+        // While the diodes of a rectifier are off, nothing holds a source with no end at ground, and
+        // ngspice gives up; the simulator has this leak at every net.
+        let floats = |i: usize| ["+", "-"].iter().zip(["1", "2"]).all(|(name, pad)| node(i, name, pad) != "0");
+        if self.parts.iter().enumerate().any(|(i, p)| p.kind == Kind::Source && floats(i)) {
+            s.push_str("* A leak from every net to ground, for the source that floats (an ngspice option)\n.options rshunt=1e12\n");
+        }
+        // The run the simulator is set to; "uic": nothing is charged at 0 s.
+        let fastest = self.parts.iter().filter(|p| p.kind == Kind::Source).filter_map(|p| parse_source(&p.value)?.hertz).fold(0.0, f64::max);
+        let stop = self.sim.seconds;
+        let step = if fastest > 0.0 { (stop / 1000.0).min(0.01 / fastest) } else { stop / 1000.0 };
+        let _ = writeln!(s, ".op\n.tran {step:e} {stop:e} 0 {step:e}{}\n.end", if self.sim.from_nothing { " uic" } else { "" });
         s
     }
 }
@@ -1848,7 +1857,7 @@ mod tests {
         // A track of another net through R1 is a clearance error.
         d.tracks.push(Track { a: [9.0, 9.0], b: [11.0, 11.0], width: 0.25, layer: 0, net: "X".into() });
         let drc = d.drc();
-        assert!(drc.iter().any(|(m, _)| m.contains("R1 pad") && m.contains("apart")), "{drc:?}");
+        assert!(drc.iter().any(|(m, _)| m.starts_with("short: R1 pad") && m.contains("(+5V and X)")), "{drc:?}");
     }
 
     #[test]
@@ -2073,6 +2082,7 @@ mod tests {
         assert!(d.spice().contains("V1 OUT 0 DC 0 SIN(0 12 50)"), "{}", d.spice());
     }
 
+    #[cfg(not(standalone))]
     #[test]
     fn a_design_saved_before_the_simulation_opens() {
         let mut v = serde_json::to_value(divider()).unwrap();

@@ -3,7 +3,7 @@ import unittest
 
 from workbench import parts
 from workbench.parts import ecad_export
-from workbench.parts.components import COMPONENTS, SLOTS, WATTS
+from workbench.parts.components import COMPONENTS, SHEETS, SLOTS, WATTS
 from workbench.parts.packages import PACKAGES
 
 
@@ -130,6 +130,22 @@ class Components(unittest.TestCase):
             if c.spice and c.kind != "Zener":
                 self.assertTrue(any(c.limits), f"{c.name} is simulated, and nothing says what it stands")
         self.assertLessEqual(set(WATTS), set(PACKAGES))
+
+    def test_every_datasheet_rating_is_one_of_the_parts(self):
+        # a datasheet stands behind the exact words shown, for a part number the library has
+        seen = set()
+        for c in COMPONENTS:
+            for o in c.options:
+                url, read = o.sheet
+                if url:
+                    seen.add(o.mpn)
+                    self.assertTrue(url.startswith("https://") and read, o.mpn)
+                    self.assertLessEqual(set(read), set(c.rated), f"{c.name} {o.mpn}")
+        self.assertEqual(seen, set(SHEETS))
+        by = {c.name: c for c in COMPONENTS}
+        self.assertEqual(by["1N4148"].rated, ["100 V", "150 mA (300 mA DO-35)", "4 ns"])
+        self.assertEqual(by["LM358"].rated, ["3–30 V", "0.7 MHz"], "TI recommends 30 V at most; 32 V is what destroys it")
+        self.assertEqual(next(o for o in by["2N3904"].options if o.mpn == "2N3904").sheet, ("", ()), "read for MMBT3904 only")
 
     def test_the_apps_table_is_current(self):
         self.assertTrue(ecad_export.TARGET.is_file() and ecad_export.TARGET.read_text(encoding="utf-8") == ecad_export.render(),
