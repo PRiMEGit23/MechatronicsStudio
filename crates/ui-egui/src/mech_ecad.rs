@@ -11,7 +11,7 @@
 //!   the enclosure, and check the board fits (clearance to every other body).
 //! * BOM: lines grouped by value, footprint and part number, with part numbers, supplier codes and
 //!   prices, costed for a number of boards; BOM and JLCPCB exports; the AI team can source parts.
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::path::PathBuf;
 
 use egui::{Color32, Pos2, Rect, Sense, Stroke, Vec2, pos2, vec2};
@@ -54,6 +54,9 @@ pub struct State {
     // schematic
     sch_off: Vec2,
     sch_zoom: f32,
+    /// Show the whole schematic, or board, at the next frame.
+    sch_fit: bool,
+    pcb_fit: bool,
     tool: Tool,
     lib: usize,
     /// The package the picked library part is placed in.
@@ -109,6 +112,8 @@ impl Default for State {
             status: (String::new(), false),
             sch_off: vec2(120.0, 80.0),
             sch_zoom: 6.0,
+            sch_fit: false,
+            pcb_fit: false,
             tool: Tool::Select,
             lib: 0,
             lib_option: 0,
@@ -195,6 +200,14 @@ fn save(s: &mut State) {
     }
 }
 
+/// What the checks found and the BOM line picked belong to one board: another board starts without them.
+fn forget_findings(s: &mut State) {
+    s.erc.clear();
+    s.drc.clear();
+    s.fit.clear();
+    s.bom_sel = None;
+}
+
 fn load_from(s: &mut State, path: PathBuf) {
     match std::fs::read_to_string(&path).map_err(|e| e.to_string()).and_then(|t| serde_json::from_str::<Design>(&t).map_err(|e| e.to_string())) {
         Ok(d) => {
@@ -203,6 +216,7 @@ fn load_from(s: &mut State, path: PathBuf) {
             s.dirty = false;
             s.sel = None;
             s.route.clear();
+            forget_findings(s);
             say(s, format!("Opened {}.", s.d.name), false);
         }
         Err(e) => say(s, e, true),
@@ -301,6 +315,7 @@ pub fn draw(app: &mut SolveApp, ui: &mut egui::Ui) {
             s.d = Design { name: name.clone(), ..Default::default() };
             s.path = None;
             s.sel = None;
+            forget_findings(s);
             s.dirty = true;
             s.open = true;
             s.view = 0;
@@ -351,7 +366,10 @@ pub fn draw(app: &mut SolveApp, ui: &mut egui::Ui) {
         Some("push") => push_3d(app),
         Some("size") => size_from_body(app),
         Some("fit") => check_fit(app),
-        Some("remove") => remove_3d(app),
+        Some("remove") => {
+            remove_3d(app);
+            say(st(app), "The board is out of the 3D model.", false);
+        }
         _ => {}
     }
     let fit = st(app).fit.clone();
@@ -493,6 +511,7 @@ fn origin(s: &State) -> [f64; 3] {
 fn remove_3d(app: &mut SolveApp) {
     let pushed = std::mem::take(&mut st(app).pushed);
     st(app).owner.clear();
+    st(app).fit.clear();
     // Parts from the library are components named after the board and the part.
     let stem = format!("PCB {} ", st(app).d.name);
     let list = run(app, "component.list", json!({"compact": true})).unwrap_or(Value::Null);
@@ -656,6 +675,31 @@ fn size_from_body(app: &mut SolveApp) {
     say(s, format!("Board {:.1} × {:.1} mm from {body}, sitting on its top at z = {:.1}.", s.d.board.width, s.d.board.height, hi[2]), false);
 }
 
+/// What a clearance check found, one line for each two parts: a part has many bodies (its pins, its case).
+fn fit_lines(found: &Value, owner: &HashMap<String, String>) -> Vec<String> {
+    let who = |v: &Value| {
+        let body = v.as_str().unwrap_or("");
+        owner.get(body).cloned().unwrap_or_else(|| body.to_owned())
+    };
+    let pair = |o: &Value| {
+        let (a, b) = (who(&o["a"]), who(&o["b"]));
+        if a <= b { (a, b) } else { (b, a) }
+    };
+    let mut hits: BTreeMap<(String, String), f64> = BTreeMap::new();
+    for o in found["overlaps"].as_array().into_iter().flatten() {
+        *hits.entry(pair(o)).or_default() += o["volume_mm3"].as_f64().unwrap_or(0.0);
+    }
+    let mut near: BTreeMap<(String, String), f64> = BTreeMap::new();
+    for o in found["near"].as_array().into_iter().flatten() {
+        let (key, gap) = (pair(o), o["distance_mm"].as_f64().unwrap_or(0.0));
+        if !hits.contains_key(&key) {
+            near.entry(key).and_modify(|g| *g = g.min(gap)).or_insert(gap);
+        }
+    }
+    let hits = hits.iter().map(|((a, b), volume)| format!("{a} hits {b} ({volume:.1} mm³)"));
+    hits.chain(near.iter().map(|((a, b), gap)| format!("{a} is {gap:.2} mm from {b}"))).collect()
+}
+
 fn check_fit(app: &mut SolveApp) {
     let pushed = st(app).pushed.clone();
     if pushed.is_empty() {
@@ -673,19 +717,9 @@ fn check_fit(app: &mut SolveApp) {
         return say(st(app), "There is nothing else in the model to check the board against.", true);
     }
     let owner = st(app).owner.clone();
-    let who = |v: &Value| {
-        let b = v.as_str().unwrap_or("");
-        owner.get(b).map_or_else(|| b.to_owned(), |r| format!("{r} ({b})"))
-    };
     match run(app, "inspect.clearance", json!({"bodies": pushed, "against": all, "clearance": 1.0})) {
         Ok(v) => {
-            let mut lines = Vec::new();
-            for o in v["overlaps"].as_array().into_iter().flatten() {
-                lines.push(format!("{} hits {} ({:.1} mm³)", who(&o["a"]), who(&o["b"]), o["volume_mm3"].as_f64().unwrap_or(0.0)));
-            }
-            for o in v["near"].as_array().into_iter().flatten() {
-                lines.push(format!("{} is {:.2} mm from {}", who(&o["a"]), o["distance_mm"].as_f64().unwrap_or(0.0), who(&o["b"])));
-            }
+            let lines = fit_lines(&v, &owner);
             let n = lines.len();
             let s = st(app);
             s.fit = lines;
@@ -721,7 +755,8 @@ fn editor(app: &mut SolveApp, ctx: &egui::Context) {
         .show(ctx, |ui| {
             let s = st(app);
             ui.horizontal(|ui| {
-                ui_kit::segmented(ui, &mut s.view, &["Schematic", "PCB", "Parts & BOM"], Default::default());
+                // The tabs take all the width they are given: leave room for Save and the message.
+                ui.allocate_ui(vec2(380.0, 24.0), |ui| ui_kit::segmented(ui, &mut s.view, &["Schematic", "PCB", "Parts & BOM"], Default::default()));
                 ui.separator();
                 if ui_kit::button(ui, "Save", ui_kit::Button::Normal).clicked() {
                     save(s);
@@ -763,6 +798,25 @@ fn sch_screen(s: &State, rect: Rect, p: P) -> Pos2 {
 
 fn new_part(d: &Design, lib: &m::LibPart, option: usize, at: P, rot: u8) -> Part {
     Part::from_lib(lib, option, d.next_ref(lib.prefix), at, rot)
+}
+
+/// The zoom that shows the box from `lo` to `hi` in `size` with a margin, and the box's middle.
+fn fit_view(size: Vec2, lo: P, hi: P) -> (f32, P) {
+    let (w, h) = ((hi[0] - lo[0]).max(1.0) as f32, (hi[1] - lo[1]).max(1.0) as f32);
+    let zoom = ((size.x - 60.0) / w).min((size.y - 80.0) / h);
+    (zoom, [(lo[0] + hi[0]) / 2.0, (lo[1] + hi[1]) / 2.0])
+}
+
+/// The box round everything on the schematic; None when it is empty.
+fn sch_bounds(d: &Design) -> Option<(P, P)> {
+    let mut points: Vec<P> = d.wires.iter().flat_map(|w| [w.a, w.b]).chain(d.labels.iter().map(|l| l.at)).collect();
+    for p in &d.parts {
+        let (c, h) = part_box(p);
+        points.extend([[c[0] - h[0], c[1] - h[1]], [c[0] + h[0], c[1] + h[1]]]);
+        points.extend(p.sch_pins().iter().map(|(_, off, _)| p.place(*off)));
+    }
+    let first = *points.first()?;
+    Some(points.iter().fold((first, first), |(lo, hi), p| ([lo[0].min(p[0]), lo[1].min(p[1])], [hi[0].max(p[0]), hi[1].max(p[1])])))
 }
 
 fn part_box(p: &Part) -> (P, P) {
@@ -834,8 +888,7 @@ fn schematic(s: &mut State, ui: &mut egui::Ui) {
                         say(s, if n == 0 { "Electrical rules: clean.".to_string() } else { format!("Electrical rules: {n} findings.") }, n > 0);
                     }
                     if ui_kit::button(ui, "Fit", ui_kit::Button::Normal).clicked() {
-                        s.sch_off = vec2(120.0, 80.0);
-                        s.sch_zoom = 6.0;
+                        s.sch_fit = true;
                     }
                     let look = if s.sim.open { ui_kit::Button::SmallSelected } else { ui_kit::Button::Normal };
                     if ui_kit::button(ui, tr!("sim.title"), look).clicked() {
@@ -879,7 +932,8 @@ fn schematic(s: &mut State, ui: &mut egui::Ui) {
             });
         });
         ui.separator();
-        let canvas_w = (avail.x - 210.0 - 260.0 - 24.0).max(200.0);
+        // From what is left, not from the whole width: a sum that is too wide makes the window grow every frame.
+        let canvas_w = (ui.available_width() - 250.0 - 30.0).max(200.0);
         sch_canvas(s, ui, vec2(canvas_w, avail.y - 6.0));
         ui.separator();
         ui.allocate_ui(vec2(250.0, avail.y), |ui| {
@@ -910,6 +964,13 @@ fn sch_canvas(s: &mut State, ui: &mut egui::Ui, size: Vec2) {
     let wire_c = if dark { Color32::from_rgb(110, 200, 120) } else { Color32::from_rgb(20, 120, 40) };
     let pin_c = Color32::from_rgb(200, 60, 50);
     painter.rect_filled(rect, 2.0, paper);
+    if std::mem::take(&mut s.sch_fit)
+        && let Some((lo, hi)) = sch_bounds(&s.d)
+    {
+        let (zoom, mid) = fit_view(rect.size(), lo, hi);
+        s.sch_zoom = zoom.clamp(1.5, 12.0);
+        s.sch_off = rect.size() / 2.0 - vec2(mid[0] as f32, mid[1] as f32) * s.sch_zoom;
+    }
     // Pan with the middle or right button, zoom with the wheel about the pointer.
     if resp.dragged_by(egui::PointerButton::Middle) || resp.dragged_by(egui::PointerButton::Secondary) {
         s.sch_off += resp.drag_delta();
@@ -1430,7 +1491,14 @@ fn draw_symbol(painter: &egui::Painter, s: &State, rect: Rect, part: &Part, stro
     }
     if !part.is_power() {
         let (c, h) = part_box(part);
-        let top = sch_screen(s, rect, [c[0] + h[0] * 0.0, c[1] - h[1]]);
+        // Clear of the pins and of what is drawn above the symbol's box.
+        let above = match part.kind {
+            Kind::Relay => 1.8,
+            Kind::Connector => 1.0,
+            _ => 0.0,
+        };
+        let pins = part.sch_pins().iter().map(|(_, off, _)| part.place(*off)[1]).fold(f64::INFINITY, f64::min);
+        let top = sch_screen(s, rect, [c[0], (c[1] - h[1]).min(pins) - above]);
         painter.text(top + vec2(0.0, -2.0), egui::Align2::CENTER_BOTTOM, format!("{}  {}", part.refdes, part.value), font, stroke.color);
     }
 }
@@ -1677,8 +1745,7 @@ fn pcb(s: &mut State, ui: &mut egui::Ui) {
                     }
                     ui_kit::checkbox(ui, "Ratsnest", &mut s.rats);
                     if ui_kit::button(ui, "Fit", ui_kit::Button::Normal).clicked() {
-                        s.pcb_zoom = 8.0;
-                        s.pcb_off = vec2(60.0, 60.0 + s.d.board.height as f32 * 8.0);
+                        s.pcb_fit = true;
                     }
                 });
                 ui.separator();
@@ -1740,7 +1807,7 @@ fn pcb(s: &mut State, ui: &mut egui::Ui) {
             });
         });
         ui.separator();
-        let canvas_w = (avail.x - 210.0 - 24.0).max(200.0);
+        let canvas_w = ui.available_width().max(200.0);
         pcb_canvas(s, ui, vec2(canvas_w, avail.y - 6.0));
     });
 }
@@ -1749,6 +1816,11 @@ fn pcb_canvas(s: &mut State, ui: &mut egui::Ui, size: Vec2) {
     let (rect, resp) = ui.allocate_exact_size(size, Sense::click_and_drag());
     let painter = ui.painter_at(rect);
     painter.rect_filled(rect, 2.0, Color32::from_rgb(18, 20, 22));
+    if std::mem::take(&mut s.pcb_fit) {
+        let (zoom, mid) = fit_view(rect.size(), [0.0, 0.0], [s.d.board.width, s.d.board.height]);
+        s.pcb_zoom = zoom.clamp(1.0, 40.0);
+        s.pcb_off = rect.size() / 2.0 + vec2(-mid[0] as f32, mid[1] as f32) * s.pcb_zoom;
+    }
     if resp.dragged_by(egui::PointerButton::Middle) || (resp.dragged_by(egui::PointerButton::Secondary) && s.route.is_empty()) {
         s.pcb_off += resp.drag_delta();
     }
@@ -2017,16 +2089,19 @@ fn bom(s: &mut State, ui: &mut egui::Ui) {
     });
     ui.separator();
     let cols = [
-        ui_kit::Column::new("Designators", 0.0),
-        ui_kit::Column::new("Qty", 0.0),
-        ui_kit::Column::new("Value", 0.0),
-        ui_kit::Column::new("Footprint", 0.0),
-        ui_kit::Column::new("Part number", 0.0),
-        ui_kit::Column::new("Supplier code", 0.0),
+        ui_kit::Column::new("Designators", 1.4),
+        ui_kit::Column::new("Qty", 0.4),
+        ui_kit::Column::new("Value", 1.8),
+        ui_kit::Column::new("Footprint", 2.4),
+        ui_kit::Column::new("Part number", 1.8),
+        ui_kit::Column::new("Supplier code", 1.0),
         ui_kit::Column::new("Unit price", 1.0).flex(),
     ];
     let mut clicked = None;
-    ui.allocate_ui(vec2(ui.available_width(), ui.available_height() * 0.62), |ui| {
+    // The table scrolls, or a long list makes the window taller than the screen; the line picked is edited below it.
+    let below = if s.bom_sel.is_some_and(|i| i < lines.len()) { 220.0 } else { 0.0 };
+    let height = (ui.available_height() - below).max(120.0);
+    egui::ScrollArea::vertical().id_salt("mech-ecad-bom-scroll").max_height(height).show(ui, |ui| {
         ui_kit::table_custom(ui, "mech-ecad-bom", &cols, "No parts yet: place some in the schematic.", |ui, t| {
             t.headers(ui, |_, _| false);
             for (i, l) in lines.iter().enumerate() {
@@ -2075,5 +2150,38 @@ fn bom(s: &mut State, ui: &mut egui::Ui) {
             s.dirty = true;
             say(s, format!("{} updated.", refs.join(", ")), false);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_fit_check_has_one_line_for_each_two_parts() {
+        let owner: HashMap<String, String> = [("Pin 1", "U1"), ("Body", "U1"), ("Can", "C1")].map(|(a, b)| (a.to_owned(), b.to_owned())).into();
+        let found = json!({
+            "overlaps": [{"a": "Pin 1", "b": "Lid", "volume_mm3": 1.0}, {"a": "Lid", "b": "Body", "volume_mm3": 2.5}],
+            "near": [{"a": "Body", "b": "Lid", "distance_mm": 0.0}, {"a": "Can", "b": "Lid", "distance_mm": 0.6}, {"a": "Can", "b": "Lid", "distance_mm": 0.3}],
+        });
+        assert_eq!(fit_lines(&found, &owner), ["Lid hits U1 (3.5 mm³)", "C1 is 0.30 mm from Lid"]);
+    }
+
+    #[test]
+    fn fit_shows_the_whole_drawing() {
+        let mut d = Design::default();
+        assert!(sch_bounds(&d).is_none());
+        d.wires.push(Wire { a: [-10.0, 5.0], b: [190.0, 5.0] });
+        d.labels.push(Label { name: "SDA".into(), at: [40.0, 85.0] });
+        let Some((lo, hi)) = sch_bounds(&d) else { panic!("nothing found") };
+        assert_eq!((lo, hi), ([-10.0, 5.0], [190.0, 85.0]));
+        let (zoom, mid) = fit_view(vec2(860.0, 480.0), lo, hi);
+        assert_eq!((zoom, mid), (4.0, [90.0, 45.0]));
+    }
+    #[test]
+    fn another_board_starts_without_the_last_ones_findings() {
+        let mut s = State { erc: vec!["R1 pin 1 is not connected".into()], fit: vec!["Lid hits U1".into()], bom_sel: Some(3), ..Default::default() };
+        forget_findings(&mut s);
+        assert!(s.erc.is_empty() && s.drc.is_empty() && s.fit.is_empty() && s.bom_sel.is_none());
     }
 }
