@@ -148,6 +148,11 @@ class IconReviewTest(unittest.TestCase):
         with review_fixture() as (root, design, get, post):
             for name in ('environment_map', 'new', 'draft', 'bounding_solid', 'extend'):
                 shutil.copy2(TOOLS.parent / f'svg/model/{name}.svg', design / f'svg/model/{name}.svg')
+            # No shipped master needs a clip any more, so this copy gets one to scope.
+            clipped = design / 'svg/model/environment_map.svg'
+            clipped.write_text(clipped.read_text(encoding='utf-8').replace('</title>', '</title>\n'
+                '  <defs><clipPath id="disc-env"><circle cx="32" cy="32" r="26"/></clipPath></defs>', 1).replace(
+                '<path ', '<path clip-path="url(#disc-env)" ', 1), encoding='utf-8')
             with (design / 'aliases.toml').open('a') as aliases:
                 aliases.write('surface_env={master="environment_map",accent="surface"}\n')
             page = get('/')
