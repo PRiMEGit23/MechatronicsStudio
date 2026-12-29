@@ -1,0 +1,12 @@
+[package]
+name = "mstudio-circuit"
+description = "Mechatronics Studio circuit solver: DC operating point and transient analysis of electronic circuits"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+thiserror = { workspace = true }

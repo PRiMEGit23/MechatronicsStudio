@@ -56,6 +56,7 @@ mstudio-kernel-api = { path = "crates/kernel-api" }
 mstudio-kernel-probe = { path = "crates/kernel-probe" }
 mstudio-render = { path = "crates/render" }
 mstudio-dynamics = { path = "crates/dynamics" }
+mstudio-circuit = { path = "crates/circuit" }
 mstudio-gpu = { path = "crates/gpu" }
 # Without its default `mesh-convert`: only the app roots (and tests) turn it on, so the kernel stub
 # build (`cargo xtask kernel-stub`) can leave it out.
