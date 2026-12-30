@@ -1078,9 +1078,16 @@ fn links_section(app: &mut SolveApp, ui: &mut egui::Ui) {
     note(ui, "Click a connection to remove it. Signals follow the wires both ways: an output pin drives what it is wired to.");
 }
 
-fn connect_selected(app: &mut SolveApp) {
+/// The bodies that are selected, or that a selected face or edge is on.
+fn selected_bodies(app: &mut SolveApp) -> Vec<String> {
     let sel = run(app, "selection.get", json!({})).unwrap_or(Value::Null);
-    let bodies: Vec<String> = sel["items"].as_array().into_iter().flatten().filter_map(|i| i["body"].as_str().map(str::to_owned)).collect();
+    let items = sel["items"].as_array().into_iter().flatten();
+    // A selected body has its own name; a face or an edge names the body it is on.
+    items.filter_map(|i| if i["type"].as_str() == Some("body") { &i["name"] } else { &i["body"] }.as_str().map(str::to_owned)).collect()
+}
+
+fn connect_selected(app: &mut SolveApp) {
+    let bodies = selected_bodies(app);
     if bodies.len() != 2 {
         return say(app, "Select exactly two pins (one on each board).", true);
     }
@@ -1108,4 +1115,24 @@ fn connect_selected(app: &mut SolveApp) {
     s.links.push(l);
     save(app);
     say(app, text, false);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn pins_are_found_from_selected_bodies_and_faces() {
+        let mut h = crate::scenario::Harness::new();
+        for (name, x) in [("J2-1 D7", 0.0), ("J1-2 IN1", 20.0)] {
+            let size = json!({"length": 2.0, "width": 2.0, "height": 8.0, "corner": [x, 0.0, 0.0], "body_name": name, "operation": "new"});
+            run(&mut h.app, "solid.box", size).unwrap();
+        }
+        let pin = |name: &str| json!({"type": "body", "name": name});
+        run(&mut h.app, "select.set", json!({"items": [pin("J2-1 D7"), pin("J1-2 IN1")]})).unwrap();
+        assert_eq!(selected_bodies(&mut h.app), ["J2-1 D7", "J1-2 IN1"]);
+        let face = json!({"type": "face", "body": "J1-2 IN1", "index": 0});
+        run(&mut h.app, "select.set", json!({"items": [pin("J2-1 D7"), face]})).unwrap();
+        assert_eq!(selected_bodies(&mut h.app), ["J2-1 D7", "J1-2 IN1"]);
+    }
 }
