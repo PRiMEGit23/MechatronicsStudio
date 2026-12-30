@@ -28,7 +28,7 @@ One commit per fix, plain messages "<area>: <what>". Git Credential Manager must
     coil, header …), `pinouts.py` real pin layouts, `indicators.py` board LEDs and their drives,
     `families_sbc.py` ~100 SBCs, `families_mechanical.py` machine elements,
     `packages.py` electronic packages (pads, silkscreen, 3D body from one table) and `components.py`
-    (285 electronic components: symbol kind, pins per package, ratings, SPICE model); after changing
+    (287 electronic components: symbol kind, pins per package, ratings, SPICE model); after changing
     either run `python -m workbench.parts.ecad_export`, which writes `crates/ui-egui/src/mech_ecad_parts.rs`
     (never edit that file); `export_tree.py` builds
     the library folder + `index.json`, `pinouts.json`, `indicators.json`. Bump `LIB_VERSION` in
