@@ -205,6 +205,36 @@ fn the_3d_model_knows_when_it_is_behind() {
 }
 
 #[test]
+fn ctrl_s_saves_the_board() {
+    let _catalogs = Harness::new();
+    let dir = std::env::temp_dir().join(format!("mstudio-pcb-keys-{}", std::process::id()));
+    let mut s = routed();
+    (s.path, s.focused) = (Some(dir.join("t.ecad.json")), true);
+    let key = egui::Event::Key { key: egui::Key::S, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::COMMAND };
+    let input = egui::RawInput { events: vec![key], ..Default::default() };
+    egui::Context::default().run_ui(input, |ui| command_keys(&mut s, ui.ctx())).textures_delta.clear();
+    assert!(!s.dirty && dir.join("t.ecad.json").is_file(), "{}", s.status.0);
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_click_where_the_route_stands_does_not_end_it() {
+    let _catalogs = Harness::new();
+    let mut s = routed();
+    let done = s.d.clone();
+    // another route from the same pad, taken back to its start
+    click(&mut s, [10.8, 10.0]);
+    click(&mut s, [14.0, 14.0]);
+    step(&mut s, true);
+    assert_eq!((s.route.len(), &s.d), (1, &done));
+    // the pad again, as one does to begin: the next corner is drawn
+    click(&mut s, [10.8, 10.0]);
+    assert_eq!(s.route.len(), 1, "the route goes on from its pad");
+    click(&mut s, [14.0, 14.0]);
+    assert_eq!(s.d.tracks.len(), done.tracks.len() + 1);
+}
+
+#[test]
 fn a_board_opens_as_it_was_saved() {
     let _catalogs = Harness::new();
     let dir = std::env::temp_dir().join(format!("mstudio-pcb-{}", std::process::id()));
@@ -216,6 +246,7 @@ fn a_board_opens_as_it_was_saved() {
     super::super::load_from(&mut o, dir.join("t.ecad.json"));
     assert_eq!(o.d, s.d);
     assert!(o.d.drc().is_empty() && !o.history.can_undo());
+    assert!(o.pcb_fit && o.sch_fit, "all of it is shown at first");
     // a file that cannot be written leaves the old one
     let old = std::fs::read_to_string(dir.join("t.ecad.json")).unwrap();
     std::fs::create_dir_all(dir.join("t.ecad.part")).unwrap();
@@ -240,9 +271,11 @@ fn keys_belong_to_the_editor_only_while_it_is_the_window_in_use() {
     use egui::{Key, Modifiers};
     assert!(asked(&s, Key::Z, Modifiers::COMMAND) && asked(&s, Key::Delete, Modifiers::NONE));
     s.drawn = 2;
-    assert!(!asked(&s, Key::S, Modifiers::COMMAND), "saving the model still works");
+    assert!(asked(&s, Key::S, Modifiers::COMMAND), "Ctrl+S saves the board, not the model behind it");
+    assert!(!asked(&s, Key::O, Modifiers::COMMAND), "opening a model still works");
     s.focused = false;
     assert!(!asked(&s, Key::Z, Modifiers::COMMAND));
+    assert!(!asked(&s, Key::S, Modifiers::COMMAND), "the model was clicked last: it is saved");
     s.focused = true;
     s.drawn = 0;
     assert!(!asked(&s, Key::Z, Modifiers::COMMAND), "not drawn any more");

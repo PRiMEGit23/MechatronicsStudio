@@ -39,12 +39,13 @@ impl History {
     }
 }
 
-/// Another board: nothing of the last one can be undone.
+/// Another board: nothing of the last one can be undone, and all of the new one is shown.
 pub fn restart(s: &mut State) {
     s.history = History::default();
     s.route.clear();
     s.wire_from = None;
     (s.sel, s.tsel, s.drag, s.pdrag) = (None, None, None, None);
+    (s.sch_fit, s.pcb_fit) = (true, true);
     settle(s);
 }
 
@@ -111,10 +112,16 @@ pub fn step(s: &mut State, back: bool) {
 /// Whether a key press belongs to the editor window: it was clicked last and is on screen.
 pub fn owns_keys(s: &State, ctx: &egui::Context) -> bool {
     let shown = s.open && ctx.cumulative_frame_nr().saturating_sub(s.drawn) <= 2;
-    let theirs = |k: egui::Key, m: egui::Modifiers| if m.command { matches!(k, egui::Key::Z | egui::Key::Y) } else { !m.alt };
+    let typing = ctx.text_edit_focused();
+    let theirs = |k: egui::Key, m: egui::Modifiers| match (m.command, k) {
+        // Save means the board here, also while a value is being typed.
+        (true, egui::Key::S) => !m.shift && !m.alt,
+        (true, egui::Key::Z | egui::Key::Y) => !typing,
+        (true, _) => false,
+        (false, _) => !m.alt && !typing,
+    };
     shown
         && s.focused
-        && !ctx.text_edit_focused()
         && ctx.input(|i| i.events.iter().any(|e| matches!(e, egui::Event::Key { key, modifiers, pressed: true, .. } if theirs(*key, *modifiers))))
 }
 
@@ -130,9 +137,12 @@ pub fn follow_focus(s: &mut State, ctx: &egui::Context, window: egui::LayerId) {
     }
 }
 
-/// Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z.
-pub fn undo_keys(s: &mut State, ctx: &egui::Context) {
+/// Ctrl+S, Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z.
+pub fn command_keys(s: &mut State, ctx: &egui::Context) {
     use egui::{Key, Modifiers};
+    if s.focused && ctx.input_mut(|i| i.consume_key(Modifiers::COMMAND, Key::S)) {
+        super::save(s);
+    }
     if !s.focused || ctx.text_edit_focused() {
         return;
     }
@@ -212,6 +222,10 @@ pub fn route_click(s: &mut State, pads: &[BoardPad], raw: P, width: f64, tol: f6
         return;
     }
     let (points, end) = route_to(s, pads, raw, tol);
+    if points.is_empty() {
+        // Where the route stands already, such as its first pad after an undo: it goes on from here.
+        return;
+    }
     for p in points {
         if let Some(&a) = s.route.last() {
             s.d.tracks.push(Track { a, b: p, width, layer: s.layer, net: s.route_net.clone() });

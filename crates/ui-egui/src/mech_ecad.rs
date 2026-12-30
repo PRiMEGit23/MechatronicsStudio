@@ -496,7 +496,7 @@ fn fabrication(s: &mut State) {
                 if drc.is_empty() {
                     ". Rule check clean.".to_string()
                 } else {
-                    format!(". {} rule-check findings: fix them before ordering.", drc.len())
+                    format!(". Rule-check findings: {}. Fix them before ordering.", drc.len())
                 }
             ),
             !drc.is_empty(),
@@ -803,12 +803,16 @@ fn push_3d(app: &mut SolveApp) {
 
 fn size_from_body(app: &mut SolveApp) {
     let sel = run(app, "selection.get", json!({})).unwrap_or(Value::Null);
-    let body = sel["items"].as_array().into_iter().flatten().find_map(|i| i["body"].as_str().map(str::to_owned));
+    let body = sel["items"].as_array().into_iter().flatten().find_map(|i| {
+        // A selected body has its own name; a face or an edge names the body it is on.
+        let name = if i["type"].as_str() == Some("body") { &i["name"] } else { &i["body"] };
+        name.as_str().map(str::to_owned)
+    });
     let Some(body) = body else {
         return say(st(app), "Select the body whose footprint the board takes (a board blank or the enclosure floor), then press again.", true);
     };
-    let v = run(app, "document.inspect", json!({})).unwrap_or(Value::Null);
-    let found = v["bodies"].as_array().into_iter().flatten().find(|b| b["name"].as_str() == Some(body.as_str())).cloned();
+    let v = run(app, "inspect.measure", json!({"bodies": [body]})).unwrap_or(Value::Null);
+    let found = v["bodies"].as_array().and_then(|b| b.first()).cloned();
     let bb = found.and_then(|b| {
         let lo: Vec<f64> = b["bbox"]["min"].as_array()?.iter().filter_map(Value::as_f64).collect();
         let hi: Vec<f64> = b["bbox"]["max"].as_array()?.iter().filter_map(Value::as_f64).collect();
@@ -886,7 +890,7 @@ fn check_fit(app: &mut SolveApp) {
                 if n == 0 {
                     "The board and its parts clear the rest of the model by 1 mm or more.".into()
                 } else {
-                    format!("{n} places clash or come closer than 1 mm.")
+                    format!("Clashes, or gaps under 1 mm: {n}.")
                 },
                 n > 0,
             );
@@ -926,7 +930,9 @@ fn editor(app: &mut SolveApp, ctx: &egui::Context) {
                 }
                 let (msg, bad) = s.status.clone();
                 if !msg.is_empty() {
-                    ui.label(egui::RichText::new(msg).color(if bad { Color32::from_rgb(220, 90, 70) } else { ui.visuals().weak_text_color() }));
+                    // Cut short where the window ends (all of it on hover): a long message must not widen the window.
+                    let text = egui::RichText::new(msg).color(if bad { Color32::from_rgb(220, 90, 70) } else { ui.visuals().weak_text_color() });
+                    ui.add(egui::Label::new(text).truncate());
                 }
             });
             ui.separator();
@@ -940,7 +946,7 @@ fn editor(app: &mut SolveApp, ctx: &egui::Context) {
     if let Some(w) = shown {
         edit::follow_focus(s, ctx, w.response.layer_id);
     }
-    edit::undo_keys(s, ctx);
+    edit::command_keys(s, ctx);
     // A drag or a word being typed is one step, taken in when it is done.
     if !ctx.input(|i| i.pointer.any_down()) && !ctx.text_edit_focused() {
         edit::settle(s);
@@ -1060,7 +1066,7 @@ fn schematic(s: &mut State, ui: &mut egui::Ui) {
                     if ui_kit::button(ui, "Check (ERC)", ui_kit::Button::Normal).clicked() {
                         s.erc = s.d.erc();
                         let n = s.erc.len();
-                        say(s, if n == 0 { "Electrical rules: clean.".to_string() } else { format!("Electrical rules: {n} findings.") }, n > 0);
+                        say(s, if n == 0 { "Electrical rules: clean.".to_string() } else { format!("Electrical rules, findings: {n}.") }, n > 0);
                     }
                     if ui_kit::button(ui, "Fit", ui_kit::Button::Normal).clicked() {
                         s.sch_fit = true;
@@ -1345,13 +1351,18 @@ fn sch_canvas(s: &mut State, ui: &mut egui::Ui, size: Vec2) {
             _ => {}
         }
     }
-    painter.text(
-        rect.left_bottom() + vec2(6.0, -6.0),
-        egui::Align2::LEFT_BOTTOM,
+    hint(
+        &painter,
+        rect,
         "Click to place or draw · R rotates · Del deletes · Esc / right-click ends a wire · middle-drag pans · wheel zooms",
-        egui::FontId::proportional(11.0),
         ink.gamma_multiply(0.6),
     );
+}
+
+/// The line of keys at the foot of a drawing, on more lines where the window is narrow.
+fn hint(painter: &egui::Painter, rect: Rect, text: &str, colour: Color32) {
+    let lines = painter.layout(text.to_owned(), egui::FontId::proportional(11.0), colour, rect.width() - 12.0);
+    painter.galley(pos2(rect.min.x + 6.0, rect.max.y - 6.0 - lines.size().y), lines, colour);
 }
 
 fn draw_symbol(painter: &egui::Painter, s: &State, rect: Rect, part: &Part, stroke: Stroke, pin_c: Color32) {
@@ -1931,7 +1942,7 @@ fn pcb(s: &mut State, ui: &mut egui::Ui) {
                         s.drc = s.d.drc();
                         s.drc_old = false;
                         let n = s.drc.len();
-                        say(s, if n == 0 { "Design rules: clean.".to_string() } else { format!("Design rules: {n} findings (red rings).") }, n > 0);
+                        say(s, if n == 0 { "Design rules: clean.".to_string() } else { format!("Design rules, findings (red rings): {n}.") }, n > 0);
                     }
                     ui_kit::checkbox(ui, "Ratsnest", &mut s.rats);
                     if ui_kit::button(ui, "Fit", ui_kit::Button::Normal).clicked() {
@@ -2135,12 +2146,12 @@ fn pcb_canvas(s: &mut State, ui: &mut egui::Ui, size: Vec2) {
     // Draw: board, pours, copper, silk, ratsnest, markers.
     let outline: Vec<Pos2> = s.d.board.outline().iter().map(|p| pcb_screen(s, rect, *p)).collect();
     painter.add(egui::Shape::convex_polygon(outline.clone(), Color32::from_rgb(14, 58, 36), Stroke::new(1.5, Color32::from_rgb(230, 210, 90))));
-    for (net, l) in &s.d.board.pours {
+    for (k, (net, l)) in s.d.board.pours.iter().enumerate() {
         let c = if *l == 0 { Color32::from_rgba_unmultiplied(200, 70, 60, 40) } else { Color32::from_rgba_unmultiplied(70, 120, 220, 40) };
         painter.add(egui::Shape::convex_polygon(outline.clone(), c, Stroke::NONE));
         painter.text(
-            outline[0] + vec2(6.0, -6.0),
-            egui::Align2::LEFT_BOTTOM,
+            pcb_screen(s, rect, [0.0, 0.0]) + vec2(6.0 + 130.0 * k as f32, 6.0),
+            egui::Align2::LEFT_TOP,
             format!("{net} pour, {}", if *l == 0 { "top" } else { "bottom" }),
             egui::FontId::proportional(11.0),
             c.gamma_multiply(5.0),
@@ -2249,13 +2260,7 @@ fn pcb_canvas(s: &mut State, ui: &mut egui::Ui, size: Vec2) {
             painter.circle_stroke(pcb_screen(s, rect, h.at), 8.0, Stroke::new(1.5, Color32::from_white_alpha(170)));
         }
     }
-    painter.text(
-        rect.left_bottom() + vec2(6.0, -6.0),
-        egui::Align2::LEFT_BOTTOM,
-        tr!("pcb.hint"),
-        egui::FontId::proportional(11.0),
-        Color32::from_gray(150),
-    );
+    hint(&painter, rect, &tr!("pcb.hint"), Color32::from_gray(150));
 }
 
 // ------------------------------------------------------------------------------------------ BOM
@@ -2364,6 +2369,35 @@ mod tests {
             "near": [{"a": "Body", "b": "Lid", "distance_mm": 0.0}, {"a": "Can", "b": "Lid", "distance_mm": 0.6}, {"a": "Can", "b": "Lid", "distance_mm": 0.3}],
         });
         assert_eq!(fit_lines(&found, &owner), ["Lid hits U1 (3.5 mm³)", "C1 is 0.30 mm from Lid"]);
+    }
+
+    #[test]
+    fn the_board_takes_the_size_of_the_selected_body() {
+        let mut h = crate::scenario::Harness::new();
+        run(&mut h.app, "solid.box", json!({"length": 62.0, "width": 41.0, "height": 3.0, "corner": [5.0, 6.0, 7.0], "body_name": "Floor"})).unwrap();
+        h.app.session.selection = vec![mstudio_engine::Sel::Body { name: "Floor".into() }];
+        size_from_body(&mut h.app);
+        let s = st(&mut h.app);
+        assert_eq!((s.d.board.width, s.d.board.height), (62.0, 41.0), "{}", s.status.0);
+        assert_eq!(s.origin, "5.00 6.00 10.00");
+    }
+
+    #[test]
+    fn a_long_message_does_not_widen_the_editor() {
+        let mut h = crate::scenario::Harness::new();
+        let wide = |h: &mut crate::scenario::Harness, text: String| {
+            h.app.mechatronics.ui.ecad.status = (text, false);
+            for _ in 0..4 {
+                let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1700.0, 1000.0))), ..Default::default() };
+                h.ctx.clone().run_ui(input, |ui| editor(&mut h.app, ui.ctx())).textures_delta.clear();
+            }
+            let area = h.ctx.memory(|m| m.area_rect(egui::Id::unique("mech-ecad-editor")));
+            area.expect("the editor is on screen").width()
+        };
+        (st(&mut h.app).loaded, st(&mut h.app).open, st(&mut h.app).view) = (true, true, 1);
+        h.frame();
+        let before = wide(&mut h, "Saved.".into());
+        assert_eq!(wide(&mut h, "A long message about the board. ".repeat(20)), before);
     }
 
     #[test]

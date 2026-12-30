@@ -12,7 +12,7 @@ const ALLOWED_LITERALS: &[(&str, usize, &str)] = &[
     ("ui_kit/settings_search.rs", 2, "hidden off-screen areas that measure search matches: never drawn"),
     (
         "mech_ecad.rs",
-        8,
+        7,
         "(fork) net, pin and reference text drawn on the board and schematic at the zoom's scale: graphic size, not \
          typography; its two fixed 11 px captions should become tokens",
     ),
