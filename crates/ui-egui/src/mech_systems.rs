@@ -478,7 +478,8 @@ fn variables(app: &mut SolveApp) -> BTreeMap<String, f64> {
             .sum();
         vars.insert("volume_mm3".into(), vol);
     }
-    if let Ok(v) = run(app, "document.inspect", json!({})) {
+    // `document.inspect` names the bodies only; their boxes come from measuring them.
+    if let Ok(v) = run(app, "inspect.measure", json!({})) {
         let bodies = v["bodies"].as_array().cloned().unwrap_or_default();
         vars.insert("bodies".into(), bodies.len() as f64);
         let (mut lo, mut hi) = ([f64::MAX; 3], [f64::MIN; 3]);
@@ -1842,6 +1843,21 @@ mod tests {
         assert_eq!(eval("max(1, wall_t * 2) ^ 2", &v), Ok(25.0));
         assert_eq!(eval("2 mm + 3", &v), Ok(5.0));
         assert!(eval("nope > 1", &v).is_err());
+    }
+
+    #[test]
+    fn checks_know_the_size_of_the_design() {
+        let mut h = crate::scenario::Harness::new();
+        for (name, corner) in [("Floor", [5.0, 6.0, 7.0]), ("Post", [57.0, 6.0, 10.0])] {
+            let size = json!({"length": 10.0, "width": 41.0, "height": 3.0, "corner": corner, "body_name": name, "operation": "new"});
+            run(&mut h.app, "solid.box", size).unwrap();
+        }
+        let v = variables(&mut h.app);
+        assert_eq!(v.get("bodies"), Some(&2.0));
+        for (name, size) in [("size_x", 62.0), ("size_y", 41.0), ("size_z", 6.0)] {
+            assert!(v.get(name).is_some_and(|x| (x - size).abs() < 1e-6), "{name}: {:?}", v.get(name));
+        }
+        assert_eq!(eval("size_x <= 62.5 and size_z > 5", &v), Ok(1.0));
     }
 
     #[test]
